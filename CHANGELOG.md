@@ -6,7 +6,11 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
-- Initial sensor access using SPI2 in mode 0 at 1 MHz. The firmware checks `WHO_AM_I` (`0x7B`), configures ±2 g at 26.667 kHz and prints XYZ values in mg over USB-Serial/JTAG.
+- Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
+- Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
+- A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.
+- The raw data port starts a recording automatically when a program opens it.
+- Shell greeting, prompt, command table, multi-line status and ANSI colours for terminal use.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
 - `.clang-format` for clang-format 20, with four-space indentation and function braces on a separate line.

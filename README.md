@@ -6,16 +6,16 @@ C++ firmware and wiring documentation for reading a three-axis IIS3DWB vibration
 
 | Project status | Details |
 | --- | --- |
-| Firmware | ESP-IDF **6.0.2**, ESP32-S3 target, C++, native USB-Serial/JTAG console |
+| Firmware | ESP-IDF **6.0.2**, ESP32-S3 target, C++, USB-C CDC data and shell ports |
 | Wiring | **3.3 V**, **4-wire SPI**, **mode 0** |
 | First sensor check | Read `WHO_AM_I` (`0x0F`) at **1 MHz**. The expected value is **`0x7B`**. |
-| Sample output | XYZ in mg after sensor identification. Verify wiring and readings on the physical assembly. |
+| Sample output | Binary XYZ raw samples at the full sensor rate. INT1 triggers FIFO reads. |
 
 ## Quick start
 
 1. **Wire the boards.** Follow the [complete wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md). The [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md) shows all edge pads.
 2. **Build the firmware.** Run `idf.py build` from the project directory in an ESP-IDF 6.0.2 shell.
-3. **Run the first sensor check.** Follow [Firmware bring-up](docs/firmware/erste-inbetriebnahme.md) to flash, open the USB console and verify `WHO_AM_I`.
+3. **Record and verify XYZ.** Follow [Firmware bring-up](docs/firmware/erste-inbetriebnahme.md) to connect INT1, flash and record the binary stream on Windows.
 
 ## Development on several machines
 
@@ -42,8 +42,10 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 
 | Path | Contents |
 | --- | --- |
-| `main/` | C++ firmware entry point and IIS3DWB SPI register access |
-| `sdkconfig.defaults` | Shared target and USB console settings |
+| `main/` | C++ sensor driver, capture task and USB transport |
+| `scripts/capture_xyz.py` | Windows recorder and offline verifier |
+| `scripts/check_usb_shell.py` | Simultaneous capture and shell test on Windows |
+| `sdkconfig.defaults` | Shared target, FreeRTOS and USB settings |
 | `.clang-format` | C/C++ formatting rules checked by CI |
 | `.forgejo/workflows/` | Forgejo Actions workflow for formatting and the firmware build |
 | `.githooks/pre-push` | Runs `scripts/check.ps1` for the pushed commits |

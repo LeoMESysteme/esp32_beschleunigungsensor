@@ -1,0 +1,55 @@
+[ch1]
+device = "UserDef"
+ComNr = 11
+Input = 1
+BaudRate = 115200
+OpenFlags = 1073741824
+Name = "X"
+SerNr = 0
+Color = 16777215
+IsHidden = FALSE
+Unit = "mg"
+
+[ch2]
+device = "UserDef"
+ComNr = 11
+Input = 2
+BaudRate = 115200
+OpenFlags = 1073741824
+Name = "Y"
+SerNr = 0
+Color = 16711680
+IsHidden = FALSE
+Unit = "mg"
+
+[ch3]
+device = "UserDef"
+ComNr = 11
+Input = 3
+BaudRate = 115200
+OpenFlags = 1073741824
+Name = "Z"
+SerNr = 0
+Color = 16776960
+IsHidden = FALSE
+Unit = "mg"
+
+[CopyPaste]
+AutoEnable = FALSE
+PrintUnit = FALSE
+PrintTime = FALSE
+AutoFormF112 = TRUE
+AutoCR_F11 = TRUE
+ShowValDisplay = FALSE
+FunctionKey = 1
+ChannelList = ""
+NumSeparators = 1
+Separator.0 = ""
+DPseparaPeriod = FALSE
+
+[UserDevice]
+ComNo = 11
+Frequency = 10.000000
+NumChan = 3
+Prefix = 37
+Separator = 315
