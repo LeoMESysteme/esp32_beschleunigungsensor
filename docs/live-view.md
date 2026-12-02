@@ -9,7 +9,7 @@
 | Panel | Shows |
 | --- | --- |
 | **Orientation** | A 3D board that tilts like the sensor. Drag to rotate. *Set level* treats the current pose as flat. |
-| **Measurements** | Per axis: mean, AC RMS, AC peak, crest factor and the strongest frequency peak. Below that the stream health: rate, samples, CRC errors and index or sequence gaps. **On-device processing** shows what the XIAO computed itself: 1 s windows, spectra and their interval, DSP load and the strongest frequency per axis |
+| **Measurements** | Per axis: mean, AC RMS, AC peak, crest factor and the strongest frequency peak. Below that the stream health: rate, samples, CRC errors and index or sequence gaps. **On-device processing** shows what the XIAO computed itself: 1 s windows, spectra and their interval, DSP load and the strongest frequency per axis. **Events** counts the outliers the XIAO detected against its learned baseline, shows the active event and the length of the last one, and counts the 10 kHz event raw samples. The plots show only the sensor-rate stream |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
 | **Signal** | The raw waveform for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. |

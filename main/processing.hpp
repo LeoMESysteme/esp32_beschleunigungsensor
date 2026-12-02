@@ -72,6 +72,8 @@ struct SpectrumSummary {
 // Capture task only.
 void reset();
 void feed(const capture::Block &block);
+// Ends an open event when the capture stops.
+void finish_session();
 
 // Any task.
 bool latest(WindowStats &out);

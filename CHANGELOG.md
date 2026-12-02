@@ -19,6 +19,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - The shell command `status` shows free heap memory.
 - Stage 2 of the sensor node: Welch amplitude spectrum per axis with esp-dsp (4096 points, 50 % overlap, periodic Hann, 2.44 Hz bins), averaged over an interval set with the new shell command `spectrum <s>` (default 1 s, 0 = off). `spectrum` shows the strongest frequency per axis. `window_stats.py check` compares every spectrum with a numpy reference.
 - [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) page with measured core 1 load, latency, static RAM and free heap, the Wi-Fi memory demand and the projected gains of the open optimisations. `scripts/generate_performance_charts.py` generates its five charts.
+- Stage 3 of the sensor node (not yet verified on hardware): a median/MAD baseline over 24 h of minute medians for RMS, peak and kurtosis per axis, triggers per 1 s window and per 100 ms peak, and events with up to 10 s of pre-trigger raw data at 10 kHz from a 26 s PSRAM ring. New EVENT frame (`0xE6`) and RAW stream 1 for event data. New shell commands `events`, `baseline`, `baseline reset` and `trigger ...`. `scripts/events.py check` replays a recording through a reference model of the baseline and checks every event. The live view counts events and shows the active and the last one.
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
@@ -31,6 +32,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - **Breaking:** the data port sends frame format v1 instead of XYZ1. It follows the GSV-32 envelope (`0xAA`, type, length, CRC-16/MODBUS, `0x85`, big-endian) with a common header of configuration number, sequence, sample index and timestamp. Frame types are INFO, RAW, STATS, SPECTRUM, STATUS and ERROR. `capture_xyz.py`, `check_usb_shell.py`, the tests and the live view read the new format. Recordings in the old XYZ1 format can no longer be verified.
 - The live view shows the statistics and spectra computed on the XIAO.
 - The CPU runs at 240 MHz (`sdkconfig.defaults`). Delete the local `sdkconfig` once so the setting takes effect.
+- PSRAM is enabled (octal, 80 MHz) and holds the spectrum buffers, the baseline and the event ring. Delete the local `sdkconfig` once. The `status` memory line now shows internal RAM and free PSRAM.
 - The shell greets 50 ms after the port opens. Before, Windows programs such as pyserial could discard the greeting. Backspace and DEL edit the input line. Arrow keys and other escape sequences are ignored.
 - The shell sends plain text by default, so no terminal shows codes such as `␛[1m`. `color on` turns on ANSI colours for the current connection.
 - Wiring documentation and diagrams now state that INT1 is needed for recording. It stays open only for the first `WHO_AM_I` test.

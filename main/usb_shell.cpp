@@ -3,12 +3,14 @@
 #include <array>
 #include <cinttypes>
 #include <cstdio>
+#include <cstdlib>
 #include <string_view>
 
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "monitor.hpp"
 #include "processing.hpp"
 #include "tinyusb_cdc_acm.h"
 #include "tusb.h"
@@ -169,15 +171,16 @@ private:
               DIM "  Errors " RESET "  %sfifo %" PRIu32 ", spi %" PRIu32 ", tag %" PRIu32
                   ", dropped %" PRIu32 RESET "\r\n"                                       //
               DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"  //
-              DIM "  Memory " RESET "  %u KB free, largest block %u KB\r\n",
+              DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n",
               sensor_ok ? GREEN : RED, stats.sensor_id, state_colour(state), state_name(state),
               capture::nominal_rate_hz, estimate, stats.samples, capture::queued_blocks(),
               static_cast<unsigned>(capture::ring_blocks), stats.ring_high_water_blocks,
               errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,
               stats.dropped_blocks, usb_data::mode_name(), gsvmulti::active() ? "on" : "off",
               gsvmulti::missed_ticks(),
-              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT) / 1024),
-              static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) / 1024));
+              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+              static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
+              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
     }
 
     void window_stats()
@@ -265,6 +268,125 @@ private:
         result(text_.data());
     }
 
+    static const char *phase_name(monitor::Phase phase)
+    {
+        switch (phase) {
+            case monitor::Phase::off:
+                return "off";
+            case monitor::Phase::learning:
+                return "learning";
+            case monitor::Phase::armed:
+                return "armed";
+            case monitor::Phase::event:
+                return "event";
+        }
+        return "unknown";
+    }
+
+    void events()
+    {
+        const monitor::Status state = monitor::status();
+        const monitor::Settings settings = monitor::settings();
+        reply(
+            DIM "  Phase   " RESET " %s%s" RESET "\r\n"  //
+            DIM "  Baseline" RESET " %" PRIu32 " windows learned, %u minutes, learn %" PRIu32
+                " s\r\n"  //
+            DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
+                " frames dropped\r\n"                                                     //
+            DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f\r\n"  //
+            DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n",
+            state.phase == monitor::Phase::event ? YELLOW : "", phase_name(state.phase),
+            state.learned_windows, static_cast<unsigned>(state.minutes), settings.learn_s,
+            state.events, state.active_id, state.dropped_frames, settings.k, settings.floor[0],
+            settings.floor[1], settings.floor[2], settings.pre_s, settings.post_s, settings.max_s);
+    }
+
+    void baseline()
+    {
+        const monitor::Status state = monitor::status();
+        static constexpr const char *FEATURES[] = {"rms", "peak", "kurt"};
+        int length = std::snprintf(text_.data(), text_.size(),
+                                   BOLD
+                                   "  Channel       median        mad    trigger        end"
+                                   "       last" RESET "\r\n");
+        for (size_t channel = 0; channel < monitor::channels; ++channel) {
+            if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
+                break;
+            }
+            const auto &c = state.channel[channel];
+            length += std::snprintf(text_.data() + length, text_.size() - length,
+                                    "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f\r\n",
+                                    "xyz"[channel / monitor::features],
+                                    FEATURES[channel % monitor::features], c.median, c.mad, c.on,
+                                    c.off, c.last);
+        }
+        reply("%s", text_.data());
+    }
+
+    // Parses a non-negative number. Returns false for anything else.
+    static bool number(std::string_view text, float &value)
+    {
+        char buffer[16];
+        if (text.empty() || text.size() >= sizeof(buffer)) {
+            return false;
+        }
+        text.copy(buffer, text.size());
+        buffer[text.size()] = '\0';
+        char *end = nullptr;
+        value = std::strtof(buffer, &end);
+        return end == buffer + text.size() && value >= 0.0f && value < 1e9f;
+    }
+
+    void trigger(std::string_view arguments)
+    {
+        monitor::Settings settings = monitor::settings();
+        const size_t space = arguments.find(' ');
+        const std::string_view name = arguments.substr(0, space);
+        const std::string_view rest =
+            space == std::string_view::npos ? std::string_view{} : trim(arguments.substr(space));
+        float value = 0.0f;
+        bool parsed = true;
+        if (name == "on" || name == "off") {
+            settings.enabled = name == "on";
+        } else if (name == "floor") {
+            const size_t gap = rest.find(' ');
+            const std::string_view feature = rest.substr(0, gap);
+            const size_t index = feature == "rms"    ? 0
+                                 : feature == "peak" ? 1
+                                 : feature == "kurt" ? 2
+                                                     : 3;
+            parsed =
+                index < 3 && gap != std::string_view::npos && number(trim(rest.substr(gap)), value);
+            if (parsed) {
+                settings.floor[index] = value;
+            }
+        } else if (number(rest, value)) {
+            const auto seconds = static_cast<uint32_t>(value);
+            if (name == "k") {
+                settings.k = value;
+            } else if (name == "learn") {
+                settings.learn_s = seconds;
+            } else if (name == "pre") {
+                settings.pre_s = seconds;
+            } else if (name == "post") {
+                settings.post_s = seconds;
+            } else if (name == "max") {
+                settings.max_s = seconds;
+            } else {
+                parsed = false;
+            }
+        } else {
+            parsed = false;
+        }
+        if (!parsed || !monitor::set_settings(settings)) {
+            result(
+                "error use trigger on|off, k 1..100, floor rms|peak|kurt <v>, learn, pre, post, "
+                "max <s>");
+            return;
+        }
+        result("ok trigger, takes effect at the next window");
+    }
+
     void command(std::string_view input)
     {
         if (input.empty()) {
@@ -278,7 +400,12 @@ private:
                   "  stats            Last 1 s window at 10 kHz and DSP load\r\n"          //
                   "  spectrum         Spectrum interval and strongest frequency per axis\r\n"
                   "  spectrum <s>     Average spectra over s seconds, 0 = off\r\n"  //
-                  "  mode             Show the data port protocol\r\n"              //
+                  "  events           Monitoring phase, baseline progress and events\r\n"
+                  "  baseline         Median, MAD and thresholds per axis and feature\r\n"
+                  "  baseline reset   Forget the baseline and learn again\r\n"
+                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
+                  "                   learn|pre|post|max <s>\r\n"       //
+                  "  mode             Show the data port protocol\r\n"  //
                   "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                   "\r\n"  //
                   "  mode gsvmulti    10 Hz text for GSVmulti " DIM "(data port closed)" RESET
@@ -304,6 +431,17 @@ private:
             status();
         } else if (input == "stats") {
             window_stats();
+        } else if (input == "events") {
+            events();
+        } else if (input == "baseline") {
+            baseline();
+        } else if (input == "baseline reset") {
+            monitor::request_baseline_reset();
+            result("ok baseline reset at the next window");
+        } else if (input == "trigger") {
+            events();
+        } else if (input.starts_with("trigger ")) {
+            trigger(trim(input.substr(8)));
         } else if (input == "spectrum") {
             spectrum();
         } else if (input.starts_with("spectrum ")) {
@@ -399,9 +537,9 @@ private:
     enum class Escape : uint8_t { none, start, sequence };
 
     std::array<char, 48> line_{};
-    std::array<char, 1024> reply_{};
+    std::array<char, 2048> reply_{};
     Escape escape_ = Escape::none;
-    std::array<char, 512> text_{};
+    std::array<char, 1536> text_{};
     static constexpr TickType_t GREETING_DELAY = pdMS_TO_TICKS(50);
     TickType_t connected_at_ = 0;
     size_t line_size_ = 0;

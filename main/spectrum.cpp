@@ -5,6 +5,7 @@
 #include <numbers>
 
 #include "dsps_fft2r.h"
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "processing.hpp"
@@ -27,13 +28,14 @@ static_assert(RING - fft_size >= AXES * 24 * 2);
 constexpr uint32_t INTERVAL_BITS = 12;
 static_assert(max_spectrum_interval_s < (1U << INTERVAL_BITS));
 
-std::array<std::array<float, RING>, AXES> ring;
+// Large buffers live in PSRAM. Only the FFT work buffer stays internal for speed.
+EXT_RAM_BSS_ATTR std::array<std::array<float, RING>, AXES> ring;
 size_t ring_pos;
 alignas(16) std::array<float, 2 * fft_size> work;
-std::array<float, fft_size> hann;
+EXT_RAM_BSS_ATTR std::array<float, fft_size> hann;
 float hann_sum;
 bool fft_ok;
-std::array<std::array<float, spectrum_bins>, AXES> power;
+EXT_RAM_BSS_ATTR std::array<std::array<float, spectrum_bins>, AXES> power;
 
 size_t segment_start;
 size_t next_axis = AXES;  // AXES = no segment pending
@@ -50,7 +52,7 @@ uint32_t dropped;
 std::atomic<uint32_t> requested{default_spectrum_interval_s};
 std::atomic<uint32_t> config_word{0};
 
-Spectrum slot;
+EXT_RAM_BSS_ATTR Spectrum slot;
 std::atomic<bool> slot_full{false};
 portMUX_TYPE summary_lock = portMUX_INITIALIZER_UNLOCKED;
 SpectrumSummary summary;

@@ -28,6 +28,7 @@ enum class Type : uint8_t {
     spectrum = 0xE3,
     status = 0xE4,
     error = 0xE5,
+    event = 0xE6,
 };
 
 namespace detail {

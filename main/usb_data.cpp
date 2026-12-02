@@ -13,6 +13,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "monitor.hpp"
 #include "processing.hpp"
 #include "tinyusb.h"
 #include "tinyusb_cdc_acm.h"
@@ -34,6 +35,7 @@ std::atomic<const char *> reply{nullptr};
 // the non-measurement frames of the GSV-32.
 constexpr size_t SPECTRUM_CHUNK_BINS = 1000;
 constexpr uint8_t RAW_STREAM_SENSOR = 0;
+constexpr uint8_t RAW_STREAM_EVENT = 1;  // 10 kHz counts around an event
 constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
 constexpr uint8_t STATUS_FINAL = 1;
 constexpr size_t BUFFER_BYTES =
@@ -77,6 +79,35 @@ public:
         for (size_t byte = 0; byte < block.size(); byte += 2) {
             writer_.put(static_cast<uint16_t>(block[byte] | (block[byte + 1] << 8)));
         }
+        finish();
+    }
+
+    void event_raw(const monitor::RawChunk &chunk)
+    {
+        begin(frames::Type::raw, chunk.first_index, now());
+        writer_.put(RAW_STREAM_EVENT);
+        writer_.put(static_cast<uint8_t>(monitor::axes));
+        writer_.put(chunk.count);
+        for (size_t i = 0; i < size_t{chunk.count} * monitor::axes; ++i) {
+            writer_.put(chunk.xyz[i]);
+        }
+        finish();
+    }
+
+    void event(const monitor::Event &event)
+    {
+        begin(frames::Type::event, event.index, event.timestamp_us);
+        writer_.put(event.kind);
+        writer_.put(event.flags);
+        writer_.put(event.axis);
+        writer_.put(event.feature);
+        writer_.put(event.id);
+        writer_.put(event.value);
+        writer_.put(event.median);
+        writer_.put(event.mad);
+        writer_.put(event.threshold);
+        writer_.put(event.raw_first);
+        writer_.put(event.raw_end);
         finish();
     }
 
@@ -265,6 +296,9 @@ private:
         } else if (const processing::WindowStats *window = processing::front()) {
             output_.stats(*window);
             processing::pop();
+        } else if (const monitor::Event *event = monitor::event_front()) {
+            output_.event(*event);
+            monitor::event_pop();
         } else if (const processing::Spectrum *spectrum = processing::spectrum_front()) {
             const size_t left = processing::spectrum_bins - spectrum_bin_;
             const auto bins = static_cast<uint16_t>(std::min(left, SPECTRUM_CHUNK_BINS));
@@ -281,6 +315,8 @@ private:
             output_.raw(*block, next_index_, capture::front_us());
             next_index_ += capture::samples_per_block;
             capture::pop();
+        } else if (monitor::raw_next(event_chunk_)) {
+            output_.event_raw(event_chunk_);
         } else if (state == capture::State::finished) {
             output_.final_status(capture::result());
         }
@@ -294,6 +330,7 @@ private:
             processing::pop();
         }
         processing::spectrum_pop();
+        monitor::consumer_reset();
         spectrum_axis_ = 0;
         spectrum_bin_ = 0;
         if (!capture::start()) {
@@ -361,6 +398,7 @@ private:
     uint32_t info_config_ = 0;
     uint8_t spectrum_axis_ = 0;
     uint16_t spectrum_bin_ = 0;
+    monitor::RawChunk event_chunk_{};
     bool auto_started_ = false;
 };
 

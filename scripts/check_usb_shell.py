@@ -75,6 +75,12 @@ def exercise_shell(port, finished):
                     spectrum = exchange(connection, "spectrum")
                     if not re.search(r"^\s*Interval\s+\d+ s", spectrum, re.M):
                         raise CaptureError(f"Unexpected spectrum response: {spectrum}")
+                    events = exchange(connection, "events")
+                    if not re.search(r"^\s*Phase\s+(off|learning|armed|event)$", events, re.M):
+                        raise CaptureError(f"Unexpected events response: {events}")
+                    baseline = exchange(connection, "baseline")
+                    if len(re.findall(r"^\s*[xyz] (rms|peak|kurt)\s", baseline, re.M)) != 9:
+                        raise CaptureError(f"Unexpected baseline response: {baseline}")
             finished.wait(0.25)
     finally:
         connection.close()

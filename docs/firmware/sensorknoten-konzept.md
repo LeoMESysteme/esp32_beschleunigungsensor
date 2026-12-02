@@ -121,6 +121,13 @@ These features are tracked per axis: `value_rms`, `value_peak` and `value_kurtos
   - During an event the baseline is frozen, so anomalies are not learned.
   - The baseline is written to NVS every few minutes and survives a restart.
 - **Defaults:** set *k*, the floor and the times from real recordings. `capture_xyz.py` and the live view already provide that data.
+- **Implemented in stage 3** ([monitor.cpp](../../main/monitor.cpp), [details](../usb-schnittstellen.md#45-baseline-triggers-and-events)) with these choices:
+  - The MAD is taken over the ring of minute medians, not in a second two-stage chain. Median and MAD use the numpy definition (mean of the two middle values).
+  - End threshold `max(median + k/2 · sigma, 0.8 · floor)`. The event ends after `post_s` quiet windows in a row, at `max_s`, or with the session. A trigger inside an event extends it.
+  - The window trigger picks the channel with the largest distance in sigma. The fast path compares the peak of every 100 ms chunk, relative to the mean of the previous window, with the peak trigger.
+  - Defaults: k = 6, floors 0.1 m/s² (RMS), 0.5 m/s² (peak), 6 (kurtosis), learn 3600 windows, pre 2 s, post 2 s, max 30 s. All settable with the shell command `trigger`.
+  - Not yet done: the baseline lives in PSRAM only. Writing it to NVS is open.
+  - [`scripts/events.py`](../../scripts/events.py) is the reference model. It replays the STATS frames of a recording and checks every EVENT frame and the event raw data.
 
 ### 5.4 Event recording and "smart compression"
 
@@ -133,6 +140,7 @@ The compression follows the data tiers. It is not lossy coding of the raw data.
 | Optional | Continuous raw stream, for example for laboratory use | 60 KB/s |
 
 - **Pre-trigger ring:** 10 s × 10 kHz × 6 bytes = 600 KB in PSRAM. An event sends, for example, 2 s before the trigger, the event duration and 2 s after the end, limited to a maximum length.
+  - Stage 3 uses a ring of 2^18 samples (26 s, 1.5 MB in PSRAM) in raw counts. The data port sends the event range as RAW stream 1 with up to 500 samples per frame, after all other frames. Samples overwritten before they were sent show as a gap in the sample index.
 - **Lossless raw compression** (stage 3, optional): delta coding plus Rice/Golomb per block. The gain depends on the noise floor and must be measured with real data. It is only worthwhile if Wi-Fi or the upload to Influx becomes the bottleneck.
 
 ## 6. Frame format
@@ -180,7 +188,8 @@ Raw blocks stay in sensor counts. This halves the size compared with float32, an
 
 Differences in stage 2:
 
-- `RAW_BLOCK` is the RAW frame with 64 samples at the sensor rate (stream 0), one per FIFO block. A 10 kHz raw stream and the event flag follow with events in stage 3.
+- `RAW_BLOCK` is the RAW frame with 64 samples at the sensor rate (stream 0), one per FIFO block. Since stage 3, stream 1 carries the 10 kHz raw data of events, up to 500 samples per frame. The stream number replaces the event flag.
+- `EVENT` has a fixed body of 40 bytes: start or end, flags, axis, feature, event ID, value, median, MAD, threshold and the raw range. [Layout](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)
 - `SPECTRUM` is split into chunks of up to 1000 bins, three per axis. Every payload stays below the 4096-byte limit of the GSV-32 parser.
 - `STATUS` is sent once per session with the final flag. The periodic status follows with Wi-Fi in stage 4.
 - `ERROR` carries a short ASCII text, for example `sensor unavailable`.
@@ -270,9 +279,9 @@ Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, a
 
 Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB.
 
-The XIAO ESP32S3 has 8 MB PSRAM. `sdkconfig.defaults` does not enable it yet (`CONFIG_SPIRAM`).
-- **Moved to stage 3:** with PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). Then `std::atomic<uint32_t>` is no longer lock-free at compile time, and the `static_assert` in `xyz_capture.cpp` fails.
-- **To do before enabling it:** check the SPSC queues against that setting.
+The XIAO ESP32S3 has 8 MB PSRAM. Stage 3 enables it in `sdkconfig.defaults` (octal, 80 MHz, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`).
+- With PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics in the SPSC queues of `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` now checks only the size.
+- `EXT_RAM_BSS_ATTR` moves the spectrum ring, Hann window, power sums and spectrum slot (about 117 KB), the baseline (about 60 KB) and the event raw ring (1.5 MB) to PSRAM. The build uses 204 KB of 342 KB DIRAM instead of 307 KB. The free heap on the hardware is still to be measured.
 
 ## 10. Gateway side (CAN Edge)
 
@@ -292,7 +301,7 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 | --- | --- | --- |
 | 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-statistics-and-spectra-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
 | 2 ✅ | Welch spectrum and the new frame format over USB. Python parser and verifier. Live view migrated. | Done 2026-12-02: 54 of 54 spectra in three recordings match `window_stats.py check`, with the largest error at 0.24 % of the tolerance. Statistics stay within 2.6 % of their tolerance. A switch from 1 s to 3 s during a recording produces a new INFO frame and correct periods. Load is 164 ms per window, 16 % of core 1. Free heap 98 KB, largest block 52 KB. The 1 h run without gaps is still open. |
-| 3 | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | A tap on the sensor produces exactly one event with pre-trigger. No event over 24 h at rest. |
+| 3 🔧 | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | Implemented on `feature/sensor-node-stage3`, builds, tests and reference model pass. Not yet flashed. Done when a tap on the sensor produces exactly one event with pre-trigger, `events.py check` passes, and there is no event over 24 h at rest. |
 | 4 | Wi-Fi, TCP server, send buffer, replay (A or B) | Pulling the Wi-Fi for 30 s causes no gap at the gateway. |
 | 5 | CAN Edge input (in the CAN Edge repository) | Data in Influx in the same shape as MCC 172 data |
 | 6 | Envelope spectrum, optional raw compression and web configuration | As needed |
@@ -325,5 +334,6 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 - Loss protection option A or B, to be decided with the CAN Edge maintainer
 - Influx measurement name and tags for the ESP data
 - Trigger defaults, to be set from recordings on the real machine
+- Baseline in NVS, so it survives a restart. Write it every few minutes, at most 1440 × 9 floats (52 KB)
 - Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
 - Wi-Fi provisioning and security of port 5001 on the network

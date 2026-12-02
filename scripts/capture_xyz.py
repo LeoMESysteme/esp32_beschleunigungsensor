@@ -16,9 +16,9 @@ import time
 PREFIX = 0xAA
 SUFFIX = 0x85
 PROTOCOL_VERSION = 1
-INFO, RAW, STATS, SPECTRUM, STATUS, ERROR = range(0xE0, 0xE6)
+INFO, RAW, STATS, SPECTRUM, STATUS, ERROR, EVENT = range(0xE0, 0xE7)
 TYPE_NAMES = {INFO: "INFO", RAW: "RAW", STATS: "STATS", SPECTRUM: "SPECTRUM", STATUS: "STATUS",
-              ERROR: "ERROR"}
+              ERROR: "ERROR", EVENT: "EVENT"}
 
 ENVELOPE = struct.Struct(">BBH")
 COMMON = struct.Struct(">IIQQ")
@@ -32,12 +32,18 @@ STATS_VALUES = struct.Struct(">18f")
 SPECTRUM_HEAD = struct.Struct(">BBHHHHIfI")
 STATUS_BODY = struct.Struct(">BQQ6I")
 STATUS_FINAL = 1
+# kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
+# first raw sample, end of the raw samples (0 in the start frame)
+EVENT_BODY = struct.Struct(">BBBBIffffQQ")
+EVENT_START, EVENT_END = 1, 2
+RAW_SENSOR, RAW_EVENT = 0, 1
+MAX_EVENT_RAW = 682  # samples per RAW frame of stream 1, so the payload stays below 4096
 SAMPLES_PER_BLOCK = 64
 MAX_PAYLOAD = 4096
 FIXED_SIZES = {
     INFO: COMMON.size + INFO_BODY.size,
-    RAW: COMMON.size + RAW_HEAD.size + 6 * SAMPLES_PER_BLOCK,
     STATS: COMMON.size + STATS_HEAD.size + STATS_VALUES.size,
+    EVENT: COMMON.size + EVENT_BODY.size,
 }
 
 
@@ -89,6 +95,9 @@ class Session:
         self.raw = bytearray() if keep_samples else None  # big-endian int16 x, y, z
         self.stats = []  # (sample index at 10 kHz, body)
         self.spectra = []  # decoded SPECTRUM chunks, see _spectrum()
+        self.events = []  # decoded EVENT frames
+        self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
+        self.event_raw_end = 0
         self.infos = []
         self.samples = 0
         self.sequence = None
@@ -113,6 +122,8 @@ class Session:
                 return
             _, kind, size = ENVELOPE.unpack_from(self.pending)
             expected = FIXED_SIZES.get(kind)
+            if kind == RAW and size < COMMON.size + RAW_HEAD.size:
+                expected = -1
             if kind not in TYPE_NAMES or size < COMMON.size or size > MAX_PAYLOAD or (
                 expected is not None and size != expected
             ):
@@ -150,6 +161,8 @@ class Session:
             self.stats.append((frame.index, frame.body))
         elif frame.kind == SPECTRUM:
             self._spectrum(frame)
+        elif frame.kind == EVENT:
+            self._event(frame)
         else:
             self._status(frame)
 
@@ -170,7 +183,15 @@ class Session:
 
     def _raw(self, frame):
         stream, axes, count = RAW_HEAD.unpack_from(frame.body)
-        if (stream, axes, count) != (0, 3, SAMPLES_PER_BLOCK):
+        if len(frame.body) != RAW_HEAD.size + 6 * count:
+            raise CaptureError("RAW length does not match its sample count")
+        if stream == RAW_EVENT and axes == 3 and 0 < count <= MAX_EVENT_RAW:
+            if frame.index < self.event_raw_end:
+                raise CaptureError(f"Event raw index {frame.index} overlaps {self.event_raw_end}")
+            self.event_raw.append((frame.index, frame.body[RAW_HEAD.size:]))
+            self.event_raw_end = frame.index + count
+            return
+        if (stream, axes, count) != (RAW_SENSOR, 3, SAMPLES_PER_BLOCK):
             raise CaptureError(f"Unexpected RAW layout {stream}/{axes}/{count}")
         if frame.index != self.samples:
             raise CaptureError(f"Sample index {frame.index}, expected {self.samples}")
@@ -194,6 +215,15 @@ class Session:
             "period_samples": period, "bin_width_hz": width, "dropped": dropped,
             "data": frame.body[SPECTRUM_HEAD.size:],
         })
+
+    def _event(self, frame):
+        fields = EVENT_BODY.unpack(frame.body)
+        names = ("kind", "flags", "axis", "feature", "id", "value", "median", "mad",
+                 "threshold", "raw_first", "raw_end")
+        event = dict(zip(names, fields), index=frame.index, timestamp_us=frame.timestamp_us)
+        if event["kind"] not in (EVENT_START, EVENT_END) or event["axis"] > 2 or event["feature"] > 2:
+            raise CaptureError(f"Invalid EVENT frame {event}")
+        self.events.append(event)
 
     def _status(self, frame):
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
@@ -254,6 +284,8 @@ class Session:
                                for i in self.infos],
             "stats_windows": len(self.stats),
             "spectra": self.complete_spectra(),
+            "events": sum(e["kind"] == EVENT_START for e in self.events),
+            "event_raw_samples": sum(len(data) // 6 for _, data in self.event_raw),
         }
 
 
