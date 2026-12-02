@@ -13,8 +13,8 @@ from capture_xyz import CaptureError, record
 
 
 ANSI = re.compile(rb"\x1b\[[0-9;]*m")
-# The prompt as sent, including its colour codes.
-PROMPT = b"\x1b[36miis3dwb>\x1b[0m "
+# The prompt as sent. The shell sends plain text unless "color on" was given.
+PROMPT = b"iis3dwb> "
 
 
 def read_reply(connection):

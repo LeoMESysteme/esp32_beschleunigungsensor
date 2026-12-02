@@ -50,8 +50,10 @@ Windows gives the ports arbitrary numbers such as `COM10` and `COM12`. The numbe
 The shell is a small command prompt on the XIAO. It never changes your recording, so you can use it while data flows.
 
 ```powershell
-python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo
+python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo --filter direct
 ```
+
+The shell sends plain text, so every terminal shows it cleanly. `color on` turns on ANSI colours for the current connection. Your terminal must then process ANSI codes: in miniterm add `--filter direct`, otherwise it shows codes such as `␛[1m` as text. Backspace works for corrections. The shell ignores arrow keys.
 
 Settings for any other terminal program (PuTTY, Tera Term): **115200 baud, 8 data bits, no parity, 1 stop bit, no flow control**, local echo **on**, line ending **CR+LF**. In PuTTY choose *Connection type: Serial*.
 
@@ -70,11 +72,13 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
-| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters and output mode | `Sensor id 0x7B` in green is healthy |
+| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters and output mode | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
+| `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the DSP time per window | Needs a running capture. See [window statistics](#44-window-statistics-at-10-khz) |
 | `mode` | Shows the data port protocol: `raw` or `gsvmulti` | Default after every reset is `raw` |
 | `mode raw` | Full-rate binary capture (XYZ1) | Close the data port first |
 | `mode gsvmulti` | 10 Hz text for GSVmulti | Close the data port first |
+| `color on` / `color off` | ANSI colours for this connection | Off after every reconnect |
 | `stream on` / `stream off` | Starts or stops the GSVmulti text output | Only in `gsvmulti` mode, data port open |
 
 Replies start with `ok`, `busy` or `error`. Typical messages:
@@ -121,7 +125,7 @@ Every frame has the same envelope:
 | Offset | Size | Field | Meaning |
 | --- | --- | --- | --- |
 | 0 | 4 | Magic | The ASCII text `XYZ1` marks the frame start |
-| 4 | 1 | Type | 1 START, 2 DATA, 3 END, 4 ERROR |
+| 4 | 1 | Type | 1 START, 2 DATA, 3 END, 4 ERROR, 5 STATS |
 | 5 | 2 | Payload length | Bytes of the payload (`u16`) |
 | 7 | 8 | Sample index | Index of the first sample in this frame (`u64`) |
 | 15 | n | Payload | Depends on the type, see below |
@@ -135,6 +139,7 @@ Payloads:
 | **2 DATA** | 384 | 64 samples of 3 axes. Each sample is `X`, `Y`, `Z` as `i16` raw counts, so 6 bytes per sample |
 | **3 END** | 40 + text | First and last block read time (µs, `u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow. The header sample index is the final sample count. |
 | **4 ERROR** | text | ASCII message such as `sensor unavailable` |
+| **5 STATS** | 88 | One finished 1 s window at 10 kHz, about once per second between DATA frames. Output rate in Hz and samples per window (`u32`, 10000 each), DSP time for the window in µs and dropped windows so far (`u32` each), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis. The header sample index is the first 10 kHz sample of the window. |
 
 **Convert raw counts to acceleration.** At ±2 g every count is **0.061 mg**:
 
@@ -174,6 +179,26 @@ In `gsvmulti` mode each line has a fixed length of 35 characters:
 | line end | Carriage return and line feed (CRLF) |
 
 The range is −1998.848 to +1998.787 mg. The line is sent 10 times per second and shows a **snapshot** of the latest sample, not the full waveform. Setup of the GSVmulti program is in [GSVmulti](firmware/gsvmulti.md).
+
+### 4.4 Window statistics at 10 kHz
+
+While a capture runs, the firmware resamples the stream to exactly 10 kHz and computes statistics per 1 s window. This is stage 1 of the [smart sensor node concept](firmware/sensorknoten-konzept.md).
+
+- **Resampler:** polyphase FIR, interpolation 3 and decimation 8, so 26,666.67 Hz × 3 / 8 = 10,000 Hz relative to the sensor clock. It has 405 taps, 0.002 dB passband ripple up to 4.5 kHz and 80 dB attenuation from 5.5 kHz. 0 to 4.5 kHz stays alias-free. Before the first sample, the filter repeats that sample, so it starts without a step.
+- **Statistics:** use the same definitions as CAN Edge. RMS is the RMS of the AC part, kurtosis is the Pearson kurtosis `m4 / m2²` (3 for a normal distribution), and peak is `max(|x − mean|)`.
+- **Output:** in raw mode as STATS frames in the recording. In any mode via the shell command `stats`.
+- **Load:** on core 1 at 240 MHz, about 113 ms per window, which is 11 % of the core.
+
+**Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window from the raw samples in an `.xyz` file and compares it with the STATS frames. It needs numpy. Use the project `.venv`:
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install numpy pyserial
+.venv\Scripts\python scripts\capture_xyz.py record COM11 test.xyz --seconds 60
+.venv\Scripts\python scripts\window_stats.py check test.xyz
+```
+
+If the filter design changes, run `window_stats.py taps`. It regenerates [`main/resampler_taps.hpp`](../main/resampler_taps.hpp) and formats it with clang-format.
 
 ## 5. Reading the firmware logs
 

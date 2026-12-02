@@ -74,7 +74,7 @@ To tell them apart: open Device Manager → *Ports (COM & LPT)* → double-click
 ## 5. Open the shell and check the status
 
 ```powershell
-python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo
+python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo --filter direct
 ```
 
 You see a greeting and the prompt `iis3dwb>`. Type:
@@ -83,7 +83,7 @@ You see a greeting and the prompt `iis3dwb>`. Type:
 status
 ```
 
-**Expected result:** a block of lines with `Sensor   id 0x7B` (green), `State idle` or `recording`, and `Errors fifo 0, spi 0, tag 0, dropped 0`. Press **Ctrl+]** to leave miniterm. If the ID is not `0x7B`, see [Troubleshooting](glossar-fehlersuche.md#sensor-id-is-not-0x7b).
+**Expected result:** a block of lines with `Sensor   id 0x7B`, `State idle` or `recording`, and `Errors fifo 0, spi 0, tag 0, dropped 0`. Press **Ctrl+]** to leave miniterm. If the ID is not `0x7B`, see [Troubleshooting](glossar-fehlersuche.md#sensor-id-is-not-0x7b).
 
 Close miniterm before the next step or keep it open in another window: the shell and the data port are independent.
 

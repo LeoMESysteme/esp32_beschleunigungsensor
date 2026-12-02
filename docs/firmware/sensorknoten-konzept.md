@@ -221,7 +221,11 @@ All values are estimates. Measure them in stage 1 and stage 2 with `esp_cpu_get_
 | Internal RAM | FFT buffers, filter delay lines, statistics |
 | PSRAM | Pre-trigger ring 0.6 MB, send buffer up to 3.6 MB, baseline 0.1 MB |
 
+Measured in stage 1: the resampler and statistics take 113 ms per 1 s window, which is 11 % of core 1 at 240 MHz. The estimate predicted fewer cycles. The plain C++ dot product leaves room for optimisation, for example with ESP-DSP's `dsps_dotprod_f32`.
+
 The XIAO ESP32S3 has 8 MB PSRAM. `sdkconfig.defaults` does not enable it yet (`CONFIG_SPIRAM`).
+- **Moved to stage 3:** with PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). Then `std::atomic<uint32_t>` is no longer lock-free at compile time, and the `static_assert` in `xyz_capture.cpp` fails.
+- **To do before enabling it:** check the SPSC queues against that setting.
 
 ## 10. Gateway side (CAN Edge)
 
@@ -239,9 +243,9 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 | Stage | Content | Done when |
 | --- | --- | --- |
-| 1 | Enable PSRAM. Add the resampler and window statistics. Send the results over the USB shell port. | Python computes the same values from an `.xyz` recording, within tolerance. A sine from the simulator appears at the correct frequency. CPU load is measured. |
+| 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-window-statistics-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
 | 2 | Welch spectrum and the new frame format over USB. Python parser and verifier. | Spectrum matches `numpy` within tolerance. CRC, `sequence` and `sample_index` have no gaps over 1 h. |
-| 3 | Baseline, trigger and pre-trigger ring. Event frames. | A tap on the sensor produces exactly one event with pre-trigger. No event over 24 h at rest. |
+| 3 | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | A tap on the sensor produces exactly one event with pre-trigger. No event over 24 h at rest. |
 | 4 | Wi-Fi, TCP server, send buffer, replay (A or B) | Pulling the Wi-Fi for 30 s causes no gap at the gateway. |
 | 5 | CAN Edge input (in the CAN Edge repository) | Data in Influx in the same shape as MCC 172 data |
 | 6 | Envelope spectrum, optional raw compression and web configuration | As needed |

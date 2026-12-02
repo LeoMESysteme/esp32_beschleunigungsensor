@@ -13,7 +13,9 @@ CRC = struct.Struct("<I")
 START = struct.Struct("<BIb")
 END = struct.Struct("<QQ6I")
 SAMPLES_PER_BLOCK = 64
-PAYLOAD_SIZES = {1: START.size, 2: 6 * SAMPLES_PER_BLOCK, 3: END.size}
+# STATS: rate, window size, busy time and dropped windows (u32), then 3 axes x 6 float32.
+STATS_SIZE = 4 * 4 + 3 * 6 * 4
+PAYLOAD_SIZES = {1: START.size, 2: 6 * SAMPLES_PER_BLOCK, 3: END.size, 5: STATS_SIZE}
 
 
 class CaptureError(Exception):
@@ -21,8 +23,10 @@ class CaptureError(Exception):
 
 
 class Session:
-    def __init__(self):
+    def __init__(self, keep_samples=False):
         self.pending = bytearray()
+        self.raw = bytearray() if keep_samples else None
+        self.stats = []
         self.samples = 0
         self.metadata = None
         self.trailer = None
@@ -64,6 +68,10 @@ class Session:
             if index != self.samples:
                 raise CaptureError(f"Sample index {index}, expected {self.samples}")
             self.samples += SAMPLES_PER_BLOCK
+            if self.raw is not None:
+                self.raw.extend(payload)
+        elif kind == 5:
+            self.stats.append((index, bytes(payload)))
         else:
             if index != self.samples:
                 raise CaptureError(f"END sample count {index}, file contains {self.samples}")
@@ -103,6 +111,7 @@ class Session:
             "measured_hz": measured,
             "ring_high_water_blocks": high_water,
             "watermark_interrupts": interrupts,
+            "stats_windows": len(self.stats),
         }
 
 

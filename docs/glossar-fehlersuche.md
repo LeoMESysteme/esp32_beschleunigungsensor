@@ -22,6 +22,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
+| Shell shows codes such as `␛[1m` or `←[36m` | Colours are on (`color on`) and the terminal does not process ANSI | Run `color off`, or start miniterm with `--filter direct`. See [open the shell](usb-schnittstellen.md#3-open-the-shell) |
 | Only one COM port appears | Old firmware or old `sdkconfig` | Reflash and [reset the configuration](config.md#the-local-sdkconfig-trap) |
 | Terminal shows unreadable characters | You opened the **data** port | Use the **shell** port (`MI_02`). See [recognise the ports](usb-schnittstellen.md#2-recognise-the-ports) |
 | Shell is silent | Wrong port, or no greeting because the port was already open | Close and reopen the terminal. Check the port role |

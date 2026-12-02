@@ -73,6 +73,17 @@ class CaptureTest(unittest.TestCase):
         with self.assertRaisesRegex(capture_xyz.CaptureError, "duration"):
             capture_xyz.verify(io.BytesIO(prefix + end()), min_seconds=3600)
 
+    def test_stats_frames_are_kept_with_the_samples(self):
+        stats = struct.pack("<4I", 10000, 10000, 1234, 0) + struct.pack("<18f", *range(18))
+        recording = start() + frame(2, 0, DATA) + frame(5, 0, stats) + frame(2, 64, DATA) + end()
+        session = capture_xyz.Session(keep_samples=True)
+        session.feed(recording)
+        self.assertEqual(session.report()["stats_windows"], 1)
+        self.assertEqual(session.stats, [(0, stats)])
+        self.assertEqual(bytes(session.raw), DATA * 2)
+        with self.assertRaisesRegex(capture_xyz.CaptureError, "header"):
+            capture_xyz.verify(io.BytesIO(start() + frame(5, 0, stats[:-4])))
+
     def test_rejects_bytes_after_the_end(self):
         recording = start() + frame(2, 0, DATA) + frame(2, 64, DATA) + end() + b"log"
         with self.assertRaisesRegex(capture_xyz.CaptureError, "after END"):

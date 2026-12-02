@@ -2,6 +2,7 @@
 
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstring>
 #include <string_view>
 
@@ -10,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "processing.hpp"
 #include "tinyusb.h"
 #include "tinyusb_cdc_acm.h"
 #include "tinyusb_default_config.h"
@@ -20,7 +22,7 @@ namespace usb_data {
 namespace {
 
 constexpr uint8_t DATA_PORT = TINYUSB_CDC_ACM_0;
-enum class Frame : uint8_t { start = 1, data = 2, end = 3, error = 4 };
+enum class Frame : uint8_t { start = 1, data = 2, end = 3, error = 4, stats = 5 };
 enum class Mode { raw, gsvmulti };
 std::atomic<Mode> mode{Mode::raw};
 // One shell task submits one command at a time. Only the data task changes capture and mode.
@@ -60,6 +62,22 @@ public:
         append(result.watermark_interrupts);
         std::memcpy(buffer_.data() + size_, diagnostic.data(), diagnostic.size());
         size_ += diagnostic.size();
+        finalize();
+    }
+
+    void stats(const processing::WindowStats &window)
+    {
+        header(Frame::stats, 16 + 4 * 6 * window.axis.size(), window.first_index);
+        append(processing::output_rate_hz);
+        append(processing::window_samples);
+        append(window.busy_us);
+        append(window.dropped);
+        for (const auto &axis : window.axis) {
+            for (const float value :
+                 {axis.mean, axis.min, axis.max, axis.rms, axis.peak, axis.kurtosis}) {
+                append(std::bit_cast<uint32_t>(value));
+            }
+        }
         finalize();
     }
 
@@ -173,6 +191,9 @@ public:
             if (!header_sent_ && state != capture::State::starting) {
                 output_.start();
                 header_sent_ = true;
+            } else if (const processing::WindowStats *window = processing::front()) {
+                output_.stats(*window);
+                processing::pop();
             } else if (const capture::Block *block = capture::front()) {
                 output_.data(*block, next_index_);
                 next_index_ += capture::samples_per_block;
@@ -196,6 +217,10 @@ private:
     bool begin()
     {
         auto_started_ = true;
+        // Windows left from an earlier session, for example a GSVmulti stream, are stale.
+        while (processing::front() != nullptr) {
+            processing::pop();
+        }
         if (!capture::start()) {
             return false;
         }

@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "iis3dwb.hpp"
+#include "processing.hpp"
 
 namespace capture {
 namespace {
@@ -148,6 +149,7 @@ void acquire()
         run_result.last_block_us = last_progress_us;
         run_result.samples += samples_per_block;
         run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
+        processing::feed(ring[write % ring_blocks]);
         publish(&ring[write % ring_blocks]);
         write_block.store(write + 1, std::memory_order_release);
     }
@@ -178,6 +180,7 @@ void run(void *)
             continue;
         }
         run_result = {};
+        processing::reset();
         publish(nullptr);
         const auto initial_interrupts = interrupts.load(std::memory_order_relaxed);
         if (iis3dwb::set_fifo(true) == ESP_OK) {

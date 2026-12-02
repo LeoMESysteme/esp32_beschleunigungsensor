@@ -429,6 +429,7 @@ class Parser {
     if (type === 1) return size === 6;
     if (type === 3) return size >= 40 && size <= 103;
     if (type === 4) return size > 0 && size <= 64;
+    if (type === 5) return size === 88;  // STATS: 1 s window at 10 kHz, kept in recordings
     return false;
   }
   feed(chunk) {

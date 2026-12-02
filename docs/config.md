@@ -36,6 +36,7 @@ flowchart TD
 | `CONFIG_FREERTOS_HZ=1000` | 1 ms task timing. The capture task depends on it. |
 | `CONFIG_TINYUSB_CDC_ENABLED=y` and `CONFIG_TINYUSB_CDC_COUNT=2` | Two virtual COM ports: data and shell |
 | `CONFIG_TINYUSB_CDC_TX_BUFSIZE` / `RX_BUFSIZE` / `EP_BUFSIZE` = 4096 | USB buffers. Smaller values risk dropped blocks at full rate. |
+| `CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y` | 240 MHz instead of 160 MHz, which leaves headroom for the 10 kHz signal processing |
 
 ## The local `sdkconfig` trap
 

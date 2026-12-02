@@ -5,9 +5,11 @@
 #include <cstdio>
 #include <string_view>
 
+#include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "processing.hpp"
 #include "tinyusb_cdc_acm.h"
 #include "tusb.h"
 #include "usb_data.hpp"
@@ -79,10 +81,22 @@ public:
         if (!tud_cdc_n_connected(PORT)) {
             offset_ = reply_size_ = line_size_ = 0;
             connected_ = false;
+            connected_at_ = 0;
+            escape_ = Escape::none;
+            colour_ = false;
             tud_cdc_n_write_clear(PORT);
             return false;
         }
         if (!connected_) {
+            // Windows terminals and pyserial raise DTR before they purge the receive buffer.
+            // A greeting sent in that gap is lost, so wait until the port has settled.
+            const TickType_t now = xTaskGetTickCount();
+            if (connected_at_ == 0) {
+                connected_at_ = now == 0 ? 1 : now;
+            }
+            if (now - connected_at_ < GREETING_DELAY) {
+                return false;
+            }
             connected_ = true;
             reply("\r\n" BOLD "IIS3DWB vibration logger" RESET DIM
                   " - XIAO ESP32S3, data on the other USB port" RESET
@@ -112,8 +126,26 @@ private:
         size_t size = length > 0 && static_cast<size_t>(length) < reply_.size() ? length : 0;
         const int prompt = std::snprintf(reply_.data() + size, reply_.size() - size, "%s", PROMPT);
         size += prompt > 0 && static_cast<size_t>(prompt) < reply_.size() - size ? prompt : 0;
-        reply_size_ = size;
+        reply_size_ = colour_ ? size : strip_colours(size);
         offset_ = 0;
+    }
+
+    // Removes SGR sequences (ESC [ ... m). Plain text is the default, because terminals such
+    // as miniterm without --filter direct print the codes instead of colours.
+    size_t strip_colours(size_t size)
+    {
+        size_t out = 0;
+        for (size_t in = 0; in < size; ++in) {
+            if (reply_[in] == '\x1b' && in + 1 < size && reply_[in + 1] == '[') {
+                in += 2;
+                while (in < size && reply_[in] != 'm') {
+                    ++in;
+                }
+                continue;
+            }
+            reply_[out++] = reply_[in];
+        }
+        return out;
     }
 
     void result(const char *text)
@@ -135,14 +167,47 @@ private:
               DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                //
               DIM "  Buffer " RESET "  %" PRIu32 "/%u blocks, peak %" PRIu32 "\r\n"    //
               DIM "  Errors " RESET "  %sfifo %" PRIu32 ", spi %" PRIu32 ", tag %" PRIu32
-                  ", dropped %" PRIu32 RESET "\r\n"  //
-              DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n",
+                  ", dropped %" PRIu32 RESET "\r\n"                                       //
+              DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"  //
+              DIM "  Memory " RESET "  %u KB free, largest block %u KB\r\n",
               sensor_ok ? GREEN : RED, stats.sensor_id, state_colour(state), state_name(state),
               capture::nominal_rate_hz, estimate, stats.samples, capture::queued_blocks(),
               static_cast<unsigned>(capture::ring_blocks), stats.ring_high_water_blocks,
               errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,
               stats.dropped_blocks, usb_data::mode_name(), gsvmulti::active() ? "on" : "off",
-              gsvmulti::missed_ticks());
+              gsvmulti::missed_ticks(),
+              static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT) / 1024),
+              static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) / 1024));
+    }
+
+    void window_stats()
+    {
+        processing::WindowStats window{};
+        if (!processing::latest(window)) {
+            result("error no complete window yet, start a capture");
+            return;
+        }
+        const double seconds = static_cast<double>(window.first_index) / processing::output_rate_hz;
+        const double load = window.busy_us * 100.0 * processing::output_rate_hz /
+                            (1e6 * processing::window_samples);
+        int length = std::snprintf(
+            text_.data(), text_.size(),
+            DIM "  Window " RESET "  from %.0f s at %" PRIu32 " Hz, %" PRIu32 " samples, %" PRIu32
+                " dropped\r\n" DIM "  DSP    " RESET
+                "  %.1f ms per window, %.1f %% of core 1\r\n" BOLD
+                "  Axis        mean m/s2    rms m/s2   peak m/s2   kurtosis" RESET "\r\n",
+            seconds, processing::output_rate_hz, processing::window_samples, window.dropped,
+            window.busy_us / 1e3, load);
+        for (size_t axis = 0; axis < window.axis.size(); ++axis) {
+            if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
+                break;
+            }
+            const auto &a = window.axis[axis];
+            length += std::snprintf(text_.data() + length, text_.size() - length,
+                                    "  %c     %+12.5f %11.5f %11.5f %10.3f\r\n", "xyz"[axis],
+                                    a.mean, a.rms, a.peak, a.kurtosis);
+        }
+        reply("%s", text_.data());
     }
 
     void command(std::string_view input)
@@ -150,17 +215,24 @@ private:
         if (input.empty()) {
             reply("");
         } else if (input == "help") {
-            reply(BOLD "  Command          Action" RESET
-                       "\r\n"                                                                   //
-                       "  status           Sensor, capture state, rate, buffer and errors\r\n"  //
-                       "  sample           Latest X, Y and Z in mg\r\n"                         //
-                       "  mode             Show the data port protocol\r\n"                     //
-                       "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
-                       "\r\n"  //
-                       "  mode gsvmulti    10 Hz text for GSVmulti " DIM "(data port closed)" RESET
-                       "\r\n"  //
-                       "  stream on|off    Start or stop GSVmulti output " DIM
-                       "(data port open)" RESET "\r\n");
+            reply(BOLD
+                  "  Command          Action" RESET
+                  "\r\n"                                                                   //
+                  "  status           Sensor, capture state, rate, buffer and errors\r\n"  //
+                  "  sample           Latest X, Y and Z in mg\r\n"                         //
+                  "  stats            Last 1 s window at 10 kHz and DSP load\r\n"          //
+                  "  mode             Show the data port protocol\r\n"                     //
+                  "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
+                  "\r\n"  //
+                  "  mode gsvmulti    10 Hz text for GSVmulti " DIM "(data port closed)" RESET
+                  "\r\n"  //
+                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
+                  "\r\n"
+                  "  color on|off     ANSI colours for this connection " DIM "(default off)" RESET
+                  "\r\n");
+        } else if (input == "color on" || input == "color off") {
+            colour_ = input == "color on";
+            result(colour_ ? "ok color on" : "ok color off");
         } else if (input == "mode") {
             reply("mode " BOLD "%s" RESET "\r\n", usb_data::mode_name());
         } else if (input == "mode raw") {
@@ -173,6 +245,8 @@ private:
             result(usb_data::control(usb_data::Command::stream_off));
         } else if (input == "status") {
             status();
+        } else if (input == "stats") {
+            window_stats();
         } else if (input == "sample") {
             const auto stats = capture::snapshot();
             if (stats.has_sample) {
@@ -199,16 +273,26 @@ private:
             if (crlf) {
                 continue;
             }
+            if (skip_escape(byte)) {
+                continue;
+            }
             if (byte == '\n' || byte == '\r') {
                 if (line_size_ > line_.size()) {
                     result("error command too long");
                 } else {
-                    command(std::string_view(line_.data(), line_size_));
+                    command(trim(std::string_view(line_.data(), line_size_)));
                 }
                 line_size_ = 0;
                 if (reply_size_ != offset_) {
                     return;
                 }
+            } else if (byte == '\b' || byte == 0x7F) {
+                // Backspace and DEL edit the line, as in a terminal with local echo.
+                if (line_size_ != 0 && line_size_ <= line_.size()) {
+                    --line_size_;
+                }
+            } else if (byte < 0x20 && byte != '\t') {
+                continue;
             } else if (line_size_ < line_.size()) {
                 line_[line_size_++] = static_cast<char>(byte);
             } else {
@@ -217,13 +301,54 @@ private:
         }
     }
 
+    // Drops terminal escape sequences such as arrow keys: ESC, then ESC [ or ESC O
+    // followed by parameter bytes up to a final byte from @ to ~.
+    bool skip_escape(uint8_t byte)
+    {
+        switch (escape_) {
+            case Escape::none:
+                if (byte != 0x1B) {
+                    return false;
+                }
+                escape_ = Escape::start;
+                return true;
+            case Escape::start:
+                escape_ = byte == '[' || byte == 'O' ? Escape::sequence : Escape::none;
+                return true;
+            case Escape::sequence:
+                if (byte >= 0x40 && byte <= 0x7E) {
+                    escape_ = Escape::none;
+                }
+                return true;
+        }
+        return false;
+    }
+
+    static std::string_view trim(std::string_view text)
+    {
+        while (!text.empty() && (text.front() == ' ' || text.front() == '\t')) {
+            text.remove_prefix(1);
+        }
+        while (!text.empty() && (text.back() == ' ' || text.back() == '\t')) {
+            text.remove_suffix(1);
+        }
+        return text;
+    }
+
+    enum class Escape : uint8_t { none, start, sequence };
+
     std::array<char, 48> line_{};
     std::array<char, 1024> reply_{};
+    Escape escape_ = Escape::none;
+    std::array<char, 512> text_{};
+    static constexpr TickType_t GREETING_DELAY = pdMS_TO_TICKS(50);
+    TickType_t connected_at_ = 0;
     size_t line_size_ = 0;
     size_t reply_size_ = 0;
     size_t offset_ = 0;
     uint8_t previous_ = 0;
     bool connected_ = false;
+    bool colour_ = false;
 };
 
 Shell shell;
