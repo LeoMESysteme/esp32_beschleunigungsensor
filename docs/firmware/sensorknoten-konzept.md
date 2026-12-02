@@ -219,6 +219,8 @@ Differences in stage 2:
 
 ## 9. Resource estimate
 
+Charts and explanations of the measured values: [Resources and optimisation](ressourcen-und-optimierung.md).
+
 All values are estimates. Measure them in stage 1 and stage 2 with `esp_cpu_get_cycle_count()` and heap statistics.
 
 | Item | Estimate |
@@ -296,6 +298,8 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 | 6 | Envelope spectrum, optional raw compression and web configuration | As needed |
 
 ## 12. Open points
+
+The projected gains and a suggested order of the optimisations are shown in [Resources and optimisation](ressourcen-und-optimierung.md#5-open-optimisations).
 
 - **To do: interrupt/DMA SPI for the FIFO burst.** Replace the polling burst in `iis3dwb::read_burst` with a queued transaction (`spi_device_queue_trans` and `spi_device_get_trans_result`). This frees about 31 % of core 1 (see [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02)).
   - Double-buffer the burst, so the DSP for block n runs while block n+1 is transferred.

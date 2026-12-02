@@ -18,6 +18,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - Stage 1 of the sensor node: polyphase resampler from 26.667 kHz to exactly 10 kHz (405 taps, 80 dB) and per-axis statistics per 1 s window (mean, min, max, RMS, peak, kurtosis). Results go to STATS frames and the shell command `stats`. `scripts/window_stats.py` holds the filter design and a reference check for recordings.
 - The shell command `status` shows free heap memory.
 - Stage 2 of the sensor node: Welch amplitude spectrum per axis with esp-dsp (4096 points, 50 % overlap, periodic Hann, 2.44 Hz bins), averaged over an interval set with the new shell command `spectrum <s>` (default 1 s, 0 = off). `spectrum` shows the strongest frequency per axis. `window_stats.py check` compares every spectrum with a numpy reference.
+- [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) page with measured core 1 load, latency, static RAM and free heap, the Wi-Fi memory demand and the projected gains of the open optimisations. `scripts/generate_performance_charts.py` generates its five charts.
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.

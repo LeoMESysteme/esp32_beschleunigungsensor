@@ -33,6 +33,7 @@ flowchart LR
 | Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
 | Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
 | Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
+| Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
 | Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
 
 ## Quick start in short
