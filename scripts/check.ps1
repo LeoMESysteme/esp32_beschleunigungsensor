@@ -69,6 +69,18 @@ function Sync-Worktree([string]$Repo, [string]$Sha) {
         if ($LASTEXITCODE -ne 0) { Stop-Check "Checkout of $Sha in $worktree failed." }
         # Keep build output and sdkconfig so the build stays incremental.
         git -C $worktree clean -q -fdx -e /build/ -e /sdkconfig -e /managed_components/ | Out-Null
+        # Checkout skips files whose content is unchanged, so after a .gitattributes change a
+        # file can keep its old line endings. Check out only those files again, so the
+        # build stays incremental.
+        $stale = @(git -C $worktree ls-files --eol | ForEach-Object {
+            if ($_ -match '^i/\S*\s+w/(lf|crlf|mixed)\s+attr/[^\t]*\beol=(lf|crlf)\b[^\t]*\t(.+)$' -and
+                $Matches[1] -ne $Matches[2]) { $Matches[3] }
+        })
+        if ($stale.Count -gt 0) {
+            foreach ($path in $stale) { Remove-Item -Force -LiteralPath (Join-Path $worktree $path) }
+            git -C $worktree checkout -q -- @stale | Out-Null
+            if ($LASTEXITCODE -ne 0) { Stop-Check "Could not refresh line endings in $worktree." }
+        }
     } else {
         git -C $Repo worktree prune | Out-Null
         if (Test-Path $worktree) { Remove-Item -Recurse -Force $worktree }
