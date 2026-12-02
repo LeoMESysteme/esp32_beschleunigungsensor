@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tools/xyz-live.html"
+        ],
+        "createdAt": "2026-12-02T14:45:40.317Z",
+        "reason": "Claude decided: .left column's border-right is the drawing-sheet field rule; 3D canvas and title-block cells fill the field edge to edge by design, and their text carries its own 10-12px padding"
+      }
+    ]
+  }
+}

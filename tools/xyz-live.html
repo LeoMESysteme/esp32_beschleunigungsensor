@@ -1,0 +1,2043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIS3DWB Live</title>
+<style>
+:root {
+  color-scheme: light;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --desk: #e4e6e1;
+  --sheet: #ffffff;
+  --ink: #15191e;
+  --ink-2: #48505a;
+  --ink-3: #646c76;
+  --rule-soft: #dadcd6;
+  --hover: #f0f1ed;
+  --x: #f47230;
+  --y: #00b894;
+  --z: #257de0;
+  --good: #1f7a3a;
+  --warn: #9a5b00;
+  --bad: #c92a2a;
+  --focus: #257de0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--desk);
+  color: var(--ink);
+  font: 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(37, 125, 224, 0.2); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #b9bdb6; border: 3px solid var(--desk); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.sheet {
+  height: calc(100vh - 24px);
+  min-height: 640px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgba(21, 25, 30, 0.06), 0 8px 24px rgba(21, 25, 30, 0.07);
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.ident h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.ident p { margin: 1px 0 0; font-size: 12px; color: var(--ink-2); }
+.status {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0; flex: 1 1 260px;
+  font-size: 13px; color: var(--ink-2);
+}
+.status .lamp { width: 9px; height: 9px; border-radius: 50%; background: #a5aaa2; flex: none; }
+.status[data-kind="ok"] .lamp { background: var(--good); }
+.status[data-kind="live"] .lamp { background: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.status[data-kind="warn"] .lamp { background: var(--warn); }
+.status[data-kind="bad"] .lamp { background: var(--bad); }
+.status[data-kind="bad"] { color: var(--bad); }
+.status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge {
+  display: none;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 2px 7px; border: 1px solid var(--warn); color: var(--warn); border-radius: 3px;
+  white-space: nowrap;
+}
+.badge.on { display: inline-block; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .sep { width: 1px; height: 22px; background: var(--rule-soft); margin: 0 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px;
+  font: 500 13px/1 var(--font);
+  color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--ink); border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn:hover { background: var(--hover); }
+.btn:active { background: #e4e6e1; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2c333b; }
+.btn.primary:active { background: #000; }
+.btn.quiet { border-color: var(--rule-soft); }
+.btn.quiet:hover { border-color: var(--ink-3); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
+.btn.primary:disabled { background: var(--ink); }
+.btn.rec[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); background: #fff5f5; }
+.btn.rec .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.btn.rec[aria-pressed="true"] .dot { background: var(--bad); border-color: var(--bad); }
+.btn.rec.armed-live .dot { animation: blink 1.2s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* Layout */
+main { display: grid; grid-template-columns: minmax(360px, min(32vw, 500px)) 1fr; min-height: 0; }
+.left { display: grid; grid-template-rows: 1fr auto; min-height: 0; border-right: 1.5px solid var(--ink); }
+.right { display: grid; grid-template-rows: 1.15fr 1fr 1.2fr; min-height: 0; }
+.panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
+.panel + .panel { border-top: 1px solid var(--ink); }
+.phead {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
+  min-height: 38px; padding: 6px 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.phead h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.phead .unit { font-size: 12px; color: var(--ink-3); }
+.phead .grow { flex: 1; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
+
+.seg { display: inline-flex; }
+.seg button {
+  height: 24px; padding: 0 9px;
+  font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 1px solid var(--rule-soft); margin-left: -1px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.seg button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button:hover { background: var(--hover); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
+.seg button:focus-visible { position: relative; z-index: 1; }
+
+.plot { position: relative; min-height: 0; overflow: hidden; }
+.plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plot .empty {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 4px;
+  text-align: center; pointer-events: none; padding: 16px;
+  font-size: 13px; color: var(--ink-2);
+}
+.plot .empty strong { font-size: 14px; color: var(--ink); font-weight: 600; }
+.plot .empty[hidden] { display: none; }
+.tip {
+  position: absolute; z-index: 3; pointer-events: none;
+  min-width: 140px; padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.96); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 12px; line-height: 1.5; color: var(--ink);
+  display: none;
+}
+.tip b { font-weight: 600; }
+.tip .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.tip .r span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+
+/* Orientation */
+.left { grid-template-rows: minmax(0, 1fr) auto; }
+.orient { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.gl { position: relative; min-height: 240px; cursor: grab; touch-action: none; }
+.gl:active { cursor: grabbing; }
+.gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.readout {
+  position: absolute; top: 0; left: 0; z-index: 1; margin: 0;
+  display: flex; gap: 0; pointer-events: none;
+  background: rgba(255, 255, 255, 0.88);
+  border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
+  border-bottom-right-radius: 3px;
+}
+.readout div { padding: 5px 12px 6px; min-width: 76px; }
+.readout div + div { border-left: 1px solid var(--rule-soft); }
+.readout dt, .cell dt { font-size: 12px; color: var(--ink-3); margin: 0; }
+.readout dd { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* Title block */
+.titleblock { border-top: 1.5px solid var(--ink); }
+table.axes { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.axes th {
+  font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: right;
+  padding: 6px 10px 4px; border-bottom: 1px solid var(--ink);
+}
+table.axes th:first-child, table.axes td:first-child { text-align: left; }
+table.axes td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
+table.axes tbody tr:last-child td { border-bottom: 0; }
+table.axes td:first-child, table.axes th:first-child { border-right: 1px solid var(--ink); }
+table.axes td + td, table.axes th + th { border-left: 1px solid var(--rule-soft); }
+table.axes td:first-child { font-weight: 650; }
+table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--ink); }
+.cell.wide { border-top: 1px solid var(--ink); }
+.foot { border-top: 1px solid var(--ink); }
+.cell { padding: 5px 10px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+.cell:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule-soft); }
+.cell dd { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell dd.bad { color: var(--bad); }
+.cell dd.ok { color: var(--good); }
+.cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
+.cell.wide dd { font-weight: 500; white-space: normal; }
+.cells .cell:nth-last-child(-n+4) { border-bottom: 0; }
+.foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: 12px; color: var(--ink-3); }
+
+@media (max-width: 1040px), (max-height: 660px) {
+  .sheet { height: auto; min-height: 0; }
+  main { grid-template-columns: 1fr; }
+  .left { border-right: 0; border-bottom: 1.5px solid var(--ink); grid-template-rows: auto auto; }
+  .gl { height: 340px; }
+  .right { grid-template-rows: 320px 240px 340px; }
+}
+@media (max-width: 560px) {
+  body { padding: 0; }
+  .sheet { border-left: 0; border-right: 0; }
+  .cells { grid-template-columns: repeat(2, 1fr); }
+  .phead .unit { display: none; }
+  .cell:not(:nth-child(3n+1)) { border-left: 0; }
+  .cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); }
+  table.axes th, table.axes td { padding-left: 6px; padding-right: 6px; }
+  .right { grid-template-rows: 300px 220px 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.rec.armed-live .dot { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="ident">
+      <h1>IIS3DWB live</h1>
+      <p>STEVAL-MKI208V1 on XIAO ESP32S3 · XYZ1 stream over USB CDC</p>
+    </div>
+    <div class="status" id="status" data-kind="idle" role="status" aria-live="polite">
+      <span class="lamp" aria-hidden="true"></span><span id="statusText">Not connected</span>
+    </div>
+    <span class="badge" id="simBadge">Simulated data</span>
+    <div class="controls">
+      <button class="btn quiet" id="btnSim" type="button" title="Generate a synthetic XYZ1 stream in the page">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>
+        Simulate
+      </button>
+      <button class="btn primary" id="btnConnect" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3"/></svg>
+        <span>Connect</span>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="btn" id="btnStart" type="button" disabled>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg>
+        <span>Start</span>
+      </button>
+      <button class="btn rec" id="btnRec" type="button" aria-pressed="false" disabled title="Save the next session as an .xyz file: the validated XYZ1 frames from START to END, the format capture_xyz.py reads">
+        <span class="dot" aria-hidden="true"></span><span id="recLabel">Record</span>
+      </button>
+      <button class="btn quiet" id="btnFreeze" type="button" aria-pressed="false" disabled title="Hold the display (Space). Acquisition and recording continue.">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx=".6"/><rect x="9.5" y="2.5" width="3" height="11" rx=".6"/></svg>
+        <span>Hold</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="left">
+      <section class="panel orient" aria-labelledby="h-orient">
+        <div class="phead">
+          <h2 id="h-orient">Orientation</h2><span class="unit">tilt from gravity</span>
+          <span class="grow"></span>
+          <button class="btn quiet" id="btnLevel" type="button" style="height:24px;font-size:12px;padding:0 9px" title="Treat the current pose as level">Set level</button>
+          <button class="btn quiet" id="btnView" type="button" style="height:24px;font-size:12px;padding:0 9px" title="Reset camera (double-click the view)">Reset view</button>
+        </div>
+        <div class="gl" id="glWrap" aria-label="3D view of the sensor board. Drag to orbit." role="img">
+          <canvas id="gl"></canvas>
+          <canvas id="glLabels"></canvas>
+          <dl class="readout">
+            <div><dt>Roll</dt><dd id="roll">—</dd></div>
+            <div><dt>Pitch</dt><dd id="pitch">—</dd></div>
+            <div><dt>|a| static</dt><dd id="amag">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="titleblock" aria-label="Measurements">
+        <table class="axes">
+          <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">RMS ac</th><th scope="col">Peak ac</th><th scope="col">Crest</th><th scope="col">Top peak</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw x"></span>X</td><td id="mX">—</td><td id="rX">—</td><td id="pX">—</td><td id="cX">—</td><td id="fX">—</td></tr>
+            <tr><td><span class="sw y"></span>Y</td><td id="mY">—</td><td id="rY">—</td><td id="pY">—</td><td id="cY">—</td><td id="fY">—</td></tr>
+            <tr><td><span class="sw z"></span>Z</td><td id="mZ">—</td><td id="rZ">—</td><td id="pZ">—</td><td id="cZ">—</td><td id="fZ">—</td></tr>
+          </tbody>
+        </table>
+        <dl class="cells">
+          <div class="cell"><dt>Sensor rate</dt><dd id="kRate">—</dd></div>
+          <div class="cell"><dt>Received rate</dt><dd id="kRecv">—</dd></div>
+          <div class="cell"><dt>Range</dt><dd id="kRange">—</dd></div>
+          <div class="cell"><dt>Samples</dt><dd id="kSamples">—</dd></div>
+          <div class="cell"><dt>Throughput</dt><dd id="kBytes">—</dd></div>
+          <div class="cell"><dt>Session</dt><dd id="kTime">—</dd></div>
+          <div class="cell"><dt>CRC errors</dt><dd id="kCrc">—</dd></div>
+          <div class="cell"><dt>Index gaps</dt><dd id="kGaps">—</dd></div>
+          <div class="cell"><dt>Recording</dt><dd id="kRec">Off</dd></div>
+          <div class="cell wide"><dt>Device report</dt><dd id="kReport">Sent by the ESP32 when a session stops</dd></div>
+        </dl>
+        <div class="foot"><span id="perf">Render — · Parse —</span><span id="scaleNote">Range and sensitivity follow the device header</span></div>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="panel" aria-labelledby="h-spec">
+        <div class="phead">
+          <h2 id="h-spec">Spectrum</h2><span class="unit">peak amplitude, Hann, 8192 points</span>
+          <div class="legend" aria-label="Legend"><span><i class="sw x"></i>X</span><span><i class="sw y"></i>Y</span><span><i class="sw z"></i>Z</span></div>
+          <span class="grow"></span>
+          <div class="seg" role="group" aria-label="Frequency scale"><button type="button" data-fscale="lin" aria-pressed="false">Lin f</button><button type="button" data-fscale="log" aria-pressed="true">Log f</button></div>
+          <div class="seg" role="group" aria-label="Amplitude scale"><button type="button" data-ascale="log" aria-pressed="true">Log</button><button type="button" data-ascale="lin" aria-pressed="false">Lin</button></div>
+          <div class="seg" role="group" aria-label="Averaging"><button type="button" id="btnAvg" aria-pressed="true">Average</button></div>
+        </div>
+        <div class="plot" id="specWrap">
+          <canvas id="spec"></canvas>
+          <div class="empty" id="specEmpty"><strong>No data yet</strong><span id="emptyHint">Connect the XIAO data port and press Start, or try Simulate.</span></div>
+          <div class="tip" id="specTip"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-wf">
+        <div class="phead">
+          <h2 id="h-wf">Waterfall</h2><span class="unit">newest row on top, 20 s history</span>
+          <span class="grow"></span>
+          <div class="seg" role="group" aria-label="Waterfall source"><button type="button" data-wf="sum" aria-pressed="true">|XYZ|</button><button type="button" data-wf="0" aria-pressed="false">X</button><button type="button" data-wf="1" aria-pressed="false">Y</button><button type="button" data-wf="2" aria-pressed="false">Z</button></div>
+        </div>
+        <div class="plot" id="wfWrap">
+          <canvas id="wf"></canvas>
+          <div class="tip" id="wfTip"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-time">
+        <div class="phead">
+          <h2 id="h-time">Signal</h2><span class="unit">min/max per pixel, newest at right</span>
+          <span class="grow"></span>
+          <div class="seg" role="group" aria-label="Coupling"><button type="button" data-coupling="ac" aria-pressed="true">AC</button><button type="button" data-coupling="dc" aria-pressed="false">DC</button></div>
+          <div class="seg" role="group" aria-label="Time window"><button type="button" data-win="20" aria-pressed="false">20 ms</button><button type="button" data-win="200" aria-pressed="true">200 ms</button><button type="button" data-win="2000" aria-pressed="false">2 s</button></div>
+        </div>
+        <div class="plot" id="timeWrap">
+          <canvas id="time"></canvas>
+          <div class="tip" id="timeTip"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Constants and shared state                                          */
+/* ------------------------------------------------------------------ */
+const NOMINAL_HZ = 26667;
+const SAMPLES_PER_BLOCK = 64;
+const RING = 1 << 17;              // 131072 samples, about 4.9 s per axis
+const MASK = RING - 1;
+const FFT_N = 8192;
+const FFT_HOP = 2048;
+const BINS = FFT_N / 2;
+const WF_COLS = 4096;              // full FFT resolution per waterfall row (keeps low frequencies sharp on Log f)
+const WF_ROWS = 260;               // about 20 s at 13 rows per second
+const LSB_G = { 2: 0.061e-3, 4: 0.122e-3, 8: 0.244e-3, 16: 0.488e-3 };
+const AXIS_COLORS = ["#f47230", "#00b894", "#257de0"];
+const AXIS_NAMES = ["X", "Y", "Z"];
+const SEPIA = "150,124,84";
+
+const S = {
+  source: null,            // { kind, write(text), close() }
+  session: "idle",         // idle | starting | streaming | stopping | finished
+  W: 0,                    // total samples written into the rings
+  rings: [new Float32Array(RING), new Float32Array(RING), new Float32Array(RING)],
+  lsb: LSB_G[2], rangeG: 2, nominal: NOMINAL_HZ, trim: 0, fs: NOMINAL_HZ,
+  expected: 0, gaps: 0, lost: 0, crc: 0, frames: 0, bytes: 0, hostOverruns: 0,
+  sessionSamples: 0, sessionStart: 0, report: null, error: null,
+  lastFft: 0, hasSpectrum: false,
+  frozen: false, view: null,
+  recvTimes: [],           // [time, samples] pairs for the received rate
+  byteTimes: [],
+  wrongPort: false,
+  parseMs: 0, renderMs: 0,
+};
+
+/* ------------------------------------------------------------------ */
+/* CRC-32 (ISO-HDLC, same as zlib.crc32 and esp_rom_crc32_le(0, ...))  */
+/* ------------------------------------------------------------------ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(b, off, len) {
+  let c = 0xffffffff;
+  const end = off + len;
+  for (let i = off; i < end; i++) c = CRC_TABLE[(c ^ b[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+const u64 = (b, o) => u32(b, o) + u32(b, o + 4) * 4294967296;
+
+/* ------------------------------------------------------------------ */
+/* XYZ1 stream parser                                                  */
+/* ------------------------------------------------------------------ */
+class Parser {
+  constructor(onFrame) {
+    this.buf = new Uint8Array(1 << 16);
+    this.len = 0;
+    this.onFrame = onFrame;
+    this.text = "";
+  }
+  reset() { this.len = 0; this.text = ""; }
+  static sizeOk(type, size) {
+    if (type === 2) return size === 384;
+    if (type === 1) return size === 6;
+    if (type === 3) return size >= 40 && size <= 103;
+    if (type === 4) return size > 0 && size <= 64;
+    return false;
+  }
+  feed(chunk) {
+    if (this.len + chunk.length > this.buf.length) {
+      let cap = this.buf.length;
+      while (cap < this.len + chunk.length) cap *= 2;
+      const nb = new Uint8Array(cap);
+      nb.set(this.buf.subarray(0, this.len));
+      this.buf = nb;
+    }
+    this.buf.set(chunk, this.len);
+    this.len += chunk.length;
+    const b = this.buf;
+    let p = 0;
+    while (this.len - p >= 19) {
+      if (b[p] !== 0x58 || b[p + 1] !== 0x59 || b[p + 2] !== 0x5a || b[p + 3] !== 0x31) {
+        this.skip(b[p]); p++; continue;
+      }
+      const type = b[p + 4];
+      const size = b[p + 5] | (b[p + 6] << 8);
+      if (!Parser.sizeOk(type, size)) { this.skip(b[p]); p++; continue; }
+      const total = 19 + size;
+      if (this.len - p < total) break;
+      if (crc32(b, p, 15 + size) !== u32(b, p + 15 + size)) { S.crc++; p++; continue; }
+      this.onFrame(type, u64(b, p + 7), b, p + 15, size, p, total);
+      p += total;
+    }
+    // Drop tail bytes that cannot start a frame, so short text replies are seen at once.
+    const MAGIC = [0x58, 0x59, 0x5a, 0x31];
+    while (p < this.len) {
+      let prefix = true;
+      for (let i = 0; i < 4 && p + i < this.len; i++) if (b[p + i] !== MAGIC[i]) { prefix = false; break; }
+      if (prefix) break;
+      this.skip(b[p]); p++;
+    }
+    if (p > 0) { b.copyWithin(0, p, this.len); this.len -= p; }
+  }
+  skip(byte) {
+    // Keep a little printable text so a reply from the status port can be recognized.
+    if (byte >= 32 && byte < 127) {
+      this.text = (this.text + String.fromCharCode(byte)).slice(-48);
+      if (/error unknown command|type help|status state=|mode raw/.test(this.text)) {
+        if (!S.wrongPort && S.source && S.source.kind === "serial") setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
+        S.wrongPort = true;
+      }
+    }
+  }
+}
+
+const parser = new Parser(onFrame);
+let recorder = null;
+
+function onFrame(type, index, b, o, size, fo, flen) {
+  S.frames++;
+  if (recorder && recorder.wants(type)) recorder.push(b.subarray(fo, fo + flen), type);
+  if (type === 2) {
+    if (S.session !== "streaming" && S.session !== "stopping") return;
+    if (index !== S.expected) {
+      S.gaps++;
+      if (index > S.expected) S.lost += index - S.expected;
+    }
+    S.expected = index + SAMPLES_PER_BLOCK;
+    const k = S.lsb, [RX, RY, RZ] = S.rings;
+    let w = S.W;
+    for (let i = 0; i < SAMPLES_PER_BLOCK; i++, o += 6) {
+      let x = b[o] | (b[o + 1] << 8); if (x & 0x8000) x -= 0x10000;
+      let y = b[o + 2] | (b[o + 3] << 8); if (y & 0x8000) y -= 0x10000;
+      let z = b[o + 4] | (b[o + 5] << 8); if (z & 0x8000) z -= 0x10000;
+      const j = (w + i) & MASK;
+      RX[j] = x * k; RY[j] = y * k; RZ[j] = z * k;
+    }
+    S.W = w + SAMPLES_PER_BLOCK;
+    S.sessionSamples += SAMPLES_PER_BLOCK;
+  } else if (type === 1) {
+    S.rangeG = b[o];
+    S.lsb = LSB_G[S.rangeG] || LSB_G[2];
+    S.nominal = u32(b, o + 1);
+    S.trim = (b[o + 5] << 24) >> 24;
+    S.fs = S.nominal * (1 + 0.0015 * S.trim);
+    $("scaleNote").textContent = `±${S.rangeG} g · ${(S.lsb * 1e3).toFixed(3)} mg/LSB`;
+    S.expected = 0; S.gaps = 0; S.lost = 0; S.sessionSamples = 0;
+    S.sessionStart = performance.now();
+    S.report = null; S.error = null;
+    S.lastFft = S.W;
+    resetSpectrum();
+    wfOff = null; sp.grid = null; sp.dirty = true;
+    setSession("streaming");
+  } else if (type === 3) {
+    const r = {
+      samples: index,
+      first: u64(b, o), last: u64(b, o + 8),
+      fifo: u32(b, o + 16), spi: u32(b, o + 20), tag: u32(b, o + 24),
+      dropped: u32(b, o + 28), high: u32(b, o + 32), ints: u32(b, o + 36),
+      diag: new TextDecoder().decode(b.subarray(o + 40, o + size)),
+    };
+    r.measured = r.last > r.first ? (r.samples - SAMPLES_PER_BLOCK) / ((r.last - r.first) / 1e6) : 0;
+    r.mismatch = r.samples !== S.expected;
+    S.report = r;
+    setSession("finished");
+  } else if (type === 4) {
+    S.error = new TextDecoder().decode(b.subarray(o, o + size));
+    if (recorder) recorder.abort("Device error before the session started");
+    setSession("idle");
+  }
+}
+
+function ingest(chunk) {
+  const t0 = performance.now();
+  S.bytes += chunk.length;
+  parser.feed(chunk);
+  S.parseMs += performance.now() - t0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Recorder: writes validated frames of one session to an .xyz file    */
+/* ------------------------------------------------------------------ */
+class Recorder {
+  constructor() {
+    this.state = "armed";    // armed | live | done | failed
+    this.bytes = 0;
+    this.stage = new Uint8Array(1 << 18);
+    this.fill = 0;
+    this.chain = Promise.resolve();
+    this.parts = null;
+    this.writable = null;
+    this.name = "";
+  }
+  async open() {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+    this.name = `xyz-${stamp}.xyz`;
+    if (window.showSaveFilePicker) {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: this.name,
+        types: [{ description: "XYZ1 recording", accept: { "application/octet-stream": [".xyz"] } }],
+      });
+      this.name = handle.name;
+      this.writable = await handle.createWritable();
+    } else {
+      this.parts = [];       // In-memory fallback, downloaded at the end.
+    }
+  }
+  wants(type) {
+    if (this.state === "armed" && type === 1) this.state = "live";
+    return this.state === "live";
+  }
+  push(bytes, type) {
+    if (this.fill + bytes.length > this.stage.length) this.flush();
+    this.stage.set(bytes, this.fill);
+    this.fill += bytes.length;
+    this.bytes += bytes.length;
+    if (type === 3) this.finish();
+  }
+  flush() {
+    if (!this.fill) return;
+    const data = this.stage.slice(0, this.fill);
+    this.fill = 0;
+    if (this.parts) { this.parts.push(data); return; }
+    const w = this.writable;
+    this.chain = this.chain.then(() => w.write(data)).catch((e) => this.fail(e));
+  }
+  finish() {
+    this.flush();
+    this.state = "done";
+    if (this.parts) {
+      const url = URL.createObjectURL(new Blob(this.parts, { type: "application/octet-stream" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: this.name });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return;
+    }
+    const w = this.writable;
+    this.chain = this.chain.then(() => w.close()).catch((e) => this.fail(e));
+  }
+  abort(reason) {
+    if (this.state === "done" || this.state === "failed") return;
+    this.flush();
+    this.state = "failed";
+    this.reason = reason;
+    if (this.writable) { const w = this.writable; this.chain = this.chain.then(() => w.close()).catch(() => {}); }
+  }
+  fail(e) { this.state = "failed"; this.reason = e && e.message ? e.message : String(e); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sources: Web Serial and an in-page simulator                        */
+/* ------------------------------------------------------------------ */
+class SerialSource {
+  constructor(port) { this.kind = "serial"; this.port = port; this.reading = true; this.reader = null; this.writer = null; }
+  async open() {
+    await this.port.open({ baudRate: 115200, bufferSize: 1 << 20 });
+    try { await this.port.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (_) { /* optional */ }
+    this.writer = this.port.writable.getWriter();
+    this.loop();
+  }
+  async loop() {
+    while (this.reading && this.port.readable) {
+      this.reader = this.port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          if (value) ingest(value);
+        }
+      } catch (e) {
+        if (e && e.name === "BufferOverrunError") { S.hostOverruns++; }
+        else if (this.reading) { this.reading = false; lostConnection(e); }
+      } finally {
+        try { this.reader.releaseLock(); } catch (_) { /* already released */ }
+      }
+    }
+  }
+  async write(text) {
+    if (this.writer) await this.writer.write(new TextEncoder().encode(text));
+  }
+  async close() {
+    this.reading = false;
+    try { if (this.reader) await this.reader.cancel(); } catch (_) { /* closing */ }
+    try { if (this.writer) { this.writer.releaseLock(); } } catch (_) { /* closing */ }
+    try { await this.port.close(); } catch (_) { /* closing */ }
+  }
+}
+
+class SimSource {
+  constructor() {
+    this.kind = "sim";
+    this.timer = 0;
+    this.trim = -1;
+    this.rate = NOMINAL_HZ * (1 + 0.0015 * this.trim);
+    this.blocks = 0;
+    this.t0 = 0;
+    this.stopping = false;
+    this.spare = null;
+    this.res = [[0, 0], [0, 0], [0, 0]];
+    this.n = 0;
+  }
+  async open() {}
+  async write(text) {
+    const cmd = text.trim();
+    if (cmd === "START" && !this.timer) {
+      this.blocks = 0; this.n = 0; this.stopping = false;
+      this.t0 = performance.now();
+      const p = new Uint8Array(6);
+      p[0] = 2; p[1] = NOMINAL_HZ & 255; p[2] = (NOMINAL_HZ >> 8) & 255; p[3] = (NOMINAL_HZ >> 16) & 255; p[4] = 0; p[5] = this.trim & 255;
+      ingest(frameBytes(1, 0, p));
+      this.timer = setInterval(() => this.tick(), 8);
+    } else if (cmd === "STOP") {
+      this.stopping = true;
+    }
+  }
+  async close() { clearInterval(this.timer); this.timer = 0; }
+  gauss() {
+    if (this.spare !== null) { const s = this.spare; this.spare = null; return s; }
+    let u = 0, v = 0, r = 0;
+    do { u = Math.random() * 2 - 1; v = Math.random() * 2 - 1; r = u * u + v * v; } while (r === 0 || r >= 1);
+    const m = Math.sqrt(-2 * Math.log(r) / r);
+    this.spare = v * m;
+    return u * m;
+  }
+  tick() {
+    const now = performance.now();
+    const target = Math.floor(((now - this.t0) / 1000) * this.rate / SAMPLES_PER_BLOCK);
+    let count = Math.min(target - this.blocks, 64);
+    if (this.stopping) count = Math.max(0, count);
+    const out = new Uint8Array(count * 403 + (this.stopping ? 128 : 0));
+    let off = 0;
+    for (let k = 0; k < count; k++) {
+      out.set(frameBytes(2, this.blocks * SAMPLES_PER_BLOCK, this.block()), off);
+      off += 403; this.blocks++;
+    }
+    if (this.stopping) {
+      clearInterval(this.timer); this.timer = 0;
+      const samples = this.blocks * SAMPLES_PER_BLOCK;
+      const p = new Uint8Array(40);
+      const dv = new DataView(p.buffer);
+      const firstUs = 2400, lastUs = firstUs + Math.round((samples - SAMPLES_PER_BLOCK) / this.rate * 1e6);
+      dv.setUint32(0, firstUs, true); dv.setUint32(8, lastUs, true);
+      dv.setUint32(32, 4, true); dv.setUint32(36, this.blocks, true);
+      const f = frameBytes(3, samples, p);
+      out.set(f, off); off += f.length;
+    }
+    if (off) ingest(out.subarray(0, off));
+  }
+  block() {
+    // Synthetic machine: slow rocking, 49.6 Hz rotor with harmonics, a modulated
+    // 3.19 kHz bearing tone, a 7.4 kHz structural resonance, impacts and sensor noise.
+    const p = new Uint8Array(384);
+    const fs = this.rate, g = 1 / 0.061e-3, f1 = 49.6;
+    const wr = 2 * Math.PI * 7400 / fs, rr = 0.996, c1 = 2 * rr * Math.cos(wr), c2 = -rr * rr;
+    for (let i = 0; i < SAMPLES_PER_BLOCK; i++) {
+      const t = this.n++ / fs;
+      const roll = 0.42 * Math.sin(2 * Math.PI * 0.09 * t) + 0.08 * Math.sin(2 * Math.PI * 0.31 * t);
+      const pitch = 0.3 * Math.sin(2 * Math.PI * 0.061 * t + 1.1);
+      const r1 = 2 * Math.PI * f1 * t;
+      const mod = 1 + 0.6 * Math.sin(r1);
+      const bear = Math.sin(2 * Math.PI * 3187 * t);
+      const tp = t % 2.7, imp = tp < 0.06 ? 0.22 * Math.exp(-tp / 0.011) * Math.sin(2 * Math.PI * 1930 * tp) : 0;
+      const a = [
+        -Math.sin(pitch) + 0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4) + 0.003 * mod * bear + 0.8 * imp,
+        Math.sin(roll) * Math.cos(pitch) + 0.025 * Math.cos(r1) + 0.006 * mod * bear + 0.5 * imp,
+        Math.cos(roll) * Math.cos(pitch) + 0.008 * Math.sin(r1 + 0.9) + 0.006 * Math.sin(3 * r1) + 0.6 * imp,
+      ];
+      for (let ax = 0; ax < 3; ax++) {
+        const r = this.res[ax];
+        const y = c1 * r[0] + c2 * r[1] + (ax === 2 ? 0.0011 : 0.0005) * this.gauss();
+        r[1] = r[0]; r[0] = y;
+        let v = Math.round((a[ax] + y + (ax === 2 ? 0.0115 : 0.008) * this.gauss()) * g);
+        v = v > 32767 ? 32767 : v < -32768 ? -32768 : v;
+        p[i * 6 + ax * 2] = v & 255; p[i * 6 + ax * 2 + 1] = (v >> 8) & 255;
+      }
+    }
+    return p;
+  }
+}
+
+function frameBytes(type, index, payload) {
+  const size = payload.length;
+  const out = new Uint8Array(19 + size);
+  out[0] = 0x58; out[1] = 0x59; out[2] = 0x5a; out[3] = 0x31;
+  out[4] = type; out[5] = size & 255; out[6] = size >> 8;
+  const lo = index >>> 0, hi = Math.floor(index / 4294967296);
+  for (let i = 0; i < 4; i++) { out[7 + i] = (lo >>> (8 * i)) & 255; out[11 + i] = (hi >>> (8 * i)) & 255; }
+  out.set(payload, 15);
+  const c = crc32(out, 0, 15 + size);
+  for (let i = 0; i < 4; i++) out[15 + size + i] = (c >>> (8 * i)) & 255;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Session control and UI state                                        */
+/* ------------------------------------------------------------------ */
+const $ = (id) => document.getElementById(id);
+const ui = {
+  status: $("status"), statusText: $("statusText"), simBadge: $("simBadge"),
+  connect: $("btnConnect"), sim: $("btnSim"), start: $("btnStart"), rec: $("btnRec"), freeze: $("btnFreeze"),
+};
+let startTimer = 0;
+
+function setStatus(kind, text) {
+  ui.status.dataset.kind = kind;
+  ui.statusText.textContent = text;
+}
+
+function setSession(s) {
+  S.session = s;
+  clearTimeout(startTimer);
+  if (s === "starting") {
+    startTimer = setTimeout(() => {
+      if (S.session !== "starting") return;
+      if (S.wrongPort) setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
+      else setStatus("warn", "No data after START. Check the port choice and the INT1 wire, then try again.");
+      setSession("idle");
+    }, 2500);
+  }
+  if (s === "finished") setTimeout(() => { if (S.session === "finished") setSession("idle"); }, 0);
+  refreshControls();
+}
+
+function refreshControls() {
+  const connected = !!S.source;
+  const live = S.session === "streaming" || S.session === "starting" || S.session === "stopping";
+  ui.connect.querySelector("span").textContent = connected && S.source.kind === "serial" ? "Disconnect" : "Connect";
+  ui.connect.disabled = !("serial" in navigator) || (connected && S.source.kind === "sim") || live;
+  ui.connect.classList.toggle("primary", !connected);
+  ui.sim.textContent = "";
+  ui.sim.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>' + (connected && S.source.kind === "sim" ? "End simulation" : "Simulate"));
+  ui.sim.disabled = (connected && S.source.kind === "serial") || live;
+  ui.start.disabled = !connected || S.session === "starting" || S.session === "stopping";
+  ui.start.classList.toggle("primary", connected);
+  ui.start.querySelector("span").textContent = live ? "Stop" : "Start";
+  ui.start.querySelector("svg").innerHTML = live
+    ? '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>'
+    : '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/>';
+  ui.rec.disabled = !connected || live;
+  ui.rec.setAttribute("aria-pressed", String(!!recorder && (recorder.state === "armed" || recorder.state === "live") || recArmed));
+  ui.rec.classList.toggle("armed-live", !!recorder && recorder.state === "live");
+  ui.freeze.disabled = !connected && !S.W;
+  ui.simBadge.classList.toggle("on", connected && S.source.kind === "sim");
+  if (connected && S.session === "idle" && !S.error && !S.report && ui.status.dataset.kind !== "bad" && ui.status.dataset.kind !== "warn") {
+    setStatus("ok", S.source.kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
+  }
+  if (S.error) setStatus("bad", `ESP32 reported: ${S.error}`);
+}
+
+let recArmed = false;
+
+ui.connect.addEventListener("click", async () => {
+  if (S.source && S.source.kind === "serial") { await disconnect(); return; }
+  try {
+    const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    const src = new SerialSource(port);
+    await src.open();
+    S.source = src;
+    S.wrongPort = false; parser.reset();
+    S.error = null; S.report = null;
+    setStatus("ok", "Port open. Press Start to begin a session.");
+    refreshControls();
+  } catch (e) {
+    if (e && e.name === "NotFoundError") { setStatus("idle", "No port chosen. Windows lists two XIAO ports; pick either, the page tells you if it is the status port."); return; }
+    setStatus("bad", `Could not open the port: ${e && e.message ? e.message : e}. Close other programs using it.`);
+  }
+});
+
+ui.sim.addEventListener("click", async () => {
+  if (S.source && S.source.kind === "sim") { await disconnect(); return; }
+  S.source = new SimSource();
+  S.error = null; S.report = null; parser.reset();
+  setStatus("ok", "Simulator ready. Press Start.");
+  refreshControls();
+});
+
+ui.start.addEventListener("click", async () => {
+  if (!S.source) return;
+  if (S.session === "streaming") {
+    setSession("stopping");
+    setStatus("ok", "Stopping. Waiting for the device report.");
+    await S.source.write("STOP\n");
+    return;
+  }
+  S.error = null; S.report = null; S.wrongPort = false;
+  if (recArmed) {
+    recorder = new Recorder();
+    try { await recorder.open(); }
+    catch (e) {
+      recorder = null; recArmed = false; refreshControls();
+      if (e && e.name === "AbortError") { setStatus("ok", "Recording cancelled. Session not started."); return; }
+      setStatus("bad", `Cannot create the file: ${e.message || e}`); return;
+    }
+  } else {
+    recorder = null;
+  }
+  setSession("starting");
+  setStatus("ok", "START sent. Waiting for the first frame.");
+  try { await S.source.write("START\n"); }
+  catch (e) { setStatus("bad", `Write failed: ${e.message || e}`); setSession("idle"); }
+});
+
+ui.rec.addEventListener("click", () => {
+  recArmed = !recArmed;
+  if (!recArmed && recorder && recorder.state === "armed") recorder = null;
+  refreshControls();
+});
+
+ui.freeze.addEventListener("click", toggleFreeze);
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !(e.target instanceof HTMLButtonElement) && !ui.freeze.disabled) { e.preventDefault(); toggleFreeze(); }
+});
+function toggleFreeze() {
+  S.frozen = !S.frozen;
+  if (S.frozen) S.view = { rings: S.rings.map((r) => r.slice()), W: S.W };
+  else { S.view = null; S.lastFft = Math.max(S.lastFft, S.W - FFT_HOP); }
+  ui.freeze.setAttribute("aria-pressed", String(S.frozen));
+  ui.freeze.querySelector("span").textContent = S.frozen ? "Resume" : "Hold";
+  ui.freeze.querySelector("svg").innerHTML = S.frozen
+    ? '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/>'
+    : '<rect x="3.5" y="2.5" width="3" height="11" rx=".6"/><rect x="9.5" y="2.5" width="3" height="11" rx=".6"/>';
+}
+
+async function disconnect() {
+  const src = S.source;
+  if (!src) return;
+  if (S.session === "streaming") { try { await src.write("STOP\n"); } catch (_) { /* closing anyway */ } }
+  if (recorder && recorder.state === "live") recorder.abort("Port closed before the device report");
+  S.source = null;
+  await src.close();
+  setSession("idle");
+  setStatus("idle", "Not connected");
+  refreshControls();
+}
+
+function lostConnection(e) {
+  if (recorder && recorder.state === "live") recorder.abort("Connection lost");
+  S.source = null;
+  setSession("idle");
+  setStatus("bad", `Connection lost${e && e.message ? `: ${e.message}` : ""}. Reconnect the XIAO.`);
+  refreshControls();
+}
+if ("serial" in navigator) {
+  navigator.serial.addEventListener("disconnect", (ev) => {
+    if (S.source && S.source.kind === "serial" && ev.target === S.source.port) { S.source.reading = false; lostConnection(); }
+  });
+} else {
+  setStatus("warn", "This browser has no Web Serial. Use a current Chrome, Edge or Firefox on desktop. Simulate still works here.");
+}
+
+/* ------------------------------------------------------------------ */
+/* FFT and spectral analysis                                           */
+/* ------------------------------------------------------------------ */
+const fft = (() => {
+  const n = FFT_N, levels = Math.log2(n);
+  const cosT = new Float64Array(n / 2), sinT = new Float64Array(n / 2), rev = new Uint32Array(n);
+  for (let i = 0; i < n / 2; i++) { cosT[i] = Math.cos((2 * Math.PI * i) / n); sinT[i] = Math.sin((2 * Math.PI * i) / n); }
+  for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < levels; b++) r |= ((i >>> b) & 1) << (levels - 1 - b); rev[i] = r; }
+  return (re, im) => {
+    for (let i = 0; i < n; i++) {
+      const j = rev[i];
+      if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >>> 1, step = n / size;
+      for (let i = 0; i < n; i += size) {
+        for (let j = i, k = 0; j < i + half; j++, k += step) {
+          const l = j + half;
+          const tre = re[l] * cosT[k] + im[l] * sinT[k];
+          const tim = -re[l] * sinT[k] + im[l] * cosT[k];
+          re[l] = re[j] - tre; im[l] = im[j] - tim;
+          re[j] += tre; im[j] += tim;
+        }
+      }
+    }
+  };
+})();
+const HANN = new Float64Array(FFT_N);
+let HANN_SUM = 0;
+for (let i = 0; i < FFT_N; i++) { HANN[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (FFT_N - 1)); HANN_SUM += HANN[i]; }
+const fre = new Float64Array(FFT_N), fim = new Float64Array(FFT_N);
+const spec = {
+  raw: [new Float32Array(BINS), new Float32Array(BINS), new Float32Array(BINS)],
+  pow: [new Float32Array(BINS), new Float32Array(BINS), new Float32Array(BINS)],
+  disp: [new Float32Array(BINS), new Float32Array(BINS), new Float32Array(BINS)],
+  peaks: [null, null, null],
+  avg: true, primed: false,
+};
+const wf = { hist: new Float32Array(WF_ROWS * WF_COLS).fill(-200), head: 0, src: "sum", rows: 0, dirty: true };
+
+function resetSpectrum() { spec.primed = false; }
+
+function windowed(r, end, out) {
+  let mean = 0;
+  for (let i = 0; i < FFT_N; i++) mean += r[(end - FFT_N + i) & MASK];
+  mean /= FFT_N;
+  for (let i = 0; i < FFT_N; i++) out[i] = (r[(end - FFT_N + i) & MASK] - mean) * HANN[i];
+}
+function storeBin(a, k, mag) {
+  const amp = mag * (2 / HANN_SUM);
+  spec.raw[a][k] = amp;
+  const p2 = amp * amp, pw = spec.pow[a];
+  pw[k] = spec.primed && spec.avg ? pw[k] + 0.25 * (p2 - pw[k]) : p2;
+  spec.disp[a][k] = Math.sqrt(pw[k]);
+}
+function runFFT(end) {
+  const rings = S.rings;
+  // X and Y share one complex FFT (x + iy); Z gets its own. Two FFTs instead of three.
+  windowed(rings[0], end, fre);
+  windowed(rings[1], end, fim);
+  fft(fre, fim);
+  for (let k = 0; k < BINS; k++) {
+    const j = k ? FFT_N - k : 0;
+    const xr = (fre[k] + fre[j]) / 2, xi = (fim[k] - fim[j]) / 2;
+    const yr = (fim[k] + fim[j]) / 2, yi = (fre[j] - fre[k]) / 2;
+    storeBin(0, k, Math.sqrt(xr * xr + xi * xi));
+    storeBin(1, k, Math.sqrt(yr * yr + yi * yi));
+  }
+  windowed(rings[2], end, fre);
+  fim.fill(0);
+  fft(fre, fim);
+  for (let k = 0; k < BINS; k++) storeBin(2, k, Math.sqrt(fre[k] * fre[k] + fim[k] * fim[k]));
+  spec.primed = true;
+  S.hasSpectrum = true;
+  for (let a = 0; a < 3; a++) spec.peaks[a] = findPeak(spec.disp[a]);
+  pushWaterfallRow();
+}
+
+function findPeak(d) {
+  const df = S.fs / FFT_N;
+  const k0 = Math.max(2, Math.ceil(10 / df));
+  let best = k0;
+  for (let k = k0; k < BINS - 1; k++) if (d[k] > d[best]) best = k;
+  const a = d[best - 1], b = d[best], c = d[best + 1];
+  const den = a - 2 * b + c;
+  const off = den ? Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / den)) : 0;
+  return { f: (best + off) * df, amp: b, bin: best };
+}
+
+function pushWaterfallRow() {
+  const row = wf.head;
+  const base = row * WF_COLS, h = wf.hist;
+  const per = BINS / WF_COLS;
+  const src = wf.src, [x, y, z] = spec.raw;
+  for (let c = 0; c < WF_COLS; c++) {
+    let m = 0;
+    for (let k = c * per, e = k + per; k < e; k++) {
+      const v = src === "sum" ? Math.sqrt(x[k] * x[k] + y[k] * y[k] + z[k] * z[k]) : spec.raw[+src][k];
+      if (v > m) m = v;
+    }
+    h[base + c] = m > 0 ? 20 * Math.log10(m) : -200;
+  }
+  wf.head = (wf.head + 1) % WF_ROWS;
+  wf.rows = Math.min(WF_ROWS, wf.rows + 1);
+  wf.newRows = (wf.newRows || 0) + 1;
+}
+
+function analyze() {
+  if (S.session !== "streaming" && S.session !== "stopping") return;
+  if (S.W - S.lastFft > 6 * FFT_HOP) S.lastFft = S.W - FFT_HOP;
+  let n = 0;
+  while (S.W - S.lastFft >= FFT_HOP && n < 2) {
+    S.lastFft += FFT_HOP;
+    if (S.lastFft >= FFT_N && S.sessionSamples >= FFT_N) runFFT(S.lastFft);
+    n++;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Canvas helpers                                                      */
+/* ------------------------------------------------------------------ */
+const FONT = '11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+const FONT_B = '600 12px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+
+function makePlot(id, margins) {
+  const canvas = $(id);
+  const p = { canvas, ctx: canvas.getContext("2d"), m: margins, w: 0, h: 0, pw: 0, ph: 0, dpr: 1, grid: null, dirty: true };
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    p.dpr = DPR();
+    p.w = Math.max(1, Math.round(r.width)); p.h = Math.max(1, Math.round(r.height));
+    canvas.width = Math.round(p.w * p.dpr); canvas.height = Math.round(p.h * p.dpr);
+    p.pw = Math.max(10, p.w - margins.l - margins.r); p.ph = Math.max(10, p.h - margins.t - margins.b);
+    p.grid = null; p.dirty = true;
+    if (p.onResize) p.onResize();
+  }).observe(canvas);
+  return p;
+}
+
+function nice(v) {
+  if (!(v > 0)) return 1e-3;
+  const e = Math.pow(10, Math.floor(Math.log10(v)));
+  const f = v / e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e;
+}
+function fmtG(v, digits) {
+  const a = Math.abs(v);
+  if (a >= 1) return `${v.toFixed(digits == null ? 3 : digits)} g`;
+  if (a >= 0.01) return `${(v * 1e3).toFixed(1)} mg`;
+  if (a >= 0.001) return `${(v * 1e3).toFixed(2)} mg`;
+  return `${(v * 1e3).toFixed(3)} mg`;
+}
+function fmtAxisG(v) {
+  const a = Math.abs(v);
+  if (a >= 1) return `${+v.toFixed(2)} g`;
+  if (a >= 1e-3) return `${+(v * 1e3).toPrecision(3)} mg`;
+  if (a === 0) return "0";
+  return `${+(v * 1e6).toPrecision(3)} µg`;
+}
+function fmtHz(f) { return f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 2 : 3)} kHz` : `${f.toFixed(1)} Hz`; }
+function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+
+/* Frequency mapping shared by the spectrum and the waterfall */
+const fmap = { scale: "log", fmin: 10 };
+function fMax() { return S.fs / 2; }
+function xToF(x, pw) {
+  const t = x / pw;
+  return fmap.scale === "lin" ? t * fMax() : fmap.fmin * Math.pow(fMax() / fmap.fmin, t);
+}
+function fToX(f, pw) {
+  return fmap.scale === "lin" ? (f / fMax()) * pw : (Math.log(Math.max(f, 1e-9) / fmap.fmin) / Math.log(fMax() / fmap.fmin)) * pw;
+}
+function freqTicks() {
+  const fm = fMax();
+  if (fmap.scale === "lin") {
+    const major = [], minor = [];
+    for (let f = 0; f <= fm + 1; f += 1000) major.push(f);
+    for (let f = 200; f < fm; f += 200) if (f % 1000) minor.push(f);
+    return { major, minor, label: (f) => (f === 0 ? "0" : `${f / 1000}k`) };
+  }
+  const major = [], minor = [];
+  for (let d = 10; d <= fm; d *= 10) { major.push(d); for (let k = 2; k < 10; k++) if (d * k < fm) minor.push(d * k); }
+  return { major: major.concat([2, 5].flatMap((k) => major.map((d) => d * k)).filter((f) => f < fm)).sort((a, b) => a - b), minor, label: (f) => (f >= 1000 ? `${f / 1000}k` : `${f}`) };
+}
+
+function gridLine(ctx, x0, y0, x1, y1, alpha) {
+  ctx.strokeStyle = `rgba(${SEPIA},${alpha})`;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+}
+
+/* ------------------------------------------------------------------ */
+/* Pixel trace rasterizer                                              */
+/* Firefox rasterizes long canvas paths slowly (several ms for a few   */
+/* thousand points), so traces are written as anti-aliased vertical   */
+/* spans straight into an ImageData that holds a copy of the grid.     */
+/* ------------------------------------------------------------------ */
+const AXIS_RGB = AXIS_COLORS.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+function makeRaster(p) {
+  const w = p.canvas.width, h = p.canvas.height;
+  const img = p.ctx.createImageData(w, h);
+  const base = p.grid.getContext("2d").getImageData(0, 0, w, h).data;
+  return { w, h, img, d: img.data, base };
+}
+// Column i (device x = x0 + i) spans top[i]..bot[i] in device pixels. Neighbouring columns are
+// joined half-way, and the span grows by `thick` so flat parts still show a line.
+function rasterTrace(r, x0, n, top, bot, rgb, thick, clipT, clipB) {
+  const d = r.d, w = r.w, cr = rgb[0], cg = rgb[1], cb = rgb[2], half = thick / 2;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i;
+    if (x < 0 || x >= w) continue;
+    let t = top[i], b = bot[i];
+    if (i > 0) { const u = (t + bot[i - 1]) / 2, v = (b + top[i - 1]) / 2; if (u < t) t = u; if (v > b) b = v; }
+    if (i < n - 1) { const u = (top[i] + bot[i + 1]) / 2, v = (bot[i] + top[i + 1]) / 2; if (u < t) t = u; if (v > b) b = v; }
+    t -= half; b += half;
+    if (t < clipT) t = clipT;
+    if (b > clipB) b = clipB;
+    if (!(b > t)) continue;
+    const ye = Math.ceil(b);
+    for (let y = Math.floor(t); y < ye; y++) {
+      let a = (b < y + 1 ? b : y + 1) - (t > y ? t : y);
+      const o = (y * w + x) * 4, da = d[o + 3];
+      if (a >= 1 || da === 0) {
+        d[o] = cr; d[o + 1] = cg; d[o + 2] = cb; d[o + 3] = a >= 1 ? 255 : a * 255;
+        continue;
+      }
+      const k = (da / 255) * (1 - a), oa = a + k;
+      d[o] = (cr * a + d[o] * k) / oa; d[o + 1] = (cg * a + d[o + 1] * k) / oa; d[o + 2] = (cb * a + d[o + 2] * k) / oa; d[o + 3] = oa * 255;
+    }
+  }
+}
+let colTop = new Float32Array(0), colBot = new Float32Array(0);
+function colBuffers(n) { if (colTop.length < n) { colTop = new Float32Array(n); colBot = new Float32Array(n); } }
+
+/* ------------------------------------------------------------------ */
+/* Spectrum                                                            */
+/* ------------------------------------------------------------------ */
+const sp = makePlot("spec", { l: 58, r: 16, t: 14, b: 24 });
+const amap = { scale: "log", lo: 1e-5, hi: 1, linMax: 0.05 };
+
+function ampToY(v, ph) {
+  if (amap.scale === "log") {
+    const t = (Math.log10(Math.max(v, amap.lo)) - Math.log10(amap.lo)) / (Math.log10(amap.hi) - Math.log10(amap.lo));
+    return ph - Math.min(1, t) * ph;
+  }
+  return ph - Math.min(1.02, v / amap.linMax) * ph;
+}
+function yToAmp(y, ph) {
+  const t = 1 - y / ph;
+  return amap.scale === "log" ? Math.pow(10, Math.log10(amap.lo) + t * (Math.log10(amap.hi) - Math.log10(amap.lo))) : t * amap.linMax;
+}
+
+function buildSpecGrid(p) {
+  const c = document.createElement("canvas");
+  c.width = p.canvas.width; c.height = p.canvas.height;
+  const g = c.getContext("2d");
+  g.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
+  g.translate(p.m.l, p.m.t);
+  g.lineWidth = 1;
+  const t = freqTicks();
+  for (const f of t.minor) { const x = Math.round(fToX(f, p.pw)) + 0.5; gridLine(g, x, 0, x, p.ph, 0.1); }
+  for (const f of t.major) { const x = Math.round(fToX(f, p.pw)) + 0.5; gridLine(g, x, 0, x, p.ph, 0.3); }
+  g.font = FONT; g.fillStyle = "#646c76"; g.textBaseline = "middle";
+  if (amap.scale === "log") {
+    for (let d = Math.log10(amap.lo); d <= Math.log10(amap.hi); d++) {
+      for (let k = 2; k < 10 && d < Math.log10(amap.hi); k++) { const y = Math.round(ampToY(k * Math.pow(10, d), p.ph)) + 0.5; gridLine(g, 0, y, p.pw, y, 0.1); }
+      const y = Math.round(ampToY(Math.pow(10, d), p.ph)) + 0.5;
+      gridLine(g, 0, y, p.pw, y, 0.3);
+      g.textAlign = "right"; g.fillText(fmtAxisG(Math.pow(10, d)), -8, y);
+    }
+  } else {
+    const step = amap.linMax / 5;
+    for (let i = 0; i <= 25; i++) { const y = Math.round(ampToY((i * step) / 5, p.ph)) + 0.5; gridLine(g, 0, y, p.pw, y, i % 5 ? 0.1 : 0.3); }
+    g.textAlign = "right";
+    for (let i = 0; i <= 5; i++) g.fillText(fmtAxisG(i * step), -8, ampToY(i * step, p.ph));
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  let lastX = -1e9;
+  for (const f of t.major) {
+    const x = fToX(f, p.pw);
+    if (x - lastX < 34 || x > p.pw + 1) continue;
+    g.fillText(t.label(f), x, p.ph + 6); lastX = x;
+  }
+  g.textAlign = "right"; g.fillText("Hz", p.pw, p.ph + 6);
+  g.strokeStyle = "#15191e"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0.5, 0); g.lineTo(0.5, p.ph + 0.5); g.lineTo(p.pw, p.ph + 0.5); g.stroke();
+  p.grid = c;
+  // Bin range per device column, so drawing needs no per-frame frequency math.
+  const df = S.fs / FFT_N, n = Math.max(1, Math.round(p.pw * p.dpr));
+  p.b0 = new Int32Array(n); p.b1 = new Int32Array(n);
+  for (let x = 0; x < n; x++) {
+    const b0 = Math.min(BINS - 2, Math.max(1, Math.floor(xToF(x / p.dpr, p.pw) / df)));
+    p.b0[x] = b0; p.b1[x] = Math.min(BINS - 1, Math.max(b0 + 1, Math.floor(xToF((x + 1) / p.dpr, p.pw) / df)));
+  }
+  p.raster = makeRaster(p);
+}
+
+function drawSpectrum() {
+  const p = sp, ctx = p.ctx;
+  if (!p.dirty && !specChanged) return;
+  specChanged = false; p.dirty = false;
+  if (!p.grid) buildSpecGrid(p);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!S.hasSpectrum) {
+    ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+    ctx.drawImage(p.grid, 0, 0);
+    return;
+  }
+  const R = p.raster, B0 = p.b0, B1 = p.b1, n = B0.length, dpr = p.dpr;
+  R.d.set(R.base);
+  colBuffers(n);
+  const x0 = Math.round(p.m.l * dpr), clipT = (p.m.t - 2) * dpr, clipB = (p.m.t + p.ph) * dpr;
+  for (let a = 2; a >= 0; a--) {
+    const d = spec.disp[a];
+    for (let x = 0; x < n; x++) {
+      let m = 0;
+      for (let k = B0[x], e = B1[x]; k < e; k++) if (d[k] > m) m = d[k];
+      colTop[x] = colBot[x] = (p.m.t + ampToY(m, p.ph)) * dpr;
+    }
+    rasterTrace(R, x0, n, colTop, colBot, AXIS_RGB[a], 1.5 * dpr, clipT, clipB);
+  }
+  ctx.putImageData(R.img, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Annotate the strongest peak across all axes.
+  let best = -1;
+  for (let a = 0; a < 3; a++) if (spec.peaks[a] && (best < 0 || spec.peaks[a].amp > spec.peaks[best].amp)) best = a;
+  if (best >= 0) {
+    const pk = spec.peaks[best];
+    const x = p.m.l + fToX(pk.f, p.pw), y = p.m.t + ampToY(pk.amp, p.ph);
+    if (x > p.m.l && x < p.m.l + p.pw) {
+      ctx.fillStyle = "#15191e";
+      ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x - 4, y - 10); ctx.lineTo(x + 4, y - 10); ctx.closePath(); ctx.fill();
+      const label = `${AXIS_NAMES[best]}  ${fmtHz(pk.f)} · ${fmtG(pk.amp)}`;
+      ctx.font = FONT_B;
+      const tw = ctx.measureText(label).width;
+      let lx = x + 8, ly = Math.max(p.m.t + 8, y - 16);
+      if (lx + tw > p.m.l + p.pw - 4) lx = x - 8 - tw;
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineJoin = "round";
+      ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+    }
+  }
+  if (p.hover) drawCrosshair(ctx, p, p.hover.x, null);
+}
+let specChanged = false;
+
+function drawCrosshair(ctx, p, x, y) {
+  ctx.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
+  ctx.strokeStyle = "rgba(21,25,30,0.55)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  if (x != null) { ctx.moveTo(Math.round(x) + 0.5, p.m.t); ctx.lineTo(Math.round(x) + 0.5, p.m.t + p.ph); }
+  if (y != null) { ctx.moveTo(p.m.l, Math.round(y) + 0.5); ctx.lineTo(p.m.l + p.pw, Math.round(y) + 0.5); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Waterfall                                                           */
+/* ------------------------------------------------------------------ */
+const wp = makePlot("wf", { l: 58, r: 16, t: 8, b: 10 });
+const WF_LO = -86, WF_HI = -16;
+const LUT = (() => {
+  // Sequential sepia ramp: paper white to ink, like pencil density on graph paper.
+  const stops = [[0, 255, 255, 255], [0.22, 243, 234, 216], [0.45, 214, 184, 133], [0.7, 150, 104, 47], [0.88, 82, 53, 22], [1, 26, 18, 10]];
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let s = 0; while (s < stops.length - 2 && t > stops[s + 1][0]) s++;
+    const [t0, r0, g0, b0] = stops[s], [t1, r1, g1, b1] = stops[s + 1];
+    const u = (t - t0) / (t1 - t0);
+    lut[i * 4] = r0 + (r1 - r0) * u; lut[i * 4 + 1] = g0 + (g1 - g0) * u; lut[i * 4 + 2] = b0 + (b1 - b0) * u; lut[i * 4 + 3] = 255;
+  }
+  return lut;
+})();
+let wfImg = null, wfOff = null, wfMap0 = null, wfMap1 = null, wfLine = null;
+
+// The off-screen image is a ring: history row hr lives at image row WF_ROWS - 1 - hr,
+// so a new row is one putImageData and nothing has to scroll.
+function wfPrepare() {
+  const pwDev = Math.max(1, Math.round(wp.pw * wp.dpr));
+  wfOff = document.createElement("canvas");
+  wfOff.width = pwDev; wfOff.height = WF_ROWS;
+  wfImg = wfOff.getContext("2d");
+  wfLine = wfImg.createImageData(pwDev, 1);
+  wfMap0 = new Int32Array(pwDev); wfMap1 = new Int32Array(pwDev);
+  const colDf = S.fs / 2 / WF_COLS;
+  for (let x = 0; x < pwDev; x++) {
+    const f0 = xToF(x / wp.dpr, wp.pw), f1 = xToF((x + 1) / wp.dpr, wp.pw);
+    const c0 = Math.max(0, Math.min(WF_COLS - 1, Math.floor(f0 / colDf)));
+    wfMap0[x] = c0; wfMap1[x] = Math.max(c0 + 1, Math.min(WF_COLS, Math.floor(f1 / colDf)));
+  }
+  const img = wfImg.createImageData(pwDev, WF_ROWS);
+  for (let hr = 0; hr < WF_ROWS; hr++) {
+    const age = (wf.head - 1 - hr + WF_ROWS * 2) % WF_ROWS;
+    fillRow(img.data, (WF_ROWS - 1 - hr) * pwDev * 4, hr, pwDev, age < wf.rows);
+  }
+  wfImg.putImageData(img, 0, 0);
+  wf.newRows = 0;
+  wp.grid = null;
+}
+function fillRow(data, off, hr, pwDev, valid) {
+  const base = hr * WF_COLS, h = wf.hist, k = 255 / (WF_HI - WF_LO);
+  for (let x = 0; x < pwDev; x++) {
+    let m = -200;
+    if (valid) for (let c = wfMap0[x]; c < wfMap1[x]; c++) if (h[base + c] > m) m = h[base + c];
+    let i = valid ? Math.round((m - WF_LO) * k) : 0;
+    i = i < 0 ? 0 : i > 255 ? 255 : i;
+    const o = off + x * 4;
+    data[o] = LUT[i * 4]; data[o + 1] = LUT[i * 4 + 1]; data[o + 2] = LUT[i * 4 + 2]; data[o + 3] = 255;
+  }
+}
+wp.onResize = () => { wfOff = null; };
+
+// Static overlay: frequency grid, time ticks and the left rule.
+function buildWfGrid(p) {
+  const c = document.createElement("canvas");
+  c.width = p.canvas.width; c.height = p.canvas.height;
+  const g = c.getContext("2d");
+  g.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
+  g.translate(p.m.l, p.m.t);
+  g.lineWidth = 1;
+  const lines = new Path2D();
+  for (const f of freqTicks().major) { const x = Math.round(fToX(f, p.pw)) + 0.5; if (x > 1) { lines.moveTo(x, 0); lines.lineTo(x, p.ph); } }
+  const rowsPerS = S.fs / FFT_HOP;
+  g.font = FONT; g.fillStyle = "#646c76"; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let s = 0; s * rowsPerS <= WF_ROWS; s += 5) {
+    const y = Math.round((s * rowsPerS / WF_ROWS) * p.ph) + 0.5;
+    if (s) { lines.moveTo(0, y); lines.lineTo(p.pw, y); }
+    g.fillText(s ? `−${s} s` : "now", -8, Math.max(6, y));
+  }
+  g.strokeStyle = `rgba(${SEPIA},0.22)`; g.stroke(lines);
+  g.strokeStyle = "#15191e";
+  g.beginPath(); g.moveTo(0.5, 0); g.lineTo(0.5, p.ph); g.stroke();
+  p.grid = c;
+}
+
+function drawWaterfall() {
+  const p = wp, ctx = p.ctx;
+  if (!wfOff) { wfPrepare(); p.dirty = true; }
+  if (wf.newRows) {
+    const n = Math.min(wf.newRows, WF_ROWS);
+    for (let r = 0; r < n; r++) {
+      const hr = (wf.head - n + r + WF_ROWS * 2) % WF_ROWS;
+      fillRow(wfLine.data, 0, hr, wfOff.width, true);
+      wfImg.putImageData(wfLine, 0, WF_ROWS - 1 - hr);
+    }
+    wf.newRows = 0;
+    p.dirty = true;
+  }
+  if (!p.dirty) return;
+  p.dirty = false;
+  if (!p.grid) buildWfGrid(p);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  const X = Math.round(p.m.l * p.dpr), Y = Math.round(p.m.t * p.dpr), H = Math.round(p.ph * p.dpr), Wd = wfOff.width;
+  // Newest row (history head - 1) sits at image row r0; rows below it are older, then it wraps.
+  const r0 = (WF_ROWS - wf.head) % WF_ROWS;
+  const ya = Math.round(((WF_ROWS - r0) / WF_ROWS) * H);
+  ctx.drawImage(wfOff, 0, r0, Wd, WF_ROWS - r0, X, Y, Wd, ya);
+  if (r0) ctx.drawImage(wfOff, 0, 0, Wd, r0, X, Y + ya, Wd, H - ya);
+  ctx.drawImage(p.grid, 0, 0);
+  if (p.hover) drawCrosshair(ctx, p, p.hover.x, p.hover.y);
+}
+
+/* ------------------------------------------------------------------ */
+/* Time signal                                                         */
+/* ------------------------------------------------------------------ */
+const tp = makePlot("time", { l: 58, r: 16, t: 6, b: 22 });
+const tview = { ms: 200, coupling: "ac", hold: [0, 0, 0], center: [0, 0, 0], stats: [null, null, null] };
+
+// Static layer: grid, time ticks, lane rules and axis names. Rebuilt only on resize or window change.
+function buildTimeGrid(p) {
+  const c = document.createElement("canvas");
+  c.width = p.canvas.width; c.height = p.canvas.height;
+  const g = c.getContext("2d");
+  g.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
+  g.translate(p.m.l, p.m.t);
+  const laneH = p.ph / 3;
+  const minor = new Path2D(), major = new Path2D();
+  for (let i = 0; i <= 50; i++) { const x = Math.round((i / 50) * p.pw) + 0.5, t = i % 5 ? minor : major; t.moveTo(x, 0); t.lineTo(x, p.ph); }
+  for (let i = 1; i < 30; i++) { if (i % 10 === 0) continue; const y = Math.round((i / 30) * p.ph) + 0.5, t = i % 5 ? minor : major; t.moveTo(0, y); t.lineTo(p.pw, y); }
+  g.lineWidth = 1;
+  g.strokeStyle = `rgba(${SEPIA},0.09)`; g.stroke(minor);
+  g.strokeStyle = `rgba(${SEPIA},0.28)`; g.stroke(major);
+  g.font = FONT; g.fillStyle = "#646c76"; g.textBaseline = "top";
+  for (let i = 0; i <= 10; i += 2) {
+    const tms = -tview.ms + (i / 10) * tview.ms;
+    const label = i === 10 ? "0" : Math.abs(tms) >= 1000 ? `${(tms / 1000).toFixed(1)} s` : `${tms.toFixed(0)} ms`;
+    g.textAlign = i === 10 ? "right" : i === 0 ? "left" : "center";
+    g.fillText(label.replace("-", "−"), (i / 10) * p.pw, p.ph + 6);
+  }
+  for (let a = 0; a < 3; a++) {
+    const y0 = a * laneH, mid = Math.round(y0 + laneH / 2) + 0.5;
+    if (a) { g.strokeStyle = "rgba(21,25,30,0.9)"; g.beginPath(); g.moveTo(0, Math.round(y0) + 0.5); g.lineTo(p.pw, Math.round(y0) + 0.5); g.stroke(); }
+    g.strokeStyle = `rgba(${SEPIA},0.55)`; g.beginPath(); g.moveTo(0, mid); g.lineTo(p.pw, mid); g.stroke();
+    g.font = FONT_B; g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "#15191e";
+    g.fillText(AXIS_NAMES[a], 8, y0 + 11);
+    g.fillStyle = AXIS_COLORS[a]; g.fillRect(22, y0 + 10, 10, 3);
+  }
+  g.strokeStyle = "#15191e"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0.5, 0); g.lineTo(0.5, p.ph + 0.5); g.lineTo(p.pw, p.ph + 0.5); g.stroke();
+  p.grid = c;
+}
+
+function drawTime() {
+  const p = tp, ctx = p.ctx;
+  const live = S.session === "streaming" || S.session === "stopping";
+  if (!p.dirty && !(live && !S.frozen)) return;
+  p.dirty = false;
+  if (!p.grid) { buildTimeGrid(p); p.raster = makeRaster(p); }
+  const R = p.raster, dpr = p.dpr;
+  R.d.set(R.base);
+  const laneH = p.ph / 3;
+  const N = Math.max(16, Math.round((tview.ms / 1000) * S.fs));
+  const src = S.frozen && S.view ? S.view : { rings: S.rings, W: S.W };
+  const have = Math.min(src.W, RING, N);
+  const start = src.W - N, first = src.W - have;
+  const P = Math.max(1, Math.round(p.pw * dpr));
+  const x0 = Math.round(p.m.l * dpr);
+  colBuffers(P);
+  const labels = [];
+  for (let a = 0; a < 3; a++) {
+    const y0 = a * laneH, mid = y0 + laneH / 2;
+    const r = src.rings[a];
+    // Statistics over the visible window for scaling.
+    let mn = Infinity, mx = -Infinity, sum = 0;
+    for (let i = first; i < src.W; i++) { const v = r[i & MASK]; if (v < mn) mn = v; if (v > mx) mx = v; sum += v; }
+    const cnt = have;
+    const mean = cnt ? sum / cnt : 0;
+    let center, half;
+    if (tview.coupling === "ac") { center = mean; half = Math.max(Math.abs(mx - mean), Math.abs(mn - mean)); }
+    else { center = (mx + mn) / 2; half = (mx - mn) / 2; }
+    if (!cnt) { center = 0; half = 0; }
+    const target = Math.max(half * 1.12, 0.002);
+    tview.hold[a] = target > tview.hold[a] ? target : Math.max(target, tview.hold[a] * 0.985);
+    const range = nice(tview.hold[a]);
+    tview.center[a] = center;
+    labels.push([`+${fmtAxisG(range)}`, y0 + 9], [tview.coupling === "ac" ? "0" : fmtAxisG(center), mid], [`−${fmtAxisG(range)}`, y0 + laneH - 9]);
+    if (!cnt) continue;
+    // Device-pixel mapping: y = (m.t + mid - (v - center) * ky) * dpr
+    const kyd = ((laneH / 2 - 3) / range) * dpr, midd = (p.m.t + mid) * dpr;
+    let c0 = -1, n = 0;
+    if (N <= P) {
+      // Fewer samples than columns: interpolate the sample polyline at each column centre.
+      const scale = (N - 1) / P;
+      for (let c = 0; c < P; c++) {
+        const f = start + (c + 0.5) * scale;
+        if (f < first) continue;
+        const i = Math.floor(f), u = f - i;
+        const v0 = r[i & MASK], v1 = i + 1 < src.W ? r[(i + 1) & MASK] : v0;
+        if (c0 < 0) c0 = c;
+        colTop[n] = colBot[n] = midd - (v0 + (v1 - v0) * u - center) * kyd;
+        n++;
+      }
+    } else {
+      // More samples than columns: min/max envelope per device column.
+      for (let c = 0; c < P; c++) {
+        let s0 = start + Math.floor((c * N) / P), s1 = start + Math.floor(((c + 1) * N) / P);
+        if (s1 <= first) continue;
+        if (s0 < first) s0 = first;
+        let lo = Infinity, hi = -Infinity;
+        for (let i = s0; i < s1; i++) { const v = r[i & MASK]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        if (c0 < 0) c0 = c;
+        colTop[n] = midd - (hi - center) * kyd; colBot[n] = midd - (lo - center) * kyd;
+        n++;
+      }
+    }
+    if (n) rasterTrace(R, x0 + c0, n, colTop, colBot, AXIS_RGB[a], 1.25 * dpr, (p.m.t + y0 + 1) * dpr, (p.m.t + y0 + laneH - 1) * dpr);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.putImageData(R.img, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(p.m.l, p.m.t);
+  ctx.font = FONT; ctx.fillStyle = "#646c76"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (const [t, y] of labels) ctx.fillText(t, -8, y);
+  if (p.hover) { ctx.setTransform(1, 0, 0, 1, 0, 0); drawCrosshair(ctx, p, p.hover.x, null); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hover tooltips                                                      */
+/* ------------------------------------------------------------------ */
+function swatch(a) { return `<i class="sw ${"xyz"[a]}" style="width:10px;height:10px;border-radius:2px"></i>`; }
+function hookHover(p, tipId, render) {
+  const tip = $(tipId);
+  const wrap = p.canvas.parentElement;
+  wrap.addEventListener("pointermove", (e) => {
+    const r = p.canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const px = x - p.m.l, py = y - p.m.t;
+    if (px < 0 || px > p.pw || py < 0 || py > p.ph) { hideTip(); return; }
+    const html = render(px, py);
+    if (!html) { hideTip(); return; }
+    p.hover = { x, y };
+    p.dirty = true;
+    tip.innerHTML = html;
+    tip.style.display = "block";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let tx = x + 14, ty = y + 14;
+    if (tx + tw > r.width - 4) tx = x - 14 - tw;
+    if (ty + th > r.height - 4) ty = y - 14 - th;
+    tip.style.left = `${Math.max(4, tx)}px`; tip.style.top = `${Math.max(4, ty)}px`;
+  });
+  wrap.addEventListener("pointerleave", hideTip);
+  function hideTip() { tip.style.display = "none"; if (p.hover) { p.hover = null; p.dirty = true; } }
+}
+hookHover(sp, "specTip", (px) => {
+  if (!S.hasSpectrum) return null;
+  const f = xToF(px, sp.pw), df = S.fs / FFT_N;
+  const k = Math.max(1, Math.min(BINS - 1, Math.round(f / df)));
+  let h = `<b>${fmtHz(k * df)}</b>`;
+  for (let a = 0; a < 3; a++) h += `<div class="r"><span>${swatch(a)}${AXIS_NAMES[a]}</span><span>${fmtG(spec.disp[a][k])}</span></div>`;
+  return h;
+});
+hookHover(wp, "wfTip", (px, py) => {
+  if (!wf.rows) return null;
+  const rowsPerS = S.fs / FFT_HOP;
+  const r = Math.floor((py / wp.ph) * WF_ROWS);
+  if (r >= wf.rows) return null;
+  const f = xToF(px, wp.pw);
+  const c = Math.max(0, Math.min(WF_COLS - 1, Math.floor(f / (S.fs / 2 / WF_COLS))));
+  const hr = (wf.head - 1 - r + WF_ROWS * 2) % WF_ROWS;
+  const db = wf.hist[hr * WF_COLS + c];
+  return `<b>${fmtHz(f)}</b><div class="r"><span>${wf.src === "sum" ? "|XYZ|" : AXIS_NAMES[+wf.src]}</span><span>${fmtG(Math.pow(10, db / 20))}</span></div><div class="r"><span>Age</span><span>${(r / rowsPerS).toFixed(1)} s</span></div>`;
+});
+hookHover(tp, "timeTip", (px) => {
+  const src = S.frozen && S.view ? S.view : { rings: S.rings, W: S.W };
+  if (!src.W) return null;
+  const N = Math.round((tview.ms / 1000) * S.fs);
+  const i = src.W - N + Math.round((px / tp.pw) * (N - 1));
+  if (i < 0 || i < src.W - RING) return null;
+  const tms = ((i - src.W + 1) / S.fs) * 1000;
+  let h = `<b>${tms.toFixed(tview.ms <= 20 ? 3 : 1).replace("-", "−")} ms</b>`;
+  for (let a = 0; a < 3; a++) {
+    const v = src.rings[a][i & MASK] - (tview.coupling === "ac" ? tview.center[a] : 0);
+    h += `<div class="r"><span>${swatch(a)}${AXIS_NAMES[a]}</span><span>${fmtG(v)}</span></div>`;
+  }
+  return h;
+});
+
+/* ------------------------------------------------------------------ */
+/* Segmented controls                                                  */
+/* ------------------------------------------------------------------ */
+function seg(selector, onPick) {
+  const btns = [...document.querySelectorAll(selector)];
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    onPick(b);
+  }));
+}
+seg("[data-fscale]", (b) => { fmap.scale = b.dataset.fscale; sp.grid = null; sp.dirty = true; wfOff = null; });
+seg("[data-ascale]", (b) => { amap.scale = b.dataset.ascale; sp.grid = null; sp.dirty = true; });
+seg("[data-wf]", (b) => { wf.src = b.dataset.wf; wf.rows = 0; wf.hist.fill(-200); wfOff = null; });
+seg("[data-coupling]", (b) => { tview.coupling = b.dataset.coupling; tview.hold = [0, 0, 0]; tp.dirty = true; });
+seg("[data-win]", (b) => { tview.ms = +b.dataset.win; tp.grid = null; tp.dirty = true; });
+$("btnAvg").addEventListener("click", (e) => {
+  spec.avg = !spec.avg;
+  e.currentTarget.setAttribute("aria-pressed", String(spec.avg));
+});
+
+/* ------------------------------------------------------------------ */
+/* 3D board (WebGL)                                                    */
+/* ------------------------------------------------------------------ */
+const V3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+const M4 = {
+  persp(fovy, aspect, n, f) {
+    const t = 1 / Math.tan(fovy / 2);
+    return new Float32Array([t / aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]);
+  },
+  ortho(w, h, n, f) { return new Float32Array([2 / w, 0, 0, 0, 0, 2 / h, 0, 0, 0, 0, -2 / (f - n), 0, 0, 0, -(f + n) / (f - n), 1]); },
+  mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s;
+    }
+    return o;
+  },
+  lookAt(eye, ctr, up) {
+    const z = V3.norm(V3.sub(eye, ctr)), x = V3.norm(V3.cross(up, z)), y = V3.cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V3.dot(x, eye), -V3.dot(y, eye), -V3.dot(z, eye), 1]);
+  },
+  quat([x, y, z, w]) {
+    return new Float32Array([
+      1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+      2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+      2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
+      0, 0, 0, 1]);
+  },
+  flatten(yFloor) { return new Float32Array([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, yFloor, 0, 1]); },
+};
+function arc(v, u) {
+  const d = V3.dot(v, u);
+  if (d < -0.99999) return [1, 0, 0, 0];
+  const c = V3.cross(v, u);
+  const q = [c[0], c[1], c[2], 1 + d];
+  const l = Math.hypot(q[0], q[1], q[2], q[3]);
+  return q.map((t) => t / l);
+}
+const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+
+const board3d = (() => {
+  const canvas = $("gl"), labels = $("glLabels"), wrap = $("glWrap");
+  const gl = canvas.getContext("webgl", { antialias: true, stencil: true, alpha: false });
+  const lctx = labels.getContext("2d");
+  if (!gl) { wrap.insertAdjacentHTML("beforeend", '<div class="empty" style="position:absolute;inset:0;display:grid;place-content:center;color:#48505a;font-size:13px">WebGL is not available in this browser.</div>'); return { draw() {}, setGravity() {} }; }
+
+  const vs = `attribute vec3 a_pos; attribute vec3 a_nrm; attribute vec3 a_col; attribute vec2 a_uv;
+    uniform mat4 u_mvp; uniform mat4 u_model; varying vec3 v_n; varying vec3 v_c; varying vec2 v_uv;
+    void main(){ v_n=(u_model*vec4(a_nrm,0.0)).xyz; v_c=a_col; v_uv=a_uv; gl_Position=u_mvp*vec4(a_pos,1.0); }`;
+  const fs = `precision mediump float; uniform int u_mode; uniform vec4 u_color; uniform sampler2D u_tex; uniform vec3 u_light;
+    varying vec3 v_n; varying vec3 v_c; varying vec2 v_uv;
+    void main(){
+      if(u_mode==2){ gl_FragColor=u_color; return; }
+      vec3 base = u_mode==1 ? texture2D(u_tex, v_uv).rgb : v_c;
+      vec3 n = normalize(v_n);
+      float diff = max(dot(n, u_light), 0.0);
+      float hemi = 0.5 + 0.5*n.y;
+      vec3 h = normalize(u_light + vec3(0.0,0.0,1.0));
+      float spec = pow(max(dot(n,h),0.0), 40.0) * 0.18;
+      gl_FragColor = vec4(base*(0.34 + 0.24*hemi + 0.58*diff) + spec, 1.0);
+    }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const loc = {
+    pos: gl.getAttribLocation(prog, "a_pos"), nrm: gl.getAttribLocation(prog, "a_nrm"), col: gl.getAttribLocation(prog, "a_col"), uv: gl.getAttribLocation(prog, "a_uv"),
+    mvp: gl.getUniformLocation(prog, "u_mvp"), model: gl.getUniformLocation(prog, "u_model"), mode: gl.getUniformLocation(prog, "u_mode"),
+    color: gl.getUniformLocation(prog, "u_color"), light: gl.getUniformLocation(prog, "u_light"), tex: gl.getUniformLocation(prog, "u_tex"),
+  };
+
+  // Geometry builders. Units: millimetres. World: +y up, +x right, +z toward the viewer.
+  // Sensor frame mapping: sensor X -> world +z (away from J1), sensor Y -> world +x, sensor Z -> world +y.
+  // Source: IIS3DWB datasheet figure 1 puts the pin 1 mark at the -X/+Y corner; on the
+  // STEVAL-MKI208V1 the U1 pin 1 mark is at the right corner nearest J1 (kit data brief photo).
+  function quad(arr, a, b, c, d, n, col, uv) {
+    const uvs = uv || [[0, 0], [0, 0], [0, 0], [0, 0]];
+    const pts = [[a, uvs[0]], [b, uvs[1]], [c, uvs[2]], [a, uvs[0]], [c, uvs[2]], [d, uvs[3]]];
+    for (const [p, t] of pts) arr.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], t[0], t[1]);
+  }
+  function box(arr, c, s, col, opt = {}) {
+    const [x0, y0, z0] = [c[0] - s[0] / 2, c[1] - s[1] / 2, c[2] - s[2] / 2];
+    const [x1, y1, z1] = [c[0] + s[0] / 2, c[1] + s[1] / 2, c[2] + s[2] / 2];
+    const side = opt.side || col, bottom = opt.bottom || col;
+    const uv = (x, z) => [(x + 15) / 30, (z + 15) / 30];
+    quad(opt.topTo || arr, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], col, opt.topTo ? [uv(x0, z1), uv(x1, z1), uv(x1, z0), uv(x0, z0)] : null);
+    quad(arr, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], bottom);
+    quad(arr, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], side);
+    quad(arr, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], side);
+    quad(arr, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], side);
+    quad(arr, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], side);
+  }
+  function tube(arr, o, dir, len, r0, r1, col, segs = 18) {
+    // Cylinder (r0 == r1) or cone along dir, starting at o.
+    const d = V3.norm(dir);
+    const ref = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = V3.norm(V3.cross(d, ref)), v = V3.cross(d, u);
+    const at = (t, r, ang) => [o[0] + d[0] * t + (u[0] * Math.cos(ang) + v[0] * Math.sin(ang)) * r, o[1] + d[1] * t + (u[1] * Math.cos(ang) + v[1] * Math.sin(ang)) * r, o[2] + d[2] * t + (u[2] * Math.cos(ang) + v[2] * Math.sin(ang)) * r];
+    const slope = (r0 - r1) / len;
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * 2 * Math.PI, a1 = ((i + 1) / segs) * 2 * Math.PI, am = (a0 + a1) / 2;
+      const n = V3.norm([u[0] * Math.cos(am) + v[0] * Math.sin(am) + d[0] * slope, u[1] * Math.cos(am) + v[1] * Math.sin(am) + d[1] * slope, u[2] * Math.cos(am) + v[2] * Math.sin(am) + d[2] * slope]);
+      quad(arr, at(0, r0, a0), at(0, r0, a1), at(len, r1, a1), at(len, r1, a0), n, col);
+      if (r0 > 0) { const c = at(0, 0, 0); const nb = [-d[0], -d[1], -d[2]]; arr.push(...c, ...nb, ...col, 0, 0, ...at(0, r0, a1), ...nb, ...col, 0, 0, ...at(0, r0, a0), ...nb, ...col, 0, 0); }
+    }
+  }
+  function arrow(arr, o, dir, len, col) {
+    tube(arr, o, dir, len - 3.2, 0.42, 0.42, col, 14);
+    const d = V3.norm(dir);
+    tube(arr, [o[0] + d[0] * (len - 3.2), o[1] + d[1] * (len - 3.2), o[2] + d[2] * (len - 3.2)], dir, 3.2, 1.15, 0, col, 18);
+  }
+
+  // Board: 30 x 30 mm, 1.6 mm FR4, sensor centred, 2x6 box header J1 at the sensor -X edge.
+  const solid = [], top = [];
+  const BT = 0.8;
+  box(solid, [0, 0, 0], [30, 1.6, 30], hex("#2457a6"), { topTo: top, side: hex("#1d4689"), bottom: hex("#1b3f7a") });
+  box(solid, [0, BT + 0.43, 0], [2.5, 0.86, 3.0], hex("#1b1d21"));
+  box(solid, [0.85, BT + 0.87, -1.1], [0.35, 0.02, 0.35], hex("#8d939b"));   // pin 1 mark
+  for (const z of [-1.8, 0.4, 2.6]) {
+    box(solid, [-6.2, BT + 0.27, z], [0.7, 0.54, 1.1], hex("#b78c58"));
+    for (const e of [-0.45, 0.45]) box(solid, [-6.2, BT + 0.28, z + e], [0.74, 0.56, 0.22], hex("#c8ccd2"));
+  }
+  for (const x of [-4.2, -1.4, 1.4, 4.2]) {
+    box(solid, [x, BT + 0.2, -4.4], [0.6, 0.4, 1.05], hex("#202227"));
+    for (const e of [-0.42, 0.42]) box(solid, [x, BT + 0.21, -4.4 + e], [0.62, 0.42, 0.2], hex("#c8ccd2"));
+  }
+  const hz = -10.8, hh = 6.4, black = hex("#17191c");
+  box(solid, [0, BT + hh / 2, hz - 2.9], [17.8, hh, 0.8], black);           // back wall
+  box(solid, [-8.5, BT + hh / 2, hz], [0.8, hh, 6.6], black);               // left wall
+  box(solid, [8.5, BT + hh / 2, hz], [0.8, hh, 6.6], black);                // right wall
+  box(solid, [-5.55, BT + hh / 2, hz + 2.9], [5.1, hh, 0.8], black);        // front wall with key gap
+  box(solid, [5.55, BT + hh / 2, hz + 2.9], [5.1, hh, 0.8], black);
+  box(solid, [0, BT + 0.6, hz], [16.2, 1.2, 5.0], hex("#24272b"));          // floor
+  for (let i = 0; i < 6; i++) for (const dz of [-1.27, 1.27]) box(solid, [-6.35 + i * 2.54, BT + 1.2 + 2.6, hz + dz], [0.64, 5.2, 0.64], hex("#d2aa4a"));
+  const nSolid = solid.length / 11, nTop = top.length / 11;
+
+  // Floor grid (graph paper) lines
+  const lines = [];
+  const FY = -21;
+  for (let i = -60; i <= 60; i += 5) {
+    const c = i % 25 === 0 ? [0.55, 0.45, 0.31] : [0.8, 0.74, 0.64];
+    lines.push(i, FY, -60, 0, 1, 0, ...c, 0, 0, i, FY, 60, 0, 1, 0, ...c, 0, 0);
+    lines.push(-60, FY, i, 0, 1, 0, ...c, 0, 0, 60, FY, i, 0, 1, 0, ...c, 0, 0);
+  }
+  // Axis gizmo arrows
+  const giz = [];
+  arrow(giz, [0, 0, 0], [0, 0, 1], 14, hex(AXIS_COLORS[0]));
+  arrow(giz, [0, 0, 0], [1, 0, 0], 14, hex(AXIS_COLORS[1]));
+  arrow(giz, [0, 0, 0], [0, 1, 0], 14, hex(AXIS_COLORS[2]));
+  box(giz, [0, 0, 0], [1.4, 1.4, 1.4], hex("#2a2f36"));
+
+  function buffer(data) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return { b, n: data.length / 11 }; }
+  const bufSolid = buffer(solid), bufTop = buffer(top), bufLines = buffer(lines), bufGiz = buffer(giz);
+  void nSolid; void nTop;
+
+  // Silkscreen texture for the top face
+  const tex = gl.createTexture();
+  (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 1024;
+    const g = c.getContext("2d"), k = 1024 / 30;
+    const X = (mm) => (mm + 15) * k;
+    g.fillStyle = "#2457a6"; g.fillRect(0, 0, 1024, 1024);
+    // subtle copper pour texture
+    g.fillStyle = "#2a5fb0";
+    for (let i = 0; i < 1024; i += 6) g.fillRect(0, i, 1024, 2);
+    g.fillStyle = "#2457a6"; g.fillRect(X(-13.5), X(-6), 27 * k, 18 * k);
+    // traces from sensor to resistors and header
+    g.strokeStyle = "#3a6fc0"; g.lineWidth = 0.28 * k; g.lineCap = "round";
+    for (const [x, d] of [[-4.2, -1], [-1.4, -0.4], [1.4, 0.4], [4.2, 1]]) {
+      g.beginPath(); g.moveTo(X(d * 0.8), X(-1.6)); g.lineTo(X(d * 0.8), X(-2.8)); g.lineTo(X(x), X(-3.6)); g.lineTo(X(x), X(-5.2)); g.lineTo(X(x * 1.5), X(-7.6)); g.stroke();
+    }
+    for (const z of [-1.8, 0.4, 2.6]) { g.beginPath(); g.moveTo(X(-5.6), X(z)); g.lineTo(X(-1.4), X(z * 0.4)); g.stroke(); }
+    // mounting holes
+    for (const [x, z] of [[-12, -12], [12, -12], [-12, 12], [12, 12]]) {
+      g.fillStyle = "#c9a24a"; g.beginPath(); g.arc(X(x), X(z), 2.3 * k, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#0f1217"; g.beginPath(); g.arc(X(x), X(z), 1.55 * k, 0, Math.PI * 2); g.fill();
+    }
+    // header pads
+    g.fillStyle = "#c9a24a";
+    for (let i = 0; i < 6; i++) for (const dz of [-1.27, 1.27]) { g.beginPath(); g.arc(X(-6.35 + i * 2.54), X(-10.8 + dz), 0.8 * k, 0, Math.PI * 2); g.fill(); }
+    // silkscreen
+    g.strokeStyle = g.fillStyle = "#f2f4f7"; g.lineWidth = 0.18 * k;
+    g.strokeRect(X(-1.9), X(-2.2), 3.8 * k, 4.4 * k);
+    g.beginPath(); g.arc(X(2.5), X(-2.7), 0.3 * k, 0, Math.PI * 2); g.fill();
+    g.strokeRect(X(-9.4), X(-14.4), 18.8 * k, 7.2 * k);
+    g.font = `600 ${1.5 * k}px "Segoe UI", Arial, sans-serif`; g.textBaseline = "middle"; g.textAlign = "left";
+    g.fillText("U1", X(2.4), X(-1.2));
+    g.fillText("J1", X(9.9), X(-12.4));
+    g.fillText("1", X(-8.0), X(-6.0));
+    for (const [i, z] of [[1, -1.8], [2, 0.4], [3, 2.6]]) { g.strokeRect(X(-7.1), X(z - 0.9), 1.8 * k, 1.8 * k); g.textAlign = "right"; g.fillText(`C${i}`, X(-7.6), X(z)); }
+    g.textAlign = "center";
+    [-4.2, -1.4, 1.4, 4.2].forEach((x, i) => { g.strokeRect(X(x - 0.6), X(-5.3), 1.2 * k, 1.8 * k); g.fillText(`R${i + 1}`, X(x), X(-2.9) + (i % 2 ? 0 : 0)); });
+    g.fillRect(X(-9.5), X(7.4), 19 * k, 3.6 * k);
+    g.fillStyle = "#2457a6"; g.font = `700 ${2.1 * k}px "Segoe UI", Arial, sans-serif`;
+    g.fillText("STEVAL-MKI208V1", X(0), X(9.25));
+    g.fillStyle = "#f2f4f7"; g.font = `600 ${1.3 * k}px "Segoe UI", Arial, sans-serif`;
+    g.fillText("IIS3DWB", X(0), X(5.6));
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  })();
+
+  function bind(buf) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.b);
+    const st = 44;
+    gl.enableVertexAttribArray(loc.pos); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, st, 0);
+    gl.enableVertexAttribArray(loc.nrm); gl.vertexAttribPointer(loc.nrm, 3, gl.FLOAT, false, st, 12);
+    gl.enableVertexAttribArray(loc.col); gl.vertexAttribPointer(loc.col, 3, gl.FLOAT, false, st, 24);
+    gl.enableVertexAttribArray(loc.uv); gl.vertexAttribPointer(loc.uv, 2, gl.FLOAT, false, st, 36);
+  }
+
+  const cam = { yaw: -0.62, pitch: 0.5, dist: 118 };
+  let q = [0, 0, 0, 1], dirty = true, w = 0, h = 0, dpr = 1;
+  let gravity = null, level = [0, 0, 1];   // sensor frame: lying flat reads +1 g on Z
+
+  new ResizeObserver(() => {
+    const r = wrap.getBoundingClientRect();
+    dpr = DPR(); w = Math.max(1, r.width); h = Math.max(1, r.height);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    labels.width = canvas.width; labels.height = canvas.height;
+    dirty = true;
+  }).observe(wrap);
+
+  let drag = null;
+  wrap.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch }; wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    cam.yaw = drag.yaw - (e.clientX - drag.x) * 0.008;
+    cam.pitch = Math.max(-0.2, Math.min(1.45, drag.pitch + (e.clientY - drag.y) * 0.008));
+    dirty = true;
+  });
+  wrap.addEventListener("pointerup", () => { drag = null; });
+  const resetView = () => { cam.yaw = -0.62; cam.pitch = 0.5; dirty = true; };
+  wrap.addEventListener("dblclick", resetView);
+  $("btnView").addEventListener("click", resetView);
+  $("btnLevel").addEventListener("click", () => { if (gravity) { level = V3.norm(gravity); dirty = true; } });
+
+  function draw() {
+    if (!dirty) return;
+    dirty = false;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(1, 1, 1, 1); gl.clearStencil(0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    // Fit the camera so the board's bounding sphere (any tilt) stays inside the narrower field of view.
+    const FOV = 0.52, R = 27;
+    const fovH = 2 * Math.atan(Math.tan(FOV / 2) * (w / h));
+    cam.dist = (R / Math.sin(Math.min(FOV, fovH) / 2)) * 1.04;
+    const eye = [Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, Math.sin(cam.pitch) * cam.dist - 3, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist];
+    const view = M4.lookAt(eye, [0, -3, 0], [0, 1, 0]);
+    const proj = M4.persp(FOV, w / h, 5, 800);
+    const vp = M4.mul(proj, view);
+    const model = M4.quat(q);
+    const L = V3.norm([-0.45, 0.85, 0.5]);
+    gl.uniform3f(loc.light, L[0], L[1], L[2]);
+    gl.uniform1i(loc.tex, 0);
+    const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    // Floor grid
+    gl.uniform1i(loc.mode, 2); gl.uniform4f(loc.color, 0.72, 0.64, 0.52, 1);
+    gl.uniformMatrix4fv(loc.mvp, false, vp); gl.uniformMatrix4fv(loc.model, false, identity);
+    bind(bufLines);
+    gl.uniform1i(loc.mode, 0);
+    gl.drawArrays(gl.LINES, 0, bufLines.n);
+    // Soft shadow: board flattened onto the floor, each pixel drawn once via stencil.
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+    gl.depthMask(false);
+    gl.uniform1i(loc.mode, 2); gl.uniform4f(loc.color, 0.08, 0.1, 0.12, 0.13);
+    const shadowMvp = M4.mul(vp, M4.mul(M4.flatten(FY + 0.05), model));
+    gl.uniformMatrix4fv(loc.mvp, false, shadowMvp);
+    bind(bufSolid); gl.drawArrays(gl.TRIANGLES, 0, bufSolid.n);
+    gl.depthMask(true); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND);
+    // Board
+    const mvp = M4.mul(vp, model);
+    gl.uniformMatrix4fv(loc.mvp, false, mvp); gl.uniformMatrix4fv(loc.model, false, model);
+    gl.uniform1i(loc.mode, 0); bind(bufSolid); gl.drawArrays(gl.TRIANGLES, 0, bufSolid.n);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(loc.mode, 1); bind(bufTop); gl.drawArrays(gl.TRIANGLES, 0, bufTop.n);
+    // Axis gizmo, bottom-left corner, rotating with the board.
+    const gs = Math.round(Math.min(112, Math.min(w, h) * 0.3) * dpr);
+    gl.viewport(0, 0, gs, gs);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const gdir = V3.norm(V3.sub(eye, [0, -3, 0]));
+    const gview = M4.lookAt([gdir[0] * 60, gdir[1] * 60, gdir[2] * 60], [0, 0, 0], [0, 1, 0]);
+    const gvp = M4.mul(M4.ortho(40, 40, 1, 200), gview);
+    gl.uniformMatrix4fv(loc.mvp, false, M4.mul(gvp, model)); gl.uniformMatrix4fv(loc.model, false, model);
+    gl.uniform1i(loc.mode, 0); bind(bufGiz); gl.drawArrays(gl.TRIANGLES, 0, bufGiz.n);
+    // Labels for the gizmo tips
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, labels.width, labels.height);
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lctx.font = FONT_B; lctx.textAlign = "center"; lctx.textBaseline = "middle";
+    const tips = [[0, 0, 17.5], [17.5, 0, 0], [0, 17.5, 0]];
+    const m = M4.mul(gvp, model);
+    tips.forEach((tp3, a) => {
+      const x = m[0] * tp3[0] + m[4] * tp3[1] + m[8] * tp3[2] + m[12];
+      const y = m[1] * tp3[0] + m[5] * tp3[1] + m[9] * tp3[2] + m[13];
+      const sx = ((x + 1) / 2) * (gs / dpr), sy = h - ((y + 1) / 2) * (gs / dpr);
+      lctx.lineWidth = 3; lctx.strokeStyle = "rgba(255,255,255,0.9)"; lctx.fillStyle = "#15191e";
+      lctx.strokeText(AXIS_NAMES[a], sx, sy); lctx.fillText(AXIS_NAMES[a], sx, sy);
+    });
+    if (!gravity) {
+      lctx.font = FONT; lctx.fillStyle = "#646c76"; lctx.textAlign = "right"; lctx.textBaseline = "bottom";
+      lctx.fillText("Waiting for data · drag to orbit", w - 12, h - 10);
+    }
+  }
+
+  function setGravity(a) {
+    gravity = a;
+    const m = (v) => V3.norm([v[1], v[2], v[0]]);
+    const nq = arc(m(a), m(level));
+    if (Math.abs(nq[0] - q[0]) + Math.abs(nq[1] - q[1]) + Math.abs(nq[2] - q[2]) + Math.abs(nq[3] - q[3]) > 4e-4) { q = nq; dirty = true; }
+  }
+  return { draw, setGravity, markDirty: () => { dirty = true; } };
+})();
+
+/* ------------------------------------------------------------------ */
+/* Orientation and statistics                                          */
+/* ------------------------------------------------------------------ */
+const orient = { g: null, lastW: 0, lastT: 0 };
+function updateOrientation(now) {
+  if (S.W === orient.lastW) return;
+  const n = Math.min(S.W - orient.lastW, 4096, RING);
+  let sx = 0, sy = 0, sz = 0;
+  for (let i = S.W - n; i < S.W; i++) { const j = i & MASK; sx += S.rings[0][j]; sy += S.rings[1][j]; sz += S.rings[2][j]; }
+  const v = [sx / n, sy / n, sz / n];
+  const dt = Math.min(0.2, (now - (orient.lastT || now)) / 1000);
+  const alpha = orient.g ? 1 - Math.exp(-dt / 0.12) : 1;
+  orient.g = orient.g ? orient.g.map((c, i) => c + alpha * (v[i] - c)) : v;
+  orient.lastW = S.W; orient.lastT = now;
+  board3d.setGravity(orient.g);
+}
+
+const stat = { last: 0 };
+function updateStats(now) {
+  if (now - stat.last < 200) return;
+  stat.last = now;
+  const sessionLive = S.session === "streaming" || S.session === "stopping";
+  // Received rate over the last two seconds
+  S.recvTimes.push([now, S.W]); S.byteTimes.push([now, S.bytes]);
+  while (S.recvTimes.length > 2 && now - S.recvTimes[0][0] > 2000) S.recvTimes.shift();
+  while (S.byteTimes.length > 2 && now - S.byteTimes[0][0] > 2000) S.byteTimes.shift();
+  const [t0, w0] = S.recvTimes[0], [b0t, b0] = S.byteTimes[0];
+  const recvHz = now > t0 ? ((S.W - w0) / (now - t0)) * 1000 : 0;
+  const bps = now > b0t ? ((S.bytes - b0) / (now - b0t)) * 1000 : 0;
+
+  if (S.W && !S.frozen) {
+    const n = Math.min(S.W, Math.round(S.fs * 0.5));
+    for (let a = 0; a < 3; a++) {
+      const r = S.rings[a];
+      let sum = 0, sq = 0;
+      for (let i = S.W - n; i < S.W; i++) { const v = r[i & MASK]; sum += v; sq += v * v; }
+      const mean = sum / n;
+      let pk = 0;
+      for (let i = S.W - n; i < S.W; i++) { const d = Math.abs(r[i & MASK] - mean); if (d > pk) pk = d; }
+      const rms = Math.sqrt(Math.max(0, sq / n - mean * mean));
+      const k = "XYZ"[a];
+      $(`m${k}`).textContent = `${mean >= 0 ? "+" : "−"}${Math.abs(mean).toFixed(3)} g`;
+      $(`r${k}`).textContent = fmtG(rms);
+      $(`p${k}`).textContent = fmtG(pk);
+      $(`c${k}`).textContent = rms > 0 ? (pk / rms).toFixed(1) : "—";
+      $(`f${k}`).textContent = spec.peaks[a] ? fmtHz(spec.peaks[a].f) : "—";
+    }
+  }
+  if (orient.g) {
+    const [x, y, z] = orient.g;
+    const roll = (Math.atan2(y, z) * 180) / Math.PI;
+    const pitch = (Math.atan2(-x, Math.hypot(y, z)) * 180) / Math.PI;
+    $("roll").textContent = `${roll >= 0 ? "+" : "−"}${Math.abs(roll).toFixed(1)}°`;
+    $("pitch").textContent = `${pitch >= 0 ? "+" : "−"}${Math.abs(pitch).toFixed(1)}°`;
+    $("amag").textContent = `${Math.hypot(x, y, z).toFixed(3)} g`;
+  }
+  if (S.session !== "idle" || S.W) {
+    $("kRate").textContent = `${fmtInt(S.fs)} Hz`;
+    $("kRate").title = `Nominal ${fmtInt(S.nominal)} Hz, INTERNAL_FREQ_FINE ${S.trim}`;
+    $("kRecv").textContent = sessionLive ? `${fmtInt(recvHz)} Hz` : "—";
+    $("kRange").textContent = `±${S.rangeG} g`;
+    $("kSamples").textContent = fmtInt(S.sessionSamples);
+    $("kBytes").textContent = sessionLive ? `${(bps / 1024).toFixed(1)} KiB/s` : "—";
+    const secs = S.sessionStart && sessionLive ? (now - S.sessionStart) / 1000 : 0;
+    if (sessionLive) $("kTime").textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
+    setCount("kCrc", S.crc);
+    setCount("kGaps", S.gaps, S.lost ? ` · ${fmtInt(S.lost)} samples lost` : "");
+  }
+  const recEl = $("kRec");
+  if (recorder) {
+    const mb = (recorder.bytes / 1048576).toFixed(1);
+    recEl.className = recorder.state === "failed" ? "bad" : "";
+    recEl.textContent = recorder.state === "armed" ? "Waiting for START" : recorder.state === "live" ? `${mb} MiB → ${recorder.name}` : recorder.state === "done" ? `Saved ${mb} MiB` : `Failed: ${recorder.reason}`;
+    recEl.title = recorder.name;
+  } else {
+    recEl.className = ""; recEl.textContent = recArmed ? "Armed for next Start" : "Off";
+  }
+  if (S.report) {
+    const r = S.report;
+    const faults = [["FIFO overruns", r.fifo], ["SPI errors", r.spi], ["tag errors", r.tag], ["dropped blocks", r.dropped]].filter(([, v]) => v);
+    const el = $("kReport");
+    el.className = faults.length || r.mismatch || !r.ints ? "bad" : "ok";
+    el.textContent = faults.length
+      ? `${faults.map(([n, v]) => `${fmtInt(v)} ${n}`).join(", ")}${r.diag ? ` (${r.diag})` : ""}`
+      : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high}/128, ${fmtInt(r.ints)} INT1 events${r.mismatch ? ". Sample count differs from received data" : ""}.`;
+  }
+  // Status line while streaming
+  if (S.session === "streaming") {
+    const rec = recorder && recorder.state === "live" ? ` · recording ${(recorder.bytes / 1048576).toFixed(1)} MiB` : "";
+    const faults = [S.crc ? `${fmtInt(S.crc)} CRC errors` : "", S.gaps ? `${fmtInt(S.gaps)} index gaps` : "", S.hostOverruns ? `${S.hostOverruns} host overruns` : ""].filter(Boolean).join(", ");
+    setStatus(faults ? "warn" : "live", `Streaming ${fmtInt(recvHz)} samples/s${faults ? ` · ${faults}` : ""}${rec}${S.frozen ? " · display held" : ""}`);
+  } else if (S.session === "idle" && S.report && ui.status.dataset.kind !== "bad") {
+    const clean = !(S.report.fifo || S.report.spi || S.report.tag || S.report.dropped);
+    setStatus(clean ? "ok" : "warn", clean ? "Session finished. The device reported no errors." : "Session ended with device errors. See the device report.");
+  }
+  if (S.hostOverruns) $("perf").textContent = `Host buffer overruns ${S.hostOverruns}`;
+  else $("perf").textContent = `Render ${S.renderMs.toFixed(1)} ms · Parse ${((perfParse / 1000) * 100).toFixed(1)} % of one core`;
+  refreshControlsLight();
+}
+function setCount(id, n, extra = "") { const el = $(id); el.textContent = fmtInt(n) + extra; el.className = n ? "bad" : ""; }
+let perfParse = 0, perfParseAt = 0;
+function refreshControlsLight() {
+  ui.rec.classList.toggle("armed-live", !!recorder && recorder.state === "live");
+  const pressed = !!recorder && (recorder.state === "armed" || recorder.state === "live") || recArmed;
+  ui.rec.setAttribute("aria-pressed", String(pressed));
+  ui.freeze.disabled = !S.W;
+}
+
+/* ------------------------------------------------------------------ */
+/* Main loop                                                           */
+/* ------------------------------------------------------------------ */
+let lastW = 0;
+const specEmpty = $("specEmpty");
+function frame(now) {
+  const t0 = performance.now();
+  if (!S.frozen) {
+    const before = wf.rows + (wf.newRows || 0);
+    analyze();
+    if (wf.rows + (wf.newRows || 0) !== before || S.hasSpectrum !== frame.had) specChanged = true;
+    frame.had = S.hasSpectrum;
+    updateOrientation(now);
+  }
+  if (specEmpty.hidden !== S.hasSpectrum) specEmpty.hidden = S.hasSpectrum;
+  drawSpectrum();
+  drawWaterfall();
+  drawTime();
+  board3d.draw();
+  updateStats(now);
+  if (now - perfParseAt > 1000) { perfParse = S.parseMs; S.parseMs = 0; perfParseAt = now; }
+  if (S.W !== lastW) lastW = S.W;
+  const dt = performance.now() - t0;
+  S.renderMs = S.renderMs ? S.renderMs * 0.95 + dt * 0.05 : dt;
+  requestAnimationFrame(frame);
+}
+refreshControls();
+requestAnimationFrame(frame);
+
+// Demo hook for screenshots and quick checks: open the page with #demo.
+if (location.hash === "#demo") {
+  ui.sim.click();
+  setTimeout(() => ui.start.click(), 50);
+}
+</script>
+</body>
+</html>
