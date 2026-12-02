@@ -16,7 +16,7 @@ flowchart LR
         C --> L["USB CDC 1<br/>shell"]
         C -.-> U["UART0 pads<br/>D6 / D7"]
     end
-    D == "binary XYZ1<br/>or GSVmulti text" ==> P1["Recorder, live view,<br/>GSVmulti"]
+    D == "binary frames<br/>or GSVmulti text" ==> P1["Recorder, live view,<br/>GSVmulti"]
     L == "typed commands<br/>and replies" ==> P2["Terminal<br/>(miniterm, PuTTY)"]
     U -. "log messages<br/>115200 baud" .-> P3["USB-UART adapter<br/>(optional)"]
 ```
@@ -74,9 +74,11 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `help` | Lists all commands | |
 | `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode and free memory (`Memory N KB free, largest block M KB`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
-| `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the DSP time per window | Needs a running capture. See [window statistics](#44-window-statistics-at-10-khz) |
+| `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the DSP time per window | Needs a running capture. See [statistics and spectra](#44-statistics-and-spectra-at-10-khz) |
 | `mode` | Shows the data port protocol: `raw` or `gsvmulti` | Default after every reset is `raw` |
-| `mode raw` | Full-rate binary capture (XYZ1) | Close the data port first |
+| `spectrum` | Spectrum interval, configuration number and the strongest frequency per axis of the last spectrum | Ignores the two lowest bins |
+| `spectrum <s>` | Averages spectra over `s` seconds, 0 to 3600. `0` turns spectra off | Takes effect at the next 1 s window. Back to 1 s after every reset |
+| `mode raw` | Full-rate binary capture (frame format v1) | Close the data port first |
 | `mode gsvmulti` | 10 Hz text for GSVmulti | Close the data port first |
 | `color on` / `color off` | ANSI colours for this connection | Off after every reconnect |
 | `stream on` / `stream off` | Starts or stops the GSVmulti text output | Only in `gsvmulti` mode, data port open |
@@ -97,49 +99,62 @@ The data port has two modes. Switch with the shell (section 3).
 
 | Mode | Output | Rate | Use for |
 | --- | --- | --- | --- |
-| `raw` (default) | Binary frames, format **XYZ1** | Every sample, 26,667 Hz | Recordings, live view |
+| `raw` (default) | Binary frames, **frame format v1** | Every sample, 26,667 Hz, plus statistics and spectra | Recordings, live view |
 | `gsvmulti` | Text lines | 10 per second | Monitoring in GSVmulti |
 
 > [!WARNING]
 > In `raw` mode **opening the data port starts a recording by itself**. Never open it in a plain terminal. You get a stream of unreadable characters and the capture runs until you close the port. Closing the port stops the recording.
 
-### 4.1 Raw mode: the XYZ1 format
+### 4.1 Raw mode: frame format v1
 
-A session is a sequence of frames. All numbers are **little endian** (lowest byte first).
+The data port sends binary frames modelled on the GSV-32 protocol of ME-Meßsysteme. All numbers are **big-endian** (highest byte first). Floats are IEEE 754 `f32`.
 
 ```mermaid
 sequenceDiagram
     participant PC as PC program
     participant ESP as XIAO
     PC->>ESP: open data port
-    ESP->>PC: START frame (range, rate, trim)
+    ESP->>PC: INFO (sensor, rates, spectrum interval)
     loop about 417 times per second
-        ESP->>PC: DATA frame (64 samples)
+        ESP->>PC: RAW (64 samples at 26.7 kHz)
     end
+    ESP->>PC: STATS every 1 s, SPECTRUM per interval
     PC->>ESP: STOP + LF (or close the port)
-    ESP->>PC: END frame (counters, final sample count)
+    ESP->>PC: STATUS (final flag, counters)
 ```
 
 Every frame has the same envelope:
 
 | Offset | Size | Field | Meaning |
 | --- | --- | --- | --- |
-| 0 | 4 | Magic | The ASCII text `XYZ1` marks the frame start |
-| 4 | 1 | Type | 1 START, 2 DATA, 3 END, 4 ERROR, 5 STATS |
-| 5 | 2 | Payload length | Bytes of the payload (`u16`) |
-| 7 | 8 | Sample index | Index of the first sample in this frame (`u64`) |
-| 15 | n | Payload | Depends on the type, see below |
-| 15 + n | 4 | CRC | CRC-32/ISO-HDLC over everything before it (`u32`) |
+| 0 | 1 | Prefix | `0xAA` |
+| 1 | 1 | Type | `0xE0` INFO, `0xE1` RAW, `0xE2` STATS, `0xE3` SPECTRUM, `0xE4` STATUS, `0xE5` ERROR |
+| 2 | 2 | Payload length | Bytes of the payload (`u16`). At most 4096 |
+| 4 | n | Payload | Common header, then the body of the type |
+| 4 + n | 2 | CRC | CRC-16/MODBUS over type, length and payload (`u16`) |
+| 6 + n | 1 | Suffix | `0x85` |
 
-Payloads:
+Every payload starts with a 24-byte common header:
 
-| Type | Payload length | Content in wire order |
-| --- | --- | --- |
-| **1 START** | 6 | Range in g (`u8`, here 2), nominal rate in Hz (`u32`, 26667), `INTERNAL_FREQ_FINE` trim (`i8`) |
-| **2 DATA** | 384 | 64 samples of 3 axes. Each sample is `X`, `Y`, `Z` as `i16` raw counts, so 6 bytes per sample |
-| **3 END** | 40 + text | First and last block read time (µs, `u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow. The header sample index is the final sample count. |
-| **4 ERROR** | text | ASCII message such as `sensor unavailable` |
-| **5 STATS** | 88 | One finished 1 s window at 10 kHz, about once per second between DATA frames. Output rate in Hz and samples per window (`u32`, 10000 each), DSP time for the window in µs and dropped windows so far (`u32` each), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis. The header sample index is the first 10 kHz sample of the window. |
+| Offset | Size | Field | Meaning |
+| --- | --- | --- | --- |
+| 0 | 4 | Configuration number | Changes whenever a setting takes effect. A new INFO frame announces it |
+| 4 | 4 | Sequence | 0 for the first frame of a session, then +1 per frame. A gap means a lost frame |
+| 8 | 8 | Sample index | See the table below |
+| 16 | 8 | Timestamp | Uptime of the XIAO in µs. For RAW the time the block was read from the sensor |
+
+Bodies after the common header:
+
+| Type | Body length | Content in wire order | Sample index |
+| --- | --- | --- | --- |
+| **INFO** `0xE0` | 28 | Protocol version (`u8`, 1), sensor ID (`u8`, `0x7B`), range in g (`u8`, 2), `INTERNAL_FREQ_FINE` trim (`i8`), sensor rate Hz (`u32`, 26667), output rate Hz (`u32`, 10000), window samples (`u32`, 10000), FFT size and hop (`u16` each, 4096 and 2048), spectrum interval s (`u32`, 0 = off), m/s² per raw count (`f32`) | 0 |
+| **RAW** `0xE1` | 388 | Stream (`u8`, 0 = sensor rate), axes (`u8`, 3), samples (`u16`, 64), then 64 × `X`, `Y`, `Z` as `i16` raw counts | First sensor sample of the block |
+| **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
+| **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
+| **STATUS** `0xE4` | 41 + text | Flags (`u8`, bit 0 = final), first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow | Total sensor samples of the session |
+| **ERROR** `0xE5` | text | ASCII message such as `sensor unavailable` | 0 |
+
+One spectrum takes nine SPECTRUM frames: three per axis with up to 1000 bins each, so every payload stays below 4096 bytes. Join the chunks by sample index and axis.
 
 **Convert raw counts to acceleration.** At ±2 g every count is **0.061 mg**:
 
@@ -149,9 +164,9 @@ acceleration in mg = raw count × 0.061
 
 A sensor lying flat should read about +1000 mg on the vertical axis and near 0 on the others. A raw count of 16384 equals 999.424 mg.
 
-**Sample spacing.** The frames carry no per-sample timestamp. Use the sample index and the measured rate (about 26,667 Hz) to compute the time of a sample. The `capture_xyz.py verify` report prints the measured rate.
+**Sample spacing.** RAW frames carry the read time of their block, not of each sample. Use the sample index and the measured rate (about 26,667 Hz) to compute the time of a sample. The `capture_xyz.py verify` report prints the measured rate.
 
-**Reading the format in code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete reference parser in Python and the [firmware encoder](../main/usb_data.cpp) is the source of truth.
+**Reading the format in code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete reference parser in Python, [`main/frames.hpp`](../main/frames.hpp) the encoder and [`main/usb_data.cpp`](../main/usb_data.cpp) the source of truth for the frame order.
 
 ### 4.2 Control commands on the data port
 
@@ -159,7 +174,7 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 
 | Text | Effect |
 | --- | --- |
-| `STOP` | Ends the running session after the last complete block, then the END frame follows |
+| `STOP` | Ends the running session after the last complete block, then the final STATUS frame follows |
 | `START` | Begins a new session on the same connection |
 
 Normally you never type these. `capture_xyz.py` and the live view send them for you.
@@ -180,16 +195,18 @@ In `gsvmulti` mode each line has a fixed length of 35 characters:
 
 The range is −1998.848 to +1998.787 mg. The line is sent 10 times per second and shows a **snapshot** of the latest sample, not the full waveform. Setup of the GSVmulti program is in [GSVmulti](firmware/gsvmulti.md).
 
-### 4.4 Window statistics at 10 kHz
+### 4.4 Statistics and spectra at 10 kHz
 
-While a capture runs, the firmware resamples the stream to exactly 10 kHz and computes statistics per 1 s window. This is stage 1 of the [smart sensor node concept](firmware/sensorknoten-konzept.md).
+While a capture runs, the firmware resamples the stream to exactly 10 kHz, computes statistics per 1 s window and averages amplitude spectra. These are stages 1 and 2 of the [smart sensor node concept](firmware/sensorknoten-konzept.md).
 
 - **Resampler:** polyphase FIR, interpolation 3 and decimation 8, so 26,666.67 Hz × 3 / 8 = 10,000 Hz relative to the sensor clock. It has 405 taps, 0.002 dB passband ripple up to 4.5 kHz and 80 dB attenuation from 5.5 kHz. 0 to 4.5 kHz stays alias-free. Before the first sample, the filter repeats that sample, so it starts without a step.
 - **Statistics:** use the same definitions as CAN Edge. RMS is the RMS of the AC part, kurtosis is the Pearson kurtosis `m4 / m2²` (3 for a normal distribution), and peak is `max(|x − mean|)`.
-- **Output:** in raw mode as STATS frames in the recording. In any mode via the shell command `stats`.
-- **Load:** on core 1 at 240 MHz, about 113 ms per window, which is 11 % of the core.
+- **Spectrum:** Welch method with esp-dsp. Segments of 4096 samples (0.41 s) with a periodic Hann window advance by 2048 samples. Power is averaged over all segments that end inside the averaging period, then converted to peak amplitude: `sqrt(mean |X|²) / sum(hann)`, doubled except at DC and 5 kHz. A sine of amplitude a shows as a. The bin width is 10000 / 4096 = 2.44 Hz. Periods start at window boundaries, so a 1 s period averages 4 to 5 segments (3 in the first second). The DC bin holds gravity and leaks into bin 1.
+- **Output:** in raw mode as STATS and SPECTRUM frames in the recording. In any mode via the shell commands `stats` and `spectrum`. If the PC does not collect a spectrum before the next one is ready, the newer one is dropped and counted.
+- **Load:** on core 1 at 240 MHz, about 164 ms per window, which is 16 % of the core. The spectrum adds about 50 ms. One axis is transformed per sensor block, so no single block waits longer than about 3 ms.
+- **Memory:** about 160 KB of static buffers. `status` shows about 98 KB free heap with stage 2.
 
-**Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window from the raw samples in an `.xyz` file and compares it with the STATS frames. It needs numpy. Use the project `.venv`:
+**Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window from the raw samples in an `.xyz` file and compares it with the STATS frames. It also recomputes every spectrum with numpy and compares it with the SPECTRUM frames. It needs numpy. Use the project `.venv`:
 
 ```powershell
 py -3.13 -m venv .venv

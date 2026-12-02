@@ -21,7 +21,7 @@ Read the IIS3DWB over SPI at its full output data rate (nominal 26,667 Hz, three
 ## Operating Context
 
 - The developer flashes the firmware through the ROM USB port, then uses the application's USB CDC data port. Windows lists a second CDC port for the text status shell.
-- The host sends `START` and `STOP`. The device answers with framed `XYZ1` binary data: START, DATA blocks of 64 samples, END with a device report, or ERROR. The format is documented in `docs/firmware/erste-inbetriebnahme.md`.
+- The host sends `START` and `STOP`. The device answers with binary frames of format v1 (GSV-32 style): INFO, RAW blocks of 64 samples, STATS every second, SPECTRUM per interval, a final STATUS with the device report, or ERROR. The format is documented in `docs/usb-schnittstellen.md`.
 - Recordings are `.xyz` files checked with `scripts/capture_xyz.py verify`. A one-hour recording is about 605 MB.
 - The live view shows the stream as it arrives: tilt from gravity on a 3D model of the board, spectrum, waterfall, three-axis signal, per-axis statistics and stream health, plus optional recording of a session.
 - Work happens in daylight at a desk monitor, often for long stretches during bring-up.

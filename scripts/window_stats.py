@@ -1,8 +1,8 @@
-"""Reference model for the on-device 10 kHz resampler and window statistics.
+"""Reference model for the on-device 10 kHz resampler, window statistics and spectra.
 
 taps   regenerates main/resampler_taps.hpp from the filter design below.
-check  recomputes every STATS frame of an .xyz recording from its raw samples
-       and compares the result with the values the ESP sent.
+check  recomputes every STATS and SPECTRUM frame of an .xyz recording from its raw
+       samples and compares the result with the values the ESP sent.
 
 Needs numpy. Use the project's .venv.
 """
@@ -34,8 +34,11 @@ WINDOW_SAMPLES = 10000
 # +/-2 g full scale: 0.061 mg per count, as in gsvmulti_format.hpp.
 M_S2_PER_COUNT = 0.061e-3 * 9.80665
 
-STATS_HEAD = struct.Struct("<4I")
-STATS_VALUES = struct.Struct("<18f")
+FFT_SIZE = 4096
+FFT_HOP = FFT_SIZE // 2
+
+STATS_HEAD = struct.Struct(">3I")
+STATS_VALUES = struct.Struct(">18f")
 FIELDS = ("mean", "min", "max", "rms", "peak", "kurtosis")
 AXES = ("x", "y", "z")
 
@@ -144,8 +147,49 @@ def window_statistics(values):
     }
 
 
+def hann(size=FFT_SIZE):
+    """Periodic Hann window, as scipy.signal.get_window("hann", size)."""
+    return 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(size) / size)
+
+
+def welch_amplitude(values, first, period):
+    """Amplitude spectrum of the period [first, first + period) as the firmware computes it.
+
+    Segments of FFT_SIZE samples advance by FFT_HOP from the session start. A segment belongs
+    to the period that contains its last sample. Power is averaged over the segments, then
+    amplitude = sqrt(mean |X|^2) / sum(hann), doubled for all bins except DC and Nyquist.
+    Returns the amplitudes and the number of segments.
+    """
+    window = hann()
+    ends = [end for end in range(FFT_SIZE, first + period + 1, FFT_HOP) if end > first]
+    if not ends or ends[-1] > len(values):
+        raise ValueError(f"Spectrum at {first} needs samples the recording does not contain")
+    power = np.zeros(FFT_SIZE // 2 + 1)
+    for end in ends:
+        power += np.abs(np.fft.rfft(values[end - FFT_SIZE:end] * window)) ** 2
+    amplitude = np.sqrt(power / len(ends)) / window.sum()
+    amplitude[1:-1] *= 2
+    return amplitude, len(ends)
+
+
+def assemble_spectra(chunks):
+    """Joins SPECTRUM chunks into {first index: {"axes": [3 arrays], ...}} per period."""
+    spectra = {}
+    for chunk in chunks:
+        entry = spectra.setdefault(chunk["index"], {
+            "period_samples": chunk["period_samples"], "segments": chunk["segments"],
+            "bin_width_hz": chunk["bin_width_hz"], "dropped": chunk["dropped"],
+            "axes": [np.full(chunk["total_bins"], np.nan) for _ in AXES],
+        })
+        first = chunk["first_bin"]
+        values = np.frombuffer(chunk["data"], dtype=">f4")
+        entry["axes"][chunk["axis"]][first:first + chunk["bins"]] = values
+    return {index: entry for index, entry in spectra.items()
+            if all(not np.isnan(axis).any() for axis in entry["axes"])}
+
+
 def read_recording(path):
-    """Raw XYZ counts and STATS frames from a recording that capture_xyz.py verified."""
+    """Raw XYZ counts and the verified session of a recording."""
     sys.path.insert(0, str(ROOT))
     from scripts import capture_xyz
 
@@ -154,16 +198,15 @@ def read_recording(path):
         while chunk := stream.read(1 << 20):
             session.feed(chunk)
     session.report()
-    counts = np.frombuffer(bytes(session.raw), dtype="<i2").reshape(-1, 3)
-    return counts, session.stats
+    counts = np.frombuffer(bytes(session.raw), dtype=">i2").reshape(-1, 3)
+    return counts, session
 
 
 def decode_stats(payload):
-    rate, samples, busy_us, dropped = STATS_HEAD.unpack_from(payload)
+    samples, busy_us, dropped = STATS_HEAD.unpack_from(payload)
     values = STATS_VALUES.unpack_from(payload, STATS_HEAD.size)
     axes = {axis: dict(zip(FIELDS, values[i * 6:i * 6 + 6])) for i, axis in enumerate(AXES)}
-    return {"rate_hz": rate, "samples": samples, "busy_us": busy_us, "dropped": dropped,
-            "axes": axes}
+    return {"samples": samples, "busy_us": busy_us, "dropped": dropped, "axes": axes}
 
 
 # float32 filtering and statistics on the ESP against float64 here.
@@ -173,8 +216,44 @@ TOLERANCE = {
 }
 
 
+# float32 FFT on the ESP against float64 here. The error scales with the largest bin, the
+# gravity component at DC.
+SPECTRUM_TOLERANCE = {"of_largest_bin": 2e-5, "relative": 1e-3}
+
+
+def check_spectra(session, resampled):
+    spectra = assemble_spectra(session.spectra)
+    worst = 0.0
+    for first, entry in sorted(spectra.items()):
+        if entry["bin_width_hz"] != OUTPUT_RATE_HZ / FFT_SIZE:
+            raise ValueError(f"Spectrum {first}: unexpected bin width {entry['bin_width_hz']}")
+        for axis, values, device in zip(AXES, resampled, entry["axes"]):
+            reference, segments = welch_amplitude(values, first, entry["period_samples"])
+            if segments != entry["segments"]:
+                raise ValueError(f"Spectrum {first}: {entry['segments']} segments, "
+                                 f"expected {segments}")
+            limit = (SPECTRUM_TOLERANCE["of_largest_bin"] * reference.max()
+                     + SPECTRUM_TOLERANCE["relative"] * reference)
+            ratio = np.abs(device - reference) / limit
+            worst = max(worst, float(ratio.max()))
+            if not (ratio <= 1).all():
+                bin_ = int(ratio.argmax())
+                raise ValueError(f"Spectrum {first}, {axis} bin {bin_}: device "
+                                 f"{device[bin_]!r}, reference {reference[bin_]!r}")
+    last = max(spectra.items())[1] if spectra else None
+    return {
+        "spectra": len(spectra),
+        "dropped_spectra": last["dropped"] if last else 0,
+        "worst_spectrum_error_vs_tolerance": worst,
+        "last_spectrum_peaks_hz": {
+            axis: float(np.argmax(values[3:]) + 3) * OUTPUT_RATE_HZ / FFT_SIZE
+            for axis, values in zip(AXES, last["axes"])} if last else {},
+    }
+
+
 def check(path):
-    counts, frames = read_recording(path)
+    counts, session = read_recording(path)
+    frames = session.stats
     taps = header_taps()
     resampled = [resample(counts[:, axis], taps) for axis in range(3)]
     expected_windows = len(resampled[0]) // WINDOW_SAMPLES
@@ -189,8 +268,8 @@ def check(path):
     busy = []
     for index, payload in frames:
         stats = decode_stats(payload)
-        if stats["rate_hz"] != OUTPUT_RATE_HZ or stats["samples"] != WINDOW_SAMPLES:
-            raise ValueError(f"Window {index}: unexpected rate or sample count")
+        if stats["samples"] != WINDOW_SAMPLES:
+            raise ValueError(f"Window {index}: unexpected sample count")
         if index % WINDOW_SAMPLES or index + WINDOW_SAMPLES > len(resampled[0]):
             raise ValueError(f"Window index {index} is not a complete window")
         busy.append(stats["busy_us"])
@@ -209,6 +288,7 @@ def check(path):
                     raise ValueError(f"Window {index // WINDOW_SAMPLES}, {axis} {field}: "
                                      f"device {device!r}, reference {ref!r}")
     return {
+        **check_spectra(session, resampled),
         "windows": len(frames),
         "dropped_windows": last["dropped"],
         "worst_error_vs_tolerance": worst,

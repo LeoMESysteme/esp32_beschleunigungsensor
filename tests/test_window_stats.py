@@ -52,6 +52,20 @@ class WindowStatsTest(unittest.TestCase):
         self.assertAlmostEqual(stats["peak"], 1.0)
         self.assertAlmostEqual(stats["kurtosis"], 1.0)
 
+    def test_welch_shows_a_sine_at_its_amplitude(self):
+        n = np.arange(30000)
+        bin_ = 410  # 1000.98 Hz, exactly on a bin
+        values = 9.81 + 0.5 * np.sin(2 * np.pi * bin_ * n / window_stats.FFT_SIZE)
+        amplitude, segments = window_stats.welch_amplitude(values, 10000, 10000)
+        self.assertEqual(segments, 5)  # segments ending at 10240, 12288, ..., 18432
+        self.assertAlmostEqual(amplitude[bin_], 0.5, places=6)
+        self.assertAlmostEqual(amplitude[0], 9.81, places=6)
+        self.assertEqual(int(np.argmax(amplitude[3:])) + 3, bin_)
+
+    def test_welch_segments_of_the_first_period(self):
+        _, segments = window_stats.welch_amplitude(np.zeros(10000), 0, 10000)
+        self.assertEqual(segments, 3)  # 4096, 6144, 8192
+
 
 if __name__ == "__main__":
     unittest.main()

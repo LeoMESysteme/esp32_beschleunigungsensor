@@ -65,7 +65,7 @@ If you made local changes with `idf.py menuconfig`, note them first. They are lo
 Rate, range and the register values are fixed in the code: ±2 g and 26.667 kHz (`CTRL1_XL = 0xA0`) in [`main/iis3dwb.cpp`](../main/iis3dwb.cpp). The FIFO is read in blocks of 64 samples. The recorder and the viewers expect these values. `capture_xyz.py verify` rejects a recording with another range or nominal rate. If you change them, update:
 
 - `nominal_rate_hz` and `full_scale_g` in `main/xyz_capture.hpp`
-- the conversion factor 0.061 mg/LSB in the [shell](../main/usb_shell.cpp), the [GSVmulti format](../main/gsvmulti_format.hpp) and the [USB documentation](usb-schnittstellen.md#41-raw-mode-the-xyz1-format)
+- the conversion factor 0.061 mg/LSB in the [shell](../main/usb_shell.cpp), the [GSVmulti format](../main/gsvmulti_format.hpp) and the [USB documentation](usb-schnittstellen.md#41-raw-mode-frame-format-v1)
 - the checks in [`scripts/capture_xyz.py`](../scripts/capture_xyz.py)
 
 ## Change the ESP-IDF version

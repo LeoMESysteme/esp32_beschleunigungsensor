@@ -1,13 +1,15 @@
 #include "usb_data.hpp"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
-#include <bit>
+#include <cassert>
 #include <cstring>
 #include <string_view>
 
 #include "esp_check.h"
-#include "esp_rom_crc.h"
+#include "esp_timer.h"
+#include "frames.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
@@ -22,71 +24,118 @@ namespace usb_data {
 namespace {
 
 constexpr uint8_t DATA_PORT = TINYUSB_CDC_ACM_0;
-enum class Frame : uint8_t { start = 1, data = 2, end = 3, error = 4, stats = 5 };
 enum class Mode { raw, gsvmulti };
 std::atomic<Mode> mode{Mode::raw};
 // One shell task submits one command at a time. Only the data task changes capture and mode.
 std::atomic<Command> requested{Command::none};
 std::atomic<const char *> reply{nullptr};
 
+// Spectrum frames carry at most this many bins, so every payload stays below 4096 bytes like
+// the non-measurement frames of the GSV-32.
+constexpr size_t SPECTRUM_CHUNK_BINS = 1000;
+constexpr uint8_t RAW_STREAM_SENSOR = 0;
+constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
+constexpr uint8_t STATUS_FINAL = 1;
+constexpr size_t BUFFER_BYTES =
+    frames::envelope_bytes + frames::header_bytes + 22 + 4 * SPECTRUM_CHUNK_BINS;
+static_assert(BUFFER_BYTES - frames::envelope_bytes < 4096);
+
+// Builds frames of format v1 (frames.hpp) and sends them in pieces as USB has room.
 class Output {
 public:
-    void start()
+    void begin_session(uint32_t config_number)
     {
-        header(Frame::start, 6, 0);
-        append(capture::full_scale_g);
-        append(capture::nominal_rate_hz);
-        append(static_cast<uint8_t>(capture::frequency_trim()));
-        finalize();
+        config_number_ = config_number;
+        sequence_ = 0;
     }
 
-    void data(const capture::Block &block, uint64_t index)
+    void info(const processing::Config &config)
     {
-        header(Frame::data, block.size(), index);
-        std::memcpy(buffer_.data() + size_, block.data(), block.size());
-        size_ += block.size();
-        finalize();
+        config_number_ = config.number;
+        const capture::Snapshot snapshot = capture::snapshot();
+        begin(frames::Type::info, 0, now());
+        writer_.put(frames::protocol_version);
+        writer_.put(snapshot.sensor_id);
+        writer_.put(capture::full_scale_g);
+        writer_.put(capture::frequency_trim());
+        writer_.put(capture::nominal_rate_hz);
+        writer_.put(processing::output_rate_hz);
+        writer_.put(processing::window_samples);
+        writer_.put(static_cast<uint16_t>(processing::fft_size));
+        writer_.put(static_cast<uint16_t>(processing::fft_hop));
+        writer_.put(config.spectrum_interval_s);
+        writer_.put(processing::m_s2_per_count);
+        finish();
     }
 
-    void end(const capture::Result &result)
+    void raw(const capture::Block &block, uint64_t index, uint64_t read_us)
     {
-        const std::string_view diagnostic(result.diagnostic.data());
-        header(Frame::end, 40 + diagnostic.size(), result.samples);
-        append(result.first_block_us);
-        append(result.last_block_us);
-        append(result.fifo_overruns);
-        append(result.spi_errors);
-        append(result.tag_errors);
-        append(result.dropped_blocks);
-        append(result.ring_high_water_blocks);
-        append(result.watermark_interrupts);
-        std::memcpy(buffer_.data() + size_, diagnostic.data(), diagnostic.size());
-        size_ += diagnostic.size();
-        finalize();
+        begin(frames::Type::raw, index, read_us);
+        writer_.put(RAW_STREAM_SENSOR);
+        writer_.put(static_cast<uint8_t>(3));
+        writer_.put(static_cast<uint16_t>(capture::samples_per_block));
+        for (size_t byte = 0; byte < block.size(); byte += 2) {
+            writer_.put(static_cast<uint16_t>(block[byte] | (block[byte + 1] << 8)));
+        }
+        finish();
     }
 
     void stats(const processing::WindowStats &window)
     {
-        header(Frame::stats, 16 + 4 * 6 * window.axis.size(), window.first_index);
-        append(processing::output_rate_hz);
-        append(processing::window_samples);
-        append(window.busy_us);
-        append(window.dropped);
+        begin(frames::Type::stats, window.first_index, window.done_us);
+        writer_.put(processing::window_samples);
+        writer_.put(window.busy_us);
+        writer_.put(window.dropped);
         for (const auto &axis : window.axis) {
             for (const float value :
                  {axis.mean, axis.min, axis.max, axis.rms, axis.peak, axis.kurtosis}) {
-                append(std::bit_cast<uint32_t>(value));
+                writer_.put(value);
             }
         }
-        finalize();
+        finish();
+    }
+
+    void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
+                  uint16_t bins)
+    {
+        begin(frames::Type::spectrum, spectrum.first_index, spectrum.done_us);
+        writer_.put(axis);
+        writer_.put(SPECTRUM_AMPLITUDE);
+        writer_.put(first_bin);
+        writer_.put(bins);
+        writer_.put(static_cast<uint16_t>(processing::spectrum_bins));
+        writer_.put(spectrum.segments);
+        writer_.put(spectrum.period_samples);
+        writer_.put(static_cast<float>(processing::output_rate_hz) / processing::fft_size);
+        writer_.put(spectrum.dropped);
+        for (size_t bin = first_bin; bin < size_t{first_bin} + bins; ++bin) {
+            writer_.put(spectrum.amplitude[axis][bin]);
+        }
+        finish();
+    }
+
+    void final_status(const capture::Result &result)
+    {
+        const std::string_view diagnostic(result.diagnostic.data());
+        begin(frames::Type::status, result.samples, now());
+        writer_.put(STATUS_FINAL);
+        writer_.put(result.first_block_us);
+        writer_.put(result.last_block_us);
+        writer_.put(result.fifo_overruns);
+        writer_.put(result.spi_errors);
+        writer_.put(result.tag_errors);
+        writer_.put(result.dropped_blocks);
+        writer_.put(result.ring_high_water_blocks);
+        writer_.put(result.watermark_interrupts);
+        writer_.bytes(diagnostic.data(), diagnostic.size());
+        finish();
     }
 
     void error(std::string_view message)
     {
-        header(Frame::error, message.size(), 0);
-        std::memcpy(buffer_.data() + size_, message.data(), message.size());
-        size_ += message.size();
-        finalize();
+        begin(frames::Type::error, 0, now());
+        writer_.bytes(message.data(), message.size());
+        finish();
     }
 
     bool pending() const
@@ -108,40 +157,39 @@ public:
         return count != 0;
     }
 
-    Frame type() const
+    frames::Type type() const
     {
         return type_;
     }
 
 private:
-    template <typename UInt>
-    void append(UInt value)
+    static uint64_t now()
     {
-        for (size_t byte = 0; byte < sizeof(value); ++byte) {
-            buffer_[size_++] = static_cast<uint8_t>(value >> (byte * 8));
-        }
+        return static_cast<uint64_t>(esp_timer_get_time());
     }
 
-    void header(Frame type, uint16_t payload_size, uint64_t sample_index)
+    void begin(frames::Type type, uint64_t sample_index, uint64_t timestamp_us)
     {
         type_ = type;
         sent_ = 0;
-        size_ = 4;
-        std::memcpy(buffer_.data(), "XYZ1", size_);
-        append(static_cast<uint8_t>(type_));
-        append(payload_size);
-        append(sample_index);
+        size_ = 0;
+        writer_.begin(type, {config_number_, sequence_++, sample_index, timestamp_us});
     }
 
-    void finalize()
+    void finish()
     {
-        append(esp_rom_crc32_le(0, buffer_.data(), size_));
+        size_ = writer_.finish();
+        // Every frame is sized at compile time. An overflow is a programming error.
+        assert(size_ != 0);
     }
 
-    std::array<uint8_t, 15 + capture::Block{}.size() + 4> buffer_{};
+    std::array<uint8_t, BUFFER_BYTES> buffer_{};
+    frames::Writer writer_{buffer_.data(), buffer_.size()};
     size_t size_ = 0;
     size_t sent_ = 0;
-    Frame type_ = Frame::error;
+    uint32_t config_number_ = 0;
+    uint32_t sequence_ = 0;
+    frames::Type type_ = frames::Type::error;
 };
 
 class RawStream {
@@ -187,33 +235,57 @@ public:
             }
         }
         if (!output_.pending() && session_) {
-            const capture::State state = capture::state();
-            if (!header_sent_ && state != capture::State::starting) {
-                output_.start();
-                header_sent_ = true;
-            } else if (const processing::WindowStats *window = processing::front()) {
-                output_.stats(*window);
-                processing::pop();
-            } else if (const capture::Block *block = capture::front()) {
-                output_.data(*block, next_index_);
-                next_index_ += capture::samples_per_block;
-                capture::pop();
-            } else if (state == capture::State::finished) {
-                output_.end(capture::result());
-            }
+            next_frame();
         }
 
         if (!output_.pending()) {
             return false;
         }
         const bool progress = output_.send();
-        if (!output_.pending() && output_.type() == Frame::end) {
+        if (!output_.pending() && output_.type() == frames::Type::status) {
             close_session();
         }
         return progress;
     }
 
 private:
+    // INFO first and after every configuration change, then statistics and spectra as they
+    // become ready, then raw blocks, and the final STATUS once capture has finished.
+    void next_frame()
+    {
+        const capture::State state = capture::state();
+        if (state == capture::State::starting) {
+            return;
+        }
+        const processing::Config config = processing::active_config();
+        if (!info_sent_ || config.number != info_config_) {
+            output_.info(config);
+            info_sent_ = true;
+            info_config_ = config.number;
+        } else if (const processing::WindowStats *window = processing::front()) {
+            output_.stats(*window);
+            processing::pop();
+        } else if (const processing::Spectrum *spectrum = processing::spectrum_front()) {
+            const size_t left = processing::spectrum_bins - spectrum_bin_;
+            const auto bins = static_cast<uint16_t>(std::min(left, SPECTRUM_CHUNK_BINS));
+            output_.spectrum(*spectrum, spectrum_axis_, spectrum_bin_, bins);
+            spectrum_bin_ += bins;
+            if (spectrum_bin_ == processing::spectrum_bins) {
+                spectrum_bin_ = 0;
+                if (++spectrum_axis_ == spectrum->amplitude.size()) {
+                    spectrum_axis_ = 0;
+                    processing::spectrum_pop();
+                }
+            }
+        } else if (const capture::Block *block = capture::front()) {
+            output_.raw(*block, next_index_, capture::front_us());
+            next_index_ += capture::samples_per_block;
+            capture::pop();
+        } else if (state == capture::State::finished) {
+            output_.final_status(capture::result());
+        }
+    }
+
     bool begin()
     {
         auto_started_ = true;
@@ -221,11 +293,15 @@ private:
         while (processing::front() != nullptr) {
             processing::pop();
         }
+        processing::spectrum_pop();
+        spectrum_axis_ = 0;
+        spectrum_bin_ = 0;
         if (!capture::start()) {
             return false;
         }
         session_ = true;
-        header_sent_ = false;
+        info_sent_ = false;
+        output_.begin_session(processing::active_config().number);
         next_index_ = 0;
         return true;
     }
@@ -281,7 +357,10 @@ private:
     uint64_t next_index_ = 0;
     bool session_ = false;
     bool disconnected_ = false;
-    bool header_sent_ = false;
+    bool info_sent_ = false;
+    uint32_t info_config_ = 0;
+    uint8_t spectrum_axis_ = 0;
+    uint16_t spectrum_bin_ = 0;
     bool auto_started_ = false;
 };
 
@@ -341,7 +420,8 @@ esp_err_t init()
 
 void run(void *)
 {
-    RawStream stream;
+    // Static: the frame buffer would not fit on the task stack.
+    static RawStream stream;
     while (true) {
         const bool progress = mode.load(std::memory_order_relaxed) == Mode::raw
                                   ? stream.service()

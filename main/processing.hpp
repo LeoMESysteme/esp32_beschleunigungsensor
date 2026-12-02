@@ -1,11 +1,13 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 #include "xyz_capture.hpp"
 
-// Resamples the 26.667 kHz sensor stream to 10 kHz and computes statistics per window.
+// Resamples the 26.667 kHz sensor stream to 10 kHz, computes statistics per window and a
+// Welch amplitude spectrum per averaging period.
 // scripts/window_stats.py is the reference model and must stay in step with this code.
 namespace processing {
 
@@ -15,6 +17,13 @@ inline constexpr uint32_t output_rate_hz = 10000;
 inline constexpr uint32_t window_samples = 10000;
 // +/-2 g full scale: 0.061 mg per count.
 inline constexpr float m_s2_per_count = 0.061e-3f * 9.80665f;
+
+// Welch spectrum: periodic Hann segments of fft_size samples, advanced by fft_hop.
+inline constexpr size_t fft_size = 4096;
+inline constexpr size_t fft_hop = fft_size / 2;
+inline constexpr size_t spectrum_bins = fft_size / 2 + 1;
+inline constexpr uint32_t max_spectrum_interval_s = 3600;
+inline constexpr uint32_t default_spectrum_interval_s = 1;
 
 struct AxisStats {
     float mean;
@@ -27,9 +36,37 @@ struct AxisStats {
 
 struct WindowStats {
     uint64_t first_index;  // index of the first 10 kHz sample in the window
+    uint64_t done_us;      // uptime when the window was complete
     uint32_t busy_us;      // processing time spent on this window
     uint32_t dropped;      // windows lost because the queue was full, since reset()
     std::array<AxisStats, 3> axis;
+};
+
+// Peak amplitude in m/s^2 per bin: a sine of amplitude a shows as a.
+struct Spectrum {
+    uint64_t first_index;     // first 10 kHz sample of the averaging period
+    uint64_t done_us;         // uptime when the period was complete
+    uint32_t period_samples;  // length of the averaging period
+    uint32_t dropped;         // spectra lost because the consumer was busy, since reset()
+    uint16_t segments;        // averaged segments, those ending inside the period
+    std::array<std::array<float, spectrum_bins>, 3> amplitude;
+};
+
+// The configuration that applies to the frames being produced. `number` changes whenever a
+// setting takes effect, so consumers can announce the new configuration.
+struct Config {
+    uint32_t number;
+    uint32_t spectrum_interval_s;  // 0 = spectrum off
+};
+
+// Strongest bin of each axis in the most recent spectrum, ignoring the two lowest bins.
+struct SpectrumSummary {
+    uint64_t first_index;
+    uint32_t period_samples;
+    uint32_t dropped;
+    uint16_t segments;
+    std::array<float, 3> peak_hz;
+    std::array<float, 3> peak_amplitude;
 };
 
 // Capture task only.
@@ -38,9 +75,16 @@ void feed(const capture::Block &block);
 
 // Any task.
 bool latest(WindowStats &out);
+bool latest(SpectrumSummary &out);
+Config active_config();
+uint32_t requested_spectrum_interval();
+// 0 turns the spectrum off. Takes effect at the next window boundary or session start.
+bool set_spectrum_interval(uint32_t seconds);
 
 // One consumer task.
 const WindowStats *front();
 void pop();
+const Spectrum *spectrum_front();
+void spectrum_pop();
 
 }  // namespace processing

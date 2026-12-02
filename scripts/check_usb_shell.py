@@ -72,6 +72,9 @@ def exercise_shell(port, finished):
                     )
                     if not reopened:
                         raise CaptureError("Capture was not active after reopening the shell")
+                    spectrum = exchange(connection, "spectrum")
+                    if not re.search(r"^\s*Interval\s+\d+ s", spectrum, re.M):
+                        raise CaptureError(f"Unexpected spectrum response: {spectrum}")
             finished.wait(0.25)
     finally:
         connection.close()

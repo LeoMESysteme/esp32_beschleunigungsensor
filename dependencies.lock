@@ -1,4 +1,14 @@
 dependencies:
+  espressif/esp-dsp:
+    component_hash: ed9ac175b14e0414399a2b33c525579414b5bad19a2a67b12ea212def96f9a98
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.8.2
   espressif/esp_tinyusb:
     component_hash: 0bd9c57b7d17a45336a54949fe49f728c405b6775239dacebed818231d474929
     dependencies:
@@ -20,7 +30,8 @@ dependencies:
       type: idf
     version: 6.0.2
 direct_dependencies:
+- espressif/esp-dsp
 - espressif/esp_tinyusb
-manifest_hash: bc60c3caec49799f6d9fbcb2ebd0ba3f3c33139856334558d6ce1439ef12aa50
+manifest_hash: e23712d5dbcb4070523b419ca4eff5233cd8d51b5bc2c2af8d69746a7aa17c98
 target: esp32s3
 version: 3.0.0

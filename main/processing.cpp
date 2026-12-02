@@ -9,6 +9,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "resampler_taps.hpp"
+#include "spectrum.hpp"
 
 namespace processing {
 namespace {
@@ -113,6 +114,7 @@ std::atomic<uint32_t> tail{0};
 portMUX_TYPE latest_lock = portMUX_INITIALIZER_UNLOCKED;
 WindowStats latest_window;
 bool has_latest;
+uint64_t latest_done_us;
 
 float dot(const std::array<float, PER_PHASE> &taps, const float *samples)
 {
@@ -127,6 +129,7 @@ void finish_window(uint64_t first_index)
 {
     WindowStats window{};
     window.first_index = first_index;
+    window.done_us = static_cast<uint64_t>(esp_timer_get_time());
     window.busy_us = busy_us;
     for (size_t axis = 0; axis < accumulators.size(); ++axis) {
         accumulators[axis].flush();
@@ -143,6 +146,7 @@ void finish_window(uint64_t first_index)
         head.store(write + 1, std::memory_order_release);
     }
     window.dropped = dropped;
+    latest_done_us = window.done_us;
     portENTER_CRITICAL(&latest_lock);
     latest_window = window;
     has_latest = true;
@@ -167,17 +171,21 @@ void push_input(const std::array<float, 3> &xyz)
         return;
     }
     const auto &taps = phases[outputs * decim % interp];
+    std::array<float, 3> output;
     for (size_t axis = 0; axis < xyz.size(); ++axis) {
         const float value = dot(taps, history[axis].data() + pos) * m_s2_per_count;
         if (in_window == 0) {
             accumulators[axis].begin(value);
         }
         accumulators[axis].add(value);
+        output[axis] = value;
     }
     ++outputs;
+    welch::push(output, outputs);
     if (++in_window == window_samples) {
         in_window = 0;
         finish_window(outputs - window_samples);
+        welch::window_end(outputs, latest_done_us);
     }
 }
 
@@ -194,6 +202,7 @@ void reset()
     portENTER_CRITICAL(&latest_lock);
     has_latest = false;
     portEXIT_CRITICAL(&latest_lock);
+    welch::reset();
 }
 
 void feed(const capture::Block &block)
@@ -211,6 +220,7 @@ void feed(const capture::Block &block)
     for (auto &accumulator : accumulators) {
         accumulator.flush();
     }
+    welch::step();
     busy_us += static_cast<uint32_t>(esp_timer_get_time() - start_us);
 }
 

@@ -15,8 +15,9 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - Beginner documentation: [setup](docs/setup.md), [quickstart](docs/quickstart.md), [USB interfaces](docs/usb-schnittstellen.md) with port overview, shell commands, XYZ1 and GSVmulti formats and log access, [configuration](docs/config.md), [live view](docs/live-view.md) and [troubleshooting with glossary](docs/glossar-fehlersuche.md). Diagrams use Mermaid.
 - Offline live view `tools/xyz-live.html` for Chrome, Edge and Firefox. It reads the XYZ1 stream over Web Serial and shows board tilt in 3D, spectrum, waterfall, three-axis signal and stream health. It can record `.xyz` files for `capture_xyz.py verify` and includes a labelled simulator.
 - Draft [concept](docs/firmware/sensorknoten-konzept.md) for the smart sensor node: 10 kHz resampling, on-device statistics and spectra, median-based event detection and a GSV-32-style frame protocol to the CAN Edge gateway.
-- Stage 1 of the sensor node: polyphase resampler from 26.667 kHz to exactly 10 kHz (405 taps, 80 dB) and per-axis statistics per 1 s window (mean, min, max, RMS, peak, kurtosis). Results go to the new XYZ1 frame type 5 STATS and the shell command `stats`. `scripts/window_stats.py` holds the filter design and a reference check for recordings.
+- Stage 1 of the sensor node: polyphase resampler from 26.667 kHz to exactly 10 kHz (405 taps, 80 dB) and per-axis statistics per 1 s window (mean, min, max, RMS, peak, kurtosis). Results go to STATS frames and the shell command `stats`. `scripts/window_stats.py` holds the filter design and a reference check for recordings.
 - The shell command `status` shows free heap memory.
+- Stage 2 of the sensor node: Welch amplitude spectrum per axis with esp-dsp (4096 points, 50 % overlap, periodic Hann, 2.44 Hz bins), averaged over an interval set with the new shell command `spectrum <s>` (default 1 s, 0 = off). `spectrum` shows the strongest frequency per axis. `window_stats.py check` compares every spectrum with a numpy reference.
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
@@ -26,10 +27,11 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- **Breaking:** the data port sends frame format v1 instead of XYZ1. It follows the GSV-32 envelope (`0xAA`, type, length, CRC-16/MODBUS, `0x85`, big-endian) with a common header of configuration number, sequence, sample index and timestamp. Frame types are INFO, RAW, STATS, SPECTRUM, STATUS and ERROR. `capture_xyz.py`, `check_usb_shell.py`, the tests and the live view read the new format. Recordings in the old XYZ1 format can no longer be verified.
+- The live view shows the statistics and spectra computed on the XIAO.
 - The CPU runs at 240 MHz (`sdkconfig.defaults`). Delete the local `sdkconfig` once so the setting takes effect.
 - The shell greets 50 ms after the port opens. Before, Windows programs such as pyserial could discard the greeting. Backspace and DEL edit the input line. Arrow keys and other escape sequences are ignored.
 - The shell sends plain text by default, so no terminal shows codes such as `␛[1m`. `color on` turns on ANSI colours for the current connection.
-- `capture_xyz.py`, the live view and their tests accept STATS frames.
 - Wiring documentation and diagrams now state that INT1 is needed for recording. It stays open only for the first `WHO_AM_I` test.
 - Moved the shell and data format descriptions from the bring-up page to the USB interfaces page. The README has a reading path.
 - Switched the wiring documentation from the ESP32-S3-DevKitC-1 to the XIAO ESP32S3.

@@ -46,9 +46,9 @@ python -B -m unittest discover -s tests -v
 
 The verifier checks CRCs, contiguous sample indices, the final sample count and elapsed device time. It also checks that the FIFO watermark interrupt was observed, the device reported no errors, and the measured rate agrees with the sensor-trim estimate within 1%. The hardware test evidence is a completed file plus the verifier's report. An interrupted or invalid file remains under its `.partial` name.
 
-### XYZ1 recording format
+### Recording format
 
-The recorder reads the binary XYZ1 stream from the data port. Opening the data port starts a recording by itself, so never open it in a plain terminal. The frame layout, the START, DATA, END and ERROR payloads and the conversion to mg are described in [USB interfaces, raw mode](../usb-schnittstellen.md#41-raw-mode-the-xyz1-format). For measurements that need a calibrated frequency scale, compare the actual sensor rate against a timed data-ready signal. [IIS3DWB datasheet, actual output data rate](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=25)
+The recorder reads the binary frames (frame format v1) from the data port. Opening the data port starts a recording by itself, so never open it in a plain terminal. The frame layout, the INFO, RAW, STATS, SPECTRUM, STATUS and ERROR payloads and the conversion to mg are described in [USB interfaces, raw mode](../usb-schnittstellen.md#41-raw-mode-frame-format-v1). For measurements that need a calibrated frequency scale, compare the actual sensor rate against a timed data-ready signal. [IIS3DWB datasheet, actual output data rate](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=25)
 
 ## 4. Monitor the capture on the shell port
 

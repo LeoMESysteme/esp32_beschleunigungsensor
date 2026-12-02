@@ -67,12 +67,14 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | **CDC / COM port** | A USB device that looks like a serial port to Windows |
 | **Data port / shell port** | The two COM ports of the XIAO. See [USB interfaces](usb-schnittstellen.md) |
 | **UART0** | A serial connection on two pads that carries the firmware log messages |
-| **XYZ1** | The binary format of the measurement stream |
+| **Frame format v1** | The binary format of the measurement stream, modelled on the GSV-32 protocol. Frames start with `0xAA` and end with `0x85` |
+| **Spectrum** | Amplitude per frequency. The XIAO averages it over an interval set with `spectrum <s>` |
 | **GSVmulti** | A measurement program that displays values from the 10 Hz text stream |
 | **Raw count** | The unprocessed sensor number. Multiply by 0.061 to get mg |
 | **mg** | Milli-g. 1000 mg is Earth's gravity, the pull on a board lying still |
 | **Sample rate** | Measurements per second. 26,667 Hz here |
-| **CRC** | A checksum. A wrong CRC means a damaged frame |
+| **CRC** | A checksum, CRC-16/MODBUS here. A wrong CRC means a damaged frame |
+| **Sequence** | A frame counter from 0 per session. A gap means a lost frame |
 | **Sample index** | A counter from 0. A gap means lost samples |
 | **ROM / flash port** | The USB port of the chip's boot loader used for flashing |
 | **Forgejo** | The project's Git server |

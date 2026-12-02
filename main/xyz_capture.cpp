@@ -22,6 +22,7 @@ constexpr uint32_t FIFO_STALL_US = 100'000;
 constexpr uint16_t FIFO_CAPACITY = 512;
 
 std::array<Block, ring_blocks> ring;
+std::array<uint64_t, ring_blocks> ring_us;  // uptime when each block was read
 std::atomic<uint32_t> write_block{0};
 std::atomic<uint32_t> read_block{0};
 std::atomic<uint32_t> interrupts{0};
@@ -149,6 +150,7 @@ void acquire()
         run_result.last_block_us = last_progress_us;
         run_result.samples += samples_per_block;
         run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
+        ring_us[write % ring_blocks] = last_progress_us;
         processing::feed(ring[write % ring_blocks]);
         publish(&ring[write % ring_blocks]);
         write_block.store(write + 1, std::memory_order_release);
@@ -250,6 +252,11 @@ const Block *front()
         return nullptr;
     }
     return &ring[read % ring_blocks];
+}
+
+uint64_t front_us()
+{
+    return ring_us[read_block.load(std::memory_order_relaxed) % ring_blocks];
 }
 
 void pop()

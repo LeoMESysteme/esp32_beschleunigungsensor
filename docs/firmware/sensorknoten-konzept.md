@@ -98,10 +98,11 @@ The statistics are accumulated sample by sample, so the window needs no buffer. 
   - Resolution: 2.44 Hz with 2049 bins from 0 to 5 kHz
   - Normalisation: same as `daq_amplitude_spectrum`, giving peak amplitude in m/s². A sine with amplitude *a* shows as *a*.
   - The averaging lowers the noise compared with the single 1 s FFT in CAN Edge. It also allows long averages, such as one smoothed spectrum per minute.
-- **Envelope spectrum (stage 2):**
+- **Envelope spectrum (stage 6):**
   - Band-pass with ESP-DSP biquads, for example 1 to 4 kHz. 5 kHz is above the alias-free range.
   - Then magnitude via Hilbert transform, mean removal, and Welch as above.
 - **Size:** 2049 bins × 4 bytes = 8.2 KB per axis and spectrum type.
+- **Implemented in stage 2** as proposed. Segments are counted from the session start. A segment belongs to the period that contains its last sample, and periods are whole 1 s windows, so a 1 s period averages 4 or 5 segments. The FFT for one axis runs per sensor block, which keeps every block under the FIFO headroom of [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02).
 
 ### 5.3 Baseline and trigger
 
@@ -159,12 +160,12 @@ Every ESP frame starts with:
 | --- | --- | --- |
 | `config_number` | u32 | Increases with every configuration change, as in GSV-32 |
 | `sequence` | u32 | Frame counter across all types. Used for gap detection and duplicate removal. |
-| `sample_index` | u64 | Index at the output rate. Raw data: first sample. Statistics and spectrum: last sample of the window. |
-| `timestamp_us` | u64 | ESP uptime in µs for `sample_index`, as GSV-32 for time mapping |
+| `sample_index` | u64 | Raw data: first sample at the sensor rate. Statistics and spectrum: first 10 kHz sample of the window or period. Final status: total sensor samples. |
+| `timestamp_us` | u64 | ESP uptime in µs: the block read time for raw data, the window end for statistics and spectra |
 
 ### 6.3 Frame types
 
-The numbers are **placeholders**. Assign them against the GSV-32 type table (`docs/GSV-32_Binaerprotokoll.md` in the GSV-pico repository) to avoid collisions.
+The numbers are **placeholders**. Assign them against the GSV-32 type table (`docs/GSV-32_Binaerprotokoll.md` in the GSV-pico repository) to avoid collisions. Stage 2 uses `0xE0` INFO, `0xE1` RAW, `0xE2` STATS, `0xE3` SPECTRUM, `0xE4` STATUS and `0xE5` ERROR. The byte layout of the implemented types is in [USB interfaces, frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1).
 
 | Type | Content after the header | Size |
 | --- | --- | --- |
@@ -177,12 +178,19 @@ The numbers are **placeholders**. Assign them against the GSV-32 type table (`do
 
 Raw blocks stay in sensor counts. This halves the size compared with float32, and the scaling comes from `INFO`. Statistics and spectra use m/s², as in the CAN Edge DAQ path.
 
+Differences in stage 2:
+
+- `RAW_BLOCK` is the RAW frame with 64 samples at the sensor rate (stream 0), one per FIFO block. A 10 kHz raw stream and the event flag follow with events in stage 3.
+- `SPECTRUM` is split into chunks of up to 1000 bins, three per axis. Every payload stays below the 4096-byte limit of the GSV-32 parser.
+- `STATUS` is sent once per session with the final flag. The periodic status follows with Wi-Fi in stage 4.
+- `ERROR` carries a short ASCII text, for example `sensor unavailable`.
+
 ## 7. Transport and loss protection
 
 - **Wi-Fi:**
   - The ESP is a TCP server on port 5001, the GSV-32 convention. It accepts one client and sends data immediately after the connection is established.
   - CAN Edge connects, reconnects with backoff and detects a silent connection with its stale timeout. The GSV-32 reader already does all of this.
-- **USB:** the same frames go over the CDC data port, so the same parser works on both paths. The shell port stays for configuration. `XYZ1` stays available as a lab mode until `capture_xyz.py` and `tools/xyz-live.html` are migrated.
+- **USB:** the same frames go over the CDC data port, so the same parser works on both paths. The shell port stays for configuration. Since stage 2 the data port uses this format. `capture_xyz.py` and `tools/xyz-live.html` read it, and `XYZ1` is gone.
 - **Send buffer:**
   - All outgoing frames first go into a send buffer in PSRAM, for example 60 s of continuous raw data, about 3.6 MB.
   - If it overflows, raw blocks are discarded first. Statistics, events and status frames are kept.
@@ -201,7 +209,7 @@ Raw blocks stay in sensor counts. This halves the size compared with float32, an
 | --- | --- |
 | `output_rate_hz` | 10000. Allowed: 10000, 13333, 26667 |
 | `window_s` | 1 |
-| `spectrum_interval_s`, `spectrum_average_s` | 3600, 1 |
+| `spectrum_interval_s`, `spectrum_average_s` | 3600, 1. Stage 2 has one averaging interval: shell `spectrum <s>`, default 1 s, not yet stored in NVS |
 | `envelope_band_hz` | 1000 to 4000 |
 | `raw_stream` | off |
 | `trigger_k`, `trigger_floor_m_s2`, `trigger_hold_s` | Set from recordings |
@@ -223,6 +231,43 @@ All values are estimates. Measure them in stage 1 and stage 2 with `esp_cpu_get_
 
 Measured in stage 1: the resampler and statistics take 113 ms per 1 s window, which is 11 % of core 1 at 240 MHz. The estimate predicted fewer cycles. The plain C++ dot product leaves room for optimisation, for example with ESP-DSP's `dsps_dotprod_f32`.
 
+### 9.1 Load and latency budget (stage 1 firmware, 2026-12-02)
+
+Live check: a 5.5 s raw recording on the data port while the shell ran `stats` and `status`.
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Resampler and statistics | 114.4 ms per 1 s window, 11.4 % of core 1 | measured (`stats`) |
+| Resampler cost per MAC | ~6.7 cycles (4 million MAC/s, scalar float loop) | derived from the measurement |
+| SPI FIFO burst, busy-wait | ~31 % of core 1: 449 bytes at 5 MHz ≈ 0.72 ms per block, 417 blocks/s | calculated, not measured |
+| FIFO status reads | ~1–2 % of core 1: one or two short polling transactions per block | calculated |
+| Total on core 1 | ~45 % | estimate |
+| USB data rate | 164.1 KiB/s at the host, equal to 403 bytes × 416.7 frames/s | measured |
+| RAM ring | peak 1 of 128 blocks; no FIFO, SPI, tag or ring errors | measured (`status`) |
+| Free heap | 274 KB, largest block 224 KB | measured (`status`) |
+
+Latency on the device:
+
+- **Raw data:** about 3 to 5 ms. That is 2.4 ms block fill (64 samples), 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.
+- **STATS:** the 1 s window plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
+- **Headroom:** after the watermark the sensor FIFO holds another 448 entries, about 16.8 ms. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
+
+`spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions")). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
+
+### 9.2 Measured in stage 2 (2026-12-02)
+
+Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, all without FIFO, SPI, tag or dropped-block errors.
+
+| Item | Value |
+| --- | --- |
+| Resampler, statistics and Welch spectrum | 164 ms per 1 s window, 16 % of core 1. The spectrum adds about 50 ms |
+| Spectrum accuracy | Largest deviation from numpy at 0.24 % of the tolerance (`2e-5` × largest bin + `1e-3` relative) |
+| RAM ring peak | 19 of 128 blocks. The nine SPECTRUM frames of about 36 KB delay raw blocks towards USB by about 40 ms |
+| Static RAM | 307 KB of 342 KB DIRAM. Largest buffers: spectrum ring 52 KB, capture ring 48 KB, FFT work 32 KB, spectrum slot and power sums 24.6 KB each, Hann window 16 KB |
+| Free heap | 98 KB, largest block 52 KB (stage 1: 274 KB and 224 KB) |
+
+Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB.
+
 The XIAO ESP32S3 has 8 MB PSRAM. `sdkconfig.defaults` does not enable it yet (`CONFIG_SPIRAM`).
 - **Moved to stage 3:** with PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). Then `std::atomic<uint32_t>` is no longer lock-free at compile time, and the `static_assert` in `xyz_capture.cpp` fails.
 - **To do before enabling it:** check the SPSC queues against that setting.
@@ -243,8 +288,8 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 | Stage | Content | Done when |
 | --- | --- | --- |
-| 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-window-statistics-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
-| 2 | Welch spectrum and the new frame format over USB. Python parser and verifier. | Spectrum matches `numpy` within tolerance. CRC, `sequence` and `sample_index` have no gaps over 1 h. |
+| 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-statistics-and-spectra-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
+| 2 ✅ | Welch spectrum and the new frame format over USB. Python parser and verifier. Live view migrated. | Done 2026-12-02: 54 of 54 spectra in three recordings match `window_stats.py check`, with the largest error at 0.24 % of the tolerance. Statistics stay within 2.6 % of their tolerance. A switch from 1 s to 3 s during a recording produces a new INFO frame and correct periods. Load is 164 ms per window, 16 % of core 1. Free heap 98 KB, largest block 52 KB. The 1 h run without gaps is still open. |
 | 3 | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | A tap on the sensor produces exactly one event with pre-trigger. No event over 24 h at rest. |
 | 4 | Wi-Fi, TCP server, send buffer, replay (A or B) | Pulling the Wi-Fi for 30 s causes no gap at the gateway. |
 | 5 | CAN Edge input (in the CAN Edge repository) | Data in Influx in the same shape as MCC 172 data |
@@ -252,6 +297,13 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 ## 12. Open points
 
+- **To do: interrupt/DMA SPI for the FIFO burst.** Replace the polling burst in `iis3dwb::read_burst` with a queued transaction (`spi_device_queue_trans` and `spi_device_get_trans_result`). This frees about 31 % of core 1 (see [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02)).
+  - Double-buffer the burst, so the DSP for block n runs while block n+1 is transferred.
+  - The IDF documentation gives about 34 µs per interrupt transaction instead of about 17 µs for a polling transaction. At 417 blocks/s that costs about 0.7 % of core 1 more in overhead.
+  - Keep the short FIFO status reads as polling transactions, wrapped with `spi_device_acquire_bus` and `spi_device_release_bus`.
+  - Add a cycle counter around the burst (`esp_cpu_get_cycle_count()`) and show it in `stats`, so the effect is measured before and after.
+  - Simpler interim step: 10 MHz SPI instead of 5 MHz halves the busy-wait. The sensor is specified up to 10 MHz.
+  - Done when `stats` shows the SPI share and core 1 load drops by at least 25 points, with no FIFO or tag errors over 1 h.
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer
 - Influx measurement name and tags for the ESP data

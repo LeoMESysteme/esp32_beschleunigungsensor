@@ -51,6 +51,8 @@ int8_t frequency_trim();
 bool start();
 void stop();
 const Block *front();
+// Uptime in us when the block returned by front() was read from the sensor.
+uint64_t front_us();
 void pop();
 const Result &result();
 void release_session();

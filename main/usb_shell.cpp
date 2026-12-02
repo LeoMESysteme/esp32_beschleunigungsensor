@@ -210,6 +210,61 @@ private:
         reply("%s", text_.data());
     }
 
+    void spectrum()
+    {
+        const processing::Config config = processing::active_config();
+        const uint32_t wanted = processing::requested_spectrum_interval();
+        int length = std::snprintf(
+            text_.data(), text_.size(),
+            DIM "  Interval" RESET " %" PRIu32 " s%s, config %" PRIu32 "\r\n",
+            config.spectrum_interval_s,
+            wanted != config.spectrum_interval_s ? " (change pending)" : "", config.number);
+        processing::SpectrumSummary summary{};
+        if (!processing::latest(summary)) {
+            reply("%s  no spectrum yet, start a capture\r\n", text_.data());
+            return;
+        }
+        length += std::snprintf(
+            text_.data() + length, text_.size() - length,
+            DIM "  Period  " RESET " from %.0f s, %.0f s, %u segments, %" PRIu32 " dropped\r\n" BOLD
+                "  Axis   strongest Hz   amplitude m/s2" RESET "\r\n",
+            static_cast<double>(summary.first_index) / processing::output_rate_hz,
+            static_cast<double>(summary.period_samples) / processing::output_rate_hz,
+            static_cast<unsigned>(summary.segments), summary.dropped);
+        for (size_t axis = 0; axis < summary.peak_hz.size(); ++axis) {
+            if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
+                break;
+            }
+            length += std::snprintf(text_.data() + length, text_.size() - length,
+                                    "  %c     %12.1f %16.5f\r\n", "xyz"[axis],
+                                    summary.peak_hz[axis], summary.peak_amplitude[axis]);
+        }
+        reply("%s", text_.data());
+    }
+
+    void set_spectrum(std::string_view argument)
+    {
+        uint32_t seconds = 0;
+        if (argument.empty() || argument.size() > 4) {
+            result("error use spectrum 0..3600");
+            return;
+        }
+        for (const char ch : argument) {
+            if (ch < '0' || ch > '9') {
+                result("error use spectrum 0..3600");
+                return;
+            }
+            seconds = seconds * 10 + static_cast<uint32_t>(ch - '0');
+        }
+        if (!processing::set_spectrum_interval(seconds)) {
+            result("error use spectrum 0..3600");
+            return;
+        }
+        std::snprintf(text_.data(), text_.size(), "ok spectrum %" PRIu32 " s%s", seconds,
+                      seconds == 0 ? " (off)" : "");
+        result(text_.data());
+    }
+
     void command(std::string_view input)
     {
         if (input.empty()) {
@@ -221,7 +276,9 @@ private:
                   "  status           Sensor, capture state, rate, buffer and errors\r\n"  //
                   "  sample           Latest X, Y and Z in mg\r\n"                         //
                   "  stats            Last 1 s window at 10 kHz and DSP load\r\n"          //
-                  "  mode             Show the data port protocol\r\n"                     //
+                  "  spectrum         Spectrum interval and strongest frequency per axis\r\n"
+                  "  spectrum <s>     Average spectra over s seconds, 0 = off\r\n"  //
+                  "  mode             Show the data port protocol\r\n"              //
                   "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                   "\r\n"  //
                   "  mode gsvmulti    10 Hz text for GSVmulti " DIM "(data port closed)" RESET
@@ -247,6 +304,10 @@ private:
             status();
         } else if (input == "stats") {
             window_stats();
+        } else if (input == "spectrum") {
+            spectrum();
+        } else if (input.starts_with("spectrum ")) {
+            set_spectrum(trim(input.substr(9)));
         } else if (input == "sample") {
             const auto stats = capture::snapshot();
             if (stats.has_sample) {
