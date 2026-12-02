@@ -11,7 +11,10 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.
 - The raw data port starts a recording automatically when a program opens it.
 - Shell greeting, prompt, command table, multi-line status and ANSI colours for terminal use.
+- GSVmulti mode: the shell commands `mode raw|gsvmulti` and `stream on|off` switch the data port to a 10 Hz text stream for GSVmulti. A ready-made session file is in `docs/firmware/`.
+- Beginner documentation: [setup](docs/setup.md), [quickstart](docs/quickstart.md), [USB interfaces](docs/usb-schnittstellen.md) with port overview, shell commands, XYZ1 and GSVmulti formats and log access, [configuration](docs/config.md), [live view](docs/live-view.md) and [troubleshooting with glossary](docs/glossar-fehlersuche.md). Diagrams use Mermaid.
 - Offline live view `tools/xyz-live.html` for Chrome, Edge and Firefox. It reads the XYZ1 stream over Web Serial and shows board tilt in 3D, spectrum, waterfall, three-axis signal and stream health. It can record `.xyz` files for `capture_xyz.py verify` and includes a labelled simulator.
+- Draft [concept](docs/firmware/sensorknoten-konzept.md) for the smart sensor node: 10 kHz resampling, on-device statistics and spectra, median-based event detection and a GSV-32-style frame protocol to the CAN Edge gateway.
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
@@ -21,6 +24,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- Wiring documentation and diagrams now state that INT1 is needed for recording. It stays open only for the first `WHO_AM_I` test.
+- Moved the shell and data format descriptions from the bring-up page to the USB interfaces page. The README has a reading path.
 - Switched the wiring documentation from the ESP32-S3-DevKitC-1 to the XIAO ESP32S3.
 - Translated the project documentation, diagram labels and code comments to English.
 

@@ -11,11 +11,35 @@ C++ firmware and wiring documentation for reading a three-axis IIS3DWB vibration
 | First sensor check | Read `WHO_AM_I` (`0x0F`) at **1 MHz**. The expected value is **`0x7B`**. |
 | Sample output | Binary XYZ raw samples at the full sensor rate. INT1 triggers FIFO reads. |
 
-## Quick start
+## Start here
 
-1. **Wire the boards.** Follow the [complete wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md). The [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md) shows all edge pads.
-2. **Build the firmware.** Run `idf.py build` from the project directory in an ESP-IDF 6.0.2 shell.
-3. **Record and verify XYZ.** Follow [Firmware bring-up](docs/firmware/erste-inbetriebnahme.md) to connect INT1, flash and record the binary stream on Windows.
+New to the project? Read these pages in order.
+
+```mermaid
+flowchart LR
+    A["1. Setup<br/>install tools"] --> B["2. Quickstart<br/>first recording"]
+    B --> C["3. USB interfaces<br/>ports, shell, formats"]
+    C --> D["4. Configuration<br/>change settings"]
+    B -.-> E["Live view<br/>in the browser"]
+    B -.-> F["Troubleshooting<br/>and glossary"]
+```
+
+| I want to … | Read |
+| --- | --- |
+| Install everything on a new PC | [Setup](docs/setup.md) |
+| Get a first verified recording in 10 minutes | [Quickstart](docs/quickstart.md) |
+| Open the shell, read logs, understand the output formats | [USB interfaces](docs/usb-schnittstellen.md) |
+| See the vibration live in the browser | [Live view](docs/live-view.md) |
+| Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
+| Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
+| Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
+| Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
+
+## Quick start in short
+
+1. **Wire the boards**, including INT1. See the [wiring diagram](docs/hardware/anschlussbilder.md) and the [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md).
+2. **Build and flash** in an ESP-IDF 6.0.2 shell: `idf.py build`, then `idf.py -p COM5 flash`.
+3. **Record and verify XYZ:** `python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10`. The numbered steps with expected results are in the [Quickstart](docs/quickstart.md).
 
 ## Development on several machines
 
@@ -45,6 +69,9 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `main/` | C++ sensor driver, capture task and USB transport |
 | `scripts/capture_xyz.py` | Windows recorder and offline verifier |
 | `scripts/check_usb_shell.py` | Simultaneous capture and shell test on Windows |
+| `tools/xyz-live.html` | Live view for the browser. See [Live view](docs/live-view.md) |
+| `tests/` | Unit tests for the recorder: `python -B -m unittest discover -s tests -v` |
+| `PRODUCT.md`, `DESIGN.md` | Design context for the live view |
 | `sdkconfig.defaults` | Shared target, FreeRTOS and USB settings |
 | `.clang-format` | C/C++ formatting rules checked by CI |
 | `.forgejo/workflows/` | Forgejo Actions workflow for formatting and the firmware build |
@@ -52,7 +79,8 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `scripts/check.ps1`, `scripts/setup.ps1` | Local formatting and build check, one-time setup per clone |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes to the firmware and documentation |
 | [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Complete wiring diagram, pad diagrams and electrical checks |
-| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Build, flash, register check and FIFO notes |
+| [`docs/`](docs/setup.md) | Setup, quickstart, USB interfaces, configuration, live view and troubleshooting |
+| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, FIFO and accuracy notes, [GSVmulti](docs/firmware/gsvmulti.md). [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) |
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
 | `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 

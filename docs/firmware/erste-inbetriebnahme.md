@@ -1,6 +1,9 @@
 # Firmware bring-up and full-rate XYZ capture
 
-[Project overview](../../README.md) · [Wiring and electrical checks](../hardware/verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
+[Project overview](../../README.md) · [Quickstart](../quickstart.md) · [USB interfaces](../usb-schnittstellen.md) · [Wiring and electrical checks](../hardware/verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
+
+> [!TIP]
+> New here? The [Quickstart](../quickstart.md) is the guided path. This page keeps the technical details of the sensor bring-up, the recording commands and the accuracy figures.
 
 ## 1. Wire, build and flash
 
@@ -19,7 +22,9 @@ After a manual BOOT + RESET, the ROM port can remain active after flashing. Pres
 python -m esptool --chip esp32s3 --port COM5 --before no-reset --after watchdog-reset flash-id
 ~~~
 
-After the application starts, Windows enumerates two USB CDC ports. The first is the data port and the second is the shell. Windows assigns both COM numbers independently of the ROM port. Firmware logs are routed to UART0. A local `sdkconfig` from the earlier USB-Serial/JTAG console firmware can override the new defaults. Use a fresh project configuration or preserve your local settings before regenerating it. [ESP-IDF configuration](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/kconfig/project-configuration-guide.html)
+After the application starts, Windows enumerates two USB CDC ports. The first is the data port and the second is the shell. Windows assigns both COM numbers independently of the ROM port. [How to tell the ports apart](../usb-schnittstellen.md#2-recognise-the-ports)
+
+Firmware log messages are routed to UART0 and do not appear on USB. [How to read them](../usb-schnittstellen.md#5-reading-the-firmware-logs). A local `sdkconfig` from the earlier USB-Serial/JTAG console firmware can override the new defaults. [Delete it and rebuild](../config.md#the-local-sdkconfig-trap). [ESP-IDF configuration](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/kconfig/project-configuration-guide.html)
 
 ## 2. Verify sensor identity and acquisition
 
@@ -29,7 +34,7 @@ The FIFO batches only XYZ, with a threshold of 64 entries. Each burst starts at 
 
 ## 3. Record and verify on Windows
 
-Install `pyserial==3.5` in the Python environment used for recording. ESP-IDF 6.0.2 typically includes this version. Replace COM12 with the application CDC port. A one-hour recording uses about 605 MB. Pick a fresh output filename for each run.
+Install `pyserial==3.5` in the Python environment used for recording. ESP-IDF 6.0.2 typically includes this version. Replace COM12 with your data port. A one-hour recording uses about 605 MB. Pick a fresh output filename for each run.
 
 ~~~powershell
 python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10
@@ -43,38 +48,16 @@ The verifier checks CRCs, contiguous sample indices, the final sample count and 
 
 ### XYZ1 recording format
 
-In raw mode the ESP starts a recording as soon as a program opens the data port, once per connection. Closing the port stops it. The host can also send ASCII `START` and `STOP` terminated by LF. STOP ends acquisition at the last complete captured block. The ESP sends a framed stream with **Little Endian** integers. Each frame has the magic `XYZ1` (4 bytes), type (`u8`), payload length (`u16`), first sample index (`u64`), payload and CRC-32/ISO-HDLC over the header and payload (`u32`).
-
-| Type | Payload in wire order |
-| --- | --- |
-| 1 · START | Range in g (`u8`), nominal rate in Hz (`u32`), signed `INTERNAL_FREQ_FINE` (`i8`) |
-| 2 · DATA | 64 XYZ samples. X, Y and Z in `i16` raw counts |
-| 3 · END | First and last block read time in ESP32 monotonic microseconds (`u64` each). Next are FIFO overrun, SPI/readout error, tag error, dropped-block, RAM ring high-water and INT1 counts (`u32` each). The header index is the final sample count. A fault may append up to 63 ASCII diagnostic bytes |
-| 4 · ERROR | ASCII device error message |
-
-First and last block times describe when those blocks were read. Use the sample index and the measured sample rate to reconstruct sample spacing. For measurements requiring a calibrated frequency scale, compare the actual sensor rate against a timed data-ready signal. [IIS3DWB datasheet, actual output data rate](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=25)
+The recorder reads the binary XYZ1 stream from the data port. Opening the data port starts a recording by itself, so never open it in a plain terminal. The frame layout, the START, DATA, END and ERROR payloads and the conversion to mg are described in [USB interfaces, raw mode](../usb-schnittstellen.md#41-raw-mode-the-xyz1-format). For measurements that need a calibrated frequency scale, compare the actual sensor rate against a timed data-ready signal. [IIS3DWB datasheet, actual output data rate](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=25)
 
 ## 4. Monitor the capture on the shell port
 
-In Device Manager, use the USB interface numbers to distinguish the ports. Interface `MI_00` carries measurement data and `MI_02` carries the shell. Open the shell with a terminal set to 115200 baud, 8N1 with no flow control. Enable local echo to see what you type.
+The shell shows the sensor ID, the capture state and the error counters while a recording runs. How to find the shell port, open it and which commands exist is described in [USB interfaces](../usb-schnittstellen.md#3-open-the-shell).
+
+Use the shell test to keep writing XYZ to disk while issuing status and sample commands and closing and reopening the terminal during capture. Replace the example numbers with your data port (first argument) and shell port (second).
 
 ~~~powershell
-python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo
-~~~
-
-The shell greets you when the port opens and shows the `iis3dwb>` prompt after every reply. Press Ctrl+] to leave miniterm.
-
-| Command | Response |
-| --- | --- |
-| `help` | Available commands |
-| `status` | Sensor ID, capture state, estimated sensor rate, counts and buffer occupancy |
-| `sample` | The most recent captured XYZ triplet in mg |
-| `mode` | Current mode |
-
-Use the shell test to keep writing XYZ to disk while issuing status and sample commands and closing and reopening the terminal during capture. Substitute the current data and shell port numbers.
-
-~~~powershell
-python scripts/check_usb_shell.py COM11 COM10 shell-check.xyz --seconds 300
+python scripts/check_usb_shell.py COM12 COM10 shell-check.xyz --seconds 300
 ~~~
 
 ## 5. Sensor accuracy

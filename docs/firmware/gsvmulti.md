@@ -1,12 +1,52 @@
 # GSVmulti XYZ monitoring
 
-Open the [XYZ session](gsvmulti-xyz.ucf) in GSVmulti 2.03 Pro. It uses COM11 for X, Y and Z in mg at 10 Hz. If Windows assigned a different data port, change all three ComNr entries and UserDevice.ComNo in a copy of the session.
+[Project overview](../../README.md) · [Quickstart](../quickstart.md) · [USB interfaces](../usb-schnittstellen.md) · [Firmware bring-up](erste-inbetriebnahme.md) · [Troubleshooting](../glossar-fehlersuche.md)
 
-1. Close the raw logger. In the shell on COM10, run mode gsvmulti.
-2. Open the XYZ session in GSVmulti. With the data port open, run stream on in the shell.
-3. In Recorder Yt, select Start Measuring. Use Start Recording to save a recording.
-4. To return to full-rate capture, run stream off, close the GSVmulti data port, and run mode raw.
+GSVmulti is a Windows measurement program. With the XYZ session below it shows X, Y and Z in mg at 10 Hz. The 10 Hz stream is a **snapshot** for monitoring. For the full waveform record with [the Windows logger](../../scripts/capture_xyz.py) or the [live view](../live-view.md).
 
-The UserDefined format uses 115200 baud, 8N1, a percent prefix, three semicolon-separated numeric values with a decimal point, and CRLF. Positions 1, 2 and 3 map to X, Y and Z. The firmware sends acceleration in mg. Set GSVmulti scaling to 1.
+```mermaid
+flowchart LR
+    A["Raw mode<br/>(default)"] -- "close data port,<br/>mode gsvmulti" --> B["GSVmulti mode"]
+    B -- "open data port in GSVmulti,<br/>stream on" --> C["Streaming<br/>10 lines per second"]
+    C -- "stream off, close port,<br/>mode raw" --> A
+```
 
-The 10 Hz stream shows snapshots for monitoring. Record with [the Windows logger](../../scripts/capture_xyz.py) for the full waveform.
+## Steps
+
+The commands in the second column are typed in the [shell](../usb-schnittstellen.md#3-open-the-shell). The examples use `COM10` for the shell. The supplied session file expects the data port on `COM11`. Use your numbers.
+
+| Step | Do | Command or action |
+| --- | --- | --- |
+| 1 | Close every program that uses the data port | Recorder, live view and terminals |
+| 2 | Switch the data port to text | In the shell: `mode gsvmulti` |
+| 3 | Open the XYZ session in GSVmulti 2.03 Pro | File [`gsvmulti-xyz.ucf`](gsvmulti-xyz.ucf) |
+| 4 | Start the output with the data port open | In the shell: `stream on` |
+| 5 | Start the display | In Recorder Yt: *Start Measuring*. *Start Recording* saves a recording |
+| 6 | Go back to full-rate capture | In the shell: `stream off`. Close the GSVmulti data port. Then `mode raw` |
+
+Expected replies: `ok mode gsvmulti`, `ok stream on`, `ok stream off`, `ok mode raw`. For `busy` or `error` replies see the [shell messages](../usb-schnittstellen.md#shell-commands).
+
+## Set the COM port
+
+The session file uses **COM11**. If Windows gave your data port another number, edit a **copy** of the session file and change all three `ComNr` entries and `UserDevice.ComNo` to your number.
+
+## Text format
+
+The UserDefined format in GSVmulti uses 115200 baud, 8N1, a percent prefix, three semicolon-separated numeric values with a decimal point and CRLF. Positions 1, 2 and 3 map to X, Y and Z. Set the GSVmulti scaling to **1**, because the firmware already sends mg.
+
+One line looks like this and has a fixed length of 35 characters:
+
+```text
+%+00000.061;-00000.122;+00999.424
+```
+
+The values are X, Y and Z in mg. The range is −1998.848 to +1998.787 mg. More details in [USB interfaces](../usb-schnittstellen.md#43-gsvmulti-mode-the-text-format).
+
+## If it does not work
+
+| Symptom | Fix |
+| --- | --- |
+| `busy close data port before switching` | Close the data port in every program, then repeat `mode gsvmulti` |
+| `error data port closed` | Open the data port in GSVmulti before `stream on` |
+| `error select gsvmulti first` | Run `mode gsvmulti` first |
+| No values in GSVmulti | Check that the COM number in the session matches the data port |

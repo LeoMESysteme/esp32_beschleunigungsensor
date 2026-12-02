@@ -37,7 +37,7 @@ Seeed links this schematic from the XIAO ESP32S3 resources. The PDF title is “
 | Earlier reference · ESP32-S3-DevKitC-1 v1.1 | [Header pinout](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block) · [Local schematic](pdf/Espressif_ESP32-S3-DevKitC-1_V1.1_Schaltplan.pdf) · [Manufacturer PDF](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf) |
 | ESP-IDF 6.0.2 | [Build system](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/build-system.html) · [C++](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/cplusplus.html) · [SPI Master](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html) · [USB console](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html) |
 
-The wiring diagrams use the Seeed Studio XIAO ESP32S3 pin assignments. Context7 supplied an ESP32-S3 reference for ESP-IDF 5.5 and a shared `release-v6.0` index. SPI, C++ and console details were also checked against the ESP32-S3 documentation for 6.0.2.
+The wiring diagrams use the Seeed Studio XIAO ESP32S3 pin assignments. SPI, C++ and console details were checked against the ESP32-S3 documentation for ESP-IDF 6.0.2.
 
 ## Local PDF SHA-256 checksums
 

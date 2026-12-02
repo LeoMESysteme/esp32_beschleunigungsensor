@@ -1,6 +1,6 @@
 # Wiring and electrical checks
 
-[Project overview](../../README.md) · [Complete wiring diagram](anschlussbilder.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Firmware bring-up](../firmware/erste-inbetriebnahme.md)
+[Project overview](../../README.md) · [Quickstart](../quickstart.md) · [Complete wiring diagram](anschlussbilder.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Firmware bring-up](../firmware/erste-inbetriebnahme.md)
 
 > [!WARNING]
 > **Power both VDD and VDDIO from a regulated 3.3 V rail and share ground.** Keep 5 V and USB VBUS away from the sensor supply and signal pins. The MKIGIBV2 passes power and signals through directly.
@@ -18,7 +18,7 @@ Connect the XIAO to the DIL24 headers on the green MKIGIBV2. Contacts on header 
 | SCK / SCL/SPC | `JP2/20` | `8` | `D8` / `GPIO7` | XIAO → sensor |
 | MOSI / SDA/SDI | `JP2/21` | `6` | `D10` / `GPIO9` | XIAO → sensor |
 | MISO / SDO/SA0 | `JP2/22` | `4` | `D9` / `GPIO8` | Sensor → XIAO |
-| INT1, optional | `JP2/14` | `11` | Open or `D1` / `GPIO2` as an input without pull-up | Sensor → XIAO |
+| INT1, needed for recording | `JP2/14` | `11` | `D1` / `GPIO2` as an input without pull-up. Leave it open only for the first `WHO_AM_I` test | Sensor → XIAO |
 | INT2, optional | `JP2/15` | `12` | Open | Sensor → XIAO |
 
 Use the XIAO pad labels to attach the jumpers and the chip GPIO numbers in ESP-IDF. The GPIO matrix routes SPI to the selected pads. GPIO19 and GPIO20 connect to the XIAO's native USB port. [XIAO pinout](xiao-esp32s3-pinout.md) · [ESP-IDF · USB-Serial/JTAG](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html#hardware-requirements)

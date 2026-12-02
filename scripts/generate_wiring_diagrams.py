@@ -105,7 +105,7 @@ def xiao_label(pad):
 def wire_summary():
     return ". ".join(
         f"{item.signal}: XIAO {xiao_label(item.xiao)} to MKIGIBV2 {item.adapter_label}"
-        + (" (optional)" if item.optional else "")
+        + (" (needed for recording, open for the first SPI test)" if item.optional else "")
         for item in CONNECTIONS
     )
 
@@ -222,7 +222,7 @@ def overview():
             label = f"{item.signal} · {label}"
         drawing.text(x + 31, y, label, fill=item.color, size=14, weight=700)
     drawing.text(887, 730, "VBUS and INT2 stay open.", fill=MUTED, size=14)
-    drawing.text(35, 776, "Connect the solid jumpers first. Leave dashed INT1 open for the first SPI test.",
+    drawing.text(35, 776, "Connect the solid jumpers first. Dashed INT1 is needed for recording, leave it open for the first SPI test.",
                  fill=MUTED, size=13)
     return drawing.output()
 
@@ -259,7 +259,7 @@ def xiao_pinout():
                 drawing.text(634, y + 5, "5 V · leave open", fill=color, size=13)
 
     interrupt = BY_SIGNAL["INT1"]
-    drawing.text(29, 474, f"{interrupt.xiao} serves as optional INT1. "
+    drawing.text(29, 474, f"{interrupt.xiao} carries INT1. Needed for recording. "
                  "Keep it open for the first SPI test.", fill=MUTED)
     return drawing.output()
 

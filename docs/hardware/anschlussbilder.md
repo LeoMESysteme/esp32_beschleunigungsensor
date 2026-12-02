@@ -1,14 +1,14 @@
 # Wiring diagrams
 
-[Project overview](../../README.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Electrical checklist](verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
+[Project overview](../../README.md) · [Quickstart](../quickstart.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Electrical checklist](verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
 
 ## Complete assembly
 
 1. Place the three boards component-side up. In the overview, the MKIGIBV2 has its square DIL pin 1 **at the upper left** and the XIAO USB-C port faces **down**.
 2. Plug the original ribbon cable into **J1 on both ST boards**. Align the key and pin-1 markings at each connector.
-3. Run the solid jumpers to the labeled contacts. Split the XIAO `3V3` connection to feed both `JP1/1` (VDD) and `JP1/2` (VDDIO). Leave INT1, INT2 and VBUS open for the first SPI test.
+3. Run the solid jumpers to the labeled contacts. Split the XIAO `3V3` connection to feed both `JP1/1` (VDD) and `JP1/2` (VDDIO). Leave INT1, INT2 and VBUS open for the first `WHO_AM_I` test. **Add the INT1 jumper (`D1`) before you record data**, because the firmware reads the sensor FIFO on that interrupt.
 
-![Complete wiring view with STEVAL-MKI208V1 on the left, STEVAL-MKIGIBV2 in the middle and XIAO ESP32S3 on the right. The original J1 ribbon links the ST boards. Individual jumpers connect 3V3, GND, CS, SCK, MOSI and MISO. The optional INT1 jumper is dashed.](../assets/iis3dwb-xiao-wiring.svg)
+![Complete wiring view with STEVAL-MKI208V1 on the left, STEVAL-MKIGIBV2 in the middle and XIAO ESP32S3 on the right. The original J1 ribbon links the ST boards. Individual jumpers connect 3V3, GND, CS, SCK, MOSI and MISO. The dashed INT1 jumper is needed for recording.](../assets/iis3dwb-xiao-wiring.svg)
 
 [Open the full-size wiring diagram](../assets/iis3dwb-xiao-wiring.svg)
 

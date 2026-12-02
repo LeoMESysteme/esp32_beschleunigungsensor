@@ -1,0 +1,256 @@
+# Smart sensor node concept
+
+[Project overview](../../README.md) · [USB interfaces](../usb-schnittstellen.md) · [Firmware bring-up](erste-inbetriebnahme.md)
+
+Status: **draft for discussion**, 2026-12-02. It describes how the XIAO ESP32S3 with the IIS3DWB becomes a vibration sensor node that processes data on the device and feeds the CAN Edge gateway. Nothing here is implemented yet.
+
+## 1. Decisions so far
+
+| Topic | Decision |
+| --- | --- |
+| Output sample rate | **10 kHz** per axis. Higher rates are welcome if the load allows. |
+| Data path | ESP → **CAN Edge gateway** (Raspberry Pi) → InfluxDB |
+| Processing | On the ESP: statistics, spectra and event detection |
+| Trigger criterion | Breakouts from the normal level, derived from a **long-term median** |
+| Protocol | Based on the **GSV-32 binary frame format**. Details follow what is most practical: performance, clean design, company standards. |
+
+## 2. Reference systems
+
+**MCC 172 with daqhats.** The [daqhats library](https://github.com/mccdaq/daqhats) runs on the Raspberry Pi and reads the MCC 172 IEPE board.
+
+- The board fills a circular buffer. The host must read it in time, otherwise the scan reports `buffer_overrun`. A `hardware_overrun` means samples were lost during acquisition.
+- The board delivers raw samples only. All processing runs on the Pi.
+
+**CAN Edge.** [CAN Edge](https://ds1515.me-systeme.de/m.ziebura/can_edge) is the gateway application. For the MCC 172 (`config.local.yaml.daq_influx.example`):
+
+- It measures at 12.8 kHz.
+- Per 1 s window it writes `value_mean`, `value_min`, `value_max`, `value_samples`, `value_rms` and `value_kurtosis` to Influx.
+- Every `interval_s` it adds a Hann-windowed amplitude spectrum and an envelope spectrum (Butterworth band-pass 1 to 5 kHz, Hilbert transform).
+- Threshold-triggered raw capture exists for GSV and CAN inputs. Validation still rejects it for DAQ inputs.
+
+**GSV-32 / GSV-pico.** This is the closest model for the ESP: a measuring device on Wi-Fi that does its own acquisition.
+
+- The device is a **TCP server on port 5001**. CAN Edge connects as a client and **sends nothing** (CAN Edge decision 2026-10-29).
+- The device is configured through its own web interface.
+- Every measurement frame carries a configuration number, a cycle counter and the device uptime in µs.
+- CAN Edge maps the uptime to UTC itself and corrects for the device's clock drift. The device needs no SNTP.
+
+The ESP takes over the processing that CAN Edge does on the Pi for the MCC 172. It uses the transport model of the GSV-32.
+
+## 3. Data flow
+
+```text
+IIS3DWB 26.667 kHz ─► FIFO / SPI DMA ─► resampler 3/8 ─► 10 kHz XYZ
+                                                    │
+        ┌──────────────────────────┬────────────────┼──────────────────┐
+        ▼                          ▼                ▼                  ▼
+  window statistics        Welch spectrum    pre-trigger ring   optional raw stream
+  (1 s, per axis)          (4096-point FFT)  (PSRAM)
+        │                          │                │                  │
+        └──► baseline + trigger ───┴──► event ──────┘                  │
+                                                                       │
+        frames (GSV-32 envelope) ─► send buffer (PSRAM) ─► TCP :5001 / USB CDC
+                                                                       │
+                                     CAN Edge input ─► point spool ─► InfluxDB
+```
+
+**Core assignment:**
+- Core 1: acquisition, resampling, statistics, FFT and triggering. The capture task already runs there.
+- Core 0: Wi-Fi, TCP, USB and the shell.
+
+## 4. Signal chain: 26.667 kHz to 10 kHz
+
+The IIS3DWB has a **fixed** output data rate of 26.667 kHz, nominal, with ±1 % typical tolerance. Its bandwidth is about 6.3 kHz ([sensor accuracy](erste-inbetriebnahme.md#5-sensor-accuracy), [IIS3DWB datasheet, output data rate](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=25)). 10 kHz is therefore not a sensor setting and must be computed on the ESP.
+
+- **Exact ratio:** 26 666.67 Hz × 3/8 = 10 000 Hz. A polyphase FIR with interpolation 3 and decimation 8 hits 10 kHz exactly relative to the sensor clock. ESP-DSP offers this as a multi-rate FIR (`dsps_firmr_init_f32` with `interp = 3` and `decim = 8`). Add `espressif/esp-dsp` to `main/idf_component.yml`.
+- **Anti-aliasing:**
+  - The output Nyquist frequency is 5 kHz, but the sensor passes up to about 6.3 kHz. The filter must suppress that range.
+  - Proposed design: passband up to 4.5 kHz, stopband from 5.5 kHz, about 80 dB attenuation.
+  - A Kaiser estimate gives about 400 taps at the 80 kHz intermediate rate, about 134 taps per output phase.
+  - Signal from 5.0 to 5.5 kHz folds only into the 4.5 to 5.0 kHz range. **0 to 4.5 kHz stays alias-free.**
+- **Load:** about 10 000 outputs × 3 axes × 134 taps ≈ 4 million multiply-accumulates per second. This is an estimate and must be measured on the device.
+- **Rate tolerance:** the output follows the sensor clock, so it is 10 kHz ±1 % in absolute time. The frames carry sample indices and device uptime, and the gateway corrects the timing as it does for the GSV-32. For an exact frequency axis, the existing frequency trim (`INTERNAL_FREQ_FINE`) can be used.
+- **Further rates:** these need no new filter design. The rate is a configuration value.
+  - 13.333 kHz: decimation by 2, nearly the full sensor bandwidth
+  - 26.667 kHz: full rate. Over USB this already works today.
+
+## 5. On-device processing
+
+### 5.1 Window statistics
+
+The window is 1 s, which is 10 000 samples at 10 kHz. The statistics per axis use the **same definitions as CAN Edge** (`daq_processing.py`), so ESP and MCC 172 data stay comparable in Influx.
+
+| Field | Definition |
+| --- | --- |
+| `value_mean` | Mean |
+| `value_min`, `value_max` | Smallest and largest sample |
+| `value_rms` | RMS of the AC part, `sqrt(mean((x - mean)^2))` |
+| `value_kurtosis` | Pearson kurtosis `m4 / m2^2` (normal distribution = 3) |
+| `value_samples` | Number of samples |
+| `value_peak` | `max(abs(x - mean))`. This field is new and is needed for shock detection. |
+
+The statistics are accumulated sample by sample, so the window needs no buffer. Use double precision or Welford updates for `m2` and `m4`, because float32 loses precision over 10 000 samples.
+
+### 5.2 Spectrum
+
+- ESP-DSP FFTs are radix-2 or radix-4, so their size is a power of two. A 10 000-point FFT like `numpy.rfft` in CAN Edge is therefore not possible.
+- **Proposal: Welch method.** Use 4096-point Hann segments with 50 % overlap, computed continuously at about 4.9 segments per second per axis. A spectrum averages all segments that ended within its averaging period.
+  - Resolution: 2.44 Hz with 2049 bins from 0 to 5 kHz
+  - Normalisation: same as `daq_amplitude_spectrum`, giving peak amplitude in m/s². A sine with amplitude *a* shows as *a*.
+  - The averaging lowers the noise compared with the single 1 s FFT in CAN Edge. It also allows long averages, such as one smoothed spectrum per minute.
+- **Envelope spectrum (stage 2):**
+  - Band-pass with ESP-DSP biquads, for example 1 to 4 kHz. 5 kHz is above the alias-free range.
+  - Then magnitude via Hilbert transform, mean removal, and Welch as above.
+- **Size:** 2049 bins × 4 bytes = 8.2 KB per axis and spectrum type.
+
+### 5.3 Baseline and trigger
+
+These features are tracked per axis: `value_rms`, `value_peak` and `value_kurtosis`.
+
+- **Long-term median in two stages.** A 24 h median over 1 s values would need 86 400 values per feature, so the median is built in two stages:
+  1. Minute median from 60 window values
+  2. Ring of 1440 minute medians (24 h), with the median taken over the ring
+
+  The scatter is estimated in the same two stages as **MAD** (median absolute deviation). Memory: 1440 × 2 values × 9 features × 4 bytes ≈ 100 KB.
+- **Trigger condition:** `feature > median + k · 1.4826 · MAD` **and** `feature > absolute_floor`. The floor stops the sensor noise from triggering on a very quiet machine.
+- **Fast path:** `value_peak` is also checked per 100 ms block. A short shock disappears in the 1 s RMS.
+- **Hysteresis:** the event ends only when the feature has been below a lower threshold for a minimum time. Several triggers in a row extend one event, just as CAN Edge extends raw capture windows.
+- **Learning:**
+  - After the first start, the node only learns for a configurable time, for example 1 h, and triggers nothing.
+  - During an event the baseline is frozen, so anomalies are not learned.
+  - The baseline is written to NVS every few minutes and survives a restart.
+- **Defaults:** set *k*, the floor and the times from real recordings. `capture_xyz.py` and the live view already provide that data.
+
+### 5.4 Event recording and "smart compression"
+
+The compression follows the data tiers. It is not lossy coding of the raw data.
+
+| State | What is sent | Volume at 10 kHz |
+| --- | --- | --- |
+| Normal | Statistics every 1 s, spectrum every `spectrum_interval_s` | ~0.1 KB/s plus 25 KB per spectrum (3 axes) |
+| Event | Additionally raw data at full resolution with pre-trigger and post-trigger, plus an event spectrum | 60 KB/s during the event |
+| Optional | Continuous raw stream, for example for laboratory use | 60 KB/s |
+
+- **Pre-trigger ring:** 10 s × 10 kHz × 6 bytes = 600 KB in PSRAM. An event sends, for example, 2 s before the trigger, the event duration and 2 s after the end, limited to a maximum length.
+- **Lossless raw compression** (stage 3, optional): delta coding plus Rice/Golomb per block. The gain depends on the noise floor and must be measured with real data. It is only worthwhile if Wi-Fi or the upload to Influx becomes the bottleneck.
+
+## 6. Frame format
+
+### 6.1 Envelope (as GSV-32)
+
+All integers are **big-endian**, as in GSV-32.
+
+| Field | Size | Content |
+| --- | --- | --- |
+| Prefix | 1 | `0xAA` |
+| Frame type | 1 | See 6.3 |
+| Length | 2 | Payload length in bytes, up to 65 535 |
+| Payload | n | See below |
+| CRC-16 | 2 | CRC-16/MODBUS over the frame type, length and payload |
+| Suffix | 1 | `0x85` |
+
+The CAN Edge parser (`Gsv32FrameParser`) resynchronises on `0xAA`, checks the CRC and the suffix, and skips unknown frame types by their length. The ESP input can reuse it with its own length limits. The GSV-32 parser accepts only 4096 bytes for frame types other than measurement frames.
+
+### 6.2 Common payload header
+
+Every ESP frame starts with:
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| `config_number` | u32 | Increases with every configuration change, as in GSV-32 |
+| `sequence` | u32 | Frame counter across all types. Used for gap detection and duplicate removal. |
+| `sample_index` | u64 | Index at the output rate. Raw data: first sample. Statistics and spectrum: last sample of the window. |
+| `timestamp_us` | u64 | ESP uptime in µs for `sample_index`, as GSV-32 for time mapping |
+
+### 6.3 Frame types
+
+The numbers are **placeholders**. Assign them against the GSV-32 type table (`docs/GSV-32_Binaerprotokoll.md` in the GSV-pico repository) to avoid collisions.
+
+| Type | Content after the header | Size |
+| --- | --- | --- |
+| `INFO` | Firmware version, sensor ID, output rate, scaling (61 µg/count at ±2 g), window length, Welch parameters. Sent once on connect and after every configuration change. | < 256 B |
+| `STATS` | Per axis: mean, min, max, RMS, peak, kurtosis as float32 in m/s², plus the sample count | ~100 B per second |
+| `SPECTRUM` | Axis, spectrum type (FFT or envelope), bin width, number of averaged segments, amplitudes as float32 | 8.2 KB per axis |
+| `RAW_BLOCK` | 100 ms = 1000 samples × XYZ as i16 counts, plus a flag for event or continuous stream | ~6 KB |
+| `EVENT` | Start or end, axis, triggering feature, value, median, MAD and threshold | < 64 B |
+| `STATUS` | FIFO, SPI and tag errors, dropped blocks, send-buffer fill level, Wi-Fi RSSI and reconnects. Sent every 10 s. | < 128 B |
+
+Raw blocks stay in sensor counts. This halves the size compared with float32, and the scaling comes from `INFO`. Statistics and spectra use m/s², as in the CAN Edge DAQ path.
+
+## 7. Transport and loss protection
+
+- **Wi-Fi:**
+  - The ESP is a TCP server on port 5001, the GSV-32 convention. It accepts one client and sends data immediately after the connection is established.
+  - CAN Edge connects, reconnects with backoff and detects a silent connection with its stale timeout. The GSV-32 reader already does all of this.
+- **USB:** the same frames go over the CDC data port, so the same parser works on both paths. The shell port stays for configuration. `XYZ1` stays available as a lab mode until `capture_xyz.py` and `tools/xyz-live.html` are migrated.
+- **Send buffer:**
+  - All outgoing frames first go into a send buffer in PSRAM, for example 60 s of continuous raw data, about 3.6 MB.
+  - If it overflows, raw blocks are discarded first. Statistics, events and status frames are kept.
+  - The next `STATUS` frame reports what was discarded.
+- **Gaps and duplicates:** `sequence` and `sample_index` show the gateway every gap. TCP alone only protects the open connection. After a disconnect, the ESP does not know which bytes arrived. There are two options:
+  - **A (proposed):** after reconnecting, the ESP replays the frames from the last *N* seconds before the disconnect was detected, plus everything produced since. The gateway discards duplicates by `sequence`. The gateway still sends nothing, so the GSV-32 decision holds.
+  - **B:** after connecting, the gateway sends a resume frame with the last received `sequence`, and the ESP continues from exactly there. This is exact and needs no duplicates. However, it deviates from "CAN Edge sends nothing" and needs a decision by the CAN Edge maintainer.
+- **Time:** the ESP needs no SNTP. The gateway maps `timestamp_us` and `sample_index` to UTC (`DaqUtcTimeMap`, as for GSV-32). The ESP uses `config_number` and an uptime that jumps backwards to detect restarts.
+
+## 8. Configuration
+
+- For now via the existing USB shell. A small web interface like GSV-32 can follow later.
+- Settings are stored in NVS. Every change increments `config_number` and sends a new `INFO` frame.
+
+| Parameter | Proposed default |
+| --- | --- |
+| `output_rate_hz` | 10000. Allowed: 10000, 13333, 26667 |
+| `window_s` | 1 |
+| `spectrum_interval_s`, `spectrum_average_s` | 3600, 1 |
+| `envelope_band_hz` | 1000 to 4000 |
+| `raw_stream` | off |
+| `trigger_k`, `trigger_floor_m_s2`, `trigger_hold_s` | Set from recordings |
+| `learning_s` | 3600 |
+| `pre_trigger_s`, `post_trigger_s`, `event_max_s` | 2, 2, 30 |
+| Wi-Fi SSID and password | Set via the shell. Never in Git. |
+
+## 9. Resource estimate
+
+All values are estimates. Measure them in stage 1 and stage 2 with `esp_cpu_get_cycle_count()` and heap statistics.
+
+| Item | Estimate |
+| --- | --- |
+| Resampler | ~4 million MAC/s |
+| Welch FFT | ~15 FFTs of 4096 points per second (3 axes) |
+| Statistics and trigger | Negligible |
+| Internal RAM | FFT buffers, filter delay lines, statistics |
+| PSRAM | Pre-trigger ring 0.6 MB, send buffer up to 3.6 MB, baseline 0.1 MB |
+
+The XIAO ESP32S3 has 8 MB PSRAM. `sdkconfig.defaults` does not enable it yet (`CONFIG_SPIRAM`).
+
+## 10. Gateway side (CAN Edge)
+
+This part belongs in the CAN Edge repository and needs to be agreed with its maintainer.
+
+- **New input protocol.** It is like `gsv32`: one TCP thread per device, the frame parser from `gsv32_protocol.py` with ESP limits, and the time mapping as for GSV-32.
+- **Writing to Influx:**
+  - `STATS` → fields as for DAQ (`value_mean`, `value_rms`, `value_kurtosis`, …) with tag `axis` = x, y or z
+  - `SPECTRUM` → points with the tags `frequency_hz` and `analysis` as for DAQ
+  - `RAW_BLOCK` from events → raw points
+  - `EVENT` and `STATUS` → their own fields or `runtime.json`
+- **Discarding duplicates** by `sequence` (option A) or sending the resume frame (option B).
+
+## 11. Stages
+
+| Stage | Content | Done when |
+| --- | --- | --- |
+| 1 | Enable PSRAM. Add the resampler and window statistics. Send the results over the USB shell port. | Python computes the same values from an `.xyz` recording, within tolerance. A sine from the simulator appears at the correct frequency. CPU load is measured. |
+| 2 | Welch spectrum and the new frame format over USB. Python parser and verifier. | Spectrum matches `numpy` within tolerance. CRC, `sequence` and `sample_index` have no gaps over 1 h. |
+| 3 | Baseline, trigger and pre-trigger ring. Event frames. | A tap on the sensor produces exactly one event with pre-trigger. No event over 24 h at rest. |
+| 4 | Wi-Fi, TCP server, send buffer, replay (A or B) | Pulling the Wi-Fi for 30 s causes no gap at the gateway. |
+| 5 | CAN Edge input (in the CAN Edge repository) | Data in Influx in the same shape as MCC 172 data |
+| 6 | Envelope spectrum, optional raw compression and web configuration | As needed |
+
+## 12. Open points
+
+- Frame type numbers and the GSV-32 type table
+- Loss protection option A or B, to be decided with the CAN Edge maintainer
+- Influx measurement name and tags for the ESP data
+- Trigger defaults, to be set from recordings on the real machine
+- Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
+- Wi-Fi provisioning and security of port 5001 on the network
