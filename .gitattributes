@@ -1,0 +1,7 @@
+* text=auto
+*.md text eol=lf
+*.cpp text eol=lf
+*.txt text eol=lf
+*.svg text eol=lf
+sdkconfig.defaults text eol=lf
+*.pdf binary

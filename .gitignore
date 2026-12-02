@@ -1,0 +1,14 @@
+# ESP-IDF build output and local configuration
+/build/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+
+# IDE and local Obsidian state
+/.vscode/
+/.obsidian/
+/docs/lokal/
+
+# OS metadata
+.DS_Store
+Thumbs.db
