@@ -1,0 +1,30 @@
+#!/bin/sh
+# Before every push: check formatting and build exactly the commits being pushed.
+# Stands in for the Forgejo CI until a runner exists.
+#
+# Enable once per clone:  powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
+# Skip for one push:      git push --no-verify   (or SKIP_CHECK=1 git push)
+
+if [ "${SKIP_CHECK:-0}" = "1" ]; then
+    echo "pre-push: check skipped (SKIP_CHECK=1)"
+    exit 0
+fi
+
+shas=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$local_sha" in
+        *[!0]*) shas="$shas,$local_sha" ;;  # all zeros = branch deletion, nothing to check
+    esac
+done
+[ -z "$shas" ] && exit 0
+
+case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*) ;;
+    *)
+        echo "pre-push: the check is only implemented for Windows so far, skipped."
+        exit 0
+        ;;
+esac
+
+root=$(git rev-parse --show-toplevel)
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/check.ps1" -Commit "${shas#,}"

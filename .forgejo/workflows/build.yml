@@ -1,0 +1,47 @@
+# Build the firmware and check formatting on each push and pull request.
+# Register a Forgejo runner labeled "docker" at the repository, organization
+# or instance level.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: docker
+    container:
+      # Match the local version in CLAUDE.md. Digest on 2026-12-02.
+      # sha256:0d8c9773d48a327233f9c1d7c654ff0bcf133ae24503ea2e97a57cfe02b8cb67
+      image: espressif/idf:v6.0.2
+    steps:
+      # The IDF image lacks the Node.js runtime needed by actions/checkout.
+      # Check out the commit with Git and the workflow token.
+      - name: Checkout
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git remote add origin "${{ forgejo.server_url }}/${{ forgejo.repository }}.git"
+          AUTH=$(printf 'x-access-token:%s' "$FORGEJO_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
+            fetch -q --depth 1 origin "${{ forgejo.sha }}"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Formatierung prüfen
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          python -m pip install -q clang-format==20.1.8
+          git ls-files '*.c' '*.cpp' '*.h' '*.hpp' | xargs -r clang-format --dry-run --Werror
+
+      - name: Firmware bauen
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          idf.py build
+
+      - name: Größe ausgeben
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          idf.py size

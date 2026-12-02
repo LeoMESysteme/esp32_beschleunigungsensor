@@ -1,40 +1,42 @@
-# Erste Inbetriebnahme mit ESP-IDF und C++
+# Firmware bring-up with ESP-IDF and C++
 
-[Projektübersicht](../../README.md) · [Verdrahtung](../hardware/verdrahtung.md) · [Herstellerquellen](../referenz/quellen.md)
+[Project overview](../../README.md) · [Wiring and electrical checks](../hardware/verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
 
-## 1. Baseline bauen und starten
+## 1. Build, flash and open the console
 
-Verwende **ESP-IDF 6.0.2**, die für dieses Projekt geprüfte Version. Eine ESP-IDF-Shell öffnen und die Befehle im Projektordner ausführen. [ESP-IDF-Buildsystem](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/build-system.html)
+Open an **ESP-IDF 6.0.2** shell and run these commands from the project directory. [ESP-IDF build system](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/build-system.html)
 
 ```powershell
 idf.py --version
 idf.py build
 ```
 
-Die gemeinsame `sdkconfig.defaults` setzt den ESP32-S3 als Ziel und aktiviert die native USB-Serial/JTAG-Konsole. Die lokale `sdkconfig` kann diese Vorgaben überschreiben. Das Firmware-Image liegt nach dem Build unter `build/esp32s3_iis3dwb.bin`. [ESP-IDF-Konfiguration](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/kconfig/project-configuration-guide.html) · [Native USB-Konsole](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html#software-configuration)
+The shared `sdkconfig.defaults` selects the ESP32-S3 target and enables the native USB-Serial/JTAG console. A local `sdkconfig` can override these defaults. The firmware image is `build/esp32s3_iis3dwb.bin`. [ESP-IDF configuration](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/kconfig/project-configuration-guide.html) · [Native USB console](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html#software-configuration)
 
-Wähle den aktuellen USB-Serial/JTAG-Port. Bei der Recherche war das auf dem Windows-Rechner **COM5**. Schließe vorher einen eventuell offenen seriellen Monitor.
+Close any monitor already using the USB-Serial/JTAG port, then flash using the current port. Use `COM5` on the documented Windows setup.
 
 ```powershell
 idf.py -p COM5 flash monitor
 ```
 
-**Erwartete Startmeldung:** `ESP32-S3 baseline ready`. Dieser Schritt prüft den Start des C++-Programms und die USB-Ausgabe. Für den SPI-Test wird der unten beschriebene Registerzugriff ergänzt.
+The firmware logs `ESP32-S3 + IIS3DWB, SPI 1000000 Hz` at startup. After a successful identity check it logs register readback and prints XYZ acceleration in mg.
 
-## 2. Sensor eindeutig identifizieren
+## 2. Verify sensor identity
 
 > [!IMPORTANT]
-> Die Sollantwort des IIS3DWB ist **`0x7B` im zweiten RX-Byte**. Sende **`8F 00`** in einer Transaktion und halte CS für beide Bytes Low. Erst nach bestandener Identitätsprüfung mit der Sensorkonfiguration fortfahren.
+> In a single transaction, send **`8F 00`** with CS low across both bytes. The IIS3DWB returns **`0x7B` in the second RX byte**. The firmware proceeds with configuration after it reads this value.
 
-| Parameter | Einstellung |
+| Parameter | Setting |
 | --- | --- |
-| Verdrahtung | 4-Draht-SPI gemäß [GPIO-Tabelle](../hardware/verdrahtung.md) |
-| Host und Ablauf | `SPI2_HOST`, Polling, `SPI_DMA_DISABLED` |
-| SPI-Einstellungen | Modus 0, 1 MHz, MSB zuerst, Hardware-CS, `queue_size=1` |
-| Transaktion | 16 Bit, Vollduplex, ohne zusätzliche Kommando-, Adress- oder Dummy-Phase |
-| Einschaltwartezeit | Mindestens 10 ms nach stabiler Versorgung. 20 ms bieten Reserve, wenn die tatsächliche, aufgerundete Verzögerung eingehalten wird. |
+| XIAO wiring | CS `D3` / `GPIO4`, SCK `D8` / `GPIO7`, MISO `D9` / `GPIO8`, MOSI `D10` / `GPIO9`. [XIAO pinout](../hardware/xiao-esp32s3-pinout.md) |
+| Host and transfer | `SPI2_HOST`, polling, `SPI_DMA_DISABLED` |
+| SPI settings | Mode 0, 1 MHz, MSB first, hardware CS, `queue_size=1` |
+| Transaction | 16 bits, full duplex, with zero extra command, address and dummy bits |
+| Power-up delay | Allow at least 10 ms after the supply stabilizes. Account for RTOS tick rounding when selecting a delay. |
 
-Für die Implementierung `esp_driver_spi` in `main/CMakeLists.txt` unter `PRIV_REQUIRES` ergänzen. `driver/spi_master.h` einbinden, den Bus mit `spi_bus_initialize` anlegen und das Gerät mit `spi_bus_add_device` registrieren. Die unbenutzten Quad- und Octal-Datenleitungen auf `-1` setzen. Der Einstiegspunkt in `main.cpp` bleibt `extern "C" void app_main()`. [ESP-IDF SPI Master](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html) · [C++ in ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/cplusplus.html)
+The firmware includes `driver/spi_master.h` from the `esp_driver_spi` component. It sets `sclk_io_num = 7`, `miso_io_num = 8` and `mosi_io_num = 9` for `spi_bus_initialize`, then sets `spics_io_num = 4` for `spi_bus_add_device`. The GPIO matrix routes SPI2 to these XIAO pads. Unused quad and octal data lines are set to `-1`. The entry point is `extern "C" void app_main()`. [ESP-IDF SPI Master](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html) · [C++ in ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/cplusplus.html)
+
+Equivalent two-byte transaction using the ESP-IDF inline buffers:
 
 ```cpp
 // spi is an initialized spi_device_handle_t.
@@ -48,25 +50,26 @@ ESP_ERROR_CHECK(spi_device_polling_transmit(spi, &transaction));
 const uint8_t who_am_i = transaction.rx_data[1];
 ```
 
-Register `WHO_AM_I` liegt auf `0x0F`. Bit 7 kennzeichnet einen SPI-Lesezugriff, daraus folgt das erste TX-Byte `0x8F`. Das erste RX-Byte verwerfen. Nach mehreren Neustarts wiederholt `0x7B` protokollieren. Bei `0x00`, `0xFF` oder wechselnden Werten zuerst Versorgung und Pinreihenfolge prüfen. Anschließend SCK, MOSI, MISO und CS möglichst gleichzeitig messen. [IIS3DWB-Datenblatt, Seiten 11–13 und 31](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=11) · [AN5444, Seite 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=20)
+`WHO_AM_I` is register `0x0F`. Bit 7 marks the read command, so the first byte on MOSI is `0x8F`. Discard the first RX byte. Confirm `0x7B` across several restarts. If the ID is `0x00`, `0xFF` or unstable, check the supply and pin order, then inspect SCK, MOSI, MISO and CS together. [IIS3DWB datasheet, pages 11–13 and 31](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=11) · [AN5444, page 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=20)
 
-## 3. Messwerte plausibilisieren
+## 3. Check acceleration readings
 
-1. **Treiber anbinden.** Einen dokumentierten Commit des ST-Referenztreibers pinnen und den BSD-3-Clause-Hinweis beibehalten. `iis3dwb_reg.c` als C kompilieren und über `stmdev_ctx_t` an C++ anbinden. SPI-Callbacks geben bei Erfolg `0` zurück und melden Fehler mit einem von `0` verschiedenen Wert. Transfergrenzen und Zeitlimits vorsehen. [ST-Referenztreiber](https://github.com/STMicroelectronics/iis3dwb-pid)
-2. **Konfigurieren.** Einen optionalen Software-Reset im Power-down starten und mit endlichem Timeout auf das gelöschte Resetbit warten. BOOT und Reset einzeln auslösen. Block Data Update (BDU) und Auto-Increment aktivieren. Für XYZ, ±2 g und nominal 26,667 kHz nennt ST `CTRL6_C=0x00` und `CTRL1_XL=0xA0`. Gesetzte Werte zurücklesen und protokollieren. [AN5444, Seiten 8–10 und 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=8)
-3. **Daten lesen.** Auf `STATUS_REG` (`0x1E`), Bit 0 (`XLDA`), warten und sechs Bytes ab `OUTX_L_A=0x28` zusammen lesen. Jede Achse ist ein vorzeichenbehafteter 16-Bit-Wert im Little-Endian-Format. BDU schützt das Low/High-Byte-Paar einer Achse. Für zusammengehörige Samples im Messbetrieb den FIFO einsetzen. [IIS3DWB-Datenblatt, Registerbeschreibung](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=31)
-4. **Lageprobe machen.** Bei Standardfilterung (`FDS=0`, `LPF2_XL_EN=0`) die ersten 12 Samples verwerfen. Bei ±2 g beträgt die typische Empfindlichkeit 0,061 mg/LSB. Mit DC-tauglicher Filterung sollte dieselbe Achse nach oben und nach unten ungefähr +1 g und −1 g liefern, abhängig vom Achsensinn. Die beiden anderen Achsen liegen näher an 0. [AN5444, Seiten 8–10](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=8)
+1. **Check configuration readback.** The firmware enables Block Data Update (BDU) and automatic address increment with `CTRL3_C=0x44`. It sets `CTRL6_C=0x00` and `CTRL1_XL=0xA0` for XYZ, ±2 g and a nominal output data rate of 26.667 kHz. If adding a software reset, start it in power-down and wait for the reset bit to clear with a finite timeout. Trigger BOOT and reset separately. [AN5444, pages 8–10 and 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=8)
+2. **Read back XYZ.** Wait for `XLDA` (bit 0 of `STATUS_REG`, `0x1E`) and read six bytes starting at `OUTX_L_A=0x28`. Each axis is a signed 16-bit little-endian value. BDU keeps each axis's low and high bytes together. Use the FIFO for coherent samples during continuous capture. [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=31)
+3. **Check the response to gravity.** With default filtering (`FDS=0`, `LPF2_XL_EN=0`), allow 12 samples for settling. Typical sensitivity at ±2 g is 0.061 mg/LSB. Point one axis up and then down. Its reading should reverse between about +1 g and −1 g, depending on the axis convention. The other axes should be closer to zero. [AN5444, pages 8–10](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=8)
 
-## 4. Kontinuierlich mit FIFO erfassen
+The firmware uses direct register access. If integrating the ST reference driver later, pin a documented revision, retain the BSD-3-Clause notice and compile `iis3dwb_reg.c` as C. Attach it to C++ with `stmdev_ctx_t`. Its SPI callbacks return `0` on success and a nonzero value on failure. Set transfer limits and timeouts. [ST reference driver](https://github.com/STMicroelectronics/iis3dwb-pid)
 
-| Größe bei 26,667 kHz | Richtwert |
+## 4. Plan continuous FIFO capture
+
+| Quantity at 26.667 kHz | Design figure |
 | --- | --- |
-| FIFO-Nennkapazität | 512 Einträge zu 7 Byte (1 Byte Tag, 6 Byte XYZ) |
-| Pufferzeit ab leerem FIFO | ca. 19,2 ms bei ausschließlich Beschleunigungsdatensätzen |
-| SPI-Nutzlast einschließlich Tags | ca. 187 kB/s beziehungsweise 1,49 Mbit/s vor Bus-Overhead |
-| SPI-Takt für erste FIFO-Tests | ca. 5 MHz nach erfolgreicher 1-MHz-Identitätsprüfung |
-| Maximale Sensor-SPI-Frequenz | 10 MHz laut Datenblatt |
+| Nominal FIFO capacity | 512 entries at 7 bytes each (1-byte tag, 6-byte XYZ payload) |
+| Buffer time from empty | About 19.2 ms with acceleration-only entries |
+| SPI payload including tags | About 187 kB/s (1.49 Mbit/s), before bus overhead |
+| Initial FIFO test SPI rate | About 5 MHz after a successful 1 MHz identity check |
+| Maximum sensor SPI frequency | 10 MHz per the datasheet |
 
-- **Puffer leeren.** INT1 meldet den FIFO-Watermark an einen Task. Der Task liest in Blöcken per SPI/DMA, wertet Tags aus und übergibt die Daten an einen begrenzten Ringpuffer. Zusatzdaten verringern die verbleibende Zeitreserve.
-- **Verluste sichtbar machen.** Überläufe, SPI-Fehler, Datenlücken und Sequenzen zählen. Daten in Binärblöcken ausgeben und Aufnahmezeitpunkte der Samples getrennt von der Empfangszeit des Blocks definieren.
-- **Rate nachweisen.** Signalqualität bei höherem Takt prüfen und einen Dauerlauf unter der späteren Last protokollieren. Für Spektralmessungen Montage, Abtastrate, Filter und gegebenenfalls Dezimation einzeln berücksichtigen. Modus 0 beibehalten. Für Modus 3 dokumentiert ST zusätzlich höchstens 25 µs bei gleichzeitig aktivem CS und hohem SCK während des FIFO-Lesens. [AN5444, FIFO ab Seite 22](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=22) · [ST-Datenblatt, SPI-Timing](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)
+- **Drain the FIFO.** Let INT1 notify a task at the FIFO watermark. The task reads SPI/DMA blocks, decodes tags and writes to a bounded ring buffer. Extra data types reduce the remaining time margin.
+- **Record losses.** Count overruns, SPI errors, data gaps and sequence numbers. Emit binary batches. Track sample capture time separately from block arrival time.
+- **Verify the sustained rate.** Check signal quality at higher clock rates and log a sustained run under the expected workload. Account for mounting, sample rate, filtering and decimation when taking spectral measurements. Keep SPI mode 0. For mode 3, ST limits the time that CS is low while SCK is high during FIFO reads to 25 µs. [AN5444, FIFO from page 22](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=22) · [IIS3DWB datasheet, SPI timing](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)
