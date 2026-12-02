@@ -1,48 +1,34 @@
-# Signalwege und Pinout
+# Wiring diagrams
 
-[Projektübersicht](../../README.md) · [Verdrahtung](verdrahtung.md) · [Herstellerquellen](../referenz/quellen.md)
+[Project overview](../../README.md) · [XIAO pinout](xiao-esp32s3-pinout.md) · [Electrical checklist](verdrahtung.md) · [Manufacturer references](../referenz/quellen.md)
 
-## Signalweg
+## Complete assembly
 
-Das Original-Flachbandkabel verbindet **J1 mit J1**. Die Jumper zum ESP32-S3 gehen an **JP1 und JP2** des MKIGIBV2. Die Pfeile markieren die Signalrichtung. Die gestrichelte INT1-Leitung ist optional.
+1. Place the three boards component-side up. In the overview, the MKIGIBV2 has its square DIL pin 1 **at the upper left** and the XIAO USB-C port faces **down**.
+2. Plug the original ribbon cable into **J1 on both ST boards**. Align the key and pin-1 markings at each connector.
+3. Run the solid jumpers to the labeled contacts. Split the XIAO `3V3` connection to feed both `JP1/1` (VDD) and `JP1/2` (VDDIO). Leave INT1, INT2 and VBUS open for the first SPI test.
 
-```mermaid
-flowchart LR
-    sensor["STEVAL-MKI208V1<br/>IIS3DWB"]
-    adapter["STEVAL-MKIGIBV2<br/>DIL24 · JP1 und JP2"]
-    esp["ESP32-S3<br/>3V3 und GPIOs"]
-    sensor <-->|"Kabel J1 ↔ J1"| adapter
-    esp -->|"3V3 → DIL 1 + 2"| adapter
-    esp ---|"GND — DIL 13"| adapter
-    esp -->|"GPIO10 → DIL 19 CS"| adapter
-    esp -->|"GPIO12 → DIL 20 SCK"| adapter
-    esp -->|"GPIO11 → DIL 21 MOSI"| adapter
-    adapter -->|"DIL 22 MISO → GPIO13"| esp
-    adapter -.->|"DIL 14 INT1 → GPIO14"| esp
+![Complete wiring view with STEVAL-MKI208V1 on the left, STEVAL-MKIGIBV2 in the middle and XIAO ESP32S3 on the right. The original J1 ribbon links the ST boards. Individual jumpers connect 3V3, GND, CS, SCK, MOSI and MISO. The optional INT1 jumper is dashed.](../assets/iis3dwb-xiao-wiring.svg)
+
+[Open the full-size wiring diagram](../assets/iis3dwb-xiao-wiring.svg)
+
+## DIL24 adapter detail
+
+For this detail view, rotate the adapter so its **square DIL pad 1 is at the lower left**. The top row is JP2, numbered 24 to 13 from left to right. The bottom row is JP1, numbered 1 to 12.
+
+![Component-side view of the MKIGIBV2 with JP2 on top and JP1 below. The square pad marks pin 1.](../assets/mkigibv2-dil24.svg)
+
+**J1 ribbon connectors.** In the kit photo, the blue sensor board's J1 pin 1 is at the upper right of the connector. The green adapter's J1 pin 1 is at the lower left. Use the actual markings and the connector key when plugging in the cable. DIL pin 1 belongs to JP1. [ST kit photo, page 1](../referenz/pdf/DB_steval-mki208v1k.pdf#page=1) · [ST schematic, sheet 1](../referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=1)
+
+The [XIAO pinout](xiao-esp32s3-pinout.md) shows the XIAO with USB-C **up**, along with pad names and GPIO numbers. For continuity checks, use the [complete pin table](verdrahtung.md), which also lists the J1 ribbon contacts.
+
+## Regenerate the diagrams
+
+Run from the project root with Python 3.10 or later. The script uses the standard library.
+
+```powershell
+python scripts/generate_wiring_diagrams.py
+python scripts/generate_wiring_diagrams.py --check
 ```
 
-## DIL24-Draufsicht
-
-Lege den grünen Adapter mit dem **schwarzen J1-Stecker nach oben** und drehe ihn so, dass das **quadratische DIL-Pad 1 links unten** liegt. Auf der Lötseite ist die Ansicht gespiegelt.
-
-![Draufsicht auf den MKIGIBV2. JP2 oben von Pin 24 bis 13, JP1 unten von Pin 1 bis 12. Das quadratische Pad markiert Pin 1.](../assets/mkigibv2-dil24.svg)
-
-[Draufsicht in Originalgröße öffnen](../assets/mkigibv2-dil24.svg)
-
-**J1 am Flachbandkabel.** Im Kit-Foto liegt die `1` am J1-Stecker der blauen Sensorplatine rechts oben und am J1-Stecker der grünen Adapterplatine links unten. Orientiere das Kabel am jeweiligen Aufdruck und an der Steckerkodierung. DIL-Pin 1 und J1-Pin 1 liegen an verschiedenen Steckern. [ST-Kit-Foto, Seite 1](../referenz/pdf/DB_steval-mki208v1k.pdf#page=1) · [ST-Schaltplan, Blatt 1](../referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=1)
-
-## ESP-Steckerpositionen
-
-Die Positionen gelten für die **Espressif-Referenzplatine DevKitC-1 v1.1**. Gleiche Modell- und GPIO-Beschriftung mit dem konkreten ESP32-S3-Board ab. [Espressif-Headerbelegung](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block)
-
-| Signal | Aufdruck am ESP | DevKitC-1 v1.1 | DIL am MKIGIBV2 |
-| --- | --- | --- | --- |
-| Versorgung | `3V3` | `J1/1` oder `J1/2` | **`JP1/1` und `JP1/2`** |
-| Masse | `GND` oder `G` | z. B. `J1/22` | `JP2/13` |
-| CS | `10` | `J1/16` | `JP2/19` |
-| SCK | `12` | `J1/18` | `JP2/20` |
-| MOSI | `11` | `J1/17` | `JP2/21` |
-| MISO | `13` | `J1/19` | `JP2/22` |
-| INT1 · optional | `14` | `J1/20` | `JP2/14` |
-
-Für den Ersttest bleiben INT1 und INT2 offen. Die [Verdrahtungsseite](verdrahtung.md) enthält die vollständige Tabelle mit J1-Kontakten und die Hinweise zur INT2-Bestückung.
+Edit `CONNECTIONS` in [the generator](../../scripts/generate_wiring_diagrams.py) to change a wire's pad, adapter pin or color. If a wire changes sides on a board, adjust its route in `overview()` and check the rendered diagram. Keep the wiring tables and C++ pin constants aligned with the new connections. The `--check` option reports generated files that are out of date.

@@ -1,31 +1,60 @@
-# ESP32-S3 mit IIS3DWB
+# ESP32-S3 with IIS3DWB
 
-C++-Firmware und Anschlussdokumentation für einen dreiachsigen Vibrationssensor. Die Sensorplatine **STEVAL-MKI208V1** ist über das Original-Flachbandkabel mit dem **STEVAL-MKIGIBV2** verbunden. Der ESP32-S3 wird an den DIL24-Stiftleisten des Adapters angeschlossen.
+C++ firmware and wiring documentation for reading a three-axis IIS3DWB vibration sensor. The **STEVAL-MKI208V1** sensor board plugs into the **STEVAL-MKIGIBV2** adapter with its original ribbon cable. The **Seeed Studio XIAO ESP32S3** connects to the adapter's DIL24 headers.
 
-| Projektstand | Ergebnis |
+[![Wiring diagram showing the sensor board, ribbon cable, adapter, and XIAO jumpers](docs/assets/iis3dwb-xiao-wiring.svg)](docs/hardware/anschlussbilder.md)
+
+| Project status | Details |
 | --- | --- |
-| Firmware-Basis | ESP-IDF **6.0.2**, Ziel **ESP32-S3**, C++-Einstieg und native USB-Konsole |
-| Anschlussplanung | **3,3 V**, **4-Draht-SPI**, Modus **0** |
-| Erste Sensorprüfung | `WHO_AM_I` (`0x0F`) bei **1 MHz** lesen, Sollwert **`0x7B`** |
-| Hardware | Konkrete ESP32-S3-Trägerplatine, Verdrahtung und Sensorantwort am Aufbau prüfen |
+| Firmware | ESP-IDF **6.0.2**, ESP32-S3 target, C++, native USB-Serial/JTAG console |
+| Wiring | **3.3 V**, **4-wire SPI**, **mode 0** |
+| First sensor check | Read `WHO_AM_I` (`0x0F`) at **1 MHz**. The expected value is **`0x7B`**. |
+| Sample output | XYZ in mg after sensor identification. Verify wiring and readings on the physical assembly. |
 
-## Schnellstart
+## Quick start
 
-1. **Firmware bauen.** In einer ESP-IDF-6.0.2-Shell im Projektordner `idf.py build` ausführen. Die Baseline enthält eine Startmeldung über USB-Serial/JTAG. Der Sensorzugriff ist im Leitfaden beschrieben.
-2. **Hardware zuordnen.** ESP-Platinenvariante bestimmen und die [Anschlussbilder](docs/hardware/anschlussbilder.md) mit dem eigenen Aufbau vergleichen.
-3. **In Betrieb nehmen.** Die [Verdrahtung prüfen](docs/hardware/verdrahtung.md) und anschließend den [C++-Leitfaden](docs/firmware/erste-inbetriebnahme.md) für den ersten Registerzugriff verwenden.
+1. **Wire the boards.** Follow the [complete wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md). The [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md) shows all edge pads.
+2. **Build the firmware.** Run `idf.py build` from the project directory in an ESP-IDF 6.0.2 shell.
+3. **Run the first sensor check.** Follow [Firmware bring-up](docs/firmware/erste-inbetriebnahme.md) to flash, open the USB console and verify `WHO_AM_I`.
 
-## Projektstruktur
+## Development on several machines
 
-| Pfad | Inhalt |
+Every `git push` checks formatting and builds exactly the pushed commits on the pushing machine. This replaces the Forgejo CI until a runner exists. A failed check stops the push.
+
+**Requirements per machine:** Git for Windows and ESP-IDF **6.0.2** installed with the [Espressif Installation Manager (EIM)](https://docs.espressif.com/projects/idf-im-ui/en/latest/) including the `esp-clang` tool. Default install paths are found automatically.
+
+**One-time setup per clone:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+```
+
+The script enables the hook with `core.hooksPath` and runs the check once. Git does not enable hooks from a clone on its own, so each clone needs this step.
+
+| Task | Command |
 | --- | --- |
-| `main/` | C++-Einstiegspunkt der Firmware |
-| `sdkconfig.defaults` | Gemeinsame Vorgaben für Zielchip und USB-Konsole |
-| [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Signalwege, DIL24-Draufsicht, GPIO-Belegung und Prüfschritte |
-| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Build, Flash, Identitätsprüfung und Ausblick auf FIFO-Erfassung |
-| [`docs/referenz/`](docs/referenz/quellen.md) | Schaltpläne, Datenblätter, Versionsstand und Prüfsummen |
+| Check the working tree manually | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` |
+| Skip the check for one push | `git push --no-verify` |
+
+The first push on a machine builds everything once in `.git/prepush-worktree` (about 2–3 minutes). Later pushes build incrementally in a few seconds. The required ESP-IDF version comes from the image tag in [`.forgejo/workflows/build.yml`](.forgejo/workflows/build.yml), so hook and CI stay on the same version.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `main/` | C++ firmware entry point and IIS3DWB SPI register access |
+| `sdkconfig.defaults` | Shared target and USB console settings |
+| `.clang-format` | C/C++ formatting rules checked by CI |
+| `.forgejo/workflows/` | Forgejo Actions workflow for formatting and the firmware build |
+| `.githooks/pre-push` | Runs `scripts/check.ps1` for the pushed commits |
+| `scripts/check.ps1`, `scripts/setup.ps1` | Local formatting and build check, one-time setup per clone |
+| [`CHANGELOG.md`](CHANGELOG.md) | Changes to the firmware and documentation |
+| [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Complete wiring diagram, pad diagrams and electrical checks |
+| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Build, flash, register check and FIFO notes |
+| [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
+| `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 
 > [!TIP]
-> In Obsidian den Projektordner als Vault öffnen und mit diesem README beginnen. Die relativen Markdown-Links bleiben beim Wechsel zwischen Vault und Repository nutzbar.
+> Open the project directory as an Obsidian vault and start with this README. The docs use relative Markdown links for navigation in the vault and the repository.
 
-Erzeugte Build-Dateien, die lokale `sdkconfig`, der Obsidian-Arbeitsbereich und Board-Notizen unter `docs/lokal/` sind in `.gitignore` aufgeführt.
+Git excludes build output, the local `sdkconfig`, the Obsidian workspace and board notes under `docs/lokal/`.

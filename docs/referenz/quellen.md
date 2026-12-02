@@ -1,44 +1,52 @@
-# Herstellerquellen
+# Manufacturer references
 
-[Projektübersicht](../../README.md) · [Anschlussbilder](../hardware/anschlussbilder.md) · [Firmware-Einstieg](../firmware/erste-inbetriebnahme.md)
+[Project overview](../../README.md) · [Wiring diagrams](../hardware/anschlussbilder.md) · [Firmware bring-up](../firmware/erste-inbetriebnahme.md)
 
-**Quellenstand:** 2. Dezember 2026. Die PDFs liegen lokal in der Herstellerfassung vor.
+**Sources checked:** December 2, 2026. Local PDFs are unmodified manufacturer copies.
 
 ## STMicroelectronics
 
-| Dokument | Fundstelle für dieses Projekt | Lokale Kopie | Hersteller |
+| Document | Project reference | Local copy | Manufacturer |
 | --- | --- | --- | --- |
-| DB4012 Rev. 4 · Kit-Datenbrief | Seite 1 mit Platinenfoto, Seite 2 mit beiden Schaltplänen | [PDF](pdf/DB_steval-mki208v1k.pdf) | [ST](https://www.st.com/resource/en/data_brief/steval-mki208v1k.pdf) |
-| STEVAL-MKI208V1K · Schaltpläne | Blatt 1 mit STEVAL-MKI208V1 und STEVAL-MKIGIBV2 | [PDF](pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf) | [ST](https://www.st.com/resource/en/schematic_pack/steval-mki208v1k_schematic.pdf) |
-| DS12569 · IIS3DWB-Datenblatt | Versorgung, Bus, Timing und Register | [PDF](pdf/ST_IIS3DWB_Datenblatt.pdf) | [ST](https://www.st.com/resource/en/datasheet/iis3dwb.pdf) |
-| AN5444 · IIS3DWB-Anwendungsnotiz | Einschalten, SPI, FIFO und Sensorbetrieb | [PDF](pdf/ST_AN5444_IIS3DWB.pdf) | [ST](https://www.st.com/resource/en/application_note/dm00683267-iis3dwb-ultrawide-bandwidth-lownoise-3axis-digital-vibration-sensor-stmicroelectronics.pdf) |
-| STEVAL-MKI208V1K · Stückliste | Tabelle 3 zum Adapter MKIGIBV2 | [PDF](pdf/ST_STEVAL-MKI208V1K_Stueckliste.pdf) | [ST](https://www.st.com/resource/en/bill_of_materials/steval-mki208v1k_bom.pdf) |
+| DB4012 Rev. 4 · Kit data brief | Board photo on page 1 and both schematics on page 2 | [PDF](pdf/DB_steval-mki208v1k.pdf) | [ST](https://www.st.com/resource/en/data_brief/steval-mki208v1k.pdf) |
+| STEVAL-MKI208V1K · Schematics | Sheet 1 covers STEVAL-MKI208V1 and STEVAL-MKIGIBV2 | [PDF](pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf) | [ST](https://www.st.com/resource/en/schematic_pack/steval-mki208v1k_schematic.pdf) |
+| DS12569 · IIS3DWB datasheet | Supply, interfaces, timing and registers | [PDF](pdf/ST_IIS3DWB_Datenblatt.pdf) | [ST](https://www.st.com/resource/en/datasheet/iis3dwb.pdf) |
+| AN5444 · IIS3DWB application note | Power-up, SPI, FIFO and sensor operation | [PDF](pdf/ST_AN5444_IIS3DWB.pdf) | [ST](https://www.st.com/resource/en/application_note/dm00683267-iis3dwb-ultrawide-bandwidth-lownoise-3axis-digital-vibration-sensor-stmicroelectronics.pdf) |
+| STEVAL-MKI208V1K · Bill of materials | Table 3 covers the MKIGIBV2 adapter | [PDF](pdf/ST_STEVAL-MKI208V1K_Stueckliste.pdf) | [ST](https://www.st.com/resource/en/bill_of_materials/steval-mki208v1k_bom.pdf) |
 
 > [!NOTE]
-> Der Kopf der veröffentlichten Stückliste nennt MKI209V1K. Die Tabellen führen STEVAL-MKI208V1 und STEVAL-MKIGIBV2 auf. Für INT2 widersprechen sich Stückliste und Schaltplan. Vor der Nutzung den Durchgang am Adapter messen. Die [Verdrahtung](../hardware/verdrahtung.md) nennt die Messpunkte.
+> The published bill of materials is headed MKI209V1K. Its tables cover STEVAL-MKI208V1 and STEVAL-MKIGIBV2. The bill of materials and schematic disagree on INT2. The [wiring page](../hardware/verdrahtung.md) lists the continuity check to run before using it.
 
-- **Herstellungsdaten.** Das von ST gelistete Gerber-ZIP war bei der Recherche wegen eines Timeouts nicht lokal abrufbar. Die Pinzuordnung stützt sich auf Schaltplan und Kit-Foto. [ST-Produktressourcen](https://www.st.com/en/evaluation-tools/steval-mki208v1k.html#all-resources) · [Gerber-ZIP](https://www.st.com/resource/en/board_manufacturing_specification/steval-mki208v1k_gerber.zip)
-- **Stecker und Treiber.** Samtec dokumentiert den polarisierten J1-Stecker. ST veröffentlicht einen plattformunabhängigen Treiber in C. [Samtec SHF-106-01-L-D-SM](https://www.samtec.com/products/shf-106-01-l-d-sm) · [IIS3DWB-Referenztreiber](https://github.com/STMicroelectronics/iis3dwb-pid)
-- **Evaluationshardware.** Die Kit-Unterlagen enthalten die Nutzungsbedingungen für Entwicklung und Tests. [Evaluationsbedingungen im Schaltplanpaket](pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=2)
+- **Manufacturing data.** The download for the ST Gerber archive timed out. The project pin assignments use the schematic and the kit photo. [ST product resources](https://www.st.com/en/evaluation-tools/steval-mki208v1k.html#all-resources) · [Gerber ZIP](https://www.st.com/resource/en/board_manufacturing_specification/steval-mki208v1k_gerber.zip)
+- **Connector and driver.** Samtec documents the keyed J1 connector. ST publishes a platform-independent C driver. [Samtec SHF-106-01-L-D-SM](https://www.samtec.com/products/shf-106-01-l-d-sm) · [IIS3DWB reference driver](https://github.com/STMicroelectronics/iis3dwb-pid)
+- **Evaluation hardware.** The kit documentation includes terms for development and evaluation. [Terms in the schematic package](pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf#page=2)
+
+## Seeed Studio
+
+| Documentation | Reference |
+| --- | --- |
+| XIAO ESP32S3 pinout | [Seeed Studio · Hardware overview](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#hardware-overview) · [Project pinout](../hardware/xiao-esp32s3-pinout.md) |
+| XIAO ESP32S3 schematic | [Local PDF, sheet 4](pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4) · [Manufacturer PDF](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH_260226.pdf.pdf) |
+
+Seeed links this schematic from the XIAO ESP32S3 resources. The PDF title is “XIAO ESP32-S3-Sense”. Sheet 4 shows the edge contacts documented in the XIAO pin map. [Seeed Studio · Resources](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#resources)
 
 ## Espressif
 
-| Dokumentation | Fundstelle |
+| Documentation | Reference |
 | --- | --- |
-| ESP32-S3-DevKitC-1 v1.1 | [Headerbelegung](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block) · [Schaltplan lokal](pdf/Espressif_ESP32-S3-DevKitC-1_V1.1_Schaltplan.pdf) · [Hersteller-PDF](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf) |
-| ESP-IDF 6.0.2 | [Buildsystem](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/build-system.html) · [C++](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/cplusplus.html) · [SPI Master](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html) · [USB-Konsole](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html) |
+| Earlier reference · ESP32-S3-DevKitC-1 v1.1 | [Header pinout](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block) · [Local schematic](pdf/Espressif_ESP32-S3-DevKitC-1_V1.1_Schaltplan.pdf) · [Manufacturer PDF](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf) |
+| ESP-IDF 6.0.2 | [Build system](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/build-system.html) · [C++](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/cplusplus.html) · [SPI Master](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html) · [USB console](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-guides/usb-serial-jtag-console.html) |
 
-Die DevKitC-1-v1.1-Unterlagen dienen als Referenz für die Steckerpositionen. Die Version der tatsächlichen Trägerplatine wird am Aufbau bestätigt.
+The wiring diagrams use the Seeed Studio XIAO ESP32S3 pin assignments. Context7 supplied an ESP32-S3 reference for ESP-IDF 5.5 and a shared `release-v6.0` index. SPI, C++ and console details were also checked against the ESP32-S3 documentation for 6.0.2.
 
-Context7 lieferte eine ESP32-S3-Referenz für ESP-IDF 5.5 und einen gemeinsamen Index für `release-v6.0`. Die SPI-, C++- und Konsolenangaben wurden zusätzlich in der ESP32-S3-Dokumentation für 6.0.2 geprüft.
+## Local PDF SHA-256 checksums
 
-## SHA-256 der lokalen PDFs
-
-Die Dateinamen sind relativ zu dieser Quellenseite angegeben.
+Paths are relative to this reference page.
 
 ```text
 6f3561dab702d24ea18156326e109bfc8f16329a84065b5c85b54f3e30880a54  pdf/DB_steval-mki208v1k.pdf
 f116b5d9f1fdce126e9a63d8450388eb11295d8322d831502fbc9729442b72e4  pdf/Espressif_ESP32-S3-DevKitC-1_V1.1_Schaltplan.pdf
+15993097cd695d177af352f4664ca91290a99c833f51d122d1165ef222f9923c  pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf
 5f7f33d0b1341d722160f8e5714b0129a6b5619dc3a22fe15695ef1a56d6b3bd  pdf/ST_AN5444_IIS3DWB.pdf
 c73d5e0c9b9ec498955e4d409d2f1009e7a7949f36194001e1bd0fadc12f44df  pdf/ST_IIS3DWB_Datenblatt.pdf
 ed0f12cf43020f348b3b98efbf35ceecd38493b80821451be3d98a7d0d408502  pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf

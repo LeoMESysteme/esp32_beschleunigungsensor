@@ -4,4 +4,7 @@
 *.txt text eol=lf
 *.svg text eol=lf
 sdkconfig.defaults text eol=lf
+.githooks/* text eol=lf
+*.ps1 text eol=lf
+*.yml text eol=lf
 *.pdf binary

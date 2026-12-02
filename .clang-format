@@ -1,0 +1,43 @@
+# C/C++ formatting for main/ and future components.
+# Tested with clang-format 20 (esp-clang from ESP-IDF 6.0.2).
+#   C:\Espressif\tools\esp-clang\esp-20.1.1_20250829\esp-clang\bin\clang-format.exe -i main/*.cpp
+# ESP-IDF style uses four spaces, with function braces on a separate line
+# and other opening braces on the same line.
+BasedOnStyle: Google
+Language: Cpp
+Standard: Latest
+
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 100
+UseTab: Never
+LineEnding: LF
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeCatch: false
+  SplitEmptyFunction: false
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpacesBeforeTrailingComments: 2
+FixNamespaceComments: true
+NamespaceIndentation: None
+
+# Preserve the include groups. Standard headers come first, followed by
+# quoted project and IDF headers. Sort alphabetically within each group.
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
