@@ -72,7 +72,7 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
-| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters and output mode | `Sensor id 0x7B` is healthy |
+| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode and free memory (`Memory N KB free, largest block M KB`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the DSP time per window | Needs a running capture. See [window statistics](#44-window-statistics-at-10-khz) |
 | `mode` | Shows the data port protocol: `raw` or `gsvmulti` | Default after every reset is `raw` |
