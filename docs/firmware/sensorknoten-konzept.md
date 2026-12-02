@@ -252,7 +252,7 @@ Latency on the device:
 - **STATS:** the 1 s window plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
 - **Headroom:** after the watermark the sensor FIFO holds another 448 entries, about 16.8 ms. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
 
-`spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions")). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
+`spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
 
 ### 9.2 Measured in stage 2 (2026-12-02)
 
@@ -304,6 +304,19 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
   - Add a cycle counter around the burst (`esp_cpu_get_cycle_count()`) and show it in `stats`, so the effect is measured before and after.
   - Simpler interim step: 10 MHz SPI instead of 5 MHz halves the busy-wait. The sensor is specified up to 10 MHz.
   - Done when `stats` shows the SPI share and core 1 load drops by at least 25 points, with no FIFO or tag errors over 1 h.
+- **To do: further optimisations before Wi-Fi.** Measured values are in [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02) and [9.2](#92-measured-in-stage-2-2026-12-02). Internal RAM is the bottleneck for stage 4, not CPU. Core 0, where Wi-Fi and lwIP would run, is mostly idle today.
+  - **Compiler optimisation.** `sdkconfig` still uses `CONFIG_COMPILER_OPTIMIZATION_DEBUG` (`-Og`), so all DSP figures come from a debug build. Set `CONFIG_COMPILER_OPTIMIZATION_PERF=y` in `sdkconfig.defaults` and measure `stats` again. This is the cheapest lever. The gain is not measured yet.
+  - **Resampler with ESP-DSP.** Use `dsps_dotprod_f32` for the polyphase dot product. Stage 1 measured about 6.7 cycles per MAC. ESP-DSP is already a dependency.
+  - **Hann window in flash.** Make the 16 KB table `constexpr` so it lands in `.rodata`, or store only half of it, since it is symmetric. This saves 8 to 16 KB of internal RAM. It adds to the 40 KB from the half-size real FFT in 9.2.
+  - **TinyUSB buffers.** `CONFIG_TINYUSB_CDC_RX_BUFSIZE`, `TX_BUFSIZE` and `EP_BUFSIZE` are 4096 bytes each and apply to both CDC ports, about 33 KB in total. 2048 bytes would save about 16 KB. Measure the raw throughput (164 KiB/s) and the ring peak afterwards, because SPECTRUM frames already delay raw blocks by about 40 ms.
+  - **Flash and partitions.** `sdkconfig` uses 2 MB flash and a single app partition, but the XIAO has 8 MB. Set 8 MB and a custom partition table with two OTA slots before stage 4, so Wi-Fi, HTTP and later updates over the network have room. The app is 305 KB today.
+  - **PSRAM before Wi-Fi.** With 98 KB free heap and a largest block of 52 KB, Wi-Fi does not fit reliably. With default settings the driver takes 10 static RX buffers of 1.6 KB, and its dynamic RX and TX buffers and every TCP window come on top at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). Stage 3 must therefore move the capture ring, spectrum ring, spectrum slot and power sums to PSRAM first. DMA buffers and the FFT work buffer stay internal.
+  - **USB data task.** Wake it with a task notification from the capture and processing side instead of polling with `vTaskDelay(1)`. This removes up to 1 ms of latency and the idle wakeups.
+  - **Spectrum encoding.** fp16 or dB in `uint16` halves the SPECTRUM payload, from about 25 KB to about 12.5 KB per spectrum. This also halves the RAM per buffered spectrum. Agree it with the gateway side (section 10) before changing the frame format.
+- **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself.
+  - The page is 103.6 KB, 31 KB gzip-compressed, and loads no external scripts. Embed it compressed in the firmware and serve it with `Content-Encoding: gzip`. This costs about 31 KB of flash and almost no RAM.
+  - Replace Web Serial with a WebSocket: STATS (about 90 B/s), spectra and an optional 10 Hz snapshot for the tilt view. No raw stream to the browser.
+  - Allow one or two clients at most, since every connection needs its own TCP windows. The gateway connection has priority.
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer
 - Influx measurement name and tags for the ESP data
