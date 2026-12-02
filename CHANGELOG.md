@@ -11,6 +11,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.
 - The raw data port starts a recording automatically when a program opens it.
 - Shell greeting, prompt, command table, multi-line status and ANSI colours for terminal use.
+- Offline live view `tools/xyz-live.html` for Chrome, Edge and Firefox. It reads the XYZ1 stream over Web Serial and shows board tilt in 3D, spectrum, waterfall, three-axis signal and stream health. It can record `.xyz` files for `capture_xyz.py verify` and includes a labelled simulator.
+- `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
 - `.clang-format` for clang-format 20, with four-space indentation and function braces on a separate line.

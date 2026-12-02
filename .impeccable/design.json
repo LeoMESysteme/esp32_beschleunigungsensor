@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T15:00:00.000Z",
+  "title": "Design System: IIS3DWB Live",
+  "extensions": {
+    "colorMeta": {
+      "desk": { "role": "neutral", "displayName": "Desk Gray", "canonical": "oklch(92.2% 0.007 124.5)", "tonalRamp": ["#0b0b0a", "#242523", "#41423f", "#60625e", "#81837f", "#a4a6a2", "#c8cac6", "#eeefec"] },
+      "sheet": { "role": "neutral", "displayName": "Sheet White", "canonical": "oklch(100% 0 0)", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"] },
+      "ink": { "role": "primary", "displayName": "Drafting Ink", "canonical": "oklch(21.1% 0.012 254.1)", "tonalRamp": ["#0a0b0e", "#232529", "#3f4247", "#5d6267", "#7e8389", "#a1a5ab", "#c6c9ce", "#eceff2"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink Gray", "canonical": "oklch(42.8% 0.020 254.0)", "tonalRamp": ["#080b0f", "#21252b", "#3d434a", "#5a626c", "#7b838d", "#9fa6af", "#c4cad1", "#eaeff5"] },
+      "ink-3": { "role": "neutral", "displayName": "Pencil Gray", "canonical": "oklch(52.8% 0.019 254.0)", "tonalRamp": ["#090b0f", "#21252b", "#3d434a", "#5b626b", "#7b838d", "#9fa6ae", "#c4cad1", "#eaeff5"] },
+      "rule-soft": { "role": "neutral", "displayName": "Soft Rule", "canonical": "oklch(89.1% 0.008 121.6)", "tonalRamp": ["#0b0b0a", "#252523", "#41433f", "#60625d", "#81837e", "#a4a6a1", "#c8cac6", "#eeefec"] },
+      "hover": { "role": "neutral", "displayName": "Hover Wash", "canonical": "oklch(95.6% 0.005 117.9)", "tonalRamp": ["#0b0b0a", "#252523", "#424240", "#61625e", "#82837f", "#a5a5a2", "#c9c9c7", "#eeefed"] },
+      "axis-x": { "role": "secondary", "displayName": "Axis Orange (X)", "canonical": "oklch(69.8% 0.177 44.3)", "tonalRamp": ["#240000", "#4d0300", "#791c00", "#a83500", "#cf5a1a", "#ec8658", "#ffb18c", "#ffddbf"] },
+      "axis-y": { "role": "secondary", "displayName": "Axis Aqua (Y)", "canonical": "oklch(69.7% 0.135 172.1)", "tonalRamp": ["#001308", "#003120", "#00533b", "#007759", "#009a7a", "#54bb9e", "#8ddcc3", "#c2fee9"] },
+      "axis-z": { "role": "secondary", "displayName": "Axis Blue (Z)", "canonical": "oklch(59.2% 0.171 254.8)", "tonalRamp": ["#00072d", "#002258", "#004086", "#055fb8", "#3583de", "#68a8f7", "#98cdff", "#c9f2ff"] },
+      "good": { "role": "status", "displayName": "Status Green", "canonical": "oklch(51.2% 0.129 148.9)", "tonalRamp": ["#001100", "#002f0b", "#0a5021", "#227339", "#489659", "#77b782", "#a4d9ac", "#d2fbd8"] },
+      "warn": { "role": "status", "displayName": "Status Amber", "canonical": "oklch(53.1% 0.119 65.1)", "tonalRamp": ["#1b0400", "#3d1b00", "#633500", "#8b5200", "#af7332", "#ce9965", "#ecc095", "#ffe7c6"] },
+      "bad": { "role": "status", "displayName": "Status Red", "canonical": "oklch(54.6% 0.195 26.6)", "tonalRamp": ["#280000", "#520000", "#80020c", "#b11f21", "#d94a43", "#f67b70", "#ffa99e", "#ffd6cc"] },
+      "focus": { "role": "accent", "displayName": "Focus Blue", "canonical": "oklch(59.2% 0.171 254.8)", "tonalRamp": ["#00072d", "#002258", "#004086", "#055fb8", "#3583de", "#68a8f7", "#98cdff", "#c9f2ff"] },
+      "sepia-grid": { "role": "tertiary", "displayName": "Graph-Paper Sepia", "canonical": "rgb(150 124 84)", "tonalRamp": ["#1a120a", "#523516", "#96682f", "#d6b885", "#f3ead8", "#ffffff"], "note": "Ramp is the shipped waterfall LUT (stops at 1.0, 0.88, 0.70, 0.45, 0.22, 0 of normalized density, dark to light). Grid lines use the base at alpha 0.1 minor, 0.3 major, 0.55 lane zero line. 3D floor grid: major #8c734f, minor #ccbda3." },
+      "ink-pressed": { "role": "neutral", "displayName": "Ink Hover", "canonical": "oklch(31.8% 0.017 251.8)", "tonalRamp": ["#090b0f", "#21252a", "#3d4349", "#5b626a", "#7c838c", "#9fa6ad", "#c4cad0", "#eaeff4"] },
+      "lamp-idle": { "role": "neutral", "displayName": "Idle Lamp Gray", "canonical": "oklch(73.2% 0.013 133.4)", "tonalRamp": ["#0a0c09", "#232622", "#40433e", "#5f635c", "#7f847d", "#a3a6a0", "#c7cac5", "#edefeb"] },
+      "record-tint": { "role": "status", "displayName": "Record Tint", "canonical": "oklch(97.8% 0.011 17.3)", "tonalRamp": ["#0d0a0a", "#282424", "#464040", "#675f5f", "#888080", "#aaa3a3", "#cdc7c7", "#f2eded"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Sheet identity in the header, once." },
+      "readout": { "displayName": "Readout", "purpose": "Roll, pitch and static |a| under the 3D view." },
+      "panel-title": { "displayName": "Panel title", "purpose": "Field headings, followed by a Pencil Gray unit line." },
+      "body": { "displayName": "Body", "purpose": "Base text; carries tabular-nums for the whole page." },
+      "value": { "displayName": "Value", "purpose": "Title-block values; buttons use the same size at 500." },
+      "label": { "displayName": "Label", "purpose": "dt labels, column headers, units, legends, segments, tooltip." },
+      "plot-tick": { "displayName": "Plot tick", "purpose": "Canvas tick labels in Pencil Gray." },
+      "plot-annotation": { "displayName": "Plot annotation", "purpose": "Peak labels, lane names and gizmo letters on canvas, with a white halo stroke." }
+    },
+    "shadows": [
+      { "name": "sheet-on-desk", "value": "0 1px 2px rgba(21,25,30,0.06), 0 8px 24px rgba(21,25,30,0.07)", "purpose": "The sheet resting on the desk. The only surface shadow." },
+      { "name": "tooltip", "value": "0 2px 8px rgba(21,25,30,0.12)", "purpose": "Hover readouts over plots." },
+      { "name": "lamp-live", "value": "0 0 0 3px rgba(31,122,58,0.16)", "purpose": "Halo on the status lamp while streaming." }
+    ],
+    "motion": [
+      { "name": "state-transition", "value": "150ms ease-out", "purpose": "Background, color and border changes on buttons and segments. Removed under prefers-reduced-motion." },
+      { "name": "record-blink", "value": "1.2s steps(2, jump-none) infinite", "purpose": "Armed record dot while live. Stopped under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "stack", "value": "max-width: 1040px or max-height: 660px", "purpose": "One column, sheet grows to content, fixed plot heights 320/240/340px." },
+      { "name": "narrow", "value": "max-width: 560px", "purpose": "No desk margin or side frame, two-column cell grid, units hidden." }
+    ],
+    "rules": [
+      { "name": "frame", "value": "1.5px solid ink", "purpose": "Sheet frame and major field boundaries." },
+      { "name": "field", "value": "1px solid ink", "purpose": "Between sibling fields and title-block sections." },
+      { "name": "inner", "value": "1px solid rule-soft", "purpose": "Within a field." },
+      { "name": "crosshair", "value": "1px dashed rgba(21,25,30,0.55), dash 3/3", "purpose": "Hover crosshair on all plots." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default ink-outlined control (Start, Record at rest).",
+      "html": "<button class=\"ds-btn\"><svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z\"/></svg><span>Start</span></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font: 500 13px/1 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: var(--ink, #15191e); background: var(--sheet, #ffffff); border: 1px solid var(--ink, #15191e); border-radius: 3px; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; } .ds-btn svg { width: 15px; height: 15px; flex: none; } .ds-btn:hover { background: var(--hover, #f0f1ed); } .ds-btn:active { background: #e4e6e1; } .ds-btn:focus-visible { outline: 2px solid var(--focus, #257de0); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.38; cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled control for the one primary action (Connect).",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3\"/></svg><span>Connect</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font: 500 13px/1 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: #fff; background: var(--ink, #15191e); border: 1px solid var(--ink, #15191e); border-radius: 3px; cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-primary svg { width: 15px; height: 15px; flex: none; } .ds-btn-primary:hover { background: #2c333b; } .ds-btn-primary:active { background: #000; } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #257de0); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Soft-rule outlined secondary control (Simulate, Hold); compact 24px form in field headers.",
+      "html": "<button class=\"ds-btn-quiet\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1 8h2l2-5 3 10 2.5-7L12 8h3\"/></svg>Simulate</button> <button class=\"ds-btn-quiet ds-compact\">Set level</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font: 500 13px/1 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: var(--ink, #15191e); background: var(--sheet, #ffffff); border: 1px solid var(--rule-soft, #dadcd6); border-radius: 3px; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-btn-quiet svg { width: 15px; height: 15px; flex: none; } .ds-btn-quiet:hover { background: var(--hover, #f0f1ed); border-color: var(--ink-3, #646c76); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--focus, #257de0); outline-offset: 2px; } .ds-btn-quiet.ds-compact { height: 24px; font-size: 12px; padding: 0 9px; }"
+    },
+    {
+      "name": "Record Button",
+      "kind": "button",
+      "refersTo": "button-record-armed",
+      "description": "Record toggle; armed state in status red with a filled dot.",
+      "html": "<button class=\"ds-btn-rec\" aria-pressed=\"true\"><span class=\"ds-dot\"></span>Recording</button>",
+      "css": ".ds-btn-rec { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font: 500 13px/1 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: var(--ink, #15191e); background: #fff; border: 1px solid var(--ink, #15191e); border-radius: 3px; cursor: pointer; } .ds-btn-rec .ds-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; } .ds-btn-rec[aria-pressed=\"true\"] { border-color: var(--bad, #c92a2a); color: var(--bad, #c92a2a); background: #fff5f5; } .ds-btn-rec[aria-pressed=\"true\"] .ds-dot { background: var(--bad, #c92a2a); border-color: var(--bad, #c92a2a); } .ds-btn-rec:focus-visible { outline: 2px solid var(--focus, #257de0); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Joined 24px toggles in field headers; pressed segment is ink-filled.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Time window\"><button aria-pressed=\"false\">20 ms</button><button aria-pressed=\"true\">200 ms</button><button aria-pressed=\"false\">2 s</button></div>",
+      "css": ".ds-seg { display: inline-flex; } .ds-seg button { height: 24px; padding: 0 9px; font: 500 12px/1 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: var(--ink-2, #48505a); background: #fff; border: 1px solid var(--rule-soft, #dadcd6); margin-left: -1px; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-seg button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; } .ds-seg button:last-child { border-radius: 0 3px 3px 0; } .ds-seg button:hover { background: var(--hover, #f0f1ed); color: var(--ink, #15191e); } .ds-seg button[aria-pressed=\"true\"] { background: var(--ink, #15191e); border-color: var(--ink, #15191e); color: #fff; position: relative; } .ds-seg button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--focus, #257de0); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Lamp and Simulated Badge",
+      "kind": "nav",
+      "refersTo": "badge-simulated",
+      "description": "Header status: colored lamp plus text, and the amber badge shown whenever data is synthetic.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-lamp\"></span><span>Streaming · 26,667 Hz</span></div> <span class=\"ds-badge\">Simulated data</span>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: 8px; font: 13px/1.4 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); color: var(--ink-2, #48505a); } .ds-lamp { width: 9px; height: 9px; border-radius: 50%; background: var(--good, #1f7a3a); box-shadow: 0 0 0 3px rgba(31,122,58,0.16); } .ds-badge { display: inline-block; font: 600 12px/1.4 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); letter-spacing: 0.02em; padding: 2px 7px; border: 1px solid var(--warn, #9a5b00); color: var(--warn, #9a5b00); border-radius: 3px; white-space: nowrap; }"
+    },
+    {
+      "name": "Title Block",
+      "kind": "card",
+      "refersTo": "title-block-cell",
+      "description": "The Schriftfeld: per-axis table and label-over-value cells, divided by ink and soft rules, no radius.",
+      "html": "<div class=\"ds-tb\"><table><thead><tr><th>Axis</th><th>RMS ac</th><th>Top peak</th></tr></thead><tbody><tr><td><i class=\"ds-sw\" style=\"background:#f47230\"></i>X</td><td>0.012 g</td><td>120 Hz</td></tr><tr><td><i class=\"ds-sw\" style=\"background:#00b894\"></i>Y</td><td>0.009 g</td><td>120 Hz</td></tr><tr><td><i class=\"ds-sw\" style=\"background:#257de0\"></i>Z</td><td>0.015 g</td><td>240 Hz</td></tr></tbody></table><dl class=\"ds-cells\"><div><dt>CRC errors</dt><dd class=\"ok\">0</dd></div><div><dt>Index gaps</dt><dd class=\"bad\">2</dd></div><div><dt>Samples</dt><dd>1,600,020</dd></div></dl></div>",
+      "css": ".ds-tb { width: 360px; background: #fff; border-top: 1.5px solid var(--ink, #15191e); font: 13px/1.4 var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); font-variant-numeric: tabular-nums; color: var(--ink, #15191e); } .ds-tb table { width: 100%; border-collapse: collapse; } .ds-tb th { font-size: 12px; font-weight: 500; color: var(--ink-3, #646c76); text-align: right; padding: 6px 10px 4px; border-bottom: 1px solid var(--ink, #15191e); } .ds-tb td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--rule-soft, #dadcd6); } .ds-tb th:first-child, .ds-tb td:first-child { text-align: left; border-right: 1px solid var(--ink, #15191e); } .ds-tb td:first-child { font-weight: 650; } .ds-tb td + td, .ds-tb th + th { border-left: 1px solid var(--rule-soft, #dadcd6); } .ds-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; } .ds-cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--ink, #15191e); } .ds-cells div { padding: 5px 10px 6px; } .ds-cells div + div { border-left: 1px solid var(--rule-soft, #dadcd6); } .ds-cells dt { font-size: 12px; color: var(--ink-3, #646c76); } .ds-cells dd { margin: 0; font-weight: 600; } .ds-cells dd.ok { color: var(--good, #1f7a3a); } .ds-cells dd.bad { color: var(--bad, #c92a2a); }"
+    },
+    {
+      "name": "Plot Field",
+      "kind": "custom",
+      "refersTo": "tooltip",
+      "description": "Field header strip over sepia graph paper with an ink L-axis, axis legend and hover tooltip.",
+      "html": "<section class=\"ds-field\"><div class=\"ds-phead\"><h2>Spectrum</h2><span class=\"ds-unit\">peak amplitude, Hann, 8192 points</span><span class=\"ds-legend\"><span><i style=\"background:#f47230\"></i>X</span><span><i style=\"background:#00b894\"></i>Y</span><span><i style=\"background:#257de0\"></i>Z</span></span></div><div class=\"ds-paper\"><div class=\"ds-tip\"><b>120 Hz</b><br>X 0.012 g</div></div></section>",
+      "css": ".ds-field { width: 420px; background: #fff; border: 1px solid var(--ink, #15191e); font-family: var(--font, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif); font-variant-numeric: tabular-nums; } .ds-phead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-height: 38px; padding: 6px 12px; border-bottom: 1px solid var(--rule-soft, #dadcd6); } .ds-phead h2 { margin: 0; font-size: 13px; font-weight: 650; color: var(--ink, #15191e); } .ds-unit { font-size: 12px; color: var(--ink-3, #646c76); } .ds-legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-2, #48505a); } .ds-legend span { display: inline-flex; align-items: center; gap: 5px; } .ds-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; } .ds-paper { position: relative; height: 160px; margin: 8px 12px 24px 44px; border-left: 1px solid var(--ink, #15191e); border-bottom: 1px solid var(--ink, #15191e); background-image: linear-gradient(rgba(150,124,84,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(150,124,84,0.3) 1px, transparent 1px), linear-gradient(rgba(150,124,84,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(150,124,84,0.1) 1px, transparent 1px); background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px; } .ds-tip { position: absolute; left: 120px; top: 30px; min-width: 140px; padding: 7px 9px; background: rgba(255,255,255,0.96); border: 1px solid var(--ink, #15191e); border-radius: 3px; box-shadow: 0 2px 8px rgba(21,25,30,0.12); font-size: 12px; line-height: 1.5; color: var(--ink, #15191e); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drawing Sheet",
+    "overview": "The live view is one engineering drawing sheet laid on a desk, not a dashboard of cards. A single white sheet, framed in ink, is partitioned by ink rules into fields: the orientation view, the title block (Schriftfeld) that carries every number, and three stacked plot fields on the right. Nothing floats, nothing is a card; every region is a field of the same sheet, bounded by the same lines.\n\nPlots are drawn on graph paper. The grids are sepia, aligned to the data (decade lines on log axes, semi-log paper for the log spectrum), and the waterfall shades in a sepia density ramp so that it reads as the same paper getting darker with energy. Color is reserved for meaning: the three axis colors, the three status colors, and ink. The page is light-only, built for daylight at a desk monitor over long bring-up sessions, and it uses the operating system's UI sans with tabular numerals because the page must run offline with no fonts to fetch.\n\nDepth is almost absent. The sheet sits on the desk with a faint ambient shadow, and the only other lift is the hover tooltip. Hierarchy comes from rule weight (1.5px ink for the frame and major field boundaries, 1px ink for sub-fields, 1px soft rule inside a field) and from type weight, not from surfaces.",
+    "keyCharacteristics": [
+      "One framed white sheet on a pale gray desk; fields divided by ink rules, never cards.",
+      "Sepia graph-paper grids aligned to the data, and a sepia density ramp for the waterfall.",
+      "Axis colors X orange, Y aqua, Z blue, always paired with the letter X/Y/Z.",
+      "System UI sans, tabular numerals everywhere, weights 400 to 650, no display tier.",
+      "Ink buttons with a 3px corner; ink-filled state for primary and pressed segments.",
+      "Light theme only."
+    ],
+    "rules": [
+      { "name": "The Paired Axis Rule", "body": "An axis color never appears without its letter. Every trace, swatch, legend entry, lane and gizmo arrow carries X, Y or Z beside it, because aqua fails 3:1 on white.", "section": "colors" },
+      { "name": "The Sepia Paper Rule", "body": "Grids, zero lines and density shading are sepia; ink is for the frame, axes and markers. A grid line drawn in ink or gray reads as structure and breaks the paper.", "section": "colors" },
+      { "name": "The Meaning-Only Color Rule", "body": "Hue appears only for axis identity or status. Everything else is ink, gray or sepia.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "`font-variant-numeric: tabular-nums` is set on the body and inherited everywhere, so live numbers never jitter.", "section": "typography" },
+      { "name": "The Rule-Weight Rule", "body": "Hierarchy is drawn, not lifted: 1.5px ink for the sheet frame and major field boundaries (header, left column, title block top), 1px ink between sibling fields and title-block sections, 1px soft rule within a field.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** divide the sheet into fields with ink rules (1.5px frame and major boundaries, 1px between fields, soft 1px inside).",
+      "**Do** draw every grid in sepia `rgba(150,124,84,a)` at 0.1 minor / 0.3 major, aligned to the data's own ticks.",
+      "**Do** label every axis color with X, Y or Z.",
+      "**Do** keep numbers tabular and in the system UI sans.",
+      "**Do** keep stream health (rate, CRC errors, index gaps, device report) in the title block beside the analysis.",
+      "**Do** mark simulated data with the amber badge whenever it is shown."
+    ],
+    "donts": [
+      "**Don't** turn fields into floating cards with radius and shadow; the sheet is one surface.",
+      "**Don't** add a dark or neon oscilloscope theme; the page is light-only.",
+      "**Don't** use hue for decoration; color means an axis or a status.",
+      "**Don't** load webfonts or CDN assets; the page stays a single offline file."
+    ]
+  }
+}
