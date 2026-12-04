@@ -8,17 +8,28 @@
 | --- | --- |
 | Stage 2, frame format v1 | Waveform and browser plots, plus statistics and Welch spectra computed on the ESP32 |
 | Stage 3, frame format v1 | Trigger details and clickable 10 kHz event waveforms |
+| Stage 3 with the monitoring profile (INFO v2) | **Monitoring** and **Full rate** selectable per session |
 | Older firmware with `XYZ1` | Use the live view from the corresponding firmware revision or flash Stage 2 or later |
+
+## Monitoring and full rate
+
+The switch next to **Start** chooses what the device sends in the next session.
+
+- **Monitoring** (default) shows what the CAN Edge gateway receives: the device's 1 s statistics per axis (mean, min, max, RMS AC, peak AC, kurtosis), a 60 s trend of RMS AC with a mark at each event, and the 10 kHz raw clip with pre-trigger of every event. Orientation, spectrum, waterfall and the continuous signal are hidden because the device sends no continuous raw data.
+- **Full rate** shows every sensor sample with orientation, spectrum, waterfall and the continuous signal, as before.
+
+If the device is already running the other profile, for example the one it started when the port opened, the page stops that session and requests the chosen profile once more. Firmware without the monitoring profile always answers with full rate; the page then reports that and stays idle.
 
 ## What you see
 
 | Panel | Shows |
 | --- | --- |
 | **Orientation** | A 3D board that tilts like the sensor. Drag to rotate. *Set level* treats the current pose as flat. |
-| **Measurements** | Per-axis values and stream health. **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the trigger details and a list of recent events. With rhythm detection, it labels extra impacts, missing impacts and strength deviations. |
+| **Measurements** | Per-axis values and stream health. In monitoring these are the device's own 1 s statistics in m/s². **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the trigger details and a list of recent events. With rhythm detection, it labels extra impacts, missing impacts and strength deviations. |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
-| **Signal** | The live waveform for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip with pre-trigger samples before 0 s. Missing samples appear as gaps. |
+| **Vibration trend** | Monitoring only: RMS AC per axis over the last 60 s with event marks |
+| **Signal** | The live waveform (full rate only) for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip with pre-trigger samples before 0 s. Missing samples appear as gaps. |
 
 ## Start it
 
@@ -30,7 +41,7 @@
 
 ## Try a trigger without hardware
 
-1. Click **Simulate**, then **Start**. The **Simulated data** badge identifies the demo. Its example baseline is ready immediately.
+1. Click **Simulate**, then **Start**. The simulator follows the **Monitoring** or **Full rate** switch. The **Simulated data** badge identifies the demo. Its example baseline is ready immediately.
 2. Let it run for at least 2 s to fill the pre-trigger window. Click **Simulate impact** in **Measurements → Events**.
 3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
 4. After about 2 s, **Last #1** shows the event duration and pre-trigger time. With a full pre-trigger window, this first demo event sends 40,000 samples at 10 kHz.

@@ -261,7 +261,7 @@ void push_input(const std::array<float, 3> &xyz)
 
 }  // namespace
 
-void reset()
+void reset(bool enable_spectrum)
 {
     pos = 0;
     inputs = 0;
@@ -274,7 +274,7 @@ void reset()
     portENTER_CRITICAL(&latest_lock);
     has_latest = false;
     portEXIT_CRITICAL(&latest_lock);
-    welch::reset();
+    welch::reset(enable_spectrum);
     monitor::reset_session(static_cast<uint64_t>(esp_timer_get_time()));
 }
 

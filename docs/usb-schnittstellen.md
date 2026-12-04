@@ -92,7 +92,8 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `trigger pre\|post\|max <s>` | Raw data before the trigger (0 to 10 s, default 2), quiet windows that end an event (1 to 60, default 2) and the longest event (1 to 600 s, default 30) | Settings are lost at reset |
 | `trigger rhythm <value>` | Enable the experimental impact rhythm mode with a second-difference threshold in m/s². Use `0` to disable it | The threshold applies at the next 1 s window |
 | `trigger accept` | Confirm a stable impact rhythm measured during known-good operation | Run during an active capture, then use `events` to confirm that the rhythm is armed |
-| `mode raw` | Full-rate binary capture (frame format v1) | Close the data port first |
+| `mode raw` | Binary frames, full rate by default (frame format v1) | Close the data port first |
+| `mode monitor` | Binary frames, monitoring profile by default (INFO v2) | Close the data port first |
 | `mode gsvmulti` | 10 Hz text for GSVmulti | Close the data port first |
 | `color on` / `color off` | ANSI colours for this connection | Off after every reconnect |
 | `stream on` / `stream off` | Starts or stops the GSVmulti text output | Only in `gsvmulti` mode, data port open |
@@ -110,12 +111,15 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 
 ## 4. The data port
 
-The data port has two modes. Switch with the shell (section 3).
+The data port has three modes. Switch with the shell (section 3). `raw` and `monitor` send the same binary frames and differ only in the profile a session starts with when the port opens or on `START`. The PC can choose the profile for every session with `FULL` or `MONITOR` (section 4.2).
 
 | Mode | Output | Rate | Use for |
 | --- | --- | --- | --- |
-| `raw` (default) | Binary frames, **frame format v1** | Every sample, 26,667 Hz, plus statistics and spectra | Recordings, live view |
+| `raw` (default) | Binary frames, **full-rate profile** | Every sample, 26,667 Hz, plus statistics, spectra and events | Recordings, live view |
+| `monitor` | Binary frames, **monitoring profile** | 1 s statistics and events, raw data at 10 kHz only around an event | What the CAN Edge gateway receives, long unattended runs |
 | `gsvmulti` | Text lines | 10 per second | Monitoring in GSVmulti |
+
+**Monitoring profile.** The sensor runs at full rate and the device computes statistics and the event trigger as usual. It sends no sensor RAW frames (stream 0) and no spectra, and it does not compute the spectra. When an event triggers, the pre-trigger and event raw data at 10 kHz follow as RAW stream 1. INFO announces the profile: protocol version 2, spectrum interval 0, and one extra byte `1` at the end (29 bytes). The final STATUS still counts every sensor sample the session acquired, so a recording can be checked without the raw stream.
 
 > [!WARNING]
 > In `raw` mode **opening the data port starts a recording by itself**. Never open it in a plain terminal. You get a stream of unreadable characters and the capture runs until you close the port. Closing the port stops the recording.
@@ -162,7 +166,7 @@ Bodies after the common header:
 
 | Type | Body length | Content in wire order | Sample index |
 | --- | --- | --- | --- |
-| **INFO** `0xE0` | 28 | Protocol version (`u8`, 1), sensor ID (`u8`, `0x7B`), range in g (`u8`, 2), `INTERNAL_FREQ_FINE` trim (`i8`), sensor rate Hz (`u32`, 26667), output rate Hz (`u32`, 10000), window samples (`u32`, 10000), FFT size and hop (`u16` each, 4096 and 2048), spectrum interval s (`u32`, 0 = off), m/s² per raw count (`f32`) | 0 |
+| **INFO** `0xE0` | 28 (full rate) or 29 (monitoring) | Protocol version (`u8`, 1 = full rate, 2 = monitoring), sensor ID (`u8`, `0x7B`), range in g (`u8`, 2), `INTERNAL_FREQ_FINE` trim (`i8`), sensor rate Hz (`u32`, 26667), output rate Hz (`u32`, 10000), window samples (`u32`, 10000), FFT size and hop (`u16` each, 4096 and 2048), spectrum interval s (`u32`, 0 = off, always 0 in monitoring), m/s² per raw count (`f32`), then in version 2 only the profile (`u8`, 1 = monitoring) | 0 |
 | **RAW** `0xE1` | 4 + 6 × samples | Stream (`u8`), axes (`u8`, 3), samples (`u16`), then `X`, `Y`, `Z` per sample as `i16` raw counts. Stream 0: 64 samples at the sensor rate (388 bytes). Stream 1: 10 kHz event data, up to 500 samples per frame from the firmware (parsers accept up to 682) | Stream 0: first sensor sample of the block. Stream 1: first 10 kHz sample |
 | **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
@@ -193,7 +197,11 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 | Text | Effect |
 | --- | --- |
 | `STOP` | Ends the running session after the last complete block, then the final STATUS frame follows |
-| `START` | Begins a new session on the same connection |
+| `START` | Begins a new session on the same connection in the profile of the shell mode (`raw` = full rate, `monitor` = monitoring) |
+| `FULL` | Begins a new session in the full-rate profile |
+| `MONITOR` | Begins a new session in the monitoring profile |
+
+A command that would begin a session is ignored while one runs. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
 
 Normally you never type these. `capture_xyz.py` and the live view send them for you.
 

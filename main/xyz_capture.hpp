@@ -15,6 +15,7 @@ inline constexpr uint8_t full_scale_g = 2;
 using Block = std::array<uint8_t, samples_per_block * bytes_per_sample>;
 
 enum class State { initialising, unavailable, idle, starting, recording, finished };
+enum class Profile : uint8_t { full, monitoring };
 
 struct Result {
     uint64_t samples;
@@ -63,7 +64,7 @@ Snapshot snapshot();
 uint32_t queued_blocks();
 State state();
 int8_t frequency_trim();
-bool start();
+bool start(Profile profile = Profile::full);
 // Sets the SPI clock and burst mode for the next session. Only while idle.
 bool set_spi(int clock_hz, bool dma);
 SpiSettings spi_settings();

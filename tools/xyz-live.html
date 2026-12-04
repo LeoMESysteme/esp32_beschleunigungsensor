@@ -113,6 +113,18 @@ header {
 main { display: grid; grid-template-columns: minmax(360px, min(32vw, 500px)) 1fr; min-height: 0; }
 .left { display: grid; grid-template-rows: 1fr auto; min-height: 0; border-right: 1.5px solid var(--ink); }
 .right { display: grid; grid-template-rows: 1.15fr 1fr 1.2fr; min-height: 0; }
+.monitor-only, .plot canvas[hidden] { display: none; }
+main[data-profile="monitoring"] .full-only { display: none; }
+main[data-profile="monitoring"] .monitor-only { display: grid; }
+main:not([data-profile="monitoring"]) .monitor-only { display: none; }
+main[data-profile="monitoring"] .left { grid-template-rows: auto; align-content: start; overflow-y: auto; }
+main[data-profile="monitoring"] .right { grid-template-rows: 1.1fr 1fr; }
+main[data-profile="monitoring"] .titleblock { border-top: 0; }
+.monitor-values { overflow-x: auto; }
+.monitor-values .axes th, .monitor-values .axes td { padding-inline: 5px; }
+.monitor-values .axes caption { padding: 8px 10px 4px; text-align: left; color: var(--ink-2); font-size: 12px; }
+.monitor-values .axes td { font-size: 12px; }
+.profile-select button:disabled { cursor: default; opacity: .7; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
 .panel + .panel { border-top: 1px solid var(--ink); }
 .phead {
@@ -224,6 +236,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
   .left { border-right: 0; border-bottom: 1.5px solid var(--ink); grid-template-rows: auto auto; }
   .gl { height: 340px; }
   .right { grid-template-rows: 320px 240px 340px; }
+  main[data-profile="monitoring"] .right { grid-template-rows: 320px 340px; }
 }
 @media (max-width: 560px) {
   body { padding: 0; }
@@ -247,7 +260,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
   <header>
     <div class="ident">
       <h1>IIS3DWB live</h1>
-      <p>STEVAL-MKI208V1 on XIAO ESP32S3 · frame format v1 over USB CDC</p>
+      <p>STEVAL-MKI208V1 on XIAO ESP32S3 · data port frames over USB CDC</p>
     </div>
     <div class="status" id="status" data-kind="idle" role="status" aria-live="polite">
       <span class="lamp" aria-hidden="true"></span><span id="statusText">Not connected</span>
@@ -263,6 +276,9 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         <span>Connect</span>
       </button>
       <span class="sep" aria-hidden="true"></span>
+      <div class="seg profile-select" role="group" aria-label="Acquisition profile" title="Monitoring sends what the gateway receives: 1 s statistics, events and raw data around each event. Full rate adds every native sample and the spectra.">
+        <button type="button" data-profile="monitoring" aria-pressed="true">Monitoring</button><button type="button" data-profile="full" aria-pressed="false">Full rate</button>
+      </div>
       <button class="btn" id="btnStart" type="button" disabled>
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg>
         <span>Start</span>
@@ -277,9 +293,9 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
     </div>
   </header>
 
-  <main>
+  <main id="measurementSheet" data-profile="monitoring">
     <div class="left">
-      <section class="panel orient" aria-labelledby="h-orient">
+      <section class="panel orient full-only" aria-labelledby="h-orient">
         <div class="phead">
           <h2 id="h-orient">Orientation</h2><span class="unit">tilt from gravity</span>
           <span class="grow"></span>
@@ -298,7 +314,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
       </section>
 
       <section class="titleblock" aria-label="Measurements">
-        <table class="axes">
+        <table class="axes full-only">
           <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">RMS ac</th><th scope="col">Peak ac</th><th scope="col">Crest</th><th scope="col">Top peak</th></tr></thead>
           <tbody>
             <tr><td><span class="sw x"></span>X</td><td id="mX">—</td><td id="rX">—</td><td id="pX">—</td><td id="cX">—</td><td id="fX">—</td></tr>
@@ -306,11 +322,22 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
             <tr><td><span class="sw z"></span>Z</td><td id="mZ">—</td><td id="rZ">—</td><td id="pZ">—</td><td id="cZ">—</td><td id="fZ">—</td></tr>
           </tbody>
         </table>
+        <div class="monitor-only monitor-values">
+          <table class="axes" aria-label="Device measurement window">
+            <caption>Device measurements (m/s², kurtosis is unitless)</caption>
+            <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">RMS AC</th><th scope="col">Peak AC</th><th scope="col">Kurtosis</th></tr></thead>
+            <tbody id="monitorValues">
+              <tr><th scope="row">X</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Y</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Z</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
         <dl class="cells">
           <div class="cell"><dt>Sensor rate</dt><dd id="kRate">—</dd></div>
-          <div class="cell"><dt>Received rate</dt><dd id="kRecv">—</dd></div>
+          <div class="cell"><dt id="kRecvLabel">Received rate</dt><dd id="kRecv">—</dd></div>
           <div class="cell"><dt>Range</dt><dd id="kRange">—</dd></div>
-          <div class="cell"><dt>Samples</dt><dd id="kSamples">—</dd></div>
+          <div class="cell"><dt id="kSamplesLabel">Samples</dt><dd id="kSamples">—</dd></div>
           <div class="cell"><dt>Throughput</dt><dd id="kBytes">—</dd></div>
           <div class="cell"><dt>Session</dt><dd id="kTime">—</dd></div>
           <div class="cell"><dt>CRC errors</dt><dd id="kCrc">—</dd></div>
@@ -330,7 +357,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
     </div>
 
     <div class="right">
-      <section class="panel" aria-labelledby="h-spec">
+      <section class="panel full-only" aria-labelledby="h-spec">
         <div class="phead">
           <h2 id="h-spec">Spectrum</h2><span class="unit">peak amplitude, Hann, 8192 points</span>
           <div class="legend" aria-label="Legend"><span><i class="sw x"></i>X</span><span><i class="sw y"></i>Y</span><span><i class="sw z"></i>Z</span></div>
@@ -346,7 +373,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="h-wf">
+      <section class="panel full-only" aria-labelledby="h-wf">
         <div class="phead">
           <h2 id="h-wf">Waterfall</h2><span class="unit">newest row on top, 20 s history</span>
           <span class="grow"></span>
@@ -355,6 +382,17 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         <div class="plot" id="wfWrap">
           <canvas id="wf"></canvas>
           <div class="tip" id="wfTip"></div>
+        </div>
+      </section>
+
+      <section class="panel monitor-only" aria-labelledby="h-monitor">
+        <div class="phead">
+          <h2 id="h-monitor">Vibration trend</h2><span class="unit">RMS AC in m/s², last 60 s</span>
+          <div class="legend" aria-label="Axes"><span><i class="sw x"></i>X</span><span><i class="sw y"></i>Y</span><span><i class="sw z"></i>Z</span></div>
+        </div>
+        <div class="plot">
+          <canvas id="monitorTrend" role="img" aria-label="Trend of RMS acceleration on axes X, Y and Z"></canvas>
+          <div class="empty" id="monitorEmpty">Connect the device or start the simulator to receive measurements.</div>
         </div>
       </section>
 
@@ -372,6 +410,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         <div class="plot" id="timeWrap">
           <canvas id="time"></canvas>
           <div class="tip" id="timeTip"></div>
+          <div class="empty monitor-only">Monitoring sends raw data only around an event. Choose an event above to see its raw signal with pre-trigger.</div>
         </div>
         <div class="plot" id="eventWaveform" hidden>
           <canvas id="eventTime" role="img" aria-label="Raw X, Y and Z acceleration around the trigger" aria-describedby="eventStatus"></canvas>
@@ -405,6 +444,8 @@ const SEPIA = "150,124,84";
 const S = {
   source: null,            // { kind, write(text), close() }
   session: "idle",         // idle | starting | streaming | stopping | finished
+  preferredProfile: "monitoring", profile: null, requestedProfile: null,
+  profileSwap: null, profileRetried: false,
   W: 0,                    // total samples written into the rings
   rings: [new Float32Array(RING), new Float32Array(RING), new Float32Array(RING)],
   lsb: LSB_G[2], rangeG: 2, nominal: NOMINAL_HZ, trim: 0, fs: NOMINAL_HZ,
@@ -424,6 +465,7 @@ const S = {
 function deviceState(interval) {
   return {
     interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null,
+    stats: [], unexpectedRaw: 0,
     events: 0, active: null, last: null, eventRaw: 0, history: [], selected: null, pendingRaw: [],
     eventRevision: 0, storedSamples: 0,
   };
@@ -483,7 +525,7 @@ class Parser {
       return sampleBytes >= 6 && sampleBytes <= 6 * MAX_EVENT_RAW && sampleBytes % 6 === 0;
     }
     if (type === T_EVENT) return size === COMMON + 40;
-    if (type === T_INFO) return size === COMMON + 28;
+    if (type === T_INFO) return size === COMMON + 28 || size === COMMON + 29;
     if (type === T_STATS) return size === COMMON + 12 + 72;
     if (type === T_SPECTRUM) return size >= COMMON + 26 && size <= COMMON + 22 + 4000 && size % 4 === 2;
     if (type === T_STATUS) return size >= COMMON + 41 && size <= COMMON + 41 + 63;
@@ -539,9 +581,28 @@ function onFrame(type, b, o, size, fo, flen) {
   const p = o + COMMON, end = o + size;
   const first = type === T_INFO && seq === 0;
   const final = type === T_STATUS && (b[p] & 1) === 1;
+  if (S.profileSwap) {
+    if (final) finishProfileSwap();
+    return;
+  }
+  const infoProfile = type === T_INFO ? decodeProfile(b, p, size - COMMON) : null;
+  if (type === T_INFO && (!infoProfile || (!first && infoProfile !== S.profile))) {
+    S.error = "Unsupported or changed acquisition profile.";
+    if (recorder) recorder.abort(S.error);
+    setSession("idle");
+    return;
+  }
+  if (first && S.requestedProfile && infoProfile !== S.requestedProfile) {
+    S.profileSwap = S.profileRetried ? "stop" : "restart";
+    setSession("starting");
+    setStatus("ok", "Switching the device acquisition profile…");
+    S.source.write("STOP\n").catch(failProfileStart);
+    return;
+  }
   if (recorder && recorder.wants(first)) recorder.push(b.subarray(fo, fo + flen), final);
   // Raw blocks have their own index check. A gap before any other frame counts here.
-  if (!first && type !== T_RAW && type !== T_ERROR && S.session === "streaming" && seq !== S.seq + 1) S.gaps++;
+  if (!first && type !== T_ERROR && (S.profile === "monitoring" || type !== T_RAW) &&
+      S.session === "streaming" && seq !== (S.seq + 1) >>> 0) S.gaps++;
   S.seq = seq;
   const live = S.session === "streaming" || S.session === "stopping";
   if (type === T_RAW) {
@@ -554,6 +615,10 @@ function onFrame(type, b, o, size, fo, flen) {
       return;
     }
     if (stream !== 0 || count !== SAMPLES_PER_BLOCK) return;
+    if (S.profile === "monitoring") {
+      S.dev.unexpectedRaw++;
+      return;
+    }
     if (index !== S.expected) {
       S.gaps++;
       if (index > S.expected) S.lost += index - S.expected;
@@ -573,6 +638,12 @@ function onFrame(type, b, o, size, fo, flen) {
   } else if (type === T_INFO) {
     const interval = be32(b, p + 20);
     if (!first) { S.dev.interval = interval; S.dev.partial = null; return; }
+    if (S.profile !== infoProfile) {
+      S.W = 0;
+      S.view = null;
+    }
+    S.profile = infoProfile;
+    S.requestedProfile = null;
     S.rangeG = b[p + 2];
     S.lsb = LSB_G[S.rangeG] || LSB_G[2];
     S.nominal = be32(b, p + 4);
@@ -596,6 +667,14 @@ function onFrame(type, b, o, size, fo, flen) {
     S.dev.windows++;
     S.dev.load = be32(b, p + 4) / (S.dev.windowS * 1e4);
     S.dev.dropped = be32(b, p + 8);
+    if (S.profile === "monitoring") {
+      const view = new DataView(b.buffer, b.byteOffset + p, 84);
+      const axes = Array.from({ length: 3 }, (_, axis) => Array.from(
+        { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
+      ));
+      S.dev.stats.push({ index, samples: be32(b, p), axes });
+      if (S.dev.stats.length > 61) S.dev.stats.shift();
+    }
   } else if (type === T_SPECTRUM) {
     if (!live) return;
     onSpectrumChunk(b, p, index);
@@ -611,7 +690,7 @@ function onFrame(type, b, o, size, fo, flen) {
       diag: new TextDecoder().decode(b.subarray(p + 41, end)),
     };
     r.measured = r.last > r.first ? (r.samples - SAMPLES_PER_BLOCK) / ((r.last - r.first) / 1e6) : 0;
-    r.mismatch = r.samples !== S.expected;
+    r.mismatch = S.profile === "monitoring" ? S.dev.unexpectedRaw > 0 : r.samples !== S.expected;
     S.report = r;
     setSession("finished");
   } else if (type === T_ERROR) {
@@ -619,6 +698,12 @@ function onFrame(type, b, o, size, fo, flen) {
     if (recorder) recorder.abort("Device error before the session started");
     setSession("idle");
   }
+}
+
+function decodeProfile(b, p, length) {
+  if (length === 28 && b[p] === 1) return "full";
+  if (length === 29 && b[p] === 2 && b[p + 28] === 1) return "monitoring";
+  return null;
 }
 
 function onEvent(b, p, index) {
@@ -904,23 +989,73 @@ class SimSource {
   stamp(block) { return 2400 + Math.round(block * SAMPLES_PER_BLOCK / this.rate * 1e6); }
   async open() {}
   async write(text) {
-    const cmd = text.trim();
-    if (cmd === "START" && !this.timer) {
-      this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
-      this.event = null; this.eventId = 0; this.lastRawEnd = 0;
-      this.t0 = performance.now();
-      // INFO: version, sensor id, range, trim, rates, window, FFT, spectrum interval, scale.
-      // The simulator sends no STATS or SPECTRUM frames.
-      const p = new Uint8Array(28), dv = new DataView(p.buffer);
-      dv.setUint8(0, 1); dv.setUint8(1, 0x7b); dv.setUint8(2, 2); dv.setInt8(3, this.trim);
-      dv.setUint32(4, NOMINAL_HZ); dv.setUint32(8, 10000); dv.setUint32(12, 10000);
-      dv.setUint16(16, 4096); dv.setUint16(18, 2048); dv.setUint32(20, 0);
-      dv.setFloat32(24, 0.061e-3 * 9.80665);
-      ingest(this.frame(T_INFO, 0, 0, p));
-      this.timer = setInterval(() => this.tick(), 8);
-    } else if (cmd === "STOP") {
-      this.stopping = true;
+    // Like the firmware: MONITOR and FULL start that profile, START the default (full rate).
+    // A START after either command is ignored because a session is already running.
+    // Answer on a later task like the device does. A command written while the parser is
+    // still inside a frame must not feed the parser again from the same call.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (const cmd of text.split(/\r?\n/).map((line) => line.trim())) {
+      if (cmd === "MONITOR" || cmd === "FULL" || cmd === "START") {
+        if (!this.timer) this.begin(cmd === "MONITOR" ? "monitoring" : "full");
+      } else if (cmd === "STOP") {
+        this.stopping = true;
+      }
     }
+  }
+  begin(profile) {
+    this.profile = profile;
+    this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
+    this.event = null; this.eventId = 0; this.lastRawEnd = 0;
+    this.window = this.newWindow(0);
+    this.t0 = performance.now();
+    // INFO: version, sensor id, range, trim, rates, window, FFT, spectrum interval, scale,
+    // then the profile byte in monitoring INFO v2. The simulator sends no SPECTRUM frames
+    // and sends STATS only in the monitoring profile.
+    const monitoring = profile === "monitoring";
+    const p = new Uint8Array(monitoring ? 29 : 28), dv = new DataView(p.buffer);
+    dv.setUint8(0, monitoring ? 2 : 1); dv.setUint8(1, 0x7b); dv.setUint8(2, 2); dv.setInt8(3, this.trim);
+    dv.setUint32(4, NOMINAL_HZ); dv.setUint32(8, 10000); dv.setUint32(12, 10000);
+    dv.setUint16(16, 4096); dv.setUint16(18, 2048); dv.setUint32(20, 0);
+    dv.setFloat32(24, 0.061e-3 * 9.80665);
+    if (monitoring) dv.setUint8(28, 1);
+    ingest(this.frame(T_INFO, 0, 0, p));
+    this.timer = setInterval(() => this.tick(), 8);
+  }
+  newWindow(first) {
+    return { first, n: 0, sum: [0, 0, 0], sq: [0, 0, 0], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], values: [[], [], []] };
+  }
+  // Accumulates one native block into the 1 s statistics window. The device computes them
+  // from its 10 kHz stream; native samples give the same shape for a demo.
+  accumulate(block) {
+    const w = this.window, k = 0.061e-3 * 9.80665, view = new DataView(block.buffer);
+    for (let i = 0; i < SAMPLES_PER_BLOCK; i++) {
+      for (let a = 0; a < 3; a++) {
+        const v = view.getInt16(4 + i * 6 + a * 2) * k;
+        w.sum[a] += v; w.sq[a] += v * v;
+        if (v < w.min[a]) w.min[a] = v;
+        if (v > w.max[a]) w.max[a] = v;
+        if (i % 4 === 0) w.values[a].push(v);
+      }
+    }
+    w.n += SAMPLES_PER_BLOCK;
+    if (w.n >= this.rate) {
+      this.statsFrame(w);
+      this.window = this.newWindow(w.first + EVENT_HZ);
+    }
+  }
+  statsFrame(w) {
+    const body = new Uint8Array(84), view = new DataView(body.buffer);
+    view.setUint32(0, EVENT_HZ);
+    view.setUint32(4, 11000 + Math.round(1500 * Math.random()));
+    for (let a = 0; a < 3; a++) {
+      const mean = w.sum[a] / w.n, rms = Math.sqrt(Math.max(0, w.sq[a] / w.n - mean * mean));
+      let m4 = 0;
+      for (const v of w.values[a]) m4 += (v - mean) ** 4;
+      const kurtosis = rms > 0 ? m4 / w.values[a].length / rms ** 4 : NaN;
+      const peak = Math.max(w.max[a] - mean, mean - w.min[a]);
+      [mean, w.min[a], w.max[a], rms, peak, kurtosis].forEach((v, f) => view.setFloat32(12 + a * 24 + f * 4, v));
+    }
+    ingest(this.frame(T_STATS, w.first, Math.round(this.n / this.rate * 1e6), body));
   }
   async close() { clearInterval(this.timer); this.timer = 0; }
   triggerImpact() {
@@ -994,13 +1129,18 @@ class SimSource {
     let count = Math.min(target - this.blocks, 64);
     if (this.stopping) count = Math.max(0, count);
     const RAW_FRAME = 7 + COMMON + 388;
-    const out = new Uint8Array(count * RAW_FRAME);
-    let off = 0;
-    for (let k = 0; k < count; k++) {
-      out.set(this.frame(T_RAW, this.blocks * SAMPLES_PER_BLOCK, this.stamp(this.blocks), this.block()), off);
-      off += RAW_FRAME; this.blocks++;
+    if (this.profile === "monitoring") {
+      // Monitoring sends no native blocks, only statistics, events and event raw data.
+      for (let k = 0; k < count; k++) { this.accumulate(this.block()); this.blocks++; }
+    } else {
+      const out = new Uint8Array(count * RAW_FRAME);
+      let off = 0;
+      for (let k = 0; k < count; k++) {
+        out.set(this.frame(T_RAW, this.blocks * SAMPLES_PER_BLOCK, this.stamp(this.blocks), this.block()), off);
+        off += RAW_FRAME; this.blocks++;
+      }
+      if (off) ingest(out);
     }
-    if (off) ingest(out);
     this.tickImpact();
     if (this.stopping) {
       clearInterval(this.timer); this.timer = 0;
@@ -1121,6 +1261,8 @@ function refreshControls() {
   ui.freeze.disabled = !connected && !S.W;
   ui.simBadge.classList.toggle("on", connected && S.source.kind === "sim");
   ui.impact.hidden = S.source?.kind !== "sim";
+  for (const button of document.querySelectorAll(".profile-select button")) button.disabled = live;
+  applyProfileView();
   refreshImpactControl();
   if (connected && S.session === "idle" && !S.error && !S.report && ui.status.dataset.kind !== "bad" && ui.status.dataset.kind !== "warn") {
     setStatus("ok", S.source.kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
@@ -1133,6 +1275,10 @@ function refreshImpactControl() {
 }
 
 let recArmed = false;
+// Newer firmware starts the named profile and ignores the START that follows. Older
+// firmware ignores MONITOR and FULL and starts full rate on START.
+const PROFILE_COMMANDS = { monitoring: "MONITOR\nSTART\n", full: "FULL\nSTART\n" };
+const PROFILE_LABELS = { monitoring: "Monitoring", full: "Full rate" };
 
 ui.connect.addEventListener("click", async () => {
   if (S.source && S.source.kind === "serial") { await disconnect(); return; }
@@ -1185,11 +1331,61 @@ ui.start.addEventListener("click", async () => {
   } else {
     recorder = null;
   }
+  S.requestedProfile = S.preferredProfile;
+  S.profileRetried = false;
+  S.profileSwap = null;
   setSession("starting");
-  setStatus("ok", "START sent. Waiting for the first frame.");
-  try { await S.source.write("START\n"); }
-  catch (e) { setStatus("bad", `Write failed: ${e.message || e}`); setSession("idle"); }
+  setStatus("ok", `${PROFILE_LABELS[S.requestedProfile]} requested. Waiting for the first frame.`);
+  try { await S.source.write(PROFILE_COMMANDS[S.requestedProfile]); }
+  catch (e) { failProfileStart(e); }
 });
+
+// The device may already run a session in the other profile, for example the one it starts
+// when the port opens. Stop it once and request the profile again.
+function finishProfileSwap() {
+  const action = S.profileSwap;
+  S.profileSwap = null;
+  if (action === "restart" && S.source && S.requestedProfile) {
+    S.profileRetried = true;
+    setSession("starting");
+    S.source.write(PROFILE_COMMANDS[S.requestedProfile]).catch(failProfileStart);
+    return;
+  }
+  failProfileStart(new Error(`The device did not start ${PROFILE_LABELS[S.requestedProfile] || "the requested profile"}. Older firmware has full rate only.`));
+}
+
+function failProfileStart(e) {
+  S.profileSwap = null;
+  S.requestedProfile = null;
+  if (recorder && recorder.state !== "done") recorder.abort("Session not started");
+  setSession("idle");
+  setStatus("bad", e && e.message ? e.message : `Write failed: ${e}`);
+}
+
+function applyProfileView() {
+  const profile = S.profile || S.preferredProfile;
+  const sheet = $("measurementSheet");
+  const monitoring = profile === "monitoring";
+  const recvLabel = monitoring ? "Statistics" : "Received rate";
+  if (sheet.dataset.profile !== profile || $("kRecvLabel").textContent !== recvLabel) {
+    sheet.dataset.profile = profile;
+    $("kRecvLabel").textContent = recvLabel;
+    $("kSamplesLabel").textContent = monitoring ? "Acquired samples" : "Samples";
+    mp.dirty = true; tp.dirty = true;
+  }
+  for (const button of document.querySelectorAll(".profile-select button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.profile === S.preferredProfile));
+  }
+}
+
+for (const button of document.querySelectorAll(".profile-select button")) {
+  button.addEventListener("click", () => {
+    if (button.disabled) return;
+    S.preferredProfile = button.dataset.profile;
+    if (S.session === "idle") S.profile = null;
+    applyProfileView();
+  });
+}
 
 ui.rec.addEventListener("click", () => {
   recArmed = !recArmed;
@@ -1708,6 +1904,87 @@ function drawWaterfall() {
 /* ------------------------------------------------------------------ */
 const tp = makePlot("time", { l: 58, r: 16, t: 6, b: 22 });
 const ep = makePlot("eventTime", { l: 70, r: 20, t: 20, b: 24 });
+const mp = makePlot("monitorTrend", { l: 58, r: 16, t: 14, b: 24 });
+const TREND_S = 60;
+let trendDrawn = null;
+
+// RMS AC of the device's 1 s statistics windows, the values the gateway stores, with the
+// trigger time of each event as a vertical mark.
+function drawMonitorTrend() {
+  const d = S.dev, stats = d.stats;
+  const key = `${stats.length}:${stats.at(-1)?.index}:${d.eventRevision}`;
+  $("monitorEmpty").hidden = stats.length > 0;
+  if (!mp.dirty && trendDrawn === key) return;
+  mp.dirty = false; trendDrawn = key;
+  const ctx = mp.ctx, { pw, ph, m } = mp;
+  ctx.setTransform(mp.dpr, 0, 0, mp.dpr, 0, 0);
+  ctx.clearRect(0, 0, mp.w, mp.h);
+  if (!stats.length) return;
+  const rate = S.eventRate || EVENT_HZ;
+  const newest = (stats.at(-1).index + stats.at(-1).samples) / rate;
+  const x = (t) => m.l + ((t - (newest - TREND_S)) / TREND_S) * pw;
+  let top = 0;
+  for (const s of stats) for (const axis of s.axes) if (Number.isFinite(axis[3])) top = Math.max(top, axis[3]);
+  top = nice(Math.max(top * 1.15, 0.01));
+  const y = (v) => m.t + ph - (v / top) * ph;
+  ctx.lineWidth = 1; ctx.font = FONT; ctx.fillStyle = "#646c76";
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const v = (top * i) / 4, yy = Math.round(y(v)) + 0.5;
+    ctx.strokeStyle = `rgba(${SEPIA},${i ? 0.18 : 0.55})`;
+    ctx.beginPath(); ctx.moveTo(m.l, yy); ctx.lineTo(m.l + pw, yy); ctx.stroke();
+    ctx.fillText(v < 1 ? v.toFixed(3) : v.toFixed(2), m.l - 6, yy);
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let s = 0; s <= TREND_S; s += 10) {
+    const xx = Math.round(x(newest - TREND_S + s)) + 0.5;
+    ctx.strokeStyle = `rgba(${SEPIA},0.12)`;
+    ctx.beginPath(); ctx.moveTo(xx, m.t); ctx.lineTo(xx, m.t + ph); ctx.stroke();
+    ctx.textAlign = s === TREND_S ? "right" : s === 0 ? "left" : "center";
+    ctx.fillText(s === TREND_S ? "0" : `−${TREND_S - s} s`, xx, m.t + ph + 6);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
+  for (const event of d.history) {
+    const xx = Math.round(x(event.index / event.rate)) + 0.5;
+    if (xx < m.l || xx > m.l + pw) continue;
+    ctx.strokeStyle = "rgba(196,54,36,0.75)"; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(xx, m.t); ctx.lineTo(xx, m.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#c43624"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText(`#${event.id}`, xx + 3, m.t + 2);
+  }
+  ctx.lineWidth = 1.75; ctx.lineJoin = "round";
+  for (let a = 0; a < 3; a++) {
+    ctx.strokeStyle = AXIS_COLORS[a];
+    ctx.beginPath();
+    let pen = false;
+    for (const s of stats) {
+      const v = s.axes[a][3];
+      if (!Number.isFinite(v)) { pen = false; continue; }
+      const xx = x((s.index + s.samples / 2) / rate), yy = y(v);
+      if (pen) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy);
+      pen = true;
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(m.l + 0.5, m.t); ctx.lineTo(m.l + 0.5, m.t + ph + 0.5); ctx.lineTo(m.l + pw, m.t + ph + 0.5); ctx.stroke();
+}
+
+function updateMonitorValues() {
+  const latest = S.dev.stats.at(-1);
+  const rows = $("monitorValues").rows;
+  for (let a = 0; a < 3; a++) {
+    const cells = rows[a].cells;
+    for (let f = 0; f < 6; f++) {
+      const v = latest?.axes[a][f];
+      const text = v === undefined || !Number.isFinite(v) ? "—" : f === 5 ? v.toFixed(2) : v.toFixed(3);
+      if (cells[f + 1].textContent !== text) cells[f + 1].textContent = text;
+    }
+  }
+}
 let eventDraw = { view: null, revision: -1, session: null, at: 0 };
 const tview = { ms: 200, coupling: "ac", hold: [0, 0, 0], center: [0, 0, 0], stats: [null, null, null] };
 
@@ -2387,6 +2664,8 @@ const stat = { last: 0 };
 function updateStats(now) {
   if (now - stat.last < 200) return;
   stat.last = now;
+  applyProfileView();
+  const monitoring = S.profile === "monitoring";
   const sessionLive = S.session === "streaming" || S.session === "stopping";
   // Received rate over the last two seconds
   S.recvTimes.push([now, S.W]); S.byteTimes.push([now, S.bytes]);
@@ -2425,9 +2704,18 @@ function updateStats(now) {
   if (S.session !== "idle" || S.W) {
     $("kRate").textContent = `${fmtInt(S.fs)} Hz`;
     $("kRate").title = `Nominal ${fmtInt(S.nominal)} Hz, INTERNAL_FREQ_FINE ${S.trim}`;
-    $("kRecv").textContent = sessionLive ? `${fmtInt(recvHz)} Hz` : "—";
     $("kRange").textContent = `±${S.rangeG} g`;
-    $("kSamples").textContent = fmtInt(S.sessionSamples);
+    if (monitoring) {
+      const latest = S.dev.stats.at(-1);
+      const acquired = S.report ? S.report.samples
+        : latest ? Math.round(((latest.index + latest.samples) / (S.eventRate || EVENT_HZ)) * S.fs) : 0;
+      $("kRecv").textContent = `${fmtInt(S.dev.windows)} windows`;
+      $("kSamples").textContent = `${S.report ? "" : "≈ "}${fmtInt(acquired)}`;
+      updateMonitorValues();
+    } else {
+      $("kRecv").textContent = sessionLive ? `${fmtInt(recvHz)} Hz` : "—";
+      $("kSamples").textContent = fmtInt(S.sessionSamples);
+    }
     $("kBytes").textContent = sessionLive ? `${(bps / 1024).toFixed(1)} KiB/s` : "—";
     const secs = S.sessionStart && sessionLive ? (now - S.sessionStart) / 1000 : 0;
     if (sessionLive) $("kTime").textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
@@ -2468,7 +2756,10 @@ function updateStats(now) {
   if (S.session === "streaming") {
     const rec = recorder && recorder.state === "live" ? ` · recording ${(recorder.bytes / 1048576).toFixed(1)} MiB` : "";
     const faults = [S.crc ? `${fmtInt(S.crc)} CRC errors` : "", S.gaps ? `${fmtInt(S.gaps)} index gaps` : "", S.hostOverruns ? `${S.hostOverruns} host overruns` : ""].filter(Boolean).join(", ");
-    setStatus(faults ? "warn" : "live", `Streaming ${fmtInt(recvHz)} samples/s${faults ? ` · ${faults}` : ""}${rec}${S.frozen ? " · display held" : ""}`);
+    const what = monitoring
+      ? `Monitoring · ${fmtInt(S.dev.windows)} statistics windows · ${fmtInt(S.dev.events)} event${S.dev.events === 1 ? "" : "s"}${S.dev.unexpectedRaw ? ` · ${fmtInt(S.dev.unexpectedRaw)} unexpected raw blocks` : ""}`
+      : `Streaming ${fmtInt(recvHz)} samples/s`;
+    setStatus(faults ? "warn" : "live", `${what}${faults ? ` · ${faults}` : ""}${rec}${S.frozen ? " · display held" : ""}`);
   } else if (S.session === "idle" && S.report && ui.status.dataset.kind !== "bad") {
     const clean = !(S.report.fifo || S.report.spi || S.report.tag || S.report.dropped);
     setStatus(clean ? "ok" : "warn", clean ? "Session finished. The device reported no errors." : "Session ended with device errors. See the device report.");
@@ -2600,8 +2891,12 @@ function frame(now) {
     updateOrientation(now);
   }
   if (specEmpty.hidden !== S.hasSpectrum) specEmpty.hidden = S.hasSpectrum;
-  drawSpectrum();
-  drawWaterfall();
+  if ((S.profile || S.preferredProfile) === "monitoring") {
+    drawMonitorTrend();
+  } else {
+    drawSpectrum();
+    drawWaterfall();
+  }
   if (S.dev.selected) drawEvent(now);
   else drawTime();
   board3d.draw();

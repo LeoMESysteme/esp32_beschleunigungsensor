@@ -1,4 +1,4 @@
-"""Record and independently verify IIS3DWB data port sessions (frame format v1) on Windows.
+"""Record and independently verify IIS3DWB data port sessions on Windows.
 
 Every frame: 0xAA, type (u8), payload length (u16), payload, CRC-16/MODBUS over type, length
 and payload (u16), 0x85. Integers and floats are big-endian. Every payload starts with
@@ -16,6 +16,9 @@ import time
 PREFIX = 0xAA
 SUFFIX = 0x85
 PROTOCOL_VERSION = 1
+MONITORING_VERSION = 2
+FULL_PROFILE, MONITORING_PROFILE = "full", "monitoring"
+PROFILE_COMMANDS = {FULL_PROFILE: b"FULL\nSTART\n", MONITORING_PROFILE: b"MONITOR\n"}
 INFO, RAW, STATS, SPECTRUM, STATUS, ERROR, EVENT = range(0xE0, 0xE7)
 TYPE_NAMES = {INFO: "INFO", RAW: "RAW", STATS: "STATS", SPECTRUM: "SPECTRUM", STATUS: "STATUS",
               ERROR: "ERROR", EVENT: "EVENT"}
@@ -23,8 +26,9 @@ TYPE_NAMES = {INFO: "INFO", RAW: "RAW", STATS: "STATS", SPECTRUM: "SPECTRUM", ST
 ENVELOPE = struct.Struct(">BBH")
 COMMON = struct.Struct(">IIQQ")
 # version, sensor id, full scale g, frequency trim, sensor Hz, output Hz, window samples,
-# FFT size, FFT hop, spectrum interval s, m/s^2 per count
+# FFT size, FFT hop, spectrum interval s, m/s^2 per count, then profile byte 1 for v2 only
 INFO_BODY = struct.Struct(">BBBbIIIHHIf")
+INFO_SIZES = (COMMON.size + INFO_BODY.size, COMMON.size + INFO_BODY.size + 1)
 RAW_HEAD = struct.Struct(">BBH")
 STATS_HEAD = struct.Struct(">III")
 STATS_VALUES = struct.Struct(">18f")
@@ -41,7 +45,6 @@ MAX_EVENT_RAW = 682  # samples per RAW frame of stream 1, so the payload stays b
 SAMPLES_PER_BLOCK = 64
 MAX_PAYLOAD = 4096
 FIXED_SIZES = {
-    INFO: COMMON.size + INFO_BODY.size,
     STATS: COMMON.size + STATS_HEAD.size + STATS_VALUES.size,
     EVENT: COMMON.size + EVENT_BODY.size,
 }
@@ -90,7 +93,7 @@ class CaptureError(Exception):
 
 
 class Session:
-    def __init__(self, keep_samples=False):
+    def __init__(self, keep_samples=False, expected_profile=None):
         self.pending = bytearray()
         self.raw = bytearray() if keep_samples else None  # big-endian int16 x, y, z
         self.stats = []  # (sample index at 10 kHz, body)
@@ -98,8 +101,12 @@ class Session:
         self.events = []  # decoded EVENT frames
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
+        self.event_raw_samples = 0
         self.infos = []
-        self.samples = 0
+        self.samples = 0  # native XYZ samples received on RAW stream 0
+        self.acquired_samples = 0  # native XYZ sample count from the final STATUS
+        self.profile = None
+        self.expected_profile = expected_profile
         self.sequence = None
         self.config = None
         self.first_block_us = None
@@ -126,7 +133,7 @@ class Session:
                 expected = -1
             if kind not in TYPE_NAMES or size < COMMON.size or size > MAX_PAYLOAD or (
                 expected is not None and size != expected
-            ):
+            ) or (kind == INFO and size not in INFO_SIZES):
                 raise CaptureError(f"Invalid frame header: type 0x{kind:02X}, length {size}")
             end = ENVELOPE.size + size
             if len(self.pending) < end + 3:
@@ -160,6 +167,8 @@ class Session:
         elif frame.kind == STATS:
             self.stats.append((frame.index, frame.body))
         elif frame.kind == SPECTRUM:
+            if self.profile == MONITORING_PROFILE:
+                raise CaptureError("Unexpected SPECTRUM in monitoring profile")
             self._spectrum(frame)
         elif frame.kind == EVENT:
             self._event(frame)
@@ -167,17 +176,31 @@ class Session:
             self._status(frame)
 
     def _info(self, frame):
-        fields = INFO_BODY.unpack(frame.body)
+        fields = INFO_BODY.unpack_from(frame.body)
         names = ("version", "sensor_id", "full_scale_g", "frequency_trim", "sensor_rate_hz",
                  "output_rate_hz", "window_samples", "fft_size", "fft_hop",
                  "spectrum_interval_s", "m_s2_per_count")
         info = dict(zip(names, fields))
-        if info["version"] != PROTOCOL_VERSION:
-            raise CaptureError(f"Unsupported protocol version {info['version']}")
+        version = info["version"]
+        extension = frame.body[INFO_BODY.size:]
+        if version == PROTOCOL_VERSION and not extension:
+            profile = FULL_PROFILE
+        elif version == MONITORING_VERSION and extension == b"\x01":
+            profile = MONITORING_PROFILE
+            if info["spectrum_interval_s"]:
+                raise CaptureError("Monitoring INFO must have a zero spectrum interval")
+        else:
+            raise CaptureError(f"Unsupported INFO version or profile (v{version}, {extension.hex()})")
+        if self.profile is not None and profile != self.profile:
+            raise CaptureError(f"Capture profile changed from {self.profile} to {profile}")
+        if self.expected_profile is not None and profile != self.expected_profile:
+            raise CaptureError(f"Requested {self.expected_profile} profile but device started {profile}")
         if self.infos and frame.config == self.config:
             raise CaptureError("Repeated INFO without a configuration change")
         info["config"] = frame.config
-        info["from_sample"] = self.samples
+        # A later monitoring INFO does not carry a native sample boundary.
+        info["from_sample"] = None if profile == MONITORING_PROFILE and self.infos else self.samples
+        self.profile = profile
         self.config = frame.config
         self.infos.append(info)
 
@@ -190,9 +213,12 @@ class Session:
                 raise CaptureError(f"Event raw index {frame.index} overlaps {self.event_raw_end}")
             self.event_raw.append((frame.index, frame.body[RAW_HEAD.size:]))
             self.event_raw_end = frame.index + count
+            self.event_raw_samples += count
             return
         if (stream, axes, count) != (RAW_SENSOR, 3, SAMPLES_PER_BLOCK):
             raise CaptureError(f"Unexpected RAW layout {stream}/{axes}/{count}")
+        if self.profile == MONITORING_PROFILE:
+            raise CaptureError("Unexpected RAW stream 0 in monitoring profile")
         if frame.index != self.samples:
             raise CaptureError(f"Sample index {frame.index}, expected {self.samples}")
         if self.first_block_us is None:
@@ -229,10 +255,48 @@ class Session:
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
-        if frame.index != self.samples:
+        if self.profile == FULL_PROFILE and frame.index != self.samples:
             raise CaptureError(f"STATUS sample count {frame.index}, file contains {self.samples}")
+        self.acquired_samples = frame.index
         self.trailer = trailer
         self.diagnostic = frame.body[STATUS_BODY.size:].decode("ascii", errors="replace")
+
+    def _check_monitoring_events(self):
+        # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
+        # 64-sample blocks, so the final 10 kHz bound is exact.
+        output_samples = self.acquired_samples * 3 // 8
+        chunks = iter(self.event_raw)
+        chunk = next(chunks, None)
+        start = None
+        previous_end = 0
+        for event in self.events:
+            event_id = event["id"]
+            first, end = event["raw_first"], event["raw_end"]
+            if event["kind"] == EVENT_START:
+                if (start is not None or end != 0 or event["index"] >= output_samples
+                        or not previous_end <= first <= output_samples):
+                    raise CaptureError(f"Invalid monitoring EVENT start for ID {event_id}")
+                start = event
+                continue
+            if (start is None or start["id"] != event_id or start["raw_first"] != first
+                    or event["index"] != end or not first <= end <= output_samples):
+                raise CaptureError(f"Invalid monitoring EVENT end for ID {event_id}")
+
+            position = first
+            while position < end:
+                if chunk is None or chunk[0] > position:
+                    raise CaptureError(f"Event raw missing at 10 kHz index {position} for ID {event_id}")
+                chunk_first, data = chunk
+                position = chunk_first + len(data) // 6
+                if chunk_first < first or position > end:
+                    raise CaptureError(f"Event raw at 10 kHz index {chunk_first} is outside event range")
+                chunk = next(chunks, None)
+            previous_end = end
+            start = None
+        if start is not None:
+            raise CaptureError(f"Missing monitoring EVENT end for ID {start['id']}")
+        if chunk is not None:
+            raise CaptureError(f"Event raw at 10 kHz index {chunk[0]} is outside event ranges")
 
     def complete_spectra(self):
         """Number of spectra whose three axes arrived completely."""
@@ -253,22 +317,29 @@ class Session:
                 raise CaptureError(f"{label}: {count}{suffix}")
         if not interrupts:
             raise CaptureError("No INT1 watermark interrupts received")
-        if self.samples < 2 * SAMPLES_PER_BLOCK or last <= first:
+        if self.acquired_samples < 2 * SAMPLES_PER_BLOCK or last <= first:
             raise CaptureError("Capture too short to measure the sample rate")
         info = self.infos[0]
         if info["full_scale_g"] != 2 or info["sensor_rate_hz"] != 26667:
             raise CaptureError("Unexpected sensor range or nominal sample rate")
-        if (first, last) != (self.first_block_us, self.last_block_us):
+        if self.profile == FULL_PROFILE and (first, last) != (self.first_block_us, self.last_block_us):
             raise CaptureError("STATUS block times differ from the RAW frame times")
+        if self.profile == MONITORING_PROFILE:
+            if self.acquired_samples % SAMPLES_PER_BLOCK:
+                raise CaptureError(f"Invalid monitoring STATUS sample count {self.acquired_samples}")
+            self._check_monitoring_events()
         duration = (last - first) / 1e6
         if duration < min_seconds:
             raise CaptureError(f"Capture duration {duration:.3f}s is under {min_seconds:g}s")
         estimated = info["sensor_rate_hz"] * (1 + 0.0015 * info["frequency_trim"])
-        measured = (self.samples - SAMPLES_PER_BLOCK) / duration
+        measured = (self.acquired_samples - SAMPLES_PER_BLOCK) / duration
         if abs(measured / estimated - 1) > 0.01:
             raise CaptureError(f"Sample rate {measured:.2f} Hz differs from {estimated:.2f} Hz by over 1%")
         return {
+            "profile": self.profile,
             "samples": self.samples,
+            "acquired_samples": self.acquired_samples,
+            "transmitted_samples": self.samples + self.event_raw_samples,
             "duration_s": duration,
             "sensor_id": f"0x{info['sensor_id']:02X}",
             "full_scale_g": info["full_scale_g"],
@@ -285,7 +356,7 @@ class Session:
             "stats_windows": len(self.stats),
             "spectra": self.complete_spectra(),
             "events": sum(e["kind"] == EVENT_START for e in self.events),
-            "event_raw_samples": sum(len(data) // 6 for _, data in self.event_raw),
+            "event_raw_samples": self.event_raw_samples,
         }
 
 
@@ -296,18 +367,20 @@ def verify(stream, min_seconds=0):
     return session.report(min_seconds)
 
 
-def record(port, output, seconds):
+def record(port, output, seconds, profile=FULL_PROFILE):
     import serial
 
+    if profile not in PROFILE_COMMANDS:
+        raise CaptureError(f"Unknown capture profile: {profile}")
     if output.exists():
         raise CaptureError(f"Output already exists: {output}")
     partial = output.with_name(output.name + ".partial")
-    session = Session()
+    session = Session(expected_profile=profile)
     with partial.open("xb") as recording, serial.Serial(
         port, baudrate=115200, timeout=0.02, write_timeout=1, xonxoff=False, rtscts=False
     ) as connection:
-        # The device starts a session when the port opens. START only matters after a STOP.
-        connection.write(b"START\n")
+        # Older firmware ignores FULL and starts when it receives START or the port opens.
+        connection.write(PROFILE_COMMANDS[profile])
         deadline = time.monotonic() + 5
         stop_at = None
         stop_sent = False
@@ -325,13 +398,18 @@ def record(port, output, seconds):
                     session.feed(chunk)
                     if not stop_sent:
                         deadline = now + 5
-                    if stop_at is None and session.samples:
+                    if stop_at is None and (session.samples or session.stats):
                         # Give the device a full interval between acquired block timestamps.
                         stop_at = now + seconds + 0.1
                 elif now >= deadline:
                     raise CaptureError("Capture incomplete: timed out waiting for the ESP32")
                 if now >= next_report:
-                    print(f"{session.samples:,} XYZ samples received", file=sys.stderr, flush=True)
+                    if profile == MONITORING_PROFILE:
+                        progress = (f"{len(session.stats):,} statistics windows, "
+                                    f"{session.event_raw_samples:,} event XYZ samples received")
+                    else:
+                        progress = f"{session.samples:,} XYZ samples received"
+                    print(progress, file=sys.stderr, flush=True)
                     next_report = now + 60
         finally:
             if not stop_sent:
@@ -353,6 +431,7 @@ def main():
     capture.add_argument("port")
     capture.add_argument("output", type=Path)
     capture.add_argument("--seconds", type=float, default=3600)
+    capture.add_argument("--profile", choices=PROFILE_COMMANDS, default=FULL_PROFILE)
     check = commands.add_parser("verify")
     check.add_argument("input", type=Path)
     check.add_argument("--min-seconds", type=float, default=0)
@@ -361,7 +440,7 @@ def main():
         if args.command == "record":
             if not 0 < args.seconds < float("inf"):
                 parser.error("--seconds must be finite and positive")
-            result = record(args.port, args.output, args.seconds)
+            result = record(args.port, args.output, args.seconds, args.profile)
         else:
             with args.input.open("rb") as recording:
                 result = verify(recording, args.min_seconds)

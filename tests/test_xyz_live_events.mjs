@@ -7,7 +7,7 @@ const page = readFileSync(new URL("../tools/xyz-live.html", import.meta.url), "u
 const parserSource = page.slice(page.indexOf("const NOMINAL_HZ"), page.indexOf("class Recorder"));
 const frameSource = page.match(/^function frameBytes\([\s\S]*?^}/m)[0];
 
-function openSession() {
+function openSession(profile = "full") {
   const context = { performance, TextDecoder };
   runInNewContext(`
     let wfOff; const sp = {};
@@ -23,8 +23,10 @@ function openSession() {
   function feed(type, index, body) {
     view.ingest(view.frameBytes(type, seq++, index, 1000, body));
   }
-  const info = Buffer.alloc(28);
-  info.set([1, 0x7b, 2]);
+  const monitoring = profile === "monitoring";
+  const info = Buffer.alloc(monitoring ? 29 : 28);
+  info.set([monitoring ? 2 : 1, 0x7b, 2]);
+  if (monitoring) info[28] = 1;
   info.writeUInt32BE(26667, 4);
   info.writeUInt32BE(10000, 8);
   info.writeUInt32BE(10000, 12);
@@ -50,8 +52,33 @@ function openSession() {
     values.forEach((v, i) => body.writeInt16BE(v, 4 + i * 2));
     feed(0xe1, first, body);
   }
-  return { view, event, raw };
+  return { view, event, raw, feed };
 }
+
+test("monitoring accepts device measurements without a continuous RAW stream", () => {
+  const { view, feed, event, raw } = openSession("monitoring");
+  assert.equal(view.S.profile, "monitoring");
+  const stats = Buffer.alloc(84);
+  stats.writeUInt32BE(10000);
+  stats.writeUInt32BE(75000, 4);
+  for (let i = 0; i < 18; i++) stats.writeFloatBE(i + 0.25, 12 + i * 4);
+  feed(0xe2, 0, stats);
+  assert.equal(view.S.dev.stats[0].index, 0);
+  assert.deepEqual(Array.from(view.S.dev.stats[0].axes[1]), [6.25, 7.25, 8.25, 9.25, 10.25, 11.25]);
+  assert.equal(view.S.W, 0);
+  event(1, 1, 100, 90, 8);
+  raw(90, [-1, 0, 1]);
+  event(2, 1, 120, 90, 8, 120);
+  const status = Buffer.alloc(41);
+  status[0] = 1;
+  status.writeBigUInt64BE(1000n, 1);
+  status.writeBigUInt64BE(1000000n, 9);
+  status.writeUInt32BE(400, 37);
+  feed(0xe4, 26688, status);
+  assert.equal(view.S.report.mismatch, false);
+  assert.equal(view.S.report.samples, 26688);
+  assert.equal(view.S.dev.eventRaw, 1);
+});
 
 test("labels the three rhythm reasons and keeps the ordinary trigger threshold", () => {
   const { event, view } = openSession();

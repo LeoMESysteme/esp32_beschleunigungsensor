@@ -46,6 +46,7 @@ uint64_t period_end;
 uint64_t closing_first;
 uint32_t closing_samples;
 uint64_t closing_done_us;
+bool session_enabled;
 uint32_t active_interval;
 uint32_t dropped;
 
@@ -158,10 +159,11 @@ void finish()
 
 namespace welch {
 
-void reset()
+void reset(bool enabled)
 {
     static bool initialised = false;
-    if (!initialised) {
+    session_enabled = enabled;
+    if (session_enabled && !initialised) {
         initialised = true;
         const esp_err_t init = dsps_fft2r_init_fc32(nullptr, fft_size);
         fft_ok = init == ESP_OK;
@@ -179,7 +181,8 @@ void reset()
     ring_pos = 0;
     dropped = 0;
     clear_period();
-    const uint32_t interval = fft_ok ? requested.load(std::memory_order_relaxed) : 0;
+    const uint32_t interval =
+        session_enabled && fft_ok ? requested.load(std::memory_order_relaxed) : 0;
     if (interval != active_interval || config_word.load(std::memory_order_relaxed) == 0) {
         active_interval = interval;
         publish_config(interval);
@@ -192,6 +195,9 @@ void reset()
 
 void push(const std::array<float, 3> &value, uint64_t outputs)
 {
+    if (!session_enabled) {
+        return;
+    }
     for (size_t axis = 0; axis < AXES; ++axis) {
         ring[axis][ring_pos] = value[axis];
     }
@@ -223,6 +229,9 @@ void step()
 
 void window_end(uint64_t outputs, uint64_t done_us)
 {
+    if (!session_enabled) {
+        return;
+    }
     const uint32_t interval = fft_ok ? requested.load(std::memory_order_relaxed) : 0;
     if (interval != active_interval) {
         active_interval = interval;

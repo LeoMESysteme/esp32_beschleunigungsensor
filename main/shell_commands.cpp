@@ -157,6 +157,8 @@ std::string_view Session::execute(std::string_view line)
                  "  mode             Show the data port protocol\r\n"  //
                  "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                  "\r\n"  //
+                 "  mode monitor     Binary monitoring " DIM "(data port closed)" RESET
+                 "\r\n"  //
                  "  mode gsvmulti    10 Hz text for GSVmulti " DIM "(data port closed)" RESET
                  "\r\n"  //
                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
@@ -173,6 +175,9 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "mode raw") {
         return result(data_stream::control(data_stream::Command::raw));
+    }
+    if (input == "mode monitor") {
+        return result(data_stream::control(data_stream::Command::monitor));
     }
     if (input == "mode gsvmulti") {
         return result(data_stream::control(data_stream::Command::gsvmulti));

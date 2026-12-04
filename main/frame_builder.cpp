@@ -25,12 +25,13 @@ void Builder::begin_session(uint32_t config_number)
     sequence_ = 0;
 }
 
-void Builder::info(const processing::Config &config)
+void Builder::info(const processing::Config &config, capture::Profile profile)
 {
+    const bool monitoring = profile == capture::Profile::monitoring;
     config_number_ = config.number;
     const capture::Snapshot snapshot = capture::snapshot();
     begin(Type::info, 0, now());
-    writer_.put(protocol_version);
+    writer_.put(monitoring ? monitoring_info_version : protocol_version);
     writer_.put(snapshot.sensor_id);
     writer_.put(capture::full_scale_g);
     writer_.put(capture::frequency_trim());
@@ -39,8 +40,11 @@ void Builder::info(const processing::Config &config)
     writer_.put(processing::window_samples);
     writer_.put(static_cast<uint16_t>(processing::fft_size));
     writer_.put(static_cast<uint16_t>(processing::fft_hop));
-    writer_.put(config.spectrum_interval_s);
+    writer_.put(monitoring ? uint32_t{0} : config.spectrum_interval_s);
     writer_.put(processing::m_s2_per_count);
+    if (monitoring) {
+        writer_.put(monitoring_profile);
+    }
     finish();
 }
 

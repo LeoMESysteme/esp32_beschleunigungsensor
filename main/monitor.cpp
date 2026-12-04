@@ -432,35 +432,44 @@ bool raw_next(RawChunk &chunk)
 {
     Range range{};
     uint64_t written = 0;
-    portENTER_CRITICAL(&raw_lock);
-    written = raw_written;
-    // Oldest event at or after send_id that is still in the table.
-    bool found = false;
-    for (const Range &candidate : ranges) {
-        if (candidate.id >= std::max(send_id, session_first_id) &&
-            (!found || candidate.id < range.id)) {
-            range = candidate;
-            found = true;
+    uint64_t end = 0;
+    // Skip events whose samples are all sent, so a later event's samples still go out before
+    // the final STATUS. Every pass either returns or advances send_id past a table entry.
+    for (size_t pass = 0;; ++pass) {
+        if (pass > RANGES) {
+            return false;
         }
-    }
-    portEXIT_CRITICAL(&raw_lock);
-    if (!found) {
-        return false;
-    }
-    if (range.id != send_id) {
-        send_id = range.id;
-        send_pos = range.first;
-    }
-    const uint64_t end = range.active ? written : std::min(range.end, written);
-    send_pos = std::max(send_pos, range.first);
-    if (written > RAW_RING - RAW_MARGIN) {
-        send_pos = std::max(send_pos, written - (RAW_RING - RAW_MARGIN));
-    }
-    if (send_pos >= end) {
-        if (!range.active && send_pos >= range.end) {
-            ++send_id;  // this event is complete
+        portENTER_CRITICAL(&raw_lock);
+        written = raw_written;
+        // Oldest event at or after send_id that is still in the table.
+        bool found = false;
+        for (const Range &candidate : ranges) {
+            if (candidate.id >= std::max(send_id, session_first_id) &&
+                (!found || candidate.id < range.id)) {
+                range = candidate;
+                found = true;
+            }
         }
-        return false;
+        portEXIT_CRITICAL(&raw_lock);
+        if (!found) {
+            return false;
+        }
+        if (range.id != send_id) {
+            send_id = range.id;
+            send_pos = range.first;
+        }
+        end = range.active ? written : std::min(range.end, written);
+        send_pos = std::max(send_pos, range.first);
+        if (written > RAW_RING - RAW_MARGIN) {
+            send_pos = std::max(send_pos, written - (RAW_RING - RAW_MARGIN));
+        }
+        if (send_pos < end) {
+            break;
+        }
+        if (range.active || send_pos < range.end) {
+            return false;  // waiting for more samples of this event
+        }
+        ++send_id;  // this event is complete
     }
     const auto count = static_cast<uint16_t>(std::min<uint64_t>(end - send_pos, raw_chunk_samples));
     for (uint16_t i = 0; i < count; ++i) {
