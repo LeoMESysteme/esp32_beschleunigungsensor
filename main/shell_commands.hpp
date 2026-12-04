@@ -4,9 +4,13 @@
 #include <cstddef>
 #include <string_view>
 
+#include "sensor_diag.hpp"
+
 // The shell's commands and replies for one connection, without any I/O, so any transport can
 // host a shell. Every reply ends with the prompt. A reply stays valid until the next call.
 namespace shell {
+
+using TextBuffer = std::array<char, 3584>;
 
 class Session {
 public:
@@ -30,9 +34,16 @@ private:
     std::string_view trigger(std::string_view arguments);
     std::string_view spi(std::string_view arguments);
     std::string_view spi_status();
+    std::string_view spi_regs();
+    std::string_view spi_check();
+    std::string_view sensor(std::string_view arguments);
+    std::string_view sensor_diag();
+    std::string_view sensor_reset();
+    std::string_view sensor_burst(bool bad);
+    std::string_view print_dump(capture::DumpPoint point);
 
-    std::array<char, 2048> reply_{};
-    std::array<char, 1536> text_{};
+    std::array<char, 4096> reply_{};
+    TextBuffer text_{};
     bool colour_ = false;
 };
 

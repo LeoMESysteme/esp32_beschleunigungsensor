@@ -1,14 +1,17 @@
 #include "shell_commands.hpp"
 
+#include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
 
 #include "data_stream.hpp"
 #include "esp_heap_caps.h"
+#include "esp_timer.h"
 #include "gsvmulti_stream.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "sensor_diag.hpp"
 #include "xyz_capture.hpp"
 
 namespace shell {
@@ -153,7 +156,16 @@ std::string_view Session::execute(std::string_view line)
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
-                 "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
+                 "  spi poll|dma|nodma  Burst by polling, by DMA with interrupt, or polling\r\n"
+                 "                   on a bus without DMA, next capture\r\n"
+                 "  spi regs         Read all sensor registers and compare them\r\n"
+                 "  spi check        Register read check at the next capture clock\r\n"
+                 "  sensor diag      Last session, error, tag fault, check and dumps\r\n"
+                 "  sensor dump <p>  Stored register dump, see sensor diag for points\r\n"
+                 "  sensor burst bad|good  Hex dump of the bad or the previous good burst\r\n"
+                 "  sensor reset     SW_RESET, configure at 1 MHz, read back and check\r\n"
+                 "  sensor sentinel on|off  CTRL10_C marker that tells a reset from zero\r\n"
+                 "                   writes, applied with a sensor reset\r\n"
                  "  mode             Show the data port protocol\r\n"  //
                  "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                  "\r\n"  //
@@ -219,6 +231,15 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "spi") {
         return spi_status();
+    }
+    if (input == "spi regs") {
+        return spi_regs();
+    }
+    if (input == "spi check") {
+        return spi_check();
+    }
+    if (input.starts_with("sensor ")) {
+        return sensor(trim(input.substr(7)));
     }
     if (input.starts_with("spi ")) {
         return spi(trim(input.substr(4)));
@@ -307,15 +328,19 @@ std::string_view Session::spi(std::string_view arguments)
 {
     auto settings = capture::spi_settings();
     float value = 0.0f;
-    if (arguments == "poll" || arguments == "dma") {
-        settings.dma = arguments == "dma";
+    if (arguments == "poll") {
+        settings.mode = capture::BurstMode::poll;
+    } else if (arguments == "dma") {
+        settings.mode = capture::BurstMode::dma;
+    } else if (arguments == "nodma") {
+        settings.mode = capture::BurstMode::nodma;
     } else if (arguments.starts_with("clock ") && number(trim(arguments.substr(6)), value) &&
                value >= 1.0f && value <= 10.0f) {
         settings.clock_hz = static_cast<int>(value * 1e6f + 0.5f);
     } else {
-        return result("error use spi clock 1..10 (MHz) or spi poll|dma");
+        return result("error use spi clock 1..10 (MHz), spi poll|dma|nodma, spi regs or spi check");
     }
-    if (!capture::set_spi(settings.clock_hz, settings.dma)) {
+    if (!capture::set_spi(settings.clock_hz, settings.mode)) {
         return result("busy stop the capture first");
     }
     return result("ok spi, takes effect at the next capture");
@@ -328,9 +353,9 @@ std::string_view Session::spi_status()
     return reply(DIM "  Next   " RESET "  %.1f MHz, %s\r\n"  //
                  DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
                      " mismatches" RESET "\r\n",
-                 settings.clock_hz / 1e6, settings.dma ? "dma" : "poll", stats.spi_clock_khz,
-                 stats.spi_dma ? "dma" : "poll", stats.clock_check_mismatches ? RED : GREEN,
-                 stats.clock_check_mismatches);
+                 settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode),
+                 stats.spi_clock_khz, capture::burst_mode_name(stats.spi_mode),
+                 stats.clock_check_mismatches ? RED : GREEN, stats.clock_check_mismatches);
 }
 
 std::string_view Session::window_stats()
@@ -534,6 +559,329 @@ std::string_view Session::trigger(std::string_view arguments)
             "max <s>, rhythm <0..100>, accept");
     }
     return result("ok trigger, takes effect at the next window");
+}
+
+// Diagnostics ---------------------------------------------------------------------------------
+
+namespace {
+
+const char *request_error(esp_err_t error)
+{
+    switch (error) {
+        case ESP_ERR_INVALID_STATE:
+            return "busy stop the capture first";
+        case ESP_ERR_TIMEOUT:
+            return "error the capture task did not answer";
+        default:
+            return nullptr;
+    }
+}
+
+double seconds(uint64_t us)
+{
+    return static_cast<double>(us) / 1e6;
+}
+
+// Appends formatted text to `text` at `length`. Keeps `length` within the buffer.
+template <typename... Args>
+void append(TextBuffer &text, int &length, const char *format, Args... args)
+{
+    if (length < 0 || static_cast<size_t>(length) >= text.size()) {
+        return;
+    }
+    const int added = std::snprintf(text.data() + length, text.size() - length, format, args...);
+    if (added > 0) {
+        length = std::min<int>(length + added, static_cast<int>(text.size()) - 1);
+    }
+}
+
+void append_dump_summary(TextBuffer &text, int &length, const capture::DumpRecord &record)
+{
+    const auto summary = iis3dwb::summarize(record.dump, record.fifo_on);
+    const auto verdict = capture::classify_dump(record.dump, record.fifo_on);
+    append(text, length,
+           "session %" PRIu32 " at %.3f s, %s, %u mismatches, %u at reset value, %s\r\n",
+           record.session, seconds(record.time_us), esp_err_to_name(record.dump.error),
+           summary.mismatches, summary.at_reset_value, capture::error_class_name(verdict));
+}
+
+void append_check(TextBuffer &text, int &length, const iis3dwb::CheckReport &check)
+{
+    append(text, length,
+           "%d kHz actual, %" PRIu32 " rounds in %.1f ms, " BOLD "%" PRIu32 " mismatches" RESET
+           ", driver %s\r\n",
+           check.actual_khz, check.rounds, check.duration_us / 1e3, check.mismatches,
+           esp_err_to_name(check.driver_error));
+    if (check.driver_error != ESP_OK) {
+        append(text, length, "             driver error in round %" PRIu32 "\r\n",
+               check.driver_error_round);
+    }
+    for (const auto &reg : check.reg) {
+        const char *name = "?";
+        for (const auto &spec : iis3dwb::registers()) {
+            if (spec.address == reg.address) {
+                name = spec.name;
+            }
+        }
+        append(text, length,
+               "             %-10s 0x%02X expect 0x%02X: %s%4" PRIu32 " bad" RESET ", read", name,
+               reg.address, reg.expected, reg.mismatches ? RED : GREEN, reg.mismatches);
+        for (const auto &seen : reg.values) {
+            if (seen.count) {
+                append(text, length, " 0x%02X x%" PRIu32, seen.value, seen.count);
+            }
+        }
+        if (reg.other_values) {
+            append(text, length, " other x%" PRIu32, reg.other_values);
+        }
+        append(text, length, "\r\n");
+    }
+    for (const auto *bad : {&check.first_bad, &check.last_bad}) {
+        if (bad->valid) {
+            append(text, length,
+                   "             %s bad read: round %" PRIu32 ", register 0x%02X = 0x%02X\r\n",
+                   bad == &check.first_bad ? "first" : "last ", bad->round, bad->address,
+                   bad->value);
+        }
+    }
+}
+
+}  // namespace
+
+std::string_view Session::print_dump(capture::DumpPoint point)
+{
+    const capture::DiagnosticsView diag;
+    const auto &record = diag->dumps[static_cast<size_t>(point)];
+    if (!record.valid) {
+        return result("error no dump at this point yet");
+    }
+    int length = 0;
+    append(text_, length, DIM "  Dump    " RESET " %s, ", capture::dump_point_name(point));
+    append_dump_summary(text_, length, record);
+    append(text_, length, BOLD "  Register      Addr  Read  Expect  Reset  Result" RESET "\r\n");
+    const auto &specs = iis3dwb::registers();
+    for (size_t i = 0; i < specs.size(); ++i) {
+        const auto &spec = specs[i];
+        const uint8_t value = record.dump.value[i];
+        const uint8_t expected = iis3dwb::expected_value(i, record.fifo_on);
+        const char *verdict = GREEN "ok" RESET;
+        if (spec.kind == iis3dwb::RegisterKind::status) {
+            verdict = DIM "status" RESET;
+        } else if (!iis3dwb::register_matches(i, value, record.fifo_on)) {
+            verdict = ((value ^ spec.reset) & spec.mask) == 0 ? RED "MISMATCH, reset value" RESET
+                                                              : RED "MISMATCH" RESET;
+        }
+        if (spec.kind == iis3dwb::RegisterKind::status) {
+            append(text_, length, "  %-12s  0x%02X  0x%02X     --     --  %s\r\n", spec.name,
+                   spec.address, value, verdict);
+        } else if (spec.kind == iis3dwb::RegisterKind::trim) {
+            append(text_, length, "  %-12s  0x%02X  0x%02X   0x%02X  trim   %s\r\n", spec.name,
+                   spec.address, value, expected, verdict);
+        } else {
+            append(text_, length, "  %-12s  0x%02X  0x%02X   0x%02X   0x%02X  %s%s\r\n", spec.name,
+                   spec.address, value, expected, spec.reset, verdict,
+                   spec.mask != 0xFF ? DIM " (masked)" RESET : "");
+        }
+    }
+    return reply("%s", text_.data());
+}
+
+std::string_view Session::spi_regs()
+{
+    const esp_err_t error = capture::request_diagnostics(capture::DiagRequest::dump);
+    if (const char *refused = request_error(error)) {
+        return result(refused);
+    }
+    return print_dump(capture::DumpPoint::manual);
+}
+
+std::string_view Session::spi_check()
+{
+    const esp_err_t error = capture::request_diagnostics(capture::DiagRequest::check);
+    if (const char *refused = request_error(error)) {
+        return result(refused);
+    }
+    const capture::DiagnosticsView diag;
+    int length = 0;
+    append(text_, length, DIM "  Check   " RESET " ");
+    append_check(text_, length, diag->check);
+    return reply("%s", text_.data());
+}
+
+std::string_view Session::sensor_reset()
+{
+    const esp_err_t error = capture::request_diagnostics(capture::DiagRequest::reset);
+    if (const char *refused = request_error(error)) {
+        return result(refused);
+    }
+    const capture::DiagnosticsView diag;
+    int length = 0;
+    append(text_, length, "%s%s sensor reset: %s" RESET "\r\n", error == ESP_OK ? GREEN : RED,
+           error == ESP_OK ? "ok" : "error", esp_err_to_name(error));
+    const auto &after_reset = diag->dumps[static_cast<size_t>(capture::DumpPoint::after_reset)];
+    if (after_reset.valid) {
+        // Right after SW_RESET every configured register must hold its reset value.
+        uint32_t not_reset = 0;
+        const auto &specs = iis3dwb::registers();
+        for (size_t i = 0; i < specs.size(); ++i) {
+            const auto &spec = specs[i];
+            if (spec.kind == iis3dwb::RegisterKind::config &&
+                ((after_reset.dump.value[i] ^ spec.reset) & spec.mask) != 0) {
+                ++not_reset;
+            }
+        }
+        append(text_, length,
+               DIM "  After SW_RESET " RESET " %" PRIu32
+                   " configured registers not at reset value\r\n",
+               not_reset);
+    }
+    const auto &after_init = diag->dumps[static_cast<size_t>(capture::DumpPoint::after_init)];
+    if (after_init.valid) {
+        append(text_, length, DIM "  After configure" RESET " ");
+        append_dump_summary(text_, length, after_init);
+    }
+    const auto &write = diag->write_error;
+    if (write.valid) {
+        append(text_, length,
+               DIM "  Write error    " RESET " 0x%02X wrote 0x%02X read 0x%02X, %s\r\n",
+               write.address, write.written, write.read, esp_err_to_name(write.error));
+    }
+    if (diag->check_valid) {
+        append(text_, length, DIM "  Check          " RESET " ");
+        append_check(text_, length, diag->check);
+    }
+    return reply("%s", text_.data());
+}
+
+std::string_view Session::sensor_diag()
+{
+    const capture::DiagnosticsView diag;
+    const auto state = capture::state();
+    int length = 0;
+    append(text_, length,
+           DIM "  State    " RESET " %s%s" RESET ", %" PRIu32 " sessions, %" PRIu32
+               " sensor resets, init %s, uptime %.3f s\r\n",
+           state_colour(state), state_name(state), diag->sessions, diag->resets,
+           esp_err_to_name(diag->init_error), seconds(esp_timer_get_time()));
+    const auto &session = diag->last_session;
+    if (session.valid) {
+        const double ran_ms = session.start_us ? (session.end_us - session.start_us) / 1e3 : 0.0;
+        append(text_, length,
+               DIM "  Session  " RESET " #%" PRIu32 " %s at %d kHz, ran %.1f ms, %" PRIu64
+                   " samples (%" PRIu64 " bursts), last FIFO level %u\r\n" DIM "           " RESET
+                   " errors fifo %" PRIu32 ", spi %" PRIu32 ", tag %" PRIu32 ": %s\r\n",
+               session.number, capture::burst_mode_name(session.mode), session.clock_khz, ran_ms,
+               session.samples, session.samples / capture::samples_per_block,
+               session.last_fifo_entries, session.fifo_overruns, session.spi_errors,
+               session.tag_errors, session.diagnostic[0] ? session.diagnostic.data() : "-");
+    }
+    const auto &error = diag->last_error;
+    if (error.valid) {
+        append(text_, length,
+               DIM "  Error    " RESET " " RED "%s" RESET ", dump after it %s, %s, session %" PRIu32
+                   " at %.3f s\r\n" DIM "           " RESET " %s\r\n",
+               capture::error_class_name(error.kind), capture::error_class_name(error.dump_verdict),
+               esp_err_to_name(error.error), error.session, seconds(error.time_us),
+               error.text.data());
+    } else {
+        append(text_, length, DIM "  Error    " RESET " none recorded\r\n");
+    }
+    const auto &fault = diag->tag_fault;
+    if (fault.valid) {
+        const bool all_zero = fault.zero_bytes_from_offset == fault.bytes_from_offset;
+        const bool all_ff = fault.ff_bytes_from_offset == fault.bytes_from_offset;
+        append(text_, length,
+               DIM "  Tag fault" RESET " session %" PRIu32
+                   " %s, %.3f ms after FIFO enable, %" PRIu64 " good samples before\r\n" DIM
+                   "           " RESET
+                   " buffer %u, FIFO level %u before the burst, entry %u, byte offset %u\r\n" DIM
+                   "           " RESET " tag 0x%02X slot %d, expected slot %d\r\n" DIM
+                   "           " RESET " from the offset: %u bytes, %u x 0x00, %u x 0xFF%s\r\n",
+               fault.session, capture::burst_mode_name(fault.mode), fault.since_start_us / 1e3,
+               fault.samples_before, fault.buffer_slot, fault.fifo_entries, fault.entry,
+               fault.offset, fault.tag, fault.slot, fault.expected_slot, fault.bytes_from_offset,
+               fault.zero_bytes_from_offset, fault.ff_bytes_from_offset,
+               all_zero ? ", " BOLD "all 0x00" RESET
+               : all_ff ? ", " BOLD "all 0xFF" RESET
+                        : "");
+    }
+    if (diag->check_valid) {
+        append(text_, length, DIM "  Check    " RESET " at %.3f s: ", seconds(diag->check_us));
+        append_check(text_, length, diag->check);
+    }
+    const auto &write = diag->write_error;
+    if (write.valid) {
+        append(text_, length, DIM "  Write    " RESET " 0x%02X wrote 0x%02X read 0x%02X, %s\r\n",
+               write.address, write.written, write.read, esp_err_to_name(write.error));
+    }
+    for (size_t point = 0; point < diag->dumps.size(); ++point) {
+        const auto &record = diag->dumps[point];
+        if (record.valid) {
+            append(text_, length, DIM "  Dump     " RESET " %-18s ",
+                   capture::dump_point_name(static_cast<capture::DumpPoint>(point)));
+            append_dump_summary(text_, length, record);
+        }
+    }
+    return reply("%s", text_.data());
+}
+
+std::string_view Session::sensor_burst(bool bad)
+{
+    const capture::DiagnosticsView diag;
+    const auto &fault = diag->tag_fault;
+    if (!fault.valid || (!bad && !fault.has_previous)) {
+        return result("error no tag fault recorded");
+    }
+    const iis3dwb::Burst &burst = bad ? fault.bad : fault.previous;
+    int length = 0;
+    append(text_, length,
+           DIM "  %s burst of session %" PRIu32 ", entry: tag x_l x_h y_l y_h z_l z_h" RESET "\r\n",
+           bad ? "Bad" : "Previous good", fault.session);
+    for (size_t entry = 0; entry < capture::samples_per_block; ++entry) {
+        const uint8_t *e = burst.data() + entry * iis3dwb::fifo_entry_bytes;
+        const bool marked = bad && entry == fault.entry;
+        append(text_, length, "  %s%2u +%03u: %02X  %02X %02X %02X %02X %02X %02X%s" RESET "\r\n",
+               marked ? RED : "", static_cast<unsigned>(entry),
+               static_cast<unsigned>(entry * iis3dwb::fifo_entry_bytes), e[0], e[1], e[2], e[3],
+               e[4], e[5], e[6], marked ? "  <- first bad tag" : "");
+    }
+    return reply("%s", text_.data());
+}
+
+std::string_view Session::sensor(std::string_view arguments)
+{
+    if (arguments == "diag") {
+        return sensor_diag();
+    }
+    if (arguments == "reset") {
+        return sensor_reset();
+    }
+    if (arguments == "sentinel on" || arguments == "sentinel off") {
+        // Applied by a sensor reset, which runs in the capture task.
+        const auto state = capture::state();
+        if (state == capture::State::starting || state == capture::State::recording) {
+            return result("busy stop the capture first");
+        }
+        iis3dwb::set_sentinel(arguments == "sentinel on");
+        return sensor_reset();
+    }
+    if (arguments == "burst bad" || arguments == "burst good") {
+        return sensor_burst(arguments == "burst bad");
+    }
+    if (arguments.starts_with("dump ")) {
+        const std::string_view name = trim(arguments.substr(5));
+        for (size_t point = 0; point < static_cast<size_t>(capture::DumpPoint::count); ++point) {
+            const auto dump_point = static_cast<capture::DumpPoint>(point);
+            if (name == capture::dump_point_name(dump_point)) {
+                return print_dump(dump_point);
+            }
+        }
+    }
+    return result(
+        "error use sensor diag|reset|sentinel on|off|burst bad|good|dump <point>. Points: "
+        "before_init, "
+        "after_init, before_fifo_enable, after_fifo_enable, after_error, after_fifo_disable, "
+        "manual, after_reset");
 }
 
 }  // namespace shell

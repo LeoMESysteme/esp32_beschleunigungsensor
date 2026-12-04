@@ -5,19 +5,25 @@
 #include <bit>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
+#include <mutex>
 
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "iis3dwb.hpp"
 #include "processing.hpp"
+#include "sensor_diag.hpp"
 
 namespace capture {
 namespace {
 
 constexpr uint32_t WAKE_WATERMARK = 1U;
 constexpr uint32_t WAKE_CONTROL = 2U;
+constexpr TickType_t DIAG_TIMEOUT = pdMS_TO_TICKS(3000);
 constexpr uint32_t FIFO_STALL_US = 100'000;
 constexpr uint16_t FIFO_CAPACITY = 512;
 constexpr int64_t LOAD_PERIOD_US = 1'000'000;
@@ -39,7 +45,42 @@ portMUX_TYPE snapshot_lock = portMUX_INITIALIZER_UNLOCKED;
 Snapshot current_status;
 bool fifo_usable = true;
 std::atomic<int> requested_clock_hz{iis3dwb::default_clock_hz};
-std::atomic<bool> requested_dma{true};
+std::atomic<BurstMode> requested_mode{BurstMode::dma};
+
+// Diagnostics. The capture task writes them under diag_mutex, outside the per-block path.
+// The previous good burst is copied to internal RAM after every stored burst, because the DMA
+// buffer it came from is already being refilled when the next burst fails.
+std::mutex diag_mutex;
+EXT_RAM_BSS_ATTR Diagnostics diag;
+iis3dwb::Burst last_good;
+bool last_good_valid;
+BurstMode session_mode = BurstMode::dma;
+int64_t session_start_us;
+bool interrupt_attached;
+std::atomic<DiagRequest> diag_request{DiagRequest::none};
+esp_err_t diag_result;
+StaticSemaphore_t diag_done_storage;
+SemaphoreHandle_t diag_done;
+
+// The error that ended a session, set where it is detected.
+struct SessionError {
+    ErrorClass kind;
+    esp_err_t error;
+} session_error;
+
+// Where the burst being checked came from.
+struct BurstInfo {
+    int slot;
+    uint16_t fifo_entries;
+    int64_t read_us;
+};
+
+struct TagError {
+    uint8_t entry;
+    uint8_t tag;
+    int8_t slot;
+    int8_t expected;
+} tag_error;
 
 // Time accounting for the load line of the shell command status.
 struct LoadCounter {
@@ -84,6 +125,8 @@ bool validate_and_unpack_fifo_block(const iis3dwb::Burst &source, Block &block, 
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
                           "tag=0x%02X slot=%d expected=%d entry=%u", tag, slot, next_slot,
                           static_cast<unsigned>(sample));
+            tag_error = {static_cast<uint8_t>(sample), tag, static_cast<int8_t>(slot),
+                         static_cast<int8_t>(next_slot)};
             return false;
         }
         next_slot = (slot + 1) & 3;
@@ -133,26 +176,66 @@ void publish(const Block *block)
     portEXIT_CRITICAL(&snapshot_lock);
 }
 
+void note_error(ErrorClass kind, esp_err_t error)
+{
+    if (session_error.kind == ErrorClass::none) {
+        session_error = {kind, error};
+    }
+}
+
+// Copies the bad burst, the previous good burst and where they came from. Runs once per
+// session at most, after the tag check failed.
+void record_tag_fault(const iis3dwb::Burst &burst, const BurstInfo &info)
+{
+    std::lock_guard lock(diag_mutex);
+    TagFault &fault = diag.tag_fault;
+    fault.valid = true;
+    fault.session = diag.sessions;
+    fault.mode = session_mode;
+    fault.time_us = info.read_us;
+    fault.since_start_us = info.read_us - session_start_us;
+    fault.samples_before = run_result.samples;
+    fault.buffer_slot = static_cast<uint8_t>(info.slot);
+    fault.fifo_entries = info.fifo_entries;
+    fault.entry = tag_error.entry;
+    fault.offset = static_cast<uint16_t>(tag_error.entry * iis3dwb::fifo_entry_bytes);
+    fault.tag = tag_error.tag;
+    fault.slot = tag_error.slot;
+    fault.expected_slot = tag_error.expected;
+    fault.bytes_from_offset = static_cast<uint16_t>(burst.size() - fault.offset);
+    fault.zero_bytes_from_offset =
+        static_cast<uint16_t>(std::count(burst.begin() + fault.offset, burst.end(), uint8_t{0x00}));
+    fault.ff_bytes_from_offset =
+        static_cast<uint16_t>(std::count(burst.begin() + fault.offset, burst.end(), uint8_t{0xFF}));
+    fault.bad = burst;
+    fault.has_previous = last_good_valid;
+    fault.previous = last_good;
+}
+
 // Processes one burst and publishes status. Full capture also queues a native block.
 // Returns false on a tag error.
-bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool retain_raw,
+bool store(const iis3dwb::Burst &burst, const BurstInfo &info, int &next_slot, bool retain_raw,
            Block &scratch)
 {
     const uint32_t write = retain_raw ? write_block.load(std::memory_order_relaxed) : 0;
     Block &block = retain_raw ? ring[write % ring_blocks] : scratch;
     if (!validate_and_unpack_fifo_block(burst, block, next_slot)) {
         ++run_result.tag_errors;
+        note_error(ErrorClass::tag_sequence, ESP_ERR_INVALID_RESPONSE);
+        record_tag_fault(burst, info);
         return false;
     }
+    std::memcpy(last_good.data(), burst.data(), burst.size());
+    last_good_valid = true;
     if (run_result.samples == 0) {
-        run_result.first_block_us = read_us;
+        run_result.first_block_us = info.read_us;
     }
-    run_result.last_block_us = read_us;
+    run_result.last_block_us = info.read_us;
     run_result.samples += samples_per_block;
     if (retain_raw) {
         const uint32_t used = write - read_block.load(std::memory_order_acquire);
         run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
-        ring_us[write % ring_blocks] = read_us;
+        ring_us[write % ring_blocks] = info.read_us;
     }
     processing::feed(block);
     publish(&block);
@@ -164,24 +247,26 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool re
     return true;
 }
 
-void acquire(bool dma, bool retain_raw)
+// Returns the FIFO level of the last status read.
+uint16_t acquire(BurstMode mode, bool retain_raw)
 {
+    const bool dma = mode == BurstMode::dma;
     Block scratch;
     int next_slot = -1;
     int64_t last_progress_us = esp_timer_get_time();
+    uint16_t last_entries = 0;
     load = {last_progress_us, 0, 0, 0};
-    // DMA mode reads burst n+1 while it unpacks and processes burst n. pending is the slot of a
-    // burst that was read but not stored yet. No polling call may run while a burst is in flight.
-    int pending = -1;
-    int64_t pending_us = 0;
+    // DMA mode reads burst n+1 while it unpacks and processes burst n. pending is the burst that
+    // was read but not stored yet. No polling call may run while a burst is in flight.
+    BurstInfo pending{-1, 0, 0};
     int slot = 0;
     bool in_flight = false;
     bool tag_ok = true;
     auto store_pending = [&] {
-        if (pending >= 0 && tag_ok) {
-            tag_ok = store(iis3dwb::buffer(pending), pending_us, next_slot, retain_raw, scratch);
+        if (pending.slot >= 0 && tag_ok) {
+            tag_ok = store(iis3dwb::buffer(pending.slot), pending, next_slot, retain_raw, scratch);
         }
-        pending = -1;
+        pending.slot = -1;
         return tag_ok;
     };
 
@@ -190,15 +275,19 @@ void acquire(bool dma, bool retain_raw)
         iis3dwb::FifoStatus status{};
         const esp_err_t read_status =
             timed(load.spi_us, [&] { return iis3dwb::fifo_status(status); });
+        last_entries = status.entries;
         if (read_status != ESP_OK || status.entries > FIFO_CAPACITY) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
                           "FIFO status error=0x%X entries=%u", static_cast<unsigned>(read_status),
                           status.entries);
             ++run_result.spi_errors;
+            note_error(read_status != ESP_OK ? ErrorClass::spi_transport : ErrorClass::fifo,
+                       read_status != ESP_OK ? read_status : ESP_ERR_INVALID_SIZE);
             break;
         }
         if (status.overrun) {
             ++run_result.fifo_overruns;
+            note_error(ErrorClass::fifo, ESP_FAIL);
             break;
         }
         if (stop_requested.load(std::memory_order_relaxed)) {
@@ -214,6 +303,7 @@ void acquire(bool dma, bool retain_raw)
                 std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
                               "FIFO stalled at %u: %.35s", status.entries, config);
                 ++run_result.spi_errors;
+                note_error(ErrorClass::fifo, ESP_ERR_TIMEOUT);
                 break;
             }
             // Bound the wait even if a watermark edge is missed.
@@ -226,7 +316,7 @@ void acquire(bool dma, bool retain_raw)
         if (retain_raw) {
             const uint32_t used = write_block.load(std::memory_order_relaxed) -
                                   read_block.load(std::memory_order_acquire) +
-                                  (pending >= 0 ? 1 : 0);
+                                  (pending.slot >= 0 ? 1 : 0);
             if (used >= ring_blocks) {
                 ++run_result.dropped_blocks;
                 break;
@@ -234,6 +324,7 @@ void acquire(bool dma, bool retain_raw)
         }
         const iis3dwb::Burst *burst = nullptr;
         esp_err_t error = ESP_OK;
+        ErrorClass error_kind = ErrorClass::spi_transport;
         if (dma) {
             error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });
             in_flight = error == ESP_OK;
@@ -245,6 +336,7 @@ void acquire(bool dma, bool retain_raw)
                               [&] { return iis3dwb::finish_burst(burst, BURST_TIMEOUT); });
                 // After a timeout the transaction is still queued. Collect it after the loop.
                 in_flight = error != ESP_OK;
+                error_kind = ErrorClass::dma;
             }
         } else {
             error = timed(load.spi_us, [&] { return iis3dwb::read_burst(burst); });
@@ -253,25 +345,273 @@ void acquire(bool dma, bool retain_raw)
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
                           "FIFO burst error=0x%X", static_cast<unsigned>(error));
             ++run_result.spi_errors;
+            note_error(error_kind, error);
             break;
         }
         ++load.blocks;
         last_progress_us = esp_timer_get_time();
-        pending = burst == &iis3dwb::buffer(1) ? 1 : 0;
-        pending_us = last_progress_us;
-        slot = pending ^ 1;
+        pending = {burst == &iis3dwb::buffer(1) ? 1 : 0, status.entries, last_progress_us};
+        slot = pending.slot ^ 1;
         if (!dma && !store_pending()) {
             break;
         }
     }
 
+    // Finish the DMA transfer in flight before any other SPI access, such as the error dump.
     if (in_flight) {
         const iis3dwb::Burst *burst = nullptr;
-        if (iis3dwb::finish_burst(burst, BURST_TIMEOUT) != ESP_OK) {
+        const esp_err_t error = iis3dwb::finish_burst(burst, BURST_TIMEOUT);
+        if (error != ESP_OK) {
             ++run_result.spi_errors;
+            note_error(ErrorClass::dma, error);
         }
     }
     store_pending();
+    return last_entries;
+}
+
+}  // namespace
+
+ErrorClass classify_dump(const iis3dwb::RegisterDump &dump, bool fifo_on)
+{
+    if (dump.error != ESP_OK) {
+        return ErrorClass::spi_transport;
+    }
+    const iis3dwb::DumpSummary summary = iis3dwb::summarize(dump, fifo_on);
+    if (!summary.who_am_i_ok || summary.uniform) {
+        return ErrorClass::spi_transport;
+    }
+    if (summary.mismatches == 0) {
+        return ErrorClass::none;
+    }
+    // Three or more configured registers back at exactly their reset values. A transport error
+    // would scatter, a single bad write would change one register.
+    if (summary.mismatches >= 3 && summary.at_reset_value == summary.mismatches) {
+        return ErrorClass::sensor_reset_suspected;
+    }
+    return ErrorClass::register_config;
+}
+
+namespace {
+
+// Reads every register and keeps the result for `point`. Returns the class of what it found.
+ErrorClass take_dump(DumpPoint point, bool fifo_on)
+{
+    iis3dwb::RegisterDump dump{};
+    iis3dwb::dump_registers(dump);
+    const ErrorClass verdict = classify_dump(dump, fifo_on);
+    {
+        std::lock_guard lock(diag_mutex);
+        diag.dumps[static_cast<size_t>(point)] = {
+            true, fifo_on, diag.sessions, static_cast<uint64_t>(esp_timer_get_time()), dump};
+    }
+    if (verdict != ErrorClass::none) {
+        ESP_LOGW("capture", "register dump %s: %s", dump_point_name(point),
+                 error_class_name(verdict));
+    }
+    return verdict;
+}
+
+void record_error(ErrorClass kind, ErrorClass verdict, esp_err_t error, const char *text)
+{
+    std::lock_guard lock(diag_mutex);
+    ErrorRecord &record = diag.last_error;
+    record.valid = true;
+    record.kind = kind;
+    record.dump_verdict = verdict;
+    record.error = error;
+    record.session = diag.sessions;
+    record.time_us = esp_timer_get_time();
+    std::snprintf(record.text.data(), record.text.size(), "%s", text);
+}
+
+esp_err_t run_check()
+{
+    iis3dwb::CheckReport report{};
+    esp_err_t error = iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed));
+    if (error == ESP_OK) {
+        error = iis3dwb::check_registers(report);
+    } else {
+        report.driver_error = error;
+    }
+    std::lock_guard lock(diag_mutex);
+    diag.check = report;
+    diag.check_valid = true;
+    diag.check_us = esp_timer_get_time();
+    return error;
+}
+
+void finish_configuration(esp_err_t &error)
+{
+    if (error == ESP_OK) {
+        error = iis3dwb::configure(trim);
+    }
+    if (error == ESP_OK) {
+        error = iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed));
+    }
+    if (error == ESP_OK && take_dump(DumpPoint::after_init, false) != ErrorClass::none) {
+        error = ESP_ERR_INVALID_RESPONSE;
+    }
+    if (error == ESP_OK && !interrupt_attached) {
+        error = iis3dwb::attach_interrupt(watermark_isr);
+        interrupt_attached = error == ESP_OK;
+    }
+    std::lock_guard lock(diag_mutex);
+    diag.write_error = iis3dwb::last_write_error();
+}
+
+// Opens the sensor and configures it at 1 MHz, then switches to the capture clock.
+esp_err_t initialise(uint8_t &sensor_id)
+{
+    esp_err_t error = iis3dwb::open(sensor_id);
+    take_dump(DumpPoint::before_init, false);
+    finish_configuration(error);
+    return error;
+}
+
+// Software reset and full configuration, on request from the shell.
+esp_err_t reset_sensor()
+{
+    {
+        std::lock_guard lock(diag_mutex);
+        ++diag.resets;
+    }
+    esp_err_t error = iis3dwb::set_bus_dma(true);
+    if (error == ESP_OK) {
+        error = iis3dwb::set_clock(iis3dwb::probe_clock_hz);
+    }
+    if (error == ESP_OK) {
+        error = iis3dwb::software_reset();
+    }
+    take_dump(DumpPoint::after_reset, false);
+    finish_configuration(error);
+    if (error == ESP_OK) {
+        error = run_check();
+    }
+    portENTER_CRITICAL(&snapshot_lock);
+    current_status.frequency_trim = trim;
+    current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
+    portEXIT_CRITICAL(&snapshot_lock);
+    if (error == ESP_OK) {
+        fifo_usable = true;
+        State unavailable = State::unavailable;
+        capture_state.compare_exchange_strong(unavailable, State::idle, std::memory_order_acq_rel);
+    }
+    return error;
+}
+
+// Serves a request the shell posted. Runs between sessions only.
+void serve_diagnostics()
+{
+    const DiagRequest request = diag_request.exchange(DiagRequest::none);
+    if (request == DiagRequest::none) {
+        return;
+    }
+    switch (request) {
+        case DiagRequest::dump:
+            take_dump(DumpPoint::manual, false);
+            diag_result = diag.dumps[static_cast<size_t>(DumpPoint::manual)].dump.error;
+            break;
+        case DiagRequest::check:
+            diag_result = run_check();
+            break;
+        case DiagRequest::reset:
+            diag_result = reset_sensor();
+            break;
+        case DiagRequest::none:
+            break;
+    }
+    xSemaphoreGive(diag_done);
+}
+
+void run_session()
+{
+    run_result = {};
+    session_error = {};
+    last_good_valid = false;
+    const bool full = session_profile == Profile::full;
+    processing::reset(full);
+    portENTER_CRITICAL(&snapshot_lock);
+    current_status.has_load = false;
+    portEXIT_CRITICAL(&snapshot_lock);
+    publish(nullptr);
+    const auto initial_interrupts = interrupts.load(std::memory_order_relaxed);
+    session_mode = requested_mode.load(std::memory_order_relaxed);
+    {
+        std::lock_guard lock(diag_mutex);
+        ++diag.sessions;
+    }
+    uint32_t mismatches = 0;
+    esp_err_t clock = iis3dwb::set_bus_dma(session_mode != BurstMode::nodma);
+    if (clock == ESP_OK) {
+        clock = run_check();
+    }
+    {
+        std::lock_guard lock(diag_mutex);
+        mismatches = diag.check.mismatches;
+    }
+    portENTER_CRITICAL(&snapshot_lock);
+    current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
+    current_status.spi_mode = session_mode;
+    current_status.clock_check_mismatches = mismatches;
+    portEXIT_CRITICAL(&snapshot_lock);
+    bool fifo_on = false;
+    uint16_t last_entries = 0;
+    if (clock != ESP_OK) {
+        std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
+                      "SPI clock check error=0x%X mismatches=%u", static_cast<unsigned>(clock),
+                      static_cast<unsigned>(mismatches));
+        ++run_result.spi_errors;
+        note_error(mismatches ? ErrorClass::register_config : ErrorClass::spi_transport, clock);
+    } else {
+        take_dump(DumpPoint::before_fifo_enable, false);
+        const esp_err_t enable = iis3dwb::set_fifo(true);
+        if (enable == ESP_OK) {
+            fifo_on = true;
+            take_dump(DumpPoint::after_fifo_enable, true);
+            session_start_us = esp_timer_get_time();
+            capture_state.store(State::recording, std::memory_order_release);
+            last_entries = acquire(session_mode, full);
+            processing::finish_session();
+        } else {
+            ++run_result.spi_errors;
+            note_error(ErrorClass::spi_transport, enable);
+        }
+    }
+    // Record the sensor state after an error before the FIFO is reset to bypass mode.
+    if (session_error.kind != ErrorClass::none) {
+        const ErrorClass verdict = take_dump(DumpPoint::after_error, fifo_on);
+        record_error(session_error.kind, verdict, session_error.error,
+                     run_result.diagnostic.data());
+    }
+    const bool fifo_stopped = iis3dwb::set_fifo(false) == ESP_OK;
+    if (!fifo_stopped) {
+        ++run_result.spi_errors;
+    }
+    take_dump(DumpPoint::after_fifo_disable, false);
+    run_result.watermark_interrupts =
+        interrupts.load(std::memory_order_relaxed) - initial_interrupts;
+    {
+        std::lock_guard lock(diag_mutex);
+        SessionRecord &record = diag.last_session;
+        record = {};
+        record.valid = true;
+        record.number = diag.sessions;
+        record.mode = session_mode;
+        record.clock_khz = iis3dwb::actual_clock_khz();
+        record.start_us = fifo_on ? session_start_us : 0;
+        record.end_us = esp_timer_get_time();
+        record.samples = run_result.samples;
+        record.fifo_overruns = run_result.fifo_overruns;
+        record.spi_errors = run_result.spi_errors;
+        record.tag_errors = run_result.tag_errors;
+        record.last_fifo_entries = last_entries;
+        record.diagnostic = run_result.diagnostic;
+    }
+    // A failed bypass leaves the FIFO state uncertain. Expose the result, then require a reset.
+    fifo_usable = fifo_stopped;
+    publish(nullptr);
+    capture_state.store(State::finished, std::memory_order_release);
 }
 
 }  // namespace
@@ -279,67 +619,37 @@ void acquire(bool dma, bool retain_raw)
 void run(void *)
 {
     sensor_task = xTaskGetCurrentTaskHandle();
+    diag_done = xSemaphoreCreateBinaryStatic(&diag_done_storage);
     uint8_t sensor_id = 0;
-    esp_err_t init = iis3dwb::init(watermark_isr, trim, sensor_id);
+    const esp_err_t init = initialise(sensor_id);
     portENTER_CRITICAL(&snapshot_lock);
     current_status.sensor_id = sensor_id;
     current_status.frequency_trim = trim;
-    portEXIT_CRITICAL(&snapshot_lock);
-    if (init != ESP_OK) {
-        capture_state.store(State::unavailable, std::memory_order_release);
-        ESP_LOGE("capture", "Sensor setup failed: %s", esp_err_to_name(init));
-        vTaskDelete(nullptr);
-        return;
-    }
-    portENTER_CRITICAL(&snapshot_lock);
     current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
     portEXIT_CRITICAL(&snapshot_lock);
-    capture_state.store(State::idle, std::memory_order_release);
+    {
+        std::lock_guard lock(diag_mutex);
+        diag.init_error = init;
+    }
+    if (init != ESP_OK) {
+        // Stay alive without capturing, so the shell can still read and reset the sensor.
+        ESP_LOGE("capture", "Sensor setup failed: %s", esp_err_to_name(init));
+        const auto &dump = diag.dumps[static_cast<size_t>(DumpPoint::after_init)];
+        record_error(ErrorClass::spi_transport,
+                     dump.valid ? classify_dump(dump.dump, false) : ErrorClass::spi_transport, init,
+                     "sensor setup failed");
+        capture_state.store(State::unavailable, std::memory_order_release);
+    } else {
+        capture_state.store(State::idle, std::memory_order_release);
+    }
 
     while (true) {
+        serve_diagnostics();
         xTaskNotifyWait(0, WAKE_CONTROL | WAKE_WATERMARK, nullptr, portMAX_DELAY);
-        if (state() != State::starting) {
-            continue;
+        serve_diagnostics();
+        if (state() == State::starting) {
+            run_session();
         }
-        run_result = {};
-        const bool full = session_profile == Profile::full;
-        processing::reset(full);
-        portENTER_CRITICAL(&snapshot_lock);
-        current_status.has_load = false;
-        portEXIT_CRITICAL(&snapshot_lock);
-        publish(nullptr);
-        const auto initial_interrupts = interrupts.load(std::memory_order_relaxed);
-        const bool dma = requested_dma.load(std::memory_order_relaxed);
-        uint32_t mismatches = 0;
-        const esp_err_t clock =
-            iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed), mismatches);
-        portENTER_CRITICAL(&snapshot_lock);
-        current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
-        current_status.spi_dma = dma;
-        current_status.clock_check_mismatches = mismatches;
-        portEXIT_CRITICAL(&snapshot_lock);
-        if (clock != ESP_OK) {
-            std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
-                          "SPI clock check error=0x%X mismatches=%u", static_cast<unsigned>(clock),
-                          static_cast<unsigned>(mismatches));
-            ++run_result.spi_errors;
-        } else if (iis3dwb::set_fifo(true) == ESP_OK) {
-            capture_state.store(State::recording, std::memory_order_release);
-            acquire(dma, full);
-            processing::finish_session();
-        } else {
-            ++run_result.spi_errors;
-        }
-        const bool fifo_stopped = iis3dwb::set_fifo(false) == ESP_OK;
-        if (!fifo_stopped) {
-            ++run_result.spi_errors;
-        }
-        run_result.watermark_interrupts =
-            interrupts.load(std::memory_order_relaxed) - initial_interrupts;
-        // A failed bypass leaves the FIFO state uncertain. Expose the result, then require a reset.
-        fifo_usable = fifo_stopped;
-        publish(nullptr);
-        capture_state.store(State::finished, std::memory_order_release);
     }
 }
 
@@ -379,20 +689,104 @@ bool start(Profile profile)
     return true;
 }
 
-bool set_spi(int clock_hz, bool dma)
+bool set_spi(int clock_hz, BurstMode mode)
 {
-    if (clock_hz < 1'000'000 || clock_hz > iis3dwb::max_clock_hz || state() != State::idle) {
+    const State now = state();
+    if (clock_hz < iis3dwb::probe_clock_hz || clock_hz > iis3dwb::max_clock_hz ||
+        (now != State::idle && now != State::unavailable)) {
         return false;
     }
     requested_clock_hz.store(clock_hz, std::memory_order_relaxed);
-    requested_dma.store(dma, std::memory_order_relaxed);
+    requested_mode.store(mode, std::memory_order_relaxed);
     return true;
 }
 
 SpiSettings spi_settings()
 {
     return {requested_clock_hz.load(std::memory_order_relaxed),
-            requested_dma.load(std::memory_order_relaxed)};
+            requested_mode.load(std::memory_order_relaxed)};
+}
+
+const char *burst_mode_name(BurstMode mode)
+{
+    switch (mode) {
+        case BurstMode::dma:
+            return "dma";
+        case BurstMode::poll:
+            return "poll";
+        case BurstMode::nodma:
+            return "nodma";
+    }
+    return "unknown";
+}
+
+const char *dump_point_name(DumpPoint point)
+{
+    static constexpr const char *NAMES[] = {"before_init",
+                                            "after_init",
+                                            "before_fifo_enable",
+                                            "after_fifo_enable",
+                                            "after_error",
+                                            "after_fifo_disable",
+                                            "manual",
+                                            "after_reset"};
+    static_assert(std::size(NAMES) == static_cast<size_t>(DumpPoint::count));
+    const auto index = static_cast<size_t>(point);
+    return index < std::size(NAMES) ? NAMES[index] : "unknown";
+}
+
+const char *error_class_name(ErrorClass kind)
+{
+    switch (kind) {
+        case ErrorClass::none:
+            return "none";
+        case ErrorClass::spi_transport:
+            return "spi_transport";
+        case ErrorClass::register_config:
+            return "register_config";
+        case ErrorClass::sensor_reset_suspected:
+            return "sensor_reset_suspected";
+        case ErrorClass::fifo:
+            return "fifo";
+        case ErrorClass::tag_sequence:
+            return "tag_sequence";
+        case ErrorClass::dma:
+            return "dma";
+    }
+    return "unknown";
+}
+
+esp_err_t request_diagnostics(DiagRequest request)
+{
+    const State now = state();
+    if (!diag_done || now == State::initialising || now == State::starting ||
+        now == State::recording) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    xSemaphoreTake(diag_done, 0);  // drop a late answer to an earlier, timed-out request
+    diag_request.store(request);
+    xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);
+    if (xSemaphoreTake(diag_done, DIAG_TIMEOUT) == pdTRUE) {
+        return diag_result;
+    }
+    // Withdraw the request if the capture task has not taken it, so it cannot run later.
+    DiagRequest pending = request;
+    if (diag_request.compare_exchange_strong(pending, DiagRequest::none)) {
+        return ESP_ERR_TIMEOUT;
+    }
+    return xSemaphoreTake(diag_done, DIAG_TIMEOUT) == pdTRUE ? diag_result : ESP_ERR_TIMEOUT;
+}
+
+DiagnosticsView::DiagnosticsView() : lock_(diag_mutex) {}
+
+const Diagnostics &DiagnosticsView::operator*() const
+{
+    return diag;
+}
+
+const Diagnostics *DiagnosticsView::operator->() const
+{
+    return &diag;
 }
 
 void stop()

@@ -81,7 +81,14 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `spi` | SPI clock and burst mode for the next capture, and for the last capture the actual clock, mode and register check result | `register check 0 mismatches` is healthy |
 | `spi clock <MHz>` | SPI clock for the next capture, 1 to 10 MHz. Default 5 | Only while no capture runs. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04) |
 | `resampler plain\|dsp` | Computes the resampler dot product with ESP-DSP (`dsps_dotprod_f32`, default) or the plain loop | Takes effect at the next capture. For A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) |
-| `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs. Settings are lost at reset |
+| `spi poll\|dma\|nodma` | Reads the FIFO by DMA with interrupt (default), by polling (the payload still moves by DMA), or by polling on a bus without DMA in 63-byte reads | Only while no capture runs. Settings are lost at reset. `nodma` needs 5 MHz or more to keep up |
+| `spi regs` | Reads 22 sensor registers and compares each with its expected and reset value | See [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
+| `spi check` | Register read check (4 registers × 256) at the next capture clock, without a capture: mismatches, values received, first and last bad read | |
+| `sensor diag` | Last session, last error and its class, tag fault, check, write error and every stored register dump | |
+| `sensor dump <point>` | One stored register dump, for example `after_error` | |
+| `sensor burst bad\|good` | Hex dump of the burst with the first bad tag, or of the burst before it | |
+| `sensor reset` | Software reset, configuration with read-back and register check | Only when typed. Turns `unavailable` into `idle` on success |
+| `sensor sentinel on\|off` | Marker in `CTRL10_C` that tells a sensor reset from unintended writes | Applied with a sensor reset |
 | `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
 | `baseline` | Median, MAD, trigger and end threshold and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned |
 | `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |

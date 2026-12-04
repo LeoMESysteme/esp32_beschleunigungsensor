@@ -16,6 +16,9 @@ using Block = std::array<uint8_t, samples_per_block * bytes_per_sample>;
 
 enum class State { initialising, unavailable, idle, starting, recording, finished };
 enum class Profile : uint8_t { full, monitoring };
+// dma: queued DMA bursts. poll: polling bursts, DMA still moves the payload.
+// nodma: SPI bus without a DMA channel, bursts split into 63-byte reads.
+enum class BurstMode : uint8_t { dma, poll, nodma };
 
 struct Result {
     uint64_t samples;
@@ -50,13 +53,13 @@ struct Snapshot {
     float spi_us_per_block;
     // SPI setup of the last session: actual clock, burst mode and the register check result.
     int spi_clock_khz;
-    bool spi_dma;
+    BurstMode spi_mode;
     uint32_t clock_check_mismatches;
 };
 
 struct SpiSettings {
     int clock_hz;
-    bool dma;
+    BurstMode mode;
 };
 
 void run(void *);
@@ -66,7 +69,8 @@ State state();
 int8_t frequency_trim();
 bool start(Profile profile = Profile::full);
 // Sets the SPI clock and burst mode for the next session. Only while idle.
-bool set_spi(int clock_hz, bool dma);
+bool set_spi(int clock_hz, BurstMode mode);
+const char *burst_mode_name(BurstMode mode);
 SpiSettings spi_settings();
 void stop();
 // For the data task. Returns a pointer to the oldest ready block, or nullptr if none is ready.

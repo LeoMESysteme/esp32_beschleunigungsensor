@@ -22,6 +22,14 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) page: sensor FIFO and SPI burst, capture ring, buffer overview, polyphase resampler, window statistics, Welch spectrum and FFT, USB frame order and the role of PSRAM. `scripts/generate_signal_chain_diagrams.py` generates its three diagrams.
 - Stage 3 of the sensor node (not yet verified on hardware): a median/MAD baseline over 24 h of minute medians for RMS, peak and kurtosis per axis, triggers per 1 s window and per 100 ms peak, and events with up to 10 s of pre-trigger raw data at 10 kHz from a 26 s PSRAM ring. New EVENT frame (`0xE6`) and RAW stream 1 for event data. New shell commands `events`, `baseline`, `baseline reset` and `trigger ...`. `scripts/events.py check` replays a recording through a reference model of the baseline and checks every event. The live view counts events and shows the active and the last one.
 - Monitoring profile for the data port: statistics and events only, with 10 kHz raw data and pre-trigger sent only around an event, as the CAN Edge gateway will receive it. The spectra are not computed. The PC picks the profile per session with `MONITOR` or `FULL`, the shell sets the default with `mode monitor` or `mode raw`, and INFO version 2 announces it. `capture_xyz.py record --profile monitoring` records and verifies such sessions, and the live view offers a **Monitoring** / **Full rate** switch with a statistics table, an RMS trend with event marks and a matching simulator.
+- SPI and FIFO diagnostics for the IIS3DWB, see [SPI and FIFO debugging](docs/diagnostics/spi-fifo-debugging.md):
+  - register dumps at boot, around FIFO enable and disable and after an error
+  - a tag fault record with the bad and the previous good burst
+  - error classes
+  - a configuration read back at 1 MHz
+  - shell commands `spi regs`, `spi check`, `spi nodma`, `sensor diag|dump|burst|reset|sentinel`
+  - the capture task stays alive after a failed sensor setup, so the shell can still reach the sensor
+  - board tests rule out DMA and a sensor reset as the cause of the tag faults, and point to an interrupted chip-select line
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
