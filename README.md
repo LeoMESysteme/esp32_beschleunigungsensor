@@ -33,6 +33,7 @@ flowchart LR
 | Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
 | Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
 | Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
+| Step through the firmware on a drawing of the bench, line by line | [Firmware tour](docs/firmware-tour.md) |
 | Understand how data flows from the sensor to the PC: ring buffer, resampling, Welch spectrum, PSRAM | [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) |
 | Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
 | Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
@@ -47,6 +48,8 @@ Follow one block of 64 XYZ samples from the sensor to the PC.
 4. `RawStream::next_frame()` picks the next packet for USB. For raw data, it reads the oldest ready block with `capture::front()`, copies it into an outgoing packet, and marks the slot reusable with `capture::pop()`. [data_stream.cpp](main/data_stream.cpp)
 
 The diagram shows which task runs on which core and how the buffers connect them. [Data path overview](docs/firmware/datenpfad-und-verarbeitung.md#1-overview)
+
+To see the same path on the hardware, open the [firmware tour](docs/firmware-tour.md). It steps through boot, sensor setup, one block and the USB frame, and pins each source line to the wire it drives.
 
 ## Quick start in short
 

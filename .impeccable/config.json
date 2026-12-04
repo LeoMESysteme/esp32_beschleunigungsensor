@@ -11,6 +11,21 @@
         ],
         "createdAt": "2026-12-02T14:45:40.317Z",
         "reason": "Claude decided: .left column's border-right is the drawing-sheet field rule; 3D canvas and title-block cells fill the field edge to edge by design, and their text carries its own 10-12px padding"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cascadia mono",
+        "createdAt": "2026-12-04T10:42:47.282Z",
+        "reason": "tools/xyz-live.html already declares --mono with Cascadia Mono; the tour uses it only for embedded C++ source"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tools/firmware-tour.template.html"
+        ],
+        "createdAt": "2026-12-04T10:47:33.708Z",
+        "reason": "section.drawing is a full-bleed SVG drawing field; the drawing meets the field rule by design, its text sits inside the drawing"
       }
     ]
   }
