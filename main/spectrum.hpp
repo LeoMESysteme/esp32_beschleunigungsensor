@@ -7,7 +7,7 @@
 // (spectrum.cpp). Everything here runs in the capture task.
 namespace processing::welch {
 
-void reset();
+void reset(bool enabled);
 // One 10 kHz output sample in m/s^2. `outputs` counts the samples including this one.
 void push(const std::array<float, 3> &value, uint64_t outputs);
 // Called once per input block. Spreads the FFT work over several blocks.

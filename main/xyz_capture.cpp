@@ -31,6 +31,7 @@ std::atomic<uint32_t> read_block{0};
 std::atomic<uint32_t> interrupts{0};
 std::atomic<State> capture_state{State::initialising};
 std::atomic<bool> stop_requested{false};
+Profile session_profile = Profile::full;
 TaskHandle_t sensor_task;
 int8_t trim;
 Result run_result;
@@ -132,13 +133,13 @@ void publish(const Block *block)
     portEXIT_CRITICAL(&snapshot_lock);
 }
 
-// Takes one burst into the ring, the processing pipeline and the status snapshot.
+// Processes one burst and publishes status. Full capture also queues a native block.
 // Returns false on a tag error.
-bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot)
+bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot, bool retain_raw,
+           Block &scratch)
 {
-    const uint32_t write = write_block.load(std::memory_order_relaxed);
-    const uint32_t used = write - read_block.load(std::memory_order_acquire);
-    Block &block = ring[write % ring_blocks];
+    const uint32_t write = retain_raw ? write_block.load(std::memory_order_relaxed) : 0;
+    Block &block = retain_raw ? ring[write % ring_blocks] : scratch;
     if (!validate_and_unpack_fifo_block(burst, block, next_slot)) {
         ++run_result.tag_errors;
         return false;
@@ -148,18 +149,24 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot)
     }
     run_result.last_block_us = read_us;
     run_result.samples += samples_per_block;
-    run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
-    ring_us[write % ring_blocks] = read_us;
+    if (retain_raw) {
+        const uint32_t used = write - read_block.load(std::memory_order_acquire);
+        run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
+        ring_us[write % ring_blocks] = read_us;
+    }
     processing::feed(block);
     publish(&block);
     // Advancing the write index tells the data task it can read this slot. Do it last
     // so the data task sees the complete block and its timestamp.
-    write_block.store(write + 1, std::memory_order_release);
+    if (retain_raw) {
+        write_block.store(write + 1, std::memory_order_release);
+    }
     return true;
 }
 
-void acquire(bool dma)
+void acquire(bool dma, bool retain_raw)
 {
+    Block scratch;
     int next_slot = -1;
     int64_t last_progress_us = esp_timer_get_time();
     load = {last_progress_us, 0, 0, 0};
@@ -172,7 +179,7 @@ void acquire(bool dma)
     bool tag_ok = true;
     auto store_pending = [&] {
         if (pending >= 0 && tag_ok) {
-            tag_ok = store(iis3dwb::buffer(pending), pending_us, next_slot);
+            tag_ok = store(iis3dwb::buffer(pending), pending_us, next_slot, retain_raw, scratch);
         }
         pending = -1;
         return tag_ok;
@@ -216,11 +223,14 @@ void acquire(bool dma)
             continue;
         }
 
-        const uint32_t used = write_block.load(std::memory_order_relaxed) -
-                              read_block.load(std::memory_order_acquire) + (pending >= 0 ? 1 : 0);
-        if (used >= ring_blocks) {
-            ++run_result.dropped_blocks;
-            break;
+        if (retain_raw) {
+            const uint32_t used = write_block.load(std::memory_order_relaxed) -
+                                  read_block.load(std::memory_order_acquire) +
+                                  (pending >= 0 ? 1 : 0);
+            if (used >= ring_blocks) {
+                ++run_result.dropped_blocks;
+                break;
+            }
         }
         const iis3dwb::Burst *burst = nullptr;
         esp_err_t error = ESP_OK;
@@ -292,7 +302,8 @@ void run(void *)
             continue;
         }
         run_result = {};
-        processing::reset();
+        const bool full = session_profile == Profile::full;
+        processing::reset(full);
         portENTER_CRITICAL(&snapshot_lock);
         current_status.has_load = false;
         portEXIT_CRITICAL(&snapshot_lock);
@@ -314,7 +325,7 @@ void run(void *)
             ++run_result.spi_errors;
         } else if (iis3dwb::set_fifo(true) == ESP_OK) {
             capture_state.store(State::recording, std::memory_order_release);
-            acquire(dma);
+            acquire(dma, full);
             processing::finish_session();
         } else {
             ++run_result.spi_errors;
@@ -356,12 +367,13 @@ int8_t frequency_trim()
     return trim;
 }
 
-bool start()
+bool start(Profile profile)
 {
     if (state() != State::idle) {
         return false;
     }
     stop_requested.store(false, std::memory_order_relaxed);
+    session_profile = profile;
     capture_state.store(State::starting, std::memory_order_release);
     xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);
     return true;

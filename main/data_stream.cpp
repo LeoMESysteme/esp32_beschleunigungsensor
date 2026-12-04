@@ -5,6 +5,7 @@
 #include <atomic>
 #include <string_view>
 
+#include "esp_timer.h"
 #include "frame_builder.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -17,8 +18,16 @@
 namespace data_stream {
 namespace {
 
-enum class Mode { raw, gsvmulti };
+enum class Mode { raw, monitor, gsvmulti };
 std::atomic<Mode> mode{Mode::raw};
+constexpr int64_t PROFILE_GRACE_US = 350'000;
+
+capture::Profile default_profile()
+{
+    return mode.load(std::memory_order_relaxed) == Mode::monitor ? capture::Profile::monitoring
+                                                                 : capture::Profile::full;
+}
+
 // One shell task submits one command at a time. Only the data task changes capture and mode.
 std::atomic<Command> requested{Command::none};
 std::atomic<const char *> reply{nullptr};
@@ -99,9 +108,11 @@ public:
 private:
     bool service_connection()
     {
-        if (!port_.connected()) {
+        const bool connected = port_.connected();
+        if (!connected) {
             line_length_ = 0;
             auto_started_ = false;
+            connected_us_ = -1;
             if (session_ && !disconnected_) {
                 capture::stop();
                 disconnected_ = true;
@@ -116,17 +127,20 @@ private:
             }
             return false;
         }
-        return port_.connected();
+        if (connected && connected_us_ < 0) {
+            connected_us_ = esp_timer_get_time();
+        }
+        return connected;
     }
 
     void start_on_connect()
     {
-        // Start once per connection, so opening the port is enough. STOP ends the session
-        // and START begins another one on the same connection.
-        if (!auto_started_ && !session_ && !output_.pending()) {
+        // Give the host time to select a profile before starting the default once per connection.
+        if (!auto_started_ && !session_ && !output_.pending() &&
+            esp_timer_get_time() - connected_us_ >= PROFILE_GRACE_US) {
             const capture::State state = capture::state();
             if (state == capture::State::idle) {
-                begin();
+                begin(default_profile());
             } else if (state == capture::State::unavailable) {
                 output_.next().error("sensor unavailable");
                 auto_started_ = true;
@@ -145,7 +159,7 @@ private:
         }
         const processing::Config config = processing::active_config();
         if (!info_sent_ || config.number != info_config_) {
-            output_.next().info(config);
+            output_.next().info(config, profile_);
             info_sent_ = true;
             info_config_ = config.number;
         } else if (const processing::WindowStats *window = processing::front()) {
@@ -154,7 +168,9 @@ private:
         } else if (const monitor::Event *event = monitor::event_front()) {
             output_.next().event(*event);
             monitor::event_pop();
-        } else if (const processing::Spectrum *spectrum = processing::spectrum_front()) {
+        } else if (const processing::Spectrum *spectrum = profile_ == capture::Profile::full
+                                                              ? processing::spectrum_front()
+                                                              : nullptr) {
             const size_t left = processing::spectrum_bins - spectrum_bin_;
             const auto bins = static_cast<uint16_t>(std::min(left, frames::spectrum_chunk_bins));
             output_.next().spectrum(*spectrum, spectrum_axis_, spectrum_bin_, bins);
@@ -166,7 +182,8 @@ private:
                     processing::spectrum_pop();
                 }
             }
-        } else if (const capture::Block *block = capture::front()) {
+        } else if (const capture::Block *block =
+                       profile_ == capture::Profile::full ? capture::front() : nullptr) {
             output_.next().raw(*block, next_index_, capture::front_us());
             next_index_ += capture::samples_per_block;
             // The outgoing frame has its own copy, so the slot can be reused before USB sends it.
@@ -178,7 +195,7 @@ private:
         }
     }
 
-    bool begin()
+    bool begin(capture::Profile profile)
     {
         auto_started_ = true;
         // Windows left from an earlier session, for example a GSVmulti stream, are stale.
@@ -189,9 +206,10 @@ private:
         monitor::consumer_reset();
         spectrum_axis_ = 0;
         spectrum_bin_ = 0;
-        if (!capture::start()) {
+        if (!capture::start(profile)) {
             return false;
         }
+        profile_ = profile;
         session_ = true;
         info_sent_ = false;
         output_.begin_session(processing::active_config().number);
@@ -210,8 +228,12 @@ private:
     {
         if (text == "STOP" && session_) {
             capture::stop();
-        } else if (text == "START" && !session_ && !output_.pending()) {
-            if (!begin()) {
+        } else if (!session_ && !output_.pending() &&
+                   (text == "START" || text == "FULL" || text == "MONITOR")) {
+            const auto profile = text == "FULL"      ? capture::Profile::full
+                                 : text == "MONITOR" ? capture::Profile::monitoring
+                                                     : default_profile();
+            if (!begin(profile)) {
                 output_.next().error(capture::state() == capture::State::unavailable
                                          ? "sensor unavailable"
                                          : "sensor not ready");
@@ -247,6 +269,7 @@ private:
     std::array<char, 8> line_{};
     size_t line_length_ = 0;
     uint64_t next_index_ = 0;
+    capture::Profile profile_ = capture::Profile::full;
     bool session_ = false;
     bool disconnected_ = false;
     bool info_sent_ = false;
@@ -255,6 +278,7 @@ private:
     uint16_t spectrum_bin_ = 0;
     monitor::RawChunk event_chunk_{};
     bool auto_started_ = false;
+    int64_t connected_us_ = -1;
 };
 
 const char *apply_command(Command command, const RawStream &raw, transport::Port &port)
@@ -267,7 +291,9 @@ const char *apply_command(Command command, const RawStream &raw, transport::Port
         return command == Command::stream_on ? gsvmulti::start(port) : gsvmulti::stop();
     }
 
-    const Mode next = command == Command::raw ? Mode::raw : Mode::gsvmulti;
+    const Mode next = command == Command::raw       ? Mode::raw
+                      : command == Command::monitor ? Mode::monitor
+                                                    : Mode::gsvmulti;
     if (next != current) {
         if (raw.active() || gsvmulti::active()) {
             return "busy capture active";
@@ -279,14 +305,17 @@ const char *apply_command(Command command, const RawStream &raw, transport::Port
         port.clear_output();
         mode.store(next, std::memory_order_relaxed);
     }
-    return next == Mode::raw ? "ok mode raw" : "ok mode gsvmulti";
+    return next == Mode::raw       ? "ok mode raw"
+           : next == Mode::monitor ? "ok mode monitor"
+                                   : "ok mode gsvmulti";
 }
 
 }  // namespace
 
 const char *mode_name()
 {
-    return mode.load(std::memory_order_relaxed) == Mode::raw ? "raw" : "gsvmulti";
+    const auto current = mode.load(std::memory_order_relaxed);
+    return current == Mode::raw ? "raw" : current == Mode::monitor ? "monitor" : "gsvmulti";
 }
 
 const char *control(Command command)
@@ -306,9 +335,9 @@ void run(void *arg)
     // Static: the frame buffer would not fit on the task stack.
     static RawStream stream(port);
     while (true) {
-        const bool progress = mode.load(std::memory_order_relaxed) == Mode::raw
-                                  ? stream.service()
-                                  : gsvmulti::service(port);
+        const bool progress = mode.load(std::memory_order_relaxed) == Mode::gsvmulti
+                                  ? gsvmulti::service(port)
+                                  : stream.service();
         const Command command = requested.exchange(Command::none, std::memory_order_acquire);
         if (command != Command::none) {
             reply.store(apply_command(command, stream, port), std::memory_order_release);

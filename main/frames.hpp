@@ -7,7 +7,7 @@
 #include <cstring>
 #include <type_traits>
 
-// Data port frame format v1, modelled on the GSV-32 binary protocol:
+// Data port frame format, modelled on the GSV-32 binary protocol:
 // 0xAA, type (u8), payload length (u16), payload, CRC-16/MODBUS over type, length and
 // payload (u16), 0x85. All integers are big-endian. Every payload starts with the common
 // header: configuration number (u32), sequence (u32), sample index (u64), uptime in us (u64).
@@ -16,6 +16,8 @@ namespace frames {
 inline constexpr uint8_t prefix = 0xAA;
 inline constexpr uint8_t suffix = 0x85;
 inline constexpr uint8_t protocol_version = 1;
+inline constexpr uint8_t monitoring_info_version = 2;
+inline constexpr uint8_t monitoring_profile = 1;
 inline constexpr size_t envelope_bytes = 7;
 inline constexpr size_t header_bytes = 24;
 

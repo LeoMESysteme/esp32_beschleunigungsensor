@@ -1,6 +1,12 @@
 import io
+from itertools import count
+from pathlib import Path
 import struct
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from scripts import capture_xyz as cx
 
@@ -20,17 +26,34 @@ class Stream:
         self.sequence += 1
         return data
 
-    def info(self, interval=1):
-        body = cx.INFO_BODY.pack(1, 0x7B, 2, -2, 26667, 10000, 10000, 4096, 2048, interval,
-                                 0.061e-3 * 9.80665)
-        return self.frame(cx.INFO, 0, body)
+    def info(self, interval=1, version=1, extension=b""):
+        body = cx.INFO_BODY.pack(version, 0x7B, 2, -2, 26667, 10000, 10000, 4096, 2048,
+                                 interval, 0.061e-3 * 9.80665)
+        return self.frame(cx.INFO, 0, body + extension)
+
+    def monitor_info(self):
+        return self.info(interval=0, version=2, extension=b"\x01")
 
     def raw(self, index, timestamp):
         return self.frame(cx.RAW, index, cx.RAW_HEAD.pack(0, 3, 64) + DATA, timestamp)
 
-    def status(self, index=128, fifo=0, interrupts=2, diagnostic=b""):
-        body = cx.STATUS_BODY.pack(1, 100, 2500, fifo, 0, 0, 0, 7, interrupts) + diagnostic
+    def stats(self, index=0):
+        body = cx.STATS_HEAD.pack(10000, 1234, 0) + cx.STATS_VALUES.pack(*range(18))
+        return self.frame(cx.STATS, index, body)
+
+    def event(self, kind, event_id, index, first, end=0):
+        body = cx.EVENT_BODY.pack(kind, 1, 2, 1, event_id, 0.9, 0.08, 0.001, 0.5, first, end)
+        return self.frame(cx.EVENT, index, body)
+
+    def event_raw(self, index, count):
+        return self.frame(cx.RAW, index, cx.RAW_HEAD.pack(1, 3, count) + bytes(count * 6))
+
+    def status(self, index=128, fifo=0, interrupts=2, diagnostic=b"", last_us=2500):
+        body = cx.STATUS_BODY.pack(1, 100, last_us, fifo, 0, 0, 0, 7, interrupts) + diagnostic
         return self.frame(cx.STATUS, index, body)
+
+    def monitor_status(self):
+        return self.status(index=53376, interrupts=834, last_us=2_000_000)
 
     def session(self):
         return self.info() + self.raw(0, 100) + self.raw(64, 2500) + self.status()
@@ -47,7 +70,10 @@ class CaptureTest(unittest.TestCase):
 
     def test_fragmented_reads_preserve_samples_and_metadata(self):
         result = cx.verify(FragmentedFile(Stream().session()))
+        self.assertEqual(result["profile"], "full")
         self.assertEqual(result["samples"], 128)
+        self.assertEqual(result["acquired_samples"], 128)
+        self.assertEqual(result["transmitted_samples"], 128)
         self.assertEqual(result["sensor_id"], "0x7B")
         self.assertAlmostEqual(result["estimated_sensor_hz"], 26667 * 0.997)
         self.assertAlmostEqual(result["measured_hz"], 64e6 / 2400)
@@ -150,6 +176,7 @@ class CaptureTest(unittest.TestCase):
         session.feed(recording)
         report = session.report()
         self.assertEqual((report["events"], report["event_raw_samples"]), (1, 100))
+        self.assertEqual((report["samples"], report["transmitted_samples"]), (128, 228))
         self.assertEqual(session.event_raw, [(30, raw)])
         self.assertEqual(bytes(session.raw), DATA * 2)  # stream 1 is not mixed into the samples
         first, last = session.events
@@ -173,6 +200,181 @@ class CaptureTest(unittest.TestCase):
     def test_rejects_bytes_after_the_final_status(self):
         with self.assertRaisesRegex(cx.CaptureError, "after the final STATUS"):
             cx.verify(io.BytesIO(Stream().session() + b"log"))
+
+    def test_quiet_monitoring_uses_status_to_verify_acquisition_without_raw(self):
+        stream = Stream()
+        recording = stream.monitor_info() + stream.stats() + stream.stats(10000)
+        recording += stream.monitor_status()
+        session = cx.Session(keep_samples=True)
+        for byte in recording:
+            session.feed(bytes([byte]))
+        report = session.report(min_seconds=1.99)
+        self.assertEqual(report["profile"], "monitoring")
+        self.assertEqual(report["acquired_samples"], 53376)
+        self.assertEqual(report["transmitted_samples"], 0)
+        self.assertEqual((report["stats_windows"], report["events"], report["spectra"]), (2, 0, 0))
+        self.assertEqual(session.samples, 0)
+        self.assertEqual(bytes(session.raw), b"")
+        self.assertAlmostEqual(report["duration_s"], 1.9999)
+        self.assertAlmostEqual(report["measured_hz"], 53312 / 1.9999)
+        with self.assertRaisesRegex(cx.CaptureError, "duration"):
+            session.report(min_seconds=2.1)
+
+    def test_monitoring_clip_keeps_pretrigger_and_allows_gaps_between_events(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats()
+                     + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                     + stream.event_raw(10000, 150)
+                     + stream.event(cx.EVENT_END, 7, 10200, 10000, 10200)
+                     + stream.event_raw(10150, 50)
+                     + stream.event(cx.EVENT_START, 8, 15100, 15000)
+                     + stream.event(cx.EVENT_END, 8, 15200, 15000, 15200)
+                     + stream.event_raw(15000, 200) + stream.monitor_status())
+        session = cx.Session(keep_samples=True)
+        session.feed(recording)
+        report = session.report()
+        self.assertEqual(report["events"], 2)
+        self.assertEqual(report["event_raw_samples"], 400)
+        self.assertEqual(report["transmitted_samples"], 400)
+        self.assertEqual(report["samples"], 0)
+        self.assertEqual(session.event_raw[0], (10000, bytes(900)))
+        self.assertEqual(session.events[0]["index"], 10100)
+        self.assertEqual(bytes(session.raw), b"")
+
+    def test_monitoring_rejects_missing_or_undeclared_event_raw(self):
+        for first, length, reason in ((10001, 199, "missing"), (10000, 199, "missing"),
+                                      (9999, 201, "outside"), (10000, 201, "outside")):
+            with self.subTest(first=first, length=length):
+                stream = Stream()
+                recording = (stream.monitor_info() + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                             + stream.event_raw(first, length)
+                             + stream.event(cx.EVENT_END, 7, 10200, 10000, 10200)
+                             + stream.monitor_status())
+                with self.assertRaisesRegex(cx.CaptureError, reason):
+                    cx.verify(io.BytesIO(recording))
+        stream = Stream()
+        recording = stream.monitor_info() + stream.event_raw(10000, 20) + stream.monitor_status()
+        with self.assertRaisesRegex(cx.CaptureError, "outside"):
+            cx.verify(io.BytesIO(recording))
+
+    def test_monitoring_rejects_unpaired_or_out_of_bounds_event_ranges(self):
+        for event_id, last in ((8, 10200), (7, 20017)):
+            with self.subTest(event_id=event_id, last=last):
+                stream = Stream()
+                recording = (stream.monitor_info() + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                             + stream.event(cx.EVENT_END, event_id, last, 10000, last)
+                             + stream.monitor_status())
+                with self.assertRaisesRegex(cx.CaptureError, "EVENT"):
+                    cx.verify(io.BytesIO(recording))
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                     + stream.monitor_status())
+        with self.assertRaisesRegex(cx.CaptureError, "EVENT"):
+            cx.verify(io.BytesIO(recording))
+
+    def test_monitoring_requires_consistent_info_and_does_not_allow_full_frames(self):
+        for invalid in (
+            lambda s: s.info(version=2, interval=0),
+            lambda s: s.info(version=2, interval=0, extension=b"\x00"),
+            lambda s: s.info(version=2, interval=1, extension=b"\x01"),
+            lambda s: s.info(version=1, interval=0, extension=b"\x01"),
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(cx.CaptureError, "INFO"):
+                    cx.verify(io.BytesIO(invalid(Stream())))
+        for invalid in (
+            lambda s: s.raw(0, 100),
+            lambda s: s.frame(cx.SPECTRUM, 0, cx.SPECTRUM_HEAD.pack(0, 0, 0, 1, 1, 1, 1, 1, 0)
+                              + bytes(4)),
+        ):
+            with self.subTest(invalid=invalid):
+                stream = Stream()
+                with self.assertRaisesRegex(cx.CaptureError, "monitoring"):
+                    cx.verify(io.BytesIO(stream.monitor_info() + invalid(stream)))
+
+    def test_profile_cannot_change_within_a_session(self):
+        for profile in ("full", "monitoring"):
+            with self.subTest(profile=profile):
+                stream = Stream()
+                recording = stream.info() if profile == "full" else stream.monitor_info()
+                stream.config = 2
+                recording += stream.monitor_info() if profile == "full" else stream.info()
+                with self.assertRaisesRegex(cx.CaptureError, "profile changed"):
+                    cx.verify(io.BytesIO(recording))
+
+
+class FixtureSerial:
+    """Delivers one fixture prefix, then the trailer in response to STOP."""
+
+    def __init__(self, prefix, trailer):
+        self.prefix = prefix
+        self.trailer = trailer
+        self.commands = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+    def write(self, data):
+        self.commands.append(data)
+        return len(data)
+
+    def read(self, size):
+        if self.prefix:
+            prefix, self.prefix = self.prefix, b""
+            return prefix
+        if self.commands[-1] == b"STOP\n":
+            trailer, self.trailer = self.trailer, b""
+            return trailer
+        return b""
+
+
+class RecordTest(unittest.TestCase):
+    def run_recorder(self, fixture, output, **kwargs):
+        fake_serial = SimpleNamespace(Serial=lambda *a, **k: fixture, SerialException=OSError)
+        with patch.dict(sys.modules, serial=fake_serial):
+            with patch.object(cx.time, "monotonic", side_effect=count()):
+                return cx.record("fixture", output, 0.001, **kwargs)
+
+    def test_recorder_requests_full_by_default_and_accepts_a_legacy_session(self):
+        stream = Stream()
+        prefix = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500)
+        trailer = stream.status()
+        fixture = FixtureSerial(prefix, trailer)
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "legacy.xyz"
+            result = self.run_recorder(fixture, output)
+            self.assertEqual(output.read_bytes(), prefix + trailer)
+        self.assertEqual(fixture.commands, [b"FULL\nSTART\n", b"STOP\n"])
+        self.assertEqual(result["profile"], "full")
+
+    def test_recorder_stops_quiet_monitoring_and_saves_verified_file(self):
+        stream = Stream()
+        prefix = stream.monitor_info() + stream.stats()
+        trailer = stream.monitor_status()
+        fixture = FixtureSerial(prefix, trailer)
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "quiet.xyz"
+            result = self.run_recorder(fixture, output, profile="monitoring")
+            self.assertEqual(output.read_bytes(), prefix + trailer)
+        self.assertEqual(fixture.commands, [b"MONITOR\n", b"STOP\n"])
+        self.assertEqual(result["profile"], "monitoring")
+        self.assertEqual(result["transmitted_samples"], 0)
+
+    def test_recorder_stops_wrong_profile_and_keeps_partial(self):
+        stream = Stream()
+        prefix = stream.info() + stream.raw(0, 100)
+        fixture = FixtureSerial(prefix, b"")
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "wrong.xyz"
+            partial = output.with_name("wrong.xyz.partial")
+            with self.assertRaisesRegex(cx.CaptureError, "monitoring.*full"):
+                self.run_recorder(fixture, output, profile="monitoring")
+            self.assertFalse(output.exists())
+            self.assertEqual(partial.read_bytes(), prefix)
+        self.assertEqual(fixture.commands, [b"MONITOR\n", b"STOP\n"])
 
 
 if __name__ == "__main__":

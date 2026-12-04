@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "impact_rhythm.hpp"
 #include "processing.hpp"
 
 // Long-term monitoring: a median baseline per feature, triggers on outliers and events with
@@ -38,6 +39,7 @@ struct Settings {
     uint32_t pre_s;
     uint32_t post_s;
     uint32_t max_s;
+    float rhythm_threshold;  // 0 selects the ordinary trigger
 };
 
 Settings default_settings();
@@ -60,6 +62,7 @@ struct Status {
     uint32_t active_id;       // 0 when no event is active
     uint32_t dropped_frames;  // event frames lost because the queue was full
     std::array<Channel, channels> channel;
+    RhythmStatus rhythm;
 };
 
 inline constexpr uint8_t event_start = 1;
@@ -67,6 +70,11 @@ inline constexpr uint8_t event_end = 2;
 inline constexpr uint8_t flag_fast_path = 1;    // triggered by a 100 ms peak
 inline constexpr uint8_t flag_max_length = 2;   // ended because it reached max_s
 inline constexpr uint8_t flag_session_end = 4;  // ended because the capture stopped
+inline constexpr uint8_t flag_rhythm_extra = 8;
+inline constexpr uint8_t flag_rhythm_missing = 16;
+inline constexpr uint8_t flag_rhythm_strength = 32;
+inline constexpr uint8_t flag_rhythm_mask =
+    flag_rhythm_extra | flag_rhythm_missing | flag_rhythm_strength;
 
 struct Event {
     uint8_t kind;
@@ -95,6 +103,7 @@ struct RawChunk {
 Settings settings();
 bool set_settings(const Settings &value);  // applied at the next window boundary
 void request_baseline_reset();             // applied at the next window boundary
+void request_rhythm_accept();              // freeze the approved training data at the next window
 Status status();
 
 // Data port task.

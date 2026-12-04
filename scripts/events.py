@@ -35,6 +35,7 @@ OFF_FLOOR_RATIO = F32(0.8)
 WINDOW = window_stats.WINDOW_SAMPLES
 RATE = window_stats.OUTPUT_RATE_HZ
 FLAG_FAST, FLAG_MAX, FLAG_SESSION = 1, 2, 4
+RHYTHM_FLAGS = 8 | 16 | 32
 # Thresholds may differ in the last bits: the ESP32-S3 can fuse multiply and add.
 THRESHOLD_RTOL = 1e-6
 # Chunk peaks from the float64 reference resampler differ slightly from the float32 device.
@@ -283,6 +284,9 @@ def replay(windows, resampled, events, settings):
 
 def check(path, settings):
     counts, session = window_stats.read_recording(path)
+    if any(event["flags"] & RHYTHM_FLAGS for event in session.events):
+        raise CheckError("Rhythm events require the firmware rhythm replay; "
+                         "capture_xyz.py verify can check this recording's frame and sample integrity")
     taps = window_stats.header_taps()
     resampled = [window_stats.resample(counts[:, axis], taps) for axis in range(3)]
     windows = sorted((index, window_stats.decode_stats(body)) for index, body in session.stats)

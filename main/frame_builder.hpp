@@ -19,7 +19,7 @@ inline constexpr size_t max_frame_bytes =
     envelope_bytes + header_bytes + 22 + 4 * spectrum_chunk_bins;
 static_assert(max_frame_bytes - envelope_bytes < 4096);
 
-// Builds one frame of format v1 at a time from capture and processing results. It numbers the
+// Builds one frame at a time from capture and processing results. It numbers the
 // frames of a session and does no I/O: the caller sends data() and size() on any transport.
 class Builder {
 public:
@@ -30,7 +30,7 @@ public:
 
     void begin_session(uint32_t config_number);
 
-    void info(const processing::Config &config);
+    void info(const processing::Config &config, capture::Profile profile);
     void raw(const capture::Block &block, uint64_t index, uint64_t read_us);
     void event_raw(const monitor::RawChunk &chunk);
     void event(const monitor::Event &event);

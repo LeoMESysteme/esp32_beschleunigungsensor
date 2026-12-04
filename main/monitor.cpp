@@ -18,6 +18,7 @@ constexpr uint64_t RAW_RING = 1U << 18;
 constexpr uint64_t RAW_MARGIN = 256;
 constexpr size_t EVENT_QUEUE = 16;
 constexpr size_t RANGES = 4;
+static_assert(impact_sample_rate == processing::output_rate_hz);
 
 struct Range {
     uint32_t id;  // 0 = unused
@@ -31,6 +32,7 @@ portMUX_TYPE settings_lock = portMUX_INITIALIZER_UNLOCKED;
 Settings requested = default_settings();
 bool settings_pending = true;
 std::atomic<bool> reset_requested{false};
+std::atomic<bool> rhythm_accept_requested{false};
 
 // ---- Capture task state -----------------------------------------------------------------
 Settings active;
@@ -50,6 +52,7 @@ uint32_t event_count;
 uint32_t event_id;
 uint8_t event_channel;
 uint8_t event_flags;
+uint8_t event_rhythm_reasons;
 float event_largest;
 uint64_t event_trigger;
 uint32_t quiet_windows;
@@ -60,6 +63,9 @@ bool mean_valid;
 std::array<float, axes> chunk_min;
 std::array<float, axes> chunk_max;
 uint32_t chunk_fill;
+ImpactDetector impact_detector;
+ImpactRhythm rhythm;
+bool extra_capture_started;
 
 EXT_RAM_BSS_ATTR std::array<int16_t, axes * RAW_RING> raw_ring;
 
@@ -117,6 +123,7 @@ void publish_status()
     copy.active_id = phase == Phase::event ? event_id : 0;
     copy.dropped_frames = dropped_frames;
     copy.channel = baseline;
+    copy.rhythm = rhythm.status();
     portENTER_CRITICAL(&status_lock);
     shared_status = copy;
     portEXIT_CRITICAL(&status_lock);
@@ -202,6 +209,7 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
     ++event_count;
     event_channel = static_cast<uint8_t>(channel);
     event_flags = flags;
+    event_rhythm_reasons = flags & flag_rhythm_mask;
     event_largest = value;
     event_trigger = index;
     quiet_windows = 0;
@@ -217,7 +225,7 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
     ranges[event_id % RANGES] = {event_id, first, 0, true};
     portEXIT_CRITICAL(&raw_lock);
 
-    const auto &entry = baseline[channel];
+    const Channel entry = (flags & flag_rhythm_mask) ? Channel{} : baseline[channel];
     emit({event_start, flags, static_cast<uint8_t>(channel / features),
           static_cast<uint8_t>(channel % features), event_id, value, entry.median, entry.mad,
           entry.on, index, now_us, first, 0});
@@ -235,7 +243,8 @@ void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
     last_raw_end = index;
     portEXIT_CRITICAL(&raw_lock);
 
-    const auto &entry = baseline[event_channel];
+    const Channel entry = (event_flags & flag_rhythm_mask) ? Channel{} : baseline[event_channel];
+    flags |= event_rhythm_reasons;
     emit({event_end, static_cast<uint8_t>(event_flags | flags),
           static_cast<uint8_t>(event_channel / features),
           static_cast<uint8_t>(event_channel % features), event_id, event_largest, entry.median,
@@ -243,13 +252,18 @@ void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
 }
 
 // Strongest channel above its trigger threshold, by distance in sigma.
+bool window_channel(size_t channel)
+{
+    return active.rhythm_threshold == 0 || channel % features == 0;
+}
+
 bool strongest(const std::array<float, channels> &values, size_t &best)
 {
     float best_score = 0.0f;
     bool found = false;
     for (size_t channel = 0; channel < channels; ++channel) {
         const auto &entry = baseline[channel];
-        if (!(values[channel] > entry.on)) {
+        if (!window_channel(channel) || !(values[channel] > entry.on)) {
             continue;
         }
         const float sigma = std::max(sigma_per_mad * entry.mad, 1e-9f);
@@ -295,11 +309,55 @@ void finish_chunk(uint64_t chunk_first, uint64_t now_us)
     }
 }
 
+void clear_rhythm()
+{
+    impact_detector = {};
+    rhythm = {};
+    extra_capture_started = false;
+    chunk_fill = 0;
+    loud_chunk = false;
+}
+
+void rhythm_alarm(uint8_t flags, const Impact &impact, uint64_t now_us)
+{
+    if (phase != Phase::event) {
+        start_event(channel_of(impact.axis, 1), impact.strength, impact.sample, now_us, flags);
+    }
+    // Keep an overlapping reason on the end frame of the already open raw clip.
+    event_rhythm_reasons |= flags;
+    if (event_flags == flags) {
+        loud_chunk = true;
+        event_largest = std::max(event_largest, impact.strength);
+    }
+}
+
+void process_impact(const Impact &impact)
+{
+    const uint32_t incidents = rhythm.status().extra_incidents;
+    const uint32_t missing = rhythm.status().missing;
+    const ImpactKind kind = rhythm.observe(impact);
+    if (kind == ImpactKind::extra) {
+        if (rhythm.status().extra_incidents != incidents) {
+            extra_capture_started = false;
+        }
+        if (!extra_capture_started || (phase == Phase::event && event_flags == flag_rhythm_extra)) {
+            rhythm_alarm(flag_rhythm_extra, impact, static_cast<uint64_t>(esp_timer_get_time()));
+            extra_capture_started = true;
+        }
+    } else if (kind == ImpactKind::strength_alarm) {
+        rhythm_alarm(flag_rhythm_strength, impact, static_cast<uint64_t>(esp_timer_get_time()));
+    }
+    if (rhythm.status().missing != missing) {
+        rhythm_alarm(flag_rhythm_missing, {rhythm.status().last_missing, 0.0f, 0},
+                     static_cast<uint64_t>(esp_timer_get_time()));
+    }
+}
+
 }  // namespace
 
 Settings default_settings()
 {
-    return {true, 6.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30};
+    return {true, 6.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f};
 }
 
 Settings settings()
@@ -315,7 +373,8 @@ bool set_settings(const Settings &value)
     const bool valid = value.k >= 1.0f && value.k <= 100.0f && value.floor[0] >= 0.0f &&
                        value.floor[1] >= 0.0f && value.floor[2] >= 0.0f &&
                        value.learn_s <= 7 * 86400 && value.pre_s <= 10 && value.post_s >= 1 &&
-                       value.post_s <= 60 && value.max_s >= 1 && value.max_s <= 600;
+                       value.post_s <= 60 && value.max_s >= 1 && value.max_s <= 600 &&
+                       value.rhythm_threshold >= 0.0f && value.rhythm_threshold <= 100.0f;
     if (!valid) {
         return false;
     }
@@ -329,6 +388,11 @@ bool set_settings(const Settings &value)
 void request_baseline_reset()
 {
     reset_requested.store(true, std::memory_order_release);
+}
+
+void request_rhythm_accept()
+{
+    rhythm_accept_requested.store(true, std::memory_order_release);
 }
 
 Status status()
@@ -368,35 +432,44 @@ bool raw_next(RawChunk &chunk)
 {
     Range range{};
     uint64_t written = 0;
-    portENTER_CRITICAL(&raw_lock);
-    written = raw_written;
-    // Oldest event at or after send_id that is still in the table.
-    bool found = false;
-    for (const Range &candidate : ranges) {
-        if (candidate.id >= std::max(send_id, session_first_id) &&
-            (!found || candidate.id < range.id)) {
-            range = candidate;
-            found = true;
+    uint64_t end = 0;
+    // Skip events whose samples are all sent, so a later event's samples still go out before
+    // the final STATUS. Every pass either returns or advances send_id past a table entry.
+    for (size_t pass = 0;; ++pass) {
+        if (pass > RANGES) {
+            return false;
         }
-    }
-    portEXIT_CRITICAL(&raw_lock);
-    if (!found) {
-        return false;
-    }
-    if (range.id != send_id) {
-        send_id = range.id;
-        send_pos = range.first;
-    }
-    const uint64_t end = range.active ? written : std::min(range.end, written);
-    send_pos = std::max(send_pos, range.first);
-    if (written > RAW_RING - RAW_MARGIN) {
-        send_pos = std::max(send_pos, written - (RAW_RING - RAW_MARGIN));
-    }
-    if (send_pos >= end) {
-        if (!range.active && send_pos >= range.end) {
-            ++send_id;  // this event is complete
+        portENTER_CRITICAL(&raw_lock);
+        written = raw_written;
+        // Oldest event at or after send_id that is still in the table.
+        bool found = false;
+        for (const Range &candidate : ranges) {
+            if (candidate.id >= std::max(send_id, session_first_id) &&
+                (!found || candidate.id < range.id)) {
+                range = candidate;
+                found = true;
+            }
         }
-        return false;
+        portEXIT_CRITICAL(&raw_lock);
+        if (!found) {
+            return false;
+        }
+        if (range.id != send_id) {
+            send_id = range.id;
+            send_pos = range.first;
+        }
+        end = range.active ? written : std::min(range.end, written);
+        send_pos = std::max(send_pos, range.first);
+        if (written > RAW_RING - RAW_MARGIN) {
+            send_pos = std::max(send_pos, written - (RAW_RING - RAW_MARGIN));
+        }
+        if (send_pos < end) {
+            break;
+        }
+        if (range.active || send_pos < range.end) {
+            return false;  // waiting for more samples of this event
+        }
+        ++send_id;  // this event is complete
     }
     const auto count = static_cast<uint16_t>(std::min<uint64_t>(end - send_pos, raw_chunk_samples));
     for (uint16_t i = 0; i < count; ++i) {
@@ -432,22 +505,34 @@ void reset_session(uint64_t now_us)
         phase = Phase::armed;
     }
     mean_valid = false;
-    chunk_fill = 0;
-    loud_chunk = false;
+    clear_rhythm();
+    publish_status();
 }
 
 void push(const std::array<float, axes> &value, uint64_t outputs)
 {
     const size_t slot = ((outputs - 1) % RAW_RING) * axes;
+    const bool rhythm_mode = active.rhythm_threshold > 0;
     for (size_t axis = 0; axis < axes; ++axis) {
         const float counts = std::round(value[axis] / processing::m_s2_per_count);
         raw_ring[slot + axis] = static_cast<int16_t>(std::clamp(counts, -32768.0f, 32767.0f));
+        if (rhythm_mode) {
+            continue;
+        }
         if (chunk_fill == 0) {
             chunk_min[axis] = chunk_max[axis] = value[axis];
         } else {
             chunk_min[axis] = std::min(chunk_min[axis], value[axis]);
             chunk_max[axis] = std::max(chunk_max[axis], value[axis]);
         }
+    }
+    if (rhythm_mode) {
+        Impact impact{};
+        if (active.enabled &&
+            impact_detector.push(value, outputs - 1, active.rhythm_threshold, impact)) {
+            process_impact(impact);
+        }
+        return;
     }
     if (++chunk_fill == chunk_samples) {
         chunk_fill = 0;
@@ -457,17 +542,27 @@ void push(const std::array<float, axes> &value, uint64_t outputs)
 
 void end_block(uint64_t outputs, uint64_t now_us)
 {
-    (void)now_us;
     portENTER_CRITICAL(&raw_lock);
     raw_written = outputs;
     portEXIT_CRITICAL(&raw_lock);
+    if (active.enabled && rhythm.status().accepted && outputs > ImpactDetector::max_delay) {
+        const uint32_t missing = rhythm.status().missing;
+        // A pending impact may still be reported with an earlier sample index.
+        rhythm.advance(outputs - 1 - ImpactDetector::max_delay);
+        if (rhythm.status().missing != missing) {
+            rhythm_alarm(flag_rhythm_missing, {rhythm.status().last_missing, 0.0f, 0}, now_us);
+        }
+    }
 }
 
 void window(const processing::WindowStats &stats, uint64_t outputs)
 {
     bool changed = false;
+    bool restart_rhythm = false;
     portENTER_CRITICAL(&settings_lock);
     if (settings_pending) {
+        restart_rhythm = active.rhythm_threshold != requested.rhythm_threshold ||
+                         (active.rhythm_threshold > 0 && active.enabled != requested.enabled);
         active = requested;
         settings_pending = false;
         changed = true;
@@ -475,7 +570,18 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     portEXIT_CRITICAL(&settings_lock);
     if (reset_requested.exchange(false, std::memory_order_acq_rel)) {
         clear_baseline();
+        restart_rhythm |= active.rhythm_threshold > 0;
         changed = true;
+    }
+    if (restart_rhythm) {
+        if (phase == Phase::event) {
+            end_event(outputs, stats.done_us, 0);
+        }
+        clear_rhythm();
+    }
+    if (rhythm_accept_requested.exchange(false, std::memory_order_acq_rel) && active.enabled &&
+        active.rhythm_threshold > 0) {
+        rhythm.accept(outputs - 1);
     }
     if (changed) {
         update_thresholds();
@@ -496,10 +602,13 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
 
     if (phase == Phase::event) {
         bool quiet = !loud_chunk;
-        for (size_t channel = 0; channel < channels; ++channel) {
-            quiet = quiet && values[channel] <= baseline[channel].off;
+        if (!(event_flags & flag_rhythm_mask)) {
+            for (size_t channel = 0; channel < channels; ++channel) {
+                quiet =
+                    quiet && (!window_channel(channel) || values[channel] <= baseline[channel].off);
+            }
+            event_largest = std::max(event_largest, values[event_channel]);
         }
-        event_largest = std::max(event_largest, values[event_channel]);
         quiet_windows = quiet ? quiet_windows + 1 : 0;
         const uint64_t length = outputs - event_trigger;
         if (quiet_windows >= active.post_s) {
