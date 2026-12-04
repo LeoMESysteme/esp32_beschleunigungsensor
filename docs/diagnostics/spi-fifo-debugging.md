@@ -262,6 +262,9 @@ The ESP was restarted by the flasher. The sensor stayed powered.
 | 2 | `dma`, 5 MHz, sentinel on | 994.7 ms, 26432 good samples | All 133 bytes from entry 45 (offset 315) are `0xFF`. FIFO level 93 | 00h-12h all `0x00`. **`CTRL10_C` still `0x20`** |
 | 3 | `nodma`, 1 MHz | 41.3 ms | Sequence break at entry 12 | All registers correct. FIFO level 505 before the burst: too slow, see step 13 in section 5. Not the fault under study |
 | 4 | `nodma`, 5 MHz, sentinel on | 178.4 ms, 4672 good samples | `0xFF` from byte 104 to the end of that 63-byte read (entries 15-17). The next read delivers entry 14 again (`14 FE 04 D8 FA …`) | All registers correct, sentinel `0x20` |
+| 5 | `dma`, 5 MHz, sentinel on, **CS wire replaced** | 877.1 ms, 23296 good samples | Entry 43 turns to `0x00` at byte 303, inside the entry. All 140 bytes from entry 44 are `0x00`. FIFO level 93 | 00h-12h all `0x00`, sentinel `0x20`. The same pattern as runs 1 and 2 |
+
+Run 5 followed a replacement of the CS jumper wire while the board stayed powered. The user had found nothing wrong with the old wire.
 
 After each fault, `spi check` and every later read were clean. `WHO_AM_I` never failed.
 
@@ -280,4 +283,13 @@ The faults match a chip-select line that is briefly inactive at the sensor in th
 - If CS stays high until the end of the frame, the read returns `0xFF` and the register contents stay intact (run 4).
 - If CS returns low inside the frame, the sensor parses the following zero bits as a write to 00h and clears 00h-12h (runs 1 and 2). This also explains the original report: the tags `0x00` and `0xFF`, then exactly 768 mismatches at every later start, until an ESP reboot wrote the configuration again.
 
-This conclusion rests on register and data patterns, not on a bus measurement. The next step is a logic analyser on CS, SCK, MOSI and MISO, probed at the sensor pins, triggered on a CS rising edge while a burst is running (section 7, test 2). Check the CS wire and its contacts on the STEVAL-MKIGIBV2 adapter first. An ESP-side cause is unlikely, because the fault is the same with DMA and without, and at 5 MHz in both modes, but a CS glitch at the ESP pin is only excluded by probing both ends of the wire.
+This conclusion rests on register and data patterns, not on a bus measurement.
+
+Run 5 shows that the CS jumper wire itself is not the cause. The sensor still sees CS rise above its input threshold during a burst. Remaining paths, none of them measured:
+
+- **Contacts.** The CS contacts on the STEVAL-MKIGIBV2 adapter and at the sensor board connector.
+- **Ground.** An intermittent or high-resistance ground between the XIAO and the sensor. The sensor then sees CS relative to a shifted or floating ground. If its ground opens, it can also be powered through the protection diodes of its I/O pins. Either way, CS appears high, and the sensor does not reset. This fits the missing reset, and the sensitivity to tapping.
+- **VDDIO.** The input thresholds scale with VDDIO. A sagging VDDIO moves the CS threshold.
+- **Crosstalk.** SCK switching at 5 MHz next to CS.
+
+The next step is a logic analyser or a scope on CS, SCK, MISO and GND, probed at the sensor pins and referenced to the XIAO ground, triggered on a CS rising edge while a burst is running (section 7, test 2). Measure the voltage between the sensor GND and the XIAO GND during a capture at the same time. An ESP-side cause is unlikely, because the fault is the same with DMA and without, and at 5 MHz in both modes, but a CS glitch at the ESP pin is only excluded by probing both ends of the wire.
