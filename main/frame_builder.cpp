@@ -8,6 +8,7 @@ namespace frames {
 namespace {
 
 constexpr uint8_t RAW_STREAM_SENSOR = 0;
+constexpr uint8_t RAW_STREAM_EVENT = 1;  // 10 kHz counts around an event
 constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
 constexpr uint8_t STATUS_FINAL = 1;
 
@@ -52,6 +53,35 @@ void Builder::raw(const capture::Block &block, uint64_t index, uint64_t read_us)
     for (size_t byte = 0; byte < block.size(); byte += 2) {
         writer_.put(static_cast<uint16_t>(block[byte] | (block[byte + 1] << 8)));
     }
+    finish();
+}
+
+void Builder::event_raw(const monitor::RawChunk &chunk)
+{
+    begin(Type::raw, chunk.first_index, now());
+    writer_.put(RAW_STREAM_EVENT);
+    writer_.put(static_cast<uint8_t>(monitor::axes));
+    writer_.put(chunk.count);
+    for (size_t i = 0; i < size_t{chunk.count} * monitor::axes; ++i) {
+        writer_.put(chunk.xyz[i]);
+    }
+    finish();
+}
+
+void Builder::event(const monitor::Event &event)
+{
+    begin(Type::event, event.index, event.timestamp_us);
+    writer_.put(event.kind);
+    writer_.put(event.flags);
+    writer_.put(event.axis);
+    writer_.put(event.feature);
+    writer_.put(event.id);
+    writer_.put(event.value);
+    writer_.put(event.median);
+    writer_.put(event.mad);
+    writer_.put(event.threshold);
+    writer_.put(event.raw_first);
+    writer_.put(event.raw_end);
     finish();
 }
 

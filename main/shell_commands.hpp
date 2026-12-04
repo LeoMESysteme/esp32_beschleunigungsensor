@@ -25,9 +25,12 @@ private:
     std::string_view window_stats();
     std::string_view spectrum();
     std::string_view set_spectrum(std::string_view argument);
+    std::string_view events();
+    std::string_view baseline();
+    std::string_view trigger(std::string_view arguments);
 
-    std::array<char, 1024> reply_{};
-    std::array<char, 512> text_{};
+    std::array<char, 2048> reply_{};
+    std::array<char, 1536> text_{};
     bool colour_ = false;
 };
 

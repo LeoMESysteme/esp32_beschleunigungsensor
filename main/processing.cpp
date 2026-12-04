@@ -8,6 +8,7 @@
 
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "monitor.hpp"
 #include "resampler_taps.hpp"
 #include "spectrum.hpp"
 
@@ -182,10 +183,12 @@ void push_input(const std::array<float, 3> &xyz)
     }
     ++outputs;
     welch::push(output, outputs);
+    monitor::push(output, outputs);
     if (++in_window == window_samples) {
         in_window = 0;
         finish_window(outputs - window_samples);
         welch::window_end(outputs, latest_done_us);
+        monitor::window(latest_window, outputs);
     }
 }
 
@@ -203,6 +206,12 @@ void reset()
     has_latest = false;
     portEXIT_CRITICAL(&latest_lock);
     welch::reset();
+    monitor::reset_session(static_cast<uint64_t>(esp_timer_get_time()));
+}
+
+void finish_session()
+{
+    monitor::session_end(outputs, static_cast<uint64_t>(esp_timer_get_time()));
 }
 
 void feed(const capture::Block &block)
@@ -221,6 +230,7 @@ void feed(const capture::Block &block)
         accumulator.flush();
     }
     welch::step();
+    monitor::end_block(outputs, static_cast<uint64_t>(esp_timer_get_time()));
     busy_us += static_cast<uint32_t>(esp_timer_get_time() - start_us);
 }
 

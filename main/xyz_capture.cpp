@@ -35,7 +35,10 @@ portMUX_TYPE snapshot_lock = portMUX_INITIALIZER_UNLOCKED;
 Snapshot current_status;
 bool fifo_usable = true;
 
-static_assert(std::atomic<uint32_t>::is_always_lock_free);
+// With PSRAM, ESP-IDF builds with -mdisable-hardware-atomics, so std::atomic is not lock-free
+// at compile time. The runtime helpers use S32C1I for internal RAM and a critical section
+// otherwise, both safe in the watermark ISR. Keep every atomic in internal RAM.
+static_assert(sizeof(std::atomic<uint32_t>) == sizeof(uint32_t));
 
 void watermark_isr(void *)
 {
@@ -188,6 +191,7 @@ void run(void *)
         if (iis3dwb::set_fifo(true) == ESP_OK) {
             capture_state.store(State::recording, std::memory_order_release);
             acquire();
+            processing::finish_session();
         } else {
             ++run_result.spi_errors;
         }

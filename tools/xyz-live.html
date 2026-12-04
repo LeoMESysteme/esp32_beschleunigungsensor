@@ -202,6 +202,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .cell:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule-soft); }
 .cell dd { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cell dd.bad { color: var(--bad); }
+.cell dd.warn { color: var(--warn); }
 .cell dd.ok { color: var(--good); }
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { font-weight: 500; white-space: normal; }
@@ -306,6 +307,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
           <div class="cell"><dt>Index gaps</dt><dd id="kGaps">—</dd></div>
           <div class="cell"><dt>Recording</dt><dd id="kRec">Off</dd></div>
           <div class="cell wide"><dt>On-device processing</dt><dd id="kDsp">Statistics every 1 s and spectra at 10 kHz, sent by the ESP32</dd></div>
+          <div class="cell wide"><dt>Events</dt><dd id="kEvents">Outliers against the learned baseline, detected by the ESP32</dd></div>
           <div class="cell wide"><dt>Device report</dt><dd id="kReport">Sent by the ESP32 when a session stops</dd></div>
         </dl>
         <div class="foot"><span id="perf">Render — · Parse —</span><span id="scaleNote">Range and sensitivity follow the device header</span></div>
@@ -396,7 +398,8 @@ const S = {
 };
 
 function deviceState(interval) {
-  return { interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null };
+  return { interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null,
+    events: 0, active: null, last: null, eventRaw: 0 };
 }
 
 /* ------------------------------------------------------------------ */
@@ -406,7 +409,9 @@ function deviceState(interval) {
 /* sequence (u32), sample index (u64) and uptime in us (u64).          */
 /* ------------------------------------------------------------------ */
 const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
-const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
+const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5, T_EVENT = 0xe6;
+const MAX_EVENT_RAW = 682;  // samples per RAW frame of stream 1 (10 kHz event data)
+const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
   for (let n = 0; n < 256; n++) {
@@ -438,7 +443,8 @@ class Parser {
   }
   reset() { this.len = 0; this.text = ""; }
   static sizeOk(type, size) {
-    if (type === T_RAW) return size === COMMON + 4 + 384;
+    if (type === T_RAW) return size >= COMMON + 10 && size <= COMMON + 4 + 6 * MAX_EVENT_RAW && (size - COMMON - 4) % 6 === 0;
+    if (type === T_EVENT) return size === COMMON + 40;
     if (type === T_INFO) return size === COMMON + 28;
     if (type === T_STATS) return size === COMMON + 12 + 72;
     if (type === T_SPECTRUM) return size >= COMMON + 26 && size <= COMMON + 22 + 4000 && size % 4 === 2;
@@ -502,6 +508,9 @@ function onFrame(type, b, o, size, fo, flen) {
   const live = S.session === "streaming" || S.session === "stopping";
   if (type === T_RAW) {
     if (!live) return;
+    const stream = b[p], count = be16(b, p + 2);
+    if (stream === 1) { S.dev.eventRaw += count; return; }  // 10 kHz event data, not shown in the plots
+    if (stream !== 0 || count !== SAMPLES_PER_BLOCK) return;
     if (index !== S.expected) {
       S.gaps++;
       if (index > S.expected) S.lost += index - S.expected;
@@ -544,6 +553,9 @@ function onFrame(type, b, o, size, fo, flen) {
   } else if (type === T_SPECTRUM) {
     if (!live) return;
     onSpectrumChunk(b, p, index);
+  } else if (type === T_EVENT) {
+    if (!live) return;
+    onEvent(b, p, index);
   } else if (type === T_STATUS) {
     if (!final) return;
     const r = {
@@ -562,6 +574,31 @@ function onFrame(type, b, o, size, fo, flen) {
     if (recorder) recorder.abort("Device error before the session started");
     setSession("idle");
   }
+}
+
+// EVENT: kind (1 start, 2 end), flags, axis, feature, id, value, median, MAD, threshold, raw range.
+function onEvent(b, p, index) {
+  const dv = new DataView(b.buffer, b.byteOffset + p, 40);
+  const e = {
+    kind: b[p], flags: b[p + 1], axis: b[p + 2], feature: b[p + 3], id: dv.getUint32(4),
+    value: dv.getFloat32(8), median: dv.getFloat32(12), threshold: dv.getFloat32(20), index,
+  };
+  if (e.axis > 2 || e.feature > 2) return;
+  const d = S.dev;
+  if (e.kind === 1) {
+    d.events++;
+    d.active = e;
+  } else if (e.kind === 2) {
+    const start = d.active && d.active.id === e.id ? d.active : null;
+    d.last = { ...e, seconds: start ? (index - start.index) / 1e4 : null };
+    d.active = null;
+  }
+}
+
+function describeEvent(e) {
+  const unit = e.feature === 2 ? "" : " m/s²";
+  const how = e.flags & 1 ? ", 100 ms peak" : "";
+  return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${e.value.toFixed(3)}${unit} (median ${e.median.toFixed(3)}, limit ${e.threshold.toFixed(3)}${how})`;
 }
 
 // Joins the per-axis chunks of one device spectrum and keeps the strongest bin per axis.
@@ -2038,6 +2075,21 @@ function updateStats(now) {
       $("kDsp").className = d.dropped ? "bad" : "";
     } else if (S.source && S.source.kind === "sim") {
       $("kDsp").textContent = "Not simulated";
+    }
+    if (d.events || d.eventRaw) {
+      const parts = [`${fmtInt(d.events)} event${d.events === 1 ? "" : "s"}`];
+      if (d.active) parts.push(`active ${describeEvent(d.active)}`);
+      if (d.last) {
+        const flags = d.last.flags & 2 ? ", max length" : d.last.flags & 4 ? ", session end" : "";
+        parts.push(`last #${d.last.id}${d.last.seconds !== null ? ` ${d.last.seconds.toFixed(1)} s` : ""}${flags}, largest ${d.last.value.toFixed(3)}`);
+      }
+      parts.push(`${fmtInt(d.eventRaw)} raw samples at 10 kHz`);
+      $("kEvents").textContent = parts.join(" · ");
+      $("kEvents").className = d.active ? "warn" : "";
+    } else if (d.windows) {
+      $("kEvents").textContent = "None in this session";
+    } else if (S.source && S.source.kind === "sim") {
+      $("kEvents").textContent = "Not simulated";
     }
   }
   const recEl = $("kRec");

@@ -9,6 +9,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "monitor.hpp"
 #include "processing.hpp"
 #include "transport.hpp"
 #include "xyz_capture.hpp"
@@ -123,8 +124,9 @@ public:
     }
 
 private:
-    // INFO first and after every configuration change, then statistics and spectra as they
-    // become ready, then raw blocks, and the final STATUS once capture has finished.
+    // INFO first and after every configuration change, then statistics, events and spectra as
+    // they become ready, then raw blocks, then event raw data, and the final STATUS once
+    // capture has finished.
     void next_frame()
     {
         const capture::State state = capture::state();
@@ -139,6 +141,9 @@ private:
         } else if (const processing::WindowStats *window = processing::front()) {
             output_.next().stats(*window);
             processing::pop();
+        } else if (const monitor::Event *event = monitor::event_front()) {
+            output_.next().event(*event);
+            monitor::event_pop();
         } else if (const processing::Spectrum *spectrum = processing::spectrum_front()) {
             const size_t left = processing::spectrum_bins - spectrum_bin_;
             const auto bins = static_cast<uint16_t>(std::min(left, frames::spectrum_chunk_bins));
@@ -155,6 +160,8 @@ private:
             output_.next().raw(*block, next_index_, capture::front_us());
             next_index_ += capture::samples_per_block;
             capture::pop();
+        } else if (monitor::raw_next(event_chunk_)) {
+            output_.next().event_raw(event_chunk_);
         } else if (state == capture::State::finished) {
             output_.next().final_status(capture::result());
         }
@@ -168,6 +175,7 @@ private:
             processing::pop();
         }
         processing::spectrum_pop();
+        monitor::consumer_reset();
         spectrum_axis_ = 0;
         spectrum_bin_ = 0;
         if (!capture::start()) {
@@ -234,6 +242,7 @@ private:
     uint32_t info_config_ = 0;
     uint8_t spectrum_axis_ = 0;
     uint16_t spectrum_bin_ = 0;
+    monitor::RawChunk event_chunk_{};
     bool auto_started_ = false;
 };
 

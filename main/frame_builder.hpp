@@ -6,6 +6,7 @@
 #include <string_view>
 
 #include "frames.hpp"
+#include "monitor.hpp"
 #include "processing.hpp"
 #include "xyz_capture.hpp"
 
@@ -31,6 +32,8 @@ public:
 
     void info(const processing::Config &config);
     void raw(const capture::Block &block, uint64_t index, uint64_t read_us);
+    void event_raw(const monitor::RawChunk &chunk);
+    void event(const monitor::Event &event);
     void stats(const processing::WindowStats &window);
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);

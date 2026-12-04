@@ -138,6 +138,38 @@ class CaptureTest(unittest.TestCase):
         report = cx.verify(io.BytesIO(recording))
         self.assertEqual([c["spectrum_interval_s"] for c in report["configurations"]], [1, 10])
 
+    def test_event_frames_and_event_raw_are_kept(self):
+        stream = Stream()
+        start = cx.EVENT_BODY.pack(cx.EVENT_START, 1, 2, 1, 7, 0.9, 0.08, 0.001, 0.5, 30, 0)
+        end = cx.EVENT_BODY.pack(cx.EVENT_END, 1, 2, 1, 7, 1.2, 0.08, 0.001, 0.4, 30, 130)
+        raw = bytes(range(60)) * 10  # 100 samples
+        recording = (stream.info() + stream.raw(0, 100) + stream.frame(cx.EVENT, 50, start)
+                     + stream.frame(cx.RAW, 30, cx.RAW_HEAD.pack(1, 3, 100) + raw)
+                     + stream.frame(cx.EVENT, 130, end) + stream.raw(64, 2500) + stream.status())
+        session = cx.Session(keep_samples=True)
+        session.feed(recording)
+        report = session.report()
+        self.assertEqual((report["events"], report["event_raw_samples"]), (1, 100))
+        self.assertEqual(session.event_raw, [(30, raw)])
+        self.assertEqual(bytes(session.raw), DATA * 2)  # stream 1 is not mixed into the samples
+        first, last = session.events
+        self.assertEqual((first["kind"], first["axis"], first["feature"], first["id"]),
+                         (cx.EVENT_START, 2, 1, 7))
+        self.assertEqual((first["index"], last["raw_first"], last["raw_end"]), (50, 30, 130))
+        self.assertAlmostEqual(last["value"], 1.2, places=6)
+
+    def test_event_raw_must_not_overlap_and_events_must_be_valid(self):
+        stream = Stream()
+        info = stream.info()
+        raw = stream.frame(cx.RAW, 30, cx.RAW_HEAD.pack(1, 3, 2) + bytes(12))
+        again = stream.frame(cx.RAW, 31, cx.RAW_HEAD.pack(1, 3, 2) + bytes(12))
+        with self.assertRaisesRegex(cx.CaptureError, "overlaps"):
+            cx.verify(io.BytesIO(info + raw + again))
+        stream = Stream()
+        bad = cx.EVENT_BODY.pack(3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+        with self.assertRaisesRegex(cx.CaptureError, "Invalid EVENT"):
+            cx.verify(io.BytesIO(stream.info() + stream.frame(cx.EVENT, 0, bad)))
+
     def test_rejects_bytes_after_the_final_status(self):
         with self.assertRaisesRegex(cx.CaptureError, "after the final STATUS"):
             cx.verify(io.BytesIO(Stream().session() + b"log"))
