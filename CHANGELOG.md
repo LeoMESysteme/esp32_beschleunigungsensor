@@ -34,6 +34,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- The [data path page](docs/firmware/datenpfad-und-verarbeitung.md) describes stage 3: the DMA burst with two buffers, buffers in PSRAM, the monitor with baseline, triggers and event raw data, the frame order with EVENT frames and the measured processing split.
 - The data stream and the shell use a `transport::Port` interface instead of TinyUSB. `usb_cdc.cpp` holds the TinyUSB setup and the two CDC ports, `frame_builder.cpp` the frame payloads and `shell_commands.cpp` the shell commands without I/O. `usb_data` and `usb_shell` are now `data_stream` and `shell`, also as FreeRTOS task names. The behaviour on USB is unchanged. This prepares a TCP port for stage 4.
 - `scripts/check.ps1` without arguments also checks the formatting of new, not yet tracked source files and skips deleted ones.
 - `scripts/check.ps1` regenerates the `sdkconfig` of the pre-push worktree when `sdkconfig.defaults` changes. Before, a setting such as `CONFIG_SPIRAM` from a push of another branch survived and broke or falsified the build.

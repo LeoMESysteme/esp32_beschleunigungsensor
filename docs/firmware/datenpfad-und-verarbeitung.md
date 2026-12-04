@@ -1,14 +1,16 @@
 # Data path and processing
 
-This page explains how a sample travels from the IIS3DWB to the PC, where it is kept on the way, and what the firmware computes from it: the ring buffer, the resampler to 10 kHz, the window statistics, the Welch spectrum with its FFT, and the role of PSRAM. It describes the firmware as of stage 2. The plan behind it is in the [sensor node concept](sensorknoten-konzept.md), and the measured load and memory figures are in [Resources and optimisation](ressourcen-und-optimierung.md).
+This page explains how a sample travels from the IIS3DWB to the PC, where it is kept on the way, and what the firmware computes from it: the ring buffer, the resampler to 10 kHz, the window statistics, the Welch spectrum with its FFT, the baseline with triggers and events, and the role of PSRAM. It describes the firmware as of stage 3 (2026-12-04), with the DMA burst, `-O2` and the ESP-DSP resampler. The plan behind it is in the [sensor node concept](sensorknoten-konzept.md), and the measured load and memory figures are in [Resources and optimisation](ressourcen-und-optimierung.md).
 
 **In short:**
 
-- The sensor samples at **26.667 kHz** into its own FIFO. Every 64 samples it raises **INT1**, and the capture task on **core 1** reads all 64 in one SPI burst.
+- The sensor samples at **26.667 kHz** into its own FIFO. Every 64 samples it raises **INT1**, and the capture task on **core 1** reads all 64 in one SPI burst **by DMA**, while it processes the previous block.
 - The raw blocks go into a **ring of 128 blocks** (48 KiB, about 307 ms) in internal RAM. The USB data task on **core 0** takes them out and sends them to the PC.
-- In the same step, the capture task **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
+- The capture task also **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
+- The **monitor** learns a 24 h baseline of RMS, peak and kurtosis, triggers **events** on outliers and keeps 26 s of 10 kHz raw data, so an event can carry the time before its trigger.
+- Core 1 is about **23 % busy** ([Resources](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)).
+- **PSRAM** holds the large buffers that only the CPU touches: spectrum buffers, baseline rings and the event raw ring. DMA buffers, the capture ring and the FFT work buffer stay in internal RAM.
 - Nothing is stored permanently on the ESP. Every buffer is a RAM buffer, and a recording only exists once a PC program writes it to disk.
-- **PSRAM is not enabled yet.** It is the planned place for the large buffers in stage 3, so internal RAM becomes free for Wi-Fi.
 
 ## 1. Overview
 
@@ -19,13 +21,16 @@ flowchart LR
     end
     FIFO -->|"INT1 at 64 entries"| ISR["watermark_isr"]
     ISR -->|"task notification"| CAP
-    FIFO -->|"SPI burst, 448 bytes<br/>5 MHz, DMA"| CAP
+    FIFO -->|"SPI burst by DMA, 448 bytes<br/>5 MHz, two buffers"| CAP
     subgraph CORE1["Core 1"]
         CAP["capture task<br/>priority 8"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
+        PROC --> MON["monitor<br/>baseline, triggers"]
     end
     CAP --> RING[("capture ring<br/>128 × 384 bytes")]
     PROC --> QS[("statistics queue<br/>8 windows")]
-    PROC --> SLOT[("spectrum slot<br/>1 spectrum")]
+    PROC --> SLOT[("spectrum slot<br/>1 spectrum, PSRAM")]
+    MON --> EQ[("event queue<br/>16 frames")]
+    MON --> RAW[("event raw ring<br/>26 s at 10 kHz, PSRAM")]
     subgraph CORE0["Core 0"]
         USB["data_stream task<br/>priority 4"]
         SH["shell task<br/>priority 3"]
@@ -33,17 +38,19 @@ flowchart LR
     RING --> USB
     QS --> USB
     SLOT --> USB
+    EQ --> USB
+    RAW --> USB
     USB -->|"frames, USB CDC MI_00"| PC["PC<br/>capture_xyz.py, live view"]
-    SH -->|"status, stats, spectrum<br/>USB CDC MI_02"| PC
+    SH -->|"status, stats, events<br/>USB CDC MI_02"| PC
 ```
 
 Three tasks share the work ([main.cpp](../../main/main.cpp)):
 
 | Task | Core | Priority | Job |
 | --- | --- | --- | --- |
-| `capture` | 1 | 8 | Reads the sensor, fills the ring, runs all signal processing |
+| `capture` | 1 | 8 | Reads the sensor, fills the ring, runs all signal processing and the monitor |
 | `data_stream` | 0 | 4 | Builds frames and sends them on the data port |
-| `shell` | 0 | 3 | Answers shell commands such as `status`, `stats` and `spectrum` |
+| `shell` | 0 | 3 | Answers shell commands such as `status`, `stats`, `spectrum` and `events` |
 
 The capture task has core 1 to itself. That keeps the timing of the sensor reads independent of USB and, later, Wi-Fi on core 0.
 
@@ -60,7 +67,7 @@ The capture task has core 1 to itself. That keeps the timing of the sensor reads
 | [shell_commands.cpp](../../main/shell_commands.cpp) | Commands and replies of one shell connection, no I/O |
 | [shell.cpp](../../main/shell.cpp) | Line input, greeting and reply output on one port |
 
-The statistics queue, the spectrum slot and the capture ring each have exactly one reader. Two ports with the same data at the same time, for example USB and TCP, therefore need a fan-out or the send buffer planned in the [sensor node concept](sensorknoten-konzept.md#3-data-flow).
+The statistics queue, the spectrum slot, the event queue, the event raw ring and the capture ring each have exactly one reader. Two ports with the same data at the same time, for example USB and TCP, therefore need a fan-out or the send buffer planned in the [sensor node concept](sensorknoten-konzept.md#3-data-flow).
 
 ## 2. From the sensor to the ESP
 
@@ -72,7 +79,7 @@ The IIS3DWB runs its ADC at a fixed **26.667 kHz** for all three axes. It does n
 
 | Register | Value | Meaning |
 | --- | --- | --- |
-| `WHO_AM_I` (`0x0F`) | read `0x7B` | Checked at 1 MHz and again at 5 MHz before anything else |
+| `WHO_AM_I` (`0x0F`) | read `0x7B` | Checked at 1 MHz and again at the capture clock before anything else |
 | `CTRL3_C` (`0x12`) | `0x44` | Block data update and address auto-increment |
 | `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries |
 | `FIFO_CTRL3` (`0x09`) | `0x0A` | Store accelerometer data in the FIFO at the full rate |
@@ -95,11 +102,13 @@ sequenceDiagram
     S-->>I: INT1 rising edge
     I->>C: xTaskNotifyFromISR(WAKE_WATERMARK)
     C->>S: read FIFO_STATUS1/2 (fill level, overrun)
-    C->>S: SPI burst from 0x78, 64 × 7 bytes
+    C->>S: start_burst(slot): DMA from 0x78, 64 × 7 bytes
+    Note over C: meanwhile the previous block (pending)
     C->>C: unpack(): check tags, drop tag bytes
     C->>R: write block at write_block % 128
     C->>C: processing::feed(block)
     C->>R: write_block + 1 (release)
+    S-->>C: finish_burst(): DMA done, block becomes pending
     U->>R: front(): next block available?
     U->>U: build RAW frame, send over USB
     U->>R: pop(): read_block + 1
@@ -108,11 +117,14 @@ sequenceDiagram
 What each step does, in [xyz_capture.cpp](../../main/xyz_capture.cpp):
 
 1. **Interrupt.** When the FIFO reaches 64 entries, the sensor sets INT1 (GPIO 2). The interrupt handler only counts the edge and wakes the capture task with a task notification. All real work happens in the task.
-2. **FIFO status.** The task reads the fill level and the overrun flags. With fewer than 64 entries it waits again, for at most 4 ms, so a missed edge cannot stall it.
-3. **SPI burst.** `read_burst()` reads 448 bytes in one SPI transaction at 5 MHz. The register address `0x78` goes in the command phase, so the DMA buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag register, so one long read returns 64 complete entries. The transfer takes about 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
-4. **Check and unpack.** `unpack()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity bit must be correct, and the 2-bit slot counter must count 0, 1, 2, 3, 0 and so on without a gap. It then copies only the 6 data bytes into the ring. A block of 64 samples is 384 bytes.
-5. **Processing.** `processing::feed()` runs the resampler, the statistics and a part of the FFT on the new block (sections 4 to 6).
-6. **Publish.** Only now does the task advance `write_block`. From this moment the USB task may read the block.
+2. **FIFO status.** The task reads the fill level and the overrun flags. With fewer than 64 entries it first processes the pending block, if there is one, and then waits again, for at most 4 ms, so a missed edge cannot stall it.
+3. **SPI burst by DMA.** `start_burst()` queues one SPI transaction of 448 bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes in the command phase, so the DMA buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag register, so one long read returns 64 complete entries. The transfer takes about 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
+4. **Work on the previous block meanwhile.** While the DMA runs, the task handles the *pending* block from the last burst, steps 5 to 7. `finish_burst()` then waits only for the rest of the transfer, and the new burst becomes the pending block. The two buffers alternate. Status reads use polling transactions, so they only start after the queued burst has been collected; the ESP-IDF SPI driver does not allow both kinds to overlap on one device.
+5. **Check and unpack.** `unpack()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity bit must be correct, and the 2-bit slot counter must count 0, 1, 2, 3, 0 and so on without a gap. It then copies only the 6 data bytes into the ring. A block of 64 samples is 384 bytes.
+6. **Processing.** `processing::feed()` runs the resampler, the statistics, a part of the FFT and the monitor on the block (sections 4 to 8).
+7. **Publish.** Only now does the task advance `write_block`. From this moment the USB task may read the block.
+
+Before the DMA burst the CPU waited for every transfer with `spi_device_polling_transmit`, about 34 % of core 1. Now it waits about 5 %. The shell commands `spi poll|dma` and `spi clock <MHz>` switch the variant for the next capture; the default is DMA at 5 MHz ([concept, section 9.3](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)). Every capture start reads four registers with known values 256 times at the chosen clock and stops with an SPI error on any mismatch.
 
 ![A FIFO entry of 7 bytes, the tag is checked and dropped, 6 bytes go into the ring block. Below, the 128-block ring with the queued blocks between read_block and write_block.](../assets/chain-capture-ring.svg)
 
@@ -125,7 +137,7 @@ The capture loop never skips data silently. It ends the recording and reports th
 | `fifo_overruns` | The sensor FIFO overflowed, because the ESP read too late. 448 free entries give about 16.8 ms of slack after the watermark. |
 | `dropped_blocks` | The ring was full, because USB did not take blocks out fast enough |
 | `tag_errors` | A tag byte was wrong: wrong sensor, parity or slot sequence |
-| `spi_errors` | An SPI transaction failed, or the FIFO did not reach 64 entries for 100 ms |
+| `spi_errors` | An SPI transaction failed or timed out, the register check at capture start found a mismatch, or the FIFO did not reach 64 entries for 100 ms |
 
 ## 3. Where the data is kept
 
@@ -143,24 +155,28 @@ It is a **single-producer, single-consumer ring** without a lock:
 
 Why no mutex is needed: each counter has exactly one writer. The capture task first writes the block data and then stores `write_block` with *release* order. The USB task loads `write_block` with *acquire* order before it reads the block. That pairing guarantees that the USB task never sees the new counter before the block data. In the other direction, `pop()` releases the slot only after the frame has been built.
 
-128 blocks hold about 307 ms of data. In a 1 h run the ring needed at most 44 blocks, so there is enough headroom ([Resources, section 3](ressourcen-und-optimierung.md#3-latency)). If the ring does fill up, the recording stops with `dropped_blocks` instead of overwriting old data.
+128 blocks hold about 307 ms of data. In the 1 h run of stage 2 the ring needed at most 44 blocks, in the 1 h run of stage 3 with the DMA burst 16 blocks, so there is enough headroom ([Resources, section 3](ressourcen-und-optimierung.md#3-latency)). If the ring does fill up, the recording stops with `dropped_blocks` instead of overwriting old data.
 
 ### 3.2 All buffers at a glance
 
-Every buffer is a static array in internal RAM. Nothing is allocated at run time, and nothing is written to flash.
+Every buffer is a static array. Nothing is allocated at run time, and nothing is written to flash. Buffers that only the CPU touches and that are accessed mostly in order live in PSRAM ([section 10](#10-understanding-psram)).
 
-| Buffer | Size | Holds | Writer → reader |
-| --- | --- | --- | --- |
-| SPI burst buffer | 448 bytes | One FIFO burst, DMA target | SPI DMA → capture task |
-| Capture ring | 48 KiB | 128 raw blocks at 26.667 kHz | capture task → data_stream |
-| Resampler history | 3 × 270 floats, 3.2 KiB | The last 135 input samples per axis | capture task |
-| Statistics queue | 8 windows | `WindowStats` per 1 s | capture task → data_stream |
-| Spectrum ring | 51 KiB | 4352 output samples per axis at 10 kHz | capture task |
-| FFT work buffer | 32 KiB | One complex 4096-point FFT | capture task |
-| Power sums | 24 KiB | Sum of \|X\|² per bin and axis | capture task |
-| Spectrum slot | 24 KiB | One finished spectrum, 3 × 2049 bins | capture task → data_stream |
-| Hann window | 16 KiB | 4096 window weights | constant after start |
-| Frame buffer | about 4 KiB | The frame being sent | data_stream |
+| Buffer | Size | Where | Holds | Writer → reader |
+| --- | --- | --- | --- | --- |
+| SPI burst buffers | 2 × 448 bytes | internal | Two FIFO bursts, DMA targets | SPI DMA → capture task |
+| Capture ring | 48 KiB | internal | 128 raw blocks at 26.667 kHz | capture task → data_stream |
+| Resampler history | 3 × 412 floats, 4.8 KiB | internal | The last 135 input samples per axis, doubled and padded | capture task |
+| Resampler taps, aligned | 6.6 KiB | internal | Every phase four times, shifted for ESP-DSP | constant after start |
+| Statistics queue | 8 windows | internal | `WindowStats` per 1 s | capture task → data_stream |
+| Spectrum ring | 51 KiB | PSRAM | 4352 output samples per axis at 10 kHz | capture task |
+| FFT work buffer | 32 KiB | internal | One complex 4096-point FFT | capture task |
+| Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | capture task |
+| Spectrum slot | 24 KiB | PSRAM | One finished spectrum, 3 × 2049 bins | capture task → data_stream |
+| Hann window | 16 KiB | PSRAM | 4096 window weights | constant after start |
+| Baseline rings | about 60 KB | PSRAM | 1440 minute values and the current minute per channel | capture task |
+| Event raw ring | 1.5 MB | PSRAM | 2^18 samples per axis at 10 kHz in counts, 26 s | capture task → data_stream |
+| Event queue | 16 events | internal | EVENT frames, start and end | capture task → data_stream |
+| Frame buffer | about 4 KiB | internal | The frame being sent | data_stream |
 
 The statistics queue and the spectrum slot are lock-free in the same way as the capture ring. The spectrum slot holds a single spectrum. If the USB task has not sent the previous one when the next is ready, the new one is counted in `dropped` and only its summary is kept for the shell.
 
@@ -168,7 +184,7 @@ The statistics queue and the spectrum slot are lock-free in the same way as the 
 
 ## 4. Processing overview
 
-The processing runs inside `processing::feed()` in the capture task, once per block, directly after the block has been read ([processing.cpp](../../main/processing.cpp)). There is no separate DSP task. That keeps the order of the samples trivially correct and needs no extra queue.
+The processing runs inside `processing::feed()` in the capture task, once per block, while the next burst arrives by DMA ([processing.cpp](../../main/processing.cpp)). There is no separate DSP task. That keeps the order of the samples trivially correct and needs no extra queue.
 
 ```mermaid
 flowchart LR
@@ -181,7 +197,20 @@ flowchart LR
     WR -->|"every 2048 samples"| FFT["Hann + FFT 4096<br/>one axis per block"]
     FFT --> PW["power sums"]
     PW -->|"every N windows"| SP["Spectrum<br/>2049 bins per axis"]
+    WS --> MO["monitor<br/>baseline, triggers"]
+    Y --> RR["event raw ring<br/>10 kHz counts"]
+    MO --> EV["EVENT frames<br/>and event raw data"]
 ```
+
+The shell command `stats` shows the time per 1 s window and splits it with the CPU cycle counter. Measured with `-O2` and ESP-DSP:
+
+| Part | Time per window | Share of core 1 |
+| --- | --- | --- |
+| Resampler | 39.1 ms | 3.9 % |
+| Statistics | 10.5 ms | 1.1 % |
+| Welch spectrum | 58.3 ms | 5.8 % |
+| Monitor | 25.2 ms | 2.5 % |
+| `DSP` total, including per-block overhead | 156.7 ms | 15.7 % |
 
 `scripts/window_stats.py` is the reference model in Python. `window_stats.py check` recomputes statistics and spectra from a recording with numpy and compares them with the values from the ESP.
 
@@ -306,21 +335,35 @@ Window, FFT and power sums of one axis take about 2.5 ms. Three axes at once wou
 
 The finished spectrum goes into the spectrum slot. The USB task sends it as SPECTRUM frames of up to 1000 bins, three frames per axis.
 
-## 8. From the ESP to the PC
+## 8. Baseline, triggers and events
+
+The monitor in [monitor.cpp](../../main/monitor.cpp) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window. The design is in the [concept, section 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), the shell commands in [USB interfaces](../usb-schnittstellen.md#45-baseline-triggers-and-events).
+
+1. **Baseline.** The median of 60 window values forms a minute value. A ring of 1440 minute values (24 h) per channel lives in PSRAM. Median and MAD over the ring give the baseline, with sigma = 1.4826 × MAD.
+2. **Learning.** For the first `learn` windows (default 3600, 1 h) the monitor only learns. During an event the baseline is frozen, so the anomaly is not learned.
+3. **Trigger.** A window value above `max(median + k × sigma, floor)` starts an event (default k = 6). The **fast path** checks the peak of every 100 ms chunk against the peak trigger, so a short shock is not lost in the 1 s RMS.
+4. **End.** The event ends after `post` quiet windows in a row, at `max` seconds or with the recording. A new trigger inside an event extends it.
+5. **Raw data.** Every 10 kHz output also goes into the event raw ring in counts. From the trigger on, the data port sends the event range as RAW stream 1 in frames of up to 500 samples: it starts `pre` seconds before the trigger (default 2 s), follows the event while it runs and stops `post` seconds after the end.
+
+[`scripts/events.py`](../../scripts/events.py) is the reference model. `events.py check` replays the STATS frames of a recording and checks every EVENT frame and the event raw data.
+
+## 9. From the ESP to the PC
 
 The USB data task loops on core 0. Each pass sends the next piece of the current frame as far as the USB buffer has room. When a frame is complete, it chooses the next one in this order:
 
 1. **INFO** at the start and after every configuration change
 2. **STATS**, when a window is in the statistics queue
-3. **SPECTRUM**, in pieces of up to 1000 bins, when the spectrum slot is full
-4. **RAW**, the next block from the capture ring
-5. **STATUS**, once the recording has ended and all blocks have been sent
+3. **EVENT**, when the event queue holds a start or end
+4. **SPECTRUM**, in pieces of up to 1000 bins, when the spectrum slot is full
+5. **RAW**, the next block from the capture ring
+6. **RAW stream 1**, event raw data from the event raw ring, when nothing else is waiting
+7. **STATUS**, once the recording has ended and all blocks have been sent
 
-Statistics and spectra go first because they are rare, while raw blocks can wait in the capture ring. A spectrum of nine frames, about 36 KB, delays the raw data by about 40 ms. That is why the ring needs headroom. The frame layout is described in [USB interfaces, frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1).
+Statistics, events and spectra go first because they are rare, while raw blocks can wait in the capture ring. Event raw data goes last: the 26 s ring gives it time, and samples overwritten before they were sent show as a gap in the sample index. A spectrum of nine frames, about 36 KB, delays the raw data by about 40 ms. That is why the ring needs headroom. The frame layout is described in [USB interfaces, frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1).
 
-## 9. Understanding PSRAM
+## 10. Understanding PSRAM
 
-### 9.1 Two kinds of RAM
+### 10.1 Two kinds of RAM
 
 The ESP32-S3 has about **512 KiB of internal SRAM** on the chip. Code that must run fast, the stacks, the heap and all static buffers live there. The XIAO ESP32S3 also has **8 MB of PSRAM** (pseudo-static RAM). That is a separate memory chip, connected through the same fast SPI interface as the flash.
 
@@ -338,11 +381,11 @@ flowchart LR
 For the program, PSRAM looks like normal memory. The MMU maps it into the address space, and a pointer into PSRAM works like any other pointer. The difference is the path behind it:
 
 - **Speed.** Every access goes through the **data cache**. When the data is in the cache, the access is about as fast as internal RAM. On a cache miss, a whole cache line is fetched over the SPI bus, which is much slower. Sequential access, such as copying a block or walking through a ring, uses the cache well. Random access over a large area does not.
-- **DMA.** `MALLOC_CAP_DMA` never returns PSRAM ([ESP-IDF heap allocation](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/mem_alloc.html)). The SPI burst buffer and the TinyUSB buffers therefore stay internal.
+- **DMA.** `MALLOC_CAP_DMA` never returns PSRAM ([ESP-IDF heap allocation](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/mem_alloc.html)). The SPI burst buffers and the TinyUSB buffers therefore stay internal.
 - **Flash writes.** While the firmware writes to flash, the caches for flash and PSRAM are switched off for a short time. Interrupt handlers that must keep running then may not touch PSRAM ([ESP-IDF fatal errors, cache error](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/fatal-errors.html)). The firmware writes no flash during a recording today, but stage 4 will, for example to save settings.
 - **Atomics.** With PSRAM enabled, ESP-IDF 6.0.2 builds for the ESP32-S3 with `-mdisable-hardware-atomics`. `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics of the lock-free queues in `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` therefore checks only the size ([concept, section 9.2](sensorknoten-konzept.md#92-measured-in-stage-2-2026-12-02)).
 
-### 9.2 Why the project needs it
+### 10.2 Why the project needs it
 
 After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The table shows the stage 2 plan; stage 3 moved all candidates except the capture ring:
 
@@ -353,12 +396,12 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
 | FFT work buffer | 32 KiB | no | The FFT jumps through it many times. It needs fast internal RAM. |
-| SPI burst buffer | 448 bytes | no | DMA target |
+| SPI burst buffers | 2 × 448 bytes | no | DMA targets |
 | TinyUSB buffers | 32.5 KiB | no | DMA target |
 
 Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring is still internal ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
 
-### 9.3 How a buffer gets into PSRAM
+### 10.3 How a buffer gets into PSRAM
 
 Stage 3 did this in three steps:
 
