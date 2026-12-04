@@ -13,7 +13,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - Shell greeting, prompt, command table, multi-line status and ANSI colours for terminal use.
 - GSVmulti mode: the shell commands `mode raw|gsvmulti` and `stream on|off` switch the data port to a 10 Hz text stream for GSVmulti. A ready-made session file is in `docs/firmware/`.
 - Beginner documentation: [setup](docs/setup.md), [quickstart](docs/quickstart.md), [USB interfaces](docs/usb-schnittstellen.md) with port overview, shell commands, XYZ1 and GSVmulti formats and log access, [configuration](docs/config.md), [live view](docs/live-view.md) and [troubleshooting with glossary](docs/glossar-fehlersuche.md). Diagrams use Mermaid.
-- Offline live view `tools/xyz-live.html` for Chrome, Edge and Firefox. It reads the XYZ1 stream over Web Serial and shows board tilt in 3D, spectrum, waterfall, three-axis signal and stream health. It can record `.xyz` files for `capture_xyz.py verify` and includes a labelled simulator.
+- Offline live view `tools/xyz-live.html` for Chrome, Edge and Firefox. It reads frame format v1 over Web Serial and shows board tilt in 3D, spectrum, waterfall, three-axis signal and stream health. It can record `.xyz` files for `capture_xyz.py verify` and includes a labelled simulator.
 - Draft [concept](docs/firmware/sensorknoten-konzept.md) for the smart sensor node: 10 kHz resampling, on-device statistics and spectra, median-based event detection and a GSV-32-style frame protocol to the CAN Edge gateway.
 - Stage 1 of the sensor node: polyphase resampler from 26.667 kHz to exactly 10 kHz (405 taps, 80 dB) and per-axis statistics per 1 s window (mean, min, max, RMS, peak, kurtosis). Results go to STATS frames and the shell command `stats`. `scripts/window_stats.py` holds the filter design and a reference check for recordings.
 - The shell command `status` shows free heap memory.
@@ -34,6 +34,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- The live view shows the triggering axis and feature of each event with its value, baseline and threshold, plus its duration and pre-trigger time. The offline simulator includes an impact example with pre-trigger data, and the [live view page](docs/live-view.md) describes a trigger bench test.
+- Readability comments in the capture and data stream code: `unpack()` is now `validate_and_unpack_fifo_block()`, and `RawStream::service()` is split into connection handling, auto start and frame sending.
 - The [data path page](docs/firmware/datenpfad-und-verarbeitung.md) describes stage 3: the DMA burst with two buffers, buffers in PSRAM, the monitor with baseline, triggers and event raw data, the frame order with EVENT frames and the measured processing split.
 - The data stream and the shell use a `transport::Port` interface instead of TinyUSB. `usb_cdc.cpp` holds the TinyUSB setup and the two CDC ports, `frame_builder.cpp` the frame payloads and `shell_commands.cpp` the shell commands without I/O. `usb_data` and `usb_shell` are now `data_stream` and `shell`, also as FreeRTOS task names. The behaviour on USB is unchanged. This prepares a TCP port for stage 4.
 - `scripts/check.ps1` without arguments also checks the formatting of new, not yet tracked source files and skips deleted ones.

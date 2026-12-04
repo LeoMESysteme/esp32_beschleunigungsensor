@@ -76,6 +76,29 @@ public:
 
     bool service()
     {
+        if (!service_connection()) {
+            return false;
+        }
+
+        read_commands();
+        start_on_connect();
+        if (!output_.pending() && session_) {
+            next_frame();
+        }
+
+        if (!output_.pending()) {
+            return false;
+        }
+        const bool progress = output_.send(port_);
+        if (!output_.pending() && output_.type() == frames::Type::status) {
+            close_session();
+        }
+        return progress;
+    }
+
+private:
+    bool service_connection()
+    {
         if (!port_.connected()) {
             line_length_ = 0;
             auto_started_ = false;
@@ -93,11 +116,11 @@ public:
             }
             return false;
         }
-        if (!port_.connected()) {
-            return false;
-        }
+        return port_.connected();
+    }
 
-        read_commands();
+    void start_on_connect()
+    {
         // Start once per connection, so opening the port is enough. STOP ends the session
         // and START begins another one on the same connection.
         if (!auto_started_ && !session_ && !output_.pending()) {
@@ -109,21 +132,8 @@ public:
                 auto_started_ = true;
             }
         }
-        if (!output_.pending() && session_) {
-            next_frame();
-        }
-
-        if (!output_.pending()) {
-            return false;
-        }
-        const bool progress = output_.send(port_);
-        if (!output_.pending() && output_.type() == frames::Type::status) {
-            close_session();
-        }
-        return progress;
     }
 
-private:
     // INFO first and after every configuration change, then statistics, events and spectra as
     // they become ready, then raw blocks, then event raw data, and the final STATUS once
     // capture has finished.
@@ -159,6 +169,7 @@ private:
         } else if (const capture::Block *block = capture::front()) {
             output_.next().raw(*block, next_index_, capture::front_us());
             next_index_ += capture::samples_per_block;
+            // The outgoing frame has its own copy, so the slot can be reused before USB sends it.
             capture::pop();
         } else if (monitor::raw_next(event_chunk_)) {
             output_.next().event_raw(event_chunk_);

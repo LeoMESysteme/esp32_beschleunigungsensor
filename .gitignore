@@ -15,3 +15,6 @@ Thumbs.db
 
 # Python bytecode
 __pycache__/
+
+# Local photos of the bench setup
+/physischer-aufbau_bilder/

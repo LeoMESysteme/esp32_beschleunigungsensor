@@ -346,6 +346,8 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 ## 12. Open points
 
+See the [project TODO](../../TODO.md) for the implementation order, active worktree handoffs and acceptance tests for latency and CAN Edge integration.
+
 The projected gains and a suggested order of the optimisations are shown in [Resources and optimisation](ressourcen-und-optimierung.md#6-open-optimisations). [Section 5 there](ressourcen-und-optimierung.md#5-forecast-against-measurement) compares the forecasts with the measured gains.
 
 - **Done: interrupt/DMA SPI for the FIFO burst.** The capture task reads burst n+1 by DMA while it processes burst n. Core 1 dropped from 57.4 % to 29.5 %. [Measurements](#93-spi-clock-and-dma-burst-2026-12-04)

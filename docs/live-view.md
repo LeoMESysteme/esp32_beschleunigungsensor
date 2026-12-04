@@ -2,14 +2,20 @@
 
 [Project overview](../README.md) · [Quickstart](quickstart.md) · [USB interfaces](usb-schnittstellen.md) · [Troubleshooting](glossar-fehlersuche.md)
 
-`tools/xyz-live.html` is a single web page that shows the vibration data live. It needs no installation and no internet connection. It reads the binary frames (frame format v1) from the XIAO data port.
+`tools/xyz-live.html` is a single offline web page that shows vibration data from the XIAO USB data port in `raw` mode.
+
+| Firmware | Live view |
+| --- | --- |
+| Stage 2, frame format v1 | Waveform and browser plots, plus statistics and Welch spectra computed on the ESP32 |
+| Stage 3, frame format v1 | Also shows trigger events and counts their 10 kHz samples |
+| Older firmware with `XYZ1` | Use the live view from the corresponding firmware revision or flash Stage 2 or later |
 
 ## What you see
 
 | Panel | Shows |
 | --- | --- |
 | **Orientation** | A 3D board that tilts like the sensor. Drag to rotate. *Set level* treats the current pose as flat. |
-| **Measurements** | Per axis: mean, AC RMS, AC peak, crest factor and the strongest frequency peak. Below that the stream health: rate, samples, CRC errors and index or sequence gaps. **On-device processing** shows what the XIAO computed itself: 1 s windows, spectra and their interval, DSP load and the strongest frequency per axis. **Events** counts the outliers the XIAO detected against its learned baseline, shows the active event and the length of the last one, and counts the 10 kHz event raw samples. The plots show only the sensor-rate stream |
+| **Measurements** | Per-axis values and stream health. **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the triggering axis and feature, its measured value, baseline and trigger threshold. It also shows the duration, pre-trigger time and received 10 kHz event samples. The plots use the continuous sensor-rate stream. |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
 | **Signal** | The raw waveform for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. |
@@ -19,14 +25,29 @@
 1. Use a current **Chrome, Edge or Firefox on a desktop computer**. The page uses Web Serial, which other browsers lack.
 2. Double-click `tools/xyz-live.html` (or drag it into the browser).
 3. Close every other program that uses the data port (recorder, GSVmulti, terminals).
-4. Click **Connect** and select the XIAO **data port** (`MI_00`, see [recognise the ports](usb-schnittstellen.md#2-recognise-the-ports)).
-5. Click **Start**. The status lamp turns green and the panels fill with data. **Stop** ends the session.
+4. If the device was in GSVmulti mode, enter `mode raw` on the shell port while the data port is closed.
+5. Click **Connect** and select the XIAO **data port** (`MI_00`, see [recognise the ports](usb-schnittstellen.md#2-recognise-the-ports)). The firmware starts streaming when the port opens. Use **Start** to begin another session after **Stop**.
 
-No hardware at hand? Click **Simulate**. A badge "Simulated data" shows that the values are artificial. The simulator sends raw data only, no on-device statistics or spectra.
+## Try a trigger without hardware
+
+1. Click **Simulate**, then **Start**. The **Simulated data** badge identifies the demo. Its example baseline is ready immediately.
+2. Let it run for at least 2 s to fill the pre-trigger window. Click **Simulate impact** in **Measurements → Events**.
+3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
+4. After about 2 s, **Last #1** shows the event duration and pre-trigger time. With a full pre-trigger window, this first demo event sends 40,000 samples at 10 kHz.
+
+The demo generates example event frames and waveforms. Use a connected sensor to see live statistics and Welch spectra, and Stage 3 firmware to see a trigger against its learned baseline.
+
+## Try a trigger with Stage 3 firmware
+
+1. On the [shell port](usb-schnittstellen.md#2-recognise-the-ports), enter `trigger on` and `trigger learn 120` to use a two-minute learning period for this bench test.
+2. Start the raw session in the browser. Keep the sensor still, and use `events` on the shell to check for `armed`.
+3. Tap the sensor mount lightly. Watch **Measurements → Events** for the trigger, compare its peak with the threshold, and wait for the duration and 10 kHz sample count.
+
+The firmware defaults to one hour of learning. `trigger learn 3600` restores that setting after the bench test.
 
 ## Record from the browser
 
-Press **Record** before **Start**. The browser asks where to save the file (or downloads it when the session ends, if the browser has no save dialog). The file is named `xyz-<date and time>.xyz` and uses the same format as `capture_xyz.py`, so you can check it:
+If the firmware started streaming when you connected, press **Stop** first. Then press **Record** and **Start**. The browser asks where to save the file or downloads it when the session ends. The suggested name starts with `xyz-` for hardware or `xyz-demo-` for simulation. To verify a file containing EVENT frames, use the Stage 3 version of `capture_xyz.py`.
 
 ```powershell
 python scripts/capture_xyz.py verify my-recording.xyz
@@ -40,6 +61,7 @@ python scripts/capture_xyz.py verify my-recording.xyz
 | --- | --- |
 | "This browser has no Web Serial" | Use Chrome, Edge or Firefox on a desktop |
 | The port list is empty or the port cannot be opened | Another program holds it. Close it. See [which program may use which port](usb-schnittstellen.md#6-which-program-may-use-which-port) |
-| Connected but no data | Press **Start**. Check the sensor in the shell with `status` |
+| Connected but no data | Press **Start**. Check the mode with `mode` and the sensor with `status` on the shell port |
+| Raw data arrives but no events appear | With Stage 3, use `events` on the shell to check that monitoring is armed. Stage 2 supplies raw data, statistics and spectra |
 | Many CRC errors or index gaps | Weak USB cable or hub. Use a short cable directly at the PC |
 | Nothing happens with an older firmware | The page reads frame format v1 since stage 2. Flash the current firmware |
