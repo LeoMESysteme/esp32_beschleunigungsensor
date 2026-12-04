@@ -285,6 +285,24 @@ The shell command `status` now measures core 1: `busy` is the time the capture t
 - Latency: a block is processed one loop later than before, at most one block period (2.4 ms).
 - **1 h run with the default (5 MHz, DMA)**, 2026-12-04: 96,015,232 samples in 3600 s, 3600 windows and 3600 spectra, no FIFO, SPI, tag or dropped-block errors, ring peak 16 of 128 blocks. Core 1 stayed at 29.1 to 29.4 % busy, SPI at 5.3 to 5.5 %. The recording contains handling of the board (a shock to ±2 g at 1552 s, while the baseline was still learning) and one fast-path event at 3596 s with a z peak of 0.514 m/s² against the 0.5 m/s² floor. No isolated single-sample jumps in quiet sections: the largest is 1830 counts at a noise of about 200 counts, while a flipped upper bit would jump by at least 2048.
 
+### 9.4 Compiler optimisation and ESP-DSP (2026-12-04)
+
+`sdkconfig.defaults` now sets `CONFIG_COMPILER_OPTIMIZATION_PERF` (`-O2`) instead of the debug default `-Og`. Assertions stay enabled. The resampler computes its dot product with `dsps_dotprod_f32` from ESP-DSP. On the ESP32-S3 its SIMD path needs 16-byte aligned inputs and a length divisible by 4, otherwise it falls back to the scalar version. The firmware therefore keeps each polyphase branch four times, shifted by 0 to 3 samples and padded to 140 taps, in internal RAM (6.6 KiB), and starts the dot product at the aligned history index.
+
+`stats` now splits the processing time with the CPU cycle counter into resampler, statistics, spectrum and monitor. `resampler plain|dsp` switches the dot product for the next capture. 60 s captures at rest, 5 MHz with DMA:
+
+| Build | Core 1 busy | SPI | `DSP` per window | Resampler | Statistics | Spectrum | Monitor |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `-Og`, plain loop (before) | 29.1 % | 5.2 % | 206.7 ms | – | – | – | – |
+| `-O2`, plain loop | 27.8 % | 4.3 % | 205.0 ms | – | – | – | – |
+| `-O2`, plain loop, with split counters | 28.7 % | 4.4 % | 213.5 ms | 96.1 ms | 10.4 ms | 57.9 ms | 25.7 ms |
+| `-O2`, ESP-DSP (**default**) | **23.0 %** | 4.5 % | **156.7 ms** | **39.1 ms** | 10.5 ms | 58.3 ms | 25.2 ms |
+
+- **`-O2` brings little:** 1.3 points, most of it in the SPI driver. The hot loops wait on memory: the taps came from flash, spectrum and monitor work on PSRAM.
+- **ESP-DSP cuts the resampler by 59 %,** 5.7 points of core 1. The split counters cost about 8 ms per window. About 24 ms per window are per-block overhead outside the four parts.
+- **Data unchanged:** `window_stats.py check` passed for both resampler variants (60 windows and 60 spectra each, worst spectrum error 0.29 % of the tolerance). No FIFO, SPI, tag or dropped-block errors, ring peak 14 of 128 blocks.
+- **Memory:** static DIRAM 208,763 of 341,760 bytes. `status` shows 194 KB free heap, largest block 144 KB, 6479 KB free PSRAM.
+
 ### 9.2 Measured in stage 2 (2026-12-02)
 
 Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, all without FIFO, SPI, tag or dropped-block errors.
@@ -328,16 +346,17 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 ## 12. Open points
 
-The projected gains and a suggested order of the optimisations are shown in [Resources and optimisation](ressourcen-und-optimierung.md#5-open-optimisations).
+The projected gains and a suggested order of the optimisations are shown in [Resources and optimisation](ressourcen-und-optimierung.md#6-open-optimisations). [Section 5 there](ressourcen-und-optimierung.md#5-forecast-against-measurement) compares the forecasts with the measured gains.
 
 - **Done: interrupt/DMA SPI for the FIFO burst.** The capture task reads burst n+1 by DMA while it processes burst n. Core 1 dropped from 57.4 % to 29.5 %. [Measurements](#93-spi-clock-and-dma-burst-2026-12-04)
-- **To do: further optimisations before Wi-Fi.** Measured values are in [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02) and [9.2](#92-measured-in-stage-2-2026-12-02). Internal RAM is the bottleneck for stage 4, not CPU. Core 0, where Wi-Fi and lwIP would run, is mostly idle today.
-  - **Compiler optimisation.** `sdkconfig` still uses `CONFIG_COMPILER_OPTIMIZATION_DEBUG` (`-Og`), so all DSP figures come from a debug build. Set `CONFIG_COMPILER_OPTIMIZATION_PERF=y` in `sdkconfig.defaults` and measure `stats` again. This is the cheapest lever. The gain is not measured yet.
-  - **Resampler with ESP-DSP.** Use `dsps_dotprod_f32` for the polyphase dot product. Stage 1 measured about 6.7 cycles per MAC. ESP-DSP is already a dependency.
-  - **Hann window in flash.** Make the 16 KB table `constexpr` so it lands in `.rodata`, or store only half of it, since it is symmetric. This saves 8 to 16 KB of internal RAM. It adds to the 40 KB from the half-size real FFT in 9.2.
-  - **TinyUSB buffers.** `CONFIG_TINYUSB_CDC_RX_BUFSIZE`, `TX_BUFSIZE` and `EP_BUFSIZE` are 4096 bytes each and apply to both CDC ports, about 33 KB in total. 2048 bytes would save about 16 KB. Measure the raw throughput (164 KiB/s) and the ring peak afterwards, because SPECTRUM frames already delay raw blocks by about 40 ms.
-  - **Flash and partitions.** `sdkconfig` uses 2 MB flash and a single app partition, but the XIAO has 8 MB. Set 8 MB and a custom partition table with two OTA slots before stage 4, so Wi-Fi, HTTP and later updates over the network have room. The app is 305 KB today.
-  - **PSRAM before Wi-Fi.** With 98 KB free heap and a largest block of 52 KB, Wi-Fi does not fit reliably. With default settings the driver takes 10 static RX buffers of 1.6 KB, and its dynamic RX and TX buffers and every TCP window come on top at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). Stage 3 must therefore move the capture ring, spectrum ring, spectrum slot and power sums to PSRAM first. DMA buffers and the FFT work buffer stay internal.
+- **Done: compiler optimisation and ESP-DSP resampler.** `-O2` and `dsps_dotprod_f32` took core 1 from 29.1 % to 23.0 %. [Measurements](#94-compiler-optimisation-and-esp-dsp-2026-12-04)
+- **Done: PSRAM.** Stage 3 moved the spectrum ring, spectrum slot, power sums and Hann window to PSRAM. Free heap rose from 98 to 199 KB. [Measurements](#92-measured-in-stage-2-2026-12-02)
+- **To do: further optimisations before Wi-Fi.** Internal RAM is the bottleneck for stage 4, not CPU. Core 1 is 23 % busy, and core 0, where Wi-Fi and lwIP would run, is mostly idle.
+  - **Capture ring to PSRAM.** The 48 KB ring is the largest buffer still in internal RAM. It is written and read in order, once per block. Keep its 128 blocks and check the ring peak over 1 h.
+  - **Half-size real FFT.** A 4096-point real FFT through a 2048-point complex FFT halves the 32 KB work buffer and the twiddle table, about 24 KB together, and roughly halves the FFT share of the 58 ms spectrum time.
+  - **TinyUSB buffers, when Wi-Fi needs the room.** `CONFIG_TINYUSB_CDC_RX_BUFSIZE`, `TX_BUFSIZE` and `EP_BUFSIZE` are 4096 bytes each and apply to both CDC ports, about 33 KB in total. 2048 bytes would save about 16 KB. Measure the raw throughput (164 KiB/s) and the ring peak afterwards, because SPECTRUM frames already delay raw blocks by about 40 ms.
+  - **Flash and partitions.** `sdkconfig` uses 2 MB flash and a single app partition, but the XIAO has 8 MB. Set 8 MB and a custom partition table with two OTA slots before stage 4, so Wi-Fi, HTTP and later updates over the network have room.
+  - **Wi-Fi buffers.** With default settings the driver takes 10 static RX buffers of 1.6 KB, and its dynamic RX and TX buffers and every TCP window come on top at peak, about 116 KB before lwIP ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). 194 KB are free today, so the driver fits, but measure the heap with a real gateway connection.
   - **USB data task.** Wake it with a task notification from the capture and processing side instead of polling with `vTaskDelay(1)`. This removes up to 1 ms of latency and the idle wakeups.
   - **Spectrum encoding.** fp16 or dB in `uint16` halves the SPECTRUM payload, from about 25 KB to about 12.5 KB per spectrum. This also halves the RAM per buffered spectrum. Agree it with the gateway side (section 10) before changing the frame format.
 - **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself.

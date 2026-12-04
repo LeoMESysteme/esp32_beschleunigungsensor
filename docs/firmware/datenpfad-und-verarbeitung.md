@@ -225,13 +225,14 @@ The filter splits into **three phases** of 135 taps each. Each output uses one p
 
 `push_input()` handles one input sample of three axes:
 
-- **Doubled history ring.** Each axis keeps the last 135 samples in an array of 270 floats. Every new sample is written twice, at `pos` and at `pos + 135`. The 135 newest samples are then always contiguous from `history[pos]` on, so the dot product runs over a plain array without a modulo per tap.
+- **Doubled history ring.** Each axis keeps the last 135 samples in an array of 412 floats, 16-byte aligned. Every new sample is written twice, at `pos` and at `pos + 135`. The 135 newest samples are then always contiguous from `history[pos]` on, so the dot product runs over a plain array without a modulo per tap.
 - **Reversed phases.** `make_phases()` sorts the taps of each phase from oldest to newest sample at compile time, matching the order of the history.
 - **When to produce an output.** An output is due when the input counter reaches `floor(8n / 3)`. On average, 64 inputs give 24 outputs. The phase for the output is `8n mod 3`.
 - **Clean start.** At the first sample of a recording, the whole history is filled with that sample. The filter then starts without the step that empty history would cause.
+- **ESP-DSP dot product.** `dsps_dotprod_f32` uses the SIMD instructions of the ESP32-S3 only for 16-byte aligned inputs and a length divisible by 4. `make_aligned()` therefore stores every phase four times, shifted by 0 to 3 samples and padded with zeros to 140 taps (6.6 KiB in internal RAM). The dot product starts at the aligned index `pos - pos % 4` and uses the copy shifted by `pos % 4`. The shell command `resampler plain` switches back to the plain loop for the next recording.
 - **Units.** The result is multiplied by 0.061 mg per count × 9.80665, so every output is in m/s².
 
-Per second, that is 10 000 outputs × 3 axes × 135 multiply-adds, about 4 million. Together with the statistics this takes about 11 % of core 1 ([Resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)).
+Per second, that is 10 000 outputs × 3 axes × 135 multiply-adds, about 4 million. With ESP-DSP and `-O2` the resampler takes 39 ms per second, 3.9 % of core 1; the plain loop took 96 ms ([Resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)).
 
 ## 6. Window statistics
 
@@ -347,7 +348,7 @@ Internal RAM is almost full: after stage 2 only 98 KiB of heap remain, and the W
 
 | Buffer | Size | PSRAM? | Why |
 | --- | --- | --- | --- |
-| Capture ring | 48 KiB | yes | Written and read in order, once per block |
+| Capture ring | 48 KiB | yes, still internal today | Written and read in order, once per block |
 | Spectrum ring | 51 KiB | yes | Written in order, read once per segment |
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
@@ -355,7 +356,7 @@ Internal RAM is almost full: after stage 2 only 98 KiB of heap remain, and the W
 | SPI burst buffer | 448 bytes | no | DMA target |
 | TinyUSB buffers | 32.5 KiB | no | DMA target |
 
-Together that frees about 147 KiB of internal RAM ([Resources, section 4](ressourcen-und-optimierung.md#4-internal-ram)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
+Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring is still internal ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
 
 ### 9.3 How a buffer gets into PSRAM
 

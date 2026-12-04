@@ -23,31 +23,67 @@ SPI_PERCENT = (SPI_BURST_MS + SPI_POLL_OVERHEAD_MS) * BLOCKS_PER_S / 10  # calcu
 STATUS_PERCENT = 1.5  # one or two short polling transactions per block, calculated
 DSP_STAGE1_PERCENT = 11.44  # shell `stats`, 114.4 ms per 1 s window, measured
 WELCH_PERCENT = 16.4 - DSP_STAGE1_PERCENT  # stage 2 `stats`, 164 ms per window, measured
-SPI_IRQ_PERCENT = 0.034 * BLOCKS_PER_S / 10  # about 34 us per interrupt transaction (IDF docs)
-# Stage 3, shell `status`, 30 s captures on 2026-12-04, measured: core 1 busy and SPI share.
-STAGE3_POLL_BUSY, STAGE3_POLL_SPI = 57.4, 34.3  # 5 MHz, polling burst
-STAGE3_DMA_BUSY, STAGE3_DMA_SPI = 29.5, 5.4  # 5 MHz, DMA burst with interrupt
-DSP_BLOCK_MS = 114.4 / BLOCKS_PER_S  # average stage 1 DSP time per block
 WELCH_AXIS_MS = 2.5  # one FFT axis per feed() call, stage 2 estimate
 FIFO_HEADROOM_MS = (512 - 64) / 26.667  # FIFO entries left after the watermark
 
-# Static DIRAM from build/esp32s3_iis3dwb.map (stage 2, d9787b9), in bytes.
-DIRAM_TOTAL = 341760
-DIRAM_USED = 307007
-STATIC_BUFFERS = (  # (label, bytes, can move to PSRAM)
-    ("Capture ring", 0xC000, True),
-    ("Spectrum ring", 0xCC00, True),
-    ("Spectrum slot", 0x6028, True),
-    ("Power sums", 0x600C, True),
-    ("FFT work buffer", 0x8000, False),
-    ("TinyUSB CDC buffers", 0x41E8 + 0x4000, False),
-    ("Hann window", 0x4000, False),
+# Core 1 from the `Core 1` line of `status` (busy %, SPI %) and the `DSP` and `Split` lines of
+# `stats` (ms per 1 s window), stage 3 firmware at 5 MHz, measured on 2026-12-04.
+STAGE3_POLL = (57.4, 34.3)  # polling burst, -Og
+STAGE3_DMA = (29.5, 5.4)  # DMA burst, -Og, 30 s capture. The 1 h run stayed at 29.1 to 29.4 %
+O2 = (27.8, 4.3)  # DMA, -O2, plain resampler loop, without the split counters
+O2_PLAIN_RESAMPLER_MS = 96.1  # -O2, plain loop, `Split` line, A/B run on one firmware
+O2_DSP = (23.0, 4.5)  # DMA, -O2, ESP-DSP resampler
+O2_DSP_SPLIT_MS = {"resampler": 39.1, "statistics": 10.5, "spectrum": 58.3, "monitor": 25.2}
+O2_DSP_DSP_MS = 156.7  # `DSP` line: all processing, including per-block overhead
+DSP_BLOCK_MS = O2_DSP_DSP_MS / BLOCKS_PER_S  # average processing time per block today
+
+# Forecasts made before each change, in points of core 1 (None: no figure was given).
+CPU_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
+    ("Interrupt/DMA SPI", 30, STAGE3_POLL[0] - STAGE3_DMA[0], "27.9, measured"),
+    ("SPI at 10 MHz, polling", 15, STAGE3_POLL[0] - 42.1, "15.3, measured"),
+    ("-O2 instead of -Og", None, 29.1 - O2[0], "1.3 (29.1 → 27.8 %)"),
+    ("ESP-DSP in the resampler", None, (O2_PLAIN_RESAMPLER_MS - O2_DSP_SPLIT_MS["resampler"]) / 10,
+     "5.7 (resampler 96 → 39 ms)"),
 )
 
-# Free heap from the shell command `status`, in KiB.
-HEAP_STAGE1 = (274, 224)  # free, largest block
+# Static DIRAM from build/esp32s3_iis3dwb.map, in bytes, read with esp_idf_size and nm.
+DIRAM_TOTAL = 341760
+DIRAM_STAGE2 = 307007  # stage 2, d9787b9
+DIRAM_NOW = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (feature/o2-dsp)
+BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in DIRAM now)
+    ("Capture ring", 0xC000, "s1", True, True),
+    ("Spectrum ring", 0xCC00, "s2", True, False),
+    ("Spectrum slot", 0x6028, "s3", True, False),
+    ("Power sums", 0x600C, "s4", True, False),
+    ("Hann window", 0x4000, "s5", True, False),
+    ("FFT work buffer", 0x8000, "s6", True, True),
+    ("TinyUSB CDC buffers", 0x41E8 + 0x4000, "s7", True, True),
+    ("Resampler taps, aligned", 0x1A40, "deep", False, True),
+)
+
+# Free internal heap from the `Memory` line of `status`, in KiB: (free, largest block).
+HEAP_STAGE1 = (274, 224)
 HEAP_STAGE2 = (98, 52)
+HEAP_STAGE3 = (199, 152)  # PSRAM enabled, 2026-12-03
+HEAP_NOW = (194, 144)  # DMA, -O2 and ESP-DSP, 2026-12-04
 WIFI_PEAK_KIB = (10 + 32 + 32) * 1600 / KIB  # static RX + dynamic RX + dynamic TX, defaults
+
+# Stage 2 forecast for the move to PSRAM: capture ring, spectrum ring, slot and power sums,
+# plus 16 KiB for the Hann window.
+PSRAM_FORECAST_KIB = (0xC000 + 0xCC00 + 0x6028 + 0x600C) / KIB
+HANN_FORECAST_KIB = 16
+RAM_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
+    ("Buffers to PSRAM, free heap", PSRAM_FORECAST_KIB + HANN_FORECAST_KIB,
+     HEAP_STAGE3[0] - HEAP_STAGE2[0], "+101, measured"),
+    ("Aligned taps for ESP-DSP", 0, -0x1A40 / KIB, "costs 6.6"),
+)
+
+# Planned optimisations, projected internal RAM freed in KiB.
+PLANNED_RAM = (  # (label, KiB, class, shown)
+    ("Capture ring to PSRAM", 48, "s5", "≈ 48"),
+    ("Half-size real FFT", 24, "s5", "≈ 24"),
+    ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16, with Wi-Fi"),
+)
 
 # --- Drawing ---------------------------------------------------------------------------------
 
@@ -229,10 +265,12 @@ def stacked_row(chart, x0, x1, y, height, maximum, segments, *, track=True):
 
 
 def core_budget():
+    resampler_o2 = O2_PLAIN_RESAMPLER_MS / 10
+    resampler_dsp = O2_DSP_SPLIT_MS["resampler"] / 10
     rows = (
         (
             "Stage 1",
-            "resampler and statistics",
+            "estimate",
             (
                 ("s1", DSP_STAGE1_PERCENT, False, "DSP 11 %"),
                 ("s3", SPI_PERCENT, True, f"SPI busy-wait {SPI_PERCENT:.0f} %"),
@@ -241,7 +279,7 @@ def core_budget():
         ),
         (
             "Stage 2",
-            "plus Welch spectrum",
+            "estimate, plus Welch",
             (
                 ("s1", DSP_STAGE1_PERCENT, False, "DSP 11 %"),
                 ("s2", WELCH_PERCENT, False, "5 %"),
@@ -251,45 +289,65 @@ def core_budget():
         ),
         (
             "Stage 3, polling",
-            "measured, 5 MHz",
+            "measured, -Og",
             (
-                ("s1", STAGE3_POLL_BUSY - STAGE3_POLL_SPI, False, "processing 23 %"),
-                ("s3", STAGE3_POLL_SPI, False, f"SPI {STAGE3_POLL_SPI:.0f} %"),
+                ("s1", STAGE3_POLL[0] - STAGE3_POLL[1], False, "processing 23 %"),
+                ("s3", STAGE3_POLL[1], False, f"SPI {STAGE3_POLL[1]:.0f} %"),
             ),
         ),
         (
-            "Stage 3, DMA burst",
-            "measured, 5 MHz, default",
+            "+ DMA burst",
+            "measured, -Og",
             (
-                ("s1", STAGE3_DMA_BUSY - STAGE3_DMA_SPI, False, "processing 24 %"),
-                ("s3", STAGE3_DMA_SPI, False, ""),
+                ("s1", STAGE3_DMA[0] - STAGE3_DMA[1], False, "processing 24 %"),
+                ("s3", STAGE3_DMA[1], False, ""),
+            ),
+        ),
+        (
+            "+ -O2",
+            "measured",
+            (
+                ("deep", resampler_o2, False, "res. 10 %"),
+                ("s1", O2[0] - O2[1] - resampler_o2, False, "other 14 %"),
+                ("s3", O2[1], False, ""),
+            ),
+        ),
+        (
+            "+ ESP-DSP",
+            "measured, default",
+            (
+                ("deep", resampler_dsp, False, ""),
+                ("s1", O2_DSP[0] - O2_DSP[1] - resampler_dsp, False, "other 15 %"),
+                ("s3", O2_DSP[1], False, ""),
             ),
         ),
     )
+    height = 112 + len(rows) * 62 + 56
     chart = Chart(
         880,
-        422,
+        height,
         "Core 1 time budget",
         "Share of core 1 per 1 s window. Stage 1 and 2 were estimated at about 44 and 49 percent. "
-        "Stage 3 measured 57 percent with the polling burst, of which 34 percent is SPI, and "
-        "30 percent with the DMA burst, of which 5 percent is SPI.",
+        "Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, "
+        "28 percent with -O2 and 23 percent with the ESP-DSP resampler.",
     )
     chart.heading(
         "Core 1 time budget at 240 MHz",
-        "The DMA burst removed most of the SPI wait: 57 % down to 30 % in stage 3.",
+        "DMA, -O2 and ESP-DSP took stage 3 from 57 % down to 23 %.",
     )
     x = 24
     for cls, label, hatch in (
-        ("s1", "Resampler and statistics", False),
+        ("deep", "Resampler alone", False),
+        ("s1", "Processing", False),
         ("s2", "Welch spectrum", False),
-        ("s3", "SPI burst and status reads", True),
+        ("s3", "SPI and status reads", True),
         ("s4", "FIFO status reads", True),
     ):
         x = chart.swatch(x, 88, cls, label, hatch=hatch)
-    chart.swatch(x, 88, "other", "Hatched: calculated or projected", hatch=True)
+    chart.swatch(x, 88, "other", "Hatched: calculated", hatch=True)
 
     x0, x1, top = 230, 800, 112
-    chart.axis(x0, x1, top, top + 4 * 62 - 10, 100, (0, 25, 50, 75, 100), " %")
+    chart.axis(x0, x1, top, top + len(rows) * 62 - 10, 100, (0, 25, 50, 75, 100), " %")
     for index, (name, note, segments) in enumerate(rows):
         y = top + 14 + index * 62
         chart.text(24, y + 13, name, size=14, weight=600)
@@ -299,9 +357,17 @@ def core_budget():
         chart.text(end + 8, y + 17, f"≈ {total:.0f} %", size=13, weight=600)
     chart.text(
         24,
-        404,
+        height - 34,
         "Stage 1 and 2: SPI calculated, 449 bytes at 5 MHz = 0.72 ms per block, 417 blocks/s. "
-        "Stage 3: measured with the shell command status.",
+        "Stage 3: shell commands status and stats.",
+        size=12,
+        cls="ink2",
+    )
+    chart.text(
+        24,
+        height - 16,
+        "The resampler share of the -O2 row comes from the A/B run with the plain loop "
+        "(resampler plain) on the same firmware.",
         size=12,
         cls="ink2",
     )
@@ -313,13 +379,13 @@ def latency():
         880,
         470,
         "Latency of one block",
-        "A 64-sample block needs 2.4 ms to fill the FIFO, 0.72 ms SPI, about 0.3 ms DSP, "
-        "up to 1 ms until the USB task runs and up to 1 ms on the bus. The capture task may "
-        "block for at most 16.8 ms before the FIFO overruns.",
+        "A 64-sample block needs 2.4 ms to fill the FIFO, 0.72 ms SPI by DMA, about 0.4 ms "
+        "processing, up to 1 ms until the USB task runs and up to 1 ms on the bus. The capture "
+        "task may block for at most 16.8 ms before the FIFO overruns.",
     )
     chart.heading(
-        "From the sensor to USB: 3 to 5 ms on the device",
-        "One 64-sample block. The newest sample leaves after about 3 ms, the oldest after about 5.4 ms.",
+        "From the sensor to USB: 3 to 5.5 ms on the device",
+        "One 64-sample block. The newest sample leaves after about 3 ms, the oldest after about 5.5 ms.",
     )
     x0, x1, top = 230, 830, 84
     maximum = 6
@@ -353,7 +419,7 @@ def latency():
     chart.text(
         x0 + t_wait * scale + 8,
         capture_y + 15,
-        f"SPI {SPI_BURST_MS:.2f} ms + DSP {DSP_BLOCK_MS:.2f} ms",
+        f"SPI {SPI_BURST_MS:.2f} ms by DMA + processing {DSP_BLOCK_MS:.2f} ms",
         size=12,
         cls="ink2",
     )
@@ -371,7 +437,7 @@ def latency():
     maximum2 = 18
     bar_y = top2 + 46
     chart.axis(x0, x1, bar_y - 8, bar_y + 34, maximum2, (0, 3, 6, 9, 12, 15, 18), " ms")
-    chart.text(24, bar_y + 16, "Worst block, stage 2", size=13, weight=600)
+    chart.text(24, bar_y + 16, "Worst block", size=13, weight=600)
     end = stacked_row(
         chart,
         x0,
@@ -396,13 +462,20 @@ def latency():
         anchor="end",
         halo=True,
     )
-    chart.text(end + 8, bar_y + 17, f"≈ {SPI_BURST_MS + DSP_BLOCK_MS + WELCH_AXIS_MS:.1f} ms used · ≈ 13 ms headroom", size=12, cls="ink2")
+    used = SPI_BURST_MS + DSP_BLOCK_MS + WELCH_AXIS_MS
+    chart.text(
+        end + 8,
+        bar_y + 17,
+        f"≈ {used:.1f} ms used · ≈ {FIFO_HEADROOM_MS - used:.0f} ms headroom",
+        size=12,
+        cls="ink2",
+    )
 
     x = 24
     for cls, label, hatch in (
         ("s5", "FIFO fill", False),
         ("s3", "SPI burst", True),
-        ("s1", "DSP", False),
+        ("s1", "Processing", False),
         ("s2", "Welch, one axis per call", True),
         ("s6", "Wait for USB task", True),
         ("s7", "USB transfer", True),
@@ -413,48 +486,65 @@ def latency():
 
 def static_ram():
     total_kib = DIRAM_TOTAL / KIB
-    buffers = [(label, size / KIB, psram) for label, size, psram in STATIC_BUFFERS]
-    other = (DIRAM_USED - sum(size for _, size, _ in STATIC_BUFFERS)) / KIB
-    free = (DIRAM_TOTAL - DIRAM_USED) / KIB
-    classes = ("s1", "s2", "s3", "s4", "s5", "s6", "s7")
+    rows = (
+        ("Stage 2", "d9787b9", DIRAM_STAGE2, 3),
+        ("Now", "PSRAM, DMA, -O2, DSP", DIRAM_NOW, 4),
+    )
     chart = Chart(
         880,
-        330,
+        420,
         "Static internal RAM",
-        f"Static DIRAM after stage 2: {DIRAM_USED / KIB:.0f} of {total_kib:.0f} KiB used. "
-        "Four buffers of 147 KiB could move to PSRAM.",
+        f"Static DIRAM: {DIRAM_STAGE2 / KIB:.0f} of {total_kib:.0f} KiB used after stage 2, "
+        f"{DIRAM_NOW / KIB:.0f} KiB now. Spectrum ring, spectrum slot, power sums and Hann window "
+        "moved to PSRAM in stage 3. The capture ring is still internal.",
     )
     chart.heading(
-        f"Static internal RAM after stage 2: {DIRAM_USED / KIB:.0f} of {total_kib:.0f} KiB (90 %)",
-        "Seven buffers take two thirds. The first four do not need internal RAM.",
+        f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_NOW / KIB:.0f} of "
+        f"{total_kib:.0f} KiB",
+        "Stage 3 moved four buffers to PSRAM. The capture ring stayed in internal RAM.",
     )
-    x0, x1, y = 24, 856, 110
-    psram_kib = sum(size for _, size, psram in buffers if psram)
-    scale = (x1 - x0) / total_kib
-    bracket_end = x0 + psram_kib * scale - 2
-    chart.line(x0, y - 14, bracket_end, y - 14, "rule", 1.5)
-    chart.line(x0, y - 14, x0, y - 6, "rule", 1.5)
-    chart.line(bracket_end, y - 14, bracket_end, y - 6, "rule", 1.5)
-    chart.text(x0, y - 22, f"Can move to PSRAM in stage 3: {psram_kib:.0f} KiB", size=13, weight=600)
-    segments = [(cls, size, False, "") for cls, (_, size, _) in zip(classes, buffers)]
-    segments.append(("other", other, False, ""))
-    stacked_row(chart, x0, x1, y, 34, total_kib, segments)
-    chart.text(x1, y - 22, f"{free:.0f} KiB free", size=13, weight=600, anchor="end")
+    x0, x1 = 230, 856
+    for index, (name, note, used, column) in enumerate(rows):
+        y = 92 + index * 58
+        buffers = [b for b in BUFFERS if b[column]]
+        other = (used - sum(size for _, size, _, *_ in buffers)) / KIB
+        segments = [(cls, size / KIB, False, "") for _, size, cls, *_ in buffers]
+        segments.append(("other", other, False, ""))
+        chart.text(24, y + 15, name, size=14, weight=600)
+        chart.text(24, y + 32, note, size=12, cls="ink2")
+        stacked_row(chart, x0, x1, y, 30, total_kib, segments)
+        free = (DIRAM_TOTAL - used) / KIB
+        chart.text(x1, y + 48, f"{used / KIB:.0f} KiB used · {free:.0f} KiB free", size=12,
+                   weight=600, anchor="end")
 
-    legend_y = y + 74
-    entries = [(cls, label, size) for cls, (label, size, _) in zip(classes, buffers)]
-    entries += [("other", "Other code and data", other), ("track", "Free", free)]
-    for index, (cls, label, size) in enumerate(entries):
-        column, row = divmod(index, 5)
-        lx = 24 + column * 420
+    legend_y = 238
+    chart.text(24, legend_y - 22, "Buffer", size=12, cls="ink2")
+    for offset in (0, 430):
+        chart.text(24 + offset + 300, legend_y - 22, "Stage 2", size=12, cls="ink2", anchor="end")
+        chart.text(24 + offset + 390, legend_y - 22, "Now", size=12, cls="ink2", anchor="end")
+    entries = [(cls, label, size / KIB, stage2, now) for label, size, cls, stage2, now in BUFFERS]
+    for index, (cls, label, size, stage2, now) in enumerate(entries):
+        column, row = divmod(index, 4)
+        lx = 24 + column * 430
         ly = legend_y + row * 26
         chart.rect(lx, ly - 11, 12, 12, cls)
         chart.text(lx + 20, ly, label, size=13)
-        chart.text(lx + 300, ly, f"{size:.1f} KiB", size=13, weight=600, anchor="end")
+        chart.text(lx + 300, ly, f"{size:.1f} KiB" if stage2 else "–", size=13, weight=600,
+                   anchor="end")
+        chart.text(lx + 390, ly, f"{size:.1f} KiB" if now else "PSRAM", size=13,
+                   weight=600 if now else 400, cls="ink" if now else "ink2", anchor="end")
     chart.text(
         24,
-        312,
-        "Source: build/esp32s3_iis3dwb.map of stage 2 (d9787b9), read with esp_idf_size and nm.",
+        362,
+        "Other: code in IRAM, driver data, stacks and the smaller buffers. "
+        "PSRAM also holds the baseline (about 60 KB) and the 1.5 MB event raw ring.",
+        size=12,
+        cls="ink2",
+    )
+    chart.text(
+        24,
+        382,
+        "Source: build/esp32s3_iis3dwb.map, read with esp_idf_size and nm. 1 KiB = 1024 bytes.",
         size=12,
         cls="ink2",
     )
@@ -462,33 +552,41 @@ def static_ram():
 
 
 def heap_vs_wifi():
-    psram_kib = sum(size for _, size, psram in STATIC_BUFFERS if psram) / KIB
+    planned = sum(kib for _, kib, _, _ in PLANNED_RAM)
+    psram_forecast = HEAP_STAGE2[0] + PSRAM_FORECAST_KIB + HANN_FORECAST_KIB
     rows = (
         ("Stage 1", "measured", HEAP_STAGE1[0], HEAP_STAGE1[1], False),
         ("Stage 2", "measured", HEAP_STAGE2[0], HEAP_STAGE2[1], False),
-        ("Stage 2, buffers in PSRAM", "projection", HEAP_STAGE2[0] + psram_kib, None, True),
+        ("Stage 2 + PSRAM", "forecast in stage 2", psram_forecast, None, True),
+        ("Stage 3 with PSRAM", "measured", HEAP_STAGE3[0], HEAP_STAGE3[1], False),
+        ("Now", "DMA, -O2, ESP-DSP", HEAP_NOW[0], HEAP_NOW[1], False),
+        ("Planned RAM steps", "projection", HEAP_NOW[0] + planned, None, True),
     )
+    height = 124 + len(rows) * 50 + 70
     chart = Chart(
         880,
-        360,
+        height,
         "Free heap and Wi-Fi demand",
-        f"Free heap fell from {HEAP_STAGE1[0]} to {HEAP_STAGE2[0]} KiB. The Wi-Fi driver alone "
-        f"may need about {WIFI_PEAK_KIB:.0f} KiB with default buffers. Moving four buffers to "
-        f"PSRAM would give about {HEAP_STAGE2[0] + psram_kib:.0f} KiB.",
+        f"Free heap fell from {HEAP_STAGE1[0]} to {HEAP_STAGE2[0]} KiB in stage 2. The forecast "
+        f"for PSRAM was about {psram_forecast:.0f} KiB, stage 3 measured {HEAP_STAGE3[0]} KiB. "
+        f"Today {HEAP_NOW[0]} KiB are free. The Wi-Fi driver alone may need about "
+        f"{WIFI_PEAK_KIB:.0f} KiB with default buffers.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        "Stage 2 leaves less heap than the Wi-Fi driver may need at peak. PSRAM fixes that.",
+        "PSRAM doubled the free heap. It is now above the Wi-Fi driver peak, but TCP and HTTP "
+        "come on top.",
     )
     x = 24
     x = chart.swatch(x, 88, "s1", "Free heap")
     x = chart.swatch(x, 88, "deep", "Largest free block")
-    chart.swatch(x, 88, "s1", "Hatched: projected", hatch=True)
+    chart.swatch(x, 88, "s1", "Hatched: forecast or projection", hatch=True)
 
-    x0, x1, top, maximum = 230, 680, 124, 300
-    bottom = top + 3 * 54
+    x0, x1, top, maximum = 230, 700, 124, 300
+    bottom = top + len(rows) * 50
     chart.axis(x0, x1, top, bottom, maximum, (0, 50, 100, 150, 200, 250, 300), "")
-    chart.text((x0 + x1) / 2, bottom + 38, "Internal heap in KiB", size=12, cls="ink2", anchor="middle")
+    chart.text((x0 + x1) / 2, bottom + 38, "Internal heap in KiB", size=12, cls="ink2",
+               anchor="middle")
     scale = (x1 - x0) / maximum
     wifi_x = x0 + WIFI_PEAK_KIB * scale
     chart.line(wifi_x, top - 6, wifi_x, bottom, "rule", 2)
@@ -501,7 +599,7 @@ def heap_vs_wifi():
         halo=True,
     )
     for index, (name, note, free, largest, projected) in enumerate(rows):
-        y = top + 12 + index * 54
+        y = top + 12 + index * 50
         chart.text(24, y + 12, name, size=14, weight=600)
         chart.text(24, y + 29, note, size=12, cls="ink2")
         chart.rect(x0, y, free * scale - 2, 26, "s1", hatch=projected, rounded_end=True)
@@ -511,63 +609,145 @@ def heap_vs_wifi():
         chart.text(x0 + free * scale + 8, y + 18, label, size=13, weight=600, halo=True)
     chart.text(
         24,
-        346,
+        height - 14,
         "Wi-Fi: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF defaults). "
-        "TCP windows and HTTP come on top.",
+        "Planned: capture ring, real FFT, TinyUSB.",
         size=12,
         cls="ink2",
     )
     chart.save("perf-heap-vs-wifi.svg")
 
 
-def gains():
-    ram = (
-        ("Buffers to PSRAM", sum(s for _, s, p in STATIC_BUFFERS if p) / KIB, "s5", "≈ 147"),
-        ("Half-size real FFT", 40, "s5", "≈ 40"),
-        ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16"),
-        ("Hann window in flash", 16, "s7", "8–16"),
+def paired_panel(chart, left, top, title, rows, maximum, ticks):
+    """Forecast (thin hatched bar) above the measured value (thick bar) for each row."""
+    x0, x1 = left + 180, left + 380
+    chart.text(left, top - 16, title, size=14, weight=600)
+    chart.axis(x0, x1, top, top + len(rows) * 52, maximum, ticks, "")
+    scale = (x1 - x0) / maximum
+    for index, (label, forecast, actual, shown) in enumerate(rows):
+        y = top + 10 + index * 52
+        chart.text(left, y + 18, label, size=13)
+        if forecast is None:
+            chart.text(x0 + 6, y + 8, "no figure given", size=11, cls="ink2")
+        elif forecast > 0:
+            chart.rect(x0, y, forecast * scale - 2, 9, "other", hatch=True, rounded_end=True)
+            chart.text(x0 + forecast * scale + 6, y + 9, f"{forecast:.0f}", size=11, cls="ink2")
+        else:
+            chart.text(x0 + 6, y + 8, "not expected", size=11, cls="ink2")
+        if actual > 0:
+            chart.rect(x0, y + 13, actual * scale - 2, 16, "s1", rounded_end=True)
+            chart.text(x0 + actual * scale + 6, y + 26, shown, size=12, weight=600)
+        else:
+            chart.rect(x0 - 2 + actual * scale, y + 13, -actual * scale, 16, "s2")
+            chart.text(x0 + 6, y + 26, shown, size=12, weight=600)
+
+
+def forecast_vs_actual():
+    chart = Chart(
+        880,
+        430,
+        "Forecast and measured effect of the optimisations",
+        "Core 1 points freed: DMA SPI forecast 30, measured 27.9. 10 MHz forecast 15, measured "
+        "15.3. -O2 measured 1.3 and ESP-DSP 5.7, both without a forecast figure. Free heap with "
+        "PSRAM: forecast about 163 KiB more, measured 101 KiB more. The aligned ESP-DSP taps cost "
+        "6.6 KiB.",
     )
-    cpu = (
-        ("Interrupt/DMA SPI", STAGE3_POLL_BUSY - STAGE3_DMA_BUSY, "s5", "28 points, measured"),
-        ("SPI at 10 MHz", STAGE3_POLL_BUSY - 42.1, "s7", "15 points, measured with polling"),
-        ("-O2 instead of -Og", None, "s7", "not measured"),
-        ("ESP-DSP dot product", None, "s7", "not measured"),
+    chart.heading(
+        "Forecast against measurement",
+        "Thin hatched bar: forecast before the change. Thick bar: measured on the board.",
+    )
+    x = chart.swatch(24, 88, "other", "Forecast", hatch=True)
+    x = chart.swatch(x, 88, "s1", "Measured")
+    chart.swatch(x, 88, "s2", "Cost")
+    paired_panel(chart, 24, 142, "Core 1 time freed (% points)", CPU_FORECAST_VS_ACTUAL, 40,
+                 (0, 10, 20, 30, 40))
+    paired_panel(chart, 454, 142, "Internal heap freed (KiB)", RAM_FORECAST_VS_ACTUAL, 180,
+                 (0, 60, 120, 180))
+    chart.text(
+        24,
+        394,
+        "PSRAM forecast: four buffers (147 KiB) plus the Hann window. The capture ring (48 KiB) "
+        "stayed internal, and stage 3 added",
+        size=12,
+        cls="ink2",
+    )
+    chart.text(
+        24,
+        412,
+        "its own internal data. -O2 is small because the hot loops wait on memory: "
+        "resampler taps in flash, spectrum and monitor in PSRAM.",
+        size=12,
+        cls="ink2",
+    )
+    chart.save("perf-forecast-vs-actual.svg")
+
+
+def gains():
+    parts = (  # (label, % of core 1, class)
+        ("SPI and status reads", O2_DSP[1], "s3"),
+        ("Spectrum", O2_DSP_SPLIT_MS["spectrum"] / 10, "s2"),
+        ("Monitor", O2_DSP_SPLIT_MS["monitor"] / 10, "s4"),
+        ("Resampler", O2_DSP_SPLIT_MS["resampler"] / 10, "deep"),
+        ("Statistics", O2_DSP_SPLIT_MS["statistics"] / 10, "s6"),
+        (
+            "Per-block rest",
+            O2_DSP[0] - O2_DSP[1] - sum(O2_DSP_SPLIT_MS.values()) / 10,
+            "other",
+        ),
     )
     chart = Chart(
         880,
-        360,
-        "Projected gains of the open optimisations",
-        "Internal RAM freed and core 1 time freed per optimisation. The two SPI rows are measured, "
-        "the others are projections.",
+        400,
+        "Planned optimisations and where core 1 spends its time",
+        "Planned internal RAM gains: capture ring to PSRAM about 48 KiB, half-size real FFT about "
+        "24 KiB, TinyUSB buffers about 16 KiB. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
+        "monitor 2.5, resampler 3.9, statistics 1.1 percent and per-block rest.",
     )
     chart.heading(
-        "What the open optimisations would bring",
-        "Projections from the measurements. Measure each one after the change.",
+        "What is left to optimise",
+        "RAM: projections for the planned steps. CPU: measured split of today's 23 %.",
     )
     x = chart.swatch(24, 88, "s7", "Small change")
     chart.swatch(x, 88, "s5", "Medium change")
 
-    def panel(left, title, rows, maximum, ticks, unit):
-        x0, x1, top = left + 170, left + 400, 140
-        chart.text(left, 124, title, size=14, weight=600)
-        chart.axis(x0, x1, top, top + len(rows) * 40, maximum, ticks, unit)
-        scale = (x1 - x0) / maximum
-        for index, (label, value, cls, shown) in enumerate(rows):
-            y = top + 10 + index * 40
-            chart.text(left, y + 14, label, size=13)
-            if value is None:
-                chart.text(x0 + 8, y + 14, shown, size=12, cls="ink2")
-                continue
-            chart.rect(x0, y, value * scale - 2, 20, cls, rounded_end=True)
-            chart.text(x0 + value * scale + 6, y + 14, shown, size=12, weight=600)
+    # Left: planned RAM gains.
+    left, top = 24, 142
+    x0, x1 = left + 180, left + 380
+    maximum = 60
+    chart.text(left, top - 16, "Internal RAM freed (KiB, projected)", size=14, weight=600)
+    chart.axis(x0, x1, top, top + len(PLANNED_RAM) * 44, maximum, (0, 20, 40, 60), "")
+    scale = (x1 - x0) / maximum
+    for index, (label, kib, cls, shown) in enumerate(PLANNED_RAM):
+        y = top + 10 + index * 44
+        chart.text(left, y + 14, label, size=13)
+        chart.rect(x0, y, kib * scale - 2, 20, cls, hatch=True, rounded_end=True)
+        chart.text(x0 + kib * scale + 6, y + 14, shown, size=12, weight=600)
 
-    panel(24, "Internal RAM freed (KiB)", ram, 160, (0, 50, 100, 150), "")
-    panel(454, "Core 1 time freed (% points)", cpu, 40, (0, 10, 20, 30, 40), "")
+    # Right: measured split of core 1.
+    left = 454
+    x0, x1 = left + 180, left + 380
+    maximum = 8
+    chart.text(left, top - 16, "Core 1 today (% of 1 s, measured)", size=14, weight=600)
+    chart.axis(x0, x1, top, top + len(parts) * 30, maximum, (0, 2, 4, 6, 8), "")
+    scale = (x1 - x0) / maximum
+    for index, (label, value, cls) in enumerate(parts):
+        y = top + 8 + index * 30
+        chart.text(left, y + 13, label, size=13)
+        chart.rect(x0, y, value * scale - 2, 18, cls, rounded_end=True)
+        chart.text(x0 + value * scale + 6, y + 13, f"{value:.1f}", size=12, weight=600)
     chart.text(
         24,
-        346,
-        "The half-size real FFT figure comes from the stage 2 notes. -O2 and ESP-DSP need a "
-        "measurement first.",
+        362,
+        "Real FFT: half the work buffer and twiddle table. Per-block rest: unpacking, ring "
+        "bookkeeping and the split counters themselves.",
+        size=12,
+        cls="ink2",
+    )
+    chart.text(
+        24,
+        380,
+        "Spectrum is now the largest processing part. A real FFT would also roughly halve "
+        "the FFT share of it (projection: about 1 point).",
         size=12,
         cls="ink2",
     )
@@ -582,8 +762,9 @@ def main():
     latency()
     static_ram()
     heap_vs_wifi()
+    forecast_vs_actual()
     gains()
-    print(f"Wrote 5 charts to {ASSETS}")
+    print(f"Wrote 6 charts to {ASSETS}")
 
 
 if __name__ == "__main__":
