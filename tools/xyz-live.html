@@ -207,7 +207,14 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { font-weight: 500; white-space: normal; }
 #btnImpact { height: 24px; padding: 0 9px; margin-top: 5px; font-size: 12px; }
-#btnImpact[hidden] { display: none; }
+#btnImpact[hidden], #eventChoices[hidden], .event-control[hidden], .plot[hidden] { display: none; }
+.event-choices { max-height: 84px; overflow-y: auto; padding: 3px 2px; }
+.event-choices .btn { height: auto; min-height: 26px; width: 100%; padding: 3px 8px; justify-content: flex-start; text-align: left; white-space: normal; }
+.event-choices .btn[aria-pressed="true"] { border-color: var(--focus); background: var(--hover); }
+.left:has(.event-choices:not([hidden])) .gl { min-height: 0; }
+.event-control { display: inline-flex; gap: 12px; }
+#liveSignal { height: 24px; padding: 0 9px; font-size: 12px; }
+#eventStatus { color: var(--ink-2); flex-basis: 100%; }
 .cells .cell:nth-last-child(-n+6) { border-bottom: 0; }
 .foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: 12px; color: var(--ink-3); }
 
@@ -223,6 +230,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
   .sheet { border-left: 0; border-right: 0; }
   .cells { grid-template-columns: repeat(2, 1fr); }
   .phead .unit { display: none; }
+  #eventStatus:not([hidden]), #signalUnit.event-visible { display: inline; }
   .cell:not(:nth-child(3n+1)) { border-left: 0; }
   .cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); }
   table.axes th, table.axes td { padding-left: 6px; padding-right: 6px; }
@@ -312,6 +320,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
           <div class="cell wide">
             <dt>Events</dt>
             <dd id="kEvents">Stage 3 trigger events and their 10 kHz raw samples</dd>
+            <dd id="eventChoices" class="event-choices" role="group" aria-label="Recent events" hidden></dd>
             <dd><button class="btn quiet" id="btnImpact" type="button" hidden disabled>Simulate impact</button></dd>
           </div>
           <div class="cell wide"><dt>Device report</dt><dd id="kReport">Sent by the ESP32 when a session stops</dd></div>
@@ -351,14 +360,22 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 
       <section class="panel" aria-labelledby="h-time">
         <div class="phead">
-          <h2 id="h-time">Signal</h2><span class="unit">min/max per pixel, newest at right</span>
+          <h2 id="h-time" tabindex="-1">Signal</h2><span class="unit" id="signalUnit">min/max per pixel, newest at right</span>
           <span class="grow"></span>
-          <div class="seg" role="group" aria-label="Coupling"><button type="button" data-coupling="ac" aria-pressed="true">AC</button><button type="button" data-coupling="dc" aria-pressed="false">DC</button></div>
-          <div class="seg" role="group" aria-label="Time window"><button type="button" data-win="20" aria-pressed="false">20 ms</button><button type="button" data-win="200" aria-pressed="true">200 ms</button><button type="button" data-win="2000" aria-pressed="false">2 s</button></div>
+          <div class="event-control" id="liveSignalControls">
+            <div class="seg" role="group" aria-label="Coupling"><button type="button" data-coupling="ac" aria-pressed="true">AC</button><button type="button" data-coupling="dc" aria-pressed="false">DC</button></div>
+            <div class="seg" role="group" aria-label="Time window"><button type="button" data-win="20" aria-pressed="false">20 ms</button><button type="button" data-win="200" aria-pressed="true">200 ms</button><button type="button" data-win="2000" aria-pressed="false">2 s</button></div>
+          </div>
+          <button type="button" id="liveSignal" class="btn quiet event-control" hidden>Back to live signal</button>
+          <span id="eventStatus" class="unit event-control" hidden></span>
         </div>
         <div class="plot" id="timeWrap">
           <canvas id="time"></canvas>
           <div class="tip" id="timeTip"></div>
+        </div>
+        <div class="plot" id="eventWaveform" hidden>
+          <canvas id="eventTime" role="img" aria-label="Raw X, Y and Z acceleration around the trigger" aria-describedby="eventStatus"></canvas>
+          <div class="empty" id="eventEmpty"></div>
         </div>
       </section>
     </div>
@@ -391,6 +408,7 @@ const S = {
   W: 0,                    // total samples written into the rings
   rings: [new Float32Array(RING), new Float32Array(RING), new Float32Array(RING)],
   lsb: LSB_G[2], rangeG: 2, nominal: NOMINAL_HZ, trim: 0, fs: NOMINAL_HZ,
+  eventRate: 10000, eventScale: LSB_G[2],
   expected: 0, gaps: 0, lost: 0, crc: 0, frames: 0, bytes: 0, hostOverruns: 0,
   sessionSamples: 0, sessionStart: 0, report: null, error: null,
   lastFft: 0, hasSpectrum: false,
@@ -406,7 +424,8 @@ const S = {
 function deviceState(interval) {
   return {
     interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null,
-    events: 0, active: null, last: null, eventRaw: 0,
+    events: 0, active: null, last: null, eventRaw: 0, history: [], selected: null, pendingRaw: [],
+    eventRevision: 0, storedSamples: 0,
   };
 }
 
@@ -422,7 +441,11 @@ const T_EVENT = 0xe6;
 const EVENT_HZ = 10000;
 const EVENT_START = 1, EVENT_END = 2;
 const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
+const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32;
+const EVENT_RHYTHM = EVENT_EXTRA | EVENT_MISSING | EVENT_STRENGTH;
 const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
+const EVENT_HISTORY_LIMIT = 12;
+const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
@@ -527,6 +550,7 @@ function onFrame(type, b, o, size, fo, flen) {
     if (b[p + 1] !== 3 || end - p !== 4 + 6 * count) return;
     if (stream === 1) {
       S.dev.eventRaw += count;
+      onEventRaw(b, p + 4, index, count);
       return;
     }
     if (stream !== 0 || count !== SAMPLES_PER_BLOCK) return;
@@ -554,6 +578,9 @@ function onFrame(type, b, o, size, fo, flen) {
     S.nominal = be32(b, p + 4);
     S.trim = (b[p + 3] << 24) >> 24;
     S.fs = S.nominal * (1 + 0.0015 * S.trim);
+    S.eventRate = be32(b, p + 8) || EVENT_HZ;
+    const scale = new DataView(b.buffer, b.byteOffset + p, 28).getFloat32(24) / 9.80665;
+    S.eventScale = Number.isFinite(scale) && scale > 0 ? scale : S.lsb;
     S.dev = deviceState(interval);
     S.dev.windowS = be32(b, p + 12) / be32(b, p + 8);
     $("scaleNote").textContent = `±${S.rangeG} g · ${(S.lsb * 1e3).toFixed(3)} mg/LSB`;
@@ -601,21 +628,119 @@ function onEvent(b, p, index) {
   const d = S.dev;
   if (kind === EVENT_START) {
     d.events++;
+    const rawFirst = be64(b, p + 24);
+    const prev = d.history.at(-1);
+    const early = d.pendingRaw;
+    d.pendingRaw = [];
+    if (prev) {
+      prev.nextRawFirst = rawFirst;
+      // The RAW range can become visible on the USB core just before EVENT START.
+      // A frame sent in that interval may provisionally belong to the previous clip.
+      let tail = prev.chunks.at(-1);
+      while (tail && tail.first + tail.xyz.length / 3 > rawFirst) {
+        const from = Math.max(rawFirst, tail.first);
+        const offset = (from - tail.first) * 3;
+        const xyz = tail.xyz.slice(offset);
+        early.push({ first: from, xyz });
+        prev.received -= xyz.length / 3;
+        d.storedSamples -= xyz.length / 3;
+        if (offset) tail.xyz = tail.xyz.slice(0, offset);
+        else prev.chunks.pop();
+        prev.revision++;
+        tail = prev.chunks.at(-1);
+      }
+    }
     d.active = {
       id, index, axis, feature, flags: b[p + 1], value: view.getFloat32(8), median: view.getFloat32(12),
-      threshold: view.getFloat32(20), preSeconds: (index - be64(b, p + 24)) / EVENT_HZ,
+      threshold: view.getFloat32(20), preSeconds: Math.max(0, index - rawFirst) / S.eventRate,
+      rawFirst, rawEnd: null, nextRawFirst: Infinity, endFlags: 0,
+      rate: S.eventRate, scale: S.eventScale, chunks: [], received: 0, expired: false, revision: 0,
     };
+    d.history.push(d.active);
+    if (d.history.length > EVENT_HISTORY_LIMIT) {
+      const [old] = d.history.splice(d.history[0] === d.selected ? 1 : 0, 1);
+      d.storedSamples -= old.received;
+    }
+    d.eventRevision++;
+    early.sort((a, b) => a.first - b.first);
+    for (const chunk of early) storeEventRaw(chunk);
   } else if (kind === EVENT_END) {
-    const start = d.active?.id === id ? d.active : null;
-    d.last = { id, start, flags: b[p + 1], seconds: start ? (index - start.index) / EVENT_HZ : null };
-    if (start) d.active = null;
+    const start = d.history.find((entry) => entry.id === id) || null;
+    d.last = { id, start, flags: b[p + 1], seconds: start ? (index - start.index) / start.rate : null };
+    if (start) {
+      start.rawEnd = Math.max(start.rawFirst, be64(b, p + 32));
+      start.endFlags = b[p + 1];
+      d.eventRevision++;
+      start.revision++;
+    }
+    if (start === d.active) d.active = null;
   }
 }
 
+function onEventRaw(b, offset, first, count) {
+  const view = new DataView(b.buffer, b.byteOffset + offset, count * 6);
+  const xyz = new Int16Array(count * 3);
+  for (let i = 0; i < xyz.length; i++) xyz[i] = view.getInt16(i * 2);
+  const chunk = { first, xyz };
+  if (!storeEventRaw(chunk)) {
+    // Keep a few frames in flight until an event start makes their range known.
+    const pending = S.dev.pendingRaw;
+    pending.push(chunk);
+    if (pending.length > 4) pending.shift();
+  }
+}
+
+function storeEventRaw(chunk) {
+  const d = S.dev;
+  const frameEnd = chunk.first + chunk.xyz.length / 3;
+  let associated = 0;
+  for (const event of d.history) {
+    const first = Math.max(chunk.first, event.rawFirst);
+    const end = Math.min(frameEnd, event.rawEnd ?? Infinity, event.nextRawFirst);
+    if (first >= end) continue;
+    associated += end - first;
+    if (event.expired) continue;
+    const previous = event.chunks.at(-1);
+    const previousEnd = previous ? previous.first + previous.xyz.length / 3 : event.rawFirst;
+    const from = Math.max(first, previousEnd);
+    if (from >= end) continue;
+    const samples = end - from;
+    const xyz = from === chunk.first && end === frameEnd ? chunk.xyz
+      : chunk.xyz.slice((from - chunk.first) * 3, (end - chunk.first) * 3);
+    event.chunks.push({ first: from, xyz });
+    event.received += samples;
+    d.storedSamples += samples;
+    event.revision++;
+  }
+  while (d.storedSamples > EVENT_SAMPLE_BUDGET) {
+    const old = d.history.find((event) => event.received);
+    d.storedSamples -= old.received;
+    old.chunks = [];
+    old.received = 0;
+    old.expired = true;
+    old.revision++;
+  }
+  return associated >= chunk.xyz.length / 3;
+}
+
+function rhythmReasons(flags) {
+  const reasons = [];
+  if (flags & EVENT_EXTRA) reasons.push("Extra impact");
+  if (flags & EVENT_MISSING) reasons.push("Missing impact");
+  if (flags & EVENT_STRENGTH) reasons.push("Impact strength out of range");
+  return reasons;
+}
+
 function describeEvent(e) {
+  const reasons = rhythmReasons(e.flags | e.endFlags);
+  if (e.flags & EVENT_RHYTHM) {
+    const value = e.flags & EVENT_MISSING ? "" : ` · ${AXIS_NAMES[e.axis]} ${e.value.toFixed(3)} m/s²`;
+    return `#${e.id} ${reasons.join(" · ")}${value}`;
+  }
   const unit = e.feature === 2 ? "" : " m/s²";
   const fast = e.flags & EVENT_FAST ? " · 100 ms trigger" : "";
-  return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${e.value.toFixed(3)}${unit} (baseline ${e.median.toFixed(3)}${unit}, trigger at ${e.threshold.toFixed(3)}${unit})${fast}`;
+  const extra = reasons.length ? ` · ${reasons.join(" · ")}` : "";
+  return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${e.value.toFixed(3)}${unit} (baseline ${e.median.toFixed(3)}${unit}, trigger at ${e.threshold.toFixed(3)}${unit})${fast}${extra}`;
 }
 
 // Joins the per-axis chunks of one device spectrum and keeps the strongest bin per axis.
@@ -950,6 +1075,8 @@ const ui = {
   status: $("status"), statusText: $("statusText"), simBadge: $("simBadge"),
   connect: $("btnConnect"), sim: $("btnSim"), start: $("btnStart"), rec: $("btnRec"), freeze: $("btnFreeze"),
   impact: $("btnImpact"), events: $("kEvents"),
+  eventChoices: $("eventChoices"), eventStatus: $("eventStatus"),
+  eventWaveform: $("eventWaveform"), eventEmpty: $("eventEmpty"), liveSignal: $("liveSignal"),
 };
 let startTimer = 0;
 
@@ -1580,6 +1707,8 @@ function drawWaterfall() {
 /* Time signal                                                         */
 /* ------------------------------------------------------------------ */
 const tp = makePlot("time", { l: 58, r: 16, t: 6, b: 22 });
+const ep = makePlot("eventTime", { l: 70, r: 20, t: 20, b: 24 });
+let eventDraw = { view: null, revision: -1, session: null, at: 0 };
 const tview = { ms: 200, coupling: "ac", hold: [0, 0, 0], center: [0, 0, 0], stats: [null, null, null] };
 
 // Static layer: grid, time ticks, lane rules and axis names. Rebuilt only on resize or window change.
@@ -1688,6 +1817,148 @@ function drawTime() {
   ctx.font = FONT; ctx.fillStyle = "#646c76"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
   for (const [t, y] of labels) ctx.fillText(t, -8, y);
   if (p.hover) { ctx.setTransform(1, 0, 0, 1, 0, 0); drawCrosshair(ctx, p, p.hover.x, null); }
+}
+
+function drawEvent(now) {
+  const p = ep, ctx = p.ctx, event = S.dev.selected;
+  const live = S.session === "streaming" || S.session === "stopping";
+  const changed = eventDraw.view !== event || eventDraw.session !== S.session || p.dirty;
+  const interval = event.received > 60 * event.rate ? 750 : 125;
+  if (!changed && (eventDraw.revision === event.revision || now - eventDraw.at < interval)) return;
+  eventDraw = { view: event, revision: event.revision, session: S.session, at: now };
+  p.dirty = false;
+  ctx.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
+  ctx.clearRect(0, 0, p.w, p.h);
+
+  const last = event.chunks.at(-1);
+  const receivedEnd = last ? last.first + last.xyz.length / 3 : event.rawFirst;
+  const end = event.rawEnd ?? Math.max(event.index + 1, receivedEnd);
+  const first = Math.min(event.rawFirst, event.index);
+  const plotEnd = Math.max(end, event.index + 1);
+  const span = plotEnd - first;
+  const lead = event.rawFirst > event.index
+    ? `clip starts ${((event.rawFirst - event.index) / event.rate).toFixed(2)} s after trigger`
+    : `${event.preSeconds.toFixed(2)} s pre-trigger`;
+  const details = [describeEvent(event), lead];
+  if (event.received) details.push(`${fmtInt(event.received)} XYZ samples`);
+  if (event.received) {
+    const knownEnd = live ? Math.min(receivedEnd, end) : end;
+    const missing = knownEnd - event.rawFirst - event.received;
+    if (missing > 0) details.push(`${fmtInt(missing)} samples missing`);
+    if (live && event.rawEnd !== null && end > receivedEnd) {
+      details.push(`${fmtInt(end - receivedEnd)} samples pending`);
+    }
+  }
+  const status = details.join(" · ");
+  if (ui.eventStatus.textContent !== status) ui.eventStatus.textContent = status;
+  ui.eventEmpty.hidden = !!event.received;
+  if (!event.received) {
+    ui.eventEmpty.textContent = event.expired ? "Raw samples were released from recent history."
+      : live ? "Waiting for event raw samples…" : "No raw samples were received for this event.";
+    return;
+  }
+
+  const pWidth = Math.max(1, Math.floor(p.pw));
+  const low = new Int16Array(pWidth * 3); low.fill(32767);
+  const high = new Int16Array(pWidth * 3); high.fill(-32768);
+  const links = new Int32Array(pWidth); links.fill(-1);
+  const filled = new Uint8Array(pWidth);
+  let prevIndex = -2, prevCol = -1;
+  for (const chunk of event.chunks) {
+    const samples = Math.min(chunk.xyz.length / 3, end - chunk.first);
+    for (let i = 0; i < samples; i++) {
+      const sample = chunk.first + i;
+      const col = Math.min(pWidth - 1, Math.floor((sample - first) * pWidth / span));
+      if (!filled[col]) {
+        filled[col] = 1;
+        if (sample === prevIndex + 1) links[col] = prevCol;
+      }
+      for (let axis = 0; axis < 3; axis++) {
+        const k = col * 3 + axis, value = chunk.xyz[i * 3 + axis];
+        if (value < low[k]) low[k] = value;
+        if (value > high[k]) high[k] = value;
+      }
+      prevIndex = sample;
+      prevCol = col;
+    }
+  }
+
+  const left = p.m.l, top = p.m.t, bottom = top + p.ph;
+  const mapX = (sample) => left + (sample - first) * p.pw / span;
+  const triggerX = mapX(event.index);
+  ctx.fillStyle = `rgba(${SEPIA},0.08)`;
+  ctx.fillRect(left, top, Math.max(0, Math.min(p.pw, triggerX - left)), p.ph);
+  ctx.font = FONT;
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const firstS = (first - event.index) / event.rate;
+  const endS = (plotEnd - event.index) / event.rate;
+  const step = nice((endS - firstS) / Math.max(2, Math.floor(p.pw / 85)));
+  const precision = Math.min(4, Math.max(0, -Math.floor(Math.log10(step))));
+  for (let tick = Math.ceil(firstS / step) * step; tick <= endS + step * 1e-7; tick += step) {
+    const x = mapX(event.index + tick * event.rate);
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(${SEPIA},0.3)`;
+    ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+    ctx.stroke();
+    ctx.fillStyle = "#505961";
+    ctx.fillText(`${(Math.abs(tick) < step / 10 ? 0 : tick).toFixed(precision)} s`, x, bottom + 5);
+  }
+
+  const laneH = p.ph / 3;
+  for (let axis = 0; axis < 3; axis++) {
+    let min = Infinity, max = -Infinity;
+    for (let col = 0; col < pWidth; col++) {
+      if (!filled[col]) continue;
+      const k = col * 3 + axis;
+      min = Math.min(min, low[k] * event.scale);
+      max = Math.max(max, high[k] * event.scale);
+    }
+    if (!Number.isFinite(min)) continue;
+    const yTop = top + axis * laneH, yMid = yTop + laneH / 2;
+    const center = (min + max) / 2;
+    const range = nice(Math.max(0.002, (max - min) * 0.55));
+    const mapY = (v) => yMid - (v * event.scale - center) * Math.max(1, laneH / 2 - 4) / range;
+    const pixelX = (col) => left + (col + 0.5) * p.pw / pWidth;
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(${SEPIA},0.45)`;
+    ctx.moveTo(left, yTop); ctx.lineTo(left + p.pw, yTop);
+    ctx.stroke();
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = AXIS_COLORS[axis];
+    ctx.fillRect(8, yMid - 1, 10, 2);
+    ctx.fillStyle = "#15191e";
+    ctx.fillText(AXIS_NAMES[axis], 23, yMid);
+    ctx.fillStyle = "#505961"; ctx.textAlign = "right";
+    ctx.fillText(fmtG(center + range), left - 6, yTop + 8);
+    ctx.fillText(fmtG(center - range), left - 6, yTop + laneH - 8);
+    ctx.beginPath(); ctx.strokeStyle = AXIS_COLORS[axis];
+    for (let col = 0; col < pWidth; col++) {
+      if (!filled[col]) continue;
+      const k = col * 3 + axis, x = pixelX(col);
+      const from = links[col];
+      if (from >= 0) {
+        const j = from * 3 + axis;
+        ctx.moveTo(pixelX(from), mapY((low[j] + high[j]) / 2));
+        ctx.lineTo(x, mapY((low[k] + high[k]) / 2));
+      }
+      ctx.moveTo(x, mapY(high[k]) - 0.5);
+      ctx.lineTo(x, mapY(low[k]) + 0.5);
+    }
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#15191e";
+  ctx.strokeRect(left, top, p.pw, p.ph);
+  if (triggerX >= left && triggerX <= left + p.pw) {
+    ctx.beginPath();
+    ctx.setLineDash([4, 3]);
+    ctx.moveTo(triggerX, top); ctx.lineTo(triggerX, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#15191e"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    const marker = event.flags & EVENT_MISSING ? "Expected impact" : "Trigger";
+    ctx.fillText(marker, Math.min(triggerX + 4, left + p.pw - ctx.measureText(marker).width - 4), top - 4);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -2206,7 +2477,77 @@ function updateStats(now) {
   else $("perf").textContent = `Render ${S.renderMs.toFixed(1)} ms · Parse ${((perfParse / 1000) * 100).toFixed(1)} % of one core`;
   refreshControlsLight();
 }
+let eventChoicesView = null, eventChoicesRevision = -1, signalEvent = null;
+
+function updateEventChoices() {
+  const d = S.dev;
+  if (eventChoicesView !== d || eventChoicesRevision !== d.eventRevision) {
+    eventChoicesView = d;
+    eventChoicesRevision = d.eventRevision;
+    const focused = document.activeElement?.dataset.eventId;
+    const buttons = d.history.slice().reverse().map((event) => {
+      const reasons = rhythmReasons(event.flags | event.endFlags);
+      if (!(event.flags & EVENT_RHYTHM)) reasons.unshift(`${AXIS_NAMES[event.axis]} ${FEATURE_NAMES[event.feature]}`);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn quiet";
+      button.dataset.eventId = event.id;
+      button.setAttribute("aria-controls", "eventWaveform");
+      button.textContent = `#${event.id} ${reasons.join(" · ")}`;
+      return button;
+    });
+    ui.eventChoices.hidden = buttons.length === 0;
+    ui.eventChoices.replaceChildren(...buttons);
+    buttons.find((button) => button.dataset.eventId === focused)?.focus({ preventScroll: true });
+  }
+  for (const button of ui.eventChoices.children) {
+    const pressed = String(Number(button.dataset.eventId) === d.selected?.id);
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+  }
+}
+
+function updateSignalView() {
+  const event = S.dev.selected;
+  if (signalEvent === event) return;
+  signalEvent = event;
+  eventDraw.view = null;
+  const isEvent = !!event;
+  $("h-time").textContent = event ? `Event #${event.id}` : "Signal";
+  $("signalUnit").textContent = event ? `${event.rate / 1000} kHz raw · time from trigger`
+    : "min/max per pixel, newest at right";
+  $("signalUnit").classList.toggle("event-visible", isEvent);
+  $("liveSignalControls").hidden = isEvent;
+  $("timeWrap").hidden = isEvent;
+  ui.eventWaveform.hidden = !isEvent;
+  ui.eventStatus.hidden = !isEvent;
+  ui.liveSignal.hidden = !isEvent;
+  ep.dirty = true;
+  tp.dirty = true;
+}
+
+ui.eventChoices.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-event-id]");
+  const event = button && S.dev.history.find((entry) => entry.id === Number(button.dataset.eventId));
+  if (!event) return;
+  S.dev.selected = event;
+  updateSignalView();
+  updateEventChoices();
+  const heading = $("h-time");
+  heading.focus({ preventScroll: true });
+  heading.closest("section").scrollIntoView({ block: "nearest" });
+});
+
+ui.liveSignal.addEventListener("click", () => {
+  const id = S.dev.selected?.id;
+  S.dev.selected = null;
+  updateSignalView();
+  updateEventChoices();
+  ui.eventChoices.querySelector(`[data-event-id="${id}"]`)?.focus();
+});
+
 function updateEvents() {
+  updateEventChoices();
+  updateSignalView();
   const { events, active, last, eventRaw } = S.dev;
   const simulated = S.source?.kind === "sim";
   if (events || last || eventRaw) {
@@ -2261,7 +2602,8 @@ function frame(now) {
   if (specEmpty.hidden !== S.hasSpectrum) specEmpty.hidden = S.hasSpectrum;
   drawSpectrum();
   drawWaterfall();
-  drawTime();
+  if (S.dev.selected) drawEvent(now);
+  else drawTime();
   board3d.draw();
   updateStats(now);
   if (now - perfParseAt > 1000) { perfParse = S.parseMs; S.parseMs = 0; perfParseAt = now; }

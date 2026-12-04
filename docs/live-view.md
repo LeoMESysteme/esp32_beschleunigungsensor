@@ -7,7 +7,7 @@
 | Firmware | Live view |
 | --- | --- |
 | Stage 2, frame format v1 | Waveform and browser plots, plus statistics and Welch spectra computed on the ESP32 |
-| Stage 3, frame format v1 | Also shows trigger events and counts their 10 kHz samples |
+| Stage 3, frame format v1 | Trigger details and clickable 10 kHz event waveforms |
 | Older firmware with `XYZ1` | Use the live view from the corresponding firmware revision or flash Stage 2 or later |
 
 ## What you see
@@ -15,10 +15,10 @@
 | Panel | Shows |
 | --- | --- |
 | **Orientation** | A 3D board that tilts like the sensor. Drag to rotate. *Set level* treats the current pose as flat. |
-| **Measurements** | Per-axis values and stream health. **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the triggering axis and feature, its measured value, baseline and trigger threshold. It also shows the duration, pre-trigger time and received 10 kHz event samples. The plots use the continuous sensor-rate stream. |
+| **Measurements** | Per-axis values and stream health. **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the trigger details and a list of recent events. With rhythm detection, it labels extra impacts, missing impacts and strength deviations. |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
-| **Signal** | The raw waveform for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. |
+| **Signal** | The live waveform for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip with pre-trigger samples before 0 s. Missing samples appear as gaps. |
 
 ## Start it
 
@@ -34,6 +34,7 @@
 2. Let it run for at least 2 s to fill the pre-trigger window. Click **Simulate impact** in **Measurements → Events**.
 3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
 4. After about 2 s, **Last #1** shows the event duration and pre-trigger time. With a full pre-trigger window, this first demo event sends 40,000 samples at 10 kHz.
+5. Select **#1 X peak** to open its clip in the Signal panel. Select **Back to live signal** to return to the continuous waveform.
 
 The demo generates example event frames and waveforms. Use a connected sensor to see live statistics and Welch spectra, and Stage 3 firmware to see a trigger against its learned baseline.
 
