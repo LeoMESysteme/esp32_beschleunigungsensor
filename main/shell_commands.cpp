@@ -146,6 +146,8 @@ std::string_view Session::execute(std::string_view line)
                  "  events           Monitoring phase, baseline progress and events\r\n"
                  "  baseline         Median, MAD and thresholds per axis and feature\r\n"
                  "  baseline reset   Forget the baseline and learn again\r\n"
+                 "  trigger rhythm <v>  Set impact detector threshold (0 = off)\r\n"
+                 "  trigger accept      Confirm the current good-run rhythm\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
                  "                   learn|pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
@@ -420,11 +422,24 @@ std::string_view Session::events()
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
             " frames dropped\r\n"                                                     //
         DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f\r\n"  //
-        DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n",
+        DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n" DIM
+            "  Rhythm  " RESET " %s, threshold %.3f, learned %u, period %.2f ms +/- %.2f ms\r\n" DIM
+            "  Impacts " RESET " normal %" PRIu32 ", extra %" PRIu32 ", missing %" PRIu32
+            ", strength notes %" PRIu32 ", strength alarms %" PRIu32 "\r\n" DIM "  Extra   " RESET
+            " %s, incidents %" PRIu32 ", last sample %" PRIu64 "\r\n",
         state.phase == monitor::Phase::event ? YELLOW : "", phase_name(state.phase),
         state.learned_windows, static_cast<unsigned>(state.minutes), settings.learn_s, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
-        settings.floor[2], settings.pre_s, settings.post_s, settings.max_s);
+        settings.floor[2], settings.pre_s, settings.post_s, settings.max_s,
+        !settings.enabled || settings.rhythm_threshold == 0 ? "off"
+        : state.rhythm.accepted                             ? "armed"
+        : state.rhythm.acceptance_rejected                  ? "training rejected"
+                                                            : "training",
+        settings.rhythm_threshold, static_cast<unsigned>(state.rhythm.learning_impacts),
+        state.rhythm.period_ms, state.rhythm.tolerance_ms, state.rhythm.normal, state.rhythm.extra,
+        state.rhythm.missing, state.rhythm.strength_observations, state.rhythm.strength_alarms,
+        state.rhythm.extra_open ? "open" : "closed", state.rhythm.extra_incidents,
+        state.rhythm.last_extra);
 }
 
 std::string_view Session::baseline()
@@ -457,6 +472,20 @@ std::string_view Session::trigger(std::string_view arguments)
         space == std::string_view::npos ? std::string_view{} : trim(arguments.substr(space));
     float value = 0.0f;
     bool parsed = true;
+    if (name == "accept" && rest.empty()) {
+        if (!settings.enabled || settings.rhythm_threshold == 0) {
+            return result("error enable trigger rhythm first");
+        }
+        const auto rhythm = monitor::status().rhythm;
+        if (rhythm.accepted) {
+            return result("error rhythm already armed. Reset the baseline before relearning");
+        }
+        if (rhythm.learning_impacts < 10) {
+            return result("error at least 10 training impacts are needed");
+        }
+        monitor::request_rhythm_accept();
+        return result("ok rhythm acceptance queued. Check events for armed");
+    }
     if (name == "on" || name == "off") {
         settings.enabled = name == "on";
     } else if (name == "floor") {
@@ -470,6 +499,11 @@ std::string_view Session::trigger(std::string_view arguments)
             index < 3 && gap != std::string_view::npos && number(trim(rest.substr(gap)), value);
         if (parsed) {
             settings.floor[index] = value;
+        }
+    } else if (name == "rhythm") {
+        parsed = number(rest, value);
+        if (parsed) {
+            settings.rhythm_threshold = value;
         }
     } else if (number(rest, value)) {
         const auto seconds = static_cast<uint32_t>(value);
@@ -492,7 +526,7 @@ std::string_view Session::trigger(std::string_view arguments)
     if (!parsed || !monitor::set_settings(settings)) {
         return result(
             "error use trigger on|off, k 1..100, floor rms|peak|kurt <v>, learn, pre, post, "
-            "max <s>");
+            "max <s>, rhythm <0..100>, accept");
     }
     return result("ok trigger, takes effect at the next window");
 }

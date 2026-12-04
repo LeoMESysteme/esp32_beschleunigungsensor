@@ -90,6 +90,8 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `trigger floor rms\|peak\|kurt <x>` | Lowest trigger level per feature. Defaults 0.1 m/s², 0.5 m/s² and 6 | Stops triggers on very quiet machines |
 | `trigger learn <s>` | Windows to learn before the first trigger, up to 7 days. Default 3600 | At least two minutes are always needed |
 | `trigger pre\|post\|max <s>` | Raw data before the trigger (0 to 10 s, default 2), quiet windows that end an event (1 to 60, default 2) and the longest event (1 to 600 s, default 30) | Settings are lost at reset |
+| `trigger rhythm <value>` | Enable the experimental impact rhythm mode with a second-difference threshold in m/s². Use `0` to disable it | The threshold applies at the next 1 s window |
+| `trigger accept` | Confirm a stable impact rhythm measured during known-good operation | Run during an active capture, then use `events` to confirm that the rhythm is armed |
 | `mode raw` | Full-rate binary capture (frame format v1) | Close the data port first |
 | `mode gsvmulti` | 10 Hz text for GSVmulti | Close the data port first |
 | `color on` / `color off` | ANSI colours for this connection | Off after every reconnect |
@@ -238,6 +240,33 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 Stage 3 of the [concept](firmware/sensorknoten-konzept.md) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window.
 
 - **Baseline:** the median of 60 windows forms a minute value. A ring in PSRAM keeps 1440 minute values (24 h). Median and MAD over the ring give the baseline, `sigma = 1.4826 × MAD`. Windows of an event and windows with invalid values are not learned. The baseline survives a new session, but not a reset.
+
+**Optional impact rhythm mode.** Start the USB capture with only the expected impacts present.
+Enable the mode on the shell with `trigger rhythm <value>`. Choose a second-difference threshold
+that detects the expected impacts above background noise. Confirm the good run with
+`trigger accept` once `events` shows at least ten training impacts. The mode learns one stable
+interval from 100 ms to 300 s, with a strength range. The next impact is assigned by time first.
+A small isolated strength deviation is counted as a note. Two consecutive small deviations or one
+large deviation raise a strength alarm. Only accepted normal impacts update the adaptive estimate
+within the confirmed reference.
+
+A persistent extra impact increments the `extra` counter without becoming part of the good
+reference. `events` shows whether its incident is open, including after the limited raw clip ends.
+The incident closes after the greater of 10 s and three learned periods without an extra impact.
+Rhythm mode handles impacts in place of the ordinary peak and kurtosis triggers. RMS monitoring
+continues. The confirmed rhythm is held for the current capture. After starting a new capture,
+resetting the baseline, or changing the rhythm threshold, confirm a new good run.
+
+The impact strength is the RMS of the second difference over the first 2 ms after the detector
+crosses its threshold. The peak sample still determines impact timing. If the calibration rhythm
+has become stale or its intervals are unstable, `events` shows `training rejected`.
+
+Rhythm EVENT flags are 8 for an extra impact, 16 for a missing impact and 32 for a strength alarm.
+The start index is the detected peak sample or the predicted missing sample when a rhythm reason
+starts a raw clip. The corresponding legacy baseline, MAD and threshold fields are zero.
+An additional reason that occurs in an open clip is included in its end flags. Use
+`capture_xyz.py verify` for frame and sample integrity. The legacy `events.py check` model supports
+the ordinary trigger.
 - **Learning:** triggers start after `learn` windows (default 3600, one hour) and at least two minutes. `events` shows the progress.
 - **Trigger:** a window value above `max(median + k × sigma, floor)` starts an event on the channel with the largest distance in sigma. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
 - **End:** after `post` windows in a row where every value is at most `max(median + k/2 × sigma, 0.8 × floor)` and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops.
