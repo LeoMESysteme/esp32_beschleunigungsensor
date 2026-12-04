@@ -1,0 +1,2675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware tour</title>
+<style>
+:root {
+  color-scheme: light;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --desk: #e4e6e1;
+  --sheet: #ffffff;
+  --ink: #15191e;
+  --ink-2: #48505a;
+  --ink-3: #646c76;
+  --rule-soft: #dadcd6;
+  --hover: #f0f1ed;
+  --x: #f47230;
+  --y: #00b894;
+  --z: #257de0;
+  --good: #1f7a3a;
+  --warn: #9a5b00;
+  --bad: #c92a2a;
+  --focus: #257de0;
+  --lamp-idle: #a5aaa2;
+  --grid-minor: rgba(150, 124, 84, 0.1);
+  --grid-major: rgba(150, 124, 84, 0.3);
+  --mark: rgba(37, 125, 224, 0.09);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--desk);
+  color: var(--ink);
+  font: 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(37, 125, 224, 0.2); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #b9bdb6; border: 3px solid var(--sheet); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+* { scrollbar-color: #b9bdb6 transparent; scrollbar-width: thin; }
+a { color: var(--ink); text-underline-offset: 2px; text-decoration-color: var(--ink-3); }
+a:hover { text-decoration-color: var(--ink); }
+code { font: 12.5px var(--mono); }
+
+.sheet {
+  height: calc(100vh - 24px);
+  min-height: 660px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgba(21, 25, 30, 0.06), 0 8px 24px rgba(21, 25, 30, 0.07);
+}
+
+/* Header */
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.ident h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.ident p { margin: 1px 0 0; font-size: 12px; color: var(--ink-2); }
+.badge {
+  display: inline-block; margin-left: 8px; vertical-align: 2px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3;
+  padding: 1px 6px; border: 1px solid var(--warn); color: var(--warn); border-radius: 3px;
+  white-space: nowrap;
+}
+.grow { flex: 1; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .sep { width: 1px; height: 22px; background: var(--rule-soft); margin: 0 2px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px;
+  font: 500 13px/1 var(--font);
+  color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--ink); border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn svg[hidden] { display: none; }
+@keyframes icon-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.btn svg.swap { animation: icon-in 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.btn:hover { background: var(--hover); }
+.btn:active { background: #e4e6e1; }
+.btn.primary { background: var(--ink); color: #fff; min-width: 92px; justify-content: center; }
+.btn.primary:hover { background: #2c333b; }
+.btn.primary:active { background: #000; }
+.btn.quiet { border-color: var(--rule-soft); }
+.btn.quiet:hover { border-color: var(--ink-3); }
+.btn.small { height: 24px; padding: 0 9px; font-size: 12px; }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg { display: inline-flex; }
+.seg button {
+  height: 32px; padding: 0 10px;
+  font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 1px solid var(--rule-soft); margin-left: -1px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.seg button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button:hover { background: var(--hover); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
+.seg button:focus-visible { position: relative; z-index: 1; }
+
+/* Main */
+main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 440px); min-height: 0; }
+
+/* Drawing field */
+.drawing {
+  position: relative; min-height: 0; overflow: hidden;
+  border-right: 1.5px solid var(--ink);
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+/* The bench sits above a band that holds the callout, so code never covers a part. */
+.drawing > svg.bench { position: absolute; left: 0; top: 0; width: 100%; height: var(--bench-h, 100%); display: block; }
+.drawing > svg.leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.scale-note {
+  position: absolute; right: 12px; bottom: 10px; z-index: 1;
+  font-size: 12px; color: var(--ink-3); pointer-events: none;
+}
+
+/* Bench drawing */
+.bench text { font-family: var(--font); fill: var(--ink); }
+.bench .lbl { font-size: 13px; font-weight: 650; }
+.bench .sub { font-size: 11.5px; fill: var(--ink-2); }
+.bench .pin { font-size: 10.5px; fill: var(--ink-3); }
+.bench .board { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.bench .detail { fill: none; stroke: var(--ink); stroke-width: 1; }
+.bench .hatch { fill: url(#hatch); stroke: var(--ink); stroke-width: 1; }
+.bench .solid { fill: var(--ink); }
+.bench .pad { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.bench .hole { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+.bench .part { cursor: pointer; }
+.bench :is(.part, .wire, .cable-g) :is(rect, circle, path, line) { transition: opacity 260ms var(--ease); }
+.bench .part:focus { outline: none; }
+.bench .part:focus-visible .board,
+.bench .part:focus-visible .hit { stroke: var(--focus); stroke-width: 2.5; }
+.bench .hit { fill: transparent; stroke: transparent; }
+.bench .wire path.w { fill: none; stroke-width: 2.4; stroke-linecap: round; transition: stroke-width 260ms var(--ease), opacity 260ms var(--ease); }
+.bench .wire path.hitline { fill: none; stroke: transparent; stroke-width: 14; }
+.bench .wire text { font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--sheet); stroke-width: 3.5px; stroke-linejoin: round; } /* halo where wires cross a label */
+.bench .ribbon-body { fill: none; stroke: var(--rule-soft); stroke-width: 18; stroke-linecap: butt; }
+.bench .ribbon-edge { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.bench .cable { fill: none; stroke: var(--ink-2); stroke-width: 7; stroke-linecap: round; }
+.bench .coax { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+.bench .serial { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.bench .axis { stroke-width: 2; fill: none; }
+/* Dim only the shapes of parts that are not in play; their labels stay readable. */
+.bench.focused :is(.part, .wire, .cable-g):not(.on) :is(rect, circle, path, line) { opacity: 0.42; }
+.bench .wire.on path.w { stroke-width: 4.2; }
+.bench .cable-g.on .cable { stroke: var(--ink); }
+.bench .part.on .board { stroke-width: 2.2; }
+.bench .lamp { fill: var(--lamp-idle); }
+.bench .lamp.ready { fill: var(--ink-3); }
+.bench .lamp.open { fill: var(--good); }
+.bench .packet rect { fill: var(--ink); }
+.bench .packet text { fill: #fff; font-size: 11px; font-weight: 600; }
+.bench .unused { font-size: 11px; fill: var(--ink-3); font-weight: 600; }
+
+/* Hover and selection. The hovered part or wire and everything it connects to stay at
+   full strength; the rest of the bench steps back. */
+.bench .wire, .bench .cable-g { cursor: pointer; }
+.bench .part .board { transition: stroke-width 150ms ease-out, fill 150ms ease-out, opacity 150ms ease-out; }
+.bench :is(.part, .wire, .cable-g) :is(rect, circle, path, line) { transition: opacity 150ms ease-out, stroke-width 150ms ease-out; }
+.bench .wire.hl path.w, .bench .wire.sel path.w { stroke-width: 4.8; }
+.bench .cable-g.hl .cable, .bench .cable-g.sel .cable { stroke: var(--ink); }
+.bench .part.hl .board { stroke-width: 2.4; fill: var(--hover); }
+.bench .part.sel .board { stroke-width: 3; fill: var(--hover); }
+.bench .wire.sel path.w { stroke-width: 5.6; }
+.bench.peek :is(.part, .wire, .cable-g):not(.hl) :is(rect, circle, path, line) { opacity: 0.2; }
+.bench.peek :is(.part, .wire, .cable-g).hl :is(rect, circle, path, line) { opacity: 1; }
+.bench :is(.part, .wire, .cable-g) text { transition: opacity 150ms ease-out; }
+.bench.peek :is(.part, .wire, .cable-g):not(.hl) text { opacity: 0.45; }
+.drawing > svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.hovertag {
+  position: absolute; z-index: 6; pointer-events: none;
+  padding: 4px 8px; border-radius: 3px; background: var(--ink); color: #fff;
+  font: 600 12px/1.3 var(--font); white-space: nowrap;
+  opacity: 0; transform: translateY(3px);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.hovertag.show { opacity: 1; transform: none; }
+.hovertag span { font-weight: 400; color: #c9ced4; margin-left: 6px; }
+
+/* Callout */
+.callout {
+  position: absolute; z-index: 3;
+  display: grid; grid-template-rows: minmax(0, 1fr);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  transition: left 420ms var(--ease), top 420ms var(--ease);
+}
+.callout .refs { overflow: auto; min-height: 0; }
+/* A fade and a note mark a callout whose lines continue below the band. */
+.callout .more { position: absolute; left: 1px; right: 1px; bottom: 1px; height: 34px; display: none; align-items: flex-end; justify-content: flex-end;
+  padding: 0 12px 5px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.96) 70%); font-size: 12px; color: var(--ink-2); pointer-events: none; }
+.callout.has-more .more { display: flex; }
+.reftabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ink); background: var(--sheet); }
+.reftabs button {
+  height: 28px; padding: 0 10px; border: 0; border-right: 1px solid var(--rule-soft); background: var(--sheet);
+  font: 500 12px/1 var(--font); color: var(--ink-2); cursor: pointer;
+}
+.reftabs button:hover { background: var(--hover); color: var(--ink); }
+.reftabs button[aria-selected="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--ink); }
+.ref-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px; background: var(--sheet);
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 12px; color: var(--ink-2);
+}
+.ref-head b { color: var(--ink); font-weight: 650; }
+.ref-head .grow { flex: 1; }
+/* Long lines wrap with a hanging indent under the code, never under the line numbers. */
+.listing { --gut: 58px; margin: 0; padding: 5px 0 6px; font: 12.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; tab-size: 4; }
+/* --ind is the line's own indent plus 4ch, set per line, so a wrapped line hangs under its own code. */
+.listing .ln { position: relative; display: block; padding: 0 12px 0 calc(var(--gut) + var(--ind, 4ch)); text-indent: calc(-1 * var(--ind, 4ch)); }
+.listing .no { position: absolute; left: 0; top: 0; width: calc(var(--gut) - 12px); text-indent: 0; text-align: right; color: var(--ink-3); user-select: none; }
+.listing .ln.mark { background: var(--mark); }
+.listing .ln.mark .no { color: var(--ink); font-weight: 600; }
+.listing .ln.ctx { color: var(--ink-3); }
+.tok-c { color: var(--ink-3); font-style: italic; }
+.tok-s { color: var(--ink-2); }
+.tok-k { font-weight: 700; }
+
+/* Source viewer */
+.viewer {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--sheet);
+}
+.viewer[hidden] { display: none; }
+.vhead { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--ink); }
+.vhead h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.vhead .unit { font-size: 12px; color: var(--ink-3); }
+.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--rule-soft); }
+.tabs button {
+  flex: none; height: 34px; padding: 0 12px;
+  font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 0; border-right: 1px solid var(--rule-soft);
+  cursor: pointer;
+}
+.tabs button:hover { background: var(--hover); color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); font-weight: 650; }
+.vbody { overflow: auto; min-height: 0; }
+
+/* Spec card */
+.spec {
+  position: absolute; z-index: 5; width: 300px;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 13px;
+}
+.spec[hidden] { display: none; }
+.spec h3 { margin: 0; padding: 8px 10px 7px; font-size: 13px; font-weight: 650; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.spec dl { margin: 0; }
+.spec dl div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 4px 10px; border-bottom: 1px solid var(--rule-soft); }
+.spec dt { color: var(--ink-3); font-size: 12px; }
+.spec dd { margin: 0; font-weight: 600; }
+.spec p { margin: 0; padding: 7px 10px 9px; color: var(--ink-2); font-size: 12.5px; }
+.close { width: 24px; height: 24px; display: inline-grid; place-items: center; border: 1px solid var(--rule-soft); border-radius: 3px; background: var(--sheet); cursor: pointer; padding: 0; color: var(--ink); }
+.close:hover { border-color: var(--ink-3); background: var(--hover); }
+.close svg { width: 12px; height: 12px; }
+
+/* Title block */
+.block { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.narr { padding: 14px 16px 15px; border-bottom: 1.5px solid var(--ink); }
+.narr h2 { margin: 0 0 7px; font-size: 21px; font-weight: 650; letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; }
+.narr p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.narr p code { font-size: 12.5px; color: var(--ink); }
+.state { overflow: auto; min-height: 0; }
+.field + .field { border-top: 1px solid var(--ink); }
+.fhead { display: flex; align-items: baseline; gap: 8px; padding: 7px 16px 5px; }
+.fhead h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.fhead .unit { font-size: 12px; color: var(--ink-3); }
+.cells { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--rule-soft); }
+.cell { padding: 5px 16px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+.cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); padding-left: 12px; }
+.cells .cell:nth-last-child(-n+2) { border-bottom: 0; }
+.cell dt { font-size: 12px; color: var(--ink-3); }
+.cell dd { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A changed value flashes once, then keeps a quiet mark for the rest of the step. */
+@keyframes flash { from { background-color: rgba(37, 125, 224, 0.32); } to { background-color: var(--mark); } }
+.changed { background: var(--mark); animation: flash 1100ms cubic-bezier(0.16, 1, 0.3, 1); }
+/* Rows tied to a part of the bench light that part on hover. */
+[data-link] { transition: background-color 150ms ease-out; }
+[data-link]:not(.changed):hover { background: var(--hover); }
+.lanes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
+.lanes li { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 10px; padding: 5px 16px; border-bottom: 1px solid var(--rule-soft); font-size: 13px; }
+.lanes li:last-child { border-bottom: 0; }
+.lanes .core { font-size: 12px; color: var(--ink-3); }
+.lanes .name { font-weight: 600; }
+.lanes .name small { font-weight: 400; color: var(--ink-3); font-size: 12px; margin-left: 4px; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.st i { width: 9px; height: 9px; border-radius: 50%; background: var(--lamp-idle); }
+.st[data-s="run"] i, .st[data-s="open"] i { background: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.st[data-s="run"], .st[data-s="open"] { color: var(--good); font-weight: 600; }
+.st[data-s="wait"] i, .st[data-s="armed"] i, .st[data-s="ready"] i { background: var(--ink-3); }
+.st[data-s="tx"] i { background: var(--warn); }
+.st[data-s="tx"] { color: var(--warn); font-weight: 600; }
+table.regs { width: 100%; border-collapse: collapse; font-size: 13px; border-top: 1px solid var(--rule-soft); }
+table.regs th { font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: left; padding: 4px 16px 3px; border-bottom: 1px solid var(--ink); }
+table.regs td { padding: 3px 16px; border-bottom: 1px solid var(--rule-soft); }
+table.regs tr:last-child td { border-bottom: 0; }
+table.regs td:nth-child(2), table.regs th:nth-child(2) { color: var(--ink-3); }
+table.regs td:last-child, table.regs th:last-child { text-align: right; font-weight: 600; }
+table.regs td:first-child { font-weight: 600; }
+table.regs .meaning { font-weight: 400; color: var(--ink-3); font-size: 12px; text-align: left; }
+.gauge { padding: 2px 16px 10px; }
+.bar { position: relative; height: 12px; border: 1px solid var(--ink); }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width 500ms var(--ease); }
+.bar .wm { position: absolute; top: -4px; bottom: -4px; width: 1.5px; background: #627383; } /* INT1 signal colour */
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: 3px; position: relative; }
+.ticks .wmlabel { position: absolute; color: #627383; font-weight: 600; }
+.ring { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; padding: 2px 16px 4px; }
+.ring i { height: 9px; background: var(--rule-soft); }
+.ring i.full { background: var(--ink-2); }
+.ring i.w { background: var(--ink); outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.ring-note { padding: 0 16px 10px; font-size: 12px; color: var(--ink-3); }
+.log { margin: 0 16px 12px; padding: 7px 9px; border: 1px solid var(--rule-soft); font: 12px/1.5 var(--mono); color: var(--ink-2); min-height: 32px; white-space: pre-wrap; }
+.log:empty::before { content: "No log output in this step"; font-family: var(--font); color: var(--ink-3); }
+
+/* Timeline */
+footer { border-top: 1.5px solid var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; }
+.pos { display: grid; align-content: center; padding: 0 14px; border-right: 1px solid var(--ink); min-width: 118px; }
+.pos b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.pos span { font-size: 12px; color: var(--ink-3); }
+.chapters { display: flex; min-width: 0; overflow-x: auto; }
+.chap { flex: var(--n) 1 0; min-width: 96px; display: grid; grid-template-rows: auto auto; border-right: 1px solid var(--rule-soft); }
+.chap:last-child { border-right: 0; }
+.chap > button {
+  text-align: left; padding: 7px 10px 3px; border: 0; background: transparent; cursor: pointer;
+  font: 500 12px/1.2 var(--font); color: var(--ink-2); white-space: nowrap;
+}
+.chap > button:hover { color: var(--ink); background: var(--hover); }
+.chap > button .k { color: var(--ink-3); margin-right: 5px; }
+.chap.cur > button { color: var(--ink); font-weight: 650; }
+.chap.cur { background: rgba(21, 25, 30, 0.025); }
+.ticksrow { display: flex; gap: 3px; padding: 4px 10px 9px; }
+.ticksrow button {
+  flex: 1 1 0; height: 14px; min-width: 8px; padding: 0; cursor: pointer;
+  border: 1px solid var(--ink-3); background: var(--sheet); position: relative; overflow: hidden;
+}
+.ticksrow button:hover { border-color: var(--ink); background: var(--hover); }
+.ticksrow button.done { background: var(--ink-3); border-color: var(--ink-3); }
+.ticksrow button.cur { background: var(--sheet); border: 1.5px solid var(--ink); }
+.ticksrow button.cur .prog { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left center; }
+.keys { display: grid; align-content: center; padding: 0 14px; border-left: 1px solid var(--ink); font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--rule-soft); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1180px) {
+  main { grid-template-columns: minmax(0, 1fr) 330px; }
+  .keys { display: none; }
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .sheet { height: auto; min-height: 0; }
+  main { grid-template-columns: 1fr; }
+  .drawing { height: 62vh; min-height: 380px; border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .callout { max-height: none; }
+  .state { overflow: visible; }
+  footer { grid-template-columns: 1fr; }
+  .pos { border-right: 0; border-bottom: 1px solid var(--rule-soft); padding: 6px 14px; grid-auto-flow: column; justify-content: start; gap: 8px; align-items: baseline; }
+  .pos b { font-size: 14px; }
+}
+@media (max-width: 980px) {
+  main > .block { display: contents; }
+  main > .block .narr { order: -1; border-bottom: 1px solid var(--ink); }
+  main > .block .state { border-top: 1.5px solid var(--ink); }
+  .drawing.has-callout-flow { height: auto; display: grid; grid-template-rows: auto auto; }
+  .drawing.has-callout-flow > svg.bench { position: relative; height: auto; aspect-ratio: 47 / 40; max-height: 60vh; }
+  .drawing.has-callout-flow > svg.leader { display: none; }
+  .drawing.has-callout-flow .callout { position: relative; left: auto !important; top: auto !important; width: auto !important; margin: 0 10px 10px; transition: none; }
+  .drawing.has-callout-flow .scale-note { display: none; }
+}
+@media (max-width: 620px) {
+  body { padding: 0; }
+  .sheet { border-left: 0; border-right: 0; }
+  header { gap: 8px 12px; }
+  .controls { width: 100%; }
+  .controls .sep { display: none; }
+  .seg button { padding: 0 8px; }
+  .btn { padding: 0 10px; }
+  .cell { padding-left: 12px; }
+  .narr, .fhead, .gauge, .ring, .ring-note, .lanes li, table.regs td, table.regs th { padding-left: 12px; padding-right: 12px; }
+  .log { margin: 0 12px 12px; }
+  .listing { --gut: 46px; }
+  .listing .no { width: calc(var(--gut) - 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn svg.swap { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="ident">
+      <h1>Firmware tour <span class="badge" title="Values in this walkthrough are illustrative. Code and pins are the real ones.">Simulated walkthrough</span></h1>
+      <p>IIS3DWB on XIAO ESP32S3 · how <code>main/</code> runs on the bench</p>
+    </div>
+    <span class="grow"></span>
+    <div class="controls">
+      <button class="btn" id="btnBack" type="button" title="Previous step (Left arrow)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3v10M12.5 3 6.5 8l6 5"/></svg>
+        <span>Back</span>
+      </button>
+      <button class="btn primary" id="btnPlay" type="button" aria-pressed="false" title="Play or pause (Space)">
+        <svg id="icoPlay" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg>
+        <svg id="icoPause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden><rect x="3.5" y="2.5" width="3" height="11" rx=".6"/><rect x="9.5" y="2.5" width="3" height="11" rx=".6"/></svg>
+        <span id="playLabel">Play</span>
+      </button>
+      <button class="btn" id="btnNext" type="button" title="Next step (Right arrow)">
+        <span>Step</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3v10M3.5 3l6 5-6 5"/></svg>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="seg" role="group" aria-label="Playback pace">
+        <button type="button" data-pace="slow" aria-pressed="false">Slow</button>
+        <button type="button" data-pace="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-pace="fast" aria-pressed="false">Fast</button>
+      </div>
+      <button class="btn quiet" id="btnSource" type="button" aria-pressed="false" title="Read the whole file of the current step">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"/></svg>
+        <span>Source</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="drawing" id="drawing" aria-label="Bench drawing">
+      <svg class="bench" id="bench" viewBox="14 14 976 476" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Top view of the bench: sensor board, ribbon, adapter, jumpers, XIAO, USB to the PC">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#15191e" stroke-width="0.8" opacity="0.45"/>
+          </pattern>
+        </defs>
+
+        <!-- PC -->
+        <g class="part" id="part-pc" data-part="pc" tabindex="0" role="button" aria-label="PC with two COM ports">
+          <title>PC</title>
+          <rect class="board" x="850" y="26" width="128" height="96" rx="3"/>
+          <text class="lbl" x="864" y="50">PC</text>
+          <circle class="lamp" id="lamp-cdc0" cx="869" cy="73" r="4.5"/>
+          <text class="sub" x="880" y="77">COM data</text>
+          <circle class="lamp" id="lamp-cdc1" cx="869" cy="99" r="4.5"/>
+          <text class="sub" x="880" y="103">COM shell</text>
+        </g>
+
+        <!-- USB cable -->
+        <g class="cable-g" id="wire-USB" data-wire="USB">
+          <path class="cable" id="path-USB" d="M680 140 C 680 66, 760 74, 850 74"/>
+        </g>
+
+        <!-- Sensor board -->
+        <g class="part" id="part-sensor" data-part="sensor" tabindex="0" role="button" aria-label="STEVAL-MKI208V1 sensor board with the IIS3DWB">
+          <title>STEVAL-MKI208V1</title>
+          <g transform="translate(-10 -208)">
+          <rect class="board" x="40" y="404" width="190" height="186" rx="4"/>
+          <circle class="hole" cx="56" cy="420" r="6"/><circle class="hole" cx="214" cy="420" r="6"/>
+          <circle class="hole" cx="56" cy="574" r="6"/><circle class="hole" cx="214" cy="574" r="6"/>
+          <rect class="hatch" x="92" y="396" width="86" height="20" rx="2"/>
+          <text class="pin" x="186" y="410">J1</text>
+          <rect class="solid" x="118" y="466" width="34" height="34" rx="2"/>
+          <circle cx="123" cy="471" r="2" fill="#fff"/>
+          <text class="sub" x="158" y="522">IIS3DWB</text>
+          <path class="axis" stroke="#f47230" d="M135 500 V 552 M129 544 L135 554 L141 544"/>
+          <text x="141" y="566" font-size="11" font-weight="650" fill="#f47230">+X</text>
+          <path class="axis" stroke="#00b894" d="M152 483 H 198 M190 477 L200 483 L190 489"/>
+          <text x="202" y="487" font-size="11" font-weight="650" fill="#00b894">+Y</text>
+          <circle class="axis" stroke="#257de0" cx="104" cy="483" r="7"/><circle cx="104" cy="483" r="2" fill="#257de0"/>
+          <text x="66" y="487" font-size="11" font-weight="650" fill="#257de0">+Z</text>
+          <text class="lbl" x="40" y="610">STEVAL-MKI208V1</text>
+          </g>
+        </g>
+
+        <!-- Ribbon -->
+        <g class="part" id="part-ribbon" data-part="ribbon" data-wire="RIBBON" tabindex="0" role="button" aria-label="12-way ribbon cable from J1 to J1">
+          <title>Ribbon cable, J1 to J1</title>
+          <path class="ribbon-body" d="M125 188 C 125 110, 236 262, 342 262"/>
+          <path class="ribbon-edge" d="M116 188 C 116 103, 232 253, 342 253"/>
+          <path class="ribbon-edge" d="M134 188 C 134 117, 240 271, 342 271"/>
+          <path id="path-RIBBON" d="M125 188 C 125 110, 236 262, 342 262" fill="none" stroke="none"/>
+        </g>
+
+        <!-- Adapter -->
+        <g class="part" id="part-adapter" data-part="adapter" tabindex="0" role="button" aria-label="STEVAL-MKIGIBV2 adapter with DIL24 headers">
+          <title>STEVAL-MKIGIBV2</title>
+          <rect class="board" x="300" y="128" width="140" height="262" rx="3"/>
+          <rect class="hatch" x="342" y="214" width="40" height="96" rx="2"/>
+          <text class="pin" x="388" y="266">J1</text>
+          <g id="dil"></g>
+          <text class="lbl" x="300" y="410">STEVAL-MKIGIBV2</text>
+          <text class="sub" x="300" y="426">JP1 left · JP2 right</text>
+        </g>
+
+        <!-- XIAO -->
+        <g class="part" id="part-xiao" data-part="xiao" tabindex="0" role="button" aria-label="Seeed XIAO ESP32S3">
+          <title>XIAO ESP32S3</title>
+          <rect class="board" x="600" y="160" width="160" height="230" rx="14"/>
+          <rect class="detail" x="633" y="202" width="94" height="124" rx="3"/>
+          <text class="sub" x="646" y="270">ESP32-S3</text>
+          <text class="pin" x="646" y="286">2 cores</text>
+          <text class="pin" x="646" y="300">240 MHz</text>
+          <circle class="pad" cx="716" cy="314" r="3.5"/>
+          <g id="xpads"></g>
+          <text class="lbl" x="680" y="374" text-anchor="middle">XIAO ESP32S3</text>
+        </g>
+        <g class="part" id="part-usb" data-part="usb" tabindex="0" role="button" aria-label="USB-C socket, native USB">
+          <title>USB-C, native USB</title>
+          <rect class="board" x="652" y="138" width="56" height="30" rx="8"/>
+          <rect class="detail" x="662" y="148" width="36" height="10" rx="4"/>
+        </g>
+
+        <!-- Antenna -->
+        <g class="part" id="part-antenna" data-part="antenna" tabindex="0" role="button" aria-label="2.4 GHz antenna, not used by this firmware">
+          <title>2.4 GHz antenna</title>
+          <path class="coax" d="M716 314 C 722 410, 800 421, 846 421"/>
+          <rect class="board" x="846" y="404" width="132" height="34" rx="3"/>
+          <text class="sub" x="858" y="425">2.4 GHz antenna</text>
+          <text class="unused" x="846" y="456">Not used by main/</text>
+        </g>
+
+        <!-- UART adapter -->
+        <g class="part" id="part-uart" data-part="uart" tabindex="0" role="button" aria-label="Optional USB-UART adapter for logs on D6">
+          <title>USB-UART adapter, optional</title>
+          <rect class="board" x="440" y="436" width="150" height="48" rx="3" stroke-dasharray="5 4"/>
+          <text class="sub" x="452" y="457">USB-UART adapter</text>
+          <text class="pin" x="452" y="474">optional · 115200 baud</text>
+        </g>
+        <g class="wire" id="wire-UART" data-wire="UART">
+          <path class="serial" id="path-UART" d="M600 370 C 575 392, 540 410, 530 436"/>
+          <text x="572" y="414" fill="#646c76">TX</text>
+        </g>
+
+        <g id="wires"></g>
+        <g id="packets"></g>
+      </svg>
+      <svg class="leader" id="leader" aria-hidden="true"></svg>
+      <svg class="marks" id="marks" aria-hidden="true"></svg>
+      <div class="hovertag" id="hovertag" aria-hidden="true"></div>
+      <div class="callout" id="callout" role="region" aria-label="Source for this step">
+        <div class="refs" id="refs"></div>
+        <div class="more" aria-hidden="true">More lines below</div>
+      </div>
+      <div class="spec" id="spec" role="dialog" aria-labelledby="specTitle" hidden></div>
+      <div class="viewer" id="viewer" hidden>
+        <div class="vhead">
+          <h2 id="vTitle">main/</h2><span class="unit" id="vUnit"></span>
+          <span class="grow"></span>
+          <button class="btn small quiet" id="btnCloseViewer" type="button">Back to the drawing</button>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Firmware files"></div>
+        <div class="vbody" id="vbody" role="tabpanel"></div>
+      </div>
+      <span class="scale-note">Drawing not to scale · click a part for its pins</span>
+    </section>
+
+    <aside class="block" aria-label="Step and device state">
+      <div class="narr" aria-live="polite">
+        <h2 id="stepTitle">Firmware tour</h2>
+        <p id="stepBody"></p>
+      </div>
+      <div class="state">
+        <section class="field" aria-labelledby="h-dev">
+          <div class="fhead"><h3 id="h-dev">Device</h3><span class="unit">after this step</span></div>
+          <dl class="cells">
+            <div class="cell" id="c-caps"><dt>Capture state</dt><dd id="v-caps">—</dd></div>
+            <div class="cell" id="c-spi" data-link="CS SCK MOSI MISO xiao"><dt>SPI2</dt><dd id="v-spi">—</dd></div>
+            <div class="cell" id="c-fifo" data-link="sensor INT1"><dt>Sensor FIFO</dt><dd id="v-fifo">—</dd></div>
+            <div class="cell" id="c-frame" data-link="USB usb pc"><dt>Last frame out</dt><dd id="v-frame">—</dd></div>
+          </dl>
+        </section>
+        <section class="field" aria-labelledby="h-tasks">
+          <div class="fhead"><h3 id="h-tasks">Tasks</h3><span class="unit">FreeRTOS, 1 kHz tick</span></div>
+          <ul class="lanes" id="lanes"></ul>
+        </section>
+        <section class="field" aria-labelledby="h-fifo">
+          <div class="fhead"><h3 id="h-fifo">FIFO and ring</h3><span class="unit" id="fifoUnit">entries, 7 bytes each</span></div>
+          <div class="gauge" data-link="sensor INT1">
+            <div class="bar" role="img" id="fifoBar" aria-label="FIFO fill"><span class="fill" id="fifoFill"></span><span class="wm" style="left:12.5%"></span></div>
+            <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%;transform:translateX(-50%)">64 · INT1</span><span>512</span></div>
+          </div>
+          <div class="ring" id="ring" role="img" aria-label="Ring buffer" data-link="xiao"></div>
+          <div class="ring-note" id="ringNote">Ring: 128 blocks of 64 samples, 48 KB</div>
+        </section>
+        <section class="field" aria-labelledby="h-ports">
+          <div class="fhead"><h3 id="h-ports">Ports</h3><span class="unit">one USB-C cable, plus UART0</span></div>
+          <ul class="lanes" id="ports"></ul>
+        </section>
+        <section class="field" aria-labelledby="h-regs">
+          <div class="fhead"><h3 id="h-regs">Sensor registers</h3><span class="unit">written by the firmware</span></div>
+          <table class="regs"><thead><tr><th scope="col">Register</th><th scope="col">Addr</th><th scope="col">Meaning</th><th scope="col">Value</th></tr></thead><tbody id="regs"></tbody></table>
+        </section>
+        <section class="field" aria-labelledby="h-log">
+          <div class="fhead"><h3 id="h-log">UART0 log</h3><span class="unit">pad D6, 115200 baud</span></div>
+          <div class="log" id="log" data-link="UART uart"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="pos" aria-live="polite"><b id="posNum">1 / 1</b><span id="posChap">Hardware</span></div>
+    <nav class="chapters" id="chapters" aria-label="Chapters and steps"></nav>
+    <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play</span><span><kbd>1</kbd>–<kbd>8</kbd> chapter · <kbd>S</kbd> source</span></div>
+  </footer>
+</div>
+
+<script type="application/json" id="tour-steps">
+[
+ {
+  "id": "hardware",
+  "title": "Hardware",
+  "steps": [
+   {
+    "id": "bench",
+    "title": "The bench",
+    "body": "Three boards sit in a chain. The IIS3DWB accelerometer sits on the blue STEVAL-MKI208V1. A 12-way ribbon carries its pins to the green STEVAL-MKIGIBV2, which turns them into breadboard rows. Seven jumpers connect those rows to the XIAO ESP32S3, and one USB-C cable connects the XIAO to the PC. Everything the firmware does travels over these wires.",
+    "code": [
+     {
+      "file": "main.cpp",
+      "anchor": "extern \"C\" void app_main()",
+      "lines": 1
+     }
+    ],
+    "active": [
+     "sensor",
+     "adapter",
+     "xiao",
+     "usb",
+     "pc"
+    ],
+    "state": {}
+   },
+   {
+    "id": "spi-wires",
+    "title": "Four SPI wires and a chip select",
+    "body": "The sensor talks 4-wire SPI. CS on pad D3 selects it, SCK on D8 is the clock, MOSI on D10 carries commands to the sensor and MISO on D9 carries data back. The firmware names the chip GPIOs, not the pads. The ESP32-S3 GPIO matrix routes the SPI2 peripheral to these pins.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "constexpr gpio_num_t PIN_CS",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON"
+    ],
+    "state": {}
+   },
+   {
+    "id": "power-usb",
+    "title": "Power, interrupt and USB",
+    "body": "3V3 from the XIAO feeds both VDD and VDDIO, and GND is shared. INT1 on pad D1 lets the sensor wake the firmware. The USB-C socket is the ESP32-S3's native USB on GPIO19 and GPIO20, and the firmware turns it into two serial ports. The antenna is connected, but nothing in main/ uses Wi-Fi yet. Wi-Fi is a stage 3 plan.",
+    "code": [
+     {
+      "file": "usb_cdc.cpp",
+      "anchor": "CdcPort data{TINYUSB_CDC_ACM_0};",
+      "lines": 2
+     }
+    ],
+    "active": [
+     "PWR",
+     "GND",
+     "INT1",
+     "USB",
+     "antenna"
+    ],
+    "state": {}
+   }
+  ]
+ },
+ {
+  "id": "boot",
+  "title": "Boot",
+  "steps": [
+   {
+    "id": "app-main",
+    "title": "app_main runs",
+    "body": "After reset, the ROM bootloader loads the image, and ESP-IDF starts FreeRTOS on both cores. Then it calls app_main on core 0. app_main is only a wiring function. It starts USB and three tasks, then returns.",
+    "code": [
+     {
+      "file": "main.cpp",
+      "anchor": "extern \"C\" void app_main()",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "state": {
+     "caps": "initialising",
+     "tasks": {
+      "main": "run"
+     }
+    }
+   },
+   {
+    "id": "usb-init",
+    "title": "USB comes up as two serial ports",
+    "body": "usb_cdc::init installs TinyUSB and registers two CDC-ACM interfaces. Windows now lists two new COM ports for the same cable. MI_00 is the binary data port and MI_02 is the text shell. Neither port is open yet.",
+    "code": [
+     {
+      "file": "usb_cdc.cpp",
+      "anchor": "esp_err_t init()",
+      "lines": 10
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "state": {
+     "ports": {
+      "cdc0": "ready",
+      "cdc1": "ready"
+     }
+    }
+   },
+   {
+    "id": "tasks",
+    "title": "Three tasks on two cores",
+    "body": "capture runs on core 1 at priority 8, the highest, because it must keep up with the sensor. data_stream (priority 4) and shell (priority 3) share core 0 with the USB stack. Each task gets a 4 KB stack. If all three are created, app_main returns and its job is done.",
+    "code": [
+     {
+      "file": "main.cpp",
+      "anchor": "const BaseType_t capture_task =",
+      "lines": 10
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "state": {
+     "tasks": {
+      "main": "off",
+      "capture": "run",
+      "data": "wait",
+      "shell": "wait"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "init",
+  "title": "Sensor init",
+  "steps": [
+   {
+    "id": "spi-bus",
+    "title": "Claim the SPI pins",
+    "body": "The capture task starts by configuring the SPI2 bus. It assigns SCK, MISO and MOSI to GPIO7, GPIO8 and GPIO9 and leaves the quad and octal lines unused. DMA is enabled, and the largest transfer is one FIFO burst of 448 bytes.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "esp_err_t init = iis3dwb::init(",
+      "lines": 1
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "spi_bus_config_t bus{};",
+      "lines": 12
+     }
+    ],
+    "active": [
+     "SCK",
+     "MOSI",
+     "MISO"
+    ],
+    "state": {
+     "spi": "bus ready"
+    }
+   },
+   {
+    "id": "probe",
+    "title": "Add the sensor at 1 MHz",
+    "body": "add_device registers the IIS3DWB on the bus. It uses SPI mode 0 with an 8-bit command phase and CS on GPIO4, and it remembers the clock it set. The first contact uses a slow 1 MHz clock (PROBE_CLOCK_HZ). That speed works even with long jumpers, so a wiring fault cannot hide behind signal quality. The task then waits about 21 ms for the sensor to boot.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "esp_err_t add_device(int clock_hz)",
+      "lines": 12
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "add_device(PROBE_CLOCK_HZ)",
+      "lines": 2
+     }
+    ],
+    "active": [
+     "CS"
+    ],
+    "state": {
+     "spi": "1 MHz · mode 0"
+    }
+   },
+   {
+    "id": "who-am-i",
+    "title": "Ask the sensor who it is",
+    "body": "read_inline puts register 0x0F with the read bit set into the command phase: 0x8F. CS goes low and 0x8F is clocked out on MOSI, then the sensor answers on MISO. An IIS3DWB answers 0x7B. Any other value stops the setup, because the wiring, the supply or the part is wrong. The result is logged on UART0.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "WHO_AM_I at 1 MHz",
+      "lines": 5
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "esp_err_t read_inline(uint8_t reg",
+      "lines": 8
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON",
+     "UART"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x8F",
+      "to": "sensor"
+     },
+     {
+      "wire": "MISO",
+      "label": "0x7B",
+      "to": "xiao"
+     }
+    ],
+    "log": "I (…) iis3dwb: WHO_AM_I = 0x7B",
+    "state": {
+     "regs": {
+      "WHO_AM_I": "0x7B"
+     }
+    }
+   },
+   {
+    "id": "five-mhz",
+    "title": "Speed up to 5 MHz",
+    "body": "With the sensor confirmed, the probe device is removed and added again at the capture clock, default_clock_hz = 5 MHz. At this clock a full FIFO burst takes about 0.7 ms on the wire. The ID is read a second time to prove that the faster clock still works.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "\"remove probe device\"",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x8F",
+      "to": "sensor"
+     },
+     {
+      "wire": "MISO",
+      "label": "0x7B",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "spi": "5 MHz · mode 0"
+    }
+   },
+   {
+    "id": "config-fifo",
+    "title": "Power down and set up the FIFO",
+    "body": "Configuration starts with the sensor powered down. The writes turn on block data update and address auto-increment and enable all three axes. They set the FIFO watermark to 64 entries and let the FIFO batch every sample at 26.667 kHz. Each write is one 16-bit SPI transaction: a register address on MOSI, then the value.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "power down before configuration",
+      "lines": 8
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "RIBBON"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x10 0x00",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x0A 0x00",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x12 0x44",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x15 0x00",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x07 0x40",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x08 0x00",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x09 0x0A",
+      "to": "sensor"
+     }
+    ],
+    "state": {
+     "regs": {
+      "CTRL1_XL": "0x00",
+      "FIFO_CTRL4": "0x00",
+      "CTRL3_C": "0x44",
+      "CTRL6_C": "0x00",
+      "FIFO_CTRL1": "0x40",
+      "FIFO_CTRL2": "0x00",
+      "FIFO_CTRL3": "0x0A"
+     },
+     "fifo": {
+      "mode": "bypass",
+      "entries": 0
+     }
+    }
+   },
+   {
+    "id": "config-run",
+    "title": "Route the watermark to INT1 and start sampling",
+    "body": "INT1_CTRL = 0x08 makes the sensor raise INT1 whenever the FIFO holds 64 entries. CTRL1_XL = 0xA0 switches the accelerometer on at 26.667 kHz and ±2 g. The sensor now samples, but the FIFO stays in bypass, so nothing is stored yet. Finally the task reads the factory frequency trim, which the PC uses to estimate the true rate.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "route watermark to INT1",
+      "lines": 4
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON",
+     "sensor"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x0D 0x08",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0x10 0xA0",
+      "to": "sensor"
+     },
+     {
+      "wire": "MOSI",
+      "label": "0xE3",
+      "to": "sensor"
+     },
+     {
+      "wire": "MISO",
+      "label": "trim",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "regs": {
+      "INT1_CTRL": "0x08",
+      "CTRL1_XL": "0xA0"
+     }
+    }
+   },
+   {
+    "id": "int1",
+    "title": "Listen on INT1",
+    "body": "GPIO2 becomes an input that interrupts on a rising edge. The ISR service is installed from the capture task, so the interrupt is handled on core 1, next to the task it wakes.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "gpio_config_t input{};",
+      "lines": 7
+     }
+    ],
+    "active": [
+     "INT1"
+    ],
+    "state": {
+     "tasks": {
+      "isr": "armed"
+     }
+    }
+   },
+   {
+    "id": "idle",
+    "title": "Ready and waiting",
+    "body": "Setup succeeded, so the state becomes idle. The capture task now blocks in xTaskNotifyWait with no timeout and uses no CPU until someone starts a session. If setup had failed, the state would be unavailable, the reason would be logged and the task would delete itself.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "capture_state.store(State::idle",
+      "lines": 4
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "if (init != ESP_OK) {",
+      "lines": 6
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "state": {
+     "caps": "idle",
+     "tasks": {
+      "capture": "wait"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "session",
+  "title": "Session",
+  "steps": [
+   {
+    "id": "open",
+    "title": "The PC opens the data port",
+    "body": "A host program, such as tools/xyz-live.html or scripts/capture_xyz.py, opens the data COM port. The data_stream task polls the port every millisecond. When it sees the port connected, it starts a session once for this connection. Opening the port is enough; no START command is needed.",
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "// Start once per connection, so opening the port is enough.",
+      "lines": 12
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "state": {
+     "ports": {
+      "cdc0": "open"
+     },
+     "tasks": {
+      "data": "run"
+     }
+    }
+   },
+   {
+    "id": "start",
+    "title": "Wake the capture task",
+    "body": "capture::start moves the state from idle to starting and sends a WAKE_CONTROL notification to the capture task on core 1. This is the only connection between the two cores here: an atomic state and a task notification, with no queue and no mutex.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "bool start()",
+      "lines": 10
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "state": {
+     "caps": "starting",
+     "tasks": {
+      "capture": "run"
+     }
+    }
+   },
+   {
+    "id": "fifo-on",
+    "title": "Switch the FIFO to continuous mode",
+    "body": "The capture task resets the processing chain and applies the requested SPI clock, 5 MHz unless the shell changed it. set_clock reads registers with known contents many times, so a marginal clock shows up before recording. Then it writes FIFO_CTRL4 = 0x06, and from this moment the sensor stores every sample in its 512-entry FIFO. The state becomes recording and the task enters acquire(), the loop that runs for the rest of the session.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "run_result = {};",
+      "lines": 2
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "iis3dwb::set_clock(requested_clock_hz",
+      "lines": 1,
+      "before": 1
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "} else if (iis3dwb::set_fifo(true) == ESP_OK) {",
+      "lines": 3
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "esp_err_t set_fifo(bool enabled)",
+      "lines": 4
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "RIBBON"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x0A 0x06",
+      "to": "sensor"
+     }
+    ],
+    "state": {
+     "caps": "recording",
+     "regs": {
+      "FIFO_CTRL4": "0x06"
+     },
+     "fifo": {
+      "mode": "continuous",
+      "entries": 0
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "loop",
+  "title": "Block loop",
+  "steps": [
+   {
+    "id": "fill",
+    "title": "The FIFO fills",
+    "body": "The sensor writes 26,667 entries per second into its FIFO. Each entry has 7 bytes: a tag byte and X, Y and Z as 16-bit values. 64 entries take 2.4 ms. Meanwhile the capture task sleeps in xTaskNotifyWait. Its 4 ms timeout means a missed edge cannot stop the loop.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "// Bound the wait even if a watermark edge is missed.",
+      "lines": 4
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "if (status.entries < samples_per_block) {",
+      "lines": 1
+     }
+    ],
+    "active": [
+     "sensor"
+    ],
+    "loop": true,
+    "state": {
+     "fifo": {
+      "entries": 64
+     },
+     "tasks": {
+      "capture": "wait"
+     }
+    }
+   },
+   {
+    "id": "edge",
+    "title": "INT1 rises",
+    "body": "At 64 entries the sensor drives INT1 high. The GPIO interrupt runs watermark_isr on core 1. The ISR only counts the edge and notifies the capture task, which it does in microseconds. If the task now has the highest priority, portYIELD_FROM_ISR switches to it at once.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "void watermark_isr(void *)",
+      "lines": 9
+     }
+    ],
+    "active": [
+     "INT1"
+    ],
+    "loop": true,
+    "packets": [
+     {
+      "wire": "INT1",
+      "label": "edge",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "tasks": {
+      "isr": "run",
+      "capture": "run"
+     }
+    }
+   },
+   {
+    "id": "status",
+    "title": "How full is the FIFO?",
+    "body": "fifo_status reads two bytes from FIFO_STATUS1 at 0x3A. They give the number of entries (10 bits) and the overrun flags. An overrun means the sensor had to discard samples. acquire() stops the session when that happens, because the stream is only useful if it has no gaps.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "esp_err_t fifo_status(FifoStatus &status)",
+      "lines": 9
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON"
+    ],
+    "loop": true,
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0xBA",
+      "to": "sensor"
+     },
+     {
+      "wire": "MISO",
+      "label": "64 entries",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "tasks": {
+      "isr": "armed"
+     }
+    }
+   },
+   {
+    "id": "burst",
+    "title": "Read 448 bytes by DMA",
+    "body": "start_burst queues one SPI transaction: the command 0xF8, which is FIFO_DATA_OUT_TAG 0x78 with the read bit set, then 64 × 7 = 448 bytes into one of two word-aligned DMA buffers. While the DMA engine clocks the bytes in, the CPU stores the previous burst. finish_burst then waits for the transfer. The sensor wraps its address back to the tag register after each entry, so one transaction drains the whole block.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });",
+      "lines": 9
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "void prepare_burst(spi_transaction_t &transaction, Burst &buffer)",
+      "lines": 9
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "esp_err_t start_burst(int slot)",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "MISO",
+     "RIBBON"
+    ],
+    "loop": true,
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0xF8",
+      "to": "sensor"
+     },
+     {
+      "wire": "MISO",
+      "label": "448 B",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "fifo": {
+      "entries": 0
+     }
+    }
+   },
+   {
+    "id": "unpack",
+    "title": "Check every tag, then copy into the ring",
+    "body": "Every entry's tag must say accelerometer, have odd parity, and carry the next value of a 2-bit counter. A broken tag means a corrupted read and stops the session. Good entries lose their tag byte, and the 6 data bytes go into the next of 128 blocks in a ring buffer: 48 KB, or about 307 ms of data.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "bool validate_and_unpack_fifo_block(",
+      "lines": 12
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "std::memcpy(block.data() + sample * bytes_per_sample",
+      "lines": 1,
+      "before": 1
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {
+     "ringWrite": 1
+    }
+   },
+   {
+    "id": "process",
+    "title": "Resample, measure and transform",
+    "body": "processing::feed converts the 64 samples to float and pushes them through a 3/8 polyphase resampler. That gives 24 outputs per block at 10 kHz. The outputs feed the 1-second statistics windows and the Welch spectrum, and the trigger monitor checks them for events. To spread the cost, each block runs the FFT for only one axis.",
+    "code": [
+     {
+      "file": "processing.cpp",
+      "anchor": "void feed(const capture::Block &block)",
+      "lines": 12
+     },
+     {
+      "file": "processing.cpp",
+      "anchor": "welch::step();",
+      "lines": 4,
+      "before": 5
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {}
+   },
+   {
+    "id": "publish",
+    "title": "Hand the block to core 0",
+    "body": "publish copies the newest X, Y and Z values and the error counters into a snapshot for the shell. The last step advances write_block with release ordering. Only then can the data task on core 0 see the block and its timestamp. The block is never half-written when the other core reads it.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "processing::feed(block);",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {}
+   }
+  ]
+ },
+ {
+  "id": "out",
+  "title": "Data out",
+  "steps": [
+   {
+    "id": "pick",
+    "title": "Pick the next frame",
+    "body": "data_stream sends one frame at a time in a fixed priority order. INFO comes first and again after any configuration change. Then come pending statistics, trigger events and spectrum chunks, then raw blocks from the ring, then the raw data recorded around an event. The final STATUS comes once capture has finished. Raw blocks wait at most a few frames, because the ring holds about 300 ms.",
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "if (!info_sent_ || config.number != info_config_) {",
+      "lines": 4
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "} else if (const processing::WindowStats *window = processing::front()) {",
+      "lines": 6
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "} else if (const capture::Block *block = capture::front()) {",
+      "lines": 10
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {
+     "tasks": {
+      "data": "run"
+     },
+     "frame": "RAW"
+    }
+   },
+   {
+    "id": "raw",
+    "title": "Build a RAW frame",
+    "body": "Builder::raw writes a 24-byte header: configuration number, sequence, the index of the first sample and the read timestamp in µs. The body follows: stream 0, 3 axes, 64 samples, and 192 values as big-endian 16-bit words. The frame has its own copy of the data, so the ring slot is released right away.",
+    "code": [
+     {
+      "file": "frame_builder.cpp",
+      "anchor": "void Builder::raw(",
+      "lines": 11
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "output_.next().raw(*block, next_index_, capture::front_us());",
+      "lines": 4
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {
+     "ringRead": 1,
+     "frame": "RAW"
+    }
+   },
+   {
+    "id": "crc",
+    "title": "Seal it with length and CRC",
+    "body": "finish() writes the payload length behind the 0xAA prefix. It adds a CRC-16/MODBUS over type, length and payload, then the 0x85 suffix. A RAW frame is 419 bytes. If one byte is damaged on the way, the PC sees a CRC error instead of a wrong value.",
+    "code": [
+     {
+      "file": "frames.hpp",
+      "anchor": "const uint16_t crc = crc16(buffer_ + 1, size_ - 1);",
+      "before": 3,
+      "lines": 7
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "loop": true,
+    "state": {
+     "frame": "RAW"
+    }
+   },
+   {
+    "id": "usb",
+    "title": "Send it over USB",
+    "body": "Output::send hands the bytes to CdcPort::write, which queues them in TinyUSB and flushes. If the USB buffer is full, the rest goes out on the next pass. About 417 RAW frames per second, roughly 175 kB/s, travel over the cable to the PC.",
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "bool send(transport::Port &port)",
+      "lines": 6
+     },
+     {
+      "file": "usb_cdc.cpp",
+      "anchor": "size_t write(const uint8_t *data, size_t size) override",
+      "lines": 6
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "loop": true,
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "RAW 419 B",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "frame": "RAW"
+    }
+   }
+  ]
+ },
+ {
+  "id": "side",
+  "title": "Shell & logs",
+  "steps": [
+   {
+    "id": "shell",
+    "title": "Ask the shell for status",
+    "body": "The second COM port is a text shell. The shell task polls it every 5 ms on core 0. The status command copies the capture snapshot under a spinlock. It replies with the sensor ID, state, rates, ring fill, error counters and free heap. The shell never touches SPI, so it cannot disturb the capture.",
+    "code": [
+     {
+      "file": "shell_commands.cpp",
+      "anchor": "if (input == \"status\") {",
+      "lines": 3
+     },
+     {
+      "file": "shell_commands.cpp",
+      "anchor": "std::string_view Session::status()",
+      "lines": 8
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "status",
+      "to": "xiao"
+     },
+     {
+      "wire": "USB",
+      "label": "reply",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "ports": {
+      "cdc1": "open"
+     },
+     "tasks": {
+      "shell": "run"
+     }
+    }
+   },
+   {
+    "id": "logs",
+    "title": "Logs go out on UART0, not USB",
+    "body": "ESP_LOGx messages, such as the WHO_AM_I line or a setup failure, go to UART0 TX on pad D6 (GPIO43) at 115200 baud. You need a USB-UART adapter on D6 to read them. idf.py monitor on the flashing port shows nothing from the running application.",
+    "code": [
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "ESP_LOGI(TAG, \"WHO_AM_I = 0x%02X\", sensor_id);",
+      "lines": 1
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "ESP_LOGE(\"capture\", \"Sensor setup failed",
+      "lines": 1
+     }
+    ],
+    "active": [
+     "UART"
+    ],
+    "log": "E (…) capture: Sensor setup failed: … (only if setup fails)",
+    "state": {
+     "ports": {
+      "uart": "tx"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "stop",
+  "title": "Stop",
+  "steps": [
+   {
+    "id": "stop-cmd",
+    "title": "The PC sends STOP",
+    "body": "The host writes STOP and a newline on the data port. read_commands collects the line, and command() calls capture::stop. That sets an atomic flag and notifies the capture task. Closing the port has the same effect.",
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "if (text == \"STOP\" && session_) {",
+      "lines": 2
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "void stop()",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "STOP",
+      "to": "xiao"
+     }
+    ],
+    "state": {}
+   },
+   {
+    "id": "bypass",
+    "title": "Back to bypass",
+    "body": "acquire() sees the flag and leaves its loop. The capture task writes FIFO_CTRL4 = 0x00 to stop filling the FIFO. It records how many watermark interrupts arrived, publishes the final counters and sets the state to finished.",
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "const bool fifo_stopped = iis3dwb::set_fifo(false) == ESP_OK;",
+      "lines": 11
+     }
+    ],
+    "active": [
+     "CS",
+     "SCK",
+     "MOSI",
+     "RIBBON"
+    ],
+    "packets": [
+     {
+      "wire": "MOSI",
+      "label": "0x0A 0x00",
+      "to": "sensor"
+     }
+    ],
+    "state": {
+     "caps": "finished",
+     "regs": {
+      "FIFO_CTRL4": "0x00"
+     },
+     "fifo": {
+      "mode": "bypass",
+      "entries": 0
+     },
+     "tasks": {
+      "capture": "wait",
+      "isr": "armed"
+     }
+    }
+   },
+   {
+    "id": "final",
+    "title": "Final STATUS, then idle",
+    "body": "data_stream sends the blocks still in the ring. Then it sends one STATUS frame with the sample count and every error counter, so the recording can prove that it is complete. close_session releases the ring and the state returns to idle, ready for the next START.",
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "} else if (state == capture::State::finished) {",
+      "lines": 2
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "void release_session()",
+      "lines": 5
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "STATUS",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "caps": "idle",
+     "frame": "STATUS",
+     "ringReset": true,
+     "tasks": {
+      "data": "wait"
+     }
+    }
+   }
+  ]
+ }
+]
+</script>
+<script>
+"use strict";
+/*@@TOUR_DATA@@*/
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- Geometry of the drawing ----------
+const DIL_Y = (pin) => (pin <= 12 ? 150 + (pin - 1) * 20 : 150 + (24 - pin) * 20);
+const DIL_X = (pin) => (pin <= 12 ? 315 : 425);
+const XIAO_LEFT = ["D0", "D1", "D2", "D3", "D4", "D5", "D6"];
+const XIAO_RIGHT = ["5V", "GND", "3V3", "D10", "D9", "D8", "D7"];
+const PAD = {};
+XIAO_LEFT.forEach((p, i) => { PAD[p] = [600, 190 + i * 30]; });
+XIAO_RIGHT.forEach((p, i) => { PAD[p] = [760, 190 + i * 30]; });
+
+// Signal colours follow the wiring diagrams (scripts/generate_wiring_diagrams.py).
+const WIRE_STYLE = {
+  "3V3": { color: "#08776c", id: "PWR" },
+  GND: { color: "#36485e", id: "GND" },
+  CS: { color: "#7654a6", id: "CS" },
+  SCK: { color: "#a65312", id: "SCK" },
+  MOSI: { color: "#205fba", id: "MOSI" },
+  MISO: { color: "#a73755", id: "MISO" },
+  INT1: { color: "#627383", id: "INT1" },
+};
+// Hand-routed so the jumpers arc over the XIAO the way they do on the bench.
+const WIRE_PATH = {
+  CS: "M425 250 C 515 250, 520 280, 600 280",
+  INT1: "M425 350 C 530 350, 505 220, 600 220",
+  MISO: "M425 190 C 500 36, 880 58, 760 310",
+  MOSI: "M425 210 C 505 52, 902 74, 760 280",
+  SCK: "M425 230 C 512 70, 924 92, 760 340",
+  GND: "M425 370 C 500 440, 840 450, 760 220",
+  PWR: "M315 160 C 238 12, 940 -4, 760 250",
+};
+const WIRE_LABEL = {
+  CS: [446, 244], INT1: [446, 344], MISO: [446, 184], MOSI: [453, 204], SCK: [460, 224], GND: [446, 386], PWR: [236, 120],
+};
+const SIGNAL_ORDER = ["PWR", "GND", "CS", "SCK", "MOSI", "MISO", "INT1"];
+
+// Anchor points for the leader line, in drawing units.
+const FOCUS = {
+  pc: [914, 74], usb: [680, 152], sensor: [125, 275], adapter: [370, 300], xiao: [700, 238],
+  ribbon: [238, 286], antenna: [912, 421], uart: [515, 460], USB: [790, 76], UART: [536, 452],
+};
+
+const REGS = [
+  ["WHO_AM_I", "0x0F", "device ID"],
+  ["CTRL1_XL", "0x10", "on, rate, range"],
+  ["CTRL3_C", "0x12", "BDU, auto-increment"],
+  ["CTRL6_C", "0x15", "axes"],
+  ["FIFO_CTRL1", "0x07", "watermark"],
+  ["FIFO_CTRL2", "0x08", "watermark bit 8"],
+  ["FIFO_CTRL3", "0x09", "batch rate"],
+  ["FIFO_CTRL4", "0x0A", "FIFO mode"],
+  ["INT1_CTRL", "0x0D", "INT1 source"],
+];
+const TASKS = [
+  ["main", "", "app_main", ""],
+  ["capture", "Core 1", "capture", "prio 8"],
+  ["isr", "Core 1", "INT1 ISR", "GPIO2"],
+  ["data", "Core 0", "data_stream", "prio 4"],
+  ["shell", "Core 0", "shell", "prio 3"],
+];
+const TASK_LINKS = { main: "xiao", capture: "xiao CS SCK MOSI MISO", isr: "xiao INT1", data: "xiao USB usb pc", shell: "xiao USB usb pc" };
+const TASK_WORDS = { run: "running", wait: "blocked", armed: "armed", off: "not running" };
+const PORTS = [
+  ["cdc0", "USB", "CDC0 · data", "MI_00"],
+  ["cdc1", "USB", "CDC1 · shell", "MI_02"],
+  ["uart", "UART0", "Log output", "D6"],
+];
+const PORT_WORDS = { off: "not present", ready: "enumerated", open: "open", idle: "idle", tx: "sending" };
+
+const PARTS = {
+  sensor: { title: "STEVAL-MKI208V1", rows: [["Chip", "IIS3DWB, 3-axis, 26.667 kHz"], ["Range", "±2 g as configured"], ["Connector", "J1, 12-way ribbon"], ["Axes", "+X away from J1, +Y right, +Z up"]], text: "The vibration sensor. Its FIFO holds up to 512 samples and raises INT1 at the watermark.", link: ["../docs/hardware/verdrahtung.md", "Wiring and electrical checks"] },
+  ribbon: { title: "Ribbon cable", rows: [["From", "Sensor J1"], ["To", "Adapter J1"], ["Wiring", "Contact n to contact n"]], text: "Carries power, SPI and the interrupt lines. The sensor board has 33 Ω series resistors in the SPI lines.", link: ["../docs/hardware/anschlussbilder.md", "Wiring diagrams"] },
+  adapter: { title: "STEVAL-MKIGIBV2", rows: [["Headers", "DIL24, JP1 1–12, JP2 13–24"], ["Used", "JP1/1, JP1/2, JP2/13, 14, 19–22"]], text: "Passes the ribbon contacts straight through to breadboard rows. It has no active parts.", link: ["../docs/hardware/verdrahtung.md", "Pin assignments"] },
+  xiao: { title: "XIAO ESP32S3", rows: [["SoC", "ESP32-S3, 2 cores, 240 MHz"], ["SPI", "SPI2_HOST, DMA"], ["Firmware", "ESP-IDF 6.0.2"]], text: "Runs the three tasks. Core 1 belongs to the capture task, core 0 to USB, data_stream and the shell.", link: ["../docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"] },
+  usb: { title: "USB-C socket", rows: [["Pins", "GPIO19, GPIO20"], ["Mode", "TinyUSB, 2 × CDC-ACM"], ["Flashing", "ROM USB-Serial/JTAG"]], text: "One cable, two COM ports while the application runs: data on MI_00, shell on MI_02.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
+  pc: { title: "PC", rows: [["Data port", "xyz-live.html, capture_xyz.py"], ["Shell port", "Any serial terminal"]], text: "Opening the data port starts a session. The shell answers typed commands.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
+  antenna: { title: "2.4 GHz antenna", rows: [["Connector", "U.FL on the XIAO"], ["Used by", "Nothing in main/ yet"]], text: "The firmware has no Wi-Fi code. Wi-Fi is planned for stage 3 of the sensor node concept.", link: ["../docs/firmware/sensorknoten-konzept.md", "Sensor node concept"] },
+  uart: { title: "USB-UART adapter", rows: [["Pad", "D6, GPIO43, TX"], ["Baud", "115200"]], text: "Optional. ESP_LOGx output goes here, not to the USB-C port.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
+};
+const SIGNAL_TEXT = {
+  PWR: "3.3 V from the XIAO feeds VDD and VDDIO through one bridged pair of contacts.",
+  GND: "Shared ground between sensor and XIAO.",
+  CS: "Chip select, active low. Low means the sensor listens.",
+  SCK: "SPI clock. 1 MHz while probing, 5 MHz while capturing.",
+  MOSI: "Commands and register values from the XIAO to the sensor.",
+  MISO: "Register values and FIFO data from the sensor to the XIAO.",
+  INT1: "Rises when the FIFO holds 64 entries. Input without pull-up.",
+};
+
+// ---------- Flatten the tour ----------
+const STEPS = [];
+TOUR.chapters.forEach((chapter, c) => {
+  chapter.steps.forEach((step, s) => STEPS.push({ ...step, chapter: c, index: s }));
+});
+const LOOP_FIRST = STEPS.findIndex((s) => s.loop);
+const LOOP_LAST = STEPS.length - 1 - [...STEPS].reverse().findIndex((s) => s.loop);
+const LOOP_PASSES = 3;
+
+// ---------- Build static drawing parts ----------
+function el(tag, attrs, parent) {
+  const node = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function buildDrawing() {
+  const dil = $("dil");
+  const used = new Set();
+  TOUR.pins.forEach((p) => p.adapter.replace(/^JP\d\//, "").split(" + ").forEach((n) => used.add(Number(n))));
+  for (let pin = 1; pin <= 24; pin++) {
+    const x = DIL_X(pin), y = DIL_Y(pin);
+    el("circle", { class: used.has(pin) ? "pad" : "hole", cx: x, cy: y, r: used.has(pin) ? 4.5 : 3.5 }, dil);
+    const t = el("text", { class: "pin", x: pin <= 12 ? x + 9 : x - 9, y: y + 3.5, "text-anchor": pin <= 12 ? "start" : "end" }, dil);
+    t.textContent = pin;
+  }
+  const pads = $("xpads");
+  for (const [name, [x, y]] of Object.entries(PAD)) {
+    el("circle", { class: "pad", cx: x, cy: y, r: 6 }, pads);
+    const t = el("text", { class: "pin", x: x < 700 ? x + 11 : x - 11, y: y + 3.5, "text-anchor": x < 700 ? "start" : "end" }, pads);
+    t.textContent = name;
+  }
+  const wires = $("wires");
+  for (const pin of TOUR.pins) {
+    const style = WIRE_STYLE[pin.signal];
+    const g = el("g", { class: "wire", id: "wire-" + style.id, "data-wire": style.id, tabindex: 0, role: "button",
+      "aria-label": `${pin.signal}: adapter ${pin.adapter} to XIAO pad ${pin.pad}${pin.gpio != null ? ", GPIO" + pin.gpio : ""}` }, wires);
+    el("title", {}, g).textContent = `${pin.signal} · ${pin.pad}${pin.gpio != null ? " · GPIO" + pin.gpio : ""}`;
+    el("path", { class: "hitline", d: WIRE_PATH[style.id] }, g);
+    el("path", { class: "w", id: "path-" + style.id, d: WIRE_PATH[style.id], stroke: style.color }, g);
+    const [lx, ly] = WIRE_LABEL[style.id];
+    const t = el("text", { x: lx, y: ly, fill: style.color }, g);
+    t.textContent = pin.signal === "3V3" ? "3V3 → VDD, VDDIO" : pin.signal;
+  }
+  // Bridge JP1/1 and JP1/2 (VDD and VDDIO on one rail).
+  el("path", { d: "M315 150 V170", stroke: WIRE_STYLE["3V3"].color, "stroke-width": 3, fill: "none" }, $("wire-PWR"));
+}
+
+// ---------- State ----------
+function emptyState() {
+  return {
+    caps: "—", spi: "not configured", fifo: { mode: "—", entries: 0 }, frame: "—",
+    tasks: { main: "off", capture: "off", isr: "off", data: "off", shell: "off" },
+    ports: { cdc0: "off", cdc1: "off", uart: "idle" },
+    regs: {}, ringW: 0, ringR: 0, log: [],
+  };
+}
+
+function applyStep(st, step, changed) {
+  const p = step.state || {};
+  const mark = (k) => changed && changed.add(k);
+  if (p.caps) { st.caps = p.caps; mark("caps"); }
+  if (p.spi) { st.spi = p.spi; mark("spi"); }
+  if (p.frame) { st.frame = p.frame; mark("frame"); }
+  if (p.fifo) { Object.assign(st.fifo, p.fifo); mark("fifo"); }
+  if (p.tasks) Object.entries(p.tasks).forEach(([k, v]) => { st.tasks[k] = v; mark("task:" + k); });
+  if (p.ports) Object.entries(p.ports).forEach(([k, v]) => { st.ports[k] = v; mark("port:" + k); });
+  if (p.regs) Object.entries(p.regs).forEach(([k, v]) => { st.regs[k] = v; mark("reg:" + k); });
+  if (p.ringWrite) { st.ringW += p.ringWrite; mark("ring"); }
+  if (p.ringRead) { st.ringR += p.ringRead; mark("ring"); }
+  if (p.ringReset) { st.ringR = st.ringW; mark("ring"); }
+  if (step.log) { st.log.push(step.log); mark("log"); }
+}
+
+// State after step i. The loop runs from the first to the last step marked loop
+// (block loop and data out); each extra pass while playing adds one simulated block.
+function stateAt(i, passes) {
+  const st = emptyState();
+  let changed = null;
+  for (let k = 0; k <= i; k++) {
+    if (k === i) changed = new Set();
+    applyStep(st, STEPS[k], changed);
+  }
+  const extra = Math.max(0, passes);
+  // Each extra pass wrote one block and sent one block.
+  if (extra && i >= LOOP_FIRST) {
+    st.ringW += extra;
+    st.ringR += extra;
+  }
+  return { st, changed };
+}
+
+// ---------- Rendering ----------
+let cur = 0;
+let loopPass = 0;     // extra simulated passes through the block loop
+let playing = false;
+let pace = "normal";
+let dwellTimer = 0;
+let progAnim = null;
+const PACE_MS = { slow: 9000, normal: 5600, fast: 3200 };
+
+function setState(st, changed) {
+  const ch = changed || new Set();
+  const capsWords = { initialising: "initialising", idle: "idle", starting: "starting", recording: "recording", finished: "finished", unavailable: "unavailable" };
+  $("v-caps").textContent = capsWords[st.caps] || st.caps;
+  $("v-spi").textContent = st.spi;
+  $("v-fifo").textContent = st.fifo.mode === "—" ? "—" : `${st.fifo.mode}, ${st.fifo.entries} entries`;
+  $("v-frame").textContent = st.frame;
+  const flag = (id, on) => {
+    const n = $(id);
+    n.classList.remove("changed");
+    if (on) { void n.offsetWidth; n.classList.add("changed"); }
+  };
+  flag("c-caps", ch.has("caps"));
+  flag("c-spi", ch.has("spi"));
+  flag("c-fifo", ch.has("fifo"));
+  flag("c-frame", ch.has("frame"));
+
+  $("lanes").innerHTML = TASKS.filter(([k]) => k !== "main" || st.tasks.main !== "off").map(([k, core, name, sub]) => {
+    const s = st.tasks[k];
+    return `<li class="${ch.has("task:" + k) ? "changed" : ""}" data-link="${TASK_LINKS[k]}"><span class="core">${core}</span><span class="name">${name}<small>${sub}</small></span><span class="st" data-s="${s}"><i></i>${TASK_WORDS[s] || s}</span></li>`;
+  }).join("");
+  $("ports").innerHTML = PORTS.map(([k, kind, name, sub]) => {
+    const s = st.ports[k];
+    return `<li class="${ch.has("port:" + k) ? "changed" : ""}" data-link="${k === "uart" ? "UART uart" : "USB usb pc"}"><span class="core">${kind}</span><span class="name">${name}<small>${sub}</small></span><span class="st" data-s="${s}"><i></i>${PORT_WORDS[s] || s}</span></li>`;
+  }).join("");
+  $("regs").innerHTML = REGS.map(([name, addr, meaning]) => {
+    const v = st.regs[name];
+    return `<tr class="${ch.has("reg:" + name) ? "changed" : ""}" data-link="sensor CS SCK MOSI MISO"><td>${name}</td><td>${addr}</td><td class="meaning">${meaning}</td><td>${v || "—"}</td></tr>`;
+  }).join("");
+
+  const pct = Math.min(100, (st.fifo.entries / 512) * 100);
+  $("fifoFill").style.width = pct + "%";
+  $("fifoBar").setAttribute("aria-label", `FIFO fill ${st.fifo.entries} of 512 entries`);
+  const used = st.ringW - st.ringR;
+  const cells = [];
+  for (let n = 0; n < 128; n++) {
+    const slot = ((n - st.ringR) % 128 + 128) % 128;
+    const isFull = slot < used;
+    const isW = st.ringW > 0 && n === (st.ringW - 1) % 128;
+    cells.push(`<i class="${isW ? "w" : isFull ? "full" : ""}"></i>`);
+  }
+  $("ring").innerHTML = cells.join("");
+  $("ring").setAttribute("aria-label", `Ring buffer: ${used} of 128 blocks waiting for USB`);
+  $("ringNote").textContent = st.ringW
+    ? `Blocks read ${st.ringW}, sent ${st.ringR}, waiting ${used} of 128 (simulated count)`
+    : "Ring: 128 blocks of 64 samples, 48 KB";
+  flag("ringNote", ch.has("ring"));
+
+  $("log").textContent = st.log.join("\n");
+
+  for (const [k, s] of [["cdc0", st.ports.cdc0], ["cdc1", st.ports.cdc1]]) {
+    $("lamp-" + k).setAttribute("class", "lamp " + s);
+  }
+}
+
+// Scroll the title block to the first value this step changed, if it is out of view.
+function revealChange() {
+  const box = document.querySelector(".state");
+  if (box.scrollHeight <= box.clientHeight + 1) return;
+  const hit = box.querySelector(".changed");
+  if (!hit) return;
+  const b = box.getBoundingClientRect(), r = hit.getBoundingClientRect();
+  if (r.top >= b.top && r.bottom <= b.bottom) return;
+  const field = (hit.closest(".field") || hit).getBoundingClientRect();
+  // Show the field from its heading, unless the field is taller than the box.
+  const top = box.scrollTop + (r.bottom - field.top <= b.height ? field.top : r.top - 36) - b.top;
+  box.scrollTo({ top: Math.max(0, top), behavior: reduceMotion.matches ? "auto" : "smooth" });
+}
+
+// Minimal C++ highlighter: comments, strings and keywords only.
+const KEYWORDS = /\b(const|constexpr|void|bool|return|if|else|while|for|true|false|nullptr|static|auto|uint8_t|uint16_t|uint32_t|uint64_t|int|size_t|esp_err_t|namespace|class|struct|enum|break|continue|extern|override|explicit|inline|template|typename)\b/g;
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+// Code may wrap after an opening bracket, a comma, :: or ->, never inside a name.
+const code = (t) => esc(t).replace(KEYWORDS, '<span class="tok-k">$1</span>').replace(/([(,]|::|-&gt;)/g, "$1<wbr>");
+function highlight(line) {
+  let out = "", i = 0;
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*')/g;
+  let m;
+  while ((m = re.exec(line))) {
+    out += code(line.slice(i, m.index));
+    out += `<span class="${m[1] ? "tok-c" : "tok-s"}">${esc(m[0])}</span>`;
+    i = m.index + m[0].length;
+  }
+  return out + code(line.slice(i));
+}
+function lineHtml(text, n, cls) {
+  const lead = text.match(/^[ \t]*/)[0].replace(/\t/g, "    ").length;
+  return `<span class="${cls}" data-line="${n}" style="--ind:${lead + 4}ch"><span class="no">${n}</span>${highlight(text) || " "}</span>`;
+}
+function listing(file, from, to, markFrom, markTo) {
+  const lines = TOUR.sources[file];
+  // Drop the indent all shown lines share, so deep code starts at the gutter.
+  const indents = lines.slice(from - 1, to).filter((l) => l.trim()).map((l) => l.match(/^[ \t]*/)[0].length);
+  const cut = indents.length ? Math.min(...indents) : 0;
+  let html = "";
+  for (let n = from; n <= to; n++) {
+    const cls = n >= markFrom && n <= markTo ? "ln mark" : "ln ctx";
+    html += lineHtml(lines[n - 1].slice(cut), n, cls);
+  }
+  return `<pre class="listing">${html}</pre>`;
+}
+
+// One reference is shown at a time; a step with several gets a tab per reference.
+function renderCallout(step, show = 0) {
+  const span = (r) => (r.start === r.end ? `${r.start}` : `${r.start}–${r.end}`);
+  const r = step.code[show];
+  const total = TOUR.sources[r.file].length;
+  const from = Math.max(1, r.start - 1), to = Math.min(total, r.end + 1);
+  const tabs = step.code.length > 1
+    ? `<div class="reftabs" role="tablist" aria-label="Code for this step">${step.code.map((c, k) =>
+        `<button type="button" role="tab" aria-selected="${k === show}" data-ref="${k}">${c.file}:${span(c)}</button>`).join("")}</div>`
+    : "";
+  $("refs").innerHTML = tabs +
+    `<div class="ref"><div class="ref-head"><b>main/${r.file}</b><span>${r.start === r.end ? "line" : "lines"} ${span(r)}</span><span class="grow"></span>` +
+    `<button class="btn small quiet" type="button" data-open>Whole file</button></div>` +
+    listing(r.file, from, to, r.start, r.end) + `</div>`;
+  $("refs").scrollTop = 0;
+  requestAnimationFrame(updateMore);
+  $("refs").querySelector("[data-open]").addEventListener("click", () => openViewer(r));
+  $("refs").querySelectorAll("[data-ref]").forEach((b) => b.addEventListener("click", () => {
+    renderCallout(step, Number(b.dataset.ref));
+    placeCallout(step, true);
+    $("refs").querySelector(`[data-ref="${b.dataset.ref}"]`).focus();
+  }));
+}
+
+function updateMore() {
+  const r = $("refs");
+  $("callout").classList.toggle("has-more", r.scrollHeight - r.scrollTop - r.clientHeight > 4);
+}
+
+function focusKey(step) {
+  if (step.packets && step.packets.length) return step.packets[0].wire;
+  return step.active[0];
+}
+
+// The leader lands on a wire at a point clear of boards, pins and labels.
+const FOCUS_FRACTIONS = [0.42, 0.36, 0.48, 0.3, 0.55, 0.24, 0.62, 0.7];
+function focusPoint(key) { return focusCandidates(key)[0]; }
+function focusCandidates(key) {
+  const path = document.getElementById("path-" + key);
+  if (path && path.getTotalLength) {
+    const len = path.getTotalLength();
+    if (key === "USB") { const p = path.getPointAtLength(len * 0.6); return [[p.x, p.y]]; }
+    const svg = $("bench");
+    const m = svg.getScreenCTM();
+    const rects = [...svg.querySelectorAll(".board, .pad, .hole, text")]
+      .filter((n) => !n.closest("#packets") && !n.closest("#wire-" + key))
+      .map((n) => n.getBoundingClientRect());
+    const clear = FOCUS_FRACTIONS.map((f) => path.getPointAtLength(len * f)).filter((p) => {
+      const sx = m.a * p.x + m.e, sy = m.d * p.y + m.f;
+      return !rects.some((r) => sx > r.left - 14 && sx < r.right + 14 && sy > r.top - 14 && sy < r.bottom + 14);
+    }).map((p) => [p.x, p.y]);
+    if (clear.length) return clear;
+    const p = path.getPointAtLength(len * 0.42);
+    return [[p.x, p.y]];
+  }
+  return [FOCUS[key] || FOCUS.xiao];
+}
+
+function toScreen(x, y) {
+  const svg = $("bench");
+  const m = svg.getScreenCTM();
+  const box = $("drawing").getBoundingClientRect();
+  return [m.a * x + m.e - box.left, m.d * y + m.f - box.top];
+}
+
+let leaderFrom = null;
+const VIEW_FULL = [14, 14, 976, 476];
+const MOBILE_VIEW = [470, 400]; // window around the step's target, tall enough for a whole board
+
+// Below 980px the drawing zooms to a 47:40 window around the step's target, so labels stay readable.
+function setView(step, flow) {
+  let [x, y, w, h] = VIEW_FULL;
+  const bench = $("bench");
+  if (flow) {
+    const [fx, fy] = focusPoint(focusKey(step));
+    // Show as much of the bench as fits at about 0.9 pixels per drawing unit.
+    const fw = $("drawing").clientWidth;
+    w = Math.max(MOBILE_VIEW[0], Math.min(VIEW_FULL[2], fw / 0.9));
+    // Once the window would show most of the bench, show all of it rather than cut a board.
+    if (w > VIEW_FULL[2] * 0.8) w = VIEW_FULL[2];
+    h = Math.min(VIEW_FULL[3], Math.max(MOBILE_VIEW[1], (w * MOBILE_VIEW[1]) / MOBILE_VIEW[0]));
+    if (w >= VIEW_FULL[2]) h = VIEW_FULL[3];
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+    x = clamp(fx - w / 2, VIEW_FULL[0], VIEW_FULL[0] + VIEW_FULL[2] - w);
+    y = clamp(fy - h / 2, VIEW_FULL[1], VIEW_FULL[1] + VIEW_FULL[3] - h);
+  }
+  bench.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+  bench.style.aspectRatio = flow ? `${w} / ${h}` : "";
+}
+
+// Boxes the leader should not cross: every board, pin and label. Only the target's own
+// board is open, since the leader has to end inside it.
+function leaderObstacles(key) {
+  const target = document.getElementById("part-" + key) || document.getElementById("wire-" + key);
+  const fbox = $("drawing").getBoundingClientRect();
+  return [...$("bench").querySelectorAll(".board, .pad, .hole, text")]
+    .filter((n) => !(target && target.contains(n) && n.matches(".board")) && !n.closest("#packets"))
+    .map((n) => {
+      const r = n.getBoundingClientRect();
+      return [r.left - fbox.left - 3, r.top - fbox.top - 3, r.right - fbox.left + 3, r.bottom - fbox.top + 3];
+    });
+}
+
+function placeCallout(step, animate) {
+  const field = $("drawing");
+  const call = $("callout");
+  const flow = matchMedia("(max-width: 980px)").matches;
+  field.classList.toggle("has-callout-flow", flow);
+  setView(step, flow);
+  const svg = $("leader");
+  if (flow) {
+    svg.innerHTML = "";
+    field.style.removeProperty("--bench-h");
+    call.style.maxHeight = "";
+    requestAnimationFrame(updateMore);
+    return;
+  }
+  // The bench takes the full width; the callout gets the band left below it.
+  const W = field.clientWidth, H = field.clientHeight;
+  // The bench grows with the window up to 1.25 drawing units per pixel; the callout band
+  // keeps at least 38% of the field (260px at most) so a whole reference stays readable.
+  const benchH = Math.min((W * VIEW_FULL[3]) / VIEW_FULL[2], VIEW_FULL[3] * 1.25);
+  const band = Math.round(Math.min(H - 200, Math.max(H - benchH, Math.min(260, H * 0.38))));
+  field.style.setProperty("--bench-h", H - band + "px");
+  const cw = Math.min(680, Math.max(420, W * 0.62));
+  call.style.width = cw + "px";
+  call.style.maxHeight = band - 30 + "px";
+  const m = 14;
+  const y = H - band + 8;
+  const boxes = leaderObstacles(focusKey(step));
+  const blocked = (px, py) => boxes.some(([l, t, r, b]) => px > l && px < r && py > t && py < b);
+  // A wire offers several landing points; take the first whose leader runs clear.
+  let best = null;
+  for (const target of focusCandidates(focusKey(step))) {
+    const found = routeLeader(toScreen(...target), y, W, cw, m, blocked);
+    if (!best || found.score < best.score) best = found;
+    if (!best.hits) break;
+  }
+  call.style.left = best.x + "px";
+  call.style.top = y + "px";
+  requestAnimationFrame(updateMore);
+  drawLeader([best.ex, y], [best.ex, best.ky], best.target, animate);
+}
+
+// Search leader start points along the band for the route with the fewest crossings.
+function routeLeader([tx, ty], y, W, cw, m, blocked) {
+  // Try leader start points along the band and keep the one whose line crosses the
+  // fewest boards, pins and labels, preferring a short, steep leader. When no straight
+  // line is clear, the leader may rise vertically first and bend once toward the target.
+  const segHits = (ax, ay, bx, by, skipEnd) => {
+    const len = Math.hypot(bx - ax, by - ay);
+    const steps = Math.max(8, Math.ceil(len / 3));
+    let hits = 0;
+    for (let k = 0; k <= steps; k++) {
+      const px = ax + ((bx - ax) * k) / steps, py = ay + ((by - ay) * k) / steps;
+      if (skipEnd && Math.hypot(tx - px, ty - py) < 16) continue;
+      if (blocked(px, py)) hits++;
+    }
+    return hits;
+  };
+  let best = null;
+  const consider = (ex, ky, hits) => {
+    const x = Math.max(m, Math.min(ex - cw / 2, W - cw - m));
+    const score = hits * 10 + Math.abs(ex - tx) / 40 + (ky < y ? 2 : 0);
+    if (!best || score < best.score) best = { score, hits, ex, ky, x, target: [tx, ty] };
+  };
+  for (let ex = m + 16; ex <= W - m - 16; ex += 12) consider(ex, y, segHits(ex, y, tx, ty, true));
+  if (best.hits) {
+    for (let ex = m + 16; ex <= W - m - 16; ex += 16) {
+      for (let ky = y - 24; ky > ty + 24; ky -= 24) {
+        const rise = segHits(ex, y, ex, ky, false);
+        if (rise) break; // higher bends only cross more
+        consider(ex, ky, segHits(ex, ky, tx, ty, true));
+      }
+    }
+  }
+  return best;
+}
+
+let leaderAnim = null;
+// On a step change the leader is drawn from the code toward the part, then the target
+// pulses once. On resize or a tab switch it is redrawn in place.
+function drawLeader(a, bend, b, animate) {
+  const svg = $("leader");
+  if (leaderAnim) leaderAnim.cancel();
+  const pts = [a, bend, b];
+  const len = Math.hypot(bend[0] - a[0], bend[1] - a[1]) + Math.hypot(b[0] - bend[0], b[1] - bend[1]);
+  svg.innerHTML = `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#15191e" stroke-width="1" stroke-linejoin="round"/>` +
+    `<circle cx="${b[0]}" cy="${b[1]}" r="11" fill="none" stroke="#15191e" stroke-width="1"/>` +
+    `<circle cx="${b[0]}" cy="${b[1]}" r="2.5" fill="#15191e"/>` +
+    `<circle cx="${a[0]}" cy="${a[1]}" r="2.5" fill="#15191e"/>`;
+  leaderFrom = pts;
+  if (!animate) return;
+  const line = svg.querySelector("polyline");
+  if (reduceMotion.matches) {
+    leaderAnim = svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    pulseAt(b, 120);
+    return;
+  }
+  const dur = Math.min(520, 220 + len * 0.6);
+  leaderAnim = line.animate(
+    [{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }],
+    { duration: dur, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+  svg.querySelectorAll("circle:not(:last-child)").forEach((c) =>
+    c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: dur * 0.7, fill: "backwards" }));
+  pulseAt(b, dur * 0.7);
+}
+
+function highlightBench(step) {
+  const bench = $("bench");
+  const active = new Set(step.active || []);
+  (step.packets || []).forEach((p) => {
+    active.add(p.wire);
+    // SPI and INT1 traffic starts or ends at the sensor, so light it too.
+    if (p.to === "sensor" || (p.to === "xiao" && p.wire !== "USB")) {
+      ["sensor", "RIBBON", "adapter", "xiao"].forEach((k) => active.add(k));
+    }
+  });
+  bench.classList.toggle("focused", active.size > 0);
+  const toSensor = new Set((step.packets || []).filter((p) => p.to === "sensor" || (p.wire === "USB" && p.to !== "pc")).map((p) => p.wire));
+  bench.querySelectorAll("[data-part],[data-wire]").forEach((node) => {
+    const on = active.has(node.dataset.part) || active.has(node.dataset.wire);
+    // A wire that comes into play is drawn in, from the end its data leaves.
+    if (on && !node.classList.contains("on") && node.dataset.wire) drawIn(node, toSensor.has(node.dataset.wire));
+    node.classList.toggle("on", on);
+  });
+}
+
+function drawIn(node, fromEnd) {
+  if (reduceMotion.matches) return;
+  node.querySelectorAll("path.w, path.cable").forEach((path) => {
+    const len = path.getTotalLength();
+    path.animate(
+      [{ strokeDasharray: `${len} ${len}`, strokeDashoffset: fromEnd ? -len : len },
+       { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }],
+      { duration: 560, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+  });
+}
+
+// ---------- Marks: target pulse, wire ends, selection ----------
+function fieldPoint(node) {
+  const f = $("drawing").getBoundingClientRect(), r = node.getBoundingClientRect();
+  return [r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top];
+}
+// One ring expands and fades where the eye should go.
+function pulseAt([x, y], delay = 0) {
+  const g = el("g", {}, $("marks"));
+  const ring = el("circle", { cx: x, cy: y, r: 12, fill: "none", stroke: "#15191e", "stroke-width": 1.5, opacity: 0 }, g);
+  ring.style.transformBox = "fill-box";
+  ring.style.transformOrigin = "center";
+  // Invisible until its delay ends, so the ring never appears before the leader arrives.
+  const anim = reduceMotion.matches
+    ? ring.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 700, delay, fill: "forwards" })
+    : ring.animate([{ opacity: 0.85, transform: "scale(0.6)" }, { opacity: 0, transform: "scale(2.6)" }],
+        { duration: 760, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
+  anim.onfinish = () => g.remove();
+}
+function wireEnds(node) {
+  const path = node.querySelector("path.w, path.cable, path.serial");
+  if (!path) return [];
+  const m = $("bench").getScreenCTM(), f = $("drawing").getBoundingClientRect();
+  const len = path.getTotalLength();
+  return [0, len].map((d) => {
+    const p = path.getPointAtLength(d);
+    return [m.a * p.x + m.e - f.left, m.d * p.y + m.f - f.top];
+  });
+}
+
+// ---------- Hover: what belongs to what ----------
+const JUMPERS = ["PWR", "GND", "CS", "SCK", "MOSI", "MISO", "INT1"];
+const LINKS = {
+  sensor: ["RIBBON", "ribbon"], ribbon: ["sensor", "adapter", "RIBBON"], RIBBON: ["sensor", "adapter", "ribbon"],
+  adapter: ["RIBBON", "ribbon", ...JUMPERS], xiao: [...JUMPERS, "usb", "USB", "UART", "antenna"],
+  usb: ["USB", "pc", "xiao"], USB: ["usb", "pc"], pc: ["USB", "usb"],
+  antenna: ["xiao"], uart: ["UART"], UART: ["uart", "xiao"],
+};
+JUMPERS.forEach((k) => { LINKS[k] = ["adapter", "xiao"]; });
+function keyOf(node) { return node.dataset.wire || node.dataset.part; }
+function tagFor(node) {
+  const wire = node.dataset.wire, part = node.dataset.part;
+  if (part && PARTS[part]) return [PARTS[part].title, "click for details"];
+  if (wire === "USB") return ["USB-C cable", "CDC0 data · CDC1 shell"];
+  if (wire === "UART") return ["TX to the USB-UART adapter", "D6 · GPIO43"];
+  const pin = TOUR.pins.find((x) => WIRE_STYLE[x.signal].id === wire);
+  if (pin) return [pin.signal, `${pin.adapter} → ${pin.pad}${pin.gpio != null ? " · GPIO" + pin.gpio : ""}`];
+  return [wire || part, ""];
+}
+let peekKeys = null;
+function peek(keys, source) {
+  const bench = $("bench");
+  peekKeys = keys;
+  bench.classList.toggle("peek", !!keys);
+  bench.querySelectorAll("[data-part],[data-wire]").forEach((n) => {
+    n.classList.toggle("hl", !!keys && (keys.has(n.dataset.part) || keys.has(n.dataset.wire)));
+  });
+  const marks = $("marks");
+  marks.querySelectorAll(".end").forEach((n) => n.remove());
+  if (keys && source && source.dataset && source.dataset.wire) {
+    for (const [x, y] of wireEnds(source)) {
+      const c = el("circle", { class: "end", cx: x, cy: y, r: 9, fill: "none", stroke: "#15191e", "stroke-width": 1.5 }, marks);
+      if (!reduceMotion.matches) c.animate([{ opacity: 0, transform: "scale(1.6)" }, { opacity: 1, transform: "none" }],
+        { duration: 180, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      c.style.transformBox = "fill-box";
+      c.style.transformOrigin = "center";
+    }
+  }
+}
+function showTag(node, x, y) {
+  const tag = $("hovertag");
+  const [a, b] = tagFor(node);
+  tag.innerHTML = `${esc(a)}${b ? `<span>${esc(b)}</span>` : ""}`;
+  const f = $("drawing"), fb = f.getBoundingClientRect();
+  const w = tag.offsetWidth, h = tag.offsetHeight;
+  // Keep the tag off boards and pins, so it never covers what it names.
+  // Labels, pins and the end rings of the hovered wire weigh most; a board face costs little.
+  const box = (n, pad, wt) => {
+    const r = n.getBoundingClientRect();
+    return [r.left - fb.left - pad, r.top - fb.top - pad, r.right - fb.left + pad, r.bottom - fb.top + pad, wt];
+  };
+  const boxes = [
+    ...[...$("bench").querySelectorAll(".board")].map((n) => box(n, 0, 0.05)),
+    ...[...$("bench").querySelectorAll(".pad, text.lbl, text.sub")].map((n) => box(n, 4, 1)),
+    ...[...$("marks").querySelectorAll("circle")].map((n) => box(n, 6, 3)),
+  ];
+  const clampX = (v) => Math.max(6, Math.min(v, f.clientWidth - w - 6));
+  const clampY = (v) => Math.max(6, Math.min(v, f.clientHeight - h - 6));
+  const hits = (l, t) => boxes.reduce((sum, [L, T, R, B, wt]) =>
+    sum + wt * Math.max(0, Math.min(R, l + w) - Math.max(L, l)) * Math.max(0, Math.min(B, t + h) - Math.max(T, t)), 0);
+  const candidates = [];
+  if (node.dataset.part) {
+    const r = node.querySelector(".board, .hit, path") ? node.getBoundingClientRect() : null;
+    if (r) {
+      candidates.push([x - w / 2, r.top - fb.top - h - 10], [x - w / 2, r.bottom - fb.top + 10]);
+    }
+  }
+  for (const d of [14, 44, 84]) {
+    for (const [dx, dy] of [[d, -h - d], [d, d], [-w - d, -h - d], [-w - d, d], [-w / 2, -h - d - 16], [-w / 2, d + 16]]) {
+      candidates.push([x + dx, y + dy]);
+    }
+  }
+  let best = null;
+  for (const [cx, cy] of candidates) {
+    const l = clampX(cx), t = clampY(cy);
+    const score = hits(l, t) * 4 + Math.hypot(l + w / 2 - x, t + h / 2 - y);
+    if (!best || score < best.score) best = { score, l, t };
+  }
+  tag.style.left = best.l + "px";
+  tag.style.top = best.t + "px";
+  tag.classList.add("show");
+}
+function hideTag() { $("hovertag").classList.remove("show"); }
+function benchHover(node, x, y) {
+  peek(linksOf(node), node);
+  showTag(node, x, y);
+}
+function linksOf(node) { const k = keyOf(node); return new Set([k, ...(LINKS[k] || [])]); }
+// Leaving a part falls back to the selected part while its card is open.
+function benchLeave() { peek(selNode ? linksOf(selNode) : null, selNode); hideTag(); }
+
+
+// ---------- Packets ----------
+let packetRun = 0;
+function routeFor(p) {
+  const wire = document.getElementById("path-" + p.wire);
+  const ribbon = $("path-RIBBON");
+  if (p.wire === "USB") return [[wire, p.to !== "pc"]];
+  if (p.wire === "UART") return [[wire, false]];
+  // SPI and INT1 paths run adapter to XIAO; the ribbon runs sensor to adapter.
+  return p.to === "sensor" ? [[wire, true], [ribbon, true]] : [[ribbon, false], [wire, false]];
+}
+function playPackets(step) {
+  const layer = $("packets");
+  layer.innerHTML = "";
+  const run = ++packetRun;
+  const list = step.packets || [];
+  if (!list.length) return 0;
+  const per = { slow: 1500, normal: 1050, fast: 650 }[pace];
+  const make = (label) => {
+    const g = el("g", { class: "packet" }, layer);
+    const t = el("text", { x: 0, y: 4, "text-anchor": "middle" }, g);
+    t.textContent = label;
+    const w = label.length * 6.6 + 14;
+    const r = el("rect", { x: -w / 2, y: -9, width: w, height: 18, rx: 3 });
+    g.insertBefore(r, t);
+    return g;
+  };
+  list.forEach((p, k) => {
+    const route = routeFor(p);
+    const g = make(p.label);
+    const lengths = route.map(([path]) => path.getTotalLength());
+    const total = lengths.reduce((a, b) => a + b, 0);
+    const pointAt = (d) => {
+      for (let s = 0; s < route.length; s++) {
+        if (d <= lengths[s] || s === route.length - 1) {
+          const [path, rev] = route[s];
+          const dd = Math.min(d, lengths[s]);
+          return path.getPointAtLength(rev ? lengths[s] - dd : dd);
+        }
+        d -= lengths[s];
+      }
+    };
+    const end = pointAt(total);
+    if (reduceMotion.matches) {
+      g.setAttribute("transform", `translate(${end.x},${end.y - 14 - k * 20})`);
+      return;
+    }
+    g.style.opacity = "0";
+    const start = performance.now() + k * per;
+    const frame = (now) => {
+      if (run !== packetRun) return;
+      const kk = Math.max(0, Math.min(1, (now - start) / per));
+      const e = 1 - Math.pow(2, -10 * kk);
+      const pt = pointAt(total * e);
+      g.setAttribute("transform", `translate(${pt.x},${pt.y - 14})`);
+      g.style.opacity = kk > 0 ? (kk > 0.94 && k < list.length - 1 ? String(1 - (kk - 0.94) / 0.06) : "1") : "0";
+      if (kk < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  return list.length * per;
+}
+
+// ---------- Timeline ----------
+function buildTimeline() {
+  const nav = $("chapters");
+  let flat = 0;
+  nav.innerHTML = TOUR.chapters.map((c, ci) => {
+    const ticks = c.steps.map((s) => {
+      const i = flat++;
+      return `<button type="button" data-step="${i}" aria-label="${ci + 1}.${s === c.steps[0] ? 1 : c.steps.indexOf(s) + 1} ${esc(s.title)}" title="${esc(s.title)}"></button>`;
+    }).join("");
+    return `<div class="chap" style="--n:${c.steps.length}" data-chap="${ci}"><button type="button" data-chapjump="${ci}"><span class="k">${ci + 1}</span>${esc(c.title)}</button><div class="ticksrow">${ticks}</div></div>`;
+  }).join("");
+  nav.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { stop(); go(Number(b.dataset.step)); }));
+  nav.querySelectorAll("[data-chapjump]").forEach((b) => b.addEventListener("click", () => { stop(); jumpChapter(Number(b.dataset.chapjump)); }));
+}
+function updateTimeline() {
+  document.querySelectorAll("#chapters [data-step]").forEach((b) => {
+    const i = Number(b.dataset.step);
+    b.className = i < cur ? "done" : i === cur ? "cur" : "";
+    b.innerHTML = i === cur ? '<span class="prog"></span>' : "";
+    if (i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("#chapters .chap").forEach((c) => c.classList.toggle("cur", Number(c.dataset.chap) === STEPS[cur].chapter));
+  const nav = $("chapters"), chap = nav.querySelector(".chap.cur");
+  if (chap && nav.scrollWidth > nav.clientWidth) {
+    const left = chap.offsetLeft - nav.offsetLeft, right = left + chap.offsetWidth;
+    if (left < nav.scrollLeft || right > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollTo({ left: Math.max(0, left - 12), behavior: reduceMotion.matches ? "auto" : "smooth" });
+    }
+  }
+  const step = STEPS[cur];
+  $("posNum").textContent = `${cur + 1} / ${STEPS.length}`;
+  const passNote = step.loop && loopPass ? ` · block ${loopPass + 1}` : "";
+  $("posChap").textContent = `${step.chapter + 1} ${TOUR.chapters[step.chapter].title}${passNote}`;
+}
+
+// ---------- Navigation ----------
+let lastShown = -1;
+function go(i, opts = {}) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (!opts.keepPass) loopPass = 0;
+  const step = STEPS[cur];
+  const stepChanged = lastShown !== cur;
+  lastShown = cur;
+  $("stepTitle").textContent = step.title;
+  $("stepBody").innerHTML = esc(step.body).replace(/\b(app_main|usb_cdc::init|capture::start|capture::stop|processing::feed|read_inline|start_burst|finish_burst|set_clock|fifo_status|add_device|acquire\(\)|finish\(\)|publish|write_block|xTaskNotifyWait|watermark_isr|data_stream|capture|shell|next_frame|Builder::raw|Output::send|CdcPort::write|read_commands|command\(\)|close_session|ESP_LOGx|portYIELD_FROM_ISR|main\/|tools\/xyz-live\.html|scripts\/capture_xyz\.py)(?![\w.])/g, "<code>$1</code>");
+  const { st, changed } = stateAt(cur, loopPass);
+  setState(st, changed);
+  revealChange();
+  renderCallout(step);
+  highlightBench(step);
+  closeSpec();
+  if (!$("viewer").hidden) openViewer(step.code[0]);
+  requestAnimationFrame(() => placeCallout(step, stepChanged));
+  if (stepChanged) {
+    // New text rises from a faint start, so no frame shows an empty title block or callout.
+    const rise = reduceMotion.matches ? [{ opacity: 0.35 }, { opacity: 1 }]
+      : [{ opacity: 0.35, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }];
+    [$("stepTitle"), $("stepBody"), $("refs")].forEach((n, k) =>
+      n.animate(rise, { duration: 260, delay: k * 40, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }));
+  }
+  const packetsMs = playPackets(step);
+  updateTimeline();
+  history.replaceState(null, "", "#" + step.id);
+  if (playing) schedule(packetsMs);
+}
+function jumpChapter(c) {
+  const i = STEPS.findIndex((s) => s.chapter === c);
+  if (i >= 0) go(i);
+}
+function next() {
+  if (playing && cur === LOOP_LAST && loopPass < LOOP_PASSES - 1) {
+    loopPass++;
+    go(LOOP_FIRST, { keepPass: true });
+    return;
+  }
+  if (cur >= STEPS.length - 1) { stop(); return; }
+  go(cur + 1, { keepPass: STEPS[cur + 1].loop });
+}
+function schedule(packetsMs) {
+  clearTimeout(dwellTimer);
+  if (progAnim) progAnim.cancel();
+  const ms = Math.max(PACE_MS[pace], packetsMs + 1400);
+  const bar = document.querySelector("#chapters button.cur .prog");
+  if (bar && bar.animate && !reduceMotion.matches) {
+    progAnim = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
+  }
+  dwellTimer = setTimeout(next, ms);
+}
+function play() {
+  playing = true;
+  if (cur >= STEPS.length - 1) cur = -1;
+  setPlayUi();
+  if (cur < 0) go(0); else schedule(0);
+}
+function stop() {
+  playing = false;
+  clearTimeout(dwellTimer);
+  if (progAnim) { progAnim.cancel(); progAnim = null; }
+  setPlayUi();
+}
+function setPlayUi() {
+  $("btnPlay").setAttribute("aria-pressed", String(playing));
+  $("playLabel").textContent = playing ? "Pause" : "Play";
+  // SVG elements have no hidden property; set the attribute itself.
+  $("icoPlay").toggleAttribute("hidden", playing);
+  $("icoPause").toggleAttribute("hidden", !playing);
+  const shown = $(playing ? "icoPause" : "icoPlay");
+  shown.classList.remove("swap");
+  void shown.getBoundingClientRect();
+  shown.classList.add("swap");
+}
+
+// ---------- Source viewer ----------
+let viewerFile = null;
+function openViewer(ref) {
+  const files = Object.keys(TOUR.sources);
+  viewerFile = ref ? ref.file : viewerFile || files[0];
+  $("viewer").hidden = false;
+  $("btnSource").setAttribute("aria-pressed", "true");
+  $("tabs").innerHTML = files.map((f) => `<button type="button" role="tab" aria-selected="${f === viewerFile}" data-file="${f}">${f}</button>`).join("");
+  $("tabs").querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => openViewer({ file: b.dataset.file })));
+  const marks = STEPS[cur].code.filter((r) => r.file === viewerFile);
+  const lines = TOUR.sources[viewerFile];
+  let html = "";
+  for (let n = 1; n <= lines.length; n++) {
+    const on = marks.some((r) => n >= r.start && n <= r.end);
+    html += lineHtml(lines[n - 1], n, on ? "ln mark" : "ln");
+  }
+  $("vbody").innerHTML = `<pre class="listing">${html}</pre>`;
+  $("vTitle").textContent = "main/" + viewerFile;
+  $("vUnit").textContent = marks.length ? `this step: ${marks.map((r) => r.start === r.end ? r.start : r.start + "–" + r.end).join(", ")} · ${lines.length} lines` : `${lines.length} lines · only embedded files are listed`;
+  const first = marks.length ? $("vbody").querySelector(`[data-line="${marks[0].start}"]`) : null;
+  $("vbody").scrollTop = first ? Math.max(0, first.offsetTop - 80) : 0;
+}
+function closeViewer() {
+  $("viewer").hidden = true;
+  $("btnSource").setAttribute("aria-pressed", "false");
+  placeCallout(STEPS[cur], false);
+}
+
+// ---------- Spec cards ----------
+function openSpec(node) {
+  const card = $("spec");
+  const part = node.dataset.part;
+  const wire = node.dataset.wire;
+  let html = "";
+  if (part && PARTS[part]) {
+    const p = PARTS[part];
+    html = `<h3><span id="specTitle">${p.title}</span><button class="close" type="button" aria-label="Close">${CLOSE_ICON}</button></h3>` +
+      `<dl>${p.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` +
+      `<p>${p.text} <a href="${p.link[0]}">${p.link[1]}</a></p>`;
+  } else if (wire) {
+    const pin = TOUR.pins.find((x) => WIRE_STYLE[x.signal].id === wire);
+    if (!pin) return;
+    html = `<h3><span id="specTitle">${pin.signal}</span><button class="close" type="button" aria-label="Close">${CLOSE_ICON}</button></h3>` +
+      `<dl><div><dt>XIAO pad</dt><dd>${pin.pad}</dd></div><div><dt>Chip GPIO</dt><dd>${pin.gpio != null ? "GPIO" + pin.gpio : "power rail"}</dd></div>` +
+      `<div><dt>Adapter</dt><dd>${pin.adapter}</dd></div>${pin.optional ? "<div><dt>Note</dt><dd>Leave open for the first WHO_AM_I test</dd></div>" : ""}</dl>` +
+      `<p>${SIGNAL_TEXT[wire]} <a href="../docs/hardware/verdrahtung.md">Wiring table</a></p>`;
+  } else return;
+  card.innerHTML = html;
+  card.hidden = false;
+  hideTag();
+  const box = $("drawing").getBoundingClientRect();
+  const r = node.getBoundingClientRect();
+  let x = r.right - box.left + 10, y = r.top - box.top;
+  if (x + 300 > box.width - 10) x = Math.max(10, r.left - box.left - 310);
+  y = Math.max(10, Math.min(y, box.height - card.offsetHeight - 10));
+  card.style.left = x + "px";
+  card.style.top = y + "px";
+  // The card grows out of the part that was clicked, and that part stays marked.
+  document.querySelectorAll("#bench .sel").forEach((n) => n.classList.remove("sel"));
+  node.classList.add("sel");
+  selNode = node;
+  peek(linksOf(node), node);
+  const [px, py] = fieldPoint(node);
+  pulseAt([px, py]);
+  const ox = Math.max(0, Math.min(300, px - x)), oy = Math.max(0, Math.min(card.offsetHeight, py - y));
+  card.style.transformOrigin = `${ox}px ${oy}px`;
+  card.getAnimations().forEach((a) => a.cancel());
+  card.animate(reduceMotion.matches
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: "scale(0.94)", clipPath: `circle(8px at ${ox}px ${oy}px)`, offset: 0 },
+       { opacity: 1, offset: 0.35 },
+       { opacity: 1, transform: "none", clipPath: `circle(${Math.hypot(Math.max(ox, card.offsetWidth - ox), Math.max(oy, card.offsetHeight - oy)) + 4}px at ${ox}px ${oy}px)`, offset: 1 }],
+    { duration: 320, easing: "cubic-bezier(0.4, 0.25, 0.3, 1)" });
+  card.querySelector(".close").addEventListener("click", () => { closeSpec(); node.focus(); });
+  card.querySelector(".close").focus();
+}
+let selNode = null;
+function closeSpec() {
+  const card = $("spec");
+  if (selNode) { selNode.classList.remove("sel"); selNode = null; peek(null); }
+  if (card.hidden) return;
+  card.getAnimations().forEach((a) => a.cancel());
+  if (reduceMotion.matches) { card.hidden = true; return; }
+  const out = card.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.96)" }],
+    { duration: 140, easing: "ease-in" });
+  out.onfinish = () => { card.hidden = true; };
+}
+const CLOSE_ICON = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
+
+// ---------- Wiring up ----------
+buildDrawing();
+buildTimeline();
+$("btnBack").addEventListener("click", () => { stop(); go(cur - 1); });
+$("btnNext").addEventListener("click", () => { stop(); go(cur + 1); });
+$("btnPlay").addEventListener("click", () => (playing ? stop() : play()));
+$("btnSource").addEventListener("click", () => ($("viewer").hidden ? openViewer(STEPS[cur].code[0]) : closeViewer()));
+$("btnCloseViewer").addEventListener("click", closeViewer);
+$("refs").addEventListener("scroll", updateMore, { passive: true });
+document.querySelectorAll("[data-pace]").forEach((b) => b.addEventListener("click", () => {
+  pace = b.dataset.pace;
+  document.querySelectorAll("[data-pace]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  if (playing) schedule(0);
+}));
+$("bench").querySelectorAll(".part, .wire, .cable-g").forEach((node) => {
+  const at = (e) => {
+    const f = $("drawing").getBoundingClientRect();
+    return [e.clientX - f.left, e.clientY - f.top];
+  };
+  node.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") benchHover(node, ...at(e)); });
+  node.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") showTag(node, ...at(e)); });
+  node.addEventListener("pointerleave", benchLeave);
+  node.addEventListener("focus", () => benchHover(node, ...fieldPoint(node)));
+  node.addEventListener("blur", benchLeave);
+});
+// Rows and readouts in the title block light the parts they describe.
+document.querySelector(".state").addEventListener("pointerover", (e) => {
+  const row = e.target instanceof Element ? e.target.closest("[data-link]") : null;
+  if (row) peek(new Set(row.dataset.link.split(" ")));
+});
+document.querySelector(".state").addEventListener("pointerout", (e) => {
+  const to = e.relatedTarget instanceof Element ? e.relatedTarget.closest("[data-link]") : null;
+  if (!to) peek(selNode ? linksOf(selNode) : null, selNode);
+});
+// Pointing at the code shows where it acts.
+$("callout").addEventListener("pointerenter", () => { if (leaderFrom) pulseAt(leaderFrom[2]); });
+$("bench").querySelectorAll(".part, .wire, .cable-g").forEach((node) => {
+  node.addEventListener("click", (e) => { e.stopPropagation(); openSpec(node); });
+  node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSpec(node); } });
+});
+$("drawing").addEventListener("click", (e) => { if (!$("spec").contains(e.target)) closeSpec(); });
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const t = e.target instanceof Element ? e.target : document.body;
+  const onControl = t.closest("button, a, input, [role='button'], [role='tab']") !== null;
+  if (e.key === "Escape") {
+    if (!$("spec").hidden) closeSpec(); else if (!$("viewer").hidden) closeViewer();
+  } else if (e.key === "ArrowRight") { stop(); go(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { stop(); go(cur - 1); e.preventDefault(); }
+  else if (e.key === "Home") { stop(); go(0); }
+  else if (e.key === "End") { stop(); go(STEPS.length - 1); }
+  else if (e.key === " " && !onControl) { playing ? stop() : play(); e.preventDefault(); }
+  else if (/^[1-8]$/.test(e.key)) { stop(); jumpChapter(Number(e.key) - 1); }
+  else if (e.key === "s" || e.key === "S") { $("btnSource").click(); }
+});
+let resizeTimer = 0;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => placeCallout(STEPS[cur], false), 80); });
+addEventListener("hashchange", () => {
+  const i = STEPS.findIndex((s) => "#" + s.id === location.hash);
+  if (i >= 0 && i !== cur) { stop(); go(i); }
+});
+const start = STEPS.findIndex((s) => "#" + s.id === location.hash);
+go(start >= 0 ? start : 0);
+</script>
+</body>
+</html>

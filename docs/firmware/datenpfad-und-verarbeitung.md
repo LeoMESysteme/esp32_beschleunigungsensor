@@ -1,6 +1,6 @@
 # Data path and processing
 
-This page explains how a sample travels from the IIS3DWB to the PC, where it is kept on the way, and what the firmware computes from it: the ring buffer, the resampler to 10 kHz, the window statistics, the Welch spectrum with its FFT, the baseline with triggers and events, and the role of PSRAM. It describes the firmware as of stage 3 (2026-12-04), with the DMA burst, `-O2` and the ESP-DSP resampler. The plan behind it is in the [sensor node concept](sensorknoten-konzept.md), and the measured load and memory figures are in [Resources and optimisation](ressourcen-und-optimierung.md).
+This page explains how a sample travels from the IIS3DWB to the PC, where it is kept on the way, and what the firmware computes from it: the ring buffer, the resampler to 10 kHz, the window statistics, the Welch spectrum with its FFT, the baseline with triggers and events, and the role of PSRAM. It describes the firmware as of stage 3 (2026-12-04), with the DMA burst, `-O2` and the ESP-DSP resampler. The plan behind it is in the [sensor node concept](sensorknoten-konzept.md), and the measured load and memory figures are in [Resources and optimisation](ressourcen-und-optimierung.md). The [firmware tour](../firmware-tour.md) shows the same path step by step on a drawing of the bench.
 
 **In short:**
 
