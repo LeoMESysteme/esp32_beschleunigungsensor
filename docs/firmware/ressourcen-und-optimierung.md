@@ -5,7 +5,7 @@ This page shows where the firmware spends CPU time and memory, how long a sample
 **In short:**
 
 - **Latency is fine.** A block of raw data leaves the ESP 3 to 5 ms after the sensor sampled it.
-- **Core 1 is about half busy, and two thirds of that is waiting.** The CPU busy-waits for every SPI burst from the sensor FIFO.
+- **Core 1 is now 30 % busy.** Until 2026-12-04 the CPU busy-waited for every SPI burst from the sensor FIFO, and core 1 was 57 % busy in stage 3. The FIFO burst now runs by DMA while the CPU processes the previous block.
 - **Internal RAM is the real bottleneck.** After stage 2 only 98 KiB of heap are free. The Wi-Fi driver alone may need more at peak. PSRAM in stage 3 must come before Wi-Fi in stage 4.
 
 Values marked *measured* come from the shell commands `stats` and `status` or from the build map file. Values marked *calculated* or *projected* follow from those measurements and the ESP-IDF documentation and still need a measurement on the board.
@@ -30,7 +30,7 @@ The orange frames mark the two places this page is mostly about: the SPI read fr
 
 ## 2. CPU time on core 1
 
-![Core 1 time budget: stage 1 about 44 percent, stage 2 about 49 percent, of which 31 percent is SPI busy-wait. With interrupt SPI about 19 percent.](../assets/perf-core1-budget.svg)
+![Core 1 time budget: stage 1 about 44 percent and stage 2 about 49 percent, estimated. Stage 3 measured 57 percent with the polling burst and 30 percent with the DMA burst.](../assets/perf-core1-budget.svg)
 
 | Item | Stage 1 | Stage 2 | Source |
 | --- | --- | --- | --- |
@@ -40,9 +40,11 @@ The orange frames mark the two places this page is mostly about: the SPI read fr
 | FIFO status reads | about 1.5 % | about 1.5 % | calculated |
 | **Total** | **about 44 %** | **about 49 %** | |
 
+Stage 3 measured with the `Core 1` line of the shell command `status` ([details](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)): 57.4 % busy with the polling burst at 5 MHz, of which 34.3 % is SPI including the status reads. With the DMA burst it is 29.5 %, of which 5.4 % is SPI. Processing grew to about 21 % of core 1 with the monitor and spectra of stage 3.
+
 **Why the SPI share is so large.** Each block is a 449-byte SPI transfer at 5 MHz, which takes 0.72 ms. The firmware calls `spi_device_polling_transmit`, and that function keeps the CPU spinning until the transfer ends ([ESP-IDF SPI master](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA moves the bytes, but the CPU waits anyway. At 417 blocks per second this adds up to about 31 % of core 1.
 
-**What helps.** A queued interrupt transaction lets the CPU do other work during the transfer. The IDF documentation gives about 34 µs per interrupt transaction instead of about 17 µs for polling, so the extra overhead is only about 0.7 % of core 1. Core 1 would drop to about 19 %. A faster SPI clock of 10 MHz, which the sensor supports, would halve the wait without changing the code structure.
+**What helped.** A queued interrupt transaction lets the CPU do other work during the transfer. The firmware now uses it with two burst buffers. The IDF documentation gives about 34 µs per interrupt transaction instead of about 17 µs for polling, so the extra overhead is only about 0.7 % of core 1. Measured, core 1 dropped by 28 points. A faster SPI clock of 10 MHz halves the wait with polling (15 points measured) but adds less than one point with DMA, and it has no timing margin on the MISO line, so the default stays at 5 MHz.
 
 Core 0 runs the USB tasks and the shell and is mostly idle. Wi-Fi and lwIP would run there later.
 
@@ -106,13 +108,13 @@ Sizes come from `build/esp32s3_iis3dwb.map` of stage 2 (commit `d9787b9`), read 
 
 ## 5. Open optimisations
 
-![Projected gains: buffers to PSRAM about 147 KiB, half-size real FFT about 40 KiB, TinyUSB buffers and Hann window up to 16 KiB each. Interrupt SPI about 30 points of core 1, SPI at 10 MHz about 15 points. -O2 and ESP-DSP are not measured yet.](../assets/perf-gains.svg)
+![Gains: buffers to PSRAM about 147 KiB, half-size real FFT about 40 KiB, TinyUSB buffers and Hann window up to 16 KiB each. Interrupt SPI 28 points of core 1 and SPI at 10 MHz 15 points, both measured. -O2 and ESP-DSP are not measured yet.](../assets/perf-gains.svg)
 
 | Optimisation | Gain (projected) | Change | How to check |
 | --- | --- | --- | --- |
 | **Compiler `-O2`** instead of `-Og` (`CONFIG_COMPILER_OPTIMIZATION_PERF`) | less DSP time, not measured | one line in `sdkconfig.defaults` | `stats` before and after |
-| **Interrupt/DMA SPI** with a double-buffered burst | about 30 points of core 1 | medium | cycle counter in `stats`, 1 h without FIFO errors |
-| SPI at 10 MHz | about 15 points of core 1 | small | `status` without SPI or tag errors |
+| ✅ **Interrupt/DMA SPI** with a double-buffered burst | 28 points of core 1, measured | done 2026-12-04 | `Core 1` line in `status` |
+| SPI at 10 MHz | 15 points with polling, under 1 point with DMA, measured | `spi clock 10` | not the default, no timing margin |
 | **ESP-DSP** `dsps_dotprod_f32` in the resampler | part of the 11 %, not measured | small | `stats`, `window_stats.py check` |
 | **Buffers to PSRAM** (stage 3) | about 147 KiB internal RAM | medium | `status` memory line |
 | Half-size real FFT | about 40 KiB | medium | `window_stats.py check` |

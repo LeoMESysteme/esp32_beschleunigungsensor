@@ -32,9 +32,14 @@ constexpr uint8_t REG_FIFO_STATUS1 = 0x3A;
 constexpr uint8_t REG_INTERNAL_FREQ_FINE = 0x63;
 constexpr uint8_t REG_FIFO_DATA_OUT_TAG = 0x78;
 
+constexpr int PROBE_CLOCK_HZ = 1'000'000;
+constexpr uint32_t CLOCK_CHECK_ROUNDS = 256;
+
 spi_device_handle_t spi;
-DMA_ATTR Burst burst;
-static_assert(sizeof(burst) % 4 == 0);
+int current_clock_hz;
+DMA_ATTR std::array<Burst, 2> bursts;
+static_assert(sizeof(Burst) % 4 == 0, "each burst buffer must stay word-aligned for DMA");
+std::array<spi_transaction_t, 2> burst_transactions;
 
 esp_err_t add_device(int clock_hz)
 {
@@ -44,7 +49,9 @@ esp_err_t add_device(int clock_hz)
     config.clock_speed_hz = clock_hz;
     config.spics_io_num = PIN_CS;
     config.queue_size = 1;
-    return spi_bus_add_device(SPI2_HOST, &config, &spi);
+    const esp_err_t error = spi_bus_add_device(SPI2_HOST, &config, &spi);
+    current_clock_hz = error == ESP_OK ? clock_hz : 0;
+    return error;
 }
 
 esp_err_t read_inline(uint8_t reg, uint8_t length, spi_transaction_t &transaction)
@@ -66,6 +73,36 @@ esp_err_t write_reg(uint8_t reg, uint8_t value)
     return spi_device_polling_transmit(spi, &transaction);
 }
 
+void prepare_burst(spi_transaction_t &transaction, Burst &buffer)
+{
+    // Keep the address in the command phase so the DMA payload is word-aligned.
+    // The sensor wraps from FIFO_DATA_OUT_Z_H back to FIFO_DATA_OUT_TAG.
+    transaction = {};
+    transaction.cmd = REG_FIFO_DATA_OUT_TAG | 0x80;
+    transaction.length = sizeof(Burst) * 8;
+    transaction.rx_buffer = buffer.data();
+}
+
+// Reads registers with known contents many times. A marginal clock shows up as mismatches.
+esp_err_t check_registers(uint32_t &mismatches)
+{
+    struct Expected {
+        uint8_t reg;
+        uint8_t value;
+    };
+    static constexpr Expected EXPECTED[] = {
+        {REG_WHO_AM_I, 0x7B}, {REG_CTRL3_C, 0x44}, {REG_FIFO_CTRL3, 0x0A}, {REG_INT1_CTRL, 0x08}};
+    mismatches = 0;
+    spi_transaction_t response{};
+    for (uint32_t round = 0; round < CLOCK_CHECK_ROUNDS; ++round) {
+        for (const auto &expected : EXPECTED) {
+            ESP_RETURN_ON_ERROR(read_inline(expected.reg, 1, response), TAG, "register check");
+            mismatches += response.rx_data[0] != expected.value;
+        }
+    }
+    return mismatches == 0 ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
+}
+
 }  // namespace
 
 esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &sensor_id)
@@ -80,9 +117,9 @@ esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &s
     bus.data5_io_num = -1;
     bus.data6_io_num = -1;
     bus.data7_io_num = -1;
-    bus.max_transfer_sz = sizeof(burst);
+    bus.max_transfer_sz = sizeof(Burst);
     ESP_RETURN_ON_ERROR(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO), TAG, "SPI init");
-    ESP_RETURN_ON_ERROR(add_device(1'000'000), TAG, "probe device");
+    ESP_RETURN_ON_ERROR(add_device(PROBE_CLOCK_HZ), TAG, "probe device");
     vTaskDelay(pdMS_TO_TICKS(20) + 1);
 
     spi_transaction_t response{};
@@ -92,10 +129,10 @@ esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &s
     ESP_RETURN_ON_FALSE(response.rx_data[0] == 0x7B, ESP_ERR_NOT_FOUND, TAG,
                         "unexpected sensor ID");
     ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove probe device");
-    ESP_RETURN_ON_ERROR(add_device(5'000'000), TAG, "capture device");
-    ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at 5 MHz");
+    ESP_RETURN_ON_ERROR(add_device(default_clock_hz), TAG, "capture device");
+    ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at capture clock");
     ESP_RETURN_ON_FALSE(response.rx_data[0] == 0x7B, ESP_ERR_INVALID_RESPONSE, TAG,
-                        "5 MHz sensor ID");
+                        "sensor ID at capture clock");
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0), TAG, "power down before configuration");
     ESP_RETURN_ON_ERROR(set_fifo(false), TAG, "FIFO bypass");
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL3_C, 0x44), TAG, "BDU and address increment");
@@ -136,16 +173,58 @@ esp_err_t fifo_status(FifoStatus &status)
     return error;
 }
 
+esp_err_t set_clock(int clock_hz, uint32_t &mismatches)
+{
+    mismatches = 0;
+    ESP_RETURN_ON_FALSE(clock_hz >= PROBE_CLOCK_HZ && clock_hz <= max_clock_hz, ESP_ERR_INVALID_ARG,
+                        TAG, "clock out of range");
+    if (clock_hz != current_clock_hz) {
+        ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove device");
+        ESP_RETURN_ON_ERROR(add_device(clock_hz), TAG, "add device at new clock");
+        ESP_LOGI(TAG, "SPI clock %d kHz", actual_clock_khz());
+    }
+    return check_registers(mismatches);
+}
+
+int clock_hz()
+{
+    return current_clock_hz;
+}
+
+int actual_clock_khz()
+{
+    int khz = 0;
+    return spi_device_get_actual_freq(spi, &khz) == ESP_OK ? khz : 0;
+}
+
 esp_err_t read_burst(const Burst *&out)
 {
-    // Keep the address in the command phase so the DMA payload is word-aligned.
-    // The sensor wraps from FIFO_DATA_OUT_Z_H back to FIFO_DATA_OUT_TAG.
     spi_transaction_t transaction{};
-    transaction.cmd = REG_FIFO_DATA_OUT_TAG | 0x80;
-    transaction.length = sizeof(burst) * 8;
-    transaction.rx_buffer = burst.data();
-    out = &burst;
+    prepare_burst(transaction, bursts[0]);
+    out = &bursts[0];
     return spi_device_polling_transmit(spi, &transaction);
+}
+
+esp_err_t start_burst(int slot)
+{
+    prepare_burst(burst_transactions[slot], bursts[slot]);
+    return spi_device_queue_trans(spi, &burst_transactions[slot], 0);
+}
+
+esp_err_t finish_burst(const Burst *&out, TickType_t timeout)
+{
+    spi_transaction_t *done = nullptr;
+    ESP_RETURN_ON_ERROR(spi_device_get_trans_result(spi, &done, timeout), TAG, "burst result");
+    const int slot = done == &burst_transactions[1] ? 1 : 0;
+    ESP_RETURN_ON_FALSE(done == &burst_transactions[slot], ESP_ERR_INVALID_STATE, TAG,
+                        "unexpected transaction");
+    out = &bursts[slot];
+    return ESP_OK;
+}
+
+const Burst &buffer(int slot)
+{
+    return bursts[slot];
 }
 
 void read_diagnostics(char *output, size_t capacity)

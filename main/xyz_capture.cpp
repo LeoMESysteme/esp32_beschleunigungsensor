@@ -20,6 +20,9 @@ constexpr uint32_t WAKE_WATERMARK = 1U;
 constexpr uint32_t WAKE_CONTROL = 2U;
 constexpr uint32_t FIFO_STALL_US = 100'000;
 constexpr uint16_t FIFO_CAPACITY = 512;
+constexpr int64_t LOAD_PERIOD_US = 1'000'000;
+// A 449-byte burst takes 0.36 ms at 10 MHz. Far longer means the transfer is lost.
+constexpr TickType_t BURST_TIMEOUT = pdMS_TO_TICKS(10) + 1;
 
 std::array<Block, ring_blocks> ring;
 std::array<uint64_t, ring_blocks> ring_us;  // uptime when each block was read
@@ -34,6 +37,25 @@ Result run_result;
 portMUX_TYPE snapshot_lock = portMUX_INITIALIZER_UNLOCKED;
 Snapshot current_status;
 bool fifo_usable = true;
+std::atomic<int> requested_clock_hz{iis3dwb::default_clock_hz};
+std::atomic<bool> requested_dma{true};
+
+// Time accounting for the load line of the shell command status.
+struct LoadCounter {
+    int64_t period_start_us;
+    int64_t wait_us;
+    int64_t spi_us;
+    uint32_t blocks;
+} load;
+
+template <typename F>
+auto timed(int64_t &total, F &&call)
+{
+    const int64_t start = esp_timer_get_time();
+    auto result = call();
+    total += esp_timer_get_time() - start;
+    return result;
+}
 
 // With PSRAM, ESP-IDF builds with -mdisable-hardware-atomics, so std::atomic is not lock-free
 // at compile time. The runtime helpers use S32C1I for internal RAM and a critical section
@@ -69,6 +91,24 @@ bool unpack(const iis3dwb::Burst &source, Block &block, int &next_slot)
     return true;
 }
 
+void publish_load(int64_t now_us)
+{
+    const int64_t period = now_us - load.period_start_us;
+    if (period < LOAD_PERIOD_US) {
+        return;
+    }
+    const float busy = 100.0F * static_cast<float>(period - load.wait_us) / period;
+    const float spi = 100.0F * static_cast<float>(load.spi_us) / period;
+    const float per_block = load.blocks ? static_cast<float>(load.spi_us) / load.blocks : 0.0F;
+    portENTER_CRITICAL(&snapshot_lock);
+    current_status.has_load = true;
+    current_status.core1_busy_percent = busy;
+    current_status.spi_percent = spi;
+    current_status.spi_us_per_block = per_block;
+    portEXIT_CRITICAL(&snapshot_lock);
+    load = {now_us, 0, 0, 0};
+}
+
 void publish(const Block *block)
 {
     portENTER_CRITICAL(&snapshot_lock);
@@ -92,13 +132,55 @@ void publish(const Block *block)
     portEXIT_CRITICAL(&snapshot_lock);
 }
 
-void acquire()
+// Takes one burst into the ring, the processing pipeline and the status snapshot.
+// Returns false on a tag error.
+bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot)
+{
+    const uint32_t write = write_block.load(std::memory_order_relaxed);
+    const uint32_t used = write - read_block.load(std::memory_order_acquire);
+    Block &block = ring[write % ring_blocks];
+    if (!unpack(burst, block, next_slot)) {
+        ++run_result.tag_errors;
+        return false;
+    }
+    if (run_result.samples == 0) {
+        run_result.first_block_us = read_us;
+    }
+    run_result.last_block_us = read_us;
+    run_result.samples += samples_per_block;
+    run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
+    ring_us[write % ring_blocks] = read_us;
+    processing::feed(block);
+    publish(&block);
+    write_block.store(write + 1, std::memory_order_release);
+    return true;
+}
+
+void acquire(bool dma)
 {
     int next_slot = -1;
     int64_t last_progress_us = esp_timer_get_time();
+    load = {last_progress_us, 0, 0, 0};
+    // DMA mode reads burst n+1 while it unpacks and processes burst n. pending is the slot of a
+    // burst that was read but not stored yet. No polling call may run while a burst is in flight.
+    int pending = -1;
+    int64_t pending_us = 0;
+    int slot = 0;
+    bool in_flight = false;
+    bool tag_ok = true;
+    auto store_pending = [&] {
+        if (pending >= 0 && tag_ok) {
+            tag_ok = store(iis3dwb::buffer(pending), pending_us, next_slot);
+        }
+        pending = -1;
+        return tag_ok;
+    };
+
     while (true) {
+        publish_load(esp_timer_get_time());
         iis3dwb::FifoStatus status{};
-        const esp_err_t read_status = iis3dwb::fifo_status(status);
+        const esp_err_t read_status =
+            timed(load.spi_us, [&] { return iis3dwb::fifo_status(status); });
         if (read_status != ESP_OK || status.entries > FIFO_CAPACITY) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
                           "FIFO status error=0x%X entries=%u", static_cast<unsigned>(read_status),
@@ -114,6 +196,9 @@ void acquire()
             break;
         }
         if (status.entries < samples_per_block) {
+            if (!store_pending()) {
+                break;
+            }
             if (esp_timer_get_time() - last_progress_us > FIFO_STALL_US) {
                 char config[36];
                 iis3dwb::read_diagnostics(config, sizeof(config));
@@ -123,41 +208,58 @@ void acquire()
                 break;
             }
             // Bound the wait even if a watermark edge is missed.
-            xTaskNotifyWait(0, WAKE_CONTROL | WAKE_WATERMARK, nullptr, pdMS_TO_TICKS(4));
+            timed(load.wait_us, [] {
+                return xTaskNotifyWait(0, WAKE_CONTROL | WAKE_WATERMARK, nullptr, pdMS_TO_TICKS(4));
+            });
             continue;
         }
 
-        const uint32_t write = write_block.load(std::memory_order_relaxed);
-        const uint32_t used = write - read_block.load(std::memory_order_acquire);
-        if (used == ring_blocks) {
+        const uint32_t used = write_block.load(std::memory_order_relaxed) -
+                              read_block.load(std::memory_order_acquire) + (pending >= 0 ? 1 : 0);
+        if (used >= ring_blocks) {
             ++run_result.dropped_blocks;
             break;
         }
         const iis3dwb::Burst *burst = nullptr;
-        const esp_err_t read_burst = iis3dwb::read_burst(burst);
-        if (read_burst != ESP_OK) {
+        esp_err_t error = ESP_OK;
+        if (dma) {
+            error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });
+            in_flight = error == ESP_OK;
+            if (in_flight && !store_pending()) {
+                break;  // the burst in flight is collected after the loop
+            }
+            if (in_flight) {
+                error = timed(load.wait_us,
+                              [&] { return iis3dwb::finish_burst(burst, BURST_TIMEOUT); });
+                // After a timeout the transaction is still queued. Collect it after the loop.
+                in_flight = error != ESP_OK;
+            }
+        } else {
+            error = timed(load.spi_us, [&] { return iis3dwb::read_burst(burst); });
+        }
+        if (error != ESP_OK) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
-                          "FIFO burst error=0x%X", static_cast<unsigned>(read_burst));
+                          "FIFO burst error=0x%X", static_cast<unsigned>(error));
             ++run_result.spi_errors;
             break;
         }
+        ++load.blocks;
         last_progress_us = esp_timer_get_time();
-        if (!unpack(*burst, ring[write % ring_blocks], next_slot)) {
-            ++run_result.tag_errors;
+        pending = burst == &iis3dwb::buffer(1) ? 1 : 0;
+        pending_us = last_progress_us;
+        slot = pending ^ 1;
+        if (!dma && !store_pending()) {
             break;
         }
-
-        if (run_result.samples == 0) {
-            run_result.first_block_us = last_progress_us;
-        }
-        run_result.last_block_us = last_progress_us;
-        run_result.samples += samples_per_block;
-        run_result.ring_high_water_blocks = std::max(run_result.ring_high_water_blocks, used + 1);
-        ring_us[write % ring_blocks] = last_progress_us;
-        processing::feed(ring[write % ring_blocks]);
-        publish(&ring[write % ring_blocks]);
-        write_block.store(write + 1, std::memory_order_release);
     }
+
+    if (in_flight) {
+        const iis3dwb::Burst *burst = nullptr;
+        if (iis3dwb::finish_burst(burst, BURST_TIMEOUT) != ESP_OK) {
+            ++run_result.spi_errors;
+        }
+    }
+    store_pending();
 }
 
 }  // namespace
@@ -177,6 +279,9 @@ void run(void *)
         vTaskDelete(nullptr);
         return;
     }
+    portENTER_CRITICAL(&snapshot_lock);
+    current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
+    portEXIT_CRITICAL(&snapshot_lock);
     capture_state.store(State::idle, std::memory_order_release);
 
     while (true) {
@@ -186,11 +291,28 @@ void run(void *)
         }
         run_result = {};
         processing::reset();
+        portENTER_CRITICAL(&snapshot_lock);
+        current_status.has_load = false;
+        portEXIT_CRITICAL(&snapshot_lock);
         publish(nullptr);
         const auto initial_interrupts = interrupts.load(std::memory_order_relaxed);
-        if (iis3dwb::set_fifo(true) == ESP_OK) {
+        const bool dma = requested_dma.load(std::memory_order_relaxed);
+        uint32_t mismatches = 0;
+        const esp_err_t clock =
+            iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed), mismatches);
+        portENTER_CRITICAL(&snapshot_lock);
+        current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
+        current_status.spi_dma = dma;
+        current_status.clock_check_mismatches = mismatches;
+        portEXIT_CRITICAL(&snapshot_lock);
+        if (clock != ESP_OK) {
+            std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
+                          "SPI clock check error=0x%X mismatches=%u", static_cast<unsigned>(clock),
+                          static_cast<unsigned>(mismatches));
+            ++run_result.spi_errors;
+        } else if (iis3dwb::set_fifo(true) == ESP_OK) {
             capture_state.store(State::recording, std::memory_order_release);
-            acquire();
+            acquire(dma);
             processing::finish_session();
         } else {
             ++run_result.spi_errors;
@@ -241,6 +363,22 @@ bool start()
     capture_state.store(State::starting, std::memory_order_release);
     xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);
     return true;
+}
+
+bool set_spi(int clock_hz, bool dma)
+{
+    if (clock_hz < 1'000'000 || clock_hz > iis3dwb::max_clock_hz || state() != State::idle) {
+        return false;
+    }
+    requested_clock_hz.store(clock_hz, std::memory_order_relaxed);
+    requested_dma.store(dma, std::memory_order_relaxed);
+    return true;
+}
+
+SpiSettings spi_settings()
+{
+    return {requested_clock_hz.load(std::memory_order_relaxed),
+            requested_dma.load(std::memory_order_relaxed)};
 }
 
 void stop()

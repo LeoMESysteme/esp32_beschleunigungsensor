@@ -252,7 +252,7 @@ Live check: a 5.5 s raw recording on the data port while the shell ran `stats` a
 | --- | --- | --- |
 | Resampler and statistics | 114.4 ms per 1 s window, 11.4 % of core 1 | measured (`stats`) |
 | Resampler cost per MAC | ~6.7 cycles (4 million MAC/s, scalar float loop) | derived from the measurement |
-| SPI FIFO burst, busy-wait | ~31 % of core 1: 449 bytes at 5 MHz ≈ 0.72 ms per block, 417 blocks/s | calculated, not measured |
+| SPI FIFO burst, busy-wait | ~31 % of core 1: 449 bytes at 5 MHz ≈ 0.72 ms per block, 417 blocks/s | calculated. Measured 34 % with status reads in [9.3](#93-spi-clock-and-dma-burst-2026-12-04), now replaced by DMA |
 | FIFO status reads | ~1–2 % of core 1: one or two short polling transactions per block | calculated |
 | Total on core 1 | ~45 % | estimate |
 | USB data rate | 164.1 KiB/s at the host, equal to 403 bytes × 416.7 frames/s | measured |
@@ -266,6 +266,24 @@ Latency on the device:
 - **Headroom:** after the watermark the sensor FIFO holds another 448 entries, about 16.8 ms. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
 
 `spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
+
+### 9.3 SPI clock and DMA burst (2026-12-04)
+
+The shell command `status` now measures core 1: `busy` is the time the capture task does not wait, and `SPI` is the CPU time in SPI driver calls, including the FIFO status reads. The shell commands `spi clock <MHz>` and `spi poll|dma` switch the burst for the next capture, so all four variants ran on one firmware. Stage 3 firmware, 30 s each, at rest:
+
+| Variant | Core 1 busy | SPI | SPI per block | Ring peak | Errors |
+| --- | --- | --- | --- | --- | --- |
+| 5 MHz, polling (before) | 57.4 % | 34.3 % | 823 µs | 21 | none |
+| 10 MHz, polling | 42.1 % | 18.7 % | 449 µs | 18 | none |
+| 5 MHz, DMA (**default**) | 29.5 % | 5.4 % | 129 µs | 14 | none |
+| 10 MHz, DMA | 28.7 % | 4.7 % | 113 µs | 15 | none |
+
+- **DMA removes the wait.** The burst of block n+1 runs while the CPU unpacks and processes block n (`resampler`, statistics, spectrum, monitor, about 21 % of core 1). What remains is the FIFO status read, queueing and the interrupt.
+- **10 MHz adds little with DMA** and has no timing margin: the datasheet gives SDO valid after at most 50 ns (`tv(SO)`), which is the full half period at 10 MHz ([datasheet, page 8](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)). The ESP32-S3 cannot delay the MISO sample point (`spi_ll_set_miso_delay` is empty on this target). The default therefore stays at 5 MHz. `spi clock 10` remains available. Every capture start reads four registers with known values 256 times and stops with an SPI error on any mismatch; all variants showed 0 mismatches.
+- **Data unchanged:** `window_stats.py check` passed for the 5 MHz and 10 MHz DMA recordings (30 windows and 30 spectra each, worst spectrum error 0.25 % of the tolerance).
+- The calculated 31 % for the burst in [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02) was close: measured is 34 % including the status reads.
+- Latency: a block is processed one loop later than before, at most one block period (2.4 ms).
+- **1 h run with the default (5 MHz, DMA)**, 2026-12-04: 96,015,232 samples in 3600 s, 3600 windows and 3600 spectra, no FIFO, SPI, tag or dropped-block errors, ring peak 16 of 128 blocks. Core 1 stayed at 29.1 to 29.4 % busy, SPI at 5.3 to 5.5 %. The recording contains handling of the board (a shock to ±2 g at 1552 s, while the baseline was still learning) and one fast-path event at 3596 s with a z peak of 0.514 m/s² against the 0.5 m/s² floor. No isolated single-sample jumps in quiet sections: the largest is 1830 counts at a noise of about 200 counts, while a flipped upper bit would jump by at least 2048.
 
 ### 9.2 Measured in stage 2 (2026-12-02)
 
@@ -312,13 +330,7 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 
 The projected gains and a suggested order of the optimisations are shown in [Resources and optimisation](ressourcen-und-optimierung.md#5-open-optimisations).
 
-- **To do: interrupt/DMA SPI for the FIFO burst.** Replace the polling burst in `iis3dwb::read_burst` with a queued transaction (`spi_device_queue_trans` and `spi_device_get_trans_result`). This frees about 31 % of core 1 (see [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02)).
-  - Double-buffer the burst, so the DSP for block n runs while block n+1 is transferred.
-  - The IDF documentation gives about 34 µs per interrupt transaction instead of about 17 µs for a polling transaction. At 417 blocks/s that costs about 0.7 % of core 1 more in overhead.
-  - Keep the short FIFO status reads as polling transactions, wrapped with `spi_device_acquire_bus` and `spi_device_release_bus`.
-  - Add a cycle counter around the burst (`esp_cpu_get_cycle_count()`) and show it in `stats`, so the effect is measured before and after.
-  - Simpler interim step: 10 MHz SPI instead of 5 MHz halves the busy-wait. The sensor is specified up to 10 MHz.
-  - Done when `stats` shows the SPI share and core 1 load drops by at least 25 points, with no FIFO or tag errors over 1 h.
+- **Done: interrupt/DMA SPI for the FIFO burst.** The capture task reads burst n+1 by DMA while it processes burst n. Core 1 dropped from 57.4 % to 29.5 %. [Measurements](#93-spi-clock-and-dma-burst-2026-12-04)
 - **To do: further optimisations before Wi-Fi.** Measured values are in [9.1](#91-load-and-latency-budget-stage-1-firmware-2026-12-02) and [9.2](#92-measured-in-stage-2-2026-12-02). Internal RAM is the bottleneck for stage 4, not CPU. Core 0, where Wi-Fi and lwIP would run, is mostly idle today.
   - **Compiler optimisation.** `sdkconfig` still uses `CONFIG_COMPILER_OPTIMIZATION_DEBUG` (`-Og`), so all DSP figures come from a debug build. Set `CONFIG_COMPILER_OPTIMIZATION_PERF=y` in `sdkconfig.defaults` and measure `stats` again. This is the cheapest lever. The gain is not measured yet.
   - **Resampler with ESP-DSP.** Use `dsps_dotprod_f32` for the polyphase dot product. Stage 1 measured about 6.7 cycles per MAC. ESP-DSP is already a dependency.

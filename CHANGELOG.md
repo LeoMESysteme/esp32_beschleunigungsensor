@@ -28,6 +28,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 - Forgejo Actions workflow to check formatting and run `idf.py build` in `espressif/idf:v6.0.2`.
 - Local pre-push check (`.githooks/pre-push`, `scripts/check.ps1`, `scripts/setup.ps1`) that checks formatting and builds the pushed commits until a Forgejo runner exists.
 
+- FIFO bursts by DMA with interrupt and a double buffer: the capture task processes block n while block n+1 is read. Core 1 load drops from 57 % to 30 %. The shell command `status` shows the measured core 1 and SPI load, and `spi clock <MHz>` and `spi poll|dma` switch the SPI setup for the next capture. Every capture start checks the sensor registers at the chosen clock. A 1 h run at the default 5 MHz with DMA had no errors.
+
 ### Changed
 
 - The data stream and the shell use a `transport::Port` interface instead of TinyUSB. `usb_cdc.cpp` holds the TinyUSB setup and the two CDC ports, `frame_builder.cpp` the frame payloads and `shell_commands.cpp` the shell commands without I/O. `usb_data` and `usb_shell` are now `data_stream` and `shell`, also as FreeRTOS task names. The behaviour on USB is unchanged. This prepares a TCP port for stage 4.

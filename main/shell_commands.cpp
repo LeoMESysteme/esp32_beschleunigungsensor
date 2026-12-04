@@ -147,7 +147,10 @@ std::string_view Session::execute(std::string_view line)
                  "  baseline         Median, MAD and thresholds per axis and feature\r\n"
                  "  baseline reset   Forget the baseline and learn again\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
-                 "                   learn|pre|post|max <s>\r\n"       //
+                 "                   learn|pre|post|max <s>\r\n"  //
+                 "  spi              SPI clock and burst mode, next and last capture\r\n"
+                 "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
+                 "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
                  "  mode             Show the data port protocol\r\n"  //
                  "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                  "\r\n"  //
@@ -202,6 +205,12 @@ std::string_view Session::execute(std::string_view line)
     if (input.starts_with("spectrum ")) {
         return set_spectrum(trim(input.substr(9)));
     }
+    if (input == "spi") {
+        return spi_status();
+    }
+    if (input.starts_with("spi ")) {
+        return spi(trim(input.substr(4)));
+    }
     if (input == "sample") {
         const auto stats = capture::snapshot();
         if (!stats.has_sample) {
@@ -255,6 +264,11 @@ std::string_view Session::status()
     const bool errors = stats.fifo_overruns != 0 || stats.spi_errors != 0 ||
                         stats.tag_errors != 0 || stats.dropped_blocks != 0;
     const bool sensor_ok = stats.sensor_id == 0x7B;
+    char load[64] = "no figures, start a capture";
+    if (stats.has_load) {
+        std::snprintf(load, sizeof(load), "%.1f %% busy, SPI %.1f %% (%.0f us per block)",
+                      stats.core1_busy_percent, stats.spi_percent, stats.spi_us_per_block);
+    }
     return reply(
         DIM "  Sensor " RESET "  %sid 0x%02X" RESET "\r\n"                       //
         DIM "  State  " RESET "  %s%s" RESET "\r\n"                              //
@@ -262,9 +276,10 @@ std::string_view Session::status()
         DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                //
         DIM "  Buffer " RESET "  %" PRIu32 "/%u blocks, peak %" PRIu32 "\r\n"    //
         DIM "  Errors " RESET "  %sfifo %" PRIu32 ", spi %" PRIu32 ", tag %" PRIu32
-            ", dropped %" PRIu32 RESET "\r\n"                                       //
-        DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"  //
-        DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n",
+            ", dropped %" PRIu32 RESET "\r\n"                                            //
+        DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"       //
+        DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n"  //
+        DIM "  Core 1 " RESET "  %s\r\n",
         sensor_ok ? GREEN : RED, stats.sensor_id, state_colour(state), state_name(state),
         capture::nominal_rate_hz, estimate, stats.samples, capture::queued_blocks(),
         static_cast<unsigned>(capture::ring_blocks), stats.ring_high_water_blocks,
@@ -273,7 +288,37 @@ std::string_view Session::status()
         gsvmulti::missed_ticks(),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
-        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
+        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
+}
+
+std::string_view Session::spi(std::string_view arguments)
+{
+    auto settings = capture::spi_settings();
+    float value = 0.0f;
+    if (arguments == "poll" || arguments == "dma") {
+        settings.dma = arguments == "dma";
+    } else if (arguments.starts_with("clock ") && number(trim(arguments.substr(6)), value) &&
+               value >= 1.0f && value <= 10.0f) {
+        settings.clock_hz = static_cast<int>(value * 1e6f + 0.5f);
+    } else {
+        return result("error use spi clock 1..10 (MHz) or spi poll|dma");
+    }
+    if (!capture::set_spi(settings.clock_hz, settings.dma)) {
+        return result("busy stop the capture first");
+    }
+    return result("ok spi, takes effect at the next capture");
+}
+
+std::string_view Session::spi_status()
+{
+    const auto settings = capture::spi_settings();
+    const auto stats = capture::snapshot();
+    return reply(DIM "  Next   " RESET "  %.1f MHz, %s\r\n"  //
+                 DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
+                     " mismatches" RESET "\r\n",
+                 settings.clock_hz / 1e6, settings.dma ? "dma" : "poll", stats.spi_clock_khz,
+                 stats.spi_dma ? "dma" : "poll", stats.clock_check_mismatches ? RED : GREEN,
+                 stats.clock_check_mismatches);
 }
 
 std::string_view Session::window_stats()

@@ -24,6 +24,9 @@ STATUS_PERCENT = 1.5  # one or two short polling transactions per block, calcula
 DSP_STAGE1_PERCENT = 11.44  # shell `stats`, 114.4 ms per 1 s window, measured
 WELCH_PERCENT = 16.4 - DSP_STAGE1_PERCENT  # stage 2 `stats`, 164 ms per window, measured
 SPI_IRQ_PERCENT = 0.034 * BLOCKS_PER_S / 10  # about 34 us per interrupt transaction (IDF docs)
+# Stage 3, shell `status`, 30 s captures on 2026-12-04, measured: core 1 busy and SPI share.
+STAGE3_POLL_BUSY, STAGE3_POLL_SPI = 57.4, 34.3  # 5 MHz, polling burst
+STAGE3_DMA_BUSY, STAGE3_DMA_SPI = 29.5, 5.4  # 5 MHz, DMA burst with interrupt
 DSP_BLOCK_MS = 114.4 / BLOCKS_PER_S  # average stage 1 DSP time per block
 WELCH_AXIS_MS = 2.5  # one FFT axis per feed() call, stage 2 estimate
 FIFO_HEADROOM_MS = (512 - 64) / 26.667  # FIFO entries left after the watermark
@@ -247,39 +250,46 @@ def core_budget():
             ),
         ),
         (
-            "Stage 2 + interrupt SPI",
-            "projection, open point",
+            "Stage 3, polling",
+            "measured, 5 MHz",
             (
-                ("s1", DSP_STAGE1_PERCENT, False, "DSP 11 %"),
-                ("s2", WELCH_PERCENT, False, "5 %"),
-                ("s3", SPI_IRQ_PERCENT, True, ""),
-                ("s4", STATUS_PERCENT, True, ""),
+                ("s1", STAGE3_POLL_BUSY - STAGE3_POLL_SPI, False, "processing 23 %"),
+                ("s3", STAGE3_POLL_SPI, False, f"SPI {STAGE3_POLL_SPI:.0f} %"),
+            ),
+        ),
+        (
+            "Stage 3, DMA burst",
+            "measured, 5 MHz, default",
+            (
+                ("s1", STAGE3_DMA_BUSY - STAGE3_DMA_SPI, False, "processing 24 %"),
+                ("s3", STAGE3_DMA_SPI, False, ""),
             ),
         ),
     )
     chart = Chart(
         880,
-        360,
+        422,
         "Core 1 time budget",
-        "Share of core 1 per 1 s window. Stage 1 and 2 use about 44 and 49 percent. "
-        "About 31 percent is SPI busy-wait. Interrupt SPI would bring the total to about 19 percent.",
+        "Share of core 1 per 1 s window. Stage 1 and 2 were estimated at about 44 and 49 percent. "
+        "Stage 3 measured 57 percent with the polling burst, of which 34 percent is SPI, and "
+        "30 percent with the DMA burst, of which 5 percent is SPI.",
     )
     chart.heading(
         "Core 1 time budget at 240 MHz",
-        "Two thirds of the used time is the CPU waiting for the SPI burst to finish.",
+        "The DMA burst removed most of the SPI wait: 57 % down to 30 % in stage 3.",
     )
     x = 24
     for cls, label, hatch in (
         ("s1", "Resampler and statistics", False),
         ("s2", "Welch spectrum", False),
-        ("s3", "SPI burst busy-wait", True),
+        ("s3", "SPI burst and status reads", True),
         ("s4", "FIFO status reads", True),
     ):
         x = chart.swatch(x, 88, cls, label, hatch=hatch)
     chart.swatch(x, 88, "other", "Hatched: calculated or projected", hatch=True)
 
     x0, x1, top = 230, 800, 112
-    chart.axis(x0, x1, top, top + 3 * 62 - 10, 100, (0, 25, 50, 75, 100), " %")
+    chart.axis(x0, x1, top, top + 4 * 62 - 10, 100, (0, 25, 50, 75, 100), " %")
     for index, (name, note, segments) in enumerate(rows):
         y = top + 14 + index * 62
         chart.text(24, y + 13, name, size=14, weight=600)
@@ -289,9 +299,9 @@ def core_budget():
         chart.text(end + 8, y + 17, f"≈ {total:.0f} %", size=13, weight=600)
     chart.text(
         24,
-        342,
-        "SPI: 449 bytes at 5 MHz = 0.72 ms per block, 417 blocks/s. "
-        "DSP and Welch measured with the shell command stats.",
+        404,
+        "Stage 1 and 2: SPI calculated, 449 bytes at 5 MHz = 0.72 ms per block, 417 blocks/s. "
+        "Stage 3: measured with the shell command status.",
         size=12,
         cls="ink2",
     )
@@ -518,8 +528,8 @@ def gains():
         ("Hann window in flash", 16, "s7", "8–16"),
     )
     cpu = (
-        ("Interrupt/DMA SPI", SPI_PERCENT - SPI_IRQ_PERCENT, "s5", "≈ 30 points"),
-        ("SPI at 10 MHz", SPI_PERCENT / 2, "s7", "≈ 15 points"),
+        ("Interrupt/DMA SPI", STAGE3_POLL_BUSY - STAGE3_DMA_BUSY, "s5", "28 points, measured"),
+        ("SPI at 10 MHz", STAGE3_POLL_BUSY - 42.1, "s7", "15 points, measured with polling"),
         ("-O2 instead of -Og", None, "s7", "not measured"),
         ("ESP-DSP dot product", None, "s7", "not measured"),
     )
@@ -527,7 +537,8 @@ def gains():
         880,
         360,
         "Projected gains of the open optimisations",
-        "Internal RAM freed and core 1 time freed per optimisation. All values are projections.",
+        "Internal RAM freed and core 1 time freed per optimisation. The two SPI rows are measured, "
+        "the others are projections.",
     )
     chart.heading(
         "What the open optimisations would bring",

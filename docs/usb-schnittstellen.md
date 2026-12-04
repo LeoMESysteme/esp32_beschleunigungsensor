@@ -72,12 +72,15 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
-| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode and free memory (`Memory N KB free, largest block M KB, PSRAM P KB free`, internal RAM first) | `Sensor id 0x7B` is healthy |
+| `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode, free memory (`Memory N KB free, largest block M KB, PSRAM P KB free`, internal RAM first) and core 1 load during a capture (`Core 1 B % busy, SPI S % (U us per block)`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the DSP time per window | Needs a running capture. See [statistics and spectra](#44-statistics-and-spectra-at-10-khz) |
 | `mode` | Shows the data port protocol: `raw` or `gsvmulti` | Default after every reset is `raw` |
 | `spectrum` | Spectrum interval, configuration number and the strongest frequency per axis of the last spectrum | Ignores the two lowest bins |
 | `spectrum <s>` | Averages spectra over `s` seconds, 0 to 3600. `0` turns spectra off | Takes effect at the next 1 s window. Back to 1 s after every reset |
+| `spi` | SPI clock and burst mode for the next capture, and for the last capture the actual clock, mode and register check result | `register check 0 mismatches` is healthy |
+| `spi clock <MHz>` | SPI clock for the next capture, 1 to 10 MHz. Default 5 | Only while no capture runs. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04) |
+| `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs. Settings are lost at reset |
 | `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
 | `baseline` | Median, MAD, trigger and end threshold and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned |
 | `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |

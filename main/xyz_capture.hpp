@@ -41,6 +41,21 @@ struct Snapshot {
     uint32_t tag_errors;
     uint32_t dropped_blocks;
     uint32_t ring_high_water_blocks;
+    // Core 1 use over the last second of a recording, in percent. Busy is the time the capture
+    // task did not wait for the sensor. SPI is the CPU time spent in SPI driver calls.
+    bool has_load;
+    float core1_busy_percent;
+    float spi_percent;
+    float spi_us_per_block;
+    // SPI setup of the last session: actual clock, burst mode and the register check result.
+    int spi_clock_khz;
+    bool spi_dma;
+    uint32_t clock_check_mismatches;
+};
+
+struct SpiSettings {
+    int clock_hz;
+    bool dma;
 };
 
 void run(void *);
@@ -49,6 +64,9 @@ uint32_t queued_blocks();
 State state();
 int8_t frequency_trim();
 bool start();
+// Sets the SPI clock and burst mode for the next session. Only while idle.
+bool set_spi(int clock_hz, bool dma);
+SpiSettings spi_settings();
 void stop();
 const Block *front();
 // Uptime in us when the block returned by front() was read from the sensor.
