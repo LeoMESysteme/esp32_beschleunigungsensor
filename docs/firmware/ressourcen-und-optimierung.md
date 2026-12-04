@@ -62,7 +62,15 @@ The newest sample of a block leaves the ESP after about 3 ms, the oldest after a
 
 **Blocking budget.** After the watermark the sensor FIFO still holds 448 samples, which is 16.8 ms. If the capture task stalls longer, the FIFO overruns and the recording stops with an error. The worst block in stage 2 uses about 3.5 ms: SPI, DSP and one FFT axis of the Welch spectrum. Stage 2 deliberately spreads the FFT work over several blocks to stay inside this budget. Every new feature on core 1 has to respect it as well.
 
-**Throughput.** In a 5.5 s check the PC received 164.1 KiB/s. That is exactly 403 bytes per block at 416.7 blocks per second, so the USB path keeps up. In stage 2 the ring peak rose from 1 to 19 of 128 blocks, because the larger SPECTRUM frames delay raw blocks by about 40 ms.
+**Throughput.** In a 5.5 s check the PC received 164.1 KiB/s. That is exactly 403 bytes per block at 416.7 blocks per second, so the USB path keeps up on average. Short delays land in the RAM ring between the capture task and the USB data task. In short stage 2 runs the ring peak rose from 1 to 19 of 128 blocks, because the larger SPECTRUM frames delay raw blocks by about 40 ms.
+
+| Run | Ring peak | Buffered time | Result |
+| --- | --- | --- | --- |
+| Stage 1, short runs | 1 of 128 blocks | 2.4 ms | no errors |
+| Stage 2, 15 to 30 s | 19 of 128 blocks | about 46 ms | no errors |
+| Stage 2, 1 h on 2026-12-02 | **44 of 128 blocks** | **about 106 ms** | 96.0 million samples, 3601 windows and 3601 spectra, no CRC error, gap or device error |
+
+**Keep the ring at 128 blocks.** The capture ring takes 48 KiB of internal RAM. Making it smaller would be the easiest way to free memory: 32 blocks instead of 128 would save 36 KiB. The 1 h run shows why this is risky. The ring once needed 44 blocks, and a 32-block ring would have dropped raw blocks at that moment. Short runs do not show the worst case, so every change to the USB path needs a 1 h run. The ring keeps its 128 blocks, about 307 ms, and moves to PSRAM in stage 3 instead ([section 4](#4-internal-ram)).
 
 ## 4. Internal RAM
 
@@ -73,7 +81,7 @@ The newest sample of a block leaves the ESP after about 3 ms, the oldest after a
 | Buffer | Size | Can move to PSRAM |
 | --- | --- | --- |
 | Spectrum ring | 51.0 KiB | yes |
-| Capture ring | 48.0 KiB | yes |
+| Capture ring | 48.0 KiB | yes, at full size ([section 3](#3-latency)) |
 | TinyUSB CDC buffers (both ports) | 32.5 KiB | no, but they can shrink |
 | FFT work buffer | 32.0 KiB | no, the FFT needs fast internal RAM |
 | Spectrum slot | 24.0 KiB | yes |
@@ -108,7 +116,7 @@ Sizes come from `build/esp32s3_iis3dwb.map` of stage 2 (commit `d9787b9`), read 
 | **ESP-DSP** `dsps_dotprod_f32` in the resampler | part of the 11 %, not measured | small | `stats`, `window_stats.py check` |
 | **Buffers to PSRAM** (stage 3) | about 147 KiB internal RAM | medium | `status` memory line |
 | Half-size real FFT | about 40 KiB | medium | `window_stats.py check` |
-| TinyUSB buffers 4096 → 2048 bytes | about 16 KiB | small | throughput 164 KiB/s and ring peak |
+| TinyUSB buffers 4096 → 2048 bytes | about 16 KiB | small | throughput 164 KiB/s, ring peak over 1 h (today 44 of 128) |
 | Hann window as a constant table in flash | 8 to 16 KiB | small | `status` memory line |
 | USB data task woken by notification | up to 1 ms less latency | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in RAM | medium, frame format | agree with the gateway first |
@@ -140,7 +148,7 @@ A variant of the [live view](../live-view.md) could run directly on the ESP in s
 ## 6. Measure again
 
 1. Open the data port, for example with `python scripts/capture_xyz.py record COM12 check.xyz --seconds 30` or the [live view](../live-view.md). Opening it starts a recording. As in the [quickstart](../quickstart.md), `COM12` is the data port and `COM10` the shell port. Replace them with yours.
-2. In the shell, run `stats` for the DSP time per window and the load of core 1. Run `status` for the ring peak, errors and free memory.
+2. In the shell, run `stats` for the DSP time per window and the load of core 1. Run `status` for the ring peak, errors and free memory. For the ring peak, record for 1 h, because short runs miss the worst case.
 3. For the static RAM, build and run `python -m esp_idf_size build/esp32s3_iis3dwb.map` in an ESP-IDF shell.
 4. Enter the new values at the top of `scripts/generate_performance_charts.py` and in the [concept](sensorknoten-konzept.md#9-resource-estimate).
 

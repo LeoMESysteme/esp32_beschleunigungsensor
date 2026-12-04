@@ -178,7 +178,7 @@ A sensor lying flat should read about +1000 mg on the vertical axis and near 0 o
 
 **Sample spacing.** RAW frames carry the read time of their block, not of each sample. Use the sample index and the measured rate (about 26,667 Hz) to compute the time of a sample. The `capture_xyz.py verify` report prints the measured rate.
 
-**Reading the format in code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete reference parser in Python, [`main/frames.hpp`](../main/frames.hpp) the encoder and [`main/usb_data.cpp`](../main/usb_data.cpp) the source of truth for the frame order.
+**Reading the format in code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete reference parser in Python, [`main/frames.hpp`](../main/frames.hpp) the envelope, [`main/frame_builder.cpp`](../main/frame_builder.cpp) the payload of every frame type and [`main/data_stream.cpp`](../main/data_stream.cpp) the source of truth for the frame order.
 
 ### 4.2 Control commands on the data port
 

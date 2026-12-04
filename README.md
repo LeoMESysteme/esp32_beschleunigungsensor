@@ -33,6 +33,7 @@ flowchart LR
 | Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
 | Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
 | Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
+| Understand how data flows from the sensor to the PC: ring buffer, resampling, Welch spectrum, PSRAM | [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) |
 | Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
 | Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
 
@@ -81,7 +82,7 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes to the firmware and documentation |
 | [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Complete wiring diagram, pad diagrams and electrical checks |
 | [`docs/`](docs/setup.md) | Setup, quickstart, USB interfaces, configuration, live view and troubleshooting |
-| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, FIFO and accuracy notes, [GSVmulti](docs/firmware/gsvmulti.md). [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) |
+| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, FIFO and accuracy notes, [data path and processing](docs/firmware/datenpfad-und-verarbeitung.md), [GSVmulti](docs/firmware/gsvmulti.md). [Smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) |
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
 | `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 
