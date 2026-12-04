@@ -68,9 +68,13 @@ bool start();
 bool set_spi(int clock_hz, bool dma);
 SpiSettings spi_settings();
 void stop();
+// For the data task. Returns a pointer to the oldest ready block, or nullptr if none is ready.
+// The pointer refers to a slot in the ring buffer. Use it before calling pop().
 const Block *front();
-// Uptime in us when the block returned by front() was read from the sensor.
+// Time since boot in microseconds when the block was read from the sensor.
+// Call after front() returns a block and before pop().
 uint64_t front_us();
+// Marks the block as read so the capture task can reuse its slot.
 void pop();
 const Result &result();
 void release_session();

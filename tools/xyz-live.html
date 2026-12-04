@@ -206,7 +206,9 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .cell dd.ok { color: var(--good); }
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { font-weight: 500; white-space: normal; }
-.cells .cell:nth-last-child(-n+5) { border-bottom: 0; }
+#btnImpact { height: 24px; padding: 0 9px; margin-top: 5px; font-size: 12px; }
+#btnImpact[hidden] { display: none; }
+.cells .cell:nth-last-child(-n+6) { border-bottom: 0; }
 .foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: 12px; color: var(--ink-3); }
 
 @media (max-width: 1040px), (max-height: 660px) {
@@ -307,7 +309,11 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
           <div class="cell"><dt>Index gaps</dt><dd id="kGaps">—</dd></div>
           <div class="cell"><dt>Recording</dt><dd id="kRec">Off</dd></div>
           <div class="cell wide"><dt>On-device processing</dt><dd id="kDsp">Statistics every 1 s and spectra at 10 kHz, sent by the ESP32</dd></div>
-          <div class="cell wide"><dt>Events</dt><dd id="kEvents">Outliers against the learned baseline, detected by the ESP32</dd></div>
+          <div class="cell wide">
+            <dt>Events</dt>
+            <dd id="kEvents">Stage 3 trigger events and their 10 kHz raw samples</dd>
+            <dd><button class="btn quiet" id="btnImpact" type="button" hidden disabled>Simulate impact</button></dd>
+          </div>
           <div class="cell wide"><dt>Device report</dt><dd id="kReport">Sent by the ESP32 when a session stops</dd></div>
         </dl>
         <div class="foot"><span id="perf">Render — · Parse —</span><span id="scaleNote">Range and sensitivity follow the device header</span></div>
@@ -398,8 +404,10 @@ const S = {
 };
 
 function deviceState(interval) {
-  return { interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null,
-    events: 0, active: null, last: null, eventRaw: 0 };
+  return {
+    interval, windowS: 1, windows: 0, dropped: 0, load: null, spectra: 0, peaks: null, partial: null,
+    events: 0, active: null, last: null, eventRaw: 0,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -409,8 +417,12 @@ function deviceState(interval) {
 /* sequence (u32), sample index (u64) and uptime in us (u64).          */
 /* ------------------------------------------------------------------ */
 const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
-const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5, T_EVENT = 0xe6;
-const MAX_EVENT_RAW = 682;  // samples per RAW frame of stream 1 (10 kHz event data)
+const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
+const T_EVENT = 0xe6;
+const EVENT_HZ = 10000;
+const EVENT_START = 1, EVENT_END = 2;
+const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
+const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
@@ -443,7 +455,10 @@ class Parser {
   }
   reset() { this.len = 0; this.text = ""; }
   static sizeOk(type, size) {
-    if (type === T_RAW) return size >= COMMON + 10 && size <= COMMON + 4 + 6 * MAX_EVENT_RAW && (size - COMMON - 4) % 6 === 0;
+    if (type === T_RAW) {
+      const sampleBytes = size - COMMON - 4;
+      return sampleBytes >= 6 && sampleBytes <= 6 * MAX_EVENT_RAW && sampleBytes % 6 === 0;
+    }
     if (type === T_EVENT) return size === COMMON + 40;
     if (type === T_INFO) return size === COMMON + 28;
     if (type === T_STATS) return size === COMMON + 12 + 72;
@@ -509,7 +524,11 @@ function onFrame(type, b, o, size, fo, flen) {
   if (type === T_RAW) {
     if (!live) return;
     const stream = b[p], count = be16(b, p + 2);
-    if (stream === 1) { S.dev.eventRaw += count; return; }  // 10 kHz event data, not shown in the plots
+    if (b[p + 1] !== 3 || end - p !== 4 + 6 * count) return;
+    if (stream === 1) {
+      S.dev.eventRaw += count;
+      return;
+    }
     if (stream !== 0 || count !== SAMPLES_PER_BLOCK) return;
     if (index !== S.expected) {
       S.gaps++;
@@ -554,8 +573,7 @@ function onFrame(type, b, o, size, fo, flen) {
     if (!live) return;
     onSpectrumChunk(b, p, index);
   } else if (type === T_EVENT) {
-    if (!live) return;
-    onEvent(b, p, index);
+    if (live) onEvent(b, p, index);
   } else if (type === T_STATUS) {
     if (!final) return;
     const r = {
@@ -576,29 +594,28 @@ function onFrame(type, b, o, size, fo, flen) {
   }
 }
 
-// EVENT: kind (1 start, 2 end), flags, axis, feature, id, value, median, MAD, threshold, raw range.
 function onEvent(b, p, index) {
-  const dv = new DataView(b.buffer, b.byteOffset + p, 40);
-  const e = {
-    kind: b[p], flags: b[p + 1], axis: b[p + 2], feature: b[p + 3], id: dv.getUint32(4),
-    value: dv.getFloat32(8), median: dv.getFloat32(12), threshold: dv.getFloat32(20), index,
-  };
-  if (e.axis > 2 || e.feature > 2) return;
+  const view = new DataView(b.buffer, b.byteOffset + p, 40);
+  const kind = b[p], axis = b[p + 2], feature = b[p + 3], id = view.getUint32(4);
+  if (axis >= AXIS_NAMES.length || feature >= FEATURE_NAMES.length) return;
   const d = S.dev;
-  if (e.kind === 1) {
+  if (kind === EVENT_START) {
     d.events++;
-    d.active = e;
-  } else if (e.kind === 2) {
-    const start = d.active && d.active.id === e.id ? d.active : null;
-    d.last = { ...e, seconds: start ? (index - start.index) / 1e4 : null };
-    d.active = null;
+    d.active = {
+      id, index, axis, feature, flags: b[p + 1], value: view.getFloat32(8), median: view.getFloat32(12),
+      threshold: view.getFloat32(20), preSeconds: (index - be64(b, p + 24)) / EVENT_HZ,
+    };
+  } else if (kind === EVENT_END) {
+    const start = d.active?.id === id ? d.active : null;
+    d.last = { id, start, flags: b[p + 1], seconds: start ? (index - start.index) / EVENT_HZ : null };
+    if (start) d.active = null;
   }
 }
 
 function describeEvent(e) {
   const unit = e.feature === 2 ? "" : " m/s²";
-  const how = e.flags & 1 ? ", 100 ms peak" : "";
-  return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${e.value.toFixed(3)}${unit} (median ${e.median.toFixed(3)}, limit ${e.threshold.toFixed(3)}${how})`;
+  const fast = e.flags & EVENT_FAST ? " · 100 ms trigger" : "";
+  return `#${e.id} ${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]} ${e.value.toFixed(3)}${unit} (baseline ${e.median.toFixed(3)}${unit}, trigger at ${e.threshold.toFixed(3)}${unit})${fast}`;
 }
 
 // Joins the per-axis chunks of one device spectrum and keeps the strongest bin per axis.
@@ -646,9 +663,9 @@ class Recorder {
     this.writable = null;
     this.name = "";
   }
-  async open() {
+  async open(simulated) {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
-    this.name = `xyz-${stamp}.xyz`;
+    this.name = `${simulated ? "xyz-demo" : "xyz"}-${stamp}.xyz`;
     if (window.showSaveFilePicker) {
       const handle = await window.showSaveFilePicker({
         suggestedName: this.name,
@@ -754,6 +771,9 @@ class SimSource {
     this.res = [[0, 0], [0, 0], [0, 0]];
     this.n = 0;
     this.seq = 0;
+    this.event = null;
+    this.eventId = 0;
+    this.lastRawEnd = 0;
   }
   frame(type, index, stamp, body) { return frameBytes(type, this.seq++, index, stamp, body); }
   stamp(block) { return 2400 + Math.round(block * SAMPLES_PER_BLOCK / this.rate * 1e6); }
@@ -762,6 +782,7 @@ class SimSource {
     const cmd = text.trim();
     if (cmd === "START" && !this.timer) {
       this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
+      this.event = null; this.eventId = 0; this.lastRawEnd = 0;
       this.t0 = performance.now();
       // INFO: version, sensor id, range, trim, rates, window, FFT, spectrum interval, scale.
       // The simulator sends no STATS or SPECTRUM frames.
@@ -777,6 +798,63 @@ class SimSource {
     }
   }
   async close() { clearInterval(this.timer); this.timer = 0; }
+  triggerImpact() {
+    if (this.event || this.stopping) return;
+    const chunk = EVENT_HZ / 10;
+    const index = Math.ceil(this.n / this.rate * 10) * chunk;
+    const rawFirst = Math.max(this.lastRawEnd, index - 2 * EVENT_HZ);
+    this.event = { id: ++this.eventId, index, rawFirst, nextRaw: rawFirst, started: false };
+  }
+  eventFrame(kind, index, event, endedWithSession = false) {
+    const body = new Uint8Array(40), view = new DataView(body.buffer);
+    body.set([kind, EVENT_FAST | (endedWithSession ? EVENT_SESSION_END : 0), 0, 1]);
+    view.setUint32(4, event.id);
+    // Illustrative 100 ms peak, median, MAD and threshold of a learned baseline in m/s².
+    view.setFloat32(8, 1.75);
+    view.setFloat32(12, 0.35);
+    view.setFloat32(16, 0.08);
+    view.setFloat32(20, kind === EVENT_START ? 1.06 : 0.71);
+    view.setBigUint64(24, BigInt(event.rawFirst));
+    if (kind === EVENT_END) view.setBigUint64(32, BigInt(index));
+    const stamp = Math.round(this.n / this.rate * 1e6);
+    ingest(this.frame(T_EVENT, index, stamp, body));
+  }
+  eventRawFrame(event, count) {
+    const body = new Uint8Array(4 + 6 * count), view = new DataView(body.buffer);
+    body.set([1, 3]);
+    view.setUint16(2, count);
+    for (let n = 0; n < count; n++) {
+      const index = event.nextRaw + n;
+      const rotor = 2 * Math.PI * 49.6 * index / EVENT_HZ;
+      const impact = impactSignal((index - event.index) / EVENT_HZ);
+      view.setInt16(4 + 6 * n, Math.round((0.040 * Math.sin(rotor) + impact) / LSB_G[2]));
+      view.setInt16(6 + 6 * n, Math.round(0.025 * Math.cos(rotor) / LSB_G[2]));
+      view.setInt16(8 + 6 * n, Math.round(1 / LSB_G[2]));
+    }
+    const stamp = Math.round(event.nextRaw / EVENT_HZ * 1e6);
+    ingest(this.frame(T_RAW, event.nextRaw, stamp, body));
+    event.nextRaw += count;
+  }
+  tickImpact() {
+    const event = this.event;
+    if (!event) return;
+    const available = Math.floor(this.n / this.rate * EVENT_HZ);
+    // The fast path reports the trigger after its complete 100 ms window.
+    if (available < event.index + EVENT_HZ / 10) return;
+    if (!event.started) {
+      this.eventFrame(EVENT_START, event.index, event);
+      event.started = true;
+    }
+    const end = event.index + 2 * EVENT_HZ;
+    const target = Math.min(end, available);
+    const limit = this.stopping ? target : Math.min(target, event.nextRaw + 2000);
+    while (event.nextRaw < limit) this.eventRawFrame(event, Math.min(500, limit - event.nextRaw));
+    if (event.nextRaw === target && (available >= end || this.stopping)) {
+      this.eventFrame(EVENT_END, target, event, target < end);
+      this.lastRawEnd = target;
+      this.event = null;
+    }
+  }
   gauss() {
     if (this.spare !== null) { const s = this.spare; this.spare = null; return s; }
     let u = 0, v = 0, r = 0;
@@ -791,12 +869,14 @@ class SimSource {
     let count = Math.min(target - this.blocks, 64);
     if (this.stopping) count = Math.max(0, count);
     const RAW_FRAME = 7 + COMMON + 388;
-    const out = new Uint8Array(count * RAW_FRAME + (this.stopping ? 128 : 0));
+    const out = new Uint8Array(count * RAW_FRAME);
     let off = 0;
     for (let k = 0; k < count; k++) {
       out.set(this.frame(T_RAW, this.blocks * SAMPLES_PER_BLOCK, this.stamp(this.blocks), this.block()), off);
       off += RAW_FRAME; this.blocks++;
     }
+    if (off) ingest(out);
+    this.tickImpact();
     if (this.stopping) {
       clearInterval(this.timer); this.timer = 0;
       const samples = this.blocks * SAMPLES_PER_BLOCK;
@@ -806,10 +886,8 @@ class SimSource {
       dv.setUint8(0, 1);
       dv.setUint32(5, this.stamp(0)); dv.setUint32(13, this.stamp(Math.max(0, this.blocks - 1)));
       dv.setUint32(33, 4); dv.setUint32(37, this.blocks);
-      const f = this.frame(T_STATUS, samples, this.stamp(this.blocks), p);
-      out.set(f, off); off += f.length;
+      ingest(this.frame(T_STATUS, samples, this.stamp(this.blocks), p));
     }
-    if (off) ingest(out.subarray(0, off));
   }
   block() {
     // Synthetic machine: slow rocking, 49.6 Hz rotor with harmonics, a modulated
@@ -825,7 +903,7 @@ class SimSource {
       const r1 = 2 * Math.PI * f1 * t;
       const mod = 1 + 0.6 * Math.sin(r1);
       const bear = Math.sin(2 * Math.PI * 3187 * t);
-      const tp = t % 2.7, imp = tp < 0.06 ? 0.22 * Math.exp(-tp / 0.011) * Math.sin(2 * Math.PI * 1930 * tp) : 0;
+      const imp = impactSignal(t % 2.7) + (this.event ? impactSignal(t - this.event.index / EVENT_HZ) : 0);
       const a = [
         -Math.sin(pitch) + 0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4) + 0.003 * mod * bear + 0.8 * imp,
         Math.sin(roll) * Math.cos(pitch) + 0.025 * Math.cos(r1) + 0.006 * mod * bear + 0.5 * imp,
@@ -842,6 +920,12 @@ class SimSource {
     }
     return p;
   }
+}
+
+function impactSignal(seconds) {
+  return seconds >= 0 && seconds < 0.06
+    ? 0.22 * Math.exp(-seconds / 0.011) * Math.sin(2 * Math.PI * 1930 * seconds)
+    : 0;
 }
 
 function frameBytes(type, seq, index, stamp, body, config = 1) {
@@ -865,6 +949,7 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   status: $("status"), statusText: $("statusText"), simBadge: $("simBadge"),
   connect: $("btnConnect"), sim: $("btnSim"), start: $("btnStart"), rec: $("btnRec"), freeze: $("btnFreeze"),
+  impact: $("btnImpact"), events: $("kEvents"),
 };
 let startTimer = 0;
 
@@ -880,7 +965,7 @@ function setSession(s) {
     startTimer = setTimeout(() => {
       if (S.session !== "starting") return;
       if (S.wrongPort) setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
-      else setStatus("warn", "No data after START. Check the port choice and the INT1 wire, then try again.");
+      else setStatus("warn", "No data after START. Check the data port, raw mode and the INT1 wire.");
       setSession("idle");
     }, 2500);
   }
@@ -908,10 +993,16 @@ function refreshControls() {
   ui.rec.classList.toggle("armed-live", !!recorder && recorder.state === "live");
   ui.freeze.disabled = !connected && !S.W;
   ui.simBadge.classList.toggle("on", connected && S.source.kind === "sim");
+  ui.impact.hidden = S.source?.kind !== "sim";
+  refreshImpactControl();
   if (connected && S.session === "idle" && !S.error && !S.report && ui.status.dataset.kind !== "bad" && ui.status.dataset.kind !== "warn") {
     setStatus("ok", S.source.kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
   }
   if (S.error) setStatus("bad", `ESP32 reported: ${S.error}`);
+}
+
+function refreshImpactControl() {
+  ui.impact.disabled = S.source?.kind !== "sim" || S.session !== "streaming" || !!S.source.event;
 }
 
 let recArmed = false;
@@ -941,6 +1032,12 @@ ui.sim.addEventListener("click", async () => {
   refreshControls();
 });
 
+ui.impact.addEventListener("click", () => {
+  if (ui.impact.disabled) return;
+  S.source.triggerImpact();
+  refreshImpactControl();
+});
+
 ui.start.addEventListener("click", async () => {
   if (!S.source) return;
   if (S.session === "streaming") {
@@ -952,7 +1049,7 @@ ui.start.addEventListener("click", async () => {
   S.error = null; S.report = null; S.wrongPort = false;
   if (recArmed) {
     recorder = new Recorder();
-    try { await recorder.open(); }
+    try { await recorder.open(S.source.kind === "sim"); }
     catch (e) {
       recorder = null; recArmed = false; refreshControls();
       if (e && e.name === "AbortError") { setStatus("ok", "Recording cancelled. Session not started."); return; }
@@ -2074,24 +2171,10 @@ function updateStats(now) {
       $("kDsp").textContent = parts.join(" · ");
       $("kDsp").className = d.dropped ? "bad" : "";
     } else if (S.source && S.source.kind === "sim") {
-      $("kDsp").textContent = "Not simulated";
-    }
-    if (d.events || d.eventRaw) {
-      const parts = [`${fmtInt(d.events)} event${d.events === 1 ? "" : "s"}`];
-      if (d.active) parts.push(`active ${describeEvent(d.active)}`);
-      if (d.last) {
-        const flags = d.last.flags & 2 ? ", max length" : d.last.flags & 4 ? ", session end" : "";
-        parts.push(`last #${d.last.id}${d.last.seconds !== null ? ` ${d.last.seconds.toFixed(1)} s` : ""}${flags}, largest ${d.last.value.toFixed(3)}`);
-      }
-      parts.push(`${fmtInt(d.eventRaw)} raw samples at 10 kHz`);
-      $("kEvents").textContent = parts.join(" · ");
-      $("kEvents").className = d.active ? "warn" : "";
-    } else if (d.windows) {
-      $("kEvents").textContent = "None in this session";
-    } else if (S.source && S.source.kind === "sim") {
-      $("kEvents").textContent = "Not simulated";
+      $("kDsp").textContent = "Connect an ESP32 to see its statistics and Welch spectra";
     }
   }
+  updateEvents();
   const recEl = $("kRec");
   if (recorder) {
     const mb = (recorder.bytes / 1048576).toFixed(1);
@@ -2123,6 +2206,35 @@ function updateStats(now) {
   else $("perf").textContent = `Render ${S.renderMs.toFixed(1)} ms · Parse ${((perfParse / 1000) * 100).toFixed(1)} % of one core`;
   refreshControlsLight();
 }
+function updateEvents() {
+  const { events, active, last, eventRaw } = S.dev;
+  const simulated = S.source?.kind === "sim";
+  if (events || last || eventRaw) {
+    const parts = [`${fmtInt(events)} event${events === 1 ? "" : "s"}`];
+    if (active) {
+      const state = S.session === "streaming" || S.session === "stopping" ? "Active" : "End frame missing for";
+      parts.push(`${state} ${describeEvent(active)} · ${active.preSeconds.toFixed(1)} s pre-trigger`);
+    } else if (last) {
+      const detail = last.start ? describeEvent(last.start) : `#${last.id}`;
+      const timing = last.start ? ` · ${last.seconds.toFixed(1)} s event + ${last.start.preSeconds.toFixed(1)} s pre-trigger` : "";
+      const reason = last.flags & EVENT_MAX_LENGTH ? " · max length" : last.flags & EVENT_SESSION_END ? " · session end" : "";
+      parts.push(`Last ${detail}${timing}${reason}`);
+    }
+    parts.push(`${fmtInt(eventRaw)} raw samples at 10 kHz`);
+    ui.events.textContent = parts.join(" · ");
+  } else if (simulated) {
+    ui.events.textContent = S.session === "streaming"
+      ? "Baseline ready in the demo. Simulate an impact to see a trigger."
+      : "Start the simulation to try an impact.";
+  } else {
+    ui.events.textContent = S.session === "streaming" || S.W
+      ? "No events received in this session."
+      : "Stage 3 trigger events and their 10 kHz raw samples";
+  }
+  ui.events.classList.toggle("warn", !!active);
+  refreshImpactControl();
+}
+
 function setCount(id, n, extra = "") { const el = $(id); el.textContent = fmtInt(n) + extra; el.className = n ? "bad" : ""; }
 let perfParse = 0, perfParseAt = 0;
 function refreshControlsLight() {

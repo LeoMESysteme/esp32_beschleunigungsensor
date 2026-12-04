@@ -72,7 +72,7 @@ void watermark_isr(void *)
     }
 }
 
-bool unpack(const iis3dwb::Burst &source, Block &block, int &next_slot)
+bool validate_and_unpack_fifo_block(const iis3dwb::Burst &source, Block &block, int &next_slot)
 {
     for (size_t sample = 0; sample < samples_per_block; ++sample) {
         const uint8_t *entry = source.data() + sample * iis3dwb::fifo_entry_bytes;
@@ -139,7 +139,7 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot)
     const uint32_t write = write_block.load(std::memory_order_relaxed);
     const uint32_t used = write - read_block.load(std::memory_order_acquire);
     Block &block = ring[write % ring_blocks];
-    if (!unpack(burst, block, next_slot)) {
+    if (!validate_and_unpack_fifo_block(burst, block, next_slot)) {
         ++run_result.tag_errors;
         return false;
     }
@@ -152,6 +152,8 @@ bool store(const iis3dwb::Burst &burst, int64_t read_us, int &next_slot)
     ring_us[write % ring_blocks] = read_us;
     processing::feed(block);
     publish(&block);
+    // Advancing the write index tells the data task it can read this slot. Do it last
+    // so the data task sees the complete block and its timestamp.
     write_block.store(write + 1, std::memory_order_release);
     return true;
 }
