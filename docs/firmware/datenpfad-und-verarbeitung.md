@@ -340,11 +340,11 @@ For the program, PSRAM looks like normal memory. The MMU maps it into the addres
 - **Speed.** Every access goes through the **data cache**. When the data is in the cache, the access is about as fast as internal RAM. On a cache miss, a whole cache line is fetched over the SPI bus, which is much slower. Sequential access, such as copying a block or walking through a ring, uses the cache well. Random access over a large area does not.
 - **DMA.** `MALLOC_CAP_DMA` never returns PSRAM ([ESP-IDF heap allocation](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/mem_alloc.html)). The SPI burst buffer and the TinyUSB buffers therefore stay internal.
 - **Flash writes.** While the firmware writes to flash, the caches for flash and PSRAM are switched off for a short time. Interrupt handlers that must keep running then may not touch PSRAM ([ESP-IDF fatal errors, cache error](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/fatal-errors.html)). The firmware writes no flash during a recording today, but stage 4 will, for example to save settings.
-- **Atomics.** With PSRAM enabled, ESP-IDF 6.0.2 builds for the ESP32-S3 with `-mdisable-hardware-atomics`. `std::atomic<uint32_t>` is then no longer lock-free at compile time, and the `static_assert` in `xyz_capture.cpp` fails. The lock-free queues need a check before PSRAM is enabled ([concept, section 9.2](sensorknoten-konzept.md#92-measured-in-stage-2-2026-12-02)).
+- **Atomics.** With PSRAM enabled, ESP-IDF 6.0.2 builds for the ESP32-S3 with `-mdisable-hardware-atomics`. `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics of the lock-free queues in `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` therefore checks only the size ([concept, section 9.2](sensorknoten-konzept.md#92-measured-in-stage-2-2026-12-02)).
 
 ### 9.2 Why the project needs it
 
-Internal RAM is almost full: after stage 2 only 98 KiB of heap remain, and the Wi-Fi driver alone may need more at peak. The four buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM:
+After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The table shows the stage 2 plan; stage 3 moved all candidates except the capture ring:
 
 | Buffer | Size | PSRAM? | Why |
 | --- | --- | --- | --- |
@@ -360,11 +360,11 @@ Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectr
 
 ### 9.3 How a buffer gets into PSRAM
 
-Stage 3 has to do three things:
+Stage 3 did this in three steps:
 
-1. **Enable PSRAM** in `sdkconfig.defaults`: `CONFIG_SPIRAM=y` and the PSRAM mode of the module, octal (`CONFIG_SPIRAM_MODE_OCT=y`) for the 8 MB version. Confirm the mode in the boot log after the first flash.
-2. **Place the buffers.** A static array goes into PSRAM with `EXT_RAM_BSS_ATTR` and the option `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`. The alternative is to allocate it at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`.
-3. **Measure again.** Check the core 1 load with `stats`, the free heap with `status`, and run a 1 h recording to make sure the ring peak and the latency do not change.
+1. **Enable PSRAM** in `sdkconfig.defaults`: `CONFIG_SPIRAM=y`, octal mode for the 8 MB version (`CONFIG_SPIRAM_MODE_OCT=y`) at 80 MHz, and `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`. PSRAM is not added to the normal heap, so `malloc` never returns it by surprise. Only buffers that are placed there on purpose live in PSRAM.
+2. **Place the buffers.** With `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, a static array goes into PSRAM with `EXT_RAM_BSS_ATTR`. `spectrum.cpp` places the spectrum ring, Hann window, power sums and spectrum slot there, `monitor.cpp` the baseline rings and the 1.5 MB event raw ring. The FFT work buffer, the capture ring and the DMA buffers stay internal. A buffer can also be allocated at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`.
+3. **Measure again.** Static internal RAM dropped from 300 to about 200 KiB and free heap rose from 98 to 199 KiB. The tap test and later the 1 h run with the DMA burst showed no errors and a ring peak of at most 24 of 128 blocks. The current figures, the forecast against the measurement and the next candidates, such as the capture ring, are on the [resources page](ressourcen-und-optimierung.md#4-memory).
 
 ## Related pages
 

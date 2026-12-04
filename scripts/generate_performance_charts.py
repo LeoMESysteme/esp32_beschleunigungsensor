@@ -49,7 +49,7 @@ CPU_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
 # Static DIRAM from build/esp32s3_iis3dwb.map, in bytes, read with esp_idf_size and nm.
 DIRAM_TOTAL = 341760
 DIRAM_STAGE2 = 307007  # stage 2, d9787b9
-DIRAM_NOW = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (feature/o2-dsp)
+DIRAM_NOW = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (11e416f)
 BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in DIRAM now)
     ("Capture ring", 0xC000, "s1", True, True),
     ("Spectrum ring", 0xCC00, "s2", True, False),

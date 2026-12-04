@@ -39,9 +39,11 @@ The orange frames mark the two places this page is mostly about: the capture tas
 | Stage 1 | about 44 % | about 31 % | 114.4 ms | estimate, DSP measured |
 | Stage 2 | about 49 % | about 31 % | 164 ms | estimate, DSP measured |
 | Stage 3, polling burst, `-Og` | 57.4 % | 34.3 % | – | measured (`status`) |
-| + DMA burst | 29.5 % (1 h: 29.1 to 29.4 %) | 5.4 % | 206.7 ms | measured |
+| + DMA burst | 29.5 % (1 h: 29.1 to 29.4 %) | 5.4 % | 206.7 ms¹ | measured |
 | + `-O2` | 27.8 % | 4.3 % | 205.0 ms | measured |
 | + ESP-DSP resampler (**today**) | **23.0 %** | 4.5 % | **156.7 ms** | measured |
+
+¹ From a second run on the same `-Og` DMA firmware, at 29.1 % busy and 5.2 % SPI. It is the baseline for the `-O2` comparison.
 
 Stage 3 added the baseline, the trigger and the event raw ring (the *monitor*), so processing grew from 164 to about 207 ms per window before the optimisations.
 
@@ -112,7 +114,7 @@ The newest sample of a block leaves the ESP after about 3 ms, the oldest after a
 | Resampler taps, aligned | – | 6.6 KiB | new for ESP-DSP |
 | **Used / free** | **300 / 34 KiB** | **204 / 130 KiB** | of 334 KiB DIRAM |
 
-Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, *now* on `feature/o2-dsp`. 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB. PSRAM also holds the baseline (about 60 KB) and the 1.5 MB event raw ring; 6479 KiB of the 8 MB stay free.
+Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, *now* at commit `11e416f` on `main`. 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB. PSRAM also holds the baseline (about 60 KB) and the 1.5 MB event raw ring; 6479 KiB of the 8 MB stay free.
 
 ### 4.2 Free heap and Wi-Fi
 
