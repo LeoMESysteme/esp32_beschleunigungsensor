@@ -8,6 +8,8 @@ CONFIG_TINYUSB_CDC_TX_BUFSIZE=4096
 CONFIG_TINYUSB_CDC_RX_BUFSIZE=4096
 CONFIG_TINYUSB_CDC_EP_BUFSIZE=4096
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# -O2 instead of the debug default -Og. Assertions stay enabled.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
 # XIAO ESP32S3: 8 MB octal PSRAM. malloc() stays internal; large buffers go to PSRAM
 # explicitly with EXT_RAM_BSS_ATTR or heap_caps_malloc(MALLOC_CAP_SPIRAM).
 CONFIG_SPIRAM=y

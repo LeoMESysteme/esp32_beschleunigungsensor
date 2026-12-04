@@ -34,11 +34,16 @@ struct AxisStats {
     float kurtosis;  // NaN for a window without variance
 };
 
+// Parts of the processing time, measured with the CPU cycle counter.
+enum class Part : size_t { resampler, statistics, spectrum, monitor };
+inline constexpr size_t parts = 4;
+
 struct WindowStats {
-    uint64_t first_index;  // index of the first 10 kHz sample in the window
-    uint64_t done_us;      // uptime when the window was complete
-    uint32_t busy_us;      // processing time spent on this window
-    uint32_t dropped;      // windows lost because the queue was full, since reset()
+    uint64_t first_index;                 // index of the first 10 kHz sample in the window
+    uint64_t done_us;                     // uptime when the window was complete
+    uint32_t busy_us;                     // processing time spent on this window
+    uint32_t dropped;                     // windows lost because the queue was full, since reset()
+    std::array<uint32_t, parts> part_us;  // busy_us split by Part, without per-block overhead
     std::array<AxisStats, 3> axis;
 };
 
@@ -76,6 +81,10 @@ void feed(const capture::Block &block);
 void finish_session();
 
 // Any task.
+// Resampler dot product with ESP-DSP (default) or the plain loop. Takes effect at the next
+// session start.
+void set_resampler_dsp(bool dsp);
+bool resampler_dsp();
 bool latest(WindowStats &out);
 bool latest(SpectrumSummary &out);
 Config active_config();

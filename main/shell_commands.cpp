@@ -148,6 +148,7 @@ std::string_view Session::execute(std::string_view line)
                  "  baseline reset   Forget the baseline and learn again\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
                  "                   learn|pre|post|max <s>\r\n"  //
+                 "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
                  "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
@@ -204,6 +205,10 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input.starts_with("spectrum ")) {
         return set_spectrum(trim(input.substr(9)));
+    }
+    if (input == "resampler plain" || input == "resampler dsp") {
+        processing::set_resampler_dsp(input == "resampler dsp");
+        return result("ok resampler, takes effect at the next capture");
     }
     if (input == "spi") {
         return spi_status();
@@ -333,10 +338,14 @@ std::string_view Session::window_stats()
     int length = std::snprintf(
         text_.data(), text_.size(),
         DIM "  Window " RESET "  from %.0f s at %" PRIu32 " Hz, %" PRIu32 " samples, %" PRIu32
-            " dropped\r\n" DIM "  DSP    " RESET "  %.1f ms per window, %.1f %% of core 1\r\n" BOLD
-            "  Axis        mean m/s2    rms m/s2   peak m/s2   kurtosis" RESET "\r\n",
+            " dropped\r\n" DIM "  DSP    " RESET "  %.1f ms per window, %.1f %% of core 1\r\n" DIM
+            "  Split  " RESET
+            "  resampler %.1f (%s), statistics %.1f, spectrum %.1f, monitor %.1f ms"
+            "\r\n" BOLD "  Axis        mean m/s2    rms m/s2   peak m/s2   kurtosis" RESET "\r\n",
         seconds, processing::output_rate_hz, processing::window_samples, window.dropped,
-        window.busy_us / 1e3, load);
+        window.busy_us / 1e3, load, window.part_us[0] / 1e3,
+        processing::resampler_dsp() ? "dsp" : "plain", window.part_us[1] / 1e3,
+        window.part_us[2] / 1e3, window.part_us[3] / 1e3);
     for (size_t axis = 0; axis < window.axis.size(); ++axis) {
         if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
             break;
