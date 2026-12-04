@@ -27,8 +27,8 @@ flowchart LR
     PROC --> QS[("statistics queue<br/>8 windows")]
     PROC --> SLOT[("spectrum slot<br/>1 spectrum")]
     subgraph CORE0["Core 0"]
-        USB["usb_data task<br/>priority 4"]
-        SH["usb_shell task<br/>priority 3"]
+        USB["data_stream task<br/>priority 4"]
+        SH["shell task<br/>priority 3"]
     end
     RING --> USB
     QS --> USB
@@ -42,10 +42,25 @@ Three tasks share the work ([main.cpp](../../main/main.cpp)):
 | Task | Core | Priority | Job |
 | --- | --- | --- | --- |
 | `capture` | 1 | 8 | Reads the sensor, fills the ring, runs all signal processing |
-| `usb_data` | 0 | 4 | Builds frames and sends them on the data port |
-| `usb_shell` | 0 | 3 | Answers shell commands such as `status`, `stats` and `spectrum` |
+| `data_stream` | 0 | 4 | Builds frames and sends them on the data port |
+| `shell` | 0 | 3 | Answers shell commands such as `status`, `stats` and `spectrum` |
 
 The capture task has core 1 to itself. That keeps the timing of the sensor reads independent of USB and, later, Wi-Fi on core 0.
+
+**Modules on core 0.** The data stream and the shell do not use TinyUSB. They read and write a `transport::Port`, and `main.cpp` binds them to the two USB CDC interfaces. A TCP connection can later serve as another port without changes to frames or commands.
+
+| Module | Job |
+| --- | --- |
+| [transport.hpp](../../main/transport.hpp) | The `Port` interface: connected, write, read, clear |
+| [usb_cdc.cpp](../../main/usb_cdc.cpp) | TinyUSB setup and the two CDC ports. The only module that uses TinyUSB. |
+| [frames.hpp](../../main/frames.hpp) | Frame envelope and CRC of format v1 |
+| [frame_builder.cpp](../../main/frame_builder.cpp) | Payload of every frame type, no I/O |
+| [data_stream.cpp](../../main/data_stream.cpp) | Session, frame order, raw and GSVmulti mode on one port |
+| [gsvmulti_stream.cpp](../../main/gsvmulti_stream.cpp) | 10 Hz text lines for GSVmulti |
+| [shell_commands.cpp](../../main/shell_commands.cpp) | Commands and replies of one shell connection, no I/O |
+| [shell.cpp](../../main/shell.cpp) | Line input, greeting and reply output on one port |
+
+The statistics queue, the spectrum slot and the capture ring each have exactly one reader. Two ports with the same data at the same time, for example USB and TCP, therefore need a fan-out or the send buffer planned in the [sensor node concept](sensorknoten-konzept.md#3-data-flow).
 
 ## 2. From the sensor to the ESP
 
@@ -75,7 +90,7 @@ sequenceDiagram
     participant I as watermark_isr (core 1)
     participant C as capture task (core 1)
     participant R as capture ring
-    participant U as usb_data task (core 0)
+    participant U as data_stream task (core 0)
     S->>S: 64 samples collected (2.4 ms)
     S-->>I: INT1 rising edge
     I->>C: xTaskNotifyFromISR(WAKE_WATERMARK)
@@ -137,15 +152,15 @@ Every buffer is a static array in internal RAM. Nothing is allocated at run time
 | Buffer | Size | Holds | Writer → reader |
 | --- | --- | --- | --- |
 | SPI burst buffer | 448 bytes | One FIFO burst, DMA target | SPI DMA → capture task |
-| Capture ring | 48 KiB | 128 raw blocks at 26.667 kHz | capture task → usb_data |
+| Capture ring | 48 KiB | 128 raw blocks at 26.667 kHz | capture task → data_stream |
 | Resampler history | 3 × 270 floats, 3.2 KiB | The last 135 input samples per axis | capture task |
-| Statistics queue | 8 windows | `WindowStats` per 1 s | capture task → usb_data |
+| Statistics queue | 8 windows | `WindowStats` per 1 s | capture task → data_stream |
 | Spectrum ring | 51 KiB | 4352 output samples per axis at 10 kHz | capture task |
 | FFT work buffer | 32 KiB | One complex 4096-point FFT | capture task |
 | Power sums | 24 KiB | Sum of \|X\|² per bin and axis | capture task |
-| Spectrum slot | 24 KiB | One finished spectrum, 3 × 2049 bins | capture task → usb_data |
+| Spectrum slot | 24 KiB | One finished spectrum, 3 × 2049 bins | capture task → data_stream |
 | Hann window | 16 KiB | 4096 window weights | constant after start |
-| Frame buffer | about 4 KiB | The frame being sent | usb_data |
+| Frame buffer | about 4 KiB | The frame being sent | data_stream |
 
 The statistics queue and the spectrum slot are lock-free in the same way as the capture ring. The spectrum slot holds a single spectrum. If the USB task has not sent the previous one when the next is ready, the new one is counted in `dropped` and only its summary is kept for the shell.
 

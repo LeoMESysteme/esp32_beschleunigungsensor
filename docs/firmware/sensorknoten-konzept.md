@@ -37,6 +37,8 @@ Status: **draft for discussion**, 2026-12-02. It describes how the XIAO ESP32S3 
 
 The ESP takes over the processing that CAN Edge does on the Pi for the MCC 172. It uses the transport model of the GSV-32.
 
+**Prepared for stage 4.** The data stream and the shell already run on the `transport::Port` interface ([transport.hpp](../../main/transport.hpp)), and only [usb_cdc.cpp](../../main/usb_cdc.cpp) uses TinyUSB. Stage 4 adds a TCP port. The processing queues have one reader each, so USB and TCP at the same time also need a fan-out or the send buffer below. [Modules on core 0](datenpfad-und-verarbeitung.md#1-overview)
+
 ## 3. Data flow
 
 ```text

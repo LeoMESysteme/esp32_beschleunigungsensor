@@ -1,0 +1,67 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+
+#include "frames.hpp"
+#include "processing.hpp"
+#include "xyz_capture.hpp"
+
+namespace frames {
+
+// Spectrum frames carry at most this many bins, so every payload stays below 4096 bytes like
+// the non-measurement frames of the GSV-32.
+inline constexpr size_t spectrum_chunk_bins = 1000;
+inline constexpr size_t max_frame_bytes =
+    envelope_bytes + header_bytes + 22 + 4 * spectrum_chunk_bins;
+static_assert(max_frame_bytes - envelope_bytes < 4096);
+
+// Builds one frame of format v1 at a time from capture and processing results. It numbers the
+// frames of a session and does no I/O: the caller sends data() and size() on any transport.
+class Builder {
+public:
+    Builder() = default;
+    // The writer points into its own buffer, so a copy would write into the original.
+    Builder(const Builder &) = delete;
+    Builder &operator=(const Builder &) = delete;
+
+    void begin_session(uint32_t config_number);
+
+    void info(const processing::Config &config);
+    void raw(const capture::Block &block, uint64_t index, uint64_t read_us);
+    void stats(const processing::WindowStats &window);
+    void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
+                  uint16_t bins);
+    void final_status(const capture::Result &result);
+    void error(std::string_view message);
+
+    const uint8_t *data() const
+    {
+        return buffer_.data();
+    }
+
+    size_t size() const
+    {
+        return size_;
+    }
+
+    Type type() const
+    {
+        return type_;
+    }
+
+private:
+    void begin(Type type, uint64_t sample_index, uint64_t timestamp_us);
+    void finish();
+
+    std::array<uint8_t, max_frame_bytes> buffer_{};
+    Writer writer_{buffer_.data(), buffer_.size()};
+    size_t size_ = 0;
+    uint32_t config_number_ = 0;
+    uint32_t sequence_ = 0;
+    Type type_ = Type::error;
+};
+
+}  // namespace frames

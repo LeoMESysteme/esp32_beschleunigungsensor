@@ -111,7 +111,9 @@ function Test-Formatting([string]$Root) {
         Stop-Check "clang-format 20 required (same major version as CI), found: $version"
     }
 
-    $files = @(git -C $Root ls-files '*.c' '*.cpp' '*.h' '*.hpp')
+    # Tracked and new files, without files deleted in the working tree.
+    $files = @(git -C $Root ls-files --cached --others --exclude-standard '*.c' '*.cpp' '*.h' '*.hpp' |
+        Sort-Object -Unique | Where-Object { Test-Path -LiteralPath (Join-Path $Root $_) })
     if ($files.Count -eq 0) { return }
     Push-Location $Root
     try {

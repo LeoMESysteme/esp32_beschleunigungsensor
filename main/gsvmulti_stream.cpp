@@ -3,14 +3,11 @@
 #include <atomic>
 
 #include "esp_timer.h"
-#include "tinyusb_cdc_acm.h"
-#include "tusb.h"
 #include "xyz_capture.hpp"
 
 namespace gsvmulti {
 namespace {
 
-constexpr auto PORT = TINYUSB_CDC_ACM_0;
 constexpr uint64_t TICK_US = 100'000;
 
 std::atomic<bool> streaming{false};
@@ -21,12 +18,11 @@ uint64_t last_sample_us;
 Line pending;
 size_t sent = pending.size();
 
-bool send_line()
+bool send_line(transport::Port &port)
 {
-    const size_t count = tinyusb_cdcacm_write_queue(
-        PORT, reinterpret_cast<const uint8_t *>(pending.data() + sent), pending.size() - sent);
+    const size_t count =
+        port.write(reinterpret_cast<const uint8_t *>(pending.data() + sent), pending.size() - sent);
     sent += count;
-    tinyusb_cdcacm_write_flush(PORT, 0);
     return count != 0;
 }
 
@@ -60,12 +56,12 @@ uint32_t missed_ticks()
     return missed.load(std::memory_order_relaxed);
 }
 
-const char *start()
+const char *start(transport::Port &port)
 {
     if (active()) {
         return "busy stream active";
     }
-    if (!tud_cdc_n_connected(PORT)) {
+    if (!port.connected()) {
         return "error data port closed";
     }
     if (!capture::start()) {
@@ -92,16 +88,15 @@ const char *stop()
     return "ok stream off";
 }
 
-bool service()
+bool service(transport::Port &port)
 {
     if (!active()) {
         return false;
     }
-    const bool connected = tud_cdc_n_connected(PORT);
-    if (!connected) {
+    if (!port.connected()) {
         stop();
         sent = pending.size();
-        tud_cdc_n_write_clear(PORT);
+        port.clear_output();
     }
     // The full-rate acquisition publishes the latest sample separately. Free raw blocks
     // promptly, since this mode exports only snapshots.
@@ -125,7 +120,7 @@ bool service()
         }
     }
 
-    return sent != pending.size() && send_line();
+    return sent != pending.size() && send_line(port);
 }
 
 }  // namespace gsvmulti
