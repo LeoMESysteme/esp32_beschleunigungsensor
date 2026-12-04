@@ -81,6 +81,18 @@ function Sync-Worktree([string]$Repo, [string]$Sha) {
             git -C $worktree checkout -q -- @stale | Out-Null
             if ($LASTEXITCODE -ne 0) { Stop-Check "Could not refresh line endings in $worktree." }
         }
+        # The kept sdkconfig wins over sdkconfig.defaults, so a value from another branch, such
+        # as CONFIG_SPIRAM, would survive the checkout. Start from the defaults again whenever
+        # they differ from the ones the sdkconfig was made from.
+        $defaults = Join-Path $worktree 'sdkconfig.defaults'
+        $stamp = Join-Path $worktree 'build\check-sdkconfig-defaults.sha256'
+        $hash = if (Test-Path $defaults) { (Get-FileHash -Algorithm SHA256 $defaults).Hash } else { '' }
+        $previous = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { '' }
+        if ($hash -ne $previous) {
+            Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $worktree 'sdkconfig')
+            New-Item -ItemType Directory -Force (Join-Path $worktree 'build') | Out-Null
+            Set-Content -Encoding ascii -Path $stamp -Value $hash
+        }
     } else {
         git -C $Repo worktree prune | Out-Null
         if (Test-Path $worktree) { Remove-Item -Recurse -Force $worktree }

@@ -31,6 +31,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 - The data stream and the shell use a `transport::Port` interface instead of TinyUSB. `usb_cdc.cpp` holds the TinyUSB setup and the two CDC ports, `frame_builder.cpp` the frame payloads and `shell_commands.cpp` the shell commands without I/O. `usb_data` and `usb_shell` are now `data_stream` and `shell`, also as FreeRTOS task names. The behaviour on USB is unchanged. This prepares a TCP port for stage 4.
 - `scripts/check.ps1` without arguments also checks the formatting of new, not yet tracked source files and skips deleted ones.
+- `scripts/check.ps1` regenerates the `sdkconfig` of the pre-push worktree when `sdkconfig.defaults` changes. Before, a setting such as `CONFIG_SPIRAM` from a push of another branch survived and broke or falsified the build.
 - **Breaking:** the data port sends frame format v1 instead of XYZ1. It follows the GSV-32 envelope (`0xAA`, type, length, CRC-16/MODBUS, `0x85`, big-endian) with a common header of configuration number, sequence, sample index and timestamp. Frame types are INFO, RAW, STATS, SPECTRUM, STATUS and ERROR. `capture_xyz.py`, `check_usb_shell.py`, the tests and the live view read the new format. Recordings in the old XYZ1 format can no longer be verified.
 - The live view shows the statistics and spectra computed on the XIAO.
 - The CPU runs at 240 MHz (`sdkconfig.defaults`). Delete the local `sdkconfig` once so the setting takes effect.
