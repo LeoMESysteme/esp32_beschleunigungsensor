@@ -1170,16 +1170,19 @@ class SimSource {
     ingest(this.frame(T_STATUS, w.first, stamp, this.baselineBody()));
   }
   // Window trigger as in monitor.cpp: the channel furthest outside its band starts an event,
-  // above the trigger or below the drop trigger. The event ends after the first window in
-  // which every channel is back inside its end thresholds.
+  // above the trigger or below the drop trigger. The event ends after SIM_POST windows in a row
+  // in which every channel is back inside its end thresholds, or at SIM_MAX_S seconds.
   detect(values, w, stamp) {
     const b = this.base, event = this.event;
     if (!values.every(Number.isFinite)) return;
     const bands = values.map((_, c) => bandThresholds(b.median[c], b.mad[c], SIM_K, SIM_FLOOR[c % 3], true));
     if (event?.window) {
-      if (event.end === undefined && values.every((v, c) => v <= bands[c].off && v >= bands[c].dropOff)) {
-        event.end = w.first + EVENT_HZ;
-      }
+      if (event.end !== undefined) return;
+      const quiet = values.every((v, c) => v <= bands[c].off && v >= bands[c].dropOff);
+      event.quiet = quiet ? (event.quiet || 0) + 1 : 0;
+      const windowEnd = w.first + EVENT_HZ;
+      if (event.quiet >= SIM_POST) event.end = windowEnd;
+      else if (windowEnd - event.index >= SIM_MAX_S * EVENT_HZ) { event.end = windowEnd; event.maxed = true; }
       return;
     }
     if (event || b.learned < SIM_LEARN || b.ring[0].length < MIN_MINUTES) return;
@@ -1197,7 +1200,8 @@ class SimSource {
   }
   windowEventFrame(kind, index, event, stamp, endedWithSession = false) {
     const body = new Uint8Array(40), view = new DataView(body.buffer), t = event.band;
-    body.set([kind, (event.drop ? EVENT_DROP : 0) | (endedWithSession ? EVENT_SESSION_END : 0), Math.floor(event.channel / 3), event.channel % 3]);
+    const ending = kind === EVENT_END ? (endedWithSession ? EVENT_SESSION_END : event.maxed ? EVENT_MAX_LENGTH : 0) : 0;
+    body.set([kind, (event.drop ? EVENT_DROP : 0) | ending, Math.floor(event.channel / 3), event.channel % 3]);
     view.setUint32(4, event.id);
     view.setFloat32(8, event.value);
     view.setFloat32(12, t.median);
@@ -1383,7 +1387,7 @@ class SimSource {
       const a = [
         -Math.sin(pitch) + gain * (0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4) + 0.003 * mod * bear) + 0.8 * imp,
         Math.sin(roll) * Math.cos(pitch) + gain * (0.025 * Math.cos(r1) + 0.006 * mod * bear) + 0.5 * imp,
-        Math.cos(roll) * Math.cos(pitch) + gain * (0.008 * Math.sin(r1 + 0.9) + 0.006 * Math.sin(3 * r1)) + 0.6 * imp,
+        Math.cos(roll) * Math.cos(pitch) + gain * (0.02 * Math.sin(r1 + 0.9) + 0.006 * Math.sin(3 * r1)) + 0.6 * imp,
       ];
       for (let ax = 0; ax < 3; ax++) {
         const r = this.res[ax];
@@ -1402,7 +1406,7 @@ class SimSource {
 const SIM_MINUTE = 4, SIM_LEARN = 20, SIM_K = 6, SIM_FLOOR = [0.1, 0.5, 6];
 const SIM_EVENT_GAIN = 4, SIM_EVENT_PEAK = 6.9;
 // A simulated stop: the machine vibration falls to this share for this many seconds.
-const SIM_STOP_GAIN = 0.05, SIM_STOP_S = 5, SIM_KNOCK_S = 0.9, SIM_LOAD_DRIFT = 0.08, SIM_LOAD_JITTER = 0.008;
+const SIM_STOP_GAIN = 0.05, SIM_STOP_S = 5, SIM_KNOCK_S = 0.9, SIM_POST = 2, SIM_MAX_S = 30, SIM_LOAD_DRIFT = 0.08, SIM_LOAD_JITTER = 0.008;
 
 function medianOf(values) {
   const v = [...values].sort((a, b) => a - b), mid = v.length >> 1;
@@ -2201,6 +2205,8 @@ function stageRule(band, channel) {
     lead = `<b>Learning</b>, ${Math.floor(learnShare(band) * 100)} % of ${fmtDuration(band.learnS)}: nothing triggers yet, the lines are provisional. `;
   } else if (band.phase === PHASE_OFF) {
     lead = "<b>Triggers are off</b> (shell: <code>trigger on</code>); the band keeps learning. ";
+  } else if (band.phase === PHASE_EVENT) {
+    lead = "<b>Event active:</b> the band holds still, because windows of an event are not learned: a fault must not teach itself into the baseline. ";
   }
   if (!band.minutes) return `${lead}The first thresholds appear after one minute of data.`;
   const drop = Number.isFinite(c.dropOn)
