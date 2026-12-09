@@ -64,9 +64,9 @@ public:
         return count != 0;
     }
 
-    frames::Type type() const
+    bool final() const
     {
-        return frames_.type();
+        return frames_.final();
     }
 
 private:
@@ -99,7 +99,7 @@ public:
             return false;
         }
         const bool progress = output_.send(port_);
-        if (!output_.pending() && output_.type() == frames::Type::status) {
+        if (!output_.pending() && output_.final()) {
             close_session();
         }
         return progress;
@@ -148,9 +148,9 @@ private:
         }
     }
 
-    // INFO first and after every configuration change, then statistics, events and spectra as
-    // they become ready, then raw blocks, then event raw data, and the final STATUS once
-    // capture has finished.
+    // INFO first and after every configuration change, then statistics, events, the baseline
+    // of the last window and spectra as they become ready, then raw blocks, then event raw data,
+    // and the final STATUS once capture has finished.
     void next_frame()
     {
         const capture::State state = capture::state();
@@ -168,6 +168,10 @@ private:
         } else if (const monitor::Event *event = monitor::event_front()) {
             output_.next().event(*event);
             monitor::event_pop();
+        } else if (monitor::window_count() != baseline_window_) {
+            baseline_ = monitor::status();
+            baseline_window_ = baseline_.window_count;
+            output_.next().baseline(baseline_);
         } else if (const processing::Spectrum *spectrum = profile_ == capture::Profile::full
                                                               ? processing::spectrum_front()
                                                               : nullptr) {
@@ -204,6 +208,7 @@ private:
         }
         processing::spectrum_pop();
         monitor::consumer_reset();
+        baseline_window_ = monitor::window_count();
         spectrum_axis_ = 0;
         spectrum_bin_ = 0;
         if (!capture::start(profile)) {
@@ -277,6 +282,8 @@ private:
     uint8_t spectrum_axis_ = 0;
     uint16_t spectrum_bin_ = 0;
     monitor::RawChunk event_chunk_{};
+    monitor::Status baseline_{};  // a member: too large for the task stack
+    uint32_t baseline_window_ = 0;
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
 };

@@ -38,6 +38,8 @@ public:
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);
     void final_status(const capture::Result &result);
+    // Non-final STATUS with the baseline of the last window, once per window.
+    void baseline(const monitor::Status &status);
     void error(std::string_view message);
 
     const uint8_t *data() const
@@ -55,6 +57,12 @@ public:
         return type_;
     }
 
+    // True for the STATUS frame that ends a session.
+    bool final() const
+    {
+        return final_;
+    }
+
 private:
     void begin(Type type, uint64_t sample_index, uint64_t timestamp_us);
     void finish();
@@ -65,6 +73,7 @@ private:
     uint32_t config_number_ = 0;
     uint32_t sequence_ = 0;
     Type type_ = Type::error;
+    bool final_ = false;
 };
 
 }  // namespace frames

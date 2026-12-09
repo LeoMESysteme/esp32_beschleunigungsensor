@@ -11,6 +11,8 @@ constexpr uint8_t RAW_STREAM_SENSOR = 0;
 constexpr uint8_t RAW_STREAM_EVENT = 1;  // 10 kHz counts around an event
 constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
 constexpr uint8_t STATUS_FINAL = 1;
+constexpr uint8_t STATUS_BASELINE = 2;  // never combined with STATUS_FINAL
+constexpr uint8_t BASELINE_RHYTHM = 1;  // impact rhythm mode: only RMS triggers per window
 
 uint64_t now()
 {
@@ -138,6 +140,29 @@ void Builder::final_status(const capture::Result &result)
     writer_.put(result.watermark_interrupts);
     writer_.bytes(diagnostic.data(), diagnostic.size());
     finish();
+    final_ = true;
+}
+
+// Fits the STATUS body limit of older parsers: at least 41 bytes (capture_xyz.py), at most
+// 104 bytes (XYZ Live). Both ignore a STATUS frame without the final flag.
+void Builder::baseline(const monitor::Status &status)
+{
+    begin(Type::status, status.window_first, status.window_done_us);
+    writer_.put(STATUS_BASELINE);
+    writer_.put(static_cast<uint8_t>(status.phase));
+    writer_.put(status.minutes);
+    writer_.put(status.learned_windows);
+    writer_.put(status.settings.learn_s);
+    writer_.put(status.settings.k);
+    for (const float floor : status.settings.floor) {
+        writer_.put(floor);
+    }
+    for (const auto &channel : status.channel) {
+        writer_.put(channel.median);
+        writer_.put(channel.mad);
+    }
+    writer_.put(status.settings.rhythm_threshold > 0 ? BASELINE_RHYTHM : uint8_t{0});
+    finish();
 }
 
 void Builder::error(std::string_view message)
@@ -150,6 +175,7 @@ void Builder::error(std::string_view message)
 void Builder::begin(Type type, uint64_t sample_index, uint64_t timestamp_us)
 {
     type_ = type;
+    final_ = false;
     size_ = 0;
     writer_.begin(type, {config_number_, sequence_++, sample_index, timestamp_us});
 }

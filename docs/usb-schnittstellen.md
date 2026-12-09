@@ -170,9 +170,35 @@ Bodies after the common header:
 | **RAW** `0xE1` | 4 + 6 × samples | Stream (`u8`), axes (`u8`, 3), samples (`u16`), then `X`, `Y`, `Z` per sample as `i16` raw counts. Stream 0: 64 samples at the sensor rate (388 bytes). Stream 1: 10 kHz event data, up to 500 samples per frame from the firmware (parsers accept up to 682) | Stream 0: first sensor sample of the block. Stream 1: first 10 kHz sample |
 | **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
-| **STATUS** `0xE4` | 41 + text | Flags (`u8`, bit 0 = final), first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow | Total sensor samples of the session |
+| **STATUS** `0xE4` | 41 + text, or 101 | Flags (`u8`, bit 0 = final, bit 1 = baseline). **Final** (flags 1, once at the end): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow. **Baseline** (flags 2, once per 1 s window): see [baseline STATUS](#baseline-status) | Final: total sensor samples of the session. Baseline: first 10 kHz sample of the window |
 | **ERROR** `0xE5` | text | ASCII message such as `sensor unavailable` | 0 |
 | **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
+
+#### Baseline STATUS
+
+After every 1 s window, in both profiles, the firmware sends one STATUS frame with flags 2. It carries the baseline behind the trigger band, so a viewer can draw how close each channel is to triggering. The timestamp is the time the window was complete. Parsers that predate it ignore it: it is a STATUS frame without the final flag, and its 101-byte body lies within the 41 to 104 bytes that older versions of `capture_xyz.py` and the live view accept.
+
+| Offset | Size | Field | Meaning |
+| --- | --- | --- | --- |
+| 0 | 1 | Flags | `2` (baseline), never combined with the final flag |
+| 1 | 1 | Phase | 0 = off (`trigger off`), 1 = learning, 2 = armed, 3 = event active |
+| 2 | 2 | Minutes | Minute values in the baseline ring (`u16`, 0 to 1440). 0 means no baseline yet. Triggers need at least 2 |
+| 4 | 4 | Learned windows | Windows learned since the last reset (`u32`) |
+| 8 | 4 | Learn windows | Windows to learn before the first trigger (`u32`, `trigger learn`) |
+| 12 | 4 | k | Trigger distance in sigma (`f32`) |
+| 16 | 12 | Floors | Lowest trigger level for RMS, peak and kurtosis (`f32` each, m/s², m/s², unitless) |
+| 28 | 72 | Channels | Median and MAD (`f32` each) for X RMS, X peak, X kurtosis, Y RMS, …, Z kurtosis |
+| 100 | 1 | Options | Bit 0 = impact rhythm mode: only the RMS channels trigger per window, and the 100 ms peak path is off |
+
+The thresholds are not sent, because they follow from these fields exactly as the firmware computes them:
+
+```text
+sigma   = 1.4826 × MAD
+trigger = max(median + k × sigma, floor)
+end     = max(median + k/2 × sigma, 0.8 × floor)
+```
+
+During learning the thresholds already exist once the first minute value is in, but they cannot start an event yet. The frame goes out after the STATS frame of its window and any EVENT frames it started. It is skipped when the PC falls behind by more than one window; the next one carries the newest baseline.
 
 One spectrum takes nine SPECTRUM frames: three per axis with up to 1000 bins each, so every payload stays below 4096 bytes. Join the chunks by sample index and axis.
 
@@ -279,7 +305,7 @@ the ordinary trigger.
 - **Trigger:** a window value above `max(median + k × sigma, floor)` starts an event on the channel with the largest distance in sigma. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
 - **End:** after `post` windows in a row where every value is at most `max(median + k/2 × sigma, 0.8 × floor)` and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops.
 - **Raw data:** the firmware keeps the last 26 s of the 10 kHz signal in PSRAM as raw counts. An event sends `pre` seconds before the trigger up to its end as RAW stream 1. Consecutive events never send the same sample twice.
-- **Order on the wire:** INFO, STATS and EVENT frames come first, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
+- **Order on the wire:** INFO, STATS and EVENT frames come first, then the [baseline STATUS](#baseline-status) of the last window, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
 
 **Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same baseline and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. It assumes the baseline was reset before the recording and default settings, or the same settings as options:
 

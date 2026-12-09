@@ -48,6 +48,12 @@ class Stream:
     def event_raw(self, index, count):
         return self.frame(cx.RAW, index, cx.RAW_HEAD.pack(1, 3, count) + bytes(count * 6))
 
+    def baseline(self, index=0, phase=2, mad=0.01, options=0):
+        values = [v for channel in range(9) for v in (0.05 * (channel + 1), mad)]
+        body = cx.BASELINE_BODY.pack(cx.STATUS_BASELINE, phase, 3, 180, 3600, 6.0,
+                                     0.1, 0.5, 6.0, *values, options)
+        return self.frame(cx.STATUS, index, body)
+
     def status(self, index=128, fifo=0, interrupts=2, diagnostic=b"", last_us=2500):
         body = cx.STATUS_BODY.pack(1, 100, last_us, fifo, 0, 0, 0, 7, interrupts) + diagnostic
         return self.frame(cx.STATUS, index, body)
@@ -219,6 +225,40 @@ class CaptureTest(unittest.TestCase):
         self.assertAlmostEqual(report["measured_hz"], 53312 / 1.9999)
         with self.assertRaisesRegex(cx.CaptureError, "duration"):
             session.report(min_seconds=2.1)
+
+    def test_baseline_status_is_decoded_once_per_window(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats() + stream.baseline()
+                     + stream.stats(10000) + stream.baseline(10000, phase=1, mad=0.0, options=1)
+                     + stream.monitor_status())
+        session = cx.Session()
+        session.feed(recording)
+        report = session.report()
+        self.assertEqual(report["baseline_frames"], 2)
+        first, second = session.baselines
+        self.assertEqual((first["phase"], first["minutes"], first["learned_windows"]),
+                         ("armed", 3, 180))
+        x_rms, x_peak = first["channels"][:2]
+        self.assertAlmostEqual(x_rms["on"], 0.05 + 6 * 1.4826 * 0.01, places=5)
+        self.assertAlmostEqual(x_rms["off"], 0.05 + 3 * 1.4826 * 0.01, places=5)
+        self.assertAlmostEqual(x_peak["on"], 0.5)  # floor wins
+        self.assertAlmostEqual(x_peak["off"], 0.4)
+        self.assertEqual((second["phase"], second["rhythm"]), ("learning", True))
+
+        # A parser that predates the frame ignores it: a non-final STATUS of at least 41 bytes.
+        self.assertGreaterEqual(cx.BASELINE_BODY.size, cx.STATUS_BODY.size)
+        self.assertLessEqual(cx.BASELINE_BODY.size, 41 + 63)  # XYZ Live accepts up to 104
+
+    def test_baseline_status_must_start_a_new_window(self):
+        for later in (5000, 0):
+            stream = Stream()
+            recording = (stream.monitor_info() + stream.baseline() + stream.baseline(later))
+            with self.assertRaisesRegex(cx.CaptureError, "not a new window start"):
+                cx.Session().feed(recording)
+        stream = Stream()
+        bad = stream.monitor_info() + stream.frame(cx.STATUS, 0, bytes([2]) + bytes(60))
+        with self.assertRaisesRegex(cx.CaptureError, "Baseline STATUS length"):
+            cx.Session().feed(bad)
 
     def test_monitoring_clip_keeps_pretrigger_and_allows_gaps_between_events(self):
         stream = Stream()
