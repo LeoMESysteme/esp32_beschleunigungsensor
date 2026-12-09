@@ -30,6 +30,7 @@ private:
     std::string_view trigger(std::string_view arguments);
     std::string_view spi(std::string_view arguments);
     std::string_view spi_status();
+    std::string_view wifi(std::string_view arguments);
 
     std::array<char, 2048> reply_{};
     std::array<char, 1536> text_{};

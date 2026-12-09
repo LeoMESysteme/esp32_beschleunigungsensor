@@ -12,6 +12,7 @@
 #include "gsvmulti_stream.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "tcp_port.hpp"
 #include "transport.hpp"
 #include "xyz_capture.hpp"
 
@@ -20,6 +21,7 @@ namespace {
 
 enum class Mode { raw, monitor, gsvmulti };
 std::atomic<Mode> mode{Mode::raw};
+std::atomic<bool> use_tcp{false};
 constexpr int64_t PROFILE_GRACE_US = 350'000;
 
 capture::Profile default_profile()
@@ -76,20 +78,18 @@ private:
 
 class RawStream {
 public:
-    explicit RawStream(transport::Port &port) : port_(port) {}
-
     bool active() const
     {
         return session_ || output_.pending();
     }
 
-    bool service()
+    bool service(transport::Port &port)
     {
-        if (!service_connection()) {
+        if (!service_connection(port)) {
             return false;
         }
 
-        read_commands();
+        read_commands(port);
         start_on_connect();
         if (!output_.pending() && session_) {
             next_frame();
@@ -98,7 +98,7 @@ public:
         if (!output_.pending()) {
             return false;
         }
-        const bool progress = output_.send(port_);
+        const bool progress = output_.send(port);
         if (!output_.pending() && output_.type() == frames::Type::status) {
             close_session();
         }
@@ -106,9 +106,9 @@ public:
     }
 
 private:
-    bool service_connection()
+    bool service_connection(transport::Port &port)
     {
-        const bool connected = port_.connected();
+        const bool connected = port.connected();
         if (!connected) {
             line_length_ = 0;
             auto_started_ = false;
@@ -123,7 +123,7 @@ private:
         if (disconnected_) {
             if (capture::state() == capture::State::finished) {
                 close_session();
-                port_.clear_output();
+                port.clear_output();
             }
             return false;
         }
@@ -186,7 +186,7 @@ private:
                        profile_ == capture::Profile::full ? capture::front() : nullptr) {
             output_.next().raw(*block, next_index_, capture::front_us());
             next_index_ += capture::samples_per_block;
-            // The outgoing frame has its own copy, so the slot can be reused before USB sends it.
+            // The outgoing frame has its own copy, so the slot can be reused before transmission.
             capture::pop();
         } else if (monitor::raw_next(event_chunk_)) {
             output_.next().event_raw(event_chunk_);
@@ -241,10 +241,10 @@ private:
         }
     }
 
-    void read_commands()
+    void read_commands(transport::Port &port)
     {
         uint8_t bytes[64];
-        const size_t length = port_.read(bytes, sizeof(bytes));
+        const size_t length = port.read(bytes, sizeof(bytes));
         for (size_t i = 0; i < length; ++i) {
             const char ch = static_cast<char>(bytes[i]);
             if (ch == '\n') {
@@ -264,7 +264,6 @@ private:
         }
     }
 
-    transport::Port &port_;
     Output output_;
     std::array<char, 8> line_{};
     size_t line_length_ = 0;
@@ -284,6 +283,26 @@ private:
 const char *apply_command(Command command, const RawStream &raw, transport::Port &port)
 {
     const auto current = mode.load(std::memory_order_relaxed);
+    const bool tcp = use_tcp.load(std::memory_order_relaxed);
+    if (command == Command::usb || command == Command::tcp) {
+        const bool next_tcp = command == Command::tcp;
+        if (next_tcp != tcp) {
+            if (next_tcp && current == Mode::gsvmulti) {
+                return "error select raw or monitor for TCP";
+            }
+            if (raw.active() || gsvmulti::active() || port.connected()) {
+                return "busy close data connection and wait for capture to stop";
+            }
+            port.clear_input();
+            port.clear_output();
+            use_tcp.store(next_tcp, std::memory_order_relaxed);
+            transport::tcp::poll(next_tcp);
+        }
+        return next_tcp ? "ok output tcp" : "ok output usb";
+    }
+    if (command == Command::gsvmulti && tcp) {
+        return "error select USB for GSVmulti";
+    }
     if (command == Command::stream_on || command == Command::stream_off) {
         if (current != Mode::gsvmulti) {
             return "error select gsvmulti first";
@@ -318,6 +337,11 @@ const char *mode_name()
     return current == Mode::raw ? "raw" : current == Mode::monitor ? "monitor" : "gsvmulti";
 }
 
+const char *output_name()
+{
+    return use_tcp.load(std::memory_order_relaxed) ? "tcp" : "usb";
+}
+
 const char *control(Command command)
 {
     reply.store(nullptr, std::memory_order_relaxed);
@@ -331,13 +355,16 @@ const char *control(Command command)
 
 void run(void *arg)
 {
-    transport::Port &port = *static_cast<transport::Port *>(arg);
+    auto &usb = *static_cast<transport::Port *>(arg);
     // Static: the frame buffer would not fit on the task stack.
-    static RawStream stream(port);
+    static RawStream stream;
     while (true) {
+        const bool tcp = use_tcp.load(std::memory_order_relaxed);
+        transport::tcp::poll(tcp);
+        auto &port = tcp ? transport::tcp::port() : usb;
         const bool progress = mode.load(std::memory_order_relaxed) == Mode::gsvmulti
                                   ? gsvmulti::service(port)
-                                  : stream.service();
+                                  : stream.service(port);
         const Command command = requested.exchange(Command::none, std::memory_order_acquire);
         if (command != Command::none) {
             reply.store(apply_command(command, stream, port), std::memory_order_release);

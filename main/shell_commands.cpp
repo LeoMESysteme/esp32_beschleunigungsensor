@@ -9,6 +9,9 @@
 #include "gsvmulti_stream.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "tcp_port.hpp"
+#include "wifi_arguments.hpp"
+#include "wifi_station.hpp"
 #include "xyz_capture.hpp"
 
 namespace shell {
@@ -163,6 +166,10 @@ std::string_view Session::execute(std::string_view line)
                  "\r\n"  //
                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
                  "\r\n"
+                 "  output [usb|tcp] Show or select the data transport (data connection closed)\r\n"
+                 "  wifi status      Station state, address and signal\r\n"
+                 "  wifi set <ssid> <password>   Save credentials and connect\r\n"
+                 "  wifi forget      Erase credentials and stop Wi-Fi\r\n"
                  "  color on|off     ANSI colours for this connection " DIM "(default off)" RESET
                  "\r\n");
     }
@@ -187,6 +194,16 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "stream off") {
         return result(data_stream::control(data_stream::Command::stream_off));
+    }
+    if (input == "output") {
+        return reply("output %s\r\n", data_stream::output_name());
+    }
+    if (input == "output usb" || input == "output tcp") {
+        return result(data_stream::control(input == "output tcp" ? data_stream::Command::tcp
+                                                                 : data_stream::Command::usb));
+    }
+    if (input == "wifi" || input.starts_with("wifi ") || input.starts_with("wifi\t")) {
+        return wifi(trim(input.substr(4)));
     }
     if (input == "status") {
         return status();
@@ -232,6 +249,41 @@ std::string_view Session::execute(std::string_view line)
                      stats.xyz[1] * 0.061, stats.xyz[2] * 0.061);
     }
     return result("error unknown command, type help");
+}
+
+std::string_view Session::wifi(std::string_view arguments)
+{
+    if (arguments.empty() || arguments == "status") {
+        const auto info = wifi_station::status();
+        switch (info.state) {
+            case wifi_station::State::disabled:
+                return reply("wifi disabled\r\n");
+            case wifi_station::State::connecting:
+                return reply("wifi connecting\r\n");
+            case wifi_station::State::connected:
+                return reply("wifi connected %s.local (%s), RSSI %d dBm, TCP port %u\r\n",
+                             info.hostname.data(), info.ipv4.data(), info.rssi_dbm,
+                             static_cast<unsigned>(transport::tcp::port_number));
+            case wifi_station::State::error:
+                return result("error Wi-Fi station setup failed");
+        }
+    }
+    if (arguments == "forget") {
+        const esp_err_t error = wifi_station::forget();
+        return error == ESP_OK ? result("ok wifi credentials forgotten")
+                               : reply("error wifi forget: %s\r\n", esp_err_to_name(error));
+    }
+    if (arguments.starts_with("set ") || arguments.starts_with("set\t")) {
+        WifiArguments credentials;
+        if (!credentials.parse(arguments.substr(4))) {
+            return result("error use wifi set <ssid> <password>");
+        }
+        const esp_err_t error =
+            wifi_station::set_credentials(credentials.ssid(), credentials.password());
+        return error == ESP_OK ? result("ok wifi credentials saved")
+                               : reply("error wifi set: %s\r\n", esp_err_to_name(error));
+    }
+    return result("error use wifi status, set or forget");
 }
 
 // Formats one reply and appends the prompt, so every reply ends with it.

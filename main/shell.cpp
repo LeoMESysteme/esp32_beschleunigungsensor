@@ -20,6 +20,9 @@ public:
     {
         if (!port_.connected()) {
             output_ = {};
+            if (line_size_ != 0) {
+                line_.fill('\0');
+            }
             offset_ = line_size_ = 0;
             connected_ = false;
             connected_at_ = 0;
@@ -81,6 +84,7 @@ private:
                 } else {
                     send(session_.execute(std::string_view(line_.data(), line_size_)));
                 }
+                line_.fill('\0');
                 line_size_ = 0;
                 if (offset_ != output_.size()) {
                     return;
@@ -88,7 +92,7 @@ private:
             } else if (byte == '\b' || byte == 0x7F) {
                 // Backspace and DEL edit the line, as in a terminal with local echo.
                 if (line_size_ != 0 && line_size_ <= line_.size()) {
-                    --line_size_;
+                    line_[--line_size_] = '\0';
                 }
             } else if (byte < 0x20 && byte != '\t') {
                 continue;
@@ -129,7 +133,8 @@ private:
 
     transport::Port &port_;
     Session session_;
-    std::array<char, 48> line_{};
+    // Quoting and escaping a 32-byte SSID and 64-byte password can double their wire length.
+    std::array<char, 224> line_{};
     std::string_view output_;
     size_t offset_ = 0;
     size_t line_size_ = 0;

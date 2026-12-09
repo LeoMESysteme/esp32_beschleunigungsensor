@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// A byte stream in both directions: a USB CDC interface today, a TCP connection later. The
+// A byte stream interface for USB CDC and the read-only TCP data feed. The
 // data stream and the shell use only this interface, so they do not depend on TinyUSB.
 // Every port is served by one task. No call blocks.
 namespace transport {
