@@ -53,7 +53,7 @@ uint32_t event_id;
 uint8_t event_channel;
 uint8_t event_flags;
 uint8_t event_rhythm_reasons;
-float event_largest;
+float event_largest;  // largest value of the event channel, smallest for a drop
 uint64_t event_trigger;
 uint32_t quiet_windows;
 bool loud_chunk;  // a 100 ms chunk of the current window exceeded an end threshold
@@ -173,6 +173,14 @@ void update_thresholds()
         const float sigma = sigma_per_mad * entry.mad;
         entry.on = std::max(entry.median + active.k * sigma, floor);
         entry.off = std::max(entry.median + 0.5f * active.k * sigma, off_floor_ratio * floor);
+        // A quiet machine below the floor cannot drop further in any useful way.
+        const bool drops = active.drop && entry.median >= floor && entry.median > 0.0f;
+        constexpr float none = -std::numeric_limits<float>::infinity();
+        entry.drop_on =
+            drops ? std::min(entry.median - active.k * sigma, drop_on_ratio * entry.median) : none;
+        entry.drop_off =
+            drops ? std::min(entry.median - 0.5f * active.k * sigma, drop_off_ratio * entry.median)
+                  : none;
     }
 }
 
@@ -236,7 +244,7 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
     const Channel entry = (flags & flag_rhythm_mask) ? Channel{} : baseline[channel];
     emit({event_start, flags, static_cast<uint8_t>(channel / features),
           static_cast<uint8_t>(channel % features), event_id, value, entry.median, entry.mad,
-          entry.on, index, now_us, first, 0});
+          (flags & flag_drop) ? entry.drop_on : entry.on, index, now_us, first, 0});
 }
 
 void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
@@ -256,7 +264,8 @@ void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
     emit({event_end, static_cast<uint8_t>(event_flags | flags),
           static_cast<uint8_t>(event_channel / features),
           static_cast<uint8_t>(event_channel % features), event_id, event_largest, entry.median,
-          entry.mad, entry.off, index, now_us, first, index});
+          entry.mad, (event_flags & flag_drop) ? entry.drop_off : entry.off, index, now_us, first,
+          index});
 }
 
 // Strongest channel above its trigger threshold, by distance in sigma.
@@ -265,20 +274,25 @@ bool window_channel(size_t channel)
     return active.rhythm_threshold == 0 || channel % features == 0;
 }
 
-bool strongest(const std::array<float, channels> &values, size_t &best)
+// Strongest channel outside its trigger thresholds, by distance from the median in sigma.
+// `drop` tells whether it fell below the drop threshold.
+bool strongest(const std::array<float, channels> &values, size_t &best, bool &drop)
 {
     float best_score = 0.0f;
     bool found = false;
     for (size_t channel = 0; channel < channels; ++channel) {
         const auto &entry = baseline[channel];
-        if (!window_channel(channel) || !(values[channel] > entry.on)) {
+        const bool rise = values[channel] > entry.on;
+        const bool fall = values[channel] < entry.drop_on;
+        if (!window_channel(channel) || !(rise || fall)) {
             continue;
         }
         const float sigma = std::max(sigma_per_mad * entry.mad, 1e-9f);
-        const float score = (values[channel] - entry.median) / sigma;
+        const float score = std::fabs(values[channel] - entry.median) / sigma;
         if (!found || score > best_score) {
             best = channel;
             best_score = score;
+            drop = fall;
             found = true;
         }
     }
@@ -307,7 +321,7 @@ void finish_chunk(uint64_t chunk_first, uint64_t now_us)
     }
     if (phase == Phase::event) {
         const size_t channel = event_channel;
-        if (channel % features == 1) {
+        if (channel % features == 1 && !(event_flags & flag_drop)) {
             event_largest = std::max(event_largest, values[channel]);
         }
         return;
@@ -365,7 +379,7 @@ void process_impact(const Impact &impact)
 
 Settings default_settings()
 {
-    return {true, 6.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f};
+    return {true, 6.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true};
 }
 
 Settings settings()
@@ -617,10 +631,13 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         bool quiet = !loud_chunk;
         if (!(event_flags & flag_rhythm_mask)) {
             for (size_t channel = 0; channel < channels; ++channel) {
-                quiet =
-                    quiet && (!window_channel(channel) || values[channel] <= baseline[channel].off);
+                const auto &entry = baseline[channel];
+                quiet = quiet && (!window_channel(channel) || (values[channel] <= entry.off &&
+                                                               values[channel] >= entry.drop_off));
             }
-            event_largest = std::max(event_largest, values[event_channel]);
+            event_largest = (event_flags & flag_drop)
+                                ? std::min(event_largest, values[event_channel])
+                                : std::max(event_largest, values[event_channel]);
         }
         quiet_windows = quiet ? quiet_windows + 1 : 0;
         const uint64_t length = outputs - event_trigger;
@@ -631,8 +648,10 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         }
     } else {
         size_t channel = 0;
-        if (ready() && strongest(values, channel)) {
-            start_event(channel, values[channel], stats.first_index, stats.done_us, 0);
+        bool drop = false;
+        if (ready() && strongest(values, channel, drop)) {
+            start_event(channel, values[channel], stats.first_index, stats.done_us,
+                        drop ? flag_drop : uint8_t{0});
         } else if (finite) {
             learn(values);
         }

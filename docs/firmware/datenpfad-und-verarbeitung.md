@@ -335,13 +335,19 @@ Window, FFT and power sums of one axis take about 2.5 ms. Three axes at once wou
 
 The finished spectrum goes into the spectrum slot. The USB task sends it as SPECTRUM frames of up to 1000 bins, three frames per axis.
 
+### What the three features mean
+
+- **RMS** is the effective vibration level of a window: the root of the mean squared acceleration after the mean (gravity) is removed. It follows the overall vibration energy. It rises with imbalance, looseness or wear and falls when the machine stops.
+- **Peak** is the largest deviation from the mean within the window. A short knock hardly moves the RMS of a whole second but shows clearly in the peak.
+- **Kurtosis** describes how spiky the signal is, independent of its level: about 3 for random noise, 1.5 for a pure sine, much higher when short impacts stand out of a quieter signal. Bearing damage often shows here first. It has no unit.
+
 ## 8. Baseline, triggers and events
 
 The monitor in [monitor.cpp](../../main/monitor.cpp) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window. The design is in the [concept, section 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), the shell commands in [USB interfaces](../usb-schnittstellen.md#45-baseline-triggers-and-events).
 
 1. **Baseline.** The median of 60 window values forms a minute value. A ring of 1440 minute values (24 h) per channel lives in PSRAM. Median and MAD over the ring give the baseline, with sigma = 1.4826 × MAD.
 2. **Learning.** For the first `learn` windows (default 3600, 1 h) the monitor only learns. During an event the baseline is frozen, so the anomaly is not learned.
-3. **Trigger.** A window value above `max(median + k × sigma, floor)` starts an event (default k = 6). The **fast path** checks the peak of every 100 ms chunk against the peak trigger, so a short shock is not lost in the 1 s RMS.
+3. **Trigger.** A window value above `max(median + k × sigma, floor)` starts an event (default k = 6). So does a value below the drop trigger `min(median − k × sigma, 0.5 × median)`, for example when the machine stops; drops apply only where the median is at or above the floor. The **fast path** checks the peak of every 100 ms chunk against the peak trigger, so a short shock is not lost in the 1 s RMS.
 4. **End.** The event ends after `post` quiet windows in a row, at `max` seconds or with the recording. A new trigger inside an event extends it.
 5. **Raw data.** Every 10 kHz output also goes into the event raw ring in counts. From the trigger on, the data port sends the event range as RAW stream 1 in frames of up to 500 samples: it starts `pre` seconds before the trigger (default 2 s), follows the event while it runs and stops `post` seconds after the end.
 

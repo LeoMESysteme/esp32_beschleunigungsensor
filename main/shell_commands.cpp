@@ -149,7 +149,7 @@ std::string_view Session::execute(std::string_view line)
                  "  trigger rhythm <v>  Set impact detector threshold (0 = off)\r\n"
                  "  trigger accept      Confirm the current good-run rhythm\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
-                 "                   learn|pre|post|max <s>\r\n"  //
+                 "                   learn|pre|post|max <s>, drop on|off\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
@@ -425,8 +425,8 @@ std::string_view Session::events()
         DIM "  Baseline" RESET " %" PRIu32 " windows learned, %u minutes, learn %" PRIu32
             " s\r\n"  //
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
-            " frames dropped\r\n"                                                     //
-        DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f\r\n"  //
+            " frames dropped\r\n"                                                               //
+        DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f, drops %s\r\n"  //
         DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n" DIM
             "  Rhythm  " RESET " %s, threshold %.3f, learned %u, period %.2f ms +/- %.2f ms\r\n" DIM
             "  Impacts " RESET " normal %" PRIu32 ", extra %" PRIu32 ", missing %" PRIu32
@@ -435,7 +435,8 @@ std::string_view Session::events()
         state.phase == monitor::Phase::event ? YELLOW : "", phase_name(state.phase),
         state.learned_windows, static_cast<unsigned>(state.minutes), settings.learn_s, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
-        settings.floor[2], settings.pre_s, settings.post_s, settings.max_s,
+        settings.floor[2], settings.drop ? "on" : "off", settings.pre_s, settings.post_s,
+        settings.max_s,
         !settings.enabled || settings.rhythm_threshold == 0 ? "off"
         : state.rhythm.accepted                             ? "armed"
         : state.rhythm.acceptance_rejected                  ? "training rejected"
@@ -454,16 +455,17 @@ std::string_view Session::baseline()
     int length = std::snprintf(text_.data(), text_.size(),
                                BOLD
                                "  Channel       median        mad    trigger        end"
-                               "       last" RESET "\r\n");
+                               "  drop trig   drop end       last" RESET "\r\n");
     for (size_t channel = 0; channel < monitor::channels; ++channel) {
         if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
             break;
         }
         const auto &c = state.channel[channel];
-        length += std::snprintf(
-            text_.data() + length, text_.size() - length,
-            "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f\r\n", "xyz"[channel / monitor::features],
-            FEATURES[channel % monitor::features], c.median, c.mad, c.on, c.off, c.last);
+        length +=
+            std::snprintf(text_.data() + length, text_.size() - length,
+                          "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f\r\n",
+                          "xyz"[channel / monitor::features], FEATURES[channel % monitor::features],
+                          c.median, c.mad, c.on, c.off, c.drop_on, c.drop_off, c.last);
     }
     return reply("%s", text_.data());
 }
@@ -493,6 +495,8 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (name == "on" || name == "off") {
         settings.enabled = name == "on";
+    } else if (name == "drop" && (rest == "on" || rest == "off")) {
+        settings.drop = rest == "on";
     } else if (name == "floor") {
         const size_t gap = rest.find(' ');
         const std::string_view feature = rest.substr(0, gap);
@@ -530,8 +534,8 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (!parsed || !monitor::set_settings(settings)) {
         return result(
-            "error use trigger on|off, k 1..100, floor rms|peak|kurt <v>, learn, pre, post, "
-            "max <s>, rhythm <0..100>, accept");
+            "error use trigger on|off, drop on|off, k 1..100, floor rms|peak|kurt <v>, learn, "
+            "pre, post, max <s>, rhythm <0..100>, accept");
     }
     return result("ok trigger, takes effect at the next window");
 }

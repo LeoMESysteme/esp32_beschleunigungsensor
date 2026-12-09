@@ -15,6 +15,9 @@
 // values (24 h), and median and MAD over the ring give the baseline. sigma = 1.4826 * MAD.
 // Trigger: value > max(median + k * sigma, floor). The event ends after `post_s` windows in a
 // row with every value <= max(median + k / 2 * sigma, 0.8 * floor), or after `max_s`.
+// Drop trigger, for channels whose median is at least the floor: value < min(median - k * sigma,
+// 0.5 * median). It ends like a rise, with every such value >= min(median - k / 2 * sigma,
+// 0.75 * median).
 // Fast path: the peak of every 100 ms chunk is checked against the peak thresholds.
 namespace monitor {
 
@@ -28,6 +31,8 @@ inline constexpr uint32_t chunk_samples = 1000;  // 100 ms fast path at 10 kHz
 inline constexpr size_t raw_chunk_samples = 500;
 inline constexpr float sigma_per_mad = 1.4826f;
 inline constexpr float off_floor_ratio = 0.8f;
+inline constexpr float drop_on_ratio = 0.5f;    // a drop must reach at most half the median
+inline constexpr float drop_off_ratio = 0.75f;  // and ends above three quarters of it
 
 enum class Feature : uint8_t { rms = 0, peak = 1, kurtosis = 2 };
 
@@ -40,6 +45,7 @@ struct Settings {
     uint32_t post_s;
     uint32_t max_s;
     float rhythm_threshold;  // 0 selects the ordinary trigger
+    bool drop;               // also trigger when a value falls below the baseline
 };
 
 Settings default_settings();
@@ -49,9 +55,11 @@ enum class Phase : uint8_t { off, learning, armed, event };
 struct Channel {
     float median;
     float mad;
-    float on;    // trigger threshold
-    float off;   // end threshold
-    float last;  // value of the last window
+    float on;        // trigger threshold
+    float off;       // end threshold
+    float drop_on;   // drop trigger threshold, -infinity when drops are off for this channel
+    float drop_off;  // drop end threshold, -infinity when drops are off for this channel
+    float last;      // value of the last window
 };
 
 struct Status {
@@ -77,6 +85,7 @@ inline constexpr uint8_t flag_session_end = 4;  // ended because the capture sto
 inline constexpr uint8_t flag_rhythm_extra = 8;
 inline constexpr uint8_t flag_rhythm_missing = 16;
 inline constexpr uint8_t flag_rhythm_strength = 32;
+inline constexpr uint8_t flag_drop = 64;  // the value fell below the drop trigger threshold
 inline constexpr uint8_t flag_rhythm_mask =
     flag_rhythm_extra | flag_rhythm_missing | flag_rhythm_strength;
 
@@ -86,10 +95,10 @@ struct Event {
     uint8_t axis;
     uint8_t feature;
     uint32_t id;
-    float value;  // start: triggering value, end: largest value of that channel
+    float value;  // start: triggering value, end: largest (drop: smallest) value of that channel
     float median;
     float mad;
-    float threshold;  // start: trigger threshold, end: end threshold
+    float threshold;  // start: trigger threshold, end: end threshold (drop: drop thresholds)
     uint64_t index;   // start: trigger sample, end: first sample after the event (10 kHz)
     uint64_t timestamp_us;
     uint64_t raw_first;  // first raw sample sent for this event

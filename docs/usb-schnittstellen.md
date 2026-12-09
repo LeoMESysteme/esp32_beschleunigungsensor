@@ -83,9 +83,10 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `resampler plain\|dsp` | Computes the resampler dot product with ESP-DSP (`dsps_dotprod_f32`, default) or the plain loop | Takes effect at the next capture. For A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) |
 | `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs. Settings are lost at reset |
 | `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
-| `baseline` | Median, MAD, trigger and end threshold and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned |
+| `baseline` | Median, MAD, trigger and end threshold, drop trigger and drop end and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned. `-inf` where a channel cannot drop |
 | `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |
 | `trigger on` / `trigger off` | Enables or disables triggers. Learning continues while off | |
+| `trigger drop on` / `trigger drop off` | Enables or disables drop triggers: a window value far below the baseline also starts an event. Default on | See [drop triggers](#45-baseline-triggers-and-events) |
 | `trigger k <x>` | Trigger distance in sigma, 1 to 100. Default 6 | The end threshold is half the distance |
 | `trigger floor rms\|peak\|kurt <x>` | Lowest trigger level per feature. Defaults 0.1 m/s², 0.5 m/s² and 6 | Stops triggers on very quiet machines |
 | `trigger learn <s>` | Windows to learn before the first trigger, up to 7 days. Default 3600 | At least two minutes are always needed |
@@ -106,7 +107,7 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 | `busy capture active` | A recording or stream is running | Stop it first (`stream off`, or close the recorder) |
 | `error select gsvmulti first` | `stream on` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |
-| `error use trigger on\|off, k 1..100, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
+| `error use trigger on\|off, drop on\|off, k 1..100, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
 | `error sensor unavailable or not ready` | The sensor did not answer at start-up | Check [wiring](hardware/verdrahtung.md) |
 
 ## 4. The data port
@@ -172,7 +173,7 @@ Bodies after the common header:
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
 | **STATUS** `0xE4` | 41 + text, or 101 | Flags (`u8`, bit 0 = final, bit 1 = baseline). **Final** (flags 1, once at the end): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, INT1 interrupts. Up to 63 ASCII characters of diagnostic text may follow. **Baseline** (flags 2, once per 1 s window): see [baseline STATUS](#baseline-status) | Final: total sensor samples of the session. Baseline: first 10 kHz sample of the window |
 | **ERROR** `0xE5` | text | ASCII message such as `sensor unavailable` | 0 |
-| **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
+| **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session, bit 6 = drop below the baseline), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel, smallest for a drop), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold, the drop trigger and drop end for a drop), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
 
 #### Baseline STATUS
 
@@ -188,15 +189,19 @@ After every 1 s window, in both profiles, the firmware sends one STATUS frame wi
 | 12 | 4 | k | Trigger distance in sigma (`f32`) |
 | 16 | 12 | Floors | Lowest trigger level for RMS, peak and kurtosis (`f32` each, m/s², m/s², unitless) |
 | 28 | 72 | Channels | Median and MAD (`f32` each) for X RMS, X peak, X kurtosis, Y RMS, …, Z kurtosis |
-| 100 | 1 | Options | Bit 0 = impact rhythm mode: only the RMS channels trigger per window, and the 100 ms peak path is off |
+| 100 | 1 | Options | Bit 0 = impact rhythm mode: only the RMS channels trigger per window, and the 100 ms peak path is off. Bit 1 = drop triggers on (`trigger drop`) |
 
 The thresholds are not sent, because they follow from these fields exactly as the firmware computes them:
 
 ```text
-sigma   = 1.4826 × MAD
-trigger = max(median + k × sigma, floor)
-end     = max(median + k/2 × sigma, 0.8 × floor)
+sigma      = 1.4826 × MAD
+trigger    = max(median + k × sigma, floor)
+end        = max(median + k/2 × sigma, 0.8 × floor)
+drop       = min(median − k × sigma, 0.5 × median)     only with options bit 1
+drop end   = min(median − k/2 × sigma, 0.75 × median)  and median ≥ floor > 0
 ```
+
+Without drop triggers, or with a median below the floor, a channel cannot drop: treat its drop thresholds as minus infinity.
 
 During learning the thresholds already exist once the first minute value is in, but they cannot start an event yet. The frame goes out after the STATS frame of its window and any EVENT frames it started. It is skipped when the PC falls behind by more than one window; the next one carries the newest baseline.
 
@@ -302,12 +307,13 @@ An additional reason that occurs in an open clip is included in its end flags. U
 `capture_xyz.py verify` for frame and sample integrity. The legacy `events.py check` model supports
 the ordinary trigger.
 - **Learning:** triggers start after `learn` windows (default 3600, one hour) and at least two minutes. `events` shows the progress.
-- **Trigger:** a window value above `max(median + k × sigma, floor)` starts an event on the channel with the largest distance in sigma. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
-- **End:** after `post` windows in a row where every value is at most `max(median + k/2 × sigma, 0.8 × floor)` and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops.
+- **Trigger:** a window value above `max(median + k × sigma, floor)` starts an event on the channel with the largest distance in sigma.
+- **Drop trigger:** a window value below `min(median − k × sigma, 0.5 × median)` also starts an event, with EVENT flag 64. It catches a machine that stops or runs empty: its RMS falls instead of rising. The level is at most half the median, so a narrow band on a steady machine does not fire on small dips. Channels whose median is below their floor cannot drop, because their level is noise anyway. Disable it with `trigger drop off`; the 100 ms fast path only looks for rises. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
+- **End:** after `post` windows in a row where every value is at most `max(median + k/2 × sigma, 0.8 × floor)`, at least the drop end `min(median − k/2 × sigma, 0.75 × median)` where drops apply, and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops.
 - **Raw data:** the firmware keeps the last 26 s of the 10 kHz signal in PSRAM as raw counts. An event sends `pre` seconds before the trigger up to its end as RAW stream 1. Consecutive events never send the same sample twice.
 - **Order on the wire:** INFO, STATS and EVENT frames come first, then the [baseline STATUS](#baseline-status) of the last window, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
 
-**Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same baseline and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. It assumes the baseline was reset before the recording and default settings, or the same settings as options:
+**Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same baseline and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. It assumes the baseline was reset before the recording and default settings, or the same settings as options (`--no-drop` after `trigger drop off`):
 
 ```powershell
 # shell: baseline reset, then trigger learn 120

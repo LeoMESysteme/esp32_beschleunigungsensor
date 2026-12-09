@@ -38,9 +38,10 @@ STATUS_BODY = struct.Struct(">BQQ6I")
 STATUS_FINAL = 1
 # Non-final STATUS once per 1 s window: flags (2), phase, minutes, learned windows, learn
 # windows, k, floor RMS/peak/kurtosis, median and MAD for X, Y, Z x RMS, peak, kurtosis, options
+# (bit 0 impact rhythm mode, bit 1 drop triggers)
 STATUS_BASELINE = 2
 BASELINE_BODY = struct.Struct(">BBHIIf3f18fB")
-BASELINE_RHYTHM = 1
+BASELINE_RHYTHM, BASELINE_DROP = 1, 2
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
@@ -277,7 +278,7 @@ class Session:
             raise CaptureError(f"Baseline STATUS length {len(frame.body)}, expected {BASELINE_BODY.size}")
         _, phase, minutes, learned, learn, k, *rest = BASELINE_BODY.unpack(frame.body)
         floors, values, options = rest[:3], rest[3:21], rest[21]
-        if phase >= len(PHASES) or options & ~BASELINE_RHYTHM:
+        if phase >= len(PHASES) or options & ~(BASELINE_RHYTHM | BASELINE_DROP):
             raise CaptureError(f"Invalid baseline STATUS phase {phase} options {options}")
         window = self.info["window_samples"]
         previous = self.baselines[-1]["index"] if self.baselines else -1
@@ -288,13 +289,17 @@ class Session:
             median, mad = values[2 * channel:2 * channel + 2]
             floor = floors[channel % 3]
             sigma = SIGMA_PER_MAD * mad
+            drops = options & BASELINE_DROP and median >= floor and median > 0
             channels.append({"median": median, "mad": mad,
                              "on": max(median + k * sigma, floor),
-                             "off": max(median + k / 2 * sigma, 0.8 * floor)})
+                             "off": max(median + k / 2 * sigma, 0.8 * floor),
+                             "drop_on": min(median - k * sigma, 0.5 * median) if drops else None,
+                             "drop_off": min(median - k / 2 * sigma, 0.75 * median) if drops else None})
         self.baselines.append({
             "index": frame.index, "timestamp_us": frame.timestamp_us, "phase": PHASES[phase],
             "minutes": minutes, "learned_windows": learned, "learn_windows": learn, "k": k,
-            "floor": floors, "rhythm": bool(options & BASELINE_RHYTHM), "channels": channels,
+            "floor": floors, "rhythm": bool(options & BASELINE_RHYTHM),
+            "drop": bool(options & BASELINE_DROP), "channels": channels,
         })
 
     def _check_monitoring_events(self):

@@ -5,7 +5,8 @@ check  replays the STATS frames of a recording through the baseline model and co
 
 The check assumes that the baseline was reset right before the recording (shell:
 `baseline reset`, then open the data port) and that the trigger settings match the options
-below. The defaults are the firmware defaults. Needs numpy. Use the project's .venv.
+below, including drop triggers (`trigger drop`, on by default). The defaults are the firmware
+defaults. Needs numpy. Use the project's .venv.
 """
 
 import argparse
@@ -32,9 +33,11 @@ MIN_MINUTES = 2
 CHUNK = 1000  # 100 ms fast path
 SIGMA_PER_MAD = F32(1.4826)
 OFF_FLOOR_RATIO = F32(0.8)
+DROP_ON_RATIO, DROP_OFF_RATIO = F32(0.5), F32(0.75)
 WINDOW = window_stats.WINDOW_SAMPLES
 RATE = window_stats.OUTPUT_RATE_HZ
 FLAG_FAST, FLAG_MAX, FLAG_SESSION = 1, 2, 4
+FLAG_DROP = 64
 RHYTHM_FLAGS = 8 | 16 | 32
 # Thresholds may differ in the last bits: the ESP32-S3 can fuse multiply and add.
 THRESHOLD_RTOL = 1e-6
@@ -51,6 +54,7 @@ class Settings:
     pre_s: int = 2
     post_s: int = 2
     max_s: int = 30
+    drop: bool = True
 
 
 def median32(values):
@@ -72,6 +76,8 @@ class Baseline:
     mad: np.ndarray = field(default_factory=lambda: np.zeros(CHANNELS, F32))
     on: np.ndarray = field(default_factory=lambda: np.zeros(CHANNELS, F32))
     off: np.ndarray = field(default_factory=lambda: np.zeros(CHANNELS, F32))
+    drop_on: np.ndarray = field(default_factory=lambda: np.zeros(CHANNELS, F32))
+    drop_off: np.ndarray = field(default_factory=lambda: np.zeros(CHANNELS, F32))
 
     def __post_init__(self):
         self.update_thresholds()
@@ -91,6 +97,14 @@ class Baseline:
             self.on[channel] = max(F32(self.median[channel] + F32(k * sigma)), floor)
             self.off[channel] = max(F32(self.median[channel] + F32(F32(0.5) * k * sigma)),
                                     F32(OFF_FLOOR_RATIO * floor))
+            median = self.median[channel]
+            if self.settings.drop and median >= floor and median > 0:
+                self.drop_on[channel] = min(F32(median - F32(k * sigma)),
+                                            F32(DROP_ON_RATIO * median))
+                self.drop_off[channel] = min(F32(median - F32(F32(0.5) * k * sigma)),
+                                             F32(DROP_OFF_RATIO * median))
+            else:
+                self.drop_on[channel] = self.drop_off[channel] = -np.inf
 
     def learn(self, values):
         self.minute.append(np.asarray(values, F32))
@@ -108,16 +122,22 @@ class Baseline:
         self.update_thresholds()
 
     def strongest(self, values):
-        """Channel with the largest distance above its trigger threshold, or None."""
-        best, best_score = None, None
+        """(channel, drop) with the largest distance outside its thresholds, or (None, False)."""
+        best, best_score, best_drop = None, None, False
         for channel in range(CHANNELS):
-            if not values[channel] > self.on[channel]:
+            rise = values[channel] > self.on[channel]
+            fall = values[channel] < self.drop_on[channel]
+            if not (rise or fall):
                 continue
             sigma = max(F32(SIGMA_PER_MAD * self.mad[channel]), F32(1e-9))
-            score = F32((values[channel] - self.median[channel]) / sigma)
+            score = F32(abs(F32(values[channel] - self.median[channel])) / sigma)
             if best is None or score > best_score:
-                best, best_score = channel, score
-        return best
+                best, best_score, best_drop = channel, score, bool(fall)
+        return best, best_drop
+
+    def quiet(self, values):
+        """Every value is back between the drop end and the end threshold."""
+        return bool(((values <= self.off) & (values >= self.drop_off)).all())
 
 
 def window_values(stats):
@@ -187,7 +207,7 @@ def replay(windows, resampled, events, settings):
         channel = active["axis"] * len(FEATURES) + active["feature"]
         if (device["axis"], device["feature"]) != (active["axis"], active["feature"]):
             raise CheckError(f"Event {device['id']}: end channel differs from the start")
-        check_frame(device, model, channel, "off")
+        check_frame(device, model, channel, "drop_off" if active["flags"] & FLAG_DROP else "off")
         if device["raw_end"] != end or device["raw_first"] != active["raw_first"]:
             raise CheckError(f"Event {device['id']}: raw range does not match")
         last_raw_end = end
@@ -229,7 +249,7 @@ def replay(windows, resampled, events, settings):
         means = [stats["axes"][axis]["mean"] for axis in AXES]
 
         if active:
-            stats_quiet = bool((values <= model.off).all())
+            stats_quiet = model.quiet(values)
             quiet_min = quiet_min + 1 if stats_quiet and not loud_max else 0
             quiet_max = quiet_max + 1 if stats_quiet and not loud_min else 0
             length = end - active["index"]
@@ -249,15 +269,16 @@ def replay(windows, resampled, events, settings):
                 quiet_max = settings.post_s - 1  # the device evidently saw a loud chunk
             continue
 
-        channel = model.strongest(values) if model.ready() else None
+        channel, drop = model.strongest(values) if model.ready() else (None, False)
         device = by_start.get(index)
         if channel is not None:
             if not device or device["flags"] & FLAG_FAST:
                 raise CheckError(f"Missed window trigger at {index}, channel {channel}")
             if device["axis"] * len(FEATURES) + device["feature"] != channel or \
-                    not close(device["value"], values[channel]):
-                raise CheckError(f"Event {device['id']}: wrong channel or value")
-            check_frame(device, model, channel, "on")
+                    not close(device["value"], values[channel]) or \
+                    bool(device["flags"] & FLAG_DROP) != drop:
+                raise CheckError(f"Event {device['id']}: wrong channel, direction or value")
+            check_frame(device, model, channel, "drop_on" if drop else "on")
             if device["raw_first"] != expected_raw_first(index, settings, last_raw_end):
                 raise CheckError(f"Event {device['id']}: raw starts at {device['raw_first']}, "
                                  f"expected {expected_raw_first(index, settings, last_raw_end)}")
@@ -303,7 +324,9 @@ def check(path, settings):
         **raw,
         "baseline": {f"{AXES[c // 3]}_{FEATURES[c % 3]}": {
             "median": float(model.median[c]), "mad": float(model.mad[c]),
-            "trigger": float(model.on[c])} for c in range(CHANNELS)},
+            "trigger": float(model.on[c]),
+            "drop_trigger": float(model.drop_on[c]) if np.isfinite(model.drop_on[c]) else None}
+            for c in range(CHANNELS)},
     }
 
 
@@ -353,8 +376,11 @@ def main():
     verify.add_argument("--pre", type=int, default=defaults.pre_s)
     verify.add_argument("--post", type=int, default=defaults.post_s)
     verify.add_argument("--max", type=int, default=defaults.max_s)
+    verify.add_argument("--no-drop", action="store_true",
+                        help="the device ran with trigger drop off")
     args = parser.parse_args()
-    settings = Settings(True, args.k, tuple(args.floor), args.learn, args.pre, args.post, args.max)
+    settings = Settings(True, args.k, tuple(args.floor), args.learn, args.pre, args.post, args.max,
+                        not args.no_drop)
     try:
         result = check(args.input, settings)
     except (ValueError, OSError, capture_xyz.CaptureError) as error:

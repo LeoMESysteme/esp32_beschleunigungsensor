@@ -13,6 +13,7 @@ constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
 constexpr uint8_t STATUS_FINAL = 1;
 constexpr uint8_t STATUS_BASELINE = 2;  // never combined with STATUS_FINAL
 constexpr uint8_t BASELINE_RHYTHM = 1;  // impact rhythm mode: only RMS triggers per window
+constexpr uint8_t BASELINE_DROP = 2;    // drops below the baseline trigger too
 
 uint64_t now()
 {
@@ -161,7 +162,8 @@ void Builder::baseline(const monitor::Status &status)
         writer_.put(channel.median);
         writer_.put(channel.mad);
     }
-    writer_.put(status.settings.rhythm_threshold > 0 ? BASELINE_RHYTHM : uint8_t{0});
+    writer_.put(static_cast<uint8_t>((status.settings.rhythm_threshold > 0 ? BASELINE_RHYTHM : 0) |
+                                     (status.settings.drop ? BASELINE_DROP : 0)));
     finish();
 }
 
