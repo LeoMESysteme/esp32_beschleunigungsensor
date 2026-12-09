@@ -6,9 +6,16 @@
 
 #include "data_stream.hpp"
 #include "esp_heap_caps.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "soc/rtc_cntl_reg.h"
+#include "soc/rtc_cntl_struct.h"
+#include "tusb.h"
 #include "xyz_capture.hpp"
 
 namespace shell {
@@ -24,6 +31,37 @@ namespace {
 #define CYAN "\x1b[36m"
 
 constexpr char PROMPT[] = CYAN "iis3dwb>" RESET " ";
+
+// Restarts into the ROM download mode, so idf.py can flash without BOOT and RESET. The ROM
+// flash port is the USB-Serial/JTAG controller, so the internal USB PHY goes back to it from
+// the TinyUSB OTG controller before the restart.
+void restart_into_download(void *)
+{
+    // Detach first. Without a disconnect the host never sees the device change and does not
+    // enumerate the ROM port.
+    tud_disconnect();
+    vTaskDelay(pdMS_TO_TICKS(500));
+    RTCCNTL.usb_conf.sw_hw_usb_phy_sel = 1;
+    RTCCNTL.usb_conf.sw_usb_phy_sel = 0;
+    REG_WRITE(RTC_CNTL_OPTION1_REG, RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+    esp_restart();
+}
+
+// Gives the shell time to send the reply before the USB device disappears.
+esp_err_t schedule_download_restart()
+{
+    const esp_timer_create_args_t args{.callback = restart_into_download,
+                                       .arg = nullptr,
+                                       .dispatch_method = ESP_TIMER_TASK,
+                                       .name = "download",
+                                       .skip_unhandled_events = true};
+    esp_timer_handle_t timer = nullptr;
+    esp_err_t err = esp_timer_create(&args, &timer);
+    if (err == ESP_OK) {
+        err = esp_timer_start_once(timer, 300 * 1000);
+    }
+    return err;
+}
 
 const char *state_name(capture::State state)
 {
@@ -187,6 +225,11 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "stream off") {
         return result(data_stream::control(data_stream::Command::stream_off));
+    }
+    if (input == "download") {
+        return result(schedule_download_restart() == ESP_OK
+                          ? "ok restarting into ROM download mode, flash on the ROM port"
+                          : "error cannot schedule the restart");
     }
     if (input == "status") {
         return status();

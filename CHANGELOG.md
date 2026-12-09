@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Shell command `download`: restarts the board into the ROM download mode, so it can be flashed without pressing BOOT and RESET. Flash with `--after watchdog-reset` so the application starts afterwards.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
 - Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.
