@@ -139,6 +139,11 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
+.sw.trig { background: var(--bad); height: 2px; border-radius: 0; }
+.sw.end { height: 0; border-top: 1.5px dashed var(--warn); border-radius: 0; }
+.sw.med { background: var(--ink-3); height: 1px; border-radius: 0; }
+.band-state.warn { color: var(--warn); }
+.band-state.bad { color: var(--bad); font-weight: 600; }
 
 .seg { display: inline-flex; }
 .seg button {
@@ -387,11 +392,14 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 
       <section class="panel monitor-only" aria-labelledby="h-monitor">
         <div class="phead">
-          <h2 id="h-monitor">Vibration trend</h2><span class="unit">RMS AC in m/s², last 60 s</span>
-          <div class="legend" aria-label="Axes"><span><i class="sw x"></i>X</span><span><i class="sw y"></i>Y</span><span><i class="sw z"></i>Z</span></div>
+          <h2 id="h-monitor">Vibration trend</h2><span class="unit" id="trendUnit">RMS AC in m/s², last 60 s</span>
+          <span class="unit band-state" id="bandState" aria-live="polite"></span>
+          <span class="grow"></span>
+          <div class="legend" aria-label="Trigger band"><span><i class="sw trig"></i>Trigger</span><span><i class="sw end"></i>End</span><span><i class="sw med"></i>Median</span></div>
+          <div class="seg" role="group" aria-label="Trend feature"><button type="button" data-feature="0" aria-pressed="true">RMS</button><button type="button" data-feature="1" aria-pressed="false">Peak</button><button type="button" data-feature="2" aria-pressed="false">Kurtosis</button></div>
         </div>
         <div class="plot">
-          <canvas id="monitorTrend" role="img" aria-label="Trend of RMS acceleration on axes X, Y and Z"></canvas>
+          <canvas id="monitorTrend" role="img" aria-label="Trend of the selected feature on axes X, Y and Z with the trigger and end thresholds and the baseline median"></canvas>
           <div class="empty" id="monitorEmpty">Connect the device or start the simulator to receive measurements.</div>
         </div>
       </section>
@@ -468,6 +476,7 @@ function deviceState(interval) {
     stats: [], unexpectedRaw: 0,
     events: 0, active: null, last: null, eventRaw: 0, history: [], selected: null, pendingRaw: [],
     eventRevision: 0, storedSamples: 0,
+    bands: [], band: null,  // baseline STATUS frames, one per 1 s window
   };
 }
 
@@ -489,6 +498,10 @@ const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const EVENT_HISTORY_LIMIT = 12;
 const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
+// Non-final STATUS once per window: the baseline and trigger settings behind the threshold band.
+const STATUS_FINAL = 1, STATUS_BASELINE = 2, BASELINE_BODY = 101, BASELINE_RHYTHM = 1;
+const PHASE_OFF = 0, PHASE_LEARNING = 1, PHASE_ARMED = 2, PHASE_EVENT = 3;
+const SIGMA_PER_MAD = 1.4826, OFF_FLOOR_RATIO = 0.8, MIN_MINUTES = 2;
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
   for (let n = 0; n < 256; n++) {
@@ -580,7 +593,7 @@ function onFrame(type, b, o, size, fo, flen) {
   const seq = be32(b, o + 4), index = be64(b, o + 8);
   const p = o + COMMON, end = o + size;
   const first = type === T_INFO && seq === 0;
-  const final = type === T_STATUS && (b[p] & 1) === 1;
+  const final = type === T_STATUS && (b[p] & STATUS_FINAL) === STATUS_FINAL;
   if (S.profileSwap) {
     if (final) finishProfileSwap();
     return;
@@ -681,7 +694,10 @@ function onFrame(type, b, o, size, fo, flen) {
   } else if (type === T_EVENT) {
     if (live) onEvent(b, p, index);
   } else if (type === T_STATUS) {
-    if (!final) return;
+    if (!final) {
+      if (live && b[p] === STATUS_BASELINE && end - p === BASELINE_BODY) onBaseline(b, p, index);
+      return;
+    }
     const r = {
       samples: index,
       first: be64(b, p + 1), last: be64(b, p + 9),
@@ -698,6 +714,28 @@ function onFrame(type, b, o, size, fo, flen) {
     if (recorder) recorder.abort("Device error before the session started");
     setSession("idle");
   }
+}
+
+// Thresholds as the firmware computes them (monitor.cpp update_thresholds).
+function bandThresholds(median, mad, k, floor) {
+  const sigma = SIGMA_PER_MAD * mad;
+  return { median, mad, on: Math.max(median + k * sigma, floor), off: Math.max(median + 0.5 * k * sigma, OFF_FLOOR_RATIO * floor) };
+}
+
+function onBaseline(b, p, index) {
+  const view = new DataView(b.buffer, b.byteOffset + p, BASELINE_BODY);
+  const k = view.getFloat32(12), floor = [0, 1, 2].map((f) => view.getFloat32(16 + 4 * f));
+  const channels = Array.from({ length: 9 }, (_, c) =>
+    bandThresholds(view.getFloat32(28 + 8 * c), view.getFloat32(32 + 8 * c), k, floor[c % 3]));
+  const band = {
+    index, phase: b[p + 1], minutes: view.getUint16(2), learned: view.getUint32(4), learnS: view.getUint32(8),
+    k, floor, rhythm: (b[p + 100] & BASELINE_RHYTHM) !== 0, channels,
+  };
+  const d = S.dev;
+  if (d.band && index <= d.band.index) return;
+  d.band = band;
+  d.bands.push(band);
+  if (d.bands.length > 61) d.bands.shift();
 }
 
 function decodeProfile(b, p, length) {
@@ -984,6 +1022,7 @@ class SimSource {
     this.event = null;
     this.eventId = 0;
     this.lastRawEnd = 0;
+    this.base = this.newBaseline();
   }
   frame(type, index, stamp, body) { return frameBytes(type, this.seq++, index, stamp, body); }
   stamp(block) { return 2400 + Math.round(block * SAMPLES_PER_BLOCK / this.rate * 1e6); }
@@ -1006,6 +1045,7 @@ class SimSource {
     this.profile = profile;
     this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
     this.event = null; this.eventId = 0; this.lastRawEnd = 0;
+    // Like the firmware, the baseline survives a new session.
     this.window = this.newWindow(0);
     this.t0 = performance.now();
     // INFO: version, sensor id, range, trim, rates, window, FFT, spectrum interval, scale,
@@ -1047,6 +1087,7 @@ class SimSource {
     const body = new Uint8Array(84), view = new DataView(body.buffer);
     view.setUint32(0, EVENT_HZ);
     view.setUint32(4, 11000 + Math.round(1500 * Math.random()));
+    const channels = [];
     for (let a = 0; a < 3; a++) {
       const mean = w.sum[a] / w.n, rms = Math.sqrt(Math.max(0, w.sq[a] / w.n - mean * mean));
       let m4 = 0;
@@ -1054,8 +1095,47 @@ class SimSource {
       const kurtosis = rms > 0 ? m4 / w.values[a].length / rms ** 4 : NaN;
       const peak = Math.max(w.max[a] - mean, mean - w.min[a]);
       [mean, w.min[a], w.max[a], rms, peak, kurtosis].forEach((v, f) => view.setFloat32(12 + a * 24 + f * 4, v));
+      channels.push(rms, peak, kurtosis);
     }
-    ingest(this.frame(T_STATS, w.first, Math.round(this.n / this.rate * 1e6), body));
+    const stamp = Math.round(this.n / this.rate * 1e6);
+    ingest(this.frame(T_STATS, w.first, stamp, body));
+    this.learn(channels);
+    ingest(this.frame(T_STATUS, w.first, stamp, this.baselineBody()));
+  }
+  // Baseline as in monitor.cpp: minute values are medians of window values, the baseline is
+  // median and MAD over the minute values. The demo shortens a minute to SIM_MINUTE windows and
+  // learns for SIM_LEARN windows, so the learning state passes in a few seconds.
+  newBaseline() {
+    return { minute: Array.from({ length: 9 }, () => []), ring: Array.from({ length: 9 }, () => []), learned: 0, median: Array(9).fill(0), mad: Array(9).fill(0) };
+  }
+  learn(values) {
+    const b = this.base;
+    if (this.event?.started || !values.every(Number.isFinite)) return;
+    values.forEach((v, c) => b.minute[c].push(v));
+    b.learned++;
+    if (b.minute[0].length < SIM_MINUTE) return;
+    for (let c = 0; c < 9; c++) {
+      b.ring[c].push(medianOf(b.minute[c]));
+      if (b.ring[c].length > 60) b.ring[c].shift();
+      b.minute[c] = [];
+      b.median[c] = medianOf(b.ring[c]);
+      b.mad[c] = medianOf(b.ring[c].map((v) => Math.abs(v - b.median[c])));
+    }
+  }
+  phase() {
+    const b = this.base;
+    if (this.event?.started) return PHASE_EVENT;
+    return b.learned >= SIM_LEARN && b.ring[0].length >= MIN_MINUTES ? PHASE_ARMED : PHASE_LEARNING;
+  }
+  // Non-final STATUS with the baseline, as the firmware sends it after every window.
+  baselineBody() {
+    const b = this.base, body = new Uint8Array(BASELINE_BODY), view = new DataView(body.buffer);
+    body[0] = STATUS_BASELINE; body[1] = this.phase();
+    view.setUint16(2, b.ring[0].length); view.setUint32(4, b.learned); view.setUint32(8, SIM_LEARN);
+    view.setFloat32(12, SIM_K);
+    SIM_FLOOR.forEach((v, f) => view.setFloat32(16 + 4 * f, v));
+    for (let c = 0; c < 9; c++) { view.setFloat32(28 + 8 * c, b.median[c]); view.setFloat32(32 + 8 * c, b.mad[c]); }
+    return body;
   }
   async close() { clearInterval(this.timer); this.timer = 0; }
   triggerImpact() {
@@ -1069,11 +1149,12 @@ class SimSource {
     const body = new Uint8Array(40), view = new DataView(body.buffer);
     body.set([kind, EVENT_FAST | (endedWithSession ? EVENT_SESSION_END : 0), 0, 1]);
     view.setUint32(4, event.id);
-    // Illustrative 100 ms peak, median, MAD and threshold of a learned baseline in m/s².
-    view.setFloat32(8, 1.75);
-    view.setFloat32(12, 0.35);
-    view.setFloat32(16, 0.08);
-    view.setFloat32(20, kind === EVENT_START ? 1.06 : 0.71);
+    // X peak channel of the demo baseline. The 100 ms peak value is illustrative, in m/s².
+    const band = bandThresholds(this.base.median[1], this.base.mad[1], SIM_K, SIM_FLOOR[1]);
+    view.setFloat32(8, Math.max(SIM_EVENT_PEAK, 1.2 * band.on));
+    view.setFloat32(12, band.median);
+    view.setFloat32(16, band.mad);
+    view.setFloat32(20, kind === EVENT_START ? band.on : band.off);
     view.setBigUint64(24, BigInt(event.rawFirst));
     if (kind === EVENT_END) view.setBigUint64(32, BigInt(index));
     const stamp = Math.round(this.n / this.rate * 1e6);
@@ -1086,7 +1167,7 @@ class SimSource {
     for (let n = 0; n < count; n++) {
       const index = event.nextRaw + n;
       const rotor = 2 * Math.PI * 49.6 * index / EVENT_HZ;
-      const impact = impactSignal((index - event.index) / EVENT_HZ);
+      const impact = SIM_EVENT_GAIN * impactSignal((index - event.index) / EVENT_HZ);
       view.setInt16(4 + 6 * n, Math.round((0.040 * Math.sin(rotor) + impact) / LSB_G[2]));
       view.setInt16(6 + 6 * n, Math.round(0.025 * Math.cos(rotor) / LSB_G[2]));
       view.setInt16(8 + 6 * n, Math.round(1 / LSB_G[2]));
@@ -1168,7 +1249,7 @@ class SimSource {
       const r1 = 2 * Math.PI * f1 * t;
       const mod = 1 + 0.6 * Math.sin(r1);
       const bear = Math.sin(2 * Math.PI * 3187 * t);
-      const imp = impactSignal(t % 2.7) + (this.event ? impactSignal(t - this.event.index / EVENT_HZ) : 0);
+      const imp = impactSignal(t % 2.7) + (this.event ? SIM_EVENT_GAIN * impactSignal(t - this.event.index / EVENT_HZ) : 0);
       const a = [
         -Math.sin(pitch) + 0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4) + 0.003 * mod * bear + 0.8 * imp,
         Math.sin(roll) * Math.cos(pitch) + 0.025 * Math.cos(r1) + 0.006 * mod * bear + 0.5 * imp,
@@ -1185,6 +1266,15 @@ class SimSource {
     }
     return p;
   }
+}
+
+// Demo trigger settings and the strength of a simulated impact over the periodic ones.
+const SIM_MINUTE = 4, SIM_LEARN = 20, SIM_K = 6, SIM_FLOOR = [0.1, 0.5, 6];
+const SIM_EVENT_GAIN = 4, SIM_EVENT_PEAK = 6.9;
+
+function medianOf(values) {
+  const v = [...values].sort((a, b) => a - b), mid = v.length >> 1;
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
 }
 
 function impactSignal(seconds) {
@@ -1904,71 +1994,197 @@ function drawWaterfall() {
 /* ------------------------------------------------------------------ */
 const tp = makePlot("time", { l: 58, r: 16, t: 6, b: 22 });
 const ep = makePlot("eventTime", { l: 70, r: 20, t: 20, b: 24 });
-const mp = makePlot("monitorTrend", { l: 58, r: 16, t: 14, b: 24 });
+const mp = makePlot("monitorTrend", { l: 58, r: 16, t: 6, b: 24 });
 const TREND_S = 60;
+const TREND_FEATURES = [
+  { stat: 3, unit: "RMS AC in m/s²", digits: 3 },
+  { stat: 4, unit: "Peak AC in m/s²", digits: 3 },
+  { stat: 5, unit: "Kurtosis, unitless", digits: 2 },
+];
+const BAD = "#c92a2a", WARN = "#9a5b00", INK_2 = "#48505a", INK_3 = "#646c76";
+const trend = { feature: 0 };
 let trendDrawn = null;
 
-// RMS AC of the device's 1 s statistics windows, the values the gateway stores, with the
-// trigger time of each event as a vertical mark.
+// How the band of the newest baseline frame is drawn for a feature: null when the firmware
+// sends none, "rhythm" when the feature does not trigger, "empty" before the first minute value,
+// "provisional" while learning or with triggers off, else "armed".
+function bandMode(band, feature) {
+  if (!band) return null;
+  if (band.rhythm && feature !== 0) return "rhythm";
+  if (band.minutes === 0) return "empty";
+  return bandArmed(band) ? "armed" : "provisional";
+}
+
+function fmtDuration(s) {
+  return s >= 3600 && s % 3600 === 0 ? `${s / 3600} h` : s >= 60 && s % 60 === 0 ? `${s / 60} min` : `${s} s`;
+}
+
+function bandStateText() {
+  const d = S.dev, band = d.band;
+  if (!band) return [d.windows >= 3 ? "No trigger band from this firmware" : "", ""];
+  if (band.rhythm && trend.feature !== 0) return ["Rhythm mode: only RMS triggers per window", ""];
+  if (band.phase === PHASE_LEARNING) {
+    // Triggers need learn windows and at least two minute values.
+    let share = Math.min(band.learned / Math.max(band.learnS, 1), 1);
+    if (band.minutes < MIN_MINUTES) share = Math.min(share, 0.99);
+    return [`Learning baseline · ${Math.floor(share * 100)} % of ${fmtDuration(band.learnS)}`
+      + (band.minutes ? " · provisional thresholds" : " · no thresholds yet"), "warn"];
+  }
+  if (band.phase === PHASE_OFF) return ["Triggers off · the baseline keeps learning", ""];
+  if (band.phase === PHASE_EVENT) return [`Event active · k ${band.k.toFixed(1)}`, "bad"];
+  return [`Armed · k ${band.k.toFixed(1)}`, ""];
+}
+
+function updateBandState() {
+  const el = $("bandState"), [text, tone] = bandStateText();
+  if (el.textContent !== text) el.textContent = text;
+  const cls = `unit band-state ${tone}`.trim();
+  if (el.className !== cls) el.className = cls;
+}
+
+const bandArmed = (band) => band.phase === PHASE_ARMED || band.phase === PHASE_EVENT;
+
+// One threshold of the baseline frames as steps, one step per 1 s window, for the windows
+// whose armed state matches `armed`.
+function bandSteps(ctx, bands, channel, key, armed, x, y, rate, windowSamples) {
+  ctx.beginPath();
+  let pen = false, prevEnd = -1;
+  for (const band of bands) {
+    const v = band.channels[channel][key];
+    if (band.minutes === 0 || bandArmed(band) !== armed || !Number.isFinite(v)) { pen = false; continue; }
+    const x0 = x(band.index / rate), x1 = x((band.index + windowSamples) / rate), yy = Math.round(y(v)) + 0.5;
+    if (pen && band.index === prevEnd) ctx.lineTo(x0, yy); else ctx.moveTo(x0, yy);
+    ctx.lineTo(x1, yy);
+    pen = true; prevEnd = band.index + windowSamples;
+  }
+  ctx.stroke();
+}
+
+// The device's 1 s statistics windows in three axis lanes, each with the trigger band of its
+// channel: trigger threshold (an event starts above it), end threshold and baseline median.
 function drawMonitorTrend() {
-  const d = S.dev, stats = d.stats;
-  const key = `${stats.length}:${stats.at(-1)?.index}:${d.eventRevision}`;
+  const d = S.dev, stats = d.stats, feature = trend.feature, spec = TREND_FEATURES[feature];
+  const key = `${stats.length}:${stats.at(-1)?.index}:${d.eventRevision}:${d.band?.index}:${feature}`;
   $("monitorEmpty").hidden = stats.length > 0;
+  updateBandState();
   if (!mp.dirty && trendDrawn === key) return;
   mp.dirty = false; trendDrawn = key;
   const ctx = mp.ctx, { pw, ph, m } = mp;
   ctx.setTransform(mp.dpr, 0, 0, mp.dpr, 0, 0);
   ctx.clearRect(0, 0, mp.w, mp.h);
   if (!stats.length) return;
-  const rate = S.eventRate || EVENT_HZ;
+  const rate = S.eventRate || EVENT_HZ, windowSamples = Math.round(d.windowS * rate) || rate;
   const newest = (stats.at(-1).index + stats.at(-1).samples) / rate;
   const x = (t) => m.l + ((t - (newest - TREND_S)) / TREND_S) * pw;
-  let top = 0;
-  for (const s of stats) for (const axis of s.axes) if (Number.isFinite(axis[3])) top = Math.max(top, axis[3]);
-  top = nice(Math.max(top * 1.15, 0.01));
-  const y = (v) => m.t + ph - (v / top) * ph;
-  ctx.lineWidth = 1; ctx.font = FONT; ctx.fillStyle = "#646c76";
-  ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++) {
-    const v = (top * i) / 4, yy = Math.round(y(v)) + 0.5;
-    ctx.strokeStyle = `rgba(${SEPIA},${i ? 0.18 : 0.55})`;
-    ctx.beginPath(); ctx.moveTo(m.l, yy); ctx.lineTo(m.l + pw, yy); ctx.stroke();
-    ctx.fillText(v < 1 ? v.toFixed(3) : v.toFixed(2), m.l - 6, yy);
-  }
-  ctx.textAlign = "center"; ctx.textBaseline = "top";
-  for (let s = 0; s <= TREND_S; s += 10) {
-    const xx = Math.round(x(newest - TREND_S + s)) + 0.5;
-    ctx.strokeStyle = `rgba(${SEPIA},0.12)`;
-    ctx.beginPath(); ctx.moveTo(xx, m.t); ctx.lineTo(xx, m.t + ph); ctx.stroke();
-    ctx.textAlign = s === TREND_S ? "right" : s === 0 ? "left" : "center";
-    ctx.fillText(s === TREND_S ? "0" : `−${TREND_S - s} s`, xx, m.t + ph + 6);
-  }
-  ctx.save();
-  ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
-  for (const event of d.history) {
-    const xx = Math.round(x(event.index / event.rate)) + 0.5;
-    if (xx < m.l || xx > m.l + pw) continue;
-    ctx.strokeStyle = "rgba(196,54,36,0.75)"; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(xx, m.t); ctx.lineTo(xx, m.t + ph); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#c43624"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-    ctx.fillText(`#${event.id}`, xx + 3, m.t + 2);
-  }
-  ctx.lineWidth = 1.75; ctx.lineJoin = "round";
+  const oldest = (newest - TREND_S) * rate;
+  const bands = d.bands.filter((band) => band.index + windowSamples > oldest);
+  const mode = bandMode(d.band, feature);
+  const showBand = mode === "armed" || mode === "provisional", armed = mode === "armed";
+  const laneH = ph / 3, pad = 22;
+
   for (let a = 0; a < 3; a++) {
-    ctx.strokeStyle = AXIS_COLORS[a];
+    const channel = a * 3 + feature, y0 = m.t + a * laneH;
+    let top = 0;
+    for (const s of stats) { const v = s.axes[a][spec.stat]; if (Number.isFinite(v)) top = Math.max(top, v); }
+    if (showBand) for (const band of bands) if (band.minutes) top = Math.max(top, band.channels[channel].on);
+    top = nice(Math.max(top * 1.1, feature === 2 ? 1 : 0.01));
+    const y = (v) => y0 + pad + (laneH - pad) * (1 - v / top);
+
+    // Grid, tick labels and the rule between lanes.
+    ctx.lineWidth = 1; ctx.font = FONT; ctx.fillStyle = INK_3;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let i = 0; i <= 2; i++) {
+      const v = (top * i) / 2, yy = Math.round(y(v)) + 0.5;
+      ctx.strokeStyle = `rgba(${SEPIA},${i ? 0.18 : 0.55})`;
+      ctx.beginPath(); ctx.moveTo(m.l, yy); ctx.lineTo(m.l + pw, yy); ctx.stroke();
+      ctx.fillText(v < 1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v.toFixed(1), m.l - 6, yy);
+    }
+    if (a) {
+      ctx.strokeStyle = "rgba(21,25,30,0.9)";
+      ctx.beginPath(); ctx.moveTo(m.l, Math.round(y0) + 0.5); ctx.lineTo(m.l + pw, Math.round(y0) + 0.5); ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(m.l, y0, pw, laneH); ctx.clip();
+    for (let t = 10; t < TREND_S; t += 10) {
+      const xx = Math.round(x(newest - TREND_S + t)) + 0.5;
+      ctx.strokeStyle = `rgba(${SEPIA},0.12)`;
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y0 + laneH); ctx.stroke();
+    }
+    if (showBand) {
+      // Trigger zone of armed windows: a value above the trigger threshold starts an event.
+      ctx.fillStyle = "rgba(201,42,42,0.07)";
+      for (const band of bands) {
+        if (!band.minutes || !bandArmed(band)) continue;
+        const x0 = x(band.index / rate), x1 = x((band.index + windowSamples) / rate);
+        const yy = y(band.channels[channel].on);
+        if (yy > y0) ctx.fillRect(x0, y0, x1 - x0, yy - y0);
+      }
+      // Windows learned before the trigger was armed keep their provisional grey thresholds.
+      for (const live of [false, true]) {
+        ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = INK_3;
+        bandSteps(ctx, bands, channel, "median", live, x, y, rate, windowSamples);
+        ctx.lineWidth = 1.25; ctx.setLineDash([5, 4]); ctx.strokeStyle = live ? WARN : INK_3;
+        bandSteps(ctx, bands, channel, "off", live, x, y, rate, windowSamples);
+        ctx.lineWidth = 1.5; ctx.setLineDash(live ? [] : [2, 3]); ctx.strokeStyle = live ? BAD : INK_3;
+        bandSteps(ctx, bands, channel, "on", live, x, y, rate, windowSamples);
+      }
+      ctx.setLineDash([]);
+    }
+    for (const event of d.history) {
+      const xx = Math.round(x(event.index / event.rate)) + 0.5;
+      if (xx < m.l || xx > m.l + pw) continue;
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(196,54,36,0.75)"; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y0 + laneH); ctx.stroke();
+      ctx.setLineDash([]);
+      if (a === 2) {
+        ctx.font = FONT; ctx.fillStyle = "#c43624"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText(`#${event.id}`, xx + 3, y0 + laneH - 3);
+      }
+    }
+    ctx.lineWidth = 1.75; ctx.lineJoin = "round"; ctx.strokeStyle = AXIS_COLORS[a];
     ctx.beginPath();
     let pen = false;
     for (const s of stats) {
-      const v = s.axes[a][3];
+      const v = s.axes[a][spec.stat];
       if (!Number.isFinite(v)) { pen = false; continue; }
       const xx = x((s.index + s.samples / 2) / rate), yy = y(v);
       if (pen) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy);
       pen = true;
     }
     ctx.stroke();
+    ctx.restore();
+
+    // Lane label: axis, newest value and its distance to the newest trigger threshold.
+    const latest = stats.at(-1).axes[a][spec.stat];
+    const entry = showBand ? d.band.channels[channel] : null;
+    const lx = m.l + 8, ly = y0 + 11;
+    const parts = [Number.isFinite(latest) ? latest.toFixed(spec.digits) : "—"];
+    let over = false;
+    if (entry) {
+      const ratio = latest / entry.on;
+      over = armed && ratio > 1;
+      if (Number.isFinite(ratio)) parts.push(`${Math.round(ratio * 100)} % of trigger`);
+      parts.push(`trigger ${entry.on.toFixed(spec.digits)}`, `end ${entry.off.toFixed(spec.digits)}`,
+        `median ${entry.median.toFixed(spec.digits)}`);
+    }
+    const label = parts.join("   ");
+    ctx.font = FONT; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const w = ctx.measureText(label).width;
+    ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.fillRect(lx - 4, ly - 9, w + 44, 18);
+    ctx.font = FONT_B; ctx.fillStyle = "#15191e";
+    ctx.fillText(AXIS_NAMES[a], lx, ly);
+    ctx.fillStyle = AXIS_COLORS[a]; ctx.fillRect(lx + 13, ly - 1, 10, 3);
+    ctx.font = FONT; ctx.fillStyle = over ? BAD : INK_2;
+    ctx.fillText(label, lx + 32, ly);
   }
-  ctx.restore();
+
+  ctx.font = FONT; ctx.fillStyle = INK_3; ctx.textBaseline = "top";
+  for (let t = 0; t <= TREND_S; t += 10) {
+    const xx = Math.round(x(newest - TREND_S + t)) + 0.5;
+    ctx.textAlign = t === TREND_S ? "right" : t === 0 ? "left" : "center";
+    ctx.fillText(t === TREND_S ? "0" : `−${TREND_S - t} s`, xx, m.t + ph + 6);
+  }
   ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(m.l + 0.5, m.t); ctx.lineTo(m.l + 0.5, m.t + ph + 0.5); ctx.lineTo(m.l + pw, m.t + ph + 0.5); ctx.stroke();
 }
@@ -2314,6 +2530,11 @@ seg("[data-ascale]", (b) => { amap.scale = b.dataset.ascale; sp.grid = null; sp.
 seg("[data-wf]", (b) => { wf.src = b.dataset.wf; wf.rows = 0; wf.hist.fill(-200); wfOff = null; });
 seg("[data-coupling]", (b) => { tview.coupling = b.dataset.coupling; tview.hold = [0, 0, 0]; tp.dirty = true; });
 seg("[data-win]", (b) => { tview.ms = +b.dataset.win; tp.grid = null; tp.dirty = true; });
+seg("[data-feature]", (b) => {
+  trend.feature = +b.dataset.feature;
+  $("trendUnit").textContent = `${TREND_FEATURES[trend.feature].unit}, last 60 s`;
+  mp.dirty = true;
+});
 $("btnAvg").addEventListener("click", (e) => {
   spec.avg = !spec.avg;
   e.currentTarget.setAttribute("aria-pressed", String(spec.avg));
@@ -2855,9 +3076,11 @@ function updateEvents() {
     parts.push(`${fmtInt(eventRaw)} raw samples at 10 kHz`);
     ui.events.textContent = parts.join(" · ");
   } else if (simulated) {
-    ui.events.textContent = S.session === "streaming"
-      ? "Baseline ready in the demo. Simulate an impact to see a trigger."
-      : "Start the simulation to try an impact.";
+    ui.events.textContent = S.session !== "streaming"
+      ? "Start the simulation to try an impact."
+      : S.dev.band?.phase === PHASE_LEARNING
+        ? "The demo learns its baseline for about 20 s. Simulate an impact to see a trigger."
+        : "Baseline ready in the demo. Simulate an impact to see a trigger.";
   } else {
     ui.events.textContent = S.session === "streaming" || S.W
       ? "No events received in this session."

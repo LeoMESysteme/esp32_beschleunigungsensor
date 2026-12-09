@@ -165,3 +165,36 @@ test("moves a provisional tail to the next event when its start reveals a bounda
   assert.equal(second.received, 1);
   assert.equal(second.chunks[0].first, 120);
 });
+
+test("reads the baseline STATUS once per window and keeps the session open", () => {
+  const { view, feed } = openSession("monitoring");
+  function baseline(index, phase, minutes, mad = 0.01) {
+    const body = Buffer.alloc(101);
+    body.set([2, phase]);
+    body.writeUInt16BE(minutes, 2);
+    body.writeUInt32BE(180, 4);
+    body.writeUInt32BE(3600, 8);
+    body.writeFloatBE(6, 12);
+    [0.1, 0.5, 6].forEach((v, f) => body.writeFloatBE(v, 16 + 4 * f));
+    for (let c = 0; c < 9; c++) {
+      body.writeFloatBE(0.25 * (c + 1), 28 + 8 * c);
+      body.writeFloatBE(mad, 32 + 8 * c);
+    }
+    feed(0xe4, index, body);
+  }
+  baseline(0, 1, 0);
+  baseline(10000, 2, 3);
+  baseline(10000, 2, 3);  // repeated window is ignored
+  const d = view.S.dev;
+  assert.equal(view.S.session, "streaming");
+  assert.equal(view.S.report, null);
+  assert.equal(d.bands.length, 2);
+  assert.equal(d.band.phase, 2);
+  assert.equal(d.band.learnS, 3600);
+  const xRms = d.band.channels[0], xKurtosis = d.band.channels[2];
+  assert.ok(Math.abs(xRms.on - (0.25 + 6 * 1.4826 * 0.01)) < 1e-6);
+  assert.ok(Math.abs(xRms.off - (0.25 + 3 * 1.4826 * 0.01)) < 1e-6);
+  assert.equal(xKurtosis.on, 6);  // the floor wins
+  assert.ok(Math.abs(xKurtosis.off - 4.8) < 1e-6);
+  assert.equal(view.S.seq, 3);
+});

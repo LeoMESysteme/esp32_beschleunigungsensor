@@ -78,6 +78,10 @@ uint32_t session_first_id = 1;
 
 portMUX_TYPE status_lock = portMUX_INITIALIZER_UNLOCKED;
 Status shared_status;
+uint32_t windows_seen;
+uint64_t window_first_index;
+uint64_t window_done_us;
+std::atomic<uint32_t> published_windows{0};
 
 std::array<Event, EVENT_QUEUE> queue;
 std::atomic<uint32_t> head{0};
@@ -124,6 +128,10 @@ void publish_status()
     copy.dropped_frames = dropped_frames;
     copy.channel = baseline;
     copy.rhythm = rhythm.status();
+    copy.window_count = windows_seen;
+    copy.window_first = window_first_index;
+    copy.window_done_us = window_done_us;
+    copy.settings = active;
     portENTER_CRITICAL(&status_lock);
     shared_status = copy;
     portEXIT_CRITICAL(&status_lock);
@@ -403,6 +411,11 @@ Status status()
     return copy;
 }
 
+uint32_t window_count()
+{
+    return published_windows.load(std::memory_order_acquire);
+}
+
 const Event *event_front()
 {
     const uint32_t read = tail.load(std::memory_order_relaxed);
@@ -628,7 +641,11 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         }
     }
     loud_chunk = false;
+    ++windows_seen;
+    window_first_index = stats.first_index;
+    window_done_us = stats.done_us;
     publish_status();
+    published_windows.store(windows_seen, std::memory_order_release);
 }
 
 void session_end(uint64_t outputs, uint64_t now_us)

@@ -36,6 +36,13 @@ STATS_VALUES = struct.Struct(">18f")
 SPECTRUM_HEAD = struct.Struct(">BBHHHHIfI")
 STATUS_BODY = struct.Struct(">BQQ6I")
 STATUS_FINAL = 1
+# Non-final STATUS once per 1 s window: flags (2), phase, minutes, learned windows, learn
+# windows, k, floor RMS/peak/kurtosis, median and MAD for X, Y, Z x RMS, peak, kurtosis, options
+STATUS_BASELINE = 2
+BASELINE_BODY = struct.Struct(">BBHIIf3f18fB")
+BASELINE_RHYTHM = 1
+PHASES = ("off", "learning", "armed", "event")
+SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
 # first raw sample, end of the raw samples (0 in the start frame)
 EVENT_BODY = struct.Struct(">BBBBIffffQQ")
@@ -99,6 +106,7 @@ class Session:
         self.stats = []  # (sample index at 10 kHz, body)
         self.spectra = []  # decoded SPECTRUM chunks, see _spectrum()
         self.events = []  # decoded EVENT frames
+        self.baselines = []  # decoded baseline STATUS frames, see _baseline()
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
         self.event_raw_samples = 0
@@ -252,6 +260,9 @@ class Session:
         self.events.append(event)
 
     def _status(self, frame):
+        if frame.body[:1] == bytes([STATUS_BASELINE]):
+            self._baseline(frame)
+            return
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
@@ -260,6 +271,31 @@ class Session:
         self.acquired_samples = frame.index
         self.trailer = trailer
         self.diagnostic = frame.body[STATUS_BODY.size:].decode("ascii", errors="replace")
+
+    def _baseline(self, frame):
+        if len(frame.body) != BASELINE_BODY.size:
+            raise CaptureError(f"Baseline STATUS length {len(frame.body)}, expected {BASELINE_BODY.size}")
+        _, phase, minutes, learned, learn, k, *rest = BASELINE_BODY.unpack(frame.body)
+        floors, values, options = rest[:3], rest[3:21], rest[21]
+        if phase >= len(PHASES) or options & ~BASELINE_RHYTHM:
+            raise CaptureError(f"Invalid baseline STATUS phase {phase} options {options}")
+        window = self.info["window_samples"]
+        previous = self.baselines[-1]["index"] if self.baselines else -1
+        if frame.index % window or frame.index <= previous:
+            raise CaptureError(f"Baseline STATUS index {frame.index} is not a new window start")
+        channels = []
+        for channel in range(9):
+            median, mad = values[2 * channel:2 * channel + 2]
+            floor = floors[channel % 3]
+            sigma = SIGMA_PER_MAD * mad
+            channels.append({"median": median, "mad": mad,
+                             "on": max(median + k * sigma, floor),
+                             "off": max(median + k / 2 * sigma, 0.8 * floor)})
+        self.baselines.append({
+            "index": frame.index, "timestamp_us": frame.timestamp_us, "phase": PHASES[phase],
+            "minutes": minutes, "learned_windows": learned, "learn_windows": learn, "k": k,
+            "floor": floors, "rhythm": bool(options & BASELINE_RHYTHM), "channels": channels,
+        })
 
     def _check_monitoring_events(self):
         # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
@@ -356,6 +392,7 @@ class Session:
             "stats_windows": len(self.stats),
             "spectra": self.complete_spectra(),
             "events": sum(e["kind"] == EVENT_START for e in self.events),
+            "baseline_frames": len(self.baselines),
             "event_raw_samples": self.event_raw_samples,
         }
 

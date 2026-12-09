@@ -63,6 +63,10 @@ struct Status {
     uint32_t dropped_frames;  // event frames lost because the queue was full
     std::array<Channel, channels> channel;
     RhythmStatus rhythm;
+    uint32_t window_count;    // windows processed since boot, see window_count()
+    uint64_t window_first;    // first 10 kHz sample of the last processed window
+    uint64_t window_done_us;  // uptime when that window was complete
+    Settings settings;        // settings the thresholds were computed with
 };
 
 inline constexpr uint8_t event_start = 1;
@@ -105,6 +109,8 @@ bool set_settings(const Settings &value);  // applied at the next window boundar
 void request_baseline_reset();             // applied at the next window boundary
 void request_rhythm_accept();              // freeze the approved training data at the next window
 Status status();
+// Windows processed since boot. Changes once per window, after status() covers that window.
+uint32_t window_count();
 
 // Data port task.
 const Event *event_front();
