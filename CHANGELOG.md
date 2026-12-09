@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- `events.py lead` and `events.first_crossing()`: the reference for the first peak threshold crossing in a 100 ms fast-path chunk. On the Stage 3 tap fixture the first crossing lies 7.2 to 84.8 ms (median 47.6 ms) before the end of its chunk, where the fast path decides today.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
 - Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.

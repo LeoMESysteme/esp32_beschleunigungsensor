@@ -317,6 +317,8 @@ the ordinary trigger.
 
 Decisions within 0.5 mm/s² of a threshold are counted as ambiguous instead of failing, because the reference resampler runs in float64 and the ESP32 in float32.
 
+**How much earlier could the fast path decide?** `events.py lead` replays a full-rate recording like `check` and reports, for every fast-path trigger, the first sample of its 100 ms chunk that crossed the peak trigger and how far it lies before the end of the chunk, where the firmware decides today. It takes the same options as `check`.
+
 ## 5. Reading the firmware logs
 
 The firmware also prints diagnostic messages, for example `WHO_AM_I = 0x7B` at start-up or `Sensor setup failed`. They do **not** appear on a USB port. They go out on the chip's **UART0**, which is reachable on two XIAO pads:
