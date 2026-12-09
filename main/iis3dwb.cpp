@@ -47,7 +47,10 @@ constexpr size_t NODMA_ENTRIES = 9;
 constexpr int64_t SW_RESET_TIMEOUT_US = 10'000;
 
 // Indices into REGISTERS. Keep them in step with the table.
+constexpr size_t INDEX_FIFO_CTRL1 = 1;
+constexpr size_t INDEX_FIFO_CTRL2 = 2;
 constexpr size_t INDEX_FIFO_CTRL4 = 4;
+constexpr size_t INDEX_INT1_CTRL = 7;
 constexpr size_t INDEX_WHO_AM_I = 9;
 constexpr size_t INDEX_CTRL4_C = 12;
 constexpr size_t INDEX_CTRL10_C = 17;
@@ -85,7 +88,10 @@ constexpr std::array<RegisterSpec, register_count> REGISTERS{{
     {"FIFO_STATUS2", 0x3B, 0x00, 0x00, 0x00, RegisterKind::status},
     {"FREQ_FINE", REG_INTERNAL_FREQ_FINE, 0x00, 0x00, 0xFF, RegisterKind::trim},
 }};
+static_assert(REGISTERS[INDEX_FIFO_CTRL1].address == REG_FIFO_CTRL1);
+static_assert(REGISTERS[INDEX_FIFO_CTRL2].address == REG_FIFO_CTRL2);
 static_assert(REGISTERS[INDEX_FIFO_CTRL4].address == REG_FIFO_CTRL4);
+static_assert(REGISTERS[INDEX_INT1_CTRL].address == REG_INT1_CTRL);
 static_assert(REGISTERS[INDEX_WHO_AM_I].address == REG_WHO_AM_I);
 static_assert(REGISTERS[INDEX_TRIM].address == REG_INTERNAL_FREQ_FINE);
 static_assert(REGISTERS[INDEX_CTRL10_C].address == 0x19);
@@ -104,6 +110,8 @@ uint8_t configured_trim;
 bool trim_known;
 bool sentinel_enabled;
 bool i2c_off;
+bool int1_on = true;
+uint16_t watermark_entries = capture::samples_per_block;
 gpio_num_t pin_cs = PIN_CS_DEFAULT;
 int drive_level = 2;
 int bus_mode = 0;
@@ -252,12 +260,13 @@ esp_err_t configure(int8_t &frequency_trim)
         write_verified(REGISTERS[INDEX_CTRL4_C].address, i2c_off ? CTRL4_C_I2C_DISABLE : 0), TAG,
         "I2C_disable");
     ESP_RETURN_ON_ERROR(write_verified(REG_CTRL6_C, 0), TAG, "enable XYZ");
-    ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL1, capture::samples_per_block), TAG,
-                        "FIFO watermark");
-    ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL2, 0), TAG, "FIFO level high bit");
+    ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL1, expected_value(INDEX_FIFO_CTRL1, false)),
+                        TAG, "FIFO watermark");
+    ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL2, expected_value(INDEX_FIFO_CTRL2, false)),
+                        TAG, "FIFO watermark high bit");
     ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL3, FIFO_CTRL3_CONFIG), TAG,
                         "full FIFO sample rate");
-    ESP_RETURN_ON_ERROR(write_verified(REG_INT1_CTRL, INT1_CTRL_CONFIG), TAG,
+    ESP_RETURN_ON_ERROR(write_verified(REG_INT1_CTRL, expected_value(INDEX_INT1_CTRL, false)), TAG,
                         "route watermark to INT1");
     ESP_RETURN_ON_ERROR(write_verified(REG_CTRL1_XL, CTRL1_XL_CONFIG), TAG,
                         "enable 26.667 kHz at +/-2 g");
@@ -507,6 +516,15 @@ uint8_t expected_value(size_t index, bool fifo_on)
     if (index == INDEX_CTRL4_C && i2c_off) {
         return CTRL4_C_I2C_DISABLE;
     }
+    if (index == INDEX_INT1_CTRL) {
+        return int1_on ? INT1_CTRL_CONFIG : 0x00;
+    }
+    if (index == INDEX_FIFO_CTRL1) {
+        return static_cast<uint8_t>(watermark_entries & 0xFF);
+    }
+    if (index == INDEX_FIFO_CTRL2) {
+        return static_cast<uint8_t>(watermark_entries >> 8);  // WTM8 in bit 0
+    }
     if (index == INDEX_CTRL10_C && sentinel_enabled) {
         return CTRL10_C_SENTINEL;
     }
@@ -559,9 +577,9 @@ esp_err_t check_registers(CheckReport &report)
     for (size_t i = 0; i < check_register_count; ++i) {
         const uint8_t address = CHECK_ADDRESSES[i];
         report.reg[i].address = address;
-        for (const auto &spec : REGISTERS) {
-            if (spec.address == address) {
-                report.reg[i].expected = spec.expected;
+        for (size_t index = 0; index < register_count; ++index) {
+            if (REGISTERS[index].address == address) {
+                report.reg[i].expected = expected_value(index, false);
             }
         }
     }
@@ -607,6 +625,26 @@ void set_sentinel(bool enabled)
 bool sentinel()
 {
     return sentinel_enabled;
+}
+
+void set_int1_enabled(bool enabled)
+{
+    int1_on = enabled;
+}
+
+bool int1_enabled()
+{
+    return int1_on;
+}
+
+void set_watermark(uint16_t entries)
+{
+    watermark_entries = entries;
+}
+
+uint16_t watermark()
+{
+    return watermark_entries;
 }
 
 void set_i2c_disabled(bool disabled)

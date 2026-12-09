@@ -161,6 +161,11 @@ std::string_view Session::execute(std::string_view line)
                  "  spi drive 0..3   Pad drive of SCK, MOSI and CS, default 2, next capture\r\n"
                  "  spi cs d3|d4     CS on pad D3 (GPIO4, default) or D4 (GPIO5), next capture\r\n"
                  "  spi mode 0|3     SPI mode 0 (default) or 3 (SCK idles high), next capture\r\n"
+                 "  sensor int1 on|off  FIFO watermark on INT1 (default) or INT1 off and\r\n"
+                 "                   timed reads every 4 ms, applied with a sensor reset\r\n"
+                 "  sensor wtm <n>   FIFO watermark 1..511 (default 64), with a sensor reset\r\n"
+                 "  spi quiet 0..7   Quiet bursts: 1 process after the burst, 2 suspend the\r\n"
+                 "                   TinyUSB task, 4 hold core 0. Takes effect at once\r\n"
                  "  spi regs         Read all sensor registers and compare them\r\n"
                  "  spi check        Register read check at the next capture clock\r\n"
                  "  sensor diag      Last session, error, tag fault, check and dumps\r\n"
@@ -332,6 +337,11 @@ std::string_view Session::status()
 
 std::string_view Session::spi(std::string_view arguments)
 {
+    if (arguments.size() == 7 && arguments.starts_with("quiet ") && arguments[6] >= '0' &&
+        arguments[6] <= '7') {
+        capture::set_quiet(static_cast<uint8_t>(arguments[6] - '0'));
+        return result("ok quiet mode set, counters reset");
+    }
     auto settings = capture::spi_settings();
     float value = 0.0f;
     if (arguments == "poll") {
@@ -367,13 +377,17 @@ std::string_view Session::spi_status()
 {
     const auto settings = capture::spi_settings();
     const auto stats = capture::snapshot();
+    const auto quiet = capture::quiet_stats();
     return reply(DIM "  Next   " RESET "  %.1f MHz, %s, drive %d, CS GPIO%d, mode %d\r\n"  //
                  DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
-                     " mismatches" RESET "\r\n",
+                     " mismatches" RESET "\r\n"  //
+                 DIM "  Quiet  " RESET "  mode %u, bursts %" PRIu32 ", core 0 late %" PRIu32
+                     ", longest hold %" PRIu32 " us\r\n",
                  settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode), settings.drive,
                  settings.cs_gpio, settings.spi_mode, stats.spi_clock_khz,
                  capture::burst_mode_name(stats.spi_mode),
-                 stats.clock_check_mismatches ? RED : GREEN, stats.clock_check_mismatches);
+                 stats.clock_check_mismatches ? RED : GREEN, stats.clock_check_mismatches,
+                 quiet.mask, quiet.bursts, quiet.core0_late, quiet.longest_hold_us);
 }
 
 std::string_view Session::window_stats()
@@ -944,6 +958,22 @@ std::string_view Session::sensor(std::string_view arguments)
             return result("busy stop the capture first");
         }
         iis3dwb::set_i2c_disabled(arguments == "i2c off");
+        return sensor_reset();
+    }
+    if (arguments == "int1 on" || arguments == "int1 off" || arguments.starts_with("wtm ")) {
+        const auto state = capture::state();
+        if (state == capture::State::starting || state == capture::State::recording) {
+            return result("busy stop the capture first");
+        }
+        if (arguments.starts_with("wtm ")) {
+            float entries = 0.0f;
+            if (!number(trim(arguments.substr(4)), entries) || entries < 1.0f || entries > 511.0f) {
+                return result("error use sensor wtm 1..511");
+            }
+            iis3dwb::set_watermark(static_cast<uint16_t>(entries));
+        } else {
+            iis3dwb::set_int1_enabled(arguments == "int1 on");
+        }
         return sensor_reset();
     }
     if (arguments == "burst bad" || arguments == "burst good") {

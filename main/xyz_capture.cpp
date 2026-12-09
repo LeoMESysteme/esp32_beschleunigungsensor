@@ -68,6 +68,79 @@ BurstMode session_mode = BurstMode::dma;
 int64_t session_start_us;
 int64_t session_limit_us;  // self-test session length, 0 = until stopped or an error
 
+// Quiet burst diagnostics, see set_quiet().
+std::atomic<uint8_t> quiet_mask{0};
+std::atomic<uint32_t> quiet_bursts{0};
+std::atomic<uint32_t> quiet_core0_late{0};
+std::atomic<uint32_t> quiet_longest_hold_us{0};
+TaskHandle_t usb_task;
+TaskHandle_t hold_task;
+std::atomic<bool> hold_active{false};
+std::atomic<bool> hold_release{false};
+constexpr int64_t HOLD_LIMIT_US = 3'000;     // core 0 is never held longer than this
+constexpr int64_t HOLD_START_WAIT_US = 200;  // how long the capture task waits for core 0
+
+// Runs on core 0 above the data stream and shell tasks. While it spins, no task below its
+// priority runs on core 0. Interrupts still run.
+void hold_core0(void *)
+{
+    while (true) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        const int64_t start = esp_timer_get_time();
+        hold_active.store(true);
+        int64_t now = start;
+        while (!hold_release.load() && now - start < HOLD_LIMIT_US) {
+            now = esp_timer_get_time();
+        }
+        hold_active.store(false);
+        const auto held = static_cast<uint32_t>(now - start);
+        if (held > quiet_longest_hold_us.load(std::memory_order_relaxed)) {
+            quiet_longest_hold_us.store(held, std::memory_order_relaxed);
+        }
+    }
+}
+
+// Quietens the chip for the lifetime of the object, as the mask asks.
+class QuietBurst {
+public:
+    explicit QuietBurst(uint8_t mask) : mask_(mask)
+    {
+        if (mask_ == 0) {
+            return;
+        }
+        quiet_bursts.fetch_add(1, std::memory_order_relaxed);
+        if ((mask_ & quiet_usb_task) && usb_task) {
+            vTaskSuspend(usb_task);
+        }
+        if ((mask_ & quiet_core0) && hold_task) {
+            hold_release.store(false);
+            xTaskNotifyGive(hold_task);
+            const int64_t start = esp_timer_get_time();
+            while (!hold_active.load() && esp_timer_get_time() - start < HOLD_START_WAIT_US) {
+            }
+            if (!hold_active.load()) {
+                quiet_core0_late.fetch_add(1, std::memory_order_relaxed);
+            }
+        }
+    }
+
+    ~QuietBurst()
+    {
+        if ((mask_ & quiet_core0) && hold_task) {
+            hold_release.store(true);
+        }
+        if ((mask_ & quiet_usb_task) && usb_task) {
+            vTaskResume(usb_task);
+        }
+    }
+
+    QuietBurst(const QuietBurst &) = delete;
+    QuietBurst &operator=(const QuietBurst &) = delete;
+
+private:
+    uint8_t mask_;
+};
+
 // Self-test state, see arm_selftest(). The user LED blinks from an esp_timer callback.
 constexpr char SELFTEST_NAMESPACE[] = "selftest";
 constexpr char SELFTEST_KEY[] = "result";
@@ -358,20 +431,33 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
         const iis3dwb::Burst *burst = nullptr;
         esp_err_t error = ESP_OK;
         ErrorClass error_kind = ErrorClass::spi_transport;
+        const uint8_t quiet = quiet_mask.load(std::memory_order_relaxed);
         if (dma) {
-            error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });
-            in_flight = error == ESP_OK;
-            if (in_flight && !store_pending()) {
+            bool processed = true;
+            {
+                QuietBurst hush(quiet);
+                error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });
+                in_flight = error == ESP_OK;
+                if (in_flight && !(quiet & quiet_defer)) {
+                    processed = store_pending();
+                }
+                if (in_flight && processed) {
+                    error = timed(load.wait_us,
+                                  [&] { return iis3dwb::finish_burst(burst, BURST_TIMEOUT); });
+                    // After a timeout the transaction is still queued. Collect it after the loop.
+                    in_flight = error != ESP_OK;
+                    error_kind = ErrorClass::dma;
+                }
+            }
+            if (!processed) {
                 break;  // the burst in flight is collected after the loop
             }
-            if (in_flight) {
-                error = timed(load.wait_us,
-                              [&] { return iis3dwb::finish_burst(burst, BURST_TIMEOUT); });
-                // After a timeout the transaction is still queued. Collect it after the loop.
-                in_flight = error != ESP_OK;
-                error_kind = ErrorClass::dma;
+            // Deferred: process the previous block now that the burst is done.
+            if ((quiet & quiet_defer) && error == ESP_OK && !store_pending()) {
+                break;
             }
         } else {
+            QuietBurst hush(quiet);
             error = timed(load.spi_us, [&] { return iis3dwb::read_burst(burst); });
         }
         if (error != ESP_OK) {
@@ -794,6 +880,12 @@ esp_err_t read_selftest(SelfTestResult &result)
 void run(void *)
 {
     sensor_task = xTaskGetCurrentTaskHandle();
+    usb_task = xTaskGetHandle("TinyUSB");
+    if (xTaskCreatePinnedToCore(hold_core0, "hold_core0", 2048, nullptr, 20, &hold_task, 0) !=
+        pdPASS) {
+        hold_task = nullptr;
+        ESP_LOGE("capture", "no core 0 hold task, quiet mode 4 unavailable");
+    }
     diag_done = xSemaphoreCreateBinaryStatic(&diag_done_storage);
     uint8_t sensor_id = 0;
     const esp_err_t init = initialise(sensor_id);
@@ -863,6 +955,23 @@ bool start(Profile profile)
     capture_state.store(State::starting, std::memory_order_release);
     xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);
     return true;
+}
+
+void set_quiet(uint8_t mask)
+{
+    quiet_bursts.store(0, std::memory_order_relaxed);
+    quiet_core0_late.store(0, std::memory_order_relaxed);
+    quiet_longest_hold_us.store(0, std::memory_order_relaxed);
+    quiet_mask.store(mask & (quiet_defer | quiet_usb_task | quiet_core0),
+                     std::memory_order_relaxed);
+}
+
+QuietStats quiet_stats()
+{
+    return {quiet_mask.load(std::memory_order_relaxed),
+            quiet_bursts.load(std::memory_order_relaxed),
+            quiet_core0_late.load(std::memory_order_relaxed),
+            quiet_longest_hold_us.load(std::memory_order_relaxed)};
 }
 
 bool set_spi(int clock_hz, BurstMode mode, int drive, int cs_gpio, int spi_mode)

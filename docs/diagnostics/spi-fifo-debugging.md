@@ -2,6 +2,8 @@
 
 This page covers the IIS3DWB fault reported on 2026-12-04. The page has five parts: the analysis, the diagnostic commands in the firmware, a step-by-step procedure, how to read the results, and a hardware test plan.
 
+**Status (2026-12-09, late evening):** The trigger is the INT1 output of the IIS3DWB. With `INT1_CTRL` = `0x00` and the FIFO read on a 4 ms timer, every run was clean, including full raw captures and monitoring under heavy shell load, while every alternating run with INT1 on failed ([section 16](#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening)). The fault sits where the FIFO level falls below the watermark during a burst, as predicted in the [INT1 hypothesis](usb-rohdaten-int1-hypothese.md). Quiet bursts did not help. The fix is on branch `fix/int1-timed-fifo` and passed a 1-hour acceptance capture (run 173).
+
 **Status (2026-12-09, evening):** A diagnostic USB gate kept every USB IN transfer out of the SPI bursts, but the fault stayed, so that overlap is not the mechanism ([section 15](#15-usb-gate-test-2026-12-09-evening-runs-121-138)). The gate firmware failed far more often than `ebdeb2d` even with the gate off, which points to a fault that reacts to small changes in what the chip does around a burst. The gate code is kept apart on the branch `diag/usb-gate`.
 
 **Status (2026-12-09, afternoon):** Runs 96-120 in [section 14](#14-board-results-2026-12-09-afternoon-runs-96-120) narrow the trigger down to **USB traffic during the SPI bursts**. An autonomous self-test with no host traffic ran 5 × 30 s clean on the same PC and bench. Monitoring captures run clean, full raw captures fail within about 1 s. Monitoring captures fail too as soon as the shell port carries about 150 kB/s of `help` replies. The older build `ea77a45` fails in full captures as well, so a firmware regression after `ea77a45` is unlikely, and the raw data path is not the cause. A 100 nF film capacitor across VDD and GND at the adapter does not help. The mechanism (electrical coupling or an interaction inside the ESP32-S3) and the reason why the bench ran clean until the afternoon of 2026-12-04 are still open. The remaining options are in [section 14.8](#148-remaining-options).
@@ -974,9 +976,134 @@ Every run failed with a tag error, mostly at entry 4.
 
 ### 15.7 Next options
 
+Superseded by [section 16](#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening): option 1 was tested there and the INT1 output was found as the trigger.
+
 In this order:
 
 1. **Quiet bursts.** Keep both cores as idle as possible during a burst: no processing on core 1 while the DMA runs, the TinyUSB task moved to core 0 or suspended, and no USB work on core 0. If the fault disappears, the trigger is chip activity during the burst, electrical or internal. If not, look outside the chip.
 2. **Timing around the burst start.** The fault sits at entry 4, about 45 µs after the burst starts, and reacts to a few µs of extra work before the burst. Measure the CS high time between the status read and the burst, and add a deliberate delay before the burst. The datasheet gives CS setup (5 ns) and hold (20 ns) times but no minimum CS high time ([IIS3DWB datasheet, page 8](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)).
 3. **Scope or logic analyser at the fault** (section 14.8, option 2), with the D3 trigger and short ground springs.
 4. **Search known issues** (section 14.8, option 3).
+
+## 16. Quiet bursts, SPI clock and INT1: runs 139-172 (2026-12-09, evening)
+
+### 16.1 Summary
+
+**With the INT1 output of the IIS3DWB switched off (`INT1_CTRL` = `0x00`) and the FIFO read on a 4 ms timer, every run was clean**: 4 of 4 monitoring runs under full shell load and 3 of 3 full raw captures. With INT1 on, every alternating run failed within 0.25 s. Keeping the chip quiet during the bursts did not help. The fault position follows the point in the burst where the FIFO level falls below the watermark. This confirms the hypothesis in [USB raw data fault: INT1 hypothesis](usb-rohdaten-int1-hypothese.md). The acceptance capture is in section 16.6.
+
+### 16.2 Reference: `ebdeb2d` (runs 139-143)
+
+| Run | Profile and load | Samples | Result |
+| --- | --- | --- | --- |
+| 139 | monitoring, no load | 213,440 | tag error, entry 4 |
+| 140 | monitoring, no load | 267,520 | tag error, entry 5 |
+| 141 | monitoring, no load | 564,672 | clean, about 21 s |
+| 142 | monitoring, shell load about 780 kB/s | 4,032 | tag error, entry 4 |
+| 143 | monitoring, shell load about 780 kB/s | 1,728 | tag error, entry 5 |
+
+Together with runs 136-138, `ebdeb2d` without load ran 3 of 6 times clean.
+
+### 16.3 Quiet bursts (runs 144-154)
+
+Branch `diag/quiet-burst` adds `spi quiet 0..7`, a bit mask that applies to each FIFO burst:
+
+- **1** processes the previous block after the burst instead of during the DMA, so core 1 only waits while the burst runs.
+- **2** suspends the TinyUSB task (core 1, priority 5) for the burst.
+- **4** wakes a task on core 0 at priority 20 that spins until the burst ends, so the data stream and shell tasks cannot run. Interrupts still run.
+
+`spi` shows the bursts run in quiet mode, how often core 0 was not held in time, and the longest hold.
+
+| Run | Mode | Load | Samples | Result | Hold |
+| --- | --- | --- | --- | --- | --- |
+| 144 | 0 | shell | 7,680 | tag error, entry 4 | - |
+| 145 | 7 | shell | 1,280 | tag error, entry 7 | 21 bursts, 804 µs, never late |
+| 146 | 0 | shell | 1,600 | tag error, entry 4 | - |
+| 147 | 7 | shell | 512 | tag error, entry 7 | 9 bursts, 808 µs |
+| 148 | 7 | shell | 3,968 | tag error, entry 6 | 63 bursts, 804 µs |
+| 149 | 0 | none | 564,928 | clean, about 21 s | - |
+| 150 | 7 | none | 4,480 | tag error, entry 4 | 71 bursts, 805 µs |
+| 151 | 0 | none | 106,752 | tag error, entry 4 | - |
+| 152 | 7 | none | 256 | tag error, entry 4 | 5 bursts, 807 µs |
+| 153 | 0 | none | 564,480 | clean, about 21 s | - |
+| 154 | 7 | none | 2,304 | tag error, entry 4 | 37 bursts, 811 µs |
+
+Quiet mode 7 does not stop the fault. Without load it makes the fault much more frequent (3 of 3 within 0.2 s, against 1 of 3 in mode 0), as the USB gate did (section 15). Chip activity during the burst is therefore not what triggers it. Quiet mode 7 changes when the burst starts after the watermark interrupt, and with it the FIFO level at the start (section 16.5).
+
+### 16.4 SPI clock (runs 155-160)
+
+Mode 0, monitoring, shell load, set with `spi clock`.
+
+| Runs | Clock | Fault entries |
+| --- | --- | --- |
+| 155-157 | 2.5 MHz | 9, 7, 8 |
+| 158-160 | 10 MHz | 4, 4, 4 |
+| earlier runs | 5 MHz | mostly 4, sometimes 5 |
+
+The fault is neither at a fixed time nor at a fixed byte after the burst start. It fits the point where the FIFO level falls below the watermark. While a burst reads, the sensor adds one entry every 37.5 µs. Each entry read lowers the level by 1 − t<sub>entry</sub> / 37.5 µs: about 0.40 entries at 2.5 MHz, 0.70 at 5 MHz and 0.85 at 10 MHz. From the same start level, the crossing at entry 4 at 5 MHz moves to about entry 7 at 2.5 MHz (4 × 0.70 / 0.40) and to about entry 3-4 at 10 MHz (4 × 0.70 / 0.85). The model comes from the [INT1 hypothesis](usb-rohdaten-int1-hypothese.md) and the [FIFO description in AN5444, section 6](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=22).
+
+### 16.5 INT1 on against INT1 off (runs 161-171)
+
+The same branch adds two diagnostic settings, both applied with a sensor reset and checked by the register dump and check:
+
+- `sensor int1 on|off` writes `INT1_CTRL` (0Dh) = `0x08` (watermark on INT1, default) or `0x00` (INT1 output off). With INT1 off no watermark interrupt arrives, and the capture task reads the FIFO on its existing 4 ms wait timeout. Each wake reads as many 64-entry bursts as the FIFO holds.
+- `sensor wtm <n>` sets the watermark WTM[8:0] in `FIFO_CTRL1` (07h) and `FIFO_CTRL2` (08h). It was left at 64 in all runs here.
+
+With INT1 off, the sensor's internal watermark flag (`FIFO_WTM_IA` in `FIFO_STATUS2`) still changes at 64. Only the INT1 output stays still.
+
+| Run | INT1 | Profile and load | Samples | Result | FIFO level before the bad burst |
+| --- | --- | --- | --- | --- | --- |
+| 161 | on | monitoring, shell load | 6,016 | tag error, entry 4 | 64 |
+| 162 | off | monitoring, shell load | 565,120 | **clean**, 21 s | - |
+| 163 | on | monitoring, shell load | 1,728 | tag error, entry 5 | 65 |
+| 164 | off | monitoring, shell load | 564,928 | **clean**, 21 s | - |
+| 165 | on | monitoring, shell load | 1,216 | tag error, entry 4 | 64 |
+| 166 | off | monitoring, shell load | 564,928 | **clean**, 21 s | - |
+| 167 | off | monitoring, shell load | 564,288 | **clean**, 21 s | - |
+| 168 | off | full, no extra load | 805,184 | **clean**, 30.09 s | - |
+| 169 | on | full, no extra load | 1,088 | tag error, entry 4 | 64 |
+| 170 | off | full, no extra load | 805,888 | **clean**, 30.11 s | - |
+| 171 | off | full, no extra load | 270,976 | **clean**, 10.1 s | - |
+
+- The shell load ran at 796-902 kB/s in runs 161-167.
+- `capture_xyz.py record` rejects the INT1-off files with `No INT1 watermark interrupts received`, its check for a working INT1 wire. A scratch wrapper ran `capture_xyz.verify` with only that check relaxed. Runs 162, 168, 170 and 171 pass every other check: continuous samples, frame sequence, final STATUS with no FIFO, SPI, tag or dropped-block errors, 30 statistics windows and 30 spectra per 30 s. Run 169 fails with the tag error.
+- With INT1 off, the host's rate estimate reads 26,761 Hz against 26,627 Hz from the frequency trim. Clean INT1-on captures from the same day read 26,758-26,763 Hz as well, so the difference comes from the sensor, not from the timed reads.
+
+**What this shows:** the fault needs the INT1 output. The internal watermark flag alone, at the same threshold, does not cause it. The fault sits where the level drops below the watermark during a burst, which is when the INT1 output falls. INT1 was open at the XIAO in the diagnostic runs before run 95 (section 12.9) and the fault occurred there too, so the external wire is not required. Whether the output driver disturbs the SPI input inside the sensor electrically, or the INT1 logic interferes with the SPI interface, is open. The hypothesis page cites an [ST community thread](https://community.st.com/mems-sensors-48/errata-sheet-for-iis3dwb-3139) that reports stable operation after turning the INT1 output off. The thread was not checked here, and no ST errata sheet covers it as far as known.
+
+It also explains the earlier findings. USB load, the USB gate and the quiet modes change the time from the INT1 rising edge to the start of the burst, and with it the FIFO level at the start and the moment in the burst at which INT1 falls. The reason why the bench ran clean until 2026-12-04, 14:35 local time, is still open.
+
+### 16.6 Long captures (runs 172 and 173)
+
+**Run 172, diagnostic build.**
+
+Full profile, INT1 off, planned for 3600 s, shell port open but idle. **Stopped on purpose after about 13 minutes** to run the acceptance on the fix firmware instead: `status` showed 20,861,696 samples, errors fifo 0, spi 0, tag 0, dropped 0, ring peak 16 of 128 blocks, core 1 22.2 % busy. The `.partial` file has no final STATUS because the recorder was stopped.
+
+**Run 173, acceptance on the fix firmware.** Branch `fix/int1-timed-fifo`, based on `codex/stage3-impact-rhythm` (`568cb3b`): `INT1_CTRL` = `0x00`, no GPIO interrupt, FIFO read after a 4 ms wait. Full profile, 3600 s, `status` on the shell port every 10 s. `capture_xyz.py verify` passed without any relaxed check:
+
+| Item | Value |
+| --- | --- |
+| Samples | 96,335,808 in 3600.18 s, no gap |
+| Errors | FIFO 0, SPI 0, tag 0, dropped 0 (also in all 313 `status` polls) |
+| Ring peak | 17 of 128 blocks |
+| FIFO wake-ups | 489,339: 136 per second, 3.1 blocks per wake |
+| Windows and spectra | 3612 each |
+| Core 1 | 22-23 % busy, SPI 3.0 % (72 µs per block) |
+
+The wake period is 7.4 ms on average, not 4 ms: the task reads and processes every complete block before it waits again. Section 16.7 is corrected accordingly.
+
+### 16.7 Costs and forecast of INT1 off with timed reads
+
+| Item | Effect | Basis |
+| --- | --- | --- |
+| RAM and flash | none for the fix itself. The diagnostic switches add a few bytes | build |
+| Core 1, full profile | 21.3 % and 22.3 % busy, SPI 2.7 % and 2.6 % (63-64 µs per block) | runs 168 and 170, `status` at 15 s |
+| Core 1, monitoring, INT1 on | 13.2-13.7 % busy, SPI 3.1 % (73-74 µs per block) | runs 136-141 and 149-153 |
+| SPI time per block | about 10 µs less, because a wake drains several blocks with fewer status reads | as above |
+| Latency | the oldest sample waits about 7.4 ms on average in the sensor FIFO instead of about 2.4 ms (forecast was 4-5 ms) | run 173 |
+| FIFO headroom | 512 entries are about 19 ms. A wake finds about 197 entries on average, so about 12 ms are left, against about 17 ms with the watermark interrupt | run 173 |
+| Capture ring | high water 14-15 of 128 blocks in the full profile | runs 168 and 170 |
+| Wake-ups | 136 timer wakes per second with 3.1 blocks each, instead of about 417 watermark interrupts (forecast was about 250) | run 173 |
+
+**Production:** the fault also occurs without heavy USB traffic (runs 137, 139, 140, 151). The fix therefore matters for every profile, including monitoring over Wi-Fi or CAN, not only for the raw USB stream. For the 1 s windows, the 10 s event pre-trigger and the 10 Hz GSVmulti stream, 2-3 ms of extra latency are negligible.
+
+**The fix** is on branch `fix/int1-timed-fifo`: `INT1_CTRL` = `0x00` permanently, no GPIO interrupt, the FIFO read after a 4 ms wait, a recorder that checks FIFO wake-ups instead of INT1 interrupts, and wiring docs with INT1 optional. It passed run 173. The diagnostic switches stay on branch `diag/quiet-burst`.

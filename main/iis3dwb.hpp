@@ -172,4 +172,13 @@ bool sentinel();
 void set_i2c_disabled(bool disabled);
 bool i2c_disabled();
 
+// Diagnostics for the INT1 hypothesis (docs/diagnostics/usb-rohdaten-int1-hypothese.md):
+// whether the FIFO watermark drives INT1 (INT1_CTRL 0Dh = 0x08) or INT1 stays off (0x00), and
+// the watermark WTM[8:0] in FIFO_CTRL1 (07h) and FIFO_CTRL2 (08h). Both apply at the next
+// configure(). With INT1 off the capture task reads the FIFO on its 4 ms wait timeout.
+void set_int1_enabled(bool enabled);
+bool int1_enabled();
+void set_watermark(uint16_t entries);
+uint16_t watermark();
+
 }  // namespace iis3dwb

@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Diagnostic shell switches for the SPI/FIFO fault hunt: `spi quiet 0..7` keeps cores and USB quiet during FIFO bursts, `sensor int1 on|off` and `sensor wtm <n>` change the INT1 output and the FIFO watermark. The [diagnosis, section 16](docs/diagnostics/spi-fifo-debugging.md) shows that the INT1 output triggers the fault.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
 - Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.

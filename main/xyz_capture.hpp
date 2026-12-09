@@ -92,6 +92,20 @@ struct SelfTestResult {
 
 // Stores an armed self-test with the CS pin set now. Touches NVS only, never the SPI bus.
 esp_err_t arm_selftest(int runs, int seconds);
+
+// Diagnostic "quiet burst" modes for the IIS3DWB tag fault, see
+// docs/diagnostics/spi-fifo-debugging.md section 16. Bits of the mask:
+inline constexpr uint8_t quiet_defer = 1;     // process the previous block after the burst
+inline constexpr uint8_t quiet_usb_task = 2;  // suspend the TinyUSB task (core 1) during the burst
+inline constexpr uint8_t quiet_core0 = 4;     // hold core 0 in a spin loop during the burst
+struct QuietStats {
+    uint8_t mask;
+    uint32_t bursts;           // bursts run with a non-zero mask since the last change
+    uint32_t core0_late;       // bursts that started before core 0 was held
+    uint32_t longest_hold_us;  // longest time core 0 was held
+};
+void set_quiet(uint8_t mask);
+QuietStats quiet_stats();
 esp_err_t read_selftest(SelfTestResult &result);
 
 void run(void *);
