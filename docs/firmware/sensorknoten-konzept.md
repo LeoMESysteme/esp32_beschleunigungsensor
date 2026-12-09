@@ -130,6 +130,7 @@ These features are tracked per axis: `value_rms`, `value_peak` and `value_kurtos
   - Defaults: k = 6, floors 0.1 m/s² (RMS), 0.5 m/s² (peak), 6 (kurtosis), learn 3600 windows, pre 2 s, post 2 s, max 30 s. All settable with the shell command `trigger`.
   - Not yet done: the baseline lives in PSRAM only. Writing it to NVS is open.
   - [`scripts/events.py`](../../scripts/events.py) is the reference model. It replays the STATS frames of a recording and checks every EVENT frame and the event raw data.
+- **Next: baseline v2** (proposal). Adjustable learning time and a continuous mode, a band from the spread of the window values, visible adoption of lasting changes, a fixed health reference, and STATUS frames that carry every threshold the viewer draws. See the [baseline v2 design note](baseline-v2-design.md).
 
 ### 5.4 Event recording and "smart compression"
 
