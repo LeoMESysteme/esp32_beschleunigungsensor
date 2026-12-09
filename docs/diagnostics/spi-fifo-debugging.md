@@ -2,6 +2,8 @@
 
 This page covers the IIS3DWB fault reported on 2026-12-04. The page has five parts: the analysis, the diagnostic commands in the firmware, a step-by-step procedure, how to read the results, and a hardware test plan.
 
+**Status (2026-12-09, evening):** A diagnostic USB gate kept every USB IN transfer out of the SPI bursts, but the fault stayed, so that overlap is not the mechanism ([section 15](#15-usb-gate-test-2026-12-09-evening-runs-121-138)). The gate firmware failed far more often than `ebdeb2d` even with the gate off, which points to a fault that reacts to small changes in what the chip does around a burst. The gate code is kept apart on the branch `diag/usb-gate`.
+
 **Status (2026-12-09, afternoon):** Runs 96-120 in [section 14](#14-board-results-2026-12-09-afternoon-runs-96-120) narrow the trigger down to **USB traffic during the SPI bursts**. An autonomous self-test with no host traffic ran 5 × 30 s clean on the same PC and bench. Monitoring captures run clean, full raw captures fail within about 1 s. Monitoring captures fail too as soon as the shell port carries about 150 kB/s of `help` replies. The older build `ea77a45` fails in full captures as well, so a firmware regression after `ea77a45` is unlikely, and the raw data path is not the cause. A 100 nF film capacitor across VDD and GND at the adapter does not help. The mechanism (electrical coupling or an interaction inside the ESP32-S3) and the reason why the bench ran clean until the afternoon of 2026-12-04 are still open. The remaining options are in [section 14.8](#148-remaining-options).
 
 **Status (2026-12-09, morning):** 65 more board runs (31-95) are recorded in [section 12](#12-board-results-2026-12-09-runs-31-95). Every run failed. Together with the swaps of 2026-12-04 (sensor board, ribbon cable), the fault has now survived a change of every part on the bench except the PC and the mains outlet: a new adapter, a new XIAO, a rebuilt breadboard with new jumpers, series resistors, an extra ground wire, another USB cable and PC port, nearby devices switched off, and the old `568cb3b` build. The median time to the fault per series is 123-228 ms, against 117 ms on 2026-12-04. Some faults are not a frame restart at 00h but a clean 1-bit shift of the byte stream. By elimination, the PC and its USB supply and ground path are the main remaining suspect. This is not proven. Firmware older than `568cb3b` has not been tested on today's hardware. Section 2.1 is corrected: the clean captures of 2026-12-04 came from builds older than `568cb3b`. The remaining options are in [section 13](#13-remaining-options).
@@ -883,6 +885,8 @@ A WIMA MKS 4 0.1 µF film capacitor was plugged across `JP1/1` (VDD) and `JP2/13
 
 ### 14.8 Remaining options
 
+Option 1 was tested in [section 15](#15-usb-gate-test-2026-12-09-evening-runs-121-138). It does not stop the fault.
+
 In this order:
 
 1. **Firmware test: no USB traffic during a burst.** Hold the data and shell output while the SPI DMA runs, and send only between bursts. If the fault disappears under the same load, this proves the coupling and fixes it at the same time. It changes the time-critical path, so it belongs on the diagnostic branch first.
@@ -890,3 +894,89 @@ In this order:
 3. **Search for known issues.** ESP32-S3 errata, ESP-IDF and TinyUSB issues about USB activity and SPI DMA.
 4. **A powered USB hub or a USB isolator** between the PC and the XIAO, to separate the USB ground and supply from the PC.
 5. **Fallback.** The monitoring profile with low USB traffic ran clean. A deployment over Wi-Fi or CAN would carry little USB traffic. The raw live view needs a fix from option 1 or 2.
+
+## 15. USB gate test 2026-12-09 evening: runs 121-138
+
+### 15.1 Idea and implementation
+
+Option 1 of section 14.8: if the fault comes from USB transfers that run during an SPI burst, keeping them apart should stop it. Two facts from the stack make an overlap likely without a gate:
+
+- TinyUSB runs the DWC2 controller in DMA mode (`CFG_TUD_DWC2_DMA_ENABLE 1` in `tusb_config.h` of esp_tinyusb 3.0.1), and `sdkconfig.defaults` sets `CONFIG_TINYUSB_CDC_EP_BUFSIZE=4096`. One flush can start a transfer of up to 4 KB, which lasts several 2.4 ms burst periods.
+- The TinyUSB task runs on core 1 at priority 5, next to the capture task (priority 8).
+
+The diagnostic gate (`spi usbgate on|off [<window us> <bytes>]`, default 600 µs and 512 bytes) works like this:
+
+- The capture task marks each SPI access in `acquire()` with `usb_cdc::spi_begin()` and `usb_cdc::spi_end()`, and each FIFO burst start with `usb_cdc::note_burst()`.
+- With the gate on, both CDC ports start an IN transfer only in a window right after an SPI access ends, only when their TX FIFO is empty and their IN endpoint idle, and with at most the set number of bytes. A writer that meets an SPI access waits for its end on an event group, for at most 3 ms.
+- `note_burst()` counts the bursts, and the bursts that start while a writer is active, a TX FIFO holds data or an IN endpoint is busy. `spi` shows the counters, with the gate on or off.
+- Host-to-device (OUT) traffic, the host's polling and SOF packets are not gated.
+
+The gate code is on its own branch `diag/usb-gate` (`c21691f`), based on `ebdeb2d`. It is not on `diag/spi-fifo-debugging`, because it changes the fault rate even when it is off (section 15.5).
+
+### 15.2 Setup
+
+Bench as in section 14.1. The 100 nF capacitor of section 14.6 was still plugged in for runs 121-132 and removed before run 133. The shell load script was changed to keep at most two `help` commands in flight, so no backlog of replies is left after a run. Its throughput is therefore higher than in section 14.5. Two earlier batches of this session are excluded, because a backlog of `help` replies swallowed `sensor reset` and the counters. Every valid gate run below starts with `sensor reset`.
+
+### 15.3 Results with the gate firmware
+
+| Run | Gate | Profile and load | Samples to fault | Bursts started with USB busy | Shell throughput |
+| --- | --- | --- | --- | --- | --- |
+| 121 | off | monitoring, shell load | 3,392 | 42 of 54 | 825 kB/s |
+| 122 | off | monitoring, shell load | 4,096 | 52 of 65 | 830 kB/s |
+| 123 | on, 600 µs, 512 B | monitoring, shell load | 640 | **0** of 11 | 125 kB/s |
+| 124 | on, 600 µs, 512 B | monitoring, shell load | 768 | **0** of 13 | 125 kB/s |
+| 125 | on, 600 µs, 512 B | monitoring, shell load | 448 | **0** of 8 | 125 kB/s |
+| 126 | on, 200 µs, 128 B | monitoring, shell load | 1,600 | **0** of 26 | 26 kB/s |
+| 127 | on, 200 µs, 128 B | monitoring, shell load | 1,920 | **0** of 31 | 26 kB/s |
+| 128 | on, 600 µs, 512 B | monitoring, no load | 1,024 | 0 of 17 | - |
+| 129 | off | monitoring, no load | 128 | 0 of 3 | - |
+| 130 | on, 600 µs, 512 B | full, no load | 704 | 0 of 12 | - |
+| 131 | on, 600 µs, 512 B | full, no load | 4,032 | 7 of 64 | - |
+| 132 | off | full, no load | 6,016 | 40 of 95 | - |
+| 133 | off, capacitor removed | monitoring, no load | 3,840 | 0 of 61 | - |
+| 134 | off, capacitor removed | monitoring, no load | 23,360 | 0 of 366 | - |
+| 135 | off, capacitor removed | monitoring, no load | 13,824 | 0 of 217 | - |
+
+Every run failed with a tag error, mostly at entry 4.
+
+### 15.4 Reference: `ebdeb2d` without the gate code (runs 136-138)
+
+`ebdeb2d` was flashed from the pre-push build, without the gate code. Same bench, capacitor removed.
+
+| Run | Profile and load | Samples | Result | Core 1 at 10 s |
+| --- | --- | --- | --- | --- |
+| 136 | monitoring, no load | 564,544 | clean, about 21 s | 13.2 % busy, SPI 3.1 % (74 µs per block) |
+| 137 | monitoring, no load | 301,696 | tag error at entry 4, about 11 s | 13.2 % busy |
+| 138 | monitoring, no load | 564,608 | clean, about 21 s | 13.2 % busy |
+
+### 15.5 What the gate test shows
+
+- **The gate works as designed.** With it on, no burst started during a USB IN transfer (0 of 106 in runs 123-128, 7 of 64 in the full run 131). Without it, 65-80 % of the bursts under load started during one.
+- **It does not stop the fault.** With the gate on, every run failed, and faster than without it.
+- **The overlap of USB IN transfers with a burst is therefore not the mechanism**, or not the only one. Still running during a burst are the host's polling and OUT packets, SOF packets, the USB interrupt, the TinyUSB task on core 1, and the shell and data tasks on core 0.
+- **The gate firmware fails much more often than `ebdeb2d`, even with the gate off** (runs 129 and 133-135 against 136-138, same bench and profile). With the gate off, the only added work in the hot path is two atomic flags per SPI access and `note_burst()` before each burst: two `tud_cdc_n_write_available()` and two `usbd_edpt_busy()` calls on core 1. The fault is therefore sensitive to small changes in what the firmware does around a burst. This is a new clue. It is not explained.
+- **The no-load baseline varies.** Monitoring without load ran 3 of 3 clean before the capacitor (section 14), 2 of 3 on `ebdeb2d` now. A single clean run is weak evidence.
+
+### 15.6 Costs of the gate, measured and forecast
+
+| Resource | Effect | Basis |
+| --- | --- | --- |
+| Static RAM | +236 bytes DIRAM | `idf.py size`, gate build against `ebdeb2d` |
+| Heap | about 40 bytes for one event group | forecast, not measured |
+| Flash | +3.9 KB image | `idf.py size` |
+| USB throughput, shell port | 825 kB/s off, 125 kB/s at 600 µs / 512 B, 26 kB/s at 200 µs / 128 B | runs 121-127 |
+| USB throughput, raw stream | needs about 160 kB/s. 512 B per 2.4 ms period caps a port at about 210 kB/s in theory, but the shell port reached only 125 kB/s, so the raw stream would fall behind | forecast from runs 123-125 |
+| Latency | up to one burst period (2.4 ms) plus the wait for the window, on every port | forecast |
+| Core 1 | two event group calls per SPI access, a few µs per 2.4 ms, under 0.5 % | forecast. Core 1 load could not be read under the gate, because every run failed before the mid-run `status` |
+| Core 0 | writers block for up to 3 ms instead of polling. No measurable change expected | forecast |
+
+**Production:** a sensor node that sends statistics and events over Wi-Fi or CAN carries little USB traffic, so the gate would neither help nor cost much there. The gate covers only USB. Since it does not stop the fault, it should not go into the regular firmware. It stays a diagnostic tool on its own branch, because it changes the fault rate even when it is off.
+
+### 15.7 Next options
+
+In this order:
+
+1. **Quiet bursts.** Keep both cores as idle as possible during a burst: no processing on core 1 while the DMA runs, the TinyUSB task moved to core 0 or suspended, and no USB work on core 0. If the fault disappears, the trigger is chip activity during the burst, electrical or internal. If not, look outside the chip.
+2. **Timing around the burst start.** The fault sits at entry 4, about 45 µs after the burst starts, and reacts to a few µs of extra work before the burst. Measure the CS high time between the status read and the burst, and add a deliberate delay before the burst. The datasheet gives CS setup (5 ns) and hold (20 ns) times but no minimum CS high time ([IIS3DWB datasheet, page 8](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=8)).
+3. **Scope or logic analyser at the fault** (section 14.8, option 2), with the D3 trigger and short ground springs.
+4. **Search known issues** (section 14.8, option 3).
