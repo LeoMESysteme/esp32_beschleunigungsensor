@@ -15,7 +15,8 @@ namespace iis3dwb {
 namespace {
 
 constexpr char TAG[] = "iis3dwb";
-constexpr gpio_num_t PIN_CS = GPIO_NUM_4;
+constexpr gpio_num_t PIN_CS_DEFAULT = GPIO_NUM_4;
+constexpr gpio_num_t PIN_CS_ALTERNATE = GPIO_NUM_5;
 constexpr gpio_num_t PIN_SCK = GPIO_NUM_7;
 constexpr gpio_num_t PIN_MISO = GPIO_NUM_8;
 constexpr gpio_num_t PIN_MOSI = GPIO_NUM_9;
@@ -48,7 +49,9 @@ constexpr int64_t SW_RESET_TIMEOUT_US = 10'000;
 // Indices into REGISTERS. Keep them in step with the table.
 constexpr size_t INDEX_FIFO_CTRL4 = 4;
 constexpr size_t INDEX_WHO_AM_I = 9;
+constexpr size_t INDEX_CTRL4_C = 12;
 constexpr size_t INDEX_CTRL10_C = 17;
+constexpr uint8_t CTRL4_C_I2C_DISABLE = 0x04;
 constexpr size_t INDEX_TRIM = 21;
 // Sentinel for diagnostics: TIMESTAMP_EN in CTRL10_C (19h). It starts the timestamp counter
 // only. The timestamp is not batched in the FIFO, because DEC_TS_BATCH stays 00.
@@ -86,6 +89,7 @@ static_assert(REGISTERS[INDEX_FIFO_CTRL4].address == REG_FIFO_CTRL4);
 static_assert(REGISTERS[INDEX_WHO_AM_I].address == REG_WHO_AM_I);
 static_assert(REGISTERS[INDEX_TRIM].address == REG_INTERNAL_FREQ_FINE);
 static_assert(REGISTERS[INDEX_CTRL10_C].address == 0x19);
+static_assert(REGISTERS[INDEX_CTRL4_C].address == 0x13);
 
 // Registers check_registers() reads in every round. CTRL3_C, FIFO_CTRL3 and INT1_CTRL differ
 // from their reset value, so a sensor that lost its configuration fails 3 of 4 reads.
@@ -99,6 +103,10 @@ bool bus_has_dma;
 uint8_t configured_trim;
 bool trim_known;
 bool sentinel_enabled;
+bool i2c_off;
+gpio_num_t pin_cs = PIN_CS_DEFAULT;
+int drive_level = 2;
+int bus_mode = 0;
 WriteError write_error;
 DMA_ATTR std::array<Burst, 2> bursts;
 static_assert(sizeof(Burst) % 4 == 0, "each burst buffer must stay word-aligned for DMA");
@@ -108,9 +116,9 @@ esp_err_t add_device(int clock_hz)
 {
     spi_device_interface_config_t config{};
     config.command_bits = 8;
-    config.mode = 0;
+    config.mode = static_cast<uint8_t>(bus_mode);
     config.clock_speed_hz = clock_hz;
-    config.spics_io_num = PIN_CS;
+    config.spics_io_num = pin_cs;
     config.queue_size = 1;
     const esp_err_t error = spi_bus_add_device(SPI2_HOST, &config, &spi);
     current_clock_hz = error == ESP_OK ? clock_hz : 0;
@@ -240,6 +248,9 @@ esp_err_t configure(int8_t &frequency_trim)
     ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL4, 0), TAG, "FIFO bypass");
     ESP_RETURN_ON_ERROR(write_verified(REG_CTRL3_C, CTRL3_C_CONFIG, 0x7E), TAG,
                         "BDU and address increment");
+    ESP_RETURN_ON_ERROR(
+        write_verified(REGISTERS[INDEX_CTRL4_C].address, i2c_off ? CTRL4_C_I2C_DISABLE : 0), TAG,
+        "I2C_disable");
     ESP_RETURN_ON_ERROR(write_verified(REG_CTRL6_C, 0), TAG, "enable XYZ");
     ESP_RETURN_ON_ERROR(write_verified(REG_FIFO_CTRL1, capture::samples_per_block), TAG,
                         "FIFO watermark");
@@ -358,6 +369,70 @@ bool bus_dma()
     return bus_has_dma;
 }
 
+esp_err_t set_drive(int level)
+{
+    ESP_RETURN_ON_FALSE(level >= 0 && level <= 3, ESP_ERR_INVALID_ARG, TAG, "drive level");
+    const auto cap = static_cast<gpio_drive_cap_t>(level);
+    for (const gpio_num_t pin : {PIN_SCK, PIN_MOSI, pin_cs}) {
+        ESP_RETURN_ON_ERROR(gpio_set_drive_capability(pin, cap), TAG, "drive strength");
+    }
+    drive_level = level;
+    return ESP_OK;
+}
+
+int drive()
+{
+    return drive_level;
+}
+
+esp_err_t set_cs(int gpio)
+{
+    ESP_RETURN_ON_FALSE(gpio == PIN_CS_DEFAULT || gpio == PIN_CS_ALTERNATE, ESP_ERR_INVALID_ARG,
+                        TAG, "CS pin");
+    if (gpio == pin_cs && spi) {
+        return ESP_OK;
+    }
+    const int clock = current_clock_hz ? current_clock_hz : probe_clock_hz;
+    if (spi) {
+        ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove device");
+        spi = nullptr;
+    }
+    if (gpio != pin_cs) {
+        ESP_RETURN_ON_ERROR(gpio_reset_pin(pin_cs), TAG, "release old CS");
+        pin_cs = static_cast<gpio_num_t>(gpio);
+    }
+    ESP_RETURN_ON_ERROR(add_device(clock), TAG, "add device on new CS");
+    ESP_LOGI(TAG, "CS on GPIO%d", gpio);
+    return ESP_OK;
+}
+
+int cs_gpio()
+{
+    return pin_cs;
+}
+
+esp_err_t set_spi_mode(int mode)
+{
+    ESP_RETURN_ON_FALSE(mode == 0 || mode == 3, ESP_ERR_INVALID_ARG, TAG, "SPI mode");
+    if (mode == bus_mode && spi) {
+        return ESP_OK;
+    }
+    const int clock = current_clock_hz ? current_clock_hz : probe_clock_hz;
+    if (spi) {
+        ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove device");
+        spi = nullptr;
+    }
+    bus_mode = mode;
+    ESP_RETURN_ON_ERROR(add_device(clock), TAG, "add device in new mode");
+    ESP_LOGI(TAG, "SPI mode %d", mode);
+    return ESP_OK;
+}
+
+int spi_mode()
+{
+    return bus_mode;
+}
+
 esp_err_t read_burst(const Burst *&out)
 {
     out = &bursts[0];
@@ -428,6 +503,9 @@ uint8_t expected_value(size_t index, bool fifo_on)
     }
     if (index == INDEX_TRIM) {
         return configured_trim;
+    }
+    if (index == INDEX_CTRL4_C && i2c_off) {
+        return CTRL4_C_I2C_DISABLE;
     }
     if (index == INDEX_CTRL10_C && sentinel_enabled) {
         return CTRL10_C_SENTINEL;
@@ -529,6 +607,16 @@ void set_sentinel(bool enabled)
 bool sentinel()
 {
     return sentinel_enabled;
+}
+
+void set_i2c_disabled(bool disabled)
+{
+    i2c_off = disabled;
+}
+
+bool i2c_disabled()
+{
+    return i2c_off;
 }
 
 }  // namespace iis3dwb

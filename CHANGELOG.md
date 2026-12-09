@@ -29,7 +29,9 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
   - a configuration read back at 1 MHz
   - shell commands `spi regs`, `spi check`, `spi nodma`, `sensor diag|dump|burst|reset|sentinel`
   - the capture task stays alive after a failed sensor setup, so the shell can still reach the sensor
-  - board tests rule out DMA and a sensor reset as the cause of the tag faults, and point to an interrupted chip-select line
+  - board tests rule out DMA and a sensor reset as the cause of the tag faults
+  - shell commands `spi drive 0..3`, `spi cs d3|d4`, `spi mode 0|3` and `sensor i2c on|off`, and a scope trigger output on pad D3 that goes high at the first bad FIFO tag (firmware not committed yet)
+  - board runs 6-30 and an oscilloscope session: the sensor starts a new SPI frame at register 00h in the middle of a burst while CS stays low at the adapter. DMA, pad D3, the sensor's I2C interface, the ribbon cable, the sensor chip and the pad drive strength are ruled out. SPI mode 3 does not fix the fault. The page lists the next steps
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.

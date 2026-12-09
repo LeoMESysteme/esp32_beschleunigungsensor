@@ -78,17 +78,21 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `mode` | Shows the data port protocol: `raw` or `gsvmulti` | Default after every reset is `raw` |
 | `spectrum` | Spectrum interval, configuration number and the strongest frequency per axis of the last spectrum | Ignores the two lowest bins |
 | `spectrum <s>` | Averages spectra over `s` seconds, 0 to 3600. `0` turns spectra off | Takes effect at the next 1 s window. Back to 1 s after every reset |
-| `spi` | SPI clock and burst mode for the next capture, and for the last capture the actual clock, mode and register check result | `register check 0 mismatches` is healthy |
+| `spi` | SPI clock, burst mode, pad drive, CS pin and SPI mode for the next capture, and for the last capture the actual clock, mode and register check result | `register check 0 mismatches` is healthy |
 | `spi clock <MHz>` | SPI clock for the next capture, 1 to 10 MHz. Default 5 | Only while no capture runs. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04) |
 | `resampler plain\|dsp` | Computes the resampler dot product with ESP-DSP (`dsps_dotprod_f32`, default) or the plain loop | Takes effect at the next capture. For A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) |
 | `spi poll\|dma\|nodma` | Reads the FIFO by DMA with interrupt (default), by polling (the payload still moves by DMA), or by polling on a bus without DMA in 63-byte reads | Only while no capture runs. Settings are lost at reset. `nodma` needs 5 MHz or more to keep up |
 | `spi regs` | Reads 22 sensor registers and compares each with its expected and reset value | See [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
 | `spi check` | Register read check (4 registers × 256) at the next capture clock, without a capture: mismatches, values received, first and last bad read | |
+| `spi drive 0..3` | Pad drive strength of SCK, MOSI and CS for the next capture. Default 2 | Diagnostics. Only while no capture runs. Lost at reset |
+| `spi cs d3\|d4` | CS on pad D3 (GPIO4, default) or D4 (GPIO5) for the next capture. With CS on D4, pad D3 is a scope trigger output that goes high at the first bad FIFO tag | Diagnostics. Lost at reset: with the CS wire on D4, run `spi cs d4`, then `sensor reset` after every reboot |
+| `spi mode 0\|3` | SPI mode for the next capture. Default 0. In mode 3, SCK idles high | Diagnostics. Mode 3 does not fix the tag fault, see [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md#104-spi-mode-3-runs-21-30) |
 | `sensor diag` | Last session, last error and its class, tag fault, check, write error and every stored register dump | |
 | `sensor dump <point>` | One stored register dump, for example `after_error` | |
 | `sensor burst bad\|good` | Hex dump of the burst with the first bad tag, or of the burst before it | |
 | `sensor reset` | Software reset, configuration with read-back and register check | Only when typed. Turns `unavailable` into `idle` on success |
 | `sensor sentinel on\|off` | Marker in `CTRL10_C` that tells a sensor reset from unintended writes | Applied with a sensor reset |
+| `sensor i2c on\|off` | `off` disables the sensor's I2C interface (`I2C_disable` in `CTRL4_C`), `on` enables it again | Applied with a sensor reset. Diagnostics |
 | `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
 | `baseline` | Median, MAD, trigger and end threshold and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned |
 | `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |

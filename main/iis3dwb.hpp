@@ -45,6 +45,18 @@ int actual_clock_khz();
 // Reinitialises SPI2 with or without a DMA channel. Without DMA the driver moves at most 64 bytes
 // per transaction, so read_burst() then splits a burst into reads of whole FIFO entries.
 esp_err_t set_bus_dma(bool enabled);
+// Pad drive strength of SCK, MOSI and CS, 0 (weakest) to 3. ESP-IDF default is 2.
+// Applied to the pins now. Call after set_bus_dma() and set_clock().
+esp_err_t set_drive(int level);
+int drive();
+// Chip-select pin for diagnostics: GPIO4 (pad D3, default) or GPIO5 (pad D4). Reconnects the
+// sensor on the new pin and releases the old one.
+esp_err_t set_cs(int gpio);
+int cs_gpio();
+// SPI mode for diagnostics: 0 (default, SCK idles low) or 3 (SCK idles high). The sensor
+// datasheet draws its SPI protocol in mode 3 (DS12569, page 12). Reconnects the sensor.
+esp_err_t set_spi_mode(int mode);
+int spi_mode();
 bool bus_dma();
 
 // Polling burst into buffer 0: the CPU waits for the transfer. With a DMA bus the driver still
@@ -155,5 +167,9 @@ WriteError last_write_error();
 // glitch in a burst would cause, stops at CTRL3_C when IF_INC clears, and leaves it set.
 void set_sentinel(bool enabled);
 bool sentinel();
+// I2C_disable in CTRL4_C (13h). The sensor powers up with I2C enabled next to SPI, and the CS
+// pull-up on. configure() writes the bit, so call configure() or software_reset() afterwards.
+void set_i2c_disabled(bool disabled);
+bool i2c_disabled();
 
 }  // namespace iis3dwb

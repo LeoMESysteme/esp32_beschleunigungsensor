@@ -158,6 +158,9 @@ std::string_view Session::execute(std::string_view line)
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
                  "  spi poll|dma|nodma  Burst by polling, by DMA with interrupt, or polling\r\n"
                  "                   on a bus without DMA, next capture\r\n"
+                 "  spi drive 0..3   Pad drive of SCK, MOSI and CS, default 2, next capture\r\n"
+                 "  spi cs d3|d4     CS on pad D3 (GPIO4, default) or D4 (GPIO5), next capture\r\n"
+                 "  spi mode 0|3     SPI mode 0 (default) or 3 (SCK idles high), next capture\r\n"
                  "  spi regs         Read all sensor registers and compare them\r\n"
                  "  spi check        Register read check at the next capture clock\r\n"
                  "  sensor diag      Last session, error, tag fault, check and dumps\r\n"
@@ -334,13 +337,24 @@ std::string_view Session::spi(std::string_view arguments)
         settings.mode = capture::BurstMode::dma;
     } else if (arguments == "nodma") {
         settings.mode = capture::BurstMode::nodma;
+    } else if (arguments.size() == 7 && arguments.starts_with("drive ") && arguments[6] >= '0' &&
+               arguments[6] <= '3') {
+        settings.drive = arguments[6] - '0';
+    } else if (arguments == "cs d3" || arguments == "cs d4") {
+        settings.cs_gpio = arguments == "cs d3" ? 4 : 5;
+    } else if (arguments == "mode 0" || arguments == "mode 3") {
+        settings.spi_mode = arguments == "mode 0" ? 0 : 3;
     } else if (arguments.starts_with("clock ") && number(trim(arguments.substr(6)), value) &&
                value >= 1.0f && value <= 10.0f) {
         settings.clock_hz = static_cast<int>(value * 1e6f + 0.5f);
     } else {
-        return result("error use spi clock 1..10 (MHz), spi poll|dma|nodma, spi regs or spi check");
+        return result(
+            "error use spi clock 1..10 (MHz), spi poll|dma|nodma, spi drive 0..3, spi cs d3|d4, "
+            "spi mode 0|3, "
+            "spi regs or spi check");
     }
-    if (!capture::set_spi(settings.clock_hz, settings.mode)) {
+    if (!capture::set_spi(settings.clock_hz, settings.mode, settings.drive, settings.cs_gpio,
+                          settings.spi_mode)) {
         return result("busy stop the capture first");
     }
     return result("ok spi, takes effect at the next capture");
@@ -350,11 +364,12 @@ std::string_view Session::spi_status()
 {
     const auto settings = capture::spi_settings();
     const auto stats = capture::snapshot();
-    return reply(DIM "  Next   " RESET "  %.1f MHz, %s\r\n"  //
+    return reply(DIM "  Next   " RESET "  %.1f MHz, %s, drive %d, CS GPIO%d, mode %d\r\n"  //
                  DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
                      " mismatches" RESET "\r\n",
-                 settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode),
-                 stats.spi_clock_khz, capture::burst_mode_name(stats.spi_mode),
+                 settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode), settings.drive,
+                 settings.cs_gpio, settings.spi_mode, stats.spi_clock_khz,
+                 capture::burst_mode_name(stats.spi_mode),
                  stats.clock_check_mismatches ? RED : GREEN, stats.clock_check_mismatches);
 }
 
@@ -863,6 +878,14 @@ std::string_view Session::sensor(std::string_view arguments)
             return result("busy stop the capture first");
         }
         iis3dwb::set_sentinel(arguments == "sentinel on");
+        return sensor_reset();
+    }
+    if (arguments == "i2c on" || arguments == "i2c off") {
+        const auto state = capture::state();
+        if (state == capture::State::starting || state == capture::State::recording) {
+            return result("busy stop the capture first");
+        }
+        iis3dwb::set_i2c_disabled(arguments == "i2c off");
         return sensor_reset();
     }
     if (arguments == "burst bad" || arguments == "burst good") {

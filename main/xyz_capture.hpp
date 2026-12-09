@@ -60,6 +60,9 @@ struct Snapshot {
 struct SpiSettings {
     int clock_hz;
     BurstMode mode;
+    int drive;     // pad drive strength 0..3 of SCK, MOSI and CS
+    int cs_gpio;   // 4 (pad D3) or 5 (pad D4)
+    int spi_mode;  // 0 or 3
 };
 
 void run(void *);
@@ -69,7 +72,7 @@ State state();
 int8_t frequency_trim();
 bool start(Profile profile = Profile::full);
 // Sets the SPI clock and burst mode for the next session. Only while idle.
-bool set_spi(int clock_hz, BurstMode mode);
+bool set_spi(int clock_hz, BurstMode mode, int drive, int cs_gpio, int spi_mode);
 const char *burst_mode_name(BurstMode mode);
 SpiSettings spi_settings();
 void stop();

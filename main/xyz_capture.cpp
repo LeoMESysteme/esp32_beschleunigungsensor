@@ -8,6 +8,7 @@
 #include <iterator>
 #include <mutex>
 
+#include "driver/gpio.h"
 #include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -46,6 +47,13 @@ Snapshot current_status;
 bool fifo_usable = true;
 std::atomic<int> requested_clock_hz{iis3dwb::default_clock_hz};
 std::atomic<BurstMode> requested_mode{BurstMode::dma};
+std::atomic<int> requested_drive{2};
+std::atomic<int> requested_cs{4};
+std::atomic<int> requested_spi_mode{0};
+// Scope trigger for diagnostics: pad D3 (GPIO4) goes high when a burst fails the tag check.
+// Only armed while CS sits on pad D4, because D3 is the default CS pin.
+constexpr gpio_num_t PIN_SCOPE_TRIGGER = GPIO_NUM_4;
+bool scope_trigger_armed = false;
 
 // Diagnostics. The capture task writes them under diag_mutex, outside the per-block path.
 // The previous good burst is copied to internal RAM after every stored burst, because the DMA
@@ -185,6 +193,15 @@ void note_error(ErrorClass kind, esp_err_t error)
 
 // Copies the bad burst, the previous good burst and where they came from. Runs once per
 // session at most, after the tag check failed.
+void arm_scope_trigger()
+{
+    scope_trigger_armed = iis3dwb::cs_gpio() != PIN_SCOPE_TRIGGER &&
+                          gpio_reset_pin(PIN_SCOPE_TRIGGER) == ESP_OK &&
+                          gpio_set_direction(PIN_SCOPE_TRIGGER, GPIO_MODE_OUTPUT) == ESP_OK &&
+                          gpio_set_level(PIN_SCOPE_TRIGGER, 0) == ESP_OK;
+    ESP_LOGI("capture", "scope trigger on D3 %s", scope_trigger_armed ? "armed" : "off, CS on D3");
+}
+
 void record_tag_fault(const iis3dwb::Burst &burst, const BurstInfo &info)
 {
     std::lock_guard lock(diag_mutex);
@@ -220,6 +237,9 @@ bool store(const iis3dwb::Burst &burst, const BurstInfo &info, int &next_slot, b
     const uint32_t write = retain_raw ? write_block.load(std::memory_order_relaxed) : 0;
     Block &block = retain_raw ? ring[write % ring_blocks] : scratch;
     if (!validate_and_unpack_fifo_block(burst, block, next_slot)) {
+        if (scope_trigger_armed) {
+            gpio_set_level(PIN_SCOPE_TRIGGER, 1);
+        }
         ++run_result.tag_errors;
         note_error(ErrorClass::tag_sequence, ESP_ERR_INVALID_RESPONSE);
         record_tag_fault(burst, info);
@@ -478,6 +498,12 @@ esp_err_t reset_sensor()
     }
     esp_err_t error = iis3dwb::set_bus_dma(true);
     if (error == ESP_OK) {
+        error = iis3dwb::set_cs(requested_cs.load(std::memory_order_relaxed));
+    }
+    if (error == ESP_OK) {
+        error = iis3dwb::set_spi_mode(requested_spi_mode.load(std::memory_order_relaxed));
+    }
+    if (error == ESP_OK) {
         error = iis3dwb::set_clock(iis3dwb::probe_clock_hz);
     }
     if (error == ESP_OK) {
@@ -543,6 +569,21 @@ void run_session()
     }
     uint32_t mismatches = 0;
     esp_err_t clock = iis3dwb::set_bus_dma(session_mode != BurstMode::nodma);
+    if (clock == ESP_OK) {
+        clock = iis3dwb::set_cs(requested_cs.load(std::memory_order_relaxed));
+    }
+    if (clock == ESP_OK) {
+        clock = iis3dwb::set_spi_mode(requested_spi_mode.load(std::memory_order_relaxed));
+    }
+    if (clock == ESP_OK) {
+        arm_scope_trigger();
+    }
+    if (clock == ESP_OK) {
+        clock = iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed));
+    }
+    if (clock == ESP_OK) {
+        clock = iis3dwb::set_drive(requested_drive.load(std::memory_order_relaxed));
+    }
     if (clock == ESP_OK) {
         clock = run_check();
     }
@@ -689,22 +730,29 @@ bool start(Profile profile)
     return true;
 }
 
-bool set_spi(int clock_hz, BurstMode mode)
+bool set_spi(int clock_hz, BurstMode mode, int drive, int cs_gpio, int spi_mode)
 {
     const State now = state();
-    if (clock_hz < iis3dwb::probe_clock_hz || clock_hz > iis3dwb::max_clock_hz ||
+    if (clock_hz < iis3dwb::probe_clock_hz || clock_hz > iis3dwb::max_clock_hz || drive < 0 ||
+        drive > 3 || (cs_gpio != 4 && cs_gpio != 5) || (spi_mode != 0 && spi_mode != 3) ||
         (now != State::idle && now != State::unavailable)) {
         return false;
     }
     requested_clock_hz.store(clock_hz, std::memory_order_relaxed);
     requested_mode.store(mode, std::memory_order_relaxed);
+    requested_drive.store(drive, std::memory_order_relaxed);
+    requested_cs.store(cs_gpio, std::memory_order_relaxed);
+    requested_spi_mode.store(spi_mode, std::memory_order_relaxed);
     return true;
 }
 
 SpiSettings spi_settings()
 {
     return {requested_clock_hz.load(std::memory_order_relaxed),
-            requested_mode.load(std::memory_order_relaxed)};
+            requested_mode.load(std::memory_order_relaxed),
+            requested_drive.load(std::memory_order_relaxed),
+            requested_cs.load(std::memory_order_relaxed),
+            requested_spi_mode.load(std::memory_order_relaxed)};
 }
 
 const char *burst_mode_name(BurstMode mode)
