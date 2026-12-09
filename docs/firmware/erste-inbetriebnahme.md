@@ -7,7 +7,7 @@
 
 ## 1. Wire, build and flash
 
-Wire the sensor for 3.3 V and SPI mode 0. For capture, connect **INT1 from JP2/14 to XIAO D1 / GPIO2**, with no pull-up. INT1 also selects the sensor's interface at power-up, so it must be low or open during power-up. [Wiring table](../hardware/verdrahtung.md)
+Wire the sensor for 3.3 V and SPI mode 0. The firmware does not use INT1. It can stay open, and an existing wire from JP2/14 to XIAO D1 / GPIO2 does no harm. INT1 selects the sensor's interface at power-up, so it must be low or open during power-up. [Wiring table](../hardware/verdrahtung.md)
 
 Run these commands from the project directory in an **ESP-IDF 6.0.2** shell. The flash port is the ROM USB-Serial/JTAG device. COM5 is an example. If the running firmware already uses USB-OTG, hold **BOOT**, press **RESET**, release **BOOT**, then find the ROM port in Windows Device Manager.
 
@@ -44,7 +44,7 @@ python scripts/capture_xyz.py verify endurance.xyz --min-seconds 3600
 python -B -m unittest discover -s tests -v
 ~~~
 
-The verifier checks CRCs, contiguous sample indices, the final sample count and elapsed device time. It also checks that the FIFO watermark interrupt was observed, the device reported no errors, and the measured rate agrees with the sensor-trim estimate within 1%. The hardware test evidence is a completed file plus the verifier's report. An interrupted or invalid file remains under its `.partial` name.
+The verifier checks CRCs, contiguous sample indices, the final sample count and elapsed device time. It also checks that the device reported FIFO reads and no errors, and the measured rate agrees with the sensor-trim estimate within 1%. The hardware test evidence is a completed file plus the verifier's report. An interrupted or invalid file remains under its `.partial` name.
 
 ### Recording format
 

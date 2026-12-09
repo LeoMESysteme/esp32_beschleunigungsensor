@@ -601,7 +601,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
           <div class="fhead"><h3 id="h-fifo">FIFO and ring</h3><span class="unit" id="fifoUnit">entries, 7 bytes each</span></div>
           <div class="gauge" data-link="sensor INT1">
             <div class="bar" role="img" id="fifoBar" aria-label="FIFO fill"><span class="fill" id="fifoFill"></span><span class="wm" style="left:12.5%"></span></div>
-            <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%;transform:translateX(-50%)">64 · INT1</span><span>512</span></div>
+            <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%;transform:translateX(-50%)">64 · one block</span><span>512</span></div>
           </div>
           <div class="ring" id="ring" role="img" aria-label="Ring buffer" data-link="xiao"></div>
           <div class="ring-note" id="ringNote">Ring: 128 blocks of 64 samples, 48 KB</div>
@@ -677,8 +677,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    },
    {
     "id": "power-usb",
-    "title": "Power, interrupt and USB",
-    "body": "3V3 from the XIAO feeds both VDD and VDDIO, and GND is shared. INT1 on pad D1 lets the sensor wake the firmware. The USB-C socket is the ESP32-S3's native USB on GPIO19 and GPIO20, and the firmware turns it into two serial ports. The antenna is connected, but nothing in main/ uses Wi-Fi yet. Wi-Fi is a stage 3 plan.",
+    "title": "Power and USB",
+    "body": "3V3 from the XIAO feeds both VDD and VDDIO, and GND is shared. Pad D1 could carry INT1, but the firmware keeps the sensor's INT1 output off and does not need the wire. The USB-C socket is the ESP32-S3's native USB on GPIO19 and GPIO20, and the firmware turns it into two serial ports. The antenna is connected, but nothing in main/ uses Wi-Fi yet. Wi-Fi is a stage 3 plan.",
     "code": [
      {
       "file": "usb_cdc.cpp",
@@ -689,7 +689,6 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "active": [
      "PWR",
      "GND",
-     "INT1",
      "USB",
      "antenna"
     ],
@@ -971,12 +970,12 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    },
    {
     "id": "config-run",
-    "title": "Route the watermark to INT1 and start sampling",
-    "body": "INT1_CTRL = 0x08 makes the sensor raise INT1 whenever the FIFO holds 64 entries. CTRL1_XL = 0xA0 switches the accelerometer on at 26.667 kHz and ±2 g. The sensor now samples, but the FIFO stays in bypass, so nothing is stored yet. Finally the task reads the factory frequency trim, which the PC uses to estimate the true rate.",
+    "title": "Keep INT1 off and start sampling",
+    "body": "INT1_CTRL = 0x00 keeps the INT1 output idle. When it switched at the watermark during a FIFO burst, the burst returned corrupt FIFO tags, so the firmware polls the FIFO instead. CTRL1_XL = 0xA0 switches the accelerometer on at 26.667 kHz and ±2 g. The sensor now samples, but the FIFO stays in bypass, so nothing is stored yet. Finally the task reads the factory frequency trim, which the PC uses to estimate the true rate.",
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "route watermark to INT1",
+      "anchor": "INT1 output off",
       "lines": 4
      }
     ],
@@ -991,7 +990,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "packets": [
      {
       "wire": "MOSI",
-      "label": "0x0D 0x08",
+      "label": "0x0D 0x00",
       "to": "sensor"
      },
      {
@@ -1012,28 +1011,26 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "state": {
      "regs": {
-      "INT1_CTRL": "0x08",
+      "INT1_CTRL": "0x00",
       "CTRL1_XL": "0xA0"
      }
     }
    },
    {
     "id": "int1",
-    "title": "Listen on INT1",
-    "body": "GPIO2 becomes an input that interrupts on a rising edge. The ISR service is installed from the capture task, so the interrupt is handled on core 1, next to the task it wakes.",
+    "title": "GPIO2 stays a plain input",
+    "body": "GPIO2 becomes an input without pull-up and without an interrupt, so a wire left on D1 does no harm. No GPIO ISR is installed. The capture task finds new data by reading the FIFO level on a 4 ms timer.",
     "code": [
      {
       "file": "iis3dwb.cpp",
       "anchor": "gpio_config_t input{};",
-      "lines": 7
+      "lines": 5
      }
     ],
-    "active": [
-     "INT1"
-    ],
+    "active": [],
     "state": {
      "tasks": {
-      "isr": "armed"
+      "isr": "off"
      }
     }
    },
@@ -1072,11 +1069,11 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "open",
     "title": "The PC opens the data port",
-    "body": "A host program, such as tools/xyz-live.html or scripts/capture_xyz.py, opens the data COM port. The data_stream task polls the port every millisecond. When it sees the port connected, it starts a session once for this connection. Opening the port is enough; no START command is needed.",
+    "body": "A host program, such as tools/xyz-live.html or scripts/capture_xyz.py, opens the data COM port. The data_stream task polls the port every millisecond. When it sees the port connected, it waits a short grace period so the host can choose a profile, then starts a session once for this connection. Opening the port is enough; no START command is needed.",
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "// Start once per connection, so opening the port is enough.",
+      "anchor": "// Give the host time to select a profile before starting the default once per connection.",
       "lines": 12
      }
     ],
@@ -1101,8 +1098,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "bool start()",
-      "lines": 10
+      "anchor": "bool start(Profile profile)",
+      "lines": 11
      }
     ],
     "active": [
@@ -1175,12 +1172,13 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "fill",
     "title": "The FIFO fills",
-    "body": "The sensor writes 26,667 entries per second into its FIFO. Each entry has 7 bytes: a tag byte and X, Y and Z as 16-bit values. 64 entries take 2.4 ms. Meanwhile the capture task sleeps in xTaskNotifyWait. Its 4 ms timeout means a missed edge cannot stop the loop.",
+    "body": "The sensor writes 26,667 entries per second into its FIFO. Each entry has 7 bytes: a tag byte and X, Y and Z as 16-bit values. 64 entries take 2.4 ms. Meanwhile the capture task sleeps in xTaskNotifyWait for at most 4 ms, then checks the FIFO again.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "// Bound the wait even if a watermark edge is missed.",
-      "lines": 4
+      "anchor": "xTaskNotifyWait(0, WAKE_CONTROL, nullptr, FIFO_POLL_TICKS)",
+      "before": 1,
+      "lines": 2
      },
      {
       "file": "xyz_capture.cpp",
@@ -1203,29 +1201,22 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    },
    {
     "id": "edge",
-    "title": "INT1 rises",
-    "body": "At 64 entries the sensor drives INT1 high. The GPIO interrupt runs watermark_isr on core 1. The ISR only counts the edge and notifies the capture task, which it does in microseconds. If the task now has the highest priority, portYIELD_FROM_ISR switches to it at once.",
+    "title": "The timer wakes the task",
+    "body": "After 4 ms the wait ends. With the time spent on the previous blocks, a wake comes every 7.4 ms on average, so the task usually finds about three complete blocks and reads them one after another. Until 2026-12-09 the sensor's INT1 output woke the task at 64 entries. That output disturbed FIFO bursts, so it stays off.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "void watermark_isr(void *)",
-      "lines": 9
+      "anchor": "constexpr TickType_t FIFO_POLL_TICKS = pdMS_TO_TICKS(4);",
+      "before": 3,
+      "lines": 1
      }
     ],
     "active": [
-     "INT1"
+     "sensor"
     ],
     "loop": true,
-    "packets": [
-     {
-      "wire": "INT1",
-      "label": "edge",
-      "to": "xiao"
-     }
-    ],
     "state": {
      "tasks": {
-      "isr": "run",
       "capture": "run"
      }
     }
@@ -1263,7 +1254,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "state": {
      "tasks": {
-      "isr": "armed"
+      "isr": "off"
      }
     }
    },
@@ -1402,7 +1393,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "data_stream.cpp",
-      "anchor": "} else if (const capture::Block *block = capture::front()) {",
+      "anchor": "} else if (const capture::Block *block =",
       "lines": 10
      }
     ],
@@ -1608,7 +1599,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "bypass",
     "title": "Back to bypass",
-    "body": "acquire() sees the flag and leaves its loop. The capture task writes FIFO_CTRL4 = 0x00 to stop filling the FIFO. It records how many watermark interrupts arrived, publishes the final counters and sets the state to finished.",
+    "body": "acquire() sees the flag and leaves its loop. The capture task writes FIFO_CTRL4 = 0x00 to stop filling the FIFO. It publishes the final counters, including how many timed wakes read FIFO data, and sets the state to finished.",
     "code": [
      {
       "file": "xyz_capture.cpp",
@@ -1640,7 +1631,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      "tasks": {
       "capture": "wait",
-      "isr": "armed"
+      "isr": "off"
      }
     }
    },
@@ -1747,7 +1738,7 @@ const REGS = [
 const TASKS = [
   ["main", "", "app_main", ""],
   ["capture", "Core 1", "capture", "prio 8"],
-  ["isr", "Core 1", "INT1 ISR", "GPIO2"],
+  ["isr", "Core 1", "INT1 ISR, unused", "GPIO2"],
   ["data", "Core 0", "data_stream", "prio 4"],
   ["shell", "Core 0", "shell", "prio 3"],
 ];
@@ -1777,7 +1768,7 @@ const SIGNAL_TEXT = {
   SCK: "SPI clock. 1 MHz while probing, 5 MHz while capturing.",
   MOSI: "Commands and register values from the XIAO to the sensor.",
   MISO: "Register values and FIFO data from the sensor to the XIAO.",
-  INT1: "Rises when the FIFO holds 64 entries. Input without pull-up.",
+  INT1: "Not used. The firmware keeps the sensor's INT1 output off. GPIO2 stays an input without pull-up.",
 };
 
 // ---------- Flatten the tour ----------

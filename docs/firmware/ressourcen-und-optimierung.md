@@ -15,7 +15,7 @@ Values marked *measured* come from the shell commands `stats` and `status` or fr
 
 ```mermaid
 flowchart LR
-    S["IIS3DWB<br/>26.667 kHz"] -->|"INT1 every 64 samples<br/>2.4 ms"| F["Sensor FIFO<br/>512 entries"]
+    S["IIS3DWB<br/>26.667 kHz"] -->|"read every 4 ms<br/>blocks of 64 samples"| F["Sensor FIFO<br/>512 entries"]
     F -->|"SPI burst by DMA, 449 bytes<br/>0.72 ms, CPU free"| C["Capture task<br/>core 1"]
     C --> R["RAM ring<br/>128 blocks, 48 KiB, internal"]
     C --> D["Resampler (ESP-DSP), statistics<br/>Welch spectrum, monitor"]
@@ -74,15 +74,15 @@ Core 0 runs the USB tasks and the shell and is mostly idle. Wi-Fi and lwIP would
 
 | Step | Time | Source |
 | --- | --- | --- |
-| 64 samples fill the FIFO up to the watermark | 2.4 ms | calculated from the output rate |
+| Samples wait in the FIFO until the next timed wake | about 7.4 ms for the oldest sample, on average | measured in the 1-hour run: 136 wakes per second, 3.1 blocks each. Before the INT1 fix: 2.4 ms ([why](datenpfad-und-verarbeitung.md#why-int1-is-off)) |
 | SPI burst by DMA | 0.72 ms | calculated. The CPU processes the previous block meanwhile |
 | Processing per block, on average | 0.38 ms | measured (156.7 ms / 417 blocks) |
 | USB data task wakes up | up to 1 ms | `vTaskDelay(1)` at 1000 Hz tick rate |
 | USB full-speed frame | up to 1 ms | USB bus timing |
 
-The newest sample of a block leaves the ESP after about 3 ms, the oldest after about 5.5 ms. With the DMA burst a block is processed as soon as its transfer is done and the FIFO holds no further full block, so the latency did not grow. Window statistics come once per second by design, plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
+The figure above and these totals were measured with the INT1 watermark interrupt. With the timed reads, add about 5 ms on average: a wake comes every 7.4 ms instead of every 2.4 ms, so the oldest sample of a wake leaves the ESP after about 10 ms. With the DMA burst a block is processed as soon as its transfer is done and the FIFO holds no further full block, so the latency did not grow. Window statistics come once per second by design, plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
 
-**Blocking budget.** After the watermark the sensor FIFO still holds 448 samples, which is 16.8 ms. If the capture task stalls longer, the FIFO overruns and the recording stops with an error. The worst block uses about 3.6 ms: SPI, processing and one FFT axis of the Welch spectrum. The firmware spreads the FFT work over several blocks to stay inside this budget. Every new feature on core 1 has to respect it as well.
+**Blocking budget.** The sensor FIFO holds 512 samples, about 19 ms. A timed wake finds about 197 samples waiting on average, so about 12 ms are left. If the capture task stalls longer, the FIFO overruns and the recording stops with an error. The worst block uses about 3.6 ms: SPI, processing and one FFT axis of the Welch spectrum. The firmware spreads the FFT work over several blocks to stay inside this budget. Every new feature on core 1 has to respect it as well.
 
 **Throughput.** In a 5.5 s check the PC received 164.1 KiB/s. That is exactly 403 bytes per block at 416.7 blocks per second, so the USB path keeps up on average. Short delays land in the RAM ring between the capture task and the USB data task.
 

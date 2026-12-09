@@ -261,9 +261,9 @@ Live check: a 5.5 s raw recording on the data port while the shell ran `stats` a
 
 Latency on the device:
 
-- **Raw data:** about 3 to 5 ms. That is 2.4 ms block fill (64 samples), 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.
+- **Raw data:** about 3 to 10 ms. That is up to about 7.4 ms in the sensor FIFO until the next timed wake (4 ms wait plus the work of about three blocks since the INT1 fix), 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.
 - **STATS:** the 1 s window plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
-- **Headroom:** after the watermark the sensor FIFO holds another 448 entries, about 16.8 ms. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
+- **Headroom:** the sensor FIFO holds 512 entries, about 19 ms. With timed reads about 12 ms are left on average. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
 
 `spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
 
