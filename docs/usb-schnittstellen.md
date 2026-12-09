@@ -26,7 +26,7 @@ flowchart LR
 | **Data port** (CDC 0) | Measurements | `capture_xyz.py`, live view, GSVmulti | Nothing else |
 | **Shell port** (CDC 1) | Text commands and answers | You, in a terminal | A terminal program |
 | **UART0 pads** | Firmware log messages | You, for debugging | USB-UART adapter |
-| **Flash port** (ROM) | Firmware upload | `idf.py flash` | Only visible before the firmware runs or after BOOT + RESET |
+| **Flash port** (ROM) | Firmware upload | `idf.py flash` | Only visible before the firmware runs, after the shell command `download`, or after BOOT + RESET |
 
 ## 2. Recognise the ports
 
@@ -72,6 +72,7 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
+| `download` | Restarts into the ROM download mode. The USB device detaches, the CDC ports disappear and the ROM flash port appears within a few seconds. Flash with `--after watchdog-reset`, because the ROM port cannot start the application with a plain hard reset | Flashing then needs no BOOT or RESET button |
 | `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode, free memory (`Memory N KB free, largest block M KB, PSRAM P KB free`, internal RAM first) and core 1 load during a capture (`Core 1 B % busy, SPI S % (U us per block)`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the processing time per window and its split into resampler, statistics, spectrum and monitor | Needs a running capture. See [statistics and spectra](#44-statistics-and-spectra-at-10-khz) |
