@@ -3,10 +3,18 @@
 check  replays the STATS frames of a recording through the baseline model and compares every
        EVENT frame and the 10 kHz event raw data (RAW stream 1) with it.
 
+The model follows the recording: a recording with baseline v2 band groups (STATUS flags 4 and 8,
+docs/firmware/baseline-v2-design.md) is replayed through the v2 band model, which also compares
+every window's band, thresholds and verdict bits with the group the device sent. It takes k, q,
+floors, mode, learning time and horizon from the band header. Older recordings use the v1
+minute-median model and the options below.
+
 The check assumes that the baseline was reset right before the recording (shell:
-`baseline reset`, then open the data port) and that the trigger settings match the options
-below, including drop triggers (`trigger drop`, on by default). The defaults are the firmware
-defaults. Needs numpy. Use the project's .venv.
+`baseline reset`, then open the data port) and that the remaining trigger settings match the
+options below, including drop triggers (`trigger drop`, on by default). The defaults are the
+firmware defaults. Monitoring recordings carry no raw stream, so their 100 ms fast path and
+event raw data cannot be checked and are reported as unchecked. Needs numpy. Use the project's
+.venv.
 """
 
 import argparse
@@ -48,13 +56,16 @@ PEAK_ATOL = 5e-4
 @dataclass
 class Settings:
     enabled: bool = True
-    k: float = 6.0
+    k: float = 6.0  # v1 default; the v2 band takes k from the band header (default 3)
     floor: tuple = (0.1, 0.5, 6.0)
     learn_s: int = 3600
     pre_s: int = 2
     post_s: int = 2
     max_s: int = 30
     drop: bool = True
+    fixed: bool = False
+    horizon_s: int = 3600
+    quantile: float = 0.99
 
 
 def median32(values):
@@ -139,6 +150,221 @@ class Baseline:
         """Every value is back between the drop end and the end threshold."""
         return bool(((values <= self.off) & (values >= self.drop_off)).all())
 
+    # The v1 model has no per-window band to compare.
+    def begin_window(self, number, in_event):
+        pass
+
+    def judge(self, values, device_verdicts):
+        return None
+
+    def learn_window(self, values, number):
+        if np.isfinite(values).all():
+            self.learn(values)
+
+    def check_band(self, group, values):
+        pass
+
+
+# ---- Baseline v2, stage A -----------------------------------------------------------------
+RING_WINDOWS = 86400
+MIN_LEARNED = 30
+RECOMPUTE_EVERY = 10
+APPLY_DELAY = 2
+VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_IGNORED = 1, 2, 4, 8, 32
+# Band numbers must match exactly up to the last bits a fused multiply-add can change.
+BAND_RTOL = 1e-6
+
+
+def quantile32(ordered, q):
+    """numpy `linear` quantile as main/monitor.cpp computes it: float32 values, double weights."""
+    position = (len(ordered) - 1) * float(F32(q))
+    lower = int(position)
+    below = float(ordered[lower])
+    fraction = position - lower
+    if fraction <= 0.0 or lower + 1 >= len(ordered):
+        return F32(below)
+    return F32(below + fraction * (float(ordered[lower + 1]) - below))
+
+
+def band_stats(values, q):
+    """center, spread, lo, hi of one learned set, as the firmware band task computes them."""
+    if not len(values):
+        return (F32(np.nan),) * 4
+    ordered = np.sort(np.asarray(values, F32))
+    center = quantile32(ordered, 0.5)
+    lo = quantile32(ordered, F32(1) - F32(q))
+    hi = quantile32(ordered, q)
+    deviations = np.sort(np.abs(ordered - center).astype(F32))
+    mad = quantile32(deviations, 0.5)
+    return center, F32(SIGMA_PER_MAD * mad), lo, hi
+
+
+class Band:
+    """Baseline v2 stage A: learned window values, band task timing, thresholds and verdicts."""
+
+    def __init__(self, settings):
+        self.settings = settings
+        self.rings = [deque(maxlen=RING_WINDOWS) for _ in range(CHANNELS)]
+        self.learned = 0
+        self.since_request = 0
+        self.valid = False
+        self.basis = 0
+        self.size = 0
+        self.job = None
+        self.dirty = False
+        self.center, self.spread, self.lo, self.hi = (np.full(CHANNELS, np.nan, F32)
+                                                      for _ in range(4))
+        self.on, self.off = np.full(CHANNELS, np.inf, F32), np.full(CHANNELS, np.inf, F32)
+        self.drop_on = np.full(CHANNELS, -np.inf, F32)
+        self.drop_off = np.full(CHANNELS, -np.inf, F32)
+        self.verdicts = np.zeros(CHANNELS, np.uint8)
+
+    # The EVENT frame fields of the v1 model.
+    @property
+    def median(self):
+        return self.center
+
+    @property
+    def mad(self):
+        return (self.spread / SIGMA_PER_MAD).astype(F32)
+
+    def horizon(self):
+        s = self.settings
+        return min(max(s.learn_s if s.fixed else s.horizon_s, 1), RING_WINDOWS)
+
+    def ready(self):
+        target = max(self.settings.learn_s, MIN_LEARNED)
+        return (self.settings.enabled and self.valid and self.basis >= target
+                and self.size >= MIN_LEARNED)
+
+    def update_thresholds(self):
+        s = self.settings
+        k = F32(s.k)
+        for c in range(CHANNELS):
+            floor = F32(s.floor[c % len(FEATURES)])
+            if not self.valid or not np.isfinite(self.center[c]):
+                self.on[c] = self.off[c] = np.inf
+                self.drop_on[c] = self.drop_off[c] = -np.inf
+                continue
+            margin = F32(k * self.spread[c])
+            self.on[c] = max(F32(self.hi[c] + margin), floor)
+            self.off[c] = max(F32(self.hi[c] + F32(F32(0.5) * margin)), F32(OFF_FLOOR_RATIO * floor))
+            if s.drop and floor > 0 and self.center[c] >= floor:
+                self.drop_on[c] = F32(self.lo[c] - margin)
+                self.drop_off[c] = F32(self.lo[c] - F32(F32(0.5) * margin))
+            else:
+                self.drop_on[c] = self.drop_off[c] = -np.inf
+        self.dirty = False
+
+    def request(self, number):
+        if self.job is not None:
+            return
+        limit = self.horizon()
+        stats = []
+        size = RING_WINDOWS
+        for ring in self.rings:
+            count = min(len(ring), limit)
+            values = list(ring)[len(ring) - count:]
+            stats.append(band_stats(values, self.settings.quantile))
+            size = min(size, count)
+        self.job = {"apply_at": number + APPLY_DELAY, "basis": self.learned, "stats": stats,
+                    "size": size}
+        self.since_request = 0
+
+    def begin_window(self, number, in_event):
+        """Takes a due band unless an event holds the thresholds, as `window()` does."""
+        if not in_event and self.job is not None and number >= self.job["apply_at"]:
+            for c, (center, spread, lo, hi) in enumerate(self.job["stats"]):
+                self.center[c], self.spread[c], self.lo[c], self.hi[c] = center, spread, lo, hi
+            self.valid = True
+            self.basis = self.job["basis"]
+            self.size = self.job["size"]
+            self.job = None
+            self.dirty = True
+        if self.dirty and not in_event:
+            self.update_thresholds()
+
+    def judge(self, values, device_verdicts):
+        """Verdict bits of a window. A value within BAND_RTOL of a threshold takes the device's
+        bit, so a last-bit difference does not desynchronise the learned sets."""
+        ambiguous = 0
+        armed = self.ready()
+        for c, value in enumerate(values):
+            if not np.isfinite(value):
+                self.verdicts[c] = VERDICT_IGNORED
+                continue
+            if not armed:
+                self.verdicts[c] = 0
+                continue
+            near = any(np.isfinite(t) and close(value, t, BAND_RTOL)
+                       for t in (self.on[c], self.off[c], self.drop_on[c], self.drop_off[c]))
+            if near and device_verdicts is not None:
+                self.verdicts[c] = device_verdicts[c] & (VERDICT_ABOVE | VERDICT_BELOW | VERDICT_OUTSIDE)
+                ambiguous += 1
+                continue
+            self.verdicts[c] = ((VERDICT_ABOVE if value > self.on[c] else 0)
+                                | (VERDICT_BELOW if value < self.drop_on[c] else 0)
+                                | (VERDICT_OUTSIDE if value > self.off[c] or value < self.drop_off[c]
+                                   else 0))
+        return ambiguous
+
+    def learn_window(self, values, number):
+        """Learning rules 1 and 2: all finite values while learning, values inside the end lines
+        after arming in continuous mode. Called for windows without an event."""
+        armed = self.ready()
+        if armed and self.settings.fixed:
+            return
+        learned_any = False
+        for c, value in enumerate(values):
+            if not self.verdicts[c] & (VERDICT_IGNORED | VERDICT_OUTSIDE):
+                self.rings[c].append(F32(value))
+                self.verdicts[c] |= VERDICT_LEARNED
+                learned_any = True
+        if learned_any:
+            self.learned += 1
+            self.since_request += 1
+        target = max(self.settings.learn_s, MIN_LEARNED)
+        if (learned_any and self.since_request >= RECOMPUTE_EVERY) or (
+                not armed and self.learned >= target and self.basis < target):
+            self.request(number)
+
+    def strongest(self, values):
+        """(channel, drop) furthest beyond its trigger in spreads, or (None, False)."""
+        best, best_score, best_drop = None, None, False
+        for c in range(CHANNELS):
+            rise = values[c] > self.on[c]
+            fall = values[c] < self.drop_on[c]
+            if not (rise or fall):
+                continue
+            spread = max(self.spread[c], F32(1e-9))
+            score = F32(F32(self.drop_on[c] - values[c] if fall else values[c] - self.on[c]) / spread)
+            if best is None or score > best_score:
+                best, best_score, best_drop = c, score, bool(fall)
+        return best, best_drop
+
+    def quiet(self, values):
+        return bool(((values <= self.off) & (values >= self.drop_off)).all())
+
+    def check_band(self, group, values):
+        """Compares the device's band group of this window with the model."""
+        if group is None:
+            raise CheckError("Window without a band group")
+        names = ("center", "spread", "lo", "hi", "on", "off", "drop_on", "drop_off")
+        for c, device in enumerate(group["channels"]):
+            for name in names:
+                model, value = float(getattr(self, name)[c]), float(device[name])
+                same = (np.isnan(model) and np.isnan(value)) or model == value or (
+                    np.isfinite(model) and close(value, model, BAND_RTOL))
+                if not same:
+                    raise CheckError(f"Window {group['index']} channel {c} {name}: device {value!r}, "
+                                     f"reference {model!r}")
+            if device["verdict"] != int(self.verdicts[c]):
+                raise CheckError(f"Window {group['index']} channel {c} verdict: device "
+                                 f"{device['verdict']}, reference {int(self.verdicts[c])}")
+        if group["learned_windows"] != self.learned or group["set_size"] != self.size:
+            raise CheckError(f"Window {group['index']}: learned {group['learned_windows']} set "
+                             f"{group['set_size']}, reference {self.learned} set {self.size}")
+
 
 def window_values(stats):
     return np.array([stats["axes"][axis][feature] for axis in AXES for feature in FEATURES], F32)
@@ -177,7 +403,7 @@ def expected_raw_first(trigger, settings, last_raw_end):
     return max(trigger - pre if trigger > pre else 0, last_raw_end)
 
 
-def replay(windows, resampled, events, settings):
+def replay(windows, resampled, events, settings, bands=None):
     """Replays the windows through the model and checks the device EVENT frames against it.
 
     windows: sorted (first index, decoded STATS) pairs, resampled: reference 10 kHz values per
@@ -191,12 +417,13 @@ def replay(windows, resampled, events, settings):
     if len(by_start) != len(starts) or len(by_end) != len(ends):
         raise CheckError("Two events share a sample index")
 
-    model = Baseline(settings)
+    groups = {group["index"]: group for group in bands or []}
+    model = Band(settings) if bands else Baseline(settings)
     active = None  # start frame of the active event
     quiet_min = quiet_max = 0  # quiet windows in a row, with chunk peaks rounded up or down
     means = None
     last_raw_end = 0
-    checked = {"window_triggers": 0, "fast_triggers": 0, "ends": 0}
+    checked = {"window_triggers": 0, "fast_triggers": 0, "ends": 0, "band_groups": 0}
     ambiguous = 0
     peak_channels = [axis * len(FEATURES) + 1 for axis in range(len(AXES))]
 
@@ -215,6 +442,7 @@ def replay(windows, resampled, events, settings):
         active = None
 
     for index, stats in windows:
+        number = index // WINDOW  # the device counts windows; recordings may skip STATS frames
         if index % WINDOW:
             raise CheckError(f"Window index {index} is not on a window boundary")
         end = index + WINDOW
@@ -222,6 +450,12 @@ def replay(windows, resampled, events, settings):
         loud_min = loud_max = False  # some chunk surely / possibly above an end threshold
         # Fast path: the 100 ms chunks of this window against the mean of the previous window.
         for first in range(index, end, CHUNK):
+            if resampled is None:
+                device = by_start.get(first)
+                if device and device["flags"] & FLAG_FAST and not active:
+                    checked["fast_triggers"] += 1  # not checkable without raw data
+                    active, quiet_min, quiet_max = device, 0, 0
+                continue
             if means is None or not (active or model.ready()):
                 continue
             peaks = chunk_peaks(resampled, means, first)
@@ -247,6 +481,18 @@ def replay(windows, resampled, events, settings):
             elif (peaks > on - PEAK_ATOL).any():
                 ambiguous += 1
         means = [stats["axes"][axis]["mean"] for axis in AXES]
+        if resampled is None:
+            loud_max = True  # unknown chunk peaks: a quiet window may still have been loud
+
+        group = groups.get(index)
+        model.begin_window(number, active is not None)
+        device_verdicts = [c["verdict"] for c in group["channels"]] if group else None
+        ambiguous += model.judge(values, device_verdicts) or 0
+
+        def compare():
+            if bands:
+                model.check_band(group, values)
+                checked["band_groups"] += 1
 
         if active:
             stats_quiet = model.quiet(values)
@@ -267,6 +513,7 @@ def replay(windows, resampled, events, settings):
             elif quiet_max >= settings.post_s:
                 ambiguous += 1
                 quiet_max = settings.post_s - 1  # the device evidently saw a loud chunk
+            compare()
             continue
 
         channel, drop = model.strongest(values) if model.ready() else (None, False)
@@ -287,8 +534,8 @@ def replay(windows, resampled, events, settings):
         else:
             if device and not device["flags"] & FLAG_FAST:
                 raise CheckError(f"Unexpected window trigger at {index}")
-            if np.isfinite(values).all():
-                model.learn(values)
+            model.learn_window(values, number)
+        compare()
 
     if active:
         device = ends.get(active["id"])
@@ -308,17 +555,27 @@ def check(path, settings):
     if any(event["flags"] & RHYTHM_FLAGS for event in session.events):
         raise CheckError("Rhythm events require the firmware rhythm replay; "
                          "capture_xyz.py verify can check this recording's frame and sample integrity")
-    taps = window_stats.header_taps()
-    resampled = [window_stats.resample(counts[:, axis], taps) for axis in range(3)]
+    monitoring = session.profile == capture_xyz.MONITORING_PROFILE
+    resampled = None
+    if not monitoring:
+        taps = window_stats.header_taps()
+        resampled = [window_stats.resample(counts[:, axis], taps) for axis in range(3)]
     windows = sorted((index, window_stats.decode_stats(body)) for index, body in session.stats)
-    model, result = replay(windows, resampled, session.events, settings)
+    bands = session.bands or None
+    if bands:
+        settings = band_settings(bands[0], settings)
+        if bands[0]["learned_windows"] > 1:
+            raise CheckError("The baseline was not reset at the start of the recording")
+    model, result = replay(windows, resampled, session.events, settings, bands)
     starts = {e["id"]: e for e in session.events if e["kind"] == capture_xyz.EVENT_START}
     ends = {e["id"]: e for e in session.events if e["kind"] == capture_xyz.EVENT_END}
-    raw = check_event_raw(session, resampled, starts, ends)
+    raw = ({"event_raw_unchecked": True} if monitoring
+           else check_event_raw(session, resampled, starts, ends))
     return {
         "windows": len(windows),
+        "model": "v2" if bands else "v1",
         "learned_windows": model.learned,
-        "baseline_minutes": len(model.ring),
+        **({"set_size": model.size} if bands else {"baseline_minutes": len(model.ring)}),
         "ready_at_end": model.ready(),
         **result,
         **raw,
@@ -328,6 +585,13 @@ def check(path, settings):
             "drop_trigger": float(model.drop_on[c]) if np.isfinite(model.drop_on[c]) else None}
             for c in range(CHANNELS)},
     }
+
+
+def band_settings(header, settings):
+    """Settings of a v2 recording: the band header carries all band settings."""
+    return Settings(True, header["k"], tuple(header["floor"]), header["learn_windows"],
+                    settings.pre_s, settings.post_s, settings.max_s, header["drop"],
+                    header["fixed"], header["horizon_windows"], header["quantile"])
 
 
 def check_event_raw(session, resampled, starts, ends):

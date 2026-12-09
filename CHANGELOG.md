@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Baseline v2, stage A ([design](docs/firmware/baseline-v2-design.md)): the band is learned from single window values instead of minute medians. Per channel it has a center (median), a spread (1.4826 × MAD of the window values) and a normal range between the quantiles `lo` and `hi` (default 1 % and 99 %). Learning modes `fixed` and `continuous` (default), a learning time of 30 s to 7 days and a horizon of 1 min to 24 h, set with `trigger mode`, `trigger learn`, `trigger horizon` and `trigger quantile` on the shell or `LEARN`, `MODE`, `HORIZON`, `K` and `RESET` on the data port. After every window the device sends a band group of ten STATUS frames (flags 4 and 8) with the thresholds and verdict bits that judged that window. `capture_xyz.py verify` checks the groups, and `events.py check` replays them through a v2 model and compares every window.
 - Shell command `download`: restarts the board into the ROM download mode, so it can be flashed without pressing BOOT and RESET. Flash with `--after watchdog-reset` so the application starts afterwards.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
 - Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
@@ -42,6 +43,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- **`trigger k` changed its meaning** with baseline v2: it is now a margin beyond the normal range (`hi` and `lo`) in spreads, 0.5 to 20, default 3, instead of a distance from the median in sigma (1 to 100, default 6). The trigger is `max(hi + k × spread, floor)`, the drop trigger `lo − k × spread`; the fixed ½ and ¾ caps of the drop thresholds are gone. The minimum of two learned minutes is replaced by 30 learned windows, and the v1 baseline STATUS (flags 2) by the band group. During an event the band and thresholds are held. `trigger learn` and `trigger mode` start learning anew.
 - The live view shows the triggering axis and feature of each event with its value, baseline and threshold, plus its duration and pre-trigger time. The offline simulator includes an impact example with pre-trigger data, and the [live view page](docs/live-view.md) describes a trigger bench test.
 - Readability comments in the capture and data stream code: `unpack()` is now `validate_and_unpack_fifo_block()`, and `RawStream::service()` is split into connection handling, auto start and frame sending.
 - The [data path page](docs/firmware/datenpfad-und-verarbeitung.md) describes stage 3: the DMA burst with two buffers, buffers in PSRAM, the monitor with baseline, triggers and event raw data, the frame order with EVENT frames and the measured processing split.

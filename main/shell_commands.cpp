@@ -1,5 +1,6 @@
 #include "shell_commands.hpp"
 
+#include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
@@ -161,6 +162,41 @@ std::string_view Session::greeting()
                  "Type " BOLD "help" RESET " for commands.\r\n");
 }
 
+// Duration with an optional s, m, h or d suffix. A plain number is seconds.
+static bool duration(std::string_view text, uint32_t &seconds)
+{
+    uint32_t unit = 1;
+    if (!text.empty()) {
+        switch (text.back()) {
+            case 's':
+                unit = 1;
+                break;
+            case 'm':
+                unit = 60;
+                break;
+            case 'h':
+                unit = 3600;
+                break;
+            case 'd':
+                unit = 86400;
+                break;
+            default:
+                unit = 0;
+        }
+        if (unit != 0) {
+            text.remove_suffix(1);
+        } else {
+            unit = 1;
+        }
+    }
+    float value = 0.0f;
+    if (!number(text, value) || value < 0.0f || value * unit > 30.0f * 86400.0f) {
+        return false;
+    }
+    seconds = static_cast<uint32_t>(value * unit);
+    return true;
+}
+
 std::string_view Session::too_long()
 {
     return result("error command too long");
@@ -181,13 +217,14 @@ std::string_view Session::execute(std::string_view line)
                  "  stats            Last 1 s window at 10 kHz and DSP load\r\n"          //
                  "  spectrum         Spectrum interval and strongest frequency per axis\r\n"
                  "  spectrum <s>     Average spectra over s seconds, 0 = off\r\n"  //
-                 "  events           Monitoring phase, baseline progress and events\r\n"
-                 "  baseline         Median, MAD and thresholds per axis and feature\r\n"
+                 "  events           Monitoring phase, learning progress and events\r\n"
+                 "  baseline         Band and thresholds per axis and feature\r\n"
                  "  baseline reset   Forget the baseline and learn again\r\n"
                  "  trigger rhythm <v>  Set impact detector threshold (0 = off)\r\n"
                  "  trigger accept      Confirm the current good-run rhythm\r\n"
-                 "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
-                 "                   learn|pre|post|max <s>, drop on|off\r\n"  //
+                 "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>, drop on|off,\r\n"
+                 "                   mode fixed|continuous, learn|horizon <30s|10m|1h|7d>,\r\n"
+                 "                   quantile <%>, pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
@@ -202,7 +239,8 @@ std::string_view Session::execute(std::string_view line)
                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
                  "\r\n"
                  "  color on|off     ANSI colours for this connection " DIM "(default off)" RESET
-                 "\r\n");
+                 "\r\n"
+                 "  download         Restart into ROM download mode for flashing\r\n");
     }
     if (input == "color on" || input == "color off") {
         colour_ = input == "color on";
@@ -465,8 +503,8 @@ std::string_view Session::events()
     const monitor::Settings settings = monitor::settings();
     return reply(
         DIM "  Phase   " RESET " %s%s" RESET "\r\n"  //
-        DIM "  Baseline" RESET " %" PRIu32 " windows learned, %u minutes, learn %" PRIu32
-            " s\r\n"  //
+        DIM "  Baseline" RESET " %s, %" PRIu32 " windows learned of %" PRIu32 " s, set %" PRIu32
+            " of %" PRIu32 " windows, q %.3f%s, late %" PRIu32 "\r\n"  //
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
             " frames dropped\r\n"                                                               //
         DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f, drops %s\r\n"  //
@@ -476,7 +514,10 @@ std::string_view Session::events()
             ", strength notes %" PRIu32 ", strength alarms %" PRIu32 "\r\n" DIM "  Extra   " RESET
             " %s, incidents %" PRIu32 ", last sample %" PRIu64 "\r\n",
         state.phase == monitor::Phase::event ? YELLOW : "", phase_name(state.phase),
-        state.learned_windows, static_cast<unsigned>(state.minutes), settings.learn_s, state.events,
+        settings.fixed ? "fixed" : "continuous", state.learned_windows, settings.learn_s,
+        state.set_size,
+        settings.fixed ? std::min(settings.learn_s, monitor::ring_windows) : settings.horizon_s,
+        settings.quantile, state.holding ? ", holding" : "", state.late_bands, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
         settings.floor[2], settings.drop ? "on" : "off", settings.pre_s, settings.post_s,
         settings.max_s,
@@ -495,20 +536,22 @@ std::string_view Session::baseline()
 {
     const monitor::Status state = monitor::status();
     static constexpr const char *FEATURES[] = {"rms", "peak", "kurt"};
-    int length = std::snprintf(text_.data(), text_.size(),
-                               BOLD
-                               "  Channel       median        mad    trigger        end"
-                               "  drop trig   drop end       last" RESET "\r\n");
+    int length =
+        std::snprintf(text_.data(), text_.size(),
+                      BOLD
+                      "  Channel       center     spread         lo         hi"
+                      "    trigger        end  drop trig   drop end       last" RESET "\r\n");
     for (size_t channel = 0; channel < monitor::channels; ++channel) {
         if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
             break;
         }
         const auto &c = state.channel[channel];
-        length +=
-            std::snprintf(text_.data() + length, text_.size() - length,
-                          "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f\r\n",
-                          "xyz"[channel / monitor::features], FEATURES[channel % monitor::features],
-                          c.median, c.mad, c.on, c.off, c.drop_on, c.drop_off, c.last);
+        length += std::snprintf(text_.data() + length, text_.size() - length,
+                                "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f "
+                                "%10.5f\r\n",
+                                "xyz"[channel / monitor::features],
+                                FEATURES[channel % monitor::features], c.center, c.spread, c.lo,
+                                c.hi, c.on, c.off, c.drop_on, c.drop_off, c.last);
     }
     return reply("%s", text_.data());
 }
@@ -552,6 +595,15 @@ std::string_view Session::trigger(std::string_view arguments)
         if (parsed) {
             settings.floor[index] = value;
         }
+    } else if (name == "mode" && (rest == "fixed" || rest == "continuous")) {
+        settings.fixed = rest == "fixed";
+    } else if (name == "learn" || name == "horizon") {
+        uint32_t seconds = 0;
+        parsed = duration(rest, seconds);
+        (name == "learn" ? settings.learn_s : settings.horizon_s) = seconds;
+    } else if (name == "quantile") {
+        parsed = number(rest, value);
+        settings.quantile = value / 100.0f;
     } else if (name == "rhythm") {
         parsed = number(rest, value);
         if (parsed) {
@@ -561,8 +613,6 @@ std::string_view Session::trigger(std::string_view arguments)
         const auto seconds = static_cast<uint32_t>(value);
         if (name == "k") {
             settings.k = value;
-        } else if (name == "learn") {
-            settings.learn_s = seconds;
         } else if (name == "pre") {
             settings.pre_s = seconds;
         } else if (name == "post") {
@@ -577,7 +627,8 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (!parsed || !monitor::set_settings(settings)) {
         return result(
-            "error use trigger on|off, drop on|off, k 1..100, floor rms|peak|kurt <v>, learn, "
+            "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
+            "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
             "pre, post, max <s>, rhythm <0..100>, accept");
     }
     return result("ok trigger, takes effect at the next window");

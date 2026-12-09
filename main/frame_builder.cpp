@@ -1,6 +1,8 @@
 #include "frame_builder.hpp"
 
+#include <algorithm>
 #include <cassert>
+#include <limits>
 
 #include "esp_timer.h"
 
@@ -11,9 +13,16 @@ constexpr uint8_t RAW_STREAM_SENSOR = 0;
 constexpr uint8_t RAW_STREAM_EVENT = 1;  // 10 kHz counts around an event
 constexpr uint8_t SPECTRUM_AMPLITUDE = 0;
 constexpr uint8_t STATUS_FINAL = 1;
-constexpr uint8_t STATUS_BASELINE = 2;  // never combined with STATUS_FINAL
-constexpr uint8_t BASELINE_RHYTHM = 1;  // impact rhythm mode: only RMS triggers per window
-constexpr uint8_t BASELINE_DROP = 2;    // drops below the baseline trigger too
+constexpr uint8_t STATUS_BAND_HEADER = 4;   // never combined with STATUS_FINAL
+constexpr uint8_t STATUS_BAND_CHANNEL = 8;  // never combined with STATUS_FINAL
+constexpr uint8_t BAND_LAYOUT = 1;
+// Band header state bits.
+constexpr uint8_t BAND_HOLDING = 1;
+constexpr uint8_t BAND_FIXED = 2;
+constexpr uint8_t BAND_REFERENCE = 4;  // stage C
+constexpr uint8_t BAND_DROP = 8;
+constexpr uint8_t BAND_RHYTHM = 16;
+constexpr uint8_t HEALTH_NONE = 255;
 
 uint64_t now()
 {
@@ -144,26 +153,52 @@ void Builder::final_status(const capture::Result &result)
     final_ = true;
 }
 
-// Fits the STATUS body limit of older parsers: at least 41 bytes (capture_xyz.py), at most
-// 104 bytes (XYZ Live). Both ignore a STATUS frame without the final flag.
-void Builder::baseline(const monitor::Status &status)
+// Both band frames fit the STATUS body limit of older parsers: at least 41 bytes
+// (capture_xyz.py), at most 104 bytes (XYZ Live). Both ignore a STATUS frame without the final
+// flag. Header: 48 bytes.
+void Builder::band_header(const monitor::Status &status)
 {
+    const monitor::Settings &settings = status.settings;
     begin(Type::status, status.window_first, status.window_done_us);
-    writer_.put(STATUS_BASELINE);
+    writer_.put(STATUS_BAND_HEADER);
     writer_.put(static_cast<uint8_t>(status.phase));
-    writer_.put(status.minutes);
+    writer_.put(static_cast<uint8_t>(
+        (status.holding ? BAND_HOLDING : 0) | (settings.fixed ? BAND_FIXED : 0) |
+        (settings.drop ? BAND_DROP : 0) | (settings.rhythm_threshold > 0 ? BAND_RHYTHM : 0)));
+    writer_.put(BAND_LAYOUT);
     writer_.put(status.learned_windows);
-    writer_.put(status.settings.learn_s);
-    writer_.put(status.settings.k);
-    for (const float floor : status.settings.floor) {
+    writer_.put(settings.learn_s);
+    writer_.put(settings.fixed ? std::min(settings.learn_s, monitor::ring_windows)
+                               : settings.horizon_s);
+    writer_.put(status.set_size);
+    writer_.put(settings.k);
+    writer_.put(settings.quantile);
+    for (const float floor : settings.floor) {
         writer_.put(floor);
     }
-    for (const auto &channel : status.channel) {
-        writer_.put(channel.median);
-        writer_.put(channel.mad);
+    writer_.put(uint32_t{0});  // adoptions, stage B
+    writer_.put(uint32_t{0});  // reference age, stage C
+    finish();
+}
+
+// 60 bytes per channel.
+void Builder::band_channel(const monitor::Status &status, uint8_t channel)
+{
+    const monitor::Channel &c = status.channel[channel];
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    begin(Type::status, status.window_first, status.window_done_us);
+    writer_.put(STATUS_BAND_CHANNEL);
+    writer_.put(channel);
+    writer_.put(c.verdict);
+    writer_.put(HEALTH_NONE);
+    for (const float value :
+         {c.on, c.off, c.drop_off, c.drop_on, c.center, c.spread, c.lo, c.hi, nan, nan}) {
+        writer_.put(value);
     }
-    writer_.put(static_cast<uint8_t>((status.settings.rhythm_threshold > 0 ? BASELINE_RHYTHM : 0) |
-                                     (status.settings.drop ? BASELINE_DROP : 0)));
+    writer_.put(uint32_t{0});  // pending windows, stage B
+    for (int i = 0; i < 3; ++i) {
+        writer_.put(uint32_t{0});  // reserved
+    }
     finish();
 }
 

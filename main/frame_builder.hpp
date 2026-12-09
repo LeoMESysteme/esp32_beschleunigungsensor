@@ -38,8 +38,10 @@ public:
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);
     void final_status(const capture::Result &result);
-    // Non-final STATUS with the baseline of the last window, once per window.
-    void baseline(const monitor::Status &status);
+    // Band group of a window: one header, then one frame per channel, all non-final STATUS
+    // frames with the window's first sample as index (baseline v2, design section 8.1).
+    void band_header(const monitor::Status &status);
+    void band_channel(const monitor::Status &status, uint8_t channel);
     void error(std::string_view message);
 
     const uint8_t *data() const

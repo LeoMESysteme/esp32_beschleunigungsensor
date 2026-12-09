@@ -83,14 +83,17 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `spi clock <MHz>` | SPI clock for the next capture, 1 to 10 MHz. Default 5 | Only while no capture runs. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04) |
 | `resampler plain\|dsp` | Computes the resampler dot product with ESP-DSP (`dsps_dotprod_f32`, default) or the plain loop | Takes effect at the next capture. For A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) |
 | `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs. Settings are lost at reset |
-| `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
-| `baseline` | Median, MAD, trigger and end threshold, drop trigger and drop end and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned. `-inf` where a channel cannot drop |
-| `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |
+| `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learning mode, learned windows, size of the learned set and horizon, `q`, `holding` during an event, late band recomputations, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events). `late` should stay 0 |
+| `baseline` | Center, spread, `lo`, `hi`, trigger and end threshold, drop trigger and drop end and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | `nan` and `inf` until the first band is computed. `-inf` where a channel cannot drop |
+| `baseline reset` | Forgets the learned band and starts learning again | Takes effect at the next 1 s window |
 | `trigger on` / `trigger off` | Enables or disables triggers. Learning continues while off | |
-| `trigger drop on` / `trigger drop off` | Enables or disables drop triggers: a window value far below the baseline also starts an event. Default on | See [drop triggers](#45-baseline-triggers-and-events) |
-| `trigger k <x>` | Trigger distance in sigma, 1 to 100. Default 6 | The end threshold is half the distance |
+| `trigger drop on` / `trigger drop off` | Enables or disables drop triggers: a window value far below the band also starts an event. Default on | See [drop triggers](#45-baseline-triggers-and-events) |
+| `trigger mode fixed\|continuous` | `fixed`: learn for the learning time, then freeze the band. `continuous` (default): keep learning the windows inside the end lines over the horizon | Changing the mode starts learning anew |
+| `trigger k <x>` | Margin beyond the normal range in spreads, 0.5 to 20. Default 3 | Since baseline v2 `k` is a margin beyond `hi`, not a distance from the median. The end threshold uses half the margin |
+| `trigger quantile <p>` | Upper quantile of the normal range in percent, 90 to 99.9. Default 99 | The lower one is `100 − p` |
 | `trigger floor rms\|peak\|kurt <x>` | Lowest trigger level per feature. Defaults 0.1 m/s², 0.5 m/s² and 6 | Stops triggers on very quiet machines |
-| `trigger learn <s>` | Windows to learn before the first trigger, up to 7 days. Default 3600 | At least two minutes are always needed |
+| `trigger learn <time>` | Learning time before the first trigger, 30 s to 7 days, with `s`, `m`, `h` or `d` (`30s`, `10m`, `1h`). A plain number is seconds. Default `1h` | Starts learning anew. At least 30 learned windows are always needed |
+| `trigger horizon <time>` | Memory of the continuous band, 1 min to 24 h. Default `1h` | Older learned windows drop out at the next recomputation |
 | `trigger pre\|post\|max <s>` | Raw data before the trigger (0 to 10 s, default 2), quiet windows that end an event (1 to 60, default 2) and the longest event (1 to 600 s, default 30) | Settings are lost at reset |
 | `trigger rhythm <value>` | Enable the experimental impact rhythm mode with a second-difference threshold in m/s². Use `0` to disable it | The threshold applies at the next 1 s window |
 | `trigger accept` | Confirm a stable impact rhythm measured during known-good operation | Run during an active capture, then use `events` to confirm that the rhythm is armed |
@@ -108,7 +111,7 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 | `busy capture active` | A recording or stream is running | Stop it first (`stream off`, or close the recorder) |
 | `error select gsvmulti first` | `stream on` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |
-| `error use trigger on\|off, drop on\|off, k 1..100, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
+| `error use trigger on\|off, drop on\|off, k 0.5..20, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
 | `error sensor unavailable or not ready` | The sensor did not answer at start-up | Check [wiring](hardware/verdrahtung.md) |
 
 ## 4. The data port
@@ -178,33 +181,13 @@ Bodies after the common header:
 
 #### Baseline STATUS
 
-After every 1 s window, in both profiles, the firmware sends one STATUS frame with flags 2. It carries the baseline behind the trigger band, so a viewer can draw how close each channel is to triggering. The timestamp is the time the window was complete. Parsers that predate it ignore it: it is a STATUS frame without the final flag, and its 101-byte body lies within the 41 to 104 bytes that older versions of `capture_xyz.py` and the live view accept. Decoders must pick the body layout by the flags byte, not by the frame type alone: bit 0 marks the final layout, bit 1 the baseline layout, and later non-final STATUS frames may use other layouts. Skip a non-final STATUS whose flags you do not know.
+After every 1 s window, in both profiles, the firmware sends one **band group** of ten non-final STATUS frames: a header (flags `4`, 48 bytes) and one frame per channel (flags `8`, 60 bytes) for X RMS, X peak, X kurtosis, Y RMS, …, Z kurtosis. All frames of a group carry the window's first 10 kHz sample as their index and the time the window was complete as their timestamp. They follow the STATS frame of their window and the EVENT frames it caused, and they carry the thresholds that judged **that** window, so a viewer draws them over the window without shifting and never recomputes a threshold. The [baseline v2 design, section 8](firmware/baseline-v2-design.md#8-data-for-the-live-view) defines every field; the firmware fills them as follows:
 
-| Offset | Size | Field | Meaning |
-| --- | --- | --- | --- |
-| 0 | 1 | Flags | `2` (baseline), never combined with the final flag |
-| 1 | 1 | Phase | 0 = off (`trigger off`), 1 = learning, 2 = armed, 3 = event active |
-| 2 | 2 | Minutes | Minute values in the baseline ring (`u16`, 0 to 1440). 0 means no baseline yet. Triggers need at least 2 |
-| 4 | 4 | Learned windows | Windows learned since the last reset (`u32`) |
-| 8 | 4 | Learn windows | Windows to learn before the first trigger (`u32`, `trigger learn`) |
-| 12 | 4 | k | Trigger distance in sigma (`f32`) |
-| 16 | 12 | Floors | Lowest trigger level for RMS, peak and kurtosis (`f32` each, m/s², m/s², unitless) |
-| 28 | 72 | Channels | Median and MAD (`f32` each) for X RMS, X peak, X kurtosis, Y RMS, …, Z kurtosis |
-| 100 | 1 | Options | Bit 0 = impact rhythm mode: only the RMS channels trigger per window, and the 100 ms peak path is off. Bit 1 = drop triggers on (`trigger drop`) |
+- Header: phase, state bits (0 holding, 1 fixed mode, 3 drops on, 4 rhythm mode), layout version `1`, learned windows, learning time, horizon (in fixed mode the learning time, at most 24 h), size of the smallest learned set, `k`, `q` and the three floors. Adoptions and the reference age are 0 until stages B and C.
+- Channel: verdict bits of the window (0 above the trigger, 1 below the drop trigger, 2 outside the end lines, 3 learned, 5 not finite), health `255` (no reference yet), trigger, end, drop end, drop trigger, center, spread, `lo`, `hi`, then reference center and health ratio as NaN and the pending windows as 0.
+- Minus infinity means the channel cannot drop. Before the first band, center, spread, `lo` and `hi` are NaN and the triggers infinite.
 
-The thresholds are not sent, because they follow from these fields exactly as the firmware computes them:
-
-```text
-sigma      = 1.4826 × MAD
-trigger    = max(median + k × sigma, floor)
-end        = max(median + k/2 × sigma, 0.8 × floor)
-drop       = min(median − k × sigma, 0.5 × median)     only with options bit 1
-drop end   = min(median − k/2 × sigma, 0.75 × median)  and median ≥ floor > 0
-```
-
-Without drop triggers, or with a median below the floor, a channel cannot drop: treat its drop thresholds as minus infinity.
-
-During learning the thresholds already exist once the first minute value is in, but they cannot start an event yet. The frame goes out after the STATS frame of its window and any EVENT frames it started. It is skipped when the PC falls behind by more than one window; the next one carries the newest baseline.
+A started group is finished before the next STATS frame. If the PC falls behind, whole groups are skipped, never single frames. Parsers that predate the group ignore it: every frame is a STATUS without the final flag and with a body of 41 to 104 bytes, which older versions of `capture_xyz.py` and the live view skip. Decoders must pick the body layout by the flags byte, not by the frame type alone, and skip a non-final STATUS whose flags they do not know. Firmware before baseline v2 sent one STATUS with flags 2 instead; `capture_xyz.py` and the live view still decode it.
 
 One spectrum takes nine SPECTRUM frames: three per axis with up to 1000 bins each, so every payload stays below 4096 bytes. Join the chunks by sample index and axis.
 
@@ -234,6 +217,16 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 | `MONITOR` | Begins a new session in the monitoring profile |
 
 A command that would begin a session is ignored while one runs. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
+
+The baseline settings can also be changed from the data port, at any time, with the same ranges and effects as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). An invalid value answers with an ERROR frame:
+
+| Text | Same as on the shell |
+| --- | --- |
+| `LEARN <seconds>` | `trigger learn`, starts learning anew |
+| `MODE FIXED` / `MODE CONTINUOUS` | `trigger mode` |
+| `HORIZON <seconds>` | `trigger horizon` |
+| `K <x>` | `trigger k`, takes effect at the next window |
+| `RESET` | `baseline reset` |
 
 Normally you never type these. `capture_xyz.py` and the live view send them for you.
 
@@ -279,7 +272,7 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 
 Stage 3 of the [concept](firmware/sensorknoten-konzept.md) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window.
 
-- **Baseline:** the median of 60 windows forms a minute value. A ring in PSRAM keeps 1440 minute values (24 h). Median and MAD over the ring give the baseline, `sigma = 1.4826 × MAD`. Windows of an event and windows with invalid values are not learned. The baseline survives a new session, but not a reset.
+- **Band (baseline v2, stage A):** the firmware keeps the window values it learned, per channel, in a PSRAM ring of up to 24 h. Over the last `horizon` learned values (fixed mode: the learning time) it computes `center` (median), `spread = 1.4826 × MAD` and the quantiles `lo` and `hi` (`1 − q` and `q`, numpy `linear`). A low-priority task on core 0 recomputes the band after every 10 learned windows; the result applies exactly two windows after the request. The [baseline v2 design](firmware/baseline-v2-design.md) is the specification. The band survives a new session, but not a reset.
 
 **Optional impact rhythm mode.** Start the USB capture with only the expected impacts present.
 Enable the mode on the shell with `trigger rhythm <value>`. Choose a second-difference threshold
@@ -307,19 +300,19 @@ starts a raw clip. The corresponding legacy baseline, MAD and threshold fields a
 An additional reason that occurs in an open clip is included in its end flags. Use
 `capture_xyz.py verify` for frame and sample integrity. The legacy `events.py check` model supports
 the ordinary trigger.
-- **Learning:** triggers start after `learn` windows (default 3600, one hour) and at least two minutes. `events` shows the progress.
-- **Trigger:** a window value above `max(median + k × sigma, floor)` starts an event on the channel with the largest distance in sigma.
-- **Drop trigger:** a window value below `min(median − k × sigma, 0.5 × median)` also starts an event, with EVENT flag 64. It catches a machine that stops or runs empty: its RMS falls instead of rising. The level is at most half the median, so a narrow band on a steady machine does not fire on small dips. Channels whose median is below their floor cannot drop, because their level is noise anyway. Disable it with `trigger drop off`; the 100 ms fast path only looks for rises. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
-- **End:** after `post` windows in a row where every value is at most `max(median + k/2 × sigma, 0.8 × floor)`, at least the drop end `min(median − k/2 × sigma, 0.75 × median)` where drops apply, and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops.
+- **Learning:** while learning, every finite window value is learned and nothing triggers. The device arms once a band computed from at least the learning time and 30 windows applies. In continuous mode it then keeps learning every value inside its end lines; values outside them, the window that starts an event and the windows of an event are not learned. In fixed mode the band stays frozen. `events` shows the progress.
+- **Trigger:** a window value above `max(hi + k × spread, floor)` starts an event on the channel that lies the most spreads beyond its threshold.
+- **Drop trigger:** a window value below `lo − k × spread` also starts an event, with EVENT flag 64. It catches a machine that stops or runs empty: its RMS falls instead of rising. Channels whose center is below a positive floor cannot drop, because their level is noise anyway. Disable it with `trigger drop off`; the 100 ms fast path only looks for rises. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
+- **End:** after `post` windows in a row where every value is at most `max(hi + k/2 × spread, 0.8 × floor)`, at least the drop end `lo − k/2 × spread` where drops apply, and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops. During an event the band and thresholds are held ("holding"); a band computed meanwhile applies at the first window after the event.
 - **Raw data:** the firmware keeps the last 26 s of the 10 kHz signal in PSRAM as raw counts. An event sends `pre` seconds before the trigger up to its end as RAW stream 1. Consecutive events never send the same sample twice.
-- **Order on the wire:** INFO, STATS and EVENT frames come first, then the [baseline STATUS](#baseline-status) of the last window, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
+- **Order on the wire:** INFO, STATS and EVENT frames come first, then the [band group](#baseline-status) of the last window, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
 
-**Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same baseline and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. It assumes the baseline was reset before the recording and default settings, or the same settings as options (`--no-drop` after `trigger drop off`):
+**Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same model and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. For a recording with band groups it also compares every window's band, thresholds, verdict bits, learned windows and set size with the group the device sent, and it takes the band settings from the header. It assumes the baseline was reset before the recording (`trigger learn` and `trigger mode` also reset it) and default `pre`, `post` and `max`, or the same as options. A monitoring recording has no raw stream, so its fast path and event raw data are reported as unchecked:
 
 ```powershell
-# shell: baseline reset, then trigger learn 120
-.venv\Scripts\python scripts\capture_xyz.py record COM11 events.xyz --seconds 300
-.venv\Scripts\python scripts\events.py check events.xyz --learn 120
+# shell: trigger learn 2m
+.venv\Scripts\python scripts\capture_xyz.py record COM14 events.xyz --seconds 300 --profile monitoring
+.venv\Scripts\python scripts\events.py check events.xyz
 ```
 
 Decisions within 0.5 mm/s² of a threshold are counted as ambiguous instead of failing, because the reference resampler runs in float64 and the ESP32 in float32.

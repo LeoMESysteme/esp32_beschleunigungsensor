@@ -31,7 +31,7 @@ private:
     std::string_view spi(std::string_view arguments);
     std::string_view spi_status();
 
-    std::array<char, 2048> reply_{};
+    std::array<char, 2560> reply_{};
     std::array<char, 1536> text_{};
     bool colour_ = false;
 };

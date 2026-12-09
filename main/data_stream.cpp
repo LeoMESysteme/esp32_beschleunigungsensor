@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <string_view>
 
 #include "esp_timer.h"
@@ -148,9 +149,11 @@ private:
         }
     }
 
-    // INFO first and after every configuration change, then statistics, events, the baseline
+    // INFO first and after every configuration change, then statistics, events, the band group
     // of the last window and spectra as they become ready, then raw blocks, then event raw data,
-    // and the final STATUS once capture has finished.
+    // and the final STATUS once capture has finished. A started band group is finished before
+    // the next STATS frame, so the viewer can match it to its window. If the PC falls behind,
+    // whole groups are skipped, never single frames of a group.
     void next_frame()
     {
         const capture::State state = capture::state();
@@ -162,16 +165,20 @@ private:
             output_.next().info(config, profile_);
             info_sent_ = true;
             info_config_ = config.number;
+        } else if (band_part_ > 0 && band_part_ <= monitor::channels) {
+            output_.next().band_channel(band_, static_cast<uint8_t>(band_part_ - 1));
+            ++band_part_;
         } else if (const processing::WindowStats *window = processing::front()) {
             output_.next().stats(*window);
             processing::pop();
         } else if (const monitor::Event *event = monitor::event_front()) {
             output_.next().event(*event);
             monitor::event_pop();
-        } else if (monitor::window_count() != baseline_window_) {
-            baseline_ = monitor::status();
-            baseline_window_ = baseline_.window_count;
-            output_.next().baseline(baseline_);
+        } else if (monitor::window_count() != band_window_) {
+            band_ = monitor::status();
+            band_window_ = band_.window_count;
+            output_.next().band_header(band_);
+            band_part_ = 1;
         } else if (const processing::Spectrum *spectrum = profile_ == capture::Profile::full
                                                               ? processing::spectrum_front()
                                                               : nullptr) {
@@ -208,7 +215,8 @@ private:
         }
         processing::spectrum_pop();
         monitor::consumer_reset();
-        baseline_window_ = monitor::window_count();
+        band_window_ = monitor::window_count();
+        band_part_ = 0;
         spectrum_axis_ = 0;
         spectrum_bin_ = 0;
         if (!capture::start(profile)) {
@@ -229,8 +237,56 @@ private:
         disconnected_ = false;
     }
 
+    // Baseline settings from the viewer, as on the shell (design section 8.4). Unknown lines
+    // are ignored, so older viewers and firmware stay compatible.
+    bool settings_command(std::string_view text)
+    {
+        const size_t space = text.find(' ');
+        const std::string_view name = text.substr(0, space);
+        const std::string_view argument =
+            space == std::string_view::npos ? std::string_view{} : text.substr(space + 1);
+        if (name == "RESET" && argument.empty()) {
+            monitor::request_baseline_reset();
+            return true;
+        }
+        if (name != "LEARN" && name != "MODE" && name != "HORIZON" && name != "K") {
+            return false;
+        }
+        monitor::Settings settings = monitor::settings();
+        bool parsed = true;
+        if (name == "MODE") {
+            parsed = argument == "FIXED" || argument == "CONTINUOUS";
+            settings.fixed = argument == "FIXED";
+        } else {
+            char buffer[24]{};
+            char *end = nullptr;
+            parsed = !argument.empty() && argument.size() < sizeof(buffer);
+            if (parsed) {
+                argument.copy(buffer, argument.size());
+                const float value = std::strtof(buffer, &end);
+                parsed = end == buffer + argument.size();
+                if (name == "K") {
+                    settings.k = value;
+                } else if (name == "LEARN") {
+                    settings.learn_s = static_cast<uint32_t>(value);
+                } else {
+                    settings.horizon_s = static_cast<uint32_t>(value);
+                }
+            }
+        }
+        if ((!parsed || !monitor::set_settings(settings)) && !output_.pending()) {
+            output_.next().error(
+                "error use LEARN 30..604800, MODE FIXED|CONTINUOUS, HORIZON 60..86400, "
+                "K 0.5..20");
+        }
+        return true;
+    }
+
     void command(std::string_view text)
     {
+        if (settings_command(text)) {
+            return;
+        }
         if (text == "STOP" && session_) {
             capture::stop();
         } else if (!session_ && !output_.pending() &&
@@ -282,8 +338,9 @@ private:
     uint8_t spectrum_axis_ = 0;
     uint16_t spectrum_bin_ = 0;
     monitor::RawChunk event_chunk_{};
-    monitor::Status baseline_{};  // a member: too large for the task stack
-    uint32_t baseline_window_ = 0;
+    monitor::Status band_{};  // a member: too large for the task stack
+    uint32_t band_window_ = 0;
+    size_t band_part_ = 0;  // 1 to 9: next channel frame of the started group
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
 };
