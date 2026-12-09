@@ -26,7 +26,7 @@ struct Result {
     uint32_t tag_errors;
     uint32_t dropped_blocks;
     uint32_t ring_high_water_blocks;
-    uint32_t watermark_interrupts;
+    uint32_t fifo_wakeups;  // timed wake-ups that read at least one block
     std::array<char, 64> diagnostic;
 };
 

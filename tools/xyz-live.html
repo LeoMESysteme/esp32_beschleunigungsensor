@@ -1322,7 +1322,7 @@ function setSession(s) {
     startTimer = setTimeout(() => {
       if (S.session !== "starting") return;
       if (S.wrongPort) setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
-      else setStatus("warn", "No data after START. Check the data port, raw mode and the INT1 wire.");
+      else setStatus("warn", "No data after START. Check the data port, raw mode and the sensor wiring.");
       setSession("idle");
     }, 2500);
   }
@@ -2971,7 +2971,7 @@ function updateStats(now) {
     el.className = faults.length || r.mismatch || !r.ints ? "bad" : "ok";
     el.textContent = faults.length
       ? `${faults.map(([n, v]) => `${fmtInt(v)} ${n}`).join(", ")}${r.diag ? ` (${r.diag})` : ""}`
-      : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high}/128, ${fmtInt(r.ints)} INT1 events${r.mismatch ? ". Sample count differs from received data" : ""}.`;
+      : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high}/128, ${fmtInt(r.ints)} FIFO wake-ups${r.mismatch ? ". Sample count differs from received data" : ""}.`;
   }
   // Status line while streaming
   if (S.session === "streaming") {

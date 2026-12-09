@@ -57,6 +57,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- Corrupt FIFO tags a few entries into a burst: the IIS3DWB INT1 output, switching as the FIFO level fell below the watermark during the burst, disturbed the SPI read. The firmware now keeps INT1 off (`INT1_CTRL` = `0x00`) and reads the FIFO every 4 ms. INT1 no longer needs a wire. A wake comes every 7.4 ms on average instead of every 2.4 ms, so raw samples wait about 5 ms longer in the sensor FIFO. A 1-hour full-rate capture ran without errors. The STATUS frame keeps its format; its last counter now counts FIFO wake-ups, and the verifier reports `fifo_wakeups` instead of `watermark_interrupts`. XYZ Live and the firmware tour describe the timed reads.
+- The firmware tour builds again: three code anchors had gone stale with the Stage 3 merge.
 - Event raw data of a later event no longer gets lost at the end of a session. When the earlier event's raw data had been sent completely, the data stream sent the final STATUS before the next event's samples.
 
 ## Baseline – 2026-12-02

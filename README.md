@@ -9,7 +9,7 @@ C++ firmware and wiring documentation for reading a three-axis IIS3DWB vibration
 | Firmware | ESP-IDF **6.0.2**, ESP32-S3 target, C++, USB-C CDC data and shell ports |
 | Wiring | **3.3 V**, **4-wire SPI**, **mode 0** |
 | First sensor check | Read `WHO_AM_I` (`0x0F`) at **1 MHz**. The expected value is **`0x7B`**. |
-| Sample output | Binary XYZ raw samples at the full sensor rate. INT1 triggers FIFO reads. |
+| Sample output | Binary XYZ raw samples at the full sensor rate. The firmware reads the sensor FIFO every 4 ms. |
 
 ## Start here
 
@@ -53,7 +53,7 @@ To see the same path on the hardware, open the [firmware tour](docs/firmware-tou
 
 ## Quick start in short
 
-1. **Wire the boards**, including INT1. See the [wiring diagram](docs/hardware/anschlussbilder.md) and the [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md).
+1. **Wire the boards**. INT1 is not used. See the [wiring diagram](docs/hardware/anschlussbilder.md) and the [XIAO pinout](docs/hardware/xiao-esp32s3-pinout.md).
 2. **Build and flash** in an ESP-IDF 6.0.2 shell: `idf.py build`, then `idf.py -p COM5 flash`.
 3. **Record and verify XYZ:** `python scripts/capture_xyz.py record COM12 smoke.xyz --seconds 10`. The numbered steps with expected results are in the [Quickstart](docs/quickstart.md).
 

@@ -37,7 +37,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | --- | --- | --- |
 | <a id="sensor-id-is-not-0x7b"></a>Sensor ID is not `0x7B` (shows `0x00` or `0xFF`) | Wiring, supply or pin order | Power off, check 3.3 V on VDD and VDDIO, CS/SCK/MISO/MOSI against the [pin table](hardware/verdrahtung.md), ribbon cable orientation |
 | `sensor unavailable` or `State unavailable` | Sensor did not answer at start-up | Same as above. Also make sure INT1 is **low or open** while powering up |
-| No sample counter increase, `FIFO stalled` in the verifier | INT1 not connected, or sensor stopped | Wire INT1 to `D1` ([wiring](hardware/anschlussbilder.md)) |
+| No sample counter increase, `FIFO stalled` in the verifier | Sensor stopped or lost its configuration | Check the supply and the SPI wiring, then `sensor reset` |
 | Values look wrong when the board lies still | Offset and tilt | Flat board: about +1000 mg on the vertical axis, near 0 on the others. The zero-g offset can be ±60 mg typical |
 
 ### Recording and verification
@@ -46,7 +46,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | --- | --- | --- |
 | `Output already exists` | The recorder never overwrites | Use a new file name |
 | File ends in `.partial` | The recording failed or was interrupted | Read the error message. The file is not valid |
-| `No INT1 watermark interrupts received` | INT1 is not connected | Wire INT1 (`D1`, `GPIO2`) |
+| `No FIFO reads` | The firmware read no FIFO block | Check `status` on the shell port. Firmware before the INT1 fix reported INT1 interrupts here instead |
 | `FIFO overrun`, `dropped blocks` | PC or USB too slow, or a hub in the way | Short cable directly at the PC, close heavy programs |
 | `Sample rate ... differs` | Capture too short or disturbed | Record at least 10 s and repeat |
 | `Capture incomplete: timed out` | Device stopped sending | Check the cable, run `status`, restart the XIAO |
@@ -61,7 +61,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | **ESP-IDF** | Espressif's software kit for ESP32 chips. This project uses version 6.0.2 |
 | **SPI** | A 4-wire connection between XIAO and sensor: CS, SCK, MISO, MOSI |
 | **CS** | Chip select. Pulled low to talk to the sensor |
-| **INT1** | An output of the sensor that signals "the FIFO is filled". The XIAO then reads the data |
+| **INT1** | An output of the sensor that can signal "the FIFO is filled". The firmware keeps it off and checks the FIFO every 4 ms instead |
 | **FIFO** | A queue in the sensor where samples wait to be read in blocks |
 | **WHO_AM_I** | A sensor register holding a fixed ID. It reads `0x7B` for the IIS3DWB, so it proves the wiring works |
 | **CDC / COM port** | A USB device that looks like a serial port to Windows |

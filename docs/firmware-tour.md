@@ -23,11 +23,11 @@ Each step has its own address, for example `firmware-tour.html#who-am-i`, so you
 
 ## Chapters
 
-1. **Hardware:** the boards, the four SPI wires with chip select, power, INT1 and USB.
+1. **Hardware:** the boards, the four SPI wires with chip select, power and USB. INT1 is not used.
 2. **Boot:** `app_main`, USB with two CDC ports, three tasks on two cores.
-3. **Sensor init:** SPI bus, probe at 1 MHz, `WHO_AM_I`, 5 MHz, register configuration, INT1.
+3. **Sensor init:** SPI bus, probe at 1 MHz, `WHO_AM_I`, 5 MHz, register configuration with INT1 off.
 4. **Session:** the PC opens the data port and the FIFO switches to continuous mode.
-5. **Block loop:** FIFO fills, INT1 rises, FIFO status, 448-byte burst, tag check, processing, handover to core 0.
+5. **Block loop:** FIFO fills, the 4 ms timer wakes the task, FIFO status, 448-byte burst, tag check, processing, handover to core 0.
 6. **Data out:** frame priority, RAW frame, CRC, USB.
 7. **Shell & logs:** the `status` command and the UART0 log on D6.
 8. **Stop:** `STOP`, back to FIFO bypass, final STATUS frame.

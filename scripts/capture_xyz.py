@@ -345,14 +345,14 @@ class Session:
     def report(self, min_seconds=0):
         if self.trailer is None:
             raise CaptureError("Capture incomplete: missing or truncated final STATUS")
-        first, last, fifo, spi, tag, dropped, high_water, interrupts = self.trailer
+        first, last, fifo, spi, tag, dropped, high_water, wakeups = self.trailer
         for count, label in ((fifo, "FIFO overrun"), (spi, "SPI errors"),
                              (tag, "FIFO tag errors"), (dropped, "dropped blocks")):
             if count:
                 suffix = f" ({self.diagnostic})" if self.diagnostic else ""
                 raise CaptureError(f"{label}: {count}{suffix}")
-        if not interrupts:
-            raise CaptureError("No INT1 watermark interrupts received")
+        if not wakeups:
+            raise CaptureError("No FIFO reads: the device reported no FIFO wake-ups")
         if self.acquired_samples < 2 * SAMPLES_PER_BLOCK or last <= first:
             raise CaptureError("Capture too short to measure the sample rate")
         info = self.infos[0]
@@ -384,7 +384,7 @@ class Session:
             "estimated_sensor_hz": estimated,
             "measured_hz": measured,
             "ring_high_water_blocks": high_water,
-            "watermark_interrupts": interrupts,
+            "fifo_wakeups": wakeups,
             "frames": self.sequence + 1,
             "configurations": [{"config": i["config"], "from_sample": i["from_sample"],
                                 "spectrum_interval_s": i["spectrum_interval_s"]}
