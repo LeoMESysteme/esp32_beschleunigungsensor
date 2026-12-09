@@ -198,3 +198,21 @@ test("reads the baseline STATUS once per window and keeps the session open", () 
   assert.ok(Math.abs(xKurtosis.off - 4.8) < 1e-6);
   assert.equal(view.S.seq, 3);
 });
+
+test("computes drop thresholds when the baseline STATUS enables drop triggers", () => {
+  const { view, feed } = openSession("monitoring");
+  const body = Buffer.alloc(101);
+  body.set([2, 2]);
+  body.writeUInt16BE(5, 2);
+  body.writeFloatBE(6, 12);
+  [0.1, 0.5, 6].forEach((v, f) => body.writeFloatBE(v, 16 + 4 * f));
+  for (let c = 0; c < 9; c++) body.writeFloatBE(0.25 * (c + 1), 28 + 8 * c);  // MAD 0
+  body[100] = 2;  // drop triggers on
+  feed(0xe4, 0, body);
+  const band = view.S.dev.band, [xRms, xPeak, xKurtosis] = band.channels;
+  assert.equal(band.drop, true);
+  assert.ok(Math.abs(xRms.dropOn - 0.125) < 1e-6);  // median 0.25: half the median
+  assert.ok(Math.abs(xRms.dropOff - 0.1875) < 1e-6);
+  assert.ok(Math.abs(xPeak.dropOn - 0.25) < 1e-6);  // median 0.5 equals the floor: drops apply
+  assert.equal(xKurtosis.dropOn, -Infinity);  // median 0.75 is below the floor 6
+});

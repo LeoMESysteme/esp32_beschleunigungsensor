@@ -15,7 +15,7 @@
 
 The switch next to **Start** chooses what the device sends in the next session.
 
-- **Monitoring** (default) shows what the CAN Edge gateway receives: the device's 1 s statistics per axis (mean, min, max, RMS AC, peak AC, kurtosis), a 60 s trend of RMS AC, peak AC or kurtosis with the trigger band and a mark at each event, and the 10 kHz raw clip with pre-trigger of every event. Orientation, spectrum, waterfall and the continuous signal are hidden because the device sends no continuous raw data.
+- **Monitoring** (default) shows what the CAN Edge gateway receives: the device's 1 s statistics per axis (mean, min, max, RMS AC, peak AC, kurtosis), the **Detection** panel that shows how one channel is judged against its learned band, a trend of all channels, and the 10 kHz raw clip with pre-trigger of every event. Orientation, spectrum, waterfall and the continuous signal are hidden because the device sends no continuous raw data. The page is a bench and demonstration tool: in production the gateway forwards the same frames to Grafana.
 - **Full rate** shows every sensor sample with orientation, spectrum, waterfall and the continuous signal, as before.
 
 If the device is already running the other profile, for example the one it started when the port opened, the page stops that session and requests the chosen profile once more. Firmware without the monitoring profile always answers with full rate; the page then reports that and stays idle.
@@ -28,7 +28,8 @@ If the device is already running the other profile, for example the one it start
 | **Measurements** | Per-axis values and stream health. In monitoring these are the device's own 1 s statistics in m/s². **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis. **Events** shows the trigger details and a list of recent events. With rhythm detection, it labels extra impacts, missing impacts and strength deviations. |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
-| **Vibration trend** | Monitoring only: RMS AC, peak AC or kurtosis over the last 60 s, one lane per axis, with event marks. Each lane draws the trigger band of its channel from the device's baseline: the trigger threshold (red, an event starts above it, the zone above is tinted), the end threshold (dashed) and the baseline median (grey). The lane label shows the newest value, its share of the trigger threshold and the three levels. While the baseline learns, the header shows the progress and the thresholds are grey and dotted because they cannot trigger yet. Firmware without the baseline STATUS frame shows the trend without a band |
+| **Detection** | Monitoring only. The header shows the detector state as three steps: **Learning baseline** (with progress), **Armed** and **Event**. Pick a feature (RMS, peak, kurtosis), an axis and a span of 1 min, 10 min or 1 h. Every 1 s window of that channel is a dot; a red ring marks a window outside the band that judged it. The band is drawn per window as the device computed it: **Trigger** and **Drop trigger** (red, the tinted zones start an event), **End** and **Drop end** (dashed, the event ends once every channel is back between them) and the **Median** (grey). The learning stretch is tinted; its lines are grey and dotted because they cannot trigger yet. Beside the plot, **Spread** shows how the values in view are distributed, and labels name the current levels and the newest value. Below, two lines explain the feature and the rule with the numbers of the current band. Firmware without the baseline STATUS frame shows the values without a band |
+| **All channels** | Monitoring only: the selected feature for X, Y and Z in one lane each, with the same band lines, zones and event spans, over the same span |
 | **Signal** | The live waveform (full rate only) for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip with pre-trigger samples before 0 s. Missing samples appear as gaps. |
 
 ## Start it
@@ -43,9 +44,11 @@ If the device is already running the other profile, for example the one it start
 
 1. Click **Simulate**, then **Start**. The simulator follows the **Monitoring** or **Full rate** switch. The **Simulated data** badge identifies the demo. In monitoring, the demo learns its baseline for about 20 s with a shortened minute of four windows, then arms the trigger band.
 2. Let it run for at least 2 s to fill the pre-trigger window. Click **Simulate impact** in **Measurements → Events**.
-3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. Switch the **Vibration trend** to **Peak** to see the 1 s peak rise above the red trigger line. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
+3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. Switch **Detection** to **Peak** to see the 1 s peak rise above the red trigger line. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
 4. After about 2 s, **Last #1** shows the event duration and pre-trigger time. With a full pre-trigger window, this first demo event sends 40,000 samples at 10 kHz.
 5. Select **#1 X peak** to open its clip in the Signal panel. Select **Back to live signal** to return to the continuous waveform.
+
+To see a drop, click **Simulate stop** once the detector is armed. The demo machine stops for 5 s: its RMS falls below the drop trigger, the state switches to **Event** and the event is listed as a drop. It ends when the machine runs again. The demo load drifts slowly, so the band visibly follows it, and it can occasionally trigger on its own, as a real machine would.
 
 The demo generates example event frames and waveforms. Use a connected sensor to see live statistics and Welch spectra, and Stage 3 firmware to see a trigger against its learned baseline.
 
