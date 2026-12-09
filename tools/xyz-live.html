@@ -250,9 +250,13 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .cell dd.ok { color: var(--good); }
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { font-weight: 500; white-space: normal; }
-#btnImpact, #btnStopSim { height: 24px; padding: 0 9px; margin-top: 5px; font-size: 12px; }
-.sim-actions { display: flex; gap: 6px; }
-#btnImpact[hidden], #btnStopSim[hidden], #eventChoices[hidden], .event-control[hidden], .plot[hidden] { display: none; }
+#btnImpact, #btnStopSim { height: 24px; padding: 0 9px; font-size: 12px; }
+.sim-cell[hidden] { display: none; }
+.sim-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.sim-label { width: 58px; flex: none; color: var(--ink-3); font-size: 12px; }
+.sim-row .seg button { height: 24px; font-size: 12px; }
+.sim-hint { margin-top: 5px; color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+#eventChoices[hidden], .event-control[hidden], .plot[hidden] { display: none; }
 .event-choices { max-height: 84px; overflow-y: auto; padding: 3px 2px; }
 .event-choices .btn { height: auto; min-height: 26px; width: 100%; padding: 3px 8px; justify-content: flex-start; text-align: left; white-space: normal; }
 .event-choices .btn[aria-pressed="true"] { border-color: var(--focus); background: var(--hover); }
@@ -381,7 +385,14 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
             <dt>Events</dt>
             <dd id="kEvents">Stage 3 trigger events and their 10 kHz raw samples</dd>
             <dd id="eventChoices" class="event-choices" role="group" aria-label="Recent events" hidden></dd>
-            <dd class="sim-actions"><button class="btn quiet" id="btnImpact" type="button" hidden disabled>Simulate impact</button><button class="btn quiet" id="btnStopSim" type="button" hidden disabled title="The demo machine stops for 5 s: its RMS falls below the drop trigger">Simulate stop</button></dd>
+          </div>
+          <div class="cell wide sim-cell" id="simCell" hidden>
+            <dt>Simulator</dt>
+            <dd class="sim-row"><span class="sim-label" id="simLearnLabel">Learning</span><div class="seg" role="group" aria-labelledby="simLearnLabel"><button type="button" data-simlearn="20" aria-pressed="true">20 s</button><button type="button" data-simlearn="60" aria-pressed="false">1 min</button><button type="button" data-simlearn="120" aria-pressed="false">2 min</button><button type="button" data-simlearn="600" aria-pressed="false">10 min</button></div></dd>
+            <dd class="sim-row"><span class="sim-label" id="simKLabel" title="Distance of the trigger from the median, in spreads (shell: trigger k)">Margin k</span><div class="seg" role="group" aria-labelledby="simKLabel"><button type="button" data-simk="3" aria-pressed="false">3</button><button type="button" data-simk="4.5" aria-pressed="false">4.5</button><button type="button" data-simk="6" aria-pressed="true">6</button></div></dd>
+            <dd class="sim-row"><span class="sim-label" id="simFaultLabel">Machine</span><div class="seg" role="group" aria-labelledby="simFaultLabel"><button type="button" data-simfault="healthy" aria-pressed="true">Healthy</button><button type="button" data-simfault="overload" aria-pressed="false">Overload</button><button type="button" data-simfault="bearing" aria-pressed="false">Bearing damage</button></div></dd>
+            <dd class="sim-row"><span class="sim-label">Once</span><button class="btn quiet" id="btnImpact" type="button" disabled>Impact</button><button class="btn quiet" id="btnStopSim" type="button" disabled>Stop for 5 s</button></dd>
+            <dd class="sim-hint" id="simHint"></dd>
           </div>
           <div class="cell wide"><dt>Device report</dt><dd id="kReport">Sent by the ESP32 when a session stops</dd></div>
         </dl>
@@ -1085,6 +1096,9 @@ class SimSource {
     this.lastRawEnd = 0;
     this.stop = null;
     this.load = 1;
+    this.learnS = SIM_LEARN;
+    this.k = SIM_K;
+    this.fault = null;
     this.base = this.newBaseline();
   }
   frame(type, index, stamp, body) { return frameBytes(type, this.seq++, index, stamp, body); }
@@ -1110,7 +1124,7 @@ class SimSource {
     // X and Y, so monitoring rocks gently to keep the demo baseline about the machine.
     this.rock = profile === "monitoring" ? 0.1 : 1;
     this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
-    this.event = null; this.eventId = 0; this.lastRawEnd = 0; this.stop = null;
+    this.event = null; this.eventId = 0; this.lastRawEnd = 0; this.stop = null; this.fault = null;
     // Like the firmware, the baseline survives a new session.
     this.window = this.newWindow(0);
     this.t0 = performance.now();
@@ -1175,17 +1189,18 @@ class SimSource {
   detect(values, w, stamp) {
     const b = this.base, event = this.event;
     if (!values.every(Number.isFinite)) return;
-    const bands = values.map((_, c) => bandThresholds(b.median[c], b.mad[c], SIM_K, SIM_FLOOR[c % 3], true));
+    const bands = values.map((_, c) => bandThresholds(b.median[c], b.mad[c], this.k, SIM_FLOOR[c % 3], true));
     if (event?.window) {
       if (event.end !== undefined) return;
       const quiet = values.every((v, c) => v <= bands[c].off && v >= bands[c].dropOff);
       event.quiet = quiet ? (event.quiet || 0) + 1 : 0;
-      const windowEnd = w.first + EVENT_HZ;
+      // Raw data may already have gone out past the window, so the event ends where it stands.
+      const windowEnd = Math.max(w.first + EVENT_HZ, event.nextRaw);
       if (event.quiet >= SIM_POST) event.end = windowEnd;
       else if (windowEnd - event.index >= SIM_MAX_S * EVENT_HZ) { event.end = windowEnd; event.maxed = true; }
       return;
     }
-    if (event || b.learned < SIM_LEARN || b.ring[0].length < MIN_MINUTES) return;
+    if (event || b.learned < this.learnS || b.ring[0].length < MIN_MINUTES) return;
     let best = null;
     values.forEach((v, c) => {
       const t = bands[c], rise = v > t.on, fall = v < t.dropOn;
@@ -1218,6 +1233,29 @@ class SimSource {
     const now = this.n / this.rate;
     this.stop = { from: now, to: now + SIM_STOP_S };
   }
+  // Like `baseline reset` and `trigger learn` on the shell: forget the baseline and learn anew.
+  setLearn(windows) {
+    this.learnS = windows;
+    this.base = this.newBaseline();
+  }
+  // A lasting fault of the demo machine, from now on. "healthy" removes it.
+  setFault(kind) {
+    this.fault = kind === "healthy" ? null : { kind, from: this.n / this.rate };
+  }
+  // Multipliers of the fault at a time in seconds: rotor vibration, bearing tone, bearing knocks.
+  faultAt(seconds) {
+    const fault = this.fault;
+    if (!fault || seconds < fault.from) return SIM_HEALTHY;
+    const age = seconds - fault.from;
+    if (fault.kind === "overload") {
+      // The motor works harder: the rotor vibration rises within a few seconds and stays up.
+      return { rotor: 1 + (SIM_OVERLOAD - 1) * Math.min(1, age / 5), bearing: 1, knocks: 0 };
+    }
+    // A bearing defect grows: short knocks at the outer race frequency and a louder bearing tone.
+    // Kurtosis reacts first, the RMS later.
+    const growth = Math.min(1, age / SIM_DAMAGE_S);
+    return { rotor: 1, bearing: 1 + 4 * growth * growth, knocks: SIM_KNOCK_GAIN * growth };
+  }
   gainAt(seconds) {
     const stop = this.stop;
     if (!stop || seconds < stop.from) return 1;
@@ -1228,7 +1266,7 @@ class SimSource {
   }
   // Baseline as in monitor.cpp: minute values are medians of window values, the baseline is
   // median and MAD over the minute values. The demo shortens a minute to SIM_MINUTE windows and
-  // learns for SIM_LEARN windows, so the learning state passes in a few seconds.
+  // learns for learnS windows (SIM_LEARN by default), so the learning state passes quickly.
   newBaseline() {
     return { minute: Array.from({ length: 9 }, () => []), ring: Array.from({ length: 9 }, () => []), learned: 0, median: Array(9).fill(0), mad: Array(9).fill(0) };
   }
@@ -1249,14 +1287,14 @@ class SimSource {
   phase() {
     const b = this.base;
     if (this.event?.started) return PHASE_EVENT;
-    return b.learned >= SIM_LEARN && b.ring[0].length >= MIN_MINUTES ? PHASE_ARMED : PHASE_LEARNING;
+    return b.learned >= this.learnS && b.ring[0].length >= MIN_MINUTES ? PHASE_ARMED : PHASE_LEARNING;
   }
   // Non-final STATUS with the baseline, as the firmware sends it after every window.
   baselineBody() {
     const b = this.base, body = new Uint8Array(BASELINE_BODY), view = new DataView(body.buffer);
     body[0] = STATUS_BASELINE; body[1] = this.phase();
-    view.setUint16(2, b.ring[0].length); view.setUint32(4, b.learned); view.setUint32(8, SIM_LEARN);
-    view.setFloat32(12, SIM_K);
+    view.setUint16(2, b.ring[0].length); view.setUint32(4, b.learned); view.setUint32(8, this.learnS);
+    view.setFloat32(12, this.k);
     SIM_FLOOR.forEach((v, f) => view.setFloat32(16 + 4 * f, v));
     for (let c = 0; c < 9; c++) { view.setFloat32(28 + 8 * c, b.median[c]); view.setFloat32(32 + 8 * c, b.mad[c]); }
     body[100] = BASELINE_DROP;
@@ -1275,7 +1313,7 @@ class SimSource {
     body.set([kind, EVENT_FAST | (endedWithSession ? EVENT_SESSION_END : 0), 0, 1]);
     view.setUint32(4, event.id);
     // X peak channel of the demo baseline. The 100 ms peak value is illustrative, in m/s².
-    const band = bandThresholds(this.base.median[1], this.base.mad[1], SIM_K, SIM_FLOOR[1]);
+    const band = bandThresholds(this.base.median[1], this.base.mad[1], this.k, SIM_FLOOR[1]);
     view.setFloat32(8, Math.max(SIM_EVENT_PEAK, 1.2 * band.on));
     view.setFloat32(12, band.median);
     view.setFloat32(16, band.mad);
@@ -1291,10 +1329,12 @@ class SimSource {
     view.setUint16(2, count);
     for (let n = 0; n < count; n++) {
       const index = event.nextRaw + n;
-      const rotor = 2 * Math.PI * 49.6 * index / EVENT_HZ, gain = this.gainAt(index / EVENT_HZ);
+      const seconds = index / EVENT_HZ, rotor = 2 * Math.PI * 49.6 * seconds;
+      const gain = this.gainAt(seconds), fault = this.faultAt(seconds);
       const impact = event.window ? 0 : SIM_EVENT_GAIN * impactSignal((index - event.index) / EVENT_HZ);
-      view.setInt16(4 + 6 * n, Math.round((gain * 0.040 * Math.sin(rotor) + impact) / LSB_G[2]));
-      view.setInt16(6 + 6 * n, Math.round(gain * 0.025 * Math.cos(rotor) / LSB_G[2]));
+      const knock = fault.knocks ? gain * fault.knocks * impactSignal(seconds % SIM_BPFO_S) : 0;
+      view.setInt16(4 + 6 * n, Math.round((gain * fault.rotor * 0.040 * Math.sin(rotor) + impact + knock) / LSB_G[2]));
+      view.setInt16(6 + 6 * n, Math.round((gain * fault.rotor * 0.025 * Math.cos(rotor) + 0.6 * knock) / LSB_G[2]));
       view.setInt16(8 + 6 * n, Math.round(1 / LSB_G[2]));
     }
     const stamp = Math.round(event.nextRaw / EVENT_HZ * 1e6);
@@ -1375,7 +1415,7 @@ class SimSource {
         const s = this.n / fs;
         this.load = 1 + SIM_LOAD_DRIFT * Math.sin(2 * Math.PI * s / 47) + SIM_LOAD_JITTER * this.gauss();
       }
-      const t = this.n++ / fs, gain = this.gainAt(t) * this.load;
+      const t = this.n++ / fs, gain = this.gainAt(t) * this.load, fault = this.faultAt(t);
       const roll = this.rock * (0.42 * Math.sin(2 * Math.PI * 0.09 * t) + 0.08 * Math.sin(2 * Math.PI * 0.31 * t));
       const pitch = this.rock * 0.3 * Math.sin(2 * Math.PI * 0.061 * t + 1.1);
       const r1 = 2 * Math.PI * f1 * t;
@@ -1384,10 +1424,12 @@ class SimSource {
       const shock = this.event && !this.event.window ? SIM_EVENT_GAIN * impactSignal(t - this.event.index / EVENT_HZ) : 0;
       // A periodic knock in every 1 s window keeps peak and kurtosis steady from window to window.
       const imp = gain * impactSignal(t % SIM_KNOCK_S) + shock;
+      const rot = fault.rotor, tone = fault.bearing * mod * bear;
+      const knock = fault.knocks ? gain * fault.knocks * impactSignal(t % SIM_BPFO_S) : 0;
       const a = [
-        -Math.sin(pitch) + gain * (0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4) + 0.003 * mod * bear) + 0.8 * imp,
-        Math.sin(roll) * Math.cos(pitch) + gain * (0.025 * Math.cos(r1) + 0.006 * mod * bear) + 0.5 * imp,
-        Math.cos(roll) * Math.cos(pitch) + gain * (0.02 * Math.sin(r1 + 0.9) + 0.006 * Math.sin(3 * r1)) + 0.6 * imp,
+        -Math.sin(pitch) + gain * (rot * (0.040 * Math.sin(r1) + 0.012 * Math.sin(2 * r1 + 0.4)) + 0.003 * tone) + 0.8 * imp + knock,
+        Math.sin(roll) * Math.cos(pitch) + gain * (rot * 0.025 * Math.cos(r1) + 0.006 * tone) + 0.5 * imp + 0.6 * knock,
+        Math.cos(roll) * Math.cos(pitch) + gain * rot * (0.02 * Math.sin(r1 + 0.9) + 0.006 * Math.sin(3 * r1)) + 0.6 * imp + 0.7 * knock,
       ];
       for (let ax = 0; ax < 3; ax++) {
         const r = this.res[ax];
@@ -1404,6 +1446,10 @@ class SimSource {
 
 // Demo trigger settings and the strength of a simulated impact over the periodic ones.
 const SIM_MINUTE = 4, SIM_LEARN = 20, SIM_K = 6, SIM_FLOOR = [0.1, 0.5, 6];
+// Faults of the demo machine: overload raises the rotor vibration by SIM_OVERLOAD, bearing damage
+// grows over SIM_DAMAGE_S seconds into knocks every SIM_BPFO_S seconds (outer race, 7.3 Hz).
+const SIM_HEALTHY = { rotor: 1, bearing: 1, knocks: 0 };
+const SIM_OVERLOAD = 1.6, SIM_DAMAGE_S = 180, SIM_BPFO_S = 1 / 7.3, SIM_KNOCK_GAIN = 0.9;
 const SIM_EVENT_GAIN = 4, SIM_EVENT_PEAK = 6.9;
 // A simulated stop: the machine vibration falls to this share for this many seconds.
 const SIM_STOP_GAIN = 0.05, SIM_STOP_S = 5, SIM_KNOCK_S = 0.9, SIM_POST = 2, SIM_MAX_S = 30, SIM_LOAD_DRIFT = 0.08, SIM_LOAD_JITTER = 0.008;
@@ -1486,7 +1532,8 @@ function refreshControls() {
   ui.rec.classList.toggle("armed-live", !!recorder && recorder.state === "live");
   ui.freeze.disabled = !connected && !S.W;
   ui.simBadge.classList.toggle("on", connected && S.source.kind === "sim");
-  ui.impact.hidden = ui.stop.hidden = S.source?.kind !== "sim";
+  $("simCell").hidden = S.source?.kind !== "sim";
+  refreshSimControls();
   for (const button of document.querySelectorAll(".profile-select button")) button.disabled = live;
   applyProfileView();
   refreshImpactControl();
@@ -1494,6 +1541,25 @@ function refreshControls() {
     setStatus("ok", S.source.kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
   }
   if (S.error) setStatus("bad", `ESP32 reported: ${S.error}`);
+}
+
+const SIM_HINTS = {
+  healthy: "The demo machine runs normally.",
+  overload: "The motor works 60 % harder from now on: RMS and peak rise and stay up. The current firmware does not learn event windows, so it keeps raising events of up to 30 s and the band does not follow.",
+  bearing: "A bearing defect grows over 3 minutes: short knocks at 7.3 Hz make the signal spikier, so kurtosis rises first, then the louder bearing tone lifts the RMS. Once the kurtosis passes its floor of 6, events repeat and the band stays held.",
+};
+
+// Show the simulator's learning time and fault. A new session starts healthy.
+function refreshSimControls() {
+  const sim = S.source?.kind === "sim" ? S.source : null;
+  if (!sim) return;
+  const fault = sim.fault?.kind || "healthy";
+  for (const b of document.querySelectorAll("[data-simlearn]")) b.setAttribute("aria-pressed", String(+b.dataset.simlearn === sim.learnS));
+  for (const b of document.querySelectorAll("[data-simfault]")) b.setAttribute("aria-pressed", String(b.dataset.simfault === fault));
+  for (const b of document.querySelectorAll("[data-simk]")) b.setAttribute("aria-pressed", String(+b.dataset.simk === sim.k));
+  const minute = `A simulated minute lasts ${SIM_MINUTE} s, so ${fmtDuration(sim.learnS)} of learning is ${Math.round(sim.learnS / SIM_MINUTE)} minute values. Changing it restarts learning.`;
+  const text = `${SIM_HINTS[fault]} ${minute}`;
+  if ($("simHint").textContent !== text) $("simHint").textContent = text;
 }
 
 function refreshImpactControl() {
@@ -1537,6 +1603,23 @@ ui.impact.addEventListener("click", () => {
   if (ui.impact.disabled) return;
   S.source.triggerImpact();
   refreshImpactControl();
+});
+
+seg("[data-simlearn]", (b) => {
+  if (S.source?.kind !== "sim") return;
+  S.source.setLearn(+b.dataset.simlearn);
+  refreshSimControls();
+});
+// Like `trigger k` on the shell: the thresholds move at once, the learned baseline stays.
+seg("[data-simk]", (b) => {
+  if (S.source?.kind !== "sim") return;
+  S.source.k = +b.dataset.simk;
+  refreshSimControls();
+});
+seg("[data-simfault]", (b) => {
+  if (S.source?.kind !== "sim") return;
+  S.source.setFault(b.dataset.simfault);
+  refreshSimControls();
 });
 
 ui.stop.addEventListener("click", () => {
@@ -2250,6 +2333,8 @@ function scrollStep(p) {
 
 function timeAxis(ctx, p, span, y0, y1, labels) {
   const step = span <= 60 ? 10 : span <= 600 ? 60 : 600, { m, pw } = p;
+  // Label every tick, or every second one when the plot is narrow.
+  const every = (pw * step) / span < 56 ? 2 : 1;
   ctx.font = FONT; ctx.textBaseline = "top";
   for (let ago = 0; ago <= span; ago += step) {
     const xx = Math.round(m.l + pw * (1 - ago / span)) + 0.5;
@@ -2257,7 +2342,7 @@ function timeAxis(ctx, p, span, y0, y1, labels) {
       ctx.strokeStyle = `rgba(${SEPIA},0.14)`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
     }
-    if (!labels) continue;
+    if (!labels || (ago / step) % every) continue;
     ctx.fillStyle = INK_3;
     ctx.textAlign = ago === 0 ? "right" : ago === span ? "left" : "center";
     ctx.fillText(ago === 0 ? "now" : span <= 60 ? `−${ago} s` : `−${ago / 60} min`, xx, y1 + 6);
@@ -2347,6 +2432,7 @@ function bandLines(ctx, bands, channel, x, y, rate, windowSamples) {
 // `right` is the plot's right edge for the event labels, or 0 for no labels.
 function eventSpans(ctx, x, rate, top, bottom, right) {
   const d = S.dev;
+  let labelEnd = -Infinity;
   for (const event of d.history) {
     const t0 = event.index / event.rate;
     const t1 = event.rawEnd != null ? event.rawEnd / event.rate : trendEnd(rate);
@@ -2359,7 +2445,10 @@ function eventSpans(ctx, x, rate, top, bottom, right) {
       // Near the right edge the label goes left of the line so it stays readable.
       const text = `#${event.id}${event.flags & EVENT_DROP ? " drop" : ""}`;
       ctx.font = FONT; ctx.fillStyle = BAD; ctx.textBaseline = "top";
-      const left = x0 + ctx.measureText(text).width + 6 > right;
+      const width = ctx.measureText(text).width, left = x0 + width + 6 > right;
+      const from = left ? x0 - 3 - width : x0 + 3;
+      if (from < labelEnd + 4) continue;
+      labelEnd = from + width;
       ctx.textAlign = left ? "right" : "left";
       ctx.fillText(text, left ? x0 - 3 : x0 + 3, top + 3);
     }
@@ -2398,8 +2487,9 @@ function drawStage() {
   const x = (t) => m.l + ((t - start) / span) * pw;
   const bands = d.bands.filter((band) => (band.index + 2 * ws) / rate > start);
   const byIndex = new Map(bands.map((band) => [band.index, band]));
-  const mode = bandMode(d.band, feature), showBand = mode === "armed" || mode === "provisional";
-  const a = trend.axis, cur = showBand ? d.band.channels[channel] : null;
+  // Past bands stay visible after a reset; the labels show the current band only.
+  const mode = bandMode(d.band, feature), showBand = mode !== null && mode !== "rhythm";
+  const a = trend.axis, cur = mode === "armed" || mode === "provisional" ? d.band.channels[channel] : null;
 
   const points = [];
   let hi = 0;
@@ -2544,7 +2634,7 @@ function drawMonitorTrend() {
   const span = trend.span, end = trendEnd(rate), start = end - span;
   const x = (t) => m.l + ((t - start) / span) * pw;
   const bands = d.bands.filter((band) => (band.index + 2 * ws) / rate > start);
-  const mode = bandMode(d.band, feature), showBand = mode === "armed" || mode === "provisional";
+  const mode = bandMode(d.band, feature), showBand = mode !== null && mode !== "rhythm";
   const laneH = ph / 3, pad = 18;
 
   for (let a = 0; a < 3; a++) {
@@ -2585,7 +2675,7 @@ function drawMonitorTrend() {
 
     // Lane label: axis and newest value, highlighted when it is outside the band.
     const latest = stats.at(-1).axes[a][spec.stat];
-    const entry = showBand ? d.band.channels[channel] : null;
+    const entry = mode === "armed" || mode === "provisional" ? d.band.channels[channel] : null;
     const over = mode === "armed" && entry && (latest > entry.on || latest < entry.dropOn);
     const lx = m.l + 8, ly = y0 + 10;
     const label = Number.isFinite(latest) ? latest.toFixed(spec.digits) : "—";

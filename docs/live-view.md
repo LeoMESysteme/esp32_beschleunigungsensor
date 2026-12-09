@@ -43,12 +43,22 @@ If the device is already running the other profile, for example the one it start
 ## Try a trigger without hardware
 
 1. Click **Simulate**, then **Start**. The simulator follows the **Monitoring** or **Full rate** switch. The **Simulated data** badge identifies the demo. In monitoring, the demo learns its baseline for about 20 s with a shortened minute of four windows, then arms the trigger band.
-2. Let it run for at least 2 s to fill the pre-trigger window. Click **Simulate impact** in **Measurements → Events**.
+2. Let it run for at least 2 s to fill the pre-trigger window. Click **Impact** in **Measurements → Simulator**.
 3. **Active #1** shows the synthetic X-axis peak crossing its trigger threshold. Switch **Detection** to **Peak** to see the 1 s peak rise above the red trigger line. The 10 kHz sample count starts with the pre-trigger data and grows as the event continues.
 4. After about 2 s, **Last #1** shows the event duration and pre-trigger time. With a full pre-trigger window, this first demo event sends 40,000 samples at 10 kHz.
 5. Select **#1 X peak** to open its clip in the Signal panel. Select **Back to live signal** to return to the continuous waveform.
 
-To see a drop, click **Simulate stop** once the detector is armed. The demo machine stops for 5 s: its RMS falls below the drop trigger, the state switches to **Event** and the event is listed as a drop. It ends when the machine runs again. The demo load drifts slowly, so the band visibly follows it, and it can occasionally trigger on its own, as a real machine would.
+**Measurements → Simulator** controls the demo machine:
+
+| Control | Effect |
+| --- | --- |
+| **Learning** 20 s, 1 min, 2 min, 10 min | Learning time before the trigger arms. Changing it restarts learning, like `baseline reset` and `trigger learn` on the shell. A simulated minute lasts 4 s |
+| **Margin k** 3, 4.5, 6 | Distance of the trigger from the median in spreads, like `trigger k`. The lines move at once. With 3 the band hugs the curve and the crests of the normal swing trigger; with 6 it is loose |
+| **Machine: Healthy** | Normal operation. The load drifts slowly, like a sine, so the band has a spread to learn |
+| **Machine: Overload** | The motor works 60 % harder from now on. RMS and peak rise and stay up. The current firmware does not learn event windows, so events of up to 30 s repeat and the band stays held. See the [baseline v2 design note](firmware/baseline-v2-design.md) for the fix |
+| **Machine: Bearing damage** | A defect grows over 3 minutes: knocks at 7.3 Hz raise the kurtosis first, then a louder bearing tone lifts the RMS. In full rate the bearing tone at 3.2 kHz grows in the spectrum |
+| **Impact** | One strong knock on X: a 100 ms peak trigger with a 2 s raw clip |
+| **Stop for 5 s** | The machine stops: its RMS falls below the drop trigger, and the event is listed as a drop. It ends when the machine runs again |
 
 The demo generates example event frames and waveforms. Use a connected sensor to see live statistics and Welch spectra, and Stage 3 firmware to see a trigger against its learned baseline.
 
