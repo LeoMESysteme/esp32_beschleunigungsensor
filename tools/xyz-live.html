@@ -388,9 +388,9 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
           </div>
           <div class="cell wide sim-cell" id="simCell" hidden>
             <dt>Simulator</dt>
-            <dd class="sim-row"><span class="sim-label" id="simLearnLabel">Learning</span><div class="seg" role="group" aria-labelledby="simLearnLabel"><button type="button" data-simlearn="20" aria-pressed="true">20 s</button><button type="button" data-simlearn="60" aria-pressed="false">1 min</button><button type="button" data-simlearn="120" aria-pressed="false">2 min</button><button type="button" data-simlearn="600" aria-pressed="false">10 min</button></div></dd>
-            <dd class="sim-row"><span class="sim-label" id="simKLabel" title="Distance of the trigger from the median, in spreads (shell: trigger k)">Margin k</span><div class="seg" role="group" aria-labelledby="simKLabel"><button type="button" data-simk="3" aria-pressed="false">3</button><button type="button" data-simk="4.5" aria-pressed="false">4.5</button><button type="button" data-simk="6" aria-pressed="true">6</button></div></dd>
-            <dd class="sim-row"><span class="sim-label" id="simFaultLabel">Machine</span><div class="seg" role="group" aria-labelledby="simFaultLabel"><button type="button" data-simfault="healthy" aria-pressed="true">Healthy</button><button type="button" data-simfault="overload" aria-pressed="false">Overload</button><button type="button" data-simfault="bearing" aria-pressed="false">Bearing damage</button></div></dd>
+            <dd class="sim-row"><span class="sim-label" id="simLearnLabel">Learning</span><div class="seg" role="group" aria-labelledby="simLearnLabel"><button type="button" data-simlearn="120" aria-pressed="true">2 min</button><button type="button" data-simlearn="300" aria-pressed="false">5 min</button><button type="button" data-simlearn="600" aria-pressed="false">10 min</button></div></dd>
+            <dd class="sim-row"><span class="sim-label" id="simKLabel" title="Extra margin outside the learned normal range, in spreads">Margin k</span><div class="seg" role="group" aria-labelledby="simKLabel"><button type="button" data-simk="0.5" aria-pressed="false">0.5</button><button type="button" data-simk="1" aria-pressed="false">1</button><button type="button" data-simk="3" aria-pressed="true">3</button><button type="button" data-simk="6" aria-pressed="false">6</button></div></dd>
+            <dd class="sim-row"><span class="sim-label" id="simFaultLabel">Machine</span><div class="seg" role="group" aria-labelledby="simFaultLabel"><button type="button" data-simfault="healthy" aria-pressed="true">Healthy</button><button type="button" data-simfault="phase" aria-pressed="false">Phase shift</button><button type="button" data-simfault="overload" aria-pressed="false">Overload</button><button type="button" data-simfault="bearing" aria-pressed="false">Bearing damage</button></div></dd>
             <dd class="sim-row"><span class="sim-label">Once</span><button class="btn quiet" id="btnImpact" type="button" disabled>Impact</button><button class="btn quiet" id="btnStopSim" type="button" disabled>Stop for 5 s</button></dd>
             <dd class="sim-hint" id="simHint"></dd>
           </div>
@@ -536,7 +536,7 @@ function deviceState(interval) {
     stats: [], statsAt: 0, unexpectedRaw: 0,
     events: 0, active: null, last: null, eventRaw: 0, history: [], selected: null, pendingRaw: [],
     eventRevision: 0, storedSamples: 0,
-    bands: [], band: null,  // baseline STATUS frames, one per 1 s window
+    bands: [], band: null, bandGroup: null,
   };
 }
 
@@ -560,6 +560,10 @@ const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and fram
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 // Non-final STATUS once per window: the baseline and trigger settings behind the threshold band.
 const STATUS_FINAL = 1, STATUS_BASELINE = 2, BASELINE_BODY = 101, BASELINE_RHYTHM = 1, BASELINE_DROP = 2;
+const STATUS_BAND_HEADER = 4, STATUS_BAND_CHANNEL = 8, BAND_HEADER_BODY = 48, BAND_CHANNEL_BODY = 60;
+const BAND_HOLDING = 1, BAND_FIXED = 2, BAND_DROP = 8, BAND_RHYTHM = 16, BAND_CHANNELS = 9;
+const BAND_ABOVE = 1, BAND_BELOW = 2, BAND_OUTSIDE_END = 4, BAND_LEARNED = 8, BAND_IGNORED = 32;
+const MIN_LEARN_WINDOWS = 30;
 const PHASE_OFF = 0, PHASE_LEARNING = 1, PHASE_ARMED = 2, PHASE_EVENT = 3;
 const SIGMA_PER_MAD = 1.4826, OFF_FLOOR_RATIO = 0.8, MIN_MINUTES = 2;
 const DROP_ON_RATIO = 0.5, DROP_OFF_RATIO = 0.75;
@@ -749,6 +753,7 @@ function onFrame(type, b, o, size, fo, flen) {
         { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
       ));
       S.dev.stats.push({ index, samples: be32(b, p), axes });
+      S.dev.bandGroup = null;
       S.dev.statsAt = performance.now();
       if (S.dev.stats.length > TREND_HISTORY) S.dev.stats.shift();
     }
@@ -759,7 +764,10 @@ function onFrame(type, b, o, size, fo, flen) {
     if (live) onEvent(b, p, index);
   } else if (type === T_STATUS) {
     if (!final) {
-      if (live && b[p] === STATUS_BASELINE && end - p === BASELINE_BODY) onBaseline(b, p, index);
+      if (!live) return;
+      if (b[p] === STATUS_BASELINE && end - p === BASELINE_BODY) onBaseline(b, p, index);
+      else if (b[p] === STATUS_BAND_HEADER && end - p === BAND_HEADER_BODY) onBandHeader(b, p, index);
+      else if (b[p] === STATUS_BAND_CHANNEL && end - p === BAND_CHANNEL_BODY) onBandChannel(b, p, index);
       return;
     }
     const r = {
@@ -799,11 +807,45 @@ function onBaseline(b, p, index) {
   const channels = Array.from({ length: 9 }, (_, c) =>
     bandThresholds(view.getFloat32(28 + 8 * c), view.getFloat32(32 + 8 * c), k, floor[c % 3], drop));
   const band = {
-    index, phase: b[p + 1], minutes: view.getUint16(2), learned: view.getUint32(4), learnS: view.getUint32(8),
+    index, phase: b[p + 1], size: view.getUint16(2), learned: view.getUint32(4), learnS: view.getUint32(8),
     k, floor, rhythm: (b[p + 100] & BASELINE_RHYTHM) !== 0, drop, channels,
   };
+  storeBand(band);
+}
+
+function onBandHeader(b, p, index) {
   const d = S.dev;
-  if (d.band && index <= d.band.index) return;
+  if (b[p + 3] !== 1 || d.stats.at(-1)?.index !== index || (d.band && index <= d.band.index)) return;
+  const view = new DataView(b.buffer, b.byteOffset + p, BAND_HEADER_BODY), state = b[p + 2];
+  d.bandGroup = {
+    v2: true, index, phase: b[p + 1], holding: !!(state & BAND_HOLDING),
+    drop: !!(state & BAND_DROP), rhythm: !!(state & BAND_RHYTHM),
+    learned: view.getUint32(4), learnS: view.getUint32(8), horizon: view.getUint32(12), size: view.getUint32(16),
+    k: view.getFloat32(20), q: view.getFloat32(24), floor: [0, 1, 2].map((f) => view.getFloat32(28 + 4 * f)),
+    channels: Array(BAND_CHANNELS).fill(null), received: 0,
+  };
+}
+
+function onBandChannel(b, p, index) {
+  const d = S.dev, band = d.bandGroup, c = b[p + 1];
+  if (!band || index !== band.index || c >= BAND_CHANNELS || band.channels[c]) return;
+  const view = new DataView(b.buffer, b.byteOffset + p, BAND_CHANNEL_BODY);
+  band.channels[c] = {
+    verdict: b[p + 2],
+    on: view.getFloat32(4), off: view.getFloat32(8),
+    dropOff: view.getFloat32(12), dropOn: view.getFloat32(16),
+    median: view.getFloat32(20), spread: view.getFloat32(24),
+    lo: view.getFloat32(28), hi: view.getFloat32(32),
+  };
+  if (++band.received === BAND_CHANNELS) {
+    d.bandGroup = null;
+    storeBand(band);
+  }
+}
+
+function storeBand(band) {
+  const d = S.dev;
+  if (d.band && band.index <= d.band.index) return;
   d.band = band;
   d.bands.push(band);
   if (d.bands.length > TREND_HISTORY) d.bands.shift();
@@ -1125,7 +1167,8 @@ class SimSource {
     this.rock = profile === "monitoring" ? 0.1 : 1;
     this.blocks = 0; this.n = 0; this.seq = 0; this.stopping = false;
     this.event = null; this.eventId = 0; this.lastRawEnd = 0; this.stop = null; this.fault = null;
-    // Like the firmware, the baseline survives a new session.
+    // The simulated load restarts at sample zero, so learn a fresh phase reference.
+    this.base = this.newBaseline();
     this.window = this.newWindow(0);
     this.t0 = performance.now();
     // INFO: version, sensor id, range, trim, rates, window, FFT, spectrum interval, scale,
@@ -1175,24 +1218,34 @@ class SimSource {
       const kurtosis = rms > 0 ? m4 / w.values[a].length / rms ** 4 : NaN;
       const peak = Math.max(w.max[a] - mean, mean - w.min[a]);
       [mean, w.min[a], w.max[a], rms, peak, kurtosis].forEach((v, f) => view.setFloat32(12 + a * 24 + f * 4, v));
-      channels.push(rms, peak, kurtosis);
+      channels.push(Math.fround(rms), Math.fround(peak), Math.fround(kurtosis));
     }
     const stamp = Math.round(this.n / this.rate * 1e6);
     ingest(this.frame(T_STATS, w.first, stamp, body));
-    this.detect(channels, w, stamp);
-    this.learn(channels);
-    ingest(this.frame(T_STATUS, w.first, stamp, this.baselineBody()));
+    const phase = this.phase(), k = this.event?.k ?? this.k;
+    const bands = this.thresholds(w.first, k);
+    const verdicts = channels.map((v, c) => {
+      if (!Number.isFinite(v)) return BAND_IGNORED;
+      if (phase === PHASE_LEARNING) return 0;
+      const t = bands[c];
+      return (v > t.on ? BAND_ABOVE : 0) | (v < t.dropOn ? BAND_BELOW : 0)
+        | (v > t.off || v < t.dropOff ? BAND_OUTSIDE_END : 0);
+    });
+    const learned = this.base.rows.length;
+    this.detect(channels, w, stamp, bands, verdicts, phase, k);
+    this.learn(w.first, channels, verdicts);
+    this.sendBand(w.first, stamp, bands, verdicts, this.event?.started ? PHASE_EVENT : phase, k, learned);
   }
   // Window trigger as in monitor.cpp: the channel furthest outside its band starts an event,
   // above the trigger or below the drop trigger. The event ends after SIM_POST windows in a row
   // in which every channel is back inside its end thresholds, or at SIM_MAX_S seconds.
-  detect(values, w, stamp) {
-    const b = this.base, event = this.event;
-    if (!values.every(Number.isFinite)) return;
-    const bands = values.map((_, c) => bandThresholds(b.median[c], b.mad[c], this.k, SIM_FLOOR[c % 3], true));
+  detect(values, w, stamp, bands, verdicts, phase, k) {
+    const event = this.event;
     if (event?.window) {
       if (event.end !== undefined) return;
-      const quiet = values.every((v, c) => v <= bands[c].off && v >= bands[c].dropOff);
+      event.lastBand = bands[event.channel];
+      event.lastValue = values[event.channel];
+      const quiet = verdicts.every((bits) => !(bits & BAND_OUTSIDE_END));
       event.quiet = quiet ? (event.quiet || 0) + 1 : 0;
       // Raw data may already have gone out past the window, so the event ends where it stands.
       const windowEnd = Math.max(w.first + EVENT_HZ, event.nextRaw);
@@ -1200,27 +1253,28 @@ class SimSource {
       else if (windowEnd - event.index >= SIM_MAX_S * EVENT_HZ) { event.end = windowEnd; event.maxed = true; }
       return;
     }
-    if (event || b.learned < this.learnS || b.ring[0].length < MIN_MINUTES) return;
+    if (event || phase !== PHASE_ARMED) return;
     let best = null;
     values.forEach((v, c) => {
-      const t = bands[c], rise = v > t.on, fall = v < t.dropOn;
-      if (!rise && !fall) return;
-      const score = Math.abs(v - t.median) / Math.max(SIGMA_PER_MAD * t.mad, 1e-9);
+      if (!(verdicts[c] & (BAND_ABOVE | BAND_BELOW))) return;
+      const t = bands[c], fall = !!(verdicts[c] & BAND_BELOW);
+      const score = (fall ? t.dropOn - v : v - t.on) / Math.max(t.spread, 1e-9);
       if (!best || score > best.score) best = { channel: c, score, drop: fall, value: v, band: t };
     });
     if (!best) return;
     const rawFirst = Math.max(this.lastRawEnd, w.first - 2 * EVENT_HZ);
-    this.event = { id: ++this.eventId, index: w.first, rawFirst, nextRaw: rawFirst, started: true, window: true, ...best };
+    this.event = { id: ++this.eventId, index: w.first, rawFirst, nextRaw: rawFirst, started: true, window: true, k, ...best };
     this.windowEventFrame(EVENT_START, w.first, this.event, stamp);
   }
   windowEventFrame(kind, index, event, stamp, endedWithSession = false) {
-    const body = new Uint8Array(40), view = new DataView(body.buffer), t = event.band;
+    const body = new Uint8Array(40), view = new DataView(body.buffer);
+    const t = kind === EVENT_END ? event.lastBand ?? event.band : event.band;
     const ending = kind === EVENT_END ? (endedWithSession ? EVENT_SESSION_END : event.maxed ? EVENT_MAX_LENGTH : 0) : 0;
     body.set([kind, (event.drop ? EVENT_DROP : 0) | ending, Math.floor(event.channel / 3), event.channel % 3]);
     view.setUint32(4, event.id);
-    view.setFloat32(8, event.value);
+    view.setFloat32(8, kind === EVENT_END && Number.isFinite(event.lastValue) ? event.lastValue : event.value);
     view.setFloat32(12, t.median);
-    view.setFloat32(16, t.mad);
+    view.setFloat32(16, t.spread / SIGMA_PER_MAD);
     view.setFloat32(20, kind === EVENT_START ? (event.drop ? t.dropOn : t.on) : (event.drop ? t.dropOff : t.off));
     view.setBigUint64(24, BigInt(event.rawFirst));
     if (kind === EVENT_END) view.setBigUint64(32, BigInt(index));
@@ -1245,7 +1299,7 @@ class SimSource {
   // Multipliers of the fault at a time in seconds: rotor vibration, bearing tone, bearing knocks.
   faultAt(seconds) {
     const fault = this.fault;
-    if (!fault || seconds < fault.from) return SIM_HEALTHY;
+    if (!fault || seconds < fault.from || fault.kind === "phase") return SIM_HEALTHY;
     const age = seconds - fault.from;
     if (fault.kind === "overload") {
       // The motor works harder: the rotor vibration rises within a few seconds and stays up.
@@ -1264,41 +1318,59 @@ class SimSource {
     const down = Math.min(1, (seconds - stop.from) / 0.5), up = Math.max(0, (seconds - stop.to) / 0.5);
     return 1 - (1 - SIM_STOP_GAIN) * (seconds < stop.to ? down : 1 - up);
   }
-  // Baseline as in monitor.cpp: minute values are medians of window values, the baseline is
-  // median and MAD over the minute values. The demo shortens a minute to SIM_MINUTE windows and
-  // learns for learnS windows (SIM_LEARN by default), so the learning state passes quickly.
   newBaseline() {
-    return { minute: Array.from({ length: 9 }, () => []), ring: Array.from({ length: 9 }, () => []), learned: 0, median: Array(9).fill(0), mad: Array(9).fill(0) };
+    return { rows: [], channels: Array.from({ length: BAND_CHANNELS }, () => windowDistribution([])) };
   }
-  learn(values) {
+  learn(index, values, verdicts) {
+    if (this.phase() !== PHASE_LEARNING || !values.some(Number.isFinite)) return;
     const b = this.base;
-    if (this.event?.started || !values.every(Number.isFinite)) return;
-    values.forEach((v, c) => b.minute[c].push(v));
-    b.learned++;
-    if (b.minute[0].length < SIM_MINUTE) return;
-    for (let c = 0; c < 9; c++) {
-      b.ring[c].push(medianOf(b.minute[c]));
-      if (b.ring[c].length > 60) b.ring[c].shift();
-      b.minute[c] = [];
-      b.median[c] = medianOf(b.ring[c]);
-      b.mad[c] = medianOf(b.ring[c].map((v) => Math.abs(v - b.median[c])));
+    b.rows.push({ time: index / EVENT_HZ, values });
+    verdicts.forEach((bits, c) => {
+      if (!(bits & BAND_IGNORED)) verdicts[c] |= BAND_LEARNED;
+    });
+    if (b.rows.length >= this.learnS) {
+      b.channels = learnCycle(b.rows);
+    } else {
+      b.channels = b.channels.map((_, c) =>
+        windowDistribution(cleanLearningPoints(b.rows, c).map((point) => point.value)));
     }
   }
   phase() {
     const b = this.base;
     if (this.event?.started) return PHASE_EVENT;
-    return b.learned >= this.learnS && b.ring[0].length >= MIN_MINUTES ? PHASE_ARMED : PHASE_LEARNING;
+    return b.rows.length >= this.learnS ? PHASE_ARMED : PHASE_LEARNING;
   }
-  // Non-final STATUS with the baseline, as the firmware sends it after every window.
-  baselineBody() {
-    const b = this.base, body = new Uint8Array(BASELINE_BODY), view = new DataView(body.buffer);
-    body[0] = STATUS_BASELINE; body[1] = this.phase();
-    view.setUint16(2, b.ring[0].length); view.setUint32(4, b.learned); view.setUint32(8, this.learnS);
-    view.setFloat32(12, this.k);
-    SIM_FLOOR.forEach((v, f) => view.setFloat32(16 + 4 * f, v));
-    for (let c = 0; c < 9; c++) { view.setFloat32(28 + 8 * c, b.median[c]); view.setFloat32(32 + 8 * c, b.mad[c]); }
-    body[100] = BASELINE_DROP;
-    return body;
+  thresholds(index, k) {
+    return this.base.channels.map((c, i) => {
+      const prediction = c.fit ? predictCycle(c.fit, index / EVENT_HZ) : 0;
+      const median = c.median + prediction, lo = c.lo + prediction, hi = c.hi + prediction;
+      const floor = SIM_FLOOR[i % 3], drops = c.median + (c.fit?.center ?? 0) >= floor && floor > 0;
+      const margin = k * c.spread;
+      return {
+        median, lo, hi, spread: c.spread,
+        on: Math.fround(Math.max(hi + margin, floor)),
+        off: Math.fround(Math.max(hi + margin / 2, OFF_FLOOR_RATIO * floor)),
+        dropOn: drops ? Math.fround(lo - margin) : -Infinity,
+        dropOff: drops ? Math.fround(lo - margin / 2) : -Infinity,
+      };
+    });
+  }
+  // The group belongs to the window just judged, using its thresholds and verdicts.
+  sendBand(index, stamp, bands, verdicts, phase, k, learned) {
+    const body = new Uint8Array(BAND_HEADER_BODY), view = new DataView(body.buffer);
+    body.set([STATUS_BAND_HEADER, phase, BAND_DROP | BAND_FIXED, 1]);
+    view.setUint32(4, learned); view.setUint32(8, this.learnS);
+    view.setUint32(12, this.learnS); view.setUint32(16, learned);
+    view.setFloat32(20, k); view.setFloat32(24, SIM_QUANTILE);
+    SIM_FLOOR.forEach((v, f) => view.setFloat32(28 + 4 * f, v));
+    ingest(this.frame(T_STATUS, index, stamp, body));
+    bands.forEach((t, c) => {
+      const channel = new Uint8Array(BAND_CHANNEL_BODY), data = new DataView(channel.buffer);
+      channel.set([STATUS_BAND_CHANNEL, c, verdicts[c], 255]);
+      [t.on, t.off, t.dropOff, t.dropOn, t.median, t.spread, t.lo, t.hi, NaN, NaN]
+        .forEach((value, i) => data.setFloat32(4 + 4 * i, value));
+      ingest(this.frame(T_STATUS, index, stamp, channel));
+    });
   }
   async close() { clearInterval(this.timer); this.timer = 0; }
   triggerImpact() {
@@ -1313,11 +1385,12 @@ class SimSource {
     body.set([kind, EVENT_FAST | (endedWithSession ? EVENT_SESSION_END : 0), 0, 1]);
     view.setUint32(4, event.id);
     // X peak channel of the demo baseline. The 100 ms peak value is illustrative, in m/s².
-    const band = bandThresholds(this.base.median[1], this.base.mad[1], this.k, SIM_FLOOR[1]);
-    view.setFloat32(8, Math.max(SIM_EVENT_PEAK, 1.2 * band.on));
-    view.setFloat32(12, band.median);
-    view.setFloat32(16, band.mad);
-    view.setFloat32(20, kind === EVENT_START ? band.on : band.off);
+    event.k ??= this.k;
+    const band = this.thresholds(index, event.k)[1], on = Number.isFinite(band.on) ? band.on : SIM_FLOOR[1];
+    view.setFloat32(8, Math.max(SIM_EVENT_PEAK, 1.2 * on));
+    view.setFloat32(12, band.median || 0);
+    view.setFloat32(16, band.spread / SIGMA_PER_MAD || 0);
+    view.setFloat32(20, kind === EVENT_START ? on : Number.isFinite(band.off) ? band.off : OFF_FLOOR_RATIO * SIM_FLOOR[1]);
     view.setBigUint64(24, BigInt(event.rawFirst));
     if (kind === EVENT_END) view.setBigUint64(32, BigInt(index));
     const stamp = Math.round(this.n / this.rate * 1e6);
@@ -1409,11 +1482,11 @@ class SimSource {
     const fs = this.rate, g = 1 / 0.061e-3, f1 = 49.6;
     const wr = 2 * Math.PI * 7400 / fs, rr = 0.996, c1 = 2 * rr * Math.cos(wr), c2 = -rr * rr;
     for (let i = 0; i < SAMPLES_PER_BLOCK; i++) {
-      // The load drifts slowly, like a machine warming up or changing its work, and jitters a
-      // little per window. The baseline learns the drift as its spread and follows it.
+      // The normal load cycles slowly and jitters a little per window.
       if (this.n % Math.round(fs) === 0) {
         const s = this.n / fs;
-        this.load = 1 + SIM_LOAD_DRIFT * Math.sin(2 * Math.PI * s / 47) + SIM_LOAD_JITTER * this.gauss();
+        const phaseShift = this.fault?.kind === "phase" && s >= this.fault.from ? Math.PI / 2 : 0;
+        this.load = 1 + SIM_LOAD_DRIFT * Math.sin(2 * Math.PI * s / 47 + phaseShift) + SIM_LOAD_JITTER * this.gauss();
       }
       const t = this.n++ / fs, gain = this.gainAt(t) * this.load, fault = this.faultAt(t);
       const roll = this.rock * (0.42 * Math.sin(2 * Math.PI * 0.09 * t) + 0.08 * Math.sin(2 * Math.PI * 0.31 * t));
@@ -1445,7 +1518,7 @@ class SimSource {
 }
 
 // Demo trigger settings and the strength of a simulated impact over the periodic ones.
-const SIM_MINUTE = 4, SIM_LEARN = 20, SIM_K = 6, SIM_FLOOR = [0.1, 0.5, 6];
+const SIM_LEARN = 120, SIM_K = 3, SIM_QUANTILE = 0.99, SIM_FLOOR = [0.1, 0.5, 6];
 // Faults of the demo machine: overload raises the rotor vibration by SIM_OVERLOAD, bearing damage
 // grows over SIM_DAMAGE_S seconds into knocks every SIM_BPFO_S seconds (outer race, 7.3 Hz).
 const SIM_HEALTHY = { rotor: 1, bearing: 1, knocks: 0 };
@@ -1454,9 +1527,91 @@ const SIM_EVENT_GAIN = 4, SIM_EVENT_PEAK = 6.9;
 // A simulated stop: the machine vibration falls to this share for this many seconds.
 const SIM_STOP_GAIN = 0.05, SIM_STOP_S = 5, SIM_KNOCK_S = 0.9, SIM_POST = 2, SIM_MAX_S = 30, SIM_LOAD_DRIFT = 0.08, SIM_LOAD_JITTER = 0.008;
 
-function medianOf(values) {
-  const v = [...values].sort((a, b) => a - b), mid = v.length >> 1;
-  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+function linearQuantile(sorted, q) {
+  if (!sorted.length) return NaN;
+  const index = (sorted.length - 1) * q, lower = Math.floor(index);
+  return sorted[lower] + (index - lower) * (sorted[Math.ceil(index)] - sorted[lower]);
+}
+
+function windowDistribution(values) {
+  values.sort((a, b) => a - b);
+  const median = linearQuantile(values, 0.5);
+  const deviations = values.map((v) => Math.abs(v - median)).sort((a, b) => a - b);
+  return {
+    median, spread: SIGMA_PER_MAD * linearQuantile(deviations, 0.5),
+    lo: linearQuantile(values, 1 - SIM_QUANTILE), hi: linearQuantile(values, SIM_QUANTILE),
+  };
+}
+
+function predictCycle(fit, time) {
+  const angle = 2 * Math.PI * fit.frequency * time;
+  return fit.center + fit.cosine * Math.cos(angle) + fit.sine * Math.sin(angle);
+}
+
+// Fit offset + A cos(ωt) + B sin(ωt) by solving the two centered normal equations.
+function fitCycle(points, frequency) {
+  if (points.length < MIN_LEARN_WINDOWS) return null;
+  const omega = 2 * Math.PI * frequency, count = points.length;
+  let c = 0, s = 0, y = 0, cc = 0, ss = 0, cs = 0, cy = 0, sy = 0, yy = 0;
+  for (const { time, value } of points) {
+    const cosine = Math.cos(omega * time), sine = Math.sin(omega * time);
+    c += cosine; s += sine; y += value;
+    cc += cosine * cosine; ss += sine * sine; cs += cosine * sine;
+    cy += cosine * value; sy += sine * value; yy += value * value;
+  }
+  cc -= c * c / count; ss -= s * s / count; cs -= c * s / count;
+  cy -= c * y / count; sy -= s * y / count;
+  const determinant = cc * ss - cs * cs, variance = yy - y * y / count;
+  if (determinant <= 0 || variance <= 1e-12) return null;
+  const cosine = (ss * cy - cs * sy) / determinant, sine = (cc * sy - cs * cy) / determinant;
+  return { frequency, cosine, sine, center: (y - cosine * c - sine * s) / count, quality: (cosine * cy + sine * sy) / variance };
+}
+
+function findCycle(rms, duration) {
+  // Scan a range with at least two observed cycles, then refine around the best frequency.
+  const low = 2 / duration, high = 1 / 12, step = 1 / (10 * duration);
+  let best = null;
+  function scan(from, to, increment) {
+    for (let frequency = from; frequency <= to; frequency += increment) {
+      for (const points of rms) {
+        const fit = fitCycle(points, frequency);
+        if (fit && fit.quality > (best?.quality ?? 0)) best = fit;
+      }
+    }
+  }
+  scan(low, high, step);
+  if (!best) return null;
+  scan(Math.max(low, best.frequency - step), Math.min(high, best.frequency + step), step / 10);
+  return best.quality >= 0.6 ? best.frequency : null;
+}
+
+function cleanLearningPoints(rows, channel) {
+  const points = rows.map((row) => ({ time: row.time, value: row.values[channel] }))
+    .filter((point) => Number.isFinite(point.value));
+  const typical = windowDistribution(points.map((point) => point.value));
+  return points.filter((point) => Math.abs(point.value - typical.median) <= 4 * typical.spread);
+}
+
+function learnCycle(rows) {
+  const channels = rows[0].values.map((_, channel) => cleanLearningPoints(rows, channel));
+  const frequency = findCycle(channels.filter((_, c) => c % 3 === 0), rows.at(-1).time - rows[0].time + 1);
+  return channels.map((points) => {
+    const steady = windowDistribution(points.map((point) => point.value));
+    let fit = frequency === null ? null : fitCycle(points, frequency);
+    if (!fit || fit.quality < 0.5) return steady;
+
+    // Refit once without large residuals, then learn the width from the remaining residuals.
+    const residuals = points.map((point) => point.value - predictCycle(fit, point.time));
+    const error = windowDistribution(residuals);
+    const tolerance = 4 * Math.max(error.spread, Math.abs(fit.center) * 0.003);
+    const inliers = points.filter((_, i) => Math.abs(residuals[i] - error.median) <= tolerance);
+    fit = fitCycle(inliers, frequency);
+    if (!fit || fit.quality < 0.6) return steady;
+    const clean = inliers.map((point) => point.value - predictCycle(fit, point.time));
+    const { median, spread } = windowDistribution(clean);
+    const width = linearQuantile(clean.map((value) => Math.abs(value - median)).sort((a, b) => a - b), 2 * SIM_QUANTILE - 1);
+    return { fit, median, spread: Math.max(spread, Math.abs(fit.center) * 0.003), lo: median - width, hi: median + width };
+  });
 }
 
 function impactSignal(seconds) {
@@ -1545,8 +1700,9 @@ function refreshControls() {
 
 const SIM_HINTS = {
   healthy: "The demo machine runs normally.",
-  overload: "The motor works 60 % harder from now on: RMS and peak rise and stay up. The current firmware does not learn event windows, so it keeps raising events of up to 30 s and the band does not follow.",
-  bearing: "A bearing defect grows over 3 minutes: short knocks at 7.3 Hz make the signal spikier, so kurtosis rises first, then the louder bearing tone lifts the RMS. Once the kurtosis passes its floor of 6, events repeat and the band stays held.",
+  phase: "The load cycle moves a quarter of a cycle earlier. The learned cycle stays at its original phase.",
+  overload: "The motor works 60 % harder. RMS and peak rise against the learned band.",
+  bearing: "A bearing defect grows over 3 minutes. Knocks raise kurtosis first, then the louder bearing tone raises RMS.",
 };
 
 // Show the simulator's learning time and fault. A new session starts healthy.
@@ -1557,8 +1713,7 @@ function refreshSimControls() {
   for (const b of document.querySelectorAll("[data-simlearn]")) b.setAttribute("aria-pressed", String(+b.dataset.simlearn === sim.learnS));
   for (const b of document.querySelectorAll("[data-simfault]")) b.setAttribute("aria-pressed", String(b.dataset.simfault === fault));
   for (const b of document.querySelectorAll("[data-simk]")) b.setAttribute("aria-pressed", String(+b.dataset.simk === sim.k));
-  const minute = `A simulated minute lasts ${SIM_MINUTE} s, so ${fmtDuration(sim.learnS)} of learning is ${Math.round(sim.learnS / SIM_MINUTE)} minute values. Changing it restarts learning.`;
-  const text = `${SIM_HINTS[fault]} ${minute}`;
+  const text = `${SIM_HINTS[fault]} Start in Healthy to learn the reference cycle. Changing the learning time starts over.`;
   if ($("simHint").textContent !== text) $("simHint").textContent = text;
 }
 
@@ -2228,12 +2383,12 @@ const trend = { feature: 0, axis: 0, span: 60 };
 let trendDrawn = null, stageDrawn = null;
 
 // How the band of the newest baseline frame is drawn for a feature: null when the firmware
-// sends none, "rhythm" when the feature does not trigger, "empty" before the first minute value,
+// sends none, "rhythm" when the feature does not trigger, "empty" before the first estimate,
 // "provisional" while learning or with triggers off, else "armed".
 function bandMode(band, feature) {
   if (!band) return null;
   if (band.rhythm && feature !== 0) return "rhythm";
-  if (band.minutes === 0) return "empty";
+  if (band.size === 0) return "empty";
   return bandArmed(band) ? "armed" : "provisional";
 }
 
@@ -2241,10 +2396,10 @@ function fmtDuration(s) {
   return s >= 3600 && s % 3600 === 0 ? `${s / 3600} h` : s >= 60 && s % 60 === 0 ? `${s / 60} min` : `${s} s`;
 }
 
-// Share of the learning time done. Triggers also need two minute values, so stay below 100 %.
+// Stay below 100 % until both the time and the minimum learned sample count are met.
 function learnShare(band) {
   let share = Math.min(band.learned / Math.max(band.learnS, 1), 1);
-  if (band.minutes < MIN_MINUTES) share = Math.min(share, 0.99);
+  if (band.v2 ? band.size < MIN_LEARN_WINDOWS : band.size < MIN_MINUTES) share = Math.min(share, 0.99);
   return share;
 }
 
@@ -2254,7 +2409,7 @@ const bandArmed = (band) => band.phase === PHASE_ARMED || band.phase === PHASE_E
 function updateStates() {
   const el = $("detStates"), d = S.dev, band = d.band;
   const phase = band ? band.phase : -1;
-  const key = band ? `${phase}:${band.minutes}:${band.learned}:${d.active?.id}` : `none:${d.windows >= 3}`;
+  const key = band ? `${phase}:${band.size}:${band.learned}:${d.active?.id}` : `none:${d.windows >= 3}`;
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   const at = phase === PHASE_LEARNING ? 0 : phase === PHASE_ARMED ? 1 : phase === PHASE_EVENT ? 2 : -1;
@@ -2282,35 +2437,51 @@ function stageRule(band, channel) {
   if (band.rhythm && f !== 0) {
     return "Impact rhythm mode is on: windows trigger on RMS only, and the rhythm detector judges the single impacts.";
   }
-  const c = band.channels[channel], k = +band.k.toFixed(1), sigma = SIGMA_PER_MAD * c.mad;
+  const c = band.channels[channel], k = +band.k.toFixed(1);
   let lead = "";
   if (band.phase === PHASE_LEARNING) {
     lead = `<b>Learning</b>, ${Math.floor(learnShare(band) * 100)} % of ${fmtDuration(band.learnS)}: nothing triggers yet, the lines are provisional. `;
   } else if (band.phase === PHASE_OFF) {
     lead = "<b>Triggers are off</b> (shell: <code>trigger on</code>); the band keeps learning. ";
-  } else if (band.phase === PHASE_EVENT) {
+  } else if (S.source?.kind === "sim" && band.phase === PHASE_EVENT) {
+    lead = "<b>Event active:</b> the learned reference stays fixed. ";
+  } else if (band.v2 ? band.holding : band.phase === PHASE_EVENT) {
     lead = "<b>Event active:</b> the band holds still, because windows of an event are not learned: a fault must not teach itself into the baseline. ";
   }
-  if (!band.minutes) return `${lead}The first thresholds appear after one minute of data.`;
+  if (band.v2) {
+    if (!band.size || !Number.isFinite(c.median)) return `${lead}Waiting for a learned value for this channel.`;
+    const drop = Number.isFinite(c.dropOn) ? ` or below the <b>drop trigger ${fmt(c.dropOn)}</b>` : "";
+    const ends = Number.isFinite(c.dropOff) ? `between ${fmt(c.dropOff)} and ${fmt(c.off)}` : `below ${fmt(c.off)}`;
+    const cycle = S.source?.kind === "sim" && bandArmed(band) ? S.source.base.channels[channel].fit : null;
+    const range = cycle ? `expected range at this point in the <b>${Math.round(1 / cycle.frequency)} s learned cycle</b>` : "learned normal range";
+    return `${lead}An event starts above the <b>trigger ${fmt(c.on)}</b>${drop}. `
+      + `It ends when all channels return inside their end lines, here ${ends}. `
+      + `The ${range} is <b>${fmt(c.lo)} to ${fmt(c.hi)}</b>, from ${band.size} one-second windows. `
+      + `The margin is ${k} × the learned spread of ${fmt(c.spread)}.`;
+  }
+  if (!band.size) return `${lead}The first thresholds appear after one minute of data.`;
+  const sigma = SIGMA_PER_MAD * c.mad;
   const drop = Number.isFinite(c.dropOn)
     ? ` or falls below the <b>drop trigger ${fmt(c.dropOn)}</b> (median − ${k} σ, at most half the median)`
     : band.drop ? `; it cannot drop here, the median is below the floor of ${fmt(band.floor[f])}`
       : "; drop triggers are off (shell: <code>trigger drop on</code>)";
   const ends = Number.isFinite(c.dropOff) ? `between ${fmt(c.dropOff)} and ${fmt(c.off)}` : `below ${fmt(c.off)}`;
-  const sim = S.source?.kind === "sim" ? ` The simulator shortens a minute to ${SIM_MINUTE} s.` : "";
   return `${lead}An event starts when a 1 s window rises above the <b>trigger ${fmt(c.on)}</b> (median + ${k} σ, at least ${fmt(band.floor[f])})${drop}. `
     + `It ends when every channel is back inside its end lines, here ${ends}. `
-    + `The band is learned: median ${fmt(c.median)} and spread σ ${fmt(sigma)} come from the last ${band.minutes} minute values and move with slow changes such as warm-up or load.${sim}`;
+    + `The band is learned: median ${fmt(c.median)} and spread σ ${fmt(sigma)} come from the last ${band.size} minute values and move with slow changes such as warm-up or load.`;
 }
 
-let stageTextKey = "";
+let stageText = null;
 function updateStageText(channel) {
-  const band = S.dev.band;
-  const key = `${channel}:${band?.index}:${S.dev.windows >= 3}:${S.source?.kind}`;
-  if (key === stageTextKey) return;
-  stageTextKey = key;
+  const { band, stats, windows } = S.dev;
+  const hasGap = !!band?.v2 && band.index !== stats.at(-1)?.index;
+  const waitingForBand = windows >= 3;
+  if (stageText?.band === band && stageText.channel === channel
+      && stageText.waitingForBand === waitingForBand && stageText.hasGap === hasGap) return;
+  stageText = { band, channel, waitingForBand, hasGap };
   const feature = $("stageFeature"), rule = $("stageRule");
-  const text = FEATURE_TEXT[channel % 3], ruleHtml = stageRule(band, channel);
+  const text = FEATURE_TEXT[channel % 3];
+  const ruleHtml = hasGap ? "Waiting for this window's band." : stageRule(band, channel);
   if (feature.innerHTML !== text) feature.innerHTML = text;
   if (rule.innerHTML !== ruleHtml) rule.innerHTML = ruleHtml;
 }
@@ -2349,20 +2520,21 @@ function timeAxis(ctx, p, span, y0, y1, labels) {
   }
 }
 
-// A baseline frame sent after window i holds the thresholds that judge window i + 1, so its
-// step spans that next window. Values are drawn at the end of their window. Thresholds change
-// once a minute, so equal neighbouring steps merge into one run: an hour stays cheap to draw.
+// v1 reports thresholds for the next window. v2 reports those that judged this window.
+const bandWindowStart = (band, samples) => band.index + (band.v2 ? 0 : samples);
+
+// Equal neighbouring steps merge into one run to keep long plots cheap to draw.
 function bandSteps(ctx, bands, channel, key, armed, x, y, rate, windowSamples) {
   ctx.beginPath();
   let pen = false, prevEnd = -1, runV = 0;
   for (const band of bands) {
     const v = band.channels[channel][key];
-    if (band.minutes === 0 || bandArmed(band) !== armed || !Number.isFinite(v)) {
+    if (band.size === 0 || bandArmed(band) !== armed || !Number.isFinite(v)) {
       if (pen) ctx.lineTo(x(prevEnd / rate), Math.round(y(runV)) + 0.5);
       pen = false;
       continue;
     }
-    const from = band.index + windowSamples, to = from + windowSamples;
+    const from = bandWindowStart(band, windowSamples), to = from + windowSamples;
     if (pen && from === prevEnd && v === runV) { prevEnd = to; continue; }
     const yy = Math.round(y(v)) + 0.5;
     if (pen && from === prevEnd) {
@@ -2399,11 +2571,11 @@ function bandZones(ctx, bands, channel, x, y, rate, windowSamples, top, bottom, 
     run = null;
   };
   for (const band of bands) {
-    const from = band.index + windowSamples, to = from + windowSamples;
+    const from = bandWindowStart(band, windowSamples), to = from + windowSamples;
     let kind = null, on = 0, dropOn = 0;
     if (!bandArmed(band)) {
       if (learning && band.phase === PHASE_LEARNING) kind = "learning";
-    } else if (band.minutes) {
+    } else if (band.size && Number.isFinite(band.channels[channel].on)) {
       kind = "armed";
       ({ on, dropOn } = band.channels[channel]);
     }
@@ -2419,6 +2591,9 @@ function bandLines(ctx, bands, channel, x, y, rate, windowSamples) {
   for (const live of [false, true]) {
     ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = INK_3;
     bandSteps(ctx, bands, channel, "median", live, x, y, rate, windowSamples);
+    ctx.setLineDash([2, 3]);
+    bandSteps(ctx, bands, channel, "hi", live, x, y, rate, windowSamples);
+    bandSteps(ctx, bands, channel, "lo", live, x, y, rate, windowSamples);
     ctx.lineWidth = 1.25; ctx.setLineDash([5, 4]); ctx.strokeStyle = live ? WARN : INK_3;
     bandSteps(ctx, bands, channel, "off", live, x, y, rate, windowSamples);
     bandSteps(ctx, bands, channel, "dropOff", live, x, y, rate, windowSamples);
@@ -2485,11 +2660,13 @@ function drawStage() {
   const rate = S.eventRate || EVENT_HZ, ws = Math.round(d.windowS * rate) || rate;
   const span = trend.span, end = trendEnd(rate), start = end - span;
   const x = (t) => m.l + ((t - start) / span) * pw;
-  const bands = d.bands.filter((band) => (band.index + 2 * ws) / rate > start);
-  const byIndex = new Map(bands.map((band) => [band.index, band]));
+  const bands = d.bands.filter((band) => (bandWindowStart(band, ws) + ws) / rate > start);
+  const byIndex = new Map(bands.map((band) => [bandWindowStart(band, ws), band]));
   // Past bands stay visible after a reset; the labels show the current band only.
   const mode = bandMode(d.band, feature), showBand = mode !== null && mode !== "rhythm";
-  const a = trend.axis, cur = mode === "armed" || mode === "provisional" ? d.band.channels[channel] : null;
+  const a = trend.axis;
+  const current = !d.band?.v2 || d.band.index === stats.at(-1).index;
+  const cur = current && (mode === "armed" || mode === "provisional") ? d.band.channels[channel] : null;
 
   const points = [];
   let hi = 0;
@@ -2499,7 +2676,10 @@ function drawStage() {
     points.push({ t, v, s });
     hi = Math.max(hi, v);
   }
-  if (showBand) for (const band of bands) if (band.minutes) hi = Math.max(hi, band.channels[channel].on);
+  if (showBand) for (const band of bands) {
+    const { on } = band.channels[channel];
+    if (band.size && Number.isFinite(on)) hi = Math.max(hi, on);
+  }
   const top = nice(Math.max(hi * 1.08, feature === 2 ? 1 : 0.01));
   const y0 = m.t, y1 = m.t + ph;
   const y = (v) => y1 - (ph * Math.max(0, v)) / top;
@@ -2512,7 +2692,7 @@ function drawStage() {
   // Name the learning stretch where it starts or, when it started earlier, at the left edge.
   const learnRun = bands.find((band) => band.phase === PHASE_LEARNING);
   if (learnRun) {
-    const lx = Math.max(m.l, x((learnRun.index + ws) / rate)) + 6;
+    const lx = Math.max(m.l, x(bandWindowStart(learnRun, ws) / rate)) + 6;
     ctx.font = FONT; ctx.fillStyle = WARN; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
     if (lx < m.l + pw - 120) ctx.fillText("Learning the baseline", lx, y1 - 4);
   }
@@ -2530,10 +2710,10 @@ function drawStage() {
   ctx.fillStyle = AXIS_COLORS[a];
   for (const pt of points) {
     if (r) { ctx.beginPath(); ctx.arc(x(pt.t), y(pt.v), r, 0, 2 * Math.PI); ctx.fill(); }
-    const judge = byIndex.get(pt.s.index - ws);
-    if (judge && bandArmed(judge) && judge.minutes && !(judge.rhythm && feature !== 0)) {
+    const judge = byIndex.get(pt.s.index);
+    if (judge && bandArmed(judge) && judge.size && !(judge.rhythm && feature !== 0)) {
       const c = judge.channels[channel];
-      if (pt.v > c.on || pt.v < c.dropOn) {
+      if (judge.v2 ? c.verdict & (BAND_ABOVE | BAND_BELOW) : pt.v > c.on || pt.v < c.dropOn) {
         ctx.strokeStyle = BAD; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(x(pt.t), y(pt.v), Math.max(r, 2) + 2.5, 0, 2 * Math.PI); ctx.stroke();
       }
@@ -2568,6 +2748,10 @@ function drawStage() {
       { text: "Median", v: cur.median, color: INK_2 },
       { text: "Drop end", v: cur.dropOff, color: armed ? WARN : INK_3 },
       { text: "Drop trigger", v: cur.dropOn, color: armed ? BAD : INK_3 },
+    );
+    if (d.band.v2) labels.push(
+      { text: "Normal high", v: cur.hi, color: INK_3 },
+      { text: "Normal low", v: cur.lo, color: INK_3 },
     );
   }
   if (last) labels.push({ text: "Now", v: last.v, color: "#15191e", bold: true });
@@ -2633,7 +2817,7 @@ function drawMonitorTrend() {
   const rate = S.eventRate || EVENT_HZ, ws = Math.round(d.windowS * rate) || rate;
   const span = trend.span, end = trendEnd(rate), start = end - span;
   const x = (t) => m.l + ((t - start) / span) * pw;
-  const bands = d.bands.filter((band) => (band.index + 2 * ws) / rate > start);
+  const bands = d.bands.filter((band) => (bandWindowStart(band, ws) + ws) / rate > start);
   const mode = bandMode(d.band, feature), showBand = mode !== null && mode !== "rhythm";
   const laneH = ph / 3, pad = 18;
 
@@ -2644,7 +2828,10 @@ function drawMonitorTrend() {
       const v = s.axes[a][spec.stat];
       if (Number.isFinite(v) && (s.index + s.samples) / rate >= start - 1) hi = Math.max(hi, v);
     }
-    if (showBand) for (const band of bands) if (band.minutes) hi = Math.max(hi, band.channels[channel].on);
+    if (showBand) for (const band of bands) {
+      const { on } = band.channels[channel];
+      if (band.size && Number.isFinite(on)) hi = Math.max(hi, on);
+    }
     const top = nice(Math.max(hi * 1.1, feature === 2 ? 1 : 0.01));
     const y = (v) => y0 + pad + (laneH - pad) * (1 - Math.max(0, v) / top);
 
@@ -3590,8 +3777,8 @@ function updateEvents() {
     ui.events.textContent = S.session !== "streaming"
       ? "Start the simulation to try an impact."
       : S.dev.band?.phase === PHASE_LEARNING
-        ? "The demo learns its baseline for about 20 s. Simulate an impact to see a trigger."
-        : "Baseline ready in the demo. Simulate an impact to see a trigger.";
+        ? `The demo is learning its baseline. Simulate an impact or wait ${fmtDuration(S.source.learnS)} for the band to arm.`
+        : "Baseline ready. Use Phase shift or Impact to test detection.";
   } else {
     ui.events.textContent = S.session === "streaming" || S.W
       ? "No events received in this session."

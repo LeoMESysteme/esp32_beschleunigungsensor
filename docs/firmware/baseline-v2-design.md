@@ -1,6 +1,6 @@
 # Baseline v2: adjustable learning, adaptive band and health reference
 
-Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)). The note also covers the data the live view needs and the checks in `events.py` and `capture_xyz.py`. Nothing here is implemented yet.
+Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)). Firmware and offline v2 verification are planned. The live-view simulator sends the band groups in section 8 and also exercises the phase reference described below.
 
 Readers: whoever builds the firmware (Codex), the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
 
@@ -22,6 +22,10 @@ The stage 3 baseline works on the bench. The detection demo in the live view sho
 ### What "dynamic" means here
 
 The band is **not** a curve that follows the signal. It describes the level and spread of the normal values over a memory horizon and is re-estimated as new windows come in. A slow cyclic change, for example a load cycle, must lie **inside** the band, between its lower and upper edge. A band that traced the curve would also trace a fault and never trigger. Machines whose normal behaviour depends on the operating state (idle, running, different products) need one band per state. That is an open point (section 11), not part of v2.
+
+### Phase reference in the simulator
+
+The simulator can detect a change in timing even when the signal still has its usual amplitude. It estimates the load period from the 1 s RMS windows, searching for periods of at least 12 s with at least two observed cycles. It fits an offset and a sine to each channel with a clear cycle after trimming extreme learning samples and refitting without large residuals. The expected range at each time comes from the fitted sine and the 98th percentile of the absolute, median-centered residuals. The usual symmetric `k` margin applies outside that range. A channel with insufficient evidence of a cycle uses a fixed normal range. After arming, the reference and learned spread are frozen and the band moves with the predicted phase, including during an event. **Phase shift** advances the simulated load by one quarter of a cycle to test this detector.
 
 ## 2. Concept: two baselines with different jobs
 
@@ -73,7 +77,7 @@ drop end   = lo − k/2 × spread                       else −infinity for bot
 
 The band is symmetric: the lower half follows the learned data exactly like the upper half (P7). The fixed ½ and ¾ caps of v1 go away. They were a guard against triggering on small dips of a too-narrow band, and the window spread now provides that.
 
-**Band width (P8).** With `hi` and `lo` the band starts at the edges of the normal swing, not at its middle. `k` only adds a margin outside them. With the default `k = 3` and a curve that swings ±8 %, the trigger sits about 3 spreads above the highest normal windows, close to the curve but above its crests. In v1 the trigger was `k = 6` spreads above the middle. The [live view simulator](../live-view.md#try-a-trigger-without-hardware) has a **Margin k** control (3, 4.5, 6) that shows both effects with v1: k = 6 is loose, and k = 3 triggers on every crest.
+**Band width (P8).** With `hi` and `lo` the band starts at the edges of the normal swing, not at its middle. `k` only adds a margin outside them. With the default `k = 3` and a curve that swings ±8 %, the trigger sits about 3 spreads above the highest normal windows, close to the curve but above its crests. In v1 the trigger was `k = 6` spreads above the middle. The [live view simulator](../live-view.md#try-a-trigger-without-hardware) shows the learned normal range and offers **Margin k** presets of 0.5, 1, 3 and 6.
 
 `k` is now a margin beyond the normal range, not a distance from the median. The default becomes **3**. The quantiles already contain recurring patterns that occur in at least `1 − q` of the windows. A knock every 3 s sits in about a third of the windows and therefore inside `hi`. This fixes P2 for frequent patterns. A pattern rarer than 1 % of the windows still triggers. For precise checks of regular impacts, the impact rhythm mode stays.
 
