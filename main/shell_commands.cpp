@@ -202,7 +202,8 @@ std::string_view Session::execute(std::string_view line)
                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
                  "\r\n"
                  "  color on|off     ANSI colours for this connection " DIM "(default off)" RESET
-                 "\r\n");
+                 "\r\n"
+                 "  download         Restart into ROM download mode for flashing\r\n");
     }
     if (input == "color on" || input == "color off") {
         colour_ = input == "color on";
