@@ -10,12 +10,14 @@
 
 #include "driver/gpio.h"
 #include "esp_attr.h"
+#include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "iis3dwb.hpp"
+#include "nvs.h"
 #include "processing.hpp"
 #include "sensor_diag.hpp"
 
@@ -64,6 +66,14 @@ iis3dwb::Burst last_good;
 bool last_good_valid;
 BurstMode session_mode = BurstMode::dma;
 int64_t session_start_us;
+int64_t session_limit_us;  // self-test session length, 0 = until stopped or an error
+
+// Self-test state, see arm_selftest(). The user LED blinks from an esp_timer callback.
+constexpr char SELFTEST_NAMESPACE[] = "selftest";
+constexpr char SELFTEST_KEY[] = "result";
+constexpr gpio_num_t PIN_USER_LED = GPIO_NUM_21;
+constexpr uint64_t LED_HALF_PERIOD_US = 250'000;
+bool led_level;
 bool interrupt_attached;
 std::atomic<DiagRequest> diag_request{DiagRequest::none};
 esp_err_t diag_result;
@@ -191,8 +201,6 @@ void note_error(ErrorClass kind, esp_err_t error)
     }
 }
 
-// Copies the bad burst, the previous good burst and where they came from. Runs once per
-// session at most, after the tag check failed.
 void arm_scope_trigger()
 {
     scope_trigger_armed = iis3dwb::cs_gpio() != PIN_SCOPE_TRIGGER &&
@@ -202,6 +210,8 @@ void arm_scope_trigger()
     ESP_LOGI("capture", "scope trigger on D3 %s", scope_trigger_armed ? "armed" : "off, CS on D3");
 }
 
+// Copies the bad burst, the previous good burst and where they came from. Runs once per
+// session at most, after the tag check failed.
 void record_tag_fault(const iis3dwb::Burst &burst, const BurstInfo &info)
 {
     std::lock_guard lock(diag_mutex);
@@ -312,6 +322,9 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
         }
         if (stop_requested.load(std::memory_order_relaxed)) {
             break;
+        }
+        if (session_limit_us > 0 && esp_timer_get_time() - session_start_us >= session_limit_us) {
+            break;  // self-test session ran its full length
         }
         if (status.entries < samples_per_block) {
             if (!store_pending()) {
@@ -655,7 +668,128 @@ void run_session()
     capture_state.store(State::finished, std::memory_order_release);
 }
 
+esp_err_t store_selftest(const SelfTestResult &result)
+{
+    nvs_handle_t handle;
+    ESP_RETURN_ON_ERROR(nvs_open(SELFTEST_NAMESPACE, NVS_READWRITE, &handle), "capture",
+                        "open self-test storage");
+    esp_err_t error = nvs_set_blob(handle, SELFTEST_KEY, &result, sizeof(result));
+    if (error == ESP_OK) {
+        error = nvs_commit(handle);
+    }
+    nvs_close(handle);
+    return error;
+}
+
+void toggle_led(void *)
+{
+    led_level = !led_level;
+    gpio_set_level(PIN_USER_LED, led_level);
+}
+
+// Runs an armed self-test once, before the task serves the shell or the data port. The state
+// stays `starting` between sessions, so neither can start a capture or a diagnostic request.
+void run_armed_selftest()
+{
+    SelfTestResult result{};
+    if (read_selftest(result) != ESP_OK || !result.armed) {
+        return;
+    }
+    const int runs = std::min<int>(result.runs_planned, selftest_max_runs);
+    const int64_t limit_us = int64_t{result.seconds} * 1'000'000;
+    result.armed = 0;
+    result.runs_done = 0;
+    result.runs = {};
+    // Disarm before the first session, so a power cut cannot repeat the test on the PC later.
+    if (const esp_err_t error = store_selftest(result); error != ESP_OK) {
+        ESP_LOGE("capture", "self-test not started: %s", esp_err_to_name(error));
+        return;
+    }
+    ESP_LOGI("capture", "self-test: %d sessions of %u s, CS GPIO%u", runs, result.seconds,
+             result.cs_gpio);
+    capture_state.store(State::starting, std::memory_order_release);
+    requested_cs.store(result.cs_gpio == 5 ? 5 : 4, std::memory_order_relaxed);
+    esp_timer_handle_t led_timer = nullptr;
+    const esp_timer_create_args_t led_args = {.callback = toggle_led,
+                                              .arg = nullptr,
+                                              .dispatch_method = ESP_TIMER_TASK,
+                                              .name = "selftest_led",
+                                              .skip_unhandled_events = true};
+    if (gpio_reset_pin(PIN_USER_LED) == ESP_OK &&
+        gpio_set_direction(PIN_USER_LED, GPIO_MODE_OUTPUT) == ESP_OK &&
+        esp_timer_create(&led_args, &led_timer) == ESP_OK) {
+        esp_timer_start_periodic(led_timer, LED_HALF_PERIOD_US);
+    }
+    for (int run = 0; run < runs; ++run) {
+        SelfTestRun &entry = result.runs[run];
+        entry.reset_ok = reset_sensor() == ESP_OK;
+        if (entry.reset_ok) {
+            session_profile = Profile::monitoring;
+            stop_requested.store(false, std::memory_order_relaxed);
+            session_limit_us = limit_us;
+            run_session();
+            session_limit_us = 0;
+            capture_state.store(State::starting, std::memory_order_release);
+            entry.samples = static_cast<uint32_t>(run_result.samples);
+            entry.tag_errors = run_result.tag_errors;
+            entry.error = static_cast<uint8_t>(session_error.kind);
+            std::lock_guard lock(diag_mutex);
+            if (session_error.kind != ErrorClass::none && diag.last_error.valid) {
+                entry.verdict = static_cast<uint8_t>(diag.last_error.dump_verdict);
+            }
+        }
+        result.runs_done = static_cast<uint8_t>(run + 1);
+        // Keep the finished sessions in case the power goes before the end.
+        if (const esp_err_t error = store_selftest(result); error != ESP_OK) {
+            ESP_LOGE("capture", "self-test result not stored: %s", esp_err_to_name(error));
+        }
+    }
+    if (led_timer) {
+        esp_timer_stop(led_timer);
+        esp_timer_delete(led_timer);
+    }
+    gpio_set_level(PIN_USER_LED, 1);  // off, the user LED is active low
+    capture_state.store(fifo_usable ? State::idle : State::unavailable, std::memory_order_release);
+    ESP_LOGI("capture", "self-test done");
+}
+
 }  // namespace
+
+esp_err_t arm_selftest(int runs, int seconds)
+{
+    if (runs < 1 || runs > static_cast<int>(selftest_max_runs) || seconds < 1 || seconds > 600) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    SelfTestResult result{};
+    result.armed = 1;
+    result.runs_planned = static_cast<uint8_t>(runs);
+    result.seconds = static_cast<uint16_t>(seconds);
+    result.cs_gpio = static_cast<uint8_t>(requested_cs.load(std::memory_order_relaxed));
+    return store_selftest(result);
+}
+
+esp_err_t read_selftest(SelfTestResult &result)
+{
+    result = {};
+    nvs_handle_t handle;
+    esp_err_t error = nvs_open(SELFTEST_NAMESPACE, NVS_READONLY, &handle);
+    if (error == ESP_ERR_NVS_NOT_FOUND) {
+        return ESP_OK;  // never armed
+    }
+    ESP_RETURN_ON_ERROR(error, "capture", "open self-test storage");
+    size_t size = sizeof(result);
+    error = nvs_get_blob(handle, SELFTEST_KEY, &result, &size);
+    nvs_close(handle);
+    if (error == ESP_ERR_NVS_NOT_FOUND) {
+        result = {};
+        return ESP_OK;
+    }
+    if (error == ESP_OK && size != sizeof(result)) {
+        result = {};
+        return ESP_ERR_INVALID_SIZE;
+    }
+    return error;
+}
 
 void run(void *)
 {
@@ -682,6 +816,7 @@ void run(void *)
         capture_state.store(State::unavailable, std::memory_order_release);
     } else {
         capture_state.store(State::idle, std::memory_order_release);
+        run_armed_selftest();
     }
 
     while (true) {

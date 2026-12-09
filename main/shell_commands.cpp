@@ -169,6 +169,9 @@ std::string_view Session::execute(std::string_view line)
                  "  sensor reset     SW_RESET, configure at 1 MHz, read back and check\r\n"
                  "  sensor sentinel on|off  CTRL10_C marker that tells a reset from zero\r\n"
                  "                   writes, applied with a sensor reset\r\n"
+                 "  sensor selftest  Stored result of the self-test without a host\r\n"
+                 "  sensor selftest <runs> <s>  Arm it for the next boot, LED blinks while\r\n"
+                 "                   it runs\r\n"
                  "  mode             Show the data port protocol\r\n"  //
                  "  mode raw         Full-rate binary capture " DIM "(data port closed)" RESET
                  "\r\n"  //
@@ -863,6 +866,61 @@ std::string_view Session::sensor_burst(bool bad)
     return reply("%s", text_.data());
 }
 
+// Shows the stored self-test result, or arms a new self-test for the next boot.
+std::string_view Session::sensor_selftest(std::string_view arguments)
+{
+    if (!arguments.empty()) {
+        const size_t space = arguments.find(' ');
+        float runs = 0;
+        float seconds_per_run = 0;
+        if (space == std::string_view::npos || !number(arguments.substr(0, space), runs) ||
+            !number(trim(arguments.substr(space + 1)), seconds_per_run)) {
+            return result("error use sensor selftest <runs 1-20> <seconds 1-600>");
+        }
+        const esp_err_t error =
+            capture::arm_selftest(static_cast<int>(runs), static_cast<int>(seconds_per_run));
+        if (error == ESP_ERR_INVALID_ARG) {
+            return result("error use sensor selftest <runs 1-20> <seconds 1-600>");
+        }
+        if (error != ESP_OK) {
+            return reply("error self-test not armed: %s\r\n", esp_err_to_name(error));
+        }
+        return result("ok self-test armed, runs after the next power-up or reset");
+    }
+    capture::SelfTestResult stored{};
+    const esp_err_t error = capture::read_selftest(stored);
+    if (error != ESP_OK) {
+        return reply("error self-test result not readable: %s\r\n", esp_err_to_name(error));
+    }
+    if (stored.runs_planned == 0) {
+        return result("ok no self-test stored, arm one with sensor selftest <runs> <seconds>");
+    }
+    int length = 0;
+    append(text_, length, BOLD "Self-test" RESET " %s, %u of %u sessions of %u s, CS GPIO%u\r\n",
+           stored.armed ? "armed for the next boot" : "stored", stored.runs_done,
+           stored.runs_planned, stored.seconds, stored.cs_gpio);
+    const size_t done = std::min<size_t>(stored.runs_done, capture::selftest_max_runs);
+    for (size_t run = 0; run < done; ++run) {
+        const capture::SelfTestRun &entry = stored.runs[run];
+        if (!entry.reset_ok) {
+            append(text_, length, "  run %2u  sensor reset failed, no session\r\n",
+                   static_cast<unsigned>(run + 1));
+            continue;
+        }
+        const auto kind = static_cast<capture::ErrorClass>(entry.error);
+        append(text_, length, "  run %2u  %9.3f s  %8" PRIu32 " samples  ",
+               static_cast<unsigned>(run + 1),
+               static_cast<double>(entry.samples) / capture::nominal_rate_hz, entry.samples);
+        if (kind == capture::ErrorClass::none) {
+            append(text_, length, "ran to the end\r\n");
+        } else {
+            append(text_, length, "%s, dump %s\r\n", capture::error_class_name(kind),
+                   capture::error_class_name(static_cast<capture::ErrorClass>(entry.verdict)));
+        }
+    }
+    return reply("%.*s", length, text_.data());
+}
+
 std::string_view Session::sensor(std::string_view arguments)
 {
     if (arguments == "diag") {
@@ -891,6 +949,9 @@ std::string_view Session::sensor(std::string_view arguments)
     if (arguments == "burst bad" || arguments == "burst good") {
         return sensor_burst(arguments == "burst bad");
     }
+    if (arguments == "selftest" || arguments.starts_with("selftest ")) {
+        return sensor_selftest(trim(arguments.substr(8)));
+    }
     if (arguments.starts_with("dump ")) {
         const std::string_view name = trim(arguments.substr(5));
         for (size_t point = 0; point < static_cast<size_t>(capture::DumpPoint::count); ++point) {
@@ -901,7 +962,8 @@ std::string_view Session::sensor(std::string_view arguments)
         }
     }
     return result(
-        "error use sensor diag|reset|sentinel on|off|burst bad|good|dump <point>. Points: "
+        "error use sensor diag|reset|sentinel on|off|burst bad|good|selftest [<runs> "
+        "<s>]|dump <point>. Points: "
         "before_init, "
         "after_init, before_fifo_enable, after_fifo_enable, after_error, after_fifo_disable, "
         "manual, after_reset");

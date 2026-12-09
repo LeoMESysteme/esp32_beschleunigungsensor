@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "esp_err.h"
+
 namespace capture {
 
 inline constexpr size_t samples_per_block = 64;
@@ -64,6 +66,33 @@ struct SpiSettings {
     int cs_gpio;   // 4 (pad D3) or 5 (pad D4)
     int spi_mode;  // 0 or 3
 };
+
+// Diagnostic self-test without a host. Armed from the shell, it runs once after the next boot:
+// a number of sessions of fixed length, each after a sensor reset, with the monitoring profile
+// so that no host has to read the data. The user LED blinks while it runs. The result is kept
+// in NVS, so it survives the power cut between a power bank and the PC.
+inline constexpr size_t selftest_max_runs = 20;
+
+struct SelfTestRun {
+    uint32_t samples;     // samples stored before the session ended
+    uint32_t tag_errors;  // 0 or 1, every session stops at its first tag error
+    uint8_t error;        // ErrorClass that ended the session, none if it ran to the end
+    uint8_t verdict;      // ErrorClass of the register dump after that error
+    uint8_t reset_ok;     // 1 if the sensor reset before the session passed
+};
+
+struct SelfTestResult {
+    uint8_t armed;  // 1 until the test starts after the next boot
+    uint8_t runs_planned;
+    uint8_t runs_done;
+    uint8_t cs_gpio;
+    uint16_t seconds;
+    std::array<SelfTestRun, selftest_max_runs> runs;
+};
+
+// Stores an armed self-test with the CS pin set now. Touches NVS only, never the SPI bus.
+esp_err_t arm_selftest(int runs, int seconds);
+esp_err_t read_selftest(SelfTestResult &result);
 
 void run(void *);
 Snapshot snapshot();

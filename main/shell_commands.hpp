@@ -40,6 +40,7 @@ private:
     std::string_view sensor_diag();
     std::string_view sensor_reset();
     std::string_view sensor_burst(bool bad);
+    std::string_view sensor_selftest(std::string_view arguments);
     std::string_view print_dump(capture::DumpPoint point);
 
     std::array<char, 4096> reply_{};

@@ -2,6 +2,10 @@
 
 This page covers the IIS3DWB fault reported on 2026-12-04. The page has five parts: the analysis, the diagnostic commands in the firmware, a step-by-step procedure, how to read the results, and a hardware test plan.
 
+**Status (2026-12-09, afternoon):** Runs 96-120 in [section 14](#14-board-results-2026-12-09-afternoon-runs-96-120) narrow the trigger down to **USB traffic during the SPI bursts**. An autonomous self-test with no host traffic ran 5 × 30 s clean on the same PC and bench. Monitoring captures run clean, full raw captures fail within about 1 s. Monitoring captures fail too as soon as the shell port carries about 150 kB/s of `help` replies. The older build `ea77a45` fails in full captures as well, so a firmware regression after `ea77a45` is unlikely, and the raw data path is not the cause. A 100 nF film capacitor across VDD and GND at the adapter does not help. The mechanism (electrical coupling or an interaction inside the ESP32-S3) and the reason why the bench ran clean until the afternoon of 2026-12-04 are still open. The remaining options are in [section 14.8](#148-remaining-options).
+
+**Status (2026-12-09, morning):** 65 more board runs (31-95) are recorded in [section 12](#12-board-results-2026-12-09-runs-31-95). Every run failed. Together with the swaps of 2026-12-04 (sensor board, ribbon cable), the fault has now survived a change of every part on the bench except the PC and the mains outlet: a new adapter, a new XIAO, a rebuilt breadboard with new jumpers, series resistors, an extra ground wire, another USB cable and PC port, nearby devices switched off, and the old `568cb3b` build. The median time to the fault per series is 123-228 ms, against 117 ms on 2026-12-04. Some faults are not a frame restart at 00h but a clean 1-bit shift of the byte stream. By elimination, the PC and its USB supply and ground path are the main remaining suspect. This is not proven. Firmware older than `568cb3b` has not been tested on today's hardware. Section 2.1 is corrected: the clean captures of 2026-12-04 came from builds older than `568cb3b`. The remaining options are in [section 13](#13-remaining-options).
+
 **Status (2026-12-04, end of day):** 30 board runs and one oscilloscope session are recorded in [section 9](#9-board-results-2026-12-04) and [section 10](#10-board-results-runs-6-30-and-oscilloscope-2026-12-04). INT1 was disconnected in all of them. They prove that the sensor starts a new SPI frame at register 00h in the middle of a burst, while CS stays low at the adapter. DMA, pad D3, the sensor's I2C interface, the ribbon cable, the sensor chip and the pad drive strength are ruled out. SPI mode 3 does not fix the fault, but it roughly triples the time to the fault. The cause is not found yet. Work resumes on 2026-12-09 with the list in [section 11](#11-next-steps-from-2026-12-09).
 
 ## 1. Symptom
@@ -30,7 +34,7 @@ The fault occurs at 5, 3 and 1 MHz, in both `poll` and `dma` mode. With INT1 dis
 - **The burst read is correct for the datasheet.** The burst starts at `FIFO_DATA_OUT_TAG` (78h). The address wraps from `FIFO_DATA_OUT_Z_H` back to the tag automatically ([AN5444, page 35](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)). The tag check requires `TAG_SENSOR = 0x02`, odd parity and a continuous slot sequence (`validate_and_unpack_fifo_block`).
 - **The `poll` mode never excluded DMA.** `poll` uses `spi_device_polling_transmit` on a bus initialised with `SPI_DMA_CH_AUTO`. ESP-IDF moves the payload of such a polling transaction by DMA as well. Its documentation lists "Polling Transaction via DMA" separately from "via CPU" (ESP-IDF v6.0 SPI master, transfer speed). So "fails in poll and DMA mode" does not rule DMA out. The new `nodma` mode does (section 3.4).
 - **The driver code did not change since the stable test.** `main/iis3dwb.cpp` and `main/iis3dwb.hpp` are byte-identical between `72c7738` (stable 1 h DMA test) and `568cb3b`. See section 2.3.
-- **The same binary passed on this board earlier the same day.** On 2026-12-04, `568cb3b` recorded 30 s at full rate (803,200 samples, 0 errors) and 240 s in the monitoring profile (0 errors). The fault appeared later, after the power had been unplugged and the ribbon cable had been disconnected from the sensor board. The setup sits on a breadboard; there is no mount. Before this, it ran stable. Since then, every capture fails.
+- **The board passed earlier the same day, but not with `568cb3b`.** *Corrected on 2026-12-09.* This bullet used to say that the same binary, `568cb3b`, passed on this board earlier on 2026-12-04. That is not verified. `568cb3b` was committed on 2026-12-04 at 16:20:47 +01:00 (`git log -1 --format=%ci 568cb3b`). The verified clean captures are older: four 30 s captures at 10:38-10:40 local time at 5 and 10 MHz, in `poll` and `dma` mode, with INT1 working and 0 errors (one of them is the 803,200-sample capture cited here before), and clean runs of about 60 s until about 14:35 local time. They came from earlier builds of the stage3 line. Which commit or working tree each build contained is not recorded. The 240 s run in the monitoring profile cited here before is not in the verified record, so its build is not known either. Section 12.8 lists the verified captures. The 16:24 build of `568cb3b` failed on the current setup on 2026-12-09 (runs 93-95, section 12.7). The fault appeared later, after the power had been unplugged and the ribbon cable had been disconnected from the sensor board. The setup sits on a breadboard; there is no mount. Before this, it ran stable. Since then, every capture fails.
 
 ### 2.2 Hypotheses, not proven
 
@@ -43,6 +47,8 @@ The fault occurs at 5, 3 and 1 MHz, in both `poll` and `dma` mode. With INT1 dis
 | H5 | **DMA corrupts the burst.** | None. | Polling mode fails too, but it also uses DMA (section 2.1). DMA does not explain the lost configuration. A `nodma` run settles it. |
 | H6 | **A firmware regression since the 1 h test.** | Not none: `-O2` and ESP-DSP came in `e2caf2e`. | The driver is unchanged. The same binary passed earlier today. A/B tests settle it (section 2.3). |
 
+**Correction (2026-12-09):** H1, H2 and H6 above cite clean runs of the same firmware earlier on 2026-12-04. Those runs came from builds older than `568cb3b` (section 2.1). The "4.5 min" in H2 is not in the verified record.
+
 H1 explained the most observations before the board tests. The board results in section 9 contradict it: after the fault, the register picture is not a reset. A seventh hypothesis replaces it:
 
 | # | Hypothesis | Supports it | Open |
@@ -50,6 +56,8 @@ H1 explained the most observations before the board tests. The board results in 
 | H7 | **Chip select is briefly inactive at the sensor during a burst.** Possible causes are a loose contact on the CS wire or the adapter, or coupling onto CS. While CS is high, the sensor does not drive MISO (`0xFF`) and its FIFO does not advance. When CS goes low again inside the same transfer, the sensor takes the next byte as a new command. MOSI is low during a read, so that byte is a write to 00h, and the following zero bytes go to 00h-12h with auto-increment. The write of `0x00` to `CTRL3_C` (12h) clears `IF_INC`, so the run ends there. | All board results in section 9: registers 00h-12h are zero and `CTRL10_C` (19h) is untouched; `0xFF` gaps with the FIFO entry delivered again; DMA and clock make no difference; the fault began after the power and the ribbon cable were unplugged and reconnected. | At the adapter, CS does **not** go high during the fault (section 10.5). The sensor side of R3 is not measured. |
 
 **Status after runs 6-30 (section 10):** the frame restart at 00h is proven. A CS high pulse at the adapter is not: a scope at `JP2/19` saw none during a fault. H7 in its original form, CS high at the adapter, is therefore unlikely. CS may still be disturbed between the adapter and the sensor pin. The sensor may also be reacting to a ground or input disturbance instead of CS. H6, a firmware change, is still open. Section 10.7 lists what is ruled out and what remains.
+
+**Status after runs 31-95 (section 12):** the fault stayed through a new adapter, a new XIAO, a rebuilt breadboard, series resistors, an extra ground wire, another USB cable and port, and the old `568cb3b` build. A contact problem in the wiring (H7 via a loose contact) is therefore unlikely. Some faults now show a 1-bit shift of the byte stream while the FIFO keeps advancing. The cause of both pictures is still open. The current list is in [section 12.9](#129-what-is-proven-ruled-out-and-still-open).
 
 ### 2.3 History since the stable 1 h test
 
@@ -153,10 +161,12 @@ The record stays readable after the session ends, until the next tag error.
 | `spi cs d3\|d4` | CS on pad D3 (GPIO4, default) or pad D4 (GPIO5) for the next capture. With CS on D4, pad D3 becomes the scope trigger output (section 4.2) |
 | `spi mode 0\|3` | SPI mode for the next capture. Default 0. In mode 3, SCK idles high. Result in section 10.4 |
 | `sensor i2c on\|off` | `off` sets `I2C_disable` (`CTRL4_C` = `0x04`) and resets the sensor. `configure()` and the expected-register table follow the setting. `on` clears it again, also with a reset |
+| `sensor selftest <runs> <s>` | Arms an autonomous self-test for the next boot: 1-20 sessions of 1-600 s each, with the current CS pin. The result is kept in NVS. See section 4.3 |
+| `sensor selftest` | Shows the stored self-test result, one line per session: samples, tag errors, error kind, verdict and whether the sensor reset before the session succeeded |
 
 If the sensor setup fails at boot, the capture task now stays alive in the `unavailable` state. You can still run `spi regs`, `spi check`, `sensor diag` and `sensor reset`.
 
-`spi drive`, `spi cs`, `spi mode` and `sensor i2c` were added in the evening of 2026-12-04. They are built and flashed, but not committed yet.
+`spi drive`, `spi cs`, `spi mode` and `sensor i2c` were added in the evening of 2026-12-04 and committed on 2026-12-09 in `b1485eb`.
 
 ### 4.1 After a reboot with CS on D4
 
@@ -172,6 +182,18 @@ sensor reset
 When CS is on D4, the firmware configures pad D3 (GPIO4) as an output and sets it low at the start of each capture. It drives D3 high as soon as a burst fails the tag check. Connect D3 to a scope channel (CH4) or to EXT TRIG.
 
 D3 goes high only after the DMA of the faulty burst has finished. By then the firmware has already started the next burst. On the scope, the faulty burst is therefore the one **before** the burst that is running at the trigger point.
+
+### 4.3 Autonomous self-test
+
+The self-test runs captures without a host, so the board can run from a power bank or with the USB ports closed. It was added on 2026-12-09 to separate the PC from the bench (section 14.2).
+
+1. Type `sensor selftest 5 30` on the shell. The firmware stores the plan and the current CS pin in NVS.
+2. Reboot the board, or power it from another supply. At boot, the capture task clears the plan first, so a crash cannot repeat it, and then runs the sessions.
+3. Each session starts with `sensor reset` and runs the monitoring profile for the set time. Tag, parity and sequence checks stay on. A fault ends the session as in a normal capture, and the next session starts with a new reset.
+4. The user LED (GPIO21) blinks at 2 Hz while the test runs and goes off at the end.
+5. Reconnect and type `sensor selftest` to read the result. The result is written after every session, so a power loss keeps the sessions already done.
+
+The self-test does not need the USB ports. The data port sends nothing while no host has it open.
 
 ## 5. Procedure
 
@@ -228,6 +250,8 @@ Do not treat `sensor_reset_suspected` as proof of a power-on reset. The register
 
 **Status (2026-12-04):** test 2 was run with an oscilloscope instead of a logic analyser, probed at the adapter instead of at the sensor pins (section 10.5). Part of test 4 was run: doubled wires and a new ribbon cable (section 10.2). The other tests are open. [Section 11](#11-next-steps-from-2026-12-09) sets the order for the next session and replaces the order below.
 
+**Update (2026-12-09):** test 1 was run in part: VDD on the scope at `JP1/1`, with 15 cm ground leads, not at the sensor pins (section 12.5). Test 4 was extended: a new adapter, a second ground wire and a rebuilt breadboard (section 12). Test 5 was run with `568cb3b` only, not with `72c7738` (section 12.7).
+
 1. **Supply on a scope.** Probe VDD and VDDIO at the sensor board pins, ground at the sensor board GND, not at the XIAO. Trigger on a dip below 3.0 V, or on the CS falling edge of the first burst. Look for dips or dropouts at the moment of the tag fault. Move the ribbon cable and the breadboard wires while you measure.
 2. **Logic analyser on CS, SCK, MOSI, MISO, plus INT1.** Capture at least 50 MS/s at 5 MHz. Record one good burst and the bad burst: trigger on the session start and stop when the capture ends.
    - Check that CS stays low for the whole burst.
@@ -254,7 +278,7 @@ Changes:
 | `main/sensor_diag.hpp` | Diagnostics types, error classes, request and lock API |
 | `main/xyz_capture.cpp` / `.hpp` | Dumps at six points, error classes, tag fault record with both bursts, requests served in the capture task, capture task stays alive after a failed setup, `BurstMode` |
 | `main/shell_commands.cpp` / `.hpp` | `spi regs`, `spi check`, `spi nodma`, `sensor diag\|dump\|burst\|reset\|sentinel`. Reply buffer 4 KB, text buffer 3.5 KB |
-| `main/iis3dwb.cpp` / `.hpp`, `main/xyz_capture.cpp` / `.hpp`, `main/shell_commands.cpp` (2026-12-04 evening, **not committed**, built and flashed) | `spi drive 0..3`, `spi cs d3\|d4`, `spi mode 0\|3`, `sensor i2c on\|off`, scope trigger output on pad D3 (section 4) |
+| `main/iis3dwb.cpp` / `.hpp`, `main/xyz_capture.cpp` / `.hpp`, `main/shell_commands.cpp` (2026-12-04 evening, committed on 2026-12-09 in `b1485eb`) | `spi drive 0..3`, `spi cs d3\|d4`, `spi mode 0\|3`, `sensor i2c on\|off`, scope trigger output on pad D3 (section 4) |
 
 Test results (2026-12-04, host only):
 
@@ -441,6 +465,8 @@ So in run 20 the sensor started a new **read** frame at 00h in the middle of the
 
 ### 10.7 What is proven, ruled out and still open
 
+**Update (2026-12-09):** this list is the state after run 30. Several remaining suspects below were swapped on 2026-12-09. The current list is in [section 12.9](#129-what-is-proven-ruled-out-and-still-open).
+
 **Proven:**
 
 - The sensor internally starts a new SPI frame at register address 00h in the middle of a burst, while CS stays low at the adapter (runs 19 and 20, section 10.5).
@@ -479,6 +505,8 @@ So in run 20 the sensor started a new **read** frame at 00h in the middle of the
 
 Work through these steps in order. Record each run as a new row in section 10, numbered from run 31.
 
+**Status (2026-12-09):** runs 31-95 are recorded in [section 12](#12-board-results-2026-12-09-runs-31-95), not in section 10. Steps 2, 3, 6 and 7 were done in part or in a changed form, as marked below. Steps 4, 5 and 8 are open. The remaining options are in [section 13](#13-remaining-options). The steps below are kept as they were planned.
+
 **Standard run.** On the shell port (MI_02), after every reboot:
 
 ```text
@@ -496,7 +524,8 @@ After the fault, run `sensor diag`, `sensor burst bad` and `sensor dump after_er
 
 1. **SPI mode 3. Done:** runs 21-30, section 10.4. Mode 3 does not fix the fault, but it roughly triples the time to the fault. Keep mode 0 as the default.
 2. **A/B: last known-stable firmware on today's hardware.** This separates hardware from firmware.
-   - `568cb3b` passed on this board earlier on 2026-12-04: 30 s at full rate and 240 s in the monitoring profile, 0 errors. `72c7738` passed the 1 h DMA test.
+   - **Done in part on 2026-12-09:** the 16:24 build of `568cb3b` from the stage3 worktree, flashed unchanged with esptool, failed in all three runs (runs 93-95, section 12.7). `72c7738` was not tested.
+   - *Corrected on 2026-12-09:* the clean captures of 2026-12-04 came from builds older than `568cb3b` (section 2.1). The planned text read: `568cb3b` passed on this board earlier on 2026-12-04: 30 s at full rate and 240 s in the monitoring profile, 0 errors. `72c7738` passed the 1 h DMA test.
    - Build an old commit in its own worktree. This leaves the diagnostic worktree and its uncommitted changes alone:
 
      ```powershell
@@ -510,6 +539,7 @@ After the fault, run `sensor diag`, `sensor burst bad` and `sensor dump after_er
    - If `568cb3b` fails, repeat with `72c7738`. If both fail, the cause is in the hardware.
    - Afterwards, move CS back to D4 and flash the diagnostic firmware again from its own worktree.
 3. **150 Ω series resistors at the XIAO** in SCK (D8), MOSI (D10) and CS (D4). Do not put one in MISO. Then do 10 standard runs and compare the times to the fault with section 10.4. Look at SCK on the scope again (section 10.5).
+   - **Done with 100 Ω on 2026-12-09:** series A, runs 31-40, CS on D4 (section 12.3). The fault stayed. The resistors stayed in for series B-D. SCK was not looked at on the scope again, so the edge rate is not measured.
 4. **Bypass the green adapter.** Wire the XIAO directly to J1 of the blue STEVAL-MKI208V1 with short wires. The J1 contacts come from the [wiring table](../hardware/verdrahtung.md):
 
    | Signal | XIAO | J1 |
@@ -523,18 +553,22 @@ After the fault, run `sensor diag`, `sensor burst bad` and `sensor dump after_er
    | CS | D4 | 10 |
 
    Then do 10 standard runs.
-5. **Probe CS at the sensor side of R3, using the D3 trigger.** To find that side, power off and use a continuity meter. The pad with 0 Ω to `JP2/19` is the connector side. The pad with 33 Ω is the sensor side. Probe the sensor side with the recipe in section 11.1.
+
+   **Not done.** The adapter was replaced with a new STEVAL-MKIGIBV2 instead (series B, runs 41-50, section 12.4). The fault stayed.
+5. **Probe CS at the sensor side of R3, using the D3 trigger.** **Not done.** To find that side, power off and use a continuity meter. The pad with 0 Ω to `JP2/19` is the connector side. The pad with 33 Ω is the sensor side. Probe the sensor side with the recipe in section 11.1.
 6. **Improve the ground.**
    - Add several extra GND wires.
    - Run each signal next to a GND wire.
    - Use short jumpers.
 
    Then do 10 standard runs.
+
+   **Done in part on 2026-12-09:** a second GND wire from the XIAO to the adapter (series C, runs 53-62), then a complete rebuild on a new breadboard with new short jumpers (series E, runs 73-82). Signals were not run next to GND wires. The fault stayed.
 7. **Swap the XIAO and check the supply.**
-   - Fit another XIAO.
-   - Put VDD at the blue board on CH4 (AC, 50 mV/div). Move the D3 trigger to EXT TRIG.
-   - Try another USB port or a powered hub.
-8. **Lower the SPI clock as a rate test:** `spi clock 2.5`, then standard runs.
+   - Fit another XIAO. **Done on 2026-12-09:** series D, runs 63-72. The fault stayed.
+   - Put VDD at the blue board on CH4 (AC, 50 mV/div). Move the D3 trigger to EXT TRIG. **Done in a changed form:** VDD at `JP1/1` on CH3 (AC, 100 mV/div), D3 trigger on CH4 (run 51, section 12.5). Probe ground pickup dominated the result.
+   - Try another USB port or a powered hub. **Done in part:** another USB cable on another PC port (series F, runs 83-92). The fault stayed. A powered hub was not tried.
+8. **Lower the SPI clock as a rate test:** `spi clock 2.5`, then standard runs. **Not done.**
 
 ### 11.1 Scope recipe for the D3 trigger
 
@@ -544,3 +578,315 @@ After the fault, run `sensor diag`, `sensor burst bad` and `sensor dump after_er
 4. Press Single and start a standard run.
 5. After the trigger, zoom in. The faulty burst is the one **before** the burst running at the trigger point (section 4.2).
 6. Hide CH2 (SCK) to see MISO and CS under the SCK band.
+
+## 12. Board results 2026-12-09: runs 31-95
+
+### 12.1 Setup and method
+
+- Firmware `diag/spi-fifo-debugging` at `b1485eb`, except runs 93-95 (section 12.7).
+- SPI2 at 5 MHz, mode 0, `dma`, a burst of 64 FIFO entries (448 bytes), `spi drive 2`.
+- Each run: `sensor reset`, then `capture_xyz.py record ... --seconds 30`. The capture stops at the first FIFO tag error. The runs are 30 s, not 60 s as planned in section 11. Every run failed long before 30 s.
+- **INT1 open** in every run unless noted.
+- The same PC in every run, and the same PC as on 2026-12-04.
+- "Fault after" is the time from FIFO enable to the first tag error, in ms.
+- **Zero-write:** registers 00h-12h read zero after the fault. The `dump after it` class is `register_config`. This is the picture of runs 1, 2 and 5 (section 9).
+- **Intact:** the registers are intact after the fault. The `dump after it` class is `none`.
+
+Reference: the 12 mode 0 runs of section 10.3 on 2026-12-04, median 117 ms, mean 136 ms.
+
+### 12.2 Series overview
+
+Each series keeps the changes of the series before it, unless its setup says otherwise.
+
+| Series | Runs | Setup |
+| --- | --- | --- |
+| A | 31-40 | 100 Ω series resistors at the XIAO in SCK (D8), MOSI (D10) and CS (D4 / GPIO5). CS on D4. D3 scope trigger armed |
+| B | 41-50 | A new STEVAL-MKIGIBV2 adapter in the same breadboard rows. Resistors still in |
+| – | 51-52 | Oscilloscope on VDD and ground (section 12.5). Recorded after series B and before series C |
+| C | 53-62 | A second GND wire from the XIAO to the adapter |
+| D | 63-72 | A new XIAO ESP32S3. Resistors and the second GND wire still in. The diagnostic firmware was flashed through the ROM bootloader on COM13. The application ports were COM14 (data) and COM15 (shell) |
+| E | 73-82 | Completely rebuilt on a new breadboard with new short jumpers. No resistors. All scope probes removed. CS on D3 (GPIO4) as in the [wiring table](../hardware/verdrahtung.md). INT1 open |
+| F | 83-92 | As E, with another USB cable on another PC port (root hub port 5, no external hub) |
+| – | 93-95 | Old firmware `568cb3b` (section 12.7) |
+
+Times to the fault, in ms, in run order:
+
+| Series | Runs | Fault after (ms) | Median | Mean | Zero-write | Intact |
+| --- | --- | --- | --- | --- | --- | --- |
+| Reference 2026-12-04 | 12 runs | Section 10.3 | 117 | 136 | – | – |
+| A | 31-40 | 111.1, 218.1, 273.8, 181.4, 191.0, 55.3, 233.0, 124.3, 215.2, 73.6 | 186 | 168 | 3 | 7 |
+| B | 41-50 | 158.0, 148.2, 808.3, 27.2, 97.7, 88.6, 21.0, 40.5, 339.5, 175.5 | 123 | 190 | 5 | 5 |
+| C | 53-62 | 1201.3, 187.3, 289.6, 45.5, 149.1, 34.5, 14.8, 805.5, 249.6, 103.6 | 168 | 308 | 9 | 1 |
+| D | 63-72 | 465.3, 204.0, 337.6, 31.4, 228.0, 105.5, 150.4, 67.6, 79.7, 161.6 | 156 | 183 | 8 | 2 |
+| E | 73-82 | 1426.2, 119.7, 21.4, 104.0, 83.2, 1507.7, 213.5, 55.4, 227.5, 399.2 | 167 | 416 | 8 | 2 |
+| F | 83-92 | 241.7, 200.8, 213.9, 514.6, 262.9, 97.9, 835.4, 379.1, 103.9, 110.9 | 228 | 296 | 10 | 0 |
+| All of A-F | 60 runs | | 169 | 260 | 43 | 17 |
+
+Every run failed. The medians of the six series lie between 123 and 228 ms. The spread within each series, 15 to 1508 ms, is far larger than the differences between the medians. No change in this list stopped the fault or clearly lengthened the time to it. No statistical test was run on these series.
+
+### 12.3 Series A: series resistors (runs 31-40)
+
+- Zero-write: runs 31, 35 and 36. In run 31 every byte from the fault offset is `0xFF`. In run 36 every byte is `0x00`.
+- Intact: the other 7 runs.
+- Several intact runs show a clean **1-bit left shift** of the whole byte stream from the fault entry on, while the FIFO keeps advancing.
+
+Example, run 40, `sensor burst bad`, first bad entry 5:
+
+| Field | Expected | Received |
+| --- | --- | --- |
+| Tag | `0x12` | `0x24` |
+| Tag | `0x14` | `0x29` |
+| Tag | `0x17` | `0x2F` |
+| Y high byte | `0x39` | `0x72` / `0x73` |
+| Z high byte | about `0x10` | `0x20` / `0x22` |
+
+Each received byte is the expected byte shifted left by one bit, with the first bit of the next byte shifted in.
+
+**Hypothesis, not proven:** the sensor counted one extra SCK edge and from then on shifted its data out one bit early. The slower edges with the resistors may have changed how the same disturbance shows, not whether it occurs. Against this: series C and D still had the resistors and were mostly zero-write (9 and 8 of 10).
+
+This is a different picture from run 20 (section 10.6). There the sensor restarted a read frame at 00h with a 4-bit offset. Here the FIFO read continues, only shifted.
+
+### 12.4 Series B: new adapter (runs 41-50)
+
+The new STEVAL-MKIGIBV2 sat in the same breadboard rows as the old one. The resistors were still in.
+
+- Zero-write: 5 runs.
+- Intact: 5 runs. Four of them had shifted tags `0x2E`, `0x22`, `0x28` and `0x23`. These are the valid tags `0x17`, `0x11`, `0x14` and `0x11` shifted left by one bit, with the next bit shifted in.
+
+The adapter is ruled out as the sole cause.
+
+### 12.5 Oscilloscope: VDD and ground (runs 51 and 52)
+
+**Setup.** R&S RTB2004 with RT-ZP03 10:1 probes, 15 cm ground leads clipped to `JP2/13`, the D3 trigger on CH4 (section 11.1).
+
+| Run | Probe | Observed | Fault |
+| --- | --- | --- | --- |
+| 51 | CH3 on VDD at `JP1/1`, AC, 100 mV/div | Between bursts about ±40 mV, with a sawtooth of about 100 mV peak-to-peak and a period of about 2 µs (about 500 kHz). The same sawtooth is on the CS high level. During bursts a band of about +300 / −350 mV at the SCK rate. At 20 µs/div, no single larger event at the fault position | 220.5 ms, intact, byte offset 336 |
+| 52 | CH2: tip **and** ground both at `JP2/13`, DC, 100 mV/div | About ±300 mV during bursts, with spikes to −450 mV | 615.5 ms, intact, byte offset 273 |
+| 52 | CH3: tip at XIAO GND, ground at `JP2/13`, AC, 100 mV/div | About ±150 mV | (same run) |
+
+**Reading.**
+
+- CH2 in run 52 measures one point against itself. Its true value is zero, so its ±300 mV are pickup in the probe ground lead loop. This pickup dominates both ground measurements, and probably most of the ±330 mV band on VDD.
+- No large real ground offset between the XIAO and the adapter is visible. Smaller offsets, below about 150 mV, are not excluded.
+- The source of the 500 kHz sawtooth is not identified. It may be real ripple on the 3.3 V rail or pickup.
+- A proper measurement needs the short ground spring at the probe tip, at the sensor pins.
+
+### 12.6 Series C-F (runs 53-92)
+
+- **C, second GND wire:** 9 of 10 zero-write. An extra ground path between the XIAO and the adapter does not stop the fault.
+- **D, new XIAO:** 8 of 10 zero-write. The XIAO is ruled out as the sole cause.
+- **E, rebuilt:** new breadboard, new short jumpers, no resistors, no scope probes, CS back on D3. 8 of 10 zero-write. This rules out the breadboard, the jumpers, the attached probes and pad D4 as the sole cause. Two runs lasted about 1.4 and 1.5 s, the longest of the day, but the median stayed at 167 ms.
+- **F, other USB cable and port:** all 10 zero-write. The USB cable and the PC port are ruled out as the sole cause.
+
+### 12.7 Old firmware `568cb3b` (runs 93-95)
+
+**Method.** The 16:24 build of `568cb3b` from 2026-12-04 in the stage3 worktree, flashed unchanged with esptool. Captures with that worktree's `scripts/capture_xyz.py`. This firmware cannot reset the sensor, so each run is one 30 s capture after a power cycle. It has no register dump and no fault record, so the registers after the fault are not known. The setup is that of series F, with CS on D3 (GPIO4), which this firmware uses.
+
+| Run | Change | Fault after | Tag error |
+| --- | --- | --- | --- |
+| 93 | Series F setup | 2944 samples, about 110 ms | `tag=0x00 slot=0 expected=2 entry=46` |
+| 94 | Nearby devices switched off: oscilloscope, lamps, chargers, phone | 2240 samples, about 84 ms | `tag=0xFF` |
+| 95 | INT1 connected (D1 → `JP2/14`) | 5888 samples, about 220 ms | `tag=0x25 slot=2`. `0x25` is `0x12` shifted left by one bit, the shifted type of section 12.3 |
+
+`sample` on this firmware read x +81.7 mg, y −65.1 mg, z +1002.9 mg. The sensor lies flat, as before 2026-12-04. The user confirms that the orientation is unchanged.
+
+Result: the `568cb3b` build fails on today's hardware in the same way as the diagnostic firmware. The diagnostic additions are not the cause. Firmware older than `568cb3b`, such as `72c7738`, was not tested on today's hardware.
+
+### 12.8 Verified history of 2026-12-04
+
+Checked from the Codex session logs of 2026-12-04. The four capture files were verified again on 2026-12-09 with `capture_xyz.py verify` from the stage3 worktree.
+
+| File (`%LOCALAPPDATA%\Temp\`) | Clock | Mode | Samples | Duration | Watermark interrupts | Errors |
+| --- | --- | --- | --- | --- | --- | --- |
+| `m_5poll.xyz` | 5 MHz | `poll` | 803,712 | about 30.1 s | 15,913 | 0 |
+| `m_10poll.xyz` | 10 MHz | `poll` | 803,392 | about 30.1 s | 12,266 | 0 |
+| `m_10dma.xyz` | 10 MHz | `dma` | 803,200 | about 30.1 s | 12,999 | 0 |
+| `m_5dma.xyz` | 5 MHz | `dma` | 802,944 | about 30.1 s | 17,568 | 0 |
+
+- All four were recorded at 10:38-10:40 local time, with INT1 working.
+- Further clean runs of about 60 s followed (about 1.6 M samples, `tag 0, dropped 0`), until about 14:35 local time (13:35 UTC).
+- All of these predate the commit of `568cb3b` (16:20:47 +01:00). The four captures also predate the commit of `72c7738` (13:21). Which source each build contained is not recorded.
+- After the power and the ribbon cable were unplugged later that day, every capture failed.
+- The sensor board used in run 11 on 2026-12-04 was brand new.
+
+### 12.9 What is proven, ruled out and still open
+
+**Proven:**
+
+- The sensor starts a new SPI frame at 00h in the middle of a burst while CS stays low at the adapter (section 10.7). As a write, the frame clears 00h-12h. As a read, it streams the register map.
+- Some faults show a different picture: from the fault entry on, the received byte stream is the expected stream shifted left by one bit, and the FIFO keeps advancing (run 40 in section 12.3, section 12.4, run 95).
+- On 2026-12-04, until about 14:35, the same bench and the same PC recorded clean captures at 5 and 10 MHz, in `poll` and `dma` mode, with INT1 working (section 12.8).
+- The `568cb3b` build fails on today's hardware (section 12.7).
+
+**Ruled out as the sole cause** (swapped or changed, the fault stayed):
+
+| Suspect | Evidence |
+| --- | --- |
+| Sensor chip and sensor board | Run 11 (2026-12-04), a brand-new second board |
+| Ribbon cable | Run 10 (2026-12-04), new cable |
+| STEVAL-MKIGIBV2 adapter | Series B, runs 41-50 |
+| XIAO ESP32S3 | Series D, runs 63-72 |
+| Breadboard and all jumpers | Series E, runs 73-82 |
+| An extra ground wire between the XIAO and the adapter | Series C, runs 53-62 |
+| Edge rate on SCK, MOSI and CS | Series A-D, 100 Ω series resistors. The edge rate was not measured |
+| Pad drive strength | Section 10.3 |
+| SPI mode | Section 10.4: mode 3 fails too, only later |
+| DMA against CPU transfer | Run 4, `nodma` |
+| CS pad | D3 (series E and F) and D4 (runs 12-72) both fail |
+| The sensor's I2C interface | Runs 14 and 15 |
+| INT1 | Open in all diagnostic runs. Connected in run 95, which fails too |
+| CS jumper wire | Run 5 |
+| Firmware from `568cb3b` on | Runs 93-95 |
+| USB cable and PC port | Series F, runs 83-92 |
+| Nearby devices | Run 94 |
+| Attached scope probes | Series E and F without probes |
+| Sensor orientation | `sample` in section 12.7 |
+
+**Not swapped:**
+
+- The PC. It supplies power and ground through USB.
+- The mains outlet at the desk.
+
+**Open:**
+
+- **The root cause.** Nothing here proves it.
+- **The PC and its supply and ground path.** By elimination this is the main remaining suspect. It is not proven. Against it: the same PC ran the clean captures of 2026-12-04, so a cause there would need a change on the PC or supply side since then.
+- **Firmware older than `568cb3b`.** The clean captures came from older builds (section 12.8). `72c7738` and the builds of the morning of 2026-12-04 were not tested on today's hardware. The driver source is byte-identical between `72c7738` and `568cb3b` (section 2.1).
+- **The signals at the sensor pins.** CS, SCK, VDD and GND have only been measured at the adapter, with 15 cm ground leads.
+- **A small ground offset**, below about 150 mV (section 12.5).
+- **The two fault pictures.** Why some faults restart the frame at 00h and others shift by one bit, and why the share of zero-write faults differs between the series (3 of 10 in A, 10 of 10 in F).
+
+## 13. Remaining options
+
+Superseded by [section 14.8](#148-remaining-options). Option 1 is done (section 14.2).
+
+In this order:
+
+1. **Isolate the PC.** Run the board without the PC. This needs a small addition to the diagnostic firmware: an autonomous self-test that starts the capture without a host, counts tag errors for, for example, 60 s, and keeps the result in RTC memory or NVS for readout after reconnecting. Power the board from a USB power bank or a phone charger. A clean result implicates the PC and its supply path.
+2. **Another PC or a separate supply path.** Use another PC, for example a colleague's desktop, or a powered USB hub with its own supply, or a USB isolator between the PC and the XIAO.
+3. **Probe at the sensor pins.** Use the short ground spring at the probe tip, or a logic analyser at 100 MS/s or more, to see SCK and CS as the sensor sees them.
+4. **Ask ST support.** Send this evidence and ask whether the frame restart is known.
+5. **Fallback if no root cause is found.**
+   - A soldered prototype on perfboard or a PCB, with local decoupling at the sensor.
+   - For production only: a documented recovery. Discard the bad block, mark the gap in the stream, re-apply the configuration and count the event. This is not acceptable at the current rate of one fault about every 150 ms.
+
+Still open from section 11 and not in this list: the A/B test with `72c7738` (step 2), bypassing the adapter (step 4), CS at the sensor side of R3 (step 5) and the 2.5 MHz rate test (step 8).
+
+## 14. Board results 2026-12-09 afternoon: runs 96-120
+
+### 14.1 Setup
+
+- The XIAO from series D on the rebuilt breadboard of series E, with the USB cable and port of series F. CS on D3 (GPIO4), INT1 on D1 to `JP2/14`, no series resistors, no scope probes. 3V3 to `JP1/1` and `JP1/2`, GND to `JP2/13`.
+- 5 MHz, SPI mode 0, `dma`, drive 2.
+- The application ports were COM14 (data, `MI_00`) and COM15 (shell, `MI_02`). Full captures used `capture_xyz.py record COM14 <file> --seconds 30`. Monitoring captures added `--profile monitoring`.
+- Each run started with `sensor reset`, unless noted. Samples and errors come from `status` after the run, or from the error line of the recorder. At 26.667 kHz, 26,667 samples are 1 s.
+
+### 14.2 Self-test without host traffic (runs 96-100)
+
+The self-test of section 4.3 was armed with `sensor selftest 5 30`, and the board was rebooted. It stayed on the same PC and USB port, but no program opened its ports.
+
+| Runs | Profile | Result |
+| --- | --- | --- |
+| 96-100 | monitoring, 30 s each | 802,880 samples each, 0 tag errors, all five sessions clean |
+
+That is about 4 M samples without a fault. On the same bench, every host capture of series A-F failed within about 0.5 s. The PC as a supply and ground path is therefore unlikely to be the cause on its own.
+
+### 14.3 Full against monitoring (runs 101-108)
+
+The two profiles alternated on the same bench, from the same PC.
+
+| Run | Profile | Variant | Samples | Result |
+| --- | --- | --- | --- | --- |
+| 101 | full | IDF Python 3.11 | 5,632 | tag error, about 0.21 s |
+| 102 | monitoring | IDF Python 3.11 | 831,936 | clean, about 31 s |
+| 103 | full | IDF Python 3.11 | 9,728 | tag error, about 0.36 s |
+| 104 | monitoring | IDF Python 3.11 | 831,872 | clean, about 31 s |
+| 105 | full | project `.venv`, Python 3.13 | 3,328 | tag error |
+| 106 | full | project `.venv`, Python 3.13 | 1,280 | tag error |
+| 107 | full | `spectrum 0` | 22,848 | tag error, about 0.86 s |
+| 108 | full | `spectrum 0` | 1,792 | tag error |
+
+- Both Python environments use pyserial 3.5.
+- The fault entry of the later runs was mostly entry 4 of the 64-entry burst. Not every entry was recorded.
+- The full profile streams the raw data at about 160 kB/s over the data port. The monitoring profile sends one statistics frame per second and no raw data outside events.
+
+### 14.4 Older firmware `ea77a45` (run 109)
+
+`ea77a45` (14:27 local time on 2026-12-04) is the last commit before the end of the clean captures of section 12.8. It predates the impact rhythm (`7d427a4`) and the monitoring profile (`568cb3b`). It was built in a temporary detached worktree and flashed with `esptool write-flash @flash_args`. The capture used the `capture_xyz.py` of that commit.
+
+| Run | Firmware | Profile | Samples | Result |
+| --- | --- | --- | --- | --- |
+| 109 | `ea77a45` | full, the only profile in this build | 12,160 | tag error, about 0.46 s, `tag=0x01 slot=0 expected=1 entry=5` |
+
+A firmware regression after `ea77a45` is therefore unlikely to be the cause. Builds older than `ea77a45` were not tested.
+
+### 14.5 USB load on the shell port (runs 110-113)
+
+A scratch script (not in the repository) sent `help` to the shell port in a loop and read every reply. This loads the USB link with about **152 kB/s** without the raw data path. A monitoring capture ran on the data port at the same time.
+
+| Run | Shell load | Samples | Result |
+| --- | --- | --- | --- |
+| 110 | 152 kB/s | not read | tag error, `tag=0x00 slot=0 expected=0 entry=4` |
+| 111 | 152 kB/s | not read | tag error, `tag=0x00 slot=0 expected=0 entry=4` |
+| 112 | 152 kB/s | not read | tag error, `tag=0x00 slot=0 expected=0 entry=4` |
+| 113 | none | 564,928 | clean, about 21 s |
+
+- Two control runs before run 113 printed no error line, but their sample count was not read. They are not counted.
+- An earlier batch is excluded. A load process from the first attempt still held COM15, so `sensor reset` could not run, and every capture of that batch stopped at the start check with `SPI clock check error=0x108 mismatches=768`. One run of the first attempt, with load, failed at entry 4 as runs 110-112 did.
+
+**Result:** USB traffic alone triggers the fault, with or without the raw data path. Without the extra traffic, the same monitoring capture runs clean.
+
+### 14.6 100 nF film capacitor at the adapter (runs 114-120)
+
+A WIMA MKS 4 0.1 µF film capacitor was plugged across `JP1/1` (VDD) and `JP2/13` (GND) at the adapter, with short leads. It was still in place at the end of the session.
+
+| Run | Shell load | Samples | Result |
+| --- | --- | --- | --- |
+| 114 | 152 kB/s | 64 | tag error, `tag=0xFF slot=3 expected=0 entry=4` |
+| 115 | 152 kB/s | 37,696 | tag error, `tag=0x00 slot=0 expected=0 entry=4` |
+| 116 | 152 kB/s | 17,280 | tag error, `tag=0xFF slot=3 expected=0 entry=4` |
+| 117 | none | 80,064 | tag error, about 3.00 s, entry 4 |
+| 118 | none | 106,752 | tag error, about 4.00 s |
+| 119 | none | 564,096 | clean, about 21 s |
+| 120 | none | 106,688 | tag error, about 4.00 s |
+
+- The capacitor does not stop the fault under load.
+- Without extra load, 3 of 4 runs failed. Before the capacitor, 3 of 3 controls were clean (runs 102, 104 and 113). Whether the capacitor made this worse or the difference is chance is open.
+- Runs 117, 118 and 120 failed at almost exactly 3.00 s and 4.00 s. The monitoring profile sends its statistics frame once per second, so these faults may coincide with that USB traffic. This is not proven.
+
+### 14.7 What is proven, ruled out and still open
+
+**Proven** on this bench on 2026-12-09:
+
+- With no host traffic, the capture runs clean for 5 × 30 s (section 14.2).
+- With low host traffic (monitoring profile), it ran clean for 21-31 s in 3 of 3 runs before the capacitor (sections 14.3 and 14.5).
+- With about 150-160 kB/s of USB traffic, on the data port (full profile) or on the shell port (`help` replies), it failed within about 1.5 s in every run, 14 of 14.
+- Under load, the fault is mostly at entry 4 of the burst, about 45 µs after the start of a 448-byte burst at 5 MHz.
+
+**Ruled out as the sole cause**, in addition to section 12.9:
+
+| Suspect | Evidence |
+| --- | --- |
+| The PC as a supply and ground path on its own | Runs 96-100 on the same PC and port |
+| Firmware after `ea77a45` | Run 109 |
+| The raw data path (frame building, ring, data port) | Runs 110-112, monitoring capture with shell traffic |
+| Spectrum computation | Runs 107 and 108 |
+| The Python version on the host | Runs 105 and 106 |
+| Supply noise at the sensor that 100 nF can filter | Runs 114-116 |
+
+**Open:**
+
+- **The mechanism.** It may be electrical coupling of USB activity into SCK, MOSI, CS or the supply. It may also be an interaction inside the ESP32-S3, for example between the USB peripheral, its interrupts and the SPI DMA. Nothing here tells them apart.
+- **Why the bench ran clean until 14:35 local time on 2026-12-04.** The first fault in the session logs is at 17:13 local time. The PC installed the Windows 11 26H2 feature update at the reboot at 00:52 on 2026-12-05, after the first faults. Two other updates (KB5127694 and KB5121794) carry the date 2026-12-04, without a time. A change on the host side is possible but not shown.
+- **Why both XIAOs behave the same.** A hardware fault in one board is unlikely.
+
+### 14.8 Remaining options
+
+In this order:
+
+1. **Firmware test: no USB traffic during a burst.** Hold the data and shell output while the SPI DMA runs, and send only between bursts. If the fault disappears under the same load, this proves the coupling and fixes it at the same time. It changes the time-critical path, so it belongs on the diagnostic branch first.
+2. **Scope at the fault position under load.** Trigger on the D3 output (section 4.2, CS on D4). Look at SCK and CS around entry 4 of the bad burst, with the short ground spring at the probe tip. A glitch on SCK there would point to an electrical cause.
+3. **Search for known issues.** ESP32-S3 errata, ESP-IDF and TinyUSB issues about USB activity and SPI DMA.
+4. **A powered USB hub or a USB isolator** between the PC and the XIAO, to separate the USB ground and supply from the PC.
+5. **Fallback.** The monitoring profile with low USB traffic ran clean. A deployment over Wi-Fi or CAN would carry little USB traffic. The raw live view needs a fix from option 1 or 2.

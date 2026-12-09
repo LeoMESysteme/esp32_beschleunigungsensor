@@ -93,6 +93,8 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 | `sensor reset` | Software reset, configuration with read-back and register check | Only when typed. Turns `unavailable` into `idle` on success |
 | `sensor sentinel on\|off` | Marker in `CTRL10_C` that tells a sensor reset from unintended writes | Applied with a sensor reset |
 | `sensor i2c on\|off` | `off` disables the sensor's I2C interface (`I2C_disable` in `CTRL4_C`), `on` enables it again | Applied with a sensor reset. Diagnostics |
+| `sensor selftest <runs> <s>` | Arms an autonomous self-test for the next boot: 1 to 20 monitoring sessions of 1 to 600 s, each after a sensor reset, without a host | Diagnostics. The user LED blinks while it runs. See [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md#43-autonomous-self-test) |
+| `sensor selftest` | Stored self-test result: samples, tag errors, error kind and verdict per session | Kept in NVS across reboots |
 | `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learned windows and minutes, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events) |
 | `baseline` | Median, MAD, trigger and end threshold and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | Zero until the first minute is learned |
 | `baseline reset` | Forgets the baseline and starts learning again | Takes effect at the next 1 s window |

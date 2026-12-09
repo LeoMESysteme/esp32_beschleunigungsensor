@@ -30,8 +30,11 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
   - shell commands `spi regs`, `spi check`, `spi nodma`, `sensor diag|dump|burst|reset|sentinel`
   - the capture task stays alive after a failed sensor setup, so the shell can still reach the sensor
   - board tests rule out DMA and a sensor reset as the cause of the tag faults
-  - shell commands `spi drive 0..3`, `spi cs d3|d4`, `spi mode 0|3` and `sensor i2c on|off`, and a scope trigger output on pad D3 that goes high at the first bad FIFO tag (firmware not committed yet)
+  - shell commands `spi drive 0..3`, `spi cs d3|d4`, `spi mode 0|3` and `sensor i2c on|off`, and a scope trigger output on pad D3 that goes high at the first bad FIFO tag
   - board runs 6-30 and an oscilloscope session: the sensor starts a new SPI frame at register 00h in the middle of a burst while CS stays low at the adapter. DMA, pad D3, the sensor's I2C interface, the ribbon cable, the sensor chip and the pad drive strength are ruled out. SPI mode 3 does not fix the fault. The page lists the next steps
+  - board runs 31-95 on 2026-12-09: a new adapter, a new XIAO, a rebuilt breadboard, series resistors, an extra ground wire, another USB cable and port, and the old `568cb3b` build all still fail. The page lists the remaining options and corrects the claim that `568cb3b` passed on 2026-12-04
+  - an autonomous self-test: `sensor selftest <runs> <s>` arms 1-20 monitoring sessions for the next boot, without a host. The result stays in NVS for `sensor selftest`, and the user LED blinks while it runs
+  - board runs 96-120 on 2026-12-09: the self-test runs clean without host traffic, monitoring captures run clean, and full captures or about 150 kB/s of shell traffic trigger the tag fault within about 1.5 s. The older build `ea77a45` fails too, and a 100 nF capacitor at the adapter does not help
 - `PRODUCT.md`, `DESIGN.md` and `.impeccable/` design context for the live view.
 - Seeed XIAO ESP32S3 pinout and the manufacturer schematic.
 - Complete sensor-to-XIAO wiring diagram and a Python generator for all three wiring SVGs.
