@@ -16,6 +16,8 @@ The stage 3 baseline works on the bench. The detection demo in the live view sho
 | P4 | Simply learning everything would let a slowly failing bearing become the new normal | There is only one baseline, and it is meant to adapt |
 | P5 | Learning takes at least 2 min and is always built from 60-window minutes | Fixed two-stage median (minute median, then a ring of 1440 minutes) |
 | P6 | Every formula change breaks the viewer | The viewer recomputes the thresholds from median, MAD, `k` and the floors |
+| P7 | The lower half of the band hardly follows the data | The drop thresholds are capped at ½ and ¾ of the median. On a narrow band the cap always wins, so the drop lines sit at fixed fractions of the median |
+| P8 | The band looks loose: the trigger sits far above the normal swing | `k = 6` times a spread that is measured on minute medians. Lowering `k` alone makes the crests of a normal swing trigger, because that spread underestimates how far single windows scatter |
 
 ### What "dynamic" means here
 
@@ -65,13 +67,19 @@ Quantiles use the numpy `linear` definition. The firmware may compute them from 
 ```text
 trigger    = max(hi + k × spread, floor)
 end        = max(hi + k/2 × spread, 0.8 × floor)
-drop       = min(lo − k × spread, 0.5 × center)     if drops are on and center ≥ floor > 0
-drop end   = min(lo − k/2 × spread, 0.75 × center)  else −infinity for both
+drop       = lo − k × spread                         if drops are on and center ≥ floor > 0
+drop end   = lo − k/2 × spread                       else −infinity for both
 ```
+
+The band is symmetric: the lower half follows the learned data exactly like the upper half (P7). The fixed ½ and ¾ caps of v1 go away. They were a guard against triggering on small dips of a too-narrow band, and the window spread now provides that.
+
+**Band width (P8).** With `hi` and `lo` the band starts at the edges of the normal swing, not at its middle. `k` only adds a margin outside them. With the default `k = 3` and a curve that swings ±8 %, the trigger sits about 3 spreads above the highest normal windows, close to the curve but above its crests. In v1 the trigger was `k = 6` spreads above the middle. The [live view simulator](../live-view.md#try-a-trigger-without-hardware) has a **Margin k** control (3, 4.5, 6) that shows both effects with v1: k = 6 is loose, and k = 3 triggers on every crest.
 
 `k` is now a margin beyond the normal range, not a distance from the median. The default becomes **3**. The quantiles already contain recurring patterns that occur in at least `1 − q` of the windows. A knock every 3 s sits in about a third of the windows and therefore inside `hi`. This fixes P2 for frequent patterns. A pattern rarer than 1 % of the windows still triggers. For precise checks of regular impacts, the impact rhythm mode stays.
 
 **Phase:** `off` (triggers off), `learning`, `armed`, `event`, plus a new flag `holding` (section 5) that the viewer shows.
+
+**Example** with the numbers of the live view demo (X RMS, `center` 0.326, `spread` 0.018, `lo` 0.29, `hi` 0.36, `k` 3, floor 0.1): trigger 0.414, end 0.387, drop end 0.263, drop 0.236. All four lines move when `lo`, `hi` or the spread move.
 
 ## 5. Learning rules
 
@@ -112,17 +120,21 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 | `baseline reset all` | Forget band and reference | |
 | `health <rms\|peak\|kurt> <warn> <alarm>` | Health ratios | see section 6 |
 
+The same settings can also be changed from the data port (section 8.4), so the live view can offer them for a real sensor as it does for the simulator.
+
 `events` and `baseline` print the new fields: mode, learning progress, horizon fill, holding, pending windows, adoptions, reference age, ratios and health levels. Note in the changelog that `k` changed its meaning.
 
 ## 8. Data for the live view
 
-The viewer only reads the data port. It must draw exactly what the device decided, so these rules apply:
+The live view must show real sensor data the same way it shows the simulator: the values, the band that judged each window, the state, the events and the notices. The simulator in the page will produce exactly these frames, so the demo and the device stay identical.
+
+The viewer only reads the data port, apart from the settings commands in section 8.4. It must draw exactly what the device decided, so these rules apply:
 
 1. **The device sends every number the viewer draws.** The viewer never recomputes thresholds. This fixes P6 and allows later formula changes.
 2. **The frames of window *i* carry the thresholds that judged window *i*** (v1 sent the thresholds for the next window). The viewer draws them over window *i* without shifting.
 3. **The frames stay readable by the current tools.** `capture_xyz.py` and the viewer of today skip a non-final STATUS frame with a body of 41 to 104 bytes. Every new frame below fits. EVENT frames keep their kinds 1 and 2, because older `capture_xyz.py` versions reject other kinds.
 
-### Frames per window
+### 8.1 Frames per window
 
 After the STATS frame and the EVENT frames of a window, the device sends one group of **ten non-final STATUS frames**: one header and nine channel frames, all with the window's first 10 kHz sample as the frame index and the window's completion time as the timestamp. The group replaces the v1 baseline STATUS (flags 2). If the PC falls behind, skip whole groups, never single frames of a group. Health and adoption notices follow as separate STATUS frames when they occur.
 
@@ -183,21 +195,65 @@ The window value itself stays in STATS.
 | 16 | 8 | First 10 kHz sample of the window it refers to (`u64`) |
 | 24 | 20 | Reserved, zero |
 
-**EVENT frames** stay as they are. Median and MAD carry `center` and `spread / 1.4826`. Threshold carries the threshold that started or ended the event.
+**EVENT frames** stay as they are. Median and MAD carry `center` and `spread / 1.4826`. Threshold carries the threshold that started or ended the event. A drop event keeps flag 64.
 
-### What the viewer will show
+### 8.2 Order and alignment
 
-The live view will be updated with the firmware. With these frames it draws, per window:
+For window *i* the data port sends, in this order:
 
-- **Bands:** trigger, end, drop and drop end, the center, and `lo` and `hi` as a light normal range.
-- **Dots:** red rings from the verdict bits, not from its own comparison. Pending windows are drawn hollow, learned windows filled.
-- **Status strip:** learning progress and horizon fill. The holding state is labelled "band held during the event".
-- **Notices:** adoption notices as marks on the time axis ("adopted new level 0.31 → 0.46 m/s²").
-- **Health:** a ratio per channel against the reference line, in the colours of the health level.
+1. **STATS** of window *i* (frame index = first 10 kHz sample of the window).
+2. **EVENT** start or end frames that window *i* caused.
+3. **Band group** of window *i*: header, then channels 0 to 8, all with the **same frame index as the STATS frame**.
+4. **Notices** caused by window *i*, with the same frame index.
 
-Settings are shown read-only. They are changed on the shell, as today.
+Further rules:
 
-### Checks in the tools
+- **Matching:** the viewer matches a band group to its STATS frame by the frame index, not by arrival time. A group without a STATS frame, or a STATS frame without a group, is drawn as a gap. The viewer never interpolates a band and never reuses the previous one.
+- **Joining mid-session:** a viewer can connect at any time. Every header carries all settings and the learning state, so the first complete group is enough to draw. There is no history: the plot starts at the first group.
+- **Special values:** −infinity means "this channel cannot drop" (no line). NaN means "no reference" (no health). Values are in m/s² for RMS and peak; kurtosis has no unit.
+- **Event spans:** an event spans from the START frame index to the END frame index. The END raw end is where its raw data stops.
+- **Session stop:** the final STATUS (flags 1) ends the session as today. Band groups stop with it.
+
+### 8.3 What the viewer draws, field by field
+
+| Drawn element | Source |
+| --- | --- |
+| Dot of a window | STATS value of the channel at the window's index |
+| Red ring | Channel verdict bit 0 or 1 |
+| Hollow dot (pending) / filled dot (learned) | Channel verdict bits 4 and 3 |
+| Trigger, end, drop end, drop lines | Channel fields at 4, 8, 12, 16, drawn as a step over window *i* |
+| Center line and normal range | Channel `center`, `lo` and `hi` |
+| Tinted trigger zones | Above trigger and below drop, only while the phase is armed or event |
+| Tinted learning stretch | Header phase = learning |
+| "Band held" stretch | Header state bit 0 |
+| Status strip Learning → Armed → Event | Header phase, learned windows / learning time |
+| Horizon fill ("learned from 42 min of data") | Header windows in the learned set / horizon |
+| Mode and settings line | Header state bit 1, `k`, `q`, floors, learning time, horizon |
+| Event spans and list | EVENT frames, as today |
+| Notice marks on the time axis | Notice frames: reason, channel, old and new value |
+| Health per channel | Channel health level and ratio, reference center as a dashed line |
+| Rule text under the plot | Header and channel fields; the text names the numbers, the viewer computes nothing |
+
+A viewer that receives a v1 baseline STATUS (flags 2) instead keeps drawing it as today. A viewer that receives neither shows the values without a band.
+
+### 8.4 Settings from the viewer
+
+The live view writes text lines to the data port today (`MONITOR`, `FULL`, `START`, `STOP`). The firmware already ignores unknown lines, so new commands are safe with older firmware. v2 adds:
+
+| Line | Same as on the shell |
+| --- | --- |
+| `LEARN <seconds>` | `trigger learn` (restarts learning, like `baseline reset`) |
+| `MODE FIXED` / `MODE CONTINUOUS` | `trigger mode` |
+| `HORIZON <seconds>` | `trigger horizon` |
+| `K <x>` | `trigger k` (takes effect at the next window, the learned data stays) |
+| `RESET` | `baseline reset` |
+| `ACCEPT` | `baseline accept` |
+
+- **Allowed at any time**, also during a session. The device answers with a notice (reason 5, settings changed, or 4, baseline reset). The next band header shows the new values.
+- **Invalid values** give an ERROR frame with the same text as the shell.
+- The viewer shows the settings controls only after it has seen a v2 header, so it never offers them to firmware that cannot apply them.
+
+### 8.5 Checks in the tools
 
 - **`capture_xyz.py verify`**:
   - Decodes the three STATUS layouts, checks that every window has a complete group, and checks the ordering `drop trigger ≤ drop end ≤ lo ≤ center ≤ hi ≤ end ≤ trigger` where values are finite.
@@ -211,7 +267,7 @@ Settings are shown read-only. They are changed on the shell, as today.
 
 | Stage | Content | Accepted when |
 | --- | --- | --- |
-| A | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
+| A | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
 | B | Pending buffer, adoption, notices | Lasting RMS step of +50 %: events, then one adoption notice after the third max-length event, then quiet. The new level shows in the band |
 | C | Reference, health ratio and levels, NVS persistence | Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back |
 
