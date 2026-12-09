@@ -17,7 +17,7 @@ flowchart TD
 
 ## 1. Wire the boards
 
-Follow the [complete wiring diagram](hardware/anschlussbilder.md). For a recording, **all signals including INT1** are needed:
+Follow the [complete wiring diagram](hardware/anschlussbilder.md). These six signals are needed. INT1 is not used:
 
 | Signal | XIAO pad |
 | --- | --- |
@@ -27,7 +27,6 @@ Follow the [complete wiring diagram](hardware/anschlussbilder.md). For a recordi
 | SCK | `D8` |
 | MISO | `D9` |
 | MOSI | `D10` |
-| INT1 | `D1` |
 
 > [!WARNING]
 > Use **3.3 V only**. Never connect `VBUS` (5 V) to the sensor. Wire everything while the USB cable is unplugged.
@@ -106,7 +105,7 @@ Check any recording again at any time, for example before archiving it:
 python scripts/capture_xyz.py verify smoke.xyz --min-seconds 10
 ```
 
-**Expected result:** the same summary appears without an error. The check covers checksums, gap-free sample numbers, error counters, that INT1 fired, and that the measured rate is within 1 % of the sensor estimate.
+**Expected result:** the same summary appears without an error. The check covers checksums, gap-free sample numbers, error counters, that the device read the FIFO, and that the measured rate is within 1 % of the sensor estimate.
 
 ## Where to go next
 

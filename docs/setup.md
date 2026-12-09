@@ -11,7 +11,7 @@ This page takes you from a fresh Windows PC to a working build environment. Do i
 | Windows 10 or 11 | All scripts and instructions assume Windows and PowerShell | Linux and macOS are untested |
 | Seeed Studio **XIAO ESP32S3** | The microcontroller board | Needs a USB-C **data** cable. Charge-only cables show no COM port. |
 | **STEVAL-MKI208V1** + **STEVAL-MKIGIBV2** | The IIS3DWB sensor board and its adapter | Connected with the original ribbon cable |
-| 6 jumper wires (7 with INT1) | Wiring between adapter and XIAO | See the [wiring diagram](hardware/anschlussbilder.md) |
+| 6 jumper wires | Wiring between adapter and XIAO | See the [wiring diagram](hardware/anschlussbilder.md) |
 | Optional: USB-UART adapter (3.3 V) | Only to read firmware log messages | See [reading logs](usb-schnittstellen.md#5-reading-the-firmware-logs) |
 
 ## Install the software

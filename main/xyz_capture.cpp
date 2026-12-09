@@ -16,8 +16,11 @@
 namespace capture {
 namespace {
 
-constexpr uint32_t WAKE_WATERMARK = 1U;
 constexpr uint32_t WAKE_CONTROL = 2U;
+// The capture task polls the FIFO because the INT1 output stays off (see iis3dwb::init).
+// Each wake reads every complete block, so a cycle is 4 ms plus that work: 7.4 ms and about
+// 197 entries on average in the 1-hour acceptance run, well inside the 512-entry FIFO.
+constexpr TickType_t FIFO_POLL_TICKS = pdMS_TO_TICKS(4);
 constexpr uint32_t FIFO_STALL_US = 100'000;
 constexpr uint16_t FIFO_CAPACITY = 512;
 constexpr int64_t LOAD_PERIOD_US = 1'000'000;
@@ -28,7 +31,6 @@ std::array<Block, ring_blocks> ring;
 std::array<uint64_t, ring_blocks> ring_us;  // uptime when each block was read
 std::atomic<uint32_t> write_block{0};
 std::atomic<uint32_t> read_block{0};
-std::atomic<uint32_t> interrupts{0};
 std::atomic<State> capture_state{State::initialising};
 std::atomic<bool> stop_requested{false};
 Profile session_profile = Profile::full;
@@ -60,18 +62,8 @@ auto timed(int64_t &total, F &&call)
 
 // With PSRAM, ESP-IDF builds with -mdisable-hardware-atomics, so std::atomic is not lock-free
 // at compile time. The runtime helpers use S32C1I for internal RAM and a critical section
-// otherwise, both safe in the watermark ISR. Keep every atomic in internal RAM.
+// otherwise. Keep every atomic in internal RAM.
 static_assert(sizeof(std::atomic<uint32_t>) == sizeof(uint32_t));
-
-void watermark_isr(void *)
-{
-    BaseType_t woken = pdFALSE;
-    interrupts.fetch_add(1, std::memory_order_relaxed);
-    xTaskNotifyFromISR(sensor_task, WAKE_WATERMARK, eSetBits, &woken);
-    if (woken) {
-        portYIELD_FROM_ISR();
-    }
-}
 
 bool validate_and_unpack_fifo_block(const iis3dwb::Burst &source, Block &block, int &next_slot)
 {
@@ -177,6 +169,7 @@ void acquire(bool dma, bool retain_raw)
     int slot = 0;
     bool in_flight = false;
     bool tag_ok = true;
+    bool woke = true;  // a wake that has not read a block yet
     auto store_pending = [&] {
         if (pending >= 0 && tag_ok) {
             tag_ok = store(iis3dwb::buffer(pending), pending_us, next_slot, retain_raw, scratch);
@@ -216,10 +209,9 @@ void acquire(bool dma, bool retain_raw)
                 ++run_result.spi_errors;
                 break;
             }
-            // Bound the wait even if a watermark edge is missed.
-            timed(load.wait_us, [] {
-                return xTaskNotifyWait(0, WAKE_CONTROL | WAKE_WATERMARK, nullptr, pdMS_TO_TICKS(4));
-            });
+            timed(load.wait_us,
+                  [] { return xTaskNotifyWait(0, WAKE_CONTROL, nullptr, FIFO_POLL_TICKS); });
+            woke = true;
             continue;
         }
 
@@ -256,6 +248,10 @@ void acquire(bool dma, bool retain_raw)
             break;
         }
         ++load.blocks;
+        if (woke) {
+            ++run_result.fifo_wakeups;
+            woke = false;
+        }
         last_progress_us = esp_timer_get_time();
         pending = burst == &iis3dwb::buffer(1) ? 1 : 0;
         pending_us = last_progress_us;
@@ -280,7 +276,7 @@ void run(void *)
 {
     sensor_task = xTaskGetCurrentTaskHandle();
     uint8_t sensor_id = 0;
-    esp_err_t init = iis3dwb::init(watermark_isr, trim, sensor_id);
+    esp_err_t init = iis3dwb::init(trim, sensor_id);
     portENTER_CRITICAL(&snapshot_lock);
     current_status.sensor_id = sensor_id;
     current_status.frequency_trim = trim;
@@ -297,7 +293,7 @@ void run(void *)
     capture_state.store(State::idle, std::memory_order_release);
 
     while (true) {
-        xTaskNotifyWait(0, WAKE_CONTROL | WAKE_WATERMARK, nullptr, portMAX_DELAY);
+        xTaskNotifyWait(0, WAKE_CONTROL, nullptr, portMAX_DELAY);
         if (state() != State::starting) {
             continue;
         }
@@ -308,7 +304,6 @@ void run(void *)
         current_status.has_load = false;
         portEXIT_CRITICAL(&snapshot_lock);
         publish(nullptr);
-        const auto initial_interrupts = interrupts.load(std::memory_order_relaxed);
         const bool dma = requested_dma.load(std::memory_order_relaxed);
         uint32_t mismatches = 0;
         const esp_err_t clock =
@@ -334,8 +329,6 @@ void run(void *)
         if (!fifo_stopped) {
             ++run_result.spi_errors;
         }
-        run_result.watermark_interrupts =
-            interrupts.load(std::memory_order_relaxed) - initial_interrupts;
         // A failed bypass leaves the FIFO state uncertain. Expose the result, then require a reset.
         fifo_usable = fifo_stopped;
         publish(nullptr);

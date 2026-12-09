@@ -54,12 +54,12 @@ class Stream:
                                      0.1, 0.5, 6.0, *values, options)
         return self.frame(cx.STATUS, index, body)
 
-    def status(self, index=128, fifo=0, interrupts=2, diagnostic=b"", last_us=2500):
-        body = cx.STATUS_BODY.pack(1, 100, last_us, fifo, 0, 0, 0, 7, interrupts) + diagnostic
+    def status(self, index=128, fifo=0, wakeups=2, diagnostic=b"", last_us=2500):
+        body = cx.STATUS_BODY.pack(1, 100, last_us, fifo, 0, 0, 0, 7, wakeups) + diagnostic
         return self.frame(cx.STATUS, index, body)
 
     def monitor_status(self):
-        return self.status(index=53376, interrupts=834, last_us=2_000_000)
+        return self.status(index=53376, wakeups=834, last_us=2_000_000)
 
     def session(self):
         return self.info() + self.raw(0, 100) + self.raw(64, 2500) + self.status()
@@ -112,8 +112,8 @@ class CaptureTest(unittest.TestCase):
                 with self.assertRaisesRegex(cx.CaptureError, "incomplete"):
                     cx.verify(io.BytesIO(prefix + suffix))
 
-    def test_hardware_errors_and_missing_interrupts(self):
-        for keywords, reason in (({"fifo": 1}, "FIFO"), ({"interrupts": 0}, "INT1")):
+    def test_hardware_errors_and_missing_fifo_wakeups(self):
+        for keywords, reason in (({"fifo": 1}, "FIFO overrun"), ({"wakeups": 0}, "FIFO wake-ups")):
             stream = Stream()
             recording = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500)
             with self.subTest(reason=reason):

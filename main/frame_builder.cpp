@@ -138,7 +138,7 @@ void Builder::final_status(const capture::Result &result)
     writer_.put(result.tag_errors);
     writer_.put(result.dropped_blocks);
     writer_.put(result.ring_high_water_blocks);
-    writer_.put(result.watermark_interrupts);
+    writer_.put(result.fifo_wakeups);
     writer_.bytes(diagnostic.data(), diagnostic.size());
     finish();
     final_ = true;

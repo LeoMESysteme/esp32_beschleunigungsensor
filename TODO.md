@@ -1,5 +1,6 @@
 # TODO
 
 - [ ] Read the [sensor node latency and CAN Edge integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) when scheduling the next work packages. Start with **A** (reconcile the two active firmware worktrees) and **B** (ingest the existing tap recording on the Pi). **C** can start offline. Record ownership, dependencies and verification results in the plan as work proceeds.
+- [ ] Port the load-cycle baseline from the XYZ Live simulator (`tools/xyz-live.html`) into the firmware (`main/monitor.cpp`). Estimate the load period from the 1 s RMS learning windows (at least 12 s, at least two observed cycles). Fit an offset and a sine per channel after trimming extreme samples and refitting without large residuals. Set the normal range from the 98th percentile of the absolute, median-centred residuals and keep the symmetric `k` margin outside it. Freeze the model after arming, also during events. Fall back to a fixed range for channels without a clear cycle. Send per-window thresholds and verdicts in the v2 STATUS group the live view reads. Prerequisite: the simulator work and the baseline v2 design note on `claude/detection-demo` are committed and merged. Verify with the **Phase shift** case on hardware.
 
 The [sensor node concept](docs/firmware/sensorknoten-konzept.md#12-open-points) tracks the broader firmware backlog.

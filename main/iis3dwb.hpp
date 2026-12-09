@@ -17,7 +17,9 @@ struct FifoStatus {
     bool overrun;
 };
 
-esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &sensor_id);
+// Sets up the sensor with its FIFO watermark at one block. The INT1 output stays off, so the
+// caller polls the FIFO level.
+esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id);
 esp_err_t set_fifo(bool enabled);
 esp_err_t fifo_status(FifoStatus &status);
 inline constexpr int default_clock_hz = 5'000'000;

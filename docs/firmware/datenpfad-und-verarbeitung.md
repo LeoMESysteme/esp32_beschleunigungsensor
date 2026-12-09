@@ -4,7 +4,7 @@ This page explains how a sample travels from the IIS3DWB to the PC, where it is 
 
 **In short:**
 
-- The sensor samples at **26.667 kHz** into its own FIFO. Every 64 samples it raises **INT1**, and the capture task on **core 1** reads all 64 in one SPI burst **by DMA**, while it processes the previous block.
+- The sensor samples at **26.667 kHz** into its own FIFO. The capture task on **core 1** checks the FIFO **every 4 ms** and reads each complete block of 64 in one SPI burst **by DMA**, while it processes the previous block.
 - The raw blocks go into a **ring of 128 blocks** (48 KiB, about 307 ms) in internal RAM. The USB data task on **core 0** takes them out and sends them to the PC.
 - The capture task also **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
 - The **monitor** learns a 24 h baseline of RMS, peak and kurtosis, triggers **events** on outliers and keeps 26 s of 10 kHz raw data, so an event can carry the time before its trigger.
@@ -19,8 +19,7 @@ flowchart LR
     subgraph SENSOR["IIS3DWB"]
         A["ADC<br/>26.667 kHz"] --> FIFO["FIFO<br/>512 entries"]
     end
-    FIFO -->|"INT1 at 64 entries"| ISR["watermark_isr"]
-    ISR -->|"task notification"| CAP
+    TIMER["4 ms wait timeout"] -->|"wake"| CAP
     FIFO -->|"SPI burst by DMA, 448 bytes<br/>5 MHz, two buffers"| CAP
     subgraph CORE1["Core 1"]
         CAP["capture task<br/>priority 8"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
@@ -83,7 +82,7 @@ The IIS3DWB runs its ADC at a fixed **26.667 kHz** for all three axes. It does n
 | `CTRL3_C` (`0x12`) | `0x44` | Block data update and address auto-increment |
 | `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries |
 | `FIFO_CTRL3` (`0x09`) | `0x0A` | Store accelerometer data in the FIFO at the full rate |
-| `INT1_CTRL` (`0x0D`) | `0x08` | Route the FIFO watermark to pin INT1 |
+| `INT1_CTRL` (`0x0D`) | `0x00` | INT1 output off. A switching INT1 output corrupted FIFO bursts ([why](#why-int1-is-off)) |
 | `CTRL1_XL` (`0x10`) | `0xA0` | Accelerometer on, 26.667 kHz, ±2 g |
 | `FIFO_CTRL4` (`0x0A`) | `0x06` / `0x00` | Continuous FIFO mode while recording, bypass otherwise |
 
@@ -94,13 +93,11 @@ The ESP does not poll the sensor 26 667 times per second. It waits until 64 samp
 ```mermaid
 sequenceDiagram
     participant S as IIS3DWB FIFO
-    participant I as watermark_isr (core 1)
     participant C as capture task (core 1)
     participant R as capture ring
     participant U as data_stream task (core 0)
-    S->>S: 64 samples collected (2.4 ms)
-    S-->>I: INT1 rising edge
-    I->>C: xTaskNotifyFromISR(WAKE_WATERMARK)
+    S->>S: about 197 samples collected (7.4 ms on average)
+    C->>C: wait timeout ends (FIFO_POLL_TICKS)
     C->>S: read FIFO_STATUS1/2 (fill level, overrun)
     C->>S: start_burst(slot): DMA from 0x78, 64 × 7 bytes
     Note over C: meanwhile the previous block (pending)
@@ -116,8 +113,8 @@ sequenceDiagram
 
 What each step does, in [xyz_capture.cpp](../../main/xyz_capture.cpp):
 
-1. **Interrupt.** When the FIFO reaches 64 entries, the sensor sets INT1 (GPIO 2). The interrupt handler only counts the edge and wakes the capture task with a task notification. All real work happens in the task.
-2. **FIFO status.** The task reads the fill level and the overrun flags. With fewer than 64 entries it first processes the pending block, if there is one, and then waits again, for at most 4 ms, so a missed edge cannot stall it.
+1. **Timed wake.** The capture task waits 4 ms on its task notification. The sensor's INT1 output stays off, because an INT1 edge during a burst corrupted the FIFO data ([why](#why-int1-is-off)). The task reads and processes every complete block before it waits again, so one cycle takes 4 ms plus that work. In the 1-hour acceptance run a wake came every 7.4 ms on average and read 3.1 blocks.
+2. **FIFO status.** The task reads the fill level and the overrun flags. It reads blocks while at least 64 entries are waiting. With fewer, it first processes the pending block, if there is one, and then waits for the next timed wake.
 3. **SPI burst by DMA.** `start_burst()` queues one SPI transaction of 448 bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes in the command phase, so the DMA buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag register, so one long read returns 64 complete entries. The transfer takes about 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
 4. **Work on the previous block meanwhile.** While the DMA runs, the task handles the *pending* block from the last burst, steps 5 to 7. `finish_burst()` then waits only for the rest of the transfer, and the new burst becomes the pending block. The two buffers alternate. Status reads use polling transactions, so they only start after the queued burst has been collected; the ESP-IDF SPI driver does not allow both kinds to overlap on one device.
 5. **Check and unpack.** `unpack()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity bit must be correct, and the 2-bit slot counter must count 0, 1, 2, 3, 0 and so on without a gap. It then copies only the 6 data bytes into the ring. A block of 64 samples is 384 bytes.
@@ -134,10 +131,26 @@ The capture loop never skips data silently. It ends the recording and reports th
 
 | Counter | Cause |
 | --- | --- |
-| `fifo_overruns` | The sensor FIFO overflowed, because the ESP read too late. 448 free entries give about 16.8 ms of slack after the watermark. |
+| `fifo_overruns` | The sensor FIFO overflowed, because the ESP read too late. The FIFO holds 512 entries, about 19 ms. A wake finds about 197 entries on average, so about 12 ms of slack are left. |
 | `dropped_blocks` | The ring was full, because USB did not take blocks out fast enough |
 | `tag_errors` | A tag byte was wrong: wrong sensor, parity or slot sequence |
 | `spi_errors` | An SPI transaction failed or timed out, the register check at capture start found a mismatch, or the FIFO did not reach 64 entries for 100 ms |
+
+<a id="why-int1-is-off"></a>
+### 2.4 Why INT1 is off
+
+Until 2026-12-09 the sensor raised INT1 at the 64-entry watermark and the interrupt woke the capture task. From 2026-12-04 on, the bench returned corrupt FIFO tags within seconds to minutes. The fault always sat a few entries into a burst, at the point where the FIFO level fell below the watermark while the burst read it, which is when the INT1 output switches back. With the SPI clock changed, the fault moved with that point: entries 7-9 at 2.5 MHz, 4-5 at 5 MHz, 4 at 10 MHz.
+
+With `INT1_CTRL` = `0x00` and the FIFO read on a 4 ms timer, every test run was clean, while every alternating run with INT1 on failed. The sensor's internal watermark flag kept switching in both cases, so the INT1 output, not the watermark logic, is the trigger. The fault also happened with nothing connected to INT1 at the XIAO. Why the output disturbs the SPI read inside the sensor is not known.
+
+| Item | INT1 interrupt (before) | Timed reads (now) |
+| --- | --- | --- |
+| Wake-ups | about 417 per second | 136 per second, 3.1 blocks each (measured, 1 h) |
+| Oldest sample in the FIFO at a wake | about 2.4 ms | about 7.4 ms on average |
+| Slack before a FIFO overrun | about 17 ms | about 12 ms on average |
+| RAM | | unchanged |
+
+Acceptance on 2026-12-09: a 1-hour full-rate capture with `status` polled on the shell port every 10 s recorded 96,335,808 samples without a FIFO, SPI, tag or dropped-block error. The ring peaked at 17 of 128 blocks. The full test log, runs 139-173, is in the diagnostic notes on branch `diag/spi-fifo-debugging`, section 16. The STATUS frame's last counter now counts FIFO wake-ups instead of INT1 interrupts, so its format is unchanged.
 
 ## 3. Where the data is kept
 

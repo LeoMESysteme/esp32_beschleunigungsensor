@@ -17,6 +17,7 @@ constexpr gpio_num_t PIN_CS = GPIO_NUM_4;
 constexpr gpio_num_t PIN_SCK = GPIO_NUM_7;
 constexpr gpio_num_t PIN_MISO = GPIO_NUM_8;
 constexpr gpio_num_t PIN_MOSI = GPIO_NUM_9;
+// INT1 is no longer used. A wire left on D1 stays a plain input. See init().
 constexpr gpio_num_t PIN_INT1 = GPIO_NUM_2;
 
 constexpr uint8_t REG_FIFO_CTRL1 = 0x07;
@@ -91,7 +92,7 @@ esp_err_t check_registers(uint32_t &mismatches)
         uint8_t value;
     };
     static constexpr Expected EXPECTED[] = {
-        {REG_WHO_AM_I, 0x7B}, {REG_CTRL3_C, 0x44}, {REG_FIFO_CTRL3, 0x0A}, {REG_INT1_CTRL, 0x08}};
+        {REG_WHO_AM_I, 0x7B}, {REG_CTRL3_C, 0x44}, {REG_FIFO_CTRL3, 0x0A}, {REG_INT1_CTRL, 0x00}};
     mismatches = 0;
     spi_transaction_t response{};
     for (uint32_t round = 0; round < CLOCK_CHECK_ROUNDS; ++round) {
@@ -105,7 +106,7 @@ esp_err_t check_registers(uint32_t &mismatches)
 
 }  // namespace
 
-esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &sensor_id)
+esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
 {
     spi_bus_config_t bus{};
     bus.sclk_io_num = PIN_SCK;
@@ -141,7 +142,10 @@ esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &s
                         "FIFO watermark");
     ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL2, 0), TAG, "FIFO level high bit");
     ESP_RETURN_ON_ERROR(write_reg(REG_FIFO_CTRL3, 0x0A), TAG, "full FIFO sample rate");
-    ESP_RETURN_ON_ERROR(write_reg(REG_INT1_CTRL, 0x08), TAG, "route watermark to INT1");
+    // Keep the INT1 output idle. When it switched with the watermark during a FIFO burst, the
+    // burst returned corrupt FIFO tags. See docs/firmware/datenpfad-und-verarbeitung.md, "Why INT1
+    // is off".
+    ESP_RETURN_ON_ERROR(write_reg(REG_INT1_CTRL, 0x00), TAG, "INT1 output off");
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0xA0), TAG, "enable 26.667 kHz at +/-2 g");
     ESP_RETURN_ON_ERROR(read_inline(REG_INTERNAL_FREQ_FINE, 1, response), TAG, "frequency trim");
     frequency_trim = static_cast<int8_t>(response.rx_data[0]);
@@ -149,10 +153,8 @@ esp_err_t init(void (*watermark_isr)(void *), int8_t &frequency_trim, uint8_t &s
     gpio_config_t input{};
     input.pin_bit_mask = 1ULL << PIN_INT1;
     input.mode = GPIO_MODE_INPUT;
-    input.intr_type = GPIO_INTR_POSEDGE;
-    ESP_RETURN_ON_ERROR(gpio_config(&input), TAG, "INT1 input");
-    ESP_RETURN_ON_ERROR(gpio_install_isr_service(0), TAG, "install GPIO ISR");
-    ESP_RETURN_ON_ERROR(gpio_isr_handler_add(PIN_INT1, watermark_isr, nullptr), TAG, "INT1 ISR");
+    input.intr_type = GPIO_INTR_DISABLE;
+    ESP_RETURN_ON_ERROR(gpio_config(&input), TAG, "unused INT1 input");
     // Allow at least 12 samples to settle with the default filter.
     vTaskDelay(pdMS_TO_TICKS(2) + 1);
     return ESP_OK;
