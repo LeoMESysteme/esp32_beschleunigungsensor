@@ -20,6 +20,7 @@
 #include "nvs.h"
 #include "processing.hpp"
 #include "sensor_diag.hpp"
+#include "usb_cdc.hpp"
 
 namespace capture {
 namespace {
@@ -303,6 +304,7 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
     while (true) {
         publish_load(esp_timer_get_time());
         iis3dwb::FifoStatus status{};
+        usb_cdc::spi_begin();  // diagnostic USB gate, see usb_cdc.hpp
         const esp_err_t read_status =
             timed(load.spi_us, [&] { return iis3dwb::fifo_status(status); });
         last_entries = status.entries;
@@ -327,6 +329,7 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
             break;  // self-test session ran its full length
         }
         if (status.entries < samples_per_block) {
+            usb_cdc::spi_end();
             if (!store_pending()) {
                 break;
             }
@@ -358,6 +361,7 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
         const iis3dwb::Burst *burst = nullptr;
         esp_err_t error = ESP_OK;
         ErrorClass error_kind = ErrorClass::spi_transport;
+        usb_cdc::note_burst();
         if (dma) {
             error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });
             in_flight = error == ESP_OK;
@@ -373,6 +377,9 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
             }
         } else {
             error = timed(load.spi_us, [&] { return iis3dwb::read_burst(burst); });
+        }
+        if (error == ESP_OK) {
+            usb_cdc::spi_end();
         }
         if (error != ESP_OK) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
@@ -399,6 +406,7 @@ uint16_t acquire(BurstMode mode, bool retain_raw)
             note_error(ErrorClass::dma, error);
         }
     }
+    usb_cdc::spi_end();
     store_pending();
     return last_entries;
 }

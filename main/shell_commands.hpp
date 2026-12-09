@@ -34,6 +34,7 @@ private:
     std::string_view trigger(std::string_view arguments);
     std::string_view spi(std::string_view arguments);
     std::string_view spi_status();
+    std::string_view spi_usbgate(std::string_view arguments);
     std::string_view spi_regs();
     std::string_view spi_check();
     std::string_view sensor(std::string_view arguments);

@@ -12,6 +12,7 @@
 #include "monitor.hpp"
 #include "processing.hpp"
 #include "sensor_diag.hpp"
+#include "usb_cdc.hpp"
 #include "xyz_capture.hpp"
 
 namespace shell {
@@ -161,6 +162,8 @@ std::string_view Session::execute(std::string_view line)
                  "  spi drive 0..3   Pad drive of SCK, MOSI and CS, default 2, next capture\r\n"
                  "  spi cs d3|d4     CS on pad D3 (GPIO4, default) or D4 (GPIO5), next capture\r\n"
                  "  spi mode 0|3     SPI mode 0 (default) or 3 (SCK idles high), next capture\r\n"
+                 "  spi usbgate on|off [<us> <bytes>]  Send USB only between SPI bursts,\r\n"
+                 "                   window and bytes per transfer (600, 512), resets counters\r\n"
                  "  spi regs         Read all sensor registers and compare them\r\n"
                  "  spi check        Register read check at the next capture clock\r\n"
                  "  sensor diag      Last session, error, tag fault, check and dumps\r\n"
@@ -332,6 +335,9 @@ std::string_view Session::status()
 
 std::string_view Session::spi(std::string_view arguments)
 {
+    if (arguments.starts_with("usbgate ")) {
+        return spi_usbgate(trim(arguments.substr(8)));
+    }
     auto settings = capture::spi_settings();
     float value = 0.0f;
     if (arguments == "poll") {
@@ -363,17 +369,45 @@ std::string_view Session::spi(std::string_view arguments)
     return result("ok spi, takes effect at the next capture");
 }
 
+// Diagnostic USB gate, see usb_cdc.hpp. Takes effect at once, also during a capture.
+std::string_view Session::spi_usbgate(std::string_view arguments)
+{
+    const bool on = arguments.starts_with("on");
+    if (!on && arguments != "off") {
+        return result("error use spi usbgate on|off [<window us> <bytes>]");
+    }
+    float window = 600.0f;
+    float budget = 512.0f;
+    const std::string_view rest = trim(arguments.substr(on ? 2 : 3));
+    if (!rest.empty()) {
+        const size_t gap = rest.find(' ');
+        if (!on || gap == std::string_view::npos || !number(rest.substr(0, gap), window) ||
+            !number(trim(rest.substr(gap)), budget) || window < 50.0f || window > 2000.0f ||
+            budget < 64.0f || budget > 4096.0f) {
+            return result("error window 50..2000 us, bytes 64..4096");
+        }
+    }
+    usb_cdc::set_gate(on, static_cast<uint32_t>(window), static_cast<uint32_t>(budget));
+    usb_cdc::reset_gate_stats();
+    return result(on ? "ok usb gate on, counters reset" : "ok usb gate off, counters reset");
+}
+
 std::string_view Session::spi_status()
 {
     const auto settings = capture::spi_settings();
     const auto stats = capture::snapshot();
-    return reply(DIM "  Next   " RESET "  %.1f MHz, %s, drive %d, CS GPIO%d, mode %d\r\n"  //
-                 DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
-                     " mismatches" RESET "\r\n",
-                 settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode), settings.drive,
-                 settings.cs_gpio, settings.spi_mode, stats.spi_clock_khz,
-                 capture::burst_mode_name(stats.spi_mode),
-                 stats.clock_check_mismatches ? RED : GREEN, stats.clock_check_mismatches);
+    const auto gate = usb_cdc::gate_stats();
+    return reply(
+        DIM "  Next   " RESET "  %.1f MHz, %s, drive %d, CS GPIO%d, mode %d\r\n"  //
+        DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32 " mismatches" RESET
+            "\r\n"  //
+        DIM "  USB    " RESET "  gate %s, window %" PRIu32 " us, %" PRIu32 " bytes; bursts %" PRIu32
+            ", with USB busy %" PRIu32 ", writes held %" PRIu32 "\r\n",
+        settings.clock_hz / 1e6, capture::burst_mode_name(settings.mode), settings.drive,
+        settings.cs_gpio, settings.spi_mode, stats.spi_clock_khz,
+        capture::burst_mode_name(stats.spi_mode), stats.clock_check_mismatches ? RED : GREEN,
+        stats.clock_check_mismatches, gate.on ? "on" : "off", gate.window_us, gate.budget,
+        gate.bursts, gate.bursts_usb_busy, gate.writes_held);
 }
 
 std::string_view Session::window_stats()
