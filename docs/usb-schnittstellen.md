@@ -176,7 +176,7 @@ Bodies after the common header:
 
 #### Baseline STATUS
 
-After every 1 s window, in both profiles, the firmware sends one STATUS frame with flags 2. It carries the baseline behind the trigger band, so a viewer can draw how close each channel is to triggering. The timestamp is the time the window was complete. Parsers that predate it ignore it: it is a STATUS frame without the final flag, and its 101-byte body lies within the 41 to 104 bytes that older versions of `capture_xyz.py` and the live view accept.
+After every 1 s window, in both profiles, the firmware sends one STATUS frame with flags 2. It carries the baseline behind the trigger band, so a viewer can draw how close each channel is to triggering. The timestamp is the time the window was complete. Parsers that predate it ignore it: it is a STATUS frame without the final flag, and its 101-byte body lies within the 41 to 104 bytes that older versions of `capture_xyz.py` and the live view accept. Decoders must pick the body layout by the flags byte, not by the frame type alone: bit 0 marks the final layout, bit 1 the baseline layout, and later non-final STATUS frames may use other layouts. Skip a non-final STATUS whose flags you do not know.
 
 | Offset | Size | Field | Meaning |
 | --- | --- | --- | --- |
