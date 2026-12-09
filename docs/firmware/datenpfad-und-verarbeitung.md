@@ -150,7 +150,7 @@ With `INT1_CTRL` = `0x00` and the FIFO read on a 4 ms timer, every test run was 
 | Slack before a FIFO overrun | about 17 ms | about 12 ms on average |
 | RAM | | unchanged |
 
-Acceptance on 2026-12-09: a 1-hour full-rate capture with `status` polled on the shell port every 10 s recorded 96,335,808 samples without a FIFO, SPI, tag or dropped-block error. The ring peaked at 17 of 128 blocks. The full test log, runs 139-173, is in the diagnostic notes on branch `diag/spi-fifo-debugging`, section 16. The STATUS frame's last counter now counts FIFO wake-ups instead of INT1 interrupts, so its format is unchanged.
+Acceptance on 2026-12-09: a 1-hour full-rate capture with `status` polled on the shell port every 10 s recorded 96,335,808 samples without a FIFO, SPI, tag or dropped-block error. The ring peaked at 17 of 128 blocks. The full test log is in the [SPI and FIFO diagnosis](../diagnostics/spi-fifo-debugging.md), section 16, runs 139-173. The STATUS frame's last counter now counts FIFO wake-ups instead of INT1 interrupts, so its format is unchanged.
 
 ## 3. Where the data is kept
 

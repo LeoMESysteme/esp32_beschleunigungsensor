@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [SPI and FIFO diagnosis](docs/diagnostics/spi-fifo-debugging.md) of the tag fault from 2026-12-04, with board runs 1-173 and the [INT1 hypothesis](docs/diagnostics/usb-rohdaten-int1-hypothese.md) that led to the fix. The diagnostic firmware it describes stays on branch `diag/quiet-burst`.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
 - Windows recorder and offline verifier for the XYZ1 binary format, including sensor configuration and acquisition counters.
 - A second USB CDC interface for the monitoring shell and a Windows test that exercises it during a raw recording.
