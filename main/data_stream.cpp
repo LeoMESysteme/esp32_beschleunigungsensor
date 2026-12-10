@@ -279,9 +279,8 @@ private:
             }
         }
         if ((!parsed || !monitor::set_settings(settings)) && !output_.pending()) {
-            output_.next().error(
-                "error use LEARN 30..604800, MODE FIXED|CONTINUOUS, HORIZON 60..86400, "
-                "K 0.5..20");
+            // ERROR texts stay within 64 bytes, the limit of the live view's frame check.
+            output_.next().error("error setting out of range, see the shell trigger command");
         }
         return true;
     }
