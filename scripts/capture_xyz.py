@@ -270,7 +270,8 @@ class Session:
         names = ("kind", "flags", "axis", "feature", "id", "value", "median", "mad",
                  "threshold", "raw_first", "raw_end")
         event = dict(zip(names, fields), index=frame.index, timestamp_us=frame.timestamp_us)
-        if event["kind"] not in (EVENT_START, EVENT_END, EVENT_PROVISIONAL) or event["axis"] > 2                 or event["feature"] > 2:
+        if (event["kind"] not in (EVENT_START, EVENT_END, EVENT_PROVISIONAL) or event["axis"] > 2
+                or event["feature"] > 2):
             raise CaptureError(f"Invalid EVENT frame {event}")
         self.events.append(event)
 
@@ -384,7 +385,8 @@ class Session:
             event_id = event["id"]
             first, end = event["raw_first"], event["raw_end"]
             if event["kind"] == EVENT_PROVISIONAL:
-                if start is not None or provisional is not None or first or end                         or event["feature"] != 1 or event["index"] >= output_samples:
+                if (start is not None or provisional is not None or first or end
+                        or event["feature"] != 1 or event["index"] >= output_samples):
                     raise CaptureError(f"Invalid provisional EVENT for ID {event_id}")
                 provisional = event
                 continue
