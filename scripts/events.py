@@ -2,6 +2,9 @@
 
 check  replays the STATS frames of a recording through the baseline model and compares every
        EVENT frame and the 10 kHz event raw data (RAW stream 1) with it.
+lead   replays a full-rate recording like check and reports, for every fast-path trigger, how
+       many samples the first threshold crossing in the 100 ms chunk lies before the end of the
+       chunk, where the current fast path decides (sensor node plan, package C).
 
 The model follows the recording: a recording with baseline v2 band groups (STATUS flags 4 and 8,
 docs/firmware/baseline-v2-design.md) is replayed through the v2 band model, which also compares
@@ -379,6 +382,25 @@ def chunk_peaks(resampled, means, first):
     return np.array(peaks)
 
 
+def first_crossing(resampled, means, on, first, count=CHUNK):
+    """First sample of the chunk [first, first + count) whose deviation from the window mean
+    exceeds the peak trigger of its axis, as (sample, axis), or None.
+
+    This is the reference for latching a fast-path alarm at the crossing instead of at the end
+    of the chunk. A chunk has a crossing exactly when chunk_peaks() exceeds the trigger, so both
+    detectors confirm the same events; only the decision time differs. The earliest sample wins,
+    the lowest axis on a tie, and later crossings in the same chunk do not move it.
+    """
+    best = None
+    for axis in range(len(AXES)):
+        values = np.asarray(resampled[axis][first:first + count])
+        deviation = np.maximum(values - means[axis], means[axis] - values)
+        above = np.flatnonzero(deviation > on[axis])
+        if above.size and (best is None or first + int(above[0]) < best[0]):
+            best = (first + int(above[0]), axis)
+    return best
+
+
 def close(device, reference, rtol=0.0):
     return abs(float(device) - float(reference)) <= rtol * abs(float(reference))
 
@@ -403,7 +425,7 @@ def expected_raw_first(trigger, settings, last_raw_end):
     return max(trigger - pre if trigger > pre else 0, last_raw_end)
 
 
-def replay(windows, resampled, events, settings, bands=None):
+def replay(windows, resampled, events, settings, bands=None, on_fast_trigger=None):
     """Replays the windows through the model and checks the device EVENT frames against it.
 
     windows: sorted (first index, decoded STATS) pairs, resampled: reference 10 kHz values per
@@ -474,6 +496,8 @@ def replay(windows, resampled, events, settings, bands=None):
                 check_frame(device, model, channel, "on")
                 if device["raw_first"] != expected_raw_first(first, settings, last_raw_end):
                     raise CheckError(f"Event {device['id']}: raw start does not match")
+                if on_fast_trigger:
+                    on_fast_trigger(device, first, means, on)
                 checked["fast_triggers"] += 1
                 active, quiet_min, quiet_max = device, 0, 0
             elif (peaks > on + PEAK_ATOL).any():
@@ -593,6 +617,39 @@ def band_settings(header, settings):
                     settings.pre_s, settings.post_s, settings.max_s, header["drop"],
                     header["fixed"], header["horizon_windows"], header["quantile"])
 
+def lead(path, settings):
+    """Lead of a first-crossing fast path over the current one, per fast-path trigger."""
+    counts, session = window_stats.read_recording(path)
+    taps = window_stats.header_taps()
+    resampled = [window_stats.resample(counts[:, axis], taps) for axis in range(3)]
+    windows = sorted((index, window_stats.decode_stats(body)) for index, body in session.stats)
+    triggers = []
+
+    def record(device, first, means, on):
+        crossing = first_crossing(resampled, means, on, first)
+        if crossing is None:  # within PEAK_ATOL of the trigger: the device saw a crossing
+            triggers.append({"id": device["id"], "chunk": first, "crossing": None})
+            return
+        sample, axis = crossing
+        triggers.append({"id": device["id"], "chunk": first, "crossing": sample, "axis": AXES[axis],
+                         "lead_samples": first + CHUNK - sample})
+
+    bands = session.bands or None
+    if bands:
+        settings = band_settings(bands[0], settings)
+    _, result = replay(windows, resampled, session.events, settings, bands, on_fast_trigger=record)
+    leads = np.array([t["lead_samples"] for t in triggers if t["crossing"] is not None])
+    summary = {}
+    if leads.size:
+        to_ms = 1000.0 / RATE
+        summary = {"lead_ms_min": float(leads.min() * to_ms),
+                   "lead_ms_median": float(np.median(leads) * to_ms),
+                   "lead_ms_max": float(leads.max() * to_ms)}
+    return {"windows": len(windows), "events": result["events"],
+            "fast_triggers": result["fast_triggers"], "window_triggers": result["window_triggers"],
+            "ambiguous_decisions": result["ambiguous_decisions"], **summary,
+            "triggers": triggers}
+
 
 def check_event_raw(session, resampled, starts, ends):
     """RAW stream 1 must cover every event range and match the reference within one count."""
@@ -630,23 +687,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    verify = commands.add_parser("check")
-    verify.add_argument("input", type=Path)
     defaults = Settings()
-    verify.add_argument("--k", type=float, default=defaults.k)
-    verify.add_argument("--floor", type=float, nargs=3, default=defaults.floor,
-                        metavar=("RMS", "PEAK", "KURT"))
-    verify.add_argument("--learn", type=int, default=defaults.learn_s)
-    verify.add_argument("--pre", type=int, default=defaults.pre_s)
-    verify.add_argument("--post", type=int, default=defaults.post_s)
-    verify.add_argument("--max", type=int, default=defaults.max_s)
-    verify.add_argument("--no-drop", action="store_true",
-                        help="the device ran with trigger drop off")
+    for name in ("check", "lead"):
+        verify = commands.add_parser(name)
+        verify.add_argument("input", type=Path)
+        verify.add_argument("--k", type=float, default=defaults.k)
+        verify.add_argument("--floor", type=float, nargs=3, default=defaults.floor,
+                            metavar=("RMS", "PEAK", "KURT"))
+        verify.add_argument("--learn", type=int, default=defaults.learn_s)
+        verify.add_argument("--pre", type=int, default=defaults.pre_s)
+        verify.add_argument("--post", type=int, default=defaults.post_s)
+        verify.add_argument("--max", type=int, default=defaults.max_s)
+        verify.add_argument("--no-drop", action="store_true",
+                            help="the device ran with trigger drop off")
     args = parser.parse_args()
     settings = Settings(True, args.k, tuple(args.floor), args.learn, args.pre, args.post, args.max,
                         not args.no_drop)
     try:
-        result = check(args.input, settings)
+        result = (check if args.command == "check" else lead)(args.input, settings)
     except (ValueError, OSError, capture_xyz.CaptureError) as error:
         print(error, file=sys.stderr)
         return 1
