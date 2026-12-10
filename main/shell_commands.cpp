@@ -224,7 +224,7 @@ std::string_view Session::execute(std::string_view line)
                  "  trigger accept      Confirm the current good-run rhythm\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>, drop on|off,\r\n"
                  "                   mode fixed|continuous, learn|horizon <30s|10m|1h|7d>,\r\n"
-                 "                   quantile <%>, pre|post|max <s>\r\n"  //
+                 "                   quantile <%>, pre|post|max <s>, provisional on|off\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
@@ -508,6 +508,8 @@ std::string_view Session::events()
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
             " frames dropped\r\n"                                                               //
         DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f, drops %s\r\n"  //
+        DIM "  Crossing" RESET " provisional %s, last sample %" PRIu64 " axis %c, %" PRIu32
+            " samples before the chunk end, mismatches %" PRIu32 "\r\n"  //
         DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n" DIM
             "  Rhythm  " RESET " %s, threshold %.3f, learned %u, period %.2f ms +/- %.2f ms\r\n" DIM
             "  Impacts " RESET " normal %" PRIu32 ", extra %" PRIu32 ", missing %" PRIu32
@@ -519,8 +521,9 @@ std::string_view Session::events()
         settings.fixed ? std::min(settings.learn_s, monitor::ring_windows) : settings.horizon_s,
         settings.quantile, state.holding ? ", holding" : "", state.late_bands, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
-        settings.floor[2], settings.drop ? "on" : "off", settings.pre_s, settings.post_s,
-        settings.max_s,
+        settings.floor[2], settings.drop ? "on" : "off", settings.provisional ? "on" : "off",
+        state.crossing, "xyz"[state.crossing_axis % 3], state.crossing_lead,
+        state.crossing_mismatch, settings.pre_s, settings.post_s, settings.max_s,
         !settings.enabled || settings.rhythm_threshold == 0 ? "off"
         : state.rhythm.accepted                             ? "armed"
         : state.rhythm.acceptance_rejected                  ? "training rejected"
@@ -583,6 +586,8 @@ std::string_view Session::trigger(std::string_view arguments)
         settings.enabled = name == "on";
     } else if (name == "drop" && (rest == "on" || rest == "off")) {
         settings.drop = rest == "on";
+    } else if (name == "provisional" && (rest == "on" || rest == "off")) {
+        settings.provisional = rest == "on";
     } else if (name == "floor") {
         const size_t gap = rest.find(' ');
         const std::string_view feature = rest.substr(0, gap);
@@ -627,7 +632,8 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (!parsed || !monitor::set_settings(settings)) {
         return result(
-            "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
+            "error use trigger on|off, drop on|off, provisional on|off, k 0.5..20, floor "
+            "rms|peak|kurt <v>, "
             "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
             "pre, post, max <s>, rhythm <0..100>, accept");
     }

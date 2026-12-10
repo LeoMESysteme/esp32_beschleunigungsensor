@@ -23,7 +23,10 @@
 // inside its end lines. Event windows are not learned and the thresholds are held during an event.
 // The band is recomputed in a low-priority task from the set after every `recompute_every`
 // learned windows and applies exactly `apply_delay` windows after the request.
-// Fast path: the peak of every 100 ms chunk is checked against the peak thresholds.
+// Fast path: the peak of every 100 ms chunk is checked against the peak thresholds. The first
+// sample of a chunk that crosses a peak trigger is latched as it arrives; a chunk has such a
+// crossing exactly when its peak triggers. With `provisional` on, the latch sends a provisional
+// EVENT (kind 3) with the ID the start frame of that chunk will carry.
 namespace monitor {
 
 inline constexpr size_t axes = 3;
@@ -61,6 +64,7 @@ struct Settings {
     bool fixed;              // fixed mode: learn once, then freeze the band
     uint32_t horizon_s;      // memory of the continuous band in windows
     float quantile;          // upper quantile q of the normal range, 0.9 to 0.999
+    bool provisional;        // send a provisional EVENT at the first fast-path crossing
 };
 
 Settings default_settings();
@@ -87,8 +91,12 @@ struct Status {
     uint32_t set_size;         // values in the smallest learned set of the band in use
     uint32_t late_bands;       // band recomputations that missed their window
     uint32_t events;           // events started since boot
-    uint32_t active_id;        // 0 when no event is active
-    uint32_t dropped_frames;   // event frames lost because the queue was full
+    uint64_t crossing;         // 10 kHz sample of the last latched fast-path crossing, 0 = none
+    uint32_t crossing_lead;    // samples from that crossing to the end of its chunk
+    uint8_t crossing_axis;
+    uint32_t crossing_mismatch;  // chunks whose latch and peak decision disagreed, must stay 0
+    uint32_t active_id;          // 0 when no event is active
+    uint32_t dropped_frames;     // event frames lost because the queue was full
     std::array<Channel, channels> channel;
     RhythmStatus rhythm;
     uint32_t window_count;    // windows processed since boot, see window_count()
@@ -99,6 +107,9 @@ struct Status {
 
 inline constexpr uint8_t event_start = 1;
 inline constexpr uint8_t event_end = 2;
+// Sent at the first fast-path crossing, before the start frame of the same ID. Its sample index
+// is the crossing, value the deviation there; raw_first and raw_end are 0. Opt-in, see Settings.
+inline constexpr uint8_t event_provisional = 3;
 inline constexpr uint8_t flag_fast_path = 1;    // triggered by a 100 ms peak
 inline constexpr uint8_t flag_max_length = 2;   // ended because it reached max_s
 inline constexpr uint8_t flag_session_end = 4;  // ended because the capture stopped

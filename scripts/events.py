@@ -445,9 +445,42 @@ def replay(windows, resampled, events, settings, bands=None, on_fast_trigger=Non
     quiet_min = quiet_max = 0  # quiet windows in a row, with chunk peaks rounded up or down
     means = None
     last_raw_end = 0
-    checked = {"window_triggers": 0, "fast_triggers": 0, "ends": 0, "band_groups": 0}
+    checked = {"window_triggers": 0, "fast_triggers": 0, "ends": 0, "band_groups": 0,
+               "provisional": 0}
     ambiguous = 0
     peak_channels = [axis * len(FEATURES) + 1 for axis in range(len(AXES))]
+    # Provisional frames (kind 3) of `trigger provisional on`: one per fast-path start.
+    notes = {e["id"]: e for e in events if e["kind"] == capture_xyz.EVENT_PROVISIONAL}
+    expect_notes = bool(notes)
+
+    def provisional(device, first, on=None):
+        """Checks the provisional frame of a fast-path start; returns 1 if ambiguous."""
+        if not expect_notes:
+            return 0
+        note = notes.pop(device["id"], None)
+        if note is None:
+            raise CheckError(f"Fast-path event {device['id']}: no provisional frame")
+        if events.index(note) > events.index(device) or not first <= note["index"] < first + CHUNK:
+            raise CheckError(f"Provisional frame {note['id']} does not precede its chunk's start")
+        checked["provisional"] += 1
+        if resampled is None:
+            return 0
+        check_frame(note, model, note["axis"] * len(FEATURES) + 1, "on")
+        # Crossings within PEAK_ATOL of the trigger may fall either way on the device.
+        early = first_crossing(resampled, means, on - PEAK_ATOL, first)
+        late = first_crossing(resampled, means, on + PEAK_ATOL, first)
+        if early is None or not early[0] <= note["index"] <= (late or (first + CHUNK - 1,))[0]:
+            raise CheckError(f"Provisional frame {note['id']}: crossing {note['index']} axis "
+                             f"{note['axis']}, reference {late or early}")
+        if early == late:
+            if note["axis"] != late[1]:
+                raise CheckError(f"Provisional frame {note['id']}: axis {note['axis']}, "
+                                 f"reference {late[1]}")
+            deviation = abs(resampled[note["axis"]][note["index"]] - means[note["axis"]])
+            if abs(note["value"] - deviation) > PEAK_ATOL:
+                raise CheckError(f"Provisional frame {note['id']}: value does not match")
+            return 0
+        return 1
 
     def finish(device, end, length):
         nonlocal active, last_raw_end
@@ -476,6 +509,7 @@ def replay(windows, resampled, events, settings, bands=None, on_fast_trigger=Non
                 device = by_start.get(first)
                 if device and device["flags"] & FLAG_FAST and not active:
                     checked["fast_triggers"] += 1  # not checkable without raw data
+                    provisional(device, first)
                     active, quiet_min, quiet_max = device, 0, 0
                 continue
             if means is None or not (active or model.ready()):
@@ -496,6 +530,7 @@ def replay(windows, resampled, events, settings, bands=None, on_fast_trigger=Non
                 check_frame(device, model, channel, "on")
                 if device["raw_first"] != expected_raw_first(first, settings, last_raw_end):
                     raise CheckError(f"Event {device['id']}: raw start does not match")
+                ambiguous += provisional(device, first, on)
                 if on_fast_trigger:
                     on_fast_trigger(device, first, means, on)
                 checked["fast_triggers"] += 1
@@ -567,6 +602,10 @@ def replay(windows, resampled, events, settings, bands=None, on_fast_trigger=Non
             if not device["flags"] & FLAG_SESSION:
                 raise CheckError(f"Event {device['id']}: unexpected end at {device['index']}")
             finish(device, device["index"], device["index"] - active["index"])
+    last_end = windows[-1][0] + WINDOW if windows else 0
+    for note in notes.values():  # only the chunk cut off by the session end may lack a start
+        if note["index"] < last_end:
+            raise CheckError(f"Provisional frame {note['id']} has no fast-path start")
     if len(starts) != checked["window_triggers"] + checked["fast_triggers"]:
         raise CheckError("Some EVENT start frames do not match any trigger of the model")
     if len(ends) != checked["ends"]:

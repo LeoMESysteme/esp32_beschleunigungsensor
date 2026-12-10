@@ -199,7 +199,7 @@ class CaptureTest(unittest.TestCase):
         with self.assertRaisesRegex(cx.CaptureError, "overlaps"):
             cx.verify(io.BytesIO(info + raw + again))
         stream = Stream()
-        bad = cx.EVENT_BODY.pack(3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+        bad = cx.EVENT_BODY.pack(4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
         with self.assertRaisesRegex(cx.CaptureError, "Invalid EVENT"):
             cx.verify(io.BytesIO(stream.info() + stream.frame(cx.EVENT, 0, bad)))
 
@@ -294,6 +294,26 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(session.event_raw[0], (10000, bytes(900)))
         self.assertEqual(session.events[0]["index"], 10100)
         self.assertEqual(bytes(session.raw), b"")
+
+    def test_monitoring_provisional_event_precedes_its_start(self):
+        def recording(note_id, note_index, start=True):
+            stream = Stream()
+            frames = stream.monitor_info() + stream.event(cx.EVENT_PROVISIONAL, note_id, note_index, 0)
+            if start:
+                frames += (stream.event(cx.EVENT_START, 7, 10000, 9000)
+                           + stream.event(cx.EVENT_END, 7, 10200, 9000, 10200)
+                           + stream.event_raw(9000, 600) + stream.event_raw(9600, 600))
+            return frames + stream.monitor_status()
+
+        session = cx.Session()
+        session.feed(recording(7, 10017))
+        self.assertEqual(session.report()["provisional_events"], 1)
+        for note_id, note_index, start, reason in ((8, 10017, True, "does not match"),
+                                                   (7, 11000, True, "does not match"),
+                                                   (7, 10017, False, "no start frame")):
+            with self.subTest(note_id=note_id, note_index=note_index, start=start):
+                with self.assertRaisesRegex(cx.CaptureError, reason):
+                    cx.verify(io.BytesIO(recording(note_id, note_index, start)))
 
     def test_monitoring_rejects_missing_or_undeclared_event_raw(self):
         for first, length, reason in ((10001, 199, "missing"), (10000, 199, "missing"),

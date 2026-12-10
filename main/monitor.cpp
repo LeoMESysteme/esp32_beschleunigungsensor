@@ -85,6 +85,10 @@ EXT_RAM_BSS_ATTR std::array<float, ring_windows> band_scratch;
 Phase phase = Phase::learning;
 uint32_t next_id = 1;
 uint32_t event_count;
+uint64_t last_crossing;
+uint32_t last_crossing_lead;
+uint8_t last_crossing_axis;
+uint32_t crossing_mismatch;
 uint32_t event_id;
 uint8_t event_channel;
 uint8_t event_flags;
@@ -97,6 +101,9 @@ bool loud_chunk;  // a 100 ms chunk of the current window exceeded an end thresh
 std::array<float, axes> mean_ref;
 bool mean_valid;
 std::array<float, axes> chunk_min;
+bool crossing_latched;  // a sample of the current chunk crossed a peak trigger
+uint64_t crossing_index;
+uint8_t crossing_axis;
 std::array<float, axes> chunk_max;
 uint32_t chunk_fill;
 ImpactDetector impact_detector;
@@ -212,6 +219,10 @@ void publish_status()
     copy.set_size = band_size;
     copy.late_bands = late_bands;
     copy.events = event_count;
+    copy.crossing = last_crossing;
+    copy.crossing_lead = last_crossing_lead;
+    copy.crossing_axis = last_crossing_axis;
+    copy.crossing_mismatch = crossing_mismatch;
     copy.active_id = phase == Phase::event ? event_id : 0;
     copy.dropped_frames = dropped_frames;
     copy.channel = baseline;
@@ -460,8 +471,45 @@ void finish_chunk(uint64_t chunk_first, uint64_t now_us)
         }
         return;
     }
+    // The latch and the peak compare the same float differences, so they agree exactly.
+    if ((loud_axis < axes) != crossing_latched) {
+        ++crossing_mismatch;
+    }
     if (loud_axis < axes) {
+        if (crossing_latched) {
+            last_crossing = crossing_index;
+            last_crossing_axis = crossing_axis;
+            last_crossing_lead =
+                static_cast<uint32_t>(chunk_first + chunk_samples - crossing_index);
+        }
         start_event(channel_of(loud_axis, 1), loud_value, chunk_first, now_us, flag_fast_path);
+    }
+}
+
+// Latches the first sample of the chunk whose deviation crosses a peak trigger, the lowest axis
+// on a tie, and sends the provisional EVENT when enabled. Same condition as finish_chunk().
+void latch_crossing(const std::array<float, axes> &value, uint64_t index)
+{
+    if (crossing_latched || !mean_valid || phase != Phase::armed) {
+        return;
+    }
+    for (size_t axis = 0; axis < axes; ++axis) {
+        const float deviation =
+            std::max(value[axis] - mean_ref[axis], mean_ref[axis] - value[axis]);
+        const Channel &entry = baseline[channel_of(axis, 1)];
+        if (!(deviation > entry.on)) {
+            continue;
+        }
+        crossing_latched = true;
+        crossing_index = index;
+        crossing_axis = static_cast<uint8_t>(axis);
+        if (active.provisional) {
+            // next_id is only advanced by this task: the start frame at the chunk end gets it.
+            emit({event_provisional, flag_fast_path, crossing_axis, 1, next_id, deviation,
+                  entry.center, entry.spread / sigma_per_mad, entry.on, index,
+                  static_cast<uint64_t>(esp_timer_get_time()), 0, 0});
+        }
+        return;
     }
 }
 
@@ -471,6 +519,7 @@ void clear_rhythm()
     rhythm = {};
     extra_capture_started = false;
     chunk_fill = 0;
+    crossing_latched = false;
     loud_chunk = false;
 }
 
@@ -513,7 +562,7 @@ void process_impact(const Impact &impact)
 
 Settings default_settings()
 {
-    return {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f};
+    return {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f, false};
 }
 
 Settings settings()
@@ -697,9 +746,11 @@ void push(const std::array<float, axes> &value, uint64_t outputs)
         }
         return;
     }
+    latch_crossing(value, outputs - 1);
     if (++chunk_fill == chunk_samples) {
         chunk_fill = 0;
         finish_chunk(outputs - chunk_samples, static_cast<uint64_t>(esp_timer_get_time()));
+        crossing_latched = false;
     }
 }
 

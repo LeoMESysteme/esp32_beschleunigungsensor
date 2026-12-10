@@ -54,10 +54,11 @@ VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING,
 BAND_CHANNELS = 9
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
-# kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
-# first raw sample, end of the raw samples (0 in the start frame)
+# kind (1 start, 2 end, 3 provisional), flags, axis, feature, event id, value, median, MAD,
+# threshold, first raw sample, end of the raw samples (0 in the start and provisional frames)
 EVENT_BODY = struct.Struct(">BBBBIffffQQ")
-EVENT_START, EVENT_END = 1, 2
+EVENT_START, EVENT_END, EVENT_PROVISIONAL = 1, 2, 3
+FAST_CHUNK = 1000  # 10 kHz samples of a fast-path chunk
 RAW_SENSOR, RAW_EVENT = 0, 1
 MAX_EVENT_RAW = 682  # samples per RAW frame of stream 1, so the payload stays below 4096
 SAMPLES_PER_BLOCK = 64
@@ -269,7 +270,7 @@ class Session:
         names = ("kind", "flags", "axis", "feature", "id", "value", "median", "mad",
                  "threshold", "raw_first", "raw_end")
         event = dict(zip(names, fields), index=frame.index, timestamp_us=frame.timestamp_us)
-        if event["kind"] not in (EVENT_START, EVENT_END) or event["axis"] > 2 or event["feature"] > 2:
+        if event["kind"] not in (EVENT_START, EVENT_END, EVENT_PROVISIONAL) or event["axis"] > 2                 or event["feature"] > 2:
             raise CaptureError(f"Invalid EVENT frame {event}")
         self.events.append(event)
 
@@ -377,15 +378,26 @@ class Session:
         chunks = iter(self.event_raw)
         chunk = next(chunks, None)
         start = None
+        provisional = None  # provisional frame waiting for its start frame
         previous_end = 0
         for event in self.events:
             event_id = event["id"]
             first, end = event["raw_first"], event["raw_end"]
+            if event["kind"] == EVENT_PROVISIONAL:
+                if start is not None or provisional is not None or first or end                         or event["feature"] != 1 or event["index"] >= output_samples:
+                    raise CaptureError(f"Invalid provisional EVENT for ID {event_id}")
+                provisional = event
+                continue
             if event["kind"] == EVENT_START:
                 if (start is not None or end != 0 or event["index"] >= output_samples
                         or not previous_end <= first <= output_samples):
                     raise CaptureError(f"Invalid monitoring EVENT start for ID {event_id}")
-                start = event
+                if provisional is not None and (
+                        provisional["id"] != event_id or not event["flags"] & 1
+                        or not event["index"] <= provisional["index"] < event["index"] + FAST_CHUNK):
+                    raise CaptureError(f"Provisional EVENT {provisional['id']} does not match "
+                                       f"the start of ID {event_id}")
+                start, provisional = event, None
                 continue
             if (start is None or start["id"] != event_id or start["raw_first"] != first
                     or event["index"] != end or not first <= end <= output_samples):
@@ -404,6 +416,9 @@ class Session:
             start = None
         if start is not None:
             raise CaptureError(f"Missing monitoring EVENT end for ID {start['id']}")
+        # A provisional frame without a start is allowed only for the chunk the session end cut off.
+        if provisional is not None and provisional["index"] < output_samples // FAST_CHUNK * FAST_CHUNK:
+            raise CaptureError(f"Provisional EVENT {provisional['id']} has no start frame")
         if chunk is not None:
             raise CaptureError(f"Event raw at 10 kHz index {chunk[0]} is outside event ranges")
 
@@ -465,6 +480,7 @@ class Session:
             "stats_windows": len(self.stats),
             "spectra": self.complete_spectra(),
             "events": sum(e["kind"] == EVENT_START for e in self.events),
+            "provisional_events": sum(e["kind"] == EVENT_PROVISIONAL for e in self.events),
             "baseline_frames": len(self.baselines),
             "band_groups": len(self.bands),
             "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),

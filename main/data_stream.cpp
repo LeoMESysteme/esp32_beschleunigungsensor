@@ -249,12 +249,16 @@ private:
             monitor::request_baseline_reset();
             return true;
         }
-        if (name != "LEARN" && name != "MODE" && name != "HORIZON" && name != "K") {
+        if (name != "LEARN" && name != "MODE" && name != "HORIZON" && name != "K" &&
+            name != "PROVISIONAL") {
             return false;
         }
         monitor::Settings settings = monitor::settings();
         bool parsed = true;
-        if (name == "MODE") {
+        if (name == "PROVISIONAL") {
+            parsed = argument == "ON" || argument == "OFF";
+            settings.provisional = argument == "ON";
+        } else if (name == "MODE") {
             parsed = argument == "FIXED" || argument == "CONTINUOUS";
             settings.fixed = argument == "FIXED";
         } else {

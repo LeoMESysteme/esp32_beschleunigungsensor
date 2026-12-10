@@ -148,6 +148,53 @@ class EventModelTest(unittest.TestCase):
         with self.assertRaisesRegex(events.CheckError, "Missed fast-path trigger"):
             events.replay(windows, reference, [], self.settings)
 
+    def provisional_case(self):
+        windows = quiet_windows(124)
+        model = self.learned(windows[:121])
+        chunk = 121 * WINDOW + 3000
+        crossing = chunk + 17
+        # The x axis crosses first; the larger z peak later decides the start frame's axis.
+        reference = signal(windows, [(0, crossing, 0.6), (2, chunk + 400, 0.9)])
+        windows[121][1]["axes"]["z"]["peak"] = 0.9
+        note = event(3, 1, 0, 1, 1, crossing, model, "on", 0.6, 0)
+        start = event(1, 1, 2, 1, 1, chunk, model, "on", 0.9, 121 * WINDOW - 17000)
+        end = event(2, 1, 2, 1, 1, 124 * WINDOW, model, "off", 0.9, start["raw_first"],
+                    124 * WINDOW)
+        return windows, reference, model, [note, start, end]
+
+    def test_provisional_frame_at_the_first_crossing(self):
+        windows, reference, _, frames = self.provisional_case()
+        _, result = events.replay(windows, reference, frames, self.settings)
+        self.assertEqual((result["fast_triggers"], result["provisional"]), (1, 1))
+        self.assertEqual(result["ambiguous_decisions"], 0)
+        _, result = events.replay(windows, None, frames, self.settings)  # monitoring recording
+        self.assertEqual(result["provisional"], 1)
+
+    def test_provisional_frame_with_a_wrong_crossing_fails(self):
+        windows, reference, _, frames = self.provisional_case()
+        frames[0]["index"] += 383  # the z crossing at chunk + 400
+        with self.assertRaisesRegex(events.CheckError, "Provisional frame 1: crossing"):
+            events.replay(windows, reference, frames, self.settings)
+        windows, reference, _, frames = self.provisional_case()
+        frames[0]["axis"] = 2
+        with self.assertRaisesRegex(events.CheckError, "axis"):
+            events.replay(windows, reference, frames, self.settings)
+
+    def test_provisional_frame_must_precede_its_start(self):
+        windows, reference, _, frames = self.provisional_case()
+        frames[0], frames[1] = frames[1], frames[0]
+        with self.assertRaisesRegex(events.CheckError, "does not precede"):
+            events.replay(windows, reference, frames, self.settings)
+
+    def test_orphan_provisional_frame_fails_except_after_the_last_window(self):
+        windows, reference, model, frames = self.provisional_case()
+        orphan = event(3, 1, 1, 1, 2, 122 * WINDOW, model, "on", 0.6, 0)
+        with self.assertRaisesRegex(events.CheckError, "no fast-path start"):
+            events.replay(windows, reference, frames + [orphan], self.settings)
+        orphan["index"] = 124 * WINDOW + 50  # the session ended inside this chunk
+        _, result = events.replay(windows, reference, frames + [orphan], self.settings)
+        self.assertEqual(result["provisional"], 1)
+
 
 @unittest.skipIf(np is None, "numpy not installed")
 class EventRawTest(unittest.TestCase):
