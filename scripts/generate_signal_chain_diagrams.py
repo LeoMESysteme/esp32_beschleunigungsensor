@@ -69,7 +69,7 @@ def capture_ring():
     ax = x0 + 7 * cell + 16
     chart.line(ax, y0 + 15, ax + 60, y0 + 15, "axis", 2)
     chart.add(f'<path class="other" d="M{ax + 60},{y0 + 9} l10,6 l-10,6 z"/>')
-    chart.text(ax + 2, y0 + 5, "unpack()", size=12, cls="ink2")
+    chart.text(ax + 2, y0 + 5, "check+unpack", size=11, cls="ink2")
 
     bx = ax + 84
     chart.text(bx, y0 - 10, "block sample, 6 bytes", size=12, cls="ink2")

@@ -337,11 +337,27 @@ def core_budget():
         ),
         (
             "+ ESP-DSP",
-            "measured, default",
+            "measured, 2026-12-04",
             (
                 ("deep", resampler_dsp, False, ""),
                 ("s1", O2_DSP[0] - O2_DSP[1] - resampler_dsp, False, "other 15 %"),
                 ("s3", O2_DSP[1], False, ""),
+            ),
+        ),
+        (
+            "Baseline v2 stage A",
+            "measured, code in flash",
+            (
+                ("s1", STAGE_A[0] - STAGE_A[1], False, "processing 19 %"),
+                ("s3", STAGE_A[1], False, ""),
+            ),
+        ),
+        (
+            "+ code in PSRAM",
+            "measured, 2026-12-11",
+            (
+                ("s1", STAGE_A_XIP[0] - STAGE_A_XIP[1], False, "processing 16 %"),
+                ("s3", STAGE_A_XIP[1], False, ""),
             ),
         ),
     )
@@ -352,11 +368,12 @@ def core_budget():
         "Core 1 time budget",
         "Share of core 1 per 1 s window. Stage 1 and 2 were estimated at about 44 and 49 percent. "
         "Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, "
-        "28 percent with -O2 and 23 percent with the ESP-DSP resampler.",
+        "28 percent with -O2 and 23 percent with the ESP-DSP resampler. Baseline v2 stage A "
+        "measured 22 percent with the code in flash and 19 percent with the code in PSRAM.",
     )
     chart.heading(
         "Core 1 time budget at 240 MHz",
-        "DMA, -O2 and ESP-DSP took stage 3 from 57 % down to 23 %.",
+        "DMA, -O2 and ESP-DSP took stage 3 from 57 % to 23 %. Code in PSRAM: 19 % with stage A.",
     )
     x = 24
     for cls, label, hatch in (
@@ -382,7 +399,7 @@ def core_budget():
         24,
         height - 34,
         "Stage 1 and 2: SPI calculated, 449 bytes at 5 MHz = 0.72 ms per block, 417 blocks/s. "
-        "Stage 3: shell commands status and stats.",
+        "Stage 3 and A: shell commands status and stats.",
         size=12,
         cls="ink2",
     )
@@ -582,8 +599,10 @@ def heap_vs_wifi():
         ("Stage 2", "measured", HEAP_STAGE2[0], HEAP_STAGE2[1], False),
         ("Stage 2 + PSRAM", "forecast in stage 2", psram_forecast, None, True),
         ("Stage 3 with PSRAM", "measured", HEAP_STAGE3[0], HEAP_STAGE3[1], False),
-        ("Now", "DMA, -O2, ESP-DSP", HEAP_NOW[0], HEAP_NOW[1], False),
-        ("Planned RAM steps", "projection", HEAP_NOW[0] + planned, None, True),
+        ("DMA, -O2, ESP-DSP", "measured, 2026-12-04", HEAP_NOW[0], HEAP_NOW[1], False),
+        ("Stage A", "measured, while recording", HEAP_STAGE_A[0], HEAP_STAGE_A[1], False),
+        ("Now: + PSRAM code, NVS", "measured, 2026-12-11", HEAP_XIP[0], HEAP_XIP[1], False),
+        ("Planned RAM steps", "projection", HEAP_XIP[0] + planned, None, True),
     )
     height = 124 + len(rows) * 50 + 70
     chart = Chart(
@@ -592,12 +611,14 @@ def heap_vs_wifi():
         "Free heap and Wi-Fi demand",
         f"Free heap fell from {HEAP_STAGE1[0]} to {HEAP_STAGE2[0]} KiB in stage 2. The forecast "
         f"for PSRAM was about {psram_forecast:.0f} KiB, stage 3 measured {HEAP_STAGE3[0]} KiB. "
-        f"Today {HEAP_NOW[0]} KiB are free. The Wi-Fi driver alone may need about "
+        f"After DMA, -O2 and ESP-DSP {HEAP_NOW[0]} KiB were free, with baseline v2 stage A, "
+        f"code in PSRAM and the NVS store {HEAP_XIP[0]} KiB while recording. The Wi-Fi driver "
+        f"alone may need about "
         f"{WIFI_PEAK_KIB:.0f} KiB with default buffers.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        "PSRAM doubled the free heap. It is now above the Wi-Fi driver peak, but TCP and HTTP "
+        "PSRAM doubled the free heap. It stays above the Wi-Fi driver peak, but TCP and HTTP "
         "come on top.",
     )
     x = 24
