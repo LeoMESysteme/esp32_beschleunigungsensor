@@ -32,6 +32,7 @@ private:
     std::string_view spi_status();
     std::string_view preset_list();
     std::string_view store_status();
+    std::string_view wifi(std::string_view arguments);
 
     std::array<char, 2560> reply_{};
     std::array<char, 1536> text_{};

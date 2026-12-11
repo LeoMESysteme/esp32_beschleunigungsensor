@@ -5,7 +5,9 @@
 #include "freertos/task.h"
 #include "node_store.hpp"
 #include "shell.hpp"
+#include "tcp_port.hpp"
 #include "usb_cdc.hpp"
+#include "wifi_station.hpp"
 #include "xyz_capture.hpp"
 
 extern "C" void app_main()
@@ -16,8 +18,11 @@ extern "C" void app_main()
         ESP_LOGE("main", "settings store unavailable: %s", esp_err_to_name(store));
     }
     ESP_ERROR_CHECK(usb_cdc::init());
-    // The data stream and the shell see only a transport::Port. This is where they are bound
-    // to the two USB CDC interfaces.
+    const esp_err_t wifi = wifi_station::init(transport::tcp::link_changed);
+    if (wifi != ESP_OK) {
+        ESP_LOGE("app", "Wi-Fi setup failed: %s", esp_err_to_name(wifi));
+    }
+    // Both tasks start with their USB CDC interface. The data task can switch to TCP.
     const BaseType_t capture_task =
         xTaskCreatePinnedToCore(capture::run, "capture", 4096, nullptr, 8, nullptr, 1);
     const BaseType_t data_task = xTaskCreatePinnedToCore(data_stream::run, "data_stream", 4096,

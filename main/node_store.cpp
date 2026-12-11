@@ -25,8 +25,9 @@ constexpr char NAMESPACE[] = "node";
 constexpr char SETTINGS_KEY[] = "settings";
 constexpr char BAND_KEY[] = "band";
 // Record tags: a new layout gets a new tag, and an unknown tag is ignored at boot.
-constexpr uint32_t SETTINGS_TAG = 0x4E530001;  // "NS", layout 1
-constexpr uint32_t BAND_TAG = 0x4E420001;      // "NB", layout 1
+constexpr uint32_t SETTINGS_TAG = 0x4E530002;     // "NS", layout 2: adds the data output
+constexpr uint32_t SETTINGS_TAG_V1 = 0x4E530001;  // layout 1, read without the output
+constexpr uint32_t BAND_TAG = 0x4E420001;         // "NB", layout 1
 constexpr int64_t SETTINGS_DELAY_US = 2'000'000;
 
 // Records are packed field by field, so struct padding never reaches flash or a comparison.
@@ -101,6 +102,7 @@ Record settings_record()
     r.put(static_cast<uint8_t>(processing::resampler_dsp()));
     r.put(capture::requested_range());
     r.put(mode_code());
+    r.put(static_cast<uint8_t>(std::strcmp(data_stream::output_name(), "tcp") == 0));
     portENTER_CRITICAL(&info_lock);
     const auto preset = shared.preset;
     portEXIT_CRITICAL(&info_lock);
@@ -166,16 +168,17 @@ void apply_settings(const Record &record)
     Reader in{record.bytes.data(), record.size};
     uint32_t tag = 0;
     monitor::Settings s{};
-    uint8_t enabled = 0, drop = 0, fixed = 0, dma = 0, dsp = 0, range = 0, mode = 0;
+    uint8_t enabled = 0, drop = 0, fixed = 0, dma = 0, dsp = 0, range = 0, mode = 0, tcp = 0;
     uint32_t spectrum = 0;
     int32_t clock = 0;
     std::array<char, 16> preset{};
-    const bool ok = in.get(tag) && tag == SETTINGS_TAG && in.get(enabled) && in.get(s.k) &&
-                    in.get(s.floor) && in.get(s.learn_s) && in.get(s.pre_s) && in.get(s.post_s) &&
-                    in.get(s.max_s) && in.get(s.rhythm_threshold) && in.get(drop) &&
-                    in.get(fixed) && in.get(s.horizon_s) && in.get(s.quantile) &&
-                    in.get(spectrum) && in.get(clock) && in.get(dma) && in.get(dsp) &&
-                    in.get(range) && in.get(mode) && in.get(preset) && in.pos == in.size;
+    const bool ok = in.get(tag) && (tag == SETTINGS_TAG || tag == SETTINGS_TAG_V1) &&
+                    in.get(enabled) && in.get(s.k) && in.get(s.floor) && in.get(s.learn_s) &&
+                    in.get(s.pre_s) && in.get(s.post_s) && in.get(s.max_s) &&
+                    in.get(s.rhythm_threshold) && in.get(drop) && in.get(fixed) &&
+                    in.get(s.horizon_s) && in.get(s.quantile) && in.get(spectrum) &&
+                    in.get(clock) && in.get(dma) && in.get(dsp) && in.get(range) && in.get(mode) &&
+                    (tag == SETTINGS_TAG_V1 || in.get(tcp)) && in.get(preset) && in.pos == in.size;
     if (!ok) {
         ESP_LOGW(TAG, "saved settings have an unknown layout, using defaults");
         return;
@@ -191,6 +194,9 @@ void apply_settings(const Record &record)
     if (mode == 1 || mode == 2) {
         data_stream::control(mode == 1 ? data_stream::Command::monitor
                                        : data_stream::Command::gsvmulti);
+    }
+    if (tcp != 0) {
+        data_stream::control(data_stream::Command::tcp);
     }
     portENTER_CRITICAL(&info_lock);
     shared.preset = preset;

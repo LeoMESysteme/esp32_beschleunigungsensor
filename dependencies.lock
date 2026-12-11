@@ -25,6 +25,16 @@ dependencies:
     - esp32h4
     - esp32s31
     version: 3.0.1
+  espressif/mdns:
+    component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.15.1
   idf:
     source:
       type: idf
@@ -32,6 +42,7 @@ dependencies:
 direct_dependencies:
 - espressif/esp-dsp
 - espressif/esp_tinyusb
-manifest_hash: e23712d5dbcb4070523b419ca4eff5233cd8d51b5bc2c2af8d69746a7aa17c98
+- espressif/mdns
+manifest_hash: 25398062834a85a972ebd3c11c50760300437aad5cbf8d7ec6e51bb488bd492d
 target: esp32s3
 version: 3.0.0

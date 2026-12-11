@@ -64,7 +64,7 @@ sequenceDiagram
     M->>M: after a full new learning time: new band replaces it
 ```
 
-- **What is saved:** trigger and learning settings, spectrum interval, SPI clock and mode, resampler, range, data port mode and the last preset. The band is saved with the settings that shape it (learning time, mode, horizon, quantile, range).
+- **What is saved:** trigger and learning settings, spectrum interval, SPI clock and mode, resampler, range, data port mode, the data output (USB or TCP) and the last preset. The Wi-Fi credentials are kept separately ([Wi-Fi and TCP](../wifi-tcp.md)). The band is saved with the settings that shape it (learning time, mode, horizon, quantile, range).
 - **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band.
 - **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The band header sets state bit 32 while a restored band is in use, and `events.py check` replays the same rule.
 - **Flash and the capture:** the firmware executes from PSRAM, so saving does not stall the sensor FIFO. Tested with 64 sector erases during a full-rate capture, see the [optimisation catalogue](optimierungen.md#done).

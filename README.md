@@ -34,6 +34,7 @@ flowchart LR
 | Get a first verified recording in 10 minutes | [Quickstart](docs/quickstart.md) |
 | Open the shell, read logs, understand the output formats | [USB interfaces](docs/usb-schnittstellen.md) |
 | See the vibration live in the browser | [Live view](docs/live-view.md) |
+| Send the data over Wi-Fi and TCP instead of USB | [Wi-Fi station and TCP data](docs/wifi-tcp.md) |
 | Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
 | Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
 | Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
