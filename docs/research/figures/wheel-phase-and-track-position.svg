@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="chart-title chart-description">
+  <title id="chart-title">Where repeated rail impacts line up</title>
+  <desc id="chart-description">Schematic, with illustrative pulses. On the left, a wheel flat makes an impact at the same wheel angle on successive revolutions. On the right, a track feature makes an impact at the same mapped distance along the track on successive passes. Both are hypotheses to check with reliable wheel-angle and position context.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #152938; }
+    .small { font-size: 15px; fill: #465e6a; }
+    .axis { font-size: 14px; fill: #465e6a; }
+    .panel-title { font-size: 21px; font-weight: 650; }
+    .conclusion { font-size: 16px; font-weight: 650; }
+    .wheel { fill: #08615e; }
+    .track { fill: #57437b; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="999" height="419" rx="16" fill="#ffffff" stroke="#d6e0e5"/>
+  <text x="40" y="51" font-size="32" font-weight="700">Where repeated rail impacts line up</text>
+  <text x="40" y="81" class="small">Schematic signals for two hypotheses</text>
+
+  <path d="M500 112V386" stroke="#dce6e9"/>
+  <text x="40" y="132" class="panel-title wheel">Wheel-flat hypothesis</text>
+  <text x="530" y="132" class="panel-title track">Track-impact hypothesis</text>
+
+  <g fill="none" stroke="#dce6e9">
+    <path d="M148 167V305 M224 167V305 M300 167V305 M376 167V305 M452 167V305"/>
+    <path d="M638 167V305 M714 167V305 M790 167V305 M866 167V305 M942 167V305"/>
+  </g>
+  <g fill="none" stroke="#7b909a">
+    <path d="M148 305H452 M638 305H942"/>
+    <path d="M148 305v5 M224 305v5 M300 305v5 M376 305v5 M452 305v5"/>
+    <path d="M638 305v5 M714 305v5 M790 305v5 M866 305v5 M942 305v5"/>
+  </g>
+  <path d="M267 161V296" stroke="#27958d" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M851 161V296" stroke="#8c79b0" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <g class="small">
+    <text x="40" y="207">Revolution 1</text>
+    <text x="40" y="270">Revolution 2</text>
+    <text x="530" y="207">Pass 1</text>
+    <text x="530" y="270">Pass 2</text>
+  </g>
+
+  <g fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#08615e" d="M148 202H224l8-1 8 2 9-2 7 3 6-7 5-24 5 38 7-14 8 9 10-6 10 3 9-2 11 1H452"/>
+    <path stroke="#08615e" d="M148 265H221l9 1 11-2 9 2 7-2 5-5 5-22 5 34 8-11 8 8 9-4 9 2 12-1H452"/>
+    <path stroke="#57437b" d="M638 202H811l9 1 9-2 8 3 8-8 6-26 5 41 6-17 8 12 9-6 8 4 11-2H942"/>
+    <path stroke="#57437b" d="M638 265H811l10-1 8 2 8-1 8-6 6-20 5 32 7-12 8 9 8-4 9 3 12-2H942"/>
+  </g>
+
+  <g class="axis" text-anchor="middle">
+    <text x="148" y="331">0°</text>
+    <text x="224" y="331">90°</text>
+    <text x="300" y="331">180°</text>
+    <text x="376" y="331">270°</text>
+    <text x="452" y="331">360°</text>
+    <text x="638" y="331">0</text>
+    <text x="714" y="331">20</text>
+    <text x="790" y="331">40</text>
+    <text x="866" y="331">60</text>
+    <text x="942" y="331">80</text>
+    <text x="300" y="354">Wheel angle</text>
+    <text x="790" y="354">Distance along track (m)</text>
+  </g>
+
+  <text x="40" y="386" class="conclusion wheel">The impact recurs at the same wheel angle.</text>
+  <text x="530" y="386" class="conclusion track">The impact recurs at the same track position.</text>
+</svg>

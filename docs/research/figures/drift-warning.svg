@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="654" viewBox="0 0 1120 654"
+     role="img" aria-labelledby="drift-title drift-desc">
+  <title id="drift-title">Drift warning delays and adaptive-band response</title>
+  <desc id="drift-desc">The warning delays in seconds for drift rates of 10, 25 and 100
+  percent per hour are 89, 70 and 39 for EWMA, 73, 44 and 32 for both CUSUM and
+  Page–Hinkley, 300 at all rates for Mann–Kendall, and 766, 310 and 73 for the fixed
+  band with its RMS floor disabled. The continuous band with its default floor did not
+  trigger. Its center absorbed 99.0–99.6 percent of the injected change for a one-minute
+  horizon, 97.2–97.3 percent for ten minutes and 83.2–83.4 percent for sixty minutes.
+  Drift was injected into a tiled quiet RMS trace. On the separate 616-second measured
+  quiet interval, EWMA and Mann–Kendall raised no alerts, CUSUM raised two and
+  Page–Hinkley raised one.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #14283d; }
+    .heading { font-size: 32px; font-weight: 720; letter-spacing: -.5px; }
+    .subtitle { font-size: 16px; fill: #40546a; }
+    .panel-title { font-size: 20px; font-weight: 700; }
+    .panel-note { font-size: 14px; fill: #40546a; }
+    .axis { font-size: 13px; font-weight: 600; fill: #40546a; }
+    .tick { font-size: 13px; fill: #40546a; }
+    .value { font-size: 13px; font-weight: 700; }
+    .grid { stroke: #dce5ed; stroke-width: 1; }
+    .source { font-size: 13px; fill: #40546a; }
+  </style>
+  <rect x="1" y="1" width="1118" height="652" rx="14" fill="#ffffff" stroke="#cfdae5"/>
+  <text x="34" y="53" class="heading">Drift warning delays and adaptive-band response</text>
+  <text x="34" y="80" class="subtitle">Semi-synthetic replay of three hours of drift injected into a tiled quiet X-axis RMS trace</text>
+  <rect x="33" y="110" width="616" height="421" rx="10" fill="#f7fafc" stroke="#dce5ed"/>
+  <rect x="669" y="110" width="418" height="421" rx="10" fill="#f7fafc" stroke="#dce5ed"/>
+  <g aria-label="Warning delays">
+    <text x="53" y="141" class="panel-title">First warning after onset</text>
+    <text x="53" y="163" class="panel-note">Time in seconds, logarithmic scale</text>
+    <text x="53" y="198" class="axis">Drift per hour</text>
+    <line x1="156.00" y1="210.00" x2="156.00" y2="402.00" class="grid"/>
+    <text x="156.00" y="422.00" class="tick" text-anchor="middle">20</text>
+    <line x1="257.89" y1="210.00" x2="257.89" y2="402.00" class="grid"/>
+    <text x="257.89" y="422.00" class="tick" text-anchor="middle">50</text>
+    <line x1="334.96" y1="210.00" x2="334.96" y2="402.00" class="grid"/>
+    <text x="334.96" y="422.00" class="tick" text-anchor="middle">100</text>
+    <line x1="412.04" y1="210.00" x2="412.04" y2="402.00" class="grid"/>
+    <text x="412.04" y="422.00" class="tick" text-anchor="middle">200</text>
+    <line x1="513.93" y1="210.00" x2="513.93" y2="402.00" class="grid"/>
+    <text x="513.93" y="422.00" class="tick" text-anchor="middle">500</text>
+    <line x1="591.00" y1="210.00" x2="591.00" y2="402.00" class="grid"/>
+    <text x="591.00" y="422.00" class="tick" text-anchor="middle">1000</text>
+    <text x="55.00" y="240.00" class="value" >10%</text>
+    <circle cx="322.00" cy="215.00" r="5.0" fill="#007570" stroke="#ffffff" stroke-width="1"/>
+    <text x="332.00" y="219.00" class="value" style="fill:#007570">89</text>
+    <rect x="295.27" y="223.30" width="9.4" height="9.4" rx="1" fill="#1a5b9e" stroke="#ffffff" stroke-width="1"/>
+    <text x="309.97" y="232.00" class="value" style="fill:#1a5b9e">73</text>
+    <path d="M 457.12 236.00 l 6 6 -6 6 -6 -6 Z" fill="#805191" stroke="#ffffff" stroke-width="1"/>
+    <text x="467.12" y="246.00" class="value" style="fill:#805191">300</text>
+    <path d="M 561.36 249.30 l 5.5 10 -11 0 Z" fill="#a34617" stroke="#ffffff" stroke-width="1"/>
+    <text x="571.36" y="259.00" class="value" style="fill:#a34617">766</text>
+    <text x="55.00" y="310.00" class="value" >25%</text>
+    <circle cx="295.30" cy="285.00" r="5.0" fill="#007570" stroke="#ffffff" stroke-width="1"/>
+    <text x="305.30" y="289.00" class="value" style="fill:#007570">70</text>
+    <rect x="238.97" y="293.30" width="9.4" height="9.4" rx="1" fill="#1a5b9e" stroke="#ffffff" stroke-width="1"/>
+    <text x="253.67" y="302.00" class="value" style="fill:#1a5b9e">44</text>
+    <path d="M 457.12 306.00 l 6 6 -6 6 -6 -6 Z" fill="#805191" stroke="#ffffff" stroke-width="1"/>
+    <text x="467.12" y="316.00" class="value" style="fill:#805191">300</text>
+    <path d="M 460.77 319.30 l 5.5 10 -11 0 Z" fill="#a34617" stroke="#ffffff" stroke-width="1"/>
+    <text x="470.77" y="329.00" class="value" style="fill:#a34617">310</text>
+    <text x="55.00" y="380.00" class="value" >100%</text>
+    <circle cx="230.26" cy="355.00" r="5.0" fill="#007570" stroke="#ffffff" stroke-width="1"/>
+    <text x="240.26" y="359.00" class="value" style="fill:#007570">39</text>
+    <rect x="203.56" y="363.30" width="9.4" height="9.4" rx="1" fill="#1a5b9e" stroke="#ffffff" stroke-width="1"/>
+    <text x="218.26" y="372.00" class="value" style="fill:#1a5b9e">32</text>
+    <path d="M 457.12 376.00 l 6 6 -6 6 -6 -6 Z" fill="#805191" stroke="#ffffff" stroke-width="1"/>
+    <text x="467.12" y="386.00" class="value" style="fill:#805191">300</text>
+    <path d="M 299.97 389.30 l 5.5 10 -11 0 Z" fill="#a34617" stroke="#ffffff" stroke-width="1"/>
+    <text x="309.97" y="399.00" class="value" style="fill:#a34617">73</text>
+    <circle cx="59.00" cy="447.00" r="5.0" fill="#007570" stroke="#ffffff" stroke-width="1"/>
+    <text x="71.00" y="451.00" class="axis" >EWMA</text>
+    <rect x="310.30" y="442.30" width="9.4" height="9.4" rx="1" fill="#1a5b9e" stroke="#ffffff" stroke-width="1"/>
+    <text x="327.00" y="451.00" class="axis" >CUSUM and Page–Hinkley</text>
+    <path d="M 59.00 464.00 l 6 6 -6 6 -6 -6 Z" fill="#805191" stroke="#ffffff" stroke-width="1"/>
+    <text x="71.00" y="474.00" class="axis" >Mann–Kendall</text>
+    <path d="M 315.00 464.30 l 5.5 10 -11 0 Z" fill="#a34617" stroke="#ffffff" stroke-width="1"/>
+    <text x="327.00" y="474.00" class="axis" >Fixed band, RMS floor off</text>
+    <text x="53.00" y="508.00" class="panel-note" >Continuous band, default floor · no start at any tested rate or horizon</text>
+  </g>
+  <g aria-label="Fraction of drift absorbed by the adaptive center">
+    <text x="689" y="141" class="panel-title">Drift absorbed by the band</text>
+    <text x="689" y="164" class="panel-note">Center gain at 3 h as a share of the injected rise</text>
+    <text x="689" y="198" class="axis">Horizon</text>
+    <line x1="768.00" y1="210.00" x2="768.00" y2="402.00" class="grid"/>
+    <text x="768.00" y="422.00" class="tick" text-anchor="middle">75%</text>
+    <line x1="814.00" y1="210.00" x2="814.00" y2="402.00" class="grid"/>
+    <text x="814.00" y="422.00" class="tick" text-anchor="middle">80%</text>
+    <line x1="860.00" y1="210.00" x2="860.00" y2="402.00" class="grid"/>
+    <text x="860.00" y="422.00" class="tick" text-anchor="middle">85%</text>
+    <line x1="906.00" y1="210.00" x2="906.00" y2="402.00" class="grid"/>
+    <text x="906.00" y="422.00" class="tick" text-anchor="middle">90%</text>
+    <line x1="952.00" y1="210.00" x2="952.00" y2="402.00" class="grid"/>
+    <text x="952.00" y="422.00" class="tick" text-anchor="middle">95%</text>
+    <line x1="998.00" y1="210.00" x2="998.00" y2="402.00" class="grid"/>
+    <text x="998.00" y="422.00" class="tick" text-anchor="middle">100%</text>
+    <text x="690.00" y="240.00" class="value" >1 min</text>
+    <line x1="768.00" y1="235.00" x2="998.00" y2="235.00" stroke="#e9f0f4" stroke-width="4" stroke-linecap="round"/>
+    <line x1="768.00" y1="235.00" x2="988.90" y2="235.00" stroke="#83b9b6" stroke-width="4" stroke-linecap="round"/>
+    <line x1="988.90" y1="235.00" x2="994.35" y2="235.00" stroke="#007570" stroke-width="7" stroke-linecap="round"/>
+    <text x="1004.35" y="240.00" class="value" style="fill:#006762">99.0–99.6%</text>
+    <text x="690.00" y="310.00" class="value" >10 min</text>
+    <line x1="768.00" y1="305.00" x2="998.00" y2="305.00" stroke="#e9f0f4" stroke-width="4" stroke-linecap="round"/>
+    <line x1="768.00" y1="305.00" x2="971.91" y2="305.00" stroke="#83b9b6" stroke-width="4" stroke-linecap="round"/>
+    <line x1="971.91" y1="305.00" x2="972.95" y2="305.00" stroke="#007570" stroke-width="7" stroke-linecap="round"/>
+    <text x="982.95" y="310.00" class="value" style="fill:#006762">97.2–97.3%</text>
+    <text x="690.00" y="380.00" class="value" >60 min</text>
+    <line x1="768.00" y1="375.00" x2="998.00" y2="375.00" stroke="#e9f0f4" stroke-width="4" stroke-linecap="round"/>
+    <line x1="768.00" y1="375.00" x2="843.82" y2="375.00" stroke="#83b9b6" stroke-width="4" stroke-linecap="round"/>
+    <line x1="843.82" y1="375.00" x2="845.33" y2="375.00" stroke="#007570" stroke-width="7" stroke-linecap="round"/>
+    <text x="855.33" y="380.00" class="value" style="fill:#006762">83.2–83.4%</text>
+    <text x="689.00" y="465.00" class="panel-note" >Ranges cover the three injected drift rates.</text>
+    <text x="689.00" y="488.00" class="panel-note" >The continuous band used the default RMS floor.</text>
+  </g>
+  <rect x="33" y="549" width="1054" height="53" rx="8" fill="#edf5f6"/>
+  <text x="48" y="570" class="axis">MEASURED QUIET VALIDATION</text>
+  <text x="48" y="590" class="panel-note">616 s held out · 0 EWMA, 2 CUSUM, 1 Page–Hinkley and 0 Mann–Kendall alert starts</text>
+  <text x="34" y="628" class="source">Source · v2a-quiet-70min.xyz, X-axis RMS, scripts/research/trends.py</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="528" viewBox="0 0 1000 528" role="img" aria-labelledby="chart-title chart-description">
+  <title id="chart-title">Acceleration range by rail mounting point</title>
+  <desc id="chart-description">Logarithmic dot plot in g. HS2 specifies minimum measurement ranges of plus or minus 1.0 g on the carbody, 5.1 g on the bogie frame and 102 g at the axlebox. The IIS3DWB full-scale limit is plus or minus 16 g. Published vertical axlebox peak magnitudes on a full-scale wheel-flat roller rig were 23.8 g at 250 kilometres per hour and 93.1 g near 35 kilometres per hour.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #152938; }
+    .small { font-size: 15px; fill: #465e6a; }
+    .group-label { font-size: 16px; font-weight: 650; }
+    .axis-label { font-size: 15px; font-weight: 600; }
+    .point-value { font-size: 17px; font-weight: 700; }
+    .hs2-value { fill: #08615e; }
+    .rig-value { fill: #57437b; }
+    .limit-value { fill: #8b4321; }
+    .cite { fill: #27557a; text-decoration: underline; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="999" height="527" fill="#ffffff" stroke="#d6e0e5" rx="16"/>
+  <text x="40" y="52" font-size="32" font-weight="700">Acceleration range by rail mounting point</text>
+  <text x="40" y="82" class="small">HS2 procurement requirements and observed axlebox peaks from a full-scale wheel-flat test</text>
+
+  <g fill="none" stroke="#dce6e9">
+    <path d="M313 142V405 M402 142V405 M520 142V405 M609 142V405 M699 142V405 M817 142V405 M906 142V405"/>
+    <path d="M284 167H958 M284 224H958 M284 281H958 M284 368H958"/>
+  </g>
+  <path d="M40 316H958" stroke="#dce6e9"/>
+  <path d="M284 405H958" stroke="#7b909a"/>
+  <path d="M313 405v5 M402 405v5 M520 405v5 M609 405v5 M699 405v5 M817 405v5 M906 405v5" stroke="#7b909a"/>
+
+  <path d="M670 132V405" fill="none" stroke="#9e542d" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <rect x="591" y="104" width="158" height="28" rx="6" fill="#fff2e8" stroke="#ddb49b"/>
+  <text x="670" y="123" text-anchor="middle" class="axis-label limit-value">IIS3DWB · ±16 g</text>
+
+  <text x="40" y="130" class="group-label hs2-value">HS2 minimum measurement range</text>
+  <g class="group-label">
+    <text x="40" y="165">Carbody</text>
+    <text x="40" y="222">Bogie frame</text>
+    <text x="40" y="279">Axlebox</text>
+  </g>
+  <g class="small">
+    <text x="40" y="188">0–250 Hz</text>
+    <text x="40" y="245">0–250 Hz</text>
+    <text x="40" y="302">0–500 Hz</text>
+  </g>
+  <g fill="#08615e" stroke="#ffffff" stroke-width="2">
+    <circle cx="315" cy="167" r="7"/>
+    <circle cx="523" cy="224" r="7"/>
+    <circle cx="908" cy="281" r="7"/>
+  </g>
+  <g class="point-value hs2-value">
+    <text x="329" y="173">±1.0 g</text>
+    <text x="538" y="230">±5.1 g</text>
+    <text x="894" y="287" text-anchor="end">±102 g</text>
+  </g>
+
+  <text x="40" y="365" class="group-label rig-value">Wheel-flat test peaks</text>
+  <text x="40" y="388" class="small">Vertical axlebox acceleration</text>
+  <g fill="#57437b" stroke="#ffffff" stroke-width="2">
+    <path d="m721 358 10 10-10 10-10-10z"/>
+    <path d="m897 358 10 10-10 10-10-10z"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="721" y="350" class="point-value rig-value">23.8 g</text>
+    <text x="897" y="350" class="point-value rig-value">93.1 g</text>
+    <text x="721" y="395" class="small">250 km/h</text>
+    <text x="897" y="395" class="small">Near 35 km/h</text>
+  </g>
+
+  <g class="small" text-anchor="middle">
+    <text x="313" y="429">1</text>
+    <text x="402" y="429">2</text>
+    <text x="520" y="429">5</text>
+    <text x="609" y="429">10</text>
+    <text x="699" y="429">20</text>
+    <text x="817" y="429">50</text>
+    <text x="906" y="429">100</text>
+    <text x="621" y="455" class="axis-label">Acceleration magnitude in g · logarithmic scale</text>
+  </g>
+
+  <text x="40" y="482" class="small">Original values are in m/s². The chart uses 1 g = 9.80665 m/s².</text>
+  <text x="40" y="505" class="small">
+    <a href="https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/730116/HS2-HS2-RR-SPE-000-000007_P07_Train_Technical_Specification.pdf#page=173"><tspan class="cite">HS2 Train Technical Specification, p. 172</tspan></a>
+    <tspan dx="12">·</tspan>
+    <a href="https://doi.org/10.1108/RS-04-2022-0018"><tspan dx="11" class="cite">Chang et al. (2022), Fig. 11</tspan></a>
+    <tspan dx="12">·</tspan>
+    <a href="https://www.st.com/resource/en/datasheet/iis3dwb.pdf#page=1"><tspan dx="11" class="cite">IIS3DWB datasheet, p. 1</tspan></a>
+  </text>
+</svg>
