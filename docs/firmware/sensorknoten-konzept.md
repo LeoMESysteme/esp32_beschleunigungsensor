@@ -363,5 +363,6 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 - Influx measurement name and tags for the ESP data
 - Trigger defaults, to be set from recordings on the real machine
 - Detection improvements from the [research](fehlererkennung-verbessern.md#what-this-changes-in-the-plan): a fixed health reference with an EWMA notice (stage C), frequency-band channels in shadow mode once the learned set is smaller, and envelope, order and track analysis on the gateway first
+- Detection architecture across node, gateway and server: where baselines and history live, trigger budgets, control clips and the data volume per year. [Detection architecture](detection-architecture.md) (open question)
 - Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
 - Wi-Fi provisioning and security of port 5001 on the network

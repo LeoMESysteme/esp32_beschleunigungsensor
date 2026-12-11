@@ -96,6 +96,7 @@ From these the four thresholds follow:
 - **Horizon:** the memory of the continuous band, 1 min to 24 h, default 1 h (`trigger horizon 6h`).
 - `trigger learn`, `trigger mode` and `baseline reset` start learning anew. The data port offers the same settings as `LEARN`, `MODE`, `HORIZON`, `K` and `RESET` ([data port commands](../usb-schnittstellen.md#42-control-commands-on-the-data-port)).
 - Not yet implemented: adoption of lasting changes and a fixed health reference (stages B and C of the [design](baseline-v2-design.md#9-stages-and-acceptance)). Without the reference, the continuous band can learn a slowly growing fault as normal ([research](fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)).
+- Open: where baselines and history should live in the long run, and how triggers stay within a data budget on a running train. See [detection architecture](detection-architecture.md).
 
 ## 5. Events
 
@@ -165,3 +166,4 @@ On the data port:
 - [Live view](../live-view.md): the **Detection** panel draws the band groups, and a simulator demonstrates triggers
 - [Baseline v2 design](baseline-v2-design.md): the specification, the frame layouts and the planned stages B and C
 - [Improving fault detection](fehlererkennung-verbessern.md): what the detection research found, which faults the band can miss and what the project adopts next
+- [Detection architecture](detection-architecture.md): open question how node, gateway and server share baselines, triggers and raw data without flooding the server
