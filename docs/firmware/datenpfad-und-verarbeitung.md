@@ -11,7 +11,7 @@ This page explains how a sample travels from the IIS3DWB to the PC, where it is 
 - The capture task also **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
 - The **monitor** learns a band of RMS, peak and kurtosis, triggers **events** on outliers and keeps 26 s of 10 kHz raw data, so an event can carry the time before its trigger ([event detection](ereigniserkennung.md)).
 - Core 1 is about **19 % busy** (measured 2026-12-11, [Resources](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)).
-- **PSRAM** holds the large buffers that only the CPU touches: spectrum buffers, the learned set of the band and the event raw ring. Since 2026-12-11 the firmware code also executes from PSRAM. DMA buffers, the capture ring and the FFT work buffer stay in internal RAM.
+- **PSRAM** holds the large buffers that only the CPU touches: the capture ring, spectrum buffers, the learned set of the band and the event raw ring. Since 2026-12-11 the firmware code also executes from PSRAM, and Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. DMA buffers and the FFT work buffer stay in internal RAM.
 - Measurements are never stored on the ESP. A recording only exists once a PC program writes it to disk. Only the settings and the learned band are saved in flash ([saved settings](einsatzprofile.md#3-saved-settings-and-band)).
 
 ## 1. Overview
@@ -27,7 +27,7 @@ flowchart LR
         CAP["capture task<br/>priority 8"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
         PROC --> MON["monitor<br/>baseline, triggers"]
     end
-    CAP --> RING[("capture ring<br/>128 × 384 bytes")]
+    CAP --> RING[("capture ring<br/>128 × 384 bytes, PSRAM")]
     PROC --> QS[("statistics queue<br/>8 windows")]
     PROC --> SLOT[("spectrum slot<br/>1 spectrum, PSRAM")]
     MON --> EQ[("event queue<br/>16 frames")]
@@ -175,7 +175,9 @@ It is a **single-producer, single-consumer ring** without a lock:
 
 Why no mutex is needed: each counter has exactly one writer. The capture task first writes the block data and then stores `write_block` with *release* order. The USB task loads `write_block` with *acquire* order before it reads the block. That pairing guarantees that the USB task never sees the new counter before the block data. In the other direction, `pop()` releases the slot only after the frame has been built.
 
-128 blocks hold about 307 ms of data. In the 1 h run of stage 2 the ring needed at most 44 blocks, in the 1 h run of stage 3 with the DMA burst 16 blocks, so there is enough headroom ([Resources, section 3](ressourcen-und-optimierung.md#3-latency)). If the ring does fill up, the recording stops with `dropped_blocks` instead of overwriting old data.
+128 blocks hold about 307 ms of data. In the 1 h run of stage 2 the ring needed at most 44 blocks, in the 1 h run of stage 3 with the DMA burst 16 blocks, so there is enough headroom ([Resources, section 3](ressourcen-und-optimierung.md#3-latency)). Over TCP at full rate the peak reached 48 to 51 blocks (2026-12-11). If the ring does fill up, the recording stops with `dropped_blocks` instead of overwriting old data.
+
+The block data live in PSRAM since 2026-12-11: each slot is written once and read once, in order, which suits the PSRAM cache. The counters and `ring_us` stay in internal RAM (see the atomics note in [section 10.1](#101-two-kinds-of-ram)).
 
 ### 3.2 All buffers at a glance
 
@@ -184,7 +186,7 @@ Every buffer is a static array. Nothing is allocated at run time. Buffers that o
 | Buffer | Size | Where | Holds | Writer → reader |
 | --- | --- | --- | --- | --- |
 | SPI burst buffers | 2 × 448 bytes | internal | Two FIFO bursts, DMA targets | SPI DMA → capture task |
-| Capture ring | 48 KiB | internal | 128 raw blocks at 26.667 kHz | capture task → data_stream |
+| Capture ring | 48 KiB | PSRAM | 128 raw blocks at 26.667 kHz | capture task → data_stream |
 | Resampler history | 3 × 412 floats, 4.8 KiB | internal | The last 135 input samples per axis, doubled and padded | capture task |
 | Resampler taps, aligned | 6.6 KiB | internal | Every phase four times, shifted for ESP-DSP | constant after start |
 | Statistics queue | 8 windows | internal | `WindowStats` per 1 s | capture task → data_stream |
@@ -406,11 +408,11 @@ For the program, PSRAM looks like normal memory. The MMU maps it into the addres
 
 ### 10.2 Why the project needs it
 
-After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The table shows the stage 2 plan; stage 3 moved all candidates except the capture ring:
+After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The table shows the stage 2 plan; stage 3 moved all candidates except the capture ring, which followed on 2026-12-11:
 
 | Buffer | Size | PSRAM? | Why |
 | --- | --- | --- | --- |
-| Capture ring | 48 KiB | yes, still internal today | Written and read in order, once per block |
+| Capture ring | 48 KiB | yes, since 2026-12-11 | Written and read in order, once per block |
 | Spectrum ring | 51 KiB | yes | Written in order, read once per segment |
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
@@ -418,15 +420,15 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | SPI burst buffers | 2 × 448 bytes | no | DMA targets |
 | TinyUSB buffers | 32.5 KiB | no | DMA target |
 
-Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring is still internal ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
+Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring followed on 2026-12-11: free heap after a full-rate capture rose from 135 to 183 KiB with the Wi-Fi code included, and with Wi-Fi connected and streaming over TCP 103 KiB stay free ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
 
 ### 10.3 How a buffer gets into PSRAM
 
 Stage 3 did this in three steps (2026-12-03):
 
 1. **Enable PSRAM** in `sdkconfig.defaults`: `CONFIG_SPIRAM=y`, octal mode for the 8 MB version (`CONFIG_SPIRAM_MODE_OCT=y`) at 80 MHz, and `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`. PSRAM is not added to the normal heap, so `malloc` never returns it by surprise. Only buffers that are placed there on purpose live in PSRAM.
-2. **Place the buffers.** With `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, a static array goes into PSRAM with `EXT_RAM_BSS_ATTR`. `spectrum.cpp` places the spectrum ring, Hann window, power sums and spectrum slot there, `monitor.cpp` the learned set (stage 3: the baseline rings) and the 1.5 MB event raw ring. The FFT work buffer, the capture ring and the DMA buffers stay internal. A buffer can also be allocated at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`.
-3. **Measure again.** Static internal RAM dropped from 300 to about 200 KiB and free heap rose from 98 to 199 KiB. The tap test and later the 1 h run with the DMA burst showed no errors and a ring peak of at most 24 of 128 blocks. The current figures, the forecast against the measurement and the next candidates, such as the capture ring, are on the [resources page](ressourcen-und-optimierung.md#4-memory).
+2. **Place the buffers.** With `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, a static array goes into PSRAM with `EXT_RAM_BSS_ATTR`. `spectrum.cpp` places the spectrum ring, Hann window, power sums and spectrum slot there, `monitor.cpp` the learned set (stage 3: the baseline rings) and the 1.5 MB event raw ring. The FFT work buffer and the DMA buffers stay internal. On 2026-12-11 `xyz_capture.cpp` moved the capture ring there as well, and `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` lets Wi-Fi and lwIP allocate their dynamic buffers from PSRAM. A buffer can also be allocated at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`.
+3. **Measure again.** Static internal RAM dropped from 300 to about 200 KiB and free heap rose from 98 to 199 KiB. The tap test and later the 1 h run with the DMA burst showed no errors and a ring peak of at most 24 of 128 blocks. The current figures, the forecast against the measurement and the next candidates are on the [resources page](ressourcen-und-optimierung.md#4-memory).
 
 ## Related pages
 

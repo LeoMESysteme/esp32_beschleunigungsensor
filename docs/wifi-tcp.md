@@ -28,4 +28,18 @@ TCP is a read-only live feed on the local network. It uses neither TLS nor clien
 
 ## Memory
 
-Measured on 2026-12-11 after merging Wi-Fi into the field firmware, Wi-Fi not started (no credentials): 162 KB free internal heap at idle, 135 KB free and a largest block of 92 KB after a 30 s full-rate USB capture, PSRAM 2.4 MB free. The same capture without the Wi-Fi code left 172 KB. Core 1 load is unchanged at 19.2 %. The Wi-Fi IRAM options (`CONFIG_ESP_WIFI_IRAM_OPT`, `CONFIG_ESP_WIFI_RX_IRAM_OPT`, about 20 KB) and the static Wi-Fi and lwIP data account for most of the difference. The driver allocates its static RX buffers and, under load, dynamic buffers from internal RAM when the station starts, so measure `status` with the station connected and a TCP capture running before a field deployment. If the heap runs short, `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP` moves Wi-Fi and lwIP buffers to PSRAM ([optimisation catalogue](firmware/optimierungen.md)).
+Measured on 2026-12-11 with `status` on the field firmware with Wi-Fi, after the capture ring and the Wi-Fi and lwIP buffers moved to PSRAM (`EXT_RAM_BSS_ATTR`, `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`):
+
+| Situation | Free internal heap | Largest block | PSRAM free | Core 1 |
+| --- | --- | --- | --- | --- |
+| Wi-Fi off, idle | 210 KB | 160 KB | 2315 KB | – |
+| Wi-Fi off, after 60 s of full-rate USB capture | 183 KB | 136 KB | 2315 KB | 19.6 % |
+| Wi-Fi connected (RSSI −65 dBm), monitoring profile over TCP, during the capture | 103 KB | 62 KB | 2250 KB | 13.5 % |
+| Wi-Fi connected, full-rate profile over TCP, during the capture | 103 KB | 62 KB | 2250 KB | 22.2 % |
+
+- **The station takes about 80 KB of internal RAM** when connected and streaming. 103 KB stay free with a largest block of 62 KB. An HTTP server or a second connection needs a new measurement.
+- **Before the move** the same firmware left 135 KB free with a largest block of 92 KB after a 30 s USB capture (162 KB idle). Without the Wi-Fi code it was 172 KB. The Wi-Fi IRAM options (`CONFIG_ESP_WIFI_IRAM_OPT`, `CONFIG_ESP_WIFI_RX_IRAM_OPT`, about 20 KB) and the static Wi-Fi and lwIP data account for most of that difference.
+- **Throughput and ring:** 193.4 KiB/s at full rate and 14.1 KiB/s in the monitoring profile, without receive stalls. The capture ring peaked at 48 to 51 of 128 blocks at full rate over TCP, against 16 over USB. There were no FIFO, SPI or tag errors and no dropped blocks.
+- **Recordings:** both TCP recordings parsed with correct CRC and sequence. They end without a final STATUS because the client closed the socket, as described [above](#select-tcp).
+
+The one-hour TCP run under [hardware acceptance](#hardware-acceptance) is still due, because the ring peak over TCP is three times the USB peak. See the [optimisation catalogue](firmware/optimierungen.md#measured-starting-point-2026-12-11) for the full history.

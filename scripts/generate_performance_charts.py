@@ -49,16 +49,17 @@ CPU_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
 # Static DIRAM from build/esp32s3_iis3dwb.map, in bytes, read with esp_idf_size and nm.
 DIRAM_TOTAL = 341760
 DIRAM_STAGE2 = 307007  # stage 2, d9787b9
-DIRAM_NOW = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (11e416f)
-BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in DIRAM now)
-    ("Capture ring", 0xC000, "s1", True, True),
-    ("Spectrum ring", 0xCC00, "s2", True, False),
-    ("Spectrum slot", 0x6028, "s3", True, False),
-    ("Power sums", 0x600C, "s4", True, False),
-    ("Hann window", 0x4000, "s5", True, False),
-    ("FFT work buffer", 0x8000, "s6", True, True),
-    ("TinyUSB CDC buffers", 0x41E8 + 0x4000, "s7", True, True),
-    ("Resampler taps, aligned", 0x1A40, "deep", False, True),
+DIRAM_STAGE3 = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (11e416f)
+DIRAM_NOW = 205067  # capture ring in PSRAM, Wi-Fi code included (4fda08e, esp_idf_size)
+BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in stage 3, now)
+    ("Capture ring", 0xC000, "s1", True, True, False),
+    ("Spectrum ring", 0xCC00, "s2", True, False, False),
+    ("Spectrum slot", 0x6028, "s3", True, False, False),
+    ("Power sums", 0x600C, "s4", True, False, False),
+    ("Hann window", 0x4000, "s5", True, False, False),
+    ("FFT work buffer", 0x8000, "s6", True, True, True),
+    ("TinyUSB CDC buffers", 0x41E8 + 0x4000, "s7", True, True, True),
+    ("Resampler taps, aligned", 0x1A40, "deep", False, True, True),
 )
 
 # Free internal heap from the `Memory` line of `status`, in KiB: (free, largest block).
@@ -80,7 +81,6 @@ RAM_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
 
 # Planned optimisations, projected internal RAM freed in KiB.
 PLANNED_RAM = (  # (label, KiB, class, shown)
-    ("Capture ring to PSRAM", 48, "s5", "≈ 48"),
     ("Half-size real FFT", 24, "s5", "≈ 24"),
     ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16, with Wi-Fi"),
 )
@@ -93,11 +93,23 @@ STAGE_A_XIP = (18.9, 2.6)  # same firmware family, executing from PSRAM (XIP), d
 HEAP_STAGE_A = (184, 136)  # free internal heap while recording, KiB
 HEAP_XIP = (172, 128)  # with XIP, NVS and the store task, while recording
 
+# Measured on 2026-12-11 with main + feature/psram-buffers (Wi-Fi code included), `status`
+# after a full-rate capture over USB, Wi-Fi off unless noted. Free internal heap and largest
+# block in KiB.
+HEAP_WIFI_CODE = (135, 92)  # capture ring still internal, after 30 s
+HEAP_RING_PSRAM = (183, 136)  # capture ring in PSRAM (4fda08e), after 60 s
+HEAP_WIFI_TCP = (103, 62)  # same, Wi-Fi connected at -65 dBm, streaming over TCP
+WIFI_STATION_KIB = HEAP_RING_PSRAM[0] - HEAP_WIFI_TCP[0]  # about 80, the connected station
+RAM_FORECAST_VS_ACTUAL += (
+    ("Capture ring to PSRAM", 0xC000 / KIB, HEAP_RING_PSRAM[0] - HEAP_WIFI_CODE[0],
+     "+48, measured"),
+)
+
 # Optimisation catalogue: (label, effort 0..2, benefit 0..2, class, done). Effort: small,
 # medium, large change. Benefit for the field node: low, medium, high. The page
-# docs/firmware/optimierungen.md explains every entry.
+# docs/firmware/optimierungen.md explains every entry. Done entries are not drawn.
 CATALOGUE = (
-    ("Capture ring to PSRAM", 0, 2, "s7", False),
+    ("Capture ring to PSRAM", 0, 2, "s7", True),
     ("Half-size real FFT", 1, 1, "s7", False),
     ("TinyUSB buffers 2 KB", 0, 1, "s7", False),
     ("USB task notification", 0, 0, "s2", False),
@@ -528,20 +540,23 @@ def static_ram():
     total_kib = DIRAM_TOTAL / KIB
     rows = (
         ("Stage 2", "d9787b9", DIRAM_STAGE2, 3),
-        ("Now", "PSRAM, DMA, -O2, DSP", DIRAM_NOW, 4),
+        ("Stage 3", "PSRAM, DMA, -O2, DSP", DIRAM_STAGE3, 4),
+        ("Now", "ring in PSRAM, with Wi-Fi", DIRAM_NOW, 5),
     )
     chart = Chart(
         880,
-        420,
+        478,
         "Static internal RAM",
         f"Static DIRAM: {DIRAM_STAGE2 / KIB:.0f} of {total_kib:.0f} KiB used after stage 2, "
-        f"{DIRAM_NOW / KIB:.0f} KiB now. Spectrum ring, spectrum slot, power sums and Hann window "
-        "moved to PSRAM in stage 3. The capture ring is still internal.",
+        f"{DIRAM_STAGE3 / KIB:.0f} KiB after stage 3 and {DIRAM_NOW / KIB:.0f} KiB now. Spectrum "
+        "ring, spectrum slot, power sums and Hann window moved to PSRAM in stage 3, the capture "
+        "ring on 2026-12-11. Code added since stage 3, mostly Wi-Fi and lwIP, used most of what "
+        "the ring freed.",
     )
     chart.heading(
         f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_NOW / KIB:.0f} of "
         f"{total_kib:.0f} KiB",
-        "Stage 3 moved four buffers to PSRAM. The capture ring stayed in internal RAM.",
+        "Stage 3 moved four buffers to PSRAM, the capture ring followed on 2026-12-11.",
     )
     x0, x1 = 230, 856
     for index, (name, note, used, column) in enumerate(rows):
@@ -557,12 +572,12 @@ def static_ram():
         chart.text(x1, y + 48, f"{used / KIB:.0f} KiB used · {free:.0f} KiB free", size=12,
                    weight=600, anchor="end")
 
-    legend_y = 238
+    legend_y = 296
     chart.text(24, legend_y - 22, "Buffer", size=12, cls="ink2")
     for offset in (0, 430):
         chart.text(24 + offset + 300, legend_y - 22, "Stage 2", size=12, cls="ink2", anchor="end")
         chart.text(24 + offset + 390, legend_y - 22, "Now", size=12, cls="ink2", anchor="end")
-    entries = [(cls, label, size / KIB, stage2, now) for label, size, cls, stage2, now in BUFFERS]
+    entries = [(cls, label, size / KIB, stage2, now) for label, size, cls, stage2, _, now in BUFFERS]
     for index, (cls, label, size, stage2, now) in enumerate(entries):
         column, row = divmod(index, 4)
         lx = 24 + column * 430
@@ -575,15 +590,15 @@ def static_ram():
                    weight=600 if now else 400, cls="ink" if now else "ink2", anchor="end")
     chart.text(
         24,
-        362,
-        "Other: code in IRAM, driver data, stacks and the smaller buffers. "
-        "PSRAM also holds the baseline (about 60 KB) and the 1.5 MB event raw ring.",
+        420,
+        "Other: code in IRAM (now with Wi-Fi), driver data, stacks and small buffers. "
+        "PSRAM also holds the learned set and event raw ring.",
         size=12,
         cls="ink2",
     )
     chart.text(
         24,
-        382,
+        440,
         "Source: build/esp32s3_iis3dwb.map, read with esp_idf_size and nm. 1 KiB = 1024 bytes.",
         size=12,
         cls="ink2",
@@ -601,8 +616,14 @@ def heap_vs_wifi():
         ("Stage 3 with PSRAM", "measured", HEAP_STAGE3[0], HEAP_STAGE3[1], False),
         ("DMA, -O2, ESP-DSP", "measured, 2026-12-04", HEAP_NOW[0], HEAP_NOW[1], False),
         ("Stage A", "measured, while recording", HEAP_STAGE_A[0], HEAP_STAGE_A[1], False),
-        ("Now: + PSRAM code, NVS", "measured, 2026-12-11", HEAP_XIP[0], HEAP_XIP[1], False),
-        ("Planned RAM steps", "projection", HEAP_XIP[0] + planned, None, True),
+        ("+ PSRAM code, NVS", "measured, while recording", HEAP_XIP[0], HEAP_XIP[1], False),
+        ("+ Wi-Fi code", "measured, after recording", HEAP_WIFI_CODE[0], HEAP_WIFI_CODE[1],
+         False),
+        ("Now: ring in PSRAM", "measured, 2026-12-11", HEAP_RING_PSRAM[0], HEAP_RING_PSRAM[1],
+         False),
+        ("Wi-Fi on, TCP stream", "measured, 2026-12-11", HEAP_WIFI_TCP[0], HEAP_WIFI_TCP[1],
+         False),
+        ("Planned RAM steps", "projection, Wi-Fi off", HEAP_RING_PSRAM[0] + planned, None, True),
     )
     height = 124 + len(rows) * 50 + 70
     chart = Chart(
@@ -612,14 +633,17 @@ def heap_vs_wifi():
         f"Free heap fell from {HEAP_STAGE1[0]} to {HEAP_STAGE2[0]} KiB in stage 2. The forecast "
         f"for PSRAM was about {psram_forecast:.0f} KiB, stage 3 measured {HEAP_STAGE3[0]} KiB. "
         f"After DMA, -O2 and ESP-DSP {HEAP_NOW[0]} KiB were free, with baseline v2 stage A, "
-        f"code in PSRAM and the NVS store {HEAP_XIP[0]} KiB while recording. The Wi-Fi driver "
-        f"alone may need about "
-        f"{WIFI_PEAK_KIB:.0f} KiB with default buffers.",
+        f"code in PSRAM and the NVS store {HEAP_XIP[0]} KiB while recording. The Wi-Fi code "
+        f"lowered it to {HEAP_WIFI_CODE[0]} KiB, the capture ring in PSRAM raised it to "
+        f"{HEAP_RING_PSRAM[0]} KiB. With Wi-Fi connected and the full stream over TCP "
+        f"{HEAP_WIFI_TCP[0]} KiB stay free, largest block {HEAP_WIFI_TCP[1]} KiB. The default "
+        f"Wi-Fi buffers were estimated at about {WIFI_PEAK_KIB:.0f} KiB, the station measured "
+        f"about {WIFI_STATION_KIB} KiB.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        "PSRAM doubled the free heap. It stays above the Wi-Fi driver peak, but TCP and HTTP "
-        "come on top.",
+        f"With Wi-Fi connected and TCP streaming, {HEAP_WIFI_TCP[0]} KiB stay free. The station "
+        f"takes about {WIFI_STATION_KIB} KiB.",
     )
     x = 24
     x = chart.swatch(x, 88, "s1", "Free heap")
@@ -637,7 +661,7 @@ def heap_vs_wifi():
     chart.text(
         wifi_x + 6,
         top - 4,
-        f"Wi-Fi driver peak ≈ {WIFI_PEAK_KIB:.0f} KiB",
+        f"Wi-Fi driver peak ≈ {WIFI_PEAK_KIB:.0f} KiB (estimate)",
         size=13,
         weight=600,
         halo=True,
@@ -654,8 +678,8 @@ def heap_vs_wifi():
     chart.text(
         24,
         height - 14,
-        "Wi-Fi: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF defaults). "
-        "Planned: capture ring, real FFT, TinyUSB.",
+        "Estimate: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF "
+        "defaults). Planned: real FFT, TinyUSB.",
         size=12,
         cls="ink2",
     )
@@ -694,7 +718,7 @@ def forecast_vs_actual():
         "Core 1 points freed: DMA SPI forecast 30, measured 27.9. 10 MHz forecast 15, measured "
         "15.3. -O2 measured 1.3 and ESP-DSP 5.7, both without a forecast figure. Free heap with "
         "PSRAM: forecast about 163 KiB more, measured 101 KiB more. The aligned ESP-DSP taps cost "
-        "6.6 KiB.",
+        "6.6 KiB. Capture ring to PSRAM: forecast 48 KiB, measured 48 KiB more.",
     )
     chart.heading(
         "Forecast against measurement",
@@ -710,8 +734,8 @@ def forecast_vs_actual():
     chart.text(
         24,
         394,
-        "PSRAM forecast: four buffers (147 KiB) plus the Hann window. The capture ring (48 KiB) "
-        "stayed internal, and stage 3 added",
+        "PSRAM forecast: four buffers (147 KiB) plus the Hann window. Stage 3 kept the capture "
+        "ring internal and added",
         size=12,
         cls="ink2",
     )
@@ -743,8 +767,8 @@ def gains():
         880,
         400,
         "Planned optimisations and where core 1 spends its time",
-        "Planned internal RAM gains: capture ring to PSRAM about 48 KiB, half-size real FFT about "
-        "24 KiB, TinyUSB buffers about 16 KiB. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
+        "Planned internal RAM gains: half-size real FFT about 24 KiB, TinyUSB buffers about "
+        "16 KiB. The capture ring moved to PSRAM on 2026-12-11. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
         "monitor 2.5, resampler 3.9, statistics 1.1 percent and per-block rest.",
     )
     chart.heading(
@@ -803,9 +827,10 @@ def catalogue():
         880,
         470,
         "Open optimisations by effort and benefit",
-        "Matrix of the open optimisations. Small effort and high benefit: capture ring to PSRAM. "
-        "Medium effort, high benefit: learned set as fp16. Large effort, high benefit: recover "
-        "from a FIFO overrun. The page optimierungen.md explains each one.",
+        "Matrix of the open optimisations. Medium effort, high benefit: learned set as fp16. "
+        "Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: "
+        "TinyUSB buffers and measuring the band task. The capture ring is in PSRAM since "
+        "2026-12-11. The page optimierungen.md explains each one.",
     )
     chart.heading(
         "Open optimisations: effort against benefit",
@@ -831,15 +856,17 @@ def catalogue():
             chart.rect(left + column * cell_w + 1, top + row * cell_h + 1, cell_w - 2,
                        cell_h - 2, cls)
     filled = {}
-    for label, effort, benefit, cls, _ in CATALOGUE:
+    for label, effort, benefit, cls, done in CATALOGUE:
+        if done:
+            continue
         slot = filled.get((effort, benefit), 0)
         filled[(effort, benefit)] = slot + 1
         x = left + effort * cell_w + 14
         y = top + (2 - benefit) * cell_h + 26 + slot * 26
         chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
         chart.text(x + 18, y, label, size=13)
-    chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done since stage 2: "
-               "DMA SPI, PSRAM buffers, -O2, ESP-DSP, 8 MB flash with OTA slots, XIP from PSRAM.",
+    chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done: DMA SPI, PSRAM "
+               "buffers, -O2, ESP-DSP, 8 MB flash, XIP from PSRAM, capture ring in PSRAM.",
                size=12, cls="ink2")
     chart.save("opt-catalogue.svg")
 
