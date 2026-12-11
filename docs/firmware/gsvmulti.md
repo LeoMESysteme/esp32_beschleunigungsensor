@@ -24,7 +24,7 @@ The commands in the second column are typed in the [shell](../usb-schnittstellen
 | 5 | Start the display | In Recorder Yt: *Start Measuring*. *Start Recording* saves a recording |
 | 6 | Go back to full-rate capture | In the shell: `stream off`. Close the GSVmulti data port. Then `mode raw` |
 
-Expected replies: `ok mode gsvmulti`, `ok stream on`, `ok stream off`, `ok mode raw`. For `busy` or `error` replies see the [shell messages](../usb-schnittstellen.md#shell-commands).
+Expected replies: `ok mode gsvmulti`, `ok stream on`, `ok stream off`, `ok mode raw`. The mode is saved in flash: a XIAO left in `gsvmulti` mode starts in it again after a restart, while `stream on` is needed every time. For `busy` or `error` replies see the [shell messages](../usb-schnittstellen.md#shell-commands).
 
 ## Set the COM port
 
@@ -40,7 +40,7 @@ One line looks like this and has a fixed length of 35 characters:
 %+00000.061;-00000.122;+00999.424
 ```
 
-The values are X, Y and Z in mg. The range is −1998.848 to +1998.787 mg. More details in [USB interfaces](../usb-schnittstellen.md#43-gsvmulti-mode-the-text-format).
+The values are X, Y and Z in mg. At ±2 g they range from −1998.848 to +1998.787 mg; at ±16 g (`range 16`) up to ±15990.784 mg, which still fits the five integer digits. More details in [USB interfaces](../usb-schnittstellen.md#43-gsvmulti-mode-the-text-format).
 
 ## If it does not work
 

@@ -13,7 +13,8 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | `idf.py` is not recognized | ESP-IDF not activated | [Open an ESP-IDF shell](setup.md#open-an-esp-idf-shell) |
 | Build stops with `-Werror` messages | Warnings are errors in this project | Fix the code warning. Do not disable the flag |
 | `could not open port` or `PermissionError` | Another program holds the port | Close terminals, VS Code serial monitors and PuTTY |
-| Flash port is missing | The running firmware occupies USB | Hold **BOOT**, tap **RESET**, release **BOOT**, look in Device Manager again |
+| Flash port is missing | The running firmware occupies USB | Type `download` on the shell, or hold **BOOT**, tap **RESET**, release **BOOT**. See [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
+| The board stays in the ROM after flashing | The ROM port cannot start the application with a plain hard reset | Press **RESET**, or run the watchdog reset in [reflashing](quickstart.md#3b-reflashing-after-the-first-flash) |
 | No COM port at all | Charge-only USB cable or defective port | Try another cable and port |
 | Still the old behaviour after an update | Old local `sdkconfig` overrides the defaults | [Delete `sdkconfig`](config.md#the-local-sdkconfig-trap) and rebuild |
 | `git push` is rejected by the hook | Formatting or build error found | Read the hook message, fix it, or run `scripts\check.ps1` |
@@ -30,6 +31,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | `busy close data port before switching` | A program has the data port open | Close it, then run `mode raw` or `mode gsvmulti` |
 | `error select gsvmulti first` | `stream on` in `raw` mode | Run `mode gsvmulti` first |
 | COM numbers changed | Another USB socket or hub | Look up the numbers again (Device Manager) |
+| Range, mode or triggers are not the defaults after a restart or reflash | Settings are saved in flash | `store` shows them. `store forget` and a restart return to the defaults. See [runtime settings](config.md#runtime-settings) |
 
 ### Sensor and wiring
 
@@ -37,8 +39,8 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | --- | --- | --- |
 | <a id="sensor-id-is-not-0x7b"></a>Sensor ID is not `0x7B` (shows `0x00` or `0xFF`) | Wiring, supply or pin order | Power off, check 3.3 V on VDD and VDDIO, CS/SCK/MISO/MOSI against the [pin table](hardware/verdrahtung.md), ribbon cable orientation |
 | `sensor unavailable` or `State unavailable` | Sensor did not answer at start-up | Same as above. Also make sure INT1 is **low or open** while powering up |
-| No sample counter increase, `FIFO stalled` in the verifier | Sensor stopped or lost its configuration | Check the supply and the SPI wiring, then `sensor reset` |
-| Values look wrong when the board lies still | Offset and tilt | Flat board: about +1000 mg on the vertical axis, near 0 on the others. The zero-g offset can be ±60 mg typical |
+| No sample counter increase, `FIFO stalled` in the verifier | Sensor stopped or lost its configuration | Check the supply and the SPI wiring, then press **RESET** on the XIAO |
+| Values look wrong when the board lies still | Offset, tilt or range | Flat board: about +1000 mg on the vertical axis, near 0 on the others. The zero-g offset can be ±60 mg typical. Check the range with `range`; tools that ignore the INFO gain show wrong values at ±4 g and above |
 
 ### Recording and verification
 
@@ -50,6 +52,7 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | `FIFO overrun`, `dropped blocks` | PC or USB too slow, or a hub in the way | Short cable directly at the PC, close heavy programs |
 | `Sample rate ... differs` | Capture too short or disturbed | Record at least 10 s and repeat |
 | `Capture incomplete: timed out` | Device stopped sending | Check the cable, run `status`, restart the XIAO |
+| No events, or events all the time | Still learning, or the band does not fit the machine | Run `events` and `baseline` on the shell. See [event detection](firmware/ereigniserkennung.md) |
 
 ## Glossary
 
@@ -69,8 +72,15 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | **UART0** | A serial connection on two pads that carries the firmware log messages |
 | **Frame format v1** | The binary format of the measurement stream, modelled on the GSV-32 protocol. Frames start with `0xAA` and end with `0x85` |
 | **Spectrum** | Amplitude per frequency. The XIAO averages it over an interval set with `spectrum <s>` |
+| **Window** | One second of the 10 kHz signal. The XIAO computes mean, RMS, peak and kurtosis per window |
+| **Band** | The normal range of a window value, learned per channel. Values far outside it start an **event**. See [event detection](firmware/ereigniserkennung.md) |
+| **Event** | A stretch of unusual vibration, reported with EVENT frames and 10 kHz raw data from before the trigger |
+| **Preset** | A named set of range, trigger and spectrum settings for a mounting position. See [deployment profiles](firmware/einsatzprofile.md) |
+| **NVS** | Non-volatile storage: a flash partition where the XIAO keeps its settings and the learned band |
+| **PSRAM** | 8 MB of extra RAM on the XIAO for large buffers and, since 2026-12-11, the firmware code |
 | **GSVmulti** | A measurement program that displays values from the 10 Hz text stream |
-| **Raw count** | The unprocessed sensor number. Multiply by 0.061 to get mg |
+| **Raw count** | The unprocessed sensor number. At ±2 g multiply by 0.061 to get mg; the factor doubles with every range step ([conversion](usb-schnittstellen.md#41-raw-mode-frame-format-v1)) |
+| **Range** | The full scale of the sensor: ±2, 4, 8 or 16 g, set with `range` |
 | **mg** | Milli-g. 1000 mg is Earth's gravity, the pull on a board lying still |
 | **Sample rate** | Measurements per second. 26,667 Hz here |
 | **CRC** | A checksum, CRC-16/MODBUS here. A wrong CRC means a damaged frame |

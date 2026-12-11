@@ -244,6 +244,20 @@ class CaptureTest(unittest.TestCase):
         self.assertAlmostEqual(x_peak["on"], 0.5)  # floor wins
         self.assertAlmostEqual(x_peak["off"], 0.4)
         self.assertEqual((second["phase"], second["rhythm"]), ("learning", True))
+        self.assertIsNone(x_rms["drop_on"])  # drop triggers off in this frame
+
+    def test_baseline_status_with_drop_triggers(self):
+        stream = Stream()
+        recording = stream.monitor_info() + stream.baseline(options=cx.BASELINE_DROP)
+        session = cx.Session()
+        session.feed(recording)
+        band = session.baselines[0]
+        self.assertTrue(band["drop"])
+        x_rms, x_peak, y_rms = (band["channels"][c] for c in (0, 1, 3))
+        self.assertAlmostEqual(y_rms["drop_on"], 0.1, places=6)  # median 0.2: half the median
+        self.assertAlmostEqual(y_rms["drop_off"], 0.15, places=6)  # three quarters of it
+        self.assertIsNone(x_rms["drop_on"])  # median 0.05 is below the RMS floor 0.1
+        self.assertIsNone(x_peak["drop_on"])  # median 0.1 is below the peak floor 0.5
 
         # A parser that predates the frame ignores it: a non-final STATUS of at least 41 bytes.
         self.assertGreaterEqual(cx.BASELINE_BODY.size, cx.STATUS_BODY.size)

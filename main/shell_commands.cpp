@@ -1,14 +1,25 @@
 #include "shell_commands.hpp"
 
+#include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
 
 #include "data_stream.hpp"
 #include "esp_heap_caps.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "iis3dwb.hpp"
 #include "monitor.hpp"
+#include "node_store.hpp"
+#include "presets.hpp"
 #include "processing.hpp"
+#include "soc/rtc_cntl_reg.h"
+#include "soc/rtc_cntl_struct.h"
+#include "tusb.h"
 #include "xyz_capture.hpp"
 
 namespace shell {
@@ -24,6 +35,37 @@ namespace {
 #define CYAN "\x1b[36m"
 
 constexpr char PROMPT[] = CYAN "iis3dwb>" RESET " ";
+
+// Restarts into the ROM download mode, so idf.py can flash without BOOT and RESET. The ROM
+// flash port is the USB-Serial/JTAG controller, so the internal USB PHY goes back to it from
+// the TinyUSB OTG controller before the restart.
+void restart_into_download(void *)
+{
+    // Detach first. Without a disconnect the host never sees the device change and does not
+    // enumerate the ROM port.
+    tud_disconnect();
+    vTaskDelay(pdMS_TO_TICKS(500));
+    RTCCNTL.usb_conf.sw_hw_usb_phy_sel = 1;
+    RTCCNTL.usb_conf.sw_usb_phy_sel = 0;
+    REG_WRITE(RTC_CNTL_OPTION1_REG, RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+    esp_restart();
+}
+
+// Gives the shell time to send the reply before the USB device disappears.
+esp_err_t schedule_download_restart()
+{
+    const esp_timer_create_args_t args{.callback = restart_into_download,
+                                       .arg = nullptr,
+                                       .dispatch_method = ESP_TIMER_TASK,
+                                       .name = "download",
+                                       .skip_unhandled_events = true};
+    esp_timer_handle_t timer = nullptr;
+    esp_err_t err = esp_timer_create(&args, &timer);
+    if (err == ESP_OK) {
+        err = esp_timer_start_once(timer, 300 * 1000);
+    }
+    return err;
+}
 
 const char *state_name(capture::State state)
 {
@@ -123,6 +165,41 @@ std::string_view Session::greeting()
                  "Type " BOLD "help" RESET " for commands.\r\n");
 }
 
+// Duration with an optional s, m, h or d suffix. A plain number is seconds.
+static bool duration(std::string_view text, uint32_t &seconds)
+{
+    uint32_t unit = 1;
+    if (!text.empty()) {
+        switch (text.back()) {
+            case 's':
+                unit = 1;
+                break;
+            case 'm':
+                unit = 60;
+                break;
+            case 'h':
+                unit = 3600;
+                break;
+            case 'd':
+                unit = 86400;
+                break;
+            default:
+                unit = 0;
+        }
+        if (unit != 0) {
+            text.remove_suffix(1);
+        } else {
+            unit = 1;
+        }
+    }
+    float value = 0.0f;
+    if (!number(text, value) || value < 0.0f || value * unit > 30.0f * 86400.0f) {
+        return false;
+    }
+    seconds = static_cast<uint32_t>(value * unit);
+    return true;
+}
+
 std::string_view Session::too_long()
 {
     return result("error command too long");
@@ -143,14 +220,19 @@ std::string_view Session::execute(std::string_view line)
                  "  stats            Last 1 s window at 10 kHz and DSP load\r\n"          //
                  "  spectrum         Spectrum interval and strongest frequency per axis\r\n"
                  "  spectrum <s>     Average spectra over s seconds, 0 = off\r\n"  //
-                 "  events           Monitoring phase, baseline progress and events\r\n"
-                 "  baseline         Median, MAD and thresholds per axis and feature\r\n"
+                 "  events           Monitoring phase, learning progress and events\r\n"
+                 "  baseline         Band and thresholds per axis and feature\r\n"
                  "  baseline reset   Forget the baseline and learn again\r\n"
                  "  trigger rhythm <v>  Set impact detector threshold (0 = off)\r\n"
                  "  trigger accept      Confirm the current good-run rhythm\r\n"
-                 "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>,\r\n"
-                 "                   learn|pre|post|max <s>\r\n"  //
+                 "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>, drop on|off,\r\n"
+                 "                   mode fixed|continuous, learn|horizon <30s|10m|1h|7d>,\r\n"
+                 "                   quantile <%>, pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
+                 "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
+                 "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
+                 "  store            Saved settings and band in flash\r\n"
+                 "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
                  "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
@@ -164,7 +246,8 @@ std::string_view Session::execute(std::string_view line)
                  "  stream on|off    Start or stop GSVmulti output " DIM "(data port open)" RESET
                  "\r\n"
                  "  color on|off     ANSI colours for this connection " DIM "(default off)" RESET
-                 "\r\n");
+                 "\r\n"
+                 "  download         Restart into ROM download mode for flashing\r\n");
     }
     if (input == "color on" || input == "color off") {
         colour_ = input == "color on";
@@ -187,6 +270,11 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "stream off") {
         return result(data_stream::control(data_stream::Command::stream_off));
+    }
+    if (input == "download") {
+        return result(schedule_download_restart() == ESP_OK
+                          ? "ok restarting into ROM download mode, flash on the ROM port"
+                          : "error cannot schedule the restart");
     }
     if (input == "status") {
         return status();
@@ -217,6 +305,60 @@ std::string_view Session::execute(std::string_view line)
         processing::set_resampler_dsp(input == "resampler dsp");
         return result("ok resampler, takes effect at the next capture");
     }
+    if (input == "range") {
+        return reply("  next +/-%u g, last capture +/-%u g\r\n",
+                     static_cast<unsigned>(capture::requested_range()),
+                     static_cast<unsigned>(capture::snapshot().range_g));
+    }
+    if (input.starts_with("range ")) {
+        float value = 0.0f;
+        if (!number(trim(input.substr(6)), value) || value != static_cast<int>(value) ||
+            !iis3dwb::valid_range(static_cast<uint32_t>(value))) {
+            return result("error use range 2|4|8|16 (g)");
+        }
+        capture::set_range(static_cast<uint8_t>(value));
+        return result("ok range, takes effect at the next capture");
+    }
+    if (input == "preset") {
+        return preset_list();
+    }
+    if (input.starts_with("preset ")) {
+        const std::string_view name = trim(input.substr(7));
+        const presets::Preset *preset = presets::find(name.data(), name.size());
+        if (preset == nullptr) {
+            return result("error unknown preset, type preset for the list");
+        }
+        if (!presets::apply(*preset)) {
+            return result("error the preset was refused");
+        }
+        node_store::set_preset(preset->name);
+        if (preset->warning != nullptr) {
+            return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
+                         preset->name, preset->warning);
+        }
+        return reply("%sok preset %s, range and spectrum at the next capture" RESET "\r\n",
+                     result_colour("ok"), preset->name);
+    }
+    if (input == "store") {
+        return store_status();
+    }
+    if (input == "store forget") {
+        return result(node_store::forget() == ESP_OK
+                          ? "ok saved settings and band erased, defaults after a restart"
+                          : "error cannot erase the store");
+    }
+    if (input.starts_with("store stress ")) {
+        float sectors = 0.0f;
+        if (!number(trim(input.substr(13)), sectors) || sectors < 1.0f || sectors > 64.0f) {
+            return result("error use store stress 1..64 (sectors)");
+        }
+        uint32_t longest_us = 0;
+        if (node_store::stress(static_cast<uint32_t>(sectors), longest_us) != ESP_OK) {
+            return result("error stress test failed");
+        }
+        return reply("  longest erase %" PRIu32 " us, check status for FIFO errors\r\n",
+                     longest_us);
+    }
     if (input == "spi") {
         return spi_status();
     }
@@ -228,8 +370,10 @@ std::string_view Session::execute(std::string_view line)
         if (!stats.has_sample) {
             return result("error no sample yet");
         }
-        return reply("  x %+10.3f mg   y %+10.3f mg   z %+10.3f mg\r\n", stats.xyz[0] * 0.061,
-                     stats.xyz[1] * 0.061, stats.xyz[2] * 0.061);
+        const double mg_per_count = 0.061 * (stats.range_g / 2);
+        return reply("  x %+10.3f mg   y %+10.3f mg   z %+10.3f mg\r\n",
+                     stats.xyz[0] * mg_per_count, stats.xyz[1] * mg_per_count,
+                     stats.xyz[2] * mg_per_count);
     }
     return result("error unknown command, type help");
 }
@@ -282,7 +426,7 @@ std::string_view Session::status()
                       stats.core1_busy_percent, stats.spi_percent, stats.spi_us_per_block);
     }
     return reply(
-        DIM "  Sensor " RESET "  %sid 0x%02X" RESET "\r\n"                       //
+        DIM "  Sensor " RESET "  %sid 0x%02X" RESET ", +/-%u g\r\n"              //
         DIM "  State  " RESET "  %s%s" RESET "\r\n"                              //
         DIM "  Rate   " RESET "  %" PRIu32 " Hz nominal, %.2f Hz estimated\r\n"  //
         DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                //
@@ -292,12 +436,12 @@ std::string_view Session::status()
         DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"       //
         DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n"  //
         DIM "  Core 1 " RESET "  %s\r\n",
-        sensor_ok ? GREEN : RED, stats.sensor_id, state_colour(state), state_name(state),
-        capture::nominal_rate_hz, estimate, stats.samples, capture::queued_blocks(),
-        static_cast<unsigned>(capture::ring_blocks), stats.ring_high_water_blocks,
-        errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,
-        stats.dropped_blocks, data_stream::mode_name(), gsvmulti::active() ? "on" : "off",
-        gsvmulti::missed_ticks(),
+        sensor_ok ? GREEN : RED, stats.sensor_id, static_cast<unsigned>(stats.range_g),
+        state_colour(state), state_name(state), capture::nominal_rate_hz, estimate, stats.samples,
+        capture::queued_blocks(), static_cast<unsigned>(capture::ring_blocks),
+        stats.ring_high_water_blocks, errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors,
+        stats.tag_errors, stats.dropped_blocks, data_stream::mode_name(),
+        gsvmulti::active() ? "on" : "off", gsvmulti::missed_ticks(),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
@@ -319,6 +463,38 @@ std::string_view Session::spi(std::string_view arguments)
         return result("busy stop the capture first");
     }
     return result("ok spi, takes effect at the next capture");
+}
+
+std::string_view Session::preset_list()
+{
+    const auto info = node_store::info();
+    size_t used = 0;
+    for (const presets::Preset &preset : presets::all()) {
+        const bool current = presets::matches(preset);
+        const int length = std::snprintf(text_.data() + used, text_.size() - used,
+                                         "  %s%-13s" RESET " %s%s\r\n", current ? GREEN : "",
+                                         preset.name, preset.summary, current ? " (active)" : "");
+        used += length > 0 ? std::min<size_t>(length, text_.size() - used - 1) : 0;
+    }
+    return reply("%s  last applied: %s\r\n", text_.data(),
+                 info.preset[0] != '\0' ? info.preset.data() : "none");
+}
+
+std::string_view Session::store_status()
+{
+    const auto info = node_store::info();
+    const auto status = monitor::status();
+    return reply(
+        DIM "  Settings" RESET " %s, %" PRIu32 " writes%s\r\n"                              //
+        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime\r\n"  //
+        DIM "  In use  " RESET " %s\r\n"                                                    //
+        DIM "  NVS     " RESET " %" PRIu32 " of %" PRIu32 " entries used, %s%" PRIu32
+            " errors" RESET "\r\n",
+        info.settings_saved ? "saved" : "not saved", info.settings_writes,
+        info.restored ? ", loaded at boot" : "", info.band_saved ? "saved" : "not saved",
+        info.band_writes, info.last_band_save_s,
+        status.restored ? "band restored after the restart" : "band learned since boot",
+        info.nvs_used_entries, info.nvs_total_entries, info.errors ? RED : GREEN, info.errors);
 }
 
 std::string_view Session::spi_status()
@@ -422,20 +598,24 @@ std::string_view Session::events()
     const monitor::Settings settings = monitor::settings();
     return reply(
         DIM "  Phase   " RESET " %s%s" RESET "\r\n"  //
-        DIM "  Baseline" RESET " %" PRIu32 " windows learned, %u minutes, learn %" PRIu32
-            " s\r\n"  //
+        DIM "  Baseline" RESET " %s, %" PRIu32 " windows learned of %" PRIu32 " s, set %" PRIu32
+            " of %" PRIu32 " windows, q %.3f%s, late %" PRIu32 "\r\n"  //
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
-            " frames dropped\r\n"                                                     //
-        DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f\r\n"  //
+            " frames dropped\r\n"                                                               //
+        DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f, drops %s\r\n"  //
         DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n" DIM
             "  Rhythm  " RESET " %s, threshold %.3f, learned %u, period %.2f ms +/- %.2f ms\r\n" DIM
             "  Impacts " RESET " normal %" PRIu32 ", extra %" PRIu32 ", missing %" PRIu32
             ", strength notes %" PRIu32 ", strength alarms %" PRIu32 "\r\n" DIM "  Extra   " RESET
             " %s, incidents %" PRIu32 ", last sample %" PRIu64 "\r\n",
         state.phase == monitor::Phase::event ? YELLOW : "", phase_name(state.phase),
-        state.learned_windows, static_cast<unsigned>(state.minutes), settings.learn_s, state.events,
+        settings.fixed ? "fixed" : "continuous", state.learned_windows, settings.learn_s,
+        state.set_size,
+        settings.fixed ? std::min(settings.learn_s, monitor::ring_windows) : settings.horizon_s,
+        settings.quantile, state.holding ? ", holding" : "", state.late_bands, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
-        settings.floor[2], settings.pre_s, settings.post_s, settings.max_s,
+        settings.floor[2], settings.drop ? "on" : "off", settings.pre_s, settings.post_s,
+        settings.max_s,
         !settings.enabled || settings.rhythm_threshold == 0 ? "off"
         : state.rhythm.accepted                             ? "armed"
         : state.rhythm.acceptance_rejected                  ? "training rejected"
@@ -451,19 +631,22 @@ std::string_view Session::baseline()
 {
     const monitor::Status state = monitor::status();
     static constexpr const char *FEATURES[] = {"rms", "peak", "kurt"};
-    int length = std::snprintf(text_.data(), text_.size(),
-                               BOLD
-                               "  Channel       median        mad    trigger        end"
-                               "       last" RESET "\r\n");
+    int length =
+        std::snprintf(text_.data(), text_.size(),
+                      BOLD
+                      "  Channel       center     spread         lo         hi"
+                      "    trigger        end  drop trig   drop end       last" RESET "\r\n");
     for (size_t channel = 0; channel < monitor::channels; ++channel) {
         if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
             break;
         }
         const auto &c = state.channel[channel];
-        length += std::snprintf(
-            text_.data() + length, text_.size() - length,
-            "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f\r\n", "xyz"[channel / monitor::features],
-            FEATURES[channel % monitor::features], c.median, c.mad, c.on, c.off, c.last);
+        length += std::snprintf(text_.data() + length, text_.size() - length,
+                                "  %c %-4s %12.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f %10.5f "
+                                "%10.5f\r\n",
+                                "xyz"[channel / monitor::features],
+                                FEATURES[channel % monitor::features], c.center, c.spread, c.lo,
+                                c.hi, c.on, c.off, c.drop_on, c.drop_off, c.last);
     }
     return reply("%s", text_.data());
 }
@@ -493,6 +676,8 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (name == "on" || name == "off") {
         settings.enabled = name == "on";
+    } else if (name == "drop" && (rest == "on" || rest == "off")) {
+        settings.drop = rest == "on";
     } else if (name == "floor") {
         const size_t gap = rest.find(' ');
         const std::string_view feature = rest.substr(0, gap);
@@ -505,6 +690,15 @@ std::string_view Session::trigger(std::string_view arguments)
         if (parsed) {
             settings.floor[index] = value;
         }
+    } else if (name == "mode" && (rest == "fixed" || rest == "continuous")) {
+        settings.fixed = rest == "fixed";
+    } else if (name == "learn" || name == "horizon") {
+        uint32_t seconds = 0;
+        parsed = duration(rest, seconds);
+        (name == "learn" ? settings.learn_s : settings.horizon_s) = seconds;
+    } else if (name == "quantile") {
+        parsed = number(rest, value);
+        settings.quantile = value / 100.0f;
     } else if (name == "rhythm") {
         parsed = number(rest, value);
         if (parsed) {
@@ -514,8 +708,6 @@ std::string_view Session::trigger(std::string_view arguments)
         const auto seconds = static_cast<uint32_t>(value);
         if (name == "k") {
             settings.k = value;
-        } else if (name == "learn") {
-            settings.learn_s = seconds;
         } else if (name == "pre") {
             settings.pre_s = seconds;
         } else if (name == "post") {
@@ -530,8 +722,9 @@ std::string_view Session::trigger(std::string_view arguments)
     }
     if (!parsed || !monitor::set_settings(settings)) {
         return result(
-            "error use trigger on|off, k 1..100, floor rms|peak|kurt <v>, learn, pre, post, "
-            "max <s>, rhythm <0..100>, accept");
+            "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
+            "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
+            "pre, post, max <s>, rhythm <0..100>, accept");
     }
     return result("ok trigger, takes effect at the next window");
 }

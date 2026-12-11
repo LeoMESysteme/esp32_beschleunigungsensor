@@ -106,6 +106,34 @@ class EventModelTest(unittest.TestCase):
         with self.assertRaisesRegex(events.CheckError, "did not end"):
             events.replay(windows, signal(windows), frames[:1], self.settings)
 
+    def running(self, count, first=0):
+        """A running machine: RMS well above its floor, peak and kurtosis below theirs."""
+        rng = np.random.default_rng(2)
+        return [((first + i) * WINDOW, stats(rms=0.3, peak=0.4,
+                                             jitter=float(np.float32(rng.uniform(0, 0.004)))))
+                for i in range(count)]
+
+    def test_drop_below_the_baseline_triggers_and_ends(self):
+        windows = self.running(120)
+        model = self.learned(windows)
+        # A narrow spread: half the median is the lower of the two drop levels.
+        self.assertEqual(model.drop_on[0], np.float32(0.5) * model.median[0])
+        self.assertEqual(model.drop_on[1], -np.inf)  # peak median below its floor: no drops
+        windows.append((120 * WINDOW, stats(rms=0.05, peak=0.4)))  # the machine stops
+        start = event(1, 64, 0, 0, 1, 120 * WINDOW, model, "drop_on", 0.05, 118 * WINDOW)
+        windows += [((121 + i) * WINDOW, stats(rms=0.3, peak=0.4)) for i in range(3)]
+        end = event(2, 64, 0, 0, 1, 123 * WINDOW, model, "drop_off", 0.05, 118 * WINDOW,
+                    123 * WINDOW)
+        _, result = events.replay(windows, signal(windows), [start, end], self.settings)
+        self.assertEqual((result["window_triggers"], result["ends"]), (1, 1))
+
+        no_drop = events.Settings(learn_s=120, drop=False)
+        with self.assertRaisesRegex(events.CheckError, "Unexpected window trigger"):
+            events.replay(windows, signal(windows), [start, end], no_drop)
+        start["flags"] = end["flags"] = 0
+        with self.assertRaisesRegex(events.CheckError, "direction"):
+            events.replay(windows, signal(windows), [start, end], self.settings)
+
     def test_fast_path_trigger_from_a_100_ms_peak(self):
         windows = quiet_windows(124)
         model = self.learned(windows[:121])

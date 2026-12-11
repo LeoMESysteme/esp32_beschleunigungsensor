@@ -7,8 +7,9 @@ const page = readFileSync(new URL("../tools/xyz-live.html", import.meta.url), "u
 const parserSource = page.slice(page.indexOf("const NOMINAL_HZ"), page.indexOf("class Recorder"));
 const frameSource = page.match(/^function frameBytes\([\s\S]*?^}/m)[0];
 
-function openSession(profile = "full") {
+function openSession(profile = "full", simulate = false) {
   const context = { performance, TextDecoder };
+  const simulatorSource = simulate ? page.slice(page.indexOf("class SimSource"), page.indexOf("function impactSignal")) : "";
   runInNewContext(`
     let wfOff; const sp = {};
     function $() { return {}; }
@@ -16,7 +17,8 @@ function openSession(profile = "full") {
     function setSession(session) { S.session = session; }
     ${parserSource}
     ${frameSource}
-    this.view = { S, ingest, describeEvent, frameBytes };
+    ${simulatorSource}
+    this.view = { S, ingest, describeEvent, frameBytes ${simulate ? ", SimSource" : ""} };
   `, context);
   const view = context.view;
   let seq = 0;
@@ -197,4 +199,115 @@ test("reads the baseline STATUS once per window and keeps the session open", () 
   assert.equal(xKurtosis.on, 6);  // the floor wins
   assert.ok(Math.abs(xKurtosis.off - 4.8) < 1e-6);
   assert.equal(view.S.seq, 3);
+});
+
+test("computes drop thresholds when the baseline STATUS enables drop triggers", () => {
+  const { view, feed } = openSession("monitoring");
+  const body = Buffer.alloc(101);
+  body.set([2, 2]);
+  body.writeUInt16BE(5, 2);
+  body.writeFloatBE(6, 12);
+  [0.1, 0.5, 6].forEach((v, f) => body.writeFloatBE(v, 16 + 4 * f));
+  for (let c = 0; c < 9; c++) body.writeFloatBE(0.25 * (c + 1), 28 + 8 * c);  // MAD 0
+  body[100] = 2;  // drop triggers on
+  feed(0xe4, 0, body);
+  const band = view.S.dev.band, [xRms, xPeak, xKurtosis] = band.channels;
+  assert.equal(band.drop, true);
+  assert.ok(Math.abs(xRms.dropOn - 0.125) < 1e-6);  // median 0.25: half the median
+  assert.ok(Math.abs(xRms.dropOff - 0.1875) < 1e-6);
+  assert.ok(Math.abs(xPeak.dropOn - 0.25) < 1e-6);  // median 0.5 equals the floor: drops apply
+  assert.equal(xKurtosis.dropOn, -Infinity);  // median 0.75 is below the floor 6
+});
+
+function cyclicSimulation() {
+  const { view } = openSession("monitoring", true);
+  const sim = new view.SimSource();
+  sim.seq = 1;
+  sim.setLearn(120);
+  const window = (second, rms) => sim.statsFrame({
+    first: second * 10000, n: 1, sum: [0, 0, 0], sq: [rms ** 2, 0.3 ** 2, 0.22 ** 2],
+    min: [-0.8, -0.8, -0.8], max: [0.8, 0.8, 0.8], values: [[0], [0], [0]],
+  });
+  return { sim, window, device: view.S.dev };
+}
+
+const cycle = (second) => 0.22 + 0.015 * Math.sin(2 * Math.PI * second / 39.5 + 0.4);
+
+test("learns the waveform and moves both thresholds with its phase", () => {
+  const { window, device } = cyclicSimulation();
+  for (let second = 0; second < 160; second++) {
+    window(second, second === 51 ? 1 : cycle(second) + 0.0004 * Math.sin(second * 1.7));
+  }
+  const { band, bands, events, stats } = device;
+  assert.equal(band.index, stats.at(-1).index);
+  assert.equal(bands[119].phase, 1);
+  assert.equal(bands[120].phase, 2);
+  assert.equal(events, 0);
+  const channels = bands.slice(120).map((b, i) => {
+    const channel = b.channels[0];
+    assert.ok(Math.abs(channel.median - cycle(i + 120)) < 0.001);
+    assert.ok(channel.dropOn < cycle(i + 120) && cycle(i + 120) < channel.on);
+    assert.ok(Math.abs((channel.lo - channel.dropOn) - (channel.on - channel.hi)) < 1e-6);
+    return channel;
+  });
+  for (const key of ["on", "dropOn"]) {
+    const values = channels.map((c) => c[key]);
+    assert.ok(Math.max(...values) - Math.min(...values) > 0.028);
+  }
+});
+
+test("holds the learned model through outliers and detects a shift within the old value range", () => {
+  const control = cyclicSimulation(), faults = cyclicSimulation(), shifted = cyclicSimulation();
+  for (let second = 0; second < 165; second++) {
+    const healthy = cycle(second);
+    control.window(second, healthy);
+    faults.window(second, second === 130 ? healthy + 0.001 : second === 145 ? 0.02 : healthy);
+    shifted.window(second, second < 145 ? healthy : cycle(second + 39.5 / 4));
+    if (second < 120) continue;
+    for (const { device } of [faults, shifted]) {
+      assert.equal(device.band.channels[0].on, control.device.band.channels[0].on);
+      assert.equal(device.band.channels[0].dropOn, control.device.band.channels[0].dropOn);
+    }
+    if (second === 145) {
+      const { device } = faults;
+      assert.equal(device.band.channels[0].verdict & 3, 2);
+      assert.equal(device.active.threshold, device.band.channels[0].dropOn);
+    }
+  }
+  assert.equal(control.device.events, 0);
+  assert.equal(faults.device.events, 1);
+  const [event] = shifted.device.history;
+  assert.ok(event.index >= 1450000 && event.index <= 1550000);
+  assert.ok(event.value > 0.205 && event.value < 0.235);
+});
+
+test("publishes only complete v2 bands linked to a statistics window", () => {
+  const { view, feed } = openSession("monitoring");
+  const stats = Buffer.alloc(84), header = Buffer.alloc(48);
+  stats.writeUInt32BE(10000);
+  header.set([4, 2, 8, 1]);
+  function channel(index, c) {
+    const body = Buffer.alloc(60);
+    body.set([8, c, 2, 255]);
+    body.writeFloatBE(0.125, 16);
+    feed(0xe4, index, body);
+  }
+  feed(0xe4, 0, header);
+  for (let c = 0; c < 9; c++) channel(0, c);
+  assert.equal(view.S.dev.band, null);
+
+  feed(0xe2, 10000, stats);
+  feed(0xe4, 10000, header);
+  for (let c = 0; c < 8; c++) channel(10000, c);
+  channel(10000, 7);
+  assert.equal(view.S.dev.band, null);
+  feed(0xe2, 20000, stats);
+  channel(10000, 8);
+  assert.equal(view.S.dev.band, null);
+
+  feed(0xe4, 20000, header);
+  for (let c = 0; c < 9; c++) channel(20000, c);
+  assert.equal(view.S.dev.bands.length, 1);
+  assert.equal(view.S.dev.band.index, 20000);
+  assert.equal(view.S.dev.band.channels[0].dropOn, 0.125);
 });

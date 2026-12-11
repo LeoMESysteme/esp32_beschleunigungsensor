@@ -85,6 +85,29 @@ PLANNED_RAM = (  # (label, KiB, class, shown)
     ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16, with Wi-Fi"),
 )
 
+# Measured on 2026-12-11 with baseline v2 stage A, full profile (`status`, `stats`).
+STAGE_A = (22.4, 3.2)  # core 1 busy %, SPI %, firmware executing from flash
+STAGE_A_MONITOR_MS = 29.0  # `Split` line, monitor part
+STAGE_A_XIP = (18.9, 2.6)  # same firmware family, executing from PSRAM (XIP), during a flash
+#                            erase stress test with 64 sector erases and no FIFO error
+HEAP_STAGE_A = (184, 136)  # free internal heap while recording, KiB
+HEAP_XIP = (172, 128)  # with XIP, NVS and the store task, while recording
+
+# Optimisation catalogue: (label, effort 0..2, benefit 0..2, class, done). Effort: small,
+# medium, large change. Benefit for the field node: low, medium, high. The page
+# docs/firmware/optimierungen.md explains every entry.
+CATALOGUE = (
+    ("Capture ring to PSRAM", 0, 2, "s7", False),
+    ("Half-size real FFT", 1, 1, "s7", False),
+    ("TinyUSB buffers 2 KB", 0, 1, "s7", False),
+    ("USB task notification", 0, 0, "s2", False),
+    ("Learned set as fp16", 1, 2, "s5", False),
+    ("Spectrum as fp16", 1, 1, "s3", False),
+    ("INT1 back (after SPI fix)", 2, 1, "s2", False),
+    ("Band task cost measured", 0, 1, "s2", False),
+    ("Recover from FIFO overrun", 2, 2, "s6", False),
+)
+
 # --- Drawing ---------------------------------------------------------------------------------
 
 LIGHT = {
@@ -314,11 +337,27 @@ def core_budget():
         ),
         (
             "+ ESP-DSP",
-            "measured, default",
+            "measured, 2026-12-04",
             (
                 ("deep", resampler_dsp, False, ""),
                 ("s1", O2_DSP[0] - O2_DSP[1] - resampler_dsp, False, "other 15 %"),
                 ("s3", O2_DSP[1], False, ""),
+            ),
+        ),
+        (
+            "Baseline v2 stage A",
+            "measured, code in flash",
+            (
+                ("s1", STAGE_A[0] - STAGE_A[1], False, "processing 19 %"),
+                ("s3", STAGE_A[1], False, ""),
+            ),
+        ),
+        (
+            "+ code in PSRAM",
+            "measured, 2026-12-11",
+            (
+                ("s1", STAGE_A_XIP[0] - STAGE_A_XIP[1], False, "processing 16 %"),
+                ("s3", STAGE_A_XIP[1], False, ""),
             ),
         ),
     )
@@ -329,11 +368,12 @@ def core_budget():
         "Core 1 time budget",
         "Share of core 1 per 1 s window. Stage 1 and 2 were estimated at about 44 and 49 percent. "
         "Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, "
-        "28 percent with -O2 and 23 percent with the ESP-DSP resampler.",
+        "28 percent with -O2 and 23 percent with the ESP-DSP resampler. Baseline v2 stage A "
+        "measured 22 percent with the code in flash and 19 percent with the code in PSRAM.",
     )
     chart.heading(
         "Core 1 time budget at 240 MHz",
-        "DMA, -O2 and ESP-DSP took stage 3 from 57 % down to 23 %.",
+        "DMA, -O2 and ESP-DSP took stage 3 from 57 % to 23 %. Code in PSRAM: 19 % with stage A.",
     )
     x = 24
     for cls, label, hatch in (
@@ -359,7 +399,7 @@ def core_budget():
         24,
         height - 34,
         "Stage 1 and 2: SPI calculated, 449 bytes at 5 MHz = 0.72 ms per block, 417 blocks/s. "
-        "Stage 3: shell commands status and stats.",
+        "Stage 3 and A: shell commands status and stats.",
         size=12,
         cls="ink2",
     )
@@ -559,8 +599,10 @@ def heap_vs_wifi():
         ("Stage 2", "measured", HEAP_STAGE2[0], HEAP_STAGE2[1], False),
         ("Stage 2 + PSRAM", "forecast in stage 2", psram_forecast, None, True),
         ("Stage 3 with PSRAM", "measured", HEAP_STAGE3[0], HEAP_STAGE3[1], False),
-        ("Now", "DMA, -O2, ESP-DSP", HEAP_NOW[0], HEAP_NOW[1], False),
-        ("Planned RAM steps", "projection", HEAP_NOW[0] + planned, None, True),
+        ("DMA, -O2, ESP-DSP", "measured, 2026-12-04", HEAP_NOW[0], HEAP_NOW[1], False),
+        ("Stage A", "measured, while recording", HEAP_STAGE_A[0], HEAP_STAGE_A[1], False),
+        ("Now: + PSRAM code, NVS", "measured, 2026-12-11", HEAP_XIP[0], HEAP_XIP[1], False),
+        ("Planned RAM steps", "projection", HEAP_XIP[0] + planned, None, True),
     )
     height = 124 + len(rows) * 50 + 70
     chart = Chart(
@@ -569,12 +611,14 @@ def heap_vs_wifi():
         "Free heap and Wi-Fi demand",
         f"Free heap fell from {HEAP_STAGE1[0]} to {HEAP_STAGE2[0]} KiB in stage 2. The forecast "
         f"for PSRAM was about {psram_forecast:.0f} KiB, stage 3 measured {HEAP_STAGE3[0]} KiB. "
-        f"Today {HEAP_NOW[0]} KiB are free. The Wi-Fi driver alone may need about "
+        f"After DMA, -O2 and ESP-DSP {HEAP_NOW[0]} KiB were free, with baseline v2 stage A, "
+        f"code in PSRAM and the NVS store {HEAP_XIP[0]} KiB while recording. The Wi-Fi driver "
+        f"alone may need about "
         f"{WIFI_PEAK_KIB:.0f} KiB with default buffers.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        "PSRAM doubled the free heap. It is now above the Wi-Fi driver peak, but TCP and HTTP "
+        "PSRAM doubled the free heap. It stays above the Wi-Fi driver peak, but TCP and HTTP "
         "come on top.",
     )
     x = 24
@@ -754,6 +798,52 @@ def gains():
     chart.save("perf-gains.svg")
 
 
+def catalogue():
+    chart = Chart(
+        880,
+        470,
+        "Open optimisations by effort and benefit",
+        "Matrix of the open optimisations. Small effort and high benefit: capture ring to PSRAM. "
+        "Medium effort, high benefit: learned set as fp16. Large effort, high benefit: recover "
+        "from a FIFO overrun. The page optimierungen.md explains each one.",
+    )
+    chart.heading(
+        "Open optimisations: effort against benefit",
+        "Benefit for a field node on Wi-Fi. Colour: what the step frees or improves.",
+    )
+    x = chart.swatch(24, 88, "s7", "Internal RAM")
+    x = chart.swatch(x, 88, "s5", "PSRAM")
+    x = chart.swatch(x, 88, "s2", "Latency and CPU")
+    x = chart.swatch(x, 88, "s3", "Bandwidth")
+    chart.swatch(x, 88, "s6", "Robustness")
+    left, top, cell_w, cell_h = 150, 112, 240, 100
+    efforts = ("Small change", "Medium change", "Large change")
+    benefits = ("High benefit", "Medium benefit", "Low benefit")
+    for column, label in enumerate(efforts):
+        chart.text(left + column * cell_w + cell_w / 2, top + 3 * cell_h + 22, label, size=13,
+                   weight=600, anchor="middle")
+    for row, label in enumerate(benefits):
+        chart.text(left - 12, top + row * cell_h + cell_h / 2 + 4, label, size=13, weight=600,
+                   anchor="end")
+    for column in range(3):
+        for row in range(3):
+            cls = "track" if (column + (2 - row)) % 2 == 0 else "bg"
+            chart.rect(left + column * cell_w + 1, top + row * cell_h + 1, cell_w - 2,
+                       cell_h - 2, cls)
+    filled = {}
+    for label, effort, benefit, cls, _ in CATALOGUE:
+        slot = filled.get((effort, benefit), 0)
+        filled[(effort, benefit)] = slot + 1
+        x = left + effort * cell_w + 14
+        y = top + (2 - benefit) * cell_h + 26 + slot * 26
+        chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
+        chart.text(x + 18, y, label, size=13)
+    chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done since stage 2: "
+               "DMA SPI, PSRAM buffers, -O2, ESP-DSP, 8 MB flash with OTA slots, XIP from PSRAM.",
+               size=12, cls="ink2")
+    chart.save("opt-catalogue.svg")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args()
@@ -764,7 +854,8 @@ def main():
     heap_vs_wifi()
     forecast_vs_actual()
     gains()
-    print(f"Wrote 6 charts to {ASSETS}")
+    catalogue()
+    print(f"Wrote 7 charts to {ASSETS}")
 
 
 if __name__ == "__main__":

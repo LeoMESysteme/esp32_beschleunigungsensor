@@ -39,7 +39,7 @@ void queue_latest_sample(uint64_t now)
         missed.fetch_add(1, std::memory_order_relaxed);
         return;
     }
-    pending = format(sample.xyz);
+    pending = format(sample.xyz, sample.range_g);
     sent = 0;
     last_sample_us = sample.latest_block_us;
 }

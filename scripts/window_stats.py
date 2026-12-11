@@ -31,8 +31,22 @@ KAISER_BETA = 7.857  # 80 dB stopband
 PASS_EDGE_HZ = 4500.0
 STOP_EDGE_HZ = 5500.0
 WINDOW_SAMPLES = 10000
-# +/-2 g full scale: 0.061 mg per count, as in gsvmulti_format.hpp.
+# +/-2 g full scale: 0.061 mg per count, as in gsvmulti_format.hpp. The gain doubles with
+# every range step up to +/-16 g (IIS3DWB datasheet, table 2).
 M_S2_PER_COUNT = 0.061e-3 * 9.80665
+RANGES_G = (2, 4, 8, 16)
+
+
+def m_s2_per_count(range_g):
+    """Gain in m/s^2 per count for a full scale of range_g."""
+    if range_g not in RANGES_G:
+        raise ValueError(f"Unsupported sensor range {range_g} g")
+    return M_S2_PER_COUNT * (range_g // 2)
+
+
+def session_scale(session):
+    """Gain of a recording from its first INFO frame."""
+    return m_s2_per_count(session.infos[0]["full_scale_g"])
 
 FFT_SIZE = 4096
 FFT_HOP = FFT_SIZE // 2
@@ -110,7 +124,7 @@ def header_taps(path=HEADER_PATH):
                     dtype=np.float32)
 
 
-def resample(counts, taps):
+def resample(counts, taps, scale=M_S2_PER_COUNT):
     """10 kHz output in m/s^2 for one axis of raw counts, exactly as the firmware indexes it.
 
     Output n uses input k = floor(8n / 3) as its newest sample and taps of phase
@@ -129,7 +143,7 @@ def resample(counts, taps):
         convolved = np.convolve(padded, taps[p::INTERP].astype(np.float64))
         select = phase == p
         y[select] = convolved[newest[select] + per_phase - 1]
-    return y * M_S2_PER_COUNT
+    return y * scale
 
 
 def window_statistics(values):
@@ -255,7 +269,8 @@ def check(path):
     counts, session = read_recording(path)
     frames = session.stats
     taps = header_taps()
-    resampled = [resample(counts[:, axis], taps) for axis in range(3)]
+    scale = session_scale(session)
+    resampled = [resample(counts[:, axis], taps, scale) for axis in range(3)]
     expected_windows = len(resampled[0]) // WINDOW_SAMPLES
     if not frames:
         raise ValueError("Recording contains no STATS frames")

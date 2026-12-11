@@ -55,7 +55,17 @@ idf.py -p COM5 flash
 
 ## 3b. Reflashing after the first flash
 
-Once the firmware runs, the XIAO no longer shows the flash port. To flash again, use the BOOT + RESET sequence above, then run the flash command with the new port number.
+Once the firmware runs, the XIAO no longer shows the flash port. To flash again without touching the buttons:
+
+1. Open the shell (step 5) and type `download`. The two COM ports disappear and the flash port appears within a few seconds.
+2. Flash on the flash port, then start the application with a watchdog reset. The ROM port cannot start it with a plain hard reset:
+
+   ```powershell
+   idf.py -p COM5 flash
+   python -m esptool --chip esp32s3 --port COM5 --before no-reset --after watchdog-reset flash-id
+   ```
+
+If the shell does not answer, use the BOOT + RESET sequence above. More on the ports in [USB interfaces](usb-schnittstellen.md#1-the-big-picture).
 
 ## 4. Find the two COM ports
 
@@ -82,7 +92,10 @@ You see a greeting and the prompt `iis3dwb>`. Type:
 status
 ```
 
-**Expected result:** a block of lines with `Sensor   id 0x7B`, `State idle` or `recording`, and `Errors fifo 0, spi 0, tag 0, dropped 0`. Press **Ctrl+]** to leave miniterm. If the ID is not `0x7B`, see [Troubleshooting](glossar-fehlersuche.md#sensor-id-is-not-0x7b).
+**Expected result:** a block of lines with `Sensor   id 0x7B, +/-2 g`, `State idle` or `recording`, and `Errors fifo 0, spi 0, tag 0, dropped 0`. Press **Ctrl+]** to leave miniterm. If the ID is not `0x7B`, see [Troubleshooting](glossar-fehlersuche.md#sensor-id-is-not-0x7b).
+
+> [!NOTE]
+> The XIAO keeps its settings in flash across restarts and reflashing. A board that was used before may show another range or mode. `store` shows what is saved, and `preset machine` returns range, trigger and spectrum settings to the defaults.
 
 Close miniterm before the next step or keep it open in another window: the shell and the data port are independent.
 

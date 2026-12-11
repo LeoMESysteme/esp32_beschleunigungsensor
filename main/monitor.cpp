@@ -8,6 +8,7 @@
 #include "esp_attr.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 namespace monitor {
 namespace {
@@ -33,18 +34,56 @@ Settings requested = default_settings();
 bool settings_pending = true;
 std::atomic<bool> reset_requested{false};
 std::atomic<bool> rhythm_accept_requested{false};
+SavedBand pending_restore;
+std::atomic<bool> restore_requested{false};
 
 // ---- Capture task state -----------------------------------------------------------------
 Settings active;
-EXT_RAM_BSS_ATTR std::array<std::array<float, ring_minutes>, channels> minute_ring;
-EXT_RAM_BSS_ATTR std::array<std::array<float, minute_windows>, channels> minute_values;
-EXT_RAM_BSS_ATTR std::array<float, ring_minutes> scratch;
-size_t minute_count;  // windows in minute_values
-size_t ring_head;
-size_t ring_count;
-uint32_t learned;
+// Learned window values per channel, 3.1 MB in PSRAM. Written only by the capture task.
+EXT_RAM_BSS_ATTR std::array<std::array<float, ring_windows>, channels> learned_ring;
+std::array<uint32_t, channels> ring_head;   // next slot
+std::array<uint32_t, channels> ring_count;  // values in the ring, at most ring_windows
+uint32_t learned;                           // windows with at least one learned value
+uint32_t since_request;                     // learned windows since the last request
 std::array<Channel, channels> baseline;
-bool baseline_valid;
+bool baseline_valid;  // a band has been applied since the last reset
+uint32_t band_basis;  // learned windows the applied band was computed from
+uint32_t band_size;   // smallest learned set of the applied band
+uint32_t late_bands;
+bool band_dirty;  // a band or the settings changed while the thresholds were held
+bool restored;    // the band in use came from node_store and no new band has replaced it
+
+// ---- Band recomputation, shared with the band task ----------------------------------------
+struct BandStats {
+    float center;
+    float spread;
+    float lo;
+    float hi;
+};
+
+struct BandJob {
+    uint32_t generation;  // changes with every baseline reset, stale results are dropped
+    uint32_t apply_at;    // window count at which the result applies
+    uint32_t basis;       // learned windows at the request
+    float quantile;
+    std::array<uint32_t, channels> head;
+    std::array<uint32_t, channels> count;  // values to use, newest first from head
+};
+
+struct BandResult {
+    BandJob job;
+    std::array<BandStats, channels> stats;
+    uint32_t size;
+};
+
+portMUX_TYPE band_lock = portMUX_INITIALIZER_UNLOCKED;
+TaskHandle_t band_task;
+BandJob band_job;  // written by the capture task while no job is open
+BandResult band_result;
+bool band_job_open;     // requested, result not yet taken
+bool band_result_done;  // the band task finished band_job
+uint32_t generation;
+EXT_RAM_BSS_ATTR std::array<float, ring_windows> band_scratch;
 
 Phase phase = Phase::learning;
 uint32_t next_id = 1;
@@ -53,7 +92,7 @@ uint32_t event_id;
 uint8_t event_channel;
 uint8_t event_flags;
 uint8_t event_rhythm_reasons;
-float event_largest;
+float event_largest;  // largest value of the event channel, smallest for a drop
 uint64_t event_trigger;
 uint32_t quiet_windows;
 bool loud_chunk;  // a 100 ms chunk of the current window exceeded an end threshold
@@ -109,20 +148,74 @@ float feature_value(const processing::AxisStats &stats, size_t feature)
     }
 }
 
-// Median as numpy computes it: the mean of the two middle values for an even count.
-float median_of(float *values, size_t count)
+// Quantile with numpy's `linear` method. Reorders the values.
+float quantile_of(float *values, uint32_t count, float q)
 {
-    std::sort(values, values + count);
-    const size_t middle = count / 2;
-    return count % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2.0f;
+    const double position = static_cast<double>(count - 1) * q;
+    const auto lower = static_cast<uint32_t>(position);
+    std::nth_element(values, values + lower, values + count);
+    const float below = values[lower];
+    const double fraction = position - lower;
+    if (fraction <= 0.0 || lower + 1 >= count) {
+        return below;
+    }
+    const float above = *std::min_element(values + lower + 1, values + count);
+    return static_cast<float>(below + fraction * (static_cast<double>(above) - below));
+}
+
+BandStats band_stats(size_t channel, const BandJob &job)
+{
+    const uint32_t count = job.count[channel];
+    if (count == 0) {
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        return {nan, nan, nan, nan};
+    }
+    const auto &ring = learned_ring[channel];
+    for (uint32_t i = 0; i < count; ++i) {
+        band_scratch[i] = ring[(job.head[channel] + ring_windows - 1 - i) % ring_windows];
+    }
+    float *values = band_scratch.data();
+    const float center = quantile_of(values, count, 0.5f);
+    const float lo = quantile_of(values, count, 1.0f - job.quantile);
+    const float hi = quantile_of(values, count, job.quantile);
+    for (uint32_t i = 0; i < count; ++i) {
+        values[i] = std::fabs(values[i] - center);
+    }
+    const float mad = quantile_of(values, count, 0.5f);
+    return {center, sigma_per_mad * mad, lo, hi};
+}
+
+// Core 0, low priority: one recomputation per notification. Sorting up to 24 h of values in
+// the capture task would stall the FIFO reads.
+void band_task_main(void *)
+{
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        portENTER_CRITICAL(&band_lock);
+        const BandJob job = band_job;
+        portEXIT_CRITICAL(&band_lock);
+        BandResult result{job, {}, ring_windows};
+        for (size_t channel = 0; channel < channels; ++channel) {
+            result.stats[channel] = band_stats(channel, job);
+            result.size = std::min(result.size, job.count[channel]);
+        }
+        portENTER_CRITICAL(&band_lock);
+        band_result = result;
+        band_result_done = true;
+        portEXIT_CRITICAL(&band_lock);
+    }
 }
 
 void publish_status()
 {
     Status copy{};
     copy.phase = phase;
+    copy.holding = phase == Phase::event;
+    copy.restored = restored;
+    copy.band_basis = band_basis;
     copy.learned_windows = learned;
-    copy.minutes = static_cast<uint16_t>(ring_count);
+    copy.set_size = band_size;
+    copy.late_bands = late_bands;
     copy.events = event_count;
     copy.active_id = phase == Phase::event ? event_id : 0;
     copy.dropped_frames = dropped_frames;
@@ -148,67 +241,154 @@ void emit(const Event &event)
     head.store(write + 1, std::memory_order_release);
 }
 
-void recompute_baseline()
+uint32_t horizon()
 {
-    for (size_t channel = 0; channel < channels; ++channel) {
-        const auto &values = minute_ring[channel];
-        std::copy(values.begin(), values.begin() + ring_count, scratch.begin());
-        const float median = median_of(scratch.data(), ring_count);
-        for (size_t i = 0; i < ring_count; ++i) {
-            scratch[i] = std::fabs(values[i] - median);
-        }
-        const float mad = median_of(scratch.data(), ring_count);
-        auto &entry = baseline[channel];
-        entry.median = median;
-        entry.mad = mad;
-    }
-    baseline_valid = ring_count >= min_minutes;
+    const uint32_t windows = active.fixed ? active.learn_s : active.horizon_s;
+    return std::clamp<uint32_t>(windows, 1, ring_windows);
 }
 
 void update_thresholds()
 {
+    constexpr float none = -std::numeric_limits<float>::infinity();
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
         const float floor = active.floor[channel % features];
-        const float sigma = sigma_per_mad * entry.mad;
-        entry.on = std::max(entry.median + active.k * sigma, floor);
-        entry.off = std::max(entry.median + 0.5f * active.k * sigma, off_floor_ratio * floor);
+        if (!baseline_valid || !std::isfinite(entry.center)) {
+            entry.on = entry.off = std::numeric_limits<float>::infinity();
+            entry.drop_on = entry.drop_off = none;
+            continue;
+        }
+        const float margin = active.k * entry.spread;
+        entry.on = std::max(entry.hi + margin, floor);
+        entry.off = std::max(entry.hi + 0.5f * margin, off_floor_ratio * floor);
+        // A quiet machine below the floor cannot drop further in any useful way.
+        const bool drops = active.drop && floor > 0.0f && entry.center >= floor;
+        entry.drop_on = drops ? entry.lo - margin : none;
+        entry.drop_off = drops ? entry.lo - 0.5f * margin : none;
     }
+    band_dirty = false;
 }
 
-void learn(const std::array<float, channels> &values)
+void request_band(uint32_t window_number)
 {
-    for (size_t channel = 0; channel < channels; ++channel) {
-        minute_values[channel][minute_count] = values[channel];
-    }
-    ++learned;
-    if (++minute_count < minute_windows) {
+    if (band_job_open || band_task == nullptr) {
         return;
     }
-    minute_count = 0;
+    BandJob job{generation, window_number + apply_delay, learned, active.quantile, ring_head, {}};
+    const uint32_t limit = horizon();
     for (size_t channel = 0; channel < channels; ++channel) {
-        std::copy(minute_values[channel].begin(), minute_values[channel].end(), scratch.begin());
-        minute_ring[channel][ring_head] = median_of(scratch.data(), minute_windows);
+        job.count[channel] = std::min(ring_count[channel], limit);
     }
-    ring_head = (ring_head + 1) % ring_minutes;
-    ring_count = std::min(ring_count + 1, ring_minutes);
-    recompute_baseline();
-    update_thresholds();
+    portENTER_CRITICAL(&band_lock);
+    band_job = job;
+    band_result_done = false;
+    portEXIT_CRITICAL(&band_lock);
+    band_job_open = true;
+    since_request = 0;
+    xTaskNotifyGive(band_task);
+}
+
+// Takes a finished band for window `window_number` on. A late result applies when it arrives.
+// Returns true when the band changed.
+bool take_band(uint32_t window_number)
+{
+    if (!band_job_open || window_number < band_job.apply_at) {
+        return false;
+    }
+    portENTER_CRITICAL(&band_lock);
+    const bool done = band_result_done;
+    portEXIT_CRITICAL(&band_lock);
+    if (!done) {
+        if (window_number == band_job.apply_at) {
+            ++late_bands;
+        }
+        return false;
+    }
+    band_job_open = false;
+    portENTER_CRITICAL(&band_lock);
+    const BandResult result = band_result;
+    portEXIT_CRITICAL(&band_lock);
+    if (result.job.generation != generation) {
+        return false;
+    }
+    // A restored band stays until a band from a full new learning time replaces it.
+    if (restored && result.job.basis < std::max(active.learn_s, min_learned)) {
+        return false;
+    }
+    restored = false;
+    for (size_t channel = 0; channel < channels; ++channel) {
+        const BandStats &stats = result.stats[channel];
+        auto &entry = baseline[channel];
+        entry.center = stats.center;
+        entry.spread = stats.spread;
+        entry.lo = stats.lo;
+        entry.hi = stats.hi;
+    }
+    baseline_valid = true;
+    band_basis = result.job.basis;
+    band_size = result.size;
+    return true;
+}
+
+void learn_value(size_t channel, float value)
+{
+    learned_ring[channel][ring_head[channel]] = value;
+    ring_head[channel] = (ring_head[channel] + 1) % ring_windows;
+    ring_count[channel] = std::min(ring_count[channel] + 1, ring_windows);
 }
 
 void clear_baseline()
 {
-    minute_count = 0;
-    ring_head = 0;
-    ring_count = 0;
+    ring_head = {};
+    ring_count = {};
     learned = 0;
+    since_request = 0;
     baseline_valid = false;
-    baseline = {};
+    restored = false;
+    band_basis = 0;
+    band_size = 0;
+    ++generation;
+    band_job_open = false;  // a running job finishes into the stale generation
+    for (auto &entry : baseline) {
+        entry = {};
+        entry.center = entry.spread = entry.lo = entry.hi = std::numeric_limits<float>::quiet_NaN();
+    }
+    update_thresholds();
+}
+
+// Applies a queued saved band once, at the first window after the settings took effect.
+bool take_restore()
+{
+    if (!restore_requested.exchange(false, std::memory_order_acq_rel)) {
+        return false;
+    }
+    portENTER_CRITICAL(&settings_lock);
+    const SavedBand saved = pending_restore;
+    portEXIT_CRITICAL(&settings_lock);
+    const uint32_t target = std::max(active.learn_s, min_learned);
+    if (saved.learn_s != active.learn_s || saved.fixed != active.fixed ||
+        saved.horizon_s != active.horizon_s || saved.quantile != active.quantile ||
+        saved.basis < target || saved.size < min_learned || learned != 0) {
+        return false;
+    }
+    for (size_t channel = 0; channel < channels; ++channel) {
+        auto &entry = baseline[channel];
+        entry.center = saved.band[channel][0];
+        entry.spread = saved.band[channel][1];
+        entry.lo = saved.band[channel][2];
+        entry.hi = saved.band[channel][3];
+    }
+    baseline_valid = true;
+    restored = true;
+    band_basis = saved.basis;
+    band_size = saved.size;
+    return true;
 }
 
 bool ready()
 {
-    return active.enabled && baseline_valid && learned >= active.learn_s;
+    return active.enabled && baseline_valid &&
+           band_basis >= std::max(active.learn_s, min_learned) && band_size >= min_learned;
 }
 
 void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, uint8_t flags)
@@ -235,8 +415,9 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
 
     const Channel entry = (flags & flag_rhythm_mask) ? Channel{} : baseline[channel];
     emit({event_start, flags, static_cast<uint8_t>(channel / features),
-          static_cast<uint8_t>(channel % features), event_id, value, entry.median, entry.mad,
-          entry.on, index, now_us, first, 0});
+          static_cast<uint8_t>(channel % features), event_id, value, entry.center,
+          entry.spread / sigma_per_mad, (flags & flag_drop) ? entry.drop_on : entry.on, index,
+          now_us, first, 0});
 }
 
 void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
@@ -255,8 +436,9 @@ void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
     flags |= event_rhythm_reasons;
     emit({event_end, static_cast<uint8_t>(event_flags | flags),
           static_cast<uint8_t>(event_channel / features),
-          static_cast<uint8_t>(event_channel % features), event_id, event_largest, entry.median,
-          entry.mad, entry.off, index, now_us, first, index});
+          static_cast<uint8_t>(event_channel % features), event_id, event_largest, entry.center,
+          entry.spread / sigma_per_mad, (event_flags & flag_drop) ? entry.drop_off : entry.off,
+          index, now_us, first, index});
 }
 
 // Strongest channel above its trigger threshold, by distance in sigma.
@@ -265,20 +447,26 @@ bool window_channel(size_t channel)
     return active.rhythm_threshold == 0 || channel % features == 0;
 }
 
-bool strongest(const std::array<float, channels> &values, size_t &best)
+// Strongest channel outside its trigger thresholds, by distance beyond the threshold in spreads.
+// `drop` tells whether it fell below the drop threshold.
+bool strongest(const std::array<float, channels> &values, size_t &best, bool &drop)
 {
     float best_score = 0.0f;
     bool found = false;
     for (size_t channel = 0; channel < channels; ++channel) {
         const auto &entry = baseline[channel];
-        if (!window_channel(channel) || !(values[channel] > entry.on)) {
+        const bool rise = values[channel] > entry.on;
+        const bool fall = values[channel] < entry.drop_on;
+        if (!window_channel(channel) || !(rise || fall)) {
             continue;
         }
-        const float sigma = std::max(sigma_per_mad * entry.mad, 1e-9f);
-        const float score = (values[channel] - entry.median) / sigma;
+        const float spread = std::max(entry.spread, 1e-9f);
+        const float score =
+            (fall ? entry.drop_on - values[channel] : values[channel] - entry.on) / spread;
         if (!found || score > best_score) {
             best = channel;
             best_score = score;
+            drop = fall;
             found = true;
         }
     }
@@ -307,7 +495,7 @@ void finish_chunk(uint64_t chunk_first, uint64_t now_us)
     }
     if (phase == Phase::event) {
         const size_t channel = event_channel;
-        if (channel % features == 1) {
+        if (channel % features == 1 && !(event_flags & flag_drop)) {
             event_largest = std::max(event_largest, values[channel]);
         }
         return;
@@ -365,7 +553,7 @@ void process_impact(const Impact &impact)
 
 Settings default_settings()
 {
-    return {true, 6.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f};
+    return {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f};
 }
 
 Settings settings()
@@ -378,9 +566,11 @@ Settings settings()
 
 bool set_settings(const Settings &value)
 {
-    const bool valid = value.k >= 1.0f && value.k <= 100.0f && value.floor[0] >= 0.0f &&
-                       value.floor[1] >= 0.0f && value.floor[2] >= 0.0f &&
-                       value.learn_s <= 7 * 86400 && value.pre_s <= 10 && value.post_s >= 1 &&
+    const bool valid = value.k >= 0.5f && value.k <= 20.0f && value.floor[0] >= 0.0f &&
+                       value.floor[1] >= 0.0f && value.floor[2] >= 0.0f && value.learn_s >= 30 &&
+                       value.learn_s <= 7 * 86400 && value.horizon_s >= 60 &&
+                       value.horizon_s <= ring_windows && value.quantile >= 0.9f &&
+                       value.quantile <= 0.999f && value.pre_s <= 10 && value.post_s >= 1 &&
                        value.post_s <= 60 && value.max_s >= 1 && value.max_s <= 600 &&
                        value.rhythm_threshold >= 0.0f && value.rhythm_threshold <= 100.0f;
     if (!valid) {
@@ -391,6 +581,14 @@ bool set_settings(const Settings &value)
     settings_pending = true;
     portEXIT_CRITICAL(&settings_lock);
     return true;
+}
+
+void restore_band(const SavedBand &band)
+{
+    portENTER_CRITICAL(&settings_lock);
+    pending_restore = band;
+    portEXIT_CRITICAL(&settings_lock);
+    restore_requested.store(true, std::memory_order_release);
 }
 
 void request_baseline_reset()
@@ -527,7 +725,7 @@ void push(const std::array<float, axes> &value, uint64_t outputs)
     const size_t slot = ((outputs - 1) % RAW_RING) * axes;
     const bool rhythm_mode = active.rhythm_threshold > 0;
     for (size_t axis = 0; axis < axes; ++axis) {
-        const float counts = std::round(value[axis] / processing::m_s2_per_count);
+        const float counts = std::round(value[axis] / processing::m_s2_per_count());
         raw_ring[slot + axis] = static_cast<int16_t>(std::clamp(counts, -32768.0f, 32767.0f));
         if (rhythm_mode) {
             continue;
@@ -572,18 +770,31 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
 {
     bool changed = false;
     bool restart_rhythm = false;
+    if (band_task == nullptr) {
+        xTaskCreatePinnedToCore(band_task_main, "band", 3072, nullptr, 1, &band_task, 0);
+        clear_baseline();
+    }
+    bool relearn = false;
+    bool recompute = false;
     portENTER_CRITICAL(&settings_lock);
     if (settings_pending) {
         restart_rhythm = active.rhythm_threshold != requested.rhythm_threshold ||
                          (active.rhythm_threshold > 0 && active.enabled != requested.enabled);
+        // A new learning time or mode starts learning anew, like `baseline reset`.
+        relearn = active.learn_s != requested.learn_s || active.fixed != requested.fixed;
+        recompute =
+            active.horizon_s != requested.horizon_s || active.quantile != requested.quantile;
         active = requested;
         settings_pending = false;
         changed = true;
     }
     portEXIT_CRITICAL(&settings_lock);
-    if (reset_requested.exchange(false, std::memory_order_acq_rel)) {
+    if (reset_requested.exchange(false, std::memory_order_acq_rel) || relearn) {
         clear_baseline();
         restart_rhythm |= active.rhythm_threshold > 0;
+        changed = true;
+    }
+    if (take_restore()) {
         changed = true;
     }
     if (restart_rhythm) {
@@ -596,19 +807,35 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         active.rhythm_threshold > 0) {
         rhythm.accept(outputs - 1);
     }
-    if (changed) {
+    const uint32_t window_number = windows_seen;
+    // The band and thresholds that judged the first window of an event stay until it ends. A
+    // band computed meanwhile applies at the first window after the event.
+    if ((phase != Phase::event && take_band(window_number)) || changed) {
+        band_dirty = true;
+    }
+    if (band_dirty && phase != Phase::event) {
         update_thresholds();
+    }
+    if (recompute && !(active.fixed && ready())) {
+        request_band(window_number);
     }
 
     std::array<float, channels> values{};
-    bool finite = true;
     for (size_t axis = 0; axis < axes; ++axis) {
         mean_ref[axis] = stats.axis[axis].mean;
         for (size_t feature = 0; feature < features; ++feature) {
             const float value = feature_value(stats.axis[axis], feature);
             values[channel_of(axis, feature)] = value;
             baseline[channel_of(axis, feature)].last = value;
-            finite = finite && std::isfinite(value);
+            auto &entry = baseline[channel_of(axis, feature)];
+            entry.verdict = 0;
+            if (!std::isfinite(value)) {
+                entry.verdict = verdict_ignored;
+            } else if (ready()) {
+                entry.verdict = (value > entry.on ? verdict_above : 0) |
+                                (value < entry.drop_on ? verdict_below : 0) |
+                                (value > entry.off || value < entry.drop_off ? verdict_outside : 0);
+            }
         }
     }
     mean_valid = true;
@@ -617,10 +844,13 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         bool quiet = !loud_chunk;
         if (!(event_flags & flag_rhythm_mask)) {
             for (size_t channel = 0; channel < channels; ++channel) {
-                quiet =
-                    quiet && (!window_channel(channel) || values[channel] <= baseline[channel].off);
+                const auto &entry = baseline[channel];
+                quiet = quiet && (!window_channel(channel) || (values[channel] <= entry.off &&
+                                                               values[channel] >= entry.drop_off));
             }
-            event_largest = std::max(event_largest, values[event_channel]);
+            event_largest = (event_flags & flag_drop)
+                                ? std::min(event_largest, values[event_channel])
+                                : std::max(event_largest, values[event_channel]);
         }
         quiet_windows = quiet ? quiet_windows + 1 : 0;
         const uint64_t length = outputs - event_trigger;
@@ -631,10 +861,34 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         }
     } else {
         size_t channel = 0;
-        if (ready() && strongest(values, channel)) {
-            start_event(channel, values[channel], stats.first_index, stats.done_us, 0);
-        } else if (finite) {
-            learn(values);
+        bool drop = false;
+        const bool armed = ready();
+        if (armed && strongest(values, channel, drop)) {
+            start_event(channel, values[channel], stats.first_index, stats.done_us,
+                        drop ? flag_drop : uint8_t{0});
+        } else if (!armed || !active.fixed) {
+            // Learning: every finite value. Armed in continuous mode: values inside the end lines.
+            bool any = false;
+            for (size_t c = 0; c < channels; ++c) {
+                auto &entry = baseline[c];
+                if ((entry.verdict & (verdict_ignored | verdict_outside)) == 0) {
+                    learn_value(c, values[c]);
+                    entry.verdict |= verdict_learned;
+                    any = true;
+                }
+            }
+            if (any) {
+                ++learned;
+                ++since_request;
+            }
+            // Recompute every few learned windows, and as soon as the learning time is reached.
+            const uint32_t target = std::max(active.learn_s, min_learned);
+            // A restored band waits for a full new learning time before the next request.
+            if (((any && since_request >= recompute_every) ||
+                 (!armed && learned >= target && band_basis < target)) &&
+                !(restored && learned < target)) {
+                request_band(window_number);
+            }
         }
         if (phase != Phase::event) {
             phase = !active.enabled ? Phase::off : ready() ? Phase::armed : Phase::learning;

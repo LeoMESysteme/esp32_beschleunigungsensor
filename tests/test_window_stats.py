@@ -9,6 +9,13 @@ except ImportError:  # numpy lives in the project .venv
 
 @unittest.skipIf(np is None, "numpy not installed")
 class WindowStatsTest(unittest.TestCase):
+    def test_gain_doubles_with_every_range(self):
+        gains = [window_stats.m_s2_per_count(g) for g in window_stats.RANGES_G]
+        self.assertEqual(gains[0], window_stats.M_S2_PER_COUNT)
+        self.assertEqual(gains, [gains[0] * factor for factor in (1, 2, 4, 8)])
+        with self.assertRaises(ValueError):
+            window_stats.m_s2_per_count(6)
+
     def test_header_matches_the_design(self):
         np.testing.assert_array_equal(window_stats.header_taps(), window_stats.design_taps())
 

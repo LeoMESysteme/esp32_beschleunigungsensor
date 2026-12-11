@@ -1,0 +1,90 @@
+# Deployment profiles: presets, saved settings and rail vehicles
+
+[Project overview](../../README.md) · [Configuration](../config.md#runtime-settings) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Event detection](ereigniserkennung.md) · [Modularity](modularitaet.md) · [Baseline v2 design](baseline-v2-design.md)
+
+The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. Presets set all of this in one step, and the node keeps its settings and its learned band across restarts.
+
+**In short:**
+
+- `preset` lists the presets, `preset rail-bogie` applies one. The range and the spectrum interval take effect at the next capture, the trigger settings at the next window.
+- Settings are saved in NVS about 2 s after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
+- **The rail presets are starting points.** Their ranges follow the EN 61373 mounting categories; their thresholds are not yet based on recordings from a vehicle. Tune them from the first recordings at the real position.
+- **The IIS3DWB covers car body and bogie, not the axle box.** Axle box shocks reach far beyond its ±16 g.
+
+## 1. Presets
+
+| Preset | Range | k | Quantile | Learn | Horizon | Drops | Floors rms / peak / kurtosis | Pre / post / max | Spectrum |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `machine` (default) | ±2 g | 3 | 0.99 | 1 h | 1 h | on | 0.1 / 0.5 m/s² / 6 | 2 / 2 / 30 s | 1 s |
+| `rail-carbody` | ±8 g | 4 | 0.995 | 2 h | 24 h | off | 0.3 / 2.0 m/s² / 8 | 5 / 5 / 60 s | 10 s |
+| `rail-bogie` | ±16 g | 4 | 0.995 | 2 h | 24 h | off | 1.0 / 10 m/s² / 10 | 3 / 3 / 60 s | 5 s |
+| `rail-axlebox` | ±16 g | 5 | 0.999 | 2 h | 24 h | off | 3.0 / 50 m/s² / 12 | 2 / 2 / 30 s | 1 s |
+
+All presets use the continuous learning mode and turn the impact rhythm mode off. The values live as one table in [`main/presets.cpp`](../../main/presets.cpp). A new deployment adds a row there. What `k`, the quantile, the floors and the horizon do is explained in [event detection](ereigniserkennung.md#3-the-band-and-its-thresholds).
+
+<details>
+<summary>Why the rail presets differ from the machine preset</summary>
+
+- **Range.** EN 61373 sorts railway equipment by mounting position: category 1 on the car body, category 2 on the bogie, category 3 on the axle. The shock test levels commonly cited for these categories are about 5 g, 30 g and 100 g. The presets take the smallest IIS3DWB range above the expected operating vibration, with headroom for shocks: ±8 g on the car body, ±16 g on the bogie. **Check these levels against the standard** before a deployment; this page has no copy of it.
+- **Drops off.** A drop is a value below the band. On a train every stop at a station would be one.
+- **24 h horizon, 2 h learning.** Speed, track and load change all the time. A band over a whole service day contains all normal states, and 2 h of learning covers more of them than 1 h before the first trigger. The price: the band is wide, so the sensitivity is lower than on a steady machine. Operating states (section 4) are the real fix.
+- **Higher k and quantile.** Rail vibration has heavier tails than a steady machine: switches, rail joints and curves are normal. q = 0.995 and k = 4 put the trigger further out.
+- **Higher floors.** On a vehicle the floors matter less, because normal vibration is far above the sensor noise. They are set so that a quiet standstill cannot produce triggers.
+- **Longer pre and post times on the car body.** Car body events such as coupling shocks or a lateral oscillation build up over seconds.
+- **Spectrum every 5 or 10 s.** The Welch average then covers more segments and is steadier, and the bandwidth over Wi-Fi drops. The processing load does not change.
+
+</details>
+
+## 2. Sensor limits per mounting position
+
+| Position | Typical content | IIS3DWB (±16 g, about 6 kHz bandwidth) |
+| --- | --- | --- |
+| Car body, cabinet | ride comfort below 20 Hz, equipment vibration up to a few hundred Hz | suitable |
+| Bogie frame | bogie modes, instability (lateral, a few Hz), wheel and track excitation | suitable for operation; strong shocks may clip at 16 g |
+| Axle box | wheel flats, bearing defects, shocks of tens of g and above | **not suitable**: clips. Use a high-g MEMS or IEPE sensor. The preset exists for trials and warns when applied |
+
+`capture_xyz.py verify` reports the range of every recording. A recording where many samples sit at ±32767 counts has clipped.
+
+## 3. Saved settings and band
+
+```mermaid
+sequenceDiagram
+    participant U as Shell, data port or preset
+    participant S as node_store
+    participant N as NVS (flash)
+    participant M as monitor
+    U->>S: a setting changes
+    S->>N: save after 2 s without further change
+    M->>S: armed, band ready
+    S->>N: save band (then at most every 10 min)
+    Note over S,M: restart
+    N->>S: settings and band at boot
+    S->>M: apply settings, queue band
+    M->>M: first window: band armed at once
+    M->>M: after a full new learning time: new band replaces it
+```
+
+- **What is saved:** trigger and learning settings, spectrum interval, SPI clock and mode, resampler, range, data port mode and the last preset. The band is saved with the settings that shape it (learning time, mode, horizon, quantile, range).
+- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band.
+- **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The band header sets state bit 32 while a restored band is in use, and `events.py check` replays the same rule.
+- **Flash and the capture:** the firmware executes from PSRAM, so saving does not stall the sensor FIFO. Tested with 64 sector erases during a full-rate capture, see the [optimisation catalogue](optimierungen.md#done).
+- **Wear:** a settings record is about 80 bytes, a band record about 170 bytes. At one band save every 10 minutes the 64 KB NVS partition lasts far longer than the flash's 100,000 erase cycles per sector would suggest, because NVS spreads entries over its pages.
+- **Commands:** `store` shows what is saved, `store forget` erases it (defaults after the next restart).
+
+## 4. Planned: operating states and context
+
+A rail vehicle changes its vibration with speed. One band for all speeds is either wide and insensitive or triggers at every change. The planned extension, in order:
+
+1. **Context input.** The gateway sends the speed (from the vehicle CAN bus through CAN Edge or from GPS) over the data port, for example as `CONTEXT SPEED <km/h>`. The node records it with every window.
+2. **One band per state.** States such as standstill, slow, medium and fast, with the class limits in the preset. Each state learns its own band; a state that has not learned long enough does not trigger.
+3. **Speed-related features.** Wheel flats and bearing defects repeat once per wheel revolution or at a bearing frequency, both proportional to speed. Order-related features need the speed as well.
+4. **Position.** With a time and position anchor, events can be matched to a place on the line: a switch that triggers on every pass is a track feature, not a vehicle fault.
+
+The [baseline v2 design](baseline-v2-design.md#11-open-points) lists a cycle-start signal from the gateway as an open point for machines with load cycles; operating states solve the same problem for vehicles.
+
+## 5. Open points
+
+- Verify the EN 61373 categories and levels and record the source.
+- Recordings from a car body and a bogie, then set k, quantile and floors from them.
+- Decide on a high-g sensor for the axle box, then a driver for it (see [modularity](modularitaet.md#2-target-structure)).
+- Context input and per-state bands as above.

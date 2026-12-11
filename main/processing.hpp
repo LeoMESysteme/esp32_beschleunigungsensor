@@ -15,8 +15,6 @@ inline constexpr uint32_t interp = 3;
 inline constexpr uint32_t decim = 8;
 inline constexpr uint32_t output_rate_hz = 10000;
 inline constexpr uint32_t window_samples = 10000;
-// +/-2 g full scale: 0.061 mg per count.
-inline constexpr float m_s2_per_count = 0.061e-3f * 9.80665f;
 
 // Welch spectrum: periodic Hann segments of fft_size samples, advanced by fft_hop.
 inline constexpr size_t fft_size = 4096;
@@ -74,8 +72,8 @@ struct SpectrumSummary {
     std::array<float, 3> peak_amplitude;
 };
 
-// Capture task only.
-void reset(bool enable_spectrum);
+// Capture task only. m_s2_per_count is the sensor gain of the new session.
+void reset(bool enable_spectrum, float m_s2_per_count);
 void feed(const capture::Block &block);
 // Ends an open event when the capture stops.
 void finish_session();
@@ -88,6 +86,8 @@ bool resampler_dsp();
 bool latest(WindowStats &out);
 bool latest(SpectrumSummary &out);
 Config active_config();
+// Sensor gain of the current or last session in m/s^2 per count.
+float m_s2_per_count();
 uint32_t requested_spectrum_interval();
 // 0 turns the spectrum off. Takes effect at the next window boundary or session start.
 bool set_spectrum_interval(uint32_t seconds);

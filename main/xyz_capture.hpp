@@ -10,7 +10,6 @@ inline constexpr size_t samples_per_block = 64;
 inline constexpr size_t bytes_per_sample = 6;
 inline constexpr size_t ring_blocks = 128;
 inline constexpr uint32_t nominal_rate_hz = 26667;
-inline constexpr uint8_t full_scale_g = 2;
 
 using Block = std::array<uint8_t, samples_per_block * bytes_per_sample>;
 
@@ -33,6 +32,7 @@ struct Result {
 struct Snapshot {
     uint8_t sensor_id;
     int8_t frequency_trim;
+    uint8_t range_g;  // full scale of the current or last session
     bool has_sample;
     std::array<int16_t, 3> xyz;
     uint64_t latest_block_us;
@@ -68,6 +68,9 @@ bool start(Profile profile = Profile::full);
 // Sets the SPI clock and burst mode for the next session. Only while idle.
 bool set_spi(int clock_hz, bool dma);
 SpiSettings spi_settings();
+// Sets the full scale in g (2, 4, 8 or 16). It takes effect at the next session start.
+bool set_range(uint8_t range_g);
+uint8_t requested_range();
 void stop();
 // For the data task. Returns a pointer to the oldest ready block, or nullptr if none is ready.
 // The pointer refers to a slot in the ring buffer. Use it before calling pop().

@@ -9,6 +9,7 @@ import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import math
 import struct
 import sys
 import time
@@ -38,9 +39,20 @@ STATUS_BODY = struct.Struct(">BQQ6I")
 STATUS_FINAL = 1
 # Non-final STATUS once per 1 s window: flags (2), phase, minutes, learned windows, learn
 # windows, k, floor RMS/peak/kurtosis, median and MAD for X, Y, Z x RMS, peak, kurtosis, options
+# (bit 0 impact rhythm mode, bit 1 drop triggers)
 STATUS_BASELINE = 2
 BASELINE_BODY = struct.Struct(">BBHIIf3f18fB")
-BASELINE_RHYTHM = 1
+BASELINE_RHYTHM, BASELINE_DROP = 1, 2
+# Baseline v2 band group (docs/firmware/baseline-v2-design.md, section 8.1): one header and
+# nine channel frames per window, all non-final STATUS frames with the window's first sample.
+STATUS_BAND_HEADER, STATUS_BAND_CHANNEL = 4, 8
+BAND_HEADER_BODY = struct.Struct(">BBBBIIIIff3fII")
+BAND_CHANNEL_BODY = struct.Struct(">BBBB10fI12x")
+BAND_HOLDING, BAND_FIXED, BAND_REFERENCE, BAND_DROP, BAND_RHYTHM = 1, 2, 4, 8, 16
+BAND_RESTORED = 32
+VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING, VERDICT_IGNORED = (
+    1, 2, 4, 8, 16, 32)
+BAND_CHANNELS = 9
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
@@ -107,6 +119,9 @@ class Session:
         self.spectra = []  # decoded SPECTRUM chunks, see _spectrum()
         self.events = []  # decoded EVENT frames
         self.baselines = []  # decoded baseline STATUS frames, see _baseline()
+        self.bands = []  # complete v2 band groups, see _band_header() and _band_channel()
+        self.band_group = None  # group being received
+        self.incomplete_bands = 0
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
         self.event_raw_samples = 0
@@ -263,6 +278,12 @@ class Session:
         if frame.body[:1] == bytes([STATUS_BASELINE]):
             self._baseline(frame)
             return
+        if frame.body[:1] == bytes([STATUS_BAND_HEADER]):
+            self._band_header(frame)
+            return
+        if frame.body[:1] == bytes([STATUS_BAND_CHANNEL]):
+            self._band_channel(frame)
+            return
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
@@ -277,7 +298,7 @@ class Session:
             raise CaptureError(f"Baseline STATUS length {len(frame.body)}, expected {BASELINE_BODY.size}")
         _, phase, minutes, learned, learn, k, *rest = BASELINE_BODY.unpack(frame.body)
         floors, values, options = rest[:3], rest[3:21], rest[21]
-        if phase >= len(PHASES) or options & ~BASELINE_RHYTHM:
+        if phase >= len(PHASES) or options & ~(BASELINE_RHYTHM | BASELINE_DROP):
             raise CaptureError(f"Invalid baseline STATUS phase {phase} options {options}")
         window = self.info["window_samples"]
         previous = self.baselines[-1]["index"] if self.baselines else -1
@@ -288,14 +309,68 @@ class Session:
             median, mad = values[2 * channel:2 * channel + 2]
             floor = floors[channel % 3]
             sigma = SIGMA_PER_MAD * mad
+            drops = options & BASELINE_DROP and median >= floor and median > 0
             channels.append({"median": median, "mad": mad,
                              "on": max(median + k * sigma, floor),
-                             "off": max(median + k / 2 * sigma, 0.8 * floor)})
+                             "off": max(median + k / 2 * sigma, 0.8 * floor),
+                             "drop_on": min(median - k * sigma, 0.5 * median) if drops else None,
+                             "drop_off": min(median - k / 2 * sigma, 0.75 * median) if drops else None})
         self.baselines.append({
             "index": frame.index, "timestamp_us": frame.timestamp_us, "phase": PHASES[phase],
             "minutes": minutes, "learned_windows": learned, "learn_windows": learn, "k": k,
-            "floor": floors, "rhythm": bool(options & BASELINE_RHYTHM), "channels": channels,
+            "floor": floors, "rhythm": bool(options & BASELINE_RHYTHM),
+            "drop": bool(options & BASELINE_DROP), "channels": channels,
         })
+
+    def _band_header(self, frame):
+        if len(frame.body) != BAND_HEADER_BODY.size:
+            raise CaptureError(f"Band header length {len(frame.body)}, expected {BAND_HEADER_BODY.size}")
+        (_, phase, state, layout, learned, learn, horizon, size, k, quantile, *rest) = (
+            BAND_HEADER_BODY.unpack(frame.body))
+        floors, adoptions, reference_age = rest[:3], rest[3], rest[4]
+        if layout != 1 or phase >= len(PHASES):
+            raise CaptureError(f"Invalid band header layout {layout} phase {phase}")
+        window = self.info["window_samples"]
+        previous = self.bands[-1]["index"] if self.bands else -1
+        if frame.index % window or frame.index <= previous:
+            raise CaptureError(f"Band header index {frame.index} is not a new window start")
+        if not self.stats or self.stats[-1][0] != frame.index:
+            raise CaptureError(f"Band header index {frame.index} does not follow its STATS frame")
+        if self.band_group is not None:
+            self.incomplete_bands += 1
+        self.band_group = {
+            "index": frame.index, "timestamp_us": frame.timestamp_us, "phase": PHASES[phase],
+            "holding": bool(state & BAND_HOLDING), "fixed": bool(state & BAND_FIXED),
+            "drop": bool(state & BAND_DROP), "rhythm": bool(state & BAND_RHYTHM),
+            "restored": bool(state & BAND_RESTORED),
+            "learned_windows": learned, "learn_windows": learn, "horizon_windows": horizon,
+            "set_size": size, "k": k, "quantile": quantile, "floor": list(floors),
+            "adoptions": adoptions, "reference_age_s": reference_age,
+            "channels": [None] * BAND_CHANNELS,
+        }
+
+    def _band_channel(self, frame):
+        if len(frame.body) != BAND_CHANNEL_BODY.size:
+            raise CaptureError(
+                f"Band channel length {len(frame.body)}, expected {BAND_CHANNEL_BODY.size}")
+        _, channel, verdict, health, *values = BAND_CHANNEL_BODY.unpack(frame.body)
+        group = self.band_group
+        if group is None or frame.index != group["index"] or channel >= BAND_CHANNELS or (
+                group["channels"][channel] is not None):
+            raise CaptureError(f"Band channel {channel} at {frame.index} without its header")
+        on, off, drop_off, drop_on, center, spread, lo, hi, reference, ratio, pending = values
+        # Where finite: drop trigger <= drop end <= lo <= center <= hi <= end <= trigger.
+        chain = [v for v in (drop_on, drop_off, lo, center, hi, off, on) if math.isfinite(v)]
+        if any(a > b * (1 + 1e-6) + 1e-9 for a, b in zip(chain, chain[1:])):
+            raise CaptureError(f"Band channel {channel} at {frame.index} is not ordered: {chain}")
+        group["channels"][channel] = {
+            "verdict": verdict, "health": health, "on": on, "off": off, "drop_on": drop_on,
+            "drop_off": drop_off, "center": center, "spread": spread, "lo": lo, "hi": hi,
+            "reference": reference, "ratio": ratio, "pending": pending,
+        }
+        if all(c is not None for c in group["channels"]):
+            self.bands.append(group)
+            self.band_group = None
 
     def _check_monitoring_events(self):
         # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
@@ -356,8 +431,13 @@ class Session:
         if self.acquired_samples < 2 * SAMPLES_PER_BLOCK or last <= first:
             raise CaptureError("Capture too short to measure the sample rate")
         info = self.infos[0]
-        if info["full_scale_g"] != 2 or info["sensor_rate_hz"] != 26667:
+        if info["full_scale_g"] not in (2, 4, 8, 16) or info["sensor_rate_hz"] != 26667:
             raise CaptureError("Unexpected sensor range or nominal sample rate")
+        expected_gain = 0.061e-3 * 9.80665 * (info["full_scale_g"] // 2)
+        if not math.isclose(info["m_s2_per_count"], expected_gain, rel_tol=1e-6):
+            raise CaptureError("INFO gain does not match the sensor range")
+        if any(other["full_scale_g"] != info["full_scale_g"] for other in self.infos):
+            raise CaptureError("The sensor range changed during the session")
         if self.profile == FULL_PROFILE and (first, last) != (self.first_block_us, self.last_block_us):
             raise CaptureError("STATUS block times differ from the RAW frame times")
         if self.profile == MONITORING_PROFILE:
@@ -393,6 +473,8 @@ class Session:
             "spectra": self.complete_spectra(),
             "events": sum(e["kind"] == EVENT_START for e in self.events),
             "baseline_frames": len(self.baselines),
+            "band_groups": len(self.bands),
+            "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),
             "event_raw_samples": self.event_raw_samples,
         }
 

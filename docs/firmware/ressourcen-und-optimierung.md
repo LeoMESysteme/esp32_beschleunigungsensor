@@ -1,15 +1,17 @@
 # Resources, latency and optimisation
 
+[Project overview](../../README.md) · [Optimisation catalogue](optimierungen.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Concept, section 9](sensorknoten-konzept.md#9-resource-estimate)
+
 This page shows where the firmware spends CPU time and memory, how long a sample takes to reach USB, what each optimisation brought compared with its forecast, and what the open optimisations should bring. The detailed numbers and to-dos are in the [concept, section 9](sensorknoten-konzept.md#9-resource-estimate) and [section 12](sensorknoten-konzept.md#12-open-points).
 
 **In short:**
 
-- **Core 1 is now 23 % busy instead of 57 %.** Since 2026-12-04 the FIFO burst runs by DMA while the CPU processes the previous block (57 → 30 %). The `-O2` build and the ESP-DSP dot product in the resampler took it to 23 %.
-- **Internal RAM doubled.** PSRAM in stage 3 moved four large buffers out of internal RAM. Free heap rose from 98 to 199 KiB, today 194 KiB. That is above the peak of the Wi-Fi driver, but TCP windows and HTTP come on top.
+- **Core 1 is now 19 % busy instead of 57 %** (2026-12-11). The DMA burst (57 → 30 %), `-O2` and the ESP-DSP resampler (→ 23 %, 2026-12-04) and code executing from PSRAM (→ 19 % with baseline v2 stage A) did most of it.
+- **Internal RAM doubled.** PSRAM in stage 3 moved four large buffers out of internal RAM. Free heap rose from 98 to 199 KiB. With stage A, the NVS store and code in PSRAM it is 172 KiB while recording (2026-12-11). That is above the peak of the Wi-Fi driver, but TCP windows and HTTP come on top.
 - **Latency is fine.** A block of raw data leaves the ESP 3 to 5.5 ms after the sensor sampled it.
 - **Forecasts were close for SPI, too high for PSRAM and missing for the compiler and ESP-DSP.** [Section 5](#5-forecast-against-measurement) compares them.
 
-Values marked *measured* come from the shell commands `stats` and `status` or from the build map file. Values marked *calculated*, *forecast* or *projected* follow from those measurements and the ESP-IDF documentation and still need a measurement on the board.
+The open optimisations, with effort, benefit and details, are collected in the [optimisation catalogue](optimierungen.md). Values marked *measured* come from the shell commands `stats` and `status` or from the build map file. Values marked *calculated*, *forecast* or *projected* follow from those measurements and the ESP-IDF documentation and still need a measurement on the board.
 
 ## 1. Where the data flows
 
@@ -19,7 +21,7 @@ flowchart LR
     F -->|"SPI burst by DMA, 449 bytes<br/>0.72 ms, CPU free"| C["Capture task<br/>core 1"]
     C --> R["RAM ring<br/>128 blocks, 48 KiB, internal"]
     C --> D["Resampler (ESP-DSP), statistics<br/>Welch spectrum, monitor"]
-    D --> P["Spectrum buffers, baseline<br/>event raw ring (PSRAM)"]
+    D --> P["Spectrum buffers, learned set<br/>event raw ring (PSRAM)"]
     R --> U["USB data task<br/>core 0"]
     D --> U
     U -->|"164 KiB/s"| H["PC"]
@@ -32,7 +34,7 @@ The orange frames mark the two places this page is mostly about: the capture tas
 
 ## 2. CPU time on core 1
 
-![Core 1 time budget: stage 1 about 44 percent and stage 2 about 49 percent, estimated. Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, 28 percent with -O2 and 23 percent with the ESP-DSP resampler.](../assets/perf-core1-budget.svg)
+![Core 1 time budget: stage 1 about 44 percent and stage 2 about 49 percent, estimated. Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, 28 percent with -O2 and 23 percent with the ESP-DSP resampler. Baseline v2 stage A measured 22 percent with the code in flash and 19 percent with the code in PSRAM.](../assets/perf-core1-budget.svg)
 
 | Step | Core 1 busy | SPI | Processing (`stats`) | Source |
 | --- | --- | --- | --- | --- |
@@ -41,13 +43,15 @@ The orange frames mark the two places this page is mostly about: the capture tas
 | Stage 3, polling burst, `-Og` | 57.4 % | 34.3 % | – | measured (`status`) |
 | + DMA burst | 29.5 % (1 h: 29.1 to 29.4 %) | 5.4 % | 206.7 ms¹ | measured |
 | + `-O2` | 27.8 % | 4.3 % | 205.0 ms | measured |
-| + ESP-DSP resampler (**today**) | **23.0 %** | 4.5 % | **156.7 ms** | measured |
+| + ESP-DSP resampler | 23.0 % | 4.5 % | 156.7 ms | measured 2026-12-04 |
+| Baseline v2 stage A, code in flash | 22.4 % | 3.2 % | – (monitor 29.0 ms) | measured 2026-12-11 |
+| + code executing from PSRAM (**today**) | **18.9 %** | 2.6 % | – | measured 2026-12-11, during a flash erase test |
 
 ¹ From a second run on the same `-Og` DMA firmware, at 29.1 % busy and 5.2 % SPI. It is the baseline for the `-O2` comparison.
 
 Stage 3 added the baseline, the trigger and the event raw ring (the *monitor*), so processing grew from 164 to about 207 ms per window before the optimisations.
 
-**Where the time goes today.** The `stats` command splits the processing time with the CPU cycle counter into four parts ([details](sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04)):
+**Where the time goes.** Measured on 2026-12-04, before baseline v2. The `stats` command splits the processing time with the CPU cycle counter into four parts ([details](sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04)):
 
 | Part | Plain loop | ESP-DSP |
 | --- | --- | --- |
@@ -66,7 +70,9 @@ Both columns ran on the same `-O2` firmware, switched with `resampler plain|dsp`
 2. **`-O2` instead of `-Og`.** Only 1.3 points, most of it in the SPI driver code (5.2 → 4.3 %). The hot loops are bound by memory, not by instructions: the resampler read its taps from flash, the spectrum and monitor work on buffers in PSRAM.
 3. **ESP-DSP dot product.** `dsps_dotprod_f32` uses the SIMD instructions of the ESP32-S3, but only with 16-byte aligned inputs and a length divisible by 4. The firmware keeps every polyphase branch four times, shifted by 0 to 3 samples and padded to 140 taps, in internal RAM (6.6 KiB). The resampler dropped from 96 to 39 ms per window, 5.7 points of core 1.
 
-Core 0 runs the USB tasks and the shell and is mostly idle. Wi-Fi and lwIP would run there later.
+4. **Code executing from PSRAM** (2026-12-11). Needed so that NVS writes do not stall the capture ([why](optimierungen.md#done)). It also took 3.5 points off core 1: on this board the octal PSRAM serves cache misses faster than the quad flash.
+
+Core 0 runs the USB data task, the shell, the NVS store task and the band recomputation and is mostly idle. Wi-Fi and lwIP would run there later.
 
 ## 3. Latency
 
@@ -114,11 +120,13 @@ The figure above and these totals were measured with the INT1 watermark interrup
 | Resampler taps, aligned | – | 6.6 KiB | new for ESP-DSP |
 | **Used / free** | **300 / 34 KiB** | **204 / 130 KiB** | of 334 KiB DIRAM |
 
-Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, *now* at commit `11e416f` on `main`. 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB. PSRAM also holds the baseline (about 60 KB) and the 1.5 MB event raw ring; 6479 KiB of the 8 MB stay free.
+Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, *now* at commit `11e416f` on `main` (2026-12-04, before baseline v2). 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB.
+
+**PSRAM.** It holds the spectrum buffers, the 1.5 MB event raw ring and, since baseline v2 stage A, the 3.1 MB learned set of the band. Code executing from PSRAM takes about 270 KB more. About 2.9 MB of the 8 MB stay free (2026-12-11; 6479 KiB before stage A).
 
 ### 4.2 Free heap and Wi-Fi
 
-![Free internal heap: 274 KiB in stage 1, 98 KiB in stage 2, forecast 261 KiB with PSRAM, measured 199 KiB in stage 3 and 194 KiB now. The planned steps would give about 282 KiB. The Wi-Fi driver peak with default buffers is about 116 KiB.](../assets/perf-heap-vs-wifi.svg)
+![Free internal heap: 274 KiB in stage 1, 98 KiB in stage 2, forecast 261 KiB with PSRAM, measured 199 KiB in stage 3, 194 KiB after DMA, -O2 and ESP-DSP, 184 KiB with stage A and 172 KiB with code in PSRAM and the NVS store. The planned steps would give about 260 KiB. The Wi-Fi driver peak with default buffers is about 116 KiB.](../assets/perf-heap-vs-wifi.svg)
 
 | State | Free heap | Largest block | Source |
 | --- | --- | --- | --- |
@@ -126,10 +134,12 @@ Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: 
 | Stage 2 | 98 KiB | 52 KiB | measured |
 | Stage 2 with buffers in PSRAM | about 261 KiB | – | forecast (147 KiB buffers + 16 KiB Hann window) |
 | Stage 3 with PSRAM | 199 KiB | 152 KiB | measured |
-| Now: DMA, `-O2`, ESP-DSP | 194 KiB | 144 KiB | measured. The aligned taps cost 6.6 KiB |
-| With the planned RAM steps | about 282 KiB | – | projected ([section 6](#6-open-optimisations)) |
+| DMA, `-O2`, ESP-DSP | 194 KiB | 144 KiB | measured 2026-12-04. The aligned taps cost 6.6 KiB |
+| Baseline v2 stage A | 184 KiB | 136 KiB | measured 2026-12-11, while recording |
+| **Now:** + code in PSRAM, NVS store | **172 KiB** | 128 KiB | measured 2026-12-11, while recording. The store task, its stack and NVS cost about 12 KiB |
+| With the planned RAM steps | about 260 KiB | – | projected ([section 6](#6-open-optimisations)) |
 
-**Wi-Fi.** With default settings the Wi-Fi driver keeps 10 static receive buffers of 1.6 KB. In addition, up to 32 dynamic receive and 32 dynamic transmit buffers can be allocated at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). That is about 116 KiB before lwIP, the TCP windows of every connection and an HTTP server are counted. With 194 KiB free and a largest block of 144 KiB the driver now fits, but the margin for TCP and HTTP is small. The planned steps in section 6 add about 88 KiB.
+**Wi-Fi.** With default settings the Wi-Fi driver keeps 10 static receive buffers of 1.6 KB. In addition, up to 32 dynamic receive and 32 dynamic transmit buffers can be allocated at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). That is about 116 KiB before lwIP, the TCP windows of every connection and an HTTP server are counted. With 172 KiB free and a largest block of 128 KiB the driver fits, but the margin for TCP and HTTP is small. The planned steps in section 6 add about 88 KiB.
 
 ## 5. Forecast against measurement
 
@@ -148,7 +158,7 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 
 ## 6. Open optimisations
 
-![What is left to optimise. Projected internal RAM gains: capture ring to PSRAM about 48 KiB, half-size real FFT about 24 KiB, TinyUSB buffers about 16 KiB. Measured core 1 split today: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and a per-block rest of 5.2 percent.](../assets/perf-gains.svg)
+![What is left to optimise. Projected internal RAM gains: capture ring to PSRAM about 48 KiB, half-size real FFT about 24 KiB, TinyUSB buffers about 16 KiB. Core 1 split measured on 2026-12-04: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and a per-block rest of 5.2 percent.](../assets/perf-gains.svg)
 
 | Optimisation | Projected effect | Change | How to check |
 | --- | --- | --- | --- |
@@ -157,22 +167,21 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 | **TinyUSB buffers** 4096 → 2048 bytes | about 16 KiB | small, `sdkconfig.defaults` | throughput 164 KiB/s and ring peak over 1 h. Kept for later, when Wi-Fi needs the room |
 | USB data task woken by notification | up to 1 ms less latency, fewer idle wakeups on core 0 | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in PSRAM | medium, frame format | agree with the gateway first |
-| 8 MB flash and two OTA slots | room for Wi-Fi, HTTP and updates | small | build size |
 
-Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler.
+Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the learned set as fp16 and recovery from a FIFO overrun.
 
 ### Suggested order
 
 ```mermaid
 flowchart TD
-    A["8 MB flash<br/>OTA partitions"] --> B["Capture ring to PSRAM<br/>half-size real FFT"]
+    A["8 MB flash, OTA partitions<br/>done 2026-12-11"] --> B["Capture ring to PSRAM<br/>half-size real FFT"]
     B --> C["Stage 4: Wi-Fi<br/>TCP to the gateway"]
     C -->|"if RAM gets tight"| D["TinyUSB buffers<br/>2048 bytes"]
     C --> E["Stage 6: web dashboard"]
     F["USB task notification"] -.-> C
 ```
 
-Core 1 has enough headroom for stage 4: at 23 % busy, the remaining CPU items are optional. Memory is what Wi-Fi needs.
+Core 1 has enough headroom for stage 4: at 19 % busy, the remaining CPU items are optional. Memory is what Wi-Fi needs.
 
 ### Idea: web dashboard on the ESP
 
@@ -192,7 +201,7 @@ A variant of the [live view](../live-view.md) could run directly on the ESP in s
 
 ## Regenerate the charts
 
-The six charts are generated from the constants at the top of the script. Each constant names its source. The script needs no third-party packages. The charts follow the light or dark colour scheme of the viewer.
+The seven charts, including the [optimisation catalogue](optimierungen.md) matrix, are generated from the constants at the top of the script. Each constant names its source. The script needs no third-party packages. The charts follow the light or dark colour scheme of the viewer.
 
 ```powershell
 python scripts/generate_performance_charts.py
