@@ -85,6 +85,29 @@ PLANNED_RAM = (  # (label, KiB, class, shown)
     ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16, with Wi-Fi"),
 )
 
+# Measured on 2026-12-11 with baseline v2 stage A, full profile (`status`, `stats`).
+STAGE_A = (22.4, 3.2)  # core 1 busy %, SPI %, firmware executing from flash
+STAGE_A_MONITOR_MS = 29.0  # `Split` line, monitor part
+STAGE_A_XIP = (18.9, 2.6)  # same firmware family, executing from PSRAM (XIP), during a flash
+#                            erase stress test with 64 sector erases and no FIFO error
+HEAP_STAGE_A = (184, 136)  # free internal heap while recording, KiB
+HEAP_XIP = (172, 128)  # with XIP, NVS and the store task, while recording
+
+# Optimisation catalogue: (label, effort 0..2, benefit 0..2, class, done). Effort: small,
+# medium, large change. Benefit for the field node: low, medium, high. The page
+# docs/firmware/optimierungen.md explains every entry.
+CATALOGUE = (
+    ("Capture ring to PSRAM", 0, 2, "s7", False),
+    ("Half-size real FFT", 1, 1, "s7", False),
+    ("TinyUSB buffers 2 KB", 0, 1, "s7", False),
+    ("USB task notification", 0, 0, "s2", False),
+    ("Learned set as fp16", 1, 2, "s5", False),
+    ("Spectrum as fp16", 1, 1, "s3", False),
+    ("INT1 back (after SPI fix)", 2, 1, "s2", False),
+    ("Band task cost measured", 0, 1, "s2", False),
+    ("Recover from FIFO overrun", 2, 2, "s6", False),
+)
+
 # --- Drawing ---------------------------------------------------------------------------------
 
 LIGHT = {
@@ -754,6 +777,52 @@ def gains():
     chart.save("perf-gains.svg")
 
 
+def catalogue():
+    chart = Chart(
+        880,
+        470,
+        "Open optimisations by effort and benefit",
+        "Matrix of the open optimisations. Small effort and high benefit: capture ring to PSRAM. "
+        "Medium effort, high benefit: learned set as fp16. Large effort, high benefit: recover "
+        "from a FIFO overrun. The page optimierungen.md explains each one.",
+    )
+    chart.heading(
+        "Open optimisations: effort against benefit",
+        "Benefit for a field node on Wi-Fi. Colour: what the step frees or improves.",
+    )
+    x = chart.swatch(24, 88, "s7", "Internal RAM")
+    x = chart.swatch(x, 88, "s5", "PSRAM")
+    x = chart.swatch(x, 88, "s2", "Latency and CPU")
+    x = chart.swatch(x, 88, "s3", "Bandwidth")
+    chart.swatch(x, 88, "s6", "Robustness")
+    left, top, cell_w, cell_h = 150, 112, 240, 100
+    efforts = ("Small change", "Medium change", "Large change")
+    benefits = ("High benefit", "Medium benefit", "Low benefit")
+    for column, label in enumerate(efforts):
+        chart.text(left + column * cell_w + cell_w / 2, top + 3 * cell_h + 22, label, size=13,
+                   weight=600, anchor="middle")
+    for row, label in enumerate(benefits):
+        chart.text(left - 12, top + row * cell_h + cell_h / 2 + 4, label, size=13, weight=600,
+                   anchor="end")
+    for column in range(3):
+        for row in range(3):
+            cls = "track" if (column + (2 - row)) % 2 == 0 else "bg"
+            chart.rect(left + column * cell_w + 1, top + row * cell_h + 1, cell_w - 2,
+                       cell_h - 2, cls)
+    filled = {}
+    for label, effort, benefit, cls, _ in CATALOGUE:
+        slot = filled.get((effort, benefit), 0)
+        filled[(effort, benefit)] = slot + 1
+        x = left + effort * cell_w + 14
+        y = top + (2 - benefit) * cell_h + 26 + slot * 26
+        chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
+        chart.text(x + 18, y, label, size=13)
+    chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done since stage 2: "
+               "DMA SPI, PSRAM buffers, -O2, ESP-DSP, 8 MB flash with OTA slots, XIP from PSRAM.",
+               size=12, cls="ink2")
+    chart.save("opt-catalogue.svg")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args()
@@ -764,7 +833,8 @@ def main():
     heap_vs_wifi()
     forecast_vs_actual()
     gains()
-    print(f"Wrote 6 charts to {ASSETS}")
+    catalogue()
+    print(f"Wrote 7 charts to {ASSETS}")
 
 
 if __name__ == "__main__":

@@ -35,7 +35,9 @@ flowchart LR
 | Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
 | Step through the firmware on a drawing of the bench, line by line | [Firmware tour](docs/firmware-tour.md) |
 | Understand how data flows from the sensor to the PC: ring buffer, resampling, Welch spectrum, PSRAM | [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) |
-| Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
+| Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) and the [optimisation catalogue](docs/firmware/optimierungen.md) |
+| Set the node up for a machine or a rail vehicle, keep settings across restarts | [Deployment profiles](docs/firmware/einsatzprofile.md) |
+| See how the firmware is structured and how to add a sensor | [Modularity](docs/firmware/modularitaet.md) |
 | Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
 
 ## Reading the firmware code

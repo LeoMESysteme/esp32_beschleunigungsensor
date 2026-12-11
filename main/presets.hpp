@@ -8,7 +8,7 @@
 
 // Named starting configurations for a mounting position. A preset sets the sensor range, the
 // trigger and learning settings and the spectrum interval in one step. The values are starting
-// points: tune them from recordings at the real position. docs/firmware/konfiguration.md
+// points: tune them from recordings at the real position. docs/firmware/einsatzprofile.md
 // explains each preset and where its numbers come from.
 namespace presets {
 
