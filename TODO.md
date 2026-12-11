@@ -16,5 +16,6 @@
   - Make the cycle model opt-in (for example `trigger cycle on`). Report a phase deviation as a slow timing notice, not as an event with raw data.
   - Set the fit thresholds and margins from a real recording with a load cycle, not from the synthetic 47 s sine. Consider one band per operating state or a cycle-start signal from the gateway instead ([design section 11](docs/firmware/baseline-v2-design.md#11-open-points)).
   - Prerequisite: stage A above. Plan how to reproduce a phase shift on hardware before using it for acceptance.
+- [ ] Decide the detection architecture across node, gateway and server: where baselines and history live, trigger budgets, control clips and the yearly data volume ([problem page](docs/firmware/detection-architecture.md)). Hand the [research brief](docs/research/codex-brief-detection-architecture.md) to Codex together with the user's draft concept, then review its report and recommended stages.
 
 The [sensor node concept](docs/firmware/sensorknoten-konzept.md#12-open-points) tracks the broader firmware backlog.

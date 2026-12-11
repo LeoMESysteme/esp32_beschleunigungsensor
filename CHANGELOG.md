@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Documentation: [detection architecture](docs/firmware/detection-architecture.md) describes the open question how node, gateway and server share baselines, triggers and raw data, with the design space, a recomputed data budget per sensor and year and open questions. A [research brief](docs/research/codex-brief-detection-architecture.md) hands the deeper analysis to Codex.
 - The data port output (`output usb|tcp`) is saved with the other settings, so a node set to TCP comes back on TCP after a restart.
 - [Wi-Fi station and TCP setup](docs/wifi-tcp.md): provision a station through the USB shell and select a live binary stream on TCP port 5001.
 - Field basics ([deployment profiles](docs/firmware/einsatzprofile.md)):
