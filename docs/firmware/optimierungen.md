@@ -29,7 +29,7 @@ Stage A added the learned set (3.1 MB PSRAM) and 3.8 ms of monitor work per wind
 | Step | Frees or improves | Effort | Benefit | Status |
 | --- | --- | --- | --- | --- |
 | [Capture ring to PSRAM](#capture-ring-to-psram) | 48 KiB internal RAM | small | high | open |
-| [Learned set as fp16](#learned-set-as-fp16) | 1.6 MB PSRAM | medium | high | open |
+| [Learned set as fp16](#learned-set-as-fp16) | 1.6 MB PSRAM | medium | high | open; [research](../research/compact-learned-set.md): a raw hour plus hourly log-bin histograms frees about 3 MB, fp16 hurts the spread |
 | [Recover from a FIFO overrun](#recover-from-a-fifo-overrun) | robustness | large | high | open |
 | [Half-size real FFT](#half-size-real-fft) | 24 KiB internal RAM, about 1 point of core 1 | medium | medium | open |
 | [TinyUSB buffers 2 KB](#tinyusb-buffers) | 16 KiB internal RAM | small | medium | open, with Wi-Fi |
@@ -63,6 +63,7 @@ Stage A keeps up to 24 h of window values for 9 channels as float32 in PSRAM (86
 - **Histogram:** as proposed in the [design note](baseline-v2-design.md#9-stages-and-acceptance), a few KB per channel, but the quantiles become approximate and the horizon needs a sliding histogram.
 - **Cost:** `events.py` must round the values the same way. The comparison stays exact if the model also stores fp16 (numpy has `float16`).
 - **Check:** unit tests of the quantiles against float64, a replay of the 70 min recording.
+- **Finding (2026-12-11, [compact learned set](../research/compact-learned-set.md)):** fp16 moves the spread by up to 10 % on the bench's RMS channels and fails for values below 6·10⁻⁵ such as band energies. Better: keep the newest hour as float32 (exact, so horizons up to 1 h stay bit-identical) and every older hour as a sparse histogram with 256 log bins per octave from the float32 bits. That needs 44 KiB per channel for 24 h instead of 375 KiB. Center, lo and hi stay within 0.3 %, and 10 of 4.7 million decisions changed in the replays.
 
 </details>
 
