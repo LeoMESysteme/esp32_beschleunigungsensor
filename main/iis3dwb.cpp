@@ -33,11 +33,30 @@ constexpr uint8_t REG_FIFO_STATUS1 = 0x3A;
 constexpr uint8_t REG_INTERNAL_FREQ_FINE = 0x63;
 constexpr uint8_t REG_FIFO_DATA_OUT_TAG = 0x78;
 
+// CTRL1_XL: accelerometer on at 26.667 kHz (XL_EN = 101) and FS[1:0]_XL in bits 3 and 2:
+// 00 = 2 g, 01 = 16 g, 10 = 4 g, 11 = 8 g (datasheet, table 30 on page 32).
+constexpr uint8_t CTRL1_XL_ON = 0xA0;
+
+constexpr uint8_t ctrl1_xl(uint8_t range_g)
+{
+    switch (range_g) {
+        case 16:
+            return CTRL1_XL_ON | 0x04;
+        case 4:
+            return CTRL1_XL_ON | 0x08;
+        case 8:
+            return CTRL1_XL_ON | 0x0C;
+        default:
+            return CTRL1_XL_ON;
+    }
+}
+
 constexpr int PROBE_CLOCK_HZ = 1'000'000;
 constexpr uint32_t CLOCK_CHECK_ROUNDS = 256;
 
 spi_device_handle_t spi;
 int current_clock_hz;
+uint8_t current_range_g = default_range_g;
 DMA_ATTR std::array<Burst, 2> bursts;
 static_assert(sizeof(Burst) % 4 == 0, "each burst buffer must stay word-aligned for DMA");
 std::array<spi_transaction_t, 2> burst_transactions;
@@ -91,8 +110,11 @@ esp_err_t check_registers(uint32_t &mismatches)
         uint8_t reg;
         uint8_t value;
     };
-    static constexpr Expected EXPECTED[] = {
-        {REG_WHO_AM_I, 0x7B}, {REG_CTRL3_C, 0x44}, {REG_FIFO_CTRL3, 0x0A}, {REG_INT1_CTRL, 0x00}};
+    const Expected EXPECTED[] = {{REG_WHO_AM_I, 0x7B},
+                                 {REG_CTRL1_XL, ctrl1_xl(current_range_g)},
+                                 {REG_CTRL3_C, 0x44},
+                                 {REG_FIFO_CTRL3, 0x0A},
+                                 {REG_INT1_CTRL, 0x00}};
     mismatches = 0;
     spi_transaction_t response{};
     for (uint32_t round = 0; round < CLOCK_CHECK_ROUNDS; ++round) {
@@ -146,7 +168,8 @@ esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
     // burst returned corrupt FIFO tags. See docs/firmware/datenpfad-und-verarbeitung.md, "Why INT1
     // is off".
     ESP_RETURN_ON_ERROR(write_reg(REG_INT1_CTRL, 0x00), TAG, "INT1 output off");
-    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0xA0), TAG, "enable 26.667 kHz at +/-2 g");
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, ctrl1_xl(current_range_g)), TAG,
+                        "enable 26.667 kHz");
     ESP_RETURN_ON_ERROR(read_inline(REG_INTERNAL_FREQ_FINE, 1, response), TAG, "frequency trim");
     frequency_trim = static_cast<int8_t>(response.rx_data[0]);
 
@@ -186,6 +209,29 @@ esp_err_t set_clock(int clock_hz, uint32_t &mismatches)
         ESP_LOGI(TAG, "SPI clock %d kHz", actual_clock_khz());
     }
     return check_registers(mismatches);
+}
+
+esp_err_t set_range(uint8_t range_g)
+{
+    ESP_RETURN_ON_FALSE(valid_range(range_g), ESP_ERR_INVALID_ARG, TAG, "range out of range");
+    if (range_g == current_range_g) {
+        return ESP_OK;
+    }
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, ctrl1_xl(range_g)), TAG, "set range");
+    spi_transaction_t response{};
+    ESP_RETURN_ON_ERROR(read_inline(REG_CTRL1_XL, 1, response), TAG, "read range back");
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == ctrl1_xl(range_g), ESP_ERR_INVALID_RESPONSE, TAG,
+                        "range read back as 0x%02X", response.rx_data[0]);
+    current_range_g = range_g;
+    // The FIFO is off. Let the samples from before the switch pass, as after init().
+    vTaskDelay(pdMS_TO_TICKS(2) + 1);
+    ESP_LOGI(TAG, "range +/-%u g", range_g);
+    return ESP_OK;
+}
+
+uint8_t range_g()
+{
+    return current_range_g;
 }
 
 int clock_hz()

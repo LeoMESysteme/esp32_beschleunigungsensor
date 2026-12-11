@@ -557,9 +557,10 @@ def check(path, settings):
                          "capture_xyz.py verify can check this recording's frame and sample integrity")
     monitoring = session.profile == capture_xyz.MONITORING_PROFILE
     resampled = None
+    scale = window_stats.session_scale(session)
     if not monitoring:
         taps = window_stats.header_taps()
-        resampled = [window_stats.resample(counts[:, axis], taps) for axis in range(3)]
+        resampled = [window_stats.resample(counts[:, axis], taps, scale) for axis in range(3)]
     windows = sorted((index, window_stats.decode_stats(body)) for index, body in session.stats)
     bands = session.bands or None
     if bands:
@@ -570,7 +571,7 @@ def check(path, settings):
     starts = {e["id"]: e for e in session.events if e["kind"] == capture_xyz.EVENT_START}
     ends = {e["id"]: e for e in session.events if e["kind"] == capture_xyz.EVENT_END}
     raw = ({"event_raw_unchecked": True} if monitoring
-           else check_event_raw(session, resampled, starts, ends))
+           else check_event_raw(session, resampled, starts, ends, scale))
     return {
         "windows": len(windows),
         "model": "v2" if bands else "v1",
@@ -594,9 +595,8 @@ def band_settings(header, settings):
                     header["fixed"], header["horizon_windows"], header["quantile"])
 
 
-def check_event_raw(session, resampled, starts, ends):
+def check_event_raw(session, resampled, starts, ends, scale=window_stats.M_S2_PER_COUNT):
     """RAW stream 1 must cover every event range and match the reference within one count."""
-    scale = window_stats.M_S2_PER_COUNT
     covered = {}
     worst = 0.0
     for first, data in session.event_raw:

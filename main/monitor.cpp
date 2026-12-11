@@ -677,7 +677,7 @@ void push(const std::array<float, axes> &value, uint64_t outputs)
     const size_t slot = ((outputs - 1) % RAW_RING) * axes;
     const bool rhythm_mode = active.rhythm_threshold > 0;
     for (size_t axis = 0; axis < axes; ++axis) {
-        const float counts = std::round(value[axis] / processing::m_s2_per_count);
+        const float counts = std::round(value[axis] / processing::m_s2_per_count());
         raw_ring[slot + axis] = static_cast<int16_t>(std::clamp(counts, -32768.0f, 32767.0f));
         if (rhythm_mode) {
             continue;

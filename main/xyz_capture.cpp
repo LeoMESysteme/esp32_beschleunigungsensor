@@ -42,6 +42,7 @@ Snapshot current_status;
 bool fifo_usable = true;
 std::atomic<int> requested_clock_hz{iis3dwb::default_clock_hz};
 std::atomic<bool> requested_dma{true};
+std::atomic<uint32_t> requested_range_g{iis3dwb::default_range_g};
 
 // Time accounting for the load line of the shell command status.
 struct LoadCounter {
@@ -280,6 +281,7 @@ void run(void *)
     portENTER_CRITICAL(&snapshot_lock);
     current_status.sensor_id = sensor_id;
     current_status.frequency_trim = trim;
+    current_status.range_g = iis3dwb::range_g();
     portEXIT_CRITICAL(&snapshot_lock);
     if (init != ESP_OK) {
         capture_state.store(State::unavailable, std::memory_order_release);
@@ -299,15 +301,20 @@ void run(void *)
         }
         run_result = {};
         const bool full = session_profile == Profile::full;
-        processing::reset(full);
+        const auto range = static_cast<uint8_t>(requested_range_g.load(std::memory_order_relaxed));
+        processing::reset(full, iis3dwb::m_s2_per_count(range));
         portENTER_CRITICAL(&snapshot_lock);
         current_status.has_load = false;
+        current_status.range_g = range;
         portEXIT_CRITICAL(&snapshot_lock);
         publish(nullptr);
         const bool dma = requested_dma.load(std::memory_order_relaxed);
         uint32_t mismatches = 0;
-        const esp_err_t clock =
-            iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed), mismatches);
+        esp_err_t clock = iis3dwb::set_range(range);
+        if (clock == ESP_OK) {
+            clock =
+                iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed), mismatches);
+        }
         portENTER_CRITICAL(&snapshot_lock);
         current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
         current_status.spi_dma = dma;
@@ -315,8 +322,8 @@ void run(void *)
         portEXIT_CRITICAL(&snapshot_lock);
         if (clock != ESP_OK) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
-                          "SPI clock check error=0x%X mismatches=%u", static_cast<unsigned>(clock),
-                          static_cast<unsigned>(mismatches));
+                          "SPI range/clock check error=0x%X mismatches=%u",
+                          static_cast<unsigned>(clock), static_cast<unsigned>(mismatches));
             ++run_result.spi_errors;
         } else if (iis3dwb::set_fifo(true) == ESP_OK) {
             capture_state.store(State::recording, std::memory_order_release);
@@ -380,6 +387,20 @@ bool set_spi(int clock_hz, bool dma)
     requested_clock_hz.store(clock_hz, std::memory_order_relaxed);
     requested_dma.store(dma, std::memory_order_relaxed);
     return true;
+}
+
+bool set_range(uint8_t range_g)
+{
+    if (!iis3dwb::valid_range(range_g) || state() != State::idle) {
+        return false;
+    }
+    requested_range_g.store(range_g, std::memory_order_relaxed);
+    return true;
+}
+
+uint8_t requested_range()
+{
+    return static_cast<uint8_t>(requested_range_g.load(std::memory_order_relaxed));
 }
 
 SpiSettings spi_settings()

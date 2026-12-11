@@ -429,8 +429,13 @@ class Session:
         if self.acquired_samples < 2 * SAMPLES_PER_BLOCK or last <= first:
             raise CaptureError("Capture too short to measure the sample rate")
         info = self.infos[0]
-        if info["full_scale_g"] != 2 or info["sensor_rate_hz"] != 26667:
+        if info["full_scale_g"] not in (2, 4, 8, 16) or info["sensor_rate_hz"] != 26667:
             raise CaptureError("Unexpected sensor range or nominal sample rate")
+        expected_gain = 0.061e-3 * 9.80665 * (info["full_scale_g"] // 2)
+        if not math.isclose(info["m_s2_per_count"], expected_gain, rel_tol=1e-6):
+            raise CaptureError("INFO gain does not match the sensor range")
+        if any(other["full_scale_g"] != info["full_scale_g"] for other in self.infos):
+            raise CaptureError("The sensor range changed during the session")
         if self.profile == FULL_PROFILE and (first, last) != (self.first_block_us, self.last_block_us):
             raise CaptureError("STATUS block times differ from the RAW frame times")
         if self.profile == MONITORING_PROFILE:

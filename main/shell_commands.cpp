@@ -12,6 +12,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gsvmulti_stream.hpp"
+#include "iis3dwb.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
 #include "soc/rtc_cntl_reg.h"
@@ -226,6 +227,7 @@ std::string_view Session::execute(std::string_view line)
                  "                   mode fixed|continuous, learn|horizon <30s|10m|1h|7d>,\r\n"
                  "                   quantile <%>, pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
+                 "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
                  "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
@@ -298,6 +300,22 @@ std::string_view Session::execute(std::string_view line)
         processing::set_resampler_dsp(input == "resampler dsp");
         return result("ok resampler, takes effect at the next capture");
     }
+    if (input == "range") {
+        return reply("  next +/-%u g, last capture +/-%u g\r\n",
+                     static_cast<unsigned>(capture::requested_range()),
+                     static_cast<unsigned>(capture::snapshot().range_g));
+    }
+    if (input.starts_with("range ")) {
+        float value = 0.0f;
+        if (!number(trim(input.substr(6)), value) || value != static_cast<int>(value) ||
+            !iis3dwb::valid_range(static_cast<uint32_t>(value))) {
+            return result("error use range 2|4|8|16 (g)");
+        }
+        if (!capture::set_range(static_cast<uint8_t>(value))) {
+            return result("busy stop the capture first");
+        }
+        return result("ok range, takes effect at the next capture");
+    }
     if (input == "spi") {
         return spi_status();
     }
@@ -309,8 +327,10 @@ std::string_view Session::execute(std::string_view line)
         if (!stats.has_sample) {
             return result("error no sample yet");
         }
-        return reply("  x %+10.3f mg   y %+10.3f mg   z %+10.3f mg\r\n", stats.xyz[0] * 0.061,
-                     stats.xyz[1] * 0.061, stats.xyz[2] * 0.061);
+        const double mg_per_count = 0.061 * (stats.range_g / 2);
+        return reply("  x %+10.3f mg   y %+10.3f mg   z %+10.3f mg\r\n",
+                     stats.xyz[0] * mg_per_count, stats.xyz[1] * mg_per_count,
+                     stats.xyz[2] * mg_per_count);
     }
     return result("error unknown command, type help");
 }
@@ -363,7 +383,7 @@ std::string_view Session::status()
                       stats.core1_busy_percent, stats.spi_percent, stats.spi_us_per_block);
     }
     return reply(
-        DIM "  Sensor " RESET "  %sid 0x%02X" RESET "\r\n"                       //
+        DIM "  Sensor " RESET "  %sid 0x%02X" RESET ", +/-%u g\r\n"              //
         DIM "  State  " RESET "  %s%s" RESET "\r\n"                              //
         DIM "  Rate   " RESET "  %" PRIu32 " Hz nominal, %.2f Hz estimated\r\n"  //
         DIM "  Samples" RESET "  %" PRIu64 "\r\n"                                //
@@ -373,12 +393,12 @@ std::string_view Session::status()
         DIM "  Output " RESET "  mode %s, stream %s, missed ticks %" PRIu32 "\r\n"       //
         DIM "  Memory " RESET "  %u KB free, largest block %u KB, PSRAM %u KB free\r\n"  //
         DIM "  Core 1 " RESET "  %s\r\n",
-        sensor_ok ? GREEN : RED, stats.sensor_id, state_colour(state), state_name(state),
-        capture::nominal_rate_hz, estimate, stats.samples, capture::queued_blocks(),
-        static_cast<unsigned>(capture::ring_blocks), stats.ring_high_water_blocks,
-        errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors, stats.tag_errors,
-        stats.dropped_blocks, data_stream::mode_name(), gsvmulti::active() ? "on" : "off",
-        gsvmulti::missed_ticks(),
+        sensor_ok ? GREEN : RED, stats.sensor_id, static_cast<unsigned>(stats.range_g),
+        state_colour(state), state_name(state), capture::nominal_rate_hz, estimate, stats.samples,
+        capture::queued_blocks(), static_cast<unsigned>(capture::ring_blocks),
+        stats.ring_high_water_blocks, errors ? RED : GREEN, stats.fifo_overruns, stats.spi_errors,
+        stats.tag_errors, stats.dropped_blocks, data_stream::mode_name(),
+        gsvmulti::active() ? "on" : "off", gsvmulti::missed_ticks(),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);

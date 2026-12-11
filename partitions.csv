@@ -1,0 +1,11 @@
+# 8 MB flash of the XIAO ESP32S3 (GD25Q64). Two OTA slots for updates over the network, a
+# 64 KB NVS for settings and the saved baseline, a factory NVS for the device identity and
+# a data partition for later use, for example an event log.
+# Name,     Type, SubType,  Offset,   Size
+nvs,        data, nvs,      0x9000,   0x10000
+otadata,    data, ota,      0x19000,  0x2000
+phy_init,   data, phy,      0x1b000,  0x1000
+fctry,      data, nvs,      0x1c000,  0x4000
+ota_0,      app,  ota_0,    0x20000,  0x300000
+ota_1,      app,  ota_1,    0x320000, 0x300000
+storage,    data, undefined,    0x620000, 0x1e0000

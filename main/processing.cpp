@@ -142,6 +142,8 @@ uint32_t dropped;
 std::array<uint32_t, parts> part_cycles;
 std::atomic<bool> requested_dsp{true};
 bool use_dsp = true;
+// Sensor gain of the session, set by reset() before the capture runs.
+float scale = 0.061e-3f * 9.80665f;
 std::array<Accumulator, 3> accumulators;
 
 std::array<WindowStats, QUEUE_SIZE> queue;
@@ -228,11 +230,11 @@ void push_input(const std::array<float, 3> &xyz)
         for (size_t axis = 0; axis < xyz.size(); ++axis) {
             float sum = 0.0f;
             dsps_dotprod_f32(taps, history[axis].data() + pos - shift, &sum, PADDED);
-            output[axis] = sum * m_s2_per_count;
+            output[axis] = sum * scale;
         }
     } else {
         for (size_t axis = 0; axis < xyz.size(); ++axis) {
-            output[axis] = dot(phases[phase], history[axis].data() + pos) * m_s2_per_count;
+            output[axis] = dot(phases[phase], history[axis].data() + pos) * scale;
         }
     }
     count(Part::resampler, start);
@@ -261,8 +263,9 @@ void push_input(const std::array<float, 3> &xyz)
 
 }  // namespace
 
-void reset(bool enable_spectrum)
+void reset(bool enable_spectrum, float m_s2_per_count)
 {
+    scale = m_s2_per_count;
     pos = 0;
     inputs = 0;
     outputs = 0;
@@ -276,6 +279,11 @@ void reset(bool enable_spectrum)
     portEXIT_CRITICAL(&latest_lock);
     welch::reset(enable_spectrum);
     monitor::reset_session(static_cast<uint64_t>(esp_timer_get_time()));
+}
+
+float m_s2_per_count()
+{
+    return scale;
 }
 
 void finish_session()
