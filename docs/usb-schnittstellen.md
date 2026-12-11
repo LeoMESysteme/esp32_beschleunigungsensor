@@ -4,6 +4,13 @@
 
 This is the reference for everything that talks to the XIAO from the PC. Read section 1 for the big picture and use the rest as a lookup.
 
+**In short:**
+
+- One USB-C cable gives two COM ports: the **data port** (`MI_00`) for measurements and the **shell port** (`MI_02`) for typed commands.
+- Opening the data port in `raw` mode starts a recording. Never open it in a plain terminal.
+- Settings changed on the shell are saved in flash and survive a restart. `store` shows them, `store forget` returns to the defaults.
+- Firmware logs go to the UART0 pads, not to USB.
+
 ## 1. The big picture
 
 The XIAO has **one** USB-C connector, but the firmware turns it into **two virtual COM ports**. Firmware log messages use a third, separate path.
@@ -69,44 +76,46 @@ Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
 
 ### Shell commands
 
+Every setting below except `color` and `stream` is **saved in flash** about 2 s after it changes and applies again after a restart ([saved settings](firmware/einsatzprofile.md#3-saved-settings-and-band)). A board that was used before may therefore not run the defaults. `store` lists what is saved. How the band, triggers and events work is explained in [event detection](firmware/ereigniserkennung.md).
+
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
 | `download` | Restarts into the ROM download mode. The USB device detaches, the CDC ports disappear and the ROM flash port appears within a few seconds. Flash with `--after watchdog-reset`, because the ROM port cannot start the application with a plain hard reset | Flashing then needs no BOOT or RESET button |
 | `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode, free memory (`Memory N KB free, largest block M KB, PSRAM P KB free`, internal RAM first) and core 1 load during a capture (`Core 1 B % busy, SPI S % (U us per block)`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
-| `range` / `range 2\|4\|8\|16` | Shows or sets the sensor full scale in g. Default ±2 g | Takes effect at the next capture. INFO carries the range and the gain, so the tools follow it. `status` shows the range of the last capture |
+| `range` / `range 2\|4\|8\|16` | Shows or sets the sensor full scale in g. Default ±2 g | Takes effect at the next capture. INFO carries the range and the gain, so the tools follow it. `status` shows the range of the last capture. `rail-*` presets set ±8 or ±16 g |
 | `preset` / `preset <name>` | Lists the presets or applies one: `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Sets range, trigger, learning and spectrum. See [deployment profiles](firmware/einsatzprofile.md) |
 | `store` | Shows what is saved in flash: settings, band, write and error counts, NVS use, and whether the band in use was restored | Settings are saved 2 s after a change, the band when the monitor arms and then at most every 10 min |
 | `store forget` | Erases the saved settings and band | The defaults apply after the next restart |
 | `store stress <n>` | Diagnostic: erases and writes `n` flash sectors (1 to 64) of the storage partition and reports the longest erase | Run it during a capture, then check `status` for FIFO errors |
 | `stats` | Last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis in m/s², plus the processing time per window and its split into resampler, statistics, spectrum and monitor | Needs a running capture. See [statistics and spectra](#44-statistics-and-spectra-at-10-khz) |
-| `mode` | Shows the data port protocol: `raw`, `monitor` or `gsvmulti` | Saved in flash; `raw` until changed |
+| `mode` | Shows the data port protocol: `raw`, `monitor` or `gsvmulti` | Default `raw` |
 | `spectrum` | Spectrum interval, configuration number and the strongest frequency per axis of the last spectrum | Ignores the two lowest bins |
-| `spectrum <s>` | Averages spectra over `s` seconds, 0 to 3600. `0` turns spectra off | Takes effect at the next 1 s window. Saved in flash |
+| `spectrum <s>` | Averages spectra over `s` seconds, 0 to 3600. `0` turns spectra off. Default 1 | Takes effect at the next 1 s window |
 | `spi` | SPI clock and burst mode for the next capture, and for the last capture the actual clock, mode and register check result | `register check 0 mismatches` is healthy |
 | `spi clock <MHz>` | SPI clock for the next capture, 1 to 10 MHz. Default 5 | Only while no capture runs. 10 MHz has no timing margin, see the [concept](firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04) |
 | `resampler plain\|dsp` | Computes the resampler dot product with ESP-DSP (`dsps_dotprod_f32`, default) or the plain loop | Takes effect at the next capture. For A/B measurements, see the [concept](firmware/sensorknoten-konzept.md#94-compiler-optimisation-and-esp-dsp-2026-12-04) |
-| `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs. Saved in flash |
-| `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learning mode, learned windows, size of the learned set and horizon, `q`, `holding` during an event, late band recomputations, events since boot, the active event and the trigger settings | See [baseline and events](#45-baseline-triggers-and-events). `late` should stay 0 |
+| `spi poll\|dma` | Reads the FIFO by polling or by DMA with interrupt. Default `dma` | Only while no capture runs |
+| `events` (or `trigger`) | Monitoring phase (`off`, `learning`, `armed`, `event`), learning mode, learned windows, size of the learned set and horizon, `q`, `holding` during an event, late band recomputations, events since boot, the active event and the trigger settings | See [event detection](firmware/ereigniserkennung.md#2-phases). `late` should stay 0 |
 | `baseline` | Center, spread, `lo`, `hi`, trigger and end threshold, drop trigger and drop end and the last value for each of the nine channels (X, Y, Z × RMS, peak, kurtosis) | `nan` and `inf` until the first band is computed. `-inf` where a channel cannot drop |
 | `baseline reset` | Forgets the learned band and starts learning again | Takes effect at the next 1 s window |
 | `trigger on` / `trigger off` | Enables or disables triggers. Learning continues while off | |
-| `trigger drop on` / `trigger drop off` | Enables or disables drop triggers: a window value far below the band also starts an event. Default on | See [drop triggers](#45-baseline-triggers-and-events) |
+| `trigger drop on` / `trigger drop off` | Enables or disables drop triggers: a window value far below the band also starts an event. Default on | See [the thresholds](firmware/ereigniserkennung.md#3-the-band-and-its-thresholds) |
 | `trigger mode fixed\|continuous` | `fixed`: learn for the learning time, then freeze the band. `continuous` (default): keep learning the windows inside the end lines over the horizon | Changing the mode starts learning anew |
 | `trigger k <x>` | Margin beyond the normal range in spreads, 0.5 to 20. Default 3 | Since baseline v2 `k` is a margin beyond `hi`, not a distance from the median. The end threshold uses half the margin |
 | `trigger quantile <p>` | Upper quantile of the normal range in percent, 90 to 99.9. Default 99 | The lower one is `100 − p` |
 | `trigger floor rms\|peak\|kurt <x>` | Lowest trigger level per feature. Defaults 0.1 m/s², 0.5 m/s² and 6 | Stops triggers on very quiet machines |
 | `trigger learn <time>` | Learning time before the first trigger, 30 s to 7 days, with `s`, `m`, `h` or `d` (`30s`, `10m`, `1h`). A plain number is seconds. Default `1h` | Starts learning anew. At least 30 learned windows are always needed |
 | `trigger horizon <time>` | Memory of the continuous band, 1 min to 24 h. Default `1h` | Older learned windows drop out at the next recomputation |
-| `trigger pre\|post\|max <s>` | Raw data before the trigger (0 to 10 s, default 2), quiet windows that end an event (1 to 60, default 2) and the longest event (1 to 600 s, default 30) | Saved in flash |
-| `trigger rhythm <value>` | Enable the experimental impact rhythm mode with a second-difference threshold in m/s². Use `0` to disable it | The threshold applies at the next 1 s window |
-| `trigger accept` | Confirm a stable impact rhythm measured during known-good operation | Run during an active capture, then use `events` to confirm that the rhythm is armed |
+| `trigger pre\|post\|max <s>` | Raw data before the trigger (0 to 10 s, default 2), quiet windows that end an event (1 to 60, default 2) and the longest event (1 to 600 s, default 30) | |
+| `trigger rhythm <value>` | Enables the experimental impact rhythm mode with a second-difference threshold in m/s². `0` turns it off | Applies at the next 1 s window. See [impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
+| `trigger accept` | Confirms a stable impact rhythm measured during known-good operation | Run during a capture, then check with `events` that the rhythm is armed |
 | `mode raw` | Binary frames, full rate by default (frame format v1) | Close the data port first |
 | `mode monitor` | Binary frames, monitoring profile by default (INFO v2) | Close the data port first |
 | `mode gsvmulti` | 10 Hz text for GSVmulti | Close the data port first |
-| `color on` / `color off` | ANSI colours for this connection | Off after every reconnect |
-| `stream on` / `stream off` | Starts or stops the GSVmulti text output | Only in `gsvmulti` mode, data port open |
+| `color on` / `color off` | ANSI colours for this connection | Not saved. Off after every reconnect |
+| `stream on` / `stream off` | Starts or stops the GSVmulti text output | Only in `gsvmulti` mode, data port open. Not saved |
 
 Replies start with `ok`, `busy` or `error`. Typical messages:
 
@@ -114,9 +123,11 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 | --- | --- | --- |
 | `busy close data port before switching` | A program has the data port open | Close it, then repeat the command |
 | `busy capture active` | A recording or stream is running | Stop it first (`stream off`, or close the recorder) |
+| `busy stop the capture first` | `spi ...` while a capture runs | Close the data port, then repeat |
 | `error select gsvmulti first` | `stream on` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |
 | `error use trigger on\|off, drop on\|off, k 0.5..20, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
+| `error unknown preset, type preset for the list` | Misspelt preset name | Run `preset` for the list |
 | `error sensor unavailable or not ready` | The sensor did not answer at start-up | Check [wiring](hardware/verdrahtung.md) |
 
 ## 4. The data port
@@ -147,7 +158,8 @@ sequenceDiagram
     loop about 417 times per second
         ESP->>PC: RAW (64 samples at 26.7 kHz)
     end
-    ESP->>PC: STATS every 1 s, SPECTRUM per interval
+    ESP->>PC: STATS and band group every 1 s, EVENT when triggered
+    ESP->>PC: SPECTRUM per interval
     PC->>ESP: STOP + LF (or close the port)
     ESP->>PC: STATUS (final flag, counters)
 ```
@@ -180,7 +192,7 @@ Bodies after the common header:
 | **RAW** `0xE1` | 4 + 6 × samples | Stream (`u8`), axes (`u8`, 3), samples (`u16`), then `X`, `Y`, `Z` per sample as `i16` raw counts. Stream 0: 64 samples at the sensor rate (388 bytes). Stream 1: 10 kHz event data, up to 500 samples per frame from the firmware (parsers accept up to 682) | Stream 0: first sensor sample of the block. Stream 1: first 10 kHz sample |
 | **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
-| **STATUS** `0xE4` | 41 + text, or 101 | Flags (`u8`, bit 0 = final, bit 1 = baseline). **Final** (flags 1, once at the end): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Baseline** (flags 2, once per 1 s window): see [baseline STATUS](#baseline-status) | Final: total sensor samples of the session. Baseline: first 10 kHz sample of the window |
+| **STATUS** `0xE4` | 41 + text, 48 or 60 | Flags (`u8`) select the layout. **Final** (flags 1, once at the end, 41 bytes + text): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Band header** (flags 4, 48 bytes) and **band channel** (flags 8, 60 bytes), once per 1 s window: see [baseline STATUS](#baseline-status). Firmware before baseline v2 sent flags 2 with 101 bytes instead | Final: total sensor samples of the session. Band: first 10 kHz sample of the window |
 | **ERROR** `0xE5` | text, at most 64 | ASCII message such as `sensor unavailable` | 0 |
 | **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session, bit 6 = drop below the baseline), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel, smallest for a drop), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold, the drop trigger and drop end for a drop), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
 
@@ -198,13 +210,20 @@ One spectrum takes nine SPECTRUM frames: three per axis with up to 1000 bins eac
 
 Event data has its own sample index: RAW stream 1 counts 10 kHz samples like STATS and EVENT, not sensor samples. The raw frames of an event may arrive before its end frame. They cover `first event raw sample` up to `end of the event raw samples` without overlaps. A gap in the index means samples were overwritten in the 26 s PSRAM ring before the PC collected them.
 
-**Convert raw counts to acceleration.** At ±2 g every count is **0.061 mg**:
+**Convert raw counts to acceleration.** The gain depends on the range in the INFO frame. At ±2 g every count is **0.061 mg**, and it doubles with every range step:
 
 ```text
-acceleration in mg = raw count × 0.061
+acceleration in mg = raw count × 0.061 × (range in g / 2)
 ```
 
-A sensor lying flat should read about +1000 mg on the vertical axis and near 0 on the others. A raw count of 16384 equals 999.424 mg.
+| Range | mg per count | Largest value, about |
+| --- | --- | --- |
+| ±2 g (default) | 0.061 | ±1999 mg |
+| ±4 g | 0.122 | ±3998 mg |
+| ±8 g | 0.244 | ±7995 mg |
+| ±16 g | 0.488 | ±15991 mg |
+
+INFO also carries the gain in m/s² per count, so a parser needs no table. At ±2 g a sensor lying flat reads about +1000 mg (raw count about 16384) on the vertical axis and near 0 on the others.
 
 **Sample spacing.** RAW frames carry the read time of their block, not of each sample. Use the sample index and the measured rate (about 26,667 Hz) to compute the time of a sample. The `capture_xyz.py verify` report prints the measured rate.
 
@@ -249,7 +268,7 @@ In `gsvmulti` mode each line has a fixed length of 35 characters:
 | three values separated by `;` | X, Y and Z in **mg** with three decimals, always with sign |
 | line end | Carriage return and line feed (CRLF) |
 
-The range is −1998.848 to +1998.787 mg. The line is sent 10 times per second and shows a **snapshot** of the latest sample, not the full waveform. Setup of the GSVmulti program is in [GSVmulti](firmware/gsvmulti.md).
+The values follow the sensor range: −1998.848 to +1998.787 mg at ±2 g, up to ±15990.784 mg at ±16 g. The line is sent 10 times per second and shows a **snapshot** of the latest sample, not the full waveform. Setup of the GSVmulti program is in [GSVmulti](firmware/gsvmulti.md).
 
 ### 4.4 Statistics and spectra at 10 kHz
 
@@ -259,15 +278,14 @@ While a capture runs, the firmware resamples the stream to exactly 10 kHz, compu
 - **Statistics:** use the same definitions as CAN Edge. RMS is the RMS of the AC part, kurtosis is the Pearson kurtosis `m4 / m2²` (3 for a normal distribution), and peak is `max(|x − mean|)`.
 - **Spectrum:** Welch method with esp-dsp. Segments of 4096 samples (0.41 s) with a periodic Hann window advance by 2048 samples. Power is averaged over all segments that end inside the averaging period, then converted to peak amplitude: `sqrt(mean |X|²) / sum(hann)`, doubled except at DC and 5 kHz. A sine of amplitude a shows as a. The bin width is 10000 / 4096 = 2.44 Hz. Periods start at window boundaries, so a 1 s period averages 4 to 5 segments (3 in the first second). The DC bin holds gravity and leaks into bin 1.
 - **Output:** in raw mode as STATS and SPECTRUM frames in the recording. In any mode via the shell commands `stats` and `spectrum`. If the PC does not collect a spectrum before the next one is ready, the newer one is dropped and counted.
-- **Load:** on core 1 at 240 MHz, about 164 ms per window, which is 16 % of the core. The spectrum adds about 50 ms. One axis is transformed per sensor block, so no single block waits longer than about 3 ms.
-- **Memory:** stage 2 used about 160 KB of static buffers in internal RAM and left about 98 KB free heap. Stage 3 moves the spectrum buffers to PSRAM: the build uses 204 KB of the 342 KB internal DIRAM and 1.75 MB PSRAM. `status` shows 199 KB free heap and 6479 KB free PSRAM.
+- **Load and memory:** the spectrum costs about 58 ms per window, 6 % of core 1 (measured 2026-12-04). One axis is transformed per sensor block, so no single block waits longer than about 3 ms. The spectrum buffers live in PSRAM. Current figures are on [Resources and optimisation](firmware/ressourcen-und-optimierung.md).
 
 **Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window from the raw samples in an `.xyz` file and compares it with the STATS frames. It also recomputes every spectrum with numpy and compares it with the SPECTRUM frames. It needs numpy. Use the project `.venv`:
 
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install numpy pyserial
-.venv\Scripts\python scripts\capture_xyz.py record COM11 test.xyz --seconds 60
+.venv\Scripts\python scripts\capture_xyz.py record COM12 test.xyz --seconds 60
 .venv\Scripts\python scripts\window_stats.py check test.xyz
 ```
 
@@ -275,52 +293,13 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 
 ### 4.5 Baseline, triggers and events
 
-Stage 3 of the [concept](firmware/sensorknoten-konzept.md) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window.
+Stage 3 of the [concept](firmware/sensorknoten-konzept.md) watches nine channels: RMS, peak and kurtosis of each axis per 1 s window. [Event detection](firmware/ereigniserkennung.md) explains the band, the thresholds, the phases and the optional impact rhythm mode. For the data port this means:
 
-- **Band (baseline v2, stage A):** the firmware keeps the window values it learned, per channel, in a PSRAM ring of up to 24 h. Over the last `horizon` learned values (fixed mode: the learning time) it computes `center` (median), `spread = 1.4826 × MAD` and the quantiles `lo` and `hi` (`1 − q` and `q`, numpy `linear`). A low-priority task on core 0 recomputes the band after every 10 learned windows; the result applies exactly two windows after the request. The [baseline v2 design](firmware/baseline-v2-design.md) is the specification. The band survives a new session, but not a reset.
-
-**Optional impact rhythm mode.** Start the USB capture with only the expected impacts present.
-Enable the mode on the shell with `trigger rhythm <value>`. Choose a second-difference threshold
-that detects the expected impacts above background noise. Confirm the good run with
-`trigger accept` once `events` shows at least ten training impacts. The mode learns one stable
-interval from 100 ms to 300 s, with a strength range. The next impact is assigned by time first.
-A small isolated strength deviation is counted as a note. Two consecutive small deviations or one
-large deviation raise a strength alarm. Only accepted normal impacts update the adaptive estimate
-within the confirmed reference.
-
-A persistent extra impact increments the `extra` counter without becoming part of the good
-reference. `events` shows whether its incident is open, including after the limited raw clip ends.
-The incident closes after the greater of 10 s and three learned periods without an extra impact.
-Rhythm mode handles impacts in place of the ordinary peak and kurtosis triggers. RMS monitoring
-continues. The confirmed rhythm is held for the current capture. After starting a new capture,
-resetting the baseline, or changing the rhythm threshold, confirm a new good run.
-
-The impact strength is the RMS of the second difference over the first 2 ms after the detector
-crosses its threshold. The peak sample still determines impact timing. If the calibration rhythm
-has become stale or its intervals are unstable, `events` shows `training rejected`.
-
-Rhythm EVENT flags are 8 for an extra impact, 16 for a missing impact and 32 for a strength alarm.
-The start index is the detected peak sample or the predicted missing sample when a rhythm reason
-starts a raw clip. The corresponding legacy baseline, MAD and threshold fields are zero.
-An additional reason that occurs in an open clip is included in its end flags. Use
-`capture_xyz.py verify` for frame and sample integrity. The legacy `events.py check` model supports
-the ordinary trigger.
-- **Learning:** while learning, every finite window value is learned and nothing triggers. The device arms once a band computed from at least the learning time and 30 windows applies. In continuous mode it then keeps learning every value inside its end lines; values outside them, the window that starts an event and the windows of an event are not learned. In fixed mode the band stays frozen. `events` shows the progress.
-- **Trigger:** a window value above `max(hi + k × spread, floor)` starts an event on the channel that lies the most spreads beyond its threshold.
-- **Drop trigger:** a window value below `lo − k × spread` also starts an event, with EVENT flag 64. It catches a machine that stops or runs empty: its RMS falls instead of rising. Channels whose center is below a positive floor cannot drop, because their level is noise anyway. Disable it with `trigger drop off`; the 100 ms fast path only looks for rises. The **fast path** also checks every 100 ms chunk: its peak against the mean of the previous window, compared with the peak trigger. It catches short impacts that a 1 s window smooths out.
-- **End:** after `post` windows in a row where every value is at most `max(hi + k/2 × spread, 0.8 × floor)`, at least the drop end `lo − k/2 × spread` where drops apply, and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds, or when the session stops. During an event the band and thresholds are held ("holding"); a band computed meanwhile applies at the first window after the event.
-- **Raw data:** the firmware keeps the last 26 s of the 10 kHz signal in PSRAM as raw counts. An event sends `pre` seconds before the trigger up to its end as RAW stream 1. Consecutive events never send the same sample twice.
-- **Order on the wire:** INFO, STATS and EVENT frames come first, then the [band group](#baseline-status) of the last window, then spectra, then the sensor RAW frames. Event raw data fills the remaining bandwidth.
-
-**Check events against the reference model.** [`scripts/events.py`](../scripts/events.py) replays the STATS frames of a recording through the same model and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. For a recording with band groups it also compares every window's band, thresholds, verdict bits, learned windows and set size with the group the device sent, and it takes the band settings from the header. It assumes the baseline was reset before the recording (`trigger learn` and `trigger mode` also reset it) and default `pre`, `post` and `max`, or the same as options. A monitoring recording has no raw stream, so its fast path and event raw data are reported as unchecked:
-
-```powershell
-# shell: trigger learn 2m
-.venv\Scripts\python scripts\capture_xyz.py record COM14 events.xyz --seconds 300 --profile monitoring
-.venv\Scripts\python scripts\events.py check events.xyz
-```
-
-Decisions within 0.5 mm/s² of a threshold are counted as ambiguous instead of failing, because the reference resampler runs in float64 and the ESP32 in float32.
+- **EVENT frames** mark the start and end of an event. They come right after the STATS frame of the window that caused them.
+- **Band groups** follow after every window, in both profiles, with the thresholds that judged that window ([layout](#baseline-status)).
+- **RAW stream 1** carries the event raw data at 10 kHz, from `pre` seconds before the trigger to the end of the event. It fills the bandwidth that is left.
+- **Order on the wire:** INFO, STATS and EVENT frames first, then the band group of the last window, then spectra, then the sensor RAW frames, then event raw data.
+- **Check a recording** with `events.py check`. It replays the STATS frames through the reference model and compares every event and band ([how](firmware/ereigniserkennung.md#7-check-a-recording-against-the-reference-model)).
 
 ## 5. Reading the firmware logs
 

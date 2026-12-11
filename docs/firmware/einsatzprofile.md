@@ -1,13 +1,13 @@
 # Deployment profiles: presets, saved settings and rail vehicles
 
-[Configuration](../config.md) · [USB interfaces](../usb-schnittstellen.md#3-shell-commands) · [Modularity](modularitaet.md) · [Baseline v2 design](baseline-v2-design.md)
+[Project overview](../../README.md) · [Configuration](../config.md#runtime-settings) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Event detection](ereigniserkennung.md) · [Modularity](modularitaet.md) · [Baseline v2 design](baseline-v2-design.md)
 
 The node is meant for rail vehicles first, and for stationary machines such as pumps, fans or conveyors as well. A deployment differs in sensor range, in how much the vibration varies in normal operation and in what counts as an event. Presets set all of this in one step, and the node keeps its settings and its learned band across restarts.
 
 **In short:**
 
 - `preset` lists the presets, `preset rail-bogie` applies one. The range and the spectrum interval take effect at the next capture, the trigger settings at the next window.
-- Settings are saved in NVS a few seconds after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart the node is armed again from the first window.
+- Settings are saved in NVS about 2 s after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
 - **The rail presets are starting points.** Their ranges follow the EN 61373 mounting categories; their thresholds are not yet based on recordings from a vehicle. Tune them from the first recordings at the real position.
 - **The IIS3DWB covers car body and bogie, not the axle box.** Axle box shocks reach far beyond its ±16 g.
 
@@ -20,7 +20,7 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 | `rail-bogie` | ±16 g | 4 | 0.995 | 2 h | 24 h | off | 1.0 / 10 m/s² / 10 | 3 / 3 / 60 s | 5 s |
 | `rail-axlebox` | ±16 g | 5 | 0.999 | 2 h | 24 h | off | 3.0 / 50 m/s² / 12 | 2 / 2 / 30 s | 1 s |
 
-All presets use the continuous learning mode. The values live as one table in [`main/presets.cpp`](../../main/presets.cpp). A new deployment adds a row there.
+All presets use the continuous learning mode and turn the impact rhythm mode off. The values live as one table in [`main/presets.cpp`](../../main/presets.cpp). A new deployment adds a row there. What `k`, the quantile, the floors and the horizon do is explained in [event detection](ereigniserkennung.md#3-the-band-and-its-thresholds).
 
 <details>
 <summary>Why the rail presets differ from the machine preset</summary>
@@ -80,7 +80,7 @@ A rail vehicle changes its vibration with speed. One band for all speeds is eith
 3. **Speed-related features.** Wheel flats and bearing defects repeat once per wheel revolution or at a bearing frequency, both proportional to speed. Order-related features need the speed as well.
 4. **Position.** With a time and position anchor, events can be matched to a place on the line: a switch that triggers on every pass is a track feature, not a vehicle fault.
 
-The research brief for improving the detection covers these points in detail. The [baseline v2 design](baseline-v2-design.md#11-open-points) lists a cycle-start signal from the gateway as an open point for machines with load cycles; operating states solve the same problem for vehicles.
+The [baseline v2 design](baseline-v2-design.md#11-open-points) lists a cycle-start signal from the gateway as an open point for machines with load cycles; operating states solve the same problem for vehicles.
 
 ## 5. Open points
 

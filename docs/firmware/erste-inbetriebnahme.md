@@ -9,14 +9,14 @@
 
 Wire the sensor for 3.3 V and SPI mode 0. The firmware does not use INT1. It can stay open, and an existing wire from JP2/14 to XIAO D1 / GPIO2 does no harm. INT1 selects the sensor's interface at power-up, so it must be low or open during power-up. [Wiring table](../hardware/verdrahtung.md)
 
-Run these commands from the project directory in an **ESP-IDF 6.0.2** shell. The flash port is the ROM USB-Serial/JTAG device. COM5 is an example. If the running firmware already uses USB-OTG, hold **BOOT**, press **RESET**, release **BOOT**, then find the ROM port in Windows Device Manager.
+Run these commands from the project directory in an **ESP-IDF 6.0.2** shell. The flash port is the ROM USB-Serial/JTAG device. COM5 is an example. If the running firmware already uses USB-OTG, type `download` on the shell port, or hold **BOOT**, press **RESET**, release **BOOT**. Then find the ROM port in Windows Device Manager.
 
 ~~~powershell
 idf.py build
 idf.py -p COM5 flash
 ~~~
 
-After a manual BOOT + RESET, the ROM port can remain active after flashing. Press RESET with BOOT released, or run the following command against the ROM port to perform a full reset. [Espressif reset modes](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/advanced-options.html#reset-after-operation-after)
+After `download` or a manual BOOT + RESET, the ROM port can remain active after flashing. Press RESET with BOOT released, or run the following command against the ROM port to perform a full reset. [Espressif reset modes](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/advanced-options.html#reset-after-operation-after)
 
 ~~~powershell
 python -m esptool --chip esp32s3 --port COM5 --before no-reset --after watchdog-reset flash-id
@@ -28,7 +28,7 @@ Firmware log messages are routed to UART0 and do not appear on USB. [How to read
 
 ## 2. Verify sensor identity and acquisition
 
-The firmware probes `WHO_AM_I` (`0x0F`) at **1 MHz**. With CS low, MOSI sends `8F 00` and the second RX byte should be **`0x7B`**. It checks the ID again at 5 MHz before configuring the accelerometer for XYZ, ±2 g, and nominal 26.667 kHz. A failed initialization is reported to the logger as a protocol error.
+The firmware probes `WHO_AM_I` (`0x0F`) at **1 MHz**. With CS low, MOSI sends `8F 00` and the second RX byte should be **`0x7B`**. It checks the ID again at the capture clock (default 5 MHz) before configuring the accelerometer for XYZ at nominal 26.667 kHz and the selected range (`range`, default ±2 g). A failed initialization is reported to the logger as a protocol error.
 
 The FIFO batches only XYZ, with a threshold of 64 entries. Each burst starts at register `0x78` and reads 64 × 7 bytes using SPI DMA. The first byte of each entry contains the tag and the remaining six are the XYZ sample. The sensor task checks tag type, parity and time-slot sequence, and stops on a live or latched FIFO overrun. At full rate the FIFO covers about 19.2 ms from empty. [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=31) · [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
 
@@ -72,4 +72,4 @@ ST DS12569 Rev. 8, table 3, uses 3.0 V and 25 °C as default test conditions. It
 | Output data rate | 26,667 Hz nominal, ±1% typical and ±2% characterized accuracy |
 | Signal bandwidth | 6.3 kHz typical at the 3 dB point |
 
-Mount the sensor rigidly and record its orientation and the calibration for each axis when absolute amplitude matters. Keep the unmodified counts and the measurement range with the recording. [IIS3DWB datasheet, table 3](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)
+Mount the sensor rigidly and record its orientation and the calibration for each axis when absolute amplitude matters. Keep the unmodified counts and the measurement range with the recording; the INFO frame of every recording carries the range. The other ranges have their own sensitivity and noise figures in the same table. [IIS3DWB datasheet, table 3](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)

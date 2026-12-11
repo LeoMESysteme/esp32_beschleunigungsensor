@@ -1,8 +1,8 @@
 # Smart sensor node concept
 
-[Project overview](../../README.md) · [USB interfaces](../usb-schnittstellen.md) · [Firmware bring-up](erste-inbetriebnahme.md)
+[Project overview](../../README.md) · [USB interfaces](../usb-schnittstellen.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Event detection](ereigniserkennung.md) · [Resources](ressourcen-und-optimierung.md) · [Optimisation catalogue](optimierungen.md)
 
-Status: **draft for discussion**, 2026-12-02. It describes how the XIAO ESP32S3 with the IIS3DWB becomes a vibration sensor node that processes data on the device and feeds the CAN Edge gateway. Nothing here is implemented yet.
+Status: **draft for discussion**, started 2026-12-02. It describes how the XIAO ESP32S3 with the IIS3DWB becomes a vibration sensor node that processes data on the device and feeds the CAN Edge gateway. Stages 1 to 3 are implemented, and the stage 3 baseline has been replaced by [baseline v2](baseline-v2-design.md) stage A. Sections marked *implemented* describe what was built; the rest is still a proposal. [Section 11](#11-stages) shows the state of every stage.
 
 ## 1. Decisions so far
 
@@ -128,9 +128,8 @@ These features are tracked per axis: `value_rms`, `value_peak` and `value_kurtos
   - End threshold `max(median + k/2 · sigma, 0.8 · floor)`. The event ends after `post_s` quiet windows in a row, at `max_s`, or with the session. A trigger inside an event extends it.
   - The window trigger picks the channel with the largest distance in sigma. The fast path compares the peak of every 100 ms chunk, relative to the mean of the previous window, with the peak trigger.
   - Defaults: k = 6, floors 0.1 m/s² (RMS), 0.5 m/s² (peak), 6 (kurtosis), learn 3600 windows, pre 2 s, post 2 s, max 30 s. All settable with the shell command `trigger`.
-  - Not yet done: the baseline lives in PSRAM only. Writing it to NVS is open.
   - [`scripts/events.py`](../../scripts/events.py) is the reference model. It replays the STATS frames of a recording and checks every EVENT frame and the event raw data.
-- **Next: baseline v2** (proposal). Adjustable learning time and a continuous mode, a band from the spread of the window values, visible adoption of lasting changes, a fixed health reference, and STATUS frames that carry every threshold the viewer draws. See the [baseline v2 design note](baseline-v2-design.md).
+- **Replaced by baseline v2 stage A** (2026-12-11): the band is learned from single window values over an adjustable learning time and horizon, with `lo` and `hi` quantiles, `k` = 3 as a margin beyond them, and a band group per window on the data port. The band is saved in NVS and restored after a restart. Adoption of lasting changes and a fixed health reference are stages B and C. See [event detection](ereigniserkennung.md) and the [baseline v2 design note](baseline-v2-design.md).
 
 ### 5.4 Event recording and "smart compression"
 
@@ -215,17 +214,17 @@ Differences in stage 2:
 ## 8. Configuration
 
 - For now via the existing USB shell. A small web interface like GSV-32 can follow later.
-- Settings are stored in NVS. Every change increments `config_number` and sends a new `INFO` frame.
+- Settings are stored in NVS (implemented 2026-12-11, [saved settings](einsatzprofile.md#3-saved-settings-and-band)). Today only a new spectrum interval increments `config_number` during a session and sends a new `INFO` frame. Range and SPI settings apply at the next session, which starts with its own `INFO`.
 
 | Parameter | Proposed default |
 | --- | --- |
 | `output_rate_hz` | 10000. Allowed: 10000, 13333, 26667 |
 | `window_s` | 1 |
-| `spectrum_interval_s`, `spectrum_average_s` | 3600, 1. Stage 2 has one averaging interval: shell `spectrum <s>`, default 1 s, not yet stored in NVS |
+| `spectrum_interval_s`, `spectrum_average_s` | 3600, 1. Stage 2 has one averaging interval: shell `spectrum <s>`, default 1 s, stored in NVS since 2026-12-11 |
 | `envelope_band_hz` | 1000 to 4000 |
 | `raw_stream` | off |
 | `trigger_k`, `trigger_floor_m_s2`, `trigger_hold_s` | Set from recordings |
-| `learning_s` | 3600 |
+| `learning_s` | 3600 (baseline v2: `trigger learn`, 30 s to 7 days) |
 | `pre_trigger_s`, `post_trigger_s`, `event_max_s` | 2, 2, 30 |
 | Wi-Fi SSID and password | Set via the shell. Never in Git. |
 
@@ -268,6 +267,24 @@ Latency on the device:
 
 `spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA therefore saves no CPU time today. The firmware has no counter for SPI time, so the 31 % is a calculation.
 
+### 9.2 Measured in stage 2 (2026-12-02)
+
+Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, all without FIFO, SPI, tag or dropped-block errors.
+
+| Item | Value |
+| --- | --- |
+| Resampler, statistics and Welch spectrum | 164 ms per 1 s window, 16 % of core 1. The spectrum adds about 50 ms |
+| Spectrum accuracy | Largest deviation from numpy at 0.24 % of the tolerance (`2e-5` × largest bin + `1e-3` relative) |
+| RAM ring peak | 19 of 128 blocks. The nine SPECTRUM frames of about 36 KB delay raw blocks towards USB by about 40 ms |
+| Static RAM | 307 KB of 342 KB DIRAM. Largest buffers: spectrum ring 52 KB, capture ring 48 KB, FFT work 32 KB, spectrum slot and power sums 24.6 KB each, Hann window 16 KB |
+| Free heap | 98 KB, largest block 52 KB (stage 1: 274 KB and 224 KB) |
+
+Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB.
+
+The XIAO ESP32S3 has 8 MB PSRAM. Stage 3 enables it in `sdkconfig.defaults` (octal, 80 MHz, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`).
+- With PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics in the SPSC queues of `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` now checks only the size.
+- `EXT_RAM_BSS_ATTR` moves the spectrum ring, Hann window, power sums and spectrum slot (about 117 KB), the baseline (about 60 KB) and the event raw ring (1.5 MB) to PSRAM. The build uses 204 KB of 342 KB DIRAM instead of 307 KB. `status` on the hardware shows 199 KB free heap (largest block 152 KB, stage 2: 98 KB) and 6479 KB free PSRAM.
+
 ### 9.3 SPI clock and DMA burst (2026-12-04)
 
 The shell command `status` now measures core 1: `busy` is the time the capture task does not wait, and `SPI` is the CPU time in SPI driver calls, including the FIFO status reads. The shell commands `spi clock <MHz>` and `spi poll|dma` switch the burst for the next capture, so all four variants ran on one firmware. Stage 3 firmware, 30 s each, at rest:
@@ -304,24 +321,6 @@ The shell command `status` now measures core 1: `busy` is the time the capture t
 - **Data unchanged:** `window_stats.py check` passed for both resampler variants (60 windows and 60 spectra each, worst spectrum error 0.29 % of the tolerance). No FIFO, SPI, tag or dropped-block errors, ring peak 14 of 128 blocks.
 - **Memory:** static DIRAM 208,763 of 341,760 bytes. `status` shows 194 KB free heap, largest block 144 KB, 6479 KB free PSRAM.
 
-### 9.2 Measured in stage 2 (2026-12-02)
-
-Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, all without FIFO, SPI, tag or dropped-block errors.
-
-| Item | Value |
-| --- | --- |
-| Resampler, statistics and Welch spectrum | 164 ms per 1 s window, 16 % of core 1. The spectrum adds about 50 ms |
-| Spectrum accuracy | Largest deviation from numpy at 0.24 % of the tolerance (`2e-5` × largest bin + `1e-3` relative) |
-| RAM ring peak | 19 of 128 blocks. The nine SPECTRUM frames of about 36 KB delay raw blocks towards USB by about 40 ms |
-| Static RAM | 307 KB of 342 KB DIRAM. Largest buffers: spectrum ring 52 KB, capture ring 48 KB, FFT work 32 KB, spectrum slot and power sums 24.6 KB each, Hann window 16 KB |
-| Free heap | 98 KB, largest block 52 KB (stage 1: 274 KB and 224 KB) |
-
-Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB.
-
-The XIAO ESP32S3 has 8 MB PSRAM. Stage 3 enables it in `sdkconfig.defaults` (octal, 80 MHz, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY`).
-- With PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with `-mdisable-hardware-atomics` (`STDATOMIC_S32C1I_SPIRAM_WORKAROUND`). `std::atomic<uint32_t>` is then no longer lock-free at compile time. The atomics in the SPSC queues of `xyz_capture.cpp` and `monitor.cpp` live in internal RAM, where the runtime helpers still use the `S32C1I` instruction and are safe in interrupts. The `static_assert` now checks only the size.
-- `EXT_RAM_BSS_ATTR` moves the spectrum ring, Hann window, power sums and spectrum slot (about 117 KB), the baseline (about 60 KB) and the event raw ring (1.5 MB) to PSRAM. The build uses 204 KB of 342 KB DIRAM instead of 307 KB. `status` on the hardware shows 199 KB free heap (largest block 152 KB, stage 2: 98 KB) and 6479 KB free PSRAM.
-
 ## 10. Gateway side (CAN Edge)
 
 This part belongs in the CAN Edge repository and needs to be agreed with its maintainer.
@@ -340,7 +339,8 @@ This part belongs in the CAN Edge repository and needs to be agreed with its mai
 | --- | --- | --- |
 | 1 ✅ | Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command `stats`. [Details](../usb-schnittstellen.md#44-statistics-and-spectra-at-10-khz) | Done 2026-12-02: 60 of 60 windows match `window_stats.py check`, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz. |
 | 2 ✅ | Welch spectrum and the new frame format over USB. Python parser and verifier. Live view migrated. | Done 2026-12-02: 54 of 54 spectra in three recordings match `window_stats.py check`, with the largest error at 0.24 % of the tolerance. Statistics stay within 2.6 % of their tolerance. A switch from 1 s to 3 s during a recording produces a new INFO frame and correct periods. Load is 164 ms per window, 16 % of core 1. Free heap 98 KB, largest block 52 KB. 1 h run on 2026-12-02: 96.0 million samples, 3601 windows and 3601 spectra, no CRC error, gap or device error, RAM ring peak 44 of 128 blocks. |
-| 3 🔧 | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | Implemented on `feature/sensor-node-stage3` and flashed. A 300 s recording with `trigger learn 120` and taps on the sensor gave 10 events, all from the 100 ms fast path, each with start and end frame. `events.py check` passed: no missed or extra triggers, no ambiguous decisions, 524,000 event raw samples without gaps, at most 1 count from the reference. Ring peak 24 of 128 blocks. Open: no event over 24 h at rest. Done when a tap on the sensor produces exactly one event with pre-trigger, `events.py check` passes, and there is no event over 24 h at rest. |
+| 3 ✅ | Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames. | Implemented on `feature/sensor-node-stage3` and flashed. A 300 s recording with `trigger learn 120` and taps on the sensor gave 10 events, all from the 100 ms fast path, each with start and end frame. `events.py check` passed: no missed or extra triggers, no ambiguous decisions, 524,000 event raw samples without gaps, at most 1 count from the reference. Ring peak 24 of 128 blocks. Open: no event over 24 h at rest. Done when a tap on the sensor produces exactly one event with pre-trigger, `events.py check` passes, and there is no event over 24 h at rest. |
+| 3 → v2 🔧 | [Baseline v2 stage A](baseline-v2-design.md#9-stages-and-acceptance): band from window values, learning modes, band groups. Field basics: 8 MB flash with OTA slots, settings and band in NVS, presets, selectable range | Implemented 2026-12-11 and accepted on the bench with a still sensor. Open: the knock and stop checks with a person at the sensor, see the [project TODO](../../TODO.md). |
 | 4 | Wi-Fi, TCP server, send buffer, replay (A or B) | Pulling the Wi-Fi for 30 s causes no gap at the gateway. |
 | 5 | CAN Edge input (in the CAN Edge repository) | Data in Influx in the same shape as MCC 172 data |
 | 6 | Envelope spectrum, optional raw compression and web configuration | As needed |
@@ -354,22 +354,12 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 - **Done: interrupt/DMA SPI for the FIFO burst.** The capture task reads burst n+1 by DMA while it processes burst n. Core 1 dropped from 57.4 % to 29.5 %. [Measurements](#93-spi-clock-and-dma-burst-2026-12-04)
 - **Done: compiler optimisation and ESP-DSP resampler.** `-O2` and `dsps_dotprod_f32` took core 1 from 29.1 % to 23.0 %. [Measurements](#94-compiler-optimisation-and-esp-dsp-2026-12-04)
 - **Done: PSRAM.** Stage 3 moved the spectrum ring, spectrum slot, power sums and Hann window to PSRAM. Free heap rose from 98 to 199 KB. [Measurements](#92-measured-in-stage-2-2026-12-02)
-- **To do: further optimisations before Wi-Fi.** Internal RAM is the bottleneck for stage 4, not CPU. Core 1 is 23 % busy, and core 0, where Wi-Fi and lwIP would run, is mostly idle.
-  - **Capture ring to PSRAM.** The 48 KB ring is the largest buffer still in internal RAM. It is written and read in order, once per block. Keep its 128 blocks and check the ring peak over 1 h.
-  - **Half-size real FFT.** A 4096-point real FFT through a 2048-point complex FFT halves the 32 KB work buffer and the twiddle table, about 24 KB together, and roughly halves the FFT share of the 58 ms spectrum time.
-  - **TinyUSB buffers, when Wi-Fi needs the room.** `CONFIG_TINYUSB_CDC_RX_BUFSIZE`, `TX_BUFSIZE` and `EP_BUFSIZE` are 4096 bytes each and apply to both CDC ports, about 33 KB in total. 2048 bytes would save about 16 KB. Measure the raw throughput (164 KiB/s) and the ring peak afterwards, because SPECTRUM frames already delay raw blocks by about 40 ms.
-  - **Flash and partitions.** `sdkconfig` uses 2 MB flash and a single app partition, but the XIAO has 8 MB. Set 8 MB and a custom partition table with two OTA slots before stage 4, so Wi-Fi, HTTP and later updates over the network have room.
-  - **Wi-Fi buffers.** With default settings the driver takes 10 static RX buffers of 1.6 KB, and its dynamic RX and TX buffers and every TCP window come on top at peak, about 116 KB before lwIP ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). 194 KB are free today, so the driver fits, but measure the heap with a real gateway connection.
-  - **USB data task.** Wake it with a task notification from the capture and processing side instead of polling with `vTaskDelay(1)`. This removes up to 1 ms of latency and the idle wakeups.
-  - **Spectrum encoding.** fp16 or dB in `uint16` halves the SPECTRUM payload, from about 25 KB to about 12.5 KB per spectrum. This also halves the RAM per buffered spectrum. Agree it with the gateway side (section 10) before changing the frame format.
-- **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself.
-  - The page is 103.6 KB, 31 KB gzip-compressed, and loads no external scripts. Embed it compressed in the firmware and serve it with `Content-Encoding: gzip`. This costs about 31 KB of flash and almost no RAM.
-  - Replace Web Serial with a WebSocket: STATS (about 90 B/s), spectra and an optional 10 Hz snapshot for the tilt view. No raw stream to the browser.
-  - Allow one or two clients at most, since every connection needs its own TCP windows. The gateway connection has priority.
+- **Done (2026-12-11): 8 MB flash with two OTA slots, code executing from PSRAM, settings and band in NVS.** See the [optimisation catalogue](optimierungen.md#done) and [deployment profiles](einsatzprofile.md).
+- **To do: further optimisations before Wi-Fi.** Internal RAM is the bottleneck for stage 4, not CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: capture ring to PSRAM, learned set as fp16, recovery from a FIFO overrun, half-size real FFT, smaller TinyUSB buffers, a task notification for the USB data task and spectra as fp16. Measure the heap with a real gateway connection, because the Wi-Fi driver alone may take about 116 KB at its peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)).
+- **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself. Details in [Resources, section 6](ressourcen-und-optimierung.md#idea-web-dashboard-on-the-esp).
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer
 - Influx measurement name and tags for the ESP data
 - Trigger defaults, to be set from recordings on the real machine
-- Baseline in NVS, so it survives a restart. Write it every few minutes, at most 1440 × 9 floats (52 KB)
 - Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
 - Wi-Fi provisioning and security of port 5001 on the network

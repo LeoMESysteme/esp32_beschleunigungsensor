@@ -1,12 +1,12 @@
 # Modularity: how the firmware is built and how it should grow
 
-[Optimisation catalogue](optimierungen.md) · [Deployment profiles](einsatzprofile.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Concept](sensorknoten-konzept.md)
+[Project overview](../../README.md) · [Optimisation catalogue](optimierungen.md) · [Deployment profiles](einsatzprofile.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Concept](sensorknoten-konzept.md)
 
 The node should stay easy to adapt: another vibration sensor, a slow sensor such as an air quality sensor, more data in the protocol, or a new mounting position. This page assesses how far the code supports that today, describes the target structure and names the costs of more modularity. Each step records when it was implemented.
 
 **In short:**
 
-- **The layers are clean.** Driver, capture, processing, monitor, frame builder and transport each have one job and a narrow interface. Every processing stage has a Python reference model that replays recordings bit by bit.
+- **The layers are clean.** Driver, capture, processing, monitor, frame builder and transport each have one job and a narrow interface. Every processing stage has a Python reference model that replays recordings and checks the device's results within documented tolerances.
 - **The sensor is hard-wired.** Three axes, 6 bytes per sample, 26.667 kHz, the 3/8 resampler and the gain run through the whole chain. A second sensor type needs a sensor interface and a channel description.
 - **Configuration is already open** (implemented 2026-12-11): presets, a selectable range and settings saved in NVS.
 - **Modularity costs little if the hot loops stay typed.** An interface call per block (417 per second) is free. A virtual call per sample (80,000 per second) or dynamic containers in the resampler would cost measurable CPU.
@@ -21,7 +21,7 @@ flowchart LR
         P --> M["monitor<br/>band, events,<br/>raw ring"]
     end
     subgraph core0["Core 0"]
-        F["frame_builder<br/>XYZ1 frames"] --> S["data_stream"]
+        F["frame_builder<br/>frame format v1"] --> S["data_stream"]
         S --> T["transport::Port<br/>USB CDC, later TCP"]
         SH["shell"] --> T2["transport::Port"]
         N["node_store<br/>NVS"]
@@ -39,16 +39,16 @@ flowchart LR
 | `xyz_capture` | FIFO timing, raw ring, load figures | `start`, `front`/`pop`, `snapshot` | yes: 3 axes, 6 bytes, 64-sample blocks, nominal rate |
 | `processing` | 10 kHz resampler, window statistics, spectrum | `reset`, `feed`, `front`/`pop` | partly: the 3/8 ratio and the taps assume 26.667 kHz, 3 axes |
 | `monitor` | learned band, triggers, events, raw ring | `window`, `push`, `status`, `settings` | partly: 9 channels = 3 axes × 3 features, raw ring in counts |
-| `frame_builder`, `frames` | XYZ1 frames with CRC | one method per frame type | partly: STATS and EVENT bodies have fixed X/Y/Z fields |
+| `frame_builder`, `frames` | frame format v1 with CRC | one method per frame type | partly: STATS and EVENT bodies have fixed X/Y/Z fields |
 | `data_stream`, `shell` | protocol and commands | `transport::Port` | no |
 | `transport::Port` | byte stream | `connected`, `write`, `read` | no |
 | `node_store`, `presets` | saved settings, mounting presets | `apply_saved`, `apply` | no |
 
 What makes it clean:
 
-- **One task owns each piece of state.** The capture task writes the rings and the band, other tasks read snapshots under a lock. No module reaches into another one's data.
+- **One task owns each piece of state.** The capture task writes the rings and the learned set, the band task only computes a new band from a snapshot, and other tasks read snapshots under a lock. No module reaches into another one's data.
 - **No module depends on TinyUSB** except `usb_cdc`. The Wi-Fi branch adds a TCP port without touching the protocol.
-- **Reference models.** `window_stats.py`, `events.py` and `capture_xyz.py` replay recordings exactly. A refactoring that changes a single bit shows up in the next recording check.
+- **Reference models.** `window_stats.py`, `events.py` and `capture_xyz.py` replay recordings and compare every window, spectrum, band and event with tight tolerances (for example one count for event raw data). A refactoring that changes the results shows up in the next recording check.
 
 What is hard-wired, and where:
 

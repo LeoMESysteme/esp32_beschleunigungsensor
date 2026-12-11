@@ -1,6 +1,6 @@
 # Live view in the browser
 
-[Project overview](../README.md) · [Quickstart](quickstart.md) · [USB interfaces](usb-schnittstellen.md) · [Troubleshooting](glossar-fehlersuche.md)
+[Project overview](../README.md) · [Quickstart](quickstart.md) · [USB interfaces](usb-schnittstellen.md) · [Event detection](firmware/ereigniserkennung.md) · [Troubleshooting](glossar-fehlersuche.md)
 
 `tools/xyz-live.html` is a single offline web page that shows vibration data from the XIAO USB data port in `raw` mode.
 
@@ -9,6 +9,7 @@
 | Stage 2, frame format v1 | Waveform and browser plots, plus statistics and Welch spectra computed on the ESP32 |
 | Stage 3, frame format v1 | Trigger details and clickable 10 kHz event waveforms |
 | Stage 3 with the monitoring profile (INFO v2) | **Monitoring** and **Full rate** selectable per session |
+| Baseline v2 stage A | The **Detection** panel draws the band group the device sent for every window. Not yet checked against the board ([TODO](../TODO.md)) |
 | Older firmware with `XYZ1` | Use the live view from the corresponding firmware revision or flash Stage 2 or later |
 
 ## Monitoring and full rate
@@ -60,19 +61,19 @@ If the device is already running the other profile, for example the one it start
 | **Impact** | One strong knock on X: a 100 ms peak trigger with a 2 s raw clip |
 | **Stop for 5 s** | The machine stops: its RMS falls below the drop trigger, and the event is listed as a drop. It ends when the machine runs again |
 
-The simulator estimates a cycle period from the RMS learning data. Each channel with a clear cycle gets a fitted sine and a normal range based on its differences from that sine. **Normal low** and **Normal high** move with the predicted phase. Both trigger lines use the same extra margin when the upper floor allows it and the channel can trigger on a drop. The model stays fixed after learning, including during events. Channels with no clear cycle use a fixed normal range. Existing Stage 3 firmware sends its v1 band over USB.
+The simulator estimates a cycle period from the RMS learning data. Each channel with a clear cycle gets a fitted sine and a normal range based on its differences from that sine. **Normal low** and **Normal high** move with the predicted phase. Both trigger lines use the same extra margin when the upper floor allows it and the channel can trigger on a drop. The model stays fixed after learning, including during events. Channels with no clear cycle use a fixed normal range. This load-cycle model exists only in the simulator. The firmware learns one band per channel without a phase ([event detection](firmware/ereigniserkennung.md)).
 
-## Try a trigger with Stage 3 firmware
+## Try a trigger with the firmware
 
-1. On the [shell port](usb-schnittstellen.md#2-recognise-the-ports), enter `trigger on` and `trigger learn 120` to use a two-minute learning period for this bench test.
+1. On the [shell port](usb-schnittstellen.md#2-recognise-the-ports), enter `trigger on` and `trigger learn 2m` to use a two-minute learning period for this bench test.
 2. Start the raw session in the browser. Keep the sensor still, and use `events` on the shell to check for `armed`.
 3. Tap the sensor mount lightly. Watch **Measurements → Events** for the trigger, compare its peak with the threshold, and wait for the duration and 10 kHz sample count.
 
-The firmware defaults to one hour of learning. `trigger learn 3600` restores that setting after the bench test.
+The firmware defaults to one hour of learning. The node saves the bench setting in flash, so enter `trigger learn 1h` after the test, or `preset machine` for all defaults.
 
 ## Record from the browser
 
-If the firmware started streaming when you connected, press **Stop** first. Then press **Record** and **Start**. The browser asks where to save the file or downloads it when the session ends. The suggested name starts with `xyz-` for hardware or `xyz-demo-` for simulation. To verify a file containing EVENT frames, use the Stage 3 version of `capture_xyz.py`.
+If the firmware started streaming when you connected, press **Stop** first. Then press **Record** and **Start**. The browser asks where to save the file or downloads it when the session ends. The suggested name starts with `xyz-` for hardware or `xyz-demo-` for simulation. Verify the file with the `capture_xyz.py` of the same firmware revision, because older versions reject newer frames such as EVENT.
 
 ```powershell
 python scripts/capture_xyz.py verify my-recording.xyz
@@ -87,6 +88,6 @@ python scripts/capture_xyz.py verify my-recording.xyz
 | "This browser has no Web Serial" | Use Chrome, Edge or Firefox on a desktop |
 | The port list is empty or the port cannot be opened | Another program holds it. Close it. See [which program may use which port](usb-schnittstellen.md#6-which-program-may-use-which-port) |
 | Connected but no data | Press **Start**. Check the mode with `mode` and the sensor with `status` on the shell port |
-| Raw data arrives but no events appear | With Stage 3, use `events` on the shell to check that monitoring is armed. Stage 2 supplies raw data, statistics and spectra |
+| Raw data arrives but no events appear | Use `events` on the shell to check that monitoring is armed. A saved long learning time can keep it in `learning` for hours. Stage 2 firmware supplies raw data, statistics and spectra only |
 | Many CRC errors or index gaps | Weak USB cable or hub. Use a short cable directly at the PC |
 | Nothing happens with an older firmware | The page reads frame format v1 since stage 2. Flash the current firmware |

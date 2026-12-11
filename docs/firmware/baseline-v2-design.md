@@ -1,6 +1,10 @@
 # Baseline v2: adjustable learning, adaptive band and health reference
 
-Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)). Firmware and offline v2 verification are planned. The live-view simulator sends the band groups in section 8 and also exercises the phase reference described below.
+[Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [USB interfaces, baseline STATUS](../usb-schnittstellen.md#baseline-status) · [Live view](../live-view.md) · [Concept](sensorknoten-konzept.md)
+
+Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)).
+
+**Status (2026-12-11):** stage A is implemented in the firmware, `capture_xyz.py` and `events.py`, and accepted on the bench with a still sensor. The knock and stop checks are still open ([TODO](../../TODO.md)). The band is saved in NVS ahead of stage C. Stages B and C are not implemented. [Event detection](ereigniserkennung.md) describes what the firmware does today; this note remains the specification.
 
 Readers: whoever builds the firmware (Codex), the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
 
@@ -25,7 +29,14 @@ The band is **not** a curve that follows the signal. It describes the level and 
 
 ### Phase reference in the simulator
 
+<details>
+<summary>Simulator only: a load-cycle model that is not planned for the firmware in this form</summary>
+
+The [project TODO](../../TODO.md) lists why this model must be rethought before it goes into the firmware.
+
 The simulator can detect a change in timing even when the signal still has its usual amplitude. It estimates the load period from the 1 s RMS windows, searching for periods of at least 12 s with at least two observed cycles. It fits an offset and a sine to each channel with a clear cycle after trimming extreme learning samples and refitting without large residuals. The expected range at each time comes from the fitted sine and the 98th percentile of the absolute, median-centered residuals. The usual symmetric `k` margin applies outside that range. A channel with insufficient evidence of a cycle uses a fixed normal range. After arming, the reference and learned spread are frozen and the band moves with the predicted phase, including during an event. **Phase shift** advances the simulated load by one quarter of a cycle to test this detector.
+
+</details>
 
 ## 2. Concept: two baselines with different jobs
 
@@ -66,6 +77,8 @@ All three implementations (firmware, `events.py`, viewer text) must use these de
 
 Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram must then have fixed, documented bins with at most 0.5 % relative error, and `events.py` must use the same bins. A ring of f16 window values in PSRAM takes 1.6 MB for 24 h × 9 channels. Recomputing every 10 windows is enough. Measure the load (target below 1 % of core 1).
 
+*Stage A:* the firmware keeps float32 values (3.1 MB) and selects the quantiles exactly in a low-priority task on core 0. fp16 and the cost of that task are open items in the [optimisation catalogue](optimierungen.md#learned-set-as-fp16).
+
 **Thresholds:**
 
 ```text
@@ -102,7 +115,7 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 ## 6. Reference and health
 
 - **Capture:** at the end of the first learning, and with `baseline accept` (operator confirms a good state, for example after maintenance). The reference stores `center`, `spread`, `lo` and `hi` per channel and the time it was taken.
-- **Persistence:** reference and adaptive band go to NVS (open point of stage 3). Write the reference when it changes, and the adaptive band at most every 10 minutes (flash wear).
+- **Persistence:** reference and adaptive band go to NVS. Write the reference when it changes, and the adaptive band at most every 10 minutes (flash wear). *Implemented for the adaptive band on 2026-12-11* ([saved settings](einsatzprofile.md#3-saved-settings-and-band)); the reference follows with stage C.
 - **Health ratio:** `ratio = center / reference center` per channel, sent every window.
 - **Health levels:** per feature, a warn and an alarm ratio. Defaults: RMS 2.0 and 4.0 (+6 dB and +12 dB), peak 2.0 and 4.0, kurtosis 1.5 and 2.5. A level change (ok → warn → alarm and back) is sent as a health notice. The ratio has a hysteresis of 10 %, so the level does not chatter.
 - **Trends over days and weeks** belong on the gateway and in Grafana, where there is storage. The device only supplies the ratio and the notices.
@@ -150,7 +163,7 @@ All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41
 | --- | --- | --- |
 | 0 | 1 | Flags `4` |
 | 1 | 1 | Phase: 0 off, 1 learning, 2 armed, 3 event |
-| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode |
+| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart (added 2026-12-11) |
 | 3 | 1 | Version of this layout, `1` |
 | 4 | 4 | Learned windows since reset (`u32`) |
 | 8 | 4 | Learning time in windows (`u32`) |
@@ -271,7 +284,7 @@ The live view writes text lines to the data port today (`MONITOR`, `FULL`, `STAR
 
 | Stage | Content | Accepted when |
 | --- | --- | --- |
-| A | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
+| A ✅ (bench) | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
 | B | Pending buffer, adoption, notices | Lasting RMS step of +50 %: events, then one adoption notice after the third max-length event, then quiet. The new level shows in the band |
 | C | Reference, health ratio and levels, NVS persistence | Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back |
 
@@ -280,11 +293,11 @@ Every stage keeps the formatting and build check (`scripts/check.ps1`), the unit
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- f16 window ring: 24 h × 9 channels × 2 bytes ≈ 1.6 MB PSRAM, replacing the 100 KB minute ring. Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- f16 window ring: 24 h × 9 channels × 2 bytes ≈ 1.6 MB PSRAM, replacing the 100 KB minute ring. Stage A stores float32, 3.1 MB. Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 
 - **Operating states:** one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation.
 - **Severity in velocity:** ISO 20816 zones need vibration velocity in mm/s (integrated acceleration, 10 Hz to 1 kHz). A later STATS field.
 - **Kurtosis health:** a ratio against the reference may be too coarse. Compare with recordings before fixing the defaults.
-- **Who changes settings in production:** today only the shell. With the gateway, a settings frame from the PC or gateway to the device is needed.
+- **Who changes settings in production:** the shell, the data-port lines of section 8.4 and the presets. With the gateway, a settings frame from the gateway to the device is needed.
