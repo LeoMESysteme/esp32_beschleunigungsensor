@@ -41,6 +41,7 @@ flowchart LR
 | Step through the firmware on a drawing of the bench, line by line | [Firmware tour](docs/firmware-tour.md) |
 | Understand how data flows from the sensor to the PC: ring buffer, resampling, Welch spectrum, PSRAM | [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) |
 | Understand how the node learns a band and triggers events | [Event detection](docs/firmware/ereigniserkennung.md) and the [baseline v2 design](docs/firmware/baseline-v2-design.md) |
+| Learn which fault-detection methods the research recommends and what the project adopts | [Improving fault detection](docs/firmware/fehlererkennung-verbessern.md) and the full [research report](docs/research/detection-improvements.md) |
 | Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) and the [optimisation catalogue](docs/firmware/optimierungen.md) |
 | Set the node up for a machine or a rail vehicle, keep settings across restarts | [Deployment profiles](docs/firmware/einsatzprofile.md) |
 | See how the firmware is structured and how to add a sensor | [Modularity](docs/firmware/modularitaet.md) |
@@ -111,7 +112,8 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes to the firmware and documentation |
 | [`docs/hardware/`](docs/hardware/anschlussbilder.md) | Complete wiring diagram, pad diagrams and electrical checks |
 | [`docs/`](docs/setup.md) | Setup, quickstart, USB interfaces, configuration, live view and troubleshooting |
-| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, [data path](docs/firmware/datenpfad-und-verarbeitung.md), [event detection](docs/firmware/ereigniserkennung.md), [resources](docs/firmware/ressourcen-und-optimierung.md), [optimisation catalogue](docs/firmware/optimierungen.md), [deployment profiles](docs/firmware/einsatzprofile.md), [modularity](docs/firmware/modularitaet.md), [GSVmulti](docs/firmware/gsvmulti.md), [smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) and [baseline v2 design](docs/firmware/baseline-v2-design.md) |
+| [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, [data path](docs/firmware/datenpfad-und-verarbeitung.md), [event detection](docs/firmware/ereigniserkennung.md), [improving fault detection](docs/firmware/fehlererkennung-verbessern.md), [resources](docs/firmware/ressourcen-und-optimierung.md), [optimisation catalogue](docs/firmware/optimierungen.md), [deployment profiles](docs/firmware/einsatzprofile.md), [modularity](docs/firmware/modularitaet.md), [GSVmulti](docs/firmware/gsvmulti.md), [smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) and [baseline v2 design](docs/firmware/baseline-v2-design.md) |
+| [`docs/research/`](docs/research/detection-improvements.md), `scripts/research/` | Detection research report with figures, and the offline replays behind it |
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
 | `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 

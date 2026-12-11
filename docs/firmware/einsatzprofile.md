@@ -84,7 +84,8 @@ The [baseline v2 design](baseline-v2-design.md#11-open-points) lists a cycle-sta
 
 ## 5. Open points
 
-- Verify the EN 61373 categories and levels and record the source.
+- Verify the EN 61373 categories and levels and record the source. EN IEC 61373 now has a 2026 edition ([research report, standards](../research/detection-improvements.md#standards-and-thresholds)); check the levels against it.
+- Revisit the preset ranges after the first vehicle recordings. The research cites HS2 measuring ranges of about ±1 g on the car body and ±5.1 g on the bogie. The presets use ±8 g and ±16 g; a smaller range resolves finer steps (0.061 mg per count at ±2 g, 0.488 mg at ±16 g, [datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). Choose the smallest range that does not clip the recorded peaks, and keep `presets.cpp` unchanged until then. [Research summary](fehlererkennung-verbessern.md#4-what-is-special-about-rail-vehicles)
 - Recordings from a car body and a bogie, then set k, quantile and floors from them.
 - Decide on a high-g sensor for the axle box, then a driver for it (see [modularity](modularitaet.md#2-target-structure)).
 - Context input and per-state bands as above.
