@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -27,7 +28,9 @@ constexpr int64_t LOAD_PERIOD_US = 1'000'000;
 // A 449-byte burst takes 0.36 ms at 10 MHz. Far longer means the transfer is lost.
 constexpr TickType_t BURST_TIMEOUT = pdMS_TO_TICKS(10) + 1;
 
-std::array<Block, ring_blocks> ring;
+// PSRAM: 48 KiB that Wi-Fi needs in internal RAM. The CPU writes and reads each slot once, in
+// order, which suits the PSRAM cache.
+EXT_RAM_BSS_ATTR std::array<Block, ring_blocks> ring;
 std::array<uint64_t, ring_blocks> ring_us;  // uptime when each block was read
 std::atomic<uint32_t> write_block{0};
 std::atomic<uint32_t> read_block{0};

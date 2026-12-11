@@ -28,5 +28,8 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
 CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
 CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+# Wi-Fi and lwIP take their dynamic buffers from PSRAM where they can, so the capture keeps
+# internal RAM.
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 # The project has its own USB shell.
 CONFIG_MDNS_ENABLE_CONSOLE_CLI=n
