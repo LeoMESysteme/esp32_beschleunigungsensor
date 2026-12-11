@@ -1,0 +1,262 @@
+#include "monitor_learned_set.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <limits>
+#include <utility>
+
+#include "monitor.hpp"
+
+namespace monitor::learned_set {
+namespace {
+
+constexpr uint32_t bin_shift = 15;  // keep the exponent and 8 mantissa bits
+constexpr uint32_t sign_bit = 1U << 31;
+
+uint32_t ordered_bits(float value)
+{
+    const uint32_t bits = std::bit_cast<uint32_t>(value);
+    return bits ^ ((bits & sign_bit) ? UINT32_MAX : sign_bit);
+}
+
+float ordered_float(uint32_t key)
+{
+    return std::bit_cast<float>(key ^ ((key & sign_bit) ? sign_bit : UINT32_MAX));
+}
+
+float bin_edge(uint32_t index, uint8_t shift)
+{
+    return std::bit_cast<float>(index << (bin_shift + shift));
+}
+
+float bin_value(const Bin &bin, uint8_t shift, uint32_t rank, uint32_t count)
+{
+    // Bins below the smallest normal float stand for zero. This keeps the result independent
+    // of how the FPU treats subnormal numbers, and equal to learned_set.py.
+    if ((static_cast<uint32_t>(bin.index) << (bin_shift + shift)) < 0x00800000u) {
+        return 0.0f;
+    }
+    const float lower = bin_edge(bin.index, shift);
+    const float upper = std::min(bin_edge(bin.index + 1, shift), std::numeric_limits<float>::max());
+    const float fraction = static_cast<float>(2 * rank + 1) / static_cast<float>(2 * count);
+    return lower + (upper - lower) * fraction;
+}
+
+template <typename Predicate>
+uint32_t count_before(const Block &block, Predicate before)
+{
+    // In a snapshot, counts are cumulative. Find the first bin whose last value fails
+    // the predicate, then look only within that bin.
+    const auto *const bins = block.bins.data();
+    const auto *const end = bins + block.size;
+    const auto *const bin = std::partition_point(bins, end, [&](const Bin &entry) {
+        const auto previous = &entry == bins ? 0 : (&entry - 1)->count;
+        const uint32_t count = entry.count - previous;
+        return before(bin_value(entry, block.shift, count - 1, count));
+    });
+    const uint32_t previous = bin == bins ? 0 : (bin - 1)->count;
+    if (bin == end) {
+        return previous;
+    }
+    const uint32_t count = bin->count - previous;
+    uint32_t first = 0;
+    uint32_t last = count;
+    while (first < last) {
+        const uint32_t mid = first + (last - first) / 2;
+        if (before(bin_value(*bin, block.shift, mid, count))) {
+            first = mid + 1;
+        } else {
+            last = mid;
+        }
+    }
+    return previous + first;
+}
+
+template <typename Predicate>
+uint32_t count_before(const Snapshot &set, uint32_t oldest_size, Predicate before)
+{
+    const auto start = set.raw.begin();
+    uint32_t count = std::partition_point(start, start + set.raw_count, before) - start;
+    for (uint32_t i = 0; i < set.block_count; ++i) {
+        const uint32_t full = count_before(set.blocks[i], before);
+        // How many of the picked ranks (2j + 1) * hour_windows / (2 * needed)
+        // are below 'full'? Only the oldest block can be partial.
+        count += i + 1 < set.block_count
+                     ? full
+                     : (2 * oldest_size * full + hour_windows - 1) / (2 * hour_windows);
+    }
+    return count;
+}
+
+template <typename CountAtMost>
+uint32_t select(uint32_t first, uint32_t last, uint32_t rank, CountAtMost at_most)
+{
+    while (first < last) {
+        const uint32_t mid = first + (last - first) / 2;
+        if (at_most(ordered_float(mid)) > rank) {
+            last = mid;
+        } else {
+            first = mid + 1;
+        }
+    }
+    return first;
+}
+
+// Numpy's linear quantile with float32 inputs and double interpolation weights.
+template <typename SelectPair>
+float quantile(uint32_t count, float q, SelectPair pair)
+{
+    const double position = static_cast<double>(count - 1) * q;
+    const auto rank = static_cast<uint32_t>(position);
+    const double fraction = position - rank;
+    const bool interpolate = fraction > 0.0 && rank + 1 < count;
+    const auto [below, above] = pair(rank, interpolate);
+    return interpolate ? static_cast<float>(below + fraction * (static_cast<double>(above) - below))
+                       : below;
+}
+
+float quantile_of(float *values, uint32_t count, float q)
+{
+    return quantile(count, q, [&](uint32_t rank, bool next) {
+        auto *const end = values + count;
+        std::nth_element(values, values + rank, values + count);
+        const float below = values[rank];
+        return std::pair{below, next ? *std::min_element(values + rank + 1, end) : below};
+    });
+}
+
+template <typename CountAtMost>
+float quantile_of(uint32_t count, float q, float min, float max, CountAtMost at_most)
+{
+    return quantile(count, q, [&](uint32_t rank, bool next) {
+        const uint32_t last = ordered_bits(max);
+        const uint32_t key = select(ordered_bits(min), last, rank, at_most);
+        const float below = ordered_float(key);
+        const float above = next && key < last && at_most(below) <= rank + 1
+                                ? ordered_float(select(key + 1, last, rank + 1, at_most))
+                                : below;
+        return std::pair{below, above};
+    });
+}
+
+}  // namespace
+
+void Block::append(float value)
+{
+    const uint32_t index = value > 0.0f ? std::bit_cast<uint32_t>(value) >> bin_shift : 0;
+    for (;;) {
+        const auto begin = bins.begin();
+        const auto end = begin + size;
+        const auto key = static_cast<uint16_t>(index >> shift);
+        const auto slot = std::lower_bound(
+            begin, end, key, [](const Bin &bin, uint16_t k) { return bin.index < k; });
+        if (slot != end && slot->index == key) {
+            ++slot->count;
+            return;
+        }
+        if (size < bins.size()) {
+            std::move_backward(slot, end, end + 1);
+            *slot = {key, 1};
+            ++size;
+            return;
+        }
+
+        // The number of distinct bins can only grow during an hour. Coarsening as soon as
+        // the block fills chooses the same final shift as binning the full hour at once.
+        uint16_t used = 0;
+        for (auto it = begin; it != end; ++it) {
+            const auto coarser = static_cast<uint16_t>(it->index >> 1);
+            if (used > 0 && bins[used - 1].index == coarser) {
+                bins[used - 1].count += it->count;
+            } else {
+                bins[used++] = {coarser, it->count};
+            }
+        }
+        size = used;
+        ++shift;
+    }
+}
+
+void History::append(float value)
+{
+    raw[seen % raw.size()] = value;
+    auto &current = blocks[(seen / hour_windows) % blocks.size()];
+    if (seen % hour_windows == 0) {
+        current.size = 0;
+        current.shift = 0;
+    }
+    current.append(value);
+    ++seen;
+}
+
+void History::copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const
+{
+    for (uint32_t i = 0; i < count; ++i) {
+        to[i] = raw[(at - 1 - offset - i) % raw.size()];
+    }
+}
+
+const Block &History::block(uint32_t number) const
+{
+    return blocks[number % blocks.size()];
+}
+
+void Snapshot::prepare(uint32_t seen, uint32_t count)
+{
+    count_ = count;
+    raw_count = count <= hour_windows ? count : (seen - 1) % hour_windows + 1;
+    next_block = (seen - raw_count) / hour_windows;
+    block_count = (count - raw_count + hour_windows - 1) / hour_windows;
+}
+
+Stats Snapshot::stats(float q)
+{
+    if (count_ == 0) {
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        return {nan, nan, nan, nan};
+    }
+    if (block_count == 0) {
+        const float center = quantile_of(raw.data(), raw_count, 0.5f);
+        const float lo = quantile_of(raw.data(), raw_count, 1.0f - q);
+        const float hi = quantile_of(raw.data(), raw_count, q);
+        for (uint32_t i = 0; i < raw_count; ++i) {
+            raw[i] = std::fabs(raw[i] - center);
+        }
+        return {center, sigma_per_mad * quantile_of(raw.data(), raw_count, 0.5f), lo, hi};
+    }
+
+    std::sort(raw.begin(), raw.begin() + raw_count);
+    float min = raw_count ? raw[0] : std::numeric_limits<float>::infinity();
+    float max = raw_count ? raw[raw_count - 1] : -std::numeric_limits<float>::infinity();
+    for (uint32_t i = 0; i < block_count; ++i) {
+        auto &block = blocks[i];
+        const auto &last = block.bins[block.size - 1];
+        min = std::min(min, bin_edge(block.bins[0].index, block.shift));
+        max = std::max(max, bin_value(last, block.shift, last.count - 1, last.count));
+        for (uint16_t bin = 1; bin < block.size; ++bin) {
+            block.bins[bin].count += block.bins[bin - 1].count;
+        }
+    }
+    const uint32_t oldest = count_ - raw_count - (block_count - 1) * hour_windows;
+    const auto at_most = [&](float value) {
+        return count_before(*this, oldest, [value](float x) { return x <= value; });
+    };
+    const float center = quantile_of(count_, 0.5f, min, max, at_most);
+    const float lo = quantile_of(count_, 1.0f - q, min, max, at_most);
+    const float hi = quantile_of(count_, q, min, max, at_most);
+    const auto deviations_at_most = [&](float radius) {
+        // Count on each side using the actual float32 subtraction, including when several
+        // distances round to the same value.
+        const auto after =
+            count_before(*this, oldest, [&](float x) { return x - center <= radius; });
+        const auto before =
+            count_before(*this, oldest, [&](float x) { return center - x > radius; });
+        return after - before;
+    };
+    const float farthest = std::max(center - min, max - center);
+    const float mad = quantile_of(count_, 0.5f, 0.0f, farthest, deviations_at_most);
+    return {center, sigma_per_mad * mad, lo, hi};
+}
+
+}  // namespace monitor::learned_set

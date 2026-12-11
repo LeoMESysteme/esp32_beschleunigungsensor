@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="255" viewBox="0 0 800 255" role="img" aria-labelledby="title desc">
+<title id="title">From single values to a histogram</title>
+<desc id="desc">Sixteen values fall into five bins as 1, 4, 7, 3 and 1.</desc>
+<g font-family="system-ui, Segoe UI, sans-serif">
+<rect x="0" y="0" width="800" height="255" rx="0" fill="#ffffff"/>
+<text x="32" y="38" text-anchor="start" font-size="22" fill="#172b40" font-weight="650">From single values to a histogram</text>
+<text x="32" y="70" text-anchor="start" font-size="17" fill="#53657b" font-weight="400">16 examples are sorted into five bins.</text>
+<text x="443" y="70" text-anchor="start" font-size="17" fill="#53657b" font-weight="400">Stored: bin and count.</text>
+<rect x="32" y="89" width="62" height="115" rx="5" fill="#eef5fa"/>
+<circle cx="58" cy="145" r="4" fill="#00645c"/>
+<text x="63" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 1</text>
+<rect x="458" y="190" width="42" height="13" rx="5" fill="#e5aa54"/>
+<text x="479" y="183" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="650">1</text>
+<text x="479" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 1</text>
+<rect x="98" y="89" width="62" height="115" rx="5" fill="#eef5fa"/>
+<circle cx="111" cy="158" r="4" fill="#00645c"/>
+<circle cx="122" cy="110" r="4" fill="#00645c"/>
+<circle cx="135" cy="126" r="4" fill="#00645c"/>
+<circle cx="146" cy="144" r="4" fill="#00645c"/>
+<text x="129" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 2</text>
+<rect x="522" y="151" width="42" height="52" rx="5" fill="#e5aa54"/>
+<text x="543" y="144" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="650">4</text>
+<text x="543" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 2</text>
+<rect x="164" y="89" width="62" height="115" rx="5" fill="#eef5fa"/>
+<circle cx="173" cy="162" r="4" fill="#00645c"/>
+<circle cx="181" cy="117" r="4" fill="#00645c"/>
+<circle cx="189" cy="138" r="4" fill="#00645c"/>
+<circle cx="196" cy="160" r="4" fill="#00645c"/>
+<circle cx="205" cy="114" r="4" fill="#00645c"/>
+<circle cx="210" cy="138" r="4" fill="#00645c"/>
+<circle cx="218" cy="159" r="4" fill="#00645c"/>
+<text x="195" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 3</text>
+<rect x="586" y="112" width="42" height="91" rx="5" fill="#e5aa54"/>
+<text x="607" y="105" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="650">7</text>
+<text x="607" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 3</text>
+<rect x="230" y="89" width="62" height="115" rx="5" fill="#eef5fa"/>
+<circle cx="242" cy="159" r="4" fill="#00645c"/>
+<circle cx="260" cy="170" r="4" fill="#00645c"/>
+<circle cx="279" cy="114" r="4" fill="#00645c"/>
+<text x="261" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 4</text>
+<rect x="650" y="164" width="42" height="39" rx="5" fill="#e5aa54"/>
+<text x="671" y="157" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="650">3</text>
+<text x="671" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 4</text>
+<rect x="296" y="89" width="62" height="115" rx="5" fill="#eef5fa"/>
+<circle cx="328" cy="139" r="4" fill="#00645c"/>
+<text x="327" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 5</text>
+<rect x="714" y="190" width="42" height="13" rx="5" fill="#e5aa54"/>
+<text x="735" y="183" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="650">1</text>
+<text x="735" y="229" text-anchor="middle" font-size="14" fill="#172b40" font-weight="400">Bin 5</text>
+<line x1="377" y1="154" x2="429" y2="154" stroke="#145e9a" stroke-width="2"/>
+<line x1="420" y1="145" x2="429" y2="154" stroke="#145e9a" stroke-width="2"/>
+<line x1="420" y1="163" x2="429" y2="154" stroke="#145e9a" stroke-width="2"/>
+</g>
+</svg>

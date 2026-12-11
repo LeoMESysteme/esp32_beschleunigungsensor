@@ -34,7 +34,6 @@ The last four rows run main with the Wi-Fi code plus the capture ring move (`fea
 
 | Step | Frees or improves | Effort | Benefit | Status |
 | --- | --- | --- | --- | --- |
-| [Learned set as fp16](#learned-set-as-fp16) | 1.6 MB PSRAM | medium | high | open; [research](../research/compact-learned-set.md): a raw hour plus hourly log-bin histograms frees about 3 MB, fp16 hurts the spread |
 | [Recover from a FIFO overrun](#recover-from-a-fifo-overrun) | robustness | large | high | open |
 | [Half-size real FFT](#half-size-real-fft) | 24 KiB internal RAM, about 1 point of core 1 | medium | medium | open |
 | [TinyUSB buffers 2 KB](#tinyusb-buffers) | 16 KiB internal RAM | small | medium | open, with Wi-Fi |
@@ -46,9 +45,9 @@ The last four rows run main with the Wi-Fi code plus the capture ring move (`fea
 ### Learned set as fp16
 
 <details>
-<summary>Halves the 3.1 MB learned set, at the price of the bit-exact replay</summary>
+<summary>Historical comparison with the hybrid learned set</summary>
 
-Stage A keeps up to 24 h of window values for 9 channels as float32 in PSRAM (86,400 × 9 × 4 bytes = 3.1 MB). That is half of the free PSRAM and leaves too little for a replay buffer.
+The original stage A kept up to 24 h of window values for 9 channels as float32 in PSRAM (86,400 × 9 × 4 bytes = 3.1 MB). That is half of the free PSRAM and leaves too little for a replay buffer.
 
 - **fp16:** 1.6 MB. Window values have 11 significant bits, about 0.05 % resolution, well below the spread of a real machine. The quantiles move by less than one fp16 step.
 - **Histogram:** as proposed in the [design note](baseline-v2-design.md#9-stages-and-acceptance), a few KB per channel, but the quantiles become approximate and the horizon needs a sliding histogram.
@@ -135,6 +134,7 @@ The data task polls with `vTaskDelay(1)`. A task notification from the capture a
 | Large buffers to PSRAM | free heap 98 → 199 KiB | 2026-12-03 |
 | `-O2` | 1.3 points | 2026-12-04 |
 | ESP-DSP resampler | resampler 96 → 39 ms per window | 2026-12-04 |
+| **Hybrid learned set** | about 485 KiB PSRAM for nine channels including scratch, down from about 3.3 MiB. Runtime measurement is open | 2026-12-11 |
 | **8 MB flash, two OTA slots** | room for Wi-Fi and updates, app partition 3 MB with 88 % free | 2026-12-11 |
 | **Capture ring to PSRAM** (`EXT_RAM_BSS_ATTR`), Wi-Fi and lwIP buffers in PSRAM (`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`) | free heap after a capture 135 → 183 KiB, largest block 92 → 136 KiB, ring peak 16 of 128 blocks over USB as before, no FIFO error. Core 1 19.2 → 19.6 %. With Wi-Fi connected and the full stream over TCP: 103 KiB free, ring peak 48 to 51 blocks, 193.4 KiB/s | 2026-12-11 |
 | **Code executing from PSRAM** (`CONFIG_SPIRAM_XIP_FROM_PSRAM`) | flash writes no longer stall the capture: 64 sector erases of up to 15.7 ms during a full-rate capture, no FIFO error. Core 1 22.4 → 18.9 %. Costs about 270 KB of PSRAM | 2026-12-11 |

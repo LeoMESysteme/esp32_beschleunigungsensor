@@ -195,8 +195,8 @@ Every buffer is a static array. Nothing is allocated at run time. Buffers that o
 | Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | capture task |
 | Spectrum slot | 24 KiB | PSRAM | One finished spectrum, 3 × 2049 bins | capture task → data_stream |
 | Hann window | 16 KiB | PSRAM | 4096 window weights | constant after start |
-| Learned set | 3.1 MB | PSRAM | Up to 86,400 learned window values (24 h) per channel, float32 | capture task → band task |
-| Band scratch | 338 KiB | PSRAM | One channel's values for the quantile selection | band task |
+| Learned set | 441 KiB | PSRAM | Exact float32 ring (3,600 + 600 slots) and sparse hour summaries, up to 86,400 accepted values per channel | capture task → band task |
+| Band scratch | 44 KiB | PSRAM | One channel's raw values and histograms for quantile selection | band task |
 | Event raw ring | 1.5 MB | PSRAM | 2^18 samples per axis at 10 kHz in counts, 26 s | capture task → data_stream |
 | Event queue | 16 events | internal | EVENT frames, start and end | capture task → data_stream |
 | Frame buffer | about 4 KiB | internal | The frame being sent | data_stream |
@@ -363,7 +363,7 @@ The finished spectrum goes into the spectrum slot. The USB task sends it as SPEC
 The monitor in [monitor.cpp](../../main/monitor.cpp) runs in the capture task after every 1 s window and every 100 ms chunk. It is explained on its own page: [Event detection](ereigniserkennung.md). In terms of the data path:
 
 - **Input:** the nine window values (RMS, peak and kurtosis per axis) and the peak of every 100 ms chunk.
-- **Learned set:** each learned value goes into a PSRAM ring of up to 24 h per channel. The `band` task on core 0 recomputes the band from it every 10 learned windows, so the capture task never sorts.
+- **Learned set.** Each learned value goes into an exact one-hour ring and the current hourly histogram in PSRAM. The `band` task on core 0 recomputes the band from that history every 10 learned windows. A horizon can use up to 24 h of accepted values per channel.
 - **Output:** EVENT frames into the event queue, one band group per window, and the event raw data from the 26 s event raw ring as RAW stream 1.
 - **Cost:** 29.0 ms per window with baseline v2 stage A (measured 2026-12-11).
 

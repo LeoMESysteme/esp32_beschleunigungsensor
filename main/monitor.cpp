@@ -9,6 +9,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "monitor_learned_set.hpp"
 
 namespace monitor {
 namespace {
@@ -39,12 +40,11 @@ std::atomic<bool> restore_requested{false};
 
 // ---- Capture task state -----------------------------------------------------------------
 Settings active;
-// Learned window values per channel, 3.1 MB in PSRAM. Written only by the capture task.
-EXT_RAM_BSS_ATTR std::array<std::array<float, ring_windows>, channels> learned_ring;
-std::array<uint32_t, channels> ring_head;   // next slot
-std::array<uint32_t, channels> ring_count;  // values in the ring, at most ring_windows
-uint32_t learned;                           // windows with at least one learned value
-uint32_t since_request;                     // learned windows since the last request
+// Only the capture task adds samples; the band task copies the job's view in small chunks.
+EXT_RAM_BSS_ATTR std::array<learned_set::History, channels> learned_history;
+static_assert(ring_windows == learned_set::hour_windows * learned_set::max_blocks);
+uint32_t learned;        // windows with at least one learned value
+uint32_t since_request;  // learned windows since the last request
 std::array<Channel, channels> baseline;
 bool baseline_valid;  // a band has been applied since the last reset
 uint32_t band_basis;  // learned windows the applied band was computed from
@@ -54,26 +54,20 @@ bool band_dirty;  // a band or the settings changed while the thresholds were he
 bool restored;    // the band in use came from node_store and no new band has replaced it
 
 // ---- Band recomputation, shared with the band task ----------------------------------------
-struct BandStats {
-    float center;
-    float spread;
-    float lo;
-    float hi;
-};
-
 struct BandJob {
     uint32_t generation;  // changes with every baseline reset, stale results are dropped
     uint32_t apply_at;    // window count at which the result applies
     uint32_t basis;       // learned windows at the request
     float quantile;
-    std::array<uint32_t, channels> head;
-    std::array<uint32_t, channels> count;  // values to use, newest first from head
+    std::array<uint32_t, channels> seen;
+    std::array<uint32_t, channels> count;  // newest values to use from that position
 };
 
 struct BandResult {
     BandJob job;
-    std::array<BandStats, channels> stats;
+    std::array<learned_set::Stats, channels> stats;
     uint32_t size;
+    bool complete;
 };
 
 portMUX_TYPE band_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -82,8 +76,9 @@ BandJob band_job;  // written by the capture task while no job is open
 BandResult band_result;
 bool band_job_open;     // requested, result not yet taken
 bool band_result_done;  // the band task finished band_job
+bool band_job_pending;  // the band task has not taken the request
 uint32_t generation;
-EXT_RAM_BSS_ATTR std::array<float, ring_windows> band_scratch;
+EXT_RAM_BSS_ATTR learned_set::Snapshot band_scratch;
 
 Phase phase = Phase::learning;
 uint32_t next_id = 1;
@@ -148,60 +143,72 @@ float feature_value(const processing::AxisStats &stats, size_t feature)
     }
 }
 
-// Quantile with numpy's `linear` method. Reorders the values.
-float quantile_of(float *values, uint32_t count, float q)
+// Checked with band_lock held before copying each chunk. If the task was delayed for so
+// long that the writer might have reused a slot, discard the job instead of mixing windows.
+bool snapshot_available(uint32_t seen, const learned_set::History &history, const BandJob &job)
 {
-    const double position = static_cast<double>(count - 1) * q;
-    const auto lower = static_cast<uint32_t>(position);
-    std::nth_element(values, values + lower, values + count);
-    const float below = values[lower];
-    const double fraction = position - lower;
-    if (fraction <= 0.0 || lower + 1 >= count) {
-        return below;
-    }
-    const float above = *std::min_element(values + lower + 1, values + count);
-    return static_cast<float>(below + fraction * (static_cast<double>(above) - below));
+    return generation == job.generation && history.seen - seen <= learned_set::snapshot_margin;
 }
 
-BandStats band_stats(size_t channel, const BandJob &job)
+bool copy_snapshot(size_t channel, const BandJob &job)
 {
-    const uint32_t count = job.count[channel];
-    if (count == 0) {
-        const float nan = std::numeric_limits<float>::quiet_NaN();
-        return {nan, nan, nan, nan};
+    const auto &history = learned_history[channel];
+    const uint32_t seen = job.seen[channel];
+    band_scratch.prepare(seen, job.count[channel]);
+    for (uint32_t offset = 0; offset < band_scratch.raw_count; offset += learned_set::copy_chunk) {
+        const auto count =
+            std::min<uint32_t>(band_scratch.raw_count - offset, learned_set::copy_chunk);
+        portENTER_CRITICAL(&band_lock);
+        const bool available = snapshot_available(seen, history, job);
+        if (available) {
+            history.copy_raw(seen, offset, band_scratch.raw.data() + offset, count);
+        }
+        portEXIT_CRITICAL(&band_lock);
+        if (!available) {
+            return false;
+        }
     }
-    const auto &ring = learned_ring[channel];
-    for (uint32_t i = 0; i < count; ++i) {
-        band_scratch[i] = ring[(job.head[channel] + ring_windows - 1 - i) % ring_windows];
+    for (uint32_t i = 0; i < band_scratch.block_count; ++i) {
+        portENTER_CRITICAL(&band_lock);
+        const bool available = snapshot_available(seen, history, job);
+        if (available) {
+            band_scratch.blocks[i] = history.block(band_scratch.next_block - 1 - i);
+        }
+        portEXIT_CRITICAL(&band_lock);
+        if (!available) {
+            return false;
+        }
     }
-    float *values = band_scratch.data();
-    const float center = quantile_of(values, count, 0.5f);
-    const float lo = quantile_of(values, count, 1.0f - job.quantile);
-    const float hi = quantile_of(values, count, job.quantile);
-    for (uint32_t i = 0; i < count; ++i) {
-        values[i] = std::fabs(values[i] - center);
-    }
-    const float mad = quantile_of(values, count, 0.5f);
-    return {center, sigma_per_mad * mad, lo, hi};
+    return true;
 }
 
-// Core 0, low priority: one recomputation per notification. Sorting up to 24 h of values in
-// the capture task would stall the FIFO reads.
+// Core 0, low priority. Copy the job's view and compute from that private snapshot.
 void band_task_main(void *)
 {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         portENTER_CRITICAL(&band_lock);
+        const bool pending = band_job_pending;
         const BandJob job = band_job;
+        band_job_pending = false;
         portEXIT_CRITICAL(&band_lock);
-        BandResult result{job, {}, ring_windows};
+        if (!pending) {
+            continue;
+        }
+        BandResult result{job, {}, ring_windows, true};
         for (size_t channel = 0; channel < channels; ++channel) {
-            result.stats[channel] = band_stats(channel, job);
+            if (!copy_snapshot(channel, job)) {
+                result.complete = false;
+                break;
+            }
+            result.stats[channel] = band_scratch.stats(job.quantile);
             result.size = std::min(result.size, job.count[channel]);
         }
         portENTER_CRITICAL(&band_lock);
-        band_result = result;
-        band_result_done = true;
+        if (generation == job.generation) {
+            band_result = result;
+            band_result_done = true;
+        }
         portEXIT_CRITICAL(&band_lock);
     }
 }
@@ -274,14 +281,16 @@ void request_band(uint32_t window_number)
     if (band_job_open || band_task == nullptr) {
         return;
     }
-    BandJob job{generation, window_number + apply_delay, learned, active.quantile, ring_head, {}};
+    BandJob job{generation, window_number + apply_delay, learned, active.quantile, {}, {}};
     const uint32_t limit = horizon();
     for (size_t channel = 0; channel < channels; ++channel) {
-        job.count[channel] = std::min(ring_count[channel], limit);
+        job.seen[channel] = learned_history[channel].seen;
+        job.count[channel] = std::min(job.seen[channel], limit);
     }
     portENTER_CRITICAL(&band_lock);
     band_job = job;
     band_result_done = false;
+    band_job_pending = true;
     portEXIT_CRITICAL(&band_lock);
     band_job_open = true;
     since_request = 0;
@@ -308,7 +317,8 @@ bool take_band(uint32_t window_number)
     portENTER_CRITICAL(&band_lock);
     const BandResult result = band_result;
     portEXIT_CRITICAL(&band_lock);
-    if (result.job.generation != generation) {
+    if (!result.complete) {
+        since_request = std::max(since_request, recompute_every);
         return false;
     }
     // A restored band stays until a band from a full new learning time replaces it.
@@ -317,7 +327,7 @@ bool take_band(uint32_t window_number)
     }
     restored = false;
     for (size_t channel = 0; channel < channels; ++channel) {
-        const BandStats &stats = result.stats[channel];
+        const auto &stats = result.stats[channel];
         auto &entry = baseline[channel];
         entry.center = stats.center;
         entry.spread = stats.spread;
@@ -332,23 +342,27 @@ bool take_band(uint32_t window_number)
 
 void learn_value(size_t channel, float value)
 {
-    learned_ring[channel][ring_head[channel]] = value;
-    ring_head[channel] = (ring_head[channel] + 1) % ring_windows;
-    ring_count[channel] = std::min(ring_count[channel] + 1, ring_windows);
+    portENTER_CRITICAL(&band_lock);
+    learned_history[channel].append(value);
+    portEXIT_CRITICAL(&band_lock);
 }
 
 void clear_baseline()
 {
-    ring_head = {};
-    ring_count = {};
+    portENTER_CRITICAL(&band_lock);
+    for (auto &history : learned_history) {
+        history.seen = 0;
+    }
+    ++generation;
+    band_job_pending = false;
+    portEXIT_CRITICAL(&band_lock);
+    band_job_open = false;
     learned = 0;
     since_request = 0;
     baseline_valid = false;
     restored = false;
     band_basis = 0;
     band_size = 0;
-    ++generation;
-    band_job_open = false;  // a running job finishes into the stale generation
     for (auto &entry : baseline) {
         entry = {};
         entry.center = entry.spread = entry.lo = entry.hi = std::numeric_limits<float>::quiet_NaN();

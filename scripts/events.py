@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts import capture_xyz, window_stats  # noqa: E402
+from scripts.learned_set import HybridLearnedSet, RING_WINDOWS  # noqa: E402
 
 F32 = np.float32
 AXES = ("x", "y", "z")
@@ -166,7 +167,6 @@ class Baseline:
 
 
 # ---- Baseline v2, stage A -----------------------------------------------------------------
-RING_WINDOWS = 86400
 MIN_LEARNED = 30
 RECOMPUTE_EVERY = 10
 APPLY_DELAY = 2
@@ -202,9 +202,11 @@ def band_stats(values, q):
 class Band:
     """Baseline v2 stage A: learned window values, band task timing, thresholds and verdicts."""
 
-    def __init__(self, settings):
+    def __init__(self, settings, hybrid=False):
         self.settings = settings
-        self.rings = [deque(maxlen=RING_WINDOWS) for _ in range(CHANNELS)]
+        self.hybrid = hybrid
+        self.rings = ([HybridLearnedSet() for _ in range(CHANNELS)] if hybrid
+                      else [deque(maxlen=RING_WINDOWS) for _ in range(CHANNELS)])
         self.learned = 0
         self.since_request = 0
         self.valid = False
@@ -280,7 +282,7 @@ class Band:
         size = RING_WINDOWS
         for ring in self.rings:
             count = min(len(ring), limit)
-            values = list(ring)[len(ring) - count:]
+            values = ring.values(count) if self.hybrid else list(ring)[len(ring) - count:]
             stats.append(band_stats(values, self.settings.quantile))
             size = min(size, count)
         self.job = {"apply_at": number + APPLY_DELAY, "basis": self.learned, "stats": stats,
@@ -439,7 +441,7 @@ def replay(windows, resampled, events, settings, bands=None):
         raise CheckError("Two events share a sample index")
 
     groups = {group["index"]: group for group in bands or []}
-    model = Band(settings) if bands else Baseline(settings)
+    model = Band(settings, hybrid=bands[0].get("hybrid", False)) if bands else Baseline(settings)
     if bands and bands[0].get("restored"):
         model.restore(bands[0])
     active = None  # start frame of the active event

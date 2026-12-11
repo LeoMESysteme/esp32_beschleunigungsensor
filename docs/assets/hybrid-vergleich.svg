@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="508" viewBox="0 0 800 508" role="img" aria-labelledby="title desc">
+<title id="title">Spread error and memory use</title>
+<desc id="desc">In the replay the hybrid with 256 bins deviates in spread by at most 3.8 percent. Its histories take 0.41 MiB for nine channels.</desc>
+<g font-family="system-ui, Segoe UI, sans-serif">
+<rect x="0" y="0" width="800" height="508" rx="0" fill="#ffffff"/>
+<text x="32" y="38" text-anchor="start" font-size="22" fill="#172b40" font-weight="650">Spread in the research replay</text>
+<text x="32" y="65" text-anchor="start" font-size="16" fill="#53657b" font-weight="400">Largest deviation · logarithmic scale</text>
+<text x="32" y="108" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Hybrid · 256 Bins</text>
+<rect x="224" y="93" width="66.67511361093317" height="18" rx="5" fill="#00645c"/>
+<text x="300.6751136109332" y="108" text-anchor="start" font-size="15" fill="#00645c" font-weight="400">3.8 %</text>
+<text x="32" y="143" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Hybrid · 128 Bins</text>
+<rect x="224" y="128" width="124.10584329547686" height="18" rx="5" fill="#00645c"/>
+<text x="358.10584329547686" y="143" text-anchor="start" font-size="15" fill="#00645c" font-weight="400">12 %</text>
+<text x="32" y="178" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Bin middle</text>
+<rect x="224" y="163" width="176.12007545985935" height="18" rx="5" fill="#53657b"/>
+<text x="410.1200754598593" y="178" text-anchor="start" font-size="15" fill="#53657b" font-weight="400">34 %</text>
+<text x="32" y="213" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Float16</text>
+<rect x="224" y="198" width="266.3365897275456" height="18" rx="5" fill="#53657b"/>
+<text x="500.3365897275456" y="213" text-anchor="start" font-size="15" fill="#53657b" font-weight="400">207 %</text>
+<text x="32" y="248" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Rank blocks · 32/600</text>
+<rect x="224" y="233" width="383.9224967645295" height="18" rx="5" fill="#53657b"/>
+<text x="617.9224967645296" y="248" text-anchor="start" font-size="15" fill="#53657b" font-weight="400">2,180 %</text>
+<line x1="32" y1="276" x2="768" y2="276" stroke="#dbe4ed" stroke-width="1"/>
+<text x="32" y="310" text-anchor="start" font-size="22" fill="#172b40" font-weight="650">History in PSRAM for 24 hours</text>
+<text x="32" y="336" text-anchor="start" font-size="16" fill="#53657b" font-weight="400">Without shared scratch · 21 channels as an extension option</text>
+<text x="32" y="376" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Float32 · 9 channels</text>
+<rect x="224" y="361" width="193.05" height="18" rx="5" fill="#53657b"/>
+<text x="427.05" y="376" text-anchor="start" font-size="15" fill="#53657b" font-weight="400">2.97 MiB</text>
+<text x="32" y="411" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Float32 · 21 channels</text>
+<rect x="224" y="396" width="449.8" height="18" rx="5" fill="#53657b"/>
+<text x="683.8" y="411" text-anchor="start" font-size="15" fill="#53657b" font-weight="400">6.92 MiB</text>
+<text x="32" y="446" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Hybrid · 9 channels</text>
+<rect x="224" y="431" width="26.65" height="18" rx="5" fill="#00645c"/>
+<text x="260.65" y="446" text-anchor="start" font-size="15" fill="#00645c" font-weight="400">0.41 MiB</text>
+<text x="32" y="481" text-anchor="start" font-size="15" fill="#172b40" font-weight="400">Hybrid · 21 channels</text>
+<rect x="224" y="466" width="62.4" height="18" rx="5" fill="#00645c"/>
+<text x="296.4" y="481" text-anchor="start" font-size="15" fill="#00645c" font-weight="400">0.96 MiB</text>
+</g>
+</svg>

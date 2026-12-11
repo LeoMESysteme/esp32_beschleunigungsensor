@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="325" viewBox="0 0 800 325" role="img" aria-labelledby="title desc">
+<title id="title">Exact ring and hour blocks</title>
+<desc id="desc">Here 90 minutes correspond to 2,700 exact values and 2,700 values picked from the histogram.</desc>
+<g font-family="system-ui, Segoe UI, sans-serif">
+<rect x="0" y="0" width="800" height="325" rx="0" fill="#ffffff"/>
+<text x="32" y="37" text-anchor="start" font-size="22" fill="#172b40" font-weight="650">Exact ring and hour blocks</text>
+<text x="32" y="66" text-anchor="start" font-size="16" fill="#9c5700" font-weight="400">Older values in histograms</text>
+<text x="768" y="66" text-anchor="end" font-size="16" fill="#00645c" font-weight="400">Newest 3,600 values exact</text>
+<rect x="32" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="63" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="94" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="125" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="156" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="187" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="218" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="249" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="280" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="311" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="342" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="373" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="404" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="435" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="466" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="497" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="528" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="559" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="590" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="621" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="652" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="683" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="714" y="80" width="23" height="24" rx="3" fill="#d99537"/>
+<rect x="745" y="80" width="23" height="24" rx="3" fill="#158474"/>
+<text x="32" y="136" text-anchor="start" font-size="20" fill="#172b40" font-weight="650">Example: 90 minutes at one value per second</text>
+<text x="32" y="162" text-anchor="start" font-size="16" fill="#53657b" font-weight="400">Time is 12:45. The horizon should cover 5,400 values.</text>
+<text x="32" y="198" text-anchor="start" font-size="14" fill="#53657b" font-weight="400">10:00</text>
+<text x="299" y="198" text-anchor="start" font-size="14" fill="#53657b" font-weight="400">11:00</text>
+<text x="566" y="198" text-anchor="start" font-size="14" fill="#53657b" font-weight="400">12:00</text>
+<text x="768" y="198" text-anchor="end" font-size="14" fill="#53657b" font-weight="400">12:45</text>
+<rect x="32" y="209" width="259" height="54" rx="5" fill="#ecedf0"/>
+<rect x="299" y="209" width="259" height="54" rx="5" fill="#f5d6a5"/>
+<rect x="566" y="209" width="202" height="54" rx="5" fill="#d0eee6"/>
+<text x="162" y="242" text-anchor="middle" font-size="15" fill="#53657b" font-weight="400">Outside the horizon</text>
+<text x="428" y="242" text-anchor="middle" font-size="16" fill="#9c5700" font-weight="400">Histogram · 3,600 values</text>
+<text x="667" y="242" text-anchor="middle" font-size="16" fill="#00645c" font-weight="400">2,700 values exact</text>
+<line x1="366" y1="273" x2="768" y2="273" stroke="#00645c" stroke-width="2"/>
+<line x1="366" y1="266" x2="366" y2="280" stroke="#00645c" stroke-width="2"/>
+<line x1="768" y1="266" x2="768" y2="280" stroke="#00645c" stroke-width="2"/>
+<text x="567" y="302" text-anchor="middle" font-size="18" fill="#00645c" font-weight="650">2,700 approximated + 2,700 exact</text>
+</g>
+</svg>

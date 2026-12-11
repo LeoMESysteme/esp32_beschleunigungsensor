@@ -49,6 +49,14 @@ class BandGroupTest(unittest.TestCase):
         self.assertAlmostEqual(group["channels"][4]["hi"], 0.3)
         self.assertTrue(math.isnan(group["channels"][0]["reference"]))
 
+    def test_hybrid_header_preserves_the_layout_and_identifies_the_learned_set(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats() + band_header(stream, state=64)
+                     + b"".join(band_channel(stream, c) for c in range(cx.BAND_CHANNELS)))
+        session = cx.Session()
+        session.feed(recording)
+        self.assertTrue(session.bands[0]["hybrid"])
+
     def test_frames_fit_older_parsers(self):
         # Older tools skip a non-final STATUS with a body of 41 to 104 bytes.
         for body in (cx.BAND_HEADER_BODY, cx.BAND_CHANNEL_BODY):
@@ -93,6 +101,37 @@ class BandModelTest(unittest.TestCase):
             model.judge(row, None)
             model.learn_window(row, number)
         return model
+
+    def test_hybrid_band_request_keeps_short_horizons_exact_and_uses_hourly_blocks(self):
+        from scripts.research.compact_learned_set import BinBlocks
+
+        series = np.linspace(1, 2, 3601, dtype=np.float32)
+        hybrid = events.Band(events.Settings(horizon_s=3600), hybrid=True)
+        exact = events.Band(events.Settings(horizon_s=3600))
+        prototype = BinBlocks(8, 3600, 3600, 320)
+        prototype.extend(series)
+        for value in series:
+            hybrid.rings[0].append(value)
+            exact.rings[0].append(value)
+        hybrid.request(3601)
+        exact.request(3601)
+        np.testing.assert_array_equal(hybrid.job["stats"][0], exact.job["stats"][0])
+
+        hybrid.settings.horizon_s = exact.settings.horizon_s = 3601
+        hybrid.job = exact.job = None
+        hybrid.request(3602)
+        exact.request(3602)
+        expected = events.band_stats(prototype.values(3601), hybrid.settings.quantile)
+        np.testing.assert_array_equal(hybrid.job["stats"][0], expected)
+        self.assertNotEqual(hybrid.job["stats"][0][0], exact.job["stats"][0][0])
+
+    def test_hybrid_band_keeps_the_latest_full_raw_hour_at_a_block_boundary(self):
+        series = np.concatenate((np.ones(3600, np.float32), np.full(3600, 3.0, np.float32)))
+        model = events.Band(events.Settings(horizon_s=7200), hybrid=True)
+        for value in series:
+            model.rings[0].append(value)
+        model.request(7200)
+        self.assertEqual(model.job["stats"][0][3], np.float32(3.0))
 
     def test_quantile_matches_numpy_linear(self):
         rng = np.random.default_rng(3)

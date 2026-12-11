@@ -49,7 +49,7 @@ STATUS_BAND_HEADER, STATUS_BAND_CHANNEL = 4, 8
 BAND_HEADER_BODY = struct.Struct(">BBBBIIIIff3fII")
 BAND_CHANNEL_BODY = struct.Struct(">BBBB10fI12x")
 BAND_HOLDING, BAND_FIXED, BAND_REFERENCE, BAND_DROP, BAND_RHYTHM = 1, 2, 4, 8, 16
-BAND_RESTORED = 32
+BAND_RESTORED, BAND_HYBRID = 32, 64
 VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING, VERDICT_IGNORED = (
     1, 2, 4, 8, 16, 32)
 BAND_CHANNELS = 9
@@ -343,6 +343,7 @@ class Session:
             "holding": bool(state & BAND_HOLDING), "fixed": bool(state & BAND_FIXED),
             "drop": bool(state & BAND_DROP), "rhythm": bool(state & BAND_RHYTHM),
             "restored": bool(state & BAND_RESTORED),
+            "hybrid": bool(state & BAND_HYBRID),
             "learned_windows": learned, "learn_windows": learn, "horizon_windows": horizon,
             "set_size": size, "k": k, "quantile": quantile, "floor": list(floors),
             "adoptions": adoptions, "reference_age_s": reference_age,

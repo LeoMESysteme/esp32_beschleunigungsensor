@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid learned set of the ESP32-S3</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --exact: light-dark(#087569, #6ad8c4);
+      --hist: light-dark(#a15b06, #f8bc6d);
+      --rule: light-dark(#cbd7e2, #637d93);
+      --panel: light-dark(#eff5f9, #18212d);
+    }
+    body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      background: Canvas;
+      color: CanvasText;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    h1 { line-height: 1.15; }
+    section {
+      margin-block: 1.5rem;
+      padding: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: .6rem;
+    }
+    section h2 { margin-top: 0; font-size: 1.25rem; }
+    input[type="range"] { width: 100%; accent-color: var(--exact); }
+    output, dd { font-variant-numeric: tabular-nums; font-weight: 650; }
+    dl { display: flex; flex-wrap: wrap; column-gap: 2rem; row-gap: .5rem; }
+    dd { margin: 0; }
+    .range-label, .edges { display: flex; justify-content: space-between; gap: .75rem; }
+    .bin {
+      height: 7rem;
+      position: relative;
+      margin: 1rem 0 .35rem;
+      border: 1px solid var(--rule);
+      border-radius: .35rem;
+      background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+    }
+    .dot {
+      position: absolute;
+      width: .8rem;
+      height: .8rem;
+      border-radius: 50%;
+      background: var(--exact);
+      transform: translate(-50%, -50%);
+    }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    legend { margin-bottom: .45rem; }
+    fieldset label { display: inline-block; margin-right: .9rem; }
+    .hours {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: clamp(2px, .7vw, 6px);
+      margin: .75rem 0;
+    }
+    .hours span, .legend i {
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+    }
+    .hours span { height: 1.5rem; }
+    .hours .hist, .legend .hist { background: var(--hist); border-color: var(--hist); }
+    .hours .exact, .legend .exact { background: var(--exact); border-color: var(--exact); }
+    .legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+    .legend i { display: inline-block; width: .7rem; height: .7rem; margin-right: .25rem; }
+    a { color: LinkText; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="hybrid-lernset.md">Back to the explanation in the project docs</a>
+    <h1>Hybrid learned set of the ESP32-S3</h1>
+
+    <section aria-labelledby="width-title">
+      <h2 id="width-title">Width of a logarithmic bin</h2>
+      <label class="range-label" for="magnitude">Value <output id="value" for="magnitude"></output></label>
+      <input id="magnitude" type="range" min="-6" max="2" step="0.025" value="-2">
+      <dl>
+        <div><dt>Absolute bin width</dt><dd><output id="width" for="magnitude"></output></dd></div>
+        <div><dt>Width relative to the value</dt><dd><output id="relative" for="magnitude"></output></dd></div>
+      </dl>
+      <p>Every doubling of the value has 256 bins. As the value grows, their absolute width grows with it.</p>
+    </section>
+
+    <section aria-labelledby="positions-title">
+      <h2 id="positions-title">Four values in one bin</h2>
+      <fieldset id="positions">
+        <legend>View</legend>
+        <label><input type="radio" name="positions" value="original"> Original</label>
+        <label><input type="radio" name="positions" value="middle"> Bin middle</label>
+        <label><input type="radio" name="positions" value="hybrid" checked> Hybrid</label>
+      </fieldset>
+      <div id="bin" class="bin" aria-hidden="true"></div>
+      <div class="edges" aria-hidden="true"><span>0.0493164 m/s²</span><span>0.0494385 m/s²</span></div>
+      <p id="positions-info" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="progress-title">
+      <h2 id="progress-title">Learning progress</h2>
+      <label class="range-label" for="hours">Fully learned hours <output id="hour-count" for="hours"></output></label>
+      <input id="hours" type="range" min="1" max="24" step="1" value="6">
+      <div id="hour-blocks" class="hours" aria-hidden="true"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i></i> Empty</span><span><i class="hist"></i>Histogram</span><span><i class="exact"></i>Exact</span>
+      </div>
+      <dl>
+        <div><dt>Learned values per channel</dt><dd><output id="learned" for="hours"></output></dd></div>
+        <div><dt>Older hours as histograms</dt><dd><output id="older" for="hours"></output></dd></div>
+      </dl>
+      <p>The example shows full hour boundaries with one accepted value per second.
+        For a horizon of up to 3,600 values the firmware always uses the exact ring.</p>
+    </section>
+  </main>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 12 });
+    const sampleNumber = new Intl.NumberFormat("en-GB", { maximumSignificantDigits: 5 });
+    const percentage = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 6, style: "percent" });
+    const bits = new DataView(new ArrayBuffer(4));
+
+    function binEdge(index) {
+      bits.setUint32(0, index << 15);
+      return bits.getFloat32(0);
+    }
+
+    function showWidth() {
+      const value = Math.fround(10 ** byId("magnitude").valueAsNumber);
+      bits.setFloat32(0, value);
+      const index = bits.getUint32(0) >>> 15;
+      const width = binEdge(index + 1) - binEdge(index);
+      byId("value").value = sampleNumber.format(value);
+      byId("width").value = number.format(width);
+      byId("relative").value = percentage.format(width / value);
+    }
+
+    const positions = {
+      original: [[13, 50], [24, 50], [38, 50], [78, 50]],
+      middle: [[50, 23], [50, 41], [50, 59], [50, 77]],
+      hybrid: [[12.5, 50], [37.5, 50], [62.5, 50], [87.5, 50]]
+    };
+    const positionInfo = {
+      original: "Four example values at their original positions.",
+      middle: "All four values land on the same value in the middle of the bin. They are stacked vertically here.",
+      hybrid: "Four stand-in values spread evenly across the bin, at the midpoints of its four equal parts."
+    };
+
+    function showPositions() {
+      const selected = document.querySelector('input[name="positions"]:checked').value;
+      byId("bin").replaceChildren(...positions[selected].map(([x, y]) => {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.left = `${x}%`;
+        dot.style.top = `${y}%`;
+        return dot;
+      }));
+      byId("positions-info").textContent = positionInfo[selected];
+    }
+
+    function showProgress() {
+      const hours = byId("hours").valueAsNumber;
+      const blocks = Array.from({ length: 24 }, (_, i) => {
+        const block = document.createElement("span");
+        if (i === 23) block.className = "exact";
+        else if (i >= 24 - hours) block.className = "hist";
+        return block;
+      });
+      byId("hour-blocks").replaceChildren(...blocks);
+      byId("hour-count").value = `${hours} h`;
+      byId("learned").value = number.format(hours * 3600);
+      byId("older").value = number.format(hours - 1);
+    }
+
+    byId("magnitude").addEventListener("input", showWidth);
+    byId("positions").addEventListener("change", showPositions);
+    byId("hours").addEventListener("input", showProgress);
+    showWidth();
+    showPositions();
+    showProgress();
+  </script>
+</body>
+</html>

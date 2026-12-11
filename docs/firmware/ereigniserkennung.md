@@ -78,7 +78,7 @@ From these the four thresholds follow:
 <details>
 <summary>How and when the band is recomputed</summary>
 
-- The firmware keeps up to 24 h of learned window values per channel as float32 in PSRAM (86,400 × 9 × 4 bytes = 3.1 MB).
+- The firmware keeps the newest 3,600 accepted values per channel in PSRAM as float32. Longer horizons use hourly log-bin summaries. The oldest included summary contributes evenly spaced ranks when the horizon ends partway through it. See [the hybrid learned set](../research/compact-learned-set.md#recommendation).
 - A low-priority `band` task on core 0 recomputes the band after every 10 learned windows over the last `horizon` values (fixed mode: the learning time).
 - A result applies exactly two windows after the request, so `events.py` can replay it window by window. A late result applies when it arrives and counts as `late` in `events`.
 - During an event a new band waits and applies at the first window after the event.
@@ -117,7 +117,7 @@ Settings and the learned band are saved in NVS ([details](einsatzprofile.md#3-sa
 
 ## 7. Check a recording against the reference model
 
-[`scripts/events.py`](../../scripts/events.py) replays the STATS frames of a recording through the same model and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. For a recording with band groups it also compares every window's band, thresholds, verdict bits, learned windows and set size with what the device sent, and it takes the band settings from the header.
+[`scripts/events.py`](../../scripts/events.py) replays the STATS frames of a recording through the same model and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. For a recording with band groups it also compares every window's band, thresholds, verdict bits, learned windows and set size with what the device sent, and it takes the band settings and learned-set format from the header.
 
 ```powershell
 # shell: trigger learn 2m

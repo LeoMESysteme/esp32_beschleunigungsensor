@@ -124,7 +124,7 @@ The figure above and these totals were measured with the INT1 watermark interrup
 
 Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, stage 3 at commit `11e416f` on `main` (2026-12-04, before baseline v2), *now* at commit `4fda08e` (2026-12-11, Wi-Fi code included). Code added since stage 3, mostly Wi-Fi and lwIP, used most of the 48 KiB the ring freed in static RAM. 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB.
 
-**PSRAM.** It holds the spectrum buffers, the capture ring, the 1.5 MB event raw ring and, since baseline v2 stage A, the 3.1 MB learned set of the band. Code executing from PSRAM takes about 270 KB more. With `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`, Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. With the Wi-Fi code, 2315 KiB of the 8 MB stay free with Wi-Fi off and 2250 KiB with Wi-Fi connected and streaming (2026-12-11; 6479 KiB before stage A).
+**PSRAM.** It holds the spectrum buffers, the capture ring, the 1.5 MB event raw ring and, the learned set of the band. Stage A stored it as 3.1 MB of float32 values; the hybrid learned set replaces that. Code executing from PSRAM takes about 270 KB more. With `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`, Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. With the Wi-Fi code, 2315 KiB of the 8 MB stay free with Wi-Fi off and 2250 KiB with Wi-Fi connected and streaming (2026-12-11; 6479 KiB before stage A). The hybrid build reserves about 485 KiB for it: about 441 KiB for the histories and 44 KiB scratch. The free heap after this change still needs a board measurement.
 
 ### 4.2 Free heap and Wi-Fi
 
@@ -173,7 +173,7 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 | USB data task woken by notification | up to 1 ms less latency, fewer idle wakeups on core 0 | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in PSRAM | medium, frame format | agree with the gateway first |
 
-Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11), ✅ capture ring and Wi-Fi buffers in PSRAM (2026-12-11). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the learned set as fp16 and recovery from a FIFO overrun.
+Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11), ✅ capture ring and Wi-Fi buffers in PSRAM (2026-12-11). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the hybrid learned set and the planned recovery from a FIFO overrun.
 
 ### Suggested order
 

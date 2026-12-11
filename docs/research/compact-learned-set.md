@@ -1,6 +1,8 @@
 # Compact learned set
 
-Research for baseline v2: can a much smaller structure replace the 3.4 MB learned set and still give the same band? The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). Nothing in the firmware has changed yet.
+Research for baseline v2: can a much smaller structure replace the 3.4 MB learned set and still give the same band? The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
+
+[Illustrated explanation with interactive examples](hybrid-lernset.md).
 
 ## In short
 
@@ -29,7 +31,7 @@ A structure with 0.1 % relative resolution therefore resolves the RMS spread in 
 
 ## Candidates
 
-All candidates define the learned set as a list of float32 values. The firmware and `events.py` can rebuild that list from integer state (counts, ranks, bin numbers) with the same float32 arithmetic. The band is then `events.band_stats` of that list, the same function as today. For speed, the firmware may select from the compact state directly without building the list (see the [firmware changes](#changes-in-monitorcpp)).
+All candidates define the learned set as a list of float32 values. The firmware and `events.py` can rebuild that list from integer state (counts, ranks, bin numbers) with the same float32 arithmetic. The band is then `events.band_stats` of that list, the same function as today. For speed, the firmware may select from the compact state directly without building the list (see the [firmware implementation](#firmware-and-replay)).
 
 | Candidate | How it stores a value | Expiry |
 | --- | --- | --- |
@@ -142,33 +144,14 @@ Use the **hybrid** with these parameters:
 
 The plain log-bin index ring (185 KiB) is as accurate and exact at the horizon edge. Keep it as the fallback if exact expiry beyond 1 h turns out to matter. The 2^7 variants save little memory and triple the changed decisions.
 
-### Changes in `monitor.cpp`
+### Firmware and replay
 
-- **Storage:** replace `learned_ring` and `band_scratch` with, per channel:
-  - `raw[3600]` (float)
-  - `blocks[24]` of `{uint8 shift; uint16 entries; Entry e[320]}`
-  - the existing `ring_head`/`ring_count`, now counting learned values per channel without limit
-- **`learn_value()`:**
-  - write the value to `raw`
-  - when a block of 3,600 values is complete, sort it into the oldest block slot with the bin function: one `std::sort` of 3,600 floats, then run-length counting of the bins
-  - do that before the raw ring overwrites the block, i.e. at the latest when the next block starts
-- **`band_stats()`:**
-  - If `count ≤ 3600`: copy from `raw` and select as today. Bit-identical.
-  - Otherwise:
-    - Sort the raw part back to the last block boundary.
-    - Merge the needed block lists into one sorted (bin, count) list. Apply the thinning to the oldest one: its thinned values are the picked ranks of its own spread values, so they are computed in bin space.
-    - Select the k-th values by walking the merged list and the sorted raw part together (`kth_from_bins` is the per-bin step).
-    - For the MAD, walk outward from the center with two pointers over that merged sequence until half the values are passed. This needs no buffer.
-  - Compute values in bins with `-ffp-contract=off`, so that the float32 `lower + width × frac` matches NumPy bit for bit. Otherwise one ulp can differ, which is still inside `BAND_RTOL`.
-- **`horizon()` and the band job:** unchanged. The job also needs the block index of the newest block. A horizon change over 1 h takes effect at hour granularity from the stored blocks.
-- **Unchanged:** `node_store` (saves only center, spread, lo, hi) and the frames.
+The capture task appends to the exact ring and accumulates the histogram as values arrive. Completed blocks are immutable until their slots are reused. The band task copies the requested state in bounded chunks and computes the quantiles from ranks in the raw values and histograms. It counts distances on either side of the center for the MAD. It never expands the full 24 h set. A band header state bit identifies the hybrid algorithm so `events.py` selects the matching model. Older recordings retain the exact replay. The saved band format is unchanged.
 
-### Changes in `events.py`
+Two details differ from the prototype:
 
-- **`Band.rings`:** replace with one `BinBlocks(8, 3600, 3600, 320)` per channel. Move or import the class from the research module, and keep its constants next to `RING_WINDOWS`.
-- **`Band.request()`:** take the values from `rings[c].values(limit)` and keep `band_stats` as it is.
-- **Checks:** recordings with a horizon ≤ 1 h replay exactly as now. Add a replay of a recording with `trigger horizon 2h` or more to the stage acceptance.
-- **Tests:** the unit tests of the research module carry over: exact expiry, the bin bound, determinism under different chunking, and the coarsening.
+- **Snapshot margin.** The band task runs at low priority and copies one channel after the other while the capture task keeps learning. The exact ring therefore holds 3,600 + 600 slots per channel (`snapshot_margin`, 600 values or 10 min). If the copy of a channel is delayed by more than 600 new values, the writer may have reused slots, so the band task discards the job and requests it again. The extra slots add about 21 KiB for nine channels: about 441 KiB for the histories plus 44 KiB shared scratch, **about 485 KiB** in total.
+- **Tiny values.** A bin whose lower edge lies below the smallest normal float32 (bit pattern below `0x00800000`) expands to exactly 0, both in the firmware and in [`learned_set.py`](../../scripts/learned_set.py). The result therefore does not depend on how the FPU handles subnormal numbers.
 
 ## Risks and open questions
 

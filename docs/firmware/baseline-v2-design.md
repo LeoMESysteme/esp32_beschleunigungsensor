@@ -75,9 +75,9 @@ All three implementations (firmware, `events.py`, viewer text) must use these de
 | `hi` | Quantile `q` (default 0.99) |
 | `lo` | Quantile `1 − q` (default 0.01) |
 
-Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram must then have fixed, documented bins with at most 0.5 % relative error, and `events.py` must use the same bins. A ring of f16 window values in PSRAM takes 1.6 MB for 24 h × 9 channels. Recomputing every 10 windows is enough. Measure the load (target below 1 % of core 1).
+Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. `events.py` uses the same bins. The [hybrid learned set](../research/compact-learned-set.md#recommendation) keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below `0x00800000`) expand to exactly 0 in the firmware and in `learned_set.py`, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (`snapshot_margin`, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load (target below 1 % of core 1).
 
-*Stage A:* the firmware keeps float32 values (3.1 MB) and selects the quantiles exactly in a low-priority task on core 0. fp16 and the cost of that task are open items in the [optimisation catalogue](optimierungen.md#learned-set-as-fp16).
+*Stage A (before the hybrid learned set):* the firmware kept float32 values (3.1 MB) and selected the quantiles exactly in a low-priority task on core 0. The hybrid needs about 485 KiB including scratch. The cost of that task is an open item in the [optimisation catalogue](optimierungen.md#learned-set-as-fp16).
 
 **Thresholds:**
 
@@ -163,7 +163,7 @@ All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41
 | --- | --- | --- |
 | 0 | 1 | Flags `4` |
 | 1 | 1 | Phase: 0 off, 1 learning, 2 armed, 3 event |
-| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart (added 2026-12-11) |
+| 2 | 1 | State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart, 6 hybrid learned set (clear on older exact-set recordings) |
 | 3 | 1 | Version of this layout, `1` |
 | 4 | 4 | Learned windows since reset (`u32`) |
 | 8 | 4 | Learning time in windows (`u32`) |
@@ -293,7 +293,7 @@ Every stage keeps the formatting and build check (`scripts/check.ps1`), the unit
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- f16 window ring: 24 h × 9 channels × 2 bytes ≈ 1.6 MB PSRAM, replacing the 100 KB minute ring. Stage A stores float32, 3.1 MB. Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- f16 window ring: 24 h × 9 channels × 2 bytes ≈ 1.6 MB PSRAM, replacing the 100 KB minute ring. The original stage A stored float32, 3.1 MB; the hybrid learned set needs about 485 KiB including scratch. Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 
