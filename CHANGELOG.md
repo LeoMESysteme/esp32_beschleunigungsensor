@@ -6,6 +6,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [Detection research](docs/research/detection-improvements.md) with offline Python replays of vibration recordings, public bearing and railway datasets, and simulated faults on recorded backgrounds.
+
 - Baseline v2, stage A ([design](docs/firmware/baseline-v2-design.md)): the band is learned from single window values instead of minute medians. Per channel it has a center (median), a spread (1.4826 × MAD of the window values) and a normal range between the quantiles `lo` and `hi` (default 1 % and 99 %). Learning modes `fixed` and `continuous` (default), a learning time of 30 s to 7 days and a horizon of 1 min to 24 h, set with `trigger mode`, `trigger learn`, `trigger horizon` and `trigger quantile` on the shell or `LEARN`, `MODE`, `HORIZON`, `K` and `RESET` on the data port. After every window the device sends a band group of ten STATUS frames (flags 4 and 8) with the thresholds and verdict bits that judged that window. `capture_xyz.py verify` checks the groups, and `events.py check` replays them through a v2 model and compares every window.
 - Shell command `download`: restarts the board into the ROM download mode, so it can be flashed without pressing BOOT and RESET. Flash with `--after watchdog-reset` so the application starts afterwards.
 - Full-rate IIS3DWB XYZ acquisition with a FIFO watermark interrupt, SPI DMA and a buffered USB CDC data stream.
