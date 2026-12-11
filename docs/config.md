@@ -45,6 +45,7 @@ flowchart TD
 | `CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y` | 240 MHz instead of 160 MHz, which leaves headroom for the 10 kHz signal processing |
 | `CONFIG_SPIRAM=y`, `CONFIG_SPIRAM_MODE_OCT=y`, `CONFIG_SPIRAM_SPEED_80M=y` | Uses the 8 MB octal PSRAM of the XIAO ESP32S3. Without it the firmware does not link, because the event ring alone needs 1.5 MB |
 | `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y` | PSRAM only for buffers marked with `EXT_RAM_BSS_ATTR` or allocated with `MALLOC_CAP_SPIRAM`. Normal `malloc` stays in internal RAM |
+| `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` | Wi-Fi and lwIP take their dynamic buffers from PSRAM where they can, so the capture keeps internal RAM ([measurement](wifi-tcp.md#memory)) |
 | `CONFIG_SPIRAM_XIP_FROM_PSRAM=y` | Code and constants execute from PSRAM. Flash writes (NVS) then leave the cache on, so the capture keeps reading the sensor ([why](firmware/optimierungen.md#done)) |
 | `CONFIG_COMPILER_OPTIMIZATION_PERF=y` | `-O2` instead of the debug default `-Og`. Assertions stay enabled |
 | `CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y`, `CONFIG_PARTITION_TABLE_CUSTOM=y` | 8 MB flash with the partition table in [`partitions.csv`](../partitions.csv): 64 KB NVS, two 3 MB OTA app slots, a factory NVS and a storage partition |
