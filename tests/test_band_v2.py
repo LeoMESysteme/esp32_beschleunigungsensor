@@ -159,6 +159,35 @@ class BandModelTest(unittest.TestCase):
         model.begin_window(42, False)
         self.assertIsNone(model.job)
 
+    def test_a_restored_band_arms_at_once_and_waits_for_a_full_learning_time(self):
+        trained = events.Band(events.Settings(k=3.0, learn_s=30))
+        self.run_windows(trained, [values(jitter=0.001 * (i % 10)) for i in range(40)])
+        group = {"set_size": trained.size, "channels": [
+            {name: float(getattr(trained, name)[c]) for name in ("center", "spread", "lo", "hi")}
+            for c in range(events.CHANNELS)]}
+        model = events.Band(events.Settings(k=3.0, learn_s=30))
+        model.restore(group)
+        model.begin_window(0, False)
+        self.assertTrue(model.ready())
+        np.testing.assert_array_equal(model.on, trained.on)
+        quiet = [values(jitter=0.0005 * (i % 10)) for i in range(29)]
+        self.run_windows(model, quiet)
+        self.assertIsNone(model.job)  # no request before 30 new learned windows
+        self.assertTrue(model.restored)
+        self.run_windows(model, [values()] * 3, first=29)
+        self.assertFalse(model.restored)  # requested at window 29, applied at window 31
+        self.assertEqual(model.basis, 30)
+
+    def test_a_short_recompute_does_not_replace_a_restored_band(self):
+        model = events.Band(events.Settings(k=3.0, learn_s=30))
+        model.restore({"set_size": 40, "channels": [
+            {"center": 1.0, "spread": 0.1, "lo": 0.9, "hi": 1.1}] * events.CHANNELS})
+        self.run_windows(model, [values()] * 5)
+        model.request(5)  # as after a horizon or quantile change
+        model.begin_window(7, False)
+        self.assertIsNone(model.job)
+        self.assertEqual(float(model.center[0]), 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

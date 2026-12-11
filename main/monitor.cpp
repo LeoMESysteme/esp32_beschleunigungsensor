@@ -34,6 +34,8 @@ Settings requested = default_settings();
 bool settings_pending = true;
 std::atomic<bool> reset_requested{false};
 std::atomic<bool> rhythm_accept_requested{false};
+SavedBand pending_restore;
+std::atomic<bool> restore_requested{false};
 
 // ---- Capture task state -----------------------------------------------------------------
 Settings active;
@@ -49,6 +51,7 @@ uint32_t band_basis;  // learned windows the applied band was computed from
 uint32_t band_size;   // smallest learned set of the applied band
 uint32_t late_bands;
 bool band_dirty;  // a band or the settings changed while the thresholds were held
+bool restored;    // the band in use came from node_store and no new band has replaced it
 
 // ---- Band recomputation, shared with the band task ----------------------------------------
 struct BandStats {
@@ -208,6 +211,8 @@ void publish_status()
     Status copy{};
     copy.phase = phase;
     copy.holding = phase == Phase::event;
+    copy.restored = restored;
+    copy.band_basis = band_basis;
     copy.learned_windows = learned;
     copy.set_size = band_size;
     copy.late_bands = late_bands;
@@ -306,6 +311,11 @@ bool take_band(uint32_t window_number)
     if (result.job.generation != generation) {
         return false;
     }
+    // A restored band stays until a band from a full new learning time replaces it.
+    if (restored && result.job.basis < std::max(active.learn_s, min_learned)) {
+        return false;
+    }
+    restored = false;
     for (size_t channel = 0; channel < channels; ++channel) {
         const BandStats &stats = result.stats[channel];
         auto &entry = baseline[channel];
@@ -334,6 +344,7 @@ void clear_baseline()
     learned = 0;
     since_request = 0;
     baseline_valid = false;
+    restored = false;
     band_basis = 0;
     band_size = 0;
     ++generation;
@@ -343,6 +354,35 @@ void clear_baseline()
         entry.center = entry.spread = entry.lo = entry.hi = std::numeric_limits<float>::quiet_NaN();
     }
     update_thresholds();
+}
+
+// Applies a queued saved band once, at the first window after the settings took effect.
+bool take_restore()
+{
+    if (!restore_requested.exchange(false, std::memory_order_acq_rel)) {
+        return false;
+    }
+    portENTER_CRITICAL(&settings_lock);
+    const SavedBand saved = pending_restore;
+    portEXIT_CRITICAL(&settings_lock);
+    const uint32_t target = std::max(active.learn_s, min_learned);
+    if (saved.learn_s != active.learn_s || saved.fixed != active.fixed ||
+        saved.horizon_s != active.horizon_s || saved.quantile != active.quantile ||
+        saved.basis < target || saved.size < min_learned || learned != 0) {
+        return false;
+    }
+    for (size_t channel = 0; channel < channels; ++channel) {
+        auto &entry = baseline[channel];
+        entry.center = saved.band[channel][0];
+        entry.spread = saved.band[channel][1];
+        entry.lo = saved.band[channel][2];
+        entry.hi = saved.band[channel][3];
+    }
+    baseline_valid = true;
+    restored = true;
+    band_basis = saved.basis;
+    band_size = saved.size;
+    return true;
 }
 
 bool ready()
@@ -541,6 +581,14 @@ bool set_settings(const Settings &value)
     settings_pending = true;
     portEXIT_CRITICAL(&settings_lock);
     return true;
+}
+
+void restore_band(const SavedBand &band)
+{
+    portENTER_CRITICAL(&settings_lock);
+    pending_restore = band;
+    portEXIT_CRITICAL(&settings_lock);
+    restore_requested.store(true, std::memory_order_release);
 }
 
 void request_baseline_reset()
@@ -746,6 +794,9 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
         restart_rhythm |= active.rhythm_threshold > 0;
         changed = true;
     }
+    if (take_restore()) {
+        changed = true;
+    }
     if (restart_rhythm) {
         if (phase == Phase::event) {
             end_event(outputs, stats.done_us, 0);
@@ -832,8 +883,10 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
             }
             // Recompute every few learned windows, and as soon as the learning time is reached.
             const uint32_t target = std::max(active.learn_s, min_learned);
-            if ((any && since_request >= recompute_every) ||
-                (!armed && learned >= target && band_basis < target)) {
+            // A restored band waits for a full new learning time before the next request.
+            if (((any && since_request >= recompute_every) ||
+                 (!armed && learned >= target && band_basis < target)) &&
+                !(restored && learned < target)) {
                 request_band(window_number);
             }
         }

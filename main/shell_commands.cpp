@@ -14,6 +14,8 @@
 #include "gsvmulti_stream.hpp"
 #include "iis3dwb.hpp"
 #include "monitor.hpp"
+#include "node_store.hpp"
+#include "presets.hpp"
 #include "processing.hpp"
 #include "soc/rtc_cntl_reg.h"
 #include "soc/rtc_cntl_struct.h"
@@ -228,6 +230,9 @@ std::string_view Session::execute(std::string_view line)
                  "                   quantile <%>, pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
+                 "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
+                 "  store            Saved settings and band in flash\r\n"
+                 "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
                  "  spi clock <MHz>  1 to 10 MHz for the next capture\r\n"
                  "  spi poll|dma     Burst by polling or by DMA with interrupt\r\n"
@@ -311,10 +316,48 @@ std::string_view Session::execute(std::string_view line)
             !iis3dwb::valid_range(static_cast<uint32_t>(value))) {
             return result("error use range 2|4|8|16 (g)");
         }
-        if (!capture::set_range(static_cast<uint8_t>(value))) {
-            return result("busy stop the capture first");
-        }
+        capture::set_range(static_cast<uint8_t>(value));
         return result("ok range, takes effect at the next capture");
+    }
+    if (input == "preset") {
+        return preset_list();
+    }
+    if (input.starts_with("preset ")) {
+        const std::string_view name = trim(input.substr(7));
+        const presets::Preset *preset = presets::find(name.data(), name.size());
+        if (preset == nullptr) {
+            return result("error unknown preset, type preset for the list");
+        }
+        if (!presets::apply(*preset)) {
+            return result("error the preset was refused");
+        }
+        node_store::set_preset(preset->name);
+        if (preset->warning != nullptr) {
+            return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
+                         preset->name, preset->warning);
+        }
+        return reply("%sok preset %s, range and spectrum at the next capture" RESET "\r\n",
+                     result_colour("ok"), preset->name);
+    }
+    if (input == "store") {
+        return store_status();
+    }
+    if (input == "store forget") {
+        return result(node_store::forget() == ESP_OK
+                          ? "ok saved settings and band erased, defaults after a restart"
+                          : "error cannot erase the store");
+    }
+    if (input.starts_with("store stress ")) {
+        float sectors = 0.0f;
+        if (!number(trim(input.substr(13)), sectors) || sectors < 1.0f || sectors > 64.0f) {
+            return result("error use store stress 1..64 (sectors)");
+        }
+        uint32_t longest_us = 0;
+        if (node_store::stress(static_cast<uint32_t>(sectors), longest_us) != ESP_OK) {
+            return result("error stress test failed");
+        }
+        return reply("  longest erase %" PRIu32 " us, check status for FIFO errors\r\n",
+                     longest_us);
     }
     if (input == "spi") {
         return spi_status();
@@ -420,6 +463,38 @@ std::string_view Session::spi(std::string_view arguments)
         return result("busy stop the capture first");
     }
     return result("ok spi, takes effect at the next capture");
+}
+
+std::string_view Session::preset_list()
+{
+    const auto info = node_store::info();
+    size_t used = 0;
+    for (const presets::Preset &preset : presets::all()) {
+        const bool current = presets::matches(preset);
+        const int length = std::snprintf(text_.data() + used, text_.size() - used,
+                                         "  %s%-13s" RESET " %s%s\r\n", current ? GREEN : "",
+                                         preset.name, preset.summary, current ? " (active)" : "");
+        used += length > 0 ? std::min<size_t>(length, text_.size() - used - 1) : 0;
+    }
+    return reply("%s  last applied: %s\r\n", text_.data(),
+                 info.preset[0] != '\0' ? info.preset.data() : "none");
+}
+
+std::string_view Session::store_status()
+{
+    const auto info = node_store::info();
+    const auto status = monitor::status();
+    return reply(
+        DIM "  Settings" RESET " %s, %" PRIu32 " writes%s\r\n"                              //
+        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime\r\n"  //
+        DIM "  In use  " RESET " %s\r\n"                                                    //
+        DIM "  NVS     " RESET " %" PRIu32 " of %" PRIu32 " entries used, %s%" PRIu32
+            " errors" RESET "\r\n",
+        info.settings_saved ? "saved" : "not saved", info.settings_writes,
+        info.restored ? ", loaded at boot" : "", info.band_saved ? "saved" : "not saved",
+        info.band_writes, info.last_band_save_s,
+        status.restored ? "band restored after the restart" : "band learned since boot",
+        info.nvs_used_entries, info.nvs_total_entries, info.errors ? RED : GREEN, info.errors);
 }
 
 std::string_view Session::spi_status()

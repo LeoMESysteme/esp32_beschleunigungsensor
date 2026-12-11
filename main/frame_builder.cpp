@@ -22,6 +22,7 @@ constexpr uint8_t BAND_FIXED = 2;
 constexpr uint8_t BAND_REFERENCE = 4;  // stage C
 constexpr uint8_t BAND_DROP = 8;
 constexpr uint8_t BAND_RHYTHM = 16;
+constexpr uint8_t BAND_RESTORED = 32;  // the band was restored after a restart
 constexpr uint8_t HEALTH_NONE = 255;
 
 uint64_t now()
@@ -163,8 +164,9 @@ void Builder::band_header(const monitor::Status &status)
     writer_.put(STATUS_BAND_HEADER);
     writer_.put(static_cast<uint8_t>(status.phase));
     writer_.put(static_cast<uint8_t>(
-        (status.holding ? BAND_HOLDING : 0) | (settings.fixed ? BAND_FIXED : 0) |
-        (settings.drop ? BAND_DROP : 0) | (settings.rhythm_threshold > 0 ? BAND_RHYTHM : 0)));
+        (status.holding ? BAND_HOLDING : 0) | (status.restored ? BAND_RESTORED : 0) |
+        (settings.fixed ? BAND_FIXED : 0) | (settings.drop ? BAND_DROP : 0) |
+        (settings.rhythm_threshold > 0 ? BAND_RHYTHM : 0)));
     writer_.put(BAND_LAYOUT);
     writer_.put(status.learned_windows);
     writer_.put(settings.learn_s);

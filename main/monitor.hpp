@@ -24,6 +24,9 @@
 // The band is recomputed in a low-priority task from the set after every `recompute_every`
 // learned windows and applies exactly `apply_delay` windows after the request.
 // Fast path: the peak of every 100 ms chunk is checked against the peak thresholds.
+// Restore: a band saved by node_store applies at the first window after a restart when it was
+// learned with the active settings. It arms at once and stays until a band computed from a
+// full new learning time replaces it; requests wait until then.
 namespace monitor {
 
 inline constexpr size_t axes = 3;
@@ -83,6 +86,8 @@ struct Channel {
 struct Status {
     Phase phase;
     bool holding;              // thresholds held because an event is active
+    bool restored;             // the band in use was restored after a restart
+    uint32_t band_basis;       // learned windows the band in use was computed from
     uint32_t learned_windows;  // windows with at least one learned value since reset
     uint32_t set_size;         // values in the smallest learned set of the band in use
     uint32_t late_bands;       // band recomputations that missed their window
@@ -132,8 +137,22 @@ struct RawChunk {
     std::array<int16_t, axes * raw_chunk_samples> xyz;  // counts, x y z interleaved
 };
 
+// A band as node_store saves it: the settings that shape the band and its values.
+struct SavedBand {
+    uint32_t learn_s;
+    bool fixed;
+    uint32_t horizon_s;
+    float quantile;
+    uint32_t basis;
+    uint32_t size;
+    std::array<std::array<float, 4>, channels> band;  // center, spread, lo, hi
+};
+
 // Any task.
 Settings settings();
+// Queues a saved band for the first window of the next capture. It is dropped there unless
+// learn_s, fixed, horizon_s and quantile match the active settings and it was ready.
+void restore_band(const SavedBand &band);
 bool set_settings(const Settings &value);  // applied at the next window boundary
 void request_baseline_reset();             // applied at the next window boundary
 void request_rhythm_accept();              // freeze the approved training data at the next window

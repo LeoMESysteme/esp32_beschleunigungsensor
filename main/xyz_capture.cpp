@@ -391,7 +391,7 @@ bool set_spi(int clock_hz, bool dma)
 
 bool set_range(uint8_t range_g)
 {
-    if (!iis3dwb::valid_range(range_g) || state() != State::idle) {
+    if (!iis3dwb::valid_range(range_g)) {
         return false;
     }
     requested_range_g.store(range_g, std::memory_order_relaxed);

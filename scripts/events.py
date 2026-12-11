@@ -212,6 +212,7 @@ class Band:
         self.size = 0
         self.job = None
         self.dirty = False
+        self.restored = False
         self.center, self.spread, self.lo, self.hi = (np.full(CHANNELS, np.nan, F32)
                                                       for _ in range(4))
         self.on, self.off = np.full(CHANNELS, np.inf, F32), np.full(CHANNELS, np.inf, F32)
@@ -227,6 +228,21 @@ class Band:
     @property
     def mad(self):
         return (self.spread / SIGMA_PER_MAD).astype(F32)
+
+    def target(self):
+        return max(self.settings.learn_s, MIN_LEARNED)
+
+    def restore(self, group):
+        """Starts from a band the device restored after a restart: the first band group holds it.
+        The basis only has to reach the learning target, as the device checked before restoring."""
+        for c, device in enumerate(group["channels"]):
+            for name in ("center", "spread", "lo", "hi"):
+                getattr(self, name)[c] = F32(device[name])
+        self.valid = True
+        self.restored = True
+        self.basis = self.target()
+        self.size = group["set_size"]
+        self.dirty = True
 
     def horizon(self):
         s = self.settings
@@ -273,7 +289,11 @@ class Band:
 
     def begin_window(self, number, in_event):
         """Takes a due band unless an event holds the thresholds, as `window()` does."""
+        if (not in_event and self.job is not None and number >= self.job["apply_at"]
+                and self.restored and self.job["basis"] < self.target()):
+            self.job = None  # a restored band stays until a full new learning time replaces it
         if not in_event and self.job is not None and number >= self.job["apply_at"]:
+            self.restored = False
             for c, (center, spread, lo, hi) in enumerate(self.job["stats"]):
                 self.center[c], self.spread[c], self.lo[c], self.hi[c] = center, spread, lo, hi
             self.valid = True
@@ -323,9 +343,10 @@ class Band:
         if learned_any:
             self.learned += 1
             self.since_request += 1
-        target = max(self.settings.learn_s, MIN_LEARNED)
-        if (learned_any and self.since_request >= RECOMPUTE_EVERY) or (
-                not armed and self.learned >= target and self.basis < target):
+        target = self.target()
+        if ((learned_any and self.since_request >= RECOMPUTE_EVERY) or (
+                not armed and self.learned >= target and self.basis < target)) and not (
+                self.restored and self.learned < target):
             self.request(number)
 
     def strongest(self, values):
@@ -419,6 +440,8 @@ def replay(windows, resampled, events, settings, bands=None):
 
     groups = {group["index"]: group for group in bands or []}
     model = Band(settings) if bands else Baseline(settings)
+    if bands and bands[0].get("restored"):
+        model.restore(bands[0])
     active = None  # start frame of the active event
     quiet_min = quiet_max = 0  # quiet windows in a row, with chunk peaks rounded up or down
     means = None

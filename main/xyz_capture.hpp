@@ -68,7 +68,7 @@ bool start(Profile profile = Profile::full);
 // Sets the SPI clock and burst mode for the next session. Only while idle.
 bool set_spi(int clock_hz, bool dma);
 SpiSettings spi_settings();
-// Sets the full scale in g (2, 4, 8 or 16) for the next session. Only while idle.
+// Sets the full scale in g (2, 4, 8 or 16). It takes effect at the next session start.
 bool set_range(uint8_t range_g);
 uint8_t requested_range();
 void stop();

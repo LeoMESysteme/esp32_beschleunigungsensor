@@ -17,6 +17,9 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 CONFIG_SPIRAM_USE_CAPS_ALLOC=y
 CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# Execute code and read constants from PSRAM. Flash writes (NVS) then leave the cache on, so
+# the capture task keeps reading the sensor FIFO while settings or the band are saved.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
 # XIAO ESP32S3: 8 MB flash (GD25Q64). Partitions: partitions.csv, two OTA slots.
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
