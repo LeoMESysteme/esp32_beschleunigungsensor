@@ -1,9 +1,11 @@
 import io
 from itertools import count
 from pathlib import Path
+import socket
 import struct
 import sys
 from tempfile import TemporaryDirectory
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -37,9 +39,9 @@ class Stream:
     def raw(self, index, timestamp):
         return self.frame(cx.RAW, index, cx.RAW_HEAD.pack(0, 3, 64) + DATA, timestamp)
 
-    def stats(self, index=0):
+    def stats(self, index=0, timestamp=0):
         body = cx.STATS_HEAD.pack(10000, 1234, 0) + cx.STATS_VALUES.pack(*range(18))
-        return self.frame(cx.STATS, index, body)
+        return self.frame(cx.STATS, index, body, timestamp)
 
     def event(self, kind, event_id, index, first, end=0):
         body = cx.EVENT_BODY.pack(kind, 1, 2, 1, event_id, 0.9, 0.08, 0.001, 0.5, first, end)
@@ -429,6 +431,226 @@ class RecordTest(unittest.TestCase):
             self.assertFalse(output.exists())
             self.assertEqual(partial.read_bytes(), prefix)
         self.assertEqual(fixture.commands, [b"MONITOR\n", b"STOP\n"])
+
+
+class TcpReportTest(unittest.TestCase):
+    def test_tcp_url_parsing(self):
+        self.assertEqual(cx.parse_tcp("tcp://iis3dwb-d98a98.local:5001"),
+                         ("iis3dwb-d98a98.local", 5001))
+        self.assertEqual(cx.parse_tcp("TCP://192.168.1.20:5001/"), ("192.168.1.20", 5001))
+        self.assertEqual(cx.parse_tcp("tcp://[::1]:5001"), ("::1", 5001))
+        self.assertIsNone(cx.parse_tcp("COM12"))
+        for bad in ("tcp://host", "tcp://:5001", "tcp://host:0", "tcp://host:99999",
+                    "tcp://host:port", "tcp://host:5001/path", "tcp://user@host:5001"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(cx.CaptureError, "tcp://host:port"):
+                    cx.parse_tcp(bad)
+
+    def test_missing_trailer_is_accepted_for_tcp_and_rejected_for_usb(self):
+        stream = Stream()
+        recording = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500)
+        with self.assertRaisesRegex(cx.CaptureError, "incomplete"):
+            cx.verify(io.BytesIO(recording))
+        report = cx.verify(io.BytesIO(recording + stream.raw(128, 4900)[:-3]), tcp=True)
+        self.assertEqual(report["trailer"], "missing (tcp)")
+        self.assertEqual((report["samples"], report["acquired_samples"]), (128, 128))
+        self.assertIsNone(report["fifo_wakeups"])
+        self.assertAlmostEqual(report["duration_s"], 0.0024)
+        self.assertAlmostEqual(report["measured_hz"], 64e6 / 2400)
+        self.assertEqual(report["discarded_tail_bytes"], len(stream.raw(192, 0)) - 3)
+        with self.assertRaisesRegex(cx.CaptureError, "duration"):
+            cx.verify(io.BytesIO(recording), min_seconds=1, tcp=True)
+
+    def test_usb_report_marks_the_trailer_and_tcp_flag_keeps_its_checks(self):
+        recording = Stream().session()
+        self.assertEqual(cx.verify(io.BytesIO(recording))["trailer"], "final STATUS")
+        self.assertEqual(cx.verify(io.BytesIO(recording), tcp=True)["trailer"], "final STATUS")
+        stream = Stream()
+        failed = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500) + stream.status(fifo=1)
+        with self.assertRaisesRegex(cx.CaptureError, "FIFO overrun"):
+            cx.verify(io.BytesIO(failed), tcp=True)
+
+    def test_frame_types_are_counted_with_bytes_and_rate(self):
+        stream = Stream()
+        info, raw0, raw1, status = stream.info(), stream.raw(0, 100), stream.raw(64, 2500), stream.status()
+        report = cx.verify(io.BytesIO(info + raw0 + raw1 + status))
+        self.assertEqual(report["frame_types"]["RAW"]["frames"], 2)
+        self.assertEqual(report["frame_types"]["RAW"]["bytes"], len(raw0) + len(raw1))
+        self.assertEqual(report["frame_types"]["INFO"], {
+            "frames": 1, "bytes": len(info), "bytes_per_s": len(info) / 0.0024})
+        self.assertEqual(set(report["frame_types"]), {"INFO", "RAW", "STATUS"})
+        total = len(info + raw0 + raw1 + status)
+        self.assertEqual(report["total_bytes"], total)
+        self.assertAlmostEqual(report["bytes_per_s"], total / 0.0024)
+
+    def test_tcp_monitoring_uses_stats_times_and_accepts_a_cut_event(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats(0, 1_000_000)
+                     + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                     + stream.event(cx.EVENT_END, 7, 10200, 10000, 10200)
+                     + stream.event_raw(10000, 200)
+                     + stream.stats(10000, 2_000_000)
+                     + stream.event(cx.EVENT_START, 8, 15100, 15000)
+                     + stream.event(cx.EVENT_END, 8, 15200, 15000, 15200)
+                     + stream.event_raw(15000, 120)  # the rest of event 8 is cut off
+                     + stream.stats(20000, 3_000_000)
+                     + stream.event(cx.EVENT_START, 9, 25100, 25000))  # still open
+        report = cx.verify(io.BytesIO(recording), min_seconds=2, tcp=True)
+        self.assertEqual(report["trailer"], "missing (tcp)")
+        self.assertEqual(report["profile"], "monitoring")
+        self.assertIsNone(report["acquired_samples"])
+        self.assertAlmostEqual(report["duration_s"], 2.0)
+        self.assertAlmostEqual(report["measured_hz"], 20000 * 8 / 3 / 2)
+        self.assertEqual((report["events"], report["open_events"], report["events_with_cut_raw"]),
+                         (3, 1, 1))
+        self.assertEqual(report["frame_types"]["STATS"]["frames"], 3)
+        with self.assertRaisesRegex(cx.CaptureError, "incomplete"):
+            cx.verify(io.BytesIO(recording))
+
+    def test_tcp_monitoring_still_rejects_raw_gaps_inside_the_capture(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats(0, 1_000_000)
+                     + stream.event(cx.EVENT_START, 7, 10100, 10000)
+                     + stream.event(cx.EVENT_END, 7, 10200, 10000, 10200)
+                     + stream.event_raw(10050, 150)
+                     + stream.stats(10000, 2_000_000))
+        with self.assertRaisesRegex(cx.CaptureError, "missing"):
+            cx.verify(io.BytesIO(recording), tcp=True)
+
+
+class FrameServer:
+    """A local TCP server that sends a byte string to its first client, then closes."""
+
+    def __init__(self, data):
+        self.data = data
+        self.received = b""
+        self.listener = socket.create_server(("127.0.0.1", 0))
+        self.url = f"tcp://127.0.0.1:{self.listener.getsockname()[1]}"
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.thread.start()
+
+    def _serve(self):
+        client, _ = self.listener.accept()
+        with client:
+            client.settimeout(0.5)
+            client.sendall(self.data)
+            try:  # collect anything the recorder sends; the firmware would discard it
+                while chunk := client.recv(4096):
+                    self.received += chunk
+            except (socket.timeout, OSError):
+                pass
+
+    def close(self):
+        self.thread.join(timeout=5)
+        self.listener.close()
+
+
+class TcpRecordTest(unittest.TestCase):
+    def test_tcp_record_stops_on_device_time_and_sends_nothing(self):
+        stream = Stream()
+        frames = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500)
+        server = FrameServer(frames + stream.raw(128, 4900)[:7])
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "tcp.xyz"
+            result = cx.record(server.url, output, 0.002)
+            server.close()
+            self.assertEqual(output.read_bytes(), frames)  # cut frame removed
+        self.assertEqual(server.received, b"")
+        self.assertEqual((result["trailer"], result["transport"]), ("missing (tcp)", "tcp"))
+        self.assertEqual(result["profile"], "full")
+        self.assertEqual(result["frame_types"]["RAW"]["frames"], 2)
+
+    def test_tcp_record_keeps_partial_when_device_closes_early(self):
+        stream = Stream()
+        frames = stream.info() + stream.raw(0, 100) + stream.raw(64, 2500)
+        server = FrameServer(frames)
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "short.xyz"
+            with self.assertRaisesRegex(cx.CaptureError, "duration"):
+                cx.record(server.url, output, 1.0)
+            server.close()
+            self.assertFalse(output.exists())
+            self.assertEqual(output.with_name("short.xyz.partial").read_bytes(), frames)
+
+    def test_tcp_record_checks_a_requested_profile(self):
+        stream = Stream()
+        server = FrameServer(stream.info() + stream.raw(0, 100))
+        with TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(cx.CaptureError, "monitoring.*full"):
+                cx.record(server.url, Path(directory) / "wrong.xyz", 1.0, profile="monitoring")
+            server.close()
+
+    def test_shell_option_needs_a_tcp_port(self):
+        with self.assertRaisesRegex(cx.CaptureError, "--shell"):
+            cx.record("COM12", Path("unused.xyz"), 1.0, shell="COM15")
+
+
+class FakeShell:
+    """Answers shell commands with the echoed line, a reply and the prompt."""
+
+    def __init__(self, replies):
+        self.replies = replies  # command -> list of replies, used in order
+        self.commands = []
+        self.answer = b"IIS3DWB shell\r\niis3dwb> "  # greeting
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+    def write(self, data):
+        command = data.decode("ascii").strip()
+        self.commands.append(command)
+        reply = self.replies[command].pop(0)
+        self.answer = f"{command}\r\n{reply}\r\n".encode("ascii") + cx.SHELL_PROMPT
+        return len(data)
+
+    def read_until(self, expected):
+        answer, self.answer = self.answer, b""
+        return answer
+
+
+class ShellTest(unittest.TestCase):
+    def run_with_shell(self, shell, recorder):
+        fake_serial = SimpleNamespace(Serial=lambda *a, **k: shell, SerialException=OSError)
+        with patch.dict(sys.modules, serial=fake_serial), \
+                patch.object(cx, "_record_tcp", side_effect=recorder) as recording, \
+                patch.object(cx.time, "sleep"):
+            return cx.record("tcp://node.local:5001", Path("x.xyz"), 60, None, shell="COM15"), recording
+
+    def test_shell_selects_tcp_then_returns_to_usb_after_busy(self):
+        shell = FakeShell({"output tcp": ["ok output tcp"],
+                           "output usb": ["busy close data connection and wait for capture to stop",
+                                          "ok output usb"]})
+
+        def recorder(*args):
+            self.assertEqual(shell.commands, ["output tcp"])
+            return {"trailer": "missing (tcp)"}
+
+        result, recording = self.run_with_shell(shell, recorder)
+        self.assertEqual(result, {"trailer": "missing (tcp)"})
+        self.assertEqual(shell.commands, ["output tcp", "output usb", "output usb"])
+        recording.assert_called_once_with(("node.local", 5001), Path("x.xyz"), 60, None)
+
+    def test_shell_returns_to_usb_when_the_capture_fails_or_is_interrupted(self):
+        for error in (cx.CaptureError("CRC error"), KeyboardInterrupt()):
+            with self.subTest(error=type(error).__name__):
+                shell = FakeShell({"output tcp": ["ok output tcp"], "output usb": ["ok output usb"]})
+                with self.assertRaises(type(error)):
+                    self.run_with_shell(shell, error)
+                self.assertEqual(shell.commands, ["output tcp", "output usb"])
+
+    def test_refused_output_tcp_does_not_record(self):
+        shell = FakeShell({"output tcp": ["busy close data connection and wait for capture to stop"]})
+        with self.assertRaisesRegex(cx.CaptureError, "refused output tcp: busy"):
+            self.run_with_shell(shell, AssertionError("must not record"))
+        self.assertEqual(shell.commands, ["output tcp"])
+
+    def test_reply_without_echo_from_older_firmware(self):
+        shell = FakeShell({})
+        shell.write = lambda data: setattr(shell, "answer", b"ok output usb\r\n" + cx.SHELL_PROMPT)
+        self.assertEqual(cx.shell_exchange(shell, "output usb"), "ok output usb")
 
 
 if __name__ == "__main__":

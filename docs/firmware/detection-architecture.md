@@ -165,7 +165,7 @@ Recomputed from the [frame format](../usb-schnittstellen.md#41-raw-mode-frame-fo
 | Compact feature archive (example) | 100 | 18 float32 values plus 28 bytes context, an assumption of the draft |
 | One full spectrum set, nine frames | 25,065 bytes | 3 axes × 2049 bins, three frames per axis |
 
-The [Wi-Fi page](../wifi-tcp.md#memory) reports 14.1 KiB/s for a monitoring capture over TCP, far above 1,013 B/s. The page does not say whether events were active in that run; this needs to be explained before the budget is trusted.
+The budget holds on both links. On 2026-12-13 a 60 s monitoring capture without events measured 1,014 B/s over USB and 1,020 B/s over TCP, with the same frame types: INFO once, STATS 115 B/s and the band group about 900 B/s. The 14.1 KiB/s that the [Wi-Fi page](../wifi-tcp.md#memory) reported for 2026-12-11 contained about 790 KiB of extra data, which in the monitoring profile can only be event raw data (about 13 s) or a stretch in the full profile; that recording was not kept. [Measurement and explanation](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp)
 
 ### 4.2 Formulas
 
@@ -208,7 +208,7 @@ The calculation is reproducible: the [brief](../research/codex-brief-detection-a
 9. **Compact monitoring protocol:** send STATS and bands only on change plus a periodic checkpoint, to cut the 1,013 B/s on the link?
 10. **Retention:** how long are seconds, minutes, spectra, control clips and event clips kept on the gateway and the server?
 11. **Validation:** which recordings from a car body and a bogie settle k, floors and states? The rail presets are starting points only ([open points](einsatzprofile.md#5-open-points)).
-12. **The 14.1 KiB/s** monitoring rate over TCP (section 4.1).
+12. **The 14.1 KiB/s** monitoring rate over TCP: closed on 2026-12-13. Without events, monitoring sends 1,020 B/s over TCP and 1,014 B/s over USB; the 14.1 KiB/s run contained event raw data or a full-rate stretch ([section 4.1](#41-rates)).
 
 This architecture is for condition monitoring and diagnosis. It is not a safety function; vehicle approval and independent protection functions are separate.
 
