@@ -83,7 +83,7 @@ To tell them apart: open Device Manager → *Ports (COM & LPT)* → double-click
 ## 5. Open the shell and check the status
 
 ```powershell
-python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo --filter direct
+python -m serial.tools.miniterm COM10 115200 --eol CRLF --filter direct
 ```
 
 You see a greeting and the prompt `iis3dwb>`. Type:

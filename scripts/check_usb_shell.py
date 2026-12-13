@@ -28,7 +28,10 @@ def read_reply(connection):
 
 def exchange(connection, command):
     connection.write((command + "\r\n").encode("ascii"))
-    return read_reply(connection)
+    reply = read_reply(connection)
+    # The shell echoes the typed line before its reply. Older firmware does not.
+    echoed, _, rest = reply.partition("\n")
+    return rest.strip() if echoed.strip() == command else reply
 
 
 def open_terminal(port):
