@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Research: [stage C prototype](docs/research/stage-c-prototype.md) in `scripts/research/stage_c.py`. A fixed health reference per channel, frozen from the first learned set, feeds an integer EWMA and a one-sided CUSUM that the firmware can reproduce bit-exactly. It raises drift notices only, never raw-data triggers, and was replayed on the quiet recordings including the 24 h quiet test and on injected drifts.
 - Firmware and `events.py` implement the hybrid learned set. The latest 3,600 values per channel stay exact and longer horizons use hourly histograms. The band header identifies the learned-set format for replay. See the [illustrated explanation](docs/research/hybrid-lernset.md).
 - Documentation: [detection architecture](docs/firmware/detection-architecture.md) describes the open question how node, gateway and server share baselines, triggers and raw data, with the design space, a recomputed data budget per sensor and year and open questions. A [research brief](docs/research/codex-brief-detection-architecture.md) hands the deeper analysis to Codex.
 - The data port output (`output usb|tcp`) is saved with the other settings, so a node set to TCP comes back on TCP after a restart.

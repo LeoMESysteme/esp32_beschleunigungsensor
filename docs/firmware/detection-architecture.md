@@ -44,7 +44,7 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 | Learned band saved in NVS, armed again after restart | Implemented | [Saved settings](einsatzprofile.md#3-saved-settings-and-band) |
 | Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB | Being merged | [Compact learned set](../research/compact-learned-set.md#recommendation) |
 | Adoption of lasting changes and notices | Stage B, planned | [Learning rules](baseline-v2-design.md#5-learning-rules) |
-| Fixed health reference and health ratio | Stage C, planned | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
+| Fixed health reference and health ratio | Stage C, planned; Python prototype with EWMA and CUSUM drift notices | [Reference and health](baseline-v2-design.md#6-reference-and-health) · [Stage C prototype](../research/stage-c-prototype.md) |
 | Frequency-band energies in shadow mode | Recommended, not started | [Our assessment](fehlererkennung-verbessern.md#our-assessment) |
 | Operating-state context from the gateway, one band per state | Planned, no protocol yet | [Operating states and context](einsatzprofile.md#4-planned-operating-states-and-context) |
 | Wi-Fi station and TCP port 5001, live only, no replay | Implemented | [Wi-Fi and TCP](../wifi-tcp.md#select-tcp) |
@@ -119,7 +119,7 @@ The two baselines have different jobs ([design, section 2](baseline-v2-design.md
 - The **adaptive band** follows normal change so that it does not trigger forever. It must absorb drift; that is its job.
 - The **fixed health reference** never learns on its own. It is taken from an approved healthy state, per operating state, and only replaced on purpose (after maintenance). A slow drift shows as a rising health ratio or an EWMA or CUSUM statistic against it.
 
-Open: whether the reference lives on the node (fast, works offline) or on the gateway (has states and history), or both with the gateway as owner.
+Open: whether the reference lives on the node (fast, works offline) or on the gateway (has states and history), or both with the gateway as owner. The [stage C prototype](../research/stage-c-prototype.md#gateway-and-can-edge) shows that the node part costs about 0.5 KB RAM and a few hundred bytes of NVS, and how a gateway can push a versioned reference to it.
 
 ### 3.5 Operating-state context
 
@@ -221,6 +221,7 @@ This architecture is for condition monitoring and diagnosis. It is not a safety 
 - [Deployment profiles](einsatzprofile.md): presets, sensor limits per mount, planned operating states
 - [Improving fault detection](fehlererkennung-verbessern.md) and the full [research report](../research/detection-improvements.md)
 - [Compact learned set](../research/compact-learned-set.md): the hybrid learned set
+- [Stage C prototype](../research/stage-c-prototype.md): fixed health reference with EWMA and CUSUM drift notices
 - [Smart sensor node concept](sensorknoten-konzept.md): tiers, transport, gateway side
 - [Optimisation catalogue](optimierungen.md): memory and CPU
 - [Wi-Fi station and TCP data](../wifi-tcp.md) and the [frame format](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)

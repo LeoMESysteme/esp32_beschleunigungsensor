@@ -119,6 +119,7 @@ The adoption rule is what lets the band follow P3 instead of producing endless e
 - **Health ratio:** `ratio = center / reference center` per channel, sent every window.
 - **Health levels:** per feature, a warn and an alarm ratio. Defaults: RMS 2.0 and 4.0 (+6 dB and +12 dB), peak 2.0 and 4.0, kurtosis 1.5 and 2.5. A level change (ok → warn → alarm and back) is sent as a health notice. The ratio has a hysteresis of 10 %, so the level does not chatter.
 - **Trends over days and weeks** belong on the gateway and in Grafana, where there is storage. The device only supplies the ratio and the notices.
+- **Slow drift on the node:** the [stage C prototype](../research/stage-c-prototype.md) adds an integer EWMA and a one-sided CUSUM per channel against the frozen reference. They raise drift notices long before the ratio reaches 2.0, with recommended parameters, frame fields, NVS layout and shell commands.
 
 ## 7. Settings and shell commands
 
@@ -286,7 +287,7 @@ The live view writes text lines to the data port today (`MONITOR`, `FULL`, `STAR
 | --- | --- | --- |
 | A ✅ (bench) | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
 | B | Pending buffer, adoption, notices | Lasting RMS step of +50 %: events, then one adoption notice after the third max-length event, then quiet. The new level shows in the band |
-| C | Reference, health ratio and levels, NVS persistence | Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back |
+| C | Reference, health ratio and levels, NVS persistence, slow trend detector ([prototype](../research/stage-c-prototype.md)) | Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back |
 
 Every stage keeps the formatting and build check (`scripts/check.ps1`), the unit tests and a recording that `capture_xyz.py verify` and `events.py check` accept.
 
