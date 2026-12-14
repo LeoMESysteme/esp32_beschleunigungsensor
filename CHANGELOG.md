@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [Live view](docs/live-view.md): replay of `.xyz` recordings, a **Trigger lines per channel** matrix with the device's verdict per window and 100 ms fast-path marks, an **Events** table with reason, path, threshold and raw clip, a **Detector state** block from the band header and a read-only shell port client for settings, Wi-Fi, memory, errors and core load. The profile is shown as the device reports it; a switch waits for the device's INFO to confirm it. Band groups are kept in the full-rate profile too, and the non-fatal settings ERROR no longer ends a session.
 - Firmware and `events.py` implement the hybrid learned set. The latest 3,600 values per channel stay exact and longer horizons use hourly histograms. The band header identifies the learned-set format for replay. See the [illustrated explanation](docs/research/hybrid-lernset.md).
 - Documentation: [detection architecture](docs/firmware/detection-architecture.md) describes the open question how node, gateway and server share baselines, triggers and raw data, with the design space, a recomputed data budget per sensor and year and open questions. A [research brief](docs/research/codex-brief-detection-architecture.md) hands the deeper analysis to Codex.
 - The data port output (`output usb|tcp`) is saved with the other settings, so a node set to TCP comes back on TCP after a restart.
