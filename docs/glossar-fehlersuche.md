@@ -27,7 +27,8 @@ Find your symptom in the table, try the fix and continue with the linked page. W
 | Only one COM port appears | Old firmware or old `sdkconfig` | Reflash and [reset the configuration](config.md#the-local-sdkconfig-trap) |
 | Terminal shows unreadable characters | You opened the **data** port | Use the **shell** port (`MI_02`). See [recognise the ports](usb-schnittstellen.md#2-recognise-the-ports) |
 | Shell is silent | Wrong port, or no greeting because the port was already open | Close and reopen the terminal. Check the port role |
-| Typed text is invisible | Local echo is off | Add `--echo` to miniterm, or enable local echo in PuTTY |
+| Typed text is invisible | Firmware older than the shell echo, and local echo is off | Flash current firmware, or add `--echo` to miniterm or enable local echo in PuTTY |
+| Every typed character appears twice | The shell echoes and the terminal echoes locally too | Remove `--echo` from miniterm, or disable local echo in PuTTY |
 | `busy close data port before switching` | A program has the data port open | Close it, then run `mode raw` or `mode gsvmulti` |
 | `error select gsvmulti first` | `stream on` in `raw` mode | Run `mode gsvmulti` first |
 | COM numbers changed | Another USB socket or hub | Look up the numbers again (Device Manager) |

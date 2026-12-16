@@ -1,5 +1,6 @@
 """Record and independently verify IIS3DWB data port sessions on Windows.
 
+The port is a USB data COM port or tcp://host:port for the node's TCP feed (port 5001).
 Every frame: 0xAA, type (u8), payload length (u16), payload, CRC-16/MODBUS over type, length
 and payload (u16), 0x85. Integers and floats are big-endian. Every payload starts with
 configuration number (u32), sequence (u32), sample index (u64) and uptime in us (u64).
@@ -10,9 +11,12 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import math
+import re
+import socket
 import struct
 import sys
 import time
+from urllib.parse import urlsplit
 
 PREFIX = 0xAA
 SUFFIX = 0x85
@@ -63,6 +67,10 @@ RAW_SENSOR, RAW_EVENT = 0, 1
 MAX_EVENT_RAW = 682  # samples per RAW frame of stream 1, so the payload stays below 4096
 SAMPLES_PER_BLOCK = 64
 MAX_PAYLOAD = 4096
+NATIVE_PER_OUTPUT = 8 / 3  # native sensor samples per 10 kHz output sample
+TCP_TRAILER = "missing (tcp)"
+SHELL_PROMPT = b"iis3dwb> "
+SHELL_ANSI = re.compile(rb"\x1b\[[0-9;]*m")
 FIXED_SIZES = {
     STATS: COMMON.size + STATS_HEAD.size + STATS_VALUES.size,
     EVENT: COMMON.size + EVENT_BODY.size,
@@ -136,6 +144,9 @@ class Session:
         self.last_block_us = None
         self.trailer = None
         self.diagnostic = ""
+        self.frame_types = {}  # type name -> [frames, bytes including the envelope]
+        self.first_stats_us = None
+        self.last_stats_us = None
 
     @property
     def info(self):
@@ -169,6 +180,9 @@ class Session:
             config, sequence, index, timestamp = COMMON.unpack_from(self.pending, ENVELOPE.size)
             body = bytes(self.pending[ENVELOPE.size + COMMON.size:end])
             del self.pending[:end + 3]
+            counts = self.frame_types.setdefault(TYPE_NAMES[kind], [0, 0])
+            counts[0] += 1
+            counts[1] += end + 3
             self._accept(Frame(kind, config, sequence, index, timestamp, body))
 
     def _accept(self, frame):
@@ -189,6 +203,9 @@ class Session:
             self._raw(frame)
         elif frame.kind == STATS:
             self.stats.append((frame.index, frame.body))
+            if self.first_stats_us is None:
+                self.first_stats_us = frame.timestamp_us
+            self.last_stats_us = frame.timestamp_us
         elif frame.kind == SPECTRUM:
             if self.profile == MONITORING_PROFILE:
                 raise CaptureError("Unexpected SPECTRUM in monitoring profile")
@@ -373,14 +390,20 @@ class Session:
             self.bands.append(group)
             self.band_group = None
 
-    def _check_monitoring_events(self):
+    def _check_monitoring_events(self, truncated=False):
+        """Check event pairs and their raw data. Returns counts of events cut off at the end.
+
+        A truncated (TCP) capture has no final sample count, may end inside an event and may
+        miss the event raw data at its end, because the device sends event raw data last.
+        """
         # The device produces exactly 3 outputs per 8 native inputs. STATUS counts full
         # 64-sample blocks, so the final 10 kHz bound is exact.
-        output_samples = self.acquired_samples * 3 // 8
+        output_samples = math.inf if truncated else self.acquired_samples * 3 // 8
         chunks = iter(self.event_raw)
         chunk = next(chunks, None)
         start = None
         previous_end = 0
+        raw_cut = 0  # events whose raw data the end of a truncated capture cut off
         for event in self.events:
             event_id = event["id"]
             first, end = event["raw_first"], event["raw_end"]
@@ -396,6 +419,9 @@ class Session:
 
             position = first
             while position < end:
+                if chunk is None and truncated:
+                    raw_cut += 1  # no raw data follows at all: the capture ended here
+                    break
                 if chunk is None or chunk[0] > position:
                     raise CaptureError(f"Event raw missing at 10 kHz index {position} for ID {event_id}")
                 chunk_first, data = chunk
@@ -405,10 +431,30 @@ class Session:
                 chunk = next(chunks, None)
             previous_end = end
             start = None
+        open_events = 0
         if start is not None:
-            raise CaptureError(f"Missing monitoring EVENT end for ID {start['id']}")
+            if not truncated:
+                raise CaptureError(f"Missing monitoring EVENT end for ID {start['id']}")
+            open_events = 1
+            while chunk is not None and chunk[0] >= start["raw_first"]:
+                chunk = next(chunks, None)  # raw data of the event still open at the end
         if chunk is not None:
             raise CaptureError(f"Event raw at 10 kHz index {chunk[0]} is outside event ranges")
+        return {"open_events": open_events, "events_with_cut_raw": raw_cut}
+
+    def span_s(self):
+        """Device time covered so far: RAW block times (full) or STATS times (monitoring)."""
+        if self.profile == FULL_PROFILE and self.first_block_us is not None:
+            return (self.last_block_us - self.first_block_us) / 1e6
+        if self.profile == MONITORING_PROFILE and self.first_stats_us is not None:
+            return (self.last_stats_us - self.first_stats_us) / 1e6
+        return 0.0
+
+    def _frame_type_report(self, duration):
+        types = {name: {"frames": frames, "bytes": size, "bytes_per_s": size / duration}
+                 for name, (frames, size) in sorted(self.frame_types.items())}
+        total = sum(size for _, size in self.frame_types.values())
+        return {"frame_types": types, "total_bytes": total, "bytes_per_s": total / duration}
 
     def complete_spectra(self):
         """Number of spectra whose three axes arrived completely."""
@@ -418,8 +464,15 @@ class Session:
             axes[chunk["axis"]] -= chunk["bins"]
         return sum(axes == [0, 0, 0] for axes in missing.values())
 
-    def report(self, min_seconds=0):
+    def report(self, min_seconds=0, tcp=False):
+        """Check the session and summarise it.
+
+        tcp accepts a capture that ends without the final STATUS, because a TCP session ends
+        when the socket closes. Such a report cannot confirm the device's error counters.
+        """
         if self.trailer is None:
+            if tcp:
+                return self._tcp_report(min_seconds)
             raise CaptureError("Capture incomplete: missing or truncated final STATUS")
         first, last, fifo, spi, tag, dropped, high_water, wakeups = self.trailer
         for count, label in ((fifo, "FIFO overrun"), (spi, "SPI errors"),
@@ -432,13 +485,7 @@ class Session:
         if self.acquired_samples < 2 * SAMPLES_PER_BLOCK or last <= first:
             raise CaptureError("Capture too short to measure the sample rate")
         info = self.infos[0]
-        if info["full_scale_g"] not in (2, 4, 8, 16) or info["sensor_rate_hz"] != 26667:
-            raise CaptureError("Unexpected sensor range or nominal sample rate")
-        expected_gain = 0.061e-3 * 9.80665 * (info["full_scale_g"] // 2)
-        if not math.isclose(info["m_s2_per_count"], expected_gain, rel_tol=1e-6):
-            raise CaptureError("INFO gain does not match the sensor range")
-        if any(other["full_scale_g"] != info["full_scale_g"] for other in self.infos):
-            raise CaptureError("The sensor range changed during the session")
+        self._check_info(info)
         if self.profile == FULL_PROFILE and (first, last) != (self.first_block_us, self.last_block_us):
             raise CaptureError("STATUS block times differ from the RAW frame times")
         if self.profile == MONITORING_PROFILE:
@@ -446,16 +493,59 @@ class Session:
                 raise CaptureError(f"Invalid monitoring STATUS sample count {self.acquired_samples}")
             self._check_monitoring_events()
         duration = (last - first) / 1e6
+        measured = (self.acquired_samples - SAMPLES_PER_BLOCK) / duration
+        result = self._summary(info, duration, measured, min_seconds)
+        result.update(trailer="final STATUS", acquired_samples=self.acquired_samples,
+                      ring_high_water_blocks=high_water, fifo_wakeups=wakeups)
+        return result
+
+    def _tcp_report(self, min_seconds):
+        """Report of a capture without the final STATUS, from the frame times alone."""
+        if self.info is None:
+            raise CaptureError("Capture incomplete: no INFO frame")
+        info = self.infos[0]
+        if self.profile == FULL_PROFILE:
+            if self.samples < 2 * SAMPLES_PER_BLOCK or self.last_block_us <= self.first_block_us:
+                raise CaptureError("Capture too short to measure the sample rate")
+            self._check_info(info)
+            measured = (self.samples - SAMPLES_PER_BLOCK) / self.span_s()
+            cut = {}
+        else:
+            if len(self.stats) < 2 or self.last_stats_us <= self.first_stats_us:
+                raise CaptureError("Capture too short: needs two STATS windows to measure the rate")
+            # STATS carry the first 10 kHz sample of their window and the time it completed.
+            outputs = self.stats[-1][0] - self.stats[0][0]
+            measured = outputs * NATIVE_PER_OUTPUT / self.span_s()
+            self._check_info(info)
+            cut = self._check_monitoring_events(truncated=True)
+        result = self._summary(info, self.span_s(), measured, min_seconds)
+        # No final STATUS: the FIFO, SPI, tag and drop counters, the ring high water mark and
+        # the FIFO wake-ups are unknown. Read them with the shell command "status".
+        result.update(trailer=TCP_TRAILER,
+                      acquired_samples=self.samples if self.profile == FULL_PROFILE else None,
+                      ring_high_water_blocks=None, fifo_wakeups=None,
+                      discarded_tail_bytes=len(self.pending), **cut)
+        return result
+
+    def _check_info(self, info):
+        if info["full_scale_g"] not in (2, 4, 8, 16) or info["sensor_rate_hz"] != 26667:
+            raise CaptureError("Unexpected sensor range or nominal sample rate")
+        expected_gain = 0.061e-3 * 9.80665 * (info["full_scale_g"] // 2)
+        if not math.isclose(info["m_s2_per_count"], expected_gain, rel_tol=1e-6):
+            raise CaptureError("INFO gain does not match the sensor range")
+        if any(other["full_scale_g"] != info["full_scale_g"] for other in self.infos):
+            raise CaptureError("The sensor range changed during the session")
+
+    def _summary(self, info, duration, measured, min_seconds):
         if duration < min_seconds:
             raise CaptureError(f"Capture duration {duration:.3f}s is under {min_seconds:g}s")
         estimated = info["sensor_rate_hz"] * (1 + 0.0015 * info["frequency_trim"])
-        measured = (self.acquired_samples - SAMPLES_PER_BLOCK) / duration
         if abs(measured / estimated - 1) > 0.01:
             raise CaptureError(f"Sample rate {measured:.2f} Hz differs from {estimated:.2f} Hz by over 1%")
         return {
             "profile": self.profile,
             "samples": self.samples,
-            "acquired_samples": self.acquired_samples,
+            "acquired_samples": None,
             "transmitted_samples": self.samples + self.event_raw_samples,
             "duration_s": duration,
             "sensor_id": f"0x{info['sensor_id']:02X}",
@@ -464,8 +554,8 @@ class Session:
             "internal_freq_fine": info["frequency_trim"],
             "estimated_sensor_hz": estimated,
             "measured_hz": measured,
-            "ring_high_water_blocks": high_water,
-            "fifo_wakeups": wakeups,
+            "ring_high_water_blocks": None,
+            "fifo_wakeups": None,
             "frames": self.sequence + 1,
             "configurations": [{"config": i["config"], "from_sample": i["from_sample"],
                                 "spectrum_interval_s": i["spectrum_interval_s"]}
@@ -477,17 +567,159 @@ class Session:
             "band_groups": len(self.bands),
             "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),
             "event_raw_samples": self.event_raw_samples,
+            **self._frame_type_report(duration),
         }
 
 
-def verify(stream, min_seconds=0):
+def verify(stream, min_seconds=0, tcp=False):
+    """Check a recording. tcp=True accepts the missing final STATUS of a TCP capture."""
     session = Session()
     while chunk := stream.read(65536):
         session.feed(chunk)
-    return session.report(min_seconds)
+    return session.report(min_seconds, tcp=tcp)
 
 
-def record(port, output, seconds, profile=FULL_PROFILE):
+def parse_tcp(port):
+    """(host, port) for tcp://host:port, None for a serial port name."""
+    if not port.lower().startswith("tcp://"):
+        return None
+    parts = urlsplit(port)
+    try:
+        number = parts.port
+    except ValueError:
+        number = None
+    if (not parts.hostname or number is None or not 0 < number < 65536
+            or parts.path not in ("", "/") or parts.query or parts.fragment or parts.username):
+        raise CaptureError(f"Expected tcp://host:port, got {port}")
+    return parts.hostname, number
+
+
+def connect_tcp(address, attempts_s=5):
+    """Connect to the node's TCP data port. Retries while the listener starts up."""
+    deadline = time.monotonic() + attempts_s
+    while True:
+        try:
+            return socket.create_connection(address, timeout=5)
+        except socket.gaierror as error:
+            raise CaptureError(f"Cannot resolve {address[0]}: {error}") from error
+        except OSError as error:
+            if time.monotonic() >= deadline:
+                raise CaptureError(f"Cannot connect to {address[0]}:{address[1]} ({error}). "
+                                   "Check wifi status and output tcp in the shell") from error
+            time.sleep(0.5)
+
+
+def shell_exchange(connection, command):
+    """Send one shell command and return its reply without the echoed line and the prompt."""
+    connection.write((command + "\r\n").encode("ascii"))
+    answer = connection.read_until(SHELL_PROMPT)
+    if not answer.endswith(SHELL_PROMPT):
+        raise CaptureError(f"Shell prompt timed out after {command!r}: {answer!r}")
+    text = SHELL_ANSI.sub(b"", answer[:-len(SHELL_PROMPT)]).decode("ascii", errors="replace")
+    text = text.replace("\r\n", "\n").strip()
+    # The shell echoes the typed line before its reply. Older firmware does not.
+    echoed, _, rest = text.partition("\n")
+    return rest.strip() if echoed.strip() == command else text
+
+
+def restore_usb_output(connection, wait_s=5):
+    """Select output usb. The firmware answers busy until the TCP capture has stopped."""
+    deadline = time.monotonic() + wait_s
+    while True:
+        reply = shell_exchange(connection, "output usb")
+        if reply == "ok output usb":
+            return
+        if not reply.startswith("busy") or time.monotonic() >= deadline:
+            raise CaptureError(f"Shell did not return to output usb: {reply}")
+        time.sleep(0.2)
+
+
+def _record_tcp(address, output, seconds, profile):
+    """Record until the frames cover the requested device time or the node closes the socket.
+
+    The TCP port is receive-only: the firmware discards everything a client sends, so no
+    profile or STOP command is sent. The connection starts a capture in the shell mode's
+    profile, and closing the socket ends it without a final STATUS.
+    """
+    if output.exists():
+        raise CaptureError(f"Output already exists: {output}")
+    partial = output.with_name(output.name + ".partial")
+    session = Session(expected_profile=profile)
+    closed_by = "client"
+    with connect_tcp(address) as connection, partial.open("xb") as recording:
+        connection.settimeout(0.2)
+        deadline = time.monotonic() + 5
+        next_report = time.monotonic() + 60
+        while session.trailer is None and session.span_s() < seconds:
+            now = time.monotonic()
+            try:
+                chunk = connection.recv(65536)
+            except socket.timeout:
+                chunk = None
+            if chunk == b"":
+                closed_by = "device"
+                break
+            if chunk:
+                recording.write(chunk)
+                session.feed(chunk)
+                deadline = now + 5
+            elif now >= deadline:
+                raise CaptureError("Capture incomplete: timed out waiting for the ESP32")
+            if now >= next_report:
+                if session.profile == MONITORING_PROFILE:
+                    progress = (f"{len(session.stats):,} statistics windows, "
+                                f"{session.event_raw_samples:,} event XYZ samples received")
+                else:
+                    progress = f"{session.samples:,} XYZ samples received"
+                print(progress, file=sys.stderr, flush=True)
+                next_report = now + 60
+        # Closing the socket can cut the last frame. Keep the file on a frame boundary.
+        cut = len(session.pending)
+        recording.truncate(recording.tell() - cut)
+    with partial.open("rb") as recording:
+        result = verify(recording, min_seconds=seconds, tcp=True)
+    partial.rename(output)
+    result.update(transport="tcp", closed_by=closed_by, discarded_tail_bytes=cut)
+    return result
+
+
+def _record_tcp_with_shell(shell, address, output, seconds, profile):
+    import serial
+
+    with serial.Serial(shell, baudrate=115200, timeout=1, write_timeout=1) as terminal:
+        terminal.read_until(SHELL_PROMPT)  # greeting sent when the port opens
+        reply = shell_exchange(terminal, "output tcp")
+        if reply != "ok output tcp":
+            raise CaptureError(f"Shell refused output tcp: {reply}")
+        try:
+            result = _record_tcp(address, output, seconds, profile)
+        except BaseException:
+            try:
+                restore_usb_output(terminal)
+            except (CaptureError, OSError) as error:
+                print(f"Warning: {error}", file=sys.stderr)
+            raise
+        restore_usb_output(terminal)
+    return result
+
+
+def record(port, output, seconds, profile=FULL_PROFILE, shell=None):
+    """Record from a USB data COM port or from tcp://host:port.
+
+    For TCP, profile None accepts the profile of the node's shell mode, and shell names the
+    USB shell COM port that switches output tcp before and output usb after the capture.
+    """
+    address = parse_tcp(port)
+    if address is not None:
+        if profile is not None and profile not in PROFILE_COMMANDS:
+            raise CaptureError(f"Unknown capture profile: {profile}")
+        if shell is None:
+            return _record_tcp(address, output, seconds, profile)
+        return _record_tcp_with_shell(shell, address, output, seconds, profile)
+    if shell is not None:
+        raise CaptureError("--shell applies only to tcp://host:port")
+    if profile is None:
+        profile = FULL_PROFILE
     import serial
 
     if profile not in PROFILE_COMMANDS:
@@ -548,22 +780,27 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     capture = commands.add_parser("record")
-    capture.add_argument("port")
+    capture.add_argument("port", help="USB data COM port, or tcp://host:port (port 5001)")
     capture.add_argument("output", type=Path)
     capture.add_argument("--seconds", type=float, default=3600)
-    capture.add_argument("--profile", choices=PROFILE_COMMANDS, default=FULL_PROFILE)
+    capture.add_argument("--profile", choices=PROFILE_COMMANDS, default=None,
+                         help="USB default: full. TCP default: accept the shell mode's profile")
+    capture.add_argument("--shell", metavar="COMxx",
+                         help="TCP only: USB shell port that selects output tcp, then output usb")
     check = commands.add_parser("verify")
     check.add_argument("input", type=Path)
     check.add_argument("--min-seconds", type=float, default=0)
+    check.add_argument("--tcp", action="store_true",
+                       help="TCP capture: accept the missing final STATUS")
     args = parser.parse_args()
     try:
         if args.command == "record":
             if not 0 < args.seconds < float("inf"):
                 parser.error("--seconds must be finite and positive")
-            result = record(args.port, args.output, args.seconds, args.profile)
+            result = record(args.port, args.output, args.seconds, args.profile, args.shell)
         else:
             with args.input.open("rb") as recording:
-                result = verify(recording, args.min_seconds)
+                result = verify(recording, args.min_seconds, args.tcp)
     except (CaptureError, OSError, ImportError) as error:
         print(error, file=sys.stderr)
         return 1
