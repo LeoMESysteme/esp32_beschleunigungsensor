@@ -418,9 +418,9 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
 | FFT work buffer | 32 KiB | no | The FFT jumps through it many times. It needs fast internal RAM. |
 | SPI burst buffers | 2 × 448 bytes | no | DMA targets |
-| TinyUSB buffers | 32.5 KiB | no | DMA target |
+| TinyUSB buffers | 16.5 KiB (32.5 KiB before 2026-12-16) | no | DMA target |
 
-Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring followed on 2026-12-11: free heap after a full-rate capture rose from 135 to 183 KiB with the Wi-Fi code included, and with Wi-Fi connected and streaming over TCP 103 KiB stay free ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
+Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring followed on 2026-12-11: free heap after a full-rate capture rose from 135 to 183 KiB with the Wi-Fi code included, and with Wi-Fi connected and streaming over TCP 103 KiB stayed free. Smaller Wi-Fi and TinyUSB buffers raised that to 166 KiB on 2026-12-16 ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
 
 ### 10.3 How a buffer gets into PSRAM
 

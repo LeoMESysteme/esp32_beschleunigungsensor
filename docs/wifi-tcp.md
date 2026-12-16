@@ -64,24 +64,49 @@ That recording was not kept and its report had no per-type counts, so the two ca
 
 ## Hardware acceptance
 
-- Record for one hour over TCP with the node in its target network. Check association stability and RSSI and correlate any firmware disconnects with the TCP capture.
+- Record for one hour over TCP with the node in its target network. The monitoring profile passed on 2026-12-12; the full rate [did not pass](#stability-at-full-rate) on 2026-12-16. Check association stability and RSSI and correlate any firmware disconnects with the TCP capture.
 - With matching capture settings, compare the CAN Edge reader's results for a USB capture and a TCP capture, including INFO, STATS, EVENT and RAW interpretation.
 - Interrupt the network and confirm that the old TCP session closes and the next connection starts with a new INFO. Return to USB and exercise the live viewer.
 
 ## Memory
 
-Measured on 2026-12-11 with `status` on the field firmware with Wi-Fi, after the capture ring and the Wi-Fi and lwIP buffers moved to PSRAM (`EXT_RAM_BSS_ATTR`, `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`):
+Measured on 2026-12-16 with `status` during full-rate captures over TCP, Wi-Fi connected, RSSI between −64 and −75 dBm:
 
-| Situation | Free internal heap | Largest block | PSRAM free | Core 1 |
+| Firmware | Free internal heap | Largest block | Idle after boot | Core 1 |
 | --- | --- | --- | --- | --- |
-| Wi-Fi off, idle | 210 KB | 160 KB | 2315 KB | – |
-| Wi-Fi off, after 60 s of full-rate USB capture | 183 KB | 136 KB | 2315 KB | 19.6 % |
-| Wi-Fi connected (RSSI −65 dBm), monitoring profile over TCP, during the capture | 103 KB | 62 KB | 2250 KB | 13.5 % |
-| Wi-Fi connected, full-rate profile over TCP, during the capture | 103 KB | 62 KB | 2250 KB | 22.2 % |
+| Before (16 receive and 16 transmit buffers, Wi-Fi code in IRAM, TinyUSB 4 KB) | 103 KB | 60 KB | 130 KB | 22.1 % |
+| A: static receive buffers and receive window 16 → 6 | 119 KB | 76 KB | 146 KB | 22.0 % |
+| B: Wi-Fi driver code not in IRAM | 120 KB | 76 KB | 148 KB | 22.7 % |
+| C: TinyUSB buffers 4096 → 2048 bytes | 119 KB | 76 KB | 146 KB | 22.1 % |
+| D: static transmit buffers 16 → 8 | 116 KB | 72 KB | 144 KB | 22.1 % |
+| **A to D together (current setting)** | **166 KB** | **124 KB** | 193 KB | 22.8 % |
 
-- **The station takes about 80 KB of internal RAM** when connected and streaming. 103 KB stay free with a largest block of 62 KB. An HTTP server or a second connection needs a new measurement.
-- **Before the move** the same firmware left 135 KB free with a largest block of 92 KB after a 30 s USB capture (162 KB idle). Without the Wi-Fi code it was 172 KB. The Wi-Fi IRAM options (`CONFIG_ESP_WIFI_IRAM_OPT`, `CONFIG_ESP_WIFI_RX_IRAM_OPT`, about 20 KB) and the static Wi-Fi and lwIP data account for most of that difference.
-- **Throughput and ring:** 193.4 KiB/s at full rate and 14.1 KiB/s in a monitoring-profile run, without receive stalls. The 14.1 KiB/s contained event raw data or a full-rate stretch; without either, monitoring sends 1.0 KiB/s over TCP ([measurement](#monitoring-rate-over-usb-and-tcp)). The capture ring peaked at 48 to 51 of 128 blocks at full rate over TCP, against 16 over USB. There were no FIFO, SPI or tag errors and no dropped blocks.
-- **Recordings:** both TCP recordings parsed with correct CRC and sequence. They end without a final STATUS because the client closed the socket, as described [above](#select-tcp).
+- **The default was larger than expected.** `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP` raises the static receive buffers and the receive window from 10 and 6 to 16 and forces static transmit buffers, 16 by default. Each takes about 1.6 KB of internal RAM. The node mostly sends and receives little more than TCP acknowledgements.
+- **`CONFIG_LWIP_IRAM_OPTIMIZATION`** was already off and brings nothing.
+- **Cost:** the code outside IRAM takes about 64 KB more PSRAM and about 0.7 points of core 1.
+- **The receive window is below the ESP-IDF recommendation.** The Kconfig help recommends at least 16 when Wi-Fi memory goes to PSRAM. If the node ever has to receive a lot, for example a firmware update over Wi-Fi, measure the settings again.
+- **USB:** 120 s at full rate with 2 KB TinyUSB buffers gave no dropped block and a ring peak of 17 of 128 blocks.
+- **The heap is stable.** It stayed at 166 KB with a largest block of 124 KB through one hour and 87 reconnects. There were no FIFO, SPI or tag errors in any run.
+- **Earlier values (2026-12-11):** 103 KB free with a largest block of 62 KB in both profiles over TCP. Throughput was 193.4 KiB/s at full rate and 14.1 KiB/s in a monitoring-profile run. The 14.1 KiB/s contained event raw data or a full-rate stretch; without either, monitoring sends 1.0 KiB/s over TCP ([measurement](#monitoring-rate-over-usb-and-tcp)). The [optimisation catalogue](firmware/optimierungen.md#measured-starting-point-2026-12-11) has the full history.
 
-The one-hour TCP run under [hardware acceptance](#hardware-acceptance) is still due, because the ring peak over TCP is three times the USB peak. See the [optimisation catalogue](firmware/optimierungen.md#measured-starting-point-2026-12-11) for the full history.
+## Stability at full rate
+
+**The one-hour full-rate TCP run on 2026-12-16 did not pass.** The smaller buffers are not the visible cause, because the previous firmware failed the same way:
+
+| Run on 2026-12-16 | Firmware | Aborted captures | Average throughput |
+| --- | --- | --- | --- |
+| 12 min | new | 6 | 181.9 KiB/s |
+| 12 min | before | 2 | 193.2 KiB/s |
+| 12 min | new | 0 | 196.6 KiB/s |
+| 12 min | before | 0 | 196.6 KiB/s |
+| 1 h | new | 87 | 156.5 KiB/s |
+| 5 min | before | 25 | 41.4 KiB/s |
+| 5 min | new | 1 | 193.2 KiB/s |
+| 5 min | before | 0 | 196.3 KiB/s |
+| 5 min | new | 4 | 171.3 KiB/s |
+| 5 min | before | 19 | 80.2 KiB/s |
+| 5 min | new | 21 | 66.3 KiB/s |
+
+- **Why a capture ends:** the capture ring holds 128 blocks, about 0.3 s at full rate. A longer stall on the network drops a block, and the firmware ends the capture.
+- **Two causes overlapped.** The test PC lost its Ethernet link repeatedly (29 times between 10:49 and 11:04). In the last 12 minutes of the one-hour run and in the six 5 min runs the PC side was almost free of ping losses, while pings to the node failed often. Those stalls arise between the router and the node. Whether the radio link, the access point or the node causes them is open.
+- **Limit of the comparison:** the link changed more between runs than the two firmware versions differ. A small effect of the buffers is not excluded.

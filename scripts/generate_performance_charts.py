@@ -82,7 +82,6 @@ RAM_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
 # Planned optimisations, projected internal RAM freed in KiB.
 PLANNED_RAM = (  # (label, KiB, class, shown)
     ("Half-size real FFT", 24, "s5", "≈ 24"),
-    ("TinyUSB buffers 2048 B", 16, "s7", "≈ 16, with Wi-Fi"),
 )
 
 # Measured on 2026-12-11 with baseline v2 stage A, full profile (`status`, `stats`).
@@ -99,6 +98,7 @@ HEAP_XIP = (172, 128)  # with XIP, NVS and the store task, while recording
 HEAP_WIFI_CODE = (135, 92)  # capture ring still internal, after 30 s
 HEAP_RING_PSRAM = (183, 136)  # capture ring in PSRAM (4fda08e), after 60 s
 HEAP_WIFI_TCP = (103, 62)  # same, Wi-Fi connected at -65 dBm, streaming over TCP
+HEAP_WIFI_SMALL = (166, 124)  # 2026-12-16: smaller Wi-Fi and TinyUSB buffers, no Wi-Fi IRAM code
 WIFI_STATION_KIB = HEAP_RING_PSRAM[0] - HEAP_WIFI_TCP[0]  # about 80, the connected station
 RAM_FORECAST_VS_ACTUAL += (
     ("Capture ring to PSRAM", 0xC000 / KIB, HEAP_RING_PSRAM[0] - HEAP_WIFI_CODE[0],
@@ -111,7 +111,7 @@ RAM_FORECAST_VS_ACTUAL += (
 CATALOGUE = (
     ("Capture ring to PSRAM", 0, 2, "s7", True),
     ("Half-size real FFT", 1, 1, "s7", False),
-    ("TinyUSB buffers 2 KB", 0, 1, "s7", False),
+    ("TinyUSB buffers 2 KB", 0, 1, "s7", True),
     ("USB task notification", 0, 0, "s2", False),
     ("Learned set as fp16", 1, 2, "s5", False),
     ("Spectrum as fp16", 1, 1, "s3", False),
@@ -619,11 +619,13 @@ def heap_vs_wifi():
         ("+ PSRAM code, NVS", "measured, while recording", HEAP_XIP[0], HEAP_XIP[1], False),
         ("+ Wi-Fi code", "measured, after recording", HEAP_WIFI_CODE[0], HEAP_WIFI_CODE[1],
          False),
-        ("Now: ring in PSRAM", "measured, 2026-12-11", HEAP_RING_PSRAM[0], HEAP_RING_PSRAM[1],
+        ("Ring in PSRAM", "measured, 2026-12-11", HEAP_RING_PSRAM[0], HEAP_RING_PSRAM[1],
          False),
         ("Wi-Fi on, TCP stream", "measured, 2026-12-11", HEAP_WIFI_TCP[0], HEAP_WIFI_TCP[1],
          False),
-        ("Planned RAM steps", "projection, Wi-Fi off", HEAP_RING_PSRAM[0] + planned, None, True),
+        ("Now: small buffers", "Wi-Fi on, TCP, 2026-12-16", HEAP_WIFI_SMALL[0],
+         HEAP_WIFI_SMALL[1], False),
+        ("Planned RAM steps", "projection, Wi-Fi on", HEAP_WIFI_SMALL[0] + planned, None, True),
     )
     height = 124 + len(rows) * 50 + 70
     chart = Chart(
@@ -636,14 +638,16 @@ def heap_vs_wifi():
         f"code in PSRAM and the NVS store {HEAP_XIP[0]} KiB while recording. The Wi-Fi code "
         f"lowered it to {HEAP_WIFI_CODE[0]} KiB, the capture ring in PSRAM raised it to "
         f"{HEAP_RING_PSRAM[0]} KiB. With Wi-Fi connected and the full stream over TCP "
-        f"{HEAP_WIFI_TCP[0]} KiB stay free, largest block {HEAP_WIFI_TCP[1]} KiB. The default "
+        f"{HEAP_WIFI_TCP[0]} KiB stayed free, largest block {HEAP_WIFI_TCP[1]} KiB. Smaller Wi-Fi "
+        f"and TinyUSB buffers raised that to {HEAP_WIFI_SMALL[0]} KiB, largest block "
+        f"{HEAP_WIFI_SMALL[1]} KiB. The default "
         f"Wi-Fi buffers were estimated at about {WIFI_PEAK_KIB:.0f} KiB, the station measured "
         f"about {WIFI_STATION_KIB} KiB.",
     )
     chart.heading(
         "Free internal heap against the Wi-Fi demand",
-        f"With Wi-Fi connected and TCP streaming, {HEAP_WIFI_TCP[0]} KiB stay free. The station "
-        f"takes about {WIFI_STATION_KIB} KiB.",
+        f"With Wi-Fi connected and TCP streaming, {HEAP_WIFI_SMALL[0]} KiB stay free, up from "
+        f"{HEAP_WIFI_TCP[0]} KiB.",
     )
     x = 24
     x = chart.swatch(x, 88, "s1", "Free heap")
@@ -679,7 +683,7 @@ def heap_vs_wifi():
         24,
         height - 14,
         "Estimate: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF "
-        "defaults). Planned: real FFT, TinyUSB.",
+        "defaults). Planned: real FFT.",
         size=12,
         cls="ink2",
     )
@@ -767,8 +771,8 @@ def gains():
         880,
         400,
         "Planned optimisations and where core 1 spends its time",
-        "Planned internal RAM gains: half-size real FFT about 24 KiB, TinyUSB buffers about "
-        "16 KiB. The capture ring moved to PSRAM on 2026-12-11. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
+        "Planned internal RAM gain: half-size real FFT about 24 KiB. The capture ring moved to "
+        "PSRAM on 2026-12-11, the TinyUSB buffers shrank on 2026-12-16. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, "
         "monitor 2.5, resampler 3.9, statistics 1.1 percent and per-block rest.",
     )
     chart.heading(
@@ -829,8 +833,7 @@ def catalogue():
         "Open optimisations by effort and benefit",
         "Matrix of the open optimisations. Medium effort, high benefit: learned set as fp16. "
         "Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: "
-        "TinyUSB buffers and measuring the band task. The capture ring is in PSRAM since "
-        "2026-12-11. The page optimierungen.md explains each one.",
+        "measuring the band task. The capture ring is in PSRAM since 2026-12-11. The page optimierungen.md explains each one.",
     )
     chart.heading(
         "Open optimisations: effort against benefit",
@@ -866,7 +869,7 @@ def catalogue():
         chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
         chart.text(x + 18, y, label, size=13)
     chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done: DMA SPI, PSRAM "
-               "buffers, -O2, ESP-DSP, 8 MB flash, XIP from PSRAM, capture ring in PSRAM.",
+               "buffers, -O2, ESP-DSP, 8 MB flash, XIP from PSRAM, capture ring in PSRAM, small buffers.",
                size=12, cls="ink2")
     chart.save("opt-catalogue.svg")
 
