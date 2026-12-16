@@ -211,6 +211,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .tip .r, .pop .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
 .tip .r span:first-child, .pop .r span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
 
+/* @shared info-card */
 /* Info button: explains the label or heading beside it. Hover shows the card, a click pins it. */
 .info {
   position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
@@ -255,11 +256,14 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .pop-x:hover { background: var(--hover); color: var(--ink); }
 .pop-x svg { display: block; width: 12px; height: 12px; }
 
+/* @end info-card */
+/* @shared topic-icons */
 /* Topic icons: one stroke style, decorative, in the colour of their label. */
 .ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 7px; color: var(--ink-3); fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: color 200ms ease-out; }
 .phead .ico { margin-right: -7px; color: var(--ink); }
 caption .ico, .grp h3 .ico { color: var(--ink); }
 
+/* @end topic-icons */
 /* Orientation */
 .left { grid-template-rows: minmax(0, 1fr) auto; }
 .orient { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -4293,6 +4297,7 @@ function renderNode(force) {
 /* Topic icons, info cards and the window that all plots point at      */
 /* ------------------------------------------------------------------ */
 // 16 x 16, one stroke. Decorative: the label beside the icon carries the meaning.
+/* @shared icons */
 const ICON_PATHS = {
   wave: "M1.5 8c1.2-5 2.5-5 3.7 0s2.5 5 3.7 0 2.5-5 3.7 0c.6 2.2 1.2 3 1.9 3",
   meter: "M2 12a6 6 0 1 1 12 0M8 12l3-4.5M2 12h1.5M12.5 12H14",
@@ -4322,9 +4327,11 @@ const ICON_PATHS = {
   ram: "M1.5 4.5h13v6h-13zM4.5 6.5v2M8 6.5v2M11.5 6.5v2M3.5 10.5v2M6.5 10.5v2M9.5 10.5v2M12.5 10.5v2",
   ring: "M13.7 6A6 6 0 1 0 14 8M14.2 2.8 13.7 6l-3.2-.5",
   alert: "M8 2.2l6.5 11.3h-13zM8 6.5v3.2M8 11.6v.1",
+  check: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM5.3 8.2l1.9 1.9 3.6-4",
   clip: "M2.5 2.5v11M13.5 2.5v11M4.5 8H6l1-3.5 2 7L10 8h1.5",
 };
 const icon = (name) => (ICON_PATHS[name] ? `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>` : "");
+/* @end icons */
 const TOPIC_ICONS = {
   State: "state", Learning: "learn", "Trigger rule": "rule", Operation: "tune", Health: "heart", "Recording and storage": "store",
   Sensor: "axes", Profile: "layers", Preset: "flag", Output: "plug", "Wi-Fi": "wifi", Events: "bolt",
@@ -4428,6 +4435,7 @@ const infoButton = (key) => (HELP[key] ? `<button type="button" class="info" dat
   for (const dt of document.querySelectorAll(".cell dt")) add(dt, `c:${dt.textContent}`, "beforeend");
 }
 
+/* @shared morph */
 // Updates an element in place from HTML. Elements that stay keep their focus, a running click and
 // their CSS transitions, so bars glide and colours fade instead of jumping. Rows match by data-key.
 function morph(el, html) {
@@ -4454,6 +4462,7 @@ function syncNodes(a, b) {
   while (x) { const gone = x; x = x.nextSibling; gone.remove(); }
 }
 
+/* @end morph */
 // One card for everything. `pin` is what a click keeps: an info text ({ info }) or a window of the
 // plots ({ index, channel, card }). `peek` is the window under the pointer or behind a hovered table
 // mark. The plots highlight spot(): the pinned window, else the hovered one.

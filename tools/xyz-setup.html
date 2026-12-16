@@ -163,14 +163,65 @@ table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6p
 .grp dd.v.metered { grid-column: 2; }
 .grp dd:has(> .meter) { align-self: center; }
 .grp .sub { font-weight: 400; color: var(--ink-2); }
+/* Info button: explains the label or heading beside it. Hover shows the card, a click pins it. */
+.info {
+  position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
+  vertical-align: -2px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: help; flex: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.info::before { content: ""; position: absolute; inset: -5px; }
+.info svg { width: 14px; height: 14px; display: block; }
+.info:hover { color: var(--focus); }
+.info[aria-expanded="true"] { color: #fff; background: var(--focus); }
+.phead .info { margin-left: -8px; }
 
-/* Setup page. The sheet grows with its content, the window scrolls. */
+/* The card: one element for info buttons and for the windows of the plots. */
+.pop {
+  position: fixed; left: 0; top: 0; z-index: 10; width: max-content; max-width: min(330px, calc(100vw - 16px));
+  padding: 9px 12px 10px; pointer-events: none;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  opacity: 0; visibility: hidden; translate: 0 4px;
+  transition: opacity 130ms ease-out, visibility 130ms, translate 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pop.on { opacity: 1; visibility: visible; translate: 0 0; }
+.pop.away { opacity: 0; visibility: hidden; }
+.pop.pinned { pointer-events: auto; }
+.pop h4 { margin: 0 24px 3px 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.pop p { margin: 0; }
+.pop p + p { margin-top: 5px; }
+.pop .norm { padding-top: 5px; border-top: 1px solid var(--rule-soft); }
+.pop b { font-weight: 600; color: var(--ink); }
+.pop .r { display: flex; justify-content: space-between; gap: 18px; min-width: 190px; }
+.pop .r span:last-child { font-weight: 600; color: var(--ink); }
+.pop .verdict { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--rule-soft); color: var(--ink); }
+.pop .verdict.bad { color: #a81616; font-weight: 600; }
+.pop .verdict.warn { color: #7d4600; font-weight: 600; }
+.pop-x {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 6px; border: 0; border-radius: 3px;
+  background: none; color: var(--ink-2); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+.pop.pinned .pop-x { opacity: 1; visibility: visible; }
+.pop-x:hover { background: var(--hover); color: var(--ink); }
+.pop-x svg { display: block; width: 12px; height: 12px; }
+/* Topic icons: one stroke style, decorative, in the colour of their label. */
+.ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 7px; color: var(--ink-3); fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: color 200ms ease-out; }
+.phead .ico { margin-right: -7px; color: var(--ink); }
+caption .ico, .grp h3 .ico { color: var(--ink); }
+
+/* Setup page. The sheet grows with its content, the window scrolls. Text is darker than in the
+   plots, as in the left column of XYZ Live. */
 [hidden] { display: none !important; }
-.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8; }
+.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .sheet > header { grid-row: 1; }
 #notice { grid-row: 2; }
 #summary { grid-row: 3; }
-#welcome, #node { grid-row: 4; }
+#findings { grid-row: 4; }
+#welcome, #node { grid-row: 5; }
+#changes { grid-row: 6; }
 
 .notice {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
@@ -182,72 +233,238 @@ table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6p
 .notice[data-kind="warn"] { background: #fff6e6; color: #7d4600; }
 .notice[data-kind="info"] { background: var(--hover); color: var(--ink-2); }
 
-.summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; border-bottom: 1.5px solid var(--ink); }
-.summary > div { padding: 8px 12px 10px; min-width: 0; }
+/* State of the node: five answers in one line. */
+.summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--ink); }
+.summary > div { padding: 10px 14px 12px; min-width: 0; transition: background-color 200ms ease-out; }
 .summary > div + div { border-left: 1px solid var(--rule-soft); }
-.summary dt { font-size: 12px; color: var(--ink-2); }
+.summary > [data-level="bad"] { background: #fdf1f1; }
+.summary dt { font-size: 13px; color: var(--ink-2); }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
-.summary .v { margin-top: 1px; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.summary .d { font-size: 12px; color: var(--ink-2); }
-.summary .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--good); }
+.summary .v { margin-top: 2px; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.summary .d { margin-top: 1px; font-size: 13px; color: var(--ink-2); }
+.summary .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: #a5aaa2; transition: background-color 200ms ease-out; }
+.summary [data-level="ok"] .lamp { background: var(--good); }
 .summary [data-level="warn"] .lamp { background: var(--warn); }
 .summary [data-level="bad"] .lamp { background: var(--bad); }
 .summary [data-level="bad"] .v { color: #a81616; }
 .summary [data-level="warn"] .v { color: #7d4600; }
-.progress { display: block; height: 4px; margin-top: 6px; background: var(--rule-soft); }
+.progress { display: block; height: 4px; margin-top: 6px; max-width: 220px; background: var(--rule-soft); }
 .progress i { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
-.side { border-left: 1.5px solid var(--ink); }
-.side section + section { border-top: 1px solid var(--ink); }
-.grp dd.v { font-size: 13px; }
-table.axes thead td { width: 96px; }
-table.axes tbody tr:last-child > * { border-bottom: 0; }
-table.axes td { font-size: 14px; }
-.empty-note { margin: 0; padding: 8px 12px 10px; font-size: 13px; color: var(--ink-2); }
+/* What to look at, in plain words. */
+.findings { border-bottom: 1.5px solid var(--ink); }
+.findings ul { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 0; padding: 6px 14px; list-style: none; }
+.findings li { display: flex; align-items: baseline; gap: 0 9px; padding: 3px 0; font-size: 14px; }
+.findings .ico { position: relative; top: 3px; margin: 0; vertical-align: 0; }
+.findings p { margin: 0; max-width: 100ch; color: var(--ink-2); }
+.findings p b { margin-right: 7px; font-weight: 650; color: var(--ink); }
+.findings [data-level="bad"] b, .findings [data-level="bad"] .ico { color: #a81616; }
+.findings [data-level="warn"] b, .findings [data-level="warn"] .ico { color: #7d4600; }
+.findings [data-level="ok"] .ico { color: var(--good); }
+.link {
+  padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; transition: color 150ms ease-out;
+}
+.link:hover { color: var(--focus); }
 
-.scroll { overflow-x: auto; }
-table.settings { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.settings th, table.settings td { padding: 5px 12px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule-soft); }
-table.settings thead th { font-size: 12px; font-weight: 500; color: var(--ink-2); border-bottom-color: var(--ink); white-space: nowrap; }
-table.settings tbody th[scope="rowgroup"] { padding-top: 14px; font-size: 13px; font-weight: 650; border-bottom-color: var(--ink); }
-table.settings tbody th[scope="row"] { font-weight: 400; color: var(--ink-2); }
-table.settings td { white-space: nowrap; color: var(--ink-2); }
-table.settings td.value { font-weight: 600; color: var(--ink); }
-table.settings td.wrap { white-space: normal; min-width: 130px; }
-table.settings tr:hover > td, table.settings tr:hover > th[scope="row"] { background: var(--hover); }
-table.settings tr.pending > td, table.settings tr.pending > th { background: #fff6e6; }
-table.settings .tag { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
-table.settings tr.pending .tag { color: #7d4600; font-weight: 600; }
-table.settings tr:last-child > td, table.settings tr:last-child > th { border-bottom-color: var(--rule-soft); }
-.foot-note { margin: 0; padding: 10px 12px 14px; max-width: 85ch; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
-.foot-note a { color: var(--ink); text-underline-offset: 2px; }
-.foot-note a:hover { color: var(--focus); }
-.stale .summary .v, .stale table.settings td.value, .stale .grp dd.v, .stale table.axes td { color: var(--ink-3); }
+/* The way of the signal through the node, station by station: a picture and its settings. */
+.flow { display: grid; grid-template-columns: 1fr 1fr 1.36fr 1fr 0.96fr; border-bottom: 1.5px solid var(--ink); }
+.station { position: relative; min-width: 0; padding: 11px 14px 14px; scroll-margin: 12px; }
+.station + .station { border-left: 1px solid var(--ink); }
+.station + .station::before { content: ""; position: absolute; left: -7px; top: 15px; width: 12px; height: 12px; background: var(--sheet); border: solid var(--ink); border-width: 1.25px 1.25px 0 0; rotate: 45deg; }
+.station.found { animation: found 1.8s ease-out; }
+@keyframes found { 0%, 45% { background-color: rgba(37, 125, 224, 0.14); } }
+.vh { display: flex; align-items: center; margin: 0; font-size: 15px; font-weight: 650; }
+.vh .ico { color: var(--ink); }
+.vh .unit { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.draw { height: 278px; margin: 8px 0 0; }
+.draw svg { display: block; overflow: visible; }
+.draw rect, .draw line { shape-rendering: crispEdges; }
+.draw text { font: 12px var(--font); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.draw text.v { font-weight: 600; fill: var(--ink); }
+.draw text.tick { font-size: 11px; }
+.draw text.warn { fill: #7d4600; }
+.draw text.bad { fill: #a81616; }
+.draw text.plan { fill: var(--plan); }
+.draw text.halo { stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+.draw .rule { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.draw .rule.warn { stroke: #b06a00; stroke-dasharray: 5 3; }
+.draw .rule.plan { stroke: var(--focus); stroke-width: 2; }
+.draw .grid { stroke: rgba(150, 124, 84, 0.3); }
+.draw .zero { stroke: rgba(150, 124, 84, 0.7); }
+.draw .field { fill: var(--sheet); stroke: var(--ink); }
+.draw .wash { fill: #eee5d6; }
+.draw .band { fill: rgba(150, 124, 84, 0.2); }
+.draw .event { fill: #cfe2f8; }
+.draw .late { fill: #d9ddd5; }
+.draw .now { stroke: var(--ink); stroke-width: 1.5; }
+.draw .was { stroke: var(--focus); stroke-width: 1.25; stroke-dasharray: 2 4; }
+.draw .dot { fill: var(--ink); }
+.draw .normal { fill: none; stroke: var(--ink-3); stroke-dasharray: 2 3; }
+.draw .trigger { stroke: var(--bad); stroke-width: 1.5; }
+.draw .end { stroke: #9a5b00; stroke-width: 1.25; stroke-dasharray: 6 3; }
+.draw .trace { fill: none; stroke: #8a929b; }
+.draw .signal { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
+.draw .signal.hot { stroke: var(--bad); }
+.draw .spectrum { fill: #7d868f; }
+.draw .pt { fill: var(--ink-3); }
+.draw .hit { fill: #fff; stroke: var(--bad); stroke-width: 2; }
+.draw .axis-x { fill: var(--x); } .draw .axis-y { fill: var(--y); } .draw .axis-z { fill: var(--z); }
+
+/* Moving lines need even edges, or they change their weight on the way. */
+.draw .trigger, .draw .end, .draw .normal, .draw .was { shape-rendering: auto; }
+
+/* One setting: name, value and the control that changes the plan. */
+.vals { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 2px 16px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--rule-soft); }
+/* The note has its line at any time, so nothing moves when a plan begins. */
+.cv { position: relative; min-width: 0; padding: 3px 0 19px; }
+.cv .k { display: flex; align-items: center; font-size: 12px; line-height: 18px; color: var(--ink-2); white-space: nowrap; }
+.cv .vv { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cv .nt { display: block; margin-bottom: -17px; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.cv.warn .nt { color: #7d4600; font-weight: 600; }
+.cv.err .nt { color: #a81616; font-weight: 600; }
+.cv.plan::before { content: ""; position: absolute; z-index: 0; inset: 0 -6px; border-radius: 3px; background: rgba(37, 125, 224, 0.1); }
+.cv > * { position: relative; }
+.cv.plan .nt, .cv.plan .num { color: var(--plan); }
+.num { width: 100%; height: 25px; padding: 0 2px; border: 0; border-bottom: 1px solid #8a929b; border-radius: 0; background: none; color: var(--ink); font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; transition: border-color 150ms ease-out; }
+.num:hover { border-color: var(--ink); }
+.num:focus { outline: 0; border-color: var(--focus); box-shadow: 0 1px 0 var(--focus); }
+.cv.err .num { border-color: var(--bad); box-shadow: 0 1px 0 var(--bad); }
+.slide { display: block; appearance: none; width: 100%; height: 18px; margin: 1px 0 0; background: none; cursor: pointer; }
+.slide::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--mark, var(--ink)) var(--at), #c6cac4 var(--at)); }
+.slide::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--mark, var(--ink)) var(--at), #c6cac4 var(--at)); }
+.slide::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--mark, var(--ink)); box-shadow: 0 0 0 1px var(--mark, var(--ink)); transition: scale 150ms ease-out; }
+.slide::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--mark, var(--ink)); box-shadow: 0 0 0 1px var(--mark, var(--ink)); }
+.slide:hover::-webkit-slider-thumb { scale: 1.15; }
+.cv.plan { --mark: var(--focus); }
+.cv .seg { display: flex; margin-top: 3px; }
+.cv .seg button { flex: 1 1 auto; min-width: 0; height: 27px; padding: 0 2px; font-size: 13px; white-space: nowrap; border-color: #a9afa8; }
+.cv .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.cv.plan .seg button[aria-pressed="true"] { background: var(--plan); border-color: var(--plan); }
+.cv select { width: 100%; height: 27px; margin-top: 3px; padding: 0 4px; border: 1px solid #a9afa8; border-radius: 3px; background: var(--sheet); color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
+.cv select:hover { border-color: var(--ink); }
+.undo { margin-left: 8px; padding: 0 2px; border: 0; background: none; color: var(--plan); font: 500 12px/16px var(--font); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.undo:hover { color: var(--ink); }
+
+/* Below the stations: what is set as a whole and what the node measures. */
+.rest { display: grid; grid-template-columns: 1fr 1.2fr 1.3fr; }
+.rest > div { min-width: 0; padding: 11px 14px 14px; scroll-margin: 12px; }
+.rest > div + div { border-left: 1px solid var(--rule-soft); }
+.rest > .wide { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--ink); }
+.rest .wide .vals { margin: 0; border: 0; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 28px; }
+.rest .cv:not(:has(button:not(.info), input)) { padding: 3px 0; }
+.rest .cv:not(:has(button:not(.info), input)) .nt { margin: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-top: 2px; }
+.more > summary { padding: 5px 0; font-size: 13px; font-weight: 500; cursor: pointer; }
+.more > summary:hover { color: var(--focus); }
+.plist { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
+.plist li { padding: 4px 0; }
+.plist b { display: block; color: var(--ink); font-weight: 600; }
+.plist .limit { display: block; color: #7d4600; }
+.tag { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.tag.good { color: var(--good); }
+.quiet-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.mini { width: 100%; margin-top: 4px; border-collapse: collapse; font-size: 14px; }
+.mini th, .mini td { padding: 4px 6px 4px 8px; text-align: right; font-weight: 600; }
+.mini th:first-child { padding-left: 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.mini thead th { font-size: 13px; font-weight: 650; border-bottom: 1px solid var(--ink); }
+.mini .sw { width: 9px; height: 9px; margin-right: 5px; }
+.mini td { transition: background-color 200ms ease-out, color 200ms ease-out; }
+.mini td.bad { color: #a81616; background: #fddcdc; }
+
+/* Planned changes stay in view at the lower edge of the window. */
+.changes { position: sticky; bottom: 0; z-index: 5; background: var(--desk); border-top: 1.5px solid var(--ink); }
+.changes .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px; padding: 7px 14px; font-size: 13px; }
+.changes .line p { flex: 1 1 300px; margin: 0; color: var(--ink-2); }
+.changes .line b { margin-right: 8px; font-size: 14px; font-weight: 650; color: var(--ink); }
+.changes .line a { color: var(--ink); text-underline-offset: 3px; }
+.changes[data-on] .line b { color: var(--plan); }
+.review { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: min(56vh, 460px); overflow: auto; background: var(--sheet); border-bottom: 1px solid var(--ink); }
+.review > div { min-width: 0; padding: 12px 14px 14px; }
+.review > div + div { border-left: 1px solid var(--rule-soft); }
+.review h3 { margin: 0 0 4px; font-size: 14px; font-weight: 650; }
+.review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.review td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; color: var(--ink-2); }
+.review td:nth-child(2) { font-weight: 600; color: var(--ink); }
+.review td:nth-child(2) i { margin-right: 6px; font-style: normal; font-weight: 400; color: var(--ink-2); }
+.review td:last-child { padding-right: 0; text-align: right; }
+.review ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.review li { display: flex; gap: 0; padding: 3px 0; color: var(--ink-2); }
+.review li .ico { margin-top: 1px; }
+.review li[data-level="warn"], .review li[data-level="warn"] .ico { color: #7d4600; }
+.review li[data-level="bad"], .review li[data-level="bad"] .ico { color: #a81616; }
+.review li[data-level="ok"] .ico { color: var(--good); }
+.review pre { margin: 6px 0 8px; padding: 8px 10px; overflow-x: auto; background: var(--hover); border: 1px solid var(--rule-soft); border-radius: 3px; font: 13px/1.55 var(--mono); color: var(--ink); }
+.review p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+/* After a lost connection the last values stay, but do not look current. */
+.stale .summary > div, .stale .mini td { background: none !important; }
+.stale .summary .v, .stale .num, .stale .cv .vv, .stale .mini td { color: #646c76 !important; }
 .stale .lamp { background: #a5aaa2 !important; }
+.stale .findings b, .stale .findings .ico { color: #646c76 !important; }
+.stale .draw { opacity: 0.55; }
 
-.welcome { padding: 32px 32px 40px; max-width: 76ch; }
-.welcome h2 { margin: 0 0 8px; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
-.welcome p { margin: 0 0 14px; }
+.welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.welcome > div { padding: 30px 32px 36px; }
+.welcome > div + div { border-left: 1px solid var(--rule-soft); }
+.welcome h2 { margin: 0 0 8px; font-size: 21px; font-weight: 650; letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; }
+.welcome p { margin: 0 0 14px; max-width: 62ch; color: var(--ink-2); }
 .welcome ol { margin: 0 0 18px; padding-left: 22px; }
-.welcome li { padding: 3px 0 3px 4px; }
-.welcome .quiet-text { color: var(--ink-2); font-size: 13px; }
+.welcome li { padding: 4px 0 4px 4px; }
+.welcome li::marker { font-weight: 650; }
+.welcome .draw { height: auto; margin: 0; padding: 0 0 14px; }
 
-@media (max-width: 1080px) {
-  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1240px) {
+  .flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .station { grid-column: span 2; }
+  .station:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--ink); }
+  .station:nth-child(4) { border-left: 0; }
+  .station:nth-child(4)::before { display: none; }
+  .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rest > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule-soft); }
+}
+@media (max-width: 1000px) {
+  .summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .summary > div { grid-column: span 2; }
+  .summary > div:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--rule-soft); }
   .summary > div:nth-child(4) { border-left: 0; }
-  .summary > div:nth-child(n+4) { border-top: 1px solid var(--rule-soft); }
-  main { grid-template-columns: minmax(0, 1fr); }
-  .side { border-left: 0; border-top: 1.5px solid var(--ink); }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .station, .station:nth-child(n+4) { grid-column: auto; }
+  .station:nth-child(n+3) { border-top: 1px solid var(--ink); }
+  .station:nth-child(3) { grid-column: 1 / -1; border-left: 0; }
+  .station:nth-child(3)::before { display: none; }
+  .welcome { grid-template-columns: minmax(0, 1fr); }
+  .welcome > div { padding: 24px 20px 20px; }
+  .welcome > div + div { padding-top: 0; border-left: 0; }
+  .review { grid-template-columns: minmax(0, 1fr); }
+  .review > div + div { border-left: 0; border-top: 1px solid var(--rule-soft); }
+}
+@media (max-width: 680px) {
+  .flow, .rest { grid-template-columns: minmax(0, 1fr); }
+  .station, .station:nth-child(n+4), .rest > div { grid-column: auto; border-left: 0 !important; }
+  .station + .station, .rest > div + div { border-top: 1px solid var(--ink); }
+  .changes:not([data-on]) { position: static; }
+  .station::before { display: none !important; }
+  .draw { height: auto; }
+  .findings li { flex-wrap: wrap; }
+  .findings p { flex: 1 1 calc(100% - 25px); max-width: calc(100% - 25px); }
+  .findings .link { margin-left: 25px; }
 }
 @media (max-width: 560px) {
+  body { padding: 0; }
+  .sheet { min-height: 100vh; border-width: 0 0 1.5px; }
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary > div { border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .summary > div, .summary > div:nth-child(n+4) { grid-column: auto; border-left: 0; border-top: 1px solid var(--rule-soft); }
   .summary > div:nth-child(-n+2) { border-top: 0; }
   .summary > div:nth-child(even) { border-left: 1px solid var(--rule-soft); }
-  .welcome { padding: 20px 16px 24px; }
+  .summary > div:last-child { grid-column: 1 / -1; }
+  .notice p { flex: 1; min-width: 220px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (pointer: coarse) {
+  .slide { height: 32px; }
+  .num, .cv .seg button, .cv select { height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -255,7 +472,7 @@ table.settings tr:last-child > td, table.settings tr:last-child > th { border-bo
   <header>
     <div class="ident">
       <h1>XYZ Setup</h1>
-      <p>Settings and state of a sensor node</p>
+      <p id="identText">Settings and state of a sensor node</p>
     </div>
     <div class="status" id="status" data-kind="" role="status"><span class="lamp"></span><span id="statusText">Not connected</span></div>
     <span class="badge" id="simBadge">Simulated</span>
@@ -275,45 +492,37 @@ table.settings tr:last-child > td, table.settings tr:last-child > th { border-bo
     <div class="seg" id="scenarios" role="group" aria-label="Simulated node" hidden></div>
   </div>
 
-  <dl class="summary" id="summary" aria-label="Overview" hidden></dl>
+  <dl class="summary" id="summary" aria-label="State of the node" hidden></dl>
+  <section class="findings" id="findings" aria-label="What to look at" hidden></section>
 
   <section class="welcome" id="welcome" aria-labelledby="h-welcome">
-    <h2 id="h-welcome">Connect a node by USB</h2>
-    <p>This page shows how a node is set and what it is doing. It only reads: connecting starts no measurement and changes no setting.</p>
-    <ol>
-      <li>Plug the XIAO into this computer.</li>
-      <li>Close terminals and pages that use its shell port.</li>
-      <li>Select <b>Connect USB</b> and choose a XIAO port.</li>
-    </ol>
-    <p class="quiet-text">The XIAO has two ports with similar names. If you pick the data port, the page closes it at once and you choose the other one.</p>
-    <p class="quiet-text">No node at hand? <b>Simulate</b> shows example values.</p>
+    <div>
+      <h2 id="h-welcome">Connect a node by USB</h2>
+      <p>This page shows how a node is set, what it is doing and what another value would change. Connecting starts no measurement and changes no setting.</p>
+      <ol>
+        <li>Plug the XIAO into this computer.</li>
+        <li>Close terminals and pages that use its shell port.</li>
+        <li>Select <b>Connect USB</b> and choose a XIAO port.</li>
+      </ol>
+      <p>No node at hand? <b>Simulate</b> shows example values. You can try every setting there.</p>
+    </div>
+    <div>
+      <figure class="draw" id="portsDraw"></figure>
+      <p>The browser lists two XIAO ports with similar names. If you pick the data port, the page closes it at once and you choose the other one.</p>
+    </div>
   </section>
 
   <main id="node" hidden>
-    <section aria-labelledby="h-settings">
-      <div class="phead"><h2 id="h-settings">Settings</h2><span class="unit">read-only</span></div>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-settings">
-        <table class="settings">
-          <thead><tr><th scope="col">Setting</th><th scope="col">Set</th><th scope="col">Active</th><th scope="col">Source</th><th scope="col">Allowed</th><th scope="col">Change applies</th></tr></thead>
-        </table>
-      </div>
-      <p class="foot-note">A dash means that the node does not know the value yet, usually before the first capture. Change settings in the shell with a terminal. Disconnect here first, because only one program can use the shell port.</p>
-    </section>
-    <div class="side">
-      <section aria-labelledby="h-capture"><div class="phead"><h2 id="h-capture">Capture</h2></div><div class="grp"><dl id="capture"></dl></div></section>
-      <section aria-labelledby="h-events"><div class="phead"><h2 id="h-events">Events</h2></div><div class="grp"><dl id="events"></dl></div></section>
-      <section aria-labelledby="h-window">
-        <div class="phead"><h2 id="h-window">Last 1 s window</h2><span class="unit">m/s², kurtosis is unitless</span></div>
-        <table class="axes" id="windowTable">
-          <thead><tr><td></td><th scope="col"><span class="sw x"></span>X</th><th scope="col"><span class="sw y"></span>Y</th><th scope="col"><span class="sw z"></span>Z</th></tr></thead>
-          <tbody id="window"></tbody>
-        </table>
-        <p class="empty-note" id="noWindow">No complete window since the node started.</p>
-      </section>
-      <section aria-labelledby="h-stored"><div class="phead"><h2 id="h-stored">Saved in the node</h2></div><div class="grp"><dl id="stored"></dl></div></section>
-      <p class="foot-note"><a href="xyz-live.html">XYZ Live</a> shows the signal through the data port. Connecting there starts a measurement.</p>
-    </div>
+    <div class="flow" id="flow"></div>
+    <div class="rest" id="rest"></div>
   </main>
+
+  <section class="changes" id="changes" aria-label="Planned changes" hidden></section>
+</div>
+
+<div class="pop" id="pop" role="tooltip">
+  <div id="popBody"></div>
+  <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </div>
 
 <script type="application/json" id="examples">
@@ -696,51 +905,138 @@ export function duration(seconds) {
 const age = (seconds) => (seconds < 120 ? `${n(Math.round(seconds))} s`
   : seconds < 7200 ? `${Math.round(seconds / 60)} min` : `${(seconds / 3600).toFixed(1)} h`);
 
-/* Presentation of the settings. Type, limits, unit and effect come from the node. A setting
-   that is missing here appears with its key in the last group. */
+/* Presentation of the settings, by topic. Type, limits, unit and effect come from the node. A
+   setting that is missing here appears with its key in the last topic.
+   help, more: what it is, for the info card. up, down: what a larger or smaller value does.
+   steps: stops of the slider inside the limits. shell: the command that sets the value. */
 const percent = (v) => `${n(v * 100)} %`;
 const zeroIsOff = (text) => (v) => (v === 0 ? "Off" : text(v));
+const onOff = (v) => (v ? "on" : "off");
+const time = (v) => { // 2h for the shell
+  const [size, unit] = [[86400, "d"], [3600, "h"], [60, "m"], [1, "s"]].find(([step]) => v % step === 0);
+  return `${v / size}${unit}`;
+};
 const GROUPS = {
   "Measurement": {
-    "range_g": { label: "Measuring range", text: (v) => `±${n(v)} g` },
-    "spectrum.interval_s": { label: "Spectrum interval", text: zeroIsOff(duration) },
+    "range_g": {
+      label: "Measuring range", text: (v) => `±${n(v)} g`, help: "The largest acceleration the sensor can show. Stronger shocks are cut off.",
+      more: "1 g is the pull of gravity. It always acts on the sensor and uses up part of the range.",
+      up: "room for strong shocks", down: "weak vibration is resolved better", shell: (v) => `range ${v}`,
+    },
+    "spectrum.interval_s": {
+      label: "Spectrum interval", text: zeroIsOff(duration), help: "Time over which the node averages one frequency spectrum.",
+      more: "A spectrum shows how strong each vibration frequency is. The monitoring profile computes none, so the interval waits for a full-rate capture.",
+      up: "calmer spectra, fewer of them", down: "faster, but noisier", steps: [0, 1, 2, 5, 10, 30, 60, 300, 600, 1800, 3600], shell: (v) => `spectrum ${v}`,
+    },
   },
-  "Event detection": {
-    "monitor.enabled": { label: "Event triggers" },
-    "monitor.drop": { label: "Drop triggers" },
-    "monitor.mode": { label: "Learning mode", names: { continuous: "Continuous", fixed: "Fixed" } },
-    "monitor.learn_s": { label: "Learning time" },
-    "monitor.horizon_s": { label: "Learning horizon" },
-    "monitor.quantile": { label: "Normal range up to quantile", text: percent },
-    "monitor.k": { label: "Margin above the normal range" },
-    "monitor.floor_rms": { label: "Lowest trigger level, RMS" },
-    "monitor.floor_peak": { label: "Lowest trigger level, peak" },
-    "monitor.floor_kurtosis": { label: "Lowest trigger level, kurtosis" },
-    "monitor.rhythm_threshold": { label: "Impact rhythm threshold", text: zeroIsOff((v) => `${n(v)} m/s²`) },
+  "Learning": {
+    "monitor.mode": {
+      label: "Learning mode", names: { continuous: "Continuous", fixed: "Fixed" }, help: "Whether the node keeps learning after it is armed.",
+      more: "Continuous follows a machine whose normal level drifts slowly. It can also learn a slowly growing fault as normal. Fixed keeps the first result.",
+      shell: (v) => `trigger mode ${v}`,
+    },
+    "monitor.learn_s": {
+      label: "Learning time", help: "How long the node listens to normal operation before it can report events.",
+      more: "Let the machine run normally during this time, in every operating state it has. A change starts the learning anew.",
+      up: "more operating states are known", down: "ready sooner, more false events",
+      steps: [30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 43200, 86400, 172800, 259200, 604800], shell: (v) => `trigger learn ${time(v)}`,
+    },
+    "monitor.horizon_s": {
+      label: "Memory", help: "How far back the continuous learning looks. Older windows drop out.",
+      more: "The shell calls it horizon. It has no effect in the fixed mode.",
+      up: "follows slowly, remembers rare states", down: "adapts quickly, forgets rare states",
+      steps: [60, 300, 600, 1800, 3600, 7200, 14400, 28800, 43200, 86400], shell: (v) => `trigger horizon ${time(v)}`,
+    },
+  },
+  "Trigger": {
+    "monitor.enabled": {
+      label: "Event triggers", help: "Whether unusual windows start an event.", more: "Learning continues while the triggers are off.", shell: (v) => `trigger ${onOff(v)}`,
+    },
+    "monitor.drop": {
+      label: "Drop triggers", help: "Whether an unusually low level also starts an event.",
+      more: "Useful when a machine must not stop or run empty. Turn it off when pauses are normal.", shell: (v) => `trigger drop ${onOff(v)}`,
+    },
+    "monitor.k": {
+      label: "Margin", help: "Distance from the normal range to the trigger.",
+      more: "Counted in spreads: one spread is the learned width of the normal fluctuation. An event ends at half the margin.",
+      up: "fewer events, weak faults are missed", down: "more events, also harmless ones", steps: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 15, 20], shell: (v) => `trigger k ${v}`,
+    },
+    "monitor.quantile": {
+      label: "Normal range", text: percent, help: "Share of the learned windows below the upper edge of the normal range.",
+      more: "The lower edge leaves out the same share at the other end.",
+      up: "rare strong windows count as normal", down: "only the usual level counts as normal",
+      steps: [0.9, 0.95, 0.97, 0.98, 0.985, 0.99, 0.995, 0.998, 0.999], shell: (v) => `trigger quantile ${Number((v * 100).toFixed(4))}`,
+    },
+    "monitor.floor_rms": {
+      label: "Min. trigger, RMS", help: "The RMS trigger is never below this vibration level.",
+      more: "RMS is the average strength of the vibration. On a very quiet machine the learned range is tiny, and this limit stops false events.",
+      up: "quiet machines stay silent", down: "weak changes are reported", steps: [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 10], shell: (v) => `trigger floor rms ${v}`,
+    },
+    "monitor.floor_peak": {
+      label: "Min. trigger, peak", help: "The peak trigger is never below this deflection.",
+      more: "The peak is the strongest deflection within one second. Single knocks show here first.",
+      up: "light knocks are ignored", down: "light knocks are reported", steps: [0, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50, 100], shell: (v) => `trigger floor peak ${v}`,
+    },
+    "monitor.floor_kurtosis": {
+      label: "Min. trigger, kurtosis", help: "The kurtosis trigger is never below this spikiness.",
+      more: "Kurtosis is about 1.5 for a pure sine, 3 for random noise and much higher with impacts, such as from a damaged bearing.",
+      up: "only clear impacts count", down: "slight impacts count too", steps: [0, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30], shell: (v) => `trigger floor kurt ${v}`,
+    },
+    "monitor.rhythm_threshold": {
+      label: "Impact rhythm", text: zeroIsOff((v) => `${n(v)} m/s²`), help: "Experimental: watches regular impacts and reports missing or extra ones.",
+      more: "For machines that knock regularly, such as a press. The value is the strength from which an impact counts. While it is on, the rhythm replaces the peak and kurtosis triggers. RMS stays active.",
+      up: "only strong impacts count", down: "weak impacts count too", steps: [0, 1, 2, 5, 10, 20, 30, 50, 75, 100], shell: (v) => `trigger rhythm ${v}`,
+    },
   },
   "Event recording": {
-    "monitor.pre_s": { label: "Time before the event" },
-    "monitor.post_s": { label: "Quiet time that ends an event" },
-    "monitor.max_s": { label: "Longest event" },
+    "monitor.pre_s": {
+      label: "Before the trigger", help: "Raw data kept from before the event.", more: "It shows how the event began.",
+      up: "more of the history", down: "smaller recordings", shell: (v) => `trigger pre ${v}`,
+    },
+    "monitor.post_s": {
+      label: "Quiet time", help: "The event ends after this time without an unusual window.", more: "The raw data includes the quiet time.",
+      up: "knocks in a row become one event", down: "each knock is its own event", steps: [1, 2, 3, 4, 5, 8, 10, 15, 20, 30, 45, 60], shell: (v) => `trigger post ${v}`,
+    },
+    "monitor.max_s": {
+      label: "Longest event", help: "A longer event is ended here.", more: "The time counts from the trigger.",
+      up: "long events stay in one piece", down: "smaller recordings", steps: [1, 2, 5, 10, 15, 20, 30, 45, 60, 120, 180, 300, 600], shell: (v) => `trigger max ${v}`,
+    },
   },
   "Connection": {
-    "data.mode": { label: "Data format", names: { raw: "Full rate", monitor: "Monitoring", gsvmulti: "GSVmulti" } },
-    "data.output": { label: "Data output", names: { usb: "USB", tcp: "Wi-Fi (TCP)" } },
+    "data.mode": {
+      label: "Data format", names: { raw: "Full rate", monitor: "Monitoring", gsvmulti: "GSVmulti" }, help: "What the node sends to the receiver of the measurement.",
+      more: "Full rate sends every sample, for recordings and XYZ Live. Monitoring sends values once per second and the raw data of events, for long runs. GSVmulti sends 10 text lines per second.",
+      shell: (v) => `mode ${v}`,
+    },
+    "data.output": {
+      label: "Data output", names: { usb: "USB", tcp: "Wi-Fi" }, help: "The way the measurement leaves the node.",
+      more: "The shell calls Wi-Fi tcp. This page always uses the shell port on USB.", shell: (v) => `output ${v}`,
+    },
   },
   "Sensor bus and processing": {
-    "sensor.spi_clock_hz": { label: "SPI clock", text: (v) => `${n(v / 1e6)} MHz` },
-    "sensor.spi_burst": { label: "SPI transfer", names: { dma: "DMA", poll: "Polling" } },
-    "processing.resampler": { label: "Resampler", names: { dsp: "ESP-DSP", plain: "Plain loop" } },
-    "sensor.rate_hz": { label: "Sensor rate" },
-    "processing.rate_hz": { label: "Processing rate" },
-    "processing.window_samples": { label: "Window length" },
-    "spectrum.fft_size": { label: "FFT length" },
-    "spectrum.fft_hop": { label: "FFT step" },
+    "sensor.spi_clock_hz": {
+      label: "SPI clock", text: (v) => `${n(v / 1e6)} MHz`, help: "Speed of the connection between sensor and node.", more: "10 MHz has no timing margin.",
+      up: "data arrives faster", down: "safer with long wires", steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => v * 1e6), shell: (v) => `spi clock ${v / 1e6}`,
+    },
+    "sensor.spi_burst": {
+      label: "SPI transfer", names: { dma: "DMA", poll: "Polling" }, help: "How the node fetches the samples. DMA takes less computing time.", shell: (v) => `spi ${v}`,
+    },
+    "processing.resampler": {
+      label: "Resampler", names: { dsp: "ESP-DSP", plain: "Plain loop" }, help: "Code that converts the sensor rate to the processing rate.", more: "ESP-DSP is faster. The plain loop is for comparisons.",
+      shell: (v) => `resampler ${v}`,
+    },
+    "sensor.rate_hz": { label: "Sensor rate", help: "Nominal samples per second of the sensor." },
+    "processing.rate_hz": { label: "Processing rate", help: "Samples per second of windows, spectra and event data." },
+    "processing.window_samples": { label: "Window length", help: "Samples that form one RMS, peak and kurtosis value." },
+    "spectrum.fft_size": { label: "FFT length", help: "Samples in one spectrum. It sets the frequency resolution." },
+    "spectrum.fft_hop": { label: "FFT step", help: "Samples from one spectrum to the next." },
   },
 };
 const OTHER = "Other settings";
 
 const EFFECTS = { now: "At once", nextWindow: "Next 1 s window", nextCapture: "Next capture", fixed: "Cannot change" };
+const WHEN = { now: "at once", nextWindow: "from the next 1 s window", nextCapture: "from the next capture" };
+const UNTIL = { now: "now", nextWindow: "the next 1 s window", nextCapture: "the next capture" };
 const ORIGINS = { preset: "Preset", default: "Default", custom: "Changed", fixed: "Firmware" };
 const SENSOR_REASONS = {
   sensorUnknown: "unsupported sensor", sensorNotDetected: "no sensor", sensorInitialising: "sensor is starting", sensorFailed: "sensor failed",
@@ -766,8 +1062,21 @@ function allowedText(field, look) {
   return `${from[1] === to[1] ? from[0] : from.join(" ")} to ${to.join(" ")}`;
 }
 
-// [{ name, rows: [{ key, label, set, active, origin, allowed, effect, note }] }]
-export function settingGroups({ describe, read }) {
+// Stops of the slider: the steps inside the limits, the limits and the value that is set.
+function stops(field, look, set) {
+  if (field.type !== "integer" && field.type !== "number") return null;
+  const { min, max } = field, whole = field.type === "integer" && min !== undefined && max - min <= 20;
+  const steps = look.steps ?? (whole ? Array.from({ length: max - min + 1 }, (_, i) => min + i) : null);
+  if (!steps) return null;
+  const inside = steps.filter((v) => (min ?? v) <= v && v <= (max ?? v));
+  return [...new Set([...inside, min, max, set].filter((v) => typeof v === "number"))].sort((a, b) => a - b);
+}
+
+// draft: { key: value } planned on the page, unknown to the node.
+// [{ name, rows: [{ key, label, help, more, up, down, value, shown, set, active, origin, changed,
+//    allowed, effect, pending, planned, editable, options, stops, note }] }]
+// value, shown: what is wanted, from the draft or the node. A setting without a set value shows the active one.
+export function settingGroups({ describe, read, status }, draft = {}) {
   const groups = Object.entries(GROUPS).map(([name, looks]) => ({ name, looks, keys: Object.keys(looks) }));
   const known = new Set(groups.flatMap((g) => g.keys));
   groups.push({ name: OTHER, looks: {}, keys: Object.keys(describe.fields).filter((key) => !known.has(key)) });
@@ -775,23 +1084,46 @@ export function settingGroups({ describe, read }) {
     name,
     rows: keys.filter((key) => describe.fields[key]).map((key) => {
       const field = describe.fields[key], value = read.fields[key] ?? {}, look = looks[key] ?? { label: key };
-      const fixed = field.effect === "fixed";
+      const fixed = field.effect === "fixed", pending = read.pending.includes(key), planned = Object.hasOwn(draft, key);
+      const text = (v) => valueText(field, look, v), set = fixed ? "" : text(value.set), active = text(value.active);
+      const wanted = planned ? draft[key] : (fixed ? null : value.set) ?? value.active ?? null;
       return {
-        key,
+        key, set, active, pending, planned,
         label: look.label,
-        set: fixed ? "" : valueText(field, look, value.set),
-        active: valueText(field, look, value.active),
+        help: look.help ?? "", more: look.more ?? "", up: look.up ?? "", down: look.down ?? "",
+        value: wanted, shown: text(wanted),
         origin: ORIGINS[value.origin] ?? value.origin ?? UNKNOWN,
+        changed: value.origin === "custom",
+        transferable: !!field.transferable,
         allowed: allowedText(field, look),
         effect: EFFECTS[field.effect] ?? field.effect,
-        pending: read.pending.includes(key),
+        editable: !!field.writable && !field.blocked && wanted !== null,
+        options: (field.type === "boolean" ? [true, false] : field.options)?.map((v) => ({ value: v, text: text(v) })) ?? null,
+        stops: stops(field, look, value.set),
         note: field.blocked ? `Blocked: ${reason(field.blocked)}`
-          : value.suspended === "monitoringProfile" ? "Paused while monitoring"
-            : value.suspended ? `Paused: ${value.suspended}`
-              : read.pending.includes(key) ? "Not active yet" : "",
+          : planned ? `Now ${pending ? active : set}`
+            : value.suspended === "monitoringProfile" ? "Paused while monitoring"
+              : value.suspended ? `Paused: ${value.suspended}`
+                : pending ? `${active} in use until ${UNTIL[field.effect] ?? "later"}`
+                  : active === UNKNOWN && set !== UNKNOWN && !fixed && status.acquisition.samples ? "Not confirmed by the node" : "",
       };
     }),
   })).filter((group) => group.rows.length);
+}
+
+// { now, detail, changed: rows that differ from the preset, list: [{ name, summary, warning, mark }] }
+export function presetView(node) {
+  const { matches, lastApplied } = node.read.preset;
+  const changed = matches ? [] : settingGroups(node).flatMap((g) => g.rows.filter((row) => row.changed && row.transferable).map((row) => ({ ...row, topic: g.name })));
+  return {
+    now: matches ?? "Own settings",
+    detail: matches ? (lastApplied === matches ? "As applied" : "Same values as this preset") : lastApplied ? `Changed after ${lastApplied}` : "No preset applied",
+    lastApplied, changed,
+    list: Object.entries(node.describe.presets ?? {}).map(([name, { summary: text, warning }]) => ({
+      name, summary: text.replaceAll("+/-", "±"), warning: warning?.replaceAll("+/-", "±") ?? "",
+      mark: name === matches ? "In use" : name === lastApplied ? "Applied, then changed" : "",
+    })),
+  };
 }
 
 /* The line under the header: what a person checks first. level: ok, warn, bad or "". */
@@ -802,44 +1134,80 @@ const SENSOR_STATES = {
 const PHASES = { off: ["Triggers off", "warn"], learning: ["Learning", "warn"], armed: ["Armed", "ok"], event: ["Event active", "bad"] };
 const hex = (id) => `0x${id.toString(16).toUpperCase().padStart(2, "0")}`;
 
-export function summary({ describe, read, status }) {
-  const { sensor, learning, acquisition } = status;
+export function summary({ describe, status }) {
+  const { sensor, learning, acquisition, trigger, events } = status;
   const [sensorText, sensorLevel] = SENSOR_STATES[sensor.state] ?? [sensor.state, "warn"];
-  const { matches, lastApplied } = read.preset;
-  const range = settingGroups({ describe, read }).flatMap((g) => g.rows).find((row) => row.key === "range_g");
   const problems = quality(status);
   const [phase, phaseLevel] = PHASES[learning.phase] ?? [learning.phase, "warn"];
   const band = learning.bandSource === "restored" ? "Band restored after restart" : learning.bandSource ? "Band learned since start" : "";
   const progress = `${n(learning.learnedWindows)} of ${n(learning.learnWindows)} windows`;
+  const running = acquisition.state === "recording";
+  // Before the first capture "off" is only the start value. monitor.enabled tells whether triggers are on.
+  const measured = learning.phase !== null && (running || learning.phase !== "off");
   return [
-    { label: "Node", value: describe.deviceId, detail: `Firmware ${describe.firmware.version}`, level: "" },
     {
       label: "Sensor", value: sensorText, level: sensorLevel,
       detail: sensor.type ? `${sensor.type}, ID ${hex(sensor.id)}` : sensor.id === null ? "No answer on SPI" : `ID ${hex(sensor.id)}`,
     },
     {
-      label: "Preset", value: matches ?? "Own settings", level: "",
-      detail: lastApplied === null ? "None applied yet" : lastApplied === matches ? "As applied" : `Changed after ${lastApplied}`,
-    },
-    range && {
-      label: "Measuring range", value: range.active === UNKNOWN ? range.set : range.active, level: range.pending ? "warn" : "",
-      detail: range.pending ? `${range.set} from the next capture` : range.active === UNKNOWN ? "Not active yet" : "Active",
+      label: "Capture", value: CAPTURE_STATES[acquisition.state] ?? acquisition.state,
+      level: running ? "ok" : describe.measurement.available ? "" : "bad",
+      detail: !describe.measurement.available ? reason(describe.measurement.reason)
+        : running ? PROFILES[acquisition.profile] ?? acquisition.profile ?? "" : "No measurement runs",
     },
     {
       label: "Data quality", level: problems.length ? "bad" : acquisition.samples ? "ok" : "",
       value: problems.length ? problems.join(", ") : acquisition.samples ? "No errors" : "No capture yet",
-      detail: acquisition.samples ? (acquisition.state === "recording" ? "Current capture" : "Last capture") : "Counted during a capture",
+      detail: acquisition.samples ? (running ? "Current capture" : "Last capture") : "Counted during a capture",
     },
     // Without a capture the phase is the one of the last capture, and nothing is monitored.
-    learning.phase === null ? { label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
-      : acquisition.state !== "recording" ? {
+    !measured ? { label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
+      : !running ? {
         label: "Monitoring", value: "Paused", level: "", detail: learning.phase === "learning" ? `Learned ${progress}` : `Last state: ${phase.toLowerCase()}`,
       } : {
         label: "Monitoring", value: phase, level: phaseLevel,
         detail: learning.phase === "learning" ? progress : `${band}${learning.thresholdsHeld ? ", thresholds held" : ""}`,
-        progress: learning.phase === "learning" && learning.learnWindows ? Math.min(1, learning.learnedWindows / learning.learnWindows) : null,
+        progress: learning.phase === "learning" ? learned(learning) : null,
+      },
+    {
+      label: "Last event", value: trigger ? triggerText(trigger) : events ? UNKNOWN : "None", level: "",
+      detail: trigger ? `${since(status, trigger)}, ${n(events)} since start` : `${n(events)} since start`,
     },
-  ].filter(Boolean);
+  ];
+}
+
+export const learned = ({ learnedWindows, learnWindows }) => (learnWindows ? Math.min(1, learnedWindows / learnWindows) : 0);
+
+/* What a person should look at, most important first: [{ level, title, text, topic }]. topic: the
+   group of settings that belongs to it. */
+export function findings(node) {
+  const { describe, read, status } = node, { sensor, acquisition, learning, trigger } = status;
+  const list = [], add = (level, title, text, topic = "") => list.push({ level, title, text, topic });
+  const problem = {
+    notDetected: "Check the wiring and the 3.3 V supply, then restart the node.",
+    unknown: "This firmware cannot measure with it. The trigger settings still work.",
+    failed: "Restart the node. If it fails again, check the wiring.",
+  }[sensor.state];
+  if (problem) add("bad", sensor.state === "unknown" ? `Unsupported sensor, ID ${hex(sensor.id)}` : `Sensor ${sensor.state === "failed" ? "failed" : "not detected"}`, problem);
+  if (trigger?.active && acquisition.state === "recording") add("bad", "Event active", `${triggerText(trigger)}. It started ${since(status, trigger)}.`, "Trigger");
+  const problems = quality(status);
+  if (problems.length) add("bad", problems.join(", "), `Data of the ${acquisition.state === "recording" ? "current" : "last"} capture is missing or damaged.`);
+  if (read.stored.errors) add("bad", "Saving failed", `${n(read.stored.errors)} write error${read.stored.errors === 1 ? "" : "s"}. Settings may be lost after a restart.`);
+  const groups = settingGroups(node);
+  for (const { name, rows } of groups) {
+    for (const row of rows) if (row.pending) add("warn", `${row.label} waits`, `${row.active} is in use, ${row.set} ${WHEN[describe.fields[row.key].effect] ?? "later"}.`, name);
+  }
+  const set = (key) => read.fields[key]?.set;
+  if (set("monitor.enabled") === false) add("warn", "Event triggers are off", "The node learns but reports no events.", "Trigger");
+  if (set("monitor.post_s") > set("monitor.max_s")) {
+    add("warn", "Quiet time is longer than the longest event", "The time limit ends every event first.", "Event recording");
+  }
+  const preset = describe.presets?.[read.preset.matches ?? read.preset.lastApplied];
+  if (preset?.warning) add("warn", `Limit of ${read.preset.matches ?? read.preset.lastApplied}`, `${preset.warning.replaceAll("+/-", "±").replace(/^./, (c) => c.toUpperCase())}.`, "Preset");
+  if (!problem && describe.measurement.available && acquisition.state !== "recording") {
+    add("", "Nothing is monitored at the moment", learning.phase === null ? "The node has not measured since it started." : "No capture runs.");
+  }
+  return list;
 }
 
 function quality({ errors, losses }) {
@@ -850,6 +1218,7 @@ function quality({ errors, losses }) {
 }
 
 /* Side column */
+const PROFILES = { full: "Full rate", monitoring: "Monitoring" };
 const CAPTURE_STATES = {
   idle: "Idle", starting: "Starting", recording: "Recording", finished: "Finishing", unavailable: "Not possible",
 };
@@ -858,16 +1227,13 @@ const TRIGGER_REASONS = {
 };
 const FEATURES = { rms: "RMS", peak: "peak", kurtosis: "kurtosis" };
 
-export function captureRows({ describe, status }) {
-  const { acquisition } = status, { measurement, operations } = describe;
+export function captureRows({ status: { acquisition, learning, uptimeUs } }) {
   return [
-    ["State", `${CAPTURE_STATES[acquisition.state] ?? acquisition.state}${measurement.available ? "" : `: ${reason(measurement.reason)}`}`],
-    ["Type", { full: "Full rate", monitoring: "Monitoring" }[acquisition.profile] ?? acquisition.profile ?? UNKNOWN],
     ["Samples", n(acquisition.samples)],
     ["Estimated rate", acquisition.rateHz === null ? UNKNOWN : `${n(acquisition.rateHz)} Hz`],
-    ["Node running for", age(status.uptimeUs / 1e6)],
-    ["Preview", operations["preview.start"] ? "Available" : "Not in this firmware"],
-  ];
+    learning.rhythm !== "off" && ["Impact rhythm", learning.rhythm],
+    ["Node running for", age(uptimeUs / 1e6)],
+  ].filter(Boolean);
 }
 
 export function storedRows({ read: { stored } }) {
@@ -878,18 +1244,11 @@ export function storedRows({ read: { stored } }) {
   ];
 }
 
-export function eventRows({ status }) {
-  const { trigger, events, learning } = status;
-  const rows = [["Since start", n(events)]];
-  if (learning.rhythm !== "off") rows.push(["Impact rhythm", learning.rhythm]);
-  if (!trigger) return rows;
-  const unit = trigger.feature === "kurtosis" ? "" : " m/s²";
-  rows.push(["Last reason", trigger.axis
-    ? `${trigger.axis.toUpperCase()} ${FEATURES[trigger.feature] ?? trigger.feature} ${n(trigger.value)} ${TRIGGER_REASONS[trigger.reason] ?? trigger.reason} ${n(trigger.threshold)}${unit}`
-    : TRIGGER_REASONS[trigger.reason] ?? trigger.reason]);
-  rows.push(["Last start", `${age((status.uptimeUs - trigger.measuredAtUs) / 1e6)} ago${trigger.active ? ", still active" : ""}`]);
-  return rows;
+function triggerText({ axis, feature, value, reason: why, threshold }) {
+  if (!axis) return TRIGGER_REASONS[why] ?? why;
+  return `${axis.toUpperCase()} ${FEATURES[feature] ?? feature} ${n(value)} ${TRIGGER_REASONS[why] ?? why} ${n(threshold)}${feature === "kurtosis" ? "" : " m/s²"}`;
 }
+const since = (status, trigger) => `${age((status.uptimeUs - trigger.measuredAtUs) / 1e6)} ago`;
 
 // [[name, x, y, z]], null before the first window
 export function windowRows({ status: { window } }) {
@@ -898,13 +1257,411 @@ export function windowRows({ status: { window } }) {
   return [["RMS", ...cells(window.rms, 3)], ["Peak", ...cells(window.peak, 3)], ["Kurtosis", ...cells(window.kurtosis, 2)]];
 }
 
+/* Draft: values planned on the page. Nothing here changes the node. */
+const lookOf = (key) => Object.values(GROUPS).find((looks) => looks[key])?.[key] ?? { label: key };
+const FACTORS = { s: 1, sec: 1, m: 60, min: 60, h: 3600, d: 86400 };
+
+// The value of a typed text, or null: "2 h", "90", "99.5 %", "3,5 spreads", "off".
+export function parseValue(key, field, typed) {
+  const match = /^±?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(.*)$/.exec(typed.trim().toLowerCase());
+  if (!match) return /^off$/i.test(typed.trim()) && field.min === 0 && lookOf(key).text?.(0) === "Off" ? 0 : null;
+  const unit = match[2], own = (field.unit ?? "").toLowerCase();
+  let factor = 1;
+  if (own === "s") factor = unit ? FACTORS[unit] : 1;
+  else if (own === "hz") factor = unit === "hz" ? 1 : unit === "khz" ? 1e3 : 1e6; // shown in MHz
+  else if (lookOf(key).text === percent) factor = unit && unit !== "%" ? undefined : 0.01;
+  else if (unit && ![own, own.replace("2", "²"), own.replace(/s$/, "")].includes(unit)) return null;
+  return factor === undefined ? null : Number((Number(match[1].replace(",", ".")) * factor).toPrecision(9));
+}
+
+// Why the node would not take the value, or "".
+export function valueError(key, field, value) {
+  const allowed = () => `Allowed: ${allowedText(field, lookOf(key))}`;
+  if (field.options) return field.options.includes(value) ? "" : allowed();
+  if (field.type === "boolean") return typeof value === "boolean" ? "" : allowed();
+  if (typeof value !== "number" || !Number.isFinite(value)) return allowed();
+  if (value < (field.min ?? -Infinity) || value > (field.max ?? Infinity)) return allowed();
+  return field.type === "integer" && !Number.isInteger(value) ? "Use a whole number" : "";
+}
+
+// Without the values the node already has. The rest belongs to this node only.
+export function pruneDraft({ describe, read }, draft) {
+  return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && read.fields[key]?.set !== value));
+}
+
+// What the changes mean: { changes: [{ key, label, from, to, when, command }], notes: [{ level, text, key }], commands }
+export function reviewDraft(node, draft) {
+  const { describe, read, status } = node, has = (key) => Object.hasOwn(draft, key);
+  const want = (key) => (has(key) ? draft[key] : read.fields[key]?.set);
+  const changes = settingGroups(node, draft).flatMap((g) => g.rows).filter((row) => row.planned).map((row) => ({
+    key: row.key, label: row.label, from: row.pending ? row.active : row.set, to: row.shown, when: row.effect,
+    command: lookOf(row.key).shell?.(row.value) ?? "",
+  }));
+  const notes = [], note = (key, level, text) => notes.push({ key, level, text });
+  if (want("data.mode") === "gsvmulti" && want("data.output") === "tcp" && (has("data.mode") || has("data.output"))) {
+    note("data.output", "bad", "GSVmulti works over USB only. Choose USB or another data format.");
+  }
+  if ((has("monitor.post_s") || has("monitor.max_s")) && want("monitor.post_s") > want("monitor.max_s")) {
+    note("monitor.post_s", "warn", "The quiet time is longer than the longest event, so the time limit ends every event first.");
+  }
+  if (has("sensor.spi_clock_hz") && want("sensor.spi_clock_hz") >= 1e7) note("sensor.spi_clock_hz", "warn", "10 MHz has no timing margin. Watch the data quality.");
+  if (has("monitor.learn_s") || has("monitor.mode")) note("monitor.learn_s", "warn", `The node learns anew. It reports no events for ${duration(want("monitor.learn_s"))}. Let the machine run normally during this time.`);
+  if (has("range_g")) note("range_g", "", "The learned band stays in use. After a restart the node does not load a band that was saved with another range.");
+  if (want("monitor.rhythm_threshold") > 0 && has("monitor.rhythm_threshold")) {
+    note("monitor.rhythm_threshold", "", "The impact rhythm replaces the peak and kurtosis triggers. RMS stays active. Confirm the normal rhythm with trigger accept.");
+  }
+  if (changes.some(({ key }) => /^(data\.|sensor\.spi_)/.test(key)) && status.acquisition.state === "recording") {
+    note("", "warn", "Data format, data output and SPI change only without a capture. Close the program that receives the measurement first.");
+  }
+  // GSVmulti needs USB at every moment, so the output changes first towards USB and last away from it.
+  const first = want("data.output") === "usb" ? "data.output" : "data.mode", last = first === "data.mode" ? "data.output" : "data.mode";
+  const order = (key) => (key === first ? -2 : key === last ? -1 : 0);
+  const commands = [...changes].sort((a, b) => order(a.key) - order(b.key)).map((c) => c.command).filter(Boolean);
+  return { changes, notes, commands, available: describe.operations?.validate === true };
+}
+
+// One request line holds 224 characters. Data format and output depend on each other and stay together.
+export function checkRequests(deviceId, draft, limit = 224) {
+  const message = (changes) => ({ op: "validate", deviceId, changes });
+  const length = (changes) => `setup ${JSON.stringify({ ...message(changes), requestId: "q00000" })}`.length;
+  const entries = Object.entries(draft).sort(([a], [b]) => Number(b.startsWith("data.")) - Number(a.startsWith("data.")));
+  const parts = [];
+  for (const [key, value] of entries) {
+    const part = parts.at(-1);
+    if (part && length({ ...part, [key]: value }) <= limit) part[key] = value; else parts.push({ [key]: value });
+  }
+  return parts.map(message);
+}
+
+const CHECK_ERRORS = {
+  busy: "cannot change while a capture runs", blocked: "needs a working sensor", conflict: "does not fit another setting",
+  readOnly: "cannot be changed", unknownField: "is unknown to this firmware", wrongType: "has the wrong form", outOfRange: "is outside the limits", notAllowed: "is not an allowed value",
+};
+// Asks the node whether it would take the draft. { level: ok, warn, bad or "", text, key }
+export async function checkDraft(request, node, draft) {
+  try {
+    for (const message of checkRequests(node.describe.deviceId, draft)) {
+      const reply = await request(message);
+      if (reply.ok) continue;
+      if (reply.error === "notSupported" || reply.error === "unknownOperation") return { level: "", text: "This node cannot check changes. The page checked the limits only.", key: "" };
+      const key = reply.field ?? "", text = `${lookOf(key).label || "The change"} ${CHECK_ERRORS[reply.error] ?? `was refused: ${reply.error}`}.`;
+      return { level: reply.error === "busy" ? "warn" : "bad", text, key };
+    }
+    return { level: "ok", text: "The node accepts these values.", key: "" };
+  } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
+}
+// Drawings of the setup page: one per station, as SVG text for a width in pixels.
+// They show the wanted values, so they follow a change before the node knows it. What the node does
+// not report is drawn as a sketch and says so.
+
+const G = 9.80665; // m/s² per g
+const AXES = ["X", "Y", "Z"];
+const num = (v, digits = 2) => Number(v.toFixed(digits)).toLocaleString("en-US");
+const num1 = (v) => Math.round(v * 10) / 10;
+const text = (x, y, value, cls = "", anchor = "start") => `<text x="${num1(x)}" y="${num1(y)}" class="${cls}" text-anchor="${anchor}">${esc(value)}</text>`;
+const line = (x1, y1, x2, y2, cls) => `<line x1="${num1(x1)}" y1="${num1(y1)}" x2="${num1(x2)}" y2="${num1(y2)}" class="${cls}"/>`;
+const rect = (x, y, w, h, cls) => `<rect x="${num1(x)}" y="${num1(y)}" width="${num1(Math.max(0, w))}" height="${num1(Math.max(0, h))}" class="${cls}"/>`;
+const dot = (x, y, r, cls) => `<circle cx="${num1(x)}" cy="${num1(y)}" r="${r}" class="${cls}"/>`;
+const path = (points, cls) => `<polyline points="${points.map(([x, y]) => `${num1(x)},${num1(y)}`).join(" ")}" class="${cls}"/>`;
+const svg = (w, h, label, body) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+// Place of a value on a logarithmic scale, 0 to 1.
+const logAt = (v, low, high) => clamp(Math.log(Math.max(v, low) / low) / Math.log(high / low), 0, 1);
+// A measure: a line with end ticks and its text above.
+const span = (x1, x2, y, value, cls = "", at = (x1 + x2) / 2, anchor = "middle") => line(x1, y, x2, y, `rule ${cls}`) + line(x1, y - 4, x1, y + 4, `rule ${cls}`) + line(x2, y - 4, x2, y + 4, `rule ${cls}`)
+  + text(at, y - 7, value, `v ${cls}`, anchor);
+// Keeps labels at least `gap` apart: [y, ...] in ascending order.
+function apart(ys, gap, bottom) {
+  const out = [...ys];
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i], out[i - 1] + gap);
+  for (let i = out.length - 1, low = bottom; i >= 0; i--, low -= gap) out[i] = Math.min(out[i], low);
+  return out;
+}
+
+export function esc(value) {
+  return String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+/* scene: { want(key), at(key), now(key), shown(key), planned(key), status }
+   want: the value to draw. at: the same number while it glides there. now: the value in the node. */
+const DRAWINGS = {
+  /* The range in use, the wanted one, and the deviations of the last window on one scale. */
+  "Measurement"(w, { want, at, now, planned, status }) {
+    const range = want("range_g"), used = now("range_g");
+    if (range == null) return "";
+    const full = Math.max(used, at("range_g")), x0 = 22, x1 = w - 52, mid = (x0 + x1) / 2, x = (g) => mid + (g / full) * (x1 - x0) / 2;
+    const top = 74, bottom = top + 70;
+    let s = "";
+    for (let i = -4; i <= 4; i++) {
+      const g = (i / 4) * full;
+      s += line(x(g), top, x(g), bottom, i ? "grid" : "zero");
+      if (i % 2 === 0 && (w > 330 || i % 4 === 0)) s += text(x(g), bottom + 15, g ? `${g > 0 ? "+" : "−"}${num(Math.abs(g), 1)} g` : "0", "tick", "middle");
+    }
+    const same = used === range;
+    s += span(x(-used), x(used), 26, `${status.acquisition.samples ? "In use" : "Set"} ±${num(used)} g`);
+    if (!same) s += span(x(-at("range_g")), x(at("range_g")), 56, `±${num(range)} g ${planned("range_g") ? "planned" : "from the next capture"}`, planned("range_g") ? "plan" : "warn");
+    const peaks = status.window?.peak, limit = at("range_g");
+    AXES.forEach((name, i) => {
+      const y = top + 13 + i * 22, g = peaks?.[i] == null ? null : peaks[i] / G;
+      s += text(4, y + 4, name, "v");
+      if (g == null) return;
+      const reach = Math.min(g, limit);
+      s += rect(x(-reach), y - 4, Math.max(2, x(reach) - x(-reach)), 8, `axis-${name.toLowerCase()}`);
+      if (g > limit) s += line(x(limit), y - 8, x(limit), y + 8, "trigger") + line(x(-limit), y - 8, x(-limit), y + 8, "trigger");
+      s += text(x1 + 8, y + 4, `${num(g)} g`, g > limit ? "v bad" : "v");
+    });
+    if (!peaks) s += text(mid, top + 39, "No window measured yet", "halo", "middle");
+
+    // Spectra on a time line: one block for each averaged spectrum.
+    const interval = want("spectrum.interval_s"), y = bottom + 34;
+    if (interval == null) return svg(w, bottom + 22, `Measuring range ±${num(range)} g`, s);
+    const step = at("spectrum.interval_s"), scale = [10, 60, 600, 3600, 21600].find((t) => t >= interval * 3) ?? 21600, px = (x1 - 4) / scale;
+    s += text(4, y + 12, interval ? `One spectrum every ${duration(interval)}` : "No spectra", "v");
+    if (interval) for (let t = 0, i = 0; t < scale - 1e-6 && i < 24; t += Math.max(step, scale / 24), i++) s += spectrum(4 + t * px, y + 22, Math.min(step, scale - t) * px - 2, 24, i);
+    if (interval) s += line(4, y + 46, x1, y + 46, "zero") + text(x1 + 8, y + 46, duration(scale), "tick");
+    return svg(w, y + 54, `Measuring range ±${num(range)} g, ${interval ? `one spectrum every ${duration(interval)}` : "no spectra"}`, s);
+  },
+
+  /* A level that drifts slowly. The band is learned first, then kept or moved along. */
+  "Learning"(w, { want, at, shown, status }) {
+    const { learning, acquisition } = status, learn = want("monitor.learn_s");
+    if (learn == null) return "";
+    const fixed = want("monitor.mode") === "fixed", x0 = 4, x1 = w - 4, width = x1 - x0, top = 38, bottom = 150;
+    const split = x0 + width * (0.16 + 0.4 * logAt(at("monitor.learn_s"), 30, 604800)), memory = width * (0.1 + 0.42 * logAt(at("monitor.horizon_s") ?? 3600, 60, 86400));
+    // The level climbs after a third of the time. Fixed noise, so the sketch stays calm.
+    const level = (x) => { const t = clamp(((x - x0) / width - 0.34) / 0.6, 0, 1); return 118 - 46 * t * t * (3 - 2 * t); };
+    const noise = [3, -7, 5, -2, 8, -5, 1, -8, 6, 2, -4, 7, -6, 4, -1, -7, 8, -3];
+    const band = (x) => {
+      const from = Math.max(x0, x - memory), to = fixed ? split : x;
+      if (fixed) return level((x0 + split) / 2);
+      return [0, 0.25, 0.5, 0.75, 1].reduce((sum, t) => sum + level(from + (to - from) * t), 0) / 5;
+    };
+    let s = rect(x0, top, split - x0, bottom - top, "wash");
+    const edge = [], steps = 24;
+    for (let i = 0; i <= steps; i++) { const x = split + (x1 - split) * (i / steps); edge.push([x, band(x)]); }
+    s += `<polygon points="${[...edge.map(([x, y]) => [x, y - 14]), ...[...edge].reverse().map(([x, y]) => [x, y + 14])].map(([x, y]) => `${num1(x)},${num1(y)}`).join(" ")}" class="band"/>`;
+    s += path(edge.map(([x, y]) => [x, y - 14]), "normal") + path(edge.map(([x, y]) => [x, y + 14]), "normal");
+    const count = Math.max(16, Math.round(width / 11)), points = Array.from({ length: count }, (_, i) => { const x = x0 + 5 + (i / (count - 1)) * (width - 10); return [x, level(x) + noise[i % noise.length]]; });
+    s += path(points, "trace");
+    for (const [x, y] of points) { const out = x > split && y < band(x) - 22; s += dot(x, y, out ? 3 : 1.8, out ? "hit" : "pt"); }
+    s += line(x0, bottom, x1, bottom, "zero") + line(split, top, split, bottom, "now");
+    const learns = `Learns ${shown("monitor.learn_s")}`, short = split - x0 < learns.length * 7;
+    s += span(x0, split, 24, learns, "", short ? x0 : undefined, short ? "start" : "middle") + (w - split > 130 ? text(x1, 17, "then watches", "", "end") : "");
+    if (fixed) s += text(x1, bottom + 18, "The learned range stays", "v", "end");
+    else {
+      const from = Math.max(x0, x1 - memory);
+      s += line(from, bottom + 12, x1, bottom + 12, "rule") + line(from, bottom + 8, from, bottom + 16, "rule") + line(x1, bottom + 8, x1, bottom + 16, "rule")
+        + text(x1, bottom + 30, `Follows the last ${shown("monitor.horizon_s")}`, "v", "end");
+    }
+    if (acquisition.state === "recording" && learning.phase === "learning") {
+      const x = x0 + (split - x0) * learned(learning);
+      s += line(x, top, x, bottom + 5, "now") + dot(x, bottom + 5, 4, "dot") + text(clamp(x, 12, w), bottom + 22, "Now", "v", x < 24 ? "start" : "middle");
+    }
+    return svg(w, bottom + 36, `Learns ${shown("monitor.learn_s")}, then ${fixed ? "keeps the learned range" : `follows the last ${shown("monitor.horizon_s")}`}. Sketch, not to scale`, s);
+  },
+
+  /* One channel. The band is not part of the reply, so the curve is a sketch with fixed points. A
+     larger margin visibly misses the smaller knocks. Below: the lowest triggers on real values. */
+  "Trigger"(w, scene) {
+    const { want, at, now, planned, status } = scene;
+    if (want("monitor.k") == null || want("monitor.quantile") == null) return "";
+    const off = want("monitor.enabled") === false, drop = want("monitor.drop") === true;
+    const x0 = 4, x1 = w - 86, mid = 106, top = 6, bottom = 182;
+    const half = (q) => 13 + 9 * clamp(-Math.log10(1 - q) - 1, 0, 2), reach = (k) => 6 + 15 * Math.log2(1 + k);
+    const k = at("monitor.k"), h = half(at("monitor.quantile"));
+    const y = { trigger: mid - h - reach(k), end: mid - h - reach(k / 2), high: mid - h, low: mid + h, dropEnd: mid + h + reach(k / 2) * 0.62, dropOn: mid + h + reach(k) * 0.62 };
+    let s = "";
+    for (let i = 0; i <= 8; i++) s += line(x0 + (x1 - x0) * i / 8, top, x0 + (x1 - x0) * i / 8, bottom, "grid");
+    s += rect(x0, y.high, x1 - x0, y.low - y.high, "wash") + line(x0, y.high, x1, y.high, "normal") + line(x0, y.low, x1, y.low, "normal");
+    const before = mid - half(now("monitor.quantile")) - reach(now("monitor.k"));
+    if ((planned("monitor.k") || planned("monitor.quantile")) && Math.abs(before - y.trigger) > 3) s += line(x0, before, x1, before, "was") + text(x0 + 4, before + (before > y.trigger ? 12 : -4), "now", "tick halo plan");
+    s += `<g${off ? ' opacity="0.3"' : ""}>${line(x0, y.trigger, x1, y.trigger, "trigger")}${line(x0, y.end, x1, y.end, "end")}`
+      + `${drop ? line(x0, y.dropOn, x1, y.dropOn, "trigger") + line(x0, y.dropEnd, x1, y.dropEnd, "end") : ""}</g>`;
+    const curve = [-4, 8, -9, 3, 12, -6, -13, 5, 56, 10, -8, 15, -3, 7, 88, 72, 30, -5, 9, -14, 4, -62, -55, -10, 6, 11, -7, 2];
+    const points = curve.map((v, i) => [x0 + 8 + (i / (curve.length - 1)) * (x1 - x0 - 16), mid - v]);
+    s += path(points, "trace");
+    let hits = 0;
+    for (const [x, v] of points) { const hit = !off && (v < y.trigger || (drop && v > y.dropOn)); hits += hit; s += dot(x, v, hit ? 3.6 : 1.8, hit ? "hit" : "pt"); }
+    const labels = [[y.trigger, "Trigger", "bad"], [y.end, "Event ends", "warn"], [y.high, "Normal high", ""], [y.low, "Normal low", ""]];
+    if (drop) labels.push([y.dropEnd, "Drop ends", "warn"], [y.dropOn, "Drop trigger", "bad"]);
+    apart(labels.map(([v]) => v), 14, bottom).forEach((v, i) => { s += text(x1 + 7, v + 4, labels[i][1], `v ${labels[i][2]}`); });
+    if (off) s += text((x0 + x1) / 2, top + 14, "Triggers are off", "v halo", "middle");
+    return svg(w, 270, `Trigger ${num(want("monitor.k"))} spreads above the normal range, ${off ? "switched off" : `${hits} of ${curve.length} sketched windows trigger`}. Sketch, not to scale`, s + floors(w, 198, scene));
+  },
+
+  /* The shortest and the longest raw data of one event on the same time scale. */
+  "Event recording"(w, { want, at }) {
+    const pre = want("monitor.pre_s"), post = want("monitor.post_s"), max = want("monitor.max_s");
+    if ([pre, post, max].some((v) => v == null)) return "";
+    const before = at("monitor.pre_s"), longest = at("monitor.max_s"), quiet = Math.min(at("monitor.post_s"), longest);
+    const x0 = 4, x1 = w - 4, total = before + longest, x = (t) => x0 + ((t + before) / total) * (x1 - x0), zero = x(0);
+    const part = (t0, t1, y, cls) => rect(x(t0), y, x(t1) - x(t0), 28, cls);
+    // The text stands behind the bar, or on it where the bar fills the line.
+    const named = (t1, y, value) => text((x(t1) + value.length * 6.6 + 10 < x1 ? x(t1) : zero) + 8, y + 18, value, "v");
+    let s = part(-before, 0, 28, "wash") + part(0, quiet, 28, "late") + named(quiet, 28, `One knock: ${duration(pre + Math.min(post, max))}`);
+    s += part(-before, 0, 66, "wash") + part(0, longest, 66, "event") + named(longest, 66, `Longest: ${duration(pre + max)}`);
+    s += line(zero, 22, zero, 100, "now") + text(zero, 14, "Trigger", "v", zero < 40 ? "start" : zero > w - 40 ? "end" : "middle");
+    const ticks = [[zero, "0"], [x1, `+${duration(max)}`]];
+    if (zero - x0 > 36) ticks.unshift([x0, `−${duration(pre)}`]);
+    for (const [px, value] of ticks) s += text(px, 115, value, "tick", px < x0 + 10 ? "start" : px > x1 - 10 ? "end" : "middle");
+    [["wash", `Before the trigger, ${duration(pre)}`], ["late", `Quiet time, ${duration(post)}`], ["event", `Event, up to ${duration(max)}`]].forEach(([cls, value], i) => {
+      s += rect(x0, 132 + i * 20, 12, 12, cls) + text(x0 + 18, 142 + i * 20, value);
+    });
+    return svg(w, 190, `Raw data of an event: ${duration(pre)} before the trigger, at most ${duration(max)} after it`, s);
+  },
+
+  /* The node above, its two ways out below. The second one carries the measurement. */
+  "Connection"(w, { want, shown }) {
+    const tcp = want("data.output") === "tcp", mode = want("data.mode"), x = 30, bw = w - x - 1;
+    const box = (y, h, name, detail) => rect(x, y, bw, h, "field") + text(x + 11, y + 19, name, "v") + text(x + 11, y + 35, detail);
+    const way = (y) => line(14, 34, 14, y, "rule") + arrow(14, y, x, y);
+    let s = rect(1, 4, w - 2, 30, "field") + text(12, 24, "Node", "v") + box(54, 46, "This page", "USB shell port (MI_02)") + way(77);
+    s += box(120, 108, tcp ? "Receiver in the network" : "Receiver on this computer", tcp ? "Wi-Fi, TCP" : "USB data port (MI_00)") + way(146);
+    const gx = x + 11, gw = bw - 22, gy = 186;
+    if (mode === "raw") {
+      s += path(Array.from({ length: 90 }, (_, i) => [gx + (i / 89) * gw, gy + 13 * Math.sin(i * 1.9) * (0.45 + 0.55 * Math.abs(Math.sin(i * 0.37)))]), "signal");
+    } else if (mode === "monitor") {
+      const count = Math.max(6, Math.floor(gw / 14));
+      for (let i = 0; i < count; i++) if (i < count - 4 || i > count - 2) s += dot(gx + 3 + i * (gw - 6) / (count - 1), gy + [4, -2, 5, 0, 3, -3][i % 6], 2.4, "dot");
+      const from = gx + 3 + (count - 4) * (gw - 6) / (count - 1) - 4, to = gx + 3 + (count - 2) * (gw - 6) / (count - 1) + 4;
+      s += path(Array.from({ length: 34 }, (_, i) => [from + (i / 33) * (to - from), gy + 14 * Math.sin(i * 2) * Math.exp(-i / 14)]), "signal hot");
+    } else {
+      for (let i = 0; i * 12 < gw; i++) s += rect(gx + i * 12, gy - 4, 8, 2, "dot") + rect(gx + i * 12, gy + 2, 6, 2, "dot");
+    }
+    const detail = { raw: "every sample", monitor: "1 s values, raw events", gsvmulti: "10 text lines per second" }[mode];
+    s += text(gx, 220, detail ?? shown("data.mode"), "v");
+    return svg(w, 230, `The measurement leaves the node over ${shown("data.output")} as ${detail ?? shown("data.mode")}`, s);
+  },
+};
+
+// A small spectrum. Longer averaging gives a smoother one.
+function spectrum(x, y, w, h, i) {
+  if (w < 5) return rect(x, y + 6, Math.max(1, w), h - 6, "spectrum");
+  const bars = clamp(Math.floor(w / 5), 1, 12), bw = w / bars;
+  return Array.from({ length: bars }, (_, b) => {
+    const v = h * (0.18 + 0.72 * Math.exp(-(((b + 0.5) / bars - 0.32) ** 2) / 0.012) + 0.12 * Math.abs(Math.sin(b * 2.3 + (w > 60 ? 0 : i))));
+    return rect(x + b * bw, y + h - Math.min(v, h), Math.max(1, bw - 1), Math.min(v, h), "spectrum");
+  }).join("");
+}
+
+/* The lowest triggers against the last window, each feature on its own logarithmic scale. */
+const FLOORS = [["RMS", "monitor.floor_rms", "rms", 0.01, 20], ["Peak", "monitor.floor_peak", "peak", 0.05, 200], ["Kurtosis", "monitor.floor_kurtosis", "kurtosis", 1, 40]];
+function floors(w, y0, { want, at, status }) {
+  const x0 = 60, x1 = w - 6, rhythm = want("monitor.rhythm_threshold") > 0;
+  let s = text(4, y0 + 8, status.window ? "Lowest trigger and last window" : "Lowest trigger");
+  FLOORS.forEach(([name, key, feature, low, high], i) => {
+    if (want(key) == null || (rhythm && i)) return;
+    const y = y0 + 26 + i * 20, x = (v) => x0 + logAt(v, low, high) * (x1 - x0), limit = x(at(key));
+    s += text(4, y + 4, name, "v") + rect(x0, y - 6, limit - x0, 12, "late") + line(x0, y, x1, y, "zero") + line(limit, y - 8, limit, y + 8, "trigger");
+    status.window?.[feature]?.forEach((v, axis) => { if (v != null) s += dot(x(v), y, 3.2, `axis-${"xyz"[axis]}`); });
+  });
+  if (rhythm) {
+    // Regular impacts, one is missing. Those below the threshold do not count.
+    const y = y0 + 66, limit = 6 + 22 * logAt(at("monitor.rhythm_threshold"), 0.5, 100), count = 9;
+    s += text(4, y - 8, "Impact", "v") + text(4, y + 5, "rhythm", "v") + line(x0, y, x1, y, "zero") + line(x0, y - limit, x1, y - limit, "trigger");
+    for (let i = 0; i < count; i++) {
+      const x = x0 + 8 + i * (x1 - x0 - 16) / (count - 1), tall = [20, 24, 19, 22, 23, 18, 0, 21, 24][i];
+      s += tall ? rect(x - 2, y - tall, 4, tall, tall > limit ? "dot" : "late") : text(x, y - 5, "?", "v bad", "middle");
+    }
+  }
+  return s;
+}
+
+function arrow(x1, y1, x2, y2, cls = "") {
+  const a = Math.atan2(y2 - y1, x2 - x1), tip = (t) => `${num1(x2 - 7 * Math.cos(a + t))} ${num1(y2 - 7 * Math.sin(a + t))}`;
+  return `<path d="M${num1(x1)} ${num1(y1)}L${num1(x2)} ${num1(y2)}M${tip(0.45)}L${num1(x2)} ${num1(y2)}L${tip(-0.45)}" class="rule ${cls}"/>`;
+}
+
+/* Start page: the two ports of the node. People often pick the wrong one. */
+export function ports(w) {
+  const wide = w > 520, nw = wide ? 120 : 72, bw = wide ? Math.min(280, w * 0.42) : w - nw - 70, bx = w - 12 - bw;
+  const box = (y, name, detail) => rect(bx, y, bw, 50, "field") + text(bx + 12, y + 20, name, "v") + text(bx + 12, y + 38, detail);
+  const way = (y, value) => arrow(12 + nw, y, bx, y) + (wide ? text((12 + nw + bx) / 2, y - 8, value, "halo", "middle") : "");
+  const room = wide && bx - nw > 190;
+  return svg(w, 140, "The node has a shell port for this page and a data port for the measurement",
+    rect(12, 10, nw, 120, "field") + text(12 + nw / 2, 66, "Node", "v", "middle") + text(12 + nw / 2, 84, "XIAO", "", "middle")
+    + way(35, room ? "USB, shell port (MI_02)" : "USB") + box(10, "This page", wide ? "Reads settings and state" : "Shell port (MI_02)")
+    + way(105, room ? "USB, data port (MI_00)" : "USB") + box(80, "Measurement", wide ? "XYZ Live or a recorder" : "Data port (MI_00)"));
+}
+
+// null: this group has no drawing.
+export function drawing(name, scene, w) {
+  return DRAWINGS[name]?.(Math.max(200, Math.round(w)), scene) || null;
+}
+
+// The values for a drawing. glide: numbers on their way to the wanted value, by key.
+export function sceneOf(node, draft, glide = new Map()) {
+  const rows = new Map(settingGroups(node, draft).flatMap((g) => g.rows).map((row) => [row.key, row]));
+  const want = (key) => rows.get(key)?.value ?? null;
+  return {
+    want, status: node.status,
+    at: (key) => glide.get(key) ?? want(key),
+    now: (key) => node.read.fields[key]?.active ?? node.read.fields[key]?.set ?? null,
+    shown: (key) => rows.get(key)?.shown ?? "",
+    planned: (key) => !!rows.get(key)?.planned,
+  };
+}
+const ICON_PATHS = {
+  wave: "M1.5 8c1.2-5 2.5-5 3.7 0s2.5 5 3.7 0 2.5-5 3.7 0c.6 2.2 1.2 3 1.9 3",
+  meter: "M2 12a6 6 0 1 1 12 0M8 12l3-4.5M2 12h1.5M12.5 12H14",
+  eye: "M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
+  board: "M2.5 2.5h11v11h-11zM5.5 5.5h5v5h-5zM5.5 1v1.5M10.5 1v1.5M5.5 13.5V15M10.5 13.5V15",
+  state: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 5v3.5l2.2 1.5",
+  learn: "M8 4.2C6.5 3 4.5 2.7 2 2.9v9.3c2.5-.2 4.5.1 6 1.3 1.5-1.2 3.5-1.5 6-1.3V2.9c-2.5-.2-4.5.1-6 1.3zM8 4.2v9.3",
+  rule: "M1.5 6h2M6 6h2M12.5 6h2M2 13.5l3.5-3L8 11.5 11 3l2.5 6",
+  tune: "M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6M10 2.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM6 9.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
+  heart: "M1.5 8.5h3L6 5.5l2.5 6 1.7-3h4.3M2.2 6A3.3 3.3 0 0 1 8 3.8 3.3 3.3 0 0 1 13.8 6M4 11l4 3.2 4-3.2",
+  store: "M3 4c0-1.1 2.2-2 5-2s5 .9 5 2-2.2 2-5 2-5-.9-5-2zM3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2",
+  mean: "M1.5 8h13M2 11.5C3.5 4 5.5 3 8 8s4.5 4 6-3.5",
+  min: "M1.5 3.5c2.5 0 3.5 8 6.5 8s4-8 6.5-8M5.5 14h5",
+  max: "M1.5 12.5c2.5 0 3.5-8 6.5-8s4 8 6.5 8M5.5 2h5",
+  rms: "M1.5 3.5h13M1.5 12.5h13M2 8c1-4.5 2-4.5 3 0s2 4.5 3 0 2-4.5 3 0 2 4.5 3 0",
+  peak: "M1.5 10.5h3.7L7 2l2.2 11.5 1.6-3h3.7",
+  kurt: "M1.5 13c4 0 5-1 5.6-5.5L8 2l.9 5.5C9.5 12 10.5 13 14.5 13",
+  crest: "M2 13.5h12M5 13.5V9M11 13.5V2.5M3.5 9h3M9.5 2.5h3",
+  bars: "M2.5 13.5v-3M6.2 13.5v-11M9.8 13.5v-5M13.5 13.5v-2",
+  axes: "M6 10V2M6 10h8M6 10l-3.8 3.8M4.5 3.5 6 2l1.5 1.5M12.5 8.5 14 10l-1.5 1.5",
+  layers: "M8 2 1.8 5.2 8 8.4l6.2-3.2zM1.8 8.2 8 11.4l6.2-3.2M1.8 11.2 8 14.4l6.2-3.2",
+  flag: "M4 14.5v-13M4 2.5h8.5l-2 3 2 3H4",
+  plug: "M2 8h8M7 5l3 3-3 3M13.5 2.5v11",
+  wifi: "M1.5 6.2a9.5 9.5 0 0 1 13 0M4 8.9a5.8 5.8 0 0 1 8 0M6.4 11.4a2.3 2.3 0 0 1 3.2 0M8 13.6v.1",
+  bolt: "M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z",
+  chip: "M4 4h8v8H4zM6.5 1.5V4M9.5 1.5V4M6.5 12v2.5M9.5 12v2.5M1.5 6.5H4M1.5 9.5H4M12 6.5h2.5M12 9.5h2.5",
+  ram: "M1.5 4.5h13v6h-13zM4.5 6.5v2M8 6.5v2M11.5 6.5v2M3.5 10.5v2M6.5 10.5v2M9.5 10.5v2M12.5 10.5v2",
+  ring: "M13.7 6A6 6 0 1 0 14 8M14.2 2.8 13.7 6l-3.2-.5",
+  alert: "M8 2.2l6.5 11.3h-13zM8 6.5v3.2M8 11.6v.1",
+  check: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM5.3 8.2l1.9 1.9 3.6-4",
+  clip: "M2.5 2.5v11M13.5 2.5v11M4.5 8H6l1-3.5 2 7L10 8h1.5",
+};
+const icon = (name) => (ICON_PATHS[name] ? `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>` : "");
+// Updates an element in place from HTML. Elements that stay keep their focus, a running click and
+// their CSS transitions, so bars glide and colours fade instead of jumping. Rows match by data-key.
+function morph(el, html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  syncNodes(el, t.content);
+}
+const sameNode = (a, b) => a.nodeName === b.nodeName && (a.nodeType !== 1 || a.getAttribute("data-key") === b.getAttribute("data-key"));
+function syncNodes(a, b) {
+  let x = a.firstChild;
+  for (let y = b.firstChild, next; y; y = next) {
+    next = y.nextSibling;
+    let z = x;
+    while (z && !sameNode(z, y)) z = z.nextSibling;
+    if (!z) { a.insertBefore(y, x); continue; }
+    while (x !== z) { const gone = x; x = x.nextSibling; gone.remove(); }
+    x = z.nextSibling;
+    if (z.isEqualNode(y)) continue;
+    if (z.nodeType !== 1) { z.data = y.data; continue; }
+    for (const { name } of [...z.attributes]) if (!y.hasAttribute(name)) z.removeAttribute(name);
+    for (const { name, value } of y.attributes) if (z.getAttribute(name) !== value) z.setAttribute(name, value);
+    syncNodes(z, y);
+  }
+  while (x) { const gone = x; x = x.nextSibling; gone.remove(); }
+}
+
 /* Page */
 const $ = (id) => document.getElementById(id);
-const el = (tag, values = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), values);
-  node.append(...children);
-  return node;
-};
 
 const examples = Object.fromEntries(JSON.parse($("examples").textContent).examples.map((e) => [e.name, e.reply]));
 const SCENARIOS = {
@@ -914,16 +1671,19 @@ const SCENARIOS = {
 };
 
 let simulated = null; // name of the scenario
+let draft = {}, draftNode = ""; // planned values and the node they belong to. They outlive a disconnect.
 const session = new NodeSession(render);
 
 function simulate(name) {
   simulated = name;
+  dropDraft();
   const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
   // The examples show different sensor states. One node reports the same state in both replies.
   session.connect(async () => new SimulatedTransport({ describe, read, status: { ...status, sensor: describe.sensor } }));
 }
 
 function connectUsb() {
+  if (simulated) dropDraft();
   simulated = null;
   session.connect(async () => {
     if (!("serial" in navigator)) {
@@ -934,12 +1694,12 @@ function connectUsb() {
 }
 
 $("btnConnect").addEventListener("click", () => {
-  if (session.transport || session.state === "connecting") { simulated = null; session.disconnect(); } else connectUsb();
+  if (session.transport || session.state === "connecting") { session.disconnect(); } else connectUsb();
 });
 $("btnSim").addEventListener("click", () => simulate("Monitoring"));
 $("btnRefresh").addEventListener("click", () => session.refresh());
 for (const name of Object.keys(SCENARIOS)) {
-  const button = el("button", { type: "button", textContent: name });
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: name });
   button.addEventListener("click", () => simulate(name));
   $("scenarios").append(button);
 }
@@ -955,6 +1715,9 @@ function notice() {
 }
 
 const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
+const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
+
+let shown = null;
 
 function render() {
   const { state, node } = session;
@@ -964,6 +1727,7 @@ function render() {
   }[state];
   $("status").dataset.kind = kind;
   setText($("statusText"), text);
+  setText($("identText"), node ? `Node ${node.describe.deviceId}, firmware ${node.describe.firmware.version}` : "Settings and state of a sensor node");
   $("simBadge").classList.toggle("on", !!simulated && !!node);
   setText($("connectText"), state === "connecting" ? "Cancel" : state === "connected" ? "Disconnect" : "Connect USB");
   $("btnConnect").classList.toggle("primary", state === "idle" || state === "lost");
@@ -979,47 +1743,339 @@ function render() {
 
   $("sheet").classList.toggle("stale", state === "lost");
   $("welcome").hidden = !!node;
-  $("node").hidden = $("summary").hidden = !node;
+  $("node").hidden = $("summary").hidden = $("findings").hidden = $("changes").hidden = !node;
+  if (!node) { closeCard(); glide.clear(); drawPorts(); }
+  if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
   if (node && node !== shown) renderNode(node);
   shown = node;
 }
 
-let shown = null;
+const STATIONS = { // group of settings: icon, title, one line beside it
+  "Measurement": ["meter", "Measure", ""],
+  "Learning": ["learn", "Learn", "what is normal"],
+  "Trigger": ["rule", "Trigger", "when it is unusual"],
+  "Event recording": ["clip", "Record", "raw data of an event"],
+  "Connection": ["plug", "Send", ""],
+};
+const WINDOW_ICONS = { RMS: "rms", Peak: "peak", Kurtosis: "kurt" };
+// Cards for everything that is not a setting. Terms of the trade in plain words.
+const TERMS = {
+  "Sensor": "The IIS3DWB measures vibration in three directions, X, Y and Z. <b>Ready</b> means that it answers and has the expected ID.",
+  "Capture": "A capture is a running measurement. It starts when a program opens the data port or a receiver connects by Wi-Fi. Without one, nothing is monitored.",
+  "Data quality": "Whether every sample arrived. Lost blocks and errors leave gaps, so values and events of that time are not reliable. Close other programs, check cable and wiring.",
+  "Monitoring": "<b>Learning</b>: the node finds out what is normal. <b>Armed</b>: it watches for unusual windows. <b>Event active</b>: an unusual window has started an event that has not ended yet.",
+  "Last event": "The last time a value left its normal range: direction, kind of value, and the threshold it crossed.",
+  "Measure": "The sensor measures about 26,667 times per second. The node sums up every second as three numbers for each direction: RMS, peak and kurtosis. The bars show the strongest deflection of the last second.",
+  "Learn": "The node listens to normal operation and remembers the range in which its values move. The sketch shows a level that slowly rises. Try both modes to see the difference.",
+  "Trigger": "A value outside the normal range plus the margin starts an event, marked by a red ring. Each direction has its own range for RMS, peak and kurtosis. The curve is a sketch. The dots below it are the values of the last second.",
+  "Record": "For each event the node sends the raw vibration, so you can see later what happened. It includes a short time before the trigger. The bars are to scale.",
+  "Send": "The node has two ways out. This page uses the shell port. The measurement leaves through the data port or by Wi-Fi.",
+  "Preset": "A complete set of values for one kind of machine. The node does not remember whether a preset was changed, so the page compares the values.",
+  "For experts": "How the node reads and processes the sensor data. The defaults suit almost every case.",
+  "Last 1 s window": "The summary of the last complete second, for each direction.",
+  "RMS": "Average strength of the vibration. It rises with imbalance, loose parts or more load.",
+  "Peak": "Strongest deflection within the second. It shows single knocks.",
+  "Kurtosis": "How spiky the vibration is. About 1.5 for a pure sine, 3 for random noise, much higher with impacts.",
+  "Capture and memory": "What the running or last capture has delivered, and what the node keeps after it is switched off.",
+  "Samples": "Number of measured points since the start of the capture.",
+  "Estimated rate": "Measured samples per second. It should be close to 26,667 Hz.",
+  "Saving": "The node saves a change about 2 s after you made it. Then it survives a restart.",
+  "Learned band": "The learned normal range. When it is saved, the node is armed again soon after a restart.",
+  "Write errors": "Failed attempts to save. Anything above 0 means that settings may be lost after a restart.",
+  "Node running for": "Time since the last restart of the node.",
+};
 
+const openDetails = new Set();
+document.addEventListener("toggle", (e) => { const id = e.target.dataset?.more; if (id) openDetails[e.target.open ? "add" : "delete"](id); }, true);
+const details = (id, title, body) => `<details class="more" data-more="${id}" data-key="more ${id}"${openDetails.has(id) ? " open" : ""}><summary>${title}</summary>${body}</details>`;
+const heading = (name, ico, unit = "") => `<h2 class="vh">${icon(ico)}${esc(name)}${TERMS[name] ? infoButton(name, name) : ""}${unit ? `<span class="unit">${unit}</span>` : ""}</h2>`;
+
+// Text of the node goes through esc(). morph() keeps elements, so focus and transitions survive a reading.
 function renderNode(node) {
-  $("summary").replaceChildren(...summary(node).map(({ label, value, detail, level, progress }) => {
-    const main = el("dd", { className: "v" }, ...(level ? [el("span", { className: "lamp" })] : []), value);
-    const cell = el("div", {}, el("dt", { textContent: label }), main, el("dd", { className: "d", textContent: detail }));
-    cell.dataset.level = level;
-    if (progress != null) {
-      const bar = el("i");
-      bar.style.transform = `scaleX(${progress})`;
-      cell.lastChild.append(el("span", { className: "progress" }, bar));
-    }
-    return cell;
-  }));
-  for (const [id, rows] of [["capture", captureRows(node)], ["events", eventRows(node)], ["stored", storedRows(node)]]) {
-    $(id).replaceChildren(...rows.map(([label, value]) => el("div", { className: "row" },
-      el("dt", { textContent: label }), el("dd", { className: "v", textContent: value }))));
-  }
-  const rows = windowRows(node);
-  $("windowTable").hidden = !rows;
-  $("noWindow").hidden = !!rows;
-  $("window").replaceChildren(...(rows ?? []).map(([label, ...values]) => el("tr", {},
-    el("th", { scope: "row", textContent: label }), ...values.map((value) => el("td", { textContent: value })))));
+  morph($("summary"), summary(node).map(({ label, value, detail, level, progress }) => `<div data-key="${label}" data-level="${level}"><dt>${label}${infoButton(label, label)}</dt>`
+    + `<dd class="v">${level ? '<span class="lamp"></span>' : ""}${esc(value)}</dd><dd class="d">${esc(detail)}`
+    + `${progress == null ? "" : `<span class="progress"><i style="transform: scaleX(${progress})"></i></span>`}</dd></div>`).join(""));
 
-  const table = document.querySelector("table.settings");
-  for (const body of [...table.tBodies]) body.remove();
-  table.append(...settingGroups(node).map(({ name, rows }) => el("tbody", {},
-    el("tr", {}, el("th", { scope: "rowgroup", colSpan: 6, textContent: name })),
-    ...rows.map((row) => {
-      const active = el("td", { className: "value", textContent: row.active });
-      if (row.note) active.append(el("span", { className: "tag", textContent: row.note }));
-      return el("tr", { className: row.pending ? "pending" : "", title: row.key },
-        el("th", { scope: "row", textContent: row.label }), el("td", { className: "value", textContent: row.set }), active,
-        el("td", { textContent: row.origin }), el("td", { className: "wrap", textContent: row.allowed }), el("td", { textContent: row.effect }));
-    }))));
+  const list = findings(node);
+  if (!list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
+  morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
+    + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
+
+  const own = pruneDraft(node, draft);
+  if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
+  renderSettings(node);
 }
+
+/* Stations and the cells below them */
+function renderSettings(node) {
+  const groups = settingGroups(node, draft), group = (name) => groups.find((g) => g.name === name);
+  const cells = (name) => group(name)?.rows.map(settingHtml).join("") ?? "";
+  aim(groups);
+  morph($("flow"), Object.entries(STATIONS).filter(([name]) => group(name)).map(([name, [ico, title, unit]]) => `<section class="station" data-key="${name}" data-topic="${name}" aria-label="${title}">`
+    + `${heading(title, ico, unit)}<figure class="draw"></figure><div class="vals">${cells(name)}</div></section>`).join(""));
+
+  const preset = presetView(node), rows = windowRows(node), { trigger, acquisition } = node.status;
+  const cause = trigger?.active && acquisition.state === "recording" ? `${trigger.feature} ${trigger.axis}` : "";
+  const fact = ([name, value]) => `<div class="cv" data-key="${name}"><span class="k">${name}${TERMS[name] ? infoButton(name, name) : ""}</span><span class="vv">${esc(value)}</span></div>`;
+  const other = group("Other settings");
+  morph($("rest"), `<div data-key="preset" data-topic="Preset">${heading("Preset", "flag")}<div class="cv"><span class="vv">${esc(preset.now)}</span>`
+    + `<span class="nt">${esc(preset.detail)}${preset.changed.length ? `: ${esc(preset.changed.map((r) => r.label.toLowerCase()).join(", "))}` : ""}</span></div>`
+    + `${details("presets", `${preset.list.length} presets in this firmware`, `<ul class="plist">${preset.list.map((p) => `<li data-key="${esc(p.name)}"><b>${esc(p.name)}${p.mark ? `<span class="tag${p.mark === "In use" ? " good" : ""}">${p.mark}</span>` : ""}</b>`
+      + `${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul>`)}</div>`
+    + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
+      + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
+    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div></div>`
+    + `<div class="wide" data-key="expert" data-topic="Sensor bus and processing">${heading("For experts", "chip", "rarely changed")}${details("expert", "Sensor bus and processing", `<div class="vals">${cells("Sensor bus and processing")}</div>`)}`
+    + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
+
+  // Attributes do not reach a field that was used. A field with the cursor keeps its text.
+  for (const el of $("node").querySelectorAll(".num, .slide, select")) {
+    const value = el.dataset.value;
+    if (el.value !== value && !(el === document.activeElement && el.matches(".num") && !settled)) el.value = value;
+  }
+  settled = false;
+  drawAll(node);
+  renderChanges(node);
+  if (card) refreshCard();
+}
+
+const wrong = new Map(); // key: { text, message } of a typed value that is not possible
+let settled = false;     // the field with the cursor was just taken over
+function settingHtml(row) {
+  const { key, label, shown: text, editable, options, stops: steps, value, planned } = row, bad = wrong.get(key), name = esc(label);
+  let control = `<span class="vv">${esc(text)}</span>`;
+  if (editable && options) {
+    control = options.reduce((sum, o) => sum + o.text.length, 0) <= 18
+      ? `<div class="seg" role="group" aria-label="${name}">${options.map((o, i) => `<button type="button" data-set="${esc(key)}" data-i="${i}" aria-pressed="${o.value === value}">${esc(o.text)}</button>`).join("")}</div>`
+      : `<select data-set="${esc(key)}" aria-label="${name}" data-value="${options.findIndex((o) => o.value === value)}">${options.map((o, i) => `<option value="${i}">${esc(o.text)}</option>`).join("")}</select>`;
+  } else if (editable) {
+    control = `<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-set="${esc(key)}" aria-label="${name}" data-value="${esc(bad?.text ?? text)}"${bad ? ' aria-invalid="true"' : ""}>`;
+    if (steps) {
+      const at = nearest(steps, value);
+      control += `<input class="slide" type="range" min="0" max="${steps.length - 1}" step="1" data-set="${esc(key)}" data-value="${at}" aria-label="${name}" aria-valuetext="${esc(text)}" style="--at: ${(100 * at) / Math.max(1, steps.length - 1)}%">`;
+    }
+  }
+  const note = bad?.message ?? row.note;
+  return `<div class="cv${bad ? " err" : planned ? " plan" : row.pending ? " warn" : ""}" data-key="${esc(key)}"><span class="k">${name}${infoButton(key, label)}</span>${control}`
+    + `${note ? `<span class="nt"${bad ? ' role="alert"' : ""}>${esc(note)}${planned && !bad ? `<button type="button" class="undo" data-undo="${esc(key)}" aria-label="Undo ${name}">Undo</button>` : ""}</span>` : ""}</div>`;
+}
+const nearest = (steps, value) => steps.reduce((best, v, i) => (Math.abs(Math.log1p(v) - Math.log1p(value)) < Math.abs(Math.log1p(steps[best]) - Math.log1p(value)) ? i : best), 0);
+
+/* Pictures. Numbers glide to a new value, so you see which line belongs to a control. */
+const glide = new Map(); // key: number on its way
+let goal = new Map(), frame = 0;
+function aim(groups) {
+  goal = new Map(groups.flatMap((g) => g.rows).filter((row) => typeof row.value === "number").map((row) => [row.key, row.value]));
+  for (const [key, value] of goal) if (!glide.has(key) || calm.matches) glide.set(key, value);
+  if (!frame && moving()) frame = requestAnimationFrame(step);
+}
+const moving = () => [...goal].some(([key, value]) => glide.get(key) !== value);
+function step() {
+  frame = 0;
+  for (const [key, value] of goal) {
+    const from = Math.log1p(glide.get(key)), to = Math.log1p(value), next = from + (to - from) * 0.26;
+    glide.set(key, Math.abs(to - next) < 0.002 * Math.max(Math.abs(to), 0.02) ? value : Math.expm1(next));
+  }
+  if (!session.node) return;
+  drawAll(session.node);
+  if (moving()) frame = requestAnimationFrame(step);
+}
+function drawAll(node) {
+  const scene = sceneOf(node, draft, glide);
+  for (const station of $("flow").children) {
+    const figure = station.querySelector(".draw");
+    morph(figure, drawing(station.dataset.topic, scene, figure.clientWidth) ?? "");
+  }
+}
+
+/* Plan: values of the page that the node does not have yet. */
+function plan(key, value) {
+  wrong.delete(key);
+  const { node } = session;
+  draft = pruneDraft(node, { ...draft, [key]: value });
+  draftNode = node.describe.deviceId;
+  check = null;
+  renderSettings(node);
+  if (reviewing) askNode();
+}
+function dropDraft() { draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+
+const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
+function typed(input) {
+  const key = input.dataset.set, field = session.node.describe.fields[key], text = input.value;
+  if (text === rowOf(key).shown) { wrong.delete(key); renderSettings(session.node); return; }
+  const value = parseValue(key, field, text), message = valueError(key, field, value);
+  settled = true;
+  if (!message) { plan(key, value); return; }
+  wrong.set(key, { text, message });
+  renderSettings(session.node);
+}
+$("node").addEventListener("input", (e) => {
+  const key = e.target.dataset.set;
+  if (key && e.target.matches(".slide")) plan(key, rowOf(key).stops[Number(e.target.value)]);
+});
+$("node").addEventListener("change", (e) => {
+  const key = e.target.dataset.set;
+  if (key && e.target.matches("select")) plan(key, rowOf(key).options[Number(e.target.value)].value);
+  if (key && e.target.matches(".num")) typed(e.target);
+});
+$("node").addEventListener("keydown", (e) => {
+  if (!e.target.matches(".num")) return;
+  if (e.key === "Enter") typed(e.target);
+  if (e.key === "Escape") { wrong.delete(e.target.dataset.set); settled = true; renderSettings(session.node); }
+});
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button || !session.node) return;
+  const { set: key, undo, open, act } = button.dataset;
+  if (key) plan(key, rowOf(key).options[Number(button.dataset.i)].value);
+  if (undo) {
+    const { [undo]: gone, ...rest } = draft;
+    draft = rest; check = null;
+    renderSettings(session.node);
+    if (reviewing) askNode();
+    if (!button.isConnected) infoOf(undo)?.focus({ preventScroll: true });
+  }
+  if (open) showStation(open);
+  if (act === "discard") { dropDraft(); renderSettings(session.node); $("flow").querySelector("button, input").focus({ preventScroll: true }); }
+  if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
+  if (act === "copy") copyCommands(button);
+});
+function showStation(name) {
+  const station = [...$("node").querySelectorAll("[data-topic]")].find((el) => el.dataset.topic === name);
+  if (!station) return;
+  station.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  station.classList.remove("found"); void station.offsetWidth; station.classList.add("found");
+  station.querySelector(".info").focus({ preventScroll: true });
+}
+
+/* Bar at the lower edge: what is planned, what it means, how it gets into the node. */
+let reviewing = false, check = null, checkTimer = 0;
+function askNode() {
+  clearTimeout(checkTimer);
+  if (!Object.keys(draft).length) return;
+  checkTimer = setTimeout(async () => {
+    const { transport, node } = session, asked = draft;
+    const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
+      : simulated || node.describe.operations?.validate !== true ? { level: "", text: `${simulated ? "The simulated node" : "This firmware"} cannot check changes. The page checked the limits only.`, key: "" }
+        : await checkDraft((message) => transport.request(message), node, asked);
+    if (asked !== draft || !session.node) return;
+    check = result;
+    renderChanges(session.node);
+  }, 250);
+}
+function renderChanges(node) {
+  const { changes, notes, commands } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
+  if (!count) reviewing = false;
+  bar.toggleAttribute("data-on", count > 0);
+  const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
+  const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
+  const item = ({ level, text }) => `<li data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}<span>${esc(text)}</span></li>`;
+  const review = !reviewing ? "" : `<div class="review" data-key="review" id="review"><div><h3>What changes</h3><table><tbody>${changes.map((c) => `<tr data-key="${esc(c.key)}"><td>${esc(c.label)}</td><td><i>${esc(c.from)} to</i>${esc(c.to)}</td>`
+    + `<td>${esc(c.when)}</td><td><button type="button" class="undo" data-undo="${esc(c.key)}" aria-label="Undo ${esc(c.label)}">Undo</button></td></tr>`).join("")}</tbody></table>`
+    + `<ul>${[...notes, check ?? { level: "", text: "Asking the node." }].map(item).join("")}</ul></div>`
+    + `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
+    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked ? " disabled" : ""}>Copy commands</button></div></div>`;
+  morph(bar, `${review}<div class="line" data-key="line">${count
+    ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
+      + `<button type="button" class="btn primary" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>`
+    : '<p role="status"><b>Try it out</b>Move a control and watch its picture. Nothing reaches the node this way. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>'}</div>`);
+}
+async function copyCommands(button) {
+  const text = $("commands").textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch {
+    getSelection().selectAllChildren($("commands"));
+    button.textContent = "Selected, press Ctrl+C";
+  }
+  setTimeout(() => { if (button.isConnected) button.textContent = "Copy commands"; }, 2500);
+}
+
+/* Info card, as in XYZ Live: hover or keyboard focus shows it, a click keeps it. */
+const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6.1"/><path d="M7 6.3v3.6M7 3.9v.05"/></svg>';
+const pop = $("pop"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+let card = null, cardTimer = 0, quietFocus = false; // card: { key, pinned }
+const infoOf = (key) => [...$("sheet").querySelectorAll(".info")].find((button) => button.dataset.info === key);
+
+function infoButton(key, label) {
+  return `<button type="button" class="info" data-info="${esc(key)}" aria-label="About ${esc(label)}" aria-expanded="${!!card?.pinned && card.key === key}">${INFO_SVG}</button>`;
+}
+function cardHtml(key) {
+  const row = rowOf(key);
+  if (!row) return `<h4>${esc(key)}</h4><p>${TERMS[key]}</p>`;
+  const facts = [["In the node", row.pending ? `${row.active}, then ${row.set}` : row.set || row.active], row.planned && ["Planned", row.shown], row.allowed && ["Allowed", row.allowed],
+    ["Source", row.origin], ["A change applies", row.effect], ["Name in the node", row.key]].filter(Boolean);
+  return `<h4>${esc(row.label)}</h4>${row.help ? `<p>${row.help}</p>` : ""}${row.more ? `<p>${row.more}</p>` : ""}`
+    + `${row.up ? `<p><b>Higher:</b> ${row.up}<br><b>Lower:</b> ${row.down}</p>` : ""}`
+    + `<div class="norm">${facts.map(([name, value]) => `<div class="r"><span>${name}</span><span>${esc(value)}</span></div>`).join("")}</div>`;
+}
+function refreshCard() {
+  if (!infoOf(card.key)) { closeCard(); return; }
+  morph($("popBody"), cardHtml(card.key));
+  placeCard();
+}
+function placeCard() {
+  const r = infoOf(card.key).getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+  const x = Math.max(8, Math.min(r.left - 12, vw - 8 - w)), y = r.bottom + 8 + h > innerHeight - 8 ? r.top - 8 - h : r.bottom + 8;
+  pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(8, y))}px)`;
+  pop.classList.toggle("away", r.bottom < 0 || r.top > innerHeight);
+}
+function showCard(key, pinned) {
+  clearTimeout(cardTimer);
+  const same = card?.key === key;
+  if (card && !same) infoOf(card.key)?.setAttribute("aria-expanded", "false");
+  card = { key, pinned };
+  pop.classList.toggle("pinned", pinned);
+  pop.setAttribute("role", pinned ? "dialog" : "tooltip");
+  infoOf(key).setAttribute("aria-expanded", String(pinned));
+  if (same) return;
+  pop.classList.remove("on");
+  pop.style.transition = "none";
+  $("popBody").innerHTML = cardHtml(key);
+  pop.setAttribute("aria-label", $("popBody").firstChild.textContent);
+  placeCard();
+  void pop.offsetWidth;
+  pop.style.transition = "";
+  pop.classList.add("on");
+}
+function closeCard(refocus) {
+  clearTimeout(cardTimer);
+  if (!card) return;
+  const button = infoOf(card.key);
+  card = null;
+  pop.classList.remove("on", "pinned");
+  button?.setAttribute("aria-expanded", "false");
+  if (refocus) { quietFocus = true; button?.focus({ preventScroll: true }); quietFocus = false; }
+}
+function hoverCard(key) {
+  if (card?.pinned) return;
+  clearTimeout(cardTimer);
+  if (key && card?.key === key) return;
+  cardTimer = setTimeout(() => { if (key && infoOf(key)) showCard(key, false); else closeCard(); }, 90);
+}
+document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverCard(e.target.closest(".info")?.dataset.info); });
+document.documentElement.addEventListener("pointerleave", () => hoverCard());
+document.addEventListener("focusin", (e) => { if (!quietFocus && e.target.matches(".info:focus-visible")) hoverCard(e.target.dataset.info); });
+document.addEventListener("focusout", (e) => { if (e.target.matches(".info")) hoverCard(); });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#popClose")) { closeCard(true); return; }
+  if (e.target.closest("#pop")) return;
+  const key = e.target.closest(".info")?.dataset.info;
+  if (!key || (card?.pinned && card.key === key)) { if (card?.pinned) closeCard(); return; }
+  showCard(key, true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(card?.pinned); });
+addEventListener("scroll", () => { if (card?.pinned) placeCard(); else closeCard(); }, { capture: true, passive: true });
+
+// Drawings are made for a width in pixels, so their text keeps its size.
+function drawPorts() { $("portsDraw").innerHTML = ports(Math.max(280, $("portsDraw").clientWidth)); }
+let drawnWidth = 0;
+new ResizeObserver(() => {
+  const width = $("sheet").clientWidth;
+  if (width === drawnWidth) return;
+  drawnWidth = width;
+  if (session.node) drawAll(session.node); else drawPorts();
+}).observe($("sheet"));
 
 // Screen readers announce a live region again when its text is set, even to the same text.
 function setText(node, text) {
