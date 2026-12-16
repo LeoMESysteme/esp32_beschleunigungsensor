@@ -6,8 +6,8 @@ This page collects every optimisation that is still open, explains what it does 
 
 **In short:**
 
-- **CPU is not the limit.** Core 1 is 18.9 % busy with the field firmware (measured 2026-12-11, full profile, code executing from PSRAM). Core 0 has room for Wi-Fi.
-- **Memory is the limit for replay, and Wi-Fi fits.** With the capture ring in PSRAM (2026-12-11), 183 KiB of internal heap stay free after a full-rate capture with Wi-Fi off and 103 KiB with Wi-Fi connected and the full stream over TCP. Smaller Wi-Fi and TinyUSB buffers raised the latter to 166 KiB (2026-12-16). PSRAM: 2.3 MB free, but buffering 30 s of the full stream for replay needs 5.7 MiB.
+- **Full-rate TCP used 22.8 % of core 1** in the memory checks on 2026-12-16.
+- **Replay needs more memory.** The same checks showed 166 KiB of free internal heap and 5,074 KiB of free PSRAM. Buffering 30 s of the full stream needs about 5.7 MiB.
 - **The most useful next steps** are the learned set as fp16 (PSRAM) and recovering from a FIFO overrun instead of ending the session (robustness).
 
 ![Matrix of the open optimisations by effort and benefit. Medium effort, high benefit: learned set as fp16. Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: measuring the band task.](../assets/opt-catalogue.svg)

@@ -50,8 +50,8 @@ CPU_FORECAST_VS_ACTUAL = (  # (label, forecast, actual, actual label)
 DIRAM_TOTAL = 341760
 DIRAM_STAGE2 = 307007  # stage 2, d9787b9
 DIRAM_STAGE3 = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (11e416f)
-DIRAM_NOW = 205067  # capture ring in PSRAM, Wi-Fi code included (4fda08e, esp_idf_size)
-BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in stage 3, now)
+DIRAM_DEC11 = 205067  # capture ring in PSRAM, Wi-Fi code included (4fda08e, esp_idf_size)
+BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in stage 3, on Dec 11)
     ("Capture ring", 0xC000, "s1", True, True, False),
     ("Spectrum ring", 0xCC00, "s2", True, False, False),
     ("Spectrum slot", 0x6028, "s3", True, False, False),
@@ -541,20 +541,20 @@ def static_ram():
     rows = (
         ("Stage 2", "d9787b9", DIRAM_STAGE2, 3),
         ("Stage 3", "PSRAM, DMA, -O2, DSP", DIRAM_STAGE3, 4),
-        ("Now", "ring in PSRAM, with Wi-Fi", DIRAM_NOW, 5),
+        ("2026-12-11", "ring in PSRAM, with Wi-Fi", DIRAM_DEC11, 5),
     )
     chart = Chart(
         880,
         478,
         "Static internal RAM",
         f"Static DIRAM: {DIRAM_STAGE2 / KIB:.0f} of {total_kib:.0f} KiB used after stage 2, "
-        f"{DIRAM_STAGE3 / KIB:.0f} KiB after stage 3 and {DIRAM_NOW / KIB:.0f} KiB now. Spectrum "
+        f"{DIRAM_STAGE3 / KIB:.0f} KiB after stage 3 and {DIRAM_DEC11 / KIB:.0f} KiB on 2026-12-11. Spectrum "
         "ring, spectrum slot, power sums and Hann window moved to PSRAM in stage 3, the capture "
         "ring on 2026-12-11. Code added since stage 3, mostly Wi-Fi and lwIP, used most of what "
         "the ring freed.",
     )
     chart.heading(
-        f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_NOW / KIB:.0f} of "
+        f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_DEC11 / KIB:.0f} of "
         f"{total_kib:.0f} KiB",
         "Stage 3 moved four buffers to PSRAM, the capture ring followed on 2026-12-11.",
     )
@@ -576,9 +576,9 @@ def static_ram():
     chart.text(24, legend_y - 22, "Buffer", size=12, cls="ink2")
     for offset in (0, 430):
         chart.text(24 + offset + 300, legend_y - 22, "Stage 2", size=12, cls="ink2", anchor="end")
-        chart.text(24 + offset + 390, legend_y - 22, "Now", size=12, cls="ink2", anchor="end")
-    entries = [(cls, label, size / KIB, stage2, now) for label, size, cls, stage2, _, now in BUFFERS]
-    for index, (cls, label, size, stage2, now) in enumerate(entries):
+        chart.text(24 + offset + 390, legend_y - 22, "Dec 11", size=12, cls="ink2", anchor="end")
+    entries = [(cls, label, size / KIB, stage2, dec11) for label, size, cls, stage2, _, dec11 in BUFFERS]
+    for index, (cls, label, size, stage2, dec11) in enumerate(entries):
         column, row = divmod(index, 4)
         lx = 24 + column * 430
         ly = legend_y + row * 26
@@ -586,12 +586,12 @@ def static_ram():
         chart.text(lx + 20, ly, label, size=13)
         chart.text(lx + 300, ly, f"{size:.1f} KiB" if stage2 else "–", size=13, weight=600,
                    anchor="end")
-        chart.text(lx + 390, ly, f"{size:.1f} KiB" if now else "PSRAM", size=13,
-                   weight=600 if now else 400, cls="ink" if now else "ink2", anchor="end")
+        chart.text(lx + 390, ly, f"{size:.1f} KiB" if dec11 else "PSRAM", size=13,
+                   weight=600 if dec11 else 400, cls="ink" if dec11 else "ink2", anchor="end")
     chart.text(
         24,
         420,
-        "Other: code in IRAM (now with Wi-Fi), driver data, stacks and small buffers. "
+        "Other: code in IRAM, driver data, stacks and small buffers. "
         "PSRAM also holds the learned set and event raw ring.",
         size=12,
         cls="ink2",

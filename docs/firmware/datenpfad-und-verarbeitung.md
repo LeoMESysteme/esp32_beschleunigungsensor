@@ -2,15 +2,14 @@
 
 [Project overview](../../README.md) · [Firmware tour](../firmware-tour.md) · [Event detection](ereigniserkennung.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Concept](sensorknoten-konzept.md)
 
-This page explains how a sample travels from the IIS3DWB to the PC, where it is kept on the way, and what the firmware computes from it: the ring buffer, the resampler to 10 kHz, the window statistics, the Welch spectrum with its FFT, and the role of PSRAM. It describes the firmware as of baseline v2 stage A with saved settings (2026-12-11). The plan behind it is in the [sensor node concept](sensorknoten-konzept.md), and the measured load and memory figures are in [Resources and optimisation](ressourcen-und-optimierung.md). The [firmware tour](../firmware-tour.md) shows the same path step by step on a drawing of the bench.
+This page follows a sample from the IIS3DWB through the firmware to the PC. The [firmware tour](../firmware-tour.md) shows the path step by step on the bench. For measured CPU load, memory and throughput, see [Resources and optimisation](ressourcen-und-optimierung.md).
 
 **In short:**
 
 - The sensor samples at **26.667 kHz** into its own FIFO. The capture task on **core 1** checks the FIFO **every 4 ms** and reads each complete block of 64 in one SPI burst **by DMA**, while it processes the previous block.
-- The raw blocks go into a **ring of 128 blocks** (48 KiB, about 307 ms) in internal RAM. The USB data task on **core 0** takes them out and sends them to the PC.
+- The raw blocks go into a **ring of 128 blocks** in PSRAM (48 KiB, about 307 ms of samples). The data task on **core 0** sends them over USB or TCP.
 - The capture task also **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
 - The **monitor** learns a band of RMS, peak and kurtosis, triggers **events** on outliers and keeps 26 s of 10 kHz raw data, so an event can carry the time before its trigger ([event detection](ereigniserkennung.md)).
-- Core 1 is about **19 % busy** (measured 2026-12-11, [Resources](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)).
 - **PSRAM** holds the large buffers that only the CPU touches: the capture ring, spectrum buffers, the learned set of the band and the event raw ring. Since 2026-12-11 the firmware code also executes from PSRAM, and Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. DMA buffers and the FFT work buffer stay in internal RAM.
 - Measurements are never stored on the ESP. A recording only exists once a PC program writes it to disk. Only the settings and the learned band are saved in flash ([saved settings](einsatzprofile.md#3-saved-settings-and-band)).
 
@@ -33,18 +32,18 @@ flowchart LR
     MON --> EQ[("event queue<br/>16 frames")]
     MON --> RAW[("event raw ring<br/>26 s at 10 kHz, PSRAM")]
     subgraph CORE0["Core 0"]
-        USB["data_stream task<br/>priority 4"]
+        OUT["data_stream task<br/>priority 4"]
         SH["shell task<br/>priority 3"]
         ST["store task<br/>priority 2, NVS"]
         BT["band task<br/>priority 1"]
     end
     MON -.->|"band request"| BT
-    RING --> USB
-    QS --> USB
-    SLOT --> USB
-    EQ --> USB
-    RAW --> USB
-    USB -->|"frames, USB CDC MI_00"| PC["PC<br/>capture_xyz.py, live view"]
+    RING --> OUT
+    QS --> OUT
+    SLOT --> OUT
+    EQ --> OUT
+    RAW --> OUT
+    OUT -->|"USB CDC MI_00 or TCP port 5001"| PC["PC"]
     SH -->|"status, stats, events<br/>USB CDC MI_02"| PC
 ```
 
@@ -58,14 +57,15 @@ Five tasks share the work ([main.cpp](../../main/main.cpp), [monitor.cpp](../../
 | `store` | 0 | 2 | Saves changed settings and the learned band in NVS ([node_store.cpp](../../main/node_store.cpp)) |
 | `band` | 0 | 1 | Recomputes the band from the learned set every 10 learned windows |
 
-The capture task has core 1 to itself. That keeps the timing of the sensor reads independent of USB and, later, Wi-Fi on core 0.
+The capture task runs on core 1. USB and Wi-Fi run on core 0.
 
-**Modules on core 0.** The data stream and the shell do not use TinyUSB. They read and write a `transport::Port`, and `main.cpp` binds them to the two USB CDC interfaces. A TCP connection can later serve as another port without changes to frames or commands.
+**Modules on core 0.** The data stream uses the port selected by `output usb` or `output tcp`. The shell stays on USB. Both use the same port interface. [Wi-Fi and TCP setup](../wifi-tcp.md#select-tcp)
 
 | Module | Job |
 | --- | --- |
 | [transport.hpp](../../main/transport.hpp) | The `Port` interface: connected, write, read, clear |
 | [usb_cdc.cpp](../../main/usb_cdc.cpp) | TinyUSB setup and the two CDC ports. The only module that uses TinyUSB. |
+| [tcp_port.cpp](../../main/tcp_port.cpp) | TCP connection for the binary data stream |
 | [frames.hpp](../../main/frames.hpp) | Frame envelope and CRC of format v1 |
 | [frame_builder.cpp](../../main/frame_builder.cpp) | Payload of every frame type, no I/O |
 | [data_stream.cpp](../../main/data_stream.cpp) | Session, frame order, raw and GSVmulti mode on one port |

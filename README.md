@@ -43,7 +43,7 @@ flowchart LR
 | Understand how the node learns a band and triggers events | [Event detection](docs/firmware/ereigniserkennung.md) and the [baseline v2 design](docs/firmware/baseline-v2-design.md) |
 | Learn which fault-detection methods the research recommends and what the project adopts | [Improving fault detection](docs/firmware/fehlererkennung-verbessern.md) and the full [research report](docs/research/detection-improvements.md) |
 | Follow the open question how node, gateway and server share detection without flooding the server with raw data | [Detection architecture](docs/firmware/detection-architecture.md) and the [research brief](docs/research/codex-brief-detection-architecture.md) |
-| Understand load, latency and memory, and what to optimise | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) and the [optimisation catalogue](docs/firmware/optimierungen.md) |
+| Find firmware size, bench results and open measurements | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
 | Set the node up for a machine or a rail vehicle, keep settings across restarts | [Deployment profiles](docs/firmware/einsatzprofile.md) |
 | See how the firmware is structured and how to add a sensor | [Modularity](docs/firmware/modularitaet.md) |
 | Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |

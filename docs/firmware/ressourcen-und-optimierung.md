@@ -1,17 +1,27 @@
 # Resources, latency and optimisation
 
-[Project overview](../../README.md) · [Optimisation catalogue](optimierungen.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Concept, section 9](sensorknoten-konzept.md#9-resource-estimate)
+[Project overview](../../README.md) · [Optimisation catalogue](optimierungen.md) · [Data path and processing](datenpfad-und-verarbeitung.md)
 
-This page shows where the firmware spends CPU time and memory, how long a sample takes to reach USB, what each optimisation brought compared with its forecast, and what the open optimisations should bring. The detailed numbers and to-dos are in the [concept, section 9](sensorknoten-konzept.md#9-resource-estimate) and [section 12](sensorknoten-konzept.md#12-open-points).
+[Firmware size](#firmware-size) · [Bench results](#bench-results) · [Power measurement](#power-measurement-open) · [How to repeat the checks](#7-measure-again)
 
-**In short:**
+## Firmware size
 
-- **Core 1 is now 19 % busy instead of 57 %** (2026-12-11). The DMA burst (57 → 30 %), `-O2` and the ESP-DSP resampler (→ 23 %, 2026-12-04) and code executing from PSRAM (→ 19 % with baseline v2 stage A) did most of it.
-- **Internal RAM doubled, and Wi-Fi fits.** PSRAM in stage 3 moved four large buffers out of internal RAM. Free heap rose from 98 to 199 KiB. The Wi-Fi code lowered it to 135 KiB after a capture, and moving the capture ring to PSRAM raised it to 183 KiB (2026-12-11). With Wi-Fi connected and the full stream over TCP, 103 KiB stayed free with a largest block of 62 KiB. Smaller Wi-Fi and TinyUSB buffers raised that to 166 KiB and 124 KiB (2026-12-16).
-- **Latency is fine.** A block of raw data leaves the ESP 3 to 5.5 ms after the sensor sampled it.
-- **Forecasts were close for SPI, too high for PSRAM and missing for the compiler and ESP-DSP.** [Section 5](#5-forecast-against-measurement) compares them.
+The ESP32-S3 build of commit `c264d27` with ESP-IDF 6.0.2 on 2026-12-16 produced an app binary of **929,504 bytes (907.7 KiB)**. It fills **29.5 %** of one 3 MiB app slot, leaving **2.11 MiB** in that slot. The two slots are defined in the [partition table](../../partitions.csv).
 
-The open optimisations, with effort, benefit and details, are collected in the [optimisation catalogue](optimierungen.md). Values marked *measured* come from the shell commands `stats` and `status` or from the build map file. Values marked *calculated*, *forecast* or *projected* follow from those measurements and the ESP-IDF documentation and still need a measurement on the board.
+## Bench results
+
+| Test | Duration | Result |
+| --- | --- | --- |
+| USB, full rate, 2026-12-16 | 120 s | No dropped block. The capture ring peaked at 17 of 128 blocks. [USB result](../wifi-tcp.md#memory) |
+| Wi-Fi/TCP, full rate, 2026-12-16 | 1 h | **Failed with 87 capture aborts.** Average throughput was 156.5 KiB/s. The internal heap stayed at 166 KiB free, with a largest free block of 124 KiB. Core 1 was 22.8 % busy in the full-rate memory checks. [TCP runs](../wifi-tcp.md#stability-at-full-rate) · [Memory checks](../wifi-tcp.md#memory) |
+| USB and TCP, monitoring, 2026-12-13 | 60 s each | About 1.0 KiB/s on either transport with the sensor still and no events. [Monitoring rates](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp) |
+| Wi-Fi/TCP, monitoring, 2026-12-12 | 1 h | Passed with no events. Average throughput was 1,017 B/s. [Hardware acceptance](../wifi-tcp.md#hardware-acceptance) · [Monitoring rates](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp) |
+
+The full-rate tests on 2026-12-16 used the smaller Wi-Fi and TinyUSB buffers. Earlier runs are listed below under [CPU time](#2-cpu-time-on-core-1), [latency and ring usage](#3-latency) and [memory](#4-memory).
+
+## Power measurement (open)
+
+Measure voltage and current at the supply input of the complete node, including the XIAO and the sensor. Record average and peak current for idle with Wi-Fi off, USB full rate, Wi-Fi connected without streaming, TCP monitoring, TCP full rate and Wi-Fi reconnect. Record the firmware commit, supply voltage and test duration with each result. The [power and sleep note](energiesparmodus-und-sleep.md) contains estimates. The measurement is part of [XYZ acceptance, A2](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#a2--laufzeit-speicher-strom-und-datenverluste-getrennt-messen).
 
 ## 1. Where the data flows
 
@@ -22,10 +32,10 @@ flowchart LR
     C --> R["RAM ring<br/>128 blocks, 48 KiB, PSRAM"]
     C --> D["Resampler (ESP-DSP), statistics<br/>Welch spectrum, monitor"]
     D --> P["Spectrum buffers, learned set<br/>event raw ring (PSRAM)"]
-    R --> U["USB data task<br/>core 0"]
+    R --> U["Data task<br/>core 0"]
     D --> U
-    U -->|"164 KiB/s"| H["PC"]
-    U -.->|"stage 4"| G["Gateway over Wi-Fi"]
+    U -->|"USB"| H["PC"]
+    U -->|"TCP over Wi-Fi"| G["PC or gateway"]
     classDef hot stroke:#f47230,stroke-width:3px
     class C,R hot
 ```
@@ -45,7 +55,7 @@ The orange frames mark the two places this page is mostly about: the capture tas
 | + `-O2` | 27.8 % | 4.3 % | 205.0 ms | measured |
 | + ESP-DSP resampler | 23.0 % | 4.5 % | 156.7 ms | measured 2026-12-04 |
 | Baseline v2 stage A, code in flash | 22.4 % | 3.2 % | – (monitor 29.0 ms) | measured 2026-12-11 |
-| + code executing from PSRAM (**today**) | **18.9 %** | 2.6 % | – | measured 2026-12-11, during a flash erase test |
+| + code executing from PSRAM | **18.9 %** | 2.6 % | – | measured 2026-12-11, during a flash erase test |
 
 ¹ From a second run on the same `-Og` DMA firmware, at 29.1 % busy and 5.2 % SPI. It is the baseline for the `-O2` comparison.
 
@@ -72,7 +82,7 @@ Both columns ran on the same `-O2` firmware, switched with `resampler plain|dsp`
 
 4. **Code executing from PSRAM** (2026-12-11). Needed so that NVS writes do not stall the capture ([why](optimierungen.md#done)). It also took 3.5 points off core 1: on this board the octal PSRAM serves cache misses faster than the quad flash.
 
-Core 0 runs the USB data task, the shell, the NVS store task and the band recomputation and is mostly idle. Wi-Fi and lwIP would run there later.
+Core 0 handles data output, the USB shell, NVS writes and band recomputation. It also runs Wi-Fi and lwIP.
 
 ## 3. Latency
 
@@ -86,7 +96,7 @@ Core 0 runs the USB data task, the shell, the NVS store task and the band recomp
 | USB data task wakes up | up to 1 ms | `vTaskDelay(1)` at 1000 Hz tick rate |
 | USB full-speed frame | up to 1 ms | USB bus timing |
 
-The figure above and these totals were measured with the INT1 watermark interrupt. With the timed reads, add about 5 ms on average: a wake comes every 7.4 ms instead of every 2.4 ms, so the oldest sample of a wake leaves the ESP after about 10 ms. With the DMA burst a block is processed as soon as its transfer is done and the FIFO holds no further full block, so the latency did not grow. Window statistics come once per second by design, plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
+The figure covers the earlier INT1 interrupt mode. With timed reads, the estimate for the oldest raw sample in a batch to leave the ESP over USB is about 10 ms. Window statistics come once per second, plus 2.5 ms of resampler delay (405 taps at 80 kHz).
 
 **Blocking budget.** The sensor FIFO holds 512 samples, about 19 ms. A timed wake finds about 197 samples waiting on average, so about 12 ms are left. If the capture task stalls longer, the FIFO overruns and the recording stops with an error. The worst block uses about 3.6 ms: SPI, processing and one FFT axis of the Welch spectrum. The firmware spreads the FFT work over several blocks to stay inside this budget. Every new feature on core 1 has to respect it as well.
 
@@ -102,19 +112,19 @@ The figure above and these totals were measured with the INT1 watermark interrup
 | Capture ring in PSRAM, 60 s over USB, 2026-12-11 | 16 of 128 blocks | about 38 ms | as before the move, no FIFO, SPI or tag error |
 | Capture ring in PSRAM, full rate over TCP, 2026-12-11 | 48 to 51 of 128 blocks | about 120 ms | 193.4 KiB/s at RSSI −65 dBm, no dropped block, CRC and sequence correct |
 
-**Keep the ring at 128 blocks.** Short runs do not show the worst case, so every change to the USB path needs a 1 h run. The 1 h run of stage 2 once needed 44 blocks, and a 32-block ring would have dropped raw blocks at that moment. The ring moved to PSRAM at full size on 2026-12-11 instead of shrinking. Over TCP the peak reaches 51 blocks, so a 1 h run over Wi-Fi is still due.
+**Keep the ring at 128 blocks.** The 1 h run of stage 2 needed up to 44 blocks. The complete ring moved to PSRAM on 2026-12-11. The [failed 1 h TCP run](../wifi-tcp.md#stability-at-full-rate) on 2026-12-16 still needs a repeat on a stable network.
 
 ## 4. Memory
 
 ### 4.1 Static internal RAM
 
-![Static internal RAM: 300 KiB used after stage 2, 204 KiB after stage 3 and 200 KiB now. Spectrum ring, spectrum slot, power sums and Hann window moved to PSRAM in stage 3, the capture ring on 2026-12-11. FFT work buffer and TinyUSB buffers stay internal, the aligned resampler taps are new. Code added since stage 3, mostly Wi-Fi, used most of what the ring freed.](../assets/perf-static-ram.svg)
+![Historical static internal RAM use: 300 KiB after stage 2, 204 KiB after stage 3 and 200 KiB on 2026-12-11.](../assets/perf-static-ram.svg)
 
-| Buffer | Stage 2 | Stage 3 | Now | Note |
+| Buffer | Stage 2 | Stage 3 | 2026-12-11 | Note |
 | --- | --- | --- | --- | --- |
 | Spectrum ring | 51.0 KiB | PSRAM | PSRAM | stage 3 |
 | Capture ring | 48.0 KiB | 48.0 KiB | PSRAM | moved 2026-12-11 |
-| TinyUSB CDC buffers (both ports) | 32.5 KiB | 32.5 KiB | 32.5 KiB | can shrink when Wi-Fi needs the room |
+| TinyUSB CDC buffers (both ports) | 32.5 KiB | 32.5 KiB | 32.5 KiB | reduced to **16.5 KiB** on 2026-12-16 |
 | FFT work buffer | 32.0 KiB | 32.0 KiB | 32.0 KiB | stays internal for speed |
 | Spectrum slot | 24.0 KiB | PSRAM | PSRAM | stage 3 |
 | Power sums | 24.0 KiB | PSRAM | PSRAM | stage 3 |
@@ -122,9 +132,9 @@ The figure above and these totals were measured with the INT1 watermark interrup
 | Resampler taps, aligned | – | 6.6 KiB | 6.6 KiB | new for ESP-DSP |
 | **Used / free** | **300 / 34 KiB** | **204 / 130 KiB** | **200 / 134 KiB** | of 334 KiB DIRAM |
 
-Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: stage 2 at commit `d9787b9`, stage 3 at commit `11e416f` on `main` (2026-12-04, before baseline v2), *now* at commit `4fda08e` (2026-12-11, Wi-Fi code included). Code added since stage 3, mostly Wi-Fi and lwIP, used most of the 48 KiB the ring freed in static RAM. 1 KiB is 1024 bytes. The concept rounds some of these values to decimal KB.
+The chart and table use build maps from commits `d9787b9` (stage 2), `11e416f` (stage 3) and `4fda08e` (2026-12-11). For runtime memory after the buffer changes, see [Free heap and Wi-Fi](#42-free-heap-and-wi-fi).
 
-**PSRAM.** It holds the spectrum buffers, the capture ring, the 1.5 MB event raw ring and, the learned set of the band. Stage A stored it as 3.1 MB of float32 values; the hybrid learned set replaces that. Code executing from PSRAM takes about 270 KB more. With `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`, Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. With the Wi-Fi code, 2315 KiB of the 8 MB stay free with Wi-Fi off and 2250 KiB with Wi-Fi connected and streaming (2026-12-11; 6479 KiB before stage A). The hybrid build reserves about 485 KiB for it: about 441 KiB for the histories and 44 KiB scratch. The free heap after this change still needs a board measurement.
+**PSRAM.** It holds the capture ring, spectrum buffers, event raw ring and learned set. Wi-Fi and lwIP also use it for dynamic buffers where possible. With the hybrid learned set and the smaller Wi-Fi and TinyUSB buffers, **5,074 KiB** of PSRAM were free during full-rate TCP capture on 2026-12-16. [Memory history](optimierungen.md#measured-starting-point-2026-12-11)
 
 ### 4.2 Free heap and Wi-Fi
 
@@ -175,18 +185,6 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 
 Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11), ✅ capture ring and Wi-Fi buffers in PSRAM (2026-12-11), ✅ smaller Wi-Fi and TinyUSB buffers (2026-12-16). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the hybrid learned set and the planned recovery from a FIFO overrun.
 
-### Suggested order
-
-```mermaid
-flowchart TD
-    A["8 MB flash, OTA partitions<br/>capture ring to PSRAM<br/>done 2026-12-11"] --> C["Stage 4: Wi-Fi<br/>TCP to the gateway"]
-    C --> B["Half-size real FFT"]
-    C --> E["Stage 6: web dashboard"]
-    F["USB task notification"] -.-> C
-```
-
-Core 1 has enough headroom for stage 4: at 19 % busy, the remaining CPU items are optional. Memory is what Wi-Fi needs.
-
 ### Idea: web dashboard on the ESP
 
 A variant of the [live view](../live-view.md) could run directly on the ESP in stage 6.
@@ -200,8 +198,8 @@ A variant of the [live view](../live-view.md) could run directly on the ESP in s
 1. Open the data port, for example with `python scripts/capture_xyz.py record COM12 check.xyz --seconds 30` or the [live view](../live-view.md). Opening it starts a recording. As in the [quickstart](../quickstart.md), `COM12` is the data port and `COM10` the shell port. Replace them with yours.
 2. In the shell, run `stats` for the processing time per window and its split, and `status` for the load of core 1, the ring peak, errors and free memory. For the ring peak, record for 1 h, because short runs miss the worst case.
 3. For an A/B comparison on one firmware, switch with `spi clock <MHz>`, `spi poll|dma` or `resampler plain|dsp` between two recordings.
-4. For the static RAM, build and run `python -m esp_idf_size build/esp32s3_iis3dwb.map` in an ESP-IDF shell.
-5. Enter the new values at the top of `scripts/generate_performance_charts.py` and in the [concept](sensorknoten-konzept.md#9-resource-estimate).
+4. For build size, record the byte count of `build/esp32s3_iis3dwb.bin` and the app slot size from `partitions.csv`. The [build workflow](../../.forgejo/workflows/build.yml) also reports size information for the linked app.
+5. Record the commit, test date, profile, transport and duration with the results. For chart updates, record the source beside each value in `scripts/generate_performance_charts.py`.
 
 ## Regenerate the charts
 
