@@ -347,10 +347,24 @@ Ink-outlined, compact, drafting-tool plain.
 - Simulated-data badge: amber 1px outline, amber 12px semibold text, 3px corner, shown whenever data is synthetic.
 
 ### Title block
-The sheet's Schriftfeld: an axis table (Mean, RMS ac, Peak ac, Crest, Top peak) with an ink rule under the header and after the axis column, soft rules elsewhere; then a three-column cell grid (label over value) with ink rules between sections, and a full-width device-report cell. OK and failing values turn green or red.
+The sheet's Schriftfeld, read at a glance from the bench. The live view's left column darkens the secondary tokens for it: Ink Gray #333b44, Pencil Gray #3f4852, Soft Rule #b9beb8.
+- **Section heads** are Desk Gray bands with a 14px 650 title and an ink rule below.
+- **Axis tables** put X, Y and Z in columns and the features in rows, values 15px 600, with an ink rule under the header and after the label column, soft rules elsewhere.
+- **Definition groups** sort rows by topic under a 13px 650 heading: label 13px Ink Gray, value 14px 600 at a fixed 138px, no rule between rows, a soft rule between groups. The section head names the source once; only a row from another source repeats it. Rows without a value collapse into one line on the Hover wash.
+- **Cell grid:** three columns, label 13px over value 14px 600, ink rules between sections, and a full-width device-report cell.
+- **Attention mark:** normal values stay ink. A warning is #7d4600 on an #ffe3b5 wash with a triangle, a critical value #a81616 on #fddcdc with an octagon (an arrow for above or below in the axis tables), 3px corner. The icon carries the meaning without colour. The row or cell behind it gets a lighter wash (#fff6e6 or #fdf1f1) and the row's topic icon takes the colour. In the axis tables the mark is a button to the window in the plots.
+- **Topic icons:** 16px, one 1.35px round stroke without fill, Pencil Gray beside a label and ink beside a heading. Decorative only: the label is always there. They stand beside section and group heads, the features in the axis tables and the node's settings and health rows, not beside every value.
+- **Info button:** a 14px circled *i* after the label with a 24px hit area. Pencil Gray at rest, focus blue on hover, filled focus blue while its card is pinned.
+- **Meter:** 64 by 9px, 1px Ink Gray outline, filled from the left with what is used; amber #d07400 or red in the warning states. A 2px ink notch marks where the warning starts.
+
+### Info card
+One card for the info buttons and for the windows of the plots: white, 1px ink border, 3px corner, the tooltip shadow, at most 330px wide, 13px text under a 650 title. A soft rule separates what to expect or the verdict. Hover shows it, a click pins it and reveals the x. It fades and rises 4px in 130 to 180ms and glides from cell to cell within one plot.
+
+### Motion
+Motion only connects two states: cards, hover washes, meters (400ms) and attention colours ease with CSS. The left column is updated in place so that its elements keep their transitions and focus. In the plots the linked-window mark and the value axis glide to their goal. Nothing moves on its own except the scrolling data and the status lamps. `prefers-reduced-motion` turns all of it into direct changes.
 
 ### Plot fields
-Sepia graph paper with an ink L-axis (left and bottom), 11px Pencil Gray ticks, axis traces at 1.5px (spectrum) or 1.25px (signal lanes). The strongest peak gets an ink triangle marker and a haloed label. Hover shows a dashed ink crosshair (55% alpha, 3/3 dash) and a white tooltip with a 1px ink border.
+Sepia graph paper with an ink L-axis (left and bottom), 11px Pencil Gray ticks, axis traces at 1.5px (spectrum) or 1.25px (signal lanes). The strongest peak gets an ink triangle marker and a haloed label. Hover shows a dashed ink crosshair (55% alpha, 3/3 dash) and a white tooltip with a 1px ink border. The linked window of the trend plots is a Change Mark blue column (13% wash, 1px edges) with a 2px ring around its value. Trend axes zoom to the values in view; a trigger outside the frame is an arrow with its value at that edge.
 
 ### Waterfall (signature)
 Newest row on top, sepia density ramp, column-aligned under the spectrum's frequency axis so a peak can be traced straight down into its history.
