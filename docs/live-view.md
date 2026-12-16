@@ -26,16 +26,38 @@ While a session runs, **Switch to full rate** (or **Switch to monitoring**) send
 | Panel | Shows |
 | --- | --- |
 | **Orientation** | A 3D board that tilts like the sensor. Drag to rotate. *Set level* treats the current pose as flat. |
-| **Measurements** | Per-axis values and stream health. The device's own 1 s statistics in m/s² appear in both profiles. **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis |
-| **Detector state** | From the latest band header: phase, learning mode (continuous or fixed), whether the band was learned since start or restored from flash, learned windows of the learning time, set size against the horizon, k, quantile, floors, drop triggers, rhythm mode and holding. **Late recomputations** come from the shell. Each row names its source: *stream* or *shell* |
-| **Node settings and health** | Read from the shell port (see below): preset, output USB or TCP, Wi-Fi, memory, error counters (FIFO, SPI, tag, dropped), core 1 load, raw clip pre/post/max, saved settings and band, events since boot and sensor state. In a replay it shows what the stream carries: errors from the final STATUS, DSP load from STATS and the profile from INFO |
+| **Measurements** | Per-axis values with X, Y and Z as columns, and stream health. The device's own 1 s statistics in m/s² appear in both profiles. An RMS, peak or kurtosis value outside its end lines turns orange, past a trigger red, with an arrow for above or below; the verdict is the device's own. Click such a value to [find its window in the plots](#explanations-and-linked-plots). **On-device processing** shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis |
+| **Detector state** | From the latest band header: phase, learning mode (continuous or fixed), whether the band was learned since start or restored from flash, learned windows of the learning time, set size against the horizon, k, quantile, floors, drop triggers, rhythm mode and holding. **Late updates** come from the shell. The heading names the source of most values; a value from elsewhere names its own (*stream* or *shell*) |
+| **Node settings and health** | Read from the shell port (see below): preset, output USB or TCP, Wi-Fi, core 1 load, free memory, ring buffer fill, error counters (FIFO, SPI, tag, dropped), raw clip pre/post/max, saved settings and band, events since boot and sensor state. In a replay it shows what the stream carries: errors from the final STATUS, DSP load from STATS and the profile from INFO |
 | **Spectrum** | Which frequencies are present (up to about 13 kHz), with log or linear axes |
 | **Waterfall** | The spectrum over the last 20 seconds, newest on top |
 | **Detection** | Monitoring only. The header shows the detector state as three steps: **Learning baseline** (with progress), **Armed** and **Event**. Pick a feature (RMS, peak, kurtosis), an axis and a span of 1 min, 10 min or 1 h. Every 1 s window of that channel is a dot; a red ring marks a window outside the band that judged it. The band is drawn per window as the device computed it: **Trigger** and **Drop trigger** (red, the tinted zones start an event), **End** and **Drop end** (dashed, the event ends once every channel is back between them) and the **Median** (grey). The learning stretch is tinted; its lines are grey and dotted because they cannot trigger yet. Beside the plot, **Spread** shows how the values in view are distributed, and labels name the current levels and the newest value. Below, two lines explain the feature and the rule with the numbers of the current band. Firmware without the baseline STATUS frame shows the values without a band |
-| **Trigger lines per channel** | One row per channel (X, Y, Z × RMS, peak, kurtosis) and one cell per 1 s window, coloured by the verdict the device sent: above the trigger, below the drop trigger, outside the end lines only, learned into the set, or ignored. Event spans run across the top with their number; a 100 ms fast-path start is marked at its exact time. Hover for the value and the lines; click a row to show that channel in **Detection** |
+| **Trigger lines per channel** | One row per channel (X, Y, Z × RMS, peak, kurtosis) and one cell per 1 s window, coloured by the verdict the device sent: above the trigger, below the drop trigger, outside the end lines only, learned into the set, or ignored. Event spans run across the top with their number; a 100 ms fast-path start is marked at its exact time. Hover over a cell for the value and the lines. Click it to keep that card, show the channel in **Detection** and, for a window of an event, open the raw data in **Signal** |
 | **All channels** | The selected feature for X, Y and Z in one lane each, with the same band lines, zones and event spans, over the same span |
 | **Events** | One row per event, newest first: start time, channel, reason (above trigger, below drop trigger, rhythm), path (100 ms fast path or 1 s window), value against threshold, duration, why it ended and the raw clip (pre, post, samples). Select a row to see its raw data in **Signal** |
 | **Signal** | The live waveform (full rate only) for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip: the pre-trigger part is shaded, the trigger instant is a line at 0 s and the post time before the end is marked. For peak events the window threshold is drawn on the triggering axis. Missing samples appear as gaps. |
+
+### Explanations and linked plots
+
+- **Info icons.** The small *i* beside a heading or label explains the value and, where there is one, the expected range. Hover to read it, click to keep it open. The card closes with its **x**, with Esc or with a click elsewhere.
+- **Windows.** Hovering over **Detection**, **Trigger lines per channel** or **All channels** shows a card for that 1 s window and marks the same window in all three plots. A click pins the card and the mark. If the window belongs to an event, **Signal** opens its raw data; the button in the card scrolls there. With the keyboard, focus the matrix: up and down choose the channel, Enter pins the newest window, left and right step through the windows.
+- **Marked values.** Hovering over an orange or red value in **Device measurements** switches **Detection** to that channel and rings the window. The plots return to the previous channel afterwards; a click keeps the mark. Changing the time span or pressing **Hold** does not clear it.
+- **Automatic zoom.** The value axes of **Detection** and **All channels** frame the values in view, so they usually do not start at zero. Band lines are included when they are close. A trigger line further away is named at the edge with an arrow and its value. The axis widens as soon as a value leaves the frame. **Signal** scales each axis to its own signal.
+
+### Load and memory at a glance
+
+Under **Health**, a small bar shows how much is used and a notch marks where the warning starts. Normal values stay black. A value that needs attention turns orange with a triangle or red with an octagon, its row is tinted, and the heading counts them or says *all normal*. CRC errors and index gaps turn red in the same way, and the received rate turns orange when it is more than 5 % below the sensor rate.
+
+| Value | Orange | Red |
+| --- | --- | --- |
+| **Core 1**, **DSP load** | from 70 % | from 90 % |
+| **Internal RAM**, free | up to 80 KB | up to 40 KB |
+| **Internal RAM**, largest block | up to 40 KB | up to 20 KB |
+| **PSRAM**, free | up to 1,024 KB | up to 256 KB |
+| **Ring buffer**, peak | from 50 % of the blocks | from 90 % |
+| **Errors**, dropped event frames | – | any |
+
+These are display limits of the page (`LIMITS` in `tools/xyz-live.html`), chosen with room above the [bench results](firmware/ressourcen-und-optimierung.md#bench-results); the firmware does not know them. The RAM bars relate the free memory to the chip's 512 KB SRAM and the board's 8 MB PSRAM, so code and static data count as used.
 
 ## Start it
 
@@ -91,7 +113,7 @@ If the firmware started streaming when you connected, press **Stop** first. Then
 python scripts/capture_xyz.py verify my-recording.xyz
 ```
 
-**Freeze** (or the Space bar) holds the display while acquisition and recording continue.
+**Hold** (or the Space bar) holds the display while acquisition and recording continue.
 
 ## If it does not work
 

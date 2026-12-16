@@ -121,10 +121,6 @@ main:not([data-profile="monitoring"]) .monitor-only { display: none; }
 main[data-profile="monitoring"] .left { grid-template-rows: auto; align-content: start; overflow-y: auto; }
 main[data-profile="monitoring"] .right { grid-template-rows: 1.5fr 0.95fr 0.85fr; }
 main[data-profile="monitoring"] .titleblock { border-top: 0; }
-.monitor-values { overflow-x: auto; }
-.monitor-values .axes th, .monitor-values .axes td { padding-inline: 5px; }
-.monitor-values .axes caption { padding: 8px 10px 4px; text-align: left; color: var(--ink-2); font-size: 12px; }
-.monitor-values .axes td { font-size: 12px; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
 .panel + .panel { border-top: 1px solid var(--ink); }
 .phead {
@@ -201,11 +197,62 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
   background: rgba(255, 255, 255, 0.96); border: 1px solid var(--ink); border-radius: 3px;
   box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
   font-size: 12px; line-height: 1.5; color: var(--ink);
-  display: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 130ms ease-out, visibility 130ms;
 }
+.tip.on { opacity: 1; visibility: visible; }
 .tip b { font-weight: 600; }
-.tip .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
-.tip .r span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.tip .r, .pop .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.tip .r span:first-child, .pop .r span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+
+/* Info button: explains the label or heading beside it. Hover shows the card, a click pins it. */
+.info {
+  position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
+  vertical-align: -2px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: help; flex: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.info::before { content: ""; position: absolute; inset: -5px; }
+.info svg { width: 14px; height: 14px; display: block; }
+.info:hover { color: var(--focus); }
+.info[aria-expanded="true"] { color: #fff; background: var(--focus); }
+.phead .info { margin-left: -8px; }
+
+/* The card: one element for info buttons and for the windows of the plots. */
+.pop {
+  position: fixed; left: 0; top: 0; z-index: 10; width: max-content; max-width: min(330px, calc(100vw - 16px));
+  padding: 9px 12px 10px; pointer-events: none;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  opacity: 0; visibility: hidden; translate: 0 4px;
+  transition: opacity 130ms ease-out, visibility 130ms, translate 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pop.on { opacity: 1; visibility: visible; translate: 0 0; }
+.pop.away { opacity: 0; visibility: hidden; }
+.pop.pinned { pointer-events: auto; }
+.pop h4 { margin: 0 24px 3px 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.pop p { margin: 0; }
+.pop p + p { margin-top: 5px; }
+.pop .norm { padding-top: 5px; border-top: 1px solid var(--rule-soft); }
+.pop b { font-weight: 600; color: var(--ink); }
+.pop .r { display: flex; justify-content: space-between; gap: 18px; min-width: 190px; }
+.pop .r span:last-child { font-weight: 600; color: var(--ink); }
+.pop .verdict { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--rule-soft); color: var(--ink); }
+.pop .verdict.bad { color: #a81616; font-weight: 600; }
+.pop .verdict.warn { color: #7d4600; font-weight: 600; }
+.pop-x {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 6px; border: 0; border-radius: 3px;
+  background: none; color: var(--ink-2); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+.pop.pinned .pop-x { opacity: 1; visibility: visible; }
+.pop-x:hover { background: var(--hover); color: var(--ink); }
+.pop-x svg { display: block; width: 12px; height: 12px; }
+
+/* Topic icons: one stroke style, decorative, in the colour of their label. */
+.ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 7px; color: var(--ink-3); fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: color 200ms ease-out; }
+.phead .ico { margin-right: -7px; color: var(--ink); }
+caption .ico, .grp h3 .ico { color: var(--ink); }
 
 /* Orientation */
 .left { grid-template-rows: minmax(0, 1fr) auto; }
@@ -223,30 +270,42 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .readout div { padding: 5px 12px 6px; min-width: 76px; }
 .readout div + div { border-left: 1px solid var(--rule-soft); }
 .readout dt, .cell dt { font-size: 12px; color: var(--ink-3); margin: 0; }
+.cell dt { font-size: 13px; }
 .readout dd { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 
 /* Title block */
 .titleblock { border-top: 1.5px solid var(--ink); }
-table.axes { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.axes th {
-  font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: right;
-  padding: 6px 10px 4px; border-bottom: 1px solid var(--ink);
-}
-table.axes th:first-child, table.axes td:first-child { text-align: left; }
-table.axes td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
-table.axes tbody tr:last-child td { border-bottom: 0; }
-table.axes td:first-child, table.axes th:first-child { border-right: 1px solid var(--ink); }
-table.axes td + td, table.axes th + th { border-left: 1px solid var(--rule-soft); }
-table.axes td:first-child { font-weight: 650; }
-table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+/* The left column is read from a distance while the hands are at the bench: darker secondary text and rules. */
+.left { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #b9beb8; }
+.titleblock .phead, table.axes caption { background: var(--desk); border-bottom: 1px solid var(--ink); }
+.titleblock .phead h2, table.axes caption { font-size: 14px; font-weight: 650; }
+table.axes { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.axes caption { padding: 8px 12px; text-align: left; }
+table.axes caption span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+table.axes thead td { width: 138px; }
+table.axes th, table.axes td { padding: 4px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+table.axes thead th { font-size: 13px; font-weight: 650; border-bottom-color: var(--ink); }
+table.axes tbody th { padding-left: 12px; font-size: 13px; font-weight: 500; text-align: left; color: var(--ink-2); }
+table.axes tbody tr > * { transition: background-color 150ms ease-out; }
+table.axes tbody tr:hover > * { background: var(--hover); }
+table.axes tbody tr:last-child > * { border-bottom: 0; }
+table.axes td { font-size: 15px; font-weight: 600; }
+table.axes tr > :first-child { border-right: 1px solid var(--ink); }
+table.axes td + td, table.axes thead th + th + th { border-left: 1px solid var(--rule-soft); }
+table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.stats-view + .block, table.axes + .stats-view { border-top: 1px solid var(--ink); }
 .cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--ink); }
 .cell.wide { border-top: 1px solid var(--ink); }
 .foot { border-top: 1px solid var(--ink); }
-.cell { padding: 5px 10px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+.cell { padding: 5px 12px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
 .cell:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule-soft); }
-.cell dd { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell dd.bad { color: var(--bad); }
-.cell dd.warn { color: var(--warn); }
+.cell dd { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell { transition: background-color 200ms ease-out; }
+.cell dd { transition: color 200ms ease-out; }
+.cell:has(> dd.bad) { background: #fdf1f1; }
+.cell:has(> dd.warn) { background: #fff6e6; }
+.cell dd.bad { color: #a81616; }
+.cell dd.warn { color: #7d4600; }
 .cell dd.ok { color: var(--good); }
 .cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
 .cell.wide dd { font-weight: 500; white-space: normal; }
@@ -254,8 +313,9 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .sim-cell[hidden] { display: none; }
 .sim-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
 .sim-label { width: 58px; flex: none; color: var(--ink-3); font-size: 12px; }
-.sim-row .seg button { height: 24px; font-size: 12px; }
-.sim-hint { margin-top: 5px; color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+.sim-row .seg { flex-wrap: wrap; row-gap: 4px; }
+.sim-row .seg button { height: 24px; font-size: 12px; white-space: nowrap; }
+.cell dd.sim-hint { margin-top: 5px; color: var(--ink-2); font-size: 12px; font-weight: 400; line-height: 1.4; }
 .event-control[hidden], .plot[hidden] { display: none; }
 .event-control { display: inline-flex; gap: 12px; }
 #liveSignal { height: 24px; padding: 0 9px; font-size: 12px; }
@@ -293,24 +353,51 @@ select.pick {
 select.pick:hover { border-color: var(--ink-3); }
 select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
 
-/* Definition grids of the left column: label, value, source of the value. */
+/* Definition groups of the left column: label, value and, for a load, a meter. */
 .block { border-top: 1px solid var(--ink); }
 .block .phead { min-height: 34px; }
-.defs { display: grid; grid-template-columns: minmax(104px, max-content) minmax(0, 1fr) auto; margin: 0; }
-.defs > dt, .defs > dd { margin: 0; padding: 4px 0 5px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
-.defs > dt { padding-left: 12px; padding-right: 10px; font-size: 12px; color: var(--ink-3); }
-.defs > dd.v { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.defs > dd.v.bad { color: var(--bad); }
-.defs > dd.v.warn { color: var(--warn); }
-.defs > dd.v.dim { color: var(--ink-3); font-weight: 400; }
-.defs > dd.src { padding-left: 8px; padding-right: 12px; font-size: 11px; color: var(--ink-3); text-align: right; white-space: nowrap; }
-.defs .lamp { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp, #a5aaa2); margin-right: 7px; vertical-align: 0; }
-.defs .lamp[data-phase="learning"] { --lamp: var(--warn); }
-.defs .lamp[data-phase="armed"] { --lamp: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
-.defs .lamp[data-phase="event"] { --lamp: var(--bad); }
-.defs .sub { font-weight: 400; color: var(--ink-2); }
-.prog { display: block; height: 2px; margin-top: 4px; background: var(--rule-soft); max-width: 220px; }
-.prog i { display: block; height: 100%; background: var(--ink); transform-origin: left center; }
+.grp { padding: 6px 0 6px; }
+.grp + .grp { border-top: 1px solid var(--rule-soft); }
+.grp h3 { display: flex; align-items: center; gap: 0; margin: 0 12px 2px; font-size: 13px; font-weight: 650; }
+.grp h3 > span { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.grp h3 > span:empty { display: none; }
+.grp dl { margin: 0; }
+.grp .row { display: grid; grid-template-columns: 138px minmax(0, 1fr) auto; align-items: baseline; padding: 0 12px; transition: background-color 200ms ease-out; }
+.grp .row:hover { background: var(--hover); }
+.grp .row.warn { background: #fff6e6; }
+.grp .row.bad { background: #fdf1f1; }
+.grp .row.warn .ico { color: #7d4600; }
+.grp .row.bad .ico { color: #a81616; }
+.grp dt { padding: 2px 0 3px; white-space: nowrap; font-size: 13px; color: var(--ink-2); }
+.grp dd { margin: 0; padding: 2px 0 3px; }
+.grp dd.v { grid-column: 2 / -1; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.grp dd.v.metered { grid-column: 2; }
+.grp dd:has(> .meter) { align-self: center; }
+.grp .sub { font-weight: 400; color: var(--ink-2); }
+.grp .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp, #a5aaa2); margin-right: 7px; }
+.grp .lamp[data-phase="learning"] { --lamp: var(--warn); }
+.grp .lamp[data-phase="armed"], .grp .lamp[data-phase="ok"] { --lamp: var(--good); }
+.grp .lamp[data-phase="armed"] { box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.grp .lamp[data-phase="event"] { --lamp: var(--bad); }
+.missing { margin: 0; padding: 7px 12px 8px; font-size: 13px; color: var(--ink-2); background: var(--hover); border-top: 1px solid var(--rule-soft); }
+.prog { display: block; height: 4px; margin-top: 4px; background: var(--rule-soft); max-width: 220px; }
+.prog i { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+/* A value that needs attention: wash, colour and an icon. Normal values stay ink. */
+.lv { padding: 1px 5px 1px 4px; margin-left: -4px; border-radius: 3px; font-weight: 650; transition: background-color 200ms ease-out, color 200ms ease-out; animation: arrive 260ms ease-out; }
+@keyframes arrive { from { background-color: transparent; } }
+.lv svg { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+.lv.warn { color: #7d4600; background: #ffe3b5; }
+.lv.bad { color: #a81616; background: #fddcdc; }
+table.axes .lv { margin: 0 -5px 0 0; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+table.axes .lv.plain { background: none; color: inherit; cursor: default; }
+table.axes .lv:hover { box-shadow: 0 0 0 1.5px currentColor; }
+table.axes .lv.plain:hover { box-shadow: none; }
+/* Meter: filled = used, the notch marks where the warning starts. */
+.meter { position: relative; display: block; width: 64px; height: 9px; margin-left: 12px; border: 1px solid var(--ink-2); background: var(--sheet); overflow: hidden; }
+.meter i { position: absolute; inset: 0; background: var(--ink-2); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease-out; }
+.meter.warn i { background: #d07400; }
+.meter.bad i { background: var(--bad); }
+.meter::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; background: var(--ink); box-shadow: 0 0 0 1px var(--sheet); }
 .note { margin: 0; padding: 6px 12px 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
 .note:empty { display: none; }
 .shellbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 12px; border-bottom: 1px solid var(--rule-soft); font-size: 12px; color: var(--ink-2); }
@@ -331,7 +418,7 @@ details.reply pre {
 .sw.cell.outside { background: rgba(154, 91, 0, 0.2); }
 .sw.cell.learned { background: linear-gradient(to top, #967c54 0 2px, #fff 2px); }
 .sw.cell.ignored { background: repeating-linear-gradient(45deg, #646c76 0 1px, #fff 1px 3px); }
-.matrix-wrap canvas { cursor: pointer; }
+.matrix-wrap canvas, #stage, #monitorTrend { cursor: pointer; }
 
 /* Event log */
 .evlog { overflow: auto; min-height: 0; }
@@ -345,7 +432,7 @@ table.log td { padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); whi
 table.log td + td, table.log th + th { border-left: 1px solid var(--rule-soft); }
 table.log .num { text-align: right; }
 table.log td:last-child { white-space: normal; min-width: 13em; }
-table.log tbody tr { cursor: pointer; }
+table.log tbody tr { cursor: pointer; transition: background-color 150ms ease-out; }
 table.log tbody tr:hover { background: var(--hover); }
 table.log tbody tr[aria-current="true"] { background: rgba(37, 125, 224, 0.09); }
 table.log tbody tr:focus-visible { outline-offset: -2px; }
@@ -389,7 +476,6 @@ body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
   header { padding: 10px 12px; }
   .controls { width: 100%; }
   .transport .fname { max-width: 100%; flex-basis: calc(100% - 30px); }
-  .defs { grid-template-columns: minmax(92px, max-content) minmax(0, 1fr) auto; }
 }
 @media (max-width: 560px) {
   body { padding: 0; }
@@ -399,12 +485,15 @@ body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
   #eventStatus:not([hidden]), #signalUnit.event-visible { display: inline; }
   .cell:not(:nth-child(3n+1)) { border-left: 0; }
   .cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); }
-  table.axes th, table.axes td { padding-left: 6px; padding-right: 6px; }
+  .grp .row { grid-template-columns: 130px minmax(0, 1fr) auto; }
+  table.axes thead td { width: 124px; }
+  .meter { width: 48px; margin-left: 8px; }
   .right { grid-template-rows: 300px 220px 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn.rec.armed-live .dot { animation: none; }
-  * { transition: none !important; }
+  *, *::before { transition: none !important; }
+  .lv { animation: none; }
 }
 </style>
 </head>
@@ -495,46 +584,52 @@ body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
 
       <section class="titleblock" aria-label="Measurements">
         <table class="axes full-only">
-          <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">RMS ac</th><th scope="col">Peak ac</th><th scope="col">Crest</th><th scope="col">Top peak</th></tr></thead>
+          <caption>Live signal<span>last 0.5 s, computed in the browser</span></caption>
+          <thead><tr><td></td><th scope="col"><span class="sw x"></span>X</th><th scope="col"><span class="sw y"></span>Y</th><th scope="col"><span class="sw z"></span>Z</th></tr></thead>
           <tbody>
-            <tr><td><span class="sw x"></span>X</td><td id="mX">—</td><td id="rX">—</td><td id="pX">—</td><td id="cX">—</td><td id="fX">—</td></tr>
-            <tr><td><span class="sw y"></span>Y</td><td id="mY">—</td><td id="rY">—</td><td id="pY">—</td><td id="cY">—</td><td id="fY">—</td></tr>
-            <tr><td><span class="sw z"></span>Z</td><td id="mZ">—</td><td id="rZ">—</td><td id="pZ">—</td><td id="cZ">—</td><td id="fZ">—</td></tr>
+            <tr><th scope="row">Mean</th><td id="mX">—</td><td id="mY">—</td><td id="mZ">—</td></tr>
+            <tr><th scope="row">RMS AC</th><td id="rX">—</td><td id="rY">—</td><td id="rZ">—</td></tr>
+            <tr><th scope="row">Peak AC</th><td id="pX">—</td><td id="pY">—</td><td id="pZ">—</td></tr>
+            <tr><th scope="row">Crest</th><td id="cX">—</td><td id="cY">—</td><td id="cZ">—</td></tr>
+            <tr><th scope="row">Top peak</th><td id="fX">—</td><td id="fY">—</td><td id="fZ">—</td></tr>
           </tbody>
         </table>
-        <div class="stats-view monitor-values">
-          <table class="axes" aria-label="Device measurement window">
-            <caption>Device measurements (m/s², kurtosis is unitless)</caption>
-            <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">RMS AC</th><th scope="col">Peak AC</th><th scope="col">Kurtosis</th></tr></thead>
+        <div class="stats-view">
+          <table class="axes">
+            <caption>Device measurements<span>m/s², kurtosis is unitless</span></caption>
+            <thead><tr><td></td><th scope="col"><span class="sw x"></span>X</th><th scope="col"><span class="sw y"></span>Y</th><th scope="col"><span class="sw z"></span>Z</th></tr></thead>
             <tbody id="monitorValues">
-              <tr><th scope="row">X</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr><th scope="row">Y</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr><th scope="row">Z</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Mean</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Min</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Max</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">RMS AC</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Peak AC</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Kurtosis</th><td>—</td><td>—</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
         <section class="block" aria-labelledby="h-det">
-          <div class="phead"><h2 id="h-det">Detector state</h2><span class="unit">per window, from the device</span></div>
-          <dl class="defs" id="detDefs"></dl>
+          <div class="phead"><h2 id="h-det">Detector state</h2><span class="unit" id="detSource"></span></div>
+          <div id="detDefs"></div>
           <p class="note" id="detNote">Waiting for the first window of the device.</p>
         </section>
         <section class="block" aria-labelledby="h-node">
-          <div class="phead"><h2 id="h-node">Node settings and health</h2></div>
+          <div class="phead"><h2 id="h-node">Node settings and health</h2><span class="unit" id="nodeSource"></span></div>
           <div class="shellbar">
             <b>Shell</b><span id="shellState">Not connected</span><span class="grow"></span>
             <button class="btn compact" id="btnShell" type="button" title="Open the XIAO shell port (MI_02). The page only reads: status, trigger, store, wifi status, preset, output.">Connect shell</button>
             <button class="btn compact quiet" id="btnShellRefresh" type="button" disabled>Refresh</button>
             <div class="seg" role="group" aria-label="Automatic refresh"><button type="button" data-shellauto="0" aria-pressed="false">Off</button><button type="button" data-shellauto="5" aria-pressed="false">5 s</button><button type="button" data-shellauto="15" aria-pressed="true">15 s</button></div>
           </div>
-          <dl class="defs" id="nodeDefs"></dl>
+          <div id="nodeDefs"></div>
           <p class="note" id="nodeNote">Settings are read-only here. Change them on the shell port with a terminal.</p>
           <details class="reply" id="shellReply" hidden><summary>Last reply</summary><pre id="shellRaw"></pre></details>
         </section>
         <dl class="cells">
           <div class="cell"><dt>Sensor rate</dt><dd id="kRate">—</dd></div>
-          <div class="cell"><dt id="kRecvLabel">Received rate</dt><dd id="kRecv">—</dd></div>
+          <div class="cell"><dt><span id="kRecvLabel">Received rate</span></dt><dd id="kRecv">—</dd></div>
           <div class="cell"><dt>Range</dt><dd id="kRange">—</dd></div>
-          <div class="cell"><dt id="kSamplesLabel">Samples</dt><dd id="kSamples">—</dd></div>
+          <div class="cell"><dt><span id="kSamplesLabel">Samples</span></dt><dd id="kSamples">—</dd></div>
           <div class="cell"><dt>Throughput</dt><dd id="kBytes">—</dd></div>
           <div class="cell"><dt>Session</dt><dd id="kTime">—</dd></div>
           <div class="cell"><dt>CRC errors</dt><dd id="kCrc">—</dd></div>
@@ -616,7 +711,6 @@ body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
         <div class="plot matrix-wrap">
           <canvas id="matrix" tabindex="0" role="img" aria-label="Verdict of every 1 s window for the nine channels. Click a row or use the arrow keys to show that channel in Detection."></canvas>
           <div class="empty" id="matrixEmpty"><strong>No windows yet</strong><span>Each 1 s window of the device appears as one cell per channel.</span></div>
-          <div class="tip" id="matrixTip"></div>
         </div>
       </section>
 
@@ -670,6 +764,11 @@ body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
       </section>
     </div>
   </main>
+</div>
+
+<div class="pop" id="pop" role="tooltip">
+  <div id="popBody"></div>
+  <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </div>
 
 <script>
@@ -1087,7 +1186,7 @@ function onEvent(b, p, index) {
         early.push({ first: from, xyz });
         prev.received -= xyz.length / 3;
         d.storedSamples -= xyz.length / 3;
-        if (offset) tail.xyz = tail.xyz.slice(0, offset);
+        if (offset) { tail.xyz = tail.xyz.slice(0, offset); tail.sum = rawSummary(tail.xyz); }
         else prev.chunks.pop();
         prev.revision++;
         tail = prev.chunks.at(-1);
@@ -1137,6 +1236,19 @@ function onEventRaw(b, offset, first, count) {
   }
 }
 
+// Minimum and maximum of every 50 samples (5 ms), worked out once as the data arrives. The event plot
+// reads these instead of every sample, so opening and growing a clip costs little.
+const RAW_STEP = 50;
+function rawSummary(xyz) {
+  const n = Math.floor(xyz.length / 3 / RAW_STEP), out = new Int16Array(n * 6);
+  for (let k = 0; k < n; k++) for (let a = 0; a < 3; a++) {
+    let lo = 32767, hi = -32768;
+    for (let i = k * RAW_STEP * 3 + a, end = i + RAW_STEP * 3; i < end; i += 3) { const v = xyz[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    out[k * 6 + a] = lo; out[k * 6 + 3 + a] = hi;
+  }
+  return out;
+}
+
 function storeEventRaw(chunk) {
   const d = S.dev;
   const frameEnd = chunk.first + chunk.xyz.length / 3;
@@ -1154,7 +1266,7 @@ function storeEventRaw(chunk) {
     const samples = end - from;
     const xyz = from === chunk.first && end === frameEnd ? chunk.xyz
       : chunk.xyz.slice((from - chunk.first) * 3, (end - chunk.first) * 3);
-    event.chunks.push({ first: from, xyz });
+    event.chunks.push({ first: from, xyz, sum: rawSummary(xyz) });
     event.received += samples;
     d.storedSamples += samples;
     event.revision++;
@@ -2158,6 +2270,7 @@ function parseShellReply(cmd, lines, v) {
       else if (label === "Memory" && (r = /(\d+) KB free, largest block (\d+) KB, PSRAM (\d+) KB free/.exec(rest))) v.memory = r.slice(1).map(Number);
       else if (label === "Core 1") v.core = (r = /([\d.]+) % busy, SPI ([\d.]+) %/.exec(rest)) ? [num(r[1]), num(r[2])] : rest;
       else if (label === "Output" && (r = /mode (\w+)/.exec(rest))) v.mode = r[1];
+      else if (label === "Buffer" && (r = /(\d+)\/(\d+) blocks, peak (\d+)/.exec(rest))) v.ring = r.slice(1).map(Number);
       else if (!["Rate", "Samples", "Buffer"].includes(label)) unknown.push(line);
     } else if (cmd === "trigger") {
       if (label === "Phase") v.phase = rest.split(/\s/)[0];
@@ -2536,6 +2649,11 @@ function applyProfileView() {
     document.body.dataset.layout = layout;
     $("kRecvLabel").textContent = recvLabel;
     $("kSamplesLabel").textContent = monitoring ? "Acquired samples" : "Samples";
+    for (const id of ["kRecvLabel", "kSamplesLabel"]) {
+      const button = $(id).nextElementSibling, label = $(id).textContent;
+      if (button) { button.dataset.info = `c:${label}`; button.setAttribute("aria-label", `About ${label}`); }
+    }
+    if (pin?.info && !infoEl(pin.info)?.offsetParent) unpin();
     mp.dirty = true; tp.dirty = true; gp.dirty = true; xp.dirty = true; sp.dirty = true; wfOff = null;
   }
 }
@@ -2844,6 +2962,11 @@ function nice(v) {
   const f = v / e;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e;
 }
+// Like nice(), in ten steps per decade: a curve fills at least about 80 % of its range.
+function snug(v) {
+  const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+  return [1, 1.25, 1.6, 2, 2.5, 3.2, 4, 5, 6.4, 8, 10].find((n) => f <= n * 1.0001) * e;
+}
 function fmtG(v, digits) {
   const a = Math.abs(v);
   if (a >= 1) return `${v.toFixed(digits == null ? 3 : digits)} g`;
@@ -2859,7 +2982,8 @@ function fmtAxisG(v) {
   return `${+(v * 1e6).toPrecision(3)} µg`;
 }
 function fmtHz(f) { return f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 2 : 3)} kHz` : `${f.toFixed(1)} Hz`; }
-function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+const INT_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+function fmtInt(n) { return INT_FORMAT.format(Math.round(n)); }
 
 /* Frequency mapping shared by the spectrum and the waterfall */
 const fmap = { scale: "log", fmin: 10 };
@@ -3441,18 +3565,53 @@ function bolt(ctx, x, y, color) {
   ctx.fillStyle = color;
 }
 
-function valueGrid(ctx, p, y, top, y0, y1, steps) {
+function valueGrid(ctx, p, y, lo, hi, y0, y1, want) {
+  const step = nice((hi - lo) / want), digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   ctx.lineWidth = 1; ctx.font = FONT; ctx.fillStyle = INK_3;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  for (let i = 0; i <= steps; i++) {
-    const v = (top * i) / steps, yy = Math.round(y(v)) + 0.5;
+  for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi * (1 + 1e-9); i++) {
+    const yy = Math.round(y(i * step)) + 0.5;
     if (yy < y0 - 1 || yy > y1 + 1) continue;
     ctx.strokeStyle = `rgba(${SEPIA},${i ? 0.18 : 0.55})`;
     ctx.beginPath(); ctx.moveTo(p.m.l, yy); ctx.lineTo(p.m.l + p.pw, yy); ctx.stroke();
-    ctx.fillText(v < 1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v.toFixed(1), p.m.l - 6, yy);
+    ctx.fillText((i * step).toFixed(digits), p.m.l - 6, yy);
   }
 }
 
+// Value range of a trend. It frames the values in view, plus band lines that are close enough to
+// leave the values at least about half the height. It widens as soon as a value leaves the frame and
+// narrows only when much of the frame is empty, so the axis rests most of the time and then glides.
+const zooms = new Map();
+function autoZoom(p, key, lo, hi, lines, feature) {
+  const now = performance.now();
+  if (!(hi >= lo)) { lo = 0; hi = 1; }
+  const span = Math.max(hi - lo, hi * 0.12, feature === 2 ? 0.4 : 0.002), mid = (lo + hi) / 2;
+  const within = [mid - span / 2, mid + span / 2], near = [];
+  const gap = (v) => Math.max(0, within[0] - v, v - within[1]);
+  let a = within[0], b = within[1];
+  for (const v of lines.filter(Number.isFinite).sort((p1, p2) => gap(p1) - gap(p2))) {
+    if (Math.max(b, v) - Math.min(a, v) > 2.1 * span) continue;
+    a = Math.min(a, v); b = Math.max(b, v); near.push(v);
+  }
+  const pad = (b - a) * 0.09;
+  a = Math.max(0, a - pad); b += pad;
+  let z = zooms.get(key);
+  if (!z || z.dev !== S.dev || now - z.at > 600) zooms.set(key, z = { dev: S.dev, a, b, ta: a, tb: b, at: now });
+  else if (lo < z.ta || hi > z.tb || near.some((v) => v < z.ta || v > z.tb) || z.tb - z.ta > 1.45 * (b - a)) { z.ta = a; z.tb = b; }
+  const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(50, now - z.at) / 110), rest = (z.tb - z.ta) * 0.002;
+  z.at = now;
+  z.a += (z.ta - z.a) * k; z.b += (z.tb - z.b) * k;
+  if (Math.abs(z.ta - z.a) < rest && Math.abs(z.tb - z.b) < rest) { z.a = z.ta; z.b = z.tb; } else p.dirty = true;
+  return [z.a, z.b];
+}
+// A trigger line outside the frame: an arrow at that edge with its value.
+function edgeArrow(ctx, x, y, up, color) {
+  const d = up ? -1 : 1;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(x, y + 4 * d); ctx.lineTo(x - 4, y - 3 * d); ctx.lineTo(x + 4, y - 3 * d); ctx.closePath(); ctx.fill();
+}
+
+const BAND_LINES = ["on", "off", "median", "hi", "lo", "dropOff", "dropOn"];
 // Detection stage: one channel, every 1 s window as a dot, the band it is judged against, the
 // distribution of the values in view and the current thresholds as labelled lines.
 function drawStage() {
@@ -3479,27 +3638,27 @@ function drawStage() {
   const current = !d.band?.v2 || d.band.index === stats.at(-1).index;
   const cur = current && (mode === "armed" || mode === "provisional") ? d.band.channels[channel] : null;
 
+  gp.view = { start, span, rate, ws };
   const points = [];
-  let hi = 0;
+  let lo = Infinity, hi = -Infinity;
   for (const s of stats) {
     const t = (s.index + s.samples) / rate, v = s.axes[a][spec.stat];
     if (t < start - 1 || !Number.isFinite(v)) continue;
     points.push({ t, v, s });
-    hi = Math.max(hi, v);
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
   }
-  if (showBand) for (const band of bands) {
-    const { on } = band.channels[channel];
-    if (band.size && Number.isFinite(on)) hi = Math.max(hi, on);
-  }
-  const top = nice(Math.max(hi * 1.08, feature === 2 ? 1 : 0.01));
+  const [vLo, vHi] = autoZoom(gp, `stage${channel}`, lo, hi, cur ? BAND_LINES.map((name) => cur[name]) : [], feature);
   const y0 = m.t, y1 = m.t + ph;
-  const y = (v) => y1 - (ph * Math.max(0, v)) / top;
+  const y = (v) => y1 - (ph * (v - vLo)) / (vHi - vLo);
 
-  valueGrid(ctx, gp, y, top, y0, y1, 4);
+  valueGrid(ctx, gp, y, vLo, vHi, y0, y1, 7);
   ctx.save();
   ctx.beginPath(); ctx.rect(m.l, y0, pw, ph); ctx.clip();
   timeAxis(ctx, gp, span, y0, y1, false);
   if (showBand || mode === "empty") bandZones(ctx, bands, channel, x, y, rate, ws, y0, y1, true);
+  const spotX = x((glow.index + ws) / rate);
+  if (glow.a) glowColumn(ctx, x(glow.index / rate), spotX, y0, y1);
   // Name the learning stretch where it starts or, when it started earlier, at the left edge.
   const learnRun = bands.find((band) => band.phase === PHASE_LEARNING);
   if (learnRun) {
@@ -3536,11 +3695,19 @@ function drawStage() {
     ctx.fillStyle = AXIS_COLORS[a]; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
   }
+  if (glow.a && glow.at.index + ws < start * rate) {
+    ctx.font = FONT; ctx.fillStyle = INK_2; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(`The marked window at ${fmtSession(glow.at.index / rate)} is before this time span`, m.l + 8, y1 - 20);
+  }
   ctx.restore();
+  if (glow.a && glow.at.channel === channel) {
+    const v = d.statsByIndex.get(glow.at.index)?.axes[a][spec.stat];
+    if (Number.isFinite(v)) glowRing(ctx, gp, spotX, y(v), glow.at.card ? "" : `${fmtSession(glow.at.index / rate)} · ${v.toFixed(spec.digits)}`);
+  }
 
   // Distribution of the values in view, on the same scale as the plot.
   const hx = m.l + pw + 8, hw = 44, bins = new Uint16Array(40);
-  for (const pt of points) bins[Math.min(39, Math.floor((pt.v / top) * 40))]++;
+  for (const pt of points) bins[Math.max(0, Math.min(39, Math.floor(((pt.v - vLo) / (vHi - vLo)) * 40)))]++;
   const most = Math.max(1, ...bins), bh = ph / 40;
   ctx.fillStyle = `rgba(${SEPIA},0.45)`;
   bins.forEach((n, i) => { if (n) ctx.fillRect(hx, y1 - (i + 1) * bh + 0.5, (hw * n) / most, Math.max(1, bh - 1)); });
@@ -3566,8 +3733,10 @@ function drawStage() {
     );
   }
   if (last) labels.push({ text: "Now", v: last.v, color: "#15191e", bold: true });
-  const shown = labels.filter((l) => Number.isFinite(l.v) && l.v <= top);
-  shown.forEach((l) => { l.y = y(l.v); l.ty = l.y; });
+  // A trigger outside the frame is named at the edge, with an arrow. The other lines just leave.
+  for (const l of labels) l.out = l.v > vHi ? 1 : l.v < vLo ? -1 : 0;
+  const shown = labels.filter((l) => Number.isFinite(l.v) && (!l.out || /rigger/.test(l.text)));
+  shown.forEach((l) => { l.y = l.out > 0 ? y0 : l.out < 0 ? y1 : y(l.v); l.ty = l.y; });
   shown.sort((p, q) => p.ty - q.ty);
   for (let i = 1; i < shown.length; i++) shown[i].ty = Math.max(shown[i].ty, shown[i - 1].ty + 13);
   const overflow = shown.length ? shown.at(-1).ty - (y1 - 2) : 0;
@@ -3577,9 +3746,12 @@ function drawStage() {
   }
   const lx = hx + hw + 12;
   for (const l of shown) {
-    ctx.strokeStyle = l.color; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(m.l + pw, Math.round(l.y) + 0.5); ctx.lineTo(lx - 8, Math.round(l.y) + 0.5);
-    ctx.lineTo(lx - 3, l.ty); ctx.stroke();
+    if (l.out) edgeArrow(ctx, lx - 9, l.ty, l.out > 0, l.color);
+    else {
+      ctx.strokeStyle = l.color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(m.l + pw, Math.round(l.y) + 0.5); ctx.lineTo(lx - 8, Math.round(l.y) + 0.5);
+      ctx.lineTo(lx - 3, l.ty); ctx.stroke();
+    }
     ctx.font = l.bold ? FONT_B : FONT; ctx.fillStyle = l.color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillText(`${l.text} ${l.v.toFixed(spec.digits)}`, lx, l.ty);
   }
@@ -3631,22 +3803,20 @@ function drawMonitorTrend() {
   const bands = d.bands.filter((band) => (bandWindowStart(band, ws) + ws) / rate > start);
   const mode = bandMode(d.band, feature), showBand = mode !== null && mode !== "rhythm";
   const laneH = ph / 3, pad = 18;
+  mp.view = { start, span, rate, ws };
 
   for (let a = 0; a < 3; a++) {
     const channel = a * 3 + feature, y0 = m.t + a * laneH;
-    let hi = 0;
+    let lo = Infinity, hi = -Infinity;
     for (const s of stats) {
       const v = s.axes[a][spec.stat];
-      if (Number.isFinite(v) && (s.index + s.samples) / rate >= start - 1) hi = Math.max(hi, v);
+      if (Number.isFinite(v) && (s.index + s.samples) / rate >= start - 1) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     }
-    if (showBand) for (const band of bands) {
-      const { on } = band.channels[channel];
-      if (band.size && Number.isFinite(on)) hi = Math.max(hi, on);
-    }
-    const top = nice(Math.max(hi * 1.1, feature === 2 ? 1 : 0.01));
-    const y = (v) => y0 + pad + (laneH - pad) * (1 - Math.max(0, v) / top);
+    const entry = mode === "armed" || mode === "provisional" ? d.band.channels[channel] : null;
+    const [vLo, vHi] = autoZoom(mp, `lane${channel}`, lo, hi, entry ? BAND_LINES.map((name) => entry[name]) : [], feature);
+    const y = (v) => y0 + pad + (laneH - pad - 3) * (1 - (v - vLo) / (vHi - vLo));
 
-    valueGrid(ctx, mp, y, top, y0, y0 + laneH, 2);
+    valueGrid(ctx, mp, y, vLo, vHi, y0 + 6, y0 + laneH - 4, 3.5);
     if (a) {
       ctx.strokeStyle = "rgba(21,25,30,0.9)";
       ctx.beginPath(); ctx.moveTo(m.l, Math.round(y0) + 0.5); ctx.lineTo(m.l + pw, Math.round(y0) + 0.5); ctx.stroke();
@@ -3659,6 +3829,8 @@ function drawMonitorTrend() {
       bandLines(ctx, bands, channel, x, y, rate, ws);
     }
     eventSpans(ctx, x, rate, y0, y0 + laneH, a === 0 ? m.l + pw : 0, m.l);
+    const spotX = x((glow.index + ws) / rate);
+    if (glow.a) glowColumn(ctx, x(glow.index / rate), spotX, y0, y0 + laneH);
     ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.strokeStyle = AXIS_COLORS[a];
     ctx.beginPath();
     let pen = false;
@@ -3670,10 +3842,13 @@ function drawMonitorTrend() {
     }
     ctx.stroke();
     ctx.restore();
+    if (glow.a && glow.at.channel === channel) {
+      const v = d.statsByIndex.get(glow.at.index)?.axes[a][spec.stat];
+      if (Number.isFinite(v)) glowRing(ctx, mp, spotX, y(v), "");
+    }
 
     // Lane label: axis and newest value, highlighted when it is outside the band.
     const latest = stats.at(-1).axes[a][spec.stat];
-    const entry = mode === "armed" || mode === "provisional" ? d.band.channels[channel] : null;
     const over = mode === "armed" && entry && (latest > entry.on || latest < entry.dropOn);
     const lx = m.l + 8, ly = y0 + 10;
     const label = Number.isFinite(latest) ? latest.toFixed(spec.digits) : "—";
@@ -3685,6 +3860,13 @@ function drawMonitorTrend() {
     ctx.fillStyle = AXIS_COLORS[a]; ctx.fillRect(lx + 13, ly - 1, 10, 3);
     ctx.fillStyle = over ? BAD : INK_2;
     ctx.fillText(label, lx + 30, ly);
+    if (entry && Number.isFinite(entry.on) && entry.on > vHi) {
+      const text = `Trigger ${entry.on.toFixed(spec.digits)}`, tw = (ctx.font = FONT, ctx.measureText(text).width), color = mode === "armed" ? BAD : INK_3;
+      let tx = lx + w + 56;
+      ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.fillRect(tx - 8, ly - 8, tw + 18, 16);
+      edgeArrow(ctx, tx, ly, true, color);
+      ctx.fillStyle = color; ctx.fillText(text, tx += 8, ly);
+    }
   }
   timeAxis(ctx, mp, span, m.t, m.t + ph, true);
   ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
@@ -3805,12 +3987,13 @@ function drawMatrix() {
     ctx.beginPath(); ctx.moveTo(xs, y0); ctx.lineTo(xs, y1); ctx.stroke();
   }
   ctx.setLineDash([]);
-  if (xp.hover) {
-    const hx = xp.hover.x - m.l, hy = xp.hover.y - m.t;
-    const index = Math.floor(((start + (hx / pw) * span) * rate) / ws) * ws, c = Math.min(8, Math.floor(hy / rowH));
-    const xa = x(index / rate), w = Math.max(2, x((index + ws) / rate) - xa);
-    ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(xa) + 0.5, Math.round(y0 + c * rowH + 1) + 0.5, Math.round(w) - 1, Math.round(rowH) - 2);
+  if (glow.a) {
+    const xa = x(glow.index / rate), w = Math.max(3, x((glow.index + ws) / rate) - xa), ya = y0 + glow.row * rowH;
+    glowColumn(ctx, xa, xa + w, y0, y1);
+    ctx.globalAlpha = glow.a; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.strokeRect(xa, ya + 1.5, w - 1, rowH - 3);
+    ctx.strokeStyle = `rgb(${SPOT})`; ctx.lineWidth = 2; ctx.strokeRect(xa, ya + 1.5, w - 1, rowH - 3);
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 
@@ -3881,6 +4064,12 @@ xp.canvas.addEventListener("keydown", (e) => {
   const c = trend.axis * 3 + trend.feature;
   if (e.key === "ArrowDown") { e.preventDefault(); selectChannel(c + 1); }
   else if (e.key === "ArrowUp") { e.preventDefault(); selectChannel(c - 1); }
+  else if (e.key === "Enter" || (pin?.card && (e.key === "ArrowLeft" || e.key === "ArrowRight"))) {
+    // Enter opens the card of the newest window, left and right step through the windows.
+    e.preventDefault();
+    const index = e.key === "Enter" ? S.dev.band?.index : pin.index + (e.key === "ArrowLeft" ? -1 : 1) * windowSamples();
+    if (xp.view && S.dev.bandByIndex.has(index)) pinWindow({ index, channel: c, plot: xp, card: true, box: matrixBox(xp.view, index, c) });
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -3888,8 +4077,77 @@ xp.canvas.addEventListener("keydown", (e) => {
 /* ------------------------------------------------------------------ */
 const PHASE_NAMES = ["off", "learning", "armed", "event"];
 let detHtml = "", nodeHtml = "";
-function defsRow(rows, label, value, src, cls = "") {
-  rows.push(`<dt>${label}</dt><dd class="v ${cls}">${value}</dd><dd class="src">${src}</dd>`);
+function defsRow(rows, label, value, src, cls = "", meter = null) {
+  rows.push({ label, value, src, cls, meter, level: meter?.level || (cls === "dim" ? "" : cls) });
+}
+// When a load or a fill level needs attention. These are display limits of this page, not limits of the
+// firmware. Measured on 2026-12-16: core 1 at 23 %, 166 KB internal RAM free, ring peak 17 of 128 blocks
+// (docs/wifi-tcp.md). A connected Wi-Fi station took about 80 KB of internal RAM.
+const SRAM_KB = 512, PSRAM_KB = 8192; // ESP32-S3 and XIAO ESP32S3
+const LIMITS = {
+  core: { warn: 70, bad: 90 },          // % busy
+  ram: { warn: 80, bad: 40 },           // KB free
+  block: { warn: 40, bad: 20 },         // KB, largest free block
+  psram: { warn: 1024, bad: 256 },      // KB free
+  ring: { warn: 50, bad: 90 },          // % of the blocks at the peak
+};
+const LEVEL_SVG = {
+  warn: '<svg viewBox="0 0 12 12" role="img" aria-label="Warning"><path d="M6 .8 11.6 11H.4z" fill="currentColor"/><path d="M6 4.4v3.2M6 8.7v1.1" stroke="#fff" stroke-width="1.3"/></svg>',
+  bad: '<svg viewBox="0 0 12 12" role="img" aria-label="Critical"><path d="M3.6.5h4.8l3.1 3.1v4.8l-3.1 3.1H3.6L.5 8.4V3.6z" fill="currentColor"/><path d="M6 2.8v4M6 8.1v1.3" stroke="#fff" stroke-width="1.4"/></svg>',
+  up: '<svg viewBox="0 0 12 12" role="img" aria-label="Above"><path d="M6 1.5 11 10H1z" fill="currentColor"/></svg>',
+  down: '<svg viewBox="0 0 12 12" role="img" aria-label="Below"><path d="M6 10.5 1 2h10z" fill="currentColor"/></svg>',
+};
+const levelUp = (v, l) => (v >= l.bad ? "bad" : v >= l.warn ? "warn" : "");
+const levelDown = (v, l) => (v <= l.bad ? "bad" : v <= l.warn ? "warn" : "");
+const worst = (...levels) => (levels.includes("bad") ? "bad" : levels.includes("warn") ? "warn" : "");
+const mark = (text, level, icon = level) => (level ? `<span class="lv ${level}">${LEVEL_SVG[icon]}${text}</span>` : text);
+const SUB_DOT = '<span class="sub"> · </span>';
+
+// Rows by topic. A row that is not listed here would not show, so add new labels to a group.
+const ROW_GROUPS = {
+  det: [["State", "Phase", "Holding"], ["Learning", "Learning mode", "Band", "Learned", "Set size", "Late updates"],
+    ["Trigger rule", "k", "Quantile", "Floors", "Drop triggers", "Rhythm"]],
+  node: [["Operation", "Sensor", "Profile", "Preset", "Output", "Wi-Fi", "Events"],
+    ["Health", "Core 1", "DSP load", "Internal RAM", "PSRAM", "Ring buffer", "Errors"], ["Recording and storage", "Raw clip", "Store"]],
+};
+const SOURCE_NAMES = { stream: "from the device stream", shell: "from the shell", simulated: "from the simulated shell" };
+const SOURCE_SHORT = { stream: "stream", shell: "shell", simulated: "simulated shell" };
+const inSentence = (l) => (/^(k|DSP|PSRAM|RAM|Wi-Fi|Core)/.test(l) ? l : l[0].toLowerCase() + l.slice(1));
+
+// The heading names the source of most rows, and a row from elsewhere names its own. Rows without a
+// value collapse into one line that says how to get them.
+function layoutRows(kind, rows, replay) {
+  const have = new Map(), counts = {};
+  for (const r of rows) if (r.value !== "—") { have.set(r.label, r); counts[r.src] = (counts[r.src] || 0) + 1; }
+  const main = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  const source = $(`${kind}Source`), name = SOURCE_NAMES[main] || "";
+  if (source.textContent !== name) source.textContent = name;
+  let html = "";
+  for (const [title, ...labels] of ROW_GROUPS[kind]) {
+    const list = labels.map((l) => have.get(l)).filter(Boolean);
+    if (!list.length) continue;
+    html += `<section class="grp" data-key="${title}"><h3>${icon(TOPIC_ICONS[title])}${title}${title === "Health" ? healthSummary(list, have) : ""}</h3><dl>`;
+    for (const r of list) {
+      const m = r.meter, value = r.value.replace(/(\d) (m\/s²|KB|%|s)(?=\W|$)/g, "$1\u00a0$2");
+      html += `<div class="row${r.level ? ` ${r.level}` : ""}" data-key="${r.label}"><dt>${icon(TOPIC_ICONS[r.label])}${r.label}${infoButton(r.label)}</dt><dd class="v${m ? " metered" : ""}">${!m && r.cls && r.cls !== "dim" ? mark(value, r.cls) : value}`
+        + `${r.src === main ? "" : `<span class="sub"> · ${SOURCE_SHORT[r.src] || r.src}</span>`}</dd>`;
+      if (m) html += `<dd><span class="meter ${m.level}" style="--at:${(m.at * 100).toFixed(0)}%" role="meter" aria-label="${r.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.share * 100)}" title="${m.title}"><i style="transform:scaleX(${Math.max(0, Math.min(1, m.share)).toFixed(3)})"></i></span></dd>`;
+      html += "</div>";
+    }
+    html += "</dl></section>";
+  }
+  const gone = (test) => rows.filter((r) => r.value === "—" && test(r.src)).map((r) => inSentence(r.label)).join(", ");
+  const shellGone = replay ? "" : gone((s) => s !== "stream" && s !== "—");
+  const streamGone = S.dev.windows >= 3 ? gone((s) => s === "stream") : "";
+  if (shellGone && (have.size || kind === "node")) html += `<p class="missing">${shell.port && shell.at ? "Not reported by the shell" : "Connect the shell to see"}: ${shellGone}</p>`;
+  if (streamGone) html += `<p class="missing">Not in this stream: ${streamGone}</p>`;
+  return html;
+}
+// "All normal" needs the shell values; the stream alone carries only the DSP load.
+function healthSummary(list, have) {
+  const n = (level) => list.filter((r) => r.level === level).length, bad = n("bad"), warn = n("warn");
+  if (bad || warn) return `<span>${[bad && `${bad} critical`, warn && `${warn} warning${warn > 1 ? "s" : ""}`].filter(Boolean).join(", ")}</span>`;
+  return have.has("Internal RAM") && have.has("Errors") ? '<span><i class="lamp" data-phase="ok"></i>all normal</span>' : "";
 }
 const shellSource = () => (shell.port && shell.at ? shell.port.kind === "sim" ? "simulated" : "shell" : null);
 const progRule = (share) => `<span class="prog" aria-hidden="true"><i style="transform:scaleX(${Math.max(0, Math.min(1, share)).toFixed(3)})"></i></span>`;
@@ -3936,10 +4194,10 @@ function renderDetector(force) {
     ["Phase", "Learning mode", "Band", "Learned", "Set size", "k", "Quantile", "Floors", "Drop triggers", "Rhythm", "Holding"].forEach((l) => dash(l));
   }
   const late = v.baseline?.late;
-  if (sh && late != null) defsRow(rows, "Late recomputations", fmtInt(late), sh, late ? "warn" : "");
-  else if (rows.length) dash("Late recomputations", "shell");
-  const html = rows.join("");
-  if (force || html !== detHtml) { detHtml = html; $("detDefs").innerHTML = html; }
+  if (sh && late != null) defsRow(rows, "Late updates", fmtInt(late), sh, late ? "warn" : "");
+  else if (rows.length) dash("Late updates", "shell");
+  const html = layoutRows("det", rows, S.source?.kind === "replay");
+  if (force || html !== detHtml) { detHtml = html; morph($("detDefs"), html); if (pin) expandInfo(true); }
   const note = band ? (band.v2 ? "" : "Older band frame (flags 2): thresholds derived as that firmware did.")
     : d.windows >= 3 ? `${noBandText()}${sh ? " The rows above come from the shell." : ""}`
       : S.source ? "Waiting for the first window of the device."
@@ -3971,21 +4229,46 @@ function renderNode(force) {
   if (sh && v.preset !== undefined) defsRow(rows, "Preset", `${v.preset || "none active"}${v.presetLast && v.presetLast !== v.preset ? `<span class="sub"> · last applied ${v.presetLast}</span>` : ""}`, sh); else dash("Preset");
   if (sh && v.output) defsRow(rows, "Output", v.output.toUpperCase(), sh); else dash("Output");
   if (sh && v.wifi) defsRow(rows, "Wi-Fi", v.wifi, sh, /fail/.test(v.wifi) ? "bad" : ""); else dash("Wi-Fi");
-  if (sh && v.memory) defsRow(rows, "Memory", `${fmtInt(v.memory[0])} KB free<span class="sub"> · </span>largest block ${fmtInt(v.memory[1])} KB<span class="sub"> · </span>PSRAM ${fmtInt(v.memory[2])} KB`, sh); else dash("Memory");
-  const errText = (e) => `fifo ${e[0]} · spi ${e[1]} · tag ${e[2]} · dropped ${e[3]}`;
-  if (sh && v.errors) defsRow(rows, "Errors", errText(v.errors), sh, v.errors.some(Boolean) ? "bad" : "");
-  else if (S.report) { const e = [S.report.fifo, S.report.spi, S.report.tag, S.report.dropped]; defsRow(rows, "Errors", `${errText(e)}<span class="sub"> · final STATUS</span>`, "stream", e.some(Boolean) ? "bad" : ""); }
+  if (sh && v.core) {
+    if (Array.isArray(v.core)) {
+      const level = levelUp(v.core[0], LIMITS.core);
+      defsRow(rows, "Core 1", `${mark(`${v.core[0].toFixed(1)} % busy`, level)}${SUB_DOT}SPI\u00a0${v.core[1].toFixed(1)} %`, sh, "",
+        { share: v.core[0] / 100, at: LIMITS.core.warn / 100, level, title: `Warning from ${LIMITS.core.warn} %, critical from ${LIMITS.core.bad} %` });
+    } else defsRow(rows, "Core 1", v.core, sh);
+  } else dash("Core 1");
+  if (d.load !== null) {
+    const level = levelUp(d.load, LIMITS.core);
+    defsRow(rows, "DSP load", mark(`${d.load.toFixed(1)} % of core 1`, level), "stream", "",
+      { share: d.load / 100, at: LIMITS.core.warn / 100, level, title: `From the STATS frames. Warning from ${LIMITS.core.warn} %, critical from ${LIMITS.core.bad} %` });
+  } else defsRow(rows, "DSP load", "—", "stream", "dim");
+  if (sh && v.memory) {
+    const [free, block, psram] = v.memory;
+    const freeLevel = levelDown(free, LIMITS.ram), blockLevel = levelDown(block, LIMITS.block), psLevel = levelDown(psram, LIMITS.psram);
+    const fill = (kb, total, l, level) => ({ share: 1 - kb / total, at: 1 - l.warn / total, level,
+      title: `${Math.round((1 - kb / total) * 100)} % of ${fmtInt(total)} KB used. Warning below ${fmtInt(l.warn)} KB free, critical below ${fmtInt(l.bad)} KB` });
+    defsRow(rows, "Internal RAM", `${mark(`${fmtInt(free)} KB free`, freeLevel)}${SUB_DOT}${mark(`block\u00a0${fmtInt(block)} KB`, blockLevel)}`, sh, "",
+      fill(free, SRAM_KB, LIMITS.ram, freeLevel));
+    rows.at(-1).level = worst(freeLevel, blockLevel);
+    defsRow(rows, "PSRAM", mark(`${fmtInt(psram)} KB free`, psLevel), sh, "", fill(psram, PSRAM_KB, LIMITS.psram, psLevel));
+  } else { dash("Internal RAM"); dash("PSRAM"); }
+  if (sh && v.ring) {
+    const [now, size, peak] = v.ring, level = levelUp((peak / size) * 100, LIMITS.ring);
+    defsRow(rows, "Ring buffer", `${mark(`peak ${peak} of ${size}`, level)}${SUB_DOT}now\u00a0${now}`, sh, "",
+      { share: peak / size, at: LIMITS.ring.warn / 100, level, title: `Capture ring in blocks, highest fill since the capture started. Warning from ${LIMITS.ring.warn} %, critical from ${LIMITS.ring.bad} %` });
+  } else dash("Ring buffer");
+  const errText = (e) => ["fifo", "spi", "tag", "dropped"].map((n, i) => mark(`${n} ${fmtInt(e[i])}`, e[i] ? "bad" : "")).join(SUB_DOT);
+  const errRow = (e, extra, src) => { defsRow(rows, "Errors", errText(e) + extra, src); rows.at(-1).level = e.some(Boolean) ? "bad" : ""; };
+  if (sh && v.errors) errRow(v.errors, "", sh);
+  else if (S.report) errRow([S.report.fifo, S.report.spi, S.report.tag, S.report.dropped], '<span class="sub"> · final STATUS</span>', "stream");
   else dash("Errors");
-  if (sh && v.core) defsRow(rows, "Core 1", Array.isArray(v.core) ? `${v.core[0].toFixed(1)} % busy<span class="sub"> · </span>SPI ${v.core[1].toFixed(1)} %` : v.core, sh); else dash("Core 1");
-  if (d.load !== null) defsRow(rows, "DSP load", `${d.load.toFixed(1)} % of core 1<span class="sub"> · STATS</span>`, "stream"); else defsRow(rows, "DSP load", "—", "stream", "dim");
   if (sh && v.raw) defsRow(rows, "Raw clip", `pre ${v.raw[0]} s · post ${v.raw[1]} s · max ${v.raw[2]} s`, sh); else dash("Raw clip");
   if (sh && (v.storeSettings || v.storeInUse)) defsRow(rows, "Store", `${v.storeSettings ? `settings ${v.storeSettings.split(",")[0]}` : ""}${v.storeSettings && v.storeInUse ? "<span class=\"sub\"> · </span>" : ""}${v.storeInUse || ""}`, sh); else dash("Store");
-  if (sh && v.events) defsRow(rows, "Events", `${fmtInt(v.events[0])} since boot<span class="sub"> · </span>${fmtInt(v.events[2])} event frames dropped`, sh, v.events[2] ? "bad" : "");
+  if (sh && v.events) defsRow(rows, "Events", `${fmtInt(v.events[0])} since boot${SUB_DOT}${mark(`${fmtInt(v.events[2])} event frames dropped`, v.events[2] ? "bad" : "")}`, sh);
   else if (S.profile) defsRow(rows, "Events", `${fmtInt(d.eventStarts)} in this session`, "stream");
   else dash("Events");
   if (sh && v.state) defsRow(rows, "Sensor", `${v.state}${v.sensorId ? `<span class="sub"> · ${v.sensorId}</span>` : ""}`, sh, v.state === "unavailable" ? "bad" : ""); else dash("Sensor");
-  const html = rows.join("");
-  if (force || html !== nodeHtml) { nodeHtml = html; $("nodeDefs").innerHTML = html; }
+  const html = layoutRows("node", rows, replay);
+  if (force || html !== nodeHtml) { nodeHtml = html; morph($("nodeDefs"), html); if (pin) expandInfo(true); }
   const note = replay ? "Shell values are not part of recordings. Errors come from the final STATUS, DSP load from the STATS frames and the profile from INFO."
     : shell.port?.kind === "sim" ? "Simulated shell: template replies built from the simulator, labelled simulated."
       : "Settings are read-only here. Change them on the shell port with a terminal.";
@@ -3994,6 +4277,447 @@ function renderNode(force) {
   $("shellReply").hidden = !cmds.length || replay;
   const raw = cmds.map((cmd) => `${SHELL_PROMPT}${cmd}\n${shell.raw[cmd].lines.join("\n")}`).join("\n");
   if ($("shellRaw").textContent !== raw) $("shellRaw").textContent = raw;
+}
+
+/* ------------------------------------------------------------------ */
+/* Topic icons, info cards and the window that all plots point at      */
+/* ------------------------------------------------------------------ */
+// 16 x 16, one stroke. Decorative: the label beside the icon carries the meaning.
+const ICON_PATHS = {
+  wave: "M1.5 8c1.2-5 2.5-5 3.7 0s2.5 5 3.7 0 2.5-5 3.7 0c.6 2.2 1.2 3 1.9 3",
+  meter: "M2 12a6 6 0 1 1 12 0M8 12l3-4.5M2 12h1.5M12.5 12H14",
+  eye: "M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
+  board: "M2.5 2.5h11v11h-11zM5.5 5.5h5v5h-5zM5.5 1v1.5M10.5 1v1.5M5.5 13.5V15M10.5 13.5V15",
+  state: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 5v3.5l2.2 1.5",
+  learn: "M8 4.2C6.5 3 4.5 2.7 2 2.9v9.3c2.5-.2 4.5.1 6 1.3 1.5-1.2 3.5-1.5 6-1.3V2.9c-2.5-.2-4.5.1-6 1.3zM8 4.2v9.3",
+  rule: "M1.5 6h2M6 6h2M12.5 6h2M2 13.5l3.5-3L8 11.5 11 3l2.5 6",
+  tune: "M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6M10 2.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM6 9.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
+  heart: "M1.5 8.5h3L6 5.5l2.5 6 1.7-3h4.3M2.2 6A3.3 3.3 0 0 1 8 3.8 3.3 3.3 0 0 1 13.8 6M4 11l4 3.2 4-3.2",
+  store: "M3 4c0-1.1 2.2-2 5-2s5 .9 5 2-2.2 2-5 2-5-.9-5-2zM3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2",
+  mean: "M1.5 8h13M2 11.5C3.5 4 5.5 3 8 8s4.5 4 6-3.5",
+  min: "M1.5 3.5c2.5 0 3.5 8 6.5 8s4-8 6.5-8M5.5 14h5",
+  max: "M1.5 12.5c2.5 0 3.5-8 6.5-8s4 8 6.5 8M5.5 2h5",
+  rms: "M1.5 3.5h13M1.5 12.5h13M2 8c1-4.5 2-4.5 3 0s2 4.5 3 0 2-4.5 3 0 2 4.5 3 0",
+  peak: "M1.5 10.5h3.7L7 2l2.2 11.5 1.6-3h3.7",
+  kurt: "M1.5 13c4 0 5-1 5.6-5.5L8 2l.9 5.5C9.5 12 10.5 13 14.5 13",
+  crest: "M2 13.5h12M5 13.5V9M11 13.5V2.5M3.5 9h3M9.5 2.5h3",
+  bars: "M2.5 13.5v-3M6.2 13.5v-11M9.8 13.5v-5M13.5 13.5v-2",
+  axes: "M6 10V2M6 10h8M6 10l-3.8 3.8M4.5 3.5 6 2l1.5 1.5M12.5 8.5 14 10l-1.5 1.5",
+  layers: "M8 2 1.8 5.2 8 8.4l6.2-3.2zM1.8 8.2 8 11.4l6.2-3.2M1.8 11.2 8 14.4l6.2-3.2",
+  flag: "M4 14.5v-13M4 2.5h8.5l-2 3 2 3H4",
+  plug: "M2 8h8M7 5l3 3-3 3M13.5 2.5v11",
+  wifi: "M1.5 6.2a9.5 9.5 0 0 1 13 0M4 8.9a5.8 5.8 0 0 1 8 0M6.4 11.4a2.3 2.3 0 0 1 3.2 0M8 13.6v.1",
+  bolt: "M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z",
+  chip: "M4 4h8v8H4zM6.5 1.5V4M9.5 1.5V4M6.5 12v2.5M9.5 12v2.5M1.5 6.5H4M1.5 9.5H4M12 6.5h2.5M12 9.5h2.5",
+  ram: "M1.5 4.5h13v6h-13zM4.5 6.5v2M8 6.5v2M11.5 6.5v2M3.5 10.5v2M6.5 10.5v2M9.5 10.5v2M12.5 10.5v2",
+  ring: "M13.7 6A6 6 0 1 0 14 8M14.2 2.8 13.7 6l-3.2-.5",
+  alert: "M8 2.2l6.5 11.3h-13zM8 6.5v3.2M8 11.6v.1",
+  clip: "M2.5 2.5v11M13.5 2.5v11M4.5 8H6l1-3.5 2 7L10 8h1.5",
+};
+const icon = (name) => (ICON_PATHS[name] ? `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>` : "");
+const TOPIC_ICONS = {
+  State: "state", Learning: "learn", "Trigger rule": "rule", Operation: "tune", Health: "heart", "Recording and storage": "store",
+  Sensor: "axes", Profile: "layers", Preset: "flag", Output: "plug", "Wi-Fi": "wifi", Events: "bolt",
+  "Core 1": "chip", "DSP load": "bars", "Internal RAM": "ram", PSRAM: "ram", "Ring buffer": "ring", Errors: "alert",
+  "Raw clip": "clip", Store: "store",
+  Mean: "mean", Min: "min", Max: "max", "RMS AC": "rms", "Peak AC": "peak", Kurtosis: "kurt", Crest: "crest", "Top peak": "bars",
+};
+
+// What each value means and, where there is one, what to expect. Prefixes: "p:" panel heading,
+// "l:" browser value of the live signal, "c:" session field. No prefix: device value or setting.
+const HELP = {
+  "p:Orientation": ["Tilt of the board, worked out from gravity. It is only right while the board is not being shaken."],
+  "p:Spectrum": ["Which frequencies the vibration contains. Each line shows the peak amplitude of one axis at that frequency.", "A rotating part shows up at its speed and at multiples of it. A new or growing line is worth a look."],
+  "p:Waterfall": ["The spectrum over the last 20 s, newest row on top.", "A vertical streak is a steady tone, a horizontal one a short broadband event such as a knock."],
+  "p:Detection": ["One channel against its learned band. Every dot is one 1 s window of the device.", "A dot above <b>Trigger</b> or below <b>Drop trigger</b> starts an event and gets a red ring. The event ends once all channels are back inside their <b>End</b> lines."],
+  "p:Trigger lines per channel": ["Nine channels: RMS, peak and kurtosis for X, Y and Z. One box is one 1 s window, its colour the verdict of the device.", "Hover over a box for its values, click it to keep the card open. If the window belongs to an event, its raw data opens in the Signal panel."],
+  "p:All channels": ["The feature chosen in Detection for all three axes, each with its own band and scale."],
+  "p:Events": ["Every time a channel crossed its trigger. Select a row to see the raw data.", "<b>Path</b>: the 1 s window, or the 100 ms fast path that catches short knocks sooner."],
+  "p:Signal": ["The raw waveform. Full rate shows it live. Monitoring sends raw data only around an event.", "<b>AC</b> removes the static part such as gravity, <b>DC</b> keeps it."],
+  "p:Live signal": ["Computed in this browser from the last 0.5 s of raw data, in g. These values do not trigger anything."],
+  "p:Device measurements": ["The device's own statistics for the latest 1 s window, computed at 10 kHz. RMS, peak and kurtosis are compared with the learned band.", "<b>Orange</b>: outside the end lines. <b>Red</b>: past a trigger. Click a marked value to find its window in the plots."],
+  "p:Detector state": ["What the detector is doing, what it has learned and which rule it applies."],
+  "p:Node settings and health": ["Settings and health of the sensor node. Most values come from the shell port, which this page only reads.", "Orange and red are display limits of this page, not limits of the firmware."],
+
+  "l:Mean": ["Average acceleration. At rest it shows gravity, so an axis that points up or down reads about 1 g."],
+  "l:RMS AC": ["Effective vibration level without the static part. It follows the overall vibration energy."],
+  "l:Peak AC": ["Largest deviation from the mean. Short knocks show here first."],
+  "l:Crest": ["Peak divided by RMS: how much single spikes stand out.", "About 1.4 for a pure sine, around 4 for random noise, higher with impacts."],
+  "l:Top peak": ["Frequency of the strongest line in the spectrum of this axis."],
+
+  Mean: ["Average acceleration in the window, with gravity.", "An axis that points up or down reads about 9.8 m/s² at rest."],
+  Min: ["Lowest single value in the window, with gravity."],
+  Max: ["Highest single value in the window, with gravity."],
+  "RMS AC": ["Effective vibration level without the static part.", "Rises with imbalance, looseness or wear, falls when the machine stops."],
+  "Peak AC": ["Largest deviation from the mean in the window. A short knock barely moves the RMS but stands out here."],
+  Kurtosis: ["How spiky the signal is, whatever its level. No unit.", "1.5 for a pure sine, about 3 for random noise, much higher with impacts. Bearing damage often shows here first."],
+
+  Phase: ["<b>learning</b>: collects normal values, nothing triggers.<br><b>armed</b>: compares every window with the band.<br><b>event</b>: a trigger was crossed.<br><b>off</b>: triggers are switched off."],
+  Holding: ["During an event the band stands still, so that a fault does not teach itself into the normal range."],
+  "Learning mode": ["<b>continuous</b>: keeps learning windows inside the end lines, so the band follows slow changes.<br><b>fixed</b>: learns once, then the band stays as it is."],
+  Band: ["Whether the band was learned since the start or restored from flash. A restored band arms the node at once after a restart."],
+  Learned: ["Windows learned so far, against the learning time. The detector arms after the learning time and at least 30 windows."],
+  "Set size": ["How many windows the band is computed from now, against its memory (horizon). Older windows drop out."],
+  "Late updates": ["How often a new band was ready later than planned.", "Expected: 0."],
+  k: ["Distance of the triggers from the normal range, in learned spreads.", "Larger: fewer false alarms. Smaller: more sensitive."],
+  Quantile: ["Edge of the normal range. With 0.99 the range covers the learned values from the 1 % to the 99 % point."],
+  Floors: ["Lowest possible trigger per feature. It keeps a very quiet machine from triggering on tiny changes."],
+  "Drop triggers": ["Whether a value that falls too low also starts an event, for example when the machine stops."],
+  Rhythm: ["Optional mode for a regular impact such as a press stroke. It reports extra and missing impacts and unusual strength."],
+
+  Sensor: ["State of the IIS3DWB and the ID it answers with.", "Expected ID: 0x7B. It proves that the wiring works."],
+  Profile: ["<b>Full rate</b> sends every sample. <b>Monitoring</b> sends 1 s statistics, and raw data only around events."],
+  Preset: ["The deployment preset for the detector and the sensor range, if one is active."],
+  Output: ["Where the node sends its data: USB, or TCP over Wi-Fi."],
+  "Wi-Fi": ["Connection state of the node's Wi-Fi."],
+  Events: ["Events counted by the device. Dropped event frames never reached the stream.", "Expected dropped frames: 0."],
+  "Core 1": ["How busy the core is that reads the sensor and computes the statistics.", `Orange from ${LIMITS.core.warn} %, red from ${LIMITS.core.bad} %. Near 100 % samples can get lost.`],
+  "DSP load": ["Share of core 1 spent on the statistics, spectra and detection.", `Orange from ${LIMITS.core.warn} %, red from ${LIMITS.core.bad} %.`],
+  "Internal RAM": ["Free fast memory on the chip and its largest free piece. The bar shows how much is used.", `Orange from ${LIMITS.ram.warn} KB free, red from ${LIMITS.ram.bad} KB. For the largest piece: ${LIMITS.block.warn} and ${LIMITS.block.bad} KB.`],
+  PSRAM: ["Free external memory. It holds the learned values and the raw data kept for events.", `Orange from ${fmtInt(LIMITS.psram.warn)} KB free, red from ${LIMITS.psram.bad} KB.`],
+  "Ring buffer": ["Waiting room between sensor and sender. 128 blocks bridge about 0.3 s. Peak is the highest fill since the capture started.", `Orange from ${LIMITS.ring.warn} %, red from ${LIMITS.ring.bad} %. When it is full, data is lost.`],
+  Errors: ["<b>fifo</b>: the sensor's buffer ran over.<br><b>spi</b>: a transfer from the sensor failed.<br><b>tag</b>: unexpected data in the sensor's buffer.<br><b>dropped</b>: the ring buffer was full.", "Expected: all 0."],
+  "Raw clip": ["Raw data sent per event: <b>pre</b> seconds before the trigger, <b>post</b> quiet seconds before it ends, <b>max</b> the longest duration."],
+  Store: ["Settings and learned band saved in flash. They survive a restart."],
+
+  "c:Sensor rate": ["Real sampling rate of this sensor: nominal 26,667 Hz, corrected with the factory trim of the chip."],
+  "c:Received rate": ["Samples per second and axis arriving in the browser, over the last 2 s.", "Expected: the sensor rate. Orange when it is more than 5 % below."],
+  "c:Statistics": ["1 s statistics windows received in this session."],
+  "c:Range": ["Full scale of the sensor. Stronger vibration is cut off."],
+  "c:Samples": ["Raw samples received per axis in this session."],
+  "c:Acquired samples": ["Samples per axis the device has read from the sensor. Estimated until the final report arrives."],
+  "c:Throughput": ["Data rate of the stream to the browser."],
+  "c:Session": ["Time since the session started. In a replay: position in the recording."],
+  "c:CRC errors": ["Frames with a wrong checksum. They are discarded.", "Expected: 0. Otherwise check the USB cable or hub."],
+  "c:Index gaps": ["Places where frames or samples are missing in the stream.", "Expected: 0."],
+  "c:Recording": ["Whether the stream is saved to a file, and its size."],
+  "c:On-device processing": ["What the device has computed and sent: statistics windows, spectra, its DSP load and the strongest frequency per axis."],
+  "c:Simulator": ["Controls of the simulated machine, to try out the detector without hardware."],
+  "c:Device report": ["Final report of the device when a session stops: samples, errors and the measured rate."],
+};
+const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="6.1" stroke="currentColor" stroke-width="1.2"/><path d="M7 6.4V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="4.1" r=".95" fill="currentColor"/></svg>';
+const infoLabel = (key) => key.replace(/^\w:/, "");
+const infoButton = (key) => (HELP[key] ? `<button type="button" class="info" data-info="${key}" aria-label="About ${infoLabel(key)}" aria-expanded="false">${INFO_SVG}</button>` : "");
+
+// Static headings and labels get their icons here, so the markup above stays plain.
+{
+  const add = (el, key, place, name) => {
+    el.insertAdjacentHTML(place, infoButton(key));
+    if (name) el.insertAdjacentHTML(place === "afterend" ? "beforebegin" : "afterbegin", icon(name));
+  };
+  const heads = { "h-det": "eye", "h-node": "board" };
+  for (const h of document.querySelectorAll("main .phead h2")) add(h, `p:${h.textContent}`, "afterend", heads[h.id]);
+  for (const table of document.querySelectorAll("table.axes")) {
+    const live = table.classList.contains("full-only"), title = table.caption.firstChild;
+    const holder = document.createElement("template");
+    holder.innerHTML = infoButton(`p:${title.data}`);
+    title.after(holder.content);
+    table.caption.insertAdjacentHTML("afterbegin", icon(live ? "wave" : "meter"));
+    for (const th of table.querySelectorAll("tbody th")) { const l = th.textContent; add(th, `${live ? "l:" : ""}${l}`, "beforeend", TOPIC_ICONS[l]); }
+  }
+  for (const dt of document.querySelectorAll(".cell dt")) add(dt, `c:${dt.textContent}`, "beforeend");
+}
+
+// Updates an element in place from HTML. Elements that stay keep their focus, a running click and
+// their CSS transitions, so bars glide and colours fade instead of jumping. Rows match by data-key.
+function morph(el, html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  syncNodes(el, t.content);
+}
+const sameNode = (a, b) => a.nodeName === b.nodeName && (a.nodeType !== 1 || a.getAttribute("data-key") === b.getAttribute("data-key"));
+function syncNodes(a, b) {
+  let x = a.firstChild;
+  for (let y = b.firstChild, next; y; y = next) {
+    next = y.nextSibling;
+    let z = x;
+    while (z && !sameNode(z, y)) z = z.nextSibling;
+    if (!z) { a.insertBefore(y, x); continue; }
+    while (x !== z) { const gone = x; x = x.nextSibling; gone.remove(); }
+    x = z.nextSibling;
+    if (z.isEqualNode(y)) continue;
+    if (z.nodeType !== 1) { z.data = y.data; continue; }
+    for (const { name } of [...z.attributes]) if (!y.hasAttribute(name)) z.removeAttribute(name);
+    for (const { name, value } of y.attributes) if (z.getAttribute(name) !== value) z.setAttribute(name, value);
+    syncNodes(z, y);
+  }
+  while (x) { const gone = x; x = x.nextSibling; gone.remove(); }
+}
+
+// One card for everything. `pin` is what a click keeps: an info text ({ info }) or a window of the
+// plots ({ index, channel, card }). `peek` is the window under the pointer or behind a hovered table
+// mark. The plots highlight spot(): the pinned window, else the hovered one.
+const pop = $("pop"), popBody = $("popBody"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+let pin = null, peek = null, popShown = null, popHide = 0, quietFocus = false, popHtml = "";
+const spot = () => (pin ? (pin.index === undefined ? null : pin) : peek);
+const sameWindow = (a, b) => !!a && !!b && a.index === b.index && a.channel === b.channel;
+const shownChannel = () => trend.axis * 3 + trend.feature;
+const infoEl = (key) => document.querySelector(`.info[data-info="${key}"]`);
+const expandInfo = (on) => { if (popShown?.info) infoEl(popShown.info)?.setAttribute("aria-expanded", String(on)); };
+
+function placePop() {
+  let r;
+  if (popShown.info) r = infoEl(popShown.info)?.getBoundingClientRect();
+  else {
+    const c = popShown.plot.canvas.getBoundingClientRect(), b = popShown.box;
+    r = new DOMRect(c.left + b.x, c.top + b.y, b.w, b.h);
+  }
+  if (!r) return;
+  const w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
+  let x = popShown.info ? r.left - 12 : r.right + 10, y = r.bottom + 8;
+  if (x + w > vw - 8) x = popShown.info ? vw - 8 - w : r.left - 10 - w;
+  if (y + h > vh - 8) y = r.top - 8 - h;
+  pop.style.transform = `translate(${Math.round(Math.max(8, x))}px, ${Math.round(Math.max(8, Math.min(y, vh - 8 - h)))}px)`;
+  pop.classList.toggle("away", r.bottom < 0 || r.top > vh);
+}
+function showPop(shown, html, pinned) {
+  clearTimeout(popHide);
+  // From box to box in the same plot the card glides. Everywhere else it fades in at its place.
+  const glide = pop.classList.contains("on") && !shown.info && popShown?.plot === shown.plot;
+  const stay = pop.classList.contains("on") && !!shown.info && popShown?.info === shown.info;
+  expandInfo(false);
+  popShown = shown;
+  if (popHtml !== html) { popHtml = html; popBody.innerHTML = html; }
+  pop.classList.toggle("pinned", pinned);
+  pop.setAttribute("role", pinned ? "dialog" : "tooltip");
+  if (pinned) pop.setAttribute("aria-label", popBody.querySelector("h4").textContent); else pop.removeAttribute("aria-label");
+  expandInfo(pinned);
+  if (glide || stay) { placePop(); return; }
+  pop.classList.remove("on");
+  pop.style.transition = "none";
+  placePop();
+  void pop.offsetWidth;
+  pop.style.transition = "";
+  pop.classList.add("on");
+}
+function hidePop(delay = 0) {
+  clearTimeout(popHide);
+  if (!popShown) return;
+  const hide = () => { expandInfo(false); popShown = null; pop.classList.remove("on", "pinned"); };
+  if (delay) popHide = setTimeout(hide, delay); else hide();
+}
+function infoHtml(key) {
+  const [text, norm] = HELP[key];
+  return `<h4>${infoLabel(key)}</h4><p>${text}</p>${norm ? `<p class="norm">${norm}</p>` : ""}`;
+}
+function unpin(refocus) {
+  if (!pin) return;
+  const was = pin;
+  pin = null;
+  hidePop();
+  if (refocus) {
+    quietFocus = true;
+    (was.info ? infoEl(was.info) : was.plot?.canvas)?.focus({ preventScroll: true });
+    quietFocus = false;
+  }
+}
+
+/* Info buttons: hover or keyboard focus shows the card, a click pins it. */
+let infoTimer = 0;
+function hoverInfo(key) {
+  if (pin && (pin.info || pin.card)) return;
+  clearTimeout(infoTimer);
+  if (!key) { if (popShown?.info) hidePop(90); return; }
+  if (popShown?.info === key) { clearTimeout(popHide); return; }
+  infoTimer = setTimeout(() => { if (infoEl(key)) showPop({ info: key }, infoHtml(key), false); }, 90);
+}
+document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverInfo(e.target.closest?.(".info")?.dataset.info); });
+document.documentElement.addEventListener("pointerleave", () => hoverInfo(null));
+document.addEventListener("focusin", (e) => { if (!quietFocus && e.target.matches(".info:focus-visible")) hoverInfo(e.target.dataset.info); });
+document.addEventListener("focusout", (e) => { if (e.target.matches?.(".info")) hoverInfo(null); });
+document.addEventListener("click", (e) => {
+  const t = e.target instanceof Element ? e.target : document.body;
+  if (t.closest("#pop")) {
+    if (t.closest("#popClose")) unpin(true);
+    else if (t.closest("[data-showraw]")) $("h-time").closest("section").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+    return;
+  }
+  const key = t.closest(".info")?.dataset.info;
+  if (key) {
+    clearTimeout(infoTimer);
+    if (pin?.info === key) { unpin(); return; }
+    const open = !pin && popShown?.info === key; // keep the hovered card, it only gains its close button
+    if (!open) unpin();
+    pin = { info: key };
+    showPop({ info: key }, infoHtml(key), true);
+    return;
+  }
+  // Changing the time span or holding the display helps to look at a pinned window, so it stays.
+  if (e.keepsPin || !pin || (pin.index !== undefined && t.closest("[data-span], #btnFreeze"))) return;
+  unpin();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (pin) unpin(!!pin.info || pop.contains(document.activeElement));
+  else { clearTimeout(infoTimer); hidePop(); }
+});
+const followPop = () => {
+  if (!popShown) return;
+  if (pin) placePop(); else if (popShown.info) hidePop(); else endHover();
+};
+addEventListener("scroll", followPop, { capture: true, passive: true });
+addEventListener("resize", followPop);
+
+/* Windows of the plots: the card, the highlight and the event behind them. */
+const windowSamples = () => { const rate = S.eventRate || EVENT_HZ; return Math.round(S.dev.windowS * rate) || rate; };
+function windowEvent(index) {
+  const ws = windowSamples();
+  return S.dev.history.findLast((e) => e.index < index + ws && (e.endIndex ?? Infinity) > index) || null;
+}
+function windowHtml({ index, channel }, pinned) {
+  const d = S.dev, rate = S.eventRate || EVENT_HZ, band = d.bandByIndex.get(index), st = d.statsByIndex.get(index);
+  const a = Math.floor(channel / 3), f = channel % 3, unit = f === 2 ? "" : " m/s²", digits = TREND_FEATURES[f].digits;
+  const fmt = (x) => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
+  const row = (label, value) => `<div class="r"><span>${label}</span><span>${value}</span></div>`;
+  const ch = band?.channels[channel];
+  let h = `<h4>${fmtSession(index / rate)} to ${fmtSession((index + windowSamples()) / rate)}</h4>`;
+  h += row(`${swatch(a)}${AXIS_NAMES[a]} ${FEATURE_NAMES[f]}`, fmt(st?.axes[a][TREND_FEATURES[f].stat]));
+  if (ch) {
+    h += row("Trigger", fmt(ch.on)) + row("End", fmt(ch.off));
+    if (Number.isFinite(ch.dropOn)) h += row("Drop trigger", fmt(ch.dropOn)) + row("Drop end", fmt(ch.dropOff));
+    const level = ch.verdict & (BAND_ABOVE | BAND_BELOW) ? " bad" : ch.verdict & BAND_OUTSIDE_END ? " warn" : "";
+    h += `<p class="verdict${level}">${verdictWords(ch.verdict, band).replace(/^./, (s) => s.toUpperCase())}</p>`;
+  } else h += '<p class="verdict">No band for this window</p>';
+  const event = windowEvent(index);
+  if (event) h += pinned ? `<p><button type="button" class="btn compact" data-showraw>Go to raw data of event #${event.id}</button></p>` : `<p>Part of event #${event.id}</p>`;
+  return h;
+}
+function endHover() {
+  clearTimeout(markTimer); markCell = null;
+  if (peek) {
+    const { back } = peek;
+    peek = null;
+    if (!pin && back !== undefined && back !== shownChannel()) selectChannel(back);
+  }
+  if (!pin && popShown && !popShown.info) hidePop(70);
+}
+// Pins a window. Its channel shows in Detection and, if it is part of an event, the raw data opens.
+function pinWindow(next) {
+  clearTimeout(markTimer); markCell = null;
+  pin = { ...next, dev: S.dev }; peek = null;
+  if (next.channel !== shownChannel()) selectChannel(next.channel);
+  const event = windowEvent(next.index);
+  if (event && S.dev.selected !== event) selectEvent(event.id, false);
+  if (next.card) showPop({ plot: next.plot, box: next.box }, windowHtml(next, true), true); else hidePop();
+}
+// pick(px, py, view) names the window and channel under the pointer.
+function hookWindows(p, pick) {
+  const wrap = p.canvas.parentElement;
+  const at = (e) => {
+    const r = p.canvas.getBoundingClientRect(), px = e.clientX - r.left - p.m.l, py = e.clientY - r.top - p.m.t;
+    if (!p.view || px < 0 || px > p.pw || py < 0 || py > p.ph) return null;
+    const w = pick(px, py, p.view);
+    return S.dev.bandByIndex.has(w.index) || S.dev.statsByIndex.has(w.index) ? { ...w, plot: p, card: true, dev: S.dev } : null;
+  };
+  wrap.addEventListener("pointermove", (e) => {
+    if (pin || e.pointerType === "touch") return;
+    const w = at(e);
+    if (!w) { endHover(); return; }
+    if (sameWindow(w, peek) && popShown?.plot === p) { clearTimeout(popHide); return; }
+    peek = w;
+    showPop({ plot: p, box: w.box }, windowHtml(w, false), false);
+  });
+  wrap.addEventListener("pointerleave", endHover);
+  wrap.addEventListener("click", (e) => {
+    const w = at(e);
+    if (!w) return;
+    e.keepsPin = true;
+    if (sameWindow(w, pin)) unpin(); else pinWindow(w);
+  });
+}
+const dotBox = (p, v, index, y) => ({ x: p.m.l + (((index + v.ws) / v.rate - v.start) / v.span) * p.pw - 6, y: y - 6, w: 12, h: 12 });
+// The dot of a window sits at its end, so in the two trend plots the nearest dot counts.
+const nearestDot = (p, px, v) => (Math.round(((v.start + (px / p.pw) * v.span) * v.rate) / v.ws) - 1) * v.ws;
+const matrixBox = (v, index, channel) => ({
+  x: xp.m.l + ((index / v.rate - v.start) / v.span) * xp.pw, y: xp.m.t + channel * v.rowH, w: (v.ws / v.rate / v.span) * xp.pw, h: v.rowH,
+});
+hookWindows(xp, (px, py, v) => {
+  const channel = Math.min(BAND_CHANNELS - 1, Math.floor(py / v.rowH));
+  const index = Math.floor(((v.start + (px / xp.pw) * v.span) * v.rate) / v.ws) * v.ws;
+  return { index, channel, box: matrixBox(v, index, channel) };
+});
+hookWindows(gp, (px, py, v) => {
+  const index = nearestDot(gp, px, v);
+  return { index, channel: shownChannel(), box: dotBox(gp, v, index, gp.m.t + py) };
+});
+hookWindows(mp, (px, py, v) => {
+  const index = nearestDot(mp, px, v), axis = Math.min(2, Math.floor((py / mp.ph) * 3));
+  return { index, channel: axis * 3 + trend.feature, box: dotBox(mp, v, index, mp.m.t + py) };
+});
+
+/* Marked table values: hover or focus shows their window in the plots, a click keeps it. */
+let markCell = null, markTimer = 0;
+function syncMark() {
+  if (pin?.index !== undefined || !markCell?.at || sameWindow(markCell.at, peek)) return;
+  const back = peek?.back ?? shownChannel();
+  peek = { ...markCell.at, back, dev: S.dev };
+  if (peek.channel !== shownChannel()) selectChannel(peek.channel);
+}
+function hoverMark(cell) {
+  if (cell === markCell) return;
+  clearTimeout(markTimer);
+  if (!cell?.at) { endHover(); return; }
+  markCell = cell;
+  markTimer = setTimeout(syncMark, 90);
+}
+{
+  const body = $("monitorValues");
+  const cellOf = (e) => { const c = e.target.closest?.("td"); return c?.firstElementChild ? c : null; };
+  body.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverMark(cellOf(e)); });
+  body.addEventListener("pointerleave", () => hoverMark(null));
+  body.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) hoverMark(cellOf(e)); });
+  body.addEventListener("focusout", () => hoverMark(null));
+  body.addEventListener("click", (e) => {
+    const cell = cellOf(e), at = cell && (cell === markCell && peek ? peek : cell.at);
+    if (!at) return;
+    e.keepsPin = true;
+    if (sameWindow(at, pin)) { unpin(); return; }
+    pinWindow({ index: at.index, channel: at.channel });
+    gp.canvas.closest("section").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  });
+}
+
+// The highlight eases in, out and from window to window.
+const glow = { a: 0, index: 0, row: 0, at: null, last: 0 };
+function stepGlow(now) {
+  const held = pin?.index !== undefined ? pin : peek;
+  if (held && held.dev !== S.dev) { unpin(); peek = null; hidePop(); } // a new session started
+  const s = spot(), dt = Math.min(50, now - glow.last);
+  glow.last = now;
+  if (!s && !glow.a) return;
+  if (s) {
+    if (!glow.a) { glow.index = s.index; glow.row = s.channel; }
+    glow.at = s;
+  }
+  const k = calm.matches ? 1 : 1 - Math.exp(-dt / 45);
+  const ease = (from, to, snap) => (Math.abs(to - from) < snap ? to : from + (to - from) * k);
+  const a = ease(glow.a, s ? 1 : 0, 0.02), index = ease(glow.index, glow.at.index, 100), row = ease(glow.row, glow.at.channel, 0.02);
+  if (a === glow.a && index === glow.index && row === glow.row) return;
+  glow.a = a; glow.index = index; glow.row = row;
+  gp.dirty = mp.dirty = xp.dirty = ep.dirty = true;
+}
+const SPOT = "37,125,224";
+// The highlighted window as a light column through a plot.
+function glowColumn(ctx, x0, x1, top, bottom) {
+  const w = Math.max(2, x1 - x0);
+  ctx.fillStyle = `rgba(${SPOT},${0.13 * glow.a})`; ctx.fillRect(x0, top, w, bottom - top);
+  ctx.fillStyle = `rgba(${SPOT},${0.55 * glow.a})`;
+  ctx.fillRect(x0, top, 1, bottom - top); ctx.fillRect(x0 + w - 1, top, 1, bottom - top);
+}
+// A ring around the value of that window. A window found through the table also gets its time and value.
+function glowRing(ctx, p, x, y, text) {
+  if (x < p.m.l || x > p.m.l + p.pw + 1) return;
+  ctx.globalAlpha = glow.a;
+  ctx.beginPath(); ctx.arc(x, y, 5 + 3 * glow.a, 0, 2 * Math.PI);
+  ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = `rgb(${SPOT})`; ctx.stroke();
+  if (text) {
+    ctx.font = FONT_B; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const w = ctx.measureText(text).width, tx = x + 14 + w > p.m.l + p.pw ? x - 14 - w : x + 14;
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(tx - 4, y - 9, w + 8, 18);
+    ctx.fillStyle = "#15191e"; ctx.fillText(text, tx, y);
+  }
+  ctx.globalAlpha = 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -4040,7 +4764,7 @@ function renderEventLog() {
     const channel = e.flags & EVENT_RHYTHM ? `<span class="ax">${swatchSq(e.axis)}${AXIS_NAMES[e.axis]}</span> rhythm`
       : `<span class="ax">${swatchSq(e.axis)}${AXIS_NAMES[e.axis]}</span> ${FEATURE_NAMES[e.feature]}`;
     const current = d.selected === e ? "true" : "false";
-    return `<tr tabindex="0" data-event-id="${e.id}" aria-current="${current}" aria-label="Event ${e.id}, show its raw data">`
+    return `<tr tabindex="0" data-key="${e.id}" data-event-id="${e.id}" aria-current="${current}" aria-label="Event ${e.id}, show its raw data">`
       + `<td class="num">#${e.id}</td><td class="num">${fmtSession(e.index / e.rate)}</td><td>${channel}</td>`
       + `<td>${eventReason(e)}</td><td>${fast ? `${BOLT_SVG}100 ms fast path` : "1 s window"}</td>`
       + `<td class="num">${value}</td><td class="num">${dur}</td><td>${endText}</td>`
@@ -4049,9 +4773,7 @@ function renderEventLog() {
   const html = rows.join("");
   if (html !== evLogKey) {
     evLogKey = html;
-    const focused = document.activeElement?.closest?.("#evRows tr")?.dataset.eventId;
-    ui.evRows.innerHTML = html;
-    if (focused) ui.evRows.querySelector(`tr[data-event-id="${focused}"]`)?.focus({ preventScroll: true });
+    morph(ui.evRows, html);
   }
   ui.evEmpty.hidden = rows.length > 0;
   const empty = !S.source && !d.windows ? "No events yet. Connect the device, open a recording or start the simulator."
@@ -4060,14 +4782,14 @@ function renderEventLog() {
 }
 function trendEndSafe() { return S.dev.stats.length ? trendEnd(S.eventRate || EVENT_HZ) : 0; }
 function swatchSq(a) { return `<i class="sw ${"xyz"[a]}"></i>`; }
-function selectEvent(id) {
+function selectEvent(id, scroll = true) {
   const event = S.dev.history.find((entry) => entry.id === id);
   if (!event) return;
   S.dev.selected = event;
   updateSignalView();
   evLogKey = "";
   renderEventLog();
-  $("h-time").closest("section").scrollIntoView({ block: "nearest" });
+  if (scroll) $("h-time").closest("section").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
 }
 ui.evRows.addEventListener("click", (e) => {
   const row = e.target.closest("tr[data-event-id]");
@@ -4083,20 +4805,40 @@ ui.evRows.addEventListener("keydown", (e) => {
   }
 });
 
+// The trigger features carry the device's verdict for the same window: outside the end lines or past a trigger.
 function updateMonitorValues() {
-  const latest = S.dev.stats.at(-1);
+  const latest = S.dev.stats.at(-1), band = latest && S.dev.bandByIndex.get(latest.index);
   const rows = $("monitorValues").rows;
-  for (let a = 0; a < 3; a++) {
-    const cells = rows[a].cells;
-    for (let f = 0; f < 6; f++) {
-      const v = latest?.axes[a][f];
+  for (let f = 0; f < 6; f++) {
+    for (let a = 0; a < 3; a++) {
+      const v = latest?.axes[a][f], cell = rows[f].cells[a + 1];
       const text = v === undefined || !Number.isFinite(v) ? "—" : f === 5 ? v.toFixed(2) : v.toFixed(3);
-      if (cells[f + 1].textContent !== text) cells[f + 1].textContent = text;
+      const ch = f > 2 ? band?.channels[a * 3 + f - 3] : null, bits = ch ? ch.verdict : 0;
+      const level = bits & (BAND_ABOVE | BAND_BELOW) ? "bad" : bits & BAND_OUTSIDE_END ? "warn" : "";
+      const arrow = level === "warn" ? (v > ch.off ? "up" : "down") : bits & BAND_BELOW ? "down" : "up";
+      cell.at = level ? { index: latest.index, channel: a * 3 + f - 3 } : null;
+      // A marked value is a button that leads to its window in the plots. It stays while it has the focus.
+      let button = cell.firstElementChild;
+      if (!level && !(button && button === document.activeElement)) {
+        if (button || cell.shown !== text) { cell.shown = text; cell.textContent = text; }
+        continue;
+      }
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        cell.replaceChildren(button);
+        cell.shown = "";
+      }
+      const html = (level ? LEVEL_SVG[arrow] : "") + text;
+      if (cell.shown !== html) { cell.shown = html; button.innerHTML = html; }
+      button.className = `lv ${level || "plain"}`;
+      button.title = level ? `${level === "warn" ? "Outside the end lines" : bits & BAND_BELOW ? "Below the drop trigger" : "Above the trigger"}. Click to keep this window marked in the plots.` : "";
     }
   }
+  syncMark();
 }
-let eventDraw = { view: null, revision: -1, session: null, at: 0 };
-const tview = { ms: 200, coupling: "ac", hold: [0, 0, 0], center: [0, 0, 0], stats: [null, null, null] };
+let eventDraw = { view: null, revision: -1, session: null, at: 0, zoom: null };
+const tview = { ms: 200, coupling: "ac", hold: [0, 0, 0], range: [0, 0, 0], center: [0, 0, 0], stats: [null, null, null] };
 
 // Static layer: grid, time ticks, lane rules and axis names. Rebuilt only on resize or window change.
 function buildTimeGrid(p) {
@@ -4165,9 +4907,12 @@ function drawTime() {
     if (!cnt) { center = 0; half = 0; }
     const target = Math.max(half * 1.12, 0.002);
     tview.hold[a] = target > tview.hold[a] ? target : Math.max(target, tview.hold[a] * 0.985);
-    const range = nice(tview.hold[a]);
+    const goal = snug(tview.hold[a]), from = tview.range[a];
+    // The label names the goal; the curve glides to it within a few frames.
+    const range = tview.range[a] = !from || calm.matches || Math.abs(goal - from) < goal * 0.004 ? goal : from + (goal - from) * 0.16;
+    if (range !== goal) p.dirty = true;
     tview.center[a] = center;
-    labels.push([`+${fmtAxisG(range)}`, y0 + 9], [tview.coupling === "ac" ? "0" : fmtAxisG(center), mid], [`−${fmtAxisG(range)}`, y0 + laneH - 9]);
+    labels.push([`+${fmtAxisG(goal)}`, y0 + 9], [tview.coupling === "ac" ? "0" : fmtAxisG(center), mid], [`−${fmtAxisG(goal)}`, y0 + laneH - 9]);
     if (!cnt) continue;
     // Device-pixel mapping: y = (m.t + mid - (v - center) * ky) * dpr
     const kyd = ((laneH / 2 - 3) / range) * dpr, midd = (p.m.t + mid) * dpr;
@@ -4209,11 +4954,18 @@ function drawTime() {
 function drawEvent(now) {
   const p = ep, ctx = p.ctx, event = S.dev.selected;
   const live = S.session === "streaming" || S.session === "stopping";
-  const changed = eventDraw.view !== event || eventDraw.session !== S.session || p.dirty;
-  const interval = event.received > 60 * event.rate ? 750 : 125;
-  if (!changed && (eventDraw.revision === event.revision || now - eventDraw.at < interval)) return;
-  eventDraw = { view: event, revision: event.revision, session: S.session, at: now };
+  if (eventDraw.view === event && eventDraw.session === S.session && !p.dirty
+      && (eventDraw.revision === event.revision || now - eventDraw.at < 100)) return;
+  const opened = eventDraw.view !== event;
+  const zoom = opened ? { end: 0, axes: [] } : eventDraw.zoom;
+  eventDraw = { view: event, revision: event.revision, session: S.session, at: now, zoom };
   p.dirty = false;
+  // Eases a value of the view towards its goal while raw data still arrives.
+  const glide = (from, goal, rest) => {
+    if (!from || calm.matches || Math.abs(goal - from) < rest) return goal;
+    p.dirty = true;
+    return from + (goal - from) * 0.16;
+  };
   ctx.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
   ctx.clearRect(0, 0, p.w, p.h);
 
@@ -4221,7 +4973,11 @@ function drawEvent(now) {
   const receivedEnd = last ? last.first + last.xyz.length / 3 : event.rawFirst;
   const end = event.rawEnd ?? Math.max(event.index + 1, receivedEnd);
   const first = Math.min(event.rawFirst, event.index);
-  const plotEnd = Math.max(end, event.index + 1);
+  const pWidth = Math.max(1, Math.round(p.pw * p.dpr));
+  // While the clip is open the time axis keeps some room ahead: new data fills it, and the axis
+  // rests until it is used up. At least two samples per column keep the trace closed.
+  const length = Math.max(end, event.index + 1) - first;
+  const plotEnd = zoom.end = glide(zoom.end, first + Math.max(event.rawEnd === null && live ? snug(length * 1.04) : length, 2 * pWidth), event.rate / 200);
   const span = plotEnd - first;
   const lead = event.rawFirst > event.index
     ? `clip starts ${((event.rawFirst - event.index) / event.rate).toFixed(2)} s after trigger`
@@ -4245,20 +5001,35 @@ function drawEvent(now) {
     return;
   }
 
-  const pWidth = Math.max(1, Math.floor(p.pw));
   const low = new Int16Array(pWidth * 3); low.fill(32767);
   const high = new Int16Array(pWidth * 3); high.fill(-32768);
-  const links = new Int32Array(pWidth); links.fill(-1);
-  const filled = new Uint8Array(pWidth);
-  let prevIndex = -2, prevCol = -1;
+  const filled = new Uint8Array(pWidth), joined = new Uint8Array(pWidth); // joined: no samples missing before it
+  let prevIndex = -2;
   for (const chunk of event.chunks) {
-    const samples = Math.min(chunk.xyz.length / 3, end - chunk.first);
+    const samples = Math.min(chunk.xyz.length / 3, end - chunk.first, Math.ceil(plotEnd) - chunk.first);
     for (let i = 0; i < samples; i++) {
       const sample = chunk.first + i;
       const col = Math.min(pWidth - 1, Math.floor((sample - first) * pWidth / span));
+      // A whole step inside one column needs only its summary.
+      if (i % RAW_STEP === 0 && i + RAW_STEP <= samples && i / RAW_STEP * 6 < chunk.sum.length
+          && Math.floor((sample + RAW_STEP - 1 - first) * pWidth / span) === col) {
+        if (!filled[col]) {
+          filled[col] = 1;
+          if (sample === prevIndex + 1) joined[col] = 1;
+        }
+        const at = i / RAW_STEP * 6;
+        for (let axis = 0; axis < 3; axis++) {
+          const k = col * 3 + axis;
+          if (chunk.sum[at + axis] < low[k]) low[k] = chunk.sum[at + axis];
+          if (chunk.sum[at + 3 + axis] > high[k]) high[k] = chunk.sum[at + 3 + axis];
+        }
+        i += RAW_STEP - 1;
+        prevIndex = chunk.first + i;
+        continue;
+      }
       if (!filled[col]) {
         filled[col] = 1;
-        if (sample === prevIndex + 1) links[col] = prevCol;
+        if (sample === prevIndex + 1) joined[col] = 1;
       }
       for (let axis = 0; axis < 3; axis++) {
         const k = col * 3 + axis, value = chunk.xyz[i * 3 + axis];
@@ -4266,7 +5037,6 @@ function drawEvent(now) {
         if (value > high[k]) high[k] = value;
       }
       prevIndex = sample;
-      prevCol = col;
     }
   }
 
@@ -4277,6 +5047,10 @@ function drawEvent(now) {
   // its line. The post time is the shell setting or is read from the band verdicts.
   ctx.fillStyle = `rgba(${SEPIA},0.12)`;
   ctx.fillRect(left, top, Math.max(0, Math.min(p.pw, triggerX - left)), p.ph);
+  if (glow.a) {
+    const ws = windowSamples(), x0 = Math.max(left, mapX(glow.index)), x1 = Math.min(left + p.pw, mapX(glow.index + ws));
+    if (x1 > x0) glowColumn(ctx, x0, x1, top, bottom);
+  }
   const post = eventPost(event);
   const quietX = post && post.s > 0 ? mapX(event.endIndex - post.s * event.rate) : null;
   if (quietX !== null && quietX > triggerX) {
@@ -4314,10 +5088,10 @@ function drawEvent(now) {
     }
     if (!Number.isFinite(min)) continue;
     const yTop = top + axis * laneH, yMid = yTop + laneH / 2;
-    const center = (min + max) / 2;
-    const range = nice(Math.max(0.002, (max - min) * 0.55));
+    const goal = snug(Math.max(0.002, (max - min) * 0.54)), was = zoom.axes[axis] || [];
+    const center = glide(was[0], (min + max) / 2, goal * 0.004), range = glide(was[1], goal, goal * 0.004);
+    zoom.axes[axis] = [center, range];
     const mapY = (v) => yMid - (v * event.scale - center) * Math.max(1, laneH / 2 - 4) / range;
-    const pixelX = (col) => left + (col + 0.5) * p.pw / pWidth;
     ctx.beginPath();
     ctx.strokeStyle = `rgba(${SEPIA},0.45)`;
     ctx.moveTo(left, yTop); ctx.lineTo(left + p.pw, yTop);
@@ -4330,20 +5104,18 @@ function drawEvent(now) {
     ctx.fillStyle = "#505961"; ctx.textAlign = "right";
     ctx.fillText(fmtG(center + range), left - 6, yTop + 8);
     ctx.fillText(fmtG(center - range), left - 6, yTop + laneH - 8);
-    ctx.beginPath(); ctx.strokeStyle = AXIS_COLORS[axis];
-    for (let col = 0; col < pWidth; col++) {
-      if (!filled[col]) continue;
-      const k = col * 3 + axis, x = pixelX(col);
-      const from = links[col];
-      if (from >= 0) {
-        const j = from * 3 + axis;
-        ctx.moveTo(pixelX(from), mapY((low[j] + high[j]) / 2));
-        ctx.lineTo(x, mapY((low[k] + high[k]) / 2));
+    colBuffers(pWidth);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let col = 0, n = 0; col <= pWidth; col++) {
+      const open = col < pWidth && filled[col];
+      if (n && (!open || !joined[col])) {
+        pathTrace(ctx, Math.round(left * p.dpr) + col - n, n, colTop, colBot, AXIS_COLORS[axis], 1.1 * p.dpr, (yTop + 1) * p.dpr, (yTop + laneH - 1) * p.dpr);
+        n = 0;
       }
-      ctx.moveTo(x, mapY(high[k]) - 0.5);
-      ctx.lineTo(x, mapY(low[k]) + 0.5);
+      if (!open) continue;
+      colTop[n] = mapY(high[col * 3 + axis]) * p.dpr; colBot[n++] = mapY(low[col * 3 + axis]) * p.dpr;
     }
-    ctx.stroke();
+    ctx.setTransform(p.dpr, 0, 0, p.dpr, 0, 0);
     // A peak trigger is one value per window (or 100 ms chunk): mark the threshold around the
     // window mean on the triggering axis, without drawing anything the device did not send.
     if (axis === event.axis && event.feature === 1 && !(event.flags & (EVENT_RHYTHM | EVENT_DROP)) && event.threshold > 0) {
@@ -4405,7 +5177,7 @@ function hookHover(p, tipId, render) {
     p.hover = { x, y };
     p.dirty = true;
     tip.innerHTML = html;
-    tip.style.display = "block";
+    tip.classList.add("on");
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let tx = x + 14, ty = y + 14;
     if (tx + tw > r.width - 4) tx = x - 14 - tw;
@@ -4413,7 +5185,7 @@ function hookHover(p, tipId, render) {
     tip.style.left = `${Math.max(4, tx)}px`; tip.style.top = `${Math.max(4, ty)}px`;
   });
   wrap.addEventListener("pointerleave", hideTip);
-  function hideTip() { tip.style.display = "none"; if (p.hover) { p.hover = null; p.dirty = true; } }
+  function hideTip() { tip.classList.remove("on"); if (p.hover) { p.hover = null; p.dirty = true; } }
 }
 hookHover(sp, "specTip", (px) => {
   if (!S.hasSpectrum) return null;
@@ -4433,26 +5205,6 @@ hookHover(wp, "wfTip", (px, py) => {
   const hr = (wf.head - 1 - r + WF_ROWS * 2) % WF_ROWS;
   const db = wf.hist[hr * WF_COLS + c];
   return `<b>${fmtHz(f)}</b><div class="r"><span>${wf.src === "sum" ? "|XYZ|" : AXIS_NAMES[+wf.src]}</span><span>${fmtG(Math.pow(10, db / 20))}</span></div><div class="r"><span>Age</span><span>${(r / rowsPerS).toFixed(1)} s</span></div>`;
-});
-hookHover(xp, "matrixTip", (px, py) => {
-  const v = xp.view, d = S.dev;
-  if (!v) return null;
-  const c = Math.min(BAND_CHANNELS - 1, Math.floor(py / v.rowH));
-  const index = Math.floor(((v.start + (px / xp.pw) * v.span) * v.rate) / v.ws) * v.ws;
-  const band = d.bandByIndex.get(index), st = d.statsByIndex.get(index);
-  if (!band && !st) return null;
-  const a = Math.floor(c / 3), f = c % 3, unit = f === 2 ? "" : " m/s²", digits = TREND_FEATURES[f].digits;
-  const fmt = (x) => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
-  const row = (label, value) => `<div class="r"><span>${label}</span><span>${value}</span></div>`;
-  const ch = band?.channels[c];
-  let h = `<b>${fmtSession(index / v.rate)} to ${fmtSession((index + v.ws) / v.rate)}</b>`;
-  h += row(`${swatch(a)}${AXIS_NAMES[a]} ${FEATURE_NAMES[f]}`, fmt(st?.axes[a][TREND_FEATURES[f].stat]));
-  if (ch) {
-    h += row("Trigger", fmt(ch.on)) + row("End", fmt(ch.off));
-    if (Number.isFinite(ch.dropOn)) h += row("Drop trigger", fmt(ch.dropOn)) + row("Drop end", fmt(ch.dropOff));
-    h += `<div>${verdictWords(ch.verdict, band).replace(/^./, (s) => s.toUpperCase())}</div>`;
-  } else h += "<div>No band for this window</div>";
-  return h;
 });
 hookHover(tp, "timeTip", (px) => {
   const src = S.frozen && S.view ? S.view : { rings: S.rings, W: S.W };
@@ -4897,6 +5649,8 @@ function updateStats(now) {
       $("kRecv").textContent = sessionLive ? `${fmtInt(recvHz)} Hz` : "—";
       $("kSamples").textContent = fmtInt(S.sessionSamples);
     }
+    const slow = !monitoring && S.session === "streaming" && S.source?.kind !== "replay" && now - S.sessionStart > 4000 && recvHz < 0.95 * S.fs;
+    $("kRecv").className = slow ? "warn" : "";
     if (S.dev.stats.length) updateMonitorValues();
     $("kBytes").textContent = sessionLive ? `${(bps / 1024).toFixed(1)} KiB/s` : "—";
     // Replay: session time is the recording's own time, not the wall clock.
@@ -4977,6 +5731,7 @@ function updateSignalView() {
   ui.eventWaveform.hidden = !isEvent;
   ui.eventStatus.hidden = !isEvent;
   ui.liveSignal.hidden = !isEvent;
+  if (isEvent && !calm.matches) ui.eventWaveform.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
   ep.dirty = true;
   tp.dirty = true;
 }
@@ -5049,6 +5804,7 @@ function frame(now) {
   if (specEmpty.hidden !== S.hasSpectrum) specEmpty.hidden = S.hasSpectrum;
   const monitoringView = (S.profile || S.preferredProfile) === "monitoring";
   if (monitoringView || S.dev.bands.length) {
+    stepGlow(now);
     drawStage(now);
     drawMatrix();
   }
