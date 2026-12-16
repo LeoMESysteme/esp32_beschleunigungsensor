@@ -55,6 +55,7 @@ code { font: 12.5px var(--mono); }
   min-height: 660px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--sheet);
   border: 1.5px solid var(--ink);
   box-shadow: 0 1px 2px rgba(21, 25, 30, 0.06), 0 8px 24px rgba(21, 25, 30, 0.07);
@@ -76,6 +77,8 @@ header {
 }
 .grow { flex: 1; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.transport { display: flex; align-items: center; gap: 8px; }
+.transport [data-toc] { display: none; }
 .controls .sep { width: 1px; height: 22px; background: var(--rule-soft); margin: 0 2px; }
 .btn {
   display: inline-flex; align-items: center; gap: 7px;
@@ -94,7 +97,7 @@ header {
 .btn:active { background: #e4e6e1; }
 .btn.primary { background: var(--ink); color: #fff; min-width: 92px; justify-content: center; }
 .btn.primary:hover { background: #2c333b; }
-.btn.primary:active { background: #000; }
+.btn.primary:active { background: var(--ink-2); }
 .btn.quiet { border-color: var(--rule-soft); }
 .btn.quiet:hover { border-color: var(--ink-3); }
 .btn.small { height: 24px; padding: 0 9px; font-size: 12px; }
@@ -115,7 +118,13 @@ header {
 .seg button:focus-visible { position: relative; z-index: 1; }
 
 /* Main */
-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 440px); min-height: 0; }
+main {
+  display: grid; min-height: 0;
+  grid-template: "drawing narr" auto "drawing state" minmax(0, 1fr) / minmax(0, 1fr) clamp(372px, 26vw, 460px);
+}
+.drawing { grid-area: drawing; }
+.narr { grid-area: narr; }
+.state { grid-area: state; }
 
 /* Drawing field */
 .drawing {
@@ -134,7 +143,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 4
 .drawing > svg.bench { position: absolute; left: 0; top: 0; width: 100%; height: var(--bench-h, 100%); display: block; }
 .drawing > svg.leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .scale-note {
-  position: absolute; right: 12px; bottom: 10px; z-index: 1;
+  position: absolute; left: 14px; top: 10px; z-index: 1;
   font-size: 12px; color: var(--ink-3); pointer-events: none;
 }
 
@@ -158,6 +167,12 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 4
 .bench .wire path.w { fill: none; stroke-width: 2.4; stroke-linecap: round; transition: stroke-width 260ms var(--ease), opacity 260ms var(--ease); }
 .bench .wire path.hitline { fill: none; stroke: transparent; stroke-width: 14; }
 .bench .wire text { font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--sheet); stroke-width: 3.5px; stroke-linejoin: round; } /* halo where wires cross a label */
+.bench .chip { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
+.bench .part.on .chip { stroke-width: 2; fill: var(--hover); }
+.bench .part.hl .chip, .bench .part.sel .chip { stroke-width: 2; fill: var(--hover); }
+.bench .part:focus-visible .chip { stroke: var(--focus); stroke-width: 2.5; }
+.bench .radio { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 2 5; stroke-linecap: round; }
+.bench .wire.on .radio { stroke: var(--ink); stroke-width: 3; }
 .bench .ribbon-body { fill: none; stroke: var(--rule-soft); stroke-width: 18; stroke-linecap: butt; }
 .bench .ribbon-edge { fill: none; stroke: var(--ink-3); stroke-width: 1; }
 .bench .cable { fill: none; stroke: var(--ink-2); stroke-width: 7; stroke-linecap: round; }
@@ -211,26 +226,22 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 4
   transition: left 420ms var(--ease), top 420ms var(--ease);
 }
 .callout .refs { overflow: auto; min-height: 0; }
-/* A fade and a note mark a callout whose lines continue below the band. */
-.callout .more { position: absolute; left: 1px; right: 1px; bottom: 1px; height: 34px; display: none; align-items: flex-end; justify-content: flex-end;
-  padding: 0 12px 5px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.96) 70%); font-size: 12px; color: var(--ink-2); pointer-events: none; }
-.callout.has-more .more { display: flex; }
-.reftabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ink); background: var(--sheet); }
+.callout { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+/* A callout whose lines continue below its band offers to grow over the drawing. */
+.callout .more { display: none; justify-self: end; grid-row: 3; margin: 4px 8px 6px; }
+.callout.has-more .more, .callout.tall .more { display: inline-flex; }
+.callhead { display: flex; align-items: stretch; border-bottom: 1px solid var(--ink); background: var(--sheet); min-height: 32px; }
+.callhead .btn { align-self: center; margin: 3px 6px; flex: none; }
+.reftabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
 .reftabs button {
-  height: 28px; padding: 0 10px; border: 0; border-right: 1px solid var(--rule-soft); background: var(--sheet);
+  flex: none; height: 100%; min-height: 32px; padding: 0 10px; border: 0; border-right: 1px solid var(--rule-soft); background: var(--sheet);
   font: 500 12px/1 var(--font); color: var(--ink-2); cursor: pointer;
 }
 .reftabs button:hover { background: var(--hover); color: var(--ink); }
 .reftabs button[aria-selected="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--ink); }
-.ref-head {
-  position: sticky; top: 0; z-index: 1;
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 10px; background: var(--sheet);
-  border-bottom: 1px solid var(--rule-soft);
-  font-size: 12px; color: var(--ink-2);
-}
-.ref-head b { color: var(--ink); font-weight: 650; }
-.ref-head .grow { flex: 1; }
+.reftabs button:focus-visible, .tabs button:focus-visible { outline-offset: -2px; }
+.ref-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.ref-head b { color: var(--ink); font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 /* Long lines wrap with a hanging indent under the code, never under the line numbers. */
 .listing { --gut: 58px; margin: 0; padding: 5px 0 6px; font: 12.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; tab-size: 4; }
 /* --ind is the line's own indent plus 4ch, set per line, so a wrapped line hangs under its own code. */
@@ -250,6 +261,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 4
   background: var(--sheet);
 }
 .viewer[hidden] { display: none; }
+.drawing.covered > :is(.bench, .callout, .leader, .marks) { visibility: hidden; }
 .vhead { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--ink); }
 .vhead h2 { margin: 0; font-size: 13px; font-weight: 650; }
 .vhead .unit { font-size: 12px; color: var(--ink-3); }
@@ -283,15 +295,39 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 24vw, 4
 .close svg { width: 12px; height: 12px; }
 
 /* Title block */
-.block { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.narr { padding: 14px 16px 15px; border-bottom: 1.5px solid var(--ink); }
+.narr { padding: 14px 16px 12px; border-bottom: 1.5px solid var(--ink); min-width: 0; }
 .narr h2 { margin: 0 0 7px; font-size: 21px; font-weight: 650; letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; }
-.narr p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 62ch; }
+.narr p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 66ch; text-wrap: pretty; }
 .narr p code { font-size: 12.5px; color: var(--ink); }
+.narr p strong { color: var(--ink); font-weight: 650; }
+.term { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: help; text-decoration: underline dotted var(--ink-3); text-underline-offset: 3px; }
+.term:hover, .term[aria-expanded="true"] { text-decoration: underline solid var(--ink); }
+.narr .def { margin-top: 8px; padding: 6px 9px; background: var(--hover); font-size: 13px; color: var(--ink); }
+.def[hidden] { display: none; }
+.narr .more-info { margin-top: 7px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.linklike { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 2px; }
+.linklike:hover { text-decoration-color: var(--ink); }
+/* Where this step sits between sensor and PC. */
+.flow { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 11px; overflow: visible; }
+.flow .edge { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.flow .tip { fill: var(--ink-3); }
+.flow a { cursor: pointer; text-decoration: none; }
+.flow a rect { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; transition: fill 200ms ease-out; }
+.flow a text { font: 500 11px var(--font); fill: var(--ink-2); text-anchor: middle; transition: fill 200ms ease-out; }
+.flow a:hover rect { fill: var(--hover); stroke: var(--ink); }
+.flow a.on rect { fill: var(--ink); stroke: var(--ink); }
+.flow a.on text { fill: #fff; font-weight: 650; }
+.flow a:focus-visible { outline: none; }
+.flow a:focus-visible rect { stroke: var(--focus); stroke-width: 2.5; }
 .state { overflow: auto; min-height: 0; }
 .field + .field { border-top: 1px solid var(--ink); }
-.fhead { display: flex; align-items: baseline; gap: 8px; padding: 7px 16px 5px; }
+.fhead { display: flex; align-items: baseline; gap: 8px; padding: 7px 16px 6px; cursor: pointer; list-style: none; }
+.fhead::-webkit-details-marker { display: none; }
+.fhead:hover { background: var(--hover); }
+.fhead:focus-visible { outline-offset: -2px; }
 .fhead h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.fhead svg { margin-left: auto; align-self: center; flex: none; width: 10px; height: 10px; color: var(--ink-3); transition: transform 160ms ease-out; }
+.field[open] > .fhead svg { transform: rotate(90deg); }
 .fhead .unit { font-size: 12px; color: var(--ink-3); }
 .cells { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--rule-soft); }
 .cell { padding: 5px 16px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
@@ -337,73 +373,105 @@ table.regs .meaning { font-weight: 400; color: var(--ink-3); font-size: 12px; te
 .ring i.full { background: var(--ink-2); }
 .ring i.w { background: var(--ink); outline: 1.5px solid var(--ink); outline-offset: 1px; }
 .ring-note { padding: 0 16px 10px; font-size: 12px; color: var(--ink-3); }
+.band { display: block; width: 100%; height: auto; padding: 6px 12px 0; border-top: 1px solid var(--rule-soft); }
+.band text { font: 500 11px var(--font); fill: var(--ink-2); }
+.band .range { fill: rgba(21, 25, 30, 0.07); }
+.band .mid { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.band .trig { stroke: var(--ink); stroke-width: 1.4; }
+.band .end { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 5 3; }
+.band .base { stroke: var(--rule-soft); stroke-width: 1; }
+.band .dot { fill: var(--ink-2); }
+.band .dot.out { fill: var(--bad); }
+.band .evt { fill: none; stroke: var(--bad); stroke-width: 1.4; }
+.band text.evtl { fill: var(--bad); font-weight: 650; }
+.band-note { padding: 2px 16px 9px; font-size: 12px; color: var(--ink-3); }
 .log { margin: 0 16px 12px; padding: 7px 9px; border: 1px solid var(--rule-soft); font: 12px/1.5 var(--mono); color: var(--ink-2); min-height: 32px; white-space: pre-wrap; }
 .log:empty::before { content: "No log output in this step"; font-family: var(--font); color: var(--ink-3); }
 
-/* Timeline */
+/* Timeline: only the current chapter shows its steps, so the strip keeps its width as chapters grow. */
 footer { border-top: 1.5px solid var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; }
-.pos { display: grid; align-content: center; padding: 0 14px; border-right: 1px solid var(--ink); min-width: 118px; }
+.pos { display: grid; align-content: center; justify-items: start; padding: 0 14px; border: 0; border-right: 1px solid var(--ink); background: var(--sheet); color: var(--ink); min-width: 122px; cursor: pointer; text-align: left; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.pos:hover { background: var(--hover); }
+.pos:focus-visible, .chap > button:focus-visible { outline-offset: -2px; }
 .pos b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.pos span { font-size: 12px; color: var(--ink-3); }
+.pos span { font-size: 12px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 2px; }
 .chapters { display: flex; min-width: 0; overflow-x: auto; }
-.chap { flex: var(--n) 1 0; min-width: 96px; display: grid; grid-template-rows: auto auto; border-right: 1px solid var(--rule-soft); }
+.chap { flex: 1 0 auto; display: grid; align-content: center; border-right: 1px solid var(--rule-soft); min-height: 50px; }
 .chap:last-child { border-right: 0; }
 .chap > button {
-  text-align: left; padding: 7px 10px 3px; border: 0; background: transparent; cursor: pointer;
+  height: 100%; text-align: left; padding: 6px 9px; border: 0; background: transparent; cursor: pointer;
   font: 500 12px/1.2 var(--font); color: var(--ink-2); white-space: nowrap;
 }
 .chap > button:hover { color: var(--ink); background: var(--hover); }
 .chap > button .k { color: var(--ink-3); margin-right: 5px; }
-.chap.cur > button { color: var(--ink); font-weight: 650; }
-.chap.cur { background: rgba(21, 25, 30, 0.025); }
-.ticksrow { display: flex; gap: 3px; padding: 4px 10px 9px; }
-.ticksrow button {
-  flex: 1 1 0; height: 14px; min-width: 8px; padding: 0; cursor: pointer;
-  border: 1px solid var(--ink-3); background: var(--sheet); position: relative; overflow: hidden;
-}
-.ticksrow button:hover { border-color: var(--ink); background: var(--hover); }
-.ticksrow button.done { background: var(--ink-3); border-color: var(--ink-3); }
-.ticksrow button.cur { background: var(--sheet); border: 1.5px solid var(--ink); }
+.chap.past > button { color: var(--ink-3); }
+.chap.cur { flex: 6 0 auto; align-content: stretch; grid-template-rows: auto 1fr; background: rgba(21, 25, 30, 0.035); }
+.chap.cur > button { height: auto; padding-bottom: 0; color: var(--ink); font-weight: 650; }
+.ticksrow { display: none; gap: 3px; padding: 0 9px; }
+.chap.cur .ticksrow { display: flex; }
+.ticksrow button { flex: 1 1 0; min-width: 14px; min-height: 26px; padding: 0; cursor: pointer; border: 0; background: transparent; display: grid; align-items: center; }
+.ticksrow button i { display: block; height: 12px; border: 1px solid var(--ink-3); background: var(--sheet); position: relative; overflow: hidden; }
+.ticksrow button:hover i { border-color: var(--ink); background: var(--hover); }
+.ticksrow button.done i { background: var(--ink-3); border-color: var(--ink-3); }
+.ticksrow button.cur i { background: var(--sheet); border: 1.5px solid var(--ink); }
 .ticksrow button.cur .prog { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left center; }
+
+/* Contents */
+.toc { width: min(1080px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12); }
+.toc::backdrop { background: rgba(21, 25, 30, 0.28); }
+.toc .vhead { position: sticky; top: 0; background: var(--sheet); z-index: 1; }
+.toc .vhead h2 { font-size: 17px; }
+.toc-cols { columns: 3 260px; column-gap: 28px; padding: 14px 18px 18px; }
+.toc section { break-inside: avoid; padding-bottom: 16px; }
+.toc h3 { margin: 0 0 3px; padding-bottom: 4px; font-size: 13px; font-weight: 650; border-bottom: 1px solid var(--ink); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li button { width: 100%; min-height: 28px; padding: 4px 6px; border: 0; background: none; font: 400 13px/1.35 var(--font); color: var(--ink-2); text-align: left; cursor: pointer; }
+.toc li button:hover { background: var(--hover); color: var(--ink); }
+.toc li button[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
 .keys { display: grid; align-content: center; padding: 0 14px; border-left: 1px solid var(--ink); font-size: 12px; color: var(--ink-3); line-height: 1.5; }
 kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--rule-soft); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+@media (max-width: 1280px) { .keys { display: none; } }
 @media (max-width: 1180px) {
-  main { grid-template-columns: minmax(0, 1fr) 330px; }
-  .keys { display: none; }
+  main { grid-template-columns: minmax(0, 1fr) 350px; }
+  .chap > button { padding-left: 7px; padding-right: 7px; }
+  .chap:not(.cur) > button .t { display: none; }
+  .chap:not(.cur) > button .k { margin: 0; }
+  .chap:not(.cur) > button { text-align: center; min-width: 34px; }
 }
 @media (max-width: 980px), (max-height: 640px) {
   .sheet { height: auto; min-height: 0; }
-  main { grid-template-columns: 1fr; }
+  main { grid-template: "narr" auto "drawing" auto "state" auto / minmax(0, 1fr); }
   .drawing { height: 62vh; min-height: 380px; border-right: 0; border-bottom: 1.5px solid var(--ink); }
-  .callout { max-height: none; }
   .state { overflow: visible; }
-  footer { grid-template-columns: 1fr; }
-  .pos { border-right: 0; border-bottom: 1px solid var(--rule-soft); padding: 6px 14px; grid-auto-flow: column; justify-content: start; gap: 8px; align-items: baseline; }
-  .pos b { font-size: 14px; }
 }
 @media (max-width: 980px) {
-  main > .block { display: contents; }
-  main > .block .narr { order: -1; border-bottom: 1px solid var(--ink); }
-  main > .block .state { border-top: 1.5px solid var(--ink); }
-  .drawing.has-callout-flow { height: auto; display: grid; grid-template-rows: auto auto; }
+  /* Playback stays in reach at the bottom edge; its position button opens the contents. */
+  body { padding-bottom: 68px; }
+  footer { display: none; }
+  .transport { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; justify-content: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--sheet); border-top: 1.5px solid var(--ink); }
+  .transport .btn { height: 44px; flex: 1 1 0; max-width: 170px; justify-content: center; }
+  .transport [data-toc] { display: inline-flex; }
+  .controls .sep { display: none; }
+  .narr { scroll-margin-top: 0; }
+  .drawing.has-callout-flow { height: auto; min-height: 0; display: grid; grid-template: auto auto / minmax(0, 1fr); }
   .drawing.has-callout-flow > svg.bench { position: relative; height: auto; aspect-ratio: 47 / 40; max-height: 60vh; }
   .drawing.has-callout-flow > svg.leader { display: none; }
-  .drawing.has-callout-flow .callout { position: relative; left: auto !important; top: auto !important; width: auto !important; margin: 0 10px 10px; transition: none; }
+  .drawing.has-callout-flow .callout { position: relative; left: auto !important; top: auto !important; width: auto !important; min-width: 0; margin: 0 10px 10px; transition: none; }
   .drawing.has-callout-flow .scale-note { display: none; }
+  .reftabs button, .fhead, .toc li button { min-height: 40px; }
+  .fhead { align-items: center; }
+  .drawing.has-callout-flow .viewer { position: fixed; z-index: 11; }
 }
 @media (max-width: 620px) {
-  body { padding: 0; }
+  body { padding: 0 0 68px; }
   .sheet { border-left: 0; border-right: 0; }
   header { gap: 8px 12px; }
-  .controls { width: 100%; }
-  .controls .sep { display: none; }
-  .seg button { padding: 0 8px; }
-  .btn { padding: 0 10px; }
+  .transport .btn { padding: 0 8px; }
   .cell { padding-left: 12px; }
-  .narr, .fhead, .gauge, .ring, .ring-note, .lanes li, table.regs td, table.regs th { padding-left: 12px; padding-right: 12px; }
+  .narr, .fhead, .gauge, .ring, .ring-note, .band-note, .lanes li, table.regs td, table.regs th { padding-left: 12px; padding-right: 12px; }
   .log { margin: 0 12px 12px; }
   .listing { --gut: 46px; }
   .listing .no { width: calc(var(--gut) - 8px); }
@@ -423,11 +491,12 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     </div>
     <span class="grow"></span>
     <div class="controls">
+      <div class="transport" role="group" aria-label="Steps">
       <button class="btn" id="btnBack" type="button" title="Previous step (Left arrow)">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3v10M12.5 3 6.5 8l6 5"/></svg>
         <span>Back</span>
       </button>
-      <button class="btn primary" id="btnPlay" type="button" aria-pressed="false" title="Play or pause (Space)">
+      <button class="btn primary" id="btnPlay" type="button" aria-pressed="false" title="Play or pause (K)">
         <svg id="icoPlay" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg>
         <svg id="icoPause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden><rect x="3.5" y="2.5" width="3" height="11" rx=".6"/><rect x="9.5" y="2.5" width="3" height="11" rx=".6"/></svg>
         <span id="playLabel">Play</span>
@@ -436,6 +505,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
         <span>Step</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3v10M3.5 3l6 5-6 5"/></svg>
       </button>
+      <button class="btn quiet" type="button" data-toc title="All chapters and steps"><span id="posShort">1 / 1</span></button>
+      </div>
       <span class="sep" aria-hidden="true"></span>
       <div class="seg" role="group" aria-label="Playback pace">
         <button type="button" data-pace="slow" aria-pressed="false">Slow</button>
@@ -450,8 +521,17 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
   </header>
 
   <main>
+    <section class="narr" id="narr" aria-labelledby="stepTitle">
+      <div aria-live="polite">
+        <h2 id="stepTitle">Firmware tour</h2>
+        <p id="stepBody"></p>
+      </div>
+      <p class="def" id="termDef" hidden></p>
+      <p class="more-info"><span id="stepDoc"></span><span id="loopNote" hidden><span id="loopText"></span> <button class="linklike" id="btnSkip" type="button">Skip the repeats</button></span></p>
+      <svg class="flow" id="flow" viewBox="0 0 344 74" role="group" aria-label="Data path from the sensor to the PC. Filled stages work in this step."></svg>
+    </section>
     <section class="drawing" id="drawing" aria-label="Bench drawing">
-      <svg class="bench" id="bench" viewBox="14 14 976 476" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Top view of the bench: sensor board, ribbon, adapter, jumpers, XIAO, USB to the PC">
+      <svg class="bench" id="bench" viewBox="14 14 976 476" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Top view of the bench: sensor board, ribbon, adapter, jumpers, XIAO, USB to the PC, Wi-Fi to a TCP client">
         <defs>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#15191e" stroke-width="0.8" opacity="0.45"/>
@@ -521,12 +601,21 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
           <title>XIAO ESP32S3</title>
           <rect class="board" x="600" y="160" width="160" height="230" rx="14"/>
           <rect class="detail" x="633" y="202" width="94" height="124" rx="3"/>
-          <text class="sub" x="646" y="270">ESP32-S3</text>
-          <text class="pin" x="646" y="286">2 cores</text>
-          <text class="pin" x="646" y="300">240 MHz</text>
+          <text class="sub" x="641" y="220">ESP32-S3</text>
+          <text class="pin" x="641" y="235">2 × 240 MHz</text>
           <circle class="pad" cx="716" cy="314" r="3.5"/>
           <g id="xpads"></g>
           <text class="lbl" x="680" y="374" text-anchor="middle">XIAO ESP32S3</text>
+        </g>
+        <g class="part" id="part-psram" data-part="psram" tabindex="0" role="button" aria-label="PSRAM, 8 MB: capture ring, event raw data, learned values">
+          <title>PSRAM</title>
+          <rect class="chip" x="639" y="245" width="82" height="24"/>
+          <text class="pin" x="645" y="261">PSRAM 8 MB</text>
+        </g>
+        <g class="part" id="part-flash" data-part="flash" tabindex="0" role="button" aria-label="Flash, 8 MB: firmware and NVS settings">
+          <title>Flash and NVS</title>
+          <rect class="chip" x="639" y="274" width="82" height="24"/>
+          <text class="pin" x="645" y="290">Flash 8 MB</text>
         </g>
         <g class="part" id="part-usb" data-part="usb" tabindex="0" role="button" aria-label="USB-C socket, native USB">
           <title>USB-C, native USB</title>
@@ -535,12 +624,23 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
         </g>
 
         <!-- Antenna -->
-        <g class="part" id="part-antenna" data-part="antenna" tabindex="0" role="button" aria-label="2.4 GHz antenna, not used by this firmware">
+        <g class="part" id="part-antenna" data-part="antenna" tabindex="0" role="button" aria-label="2.4 GHz antenna for Wi-Fi">
           <title>2.4 GHz antenna</title>
           <path class="coax" d="M716 314 C 722 410, 800 421, 846 421"/>
           <rect class="board" x="846" y="404" width="132" height="34" rx="3"/>
           <text class="sub" x="858" y="425">2.4 GHz antenna</text>
-          <text class="unused" x="846" y="456">Not used by main/</text>
+        </g>
+        <g class="wire" id="wire-WIFI" data-wire="WIFI">
+          <path class="hitline" d="M878 404 V 350"/>
+          <path class="radio" id="path-WIFI" d="M878 404 V 350"/>
+          <text x="888" y="381" fill="#48505a">Wi-Fi</text>
+        </g>
+        <g class="part" id="part-client" data-part="client" tabindex="0" role="button" aria-label="TCP client on the network, port 5001">
+          <title>TCP client</title>
+          <rect class="board" x="846" y="288" width="132" height="62" rx="3"/>
+          <text class="lbl" x="858" y="311">TCP client</text>
+          <circle class="lamp" id="lamp-tcp" cx="863" cy="331" r="4.5"/>
+          <text class="sub" x="874" y="335">Port 5001</text>
         </g>
 
         <!-- UART adapter -->
@@ -562,15 +662,16 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       <svg class="marks" id="marks" aria-hidden="true"></svg>
       <div class="hovertag" id="hovertag" aria-hidden="true"></div>
       <div class="callout" id="callout" role="region" aria-label="Source for this step">
+        <div class="callhead" id="callhead"></div>
         <div class="refs" id="refs"></div>
-        <div class="more" aria-hidden="true">More lines below</div>
+        <button class="btn small more" id="btnMore" type="button" aria-expanded="false">Show all lines</button>
       </div>
       <div class="spec" id="spec" role="dialog" aria-labelledby="specTitle" hidden></div>
       <div class="viewer" id="viewer" hidden>
         <div class="vhead">
-          <h2 id="vTitle">main/</h2><span class="unit" id="vUnit"></span>
+          <h2 id="vTitle">Source</h2><span class="unit" id="vUnit"></span>
           <span class="grow"></span>
-          <button class="btn small quiet" id="btnCloseViewer" type="button">Back to the drawing</button>
+          <button class="btn small quiet" id="btnCloseViewer" type="button">Close</button>
         </div>
         <div class="tabs" id="tabs" role="tablist" aria-label="Firmware files"></div>
         <div class="vbody" id="vbody" role="tabpanel"></div>
@@ -578,77 +679,130 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       <span class="scale-note">Drawing not to scale · click a part for its pins</span>
     </section>
 
-    <aside class="block" aria-label="Step and device state">
-      <div class="narr" aria-live="polite">
-        <h2 id="stepTitle">Firmware tour</h2>
-        <p id="stepBody"></p>
-      </div>
-      <div class="state">
-        <section class="field" aria-labelledby="h-dev">
-          <div class="fhead"><h3 id="h-dev">Device</h3><span class="unit">after this step</span></div>
-          <dl class="cells">
-            <div class="cell" id="c-caps"><dt>Capture state</dt><dd id="v-caps">—</dd></div>
-            <div class="cell" id="c-spi" data-link="CS SCK MOSI MISO xiao"><dt>SPI2</dt><dd id="v-spi">—</dd></div>
-            <div class="cell" id="c-fifo" data-link="sensor INT1"><dt>Sensor FIFO</dt><dd id="v-fifo">—</dd></div>
-            <div class="cell" id="c-frame" data-link="USB usb pc"><dt>Last frame out</dt><dd id="v-frame">—</dd></div>
-          </dl>
-        </section>
-        <section class="field" aria-labelledby="h-tasks">
-          <div class="fhead"><h3 id="h-tasks">Tasks</h3><span class="unit">FreeRTOS, 1 kHz tick</span></div>
-          <ul class="lanes" id="lanes"></ul>
-        </section>
-        <section class="field" aria-labelledby="h-fifo">
-          <div class="fhead"><h3 id="h-fifo">FIFO and ring</h3><span class="unit" id="fifoUnit">entries, 7 bytes each</span></div>
-          <div class="gauge" data-link="sensor INT1">
-            <div class="bar" role="img" id="fifoBar" aria-label="FIFO fill"><span class="fill" id="fifoFill"></span><span class="wm" style="left:12.5%"></span></div>
-            <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%;transform:translateX(-50%)">64 · one block</span><span>512</span></div>
-          </div>
-          <div class="ring" id="ring" role="img" aria-label="Ring buffer" data-link="xiao"></div>
-          <div class="ring-note" id="ringNote">Ring: 128 blocks of 64 samples, 48 KB</div>
-        </section>
-        <section class="field" aria-labelledby="h-ports">
-          <div class="fhead"><h3 id="h-ports">Ports</h3><span class="unit">one USB-C cable, plus UART0</span></div>
-          <ul class="lanes" id="ports"></ul>
-        </section>
-        <section class="field" aria-labelledby="h-regs">
-          <div class="fhead"><h3 id="h-regs">Sensor registers</h3><span class="unit">written by the firmware</span></div>
-          <table class="regs"><thead><tr><th scope="col">Register</th><th scope="col">Addr</th><th scope="col">Meaning</th><th scope="col">Value</th></tr></thead><tbody id="regs"></tbody></table>
-        </section>
-        <section class="field" aria-labelledby="h-log">
-          <div class="fhead"><h3 id="h-log">UART0 log</h3><span class="unit">pad D6, 115200 baud</span></div>
-          <div class="log" id="log" data-link="UART uart"></div>
-        </section>
-      </div>
+    <aside class="state" aria-label="Device state after this step">
+      <details class="field" data-field="device">
+        <summary class="fhead"><h3 id="h-dev">Device</h3><span class="unit">after this step</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <dl class="cells">
+          <div class="cell" id="c-caps"><dt>Capture state</dt><dd id="v-caps">—</dd></div>
+          <div class="cell" id="c-spi" data-link="CS SCK MOSI MISO xiao"><dt>SPI2</dt><dd id="v-spi">—</dd></div>
+          <div class="cell" id="c-fifo" data-link="sensor INT1"><dt>Sensor FIFO</dt><dd id="v-fifo">—</dd></div>
+          <div class="cell" id="c-frame" data-link="USB usb pc"><dt>Last frame out</dt><dd id="v-frame">—</dd></div>
+        </dl>
+      </details>
+      <details class="field" data-field="det">
+        <summary class="fhead"><h3>Detector</h3><span class="unit">learned band and events</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <dl class="cells">
+          <div class="cell" id="c-det"><dt>Phase</dt><dd id="v-det">—</dd></div>
+          <div class="cell" id="c-win"><dt>Windows learned</dt><dd id="v-win">—</dd></div>
+        </dl>
+        <div id="bandBox"></div>
+      </details>
+      <details class="field" data-field="tasks">
+        <summary class="fhead"><h3 id="h-tasks">Tasks</h3><span class="unit">FreeRTOS, 1 kHz tick</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <ul class="lanes" id="lanes"></ul>
+      </details>
+      <details class="field" data-field="fifo">
+        <summary class="fhead"><h3 id="h-fifo">FIFO and ring</h3><span class="unit" id="fifoUnit">entries, 7 bytes each</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <div class="gauge" data-link="sensor INT1">
+          <div class="bar" role="img" id="fifoBar" aria-label="FIFO fill"><span class="fill" id="fifoFill"></span><span class="wm" style="left:12.5%"></span></div>
+          <div class="ticks"><span>0</span><span class="wmlabel" style="left:12.5%">64 · one block</span><span>512</span></div>
+        </div>
+        <div class="ring" id="ring" role="img" aria-label="Ring buffer" data-link="xiao"></div>
+        <div class="ring-note" id="ringNote">Ring: 128 blocks of 64 samples, 48 KB</div>
+      </details>
+      <details class="field" data-field="ports">
+        <summary class="fhead"><h3 id="h-ports">Ports</h3><span class="unit">USB, Wi-Fi and UART0</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <ul class="lanes" id="ports"></ul>
+      </details>
+      <details class="field" data-field="store">
+        <summary class="fhead"><h3>Saved in flash</h3><span class="unit">NVS, survives a restart</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <dl class="cells">
+          <div class="cell" id="c-st-settings" data-link="flash"><dt>Settings</dt><dd id="v-st-settings">—</dd></div>
+          <div class="cell" id="c-st-band" data-link="flash"><dt>Learned band</dt><dd id="v-st-band">—</dd></div>
+          <div class="cell" id="c-st-preset" data-link="flash"><dt>Last preset</dt><dd id="v-st-preset">—</dd></div>
+          <div class="cell" id="c-st-wifi" data-link="flash antenna"><dt>Wi-Fi network</dt><dd id="v-st-wifi">—</dd></div>
+        </dl>
+      </details>
+      <details class="field" data-field="regs">
+        <summary class="fhead"><h3 id="h-regs">Sensor registers</h3><span class="unit">written by the firmware</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <table class="regs"><thead><tr><th scope="col">Register</th><th scope="col">Addr</th><th scope="col">Meaning</th><th scope="col">Value</th></tr></thead><tbody id="regs"></tbody></table>
+      </details>
+      <details class="field" data-field="log">
+        <summary class="fhead"><h3 id="h-log">UART0 log</h3><span class="unit">pad D6, 115200 baud</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg></summary>
+        <div class="log" id="log" data-link="UART uart"></div>
+      </details>
     </aside>
   </main>
 
   <footer>
-    <div class="pos" aria-live="polite"><b id="posNum">1 / 1</b><span id="posChap">Hardware</span></div>
+    <button class="pos" type="button" data-toc title="All chapters and steps"><b id="posNum">1 / 1</b><span>Contents</span></button>
     <nav class="chapters" id="chapters" aria-label="Chapters and steps"></nav>
-    <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play</span><span><kbd>1</kbd>–<kbd>8</kbd> chapter · <kbd>S</kbd> source</span></div>
+    <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> step · <kbd>K</kbd> play</span><span><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> chapter · <kbd>S</kbd> source</span></div>
   </footer>
 </div>
+
+<dialog class="toc" id="toc" aria-labelledby="tocTitle">
+  <div class="vhead"><h2 id="tocTitle">Contents</h2><span class="unit" id="tocUnit"></span><span class="grow"></span><button class="btn small quiet" id="btnCloseToc" type="button">Close</button></div>
+  <div class="toc-cols" id="tocCols"></div>
+</dialog>
 
 <script type="application/json" id="tour-steps">
 [
  {
   "id": "hardware",
   "title": "Hardware",
+  "panels": [
+   "device"
+  ],
   "steps": [
    {
-    "id": "bench",
-    "title": "The bench",
-    "body": "Three boards sit in a chain. The IIS3DWB accelerometer sits on the blue STEVAL-MKI208V1. A 12-way ribbon carries its pins to the green STEVAL-MKIGIBV2, which turns them into breadboard rows. Seven jumpers connect those rows to the XIAO ESP32S3, and one USB-C cable connects the XIAO to the PC. Everything the firmware does travels over these wires.",
+    "id": "overview",
+    "title": "What this firmware does",
+    "body": "The node measures vibration, learns what is normal and reports what is not. The sensor collects samples in its own [[FIFO]]. The firmware reads them, checks them, computes statistics and sends the result to a PC, over USB or Wi-Fi. The tour follows one block of samples along that path, from power-on to a restart. Press **Step** to begin.",
+    "doc": [
+     "../README.md",
+     "Project overview"
+    ],
     "code": [
      {
       "file": "main.cpp",
-      "anchor": "extern \"C\" void app_main()",
-      "lines": 1
+      "anchor": "// Both tasks start with their USB CDC interface.",
+      "until": "xTaskCreatePinnedToCore(shell::run"
      }
     ],
     "active": [
      "sensor",
+     "xiao",
+     "pc"
+    ],
+    "path": [
+     "fifo",
+     "capture",
+     "ring",
+     "data",
+     "usb"
+    ],
+    "state": {}
+   },
+   {
+    "id": "bench",
+    "title": "The bench",
+    "body": "Three boards sit in a chain. The IIS3DWB accelerometer is on the STEVAL-MKI208V1. A 12-way ribbon leads to the STEVAL-MKIGIBV2 adapter, which turns the contacts into breadboard rows. Jumpers connect those rows to the XIAO ESP32S3, which runs the firmware. One USB-C cable goes to the PC. Click any board or wire for its pins.",
+    "doc": [
+     "../docs/hardware/anschlussbilder.md",
+     "Wiring diagrams"
+    ],
+    "code": [
+     {
+      "file": "iis3dwb.hpp",
+      "anchor": "// Sets up the sensor with its FIFO watermark",
+      "until": "esp_err_t fifo_status("
+     }
+    ],
+    "active": [
      "adapter",
+     "sensor",
+     "RIBBON",
      "xiao",
      "usb",
      "pc"
@@ -657,13 +811,17 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    },
    {
     "id": "spi-wires",
-    "title": "Four SPI wires and a chip select",
-    "body": "The sensor talks 4-wire SPI. CS on pad D3 selects it, SCK on D8 is the clock, MOSI on D10 carries commands to the sensor and MISO on D9 carries data back. The firmware names the chip GPIOs, not the pads. The ESP32-S3 GPIO matrix routes the SPI2 peripheral to these pins.",
+    "title": "Four SPI wires",
+    "body": "The sensor talks 4-wire [[SPI]]. CS on pad D3 selects it, SCK on D8 is the clock, MOSI on D10 carries commands to the sensor and MISO on D9 carries data back. The firmware names the chip's GPIOs, not the pads printed on the board.",
+    "doc": [
+     "../docs/hardware/verdrahtung.md",
+     "Wiring table"
+    ],
     "code": [
      {
       "file": "iis3dwb.cpp",
       "anchor": "constexpr gpio_num_t PIN_CS",
-      "lines": 5
+      "until": "PIN_INT1 ="
      }
     ],
     "active": [
@@ -677,20 +835,30 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    },
    {
     "id": "power-usb",
-    "title": "Power and USB",
-    "body": "3V3 from the XIAO feeds both VDD and VDDIO, and GND is shared. Pad D1 could carry INT1, but the firmware keeps the sensor's INT1 output off and does not need the wire. The USB-C socket is the ESP32-S3's native USB on GPIO19 and GPIO20, and the firmware turns it into two serial ports. The antenna is connected, but nothing in main/ uses Wi-Fi yet. Wi-Fi is a stage 3 plan.",
+    "title": "Power, USB and radio",
+    "body": "3V3 from the XIAO feeds VDD and VDDIO, and GND is shared. The USB-C socket is the chip's native USB on GPIO19 and GPIO20. The firmware turns it into two serial ports. The antenna serves the optional Wi-Fi output. INT1 may be wired to D1, but the firmware does not use it.",
+    "doc": [
+     "../docs/usb-schnittstellen.md",
+     "USB interfaces"
+    ],
     "code": [
      {
       "file": "usb_cdc.cpp",
       "anchor": "CdcPort data{TINYUSB_CDC_ACM_0};",
-      "lines": 2
+      "until": "CdcPort shell{"
+     },
+     {
+      "file": "tcp_port.hpp",
+      "anchor": "inline constexpr uint16_t port_number"
      }
     ],
     "active": [
+     "USB",
      "PWR",
      "GND",
-     "USB",
-     "antenna"
+     "antenna",
+     "WIFI",
+     "client"
     ],
     "state": {}
    }
@@ -699,20 +867,34 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
  {
   "id": "boot",
   "title": "Boot",
+  "panels": [
+   "device",
+   "tasks",
+   "ports",
+   "store"
+  ],
   "steps": [
    {
     "id": "app-main",
-    "title": "app_main runs",
-    "body": "After reset, the ROM bootloader loads the image, and ESP-IDF starts FreeRTOS on both cores. Then it calls app_main on core 0. app_main is only a wiring function. It starts USB and three tasks, then returns.",
+    "title": "app_main opens the settings store",
+    "body": "After reset, ESP-IDF starts FreeRTOS on both cores and calls `app_main`. It only wires the modules together. First it opens [[NVS]], which keeps settings across restarts. If that fails, the node still runs on its defaults, but it saves nothing.",
     "code": [
      {
       "file": "main.cpp",
       "anchor": "extern \"C\" void app_main()",
-      "lines": 5
+      "until": "settings store unavailable"
+     },
+     {
+      "file": "node_store.cpp",
+      "anchor": "esp_err_t init()",
+      "until": "opened = true;"
      }
     ],
     "active": [
-     "xiao"
+     "flash"
+    ],
+    "path": [
+     "nvs"
     ],
     "state": {
      "caps": "initialising",
@@ -724,18 +906,30 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "usb-init",
     "title": "USB comes up as two serial ports",
-    "body": "usb_cdc::init installs TinyUSB and registers two CDC-ACM interfaces. Windows now lists two new COM ports for the same cable. MI_00 is the binary data port and MI_02 is the text shell. Neither port is open yet.",
+    "body": "`usb_cdc::init` installs TinyUSB and registers two [[CDC-ACM]] interfaces. Windows now lists two COM ports for the same cable: MI_00 for binary data, MI_02 for the text shell. Neither is open yet. The rest of the firmware only sees the small `transport::Port` interface, so the same code can also send over TCP.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#2-recognise-the-ports",
+     "Recognise the ports"
+    ],
     "code": [
      {
       "file": "usb_cdc.cpp",
       "anchor": "esp_err_t init()",
-      "lines": 10
+      "until": "return tinyusb_cdcacm_init(&cdc);"
+     },
+     {
+      "file": "transport.hpp",
+      "anchor": "class Port {",
+      "until": "virtual size_t read("
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "usb"
     ],
     "state": {
      "ports": {
@@ -745,54 +939,141 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     }
    },
    {
+    "id": "wifi-boot",
+    "title": "Wi-Fi starts only with a saved network",
+    "body": "`wifi_station::init` looks in NVS for a network name and password. With none saved, it returns at once and the radio stays off. That is the case here until chapter 10. The callback `link_changed` later tells the TCP port when the node has an address. A Wi-Fi failure is logged and does not stop the boot.",
+    "doc": [
+     "../docs/wifi-tcp.md",
+     "Wi-Fi and TCP"
+    ],
+    "code": [
+     {
+      "file": "main.cpp",
+      "anchor": "wifi_station::init(transport::tcp::link_changed)",
+      "until": "Wi-Fi setup failed"
+     },
+     {
+      "file": "components/wifi/wifi_station.cpp",
+      "anchor": "Credentials credentials{};\n    const esp_err_t error = load(credentials);\n    if (error == ESP_ERR_NVS_NOT_FOUND) {\n        return ESP_OK;\n    }\n    esp_err_t result",
+      "until": "result = request_apply();"
+     }
+    ],
+    "active": [
+     "antenna",
+     "flash"
+    ],
+    "path": [
+     "nvs"
+    ],
+    "state": {
+     "ports": {
+      "tcp": "off"
+     }
+    }
+   },
+   {
     "id": "tasks",
-    "title": "Three tasks on two cores",
-    "body": "capture runs on core 1 at priority 8, the highest, because it must keep up with the sensor. data_stream (priority 4) and shell (priority 3) share core 0 with the USB stack. Each task gets a 4 KB stack. If all three are created, app_main returns and its job is done.",
+    "title": "One core for the sensor, one for the rest",
+    "body": "`capture` gets core 1 to itself at priority 8, because it must keep up with the sensor. `data_stream` (priority 4) and `shell` (priority 3) share core 0 with USB and Wi-Fi. A slow PC or a busy network therefore cannot delay a sensor read. `app_main` then waits until the sensor is set up.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#1-overview",
+     "All tasks"
+    ],
     "code": [
      {
       "file": "main.cpp",
       "anchor": "const BaseType_t capture_task =",
-      "lines": 10
+      "until": "xTaskCreatePinnedToCore(shell::run"
      }
     ],
     "active": [
      "xiao"
     ],
+    "path": [
+     "capture",
+     "data",
+     "shell"
+    ],
     "state": {
      "tasks": {
-      "main": "off",
+      "main": "wait",
       "capture": "run",
       "data": "wait",
       "shell": "wait"
      }
     }
+   },
+   {
+    "id": "memory",
+    "title": "Big buffers live in PSRAM",
+    "body": "The chip has about 512 KB of fast internal RAM and 8 MB of slower [[PSRAM]]. Large buffers that the CPU walks through in order go there with `EXT_RAM_BSS_ATTR`: the capture ring, 26 s of raw data for events and the learned values. That leaves internal RAM for Wi-Fi. The SPI burst buffers stay internal, because [[DMA]] writes them.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#10-understanding-psram",
+     "Understanding PSRAM"
+    ],
+    "code": [
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "// PSRAM: 48 KiB that Wi-Fi needs",
+      "until": "std::array<Block, ring_blocks> ring;"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "EXT_RAM_BSS_ATTR std::array<int16_t, axes * RAW_RING> raw_ring;"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "// Only the capture task adds samples; the band task",
+      "until": "EXT_RAM_BSS_ATTR std::array<learned_set::History"
+     },
+     {
+      "file": "iis3dwb.cpp",
+      "anchor": "DMA_ATTR std::array<Burst, 2> bursts;",
+      "until": "static_assert(sizeof(Burst)"
+     }
+    ],
+    "active": [
+     "psram"
+    ],
+    "path": [
+     "ring",
+     "monitor"
+    ],
+    "state": {}
    }
   ]
  },
  {
   "id": "init",
   "title": "Sensor init",
+  "panels": [
+   "device",
+   "regs",
+   "log"
+  ],
   "steps": [
    {
     "id": "spi-bus",
     "title": "Claim the SPI pins",
-    "body": "The capture task starts by configuring the SPI2 bus. It assigns SCK, MISO and MOSI to GPIO7, GPIO8 and GPIO9 and leaves the quad and octal lines unused. DMA is enabled, and the largest transfer is one FIFO burst of 448 bytes.",
+    "body": "The capture task starts by configuring the SPI2 bus. It assigns SCK, MISO and MOSI to GPIO7, GPIO8 and GPIO9 and leaves the quad and octal lines unused. DMA is enabled, so later the hardware can copy data while the CPU works. The largest transfer is one FIFO burst of 448 bytes.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "esp_err_t init = iis3dwb::init(",
-      "lines": 1
+      "anchor": "esp_err_t init = iis3dwb::init("
      },
      {
       "file": "iis3dwb.cpp",
       "anchor": "spi_bus_config_t bus{};",
-      "lines": 12
+      "until": "spi_bus_initialize(SPI2_HOST"
      }
     ],
     "active": [
      "SCK",
      "MOSI",
      "MISO"
+    ],
+    "path": [
+     "capture"
     ],
     "state": {
      "spi": "bus ready"
@@ -801,21 +1082,24 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "probe",
     "title": "Add the sensor at 1 MHz",
-    "body": "add_device registers the IIS3DWB on the bus. It uses SPI mode 0 with an 8-bit command phase and CS on GPIO4, and it remembers the clock it set. The first contact uses a slow 1 MHz clock (PROBE_CLOCK_HZ). That speed works even with long jumpers, so a wiring fault cannot hide behind signal quality. The task then waits about 21 ms for the sensor to boot.",
+    "body": "`add_device` registers the IIS3DWB on the bus: SPI mode 0, an 8-bit command phase and CS on GPIO4. The first contact uses a slow 1 MHz clock, which works even with long jumpers. If it fails, look at the wiring, not at the signal quality. The task then waits about 21 ms for the sensor to boot.",
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "esp_err_t add_device(int clock_hz)",
-      "lines": 12
+      "anchor": "add_device(PROBE_CLOCK_HZ)",
+      "until": "vTaskDelay(pdMS_TO_TICKS(20) + 1);"
      },
      {
       "file": "iis3dwb.cpp",
-      "anchor": "add_device(PROBE_CLOCK_HZ)",
-      "lines": 2
+      "anchor": "esp_err_t add_device(int clock_hz)",
+      "until": "return error;"
      }
     ],
     "active": [
      "CS"
+    ],
+    "path": [
+     "capture"
     ],
     "state": {
      "spi": "1 MHz · mode 0"
@@ -824,17 +1108,17 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "who-am-i",
     "title": "Ask the sensor who it is",
-    "body": "read_inline puts register 0x0F with the read bit set into the command phase: 0x8F. CS goes low and 0x8F is clocked out on MOSI, then the sensor answers on MISO. An IIS3DWB answers 0x7B. Any other value stops the setup, because the wiring, the supply or the part is wrong. The result is logged on UART0.",
+    "body": "`read_inline` puts register 0x0F with the read bit set into the command phase: 0x8F. CS goes low, 0x8F goes out on MOSI, and the sensor answers on MISO. An IIS3DWB answers 0x7B. Any other value stops the setup, because the wiring, the supply or the part is wrong. The result is logged on UART0.",
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "WHO_AM_I at 1 MHz",
-      "lines": 5
+      "anchor": "\"WHO_AM_I at 1 MHz\"",
+      "until": "\"unexpected sensor ID\""
      },
      {
       "file": "iis3dwb.cpp",
       "anchor": "esp_err_t read_inline(uint8_t reg",
-      "lines": 8
+      "until": "return spi_device_polling_transmit(spi, &transaction);"
      }
     ],
     "active": [
@@ -844,6 +1128,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "MISO",
      "RIBBON",
      "UART"
+    ],
+    "path": [
+     "capture"
     ],
     "packets": [
      {
@@ -867,12 +1154,12 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "five-mhz",
     "title": "Speed up to 5 MHz",
-    "body": "With the sensor confirmed, the probe device is removed and added again at the capture clock, default_clock_hz = 5 MHz. At this clock a full FIFO burst takes about 0.7 ms on the wire. The ID is read a second time to prove that the faster clock still works.",
+    "body": "With the sensor confirmed, the probe device is removed and added again at the capture clock, 5 MHz. At this clock a full FIFO burst takes about 0.7 ms on the wire. The ID is read a second time to prove that the faster clock still works.",
     "code": [
      {
       "file": "iis3dwb.cpp",
       "anchor": "\"remove probe device\"",
-      "lines": 5
+      "until": "\"sensor ID at capture clock\""
      }
     ],
     "active": [
@@ -881,6 +1168,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "MOSI",
      "MISO",
      "RIBBON"
+    ],
+    "path": [
+     "capture"
     ],
     "packets": [
      {
@@ -901,12 +1191,16 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "config-fifo",
     "title": "Power down and set up the FIFO",
-    "body": "Configuration starts with the sensor powered down. The writes turn on block data update and address auto-increment and enable all three axes. They set the FIFO watermark to 64 entries and let the FIFO batch every sample at 26.667 kHz. Each write is one 16-bit SPI transaction: a register address on MOSI, then the value.",
+    "body": "The sensor is configured while it is powered down. The writes keep the two bytes of a value together, turn on address auto-increment and enable all three axes. They set a watermark of 64 entries and let the FIFO store every sample at 26.667 kHz. Each write is one SPI transaction: a register address, then the value.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own",
+     "Register table"
+    ],
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "power down before configuration",
-      "lines": 8
+      "anchor": "\"power down before configuration\"",
+      "until": "\"full FIFO sample rate\""
      }
     ],
     "active": [
@@ -914,6 +1208,10 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "SCK",
      "MOSI",
      "RIBBON"
+    ],
+    "path": [
+     "capture",
+     "fifo"
     ],
     "packets": [
      {
@@ -971,12 +1269,16 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "config-run",
     "title": "Keep INT1 off and start sampling",
-    "body": "INT1_CTRL = 0x00 keeps the INT1 output idle. When it switched at the watermark during a FIFO burst, the burst returned corrupt FIFO tags, so the firmware polls the FIFO instead. CTRL1_XL = 0xA0 switches the accelerometer on at 26.667 kHz and ±2 g. The sensor now samples, but the FIFO stays in bypass, so nothing is stored yet. Finally the task reads the factory frequency trim, which the PC uses to estimate the true rate.",
+    "body": "INT1_CTRL = 0x00 keeps the sensor's interrupt output idle. When that output switched during a FIFO burst, the burst came back corrupt, so the firmware polls the FIFO instead. CTRL1_XL = 0xA0 switches the accelerometer on at 26.667 kHz and ±2 g. The FIFO is still bypassed, so nothing is stored yet. The factory frequency trim lets the PC estimate the true rate.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#why-int1-is-off",
+     "Why INT1 is off"
+    ],
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "INT1 output off",
-      "lines": 4
+      "anchor": "// Keep the INT1 output idle.",
+      "until": "frequency_trim = static_cast<int8_t>"
      }
     ],
     "active": [
@@ -986,6 +1288,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "MISO",
      "RIBBON",
      "sensor"
+    ],
+    "path": [
+     "capture"
     ],
     "packets": [
      {
@@ -1017,46 +1322,74 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     }
    },
    {
-    "id": "int1",
-    "title": "GPIO2 stays a plain input",
-    "body": "GPIO2 becomes an input without pull-up and without an interrupt, so a wire left on D1 does no harm. No GPIO ISR is installed. The capture task finds new data by reading the FIFO level on a 4 ms timer.",
-    "code": [
-     {
-      "file": "iis3dwb.cpp",
-      "anchor": "gpio_config_t input{};",
-      "lines": 5
-     }
-    ],
-    "active": [],
-    "state": {
-     "tasks": {
-      "isr": "off"
-     }
-    }
-   },
-   {
     "id": "idle",
     "title": "Ready and waiting",
-    "body": "Setup succeeded, so the state becomes idle. The capture task now blocks in xTaskNotifyWait with no timeout and uses no CPU until someone starts a session. If setup had failed, the state would be unavailable, the reason would be logged and the task would delete itself.",
+    "body": "Setup succeeded, so the capture state becomes `idle`. The task blocks in `xTaskNotifyWait` without a timeout and uses no CPU until someone starts a session. If setup had failed, the state would be `unavailable`, the reason would be logged and the task would delete itself.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "capture_state.store(State::idle",
-      "lines": 4
+      "anchor": "current_status.spi_clock_khz = iis3dwb::actual_clock_khz();\n    portEXIT_CRITICAL(&snapshot_lock);\n    capture_state",
+      "until": "if (state() != State::starting) {"
      },
      {
       "file": "xyz_capture.cpp",
       "anchor": "if (init != ESP_OK) {",
-      "lines": 6
+      "until": "vTaskDelete(nullptr);"
      }
     ],
     "active": [
      "xiao"
     ],
+    "path": [
+     "capture"
+    ],
     "state": {
      "caps": "idle",
      "tasks": {
       "capture": "wait"
+     }
+    }
+   },
+   {
+    "id": "apply-saved",
+    "title": "Saved settings take effect",
+    "body": "`app_main` was waiting for this moment. `apply_saved` reads the settings from NVS and passes each value to its module: range, SPI clock, trigger settings, mode and output. A band learned before the restart is queued for the detector. On this first boot NVS is empty, so the defaults stay. The `store` task starts last, and `app_main` returns.",
+    "doc": [
+     "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
+     "Saved settings"
+    ],
+    "code": [
+     {
+      "file": "main.cpp",
+      "anchor": "// Saved settings apply once the sensor",
+      "until": "xTaskCreatePinnedToCore(node_store::run"
+     },
+     {
+      "file": "node_store.cpp",
+      "anchor": "Record settings;\n",
+      "until": "queue_band(band);"
+     },
+     {
+      "file": "node_store.cpp",
+      "anchor": "// Each setter checks its own range.",
+      "until": "processing::set_resampler_dsp(dsp != 0);"
+     }
+    ],
+    "active": [
+     "flash"
+    ],
+    "path": [
+     "nvs"
+    ],
+    "state": {
+     "tasks": {
+      "main": "off",
+      "store": "wait"
+     },
+     "store": {
+      "settings": "defaults",
+      "band": "none",
+      "wifi": "none"
      }
     }
    }
@@ -1065,22 +1398,36 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
  {
   "id": "session",
   "title": "Session",
+  "panels": [
+   "device",
+   "tasks",
+   "fifo",
+   "regs"
+  ],
   "steps": [
    {
     "id": "open",
     "title": "The PC opens the data port",
-    "body": "A host program, such as tools/xyz-live.html or scripts/capture_xyz.py, opens the data COM port. The data_stream task polls the port every millisecond. When it sees the port connected, it waits a short grace period so the host can choose a profile, then starts a session once for this connection. Opening the port is enough; no START command is needed.",
+    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough.",
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "// Give the host time to select a profile before starting the default once per connection.",
-      "lines": 12
+      "anchor": "// Give the host time to select a profile",
+      "until": "begin(default_profile());"
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "constexpr int64_t PROFILE_GRACE_US"
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "usb",
+     "data"
     ],
     "state": {
      "ports": {
@@ -1092,18 +1439,60 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     }
    },
    {
+    "id": "profiles",
+    "title": "Two profiles: full rate or monitoring",
+    "body": "`FULL` sends every raw sample, the spectra and the statistics, nearly 200 kB/s. It is meant for recordings. `MONITOR` sends one statistics window per second, the learned band and events, about 1 kB/s. The sensor is read and judged the same way in both. The shell command `mode` sets the default. This walkthrough uses `FULL`.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#42-control-commands-on-the-data-port",
+     "Data port commands"
+    ],
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "const auto profile = text == \"FULL\"",
+      "until": ": default_profile();"
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "capture::Profile default_profile()",
+      "until": ": capture::Profile::full;"
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "usb",
+     "data"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "FULL",
+      "to": "xiao"
+     }
+    ],
+    "state": {}
+   },
+   {
     "id": "start",
     "title": "Wake the capture task",
-    "body": "capture::start moves the state from idle to starting and sends a WAKE_CONTROL notification to the capture task on core 1. This is the only connection between the two cores here: an atomic state and a task notification, with no queue and no mutex.",
+    "body": "`capture::start` moves the state from `idle` to `starting` and notifies the capture task on core 1. The two cores share no lock here: the state is an atomic variable, and the notification wakes the sleeping task.",
     "code": [
      {
       "file": "xyz_capture.cpp",
       "anchor": "bool start(Profile profile)",
-      "lines": 11
+      "until": "xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);\n    return true;"
      }
     ],
     "active": [
      "xiao"
+    ],
+    "path": [
+     "data",
+     "capture"
     ],
     "state": {
      "caps": "starting",
@@ -1115,28 +1504,22 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "fifo-on",
     "title": "Switch the FIFO to continuous mode",
-    "body": "The capture task resets the processing chain and applies the requested SPI clock, 5 MHz unless the shell changed it. set_clock reads registers with known contents many times, so a marginal clock shows up before recording. Then it writes FIFO_CTRL4 = 0x06, and from this moment the sensor stores every sample in its 512-entry FIFO. The state becomes recording and the task enters acquire(), the loop that runs for the rest of the session.",
+    "body": "The task applies the requested range and SPI clock. `set_clock` reads five known registers 256 times, so a marginal clock shows up before the recording, not in it. Then FIFO_CTRL4 = 0x06: from now on the sensor stores every sample in its 512-entry FIFO. The state becomes `recording`, and `acquire()` loops until the session ends.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "run_result = {};",
-      "lines": 2
-     },
-     {
-      "file": "xyz_capture.cpp",
-      "anchor": "iis3dwb::set_clock(requested_clock_hz",
-      "lines": 1,
-      "before": 1
-     },
-     {
-      "file": "xyz_capture.cpp",
       "anchor": "} else if (iis3dwb::set_fifo(true) == ESP_OK) {",
-      "lines": 3
+      "until": "processing::finish_session();"
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "esp_err_t clock = iis3dwb::set_range(range);",
+      "until": "iis3dwb::set_clock(requested_clock_hz"
      },
      {
       "file": "iis3dwb.cpp",
       "anchor": "esp_err_t set_fifo(bool enabled)",
-      "lines": 4
+      "until": "return write_reg(REG_FIFO_CTRL4"
      }
     ],
     "active": [
@@ -1144,6 +1527,10 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "SCK",
      "MOSI",
      "RIBBON"
+    ],
+    "path": [
+     "capture",
+     "fifo"
     ],
     "packets": [
      {
@@ -1168,26 +1555,33 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
  {
   "id": "loop",
   "title": "Block loop",
+  "panels": [
+   "device",
+   "tasks",
+   "fifo"
+  ],
   "steps": [
    {
     "id": "fill",
     "title": "The FIFO fills",
-    "body": "The sensor writes 26,667 entries per second into its FIFO. Each entry has 7 bytes: a tag byte and X, Y and Z as 16-bit values. 64 entries take 2.4 ms. Meanwhile the capture task sleeps in xTaskNotifyWait for at most 4 ms, then checks the FIFO again.",
+    "body": "The sensor writes 26,667 entries per second into its own FIFO, whether the ESP is ready or not. An entry has 7 bytes: a tag, then X, Y and Z as 16-bit values. 64 entries make one block, which takes 2.4 ms. Meanwhile the capture task sleeps for at most 4 ms.",
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "xTaskNotifyWait(0, WAKE_CONTROL, nullptr, FIFO_POLL_TICKS)",
-      "before": 1,
-      "lines": 2
+      "anchor": "timed(load.wait_us,\n                  [] { return xTaskNotifyWait",
+      "until": "continue;"
      },
      {
       "file": "xyz_capture.cpp",
       "anchor": "if (status.entries < samples_per_block) {",
-      "lines": 1
+      "until": "break;"
      }
     ],
     "active": [
      "sensor"
+    ],
+    "path": [
+     "fifo"
     ],
     "loop": true,
     "state": {
@@ -1202,17 +1596,23 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "edge",
     "title": "The timer wakes the task",
-    "body": "After 4 ms the wait ends. With the time spent on the previous blocks, a wake comes every 7.4 ms on average, so the task usually finds about three complete blocks and reads them one after another. Until 2026-12-09 the sensor's INT1 output woke the task at 64 entries. That output disturbed FIFO bursts, so it stays off.",
+    "body": "After 4 ms the wait ends. With the work on the previous blocks, a wake comes every 7.4 ms on average, so the task finds about three complete blocks and reads them one after another. The FIFO holds 19 ms of data, which leaves about 12 ms of slack. The drawing follows one of those blocks.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#22-one-block-step-by-step",
+     "One block, step by step"
+    ],
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "constexpr TickType_t FIFO_POLL_TICKS = pdMS_TO_TICKS(4);",
-      "before": 3,
-      "lines": 1
+      "anchor": "// The capture task polls the FIFO because",
+      "until": "constexpr TickType_t FIFO_POLL_TICKS"
      }
     ],
     "active": [
-     "sensor"
+     "xiao"
+    ],
+    "path": [
+     "capture"
     ],
     "loop": true,
     "state": {
@@ -1224,12 +1624,21 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "status",
     "title": "How full is the FIFO?",
-    "body": "fifo_status reads two bytes from FIFO_STATUS1 at 0x3A. They give the number of entries (10 bits) and the overrun flags. An overrun means the sensor had to discard samples. acquire() stops the session when that happens, because the stream is only useful if it has no gaps.",
+    "body": "`fifo_status` reads two bytes from 0x3A: the number of entries and the overrun flags. An overrun means the sensor had to discard samples. `acquire()` then ends the session, because a recording is only useful if it has no gaps. It never skips data silently.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#23-when-a-recording-stops-by-itself",
+     "When a recording stops"
+    ],
     "code": [
      {
       "file": "iis3dwb.cpp",
       "anchor": "esp_err_t fifo_status(FifoStatus &status)",
-      "lines": 9
+      "until": "return error;"
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "if (status.overrun) {",
+      "until": "break;"
      }
     ],
     "active": [
@@ -1238,6 +1647,10 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "MOSI",
      "MISO",
      "RIBBON"
+    ],
+    "path": [
+     "fifo",
+     "capture"
     ],
     "loop": true,
     "packets": [
@@ -1252,31 +1665,27 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "to": "xiao"
      }
     ],
-    "state": {
-     "tasks": {
-      "isr": "off"
-     }
-    }
+    "state": {}
    },
    {
     "id": "burst",
     "title": "Read 448 bytes by DMA",
-    "body": "start_burst queues one SPI transaction: the command 0xF8, which is FIFO_DATA_OUT_TAG 0x78 with the read bit set, then 64 × 7 = 448 bytes into one of two word-aligned DMA buffers. While the DMA engine clocks the bytes in, the CPU stores the previous burst. finish_burst then waits for the transfer. The sensor wraps its address back to the tag register after each entry, so one transaction drains the whole block.",
+    "body": "`start_burst` queues one SPI transaction: the command 0xF8, then 64 × 7 = 448 bytes into one of two buffers. While the DMA engine clocks them in, the CPU already stores the previous burst. `finish_burst` then waits for the rest. After each entry the sensor jumps back to the tag register, so one transaction reads the whole block.",
     "code": [
      {
       "file": "xyz_capture.cpp",
       "anchor": "error = timed(load.spi_us, [&] { return iis3dwb::start_burst(slot); });",
-      "lines": 9
+      "until": "[&] { return iis3dwb::finish_burst(burst, BURST_TIMEOUT); });"
      },
      {
       "file": "iis3dwb.cpp",
-      "anchor": "void prepare_burst(spi_transaction_t &transaction, Burst &buffer)",
-      "lines": 9
+      "anchor": "void prepare_burst(spi_transaction_t &transaction",
+      "until": "transaction.rx_buffer = buffer.data();"
      },
      {
       "file": "iis3dwb.cpp",
       "anchor": "esp_err_t start_burst(int slot)",
-      "lines": 5
+      "until": "return spi_device_queue_trans"
      }
     ],
     "active": [
@@ -1285,6 +1694,10 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "MOSI",
      "MISO",
      "RIBBON"
+    ],
+    "path": [
+     "fifo",
+     "capture"
     ],
     "loop": true,
     "packets": [
@@ -1308,22 +1721,33 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "unpack",
     "title": "Check every tag, then copy into the ring",
-    "body": "Every entry's tag must say accelerometer, have odd parity, and carry the next value of a 2-bit counter. A broken tag means a corrupted read and stops the session. Good entries lose their tag byte, and the 6 data bytes go into the next of 128 blocks in a ring buffer: 48 KB, or about 307 ms of data.",
+    "body": "Each tag must say accelerometer, have the right parity and continue a 2-bit counter. A broken tag means a corrupted read and ends the session. Good entries lose their tag, and the 6 data bytes go into the next of 128 blocks in the capture ring: 48 KB in PSRAM, about 307 ms. The ring absorbs pauses of the PC.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#31-the-capture-ring",
+     "The capture ring"
+    ],
     "code": [
      {
       "file": "xyz_capture.cpp",
-      "anchor": "bool validate_and_unpack_fifo_block(",
-      "lines": 12
+      "anchor": "const uint8_t tag = entry[0];",
+      "until": "next_slot = (slot + 1) & 3;"
      },
      {
       "file": "xyz_capture.cpp",
-      "anchor": "std::memcpy(block.data() + sample * bytes_per_sample",
-      "lines": 1,
-      "before": 1
+      "anchor": "std::memcpy(block.data() + sample * bytes_per_sample"
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "const uint32_t write = retain_raw ? write_block",
+      "until": "++run_result.tag_errors;"
      }
     ],
     "active": [
-     "xiao"
+     "psram"
+    ],
+    "path": [
+     "capture",
+     "ring"
     ],
     "loop": true,
     "state": {
@@ -1333,22 +1757,34 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "process",
     "title": "Resample, measure and transform",
-    "body": "processing::feed converts the 64 samples to float and pushes them through a 3/8 polyphase resampler. That gives 24 outputs per block at 10 kHz. The outputs feed the 1-second statistics windows and the Welch spectrum, and the trigger monitor checks them for events. To spread the cost, each block runs the FFT for only one axis.",
+    "body": "`processing::feed` runs on core 1, inside the capture task. A resampler turns the 26.667 kHz samples into exactly 10 kHz, 24 outputs per block. Each output goes into the 1 s statistics, the spectrum and the detector. To spread the cost, `welch::step` runs an FFT for at most one axis per block.",
+    "doc": [
+     "../docs/firmware/datenpfad-und-verarbeitung.md#4-processing-overview",
+     "Processing in detail"
+    ],
     "code": [
      {
       "file": "processing.cpp",
+      "anchor": "accumulators[axis].add(output[axis]);",
+      "until": "monitor::push(output, outputs);"
+     },
+     {
+      "file": "processing.cpp",
       "anchor": "void feed(const capture::Block &block)",
-      "lines": 12
+      "until": "push_input(xyz);"
      },
      {
       "file": "processing.cpp",
       "anchor": "welch::step();",
-      "lines": 4,
-      "before": 5
+      "until": "monitor::end_block("
      }
     ],
     "active": [
      "xiao"
+    ],
+    "path": [
+     "processing",
+     "monitor"
     ],
     "loop": true,
     "state": {}
@@ -1356,16 +1792,25 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "publish",
     "title": "Hand the block to core 0",
-    "body": "publish copies the newest X, Y and Z values and the error counters into a snapshot for the shell. The last step advances write_block with release ordering. Only then can the data task on core 0 see the block and its timestamp. The block is never half-written when the other core reads it.",
+    "body": "`publish` copies the newest sample and the error counters into a snapshot for the shell. The last step advances `write_block` with [[release ordering]]. Only then can the data task on core 0 see the block. One core writes the index and the other only reads it, so the ring needs no lock.",
     "code": [
      {
       "file": "xyz_capture.cpp",
       "anchor": "processing::feed(block);",
-      "lines": 5
+      "until": "write_block.store(write + 1, std::memory_order_release);"
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "const Block *front()",
+      "until": "return &ring[read % ring_blocks];"
      }
     ],
     "active": [
-     "xiao"
+     "psram"
+    ],
+    "path": [
+     "ring",
+     "data"
     ],
     "loop": true,
     "state": {}
@@ -1375,30 +1820,42 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
  {
   "id": "out",
   "title": "Data out",
+  "panels": [
+   "device",
+   "fifo",
+   "ports"
+  ],
   "steps": [
    {
     "id": "pick",
     "title": "Pick the next frame",
-    "body": "data_stream sends one frame at a time in a fixed priority order. INFO comes first and again after any configuration change. Then come pending statistics, trigger events and spectrum chunks, then raw blocks from the ring, then the raw data recorded around an event. The final STATUS comes once capture has finished. Raw blocks wait at most a few frames, because the ring holds about 300 ms.",
+    "body": "`data_stream` sends one frame at a time in a fixed order. INFO describes the settings and comes first. Then come statistics, events, the band of the last window and spectra, then raw blocks, then raw data around an event. Small, important frames overtake bulk data. The final STATUS comes once capture has finished.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#41-raw-mode-frame-format-v1",
+     "Frame format"
+    ],
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "if (!info_sent_ || config.number != info_config_) {",
-      "lines": 4
+      "anchor": "// INFO first and after every configuration change",
+      "until": "// whole groups are skipped"
      },
      {
       "file": "data_stream.cpp",
-      "anchor": "} else if (const processing::WindowStats *window = processing::front()) {",
-      "lines": 6
+      "anchor": "if (!info_sent_ || config.number != info_config_) {",
+      "until": "processing::pop();"
      },
      {
       "file": "data_stream.cpp",
       "anchor": "} else if (const capture::Block *block =",
-      "lines": 10
+      "until": "output_.next().final_status(capture::result());"
      }
     ],
     "active": [
      "xiao"
+    ],
+    "path": [
+     "data"
     ],
     "loop": true,
     "state": {
@@ -1411,21 +1868,25 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "raw",
     "title": "Build a RAW frame",
-    "body": "Builder::raw writes a 24-byte header: configuration number, sequence, the index of the first sample and the read timestamp in µs. The body follows: stream 0, 3 axes, 64 samples, and 192 values as big-endian 16-bit words. The frame has its own copy of the data, so the ring slot is released right away.",
+    "body": "`Builder::raw` writes a 24-byte header: configuration number, sequence, the index of the first sample and the read time in µs. The index shows the PC that no sample is missing. The body holds 64 samples of three axes as big-endian 16-bit words. The frame has its own copy, so the ring slot is free again at once.",
     "code": [
      {
       "file": "frame_builder.cpp",
       "anchor": "void Builder::raw(",
-      "lines": 11
+      "until": "finish();"
      },
      {
       "file": "data_stream.cpp",
       "anchor": "output_.next().raw(*block, next_index_, capture::front_us());",
-      "lines": 4
+      "until": "capture::pop();"
      }
     ],
     "active": [
-     "xiao"
+     "psram"
+    ],
+    "path": [
+     "ring",
+     "data"
     ],
     "loop": true,
     "state": {
@@ -1436,17 +1897,19 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "crc",
     "title": "Seal it with length and CRC",
-    "body": "finish() writes the payload length behind the 0xAA prefix. It adds a CRC-16/MODBUS over type, length and payload, then the 0x85 suffix. A RAW frame is 419 bytes. If one byte is damaged on the way, the PC sees a CRC error instead of a wrong value.",
+    "body": "`finish()` fills in the payload length, adds a [[CRC]] over type, length and payload, then the 0x85 suffix. A RAW frame is 419 bytes. If a byte is damaged on the way, the PC sees a CRC error instead of a wrong value.",
     "code": [
      {
       "file": "frames.hpp",
-      "anchor": "const uint16_t crc = crc16(buffer_ + 1, size_ - 1);",
-      "before": 3,
-      "lines": 7
+      "anchor": "buffer_[2] = static_cast<uint8_t>(payload >> 8);",
+      "until": "return size_;"
      }
     ],
     "active": [
      "xiao"
+    ],
+    "path": [
+     "data"
     ],
     "loop": true,
     "state": {
@@ -1456,23 +1919,27 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "usb",
     "title": "Send it over USB",
-    "body": "Output::send hands the bytes to CdcPort::write, which queues them in TinyUSB and flushes. If the USB buffer is full, the rest goes out on the next pass. About 417 RAW frames per second, roughly 175 kB/s, travel over the cable to the PC.",
+    "body": "`Output::send` hands the bytes to the port, which queues them in TinyUSB and flushes. If the USB buffer is full, the rest goes out on the next pass. About 417 RAW frames per second, roughly 175 kB/s, reach the PC.",
     "code": [
      {
       "file": "data_stream.cpp",
       "anchor": "bool send(transport::Port &port)",
-      "lines": 6
+      "until": "return count != 0;"
      },
      {
       "file": "usb_cdc.cpp",
       "anchor": "size_t write(const uint8_t *data, size_t size) override",
-      "lines": 6
+      "until": "return count;"
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "data",
+     "usb"
     ],
     "loop": true,
     "packets": [
@@ -1489,29 +1956,334 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
   ]
  },
  {
-  "id": "side",
-  "title": "Shell & logs",
+  "id": "detector",
+  "title": "Detector",
+  "panels": [
+   "det",
+   "tasks"
+  ],
+  "steps": [
+   {
+    "id": "features",
+    "title": "Every second, nine numbers",
+    "body": "After 10,000 outputs, one second, the window closes. Each axis gives three numbers: RMS for the overall level, peak for the largest swing and [[kurtosis]] for how spiky the signal is. These nine channels are what the detector judges once per second. The PC gets the same numbers in a STATS frame.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#1-the-nine-channels",
+     "The nine channels"
+    ],
+    "code": [
+     {
+      "file": "processing.cpp",
+      "anchor": "if (++in_window == window_samples) {",
+      "until": "monitor::window(latest_window, outputs);"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "float feature_value(const processing::AxisStats &stats",
+      "until": "return stats.kurtosis;"
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "path": [
+     "processing",
+     "monitor"
+    ],
+    "state": {
+     "frame": "STATS",
+     "det": {
+      "phase": "learning",
+      "windows": 1,
+      "view": "learn"
+     }
+    }
+   },
+   {
+    "id": "learn",
+    "title": "Learn what normal looks like",
+    "body": "At first every window is accepted into a learned set per channel. The limits are learned instead of typed in, because each machine vibrates differently. The default learning time is one hour, and at least 30 windows are needed. Once armed in continuous mode, only windows inside the band are learned, so a slow drift is followed and an outlier is not.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#4-learning-modes",
+     "Learning modes"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "// Learning: every finite value.",
+      "until": "++learned;"
+     }
+    ],
+    "active": [
+     "psram"
+    ],
+    "path": [
+     "monitor"
+    ],
+    "state": {
+     "det": {
+      "windows": 1800,
+      "view": "learn"
+     }
+    }
+   },
+   {
+    "id": "learned-set",
+    "title": "A day of values in 441 KB",
+    "body": "A band over 24 hours needs up to 86,400 values for each of nine channels. The newest hour is kept exactly, as float32. Every hour is also counted into a histogram with fine logarithmic bins. A horizon of up to one hour uses the exact values, and a longer one adds the hourly histograms. `append` feeds both.",
+    "doc": [
+     "../docs/research/hybrid-lernset.md",
+     "The hybrid learned set"
+    ],
+    "code": [
+     {
+      "file": "monitor_learned_set.cpp",
+      "anchor": "void History::append(float value)",
+      "until": "++seen;"
+     },
+     {
+      "file": "monitor_learned_set.hpp",
+      "anchor": "// The writer can advance by snapshot_margin values",
+      "until": "std::array<Block, max_blocks + 2> blocks;"
+     }
+    ],
+    "active": [
+     "psram"
+    ],
+    "path": [
+     "monitor"
+    ],
+    "state": {
+     "det": {
+      "windows": 3590,
+      "view": "learn"
+     }
+    }
+   },
+   {
+    "id": "band",
+    "title": "A background task computes the band",
+    "body": "Every 10 learned windows the capture task requests a new band. Sorting an hour of values would hold up the sensor, so the `band` task does it on core 0 at priority 1. It copies the values in small chunks, then finds the median, the [[spread]] and the normal range `lo` to `hi`. The result applies two windows later.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#3-the-band-and-its-thresholds",
+     "The band"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "BandResult result{job, {}, ring_windows, true};",
+      "until": "result.size = std::min(result.size, job.count[channel]);"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "portENTER_CRITICAL(&band_lock);\n    band_job = job;",
+      "until": "xTaskNotifyGive(band_task);"
+     }
+    ],
+    "active": [
+     "xiao",
+     "psram"
+    ],
+    "path": [
+     "monitor"
+    ],
+    "state": {
+     "tasks": {
+      "band": "run"
+     },
+     "det": {
+      "windows": 3600,
+      "view": "band"
+     }
+    }
+   },
+   {
+    "id": "arm",
+    "title": "Thresholds set, detector armed",
+    "body": "The trigger line sits `k` spreads above `hi`, but never below a floor, so a quiet machine does not trigger on noise. The end line uses half that margin. Drop lines below `lo` catch a machine that stops. With a valid band the phase becomes `armed`. The PC gets the band of every window as ten STATUS frames and can draw the same lines.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#3-the-band-and-its-thresholds",
+     "Threshold formulas"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "const float margin = active.k * entry.spread;",
+      "until": "entry.drop_off = drops"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "bool ready()",
+      "until": "band_size >= min_learned;"
+     }
+    ],
+    "active": [
+     "xiao"
+    ],
+    "path": [
+     "monitor",
+     "data"
+    ],
+    "state": {
+     "tasks": {
+      "band": "wait"
+     },
+     "frame": "STATUS, band group",
+     "det": {
+      "phase": "armed",
+      "windows": 3602,
+      "view": "armed"
+     }
+    }
+   },
+   {
+    "id": "event",
+    "title": "An outlier starts an event",
+    "body": "A window beyond its trigger starts an event. A faster path checks the peak of every 100 ms, so a short knock is reported without waiting for the second to end. The band is held while the event lasts. The EVENT frame names the channel, the value and the threshold it crossed.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#5-events",
+     "Events"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "if (armed && strongest(values, channel, drop)) {",
+      "until": "drop ? flag_drop : uint8_t{0});"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "if (loud_axis < axes) {",
+      "until": "flag_fast_path);"
+     },
+     {
+      "file": "frame_builder.cpp",
+      "anchor": "void Builder::event(const monitor::Event &event)",
+      "until": "writer_.put(event.threshold);"
+     }
+    ],
+    "active": [
+     "USB",
+     "sensor",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "monitor",
+     "data",
+     "usb"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "EVENT",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "frame": "EVENT, start",
+     "det": {
+      "phase": "event",
+      "windows": 3640,
+      "view": "event"
+     }
+    }
+   },
+   {
+    "id": "event-raw",
+    "title": "Raw data from before the trigger",
+    "body": "The 10 kHz signal always goes into a 26 s ring in PSRAM. An event can therefore show what happened before it: by default from 2 s before the trigger. It ends after 2 quiet seconds, or after 30 s at the latest. `raw_next` hands out chunks of up to 500 samples, and they go to the PC as RAW stream 1.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#5-events",
+     "How an event ends"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "const uint64_t pre = static_cast<uint64_t>(active.pre_s)",
+      "until": "ranges[event_id % RANGES] = {event_id, first, 0, true};"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "quiet_windows = quiet ? quiet_windows + 1 : 0;",
+      "until": "flag_max_length);"
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "} else if (monitor::raw_next(event_chunk_)) {",
+      "until": "output_.next().event_raw(event_chunk_);"
+     }
+    ],
+    "active": [
+     "psram",
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "monitor",
+     "data",
+     "usb"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "RAW, 10 kHz",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "frame": "RAW, stream 1",
+     "det": {
+      "phase": "armed",
+      "windows": 3640,
+      "view": "done"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "shell",
+  "title": "Shell & settings",
+  "panels": [
+   "ports",
+   "store",
+   "log"
+  ],
   "steps": [
    {
     "id": "shell",
     "title": "Ask the shell for status",
-    "body": "The second COM port is a text shell. The shell task polls it every 5 ms on core 0. The status command copies the capture snapshot under a spinlock. It replies with the sensor ID, state, rates, ring fill, error counters and free heap. The shell never touches SPI, so it cannot disturb the capture.",
+    "body": "The second COM port is a text shell. Its task checks the port every 5 ms on core 0. `status` copies the capture snapshot under a short lock and replies with the sensor ID, state, rates, ring fill, error counters and free memory. The shell never touches SPI, so you can use it during a recording.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#shell-commands",
+     "Every shell command"
+    ],
     "code": [
      {
       "file": "shell_commands.cpp",
       "anchor": "if (input == \"status\") {",
-      "lines": 3
+      "until": "return status();"
      },
      {
       "file": "shell_commands.cpp",
       "anchor": "std::string_view Session::status()",
-      "lines": 8
+      "until": "const bool sensor_ok"
+     },
+     {
+      "file": "xyz_capture.cpp",
+      "anchor": "Snapshot snapshot()",
+      "until": "return copy;"
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "shell",
+     "usb"
     ],
     "packets": [
      {
@@ -1537,26 +2309,146 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "logs",
     "title": "Logs go out on UART0, not USB",
-    "body": "ESP_LOGx messages, such as the WHO_AM_I line or a setup failure, go to UART0 TX on pad D6 (GPIO43) at 115200 baud. You need a USB-UART adapter on D6 to read them. idf.py monitor on the flashing port shows nothing from the running application.",
+    "body": "`ESP_LOGx` messages, such as the WHO_AM_I line or a failed setup, go to UART0 on pad D6 at 115200 baud. You need a USB-UART adapter on D6 to read them. `idf.py monitor` on the flash port shows nothing from the running application.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#5-reading-the-firmware-logs",
+     "Read the logs"
+    ],
     "code": [
      {
       "file": "iis3dwb.cpp",
-      "anchor": "ESP_LOGI(TAG, \"WHO_AM_I = 0x%02X\", sensor_id);",
-      "lines": 1
+      "anchor": "ESP_LOGI(TAG, \"WHO_AM_I = 0x%02X\", sensor_id);"
      },
      {
       "file": "xyz_capture.cpp",
-      "anchor": "ESP_LOGE(\"capture\", \"Sensor setup failed",
-      "lines": 1
+      "anchor": "ESP_LOGE(\"capture\", \"Sensor setup failed"
      }
     ],
     "active": [
-     "UART"
+     "UART",
+     "uart"
     ],
     "log": "E (…) capture: Sensor setup failed: … (only if setup fails)",
     "state": {
      "ports": {
       "uart": "tx"
+     }
+    }
+   },
+   {
+    "id": "preset",
+    "title": "One command sets up a deployment",
+    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. Trigger settings apply at the next window, the range at the next capture.",
+    "doc": [
+     "../docs/firmware/einsatzprofile.md#1-presets",
+     "Preset table"
+    ],
+    "code": [
+     {
+      "file": "presets.cpp",
+      "anchor": "{\"machine\",",
+      "until": "1},"
+     },
+     {
+      "file": "presets.cpp",
+      "anchor": "bool apply(const Preset &preset)",
+      "until": "return range && spectrum && monitor;"
+     },
+     {
+      "file": "shell_commands.cpp",
+      "anchor": "if (!presets::apply(*preset)) {",
+      "until": "node_store::set_preset(preset->name);"
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "shell",
+     "monitor"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "preset machine",
+      "to": "xiao"
+     },
+     {
+      "wire": "USB",
+      "label": "ok preset machine",
+      "to": "pc"
+     }
+    ],
+    "state": {
+     "ports": {
+      "uart": "idle"
+     },
+     "store": {
+      "preset": "machine"
+     }
+    }
+   },
+   {
+    "id": "save-settings",
+    "title": "Settings save themselves",
+    "body": "There is no save command. Once a second the `store` task compares the running settings with the saved record. After 2 s without another change it writes them to NVS. The code runs from PSRAM, so a flash write does not stop the capture task. It does not matter whether the shell, the data port or a preset made the change.",
+    "doc": [
+     "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
+     "What is saved"
+    ],
+    "code": [
+     {
+      "file": "node_store.cpp",
+      "anchor": "// Settings: save once they have been stable",
+      "until": "saved_settings = current;"
+     }
+    ],
+    "active": [
+     "flash"
+    ],
+    "path": [
+     "nvs"
+    ],
+    "state": {
+     "tasks": {
+      "shell": "wait",
+      "store": "run"
+     },
+     "store": {
+      "settings": "saved"
+     }
+    }
+   },
+   {
+    "id": "save-band",
+    "title": "The learned band is saved too",
+    "body": "An hour of learning should survive a power cut. When the detector is armed for the first time after a boot, the task writes the band of all nine channels to NVS, about 170 bytes. After that it saves changes at most every 10 minutes. The learned values themselves stay in PSRAM and are lost at a restart.",
+    "doc": [
+     "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
+     "When a saved band is used"
+    ],
+    "code": [
+     {
+      "file": "node_store.cpp",
+      "anchor": "if (armed && status.set_size > 0) {",
+      "until": "last_band_save = now;"
+     }
+    ],
+    "active": [
+     "flash"
+    ],
+    "path": [
+     "monitor",
+     "nvs"
+    ],
+    "state": {
+     "tasks": {
+      "store": "wait"
+     },
+     "store": {
+      "band": "saved"
      }
     }
    }
@@ -1565,27 +2457,38 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
  {
   "id": "stop",
   "title": "Stop",
+  "panels": [
+   "device",
+   "tasks",
+   "fifo",
+   "regs"
+  ],
   "steps": [
    {
     "id": "stop-cmd",
     "title": "The PC sends STOP",
-    "body": "The host writes STOP and a newline on the data port. read_commands collects the line, and command() calls capture::stop. That sets an atomic flag and notifies the capture task. Closing the port has the same effect.",
+    "body": "The host writes `STOP` and a newline on the data port. `read_commands` collects the line, and `command()` calls `capture::stop`. That sets an atomic flag and notifies the capture task. Closing the port has the same effect.",
     "code": [
      {
       "file": "data_stream.cpp",
       "anchor": "if (text == \"STOP\" && session_) {",
-      "lines": 2
+      "until": "capture::stop();"
      },
      {
       "file": "xyz_capture.cpp",
       "anchor": "void stop()",
-      "lines": 5
+      "until": "xTaskNotify(sensor_task, WAKE_CONTROL, eSetBits);"
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "usb",
+     "data",
+     "capture"
     ],
     "packets": [
      {
@@ -1599,12 +2502,12 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "bypass",
     "title": "Back to bypass",
-    "body": "acquire() sees the flag and leaves its loop. The capture task writes FIFO_CTRL4 = 0x00 to stop filling the FIFO. It publishes the final counters, including how many timed wakes read FIFO data, and sets the state to finished.",
+    "body": "`acquire()` sees the flag and leaves its loop. The task writes FIFO_CTRL4 = 0x00, so the sensor stops filling the FIFO. It publishes the final counters and sets the state to `finished`. The learned values stay in memory, and the next session continues with them.",
     "code": [
      {
       "file": "xyz_capture.cpp",
       "anchor": "const bool fifo_stopped = iis3dwb::set_fifo(false) == ESP_OK;",
-      "lines": 11
+      "until": "capture_state.store(State::finished"
      }
     ],
     "active": [
@@ -1612,6 +2515,10 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "SCK",
      "MOSI",
      "RIBBON"
+    ],
+    "path": [
+     "capture",
+     "fifo"
     ],
     "packets": [
      {
@@ -1630,31 +2537,34 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "entries": 0
      },
      "tasks": {
-      "capture": "wait",
-      "isr": "off"
+      "capture": "wait"
      }
     }
    },
    {
     "id": "final",
     "title": "Final STATUS, then idle",
-    "body": "data_stream sends the blocks still in the ring. Then it sends one STATUS frame with the sample count and every error counter, so the recording can prove that it is complete. close_session releases the ring and the state returns to idle, ready for the next START.",
+    "body": "`data_stream` first sends the blocks still in the ring. Then one STATUS frame carries the sample count and every error counter, so the recording can prove that it is complete. `release_session` frees the ring, and the state returns to `idle`, ready for the next session.",
     "code": [
      {
-      "file": "data_stream.cpp",
-      "anchor": "} else if (state == capture::State::finished) {",
-      "lines": 2
+      "file": "frame_builder.cpp",
+      "anchor": "writer_.put(STATUS_FINAL);",
+      "until": "final_ = true;"
      },
      {
       "file": "xyz_capture.cpp",
       "anchor": "void release_session()",
-      "lines": 5
+      "until": "fifo_usable ? State::idle"
      }
     ],
     "active": [
      "USB",
      "usb",
      "pc"
+    ],
+    "path": [
+     "data",
+     "usb"
     ],
     "packets": [
      {
@@ -1669,6 +2579,333 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      "ringReset": true,
      "tasks": {
       "data": "wait"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "network",
+  "title": "Wi-Fi & TCP",
+  "panels": [
+   "ports",
+   "device",
+   "store",
+   "log"
+  ],
+  "steps": [
+   {
+    "id": "wifi-join",
+    "title": "Join a network",
+    "body": "`wifi set` on the USB shell saves the network name and password in NVS, then the station connects. After a lost connection it retries, first after 1 s, then with longer pauses up to 30 s. When the node has an address, `got_ip` logs it and tells the TCP port. The network tasks run on core 0, away from the sensor.",
+    "doc": [
+     "../docs/wifi-tcp.md#join-a-network",
+     "Join a network"
+    ],
+    "code": [
+     {
+      "file": "components/wifi/wifi_station.cpp",
+      "anchor": "state.store(State::connected);",
+      "until": "link_callback(true);"
+     },
+     {
+      "file": "components/wifi/wifi_station.cpp",
+      "anchor": "void schedule_retry()",
+      "until": "const esp_err_t error = esp_timer_start_once(retry_timer, retry_delay_us);"
+     },
+     {
+      "file": "components/wifi/wifi_station.cpp",
+      "anchor": "ESP_RETURN_ON_ERROR(nvs_open(NVS_NAMESPACE, NVS_READWRITE, &nvs), TAG, \"open settings\");\n    esp_err_t error = nvs_set_blob",
+      "until": "return request_apply();"
+     }
+    ],
+    "active": [
+     "antenna",
+     "flash"
+    ],
+    "path": [
+     "shell",
+     "nvs"
+    ],
+    "log": "I (…) wifi_station: iis3dwb-xxxxxx.local at 192.0.2.17, RSSI -60 dBm",
+    "state": {
+     "store": {
+      "wifi": "saved"
+     }
+    }
+   },
+   {
+    "id": "output-tcp",
+    "title": "Switch the output to TCP",
+    "body": "`output tcp` changes where the frames go. Only one output is active, because the ring and the queues have exactly one reader. The switch is refused while a capture runs or the data port is open. From then on the data task serves TCP port 5001 instead of the USB data port. The choice is saved with the other settings.",
+    "doc": [
+     "../docs/wifi-tcp.md#select-tcp",
+     "Select TCP"
+    ],
+    "code": [
+     {
+      "file": "data_stream.cpp",
+      "anchor": "if (raw.active() || gsvmulti::active() || port.connected()) {",
+      "until": "transport::tcp::poll(next_tcp);"
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "transport::tcp::poll(tcp);",
+      "until": ": stream.service(port);"
+     },
+     {
+      "file": "tcp_port.cpp",
+      "anchor": "listener_ = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);",
+      "until": "listen(listener_, 1) < 0) {"
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "shell",
+     "data",
+     "usb"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "output tcp",
+      "to": "xiao"
+     }
+    ],
+    "log": "I (…) tcp_data: listening on port 5001",
+    "state": {
+     "ports": {
+      "cdc0": "ready",
+      "tcp": "listen"
+     },
+     "tasks": {
+      "data": "run"
+     }
+    }
+   },
+   {
+    "id": "tcp-client",
+    "title": "A client connects, a session starts",
+    "body": "The first client gets the stream, and a second one is turned away. The data task sees a connected port and starts a session, as on USB. TCP is read-only: incoming bytes are discarded, so the shell setting `mode` chooses the profile. There is no password or encryption, so use it only in a trusted network.",
+    "doc": [
+     "../docs/wifi-tcp.md#select-tcp",
+     "TCP session rules"
+    ],
+    "code": [
+     {
+      "file": "tcp_port.cpp",
+      "anchor": "if (connected()) {\n            close_socket(incoming);",
+      "until": "return;"
+     },
+     {
+      "file": "tcp_port.cpp",
+      "anchor": "client_ = incoming;",
+      "until": "ESP_LOGI(TAG, \"client connected\");"
+     },
+     {
+      "file": "tcp_port.cpp",
+      "anchor": "// TCP is a read-only feed.",
+      "until": "return 0;"
+     }
+    ],
+    "active": [
+     "WIFI",
+     "client",
+     "antenna"
+    ],
+    "path": [
+     "usb",
+     "data",
+     "capture"
+    ],
+    "packets": [
+     {
+      "wire": "WIFI",
+      "label": "connect",
+      "to": "xiao"
+     },
+     {
+      "wire": "WIFI",
+      "label": "INFO",
+      "to": "client"
+     }
+    ],
+    "log": "I (…) tcp_data: client connected",
+    "state": {
+     "caps": "recording",
+     "ports": {
+      "tcp": "open"
+     },
+     "tasks": {
+      "capture": "run"
+     },
+     "fifo": {
+      "mode": "continuous",
+      "entries": 0
+     },
+     "regs": {
+      "FIFO_CTRL4": "0x06"
+     },
+     "frame": "INFO"
+    }
+   },
+   {
+    "id": "tcp-send",
+    "title": "The same frames, with a deadline",
+    "body": "The frames are the same as on USB. `send` never blocks: it takes what fits, and the rest follows on the next pass. If one frame cannot be sent within half a second, the port closes the connection instead of sending old data late. The session ends, and the next connection starts a fresh one.",
+    "doc": [
+     "../docs/wifi-tcp.md#memory",
+     "Measured throughput"
+    ],
+    "code": [
+     {
+      "file": "tcp_port.cpp",
+      "anchor": "if (send_started_us_ < 0) {",
+      "until": "const int sent = send(client_, data, size, MSG_DONTWAIT);"
+     }
+    ],
+    "active": [
+     "WIFI",
+     "client",
+     "antenna"
+    ],
+    "path": [
+     "data",
+     "usb"
+    ],
+    "packets": [
+     {
+      "wire": "WIFI",
+      "label": "STATS",
+      "to": "client"
+     }
+    ],
+    "state": {
+     "frame": "STATS"
+    }
+   }
+  ]
+ },
+ {
+  "id": "restart",
+  "title": "Restart",
+  "panels": [
+   "det",
+   "store",
+   "ports"
+  ],
+  "steps": [
+   {
+    "id": "download",
+    "title": "Flash without touching the board",
+    "body": "The shell command `download` restarts the chip into its ROM bootloader, so you can flash new firmware without pressing BOOT and RESET. It disconnects USB so the PC notices the change, hands the USB pins back to the ROM's flash port and sets a flag for the next boot. The two application ports disappear.",
+    "doc": [
+     "../docs/usb-schnittstellen.md#shell-commands",
+     "Shell commands"
+    ],
+    "code": [
+     {
+      "file": "shell_commands.cpp",
+      "anchor": "// Detach first. Without a disconnect",
+      "until": "esp_restart();"
+     },
+     {
+      "file": "shell_commands.cpp",
+      "anchor": "if (input == \"download\") {",
+      "until": "error cannot schedule the restart"
+     }
+    ],
+    "active": [
+     "USB",
+     "usb",
+     "pc"
+    ],
+    "path": [
+     "shell",
+     "usb"
+    ],
+    "packets": [
+     {
+      "wire": "USB",
+      "label": "download",
+      "to": "xiao"
+     }
+    ],
+    "state": {
+     "reboot": true,
+     "caps": "ROM bootloader"
+    }
+   },
+   {
+    "id": "restore",
+    "title": "Armed again from the first window",
+    "body": "After flashing, the node boots as in chapter 2, and now NVS is not empty. Settings return, including the output. At the first window `take_restore` accepts the saved band if range, learning time, mode, horizon and quantile are unchanged. The detector is armed at once instead of after an hour, and it keeps learning in the background.",
+    "doc": [
+     "../docs/firmware/ereigniserkennung.md#6-after-a-restart",
+     "After a restart"
+    ],
+    "code": [
+     {
+      "file": "monitor.cpp",
+      "anchor": "const uint32_t target = std::max(active.learn_s, min_learned);\n    if (saved.learn_s",
+      "until": "return false;"
+     },
+     {
+      "file": "monitor.cpp",
+      "anchor": "baseline_valid = true;\n    restored = true;",
+      "until": "return true;"
+     },
+     {
+      "file": "node_store.cpp",
+      "anchor": "range == capture::requested_range();",
+      "until": "monitor::restore_band(band);"
+     }
+    ],
+    "active": [
+     "flash"
+    ],
+    "path": [
+     "nvs",
+     "monitor"
+    ],
+    "state": {
+     "caps": "recording",
+     "spi": "5 MHz · mode 0",
+     "fifo": {
+      "mode": "continuous",
+      "entries": 0
+     },
+     "ports": {
+      "cdc0": "ready",
+      "cdc1": "ready",
+      "tcp": "open"
+     },
+     "tasks": {
+      "capture": "run",
+      "data": "run",
+      "shell": "wait",
+      "store": "wait",
+      "band": "wait"
+     },
+     "regs": {
+      "WHO_AM_I": "0x7B",
+      "CTRL1_XL": "0xA0",
+      "CTRL3_C": "0x44",
+      "CTRL6_C": "0x00",
+      "FIFO_CTRL1": "0x40",
+      "FIFO_CTRL2": "0x00",
+      "FIFO_CTRL3": "0x0A",
+      "FIFO_CTRL4": "0x06",
+      "INT1_CTRL": "0x00"
+     },
+     "det": {
+      "phase": "armed, restored band",
+      "windows": 1,
+      "view": "restored"
      }
     }
    }
@@ -1720,7 +2957,8 @@ const SIGNAL_ORDER = ["PWR", "GND", "CS", "SCK", "MOSI", "MISO", "INT1"];
 
 // Anchor points for the leader line, in drawing units.
 const FOCUS = {
-  pc: [914, 74], usb: [680, 152], sensor: [125, 275], adapter: [370, 300], xiao: [700, 238],
+  pc: [914, 74], usb: [680, 152], sensor: [125, 275], adapter: [370, 300], xiao: [708, 214],
+  psram: [721, 257], flash: [721, 286], client: [912, 350],
   ribbon: [238, 286], antenna: [912, 421], uart: [515, 460], USB: [790, 76], UART: [536, 452],
 };
 
@@ -1736,29 +2974,61 @@ const REGS = [
   ["INT1_CTRL", "0x0D", "INT1 source"],
 ];
 const TASKS = [
-  ["main", "", "app_main", ""],
+  ["main", "Core 0", "app_main", "starts the rest"],
   ["capture", "Core 1", "capture", "prio 8"],
-  ["isr", "Core 1", "INT1 ISR, unused", "GPIO2"],
   ["data", "Core 0", "data_stream", "prio 4"],
   ["shell", "Core 0", "shell", "prio 3"],
+  ["store", "Core 0", "store", "prio 2"],
+  ["band", "Core 0", "band", "prio 1"],
 ];
-const TASK_LINKS = { main: "xiao", capture: "xiao CS SCK MOSI MISO", isr: "xiao INT1", data: "xiao USB usb pc", shell: "xiao USB usb pc" };
+const TASK_LINKS = { main: "xiao", capture: "xiao CS SCK MOSI MISO", data: "xiao USB usb pc", shell: "xiao USB usb pc", store: "xiao flash", band: "xiao psram" };
 const TASK_WORDS = { run: "running", wait: "blocked", armed: "armed", off: "not running" };
 const PORTS = [
   ["cdc0", "USB", "CDC0 · data", "MI_00"],
   ["cdc1", "USB", "CDC1 · shell", "MI_02"],
+  ["tcp", "Wi-Fi", "TCP server", "port 5001"],
   ["uart", "UART0", "Log output", "D6"],
 ];
-const PORT_WORDS = { off: "not present", ready: "enumerated", open: "open", idle: "idle", tx: "sending" };
+const PORT_WORDS = { off: "off", ready: "ready", listen: "listening", open: "open", idle: "idle", tx: "sending" };
+const PORT_LINKS = { cdc0: "USB usb pc", cdc1: "USB usb pc", tcp: "WIFI antenna client", uart: "UART uart" };
+
+// Stages of the data path: label, x, width, row, step that explains it.
+const FLOW = {
+  fifo: ["FIFO", 0, 44, 0, "fill"], capture: ["capture", 60, 58, 0, "burst"], ring: ["ring", 134, 38, 0, "unpack"],
+  data: ["data_stream", 188, 80, 0, "pick"], usb: ["USB · TCP", 284, 60, 0, "usb"],
+  processing: ["processing", 54, 70, 1, "process"], monitor: ["detector", 148, 60, 1, "features"],
+  nvs: ["NVS", 224, 36, 1, "save-settings"], shell: ["shell", 290, 48, 1, "shell"],
+};
+// Arrows: from, to, path, arrow tip.
+const FLOW_EDGES = [
+  ["M44 12 H57", 60, 12, 0], ["M118 12 H131", 134, 12, 0], ["M172 12 H185", 188, 12, 0], ["M268 12 H281", 284, 12, 0],
+  ["M89 24 V47", 89, 50, 90], ["M124 62 H145", 148, 62, 0], ["M198 50 V27", 198, 24, -90], ["M208 62 H221", 224, 62, 0], ["M314 50 V27", 314, 24, -90],
+];
+
+const GLOSSARY = {
+  "FIFO": "First in, first out: a queue inside the sensor. It stores up to 512 samples until the ESP32 fetches them.",
+  "SPI": "Serial Peripheral Interface: a clocked bus. One side sends the clock, and data moves on one wire per direction.",
+  "NVS": "Non-volatile storage: a small key-value store that ESP-IDF keeps in a flash partition, here 64 KB.",
+  "CDC-ACM": "The standard USB class for serial ports. Windows needs no extra driver for it.",
+  "PSRAM": "Extra RAM reached through a cache. Fast when read in order, slow when data is scattered.",
+  "DMA": "Direct memory access: the hardware copies data between the SPI bus and RAM while the CPU does something else.",
+  "release ordering": "A rule for atomic writes: everything written before it is visible to the other core once that core sees the new value.",
+  "CRC": "A checksum over the frame, here CRC-16/MODBUS. The receiver recomputes it and compares.",
+  "kurtosis": "A measure for spikes. About 3 for random noise, 1.5 for a pure sine, much higher when short impacts stand out.",
+  "spread": "The typical distance from the median: 1.4826 × the median absolute deviation. A few outliers hardly change it.",
+};
 
 const PARTS = {
-  sensor: { title: "STEVAL-MKI208V1", rows: [["Chip", "IIS3DWB, 3-axis, 26.667 kHz"], ["Range", "±2 g as configured"], ["Connector", "J1, 12-way ribbon"], ["Axes", "+X away from J1, +Y right, +Z up"]], text: "The vibration sensor. Its FIFO holds up to 512 samples and raises INT1 at the watermark.", link: ["../docs/hardware/verdrahtung.md", "Wiring and electrical checks"] },
-  ribbon: { title: "Ribbon cable", rows: [["From", "Sensor J1"], ["To", "Adapter J1"], ["Wiring", "Contact n to contact n"]], text: "Carries power, SPI and the interrupt lines. The sensor board has 33 Ω series resistors in the SPI lines.", link: ["../docs/hardware/anschlussbilder.md", "Wiring diagrams"] },
+  sensor: { title: "STEVAL-MKI208V1", rows: [["Chip", "IIS3DWB, 3-axis, 26.667 kHz"], ["Range", "±2 g by default, up to ±16 g"], ["Connector", "J1, 12-way ribbon"], ["Axes", "+X away from J1, +Y right, +Z up"]], text: "The vibration sensor. Its FIFO holds up to 512 samples. The firmware keeps the INT1 output off.", link: ["../docs/hardware/verdrahtung.md", "Wiring and electrical checks"] },
+  ribbon: { title: "Ribbon cable", rows: [["From", "Sensor J1"], ["To", "Adapter J1"], ["Wiring", "Contact n to contact n"]], text: "Carries power, SPI and the unused interrupt lines. The sensor board has 33 Ω series resistors in the SPI lines.", link: ["../docs/hardware/anschlussbilder.md", "Wiring diagrams"] },
   adapter: { title: "STEVAL-MKIGIBV2", rows: [["Headers", "DIL24, JP1 1–12, JP2 13–24"], ["Used", "JP1/1, JP1/2, JP2/13, 14, 19–22"]], text: "Passes the ribbon contacts straight through to breadboard rows. It has no active parts.", link: ["../docs/hardware/verdrahtung.md", "Pin assignments"] },
-  xiao: { title: "XIAO ESP32S3", rows: [["SoC", "ESP32-S3, 2 cores, 240 MHz"], ["SPI", "SPI2_HOST, DMA"], ["Firmware", "ESP-IDF 6.0.2"]], text: "Runs the three tasks. Core 1 belongs to the capture task, core 0 to USB, data_stream and the shell.", link: ["../docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"] },
+  xiao: { title: "XIAO ESP32S3", rows: [["SoC", "ESP32-S3, 2 cores, 240 MHz"], ["SPI", "SPI2_HOST, DMA"], ["Firmware", "ESP-IDF 6.0.2"]], text: "Core 1 belongs to the capture task. Core 0 runs USB, Wi-Fi, data_stream, the shell and two background tasks.", link: ["../docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"] },
   usb: { title: "USB-C socket", rows: [["Pins", "GPIO19, GPIO20"], ["Mode", "TinyUSB, 2 × CDC-ACM"], ["Flashing", "ROM USB-Serial/JTAG"]], text: "One cable, two COM ports while the application runs: data on MI_00, shell on MI_02.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
-  pc: { title: "PC", rows: [["Data port", "xyz-live.html, capture_xyz.py"], ["Shell port", "Any serial terminal"]], text: "Opening the data port starts a session. The shell answers typed commands.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
-  antenna: { title: "2.4 GHz antenna", rows: [["Connector", "U.FL on the XIAO"], ["Used by", "Nothing in main/ yet"]], text: "The firmware has no Wi-Fi code. Wi-Fi is planned for stage 3 of the sensor node concept.", link: ["../docs/firmware/sensorknoten-konzept.md", "Sensor node concept"] },
+  pc: { title: "PC", rows: [["Data port", "xyz-live.html, capture_xyz.py"], ["Shell port", "Any serial terminal"]], text: "Opening the data port starts a session while the output is USB. The shell answers typed commands.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
+  antenna: { title: "2.4 GHz antenna", rows: [["Connector", "U.FL on the XIAO"], ["Used by", "Wi-Fi station"], ["Name", "iis3dwb-xxxxxx.local"]], text: "The radio stays off until a network is saved with the shell command wifi set.", link: ["../docs/wifi-tcp.md", "Wi-Fi and TCP"] },
+  client: { title: "TCP client", rows: [["Port", "5001, one client at a time"], ["Direction", "Node to client only"], ["Examples", "CAN Edge gateway, a PC"]], text: "Gets the same frames as the USB data port after output tcp.", link: ["../docs/wifi-tcp.md#select-tcp", "Select TCP"] },
+  psram: { title: "PSRAM", rows: [["Size", "8 MB"], ["Event raw data", "1.5 MB, 26 s at 10 kHz"], ["Learned values", "441 KB, up to 24 h"], ["Capture ring", "48 KB, 307 ms"]], text: "Holds the large buffers that only the CPU touches. The firmware code also runs from here.", link: ["../docs/firmware/datenpfad-und-verarbeitung.md#32-all-buffers-at-a-glance", "All buffers"] },
+  flash: { title: "Flash and NVS", rows: [["Size", "8 MB"], ["Firmware", "2 slots of 3 MB"], ["NVS", "64 KB: settings, band, Wi-Fi"]], text: "Measurements are never stored here, only settings and the learned band.", link: ["../docs/firmware/einsatzprofile.md#3-saved-settings-and-band", "Saved settings"] },
   uart: { title: "USB-UART adapter", rows: [["Pad", "D6, GPIO43, TX"], ["Baud", "115200"]], text: "Optional. ESP_LOGx output goes here, not to the USB-C port.", link: ["../docs/usb-schnittstellen.md", "USB interfaces"] },
 };
 const SIGNAL_TEXT = {
@@ -1824,8 +3094,10 @@ function buildDrawing() {
 function emptyState() {
   return {
     caps: "—", spi: "not configured", fifo: { mode: "—", entries: 0 }, frame: "—",
-    tasks: { main: "off", capture: "off", isr: "off", data: "off", shell: "off" },
-    ports: { cdc0: "off", cdc1: "off", uart: "idle" },
+    tasks: { main: "off", capture: "off", data: "off", shell: "off", store: "off", band: "off" },
+    ports: { cdc0: "off", cdc1: "off", tcp: "off", uart: "idle" },
+    store: { settings: "—", band: "—", preset: "—", wifi: "—" },
+    det: { phase: "not started", windows: 0, view: "" },
     regs: {}, ringW: 0, ringR: 0, log: [],
   };
 }
@@ -1833,7 +3105,14 @@ function emptyState() {
 function applyStep(st, step, changed) {
   const p = step.state || {};
   const mark = (k) => changed && changed.add(k);
+  if (p.reboot) {
+    // A restart clears everything except what is saved in flash.
+    Object.assign(st, emptyState(), { store: st.store });
+    ["port:cdc0", "port:cdc1", "port:tcp", "det"].forEach(mark);
+  }
   if (p.caps) { st.caps = p.caps; mark("caps"); }
+  if (p.store) Object.entries(p.store).forEach(([k, v]) => { st.store[k] = v; mark("store:" + k); });
+  if (p.det) { Object.assign(st.det, p.det); mark("det"); }
   if (p.spi) { st.spi = p.spi; mark("spi"); }
   if (p.frame) { st.frame = p.frame; mark("frame"); }
   if (p.fifo) { Object.assign(st.fifo, p.fifo); mark("fifo"); }
@@ -1871,7 +3150,14 @@ let playing = false;
 let pace = "normal";
 let dwellTimer = 0;
 let progAnim = null;
-const PACE_MS = { slow: 9000, normal: 5600, fast: 3200 };
+// Playback leaves time to read: words of the step plus a share for its code.
+const PACE = { slow: 1.5, normal: 1, fast: 0.5 };
+function readingMs(step) {
+  const lines = step.code[0].end - step.code[0].start + 1;
+  // A repeated pass only shows the movement again.
+  if (step.loop && loopPass) return 3200 * PACE[pace];
+  return (1500 + step.body.split(/\s+/).length * 260 + lines * 250) * PACE[pace];
+}
 
 function setState(st, changed) {
   const ch = changed || new Set();
@@ -1890,13 +3176,13 @@ function setState(st, changed) {
   flag("c-fifo", ch.has("fifo"));
   flag("c-frame", ch.has("frame"));
 
-  $("lanes").innerHTML = TASKS.filter(([k]) => k !== "main" || st.tasks.main !== "off").map(([k, core, name, sub]) => {
+  $("lanes").innerHTML = TASKS.map(([k, core, name, sub]) => {
     const s = st.tasks[k];
     return `<li class="${ch.has("task:" + k) ? "changed" : ""}" data-link="${TASK_LINKS[k]}"><span class="core">${core}</span><span class="name">${name}<small>${sub}</small></span><span class="st" data-s="${s}"><i></i>${TASK_WORDS[s] || s}</span></li>`;
   }).join("");
   $("ports").innerHTML = PORTS.map(([k, kind, name, sub]) => {
     const s = st.ports[k];
-    return `<li class="${ch.has("port:" + k) ? "changed" : ""}" data-link="${k === "uart" ? "UART uart" : "USB usb pc"}"><span class="core">${kind}</span><span class="name">${name}<small>${sub}</small></span><span class="st" data-s="${s}"><i></i>${PORT_WORDS[s] || s}</span></li>`;
+    return `<li class="${ch.has("port:" + k) ? "changed" : ""}" data-link="${PORT_LINKS[k]}"><span class="core">${kind}</span><span class="name">${name}<small>${sub}</small></span><span class="st" data-s="${s}"><i></i>${PORT_WORDS[s] || s}</span></li>`;
   }).join("");
   $("regs").innerHTML = REGS.map(([name, addr, meaning]) => {
     const v = st.regs[name];
@@ -1922,10 +3208,89 @@ function setState(st, changed) {
   flag("ringNote", ch.has("ring"));
 
   $("log").textContent = st.log.join("\n");
+  for (const [k, v] of Object.entries(st.store)) {
+    $("v-st-" + k).textContent = v;
+    flag("c-st-" + k, ch.has("store:" + k));
+  }
+  $("v-det").textContent = st.det.phase;
+  $("v-win").textContent = st.det.view === "restored" ? "0 new, band from flash" : st.det.windows ? st.det.windows.toLocaleString("en-US") : "—";
+  flag("c-det", ch.has("det"));
+  $("bandBox").innerHTML = bandChart(st.det);
 
-  for (const [k, s] of [["cdc0", st.ports.cdc0], ["cdc1", st.ports.cdc1]]) {
+  for (const [k, s] of [["cdc0", st.ports.cdc0], ["cdc1", st.ports.cdc1], ["tcp", st.ports.tcp === "listen" ? "ready" : st.ports.tcp]]) {
     $("lamp-" + k).setAttribute("class", "lamp " + s);
   }
+}
+
+// One channel of the detector over time, with made-up values: dots are 1 s windows.
+function bandChart(det) {
+  if (!det.view) return "";
+  const W = 344, H = 104, lo = 80, mid = 70, hi = 60, end = 49, trig = 38, left = 4, right = 284;
+  const noise = (n) => Math.sin(n * 12.9898) * 0.55 + Math.sin(n * 4.1414 + 1) * 0.45;
+  const full = 34;
+  const n = { learn: Math.max(1, Math.round((det.windows / 3600) * full)), band: full, armed: full + 1, event: full + 4, done: full + 7, restored: 1 }[det.view];
+  const x = (k) => left + 4 + k * 6.6;
+  const top = det.view === "learn" || det.view === "band" ? 46 : 0; // no thresholds yet, so no empty space for them
+  const isOut = (k) => k === full + 2 || k === full + 3;
+  let out = `<line class="base" x1="${left}" x2="${right}" y1="${H - 8}" y2="${H - 8}"/>`;
+  const line = (cls, y, label) => `<line class="${cls}" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${right + 6}" y="${y + 4}">${label}</text>`;
+  if (det.view !== "learn") {
+    out += `<rect class="range" x="${left}" y="${hi}" width="${right - left}" height="${lo - hi}"/>` + line("mid", mid, "median");
+    if (det.view !== "band") out += line("trig", trig, "trigger") + line("end", end + 1, "end");
+    else out += `<text x="${right + 6}" y="${hi}">hi</text><text x="${right + 6}" y="${lo + 8}">lo</text>`;
+  }
+  for (let k = 0; k < n; k++) {
+    const y = isOut(k) ? (k === full + 2 ? 16 : 24) : mid + noise(k + 1) * 8;
+    out += `<circle class="dot${isOut(k) ? " out" : ""}" cx="${x(k)}" cy="${y.toFixed(1)}" r="2.3"/>`;
+  }
+  if (n > full + 2) {
+    const a = x(full + 2) - 5, b = x(n - 1) + 5;
+    out += `<path class="evt" d="M${a} 12 V7 H${b} V12"/><text class="evtl" x="${a - 6}" y="13" text-anchor="end">event</text>`;
+  }
+  const words = {
+    learn: "every window is learned, no limits yet", band: "the normal range lo to hi is known", armed: "thresholds are set outside the range",
+    event: "two windows above the trigger", done: "quiet again, the event has ended", restored: "the saved band judges the first window",
+  }[det.view];
+  return `<svg class="band" viewBox="0 ${top} ${W} ${H - top}" role="img" aria-label="One channel: ${words}">${out}</svg><div class="band-note">One channel, made-up values: ${words}</div>`;
+}
+
+// Fields open when the chapter needs them or the step changes them. A field the reader
+// opened or closed keeps that state until the next chapter.
+let fieldChapter = -1;
+const FIELD_OF = { caps: "device", spi: "device", frame: "device", fifo: "device", ring: "fifo", task: "tasks", port: "ports", reg: "regs", log: "log", store: "store", det: "det" };
+function setFields(step, changed) {
+  const need = new Set([...changed].map((k) => FIELD_OF[k.split(":")[0]]));
+  const panels = TOUR.chapters[step.chapter].panels;
+  document.querySelectorAll("[data-field]").forEach((f) => {
+    const name = f.dataset.field;
+    if (fieldChapter !== step.chapter) f.open = panels.includes(name) || need.has(name);
+    else if (need.has(name)) f.open = true;
+  });
+  fieldChapter = step.chapter;
+}
+
+function buildFlow() {
+  const svg = $("flow");
+  for (const [d, x, y, angle] of FLOW_EDGES) {
+    el("path", { class: "edge", d }, svg);
+    el("path", { class: "tip", d: "M0 0 L-5 -3 V3 Z", transform: `translate(${x} ${y}) rotate(${angle})` }, svg);
+  }
+  for (const [key, [label, x, w, row, target]] of Object.entries(FLOW)) {
+    const i = STEPS.findIndex((s) => s.id === target);
+    const a = el("a", { href: "#" + target, "data-flow": key, "aria-label": `${label}: ${STEPS[i].title}` }, svg);
+    el("title", {}, a).textContent = STEPS[i].title;
+    el("rect", { x, y: row * 50, width: w, height: 24 }, a);
+    el("text", { x: x + w / 2, y: row * 50 + 16 }, a).textContent = label;
+    a.addEventListener("click", (e) => { e.preventDefault(); stop(); go(i); });
+  }
+}
+
+// Step text: `code`, **strong** and [[term]] with a definition from GLOSSARY.
+function prose(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, (_, c) => `<code>${c.replace(/(::|\/)/g, "$1<wbr>")}</code>`)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[\[([^\]]+)\]\]/g, '<button class="term" type="button" aria-expanded="false" aria-controls="termDef">$1</button>');
 }
 
 // Scroll the title block to the first value this step changed, if it is out of view.
@@ -1975,28 +3340,50 @@ function listing(file, from, to, markFrom, markTo) {
   return `<pre class="listing">${html}</pre>`;
 }
 
+// The band below the bench: the callout's share of the drawing field on a wide screen.
+function bandHeight() {
+  const W = $("drawing").clientWidth, H = $("drawing").clientHeight;
+  // The bench grows with the window up to 1.25 drawing units per pixel; the callout band
+  // keeps at least 44% of the field (330px at most) so a whole reference stays readable.
+  const benchH = Math.min((W * VIEW_FULL[3]) / VIEW_FULL[2], VIEW_FULL[3] * 1.25);
+  return Math.round(Math.min(H - 200, Math.max(H - benchH, Math.min(330, H * 0.44))));
+}
+// Code rows that fit, one kept free for a wrapped line.
+function calloutRows() {
+  if (matchMedia("(max-width: 980px)").matches) return 11;
+  return Math.max(3, Math.min(11, Math.floor((bandHeight() - 18 - 33 - 13) / 20) - 1));
+}
+
 // One reference is shown at a time; a step with several gets a tab per reference.
 function renderCallout(step, show = 0) {
   const span = (r) => (r.start === r.end ? `${r.start}` : `${r.start}–${r.end}`);
   const r = step.code[show];
   const total = TOUR.sources[r.file].length;
-  const from = Math.max(1, r.start - 1), to = Math.min(total, r.end + 1);
-  const tabs = step.code.length > 1
+  // Short references get more surrounding lines, so the reader sees where they sit.
+  const pad = Math.max(1, Math.floor((calloutRows() - (r.end - r.start + 1)) / 2));
+  const from = Math.max(1, r.start - pad), to = Math.min(total, r.end + pad);
+  const base = (f) => f.split("/").pop();
+  const head = step.code.length > 1
     ? `<div class="reftabs" role="tablist" aria-label="Code for this step">${step.code.map((c, k) =>
-        `<button type="button" role="tab" aria-selected="${k === show}" data-ref="${k}">${c.file}:${span(c)}</button>`).join("")}</div>`
-    : "";
-  $("refs").innerHTML = tabs +
-    `<div class="ref"><div class="ref-head"><b>main/${r.file}</b><span>${r.start === r.end ? "line" : "lines"} ${span(r)}</span><span class="grow"></span>` +
-    `<button class="btn small quiet" type="button" data-open>Whole file</button></div>` +
-    listing(r.file, from, to, r.start, r.end) + `</div>`;
+        `<button type="button" role="tab" aria-selected="${k === show}" tabindex="${k === show ? 0 : -1}" aria-controls="refs" data-ref="${k}" title="${srcPath(c.file)}, lines ${span(c)}">${base(c.file)}:${span(c)}</button>`).join("")}</div>`
+    : `<div class="ref-head"><b>${srcPath(r.file)}</b><span>${r.start === r.end ? "line" : "lines"} ${span(r)}</span></div>`;
+  $("callhead").innerHTML = head + `<button class="btn small quiet" type="button" data-open>Whole file</button>`;
+  $("refs").innerHTML = listing(r.file, from, to, r.start, r.end);
   $("refs").scrollTop = 0;
   requestAnimationFrame(updateMore);
-  $("refs").querySelector("[data-open]").addEventListener("click", () => openViewer(r));
-  $("refs").querySelectorAll("[data-ref]").forEach((b) => b.addEventListener("click", () => {
+  $("callhead").querySelector("[data-open]").addEventListener("click", () => openViewer(r, true));
+  $("callhead").querySelectorAll("[data-ref]").forEach((b) => b.addEventListener("click", () => {
     renderCallout(step, Number(b.dataset.ref));
-    placeCallout(step, true);
-    $("refs").querySelector(`[data-ref="${b.dataset.ref}"]`).focus();
+    placeCallout(step, false);
+    $("callhead").querySelector(`[data-ref="${b.dataset.ref}"]`).focus();
   }));
+}
+const srcPath = (f) => (f.includes("/") ? f : "main/" + f);
+
+function setTall(on) {
+  $("callout").classList.toggle("tall", on);
+  $("btnMore").setAttribute("aria-expanded", String(on));
+  $("btnMore").textContent = on ? "Show less" : "Show all lines";
 }
 
 function updateMore() {
@@ -2069,8 +3456,11 @@ function setView(step, flow) {
 // board is open, since the leader has to end inside it.
 function leaderObstacles(key) {
   const target = document.getElementById("part-" + key) || document.getElementById("wire-" + key);
+  // Memory chips sit inside the XIAO, so the leader may cross its outline.
+  const host = key === "psram" || key === "flash" ? $("part-xiao") : null;
   const fbox = $("drawing").getBoundingClientRect();
   return [...$("bench").querySelectorAll(".board, .pad, .hole, text")]
+    .filter((n) => !(host && host.contains(n) && n.matches(".board")))
     .filter((n) => !(target && target.contains(n) && n.matches(".board")) && !n.closest("#packets"))
     .map((n) => {
       const r = n.getBoundingClientRect();
@@ -2094,14 +3484,12 @@ function placeCallout(step, animate) {
   }
   // The bench takes the full width; the callout gets the band left below it.
   const W = field.clientWidth, H = field.clientHeight;
-  // The bench grows with the window up to 1.25 drawing units per pixel; the callout band
-  // keeps at least 38% of the field (260px at most) so a whole reference stays readable.
-  const benchH = Math.min((W * VIEW_FULL[3]) / VIEW_FULL[2], VIEW_FULL[3] * 1.25);
-  const band = Math.round(Math.min(H - 200, Math.max(H - benchH, Math.min(260, H * 0.38))));
+  const band = bandHeight();
   field.style.setProperty("--bench-h", H - band + "px");
-  const cw = Math.min(680, Math.max(420, W * 0.62));
+  const cw = Math.min(780, Math.max(420, W * 0.74));
   call.style.width = cw + "px";
-  call.style.maxHeight = band - 30 + "px";
+  const tall = call.classList.contains("tall");
+  call.style.maxHeight = (tall ? H - 16 : band - 18) + "px";
   const m = 14;
   const y = H - band + 8;
   const boxes = leaderObstacles(focusKey(step));
@@ -2114,7 +3502,7 @@ function placeCallout(step, animate) {
     if (!best.hits) break;
   }
   call.style.left = best.x + "px";
-  call.style.top = y + "px";
+  call.style.top = (tall ? Math.max(8, H - 10 - call.scrollHeight) : y) + "px";
   requestAnimationFrame(updateMore);
   drawLeader([best.ex, y], [best.ex, best.ky], best.target, animate);
 }
@@ -2189,12 +3577,13 @@ function highlightBench(step) {
   (step.packets || []).forEach((p) => {
     active.add(p.wire);
     // SPI and INT1 traffic starts or ends at the sensor, so light it too.
-    if (p.to === "sensor" || (p.to === "xiao" && p.wire !== "USB")) {
+    if (p.to === "sensor" || (p.to === "xiao" && p.wire !== "USB" && p.wire !== "WIFI")) {
       ["sensor", "RIBBON", "adapter", "xiao"].forEach((k) => active.add(k));
     }
   });
+  if (active.has("psram") || active.has("flash") || active.has("usb")) active.add("xiao");
   bench.classList.toggle("focused", active.size > 0);
-  const toSensor = new Set((step.packets || []).filter((p) => p.to === "sensor" || (p.wire === "USB" && p.to !== "pc")).map((p) => p.wire));
+  const toSensor = new Set((step.packets || []).filter((p) => p.to === "sensor" || (p.wire === "USB" && p.to !== "pc") || (p.wire === "WIFI" && p.to === "xiao")).map((p) => p.wire));
   bench.querySelectorAll("[data-part],[data-wire]").forEach((node) => {
     const on = active.has(node.dataset.part) || active.has(node.dataset.wire);
     // A wire that comes into play is drawn in, from the end its data leaves.
@@ -2233,7 +3622,7 @@ function pulseAt([x, y], delay = 0) {
   anim.onfinish = () => g.remove();
 }
 function wireEnds(node) {
-  const path = node.querySelector("path.w, path.cable, path.serial");
+  const path = node.querySelector("path.w, path.cable, path.serial, path.radio");
   if (!path) return [];
   const m = $("bench").getScreenCTM(), f = $("drawing").getBoundingClientRect();
   const len = path.getTotalLength();
@@ -2247,9 +3636,10 @@ function wireEnds(node) {
 const JUMPERS = ["PWR", "GND", "CS", "SCK", "MOSI", "MISO", "INT1"];
 const LINKS = {
   sensor: ["RIBBON", "ribbon"], ribbon: ["sensor", "adapter", "RIBBON"], RIBBON: ["sensor", "adapter", "ribbon"],
-  adapter: ["RIBBON", "ribbon", ...JUMPERS], xiao: [...JUMPERS, "usb", "USB", "UART", "antenna"],
+  adapter: ["RIBBON", "ribbon", ...JUMPERS], xiao: [...JUMPERS, "usb", "USB", "UART", "antenna", "psram", "flash"],
   usb: ["USB", "pc", "xiao"], USB: ["usb", "pc"], pc: ["USB", "usb"],
-  antenna: ["xiao"], uart: ["UART"], UART: ["uart", "xiao"],
+  antenna: ["xiao", "WIFI", "client"], WIFI: ["antenna", "client"], client: ["WIFI", "antenna"],
+  psram: ["xiao"], flash: ["xiao"], uart: ["UART"], UART: ["uart", "xiao"],
 };
 JUMPERS.forEach((k) => { LINKS[k] = ["adapter", "xiao"]; });
 function keyOf(node) { return node.dataset.wire || node.dataset.part; }
@@ -2257,6 +3647,7 @@ function tagFor(node) {
   const wire = node.dataset.wire, part = node.dataset.part;
   if (part && PARTS[part]) return [PARTS[part].title, "click for details"];
   if (wire === "USB") return ["USB-C cable", "CDC0 data · CDC1 shell"];
+  if (wire === "WIFI") return ["Wi-Fi link", "TCP port 5001"];
   if (wire === "UART") return ["TX to the USB-UART adapter", "D6 · GPIO43"];
   const pin = TOUR.pins.find((x) => WIRE_STYLE[x.signal].id === wire);
   if (pin) return [pin.signal, `${pin.adapter} → ${pin.pad}${pin.gpio != null ? " · GPIO" + pin.gpio : ""}`];
@@ -2341,6 +3732,7 @@ function routeFor(p) {
   const wire = document.getElementById("path-" + p.wire);
   const ribbon = $("path-RIBBON");
   if (p.wire === "USB") return [[wire, p.to !== "pc"]];
+  if (p.wire === "WIFI") return [[wire, p.to === "xiao"]];
   if (p.wire === "UART") return [[wire, false]];
   // SPI and INT1 paths run adapter to XIAO; the ribbon runs sensor to adapter.
   return p.to === "sensor" ? [[wire, true], [ribbon, true]] : [[ribbon, false], [wire, false]];
@@ -2377,8 +3769,9 @@ function playPackets(step) {
       }
     };
     const end = pointAt(total);
+    const dx = p.wire === "WIFI" ? -(p.label.length * 3.3 + 16) : 0, dy = p.wire === "WIFI" ? 0 : -14;
     if (reduceMotion.matches) {
-      g.setAttribute("transform", `translate(${end.x},${end.y - 14 - k * 20})`);
+      g.setAttribute("transform", `translate(${end.x + dx},${end.y + dy - k * 20})`);
       return;
     }
     g.style.opacity = "0";
@@ -2388,7 +3781,7 @@ function playPackets(step) {
       const kk = Math.max(0, Math.min(1, (now - start) / per));
       const e = 1 - Math.pow(2, -10 * kk);
       const pt = pointAt(total * e);
-      g.setAttribute("transform", `translate(${pt.x},${pt.y - 14})`);
+      g.setAttribute("transform", `translate(${pt.x + dx},${pt.y + dy})`);
       g.style.opacity = kk > 0 ? (kk > 0.94 && k < list.length - 1 ? String(1 - (kk - 0.94) / 0.06) : "1") : "0";
       if (kk < 1) requestAnimationFrame(frame);
     };
@@ -2404,9 +3797,9 @@ function buildTimeline() {
   nav.innerHTML = TOUR.chapters.map((c, ci) => {
     const ticks = c.steps.map((s) => {
       const i = flat++;
-      return `<button type="button" data-step="${i}" aria-label="${ci + 1}.${s === c.steps[0] ? 1 : c.steps.indexOf(s) + 1} ${esc(s.title)}" title="${esc(s.title)}"></button>`;
+      return `<button type="button" data-step="${i}" aria-label="${ci + 1}.${s === c.steps[0] ? 1 : c.steps.indexOf(s) + 1} ${esc(s.title)}" title="${esc(s.title)}"><i></i></button>`;
     }).join("");
-    return `<div class="chap" style="--n:${c.steps.length}" data-chap="${ci}"><button type="button" data-chapjump="${ci}"><span class="k">${ci + 1}</span>${esc(c.title)}</button><div class="ticksrow">${ticks}</div></div>`;
+    return `<div class="chap" data-chap="${ci}"><button type="button" data-chapjump="${ci}" title="${esc(c.title)}, ${c.steps.length} steps"><span class="k">${ci + 1}</span><span class="t">${esc(c.title)}</span></button><div class="ticksrow">${ticks}</div></div>`;
   }).join("");
   nav.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { stop(); go(Number(b.dataset.step)); }));
   nav.querySelectorAll("[data-chapjump]").forEach((b) => b.addEventListener("click", () => { stop(); jumpChapter(Number(b.dataset.chapjump)); }));
@@ -2415,10 +3808,13 @@ function updateTimeline() {
   document.querySelectorAll("#chapters [data-step]").forEach((b) => {
     const i = Number(b.dataset.step);
     b.className = i < cur ? "done" : i === cur ? "cur" : "";
-    b.innerHTML = i === cur ? '<span class="prog"></span>' : "";
+    b.firstChild.innerHTML = i === cur ? '<span class="prog"></span>' : "";
     if (i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
   });
-  document.querySelectorAll("#chapters .chap").forEach((c) => c.classList.toggle("cur", Number(c.dataset.chap) === STEPS[cur].chapter));
+  document.querySelectorAll("#chapters .chap").forEach((c) => {
+    c.classList.toggle("cur", Number(c.dataset.chap) === STEPS[cur].chapter);
+    c.classList.toggle("past", Number(c.dataset.chap) < STEPS[cur].chapter);
+  });
   const nav = $("chapters"), chap = nav.querySelector(".chap.cur");
   if (chap && nav.scrollWidth > nav.clientWidth) {
     const left = chap.offsetLeft - nav.offsetLeft, right = left + chap.offsetWidth;
@@ -2427,9 +3823,29 @@ function updateTimeline() {
     }
   }
   const step = STEPS[cur];
-  $("posNum").textContent = `${cur + 1} / ${STEPS.length}`;
-  const passNote = step.loop && loopPass ? ` · block ${loopPass + 1}` : "";
-  $("posChap").textContent = `${step.chapter + 1} ${TOUR.chapters[step.chapter].title}${passNote}`;
+  $("posNum").textContent = $("posShort").textContent = `${cur + 1} / ${STEPS.length}`;
+  updateLoopNote();
+}
+function updateLoopNote() {
+  const repeating = playing && STEPS[cur].loop;
+  $("loopNote").hidden = !repeating;
+  if (repeating) $("loopText").textContent = `Following block ${loopPass + 1} of ${LOOP_PASSES}.`;
+}
+
+// ---------- Contents ----------
+function openToc() {
+  stop();
+  let flat = 0;
+  $("tocUnit").textContent = `${TOUR.chapters.length} chapters, ${STEPS.length} steps`;
+  $("tocCols").innerHTML = TOUR.chapters.map((c, ci) =>
+    `<section><h3>${ci + 1} ${esc(c.title)}</h3><ol>${c.steps.map((s) => {
+      const i = flat++;
+      return `<li><button type="button" data-goto="${i}"${i === cur ? ' aria-current="step"' : ""}>${esc(s.title)}</button></li>`;
+    }).join("")}</ol></section>`).join("");
+  $("toc").showModal();
+  const here = $("tocCols").querySelector("[aria-current]");
+  here.focus();
+  here.scrollIntoView({ block: "nearest" });
 }
 
 // ---------- Navigation ----------
@@ -2441,14 +3857,24 @@ function go(i, opts = {}) {
   const stepChanged = lastShown !== cur;
   lastShown = cur;
   $("stepTitle").textContent = step.title;
-  $("stepBody").innerHTML = esc(step.body).replace(/\b(app_main|usb_cdc::init|capture::start|capture::stop|processing::feed|read_inline|start_burst|finish_burst|set_clock|fifo_status|add_device|acquire\(\)|finish\(\)|publish|write_block|xTaskNotifyWait|watermark_isr|data_stream|capture|shell|next_frame|Builder::raw|Output::send|CdcPort::write|read_commands|command\(\)|close_session|ESP_LOGx|portYIELD_FROM_ISR|main\/|tools\/xyz-live\.html|scripts\/capture_xyz\.py)(?![\w.])/g, "<code>$1</code>");
+  $("stepBody").innerHTML = prose(step.body);
+  $("termDef").hidden = true;
+  $("stepDoc").innerHTML = step.doc ? `Read more: <a href="${step.doc[0]}">${esc(step.doc[1])}</a>` : "";
+  $("flow").querySelectorAll("[data-flow]").forEach((n) => n.classList.toggle("on", (step.path || []).includes(n.dataset.flow)));
   const { st, changed } = stateAt(cur, loopPass);
   setState(st, changed);
+  setFields(step, changed);
   revealChange();
+  if (stepChanged) setTall(false);
   renderCallout(step);
   highlightBench(step);
   closeSpec();
   if (!$("viewer").hidden) openViewer(step.code[0]);
+  if (stepChanged && opts.scroll !== false && matchMedia("(max-width: 980px)").matches) {
+    // On a narrow screen the text may have scrolled away; bring the new step back.
+    const top = $("narr").getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * 0.5) $("narr").scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  }
   requestAnimationFrame(() => placeCallout(step, stepChanged));
   if (stepChanged) {
     // New text rises from a faint start, so no frame shows an empty title block or callout.
@@ -2478,7 +3904,7 @@ function next() {
 function schedule(packetsMs) {
   clearTimeout(dwellTimer);
   if (progAnim) progAnim.cancel();
-  const ms = Math.max(PACE_MS[pace], packetsMs + 1400);
+  const ms = Math.max(readingMs(STEPS[cur]), packetsMs + 1400);
   const bar = document.querySelector("#chapters button.cur .prog");
   if (bar && bar.animate && !reduceMotion.matches) {
     progAnim = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: ms, easing: "linear", fill: "forwards" });
@@ -2489,13 +3915,14 @@ function play() {
   playing = true;
   if (cur >= STEPS.length - 1) cur = -1;
   setPlayUi();
-  if (cur < 0) go(0); else schedule(0);
+  if (cur < 0) go(0); else { schedule(0); updateLoopNote(); }
 }
 function stop() {
   playing = false;
   clearTimeout(dwellTimer);
   if (progAnim) { progAnim.cancel(); progAnim = null; }
   setPlayUi();
+  updateLoopNote();
 }
 function setPlayUi() {
   $("btnPlay").setAttribute("aria-pressed", String(playing));
@@ -2511,13 +3938,21 @@ function setPlayUi() {
 
 // ---------- Source viewer ----------
 let viewerFile = null;
-function openViewer(ref) {
+let viewerReturn = null;
+function openViewer(ref, focus) {
   const files = Object.keys(TOUR.sources);
   viewerFile = ref ? ref.file : viewerFile || files[0];
+  if ($("viewer").hidden) viewerReturn = document.activeElement;
   $("viewer").hidden = false;
+  // The covered drawing must not take focus or hover.
+  $("drawing").classList.add("covered");
+  hideTag();
   $("btnSource").setAttribute("aria-pressed", "true");
-  $("tabs").innerHTML = files.map((f) => `<button type="button" role="tab" aria-selected="${f === viewerFile}" data-file="${f}">${f}</button>`).join("");
-  $("tabs").querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => openViewer({ file: b.dataset.file })));
+  $("tabs").innerHTML = files.map((f) => `<button type="button" role="tab" aria-selected="${f === viewerFile}" tabindex="${f === viewerFile ? 0 : -1}" data-file="${f}" title="${srcPath(f)}">${f.split("/").pop()}</button>`).join("");
+  $("tabs").querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => openViewer({ file: b.dataset.file }, true)));
+  const tab = $("tabs").querySelector('[aria-selected="true"]');
+  tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (focus) tab.focus();
   const marks = STEPS[cur].code.filter((r) => r.file === viewerFile);
   const lines = TOUR.sources[viewerFile];
   let html = "";
@@ -2526,13 +3961,16 @@ function openViewer(ref) {
     html += lineHtml(lines[n - 1], n, on ? "ln mark" : "ln");
   }
   $("vbody").innerHTML = `<pre class="listing">${html}</pre>`;
-  $("vTitle").textContent = "main/" + viewerFile;
+  $("vTitle").textContent = srcPath(viewerFile);
   $("vUnit").textContent = marks.length ? `this step: ${marks.map((r) => r.start === r.end ? r.start : r.start + "–" + r.end).join(", ")} · ${lines.length} lines` : `${lines.length} lines · only embedded files are listed`;
   const first = marks.length ? $("vbody").querySelector(`[data-line="${marks[0].start}"]`) : null;
   $("vbody").scrollTop = first ? Math.max(0, first.offsetTop - 80) : 0;
 }
 function closeViewer() {
+  const inside = $("viewer").contains(document.activeElement);
   $("viewer").hidden = true;
+  $("drawing").classList.remove("covered");
+  if (inside) (viewerReturn && viewerReturn.isConnected ? viewerReturn : $("btnSource")).focus();
   $("btnSource").setAttribute("aria-pressed", "false");
   placeCallout(STEPS[cur], false);
 }
@@ -2601,10 +4039,42 @@ const CLOSE_ICON = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" s
 // ---------- Wiring up ----------
 buildDrawing();
 buildTimeline();
+buildFlow();
+document.querySelectorAll("[data-toc]").forEach((b) => b.addEventListener("click", openToc));
+$("btnCloseToc").addEventListener("click", () => $("toc").close());
+$("toc").addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest("[data-goto]") : null;
+  if (b) { $("toc").close(); go(Number(b.dataset.goto)); } else if (e.target === $("toc")) $("toc").close();
+});
+$("btnMore").addEventListener("click", () => {
+  setTall(!$("callout").classList.contains("tall"));
+  placeCallout(STEPS[cur], false);
+});
+$("btnSkip").addEventListener("click", () => go(LOOP_LAST + 1));
+$("stepBody").addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest(".term") : null;
+  if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  if (open) stop();
+  b.parentNode.querySelectorAll(".term").forEach((x) => x.setAttribute("aria-expanded", "false"));
+  b.setAttribute("aria-expanded", String(open));
+  $("termDef").hidden = !open;
+  if (open) $("termDef").textContent = GLOSSARY[b.textContent] || "";
+  placeCallout(STEPS[cur], false);
+});
+// Arrow keys move inside a tab list instead of stepping the tour.
+[$("callhead"), $("tabs")].forEach((list) => list.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')], i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].click();
+}));
 $("btnBack").addEventListener("click", () => { stop(); go(cur - 1); });
 $("btnNext").addEventListener("click", () => { stop(); go(cur + 1); });
 $("btnPlay").addEventListener("click", () => (playing ? stop() : play()));
-$("btnSource").addEventListener("click", () => ($("viewer").hidden ? openViewer(STEPS[cur].code[0]) : closeViewer()));
+$("btnSource").addEventListener("click", () => ($("viewer").hidden ? openViewer(STEPS[cur].code[0], true) : closeViewer()));
 $("btnCloseViewer").addEventListener("click", closeViewer);
 $("refs").addEventListener("scroll", updateMore, { passive: true });
 document.querySelectorAll("[data-pace]").forEach((b) => b.addEventListener("click", () => {
@@ -2640,17 +4110,20 @@ $("bench").querySelectorAll(".part, .wire, .cable-g").forEach((node) => {
 });
 $("drawing").addEventListener("click", (e) => { if (!$("spec").contains(e.target)) closeSpec(); });
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || $("toc").open) return;
   const t = e.target instanceof Element ? e.target : document.body;
   const onControl = t.closest("button, a, input, [role='button'], [role='tab']") !== null;
   if (e.key === "Escape") {
     if (!$("spec").hidden) closeSpec(); else if (!$("viewer").hidden) closeViewer();
-  } else if (e.key === "ArrowRight") { stop(); go(cur + 1); e.preventDefault(); }
+  } else if (e.shiftKey && e.key === "ArrowRight") { stop(); jumpChapter(Math.min(TOUR.chapters.length - 1, STEPS[cur].chapter + 1)); e.preventDefault(); }
+  else if (e.shiftKey && e.key === "ArrowLeft") { stop(); jumpChapter(Math.max(0, STEPS[cur].chapter - (STEPS[cur].index ? 0 : 1))); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { stop(); go(cur + 1); e.preventDefault(); }
   else if (e.key === "ArrowLeft") { stop(); go(cur - 1); e.preventDefault(); }
   else if (e.key === "Home") { stop(); go(0); }
   else if (e.key === "End") { stop(); go(STEPS.length - 1); }
   else if (e.key === " " && !onControl) { playing ? stop() : play(); e.preventDefault(); }
-  else if (/^[1-8]$/.test(e.key)) { stop(); jumpChapter(Number(e.key) - 1); }
+  else if (e.key === "k" || e.key === "K") { playing ? stop() : play(); }
+  else if (/^[1-9]$/.test(e.key)) { stop(); jumpChapter(Number(e.key) - 1); }
   else if (e.key === "s" || e.key === "S") { $("btnSource").click(); }
 });
 let resizeTimer = 0;
@@ -2660,7 +4133,7 @@ addEventListener("hashchange", () => {
   if (i >= 0 && i !== cur) { stop(); go(i); }
 });
 const start = STEPS.findIndex((s) => "#" + s.id === location.hash);
-go(start >= 0 ? start : 0);
+go(start >= 0 ? start : 0, { scroll: false });
 </script>
 </body>
 </html>

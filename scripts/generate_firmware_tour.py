@@ -3,11 +3,13 @@
 The template holds the tour steps as JSON. Each step points at source lines through an
 anchor string instead of a line number, so the tour follows the code when lines move:
 
-    {"file": "iis3dwb.cpp", "anchor": "spi_bus_initialize(", "lines": 1, "before": 0}
+    {"file": "iis3dwb.cpp", "anchor": "spi_bus_config_t bus{};", "until": "spi_bus_initialize("}
 
-The anchor must occur exactly once in the file. The script embeds the referenced files and
-the resolved line ranges, checks the pin table against the firmware and the wiring
-diagrams, and writes one self-contained HTML file.
+The anchor must occur exactly once in the file. The range ends at the first line after it
+that contains "until", or at the anchor line. A file name with a slash is relative to the
+repository, any other name to main/. The script embeds the referenced files and the resolved
+line ranges, checks the documentation links and the pin table against the firmware and the
+wiring diagrams, and writes one self-contained HTML file.
 
     python scripts/generate_firmware_tour.py          # write tools/firmware-tour.html
     python scripts/generate_firmware_tour.py --check  # exit 1 if the page is stale
@@ -77,28 +79,60 @@ def pin_table() -> list[dict]:
     return table
 
 
+def source_path(name: str) -> Path:
+    """Plain names live in main/, names with a slash are relative to the repository."""
+    return ROOT / name if "/" in name else MAIN / name
+
+
 def resolve(ref: dict, sources: dict[str, list[str]], where: str) -> dict:
     name = ref["file"]
-    path = MAIN / name
+    path = source_path(name)
+    shown = path.relative_to(ROOT).as_posix()
     if name not in sources:
         if not path.is_file():
-            raise TourError(f"{where}: main/{name} does not exist")
+            raise TourError(f"{where}: {shown} does not exist")
         sources[name] = path.read_text(encoding="utf-8").splitlines()
     lines = sources[name]
+    text = "\n".join(lines)
     anchor = ref["anchor"]
-    hits = [index for index, line in enumerate(lines) if anchor in line]
+    hits = [match.start() for match in re.finditer(re.escape(anchor), text)]
     if not hits:
-        raise TourError(f"{where}: anchor {anchor!r} not found in main/{name}")
+        raise TourError(f"{where}: anchor {anchor!r} not found in {shown}")
     if len(hits) > 1:
-        numbers = ", ".join(str(hit + 1) for hit in hits)
-        raise TourError(f"{where}: anchor {anchor!r} is ambiguous in main/{name} (lines {numbers})")
-    start = hits[0] + 1 - ref.get("before", 0)
-    end = start + ref.get("before", 0) + ref.get("lines", 1) - 1
-    if start < 1 or end > len(lines):
-        raise TourError(f"{where}: range {start}-{end} is outside main/{name}")
+        numbers = ", ".join(str(text.count("\n", 0, hit) + 1) for hit in hits)
+        raise TourError(f"{where}: anchor {anchor!r} is ambiguous in {shown} (lines {numbers})")
+    start = text.count("\n", 0, hits[0]) + 1
+    end = start
+    if "until" in ref:
+        # The first line from the anchor on that contains the text, so the range follows edits.
+        found = text.find(ref["until"], hits[0])
+        if found < 0:
+            raise TourError(f"{where}: end {ref['until']!r} not found after line {start} of {shown}")
+        end = text.count("\n", 0, found + len(ref["until"])) + 1
     if end - start + 1 > MAX_LINES:
-        raise TourError(f"{where}: {end - start + 1} lines in main/{name}; split it, the limit is {MAX_LINES}")
+        raise TourError(
+            f"{where}: {end - start + 1} lines in {shown} ({start}-{end}); the limit is {MAX_LINES}"
+        )
     return {"file": name, "start": start, "end": end}
+
+
+def check_links(step: dict, where: str) -> None:
+    """The link of a step must lead to an existing file and, for Markdown, an existing heading."""
+    if "doc" not in step:
+        return
+    target, _, fragment = step["doc"][0].partition("#")
+    path = (TEMPLATE.parent / target).resolve()
+    if not path.is_file():
+        raise TourError(f"{where}: link target {target} does not exist")
+    if not fragment:
+        return
+    text = path.read_text(encoding="utf-8")
+    slugs = {
+        re.sub(r"[^\w\- ]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title).lower()).replace(" ", "-")
+        for title in re.findall(r"^#+ (.+?)\s*$", text, re.M)
+    }
+    if fragment not in slugs and f'id="{fragment}"' not in text:
+        raise TourError(f"{where}: {target} has no heading #{fragment}")
 
 
 def build() -> str:
@@ -115,6 +149,7 @@ def build() -> str:
     for chapter in chapters:
         for number, step in enumerate(chapter["steps"], 1):
             where = f"{chapter['title']} step {number} ({step.get('id', '?')})"
+            check_links(step, where)
             step["code"] = [resolve(ref, sources, where) for ref in step.get("code", [])]
 
     digest = hashlib.sha256()
