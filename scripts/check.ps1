@@ -9,6 +9,7 @@
     The pre-push hook (.githooks/pre-push) calls this with -Commit <sha>[,<sha>].
     Each commit is checked out into a separate worktree under .git/prepush-worktree,
     so exactly the pushed state is checked, without local changes or a local sdkconfig.
+    A lock file next to it makes parallel pushes wait for each other.
 
     ESP-IDF is located automatically: an already activated shell is used as is,
     otherwise the installation of the required version is looked up in the
@@ -60,9 +61,49 @@ function Find-IdfActivationScript([string]$Version) {
     return $null
 }
 
-function Sync-Worktree([string]$Repo, [string]$Sha) {
+function Get-PrepushWorktree([string]$Repo) {
     $commonDir = (git -C $Repo rev-parse --path-format=absolute --git-common-dir).Trim()
-    $worktree = Join-Path $commonDir 'prepush-worktree'
+    return Join-Path $commonDir 'prepush-worktree'
+}
+
+# All pushes of a clone share one worktree, so only one run at a time may use it. The lock is
+# an exclusively opened file: Windows releases it even when the process is killed.
+function Lock-PrepushWorktree([string]$Worktree, [int]$TimeoutSeconds = 900) {
+    $path = "$Worktree.lock"
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    $waiting = $false
+    while ($true) {
+        try {
+            return [IO.File]::Open($path, 'OpenOrCreate', 'ReadWrite', 'None')
+        } catch {
+            $cause = $_.Exception.GetBaseException()
+            # 32 = ERROR_SHARING_VIOLATION: another run holds the lock.
+            if (($cause.HResult -band 0xFFFF) -ne 32) { Stop-Check "Could not lock ${path}: $($cause.Message)" }
+        }
+        if ((Get-Date) -ge $deadline) {
+            Stop-Check "Another check still uses $Worktree after $TimeoutSeconds s. Try again when it has finished."
+        }
+        if (-not $waiting) {
+            Write-Step "Waiting for another check that uses $Worktree"
+            $waiting = $true
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
+# Get-FileHash is a script function that Windows PowerShell does not find when it inherits
+# PSModulePath from PowerShell 7, so use .NET directly.
+function Get-Sha256([string]$Path) {
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        return [BitConverter]::ToString($sha256.ComputeHash([IO.File]::ReadAllBytes($Path))).Replace('-', '')
+    } finally {
+        $sha256.Dispose()
+    }
+}
+
+function Sync-Worktree([string]$Repo, [string]$Sha) {
+    $worktree = Get-PrepushWorktree $Repo
 
     if (Test-Path (Join-Path $worktree '.git')) {
         git -C $worktree checkout -q --force --detach $Sha | Out-Null
@@ -86,8 +127,9 @@ function Sync-Worktree([string]$Repo, [string]$Sha) {
         # they differ from the ones the sdkconfig was made from.
         $defaults = Join-Path $worktree 'sdkconfig.defaults'
         $stamp = Join-Path $worktree 'build\check-sdkconfig-defaults.sha256'
-        $hash = if (Test-Path $defaults) { (Get-FileHash -Algorithm SHA256 $defaults).Hash } else { '' }
-        $previous = if (Test-Path $stamp) { (Get-Content $stamp -Raw).Trim() } else { '' }
+        $hash = if (Test-Path $defaults) { Get-Sha256 $defaults } else { '' }
+        # Get-Content -Raw returns $null for an empty file; the string makes that ''.
+        $previous = if (Test-Path $stamp) { "$(Get-Content $stamp -Raw)".Trim() } else { '' }
         if ($hash -ne $previous) {
             Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $worktree 'sdkconfig')
             New-Item -ItemType Directory -Force (Join-Path $worktree 'build') | Out-Null
@@ -129,6 +171,7 @@ function Test-Formatting([string]$Root) {
     if ($files.Count -eq 0) { return }
     Push-Location $Root
     try {
+        $global:LASTEXITCODE = $null  # stays $null when the program does not start
         & $clangFormat --dry-run --Werror @files
         $exitCode = $LASTEXITCODE
     } finally {
@@ -140,15 +183,22 @@ function Test-Formatting([string]$Root) {
 }
 
 function Invoke-FirmwareBuild([string]$Root) {
-    $log = Join-Path $env:TEMP 'esp32s3_iis3dwb_check.log'
+    # One log per process: parallel runs must not block each other's redirection.
+    $log = Join-Path $env:TEMP "esp32s3_iis3dwb_check_$PID.log"
+    # If the redirection fails, idf.py never runs and $LASTEXITCODE keeps its old value.
+    # Reset it, with the global scope because a plain assignment would create a local variable.
+    $global:LASTEXITCODE = $null
     idf.py -C $Root -B (Join-Path $Root 'build') build *> $log
-    if ($LASTEXITCODE -ne 0) {
+    $exitCode = $global:LASTEXITCODE
+    if ($null -eq $exitCode) { Stop-Check "Build did not start. Log, if any: $log" }
+    if ($exitCode -ne 0) {
         Select-String -Path $log -Pattern 'error:|FAILED|CMake Error' | Select-Object -First 20 |
             ForEach-Object { Write-Host $_.Line }
         Stop-Check "Build failed. Full log: $log"
     }
     # App and bootloader sizes; the app line is missing when nothing was relinked.
     Select-String -Path $log -Pattern 'binary size' | ForEach-Object { Write-Host $_.Line }
+    Remove-Item -Force -ErrorAction SilentlyContinue $log
 }
 
 # --- Main --------------------------------------------------------------------
@@ -156,38 +206,53 @@ function Invoke-FirmwareBuild([string]$Root) {
 $chkRepo = (git -C $PSScriptRoot rev-parse --show-toplevel).Trim()
 $chkShas = @($Commit -split '[,\s]+' | Where-Object { $_ } | Select-Object -Unique)
 
-if ($chkShas.Count -eq 0) {
-    $chkTargets = @(@{ Label = 'working tree'; Root = $chkRepo })
-} else {
-    $chkTargets = @()
-    foreach ($chkSha in $chkShas) {
-        $chkShort = (git -C $chkRepo rev-parse --short $chkSha).Trim()
-        Write-Step "Preparing commit $chkShort"
-        $chkTargets += @{ Label = "commit $chkShort"; Root = (Sync-Worktree $chkRepo $chkSha) }
-    }
-}
+$chkLock = $null
 
-# Activation must happen at script scope: the EIM script defines idf.py as an alias.
-# It also sets script variables (e.g. $IdfVersion), hence the chk prefix below.
-$chkIdfVersion = Get-RequiredIdfVersion @($chkTargets[0].Root, $chkRepo)
-if (-not (Get-Command idf.py -ErrorAction SilentlyContinue)) {
-    $chkActivation = Find-IdfActivationScript $chkIdfVersion
-    if (-not $chkActivation) {
-        Stop-Check ("ESP-IDF $chkIdfVersion not found. Install it with the Espressif Installation Manager (EIM): " +
-            'https://docs.espressif.com/projects/idf-im-ui/en/latest/')
+try {
+    if ($chkShas.Count -eq 0) {
+        $chkTargets = @(@{ Label = 'working tree'; Root = $chkRepo; Sha = '' })
+    } else {
+        $chkWorktree = Get-PrepushWorktree $chkRepo
+        $chkLock = Lock-PrepushWorktree $chkWorktree
+        $chkTargets = @(foreach ($chkSha in $chkShas) {
+            $chkShort = (git -C $chkRepo rev-parse --short $chkSha).Trim()
+            @{ Label = "commit $chkShort"; Root = $chkWorktree; Sha = $chkSha }
+        })
     }
-    . $chkActivation *> $null
-}
-$chkActiveVersion = (idf.py --version 2>$null | Out-String).Trim()
-if ($chkActiveVersion -notmatch [regex]::Escape($chkIdfVersion)) {
-    Stop-Check "Active ESP-IDF is '$chkActiveVersion', expected $chkIdfVersion. Open a new shell or install $chkIdfVersion."
-}
 
-foreach ($chkTarget in $chkTargets) {
-    Write-Step "Checking formatting ($($chkTarget.Label))"
-    Test-Formatting $chkTarget.Root
-    Write-Step "Building firmware with ESP-IDF $chkIdfVersion ($($chkTarget.Label))"
-    Invoke-FirmwareBuild $chkTarget.Root
+    foreach ($chkTarget in $chkTargets) {
+        # All commits share the worktree, so check out each one right before its own check.
+        if ($chkTarget.Sha) {
+            Write-Step "Preparing $($chkTarget.Label)"
+            Sync-Worktree $chkRepo $chkTarget.Sha | Out-Null
+        }
+
+        # Activation must happen at script scope: the EIM script defines idf.py as an alias.
+        # It also sets script variables (e.g. $IdfVersion), hence the chk prefix.
+        $chkIdfVersion = Get-RequiredIdfVersion @($chkTarget.Root, $chkRepo)
+        if (-not (Get-Command idf.py -ErrorAction SilentlyContinue)) {
+            $chkActivation = Find-IdfActivationScript $chkIdfVersion
+            if (-not $chkActivation) {
+                Stop-Check ("ESP-IDF $chkIdfVersion not found. Install it with the Espressif Installation Manager (EIM): " +
+                    'https://docs.espressif.com/projects/idf-im-ui/en/latest/')
+            }
+            . $chkActivation *> $null
+        }
+        $chkActiveVersion = (idf.py --version 2>$null | Out-String).Trim()
+        if ($chkActiveVersion -notmatch [regex]::Escape($chkIdfVersion)) {
+            Stop-Check "Active ESP-IDF is '$chkActiveVersion', expected $chkIdfVersion. Open a new shell or install $chkIdfVersion."
+        }
+
+        Write-Step "Checking formatting ($($chkTarget.Label))"
+        Test-Formatting $chkTarget.Root
+        Write-Step "Building firmware with ESP-IDF $chkIdfVersion ($($chkTarget.Label))"
+        Invoke-FirmwareBuild $chkTarget.Root
+    }
+} catch {
+    # Without this, an error inside try skips the rest of the checks and continues at "check: OK".
+    Stop-Check "Check aborted at line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
+} finally {
+    if ($chkLock) { $chkLock.Dispose() }
 }
 
 Write-Host 'check: OK' -ForegroundColor Green
