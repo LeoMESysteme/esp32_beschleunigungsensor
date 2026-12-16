@@ -1,0 +1,135 @@
+"""Checks the setup protocol examples independently of the firmware code.
+
+tests/setup_service_test.cpp makes sure that the firmware sends exactly these replies. This test
+checks what a program may rely on: docs/xyz-setup-protocol.md.
+"""
+
+import json
+import math
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEXT = (ROOT / "tests/fixtures/xyz_setup_v1.json").read_text(encoding="utf-8")
+EXAMPLES = {entry["name"]: entry for entry in json.loads(TEXT)["examples"]}
+ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "replyTooLong"}
+TYPES = {"boolean", "integer", "number", "choice"}
+EFFECTS = {"now", "nextWindow", "nextCapture", "fixed"}
+
+
+def replies(operation):
+    return [entry for entry in EXAMPLES.values()
+            if entry["reply"]["ok"] and entry["reply"]["op"] == operation]
+
+
+def allowed(field, value):
+    """True if the value fits the description of its field."""
+    if field["type"] == "boolean":
+        return isinstance(value, bool)
+    if field["type"] == "choice":
+        return value in field["options"]
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return (math.isfinite(value) and (field["type"] == "number" or value == int(value))
+            and (field.get("min") is None or value >= field["min"])
+            and (field.get("max") is None or value <= field["max"]))
+
+
+class XyzSetupContract(unittest.TestCase):
+    def test_every_operation_has_examples(self):
+        for operation in ("describe", "read", "status"):
+            self.assertGreaterEqual(len(replies(operation)), 2, operation)
+        self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
+                          if not entry["reply"]["ok"]}, ERRORS - {"replyTooLong"})
+
+    def test_envelope(self):
+        for name, entry in EXAMPLES.items():
+            with self.subTest(name):
+                request, reply = entry["request"], entry["reply"]
+                self.assertEqual(list(reply)[:4], ["protocol", "requestId", "op", "ok"])
+                self.assertEqual(reply["protocol"], 1)
+                self.assertRegex(reply["deviceId"], r"^esp-[0-9a-f]{12}$")
+                self.assertRegex(reply["bootId"], r"^[0-9a-f]{8}$")
+                if reply.get("error") == "badRequest":
+                    self.assertIsNone(reply["requestId"])
+                else:
+                    self.assertEqual(reply["requestId"], request["requestId"])
+                    self.assertEqual(reply["op"], request["op"])
+                if not reply["ok"]:
+                    self.assertIn(reply["error"], ERRORS)
+                    self.assertEqual(set(reply), {"protocol", "requestId", "op", "ok", "error",
+                                                  "deviceId", "bootId"})
+
+    def test_requests_fit_the_shell_line(self):
+        for name, entry in EXAMPLES.items():
+            line = "setup " + json.dumps(entry["request"], separators=(",", ":"))
+            self.assertLessEqual(len(line), 224, name)
+
+    def test_field_descriptions_are_complete(self):
+        for entry in replies("describe"):
+            reply = entry["reply"]
+            for key, field in reply["fields"].items():
+                with self.subTest(entry["name"], key=key):
+                    self.assertIn(field["type"], TYPES)
+                    self.assertIn(field["effect"], EFFECTS)
+                    self.assertIn("unit", field)
+                    self.assertIsInstance(field["transferable"], bool)
+                    changeable = field["effect"] != "fixed"
+                    self.assertEqual(field["writable"], changeable and "blocked" not in field)
+                    self.assertEqual("options" in field,
+                                     changeable and field["type"] == "choice")
+                    self.assertEqual("min" in field and "max" in field,
+                                     changeable and field["type"] in ("integer", "number"))
+                    if not changeable:
+                        self.assertFalse(field["transferable"])
+            blocked = {field["blocked"] for field in reply["fields"].values() if "blocked" in field}
+            available = reply["measurement"]["available"]
+            self.assertEqual(available, reply["sensor"]["state"] == "ok")
+            self.assertEqual(blocked, set() if available else {reply["measurement"]["reason"]})
+
+    def test_connection_settings_are_not_transferable(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        for key in ("data.mode", "data.output", "sensor.spi_clock_hz", "sensor.spi_burst"):
+            self.assertFalse(fields[key]["transferable"], key)
+
+    def test_values_fit_their_description(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        for entry in replies("read"):
+            reply = entry["reply"]
+            self.assertEqual(list(reply["fields"]), list(fields), entry["name"])
+            for key, state in reply["fields"].items():
+                with self.subTest(entry["name"], key=key):
+                    if fields[key]["effect"] == "fixed":
+                        self.assertNotIn("set", state)
+                        self.assertEqual(state["origin"], "fixed")
+                        continue
+                    self.assertTrue(allowed(fields[key], state["set"]), state)
+                    if state["active"] is not None:
+                        self.assertTrue(allowed(fields[key], state["active"]), state)
+                    differs = state["active"] not in (None, state["set"])
+                    self.assertEqual(key in reply["pending"],
+                                     differs and "suspended" not in state)
+
+    def test_no_revision_is_invented(self):
+        for entry in replies("read"):
+            self.assertIsNone(entry["reply"]["configRev"])
+            self.assertIsNone(entry["reply"]["activeRev"])
+
+    def test_measurements_carry_their_time(self):
+        for entry in replies("status"):
+            reply = entry["reply"]
+            for part in (reply["learning"], reply["trigger"], reply["window"]):
+                if part is not None and part["measuredAtUs"] is not None:
+                    self.assertLessEqual(part["measuredAtUs"], reply["uptimeUs"], entry["name"])
+        empty = EXAMPLES["status-first-start"]["reply"]
+        self.assertIsNone(empty["trigger"])
+        self.assertIsNone(empty["window"])
+        self.assertIsNone(empty["learning"]["phase"])
+
+    def test_no_access_data(self):
+        self.assertIsNone(re.search(r"ssid|password|passwd|secret|wifi|ipv4|hostname", TEXT, re.I))
+
+
+if __name__ == "__main__":
+    unittest.main()

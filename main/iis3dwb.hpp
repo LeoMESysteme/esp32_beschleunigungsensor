@@ -27,9 +27,15 @@ inline constexpr int default_clock_hz = 5'000'000;
 // Full scale in g: 2, 4, 8 or 16. The sensitivity doubles with every step, from 0.061 mg per
 // count at +/-2 g (datasheet DS12569, table 2 on page 5 and table 30 on page 32).
 inline constexpr uint8_t default_range_g = 2;
+inline constexpr std::array<uint8_t, 4> ranges_g{2, 4, 8, 16};
 constexpr bool valid_range(uint32_t range_g)
 {
-    return range_g == 2 || range_g == 4 || range_g == 8 || range_g == 16;
+    for (const uint8_t range : ranges_g) {
+        if (range == range_g) {
+            return true;
+        }
+    }
+    return false;
 }
 constexpr float m_s2_per_count(uint8_t range_g)
 {
@@ -39,6 +45,8 @@ static_assert(m_s2_per_count(2) == 0.061e-3f * 9.80665f);
 // Selects the full scale and checks it by reading CTRL1_XL back. Only while the FIFO is off.
 esp_err_t set_range(uint8_t range_g);
 uint8_t range_g();
+inline constexpr uint8_t who_am_i = 0x7B;
+inline constexpr int min_clock_hz = 1'000'000;
 inline constexpr int max_clock_hz = 10'000'000;  // fc(SPC) in the datasheet
 
 // Reconnects the sensor at a new SPI clock and checks it with repeated register reads.

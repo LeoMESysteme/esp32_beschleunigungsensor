@@ -112,6 +112,7 @@ uint32_t session_first_id = 1;
 
 portMUX_TYPE status_lock = portMUX_INITIALIZER_UNLOCKED;
 Status shared_status;
+Event last_start;  // kind is 0 until the first event
 uint32_t windows_seen;
 uint64_t window_first_index;
 uint64_t window_done_us;
@@ -428,10 +429,23 @@ void start_event(size_t channel, float value, uint64_t index, uint64_t now_us, u
     portEXIT_CRITICAL(&raw_lock);
 
     const Channel entry = (flags & flag_rhythm_mask) ? Channel{} : baseline[channel];
-    emit({event_start, flags, static_cast<uint8_t>(channel / features),
-          static_cast<uint8_t>(channel % features), event_id, value, entry.center,
-          entry.spread / sigma_per_mad, (flags & flag_drop) ? entry.drop_on : entry.on, index,
-          now_us, first, 0});
+    const Event start{event_start,
+                      flags,
+                      static_cast<uint8_t>(channel / features),
+                      static_cast<uint8_t>(channel % features),
+                      event_id,
+                      value,
+                      entry.center,
+                      entry.spread / sigma_per_mad,
+                      (flags & flag_drop) ? entry.drop_on : entry.on,
+                      index,
+                      now_us,
+                      first,
+                      0};
+    portENTER_CRITICAL(&status_lock);
+    last_start = start;
+    portEXIT_CRITICAL(&status_lock);
+    emit(start);
 }
 
 void end_event(uint64_t index, uint64_t now_us, uint8_t flags)
@@ -580,13 +594,16 @@ Settings settings()
 
 bool set_settings(const Settings &value)
 {
-    const bool valid = value.k >= 0.5f && value.k <= 20.0f && value.floor[0] >= 0.0f &&
-                       value.floor[1] >= 0.0f && value.floor[2] >= 0.0f && value.learn_s >= 30 &&
-                       value.learn_s <= 7 * 86400 && value.horizon_s >= 60 &&
-                       value.horizon_s <= ring_windows && value.quantile >= 0.9f &&
-                       value.quantile <= 0.999f && value.pre_s <= 10 && value.post_s >= 1 &&
-                       value.post_s <= 60 && value.max_s >= 1 && value.max_s <= 600 &&
-                       value.rhythm_threshold >= 0.0f && value.rhythm_threshold <= 100.0f;
+    using namespace limits;
+    const bool valid = value.k >= k_min && value.k <= k_max && value.floor[0] >= floor_min &&
+                       value.floor[1] >= floor_min && value.floor[2] >= floor_min &&
+                       value.learn_s >= learn_min_s && value.learn_s <= learn_max_s &&
+                       value.horizon_s >= horizon_min_s && value.horizon_s <= horizon_max_s &&
+                       value.quantile >= quantile_min && value.quantile <= quantile_max &&
+                       value.pre_s <= pre_max_s && value.post_s >= post_min_s &&
+                       value.post_s <= post_max_s && value.max_s >= event_min_s &&
+                       value.max_s <= event_max_s && value.rhythm_threshold >= 0.0f &&
+                       value.rhythm_threshold <= rhythm_max;
     if (!valid) {
         return false;
     }
@@ -626,6 +643,14 @@ Status status()
 uint32_t window_count()
 {
     return published_windows.load(std::memory_order_acquire);
+}
+
+bool last_trigger(Event &out)
+{
+    portENTER_CRITICAL(&status_lock);
+    out = last_start;
+    portEXIT_CRITICAL(&status_lock);
+    return out.kind == event_start;
 }
 
 const Event *event_front()

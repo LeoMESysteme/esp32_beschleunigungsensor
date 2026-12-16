@@ -70,9 +70,15 @@ const Preset *find(const char *name, size_t length)
 
 bool matches(const Preset &preset)
 {
-    return capture::requested_range() == preset.range_g &&
-           processing::requested_spectrum_interval() == preset.spectrum_interval_s &&
-           same(monitor::settings(), preset.monitor);
+    return matches(preset, capture::requested_range(), processing::requested_spectrum_interval(),
+                   monitor::settings());
+}
+
+bool matches(const Preset &preset, uint8_t range_g, uint32_t spectrum_interval_s,
+             const monitor::Settings &settings)
+{
+    return range_g == preset.range_g && spectrum_interval_s == preset.spectrum_interval_s &&
+           same(settings, preset.monitor);
 }
 
 bool apply(const Preset &preset)

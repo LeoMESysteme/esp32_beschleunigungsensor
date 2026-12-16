@@ -10,18 +10,27 @@
     Visual Studio (component "C++ Clang tools for Windows").
     Run scripts\check.ps1 in addition: it checks the format and builds the firmware.
 
+    -UpdateFixtures writes tests\fixtures\xyz_setup_v1.json again after a wanted change of
+    the setup protocol. Review the diff before committing it.
+
     The file is ASCII-only on purpose: Windows PowerShell 5.1 reads BOM-less
     files with the ANSI code page.
 #>
+param([switch]$UpdateFixtures)
 
 $root = Split-Path $PSScriptRoot -Parent
 
-# Test file and the firmware sources it links.
+# Test file and the firmware sources it links. tests\stubs replaces ESP-IDF headers.
 $tests = [ordered]@{
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
+    'setup_service_test.cpp'  = @('setup_service.cpp', 'presets.cpp')
     'wifi_arguments_test.cpp' = @()
 }
+$arguments = @{
+    'setup_service_test.cpp' = @(Join-Path $root 'tests\fixtures\xyz_setup_v1.json')
+}
+if ($UpdateFixtures) { $arguments['setup_service_test.cpp'] += '--update' }
 
 function Find-HostClang {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -58,8 +67,8 @@ try {
         $exe = Join-Path $out ([IO.Path]::ChangeExtension($test, '.exe'))
         $sources = @(Join-Path $root "tests\$test") + @($tests[$test] | ForEach-Object { Join-Path $root "main\$_" })
         # No NDEBUG: the tests use assert.
-        & $clang -std=c++20 -O1 -Wall -Wextra -Werror -D_CRT_SECURE_NO_WARNINGS "-I$root\main" $sources -o $exe
-        if ($LASTEXITCODE -eq 0) { & $exe }
+        & $clang -std=c++20 -O1 -Wall -Wextra -Werror -D_CRT_SECURE_NO_WARNINGS "-I$root\main" "-I$root\tests\stubs" $sources -o $exe
+        if ($LASTEXITCODE -eq 0) { $extra = @($arguments[$test] | Where-Object { $_ }); & $exe @extra }
         if ($LASTEXITCODE -eq 0) {
             Write-Host "ok      $test"
         } else {

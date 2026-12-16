@@ -14,6 +14,7 @@
 namespace node_store {
 
 inline constexpr uint32_t band_save_interval_s = 600;
+inline constexpr uint32_t settings_format = 2;  // layout number of the settings record
 
 struct Info {
     bool settings_saved;  // NVS holds settings
@@ -35,6 +36,8 @@ void apply_saved();
 // Task entry: saves settings and the band in the background.
 void run(void *);
 Info info();
+// True while the running settings differ from the saved ones. Reads RAM only.
+bool unsaved_changes();
 // Records the preset name with the settings.
 void set_preset(const char *name);
 // Erases the saved settings and band. The running settings stay until the next restart.

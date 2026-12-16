@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Shell command `setup describe|read|status` and the [setup protocol](docs/xyz-setup-protocol.md): the node reports its abilities, limits, settings and state as text or as one line of JSON. It only reads. The node now also reports its own ID and firmware version.
 - [XYZ setup baseline](docs/validation/xyz-setup.md): revisions, checks and reference recordings before the XYZ setup work, with `tests/test_xyz_setup_fixtures.py`. The reference calculations of baseline v2 stage C and of the band energies are included with their tests.
 - `scripts/check_setup.ps1` builds and runs the C++ host tests on the PC.
 - Documentation: the knock check of baseline v2 stage A failed on the bench (14 events after learning). The design note records the [known limit](docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) for recurring impacts of varying strength, with a replay of other settings.

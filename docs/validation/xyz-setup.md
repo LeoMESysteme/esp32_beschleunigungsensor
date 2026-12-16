@@ -74,8 +74,23 @@ The reference calculations for the later detectors are part of this branch, so t
 
 Both tests generate their input themselves. The measured results in the reports use local recordings.
 
+## F1: read-only device state
+
+**Status 2026-12-16: checked with a simulated node. The check on the board is open.**
+
+| Check | Result |
+| --- | --- |
+| `setup_service_test.cpp` | Passed. Two devices and firmware versions, a build with fewer settings, an unknown, a missing and a failed sensor |
+| Shell and JSON agree | Passed. Every value of the JSON reply appears in the text, in the same order |
+| Reading changes nothing | Passed. No request, including the refused ones, called a function that starts a capture, changes a setting or writes flash |
+| `test_xyz_setup_contract.py` | 9 tests passed |
+| Firmware build and format | Passed |
+
+On the board, the write counters, the learned windows and the capture state must stay the same over repeated requests, and a full-rate recording must stay complete while a program polls the status.
+
 ## Open points
 
+- The F1 check on the board.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
 - Mounting and supply of the bench.

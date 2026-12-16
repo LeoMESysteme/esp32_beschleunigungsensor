@@ -25,7 +25,7 @@ constexpr char NAMESPACE[] = "node";
 constexpr char SETTINGS_KEY[] = "settings";
 constexpr char BAND_KEY[] = "band";
 // Record tags: a new layout gets a new tag, and an unknown tag is ignored at boot.
-constexpr uint32_t SETTINGS_TAG = 0x4E530002;     // "NS", layout 2: adds the data output
+constexpr uint32_t SETTINGS_TAG = 0x4E530000 + settings_format;  // "NS", 2 adds the output
 constexpr uint32_t SETTINGS_TAG_V1 = 0x4E530001;  // layout 1, read without the output
 constexpr uint32_t BAND_TAG = 0x4E420001;         // "NB", layout 1
 constexpr int64_t SETTINGS_DELAY_US = 2'000'000;
@@ -69,7 +69,7 @@ portMUX_TYPE info_lock = portMUX_INITIALIZER_UNLOCKED;
 Info shared{};
 nvs_handle_t handle;
 bool opened;
-Record saved_settings;  // store task only, after apply_saved()
+Record saved_settings;  // written under info_lock
 Record saved_band;
 
 uint8_t mode_code()
@@ -271,8 +271,8 @@ void apply_saved()
         saved_band = band;
     }
     // Compare against what the node runs now, so a refused value is saved corrected.
-    saved_settings = has_settings ? settings : Record{};
     portENTER_CRITICAL(&info_lock);
+    saved_settings = has_settings ? settings : Record{};
     shared.settings_saved = has_settings;
     shared.band_saved = has_band;
     portEXIT_CRITICAL(&info_lock);
@@ -303,8 +303,8 @@ void run(void *)
             const bool ok = write_record(SETTINGS_KEY, current);
             count(ok, &Info::settings_writes);
             if (ok) {
-                saved_settings = current;
                 portENTER_CRITICAL(&info_lock);
+                saved_settings = current;
                 shared.settings_saved = true;
                 portEXIT_CRITICAL(&info_lock);
             }
@@ -357,6 +357,15 @@ Info info()
     const Info copy = shared;
     portEXIT_CRITICAL(&info_lock);
     return copy;
+}
+
+bool unsaved_changes()
+{
+    const Record current = settings_record();
+    portENTER_CRITICAL(&info_lock);
+    const bool saved = shared.settings_saved && current == saved_settings;
+    portEXIT_CRITICAL(&info_lock);
+    return !saved;
 }
 
 void set_preset(const char *name)

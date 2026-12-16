@@ -32,7 +32,9 @@ struct Result {
 struct Snapshot {
     uint8_t sensor_id;
     int8_t frequency_trim;
-    uint8_t range_g;  // full scale of the current or last session
+    uint8_t range_g;   // full scale of the current or last session
+    bool has_session;  // a capture has been started since boot
+    Profile profile;   // profile of the current or last session
     bool has_sample;
     std::array<int16_t, 3> xyz;
     uint64_t latest_block_us;

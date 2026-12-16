@@ -97,6 +97,7 @@ Every setting below except `color` and `stream` is **saved in flash** about 2 s 
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `range` / `range 2\|4\|8\|16` | Shows or sets the sensor full scale in g. Default ±2 g | Takes effect at the next capture. INFO carries the range and the gain, so the tools follow it. `status` shows the range of the last capture. `rail-*` presets set ±8 or ±16 g |
 | `preset` / `preset <name>` | Lists the presets or applies one: `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Sets range, trigger, learning and spectrum. See [deployment profiles](firmware/einsatzprofile.md) |
+| `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get the same values as one line of JSON | Only reads. See the [setup protocol](xyz-setup-protocol.md) |
 | `store` | Shows what is saved in flash: settings, band, write and error counts, NVS use, and whether the band in use was restored | Settings are saved 2 s after a change, the band when the monitor arms and then at most every 10 min |
 | `store forget` | Erases the saved settings and band | The defaults apply after the next restart |
 | `store stress <n>` | Diagnostic: erases and writes `n` flash sectors (1 to 64) of the storage partition and reports the longest erase | Run it during a capture, then check `status` for FIFO errors |

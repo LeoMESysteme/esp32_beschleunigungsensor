@@ -6,6 +6,7 @@
 #include <cstdlib>
 
 #include "data_stream.hpp"
+#include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -17,6 +18,7 @@
 #include "node_store.hpp"
 #include "presets.hpp"
 #include "processing.hpp"
+#include "setup_service.hpp"
 #include "soc/rtc_cntl_reg.h"
 #include "soc/rtc_cntl_struct.h"
 #include "tcp_port.hpp"
@@ -37,7 +39,11 @@ namespace {
 #define YELLOW "\x1b[33m"
 #define CYAN "\x1b[36m"
 
+#define PLAIN_PROMPT "iis3dwb> "
 constexpr char PROMPT[] = CYAN "iis3dwb>" RESET " ";
+
+// One shell task uses it. In PSRAM, because a reply can be 8 KB.
+EXT_RAM_BSS_ATTR constinit setup::Service setup_service;
 
 // Restarts into the ROM download mode, so idf.py can flash without BOOT and RESET. The ROM
 // flash port is the USB-Serial/JTAG controller, so the internal USB PHY goes back to it from
@@ -234,6 +240,7 @@ std::string_view Session::execute(std::string_view line)
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
                  "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
+                 "  setup describe|read|status  Abilities, settings or state of the node\r\n"
                  "  store            Saved settings and band in flash\r\n"
                  "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
@@ -355,6 +362,9 @@ std::string_view Session::execute(std::string_view line)
         }
         return reply("%sok preset %s, range and spectrum at the next capture" RESET "\r\n",
                      result_colour("ok"), preset->name);
+    }
+    if (input == "setup" || input.starts_with("setup ")) {
+        return setup_command(trim(input.substr(5)));
     }
     if (input == "store") {
         return store_status();
@@ -547,6 +557,17 @@ std::string_view Session::store_status()
         info.band_writes, info.last_band_save_s,
         status.restored ? "band restored after the restart" : "band learned since boot",
         info.nvs_used_entries, info.nvs_total_entries, info.errors ? RED : GREEN, info.errors);
+}
+
+// Programs send one JSON object and read the reply line that starts with "{". Every other
+// argument is the name of an operation and gives the same content as text.
+std::string_view Session::setup_command(std::string_view argument)
+{
+    if (argument.starts_with('{')) {
+        return setup_service.request(argument, "\r\n" PLAIN_PROMPT);
+    }
+    const std::string_view text = setup_service.text(argument, colour_ ? PROMPT : PLAIN_PROMPT);
+    return text.empty() ? result("error use setup describe, read or status") : text;
 }
 
 std::string_view Session::spi_status()
