@@ -41,7 +41,9 @@ flowchart TD
 | `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y` | No second console on USB. The USB port belongs to the two CDC ports. |
 | `CONFIG_FREERTOS_HZ=1000` | 1 ms task timing. The capture task depends on it. |
 | `CONFIG_TINYUSB_CDC_ENABLED=y` and `CONFIG_TINYUSB_CDC_COUNT=2` | Two virtual COM ports: data and shell |
-| `CONFIG_TINYUSB_CDC_TX_BUFSIZE` / `RX_BUFSIZE` / `EP_BUFSIZE` = 4096 | USB buffers. Smaller values risk dropped blocks at full rate. |
+| `CONFIG_TINYUSB_CDC_TX_BUFSIZE` / `RX_BUFSIZE` / `EP_BUFSIZE` = 2048 | USB buffers in internal RAM. 2048 bytes carried the full-rate stream without dropped blocks ([measurement](wifi-tcp.md#memory)) |
+| `CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6`, `CONFIG_ESP_WIFI_RX_BA_WIN=6`, `CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8` | Wi-Fi driver buffers of 1.6 KB each in internal RAM. `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP` would raise both receive values to 16 and uses 16 transmit buffers by default |
+| `CONFIG_ESP_WIFI_IRAM_OPT=n`, `CONFIG_ESP_WIFI_RX_IRAM_OPT=n` | Runs the Wi-Fi driver code from PSRAM instead of internal RAM and frees about 17 KB |
 | `CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y` | 240 MHz instead of 160 MHz, which leaves headroom for the 10 kHz signal processing |
 | `CONFIG_SPIRAM=y`, `CONFIG_SPIRAM_MODE_OCT=y`, `CONFIG_SPIRAM_SPEED_80M=y` | Uses the 8 MB octal PSRAM of the XIAO ESP32S3. Without it the firmware does not link, because the event ring alone needs 1.5 MB |
 | `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`, `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y` | PSRAM only for buffers marked with `EXT_RAM_BSS_ATTR` or allocated with `MALLOC_CAP_SPIRAM`. Normal `malloc` stays in internal RAM |

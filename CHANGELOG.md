@@ -58,6 +58,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- Wi-Fi and TinyUSB use smaller internal buffers (static receive buffers and window 6, static transmit buffers 8, TinyUSB 2 KB), and the Wi-Fi driver code runs from PSRAM. With Wi-Fi connected and the full stream over TCP, 166 KB of internal heap stay free instead of 103 KB, with a largest block of 124 KB instead of 60 KB. The one-hour full-rate TCP run did not pass because of link stalls, with the old settings as well ([measurements](docs/wifi-tcp.md#memory)). Delete the local `sdkconfig` once.
 - Documentation brought in line with the field basics: saved settings and band instead of "lost at reset", selectable range and gain, `download` for reflashing, the band group and five tasks in the data path, dated measurements, and navigation lines on every firmware page. The stage 3 baseline text on several pages now links to the event detection page instead of repeating it.
 - The capture ring (48 KiB) moved to PSRAM, and Wi-Fi and lwIP take dynamic buffers from PSRAM (`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`). Free internal heap after a full-rate capture rose from 135 to 183 KiB; with Wi-Fi connected and the full stream over TCP 103 KiB stay free. Delete the local `sdkconfig` once.
 - The firmware executes from PSRAM (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), so flash writes no longer stall the capture task. Core 1 load fell from 22.4 to 18.9 % in the full profile.

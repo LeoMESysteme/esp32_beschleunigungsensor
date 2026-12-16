@@ -7,7 +7,7 @@ This page shows where the firmware spends CPU time and memory, how long a sample
 **In short:**
 
 - **Core 1 is now 19 % busy instead of 57 %** (2026-12-11). The DMA burst (57 → 30 %), `-O2` and the ESP-DSP resampler (→ 23 %, 2026-12-04) and code executing from PSRAM (→ 19 % with baseline v2 stage A) did most of it.
-- **Internal RAM doubled, and Wi-Fi fits.** PSRAM in stage 3 moved four large buffers out of internal RAM. Free heap rose from 98 to 199 KiB. The Wi-Fi code lowered it to 135 KiB after a capture, and moving the capture ring to PSRAM raised it to 183 KiB (2026-12-11). With Wi-Fi connected and the full stream over TCP, 103 KiB stay free with a largest block of 62 KiB.
+- **Internal RAM doubled, and Wi-Fi fits.** PSRAM in stage 3 moved four large buffers out of internal RAM. Free heap rose from 98 to 199 KiB. The Wi-Fi code lowered it to 135 KiB after a capture, and moving the capture ring to PSRAM raised it to 183 KiB (2026-12-11). With Wi-Fi connected and the full stream over TCP, 103 KiB stayed free with a largest block of 62 KiB. Smaller Wi-Fi and TinyUSB buffers raised that to 166 KiB and 124 KiB (2026-12-16).
 - **Latency is fine.** A block of raw data leaves the ESP 3 to 5.5 ms after the sensor sampled it.
 - **Forecasts were close for SPI, too high for PSRAM and missing for the compiler and ESP-DSP.** [Section 5](#5-forecast-against-measurement) compares them.
 
@@ -128,7 +128,7 @@ Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: 
 
 ### 4.2 Free heap and Wi-Fi
 
-![Free internal heap: 274 KiB in stage 1, 98 KiB in stage 2, forecast 261 KiB with PSRAM, measured 199 KiB in stage 3, 194 KiB after DMA, -O2 and ESP-DSP, 184 KiB with stage A and 172 KiB with code in PSRAM and the NVS store. The Wi-Fi code lowered it to 135 KiB, the capture ring in PSRAM raised it to 183 KiB. With Wi-Fi connected and TCP streaming, 103 KiB stay free with a largest block of 62 KiB. The planned steps would give about 223 KiB with Wi-Fi off. The Wi-Fi driver peak with default buffers was estimated at about 116 KiB, the station measured about 80 KiB.](../assets/perf-heap-vs-wifi.svg)
+![Free internal heap: 274 KiB in stage 1, 98 KiB in stage 2, forecast 261 KiB with PSRAM, measured 199 KiB in stage 3, 194 KiB after DMA, -O2 and ESP-DSP, 184 KiB with stage A and 172 KiB with code in PSRAM and the NVS store. The Wi-Fi code lowered it to 135 KiB, the capture ring in PSRAM raised it to 183 KiB. With Wi-Fi connected and TCP streaming, 103 KiB stayed free with a largest block of 62 KiB, and 166 KiB with a largest block of 124 KiB after the Wi-Fi and TinyUSB buffers shrank on 2026-12-16. The planned half-size FFT would give about 190 KiB. The Wi-Fi driver peak with default buffers was estimated at about 116 KiB, the station measured about 80 KiB.](../assets/perf-heap-vs-wifi.svg)
 
 | State | Free heap | Largest block | Source |
 | --- | --- | --- | --- |
@@ -140,11 +140,12 @@ Sizes come from `build/esp32s3_iis3dwb.map`, read with `esp_idf_size` and `nm`: 
 | Baseline v2 stage A | 184 KiB | 136 KiB | measured 2026-12-11, while recording |
 | + code in PSRAM, NVS store | 172 KiB | 128 KiB | measured 2026-12-11, while recording. The store task, its stack and NVS cost about 12 KiB |
 | + Wi-Fi code, Wi-Fi off | 135 KiB | 92 KiB | measured 2026-12-11, after 30 s of full-rate USB capture (162 KiB idle) |
-| **Now:** + capture ring in PSRAM, Wi-Fi off | **183 KiB** | 136 KiB | measured 2026-12-11, after 60 s of full-rate USB capture (210 KiB idle) |
+| + capture ring in PSRAM, Wi-Fi off | **183 KiB** | 136 KiB | measured 2026-12-11, after 60 s of full-rate USB capture (210 KiB idle) |
 | Same, Wi-Fi connected, streaming over TCP | 103 KiB | 62 KiB | measured 2026-12-11 during a capture, monitoring and full-rate profile alike |
-| With the planned RAM steps, Wi-Fi off | about 223 KiB | – | projected ([section 6](#6-open-optimisations)) |
+| **Now:** + smaller Wi-Fi and TinyUSB buffers, no Wi-Fi code in IRAM, streaming over TCP | **166 KiB** | 124 KiB | measured 2026-12-16 during full-rate captures ([details](../wifi-tcp.md#memory)) |
+| With the planned RAM steps, Wi-Fi connected | about 190 KiB | – | projected ([section 6](#6-open-optimisations)) |
 
-**Wi-Fi.** With default settings the Wi-Fi driver keeps 10 static receive buffers of 1.6 KB. In addition, up to 32 dynamic receive and 32 dynamic transmit buffers can be allocated at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). That estimate was about 116 KiB before lwIP and the TCP windows. Measured on 2026-12-11, the connected station streaming over TCP takes about 80 KiB of internal RAM, because `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP` moves dynamic buffers to PSRAM. 103 KiB stay free with a largest block of 62 KiB, enough for the TCP stream, but an HTTP server or a second connection needs a new measurement. The planned steps in section 6 add about 40 KiB.
+**Wi-Fi.** With default settings the Wi-Fi driver keeps 10 static receive buffers of 1.6 KB. In addition, up to 32 dynamic receive and 32 dynamic transmit buffers can be allocated at peak ([ESP-IDF Wi-Fi buffer usage](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/wifi-driver/wifi-performance-and-power-save.html)). That estimate was about 116 KiB before lwIP and the TCP windows. Measured on 2026-12-11, the connected station streaming over TCP takes about 80 KiB of internal RAM, because `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP` moves dynamic buffers to PSRAM. The same option raises the static receive buffers from 10 to 16 and adds 16 static transmit buffers, all internal. Since 2026-12-16 the node uses 6 receive and 8 transmit buffers and keeps the Wi-Fi driver code out of IRAM: 166 KiB stay free with a largest block of 124 KiB ([measurements](../wifi-tcp.md#memory)). An HTTP server or a second connection still needs a new measurement. The half-size FFT in section 6 would add about 24 KiB.
 
 ## 5. Forecast against measurement
 
@@ -164,16 +165,15 @@ The lesson for the next forecasts: CPU forecasts based on transfer time were acc
 
 ## 6. Open optimisations
 
-![What is left to optimise. Projected internal RAM gains: half-size real FFT about 24 KiB, TinyUSB buffers about 16 KiB. The capture ring moved to PSRAM on 2026-12-11. Core 1 split measured on 2026-12-04: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and a per-block rest of 5.2 percent.](../assets/perf-gains.svg)
+![What is left to optimise. Projected internal RAM gains: half-size real FFT about 24 KiB. The capture ring moved to PSRAM on 2026-12-11, the TinyUSB buffers shrank on 2026-12-16. Core 1 split measured on 2026-12-04: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and a per-block rest of 5.2 percent.](../assets/perf-gains.svg)
 
 | Optimisation | Projected effect | Change | How to check |
 | --- | --- | --- | --- |
 | **Half-size real FFT** (4096 real points through a 2048-point complex FFT) | about 24 KiB: 16 KiB work buffer and 8 KiB twiddle table. About 1 point of core 1, because the FFT share of the 58 ms spectrum roughly halves | medium | `window_stats.py check`, `stats` split |
-| **TinyUSB buffers** 4096 → 2048 bytes | about 16 KiB | small, `sdkconfig.defaults` | throughput 164 KiB/s and ring peak over 1 h. Kept for later, when Wi-Fi needs the room |
 | USB data task woken by notification | up to 1 ms less latency, fewer idle wakeups on core 0 | small | – |
 | SPECTRUM as fp16 or dB in `uint16` | half the spectrum size on the wire and in PSRAM | medium, frame format | agree with the gateway first |
 
-Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11), ✅ capture ring and Wi-Fi buffers in PSRAM (2026-12-11). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the hybrid learned set and the planned recovery from a FIFO overrun.
+Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of internal RAM, ✅ `-O2`, ✅ ESP-DSP in the resampler, ✅ 8 MB flash with two OTA slots, ✅ code executing from PSRAM (2026-12-11), ✅ capture ring and Wi-Fi buffers in PSRAM (2026-12-11), ✅ smaller Wi-Fi and TinyUSB buffers (2026-12-16). The [optimisation catalogue](optimierungen.md) has the complete list with effort and benefit, including the hybrid learned set and the planned recovery from a FIFO overrun.
 
 ### Suggested order
 
@@ -181,7 +181,6 @@ Done since stage 2: ✅ interrupt/DMA SPI, ✅ PSRAM, ✅ Hann window out of int
 flowchart TD
     A["8 MB flash, OTA partitions<br/>capture ring to PSRAM<br/>done 2026-12-11"] --> C["Stage 4: Wi-Fi<br/>TCP to the gateway"]
     C --> B["Half-size real FFT"]
-    C -->|"if RAM gets tight"| D["TinyUSB buffers<br/>2048 bytes"]
     C --> E["Stage 6: web dashboard"]
     F["USB task notification"] -.-> C
 ```
