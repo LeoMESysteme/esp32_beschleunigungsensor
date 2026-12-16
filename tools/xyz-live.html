@@ -2107,7 +2107,7 @@ class SimShell {
       `  State    ${running ? "recording" : "idle"}`,
       `  Rate     26667 Hz nominal, ${(sim ? sim.rate : 26627).toFixed(2)} Hz estimated`,
       `  Samples  ${samples}`,
-      "  Buffer   0/1024 blocks, peak 3",
+      "  Buffer   0/128 blocks, peak 3",
       "  Errors   fifo 0, spi 0, tag 0, dropped 0",
       `  Output   mode ${sim?.profile === "full" ? "raw" : "monitor"}, stream ${running ? "on" : "off"}, missed ticks 0`,
       "  Memory   103 KB free, largest block 62 KB, PSRAM 2250 KB free",
@@ -2130,7 +2130,13 @@ class SimShell {
       "  NVS      40 of 504 entries used, 0 errors",
     ];
     if (cmd === "wifi status") return ["wifi disabled"];
-    if (cmd === "preset") return ["  machine (active)", "  rail-carbody", "  rail-bogie", "  rail-axlebox", "  last applied: machine"];
+    if (cmd === "preset") return [
+      "  machine       stationary machine, +/-2 g, default settings (active)",
+      "  rail-carbody  rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon",
+      "  rail-bogie    rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon",
+      "  rail-axlebox  rail vehicle axle box, +/-16 g, trials only",
+      "  last applied: machine",
+    ];
     return ["output usb"];
   }
 }
@@ -2139,6 +2145,7 @@ class SimShell {
 // the raw reply.
 function parseShellReply(cmd, lines, v) {
   const unknown = [];
+  if (cmd === "preset") v.preset = null; // an earlier reply may have named one that no longer matches
   const num = (s) => (s === undefined ? null : Number(s));
   for (const line of lines) {
     const m = /^\s*(Core 1|[A-Z][A-Za-z-]*)\s+(.+)$/.exec(line);
@@ -2170,14 +2177,13 @@ function parseShellReply(cmd, lines, v) {
     } else if (cmd === "wifi status") {
       v.wifi = line.trim().replace(/^wifi\s+/, "");
     } else if (cmd === "preset") {
-      if ((r = /^\s*(\S+) \(active\)/.exec(line))) v.preset = r[1];
+      if ((r = /^\s*(\S+)\s.*\(active\)$/.exec(line))) v.preset = r[1]; // name, summary, marker
       else if ((r = /last applied: (\S+)/.exec(line))) v.presetLast = r[1];
     } else if (cmd === "output") {
       if ((r = /output (usb|tcp)/.exec(line))) v.output = r[1];
       else unknown.push(line);
     }
   }
-  if (!v.preset && cmd === "preset") v.preset = null;
   return unknown;
 }
 

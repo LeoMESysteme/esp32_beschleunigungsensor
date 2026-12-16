@@ -83,6 +83,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- [Live view](docs/live-view.md): **Preset** under **Node settings and health** names the active preset. The page expected another line format than the shell command `preset` prints and always showed "none active". The simulated shell now answers in the firmware's format.
 - Live view: the full-rate spectrum and signal draw as canvas paths instead of writing every pixel, which cuts a frame from about 13 ms to 3.5 ms at the same size. The 3D board and the plots no longer flash black or blank when the layout changes size, because they redraw before the browser paints.
 - Corrupt FIFO tags a few entries into a burst: the IIS3DWB INT1 output, switching as the FIFO level fell below the watermark during the burst, disturbed the SPI read. The firmware now keeps INT1 off (`INT1_CTRL` = `0x00`) and reads the FIFO every 4 ms. INT1 no longer needs a wire. A wake comes every 7.4 ms on average instead of every 2.4 ms, so raw samples wait about 5 ms longer in the sensor FIFO. A 1-hour full-rate capture ran without errors. The STATUS frame keeps its format; its last counter now counts FIFO wake-ups, and the verifier reports `fifo_wakeups` instead of `watermark_interrupts`. XYZ Live and the firmware tour describe the timed reads.
 - The firmware tour builds again: three code anchors had gone stale with the Stage 3 merge.
