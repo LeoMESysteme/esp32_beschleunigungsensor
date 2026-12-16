@@ -127,7 +127,7 @@ Für die erste Vertragsversion genügen wenige klar getrennte Aktionen. Diese Be
 
 ### F1 – Gemeinsamen Gerätezustand für Shell und Panel definieren
 
-**Stand 16.12.2026** `describe`, `read` und `status` sind umgesetzt und mit simuliertem Gerät geprüft, siehe [Protokoll](../../xyz-setup-protocol.md). Offen ist die Prüfung am Board. `validate`, `apply` und `preview.*` antworten bis F2–F4 mit `notSupported`. `configRev` und die wirksame Revision sind bis F3 `null`, weil der Speicher noch keine Revision führt.
+**Stand 16.12.2026** `describe`, `read` und `status` sind umgesetzt, mit simuliertem Gerät und am Board geprüft, siehe [Protokoll](../../xyz-setup-protocol.md) und [Ergebnis](../../validation/xyz-setup.md). `validate`, `apply` und `preview.*` antworten bis F2–F4 mit `notSupported`. `configRev` und die wirksame Revision sind bis F3 `null`, weil der Speicher noch keine Revision führt.
 
 - [x] **Test zuerst.** In `tests/setup_service_test.cpp` zwei simulierte Builds und einen unbekannten Sensor abfragen. Shell und Panel müssen bei gleichem Zustand dieselben Werte und Grenzen liefern. Kein Lesezugriff startet die Aufnahme, verändert Lernwerte oder schreibt Flash.
 - [ ] **Umsetzung.** In `main/setup_service.{hpp,cpp}` einen transportunabhängigen Dienst für `describe`, `read`, `validate`, `apply`, `preview.start`, `preview.stop` und `status` anlegen. In `main/CMakeLists.txt` einbinden. `main/shell_commands.cpp` bietet dieselben Daten in lesbarer Form an. Protokollversion, Einstellungsformat und Firmwarestand getrennt ausweisen. Stabile `deviceId` des ESP von der Sensor-Typkennung unterscheiden. Antworten über `requestId` zuordnen.

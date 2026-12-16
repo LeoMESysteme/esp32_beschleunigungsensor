@@ -76,7 +76,7 @@ Both tests generate their input themselves. The measured results in the reports 
 
 ## F1: read-only device state
 
-**Status 2026-12-16: checked with a simulated node. The check on the board is open.**
+**Status 2026-12-16: passed with a simulated node and on the board (firmware `6383c15`).**
 
 | Check | Result |
 | --- | --- |
@@ -86,11 +86,21 @@ Both tests generate their input themselves. The measured results in the reports 
 | `test_xyz_setup_contract.py` | 9 tests passed |
 | Firmware build and format | Passed |
 
-On the board, the write counters, the learned windows and the capture state must stay the same over repeated requests, and a full-rate recording must stay complete while a program polls the status.
+On the board, with the sensor at rest:
+
+| Check | Result |
+| --- | --- |
+| 300 requests while idle, with 30 learned windows | `read` and the learning state stayed the same. No write, no restart, no capture |
+| 252 requests during a 30 s full-rate recording | Recording complete: 805,760 samples, 30 windows and 30 spectra, all error and loss counters 0, ring peak 17 of 128 blocks |
+| Range changed to 8 g and back | Reported as pending and unsaved at once, saved within 5 s with one write per change |
+| 10 s in the monitoring profile | Profile reported, spectrum interval `suspended` and not pending |
+| Request for another `deviceId`, `apply` | `wrongDevice`, `notSupported` |
+| Memory, idle | Internal heap unchanged (166 KB free, largest block 124 KB), PSRAM 13 KB less (5,062 KB free) |
+
+Not checked on the board: a missing or unknown sensor, and a trigger in `status`, because no event occurred.
 
 ## Open points
 
-- The F1 check on the board.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
 - Mounting and supply of the bench.
