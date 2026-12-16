@@ -2402,7 +2402,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "node_store.cpp",
       "anchor": "// Settings: save once they have been stable",
-      "until": "saved_settings = current;"
+      "until": "write_record(SETTINGS_KEY, current);"
      }
     ],
     "active": [
