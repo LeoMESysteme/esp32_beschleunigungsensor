@@ -387,7 +387,7 @@ bool start(Profile profile)
 bool set_spi(int clock_hz, bool dma)
 {
     if (clock_hz < iis3dwb::min_clock_hz || clock_hz > iis3dwb::max_clock_hz ||
-        state() != State::idle) {
+        session_active(state())) {
         return false;
     }
     requested_clock_hz.store(clock_hz, std::memory_order_relaxed);

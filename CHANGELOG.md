@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- Setup operation [`validate`](docs/xyz-setup-protocol.md#validate): checks a change or a preset as a whole and reports the effect, or the setting that is wrong and what it allows. It changes nothing.
 - [XYZ Setup page](docs/xyz-setup.md) `tools/xyz-setup.html`: shows the settings, state and data quality of a node over the USB shell port, or of a simulated node. It only reads, and a data port chosen by mistake is closed before a recording starts. `scripts/build_xyz_setup.py` builds it.
 - Shell command `setup describe|read|status` and the [setup protocol](docs/xyz-setup-protocol.md): the node reports its abilities, limits, settings and state as text or as one line of JSON. It only reads. The node now also reports its own ID and firmware version.
 - [XYZ setup baseline](docs/validation/xyz-setup.md): revisions, checks and reference recordings before the XYZ setup work, with `tests/test_xyz_setup_fixtures.py`. The reference calculations of baseline v2 stage C and of the band energies are included with their tests.
@@ -69,6 +70,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Changed
 
+- Shell commands, data port commands, presets and the settings loaded from flash now follow [the same rules](docs/xyz-setup-protocol.md#the-same-rules-everywhere). A refused change leaves everything as it was, and the shell names the setting and its limits. Fractions of a second are refused instead of cut off, and `range`, `spi` and `preset` need a working sensor.
 - [Live view](docs/live-view.md#explanations-and-linked-plots): info icons explain every panel and value, and topic icons mark the sections. **Detection**, **Trigger lines per channel** and **All channels** share one hover card and mark the same window; a click pins it and opens the raw data of its event. Marked device measurements lead to their window in the plots. The value axes zoom to the data, and cards, bars and colours change smoothly. Event raw data is summarised as it arrives, so opening and growing a clip no longer reads every sample again. Clicks on the row of a running event are no longer lost.
 - [Live view](docs/live-view.md#load-and-memory-at-a-glance): the left column is easier to read. Labels and rules are darker, values larger, rows grouped by topic, and X, Y and Z are columns. **Health** shows core 1, DSP, RAM, PSRAM and the capture ring with a small bar and turns a value orange or red when it needs attention. Device measurements outside the learned band are marked with the device's verdict.
 - Wi-Fi and TinyUSB use smaller internal buffers (static receive buffers and window 6, static transmit buffers 8, TinyUSB 2 KB), and the Wi-Fi driver code runs from PSRAM. With Wi-Fi connected and the full stream over TCP, 166 KB of internal heap stay free instead of 103 KB, with a largest block of 124 KB instead of 60 KB. The one-hour full-rate TCP run did not pass because of link stalls, with the old settings as well ([measurements](docs/wifi-tcp.md#memory)). Delete the local `sdkconfig` once.
@@ -96,6 +98,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- The data port commands `LEARN`, `MODE` and `HORIZON` work. The port kept only 8 characters of a line and ignored longer ones without a message.
 - The XYZ Live browser tests run again. They had failed since 2026-12-14 because the test harness lacked a variable of the page's port code.
 - `scripts/check.ps1` no longer reports `check: OK` for a build that never ran. A parallel run could hold the shared log file open, so `idf.py` did not start and an old exit code of 0 counted as success. Each run now has its own log `%TEMP%\esp32s3_iis3dwb_check_<pid>.log`, kept only after a failure, and a build that does not start fails the check.
 - Parallel pushes wait for each other instead of checking out different commits in `.git/prepush-worktree`. A push of several commits checks each one; before, only the last one was built.

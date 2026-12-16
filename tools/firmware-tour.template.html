@@ -1371,8 +1371,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "node_store.cpp",
-      "anchor": "// Each setter checks its own range.",
-      "until": "processing::set_resampler_dsp(dsp != 0);"
+      "anchor": "// The same check as for a change.",
+      "until": "setup::restore(values);"
      }
     ],
     "active": [
@@ -2338,7 +2338,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "preset",
     "title": "One command sets up a deployment",
-    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. Trigger settings apply at the next window, the range at the next capture.",
+    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. The node checks the whole preset before it writes anything. Trigger settings apply at the next window, the range at the next capture.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#1-presets",
      "Preset table"
@@ -2350,14 +2350,14 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "1},"
      },
      {
-      "file": "presets.cpp",
-      "anchor": "bool apply(const Preset &preset)",
-      "until": "return range && spectrum && monitor;"
+      "file": "setup_changes.cpp",
+      "anchor": "const Values current = requested();",
+      "until": "return problem;"
      },
      {
       "file": "shell_commands.cpp",
-      "anchor": "if (!presets::apply(*preset)) {",
-      "until": "node_store::set_preset(preset->name);"
+      "anchor": "if (const setup::Problem problem = setup::change({preset, {}})) {",
+      "until": "return result(text_.data());"
      }
     ],
     "active": [

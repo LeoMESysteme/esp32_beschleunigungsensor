@@ -10,6 +10,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "monitor_learned_set.hpp"
+#include "setup_validation.hpp"
 
 namespace monitor {
 namespace {
@@ -594,17 +595,7 @@ Settings settings()
 
 bool set_settings(const Settings &value)
 {
-    using namespace limits;
-    const bool valid = value.k >= k_min && value.k <= k_max && value.floor[0] >= floor_min &&
-                       value.floor[1] >= floor_min && value.floor[2] >= floor_min &&
-                       value.learn_s >= learn_min_s && value.learn_s <= learn_max_s &&
-                       value.horizon_s >= horizon_min_s && value.horizon_s <= horizon_max_s &&
-                       value.quantile >= quantile_min && value.quantile <= quantile_max &&
-                       value.pre_s <= pre_max_s && value.post_s >= post_min_s &&
-                       value.post_s <= post_max_s && value.max_s >= event_min_s &&
-                       value.max_s <= event_max_s && value.rhythm_threshold >= 0.0f &&
-                       value.rhythm_threshold <= rhythm_max;
-    if (!valid) {
+    if (!setup::valid(value)) {
         return false;
     }
     portENTER_CRITICAL(&settings_lock);

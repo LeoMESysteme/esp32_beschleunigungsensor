@@ -97,7 +97,7 @@ Every setting below except `color` and `stream` is **saved in flash** about 2 s 
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `range` / `range 2\|4\|8\|16` | Shows or sets the sensor full scale in g. Default ±2 g | Takes effect at the next capture. INFO carries the range and the gain, so the tools follow it. `status` shows the range of the last capture. `rail-*` presets set ±8 or ±16 g |
 | `preset` / `preset <name>` | Lists the presets or applies one: `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Sets range, trigger, learning and spectrum. See [deployment profiles](firmware/einsatzprofile.md) |
-| `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get the same values as one line of JSON | Only reads. See the [setup protocol](xyz-setup-protocol.md) |
+| `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get the same values as one line of JSON | Reads and checks, changes nothing. See the [setup protocol](xyz-setup-protocol.md) |
 | `store` | Shows what is saved in flash: settings, band, write and error counts, NVS use, and whether the band in use was restored | Settings are saved 2 s after a change, the band when the monitor arms and then at most every 10 min |
 | `store forget` | Erases the saved settings and band | The defaults apply after the next restart |
 | `store stress <n>` | Diagnostic: erases and writes `n` flash sectors (1 to 64) of the storage partition and reports the longest erase | Run it during a capture, then check `status` for FIFO errors |
@@ -135,10 +135,12 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 | --- | --- | --- |
 | `busy close data port before switching` | A program has the data port open | Close it, then repeat the command |
 | `busy capture active` | A recording or stream is running | Stop it first (`stream off`, or close the recorder) |
-| `busy stop the capture first` | `spi ...` while a capture runs | Close the data port, then repeat |
+| `busy sensor.spi_burst, stop the capture first` | `spi ...` while a capture runs | Close the data port, then repeat |
 | `error select gsvmulti first` | `stream on` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |
-| `error use trigger on\|off, drop on\|off, k 0.5..20, ...` | A `trigger` argument is missing or out of range | Check the ranges in the table above |
+| `error use trigger on\|off, drop on\|off, k 0.5..20, ...` | The shell cannot read the `trigger` argument | Check the commands in the table above |
+| `error outOfRange monitor.pre_s, use a whole number 0 to 10 s` | The value is not allowed, nothing was changed. `notAllowed` and `wrongType` look the same | Use a value inside the limits. All [error names](xyz-setup-protocol.md#errors-of-one-setting) |
+| `error blocked range_g, sensorUnknown` | `range`, `spi` or `preset` needs a working sensor | Check [wiring](hardware/verdrahtung.md) |
 | `error unknown preset, type preset for the list` | Misspelt preset name | Run `preset` for the list |
 | `error sensor unavailable or not ready` | The sensor did not answer at start-up | Check [wiring](hardware/verdrahtung.md) |
 
@@ -254,7 +256,7 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 
 A command that would begin a session is ignored while one runs. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
 
-The baseline settings can also be changed from the data port, at any time, with the same ranges and effects as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). An invalid value answers with an ERROR frame:
+The baseline settings can also be changed from the data port, at any time, with the same ranges and effects as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). An invalid value changes nothing and answers with an ERROR frame, for example `error setting out of range: outOfRange monitor.learn_s`. A line can hold 32 characters:
 
 | Text | Same as on the shell |
 | --- | --- |

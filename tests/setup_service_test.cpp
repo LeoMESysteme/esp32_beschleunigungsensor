@@ -328,6 +328,29 @@ const std::vector<Example> EXAMPLES{
     {"read-unknown-sensor", unknown_sensor, R"({"op":"read","requestId":"q7"})"},
     {"status-no-sensor", no_sensor, R"({"op":"status","requestId":"q8"})"},
     {"wrong-device", fresh, R"({"op":"read","requestId":"q9","deviceId":"esp-ffffffffffff"})"},
+    {"validate", fresh,
+     R"({"op":"validate","requestId":"q12","deviceId":"esp-0123456789ab","baseRev":null,"changes":{"range_g":8,"monitor.pre_s":3}})"},
+    {"validate-preset", fresh,
+     R"({"op":"validate","requestId":"q13","preset":"rail-bogie","changes":{"monitor.k":5}})"},
+    {"validate-no-change", monitoring,
+     R"({"op":"validate","requestId":"q14","changes":{"range_g":4}})"},
+    {"validate-out-of-range", fresh,
+     R"({"op":"validate","requestId":"q15","changes":{"range_g":8,"monitor.pre_s":11}})"},
+    {"validate-not-allowed", fresh,
+     R"({"op":"validate","requestId":"q16","changes":{"range_g":3}})"},
+    {"validate-wrong-type", fresh,
+     R"({"op":"validate","requestId":"q17","changes":{"monitor.drop":1}})"},
+    {"validate-unknown-field", fresh,
+     R"({"op":"validate","requestId":"q18","changes":{"monitor.window_s":2}})"},
+    {"validate-read-only", fresh,
+     R"({"op":"validate","requestId":"q19","changes":{"sensor.rate_hz":1000}})"},
+    {"validate-conflict", fresh,
+     R"({"op":"validate","requestId":"q20","changes":{"data.mode":"gsvmulti","data.output":"tcp"}})"},
+    {"validate-busy", monitoring,
+     R"({"op":"validate","requestId":"q21","changes":{"sensor.spi_burst":"poll"}})"},
+    {"validate-unknown-sensor", unknown_sensor,
+     R"({"op":"validate","requestId":"q22","preset":"rail-carbody"})"},
+    {"validate-unknown-preset", fresh, R"({"op":"validate","requestId":"q23","preset":"rail"})"},
     {"not-supported", fresh,
      R"({"op":"apply","requestId":"q10","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"range_g":8}})"},
     {"unknown-operation", fresh, R"({"op":"format","requestId":"q11"})"},
@@ -373,6 +396,10 @@ void two_builds_and_devices_are_told_apart()
                                            setup::Effect::next_window,
                                            [](const setup::Values &values) -> setup::Value {
                                                return static_cast<double>(values.monitor.pre_s);
+                                           },
+                                           [](setup::Values &values, const setup::Value &to) {
+                                               values.monitor.pre_s =
+                                                   static_cast<uint32_t>(to.number);
                                            }}};
     const std::string small(service.request(R"({"op":"describe","requestId":"c"})", {}, fields));
     assert(has(small, R"("max":5)"));
@@ -380,6 +407,14 @@ void two_builds_and_devices_are_told_apart()
     const std::string read(service.request(R"({"op":"read","requestId":"d"})", {}, fields));
     assert(has(read, R"("fields":{"monitor.pre_s":{"set":2,)"));
     assert(read.find("range_g") == std::string::npos);
+    const auto validate = [&](const char *changes) {
+        return std::string(service.request(
+            R"({"op":"validate","requestId":"e","changes":)" + std::string(changes) + "}", {},
+            fields));
+    };
+    assert(has(validate(R"({"monitor.pre_s":5})"), R"("ok":true)"));
+    assert(has(validate(R"({"monitor.pre_s":6})"), R"("error":"outOfRange")"));
+    assert(has(validate(R"({"range_g":8})"), R"("error":"unknownField")"));
 }
 
 void an_unknown_sensor_blocks_what_needs_it()
@@ -513,7 +548,7 @@ void shell_and_panel_agree()
             assert(values > 20);
         }
     }
-    assert(service.text("apply").empty());
+    assert(service.text("apply").empty() && service.text("validate").empty());
     assert(service.text("").empty());
 }
 
@@ -552,12 +587,71 @@ void bad_requests_are_refused()
                R"("requestId":"a-1.b_2","op":"read","ok":true)"));
 }
 
+void validate_reads_all_kinds_of_values()
+{
+    node = fresh();
+    const auto validate = [](const std::string &members) {
+        return ask(R"({"op":"validate","requestId":"a",)" + members + "}");
+    };
+    assert(has(validate(R"("changes":{"monitor.k":4.5e0 , "monitor.drop" : false})"),
+               R"("changed":["monitor.k","monitor.drop"],"effect":"nextWindow","invalidates":[])"));
+    assert(has(validate(R"("changes":{})"), R"("changed":[],"effect":null,"invalidates":[])"));
+    assert(has(validate(R"("changes":{"monitor.mode":"fixed"})"), R"("invalidates":["baseline"])"));
+    for (const char *value : {"null", "[1]", "{\"a\":1}", "\"3\"", "true"}) {
+        const std::string reply = validate(R"("changes":{"monitor.k":)" + std::string(value) + "}");
+        assert(has(reply, R"("error":"wrongType")"));
+        assert(has(reply, R"("field":"monitor.k")"));
+    }
+    assert(has(validate(R"("changes":{"monitor.k":1e999})"), R"("error":"outOfRange")"));
+    assert(
+        has(validate(R"("changes":{"monitor.k":3,"monitor.k":4})"), R"("error":"duplicateField")"));
+    for (const char *bad :
+         {R"("x":1)", R"("baseRev":1)", R"("changes":[])", R"("changes":null)",
+          R"("changes":{"a"})", R"("changes":{"a b":1})", R"("changes":{"a":1,})",
+          R"("changes":{},"changes":{})", R"("changes":{},"baseRev":-1)",
+          R"("changes":{},"baseRev":1.5)", R"("changes":{},"baseRev":"1")",
+          R"("changes":{},"preset":7)",
+          R"("changes":{"monitor.k":3.0000000000000000000000000000000000000000000001})"}) {
+        assert(has(validate(bad), R"("error":"badRequest")"));
+    }
+    std::string many = R"("changes":{"x":1)";
+    for (int i = 0; i < 40; ++i) {
+        many += ",\"x" + std::to_string(i) + "\":1";
+    }
+    assert(has(validate(many + "}"), R"("error":"badRequest")"));
+
+    // The rhythm has to be trained again when its threshold changes.
+    node.settings.rhythm_threshold = 2.0f;
+    assert(has(validate(R"("changes":{"monitor.rhythm_threshold":3})"),
+               R"("invalidates":["rhythm"])"));
+    assert(has(validate(R"("changes":{"monitor.learn_s":60})"),
+               R"("invalidates":["baseline","rhythm"])"));
+    // Nothing of an earlier request is left over.
+    assert(has(validate(R"("changes":{})"), R"("changed":[])"));
+}
+
+void repeated_validation_has_no_side_effects()
+{
+    node = monitoring();
+    const std::string request =
+        R"({"op":"validate","requestId":"a","preset":"machine","changes":{"monitor.k":7}})";
+    const std::string before = ask(R"({"op":"read","requestId":"b"})");
+    const std::string first = ask(request);
+    assert(has(first, R"("ok":true)"));
+    for (int i = 0; i < 100; ++i) {
+        assert(ask(request) == first);
+    }
+    assert(ask(R"({"op":"read","requestId":"b"})") == before);
+    assert(mutations == 0);
+}
+
 void reading_changes_nothing()
 {
     for (const char *operation : {"describe", "read", "status", "validate", "apply",
                                   "preview.start", "preview.stop", "format"}) {
         node = monitoring();
-        ask("{\"op\":\"" + std::string(operation) + "\",\"requestId\":\"a\",\"baseRev\":1}");
+        ask("{\"op\":\"" + std::string(operation) +
+            "\",\"requestId\":\"a\",\"baseRev\":1,\"changes\":{\"range_g\":16}}");
         service.text(operation);
     }
     assert(mutations == 0);
@@ -576,6 +670,8 @@ int main(int argc, char **argv)
     shell_and_panel_agree();
     the_shell_prompt_follows_the_reply();
     bad_requests_are_refused();
+    validate_reads_all_kinds_of_values();
+    repeated_validation_has_no_side_effects();
     reading_changes_nothing();
 
     if (argc < 2) {

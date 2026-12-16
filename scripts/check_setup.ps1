@@ -24,7 +24,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $tests = [ordered]@{
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
-    'setup_service_test.cpp'  = @('setup_service.cpp', 'presets.cpp')
+    'setup_service_test.cpp'  = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp')
+    'setup_validation_test.cpp' = @('setup_validation.cpp', 'setup_changes.cpp', 'setting_commands.cpp', 'presets.cpp')
     'wifi_arguments_test.cpp' = @()
 }
 $arguments = @{

@@ -3,110 +3,21 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
-#include "data_stream.hpp"
 #include "device_identity.hpp"
 #include "iis3dwb.hpp"
 #include "node_store.hpp"
 #include "presets.hpp"
+#include "setup_changes.hpp"
 
 namespace setup {
 namespace {
 
-// ---- Fields -----------------------------------------------------------------------------
-
-constexpr auto RANGES = [] {
-    std::array<Value, iis3dwb::ranges_g.size()> values{};
-    for (size_t i = 0; i < values.size(); ++i) {
-        values[i] = static_cast<double>(iis3dwb::ranges_g[i]);
-    }
-    return values;
-}();
-constexpr Value LEARN_MODES[] = {"continuous", "fixed"};
-constexpr Value DATA_MODES[] = {"raw", "monitor", "gsvmulti"};
-constexpr Value OUTPUTS[] = {"usb", "tcp"};
-constexpr Value BURSTS[] = {"poll", "dma"};
-constexpr Value RESAMPLERS[] = {"plain", "dsp"};
-
 constexpr char SPECTRUM_INTERVAL[] = "spectrum.interval_s";
 constexpr char SPI_BURST[] = "sensor.spi_burst";
 constexpr char RESAMPLER[] = "processing.resampler";
-
-namespace limits = monitor::limits;
-
-// Not transferable: how the host is connected (data.*) and settings that belong to this
-// board's wiring or to measurements of the firmware itself (sensor.spi_*, processing.resampler).
-// Columns: key, kind, unit, min, max, options, transferable, sensor, effect, value.
-// clang-format off
-constexpr Field FIELDS[] = {
-    {"range_g", Kind::choice, "g", {}, {}, RANGES, true, true, Effect::next_capture,
-     [](const Values &v) -> Value { return double(v.range_g); }},
-    {SPECTRUM_INTERVAL, Kind::integer, "s", 0.0, double(processing::max_spectrum_interval_s), {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.spectrum_interval_s); }},
-    {"monitor.enabled", Kind::boolean, nullptr, {}, {}, {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return v.monitor.enabled; }},
-    {"monitor.mode", Kind::choice, nullptr, {}, {}, LEARN_MODES, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return v.monitor.fixed ? "fixed" : "continuous"; }},
-    {"monitor.learn_s", Kind::integer, "s", double(limits::learn_min_s),
-     double(limits::learn_max_s), {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.learn_s); }},
-    {"monitor.horizon_s", Kind::integer, "s", double(limits::horizon_min_s),
-     double(limits::horizon_max_s), {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.horizon_s); }},
-    {"monitor.quantile", Kind::number, nullptr, double(limits::quantile_min),
-     double(limits::quantile_max), {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.quantile); }},
-    {"monitor.k", Kind::number, "spreads", double(limits::k_min), double(limits::k_max), {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.k); }},
-    {"monitor.floor_rms", Kind::number, "m/s2", double(limits::floor_min), {}, {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.floor[0]); }},
-    {"monitor.floor_peak", Kind::number, "m/s2", double(limits::floor_min), {}, {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.floor[1]); }},
-    {"monitor.floor_kurtosis", Kind::number, nullptr, double(limits::floor_min), {}, {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.floor[2]); }},
-    {"monitor.drop", Kind::boolean, nullptr, {}, {}, {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return v.monitor.drop; }},
-    {"monitor.pre_s", Kind::integer, "s", 0.0, double(limits::pre_max_s), {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.pre_s); }},
-    {"monitor.post_s", Kind::integer, "s", double(limits::post_min_s),
-     double(limits::post_max_s), {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.post_s); }},
-    {"monitor.max_s", Kind::integer, "s", double(limits::event_min_s),
-     double(limits::event_max_s), {}, true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.max_s); }},
-    {"monitor.rhythm_threshold", Kind::number, "m/s2", 0.0, double(limits::rhythm_max), {},
-     true, false, Effect::next_window,
-     [](const Values &v) -> Value { return double(v.monitor.rhythm_threshold); }},
-    {"data.mode", Kind::choice, nullptr, {}, {}, DATA_MODES, false, false, Effect::now,
-     [](const Values &v) -> Value { return v.mode; }},
-    {"data.output", Kind::choice, nullptr, {}, {}, OUTPUTS, false, false, Effect::now,
-     [](const Values &v) -> Value { return v.output; }},
-    {"sensor.spi_clock_hz", Kind::integer, "Hz", double(iis3dwb::min_clock_hz),
-     double(iis3dwb::max_clock_hz), {}, false, true, Effect::next_capture,
-     [](const Values &v) -> Value { return double(v.spi_clock_hz); }},
-    {SPI_BURST, Kind::choice, nullptr, {}, {}, BURSTS, false, true, Effect::next_capture,
-     [](const Values &v) -> Value { return v.spi_dma ? "dma" : "poll"; }},
-    {RESAMPLER, Kind::choice, nullptr, {}, {}, RESAMPLERS, false, false, Effect::next_capture,
-     [](const Values &v) -> Value { return v.resampler_dsp ? "dsp" : "plain"; }},
-    {"sensor.rate_hz", Kind::integer, "Hz", {}, {}, {}, false, true, Effect::fixed,
-     [](const Values &) -> Value { return double(capture::nominal_rate_hz); }},
-    {"processing.rate_hz", Kind::integer, "Hz", {}, {}, {}, false, false, Effect::fixed,
-     [](const Values &) -> Value { return double(processing::output_rate_hz); }},
-    {"processing.window_samples", Kind::integer, "samples", {}, {}, {}, false, false,
-     Effect::fixed, [](const Values &) -> Value { return double(processing::window_samples); }},
-    {"spectrum.fft_size", Kind::integer, "samples", {}, {}, {}, false, false, Effect::fixed,
-     [](const Values &) -> Value { return double(processing::fft_size); }},
-    {"spectrum.fft_hop", Kind::integer, "samples", {}, {}, {}, false, false, Effect::fixed,
-     [](const Values &) -> Value { return double(processing::fft_hop); }},
-};
-// clang-format on
 
 bool is(const Field &field, std::string_view key)
 {
@@ -190,7 +101,7 @@ struct Operation {
 };
 
 constexpr Operation OPERATIONS[] = {
-    {"describe", true}, {"read", true},           {"status", true},        {"validate", false},
+    {"describe", true}, {"read", true},           {"status", true},        {"validate", true},
     {"apply", false},   {"preview.start", false}, {"preview.stop", false},
 };
 
@@ -391,12 +302,6 @@ private:
 
 // ---- Requests ---------------------------------------------------------------------------
 
-struct Request {
-    std::string_view operation;
-    std::string_view id;
-    std::string_view device;
-};
-
 // Reads the members the service needs and checks the syntax of everything else.
 class Parser {
 public:
@@ -410,18 +315,7 @@ public:
         }
         do {
             std::string_view key;
-            if (!string(key) || !take(':')) {
-                return false;
-            }
-            std::string_view *member = key == "op"          ? &request.operation
-                                       : key == "requestId" ? &request.id
-                                       : key == "deviceId"  ? &request.device
-                                                            : nullptr;
-            if (member == nullptr) {
-                if (!value(0)) {
-                    return false;
-                }
-            } else if (!member->empty() || !string(*member) || !identifier(*member)) {
+            if (!string(key) || !take(':') || !read_member(key, request)) {
                 return false;
             }
         } while (take(','));
@@ -431,6 +325,92 @@ public:
 private:
     static constexpr int MAX_DEPTH = 4;
     static constexpr size_t MAX_IDENTIFIER = 32;
+
+    bool read_member(std::string_view key, Request &request)
+    {
+        if (key == "changes") {
+            return !request.has_changes && read_changes(request);
+        }
+        if (key == "baseRev") {
+            return !request.has_base_revision && read_base_revision(request);
+        }
+        std::string_view *member = key == "op"          ? &request.operation
+                                   : key == "requestId" ? &request.id
+                                   : key == "deviceId"  ? &request.device
+                                   : key == "preset"    ? &request.preset
+                                                        : nullptr;
+        if (member == nullptr) {
+            return value(0);
+        }
+        return member->empty() && string(*member) && identifier(*member);
+    }
+
+    // The node has no revisions yet, so it only checks the form: a whole number or null.
+    bool read_base_revision(Request &request)
+    {
+        request.has_base_revision = true;
+        Value revision;
+        return scalar(revision) && (revision.type == Value::Type::none ||
+                                    (revision.type == Value::Type::number && revision.number >= 0 &&
+                                     revision.number == std::floor(revision.number)));
+    }
+
+    bool read_changes(Request &request)
+    {
+        request.has_changes = true;
+        if (!take('{')) {
+            return false;
+        }
+        if (take('}')) {
+            return true;
+        }
+        do {
+            Change change;
+            if (request.change_count == request.changes.size() || !string(change.key) ||
+                !identifier(change.key) || !take(':') || !scalar(change.value)) {
+                return false;
+            }
+            request.changes[request.change_count++] = change;
+        } while (take(','));
+        return take('}');
+    }
+
+    // Reads a value. null, arrays and objects give Type::none, which no setting accepts.
+    bool scalar(Value &out)
+    {
+        if (text_.empty()) {
+            return false;
+        }
+        const char first = text_.front();
+        const std::string_view start = text_;
+        std::string_view text;
+        if (first == '"') {
+            if (!string(text)) {
+                return false;
+            }
+            out = text;
+            return true;
+        }
+        if (!value(1)) {
+            return false;
+        }
+        if (first == 't' || first == 'f') {
+            out = first == 't';
+        } else if (first == '-' || digit(first)) {
+            char buffer[40];
+            size_t length = start.size() - text_.size();
+            while (start[length - 1] == ' ' || start[length - 1] == '\t') {
+                --length;
+            }
+            if (length >= sizeof(buffer)) {
+                return false;
+            }
+            start.copy(buffer, length);
+            buffer[length] = '\0';
+            out = std::strtod(buffer, nullptr);
+        }
+        return true;
+    }
 
     static bool digit(char ch)
     {
@@ -570,25 +550,15 @@ private:
 
 }  // namespace
 
-bool Value::operator==(const Value &other) const
-{
-    if (type != other.type) {
-        return false;
-    }
-    return type == Type::text ? std::strcmp(text, other.text) == 0 : number == other.number;
-}
-
-std::span<const Field> all_fields()
-{
-    return FIELDS;
-}
-
 // ---- Replies ----------------------------------------------------------------------------
 
 class Renderer {
 public:
     Renderer(const Service &service, std::span<const Field> fields, Out &out)
-        : state_(service.state_), fields_(fields), out_(out), sensor_(check_sensor())
+        : state_(service.state_),
+          fields_(fields),
+          out_(out),
+          sensor_(inspect_sensor(state_.capture.sensor_id, state_.capture_state))
     {}
 
     void operation(std::string_view name)
@@ -602,35 +572,79 @@ public:
         }
     }
 
-private:
-    struct Sensor {
-        const char *state;
-        const char *problem;  // why it cannot measure, nullptr while it can
-        bool recognised;
-        bool answers;
-    };
-
-    Sensor check_sensor() const
+    // After a request that would be accepted.
+    void validated(const Values &candidate)
     {
-        const uint8_t id = state_.capture.sensor_id;
-        // An open or shorted MISO line reads as all zeros or all ones.
-        const bool answers = id != 0x00 && id != 0xFF;
-        const bool recognised = id == iis3dwb::who_am_i;
-        if (state_.capture_state == capture::State::initialising) {
-            return {"initialising", "sensorInitialising", recognised, answers};
+        Effect effect = Effect::fixed;
+        out_.put("configRev", Value());
+        out_.begin_array("changed");
+        for (const Field &field : fields_) {
+            if (!(field.get(candidate) == field.get(state_.set))) {
+                out_.item(field.key);
+                effect = std::max(effect, field.effect);
+            }
         }
-        if (!answers) {
-            return {"notDetected", "sensorNotDetected", false, false};
+        out_.end_array();
+        out_.put("effect", effect == Effect::fixed ? Value() : Value(name(effect)));
+
+        const monitor::Settings &from = state_.set.monitor;
+        const monitor::Settings &to = candidate.monitor;
+        const bool learning = from.learn_s != to.learn_s || from.fixed != to.fixed;
+        const bool rhythm = from.rhythm_threshold > 0 &&
+                            (learning || from.rhythm_threshold != to.rhythm_threshold ||
+                             from.enabled != to.enabled);
+        out_.begin_array("invalidates");
+        if (learning || state_.set.range_g != candidate.range_g) {
+            out_.item("baseline");
         }
-        if (!recognised) {
-            return {"unknown", "sensorUnknown", false, true};
+        if (rhythm) {
+            out_.item("rhythm");
         }
-        if (state_.capture_state == capture::State::unavailable) {
-            return {"failed", "sensorFailed", true, true};
-        }
-        return {"ok", nullptr, true, true};
+        out_.end_array();
     }
 
+    // After a request that is refused because of one setting.
+    void refused(const Problem &problem, const Values &candidate)
+    {
+        out_.put_identifier("field", problem.key);
+        out_.put("reason", problem.reason);
+        const Field *field = problem.field;
+        if (problem.error == Error::not_allowed && field == nullptr) {
+            out_.open("allowed");
+            out_.put("type", name(Kind::choice));
+            out_.put("unit", Value());
+            out_.begin_array("options");
+            for (const presets::Preset &preset : presets::all()) {
+                out_.item(preset.name);
+            }
+            out_.end_array();
+            out_.close();
+            return;
+        }
+        if (problem.error != Error::wrong_type && problem.error != Error::out_of_range &&
+            problem.error != Error::not_allowed && problem.error != Error::conflict) {
+            out_.put("allowed", Value());
+            return;
+        }
+        out_.open("allowed");
+        out_.put("type", name(field->kind));
+        out_.put("unit", field->unit);
+        if (field->kind == Kind::choice) {
+            out_.begin_array("options");
+            for (const Value &option : field->options) {
+                if (allowed(problem, candidate, option)) {
+                    out_.item(option);
+                }
+            }
+            out_.end_array();
+        } else if (field->kind != Kind::boolean) {
+            out_.put("min", field->min);
+            out_.put("max", field->max);
+        }
+        out_.close();
+    }
+
+private:
     void sensor()
     {
         out_.open("sensor");
@@ -728,14 +742,7 @@ private:
         if (field.effect == Effect::fixed) {
             return "fixed";
         }
-        Values values{iis3dwb::default_range_g,
-                      processing::default_spectrum_interval_s,
-                      monitor::default_settings(),
-                      iis3dwb::default_clock_hz,
-                      true,
-                      true,
-                      "raw",
-                      "usb"};
+        Values values = default_values();
         const Value value = field.get(state_.set);
         const bool is_default = value == field.get(values);
         if (preset != nullptr &&
@@ -920,15 +927,7 @@ void Service::collect()
 {
     state_.capture = capture::snapshot();
     state_.capture_state = capture::state();
-    const capture::SpiSettings spi = capture::spi_settings();
-    state_.set = {capture::requested_range(),
-                  processing::requested_spectrum_interval(),
-                  monitor::settings(),
-                  spi.clock_hz,
-                  spi.dma,
-                  processing::resampler_dsp(),
-                  data_stream::mode_name(),
-                  data_stream::output_name()};
+    state_.set = requested();
     state_.monitor = monitor::status();
     state_.has_trigger = monitor::last_trigger(state_.trigger);
     state_.has_window = processing::latest(state_.window);
@@ -966,8 +965,11 @@ void envelope(Out &out, const Request &request, const char *error)
 
 const char *check(std::string_view json, Request &request)
 {
-    if (!Parser(json).parse(request)) {
-        request = {};
+    request.clear();
+    const bool read = Parser(json).parse(request);
+    const bool empty = request.preset.empty() && !request.has_changes;
+    if (!read || (request.operation == "validate" && empty)) {
+        request.clear();
         return "badRequest";
     }
     if (!request.device.empty() && request.device != device::identity().id.data()) {
@@ -981,16 +983,42 @@ const char *check(std::string_view json, Request &request)
 
 }  // namespace
 
+// Checks the change against the collected state. The node stays as it is.
+Problem Service::validate(std::span<const Field> fields)
+{
+    const presets::Preset *preset = nullptr;
+    if (!request_.preset.empty()) {
+        preset = presets::find(request_.preset.data(), request_.preset.size());
+        if (preset == nullptr) {
+            return {Error::not_allowed, "preset"};
+        }
+    }
+    return propose(state_.set, preset, {request_.changes.data(), request_.change_count},
+                   conditions(state_.capture.sensor_id, state_.capture_state), candidate_, fields);
+}
+
 std::string_view Service::request(std::string_view json, std::string_view end,
                                   std::span<const Field> fields)
 {
-    Request request;
-    const char *error = check(json, request);
-    Out out(reply_, false);
-    envelope(out, request, error);
+    const char *error = check(json, request_);
+    Problem problem;
+    const bool validating = error == nullptr && request_.operation == "validate";
     if (error == nullptr) {
         collect();
-        Renderer(*this, fields, out).operation(request.operation);
+    }
+    if (validating) {
+        problem = validate(fields);
+        error = name(problem.error);
+    }
+    Out out(reply_, false);
+    envelope(out, request_, error);
+    Renderer renderer(*this, fields, out);
+    if (problem) {
+        renderer.refused(problem, candidate_);
+    } else if (validating) {
+        renderer.validated(candidate_);
+    } else if (error == nullptr) {
+        renderer.operation(request_.operation);
     }
     out.close();
     out.append(end);
@@ -998,7 +1026,7 @@ std::string_view Service::request(std::string_view json, std::string_view end,
         return out.view();
     }
     Out failure(reply_, false);
-    envelope(failure, request, "replyTooLong");
+    envelope(failure, request_, "replyTooLong");
     failure.close();
     failure.append(end);
     return failure.view();
@@ -1008,7 +1036,7 @@ std::string_view Service::text(std::string_view operation, std::string_view end,
                                std::span<const Field> fields)
 {
     const Operation *found = find_operation(operation);
-    if (found == nullptr || !found->supported) {
+    if (found == nullptr || !found->supported || operation == "validate") {
         return {};
     }
     Out out(reply_, true);

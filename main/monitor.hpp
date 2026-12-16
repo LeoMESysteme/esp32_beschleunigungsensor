@@ -64,11 +64,13 @@ struct Settings {
     bool fixed;              // fixed mode: learn once, then freeze the band
     uint32_t horizon_s;      // memory of the continuous band in windows
     float quantile;          // upper quantile q of the normal range, 0.9 to 0.999
+
+    bool operator==(const Settings &) const = default;
 };
 
 Settings default_settings();
 
-// Limits that set_settings() enforces. setup_service.cpp reports the same values.
+// setup_validation.cpp checks every change against these limits and reports them.
 namespace limits {
 inline constexpr float k_min = 0.5f, k_max = 20.0f;
 inline constexpr float floor_min = 0.0f;

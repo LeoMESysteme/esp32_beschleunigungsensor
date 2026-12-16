@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
-#include <cstdlib>
+#include <cstdio>
 #include <string_view>
 
 #include "esp_timer.h"
@@ -13,6 +13,8 @@
 #include "gsvmulti_stream.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "setting_commands.hpp"
+#include "setup_changes.hpp"
 #include "tcp_port.hpp"
 #include "transport.hpp"
 #include "xyz_capture.hpp"
@@ -241,42 +243,27 @@ private:
     // are ignored, so older viewers and firmware stay compatible.
     bool settings_command(std::string_view text)
     {
-        const size_t space = text.find(' ');
-        const std::string_view name = text.substr(0, space);
-        const std::string_view argument =
-            space == std::string_view::npos ? std::string_view{} : text.substr(space + 1);
-        if (name == "RESET" && argument.empty()) {
+        if (text == "RESET") {
             monitor::request_baseline_reset();
             return true;
         }
-        if (name != "LEARN" && name != "MODE" && name != "HORIZON" && name != "K") {
+        setup::Change wanted;
+        const setting_commands::Data parsed = setting_commands::data_port(text, wanted);
+        if (parsed == setting_commands::Data::other) {
             return false;
         }
-        monitor::Settings settings = monitor::settings();
-        bool parsed = true;
-        if (name == "MODE") {
-            parsed = argument == "FIXED" || argument == "CONTINUOUS";
-            settings.fixed = argument == "FIXED";
-        } else {
-            char buffer[24]{};
-            char *end = nullptr;
-            parsed = !argument.empty() && argument.size() < sizeof(buffer);
-            if (parsed) {
-                argument.copy(buffer, argument.size());
-                const float value = std::strtof(buffer, &end);
-                parsed = end == buffer + argument.size();
-                if (name == "K") {
-                    settings.k = value;
-                } else if (name == "LEARN") {
-                    settings.learn_s = static_cast<uint32_t>(value);
-                } else {
-                    settings.horizon_s = static_cast<uint32_t>(value);
-                }
-            }
+        setup::Problem problem{setup::Error::wrong_type, wanted.key};
+        if (parsed == setting_commands::Data::change) {
+            problem = setup::change({nullptr, {&wanted, 1}});
         }
-        if ((!parsed || !monitor::set_settings(settings)) && !output_.pending()) {
-            // ERROR texts stay within 64 bytes, the limit of the live view's frame check.
-            output_.next().error("error setting out of range, see the shell trigger command");
+        if (problem && !output_.pending()) {
+            // The live view keeps its session after texts with this beginning. ERROR texts stay
+            // within 64 bytes, the limit of its frame check.
+            char message[65];
+            std::snprintf(message, sizeof(message), "error setting out of range: %s %.*s",
+                          setup::name(problem.error), static_cast<int>(problem.key.size()),
+                          problem.key.data());
+            output_.next().error(message);
         }
         return true;
     }
@@ -325,7 +312,7 @@ private:
     }
 
     Output output_;
-    std::array<char, 8> line_{};
+    std::array<char, 32> line_{};  // the longest command is a setting with its value
     size_t line_length_ = 0;
     uint64_t next_index_ = 0;
     capture::Profile profile_ = capture::Profile::full;
@@ -350,8 +337,8 @@ const char *apply_command(Command command, const RawStream &raw, transport::Port
     if (command == Command::usb || command == Command::tcp) {
         const bool next_tcp = command == Command::tcp;
         if (next_tcp != tcp) {
-            if (next_tcp && current == Mode::gsvmulti) {
-                return "error select raw or monitor for TCP";
+            if (!setup::connection_allowed(mode_name(), next_tcp ? "tcp" : "usb")) {
+                return "error conflict data.output, select raw or monitor for TCP";
             }
             if (raw.active() || gsvmulti::active() || port.connected()) {
                 return "busy close data connection and wait for capture to stop";
@@ -363,8 +350,8 @@ const char *apply_command(Command command, const RawStream &raw, transport::Port
         }
         return next_tcp ? "ok output tcp" : "ok output usb";
     }
-    if (command == Command::gsvmulti && tcp) {
-        return "error select USB for GSVmulti";
+    if (command == Command::gsvmulti && !setup::connection_allowed("gsvmulti", output_name())) {
+        return "error conflict data.mode, select USB for GSVmulti";
     }
     if (command == Command::stream_on || command == Command::stream_off) {
         if (current != Mode::gsvmulti) {

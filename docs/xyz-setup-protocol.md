@@ -4,7 +4,7 @@
 
 A program or a person can ask the node what it can do, how it is set and what it is doing. The shell port answers both from the same code: a program gets one line of JSON, a person gets the same values as text.
 
-**Protocol 1 only reads.** No request starts a capture, changes a setting, touches the learned band or writes flash. Changing settings and starting a preview follow later. Until then the node refuses these operations with `notSupported`.
+**This firmware reads and checks.** No request starts a capture, changes a setting, touches the learned band or writes flash. `validate` tells whether a change would be accepted. Applying a change and starting a preview follow later. Until then the node refuses these operations with `notSupported`.
 
 The examples in [`xyz_setup_v1.json`](../tests/fixtures/xyz_setup_v1.json) are part of this specification. The host test compares them byte by byte with the firmware code, and simulators should use them.
 
@@ -35,8 +35,9 @@ setup {"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"}
 | `op` | Operation, see below. Required |
 | `requestId` | Comes back in the reply. 1 to 32 characters from `A-Z a-z 0-9 - _ .`. Required |
 | `deviceId` | If present, only this node answers the request. Others reply `wrongDevice` |
+| `changes`, `preset`, `baseRev` | For [`validate`](#validate) |
 
-The node checks the JSON syntax of the whole line and ignores members it does not know. A line can hold 224 characters, which is enough for every operation of protocol 1.
+The node checks the JSON syntax of the whole line and ignores members it does not know. A line can hold 224 characters. That is enough for a few changes, not for a complete profile. Longer lines follow with `apply`.
 
 Every reply starts with the same members:
 
@@ -44,13 +45,13 @@ Every reply starts with the same members:
 | --- | --- |
 | `protocol` | `1`. Changes when old programs would misread a reply. New members do not change it |
 | `requestId`, `op` | From the request, `null` after `badRequest` |
-| `ok` | `false` adds `error` and nothing else follows except the two IDs |
+| `ok` | `false` adds `error`. After the two IDs nothing else follows, except for [errors of one setting](#errors-of-one-setting) |
 | `deviceId` | `esp-` and the base MAC address of the ESP32. It stays with the module, also when the sensor is replaced |
 | `bootId` | Random, changes with every restart |
 
 | `error` | Reason |
 | --- | --- |
-| `badRequest` | No valid JSON object, `op` or `requestId` missing, duplicated or malformed |
+| `badRequest` | No valid JSON object, or a member of the request is missing, duplicated or malformed |
 | `wrongDevice` | `deviceId` belongs to another node |
 | `unknownOperation` | The firmware does not know `op` |
 | `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false` |
@@ -113,13 +114,69 @@ Every reply starts with the same members:
 
 RMS and peak are in m/s².
 
+### validate
+
+Checks a change without making it. The same request gives the same answer as often as you like.
+
+```text
+setup {"op":"validate","requestId":"q13","preset":"rail-bogie","changes":{"monitor.k":5}}
+```
+
+| Request member | Meaning |
+| --- | --- |
+| `preset` | Name of a preset. Its values are taken first |
+| `changes` | Object with setting keys and new values, applied on top of the preset. At most 32 |
+| `baseRev` | Optional, a whole number or `null`. Checked for its form only, because the settings have no revision yet |
+
+At least one of `preset` and `changes` is required. The node builds the complete set of settings from its current set values, the preset and the changes, and checks all of it.
+
+When the change would be accepted:
+
+| Reply member | Meaning |
+| --- | --- |
+| `configRev` | `null` in this version |
+| `changed` | Keys whose set value would become a different one |
+| `effect` | When the last of these changes applies: `now`, `nextWindow` or `nextCapture`. `null` when nothing changes |
+| `invalidates` | `baseline`: `monitor.learn_s` or `monitor.mode` starts learning anew at the next window. After a change of `range_g` the node goes on with its band, but does not load a band saved at the old range after a restart. `rhythm`: the impact rhythm must be trained again |
+
+#### Errors of one setting
+
+The first problem ends the check. The reply then also has `field`, the key from the request, `reason`, the sensor problem when `blocked` and otherwise `null`, and `allowed`.
+
+| `error` | Reason | `allowed` |
+| --- | --- | --- |
+| `unknownField` | The firmware has no such setting | `null` |
+| `duplicateField` | The setting appears twice in `changes` | `null` |
+| `readOnly` | The setting is fixed | `null` |
+| `wrongType` | For example text instead of a number, or 2.5 for a whole number | `type`, `unit` and limits or `options` |
+| `outOfRange` | Outside `min` to `max`, or too large for the setting | as above |
+| `notAllowed` | Not one of the `options`. Also for an unknown preset, then `field` is `preset` | as above |
+| `conflict` | Does not fit another setting: `gsvmulti` needs `usb` | `options` that fit |
+| `blocked` | Needs a working sensor | `null` |
+| `busy` | Not while a capture runs: `sensor.spi_*` and `data.*` | `null` |
+
+An accepted change can still be refused later, for example when a capture starts in between. `data.mode` and `data.output` also need a closed data port, which `validate` does not check.
+
+## The same rules everywhere
+
+The table in `main/setup_validation.cpp` describes the settings and checks every change to them:
+
+| Path | How it is checked |
+| --- | --- |
+| Shell: `range`, `spectrum`, `spi`, `resampler`, `trigger`, `preset` | Reply starts with `error` and the error name, or with `busy` |
+| Data port: `LEARN`, `MODE`, `HORIZON`, `K` | ERROR frame `error setting out of range: <error> <key>` |
+| Settings saved in flash, at the start | An invalid value falls back to its default, the others stay |
+| `mode` and `output` in the shell | Only the rule that `gsvmulti` needs `usb` is shared. The data stream also needs a closed port |
+
+A refused change leaves all settings, the learned band and the flash as they were. This also holds for a preset of which only one value is refused.
+
 ## Privacy
 
 No reply contains Wi-Fi names, passwords or addresses. `deviceId` contains the MAC address of the module.
 
 ## Change the protocol
 
-1. Change `main/setup_service.cpp` and the tests in `tests/setup_service_test.cpp`.
+1. Change `main/setup_service.cpp`, or `main/setup_validation.cpp` for settings and their limits, and the tests in `tests/setup_service_test.cpp` and `tests/setup_validation_test.cpp`.
 2. Run `scripts\check_setup.ps1 -UpdateFixtures` and review the diff of the examples.
 3. Run `python -B -m unittest discover -s tests -p test_xyz_setup_contract.py -v`.
 4. Update this page.

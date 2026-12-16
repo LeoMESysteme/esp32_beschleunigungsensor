@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <string_view>
 
+#include "setup_validation.hpp"
+
 // The shell's commands and replies for one connection, without any I/O, so any transport can
 // host a shell. Every reply ends with the prompt. A reply stays valid until the next call.
 namespace shell {
@@ -21,6 +23,8 @@ private:
     std::string_view reply(const char *format, Args... args);
     size_t strip_colours(size_t size);
     std::string_view result(const char *text);
+    std::string_view change(const setup::Change &wanted, const char *done, double scale = 1,
+                            const char *unit = nullptr);
     std::string_view status();
     std::string_view window_stats();
     std::string_view spectrum();

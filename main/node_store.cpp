@@ -15,6 +15,7 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 #include "processing.hpp"
+#include "setup_changes.hpp"
 #include "xyz_capture.hpp"
 
 namespace node_store {
@@ -187,15 +188,23 @@ void apply_settings(const Record &record)
     s.drop = drop != 0;
     s.fixed = fixed != 0;
     preset.back() = '\0';
-    // Each setter checks its own range. A refused value keeps the default.
-    const bool applied = monitor::set_settings(s) & processing::set_spectrum_interval(spectrum) &
-                         capture::set_spi(clock, dma != 0) & capture::set_range(range);
-    processing::set_resampler_dsp(dsp != 0);
-    if (mode == 1 || mode == 2) {
-        data_stream::control(mode == 1 ? data_stream::Command::monitor
-                                       : data_stream::Command::gsvmulti);
+    // The same check as for a change. A refused value falls back to its default.
+    static constexpr const char *MODES[] = {"raw", "monitor", "gsvmulti"};
+    setup::Values values{range,
+                         spectrum,
+                         s,
+                         clock,
+                         dma != 0,
+                         dsp != 0,
+                         mode < 3 ? MODES[mode] : "",  // refused
+                         tcp != 0 ? "tcp" : "usb"};
+    const bool applied = setup::restore(values);
+    if (std::strcmp(values.mode, "raw") != 0) {
+        data_stream::control(std::strcmp(values.mode, "monitor") == 0
+                                 ? data_stream::Command::monitor
+                                 : data_stream::Command::gsvmulti);
     }
-    if (tcp != 0) {
+    if (std::strcmp(values.output, "tcp") == 0) {
         data_stream::control(data_stream::Command::tcp);
     }
     portENTER_CRITICAL(&info_lock);

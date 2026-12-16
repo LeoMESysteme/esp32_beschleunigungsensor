@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / "tests/fixtures/xyz_setup_v1.json").read_text(encoding="utf-8")
 EXAMPLES = {entry["name"]: entry for entry in json.loads(TEXT)["examples"]}
 ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "replyTooLong"}
+# Errors of one setting. These replies also name the field and what it allows.
+VALUE_ERRORS = {"wrongType", "outOfRange", "notAllowed", "conflict"}
+FIELD_ERRORS = VALUE_ERRORS | {"unknownField", "duplicateField", "readOnly", "blocked", "busy"}
 TYPES = {"boolean", "integer", "number", "choice"}
 EFFECTS = {"now", "nextWindow", "nextCapture", "fixed"}
 
@@ -38,10 +41,12 @@ def allowed(field, value):
 
 class XyzSetupContract(unittest.TestCase):
     def test_every_operation_has_examples(self):
-        for operation in ("describe", "read", "status"):
+        for operation in ("describe", "read", "status", "validate"):
             self.assertGreaterEqual(len(replies(operation)), 2, operation)
         self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
-                          if not entry["reply"]["ok"]}, ERRORS - {"replyTooLong"})
+                          if not entry["reply"]["ok"]},
+                         # A parsed request cannot show a duplicate member.
+                         (ERRORS | FIELD_ERRORS) - {"replyTooLong", "duplicateField"})
 
     def test_envelope(self):
         for name, entry in EXAMPLES.items():
@@ -57,9 +62,42 @@ class XyzSetupContract(unittest.TestCase):
                     self.assertEqual(reply["requestId"], request["requestId"])
                     self.assertEqual(reply["op"], request["op"])
                 if not reply["ok"]:
-                    self.assertIn(reply["error"], ERRORS)
-                    self.assertEqual(set(reply), {"protocol", "requestId", "op", "ok", "error",
-                                                  "deviceId", "bootId"})
+                    self.assertIn(reply["error"], ERRORS | FIELD_ERRORS)
+                    members = {"protocol", "requestId", "op", "ok", "error", "deviceId", "bootId"}
+                    if reply["error"] in FIELD_ERRORS:
+                        members |= {"field", "reason", "allowed"}
+                    self.assertEqual(set(reply), members)
+
+    def test_validate_names_changes_and_effect(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        order = ["now", "nextWindow", "nextCapture"]
+        for entry in replies("validate"):
+            request, reply = entry["request"], entry["reply"]
+            with self.subTest(entry["name"]):
+                self.assertIsNone(reply["configRev"])
+                self.assertLessEqual(set(reply["invalidates"]), {"baseline", "rhythm"})
+                if "preset" not in request:
+                    self.assertLessEqual(set(reply["changed"]), set(request["changes"]))
+                effects = [fields[key]["effect"] for key in reply["changed"]]
+                self.assertEqual(reply["effect"], max(effects, key=order.index, default=None))
+
+    def test_refused_settings_say_what_is_allowed(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        for name, entry in EXAMPLES.items():
+            request, reply = entry["request"], entry["reply"]
+            if reply.get("error") not in FIELD_ERRORS:
+                continue
+            with self.subTest(name):
+                self.assertEqual(reply["reason"] is not None, reply["error"] == "blocked")
+                self.assertEqual(reply["allowed"] is not None, reply["error"] in VALUE_ERRORS)
+                if reply["allowed"] is None:
+                    continue
+                key = reply["field"]
+                value = request["preset"] if key == "preset" else request["changes"][key]
+                self.assertFalse(allowed(reply["allowed"], value))
+                if key in fields and reply["error"] != "conflict":
+                    for member, expected in reply["allowed"].items():
+                        self.assertEqual(expected, fields[key][member], member)
 
     def test_requests_fit_the_shell_line(self):
         for name, entry in EXAMPLES.items():

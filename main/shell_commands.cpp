@@ -18,6 +18,8 @@
 #include "node_store.hpp"
 #include "presets.hpp"
 #include "processing.hpp"
+#include "setting_commands.hpp"
+#include "setup_changes.hpp"
 #include "setup_service.hpp"
 #include "soc/rtc_cntl_reg.h"
 #include "soc/rtc_cntl_struct.h"
@@ -174,41 +176,6 @@ std::string_view Session::greeting()
                  "Type " BOLD "help" RESET " for commands.\r\n");
 }
 
-// Duration with an optional s, m, h or d suffix. A plain number is seconds.
-static bool duration(std::string_view text, uint32_t &seconds)
-{
-    uint32_t unit = 1;
-    if (!text.empty()) {
-        switch (text.back()) {
-            case 's':
-                unit = 1;
-                break;
-            case 'm':
-                unit = 60;
-                break;
-            case 'h':
-                unit = 3600;
-                break;
-            case 'd':
-                unit = 86400;
-                break;
-            default:
-                unit = 0;
-        }
-        if (unit != 0) {
-            text.remove_suffix(1);
-        } else {
-            unit = 1;
-        }
-    }
-    float value = 0.0f;
-    if (!number(text, value) || value < 0.0f || value * unit > 30.0f * 86400.0f) {
-        return false;
-    }
-    seconds = static_cast<uint32_t>(value * unit);
-    return true;
-}
-
 std::string_view Session::too_long()
 {
     return result("error command too long");
@@ -325,9 +292,11 @@ std::string_view Session::execute(std::string_view line)
     if (input.starts_with("spectrum ")) {
         return set_spectrum(trim(input.substr(9)));
     }
-    if (input == "resampler plain" || input == "resampler dsp") {
-        processing::set_resampler_dsp(input == "resampler dsp");
-        return result("ok resampler, takes effect at the next capture");
+    if (input.starts_with("resampler ")) {
+        setup::Change wanted;
+        return setting_commands::resampler(trim(input.substr(10)), wanted)
+                   ? change(wanted, "ok resampler, takes effect at the next capture")
+                   : result("error use resampler plain|dsp");
     }
     if (input == "range") {
         return reply("  next +/-%u g, last capture +/-%u g\r\n",
@@ -335,13 +304,10 @@ std::string_view Session::execute(std::string_view line)
                      static_cast<unsigned>(capture::snapshot().range_g));
     }
     if (input.starts_with("range ")) {
-        float value = 0.0f;
-        if (!number(trim(input.substr(6)), value) || value != static_cast<int>(value) ||
-            !iis3dwb::valid_range(static_cast<uint32_t>(value))) {
-            return result("error use range 2|4|8|16 (g)");
-        }
-        capture::set_range(static_cast<uint8_t>(value));
-        return result("ok range, takes effect at the next capture");
+        setup::Change wanted;
+        return setting_commands::range(trim(input.substr(6)), wanted)
+                   ? change(wanted, "ok range, takes effect at the next capture")
+                   : result("error use range 2|4|8|16 (g)");
     }
     if (input == "preset") {
         return preset_list();
@@ -352,10 +318,10 @@ std::string_view Session::execute(std::string_view line)
         if (preset == nullptr) {
             return result("error unknown preset, type preset for the list");
         }
-        if (!presets::apply(*preset)) {
-            return result("error the preset was refused");
+        if (const setup::Problem problem = setup::change({preset, {}})) {
+            setup::explain(problem, text_);
+            return result(text_.data());
         }
-        node_store::set_preset(preset->name);
         if (preset->warning != nullptr) {
             return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
                          preset->name, preset->warning);
@@ -509,22 +475,27 @@ std::string_view Session::status()
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
 }
 
+// Every setting changes here, so the shell follows the same rules as a setup request. `scale` and
+// `unit` state the limits in the unit of the command.
+std::string_view Session::change(const setup::Change &wanted, const char *done, double scale,
+                                 const char *unit)
+{
+    if (const setup::Problem problem = setup::change({nullptr, {&wanted, 1}})) {
+        setup::explain(problem, text_, scale, unit);
+        return result(text_.data());
+    }
+    return result(done);
+}
+
 std::string_view Session::spi(std::string_view arguments)
 {
-    auto settings = capture::spi_settings();
-    float value = 0.0f;
-    if (arguments == "poll" || arguments == "dma") {
-        settings.dma = arguments == "dma";
-    } else if (arguments.starts_with("clock ") && number(trim(arguments.substr(6)), value) &&
-               value >= 1.0f && value <= 10.0f) {
-        settings.clock_hz = static_cast<int>(value * 1e6f + 0.5f);
-    } else {
+    setup::Change wanted;
+    if (!setting_commands::spi(arguments, wanted)) {
         return result("error use spi clock 1..10 (MHz) or spi poll|dma");
     }
-    if (!capture::set_spi(settings.clock_hz, settings.dma)) {
-        return result("busy stop the capture first");
-    }
-    return result("ok spi, takes effect at the next capture");
+    const bool clock = wanted.key == "sensor.spi_clock_hz";
+    return change(wanted, "ok spi, takes effect at the next capture", clock ? 1e-6 : 1,
+                  clock ? "MHz" : nullptr);
 }
 
 std::string_view Session::preset_list()
@@ -647,22 +618,15 @@ std::string_view Session::spectrum()
 
 std::string_view Session::set_spectrum(std::string_view argument)
 {
-    uint32_t seconds = 0;
-    if (argument.empty() || argument.size() > 4) {
+    setup::Change wanted;
+    if (!setting_commands::spectrum(argument, wanted)) {
         return result("error use spectrum 0..3600");
     }
-    for (const char ch : argument) {
-        if (ch < '0' || ch > '9') {
-            return result("error use spectrum 0..3600");
-        }
-        seconds = seconds * 10 + static_cast<uint32_t>(ch - '0');
-    }
-    if (!processing::set_spectrum_interval(seconds)) {
-        return result("error use spectrum 0..3600");
-    }
-    std::snprintf(text_.data(), text_.size(), "ok spectrum %" PRIu32 " s%s", seconds,
-                  seconds == 0 ? " (off)" : "");
-    return result(text_.data());
+    char done[40];
+    const bool off = wanted.value.number == 0;
+    std::snprintf(done, sizeof(done), "ok spectrum %.0f s%s", wanted.value.number,
+                  off ? " (off)" : "");
+    return change(wanted, done);
 }
 
 std::string_view Session::events()
@@ -726,14 +690,8 @@ std::string_view Session::baseline()
 
 std::string_view Session::trigger(std::string_view arguments)
 {
-    monitor::Settings settings = monitor::settings();
-    const size_t space = arguments.find(' ');
-    const std::string_view name = arguments.substr(0, space);
-    const std::string_view rest =
-        space == std::string_view::npos ? std::string_view{} : trim(arguments.substr(space));
-    float value = 0.0f;
-    bool parsed = true;
-    if (name == "accept" && rest.empty()) {
+    if (arguments == "accept") {
+        const monitor::Settings settings = monitor::settings();
         if (!settings.enabled || settings.rhythm_threshold == 0) {
             return result("error enable trigger rhythm first");
         }
@@ -747,59 +705,16 @@ std::string_view Session::trigger(std::string_view arguments)
         monitor::request_rhythm_accept();
         return result("ok rhythm acceptance queued. Check events for armed");
     }
-    if (name == "on" || name == "off") {
-        settings.enabled = name == "on";
-    } else if (name == "drop" && (rest == "on" || rest == "off")) {
-        settings.drop = rest == "on";
-    } else if (name == "floor") {
-        const size_t gap = rest.find(' ');
-        const std::string_view feature = rest.substr(0, gap);
-        const size_t index = feature == "rms"    ? 0
-                             : feature == "peak" ? 1
-                             : feature == "kurt" ? 2
-                                                 : 3;
-        parsed =
-            index < 3 && gap != std::string_view::npos && number(trim(rest.substr(gap)), value);
-        if (parsed) {
-            settings.floor[index] = value;
-        }
-    } else if (name == "mode" && (rest == "fixed" || rest == "continuous")) {
-        settings.fixed = rest == "fixed";
-    } else if (name == "learn" || name == "horizon") {
-        uint32_t seconds = 0;
-        parsed = duration(rest, seconds);
-        (name == "learn" ? settings.learn_s : settings.horizon_s) = seconds;
-    } else if (name == "quantile") {
-        parsed = number(rest, value);
-        settings.quantile = value / 100.0f;
-    } else if (name == "rhythm") {
-        parsed = number(rest, value);
-        if (parsed) {
-            settings.rhythm_threshold = value;
-        }
-    } else if (number(rest, value)) {
-        const auto seconds = static_cast<uint32_t>(value);
-        if (name == "k") {
-            settings.k = value;
-        } else if (name == "pre") {
-            settings.pre_s = seconds;
-        } else if (name == "post") {
-            settings.post_s = seconds;
-        } else if (name == "max") {
-            settings.max_s = seconds;
-        } else {
-            parsed = false;
-        }
-    } else {
-        parsed = false;
-    }
-    if (!parsed || !monitor::set_settings(settings)) {
+    setup::Change wanted;
+    if (!setting_commands::trigger(arguments, wanted)) {
         return result(
             "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
             "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
             "pre, post, max <s>, rhythm <0..100>, accept");
     }
-    return result("ok trigger, takes effect at the next window");
+    const bool percent = wanted.key == "monitor.quantile";
+    return change(wanted, "ok trigger, takes effect at the next window", percent ? 100 : 1,
+                  percent ? "%" : nullptr);
 }
 
 }  // namespace shell

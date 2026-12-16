@@ -101,7 +101,7 @@ Not checked on the board: a missing or unknown sensor, and a trigger in `status`
 
 ## T1 and P1: setup page over USB, read-only
 
-**Status 2026-12-16: passed with a simulated port, in a browser and with the page code on the board. Open: a person connects the board in the browser.**
+**Status 2026-12-16: passed with a simulated port, in a browser and with the page code on the board. A person has connected the board in the browser on the same day. Which browser it was is not recorded.**
 
 | Check | Result |
 | --- | --- |
@@ -120,10 +120,32 @@ On the board (firmware `6383c15`), with the page code running in Node.js on the 
 
 The browser opens a port through its own list, which a test cannot operate. Its delay is therefore not measured.
 
+## F2: one check for every change
+
+**Status 2026-12-16: passed with a simulated node. Not checked on the board yet.**
+
+| Check | Result |
+| --- | --- |
+| `setup_validation_test.cpp` | Passed. The lowest and highest valid and the first invalid value of all 14 numeric settings give the same result by shell command, in a complete profile and, for the three it knows, by data port line |
+| One invalid value in a valid package | Settings, learned band, preset name and write counter unchanged |
+| Built-in presets | All 4 valid |
+| Damaged saved settings | Only the invalid values fall back to their defaults, also without a sensor |
+| `validate` repeated 100 times | Same reply, `read` unchanged, no write |
+| Faults planted in the rules | 4 of 4 noticed: a wrong limit, an ignored refusal, accepted infinity, GSVmulti over TCP |
+| `test_xyz_setup_contract.py` | 11 tests passed, 24 examples |
+| Firmware build and format | Passed |
+
+**Defect found and repaired.** The data port kept only 8 characters of a line and ignored longer ones without a message. `LEARN 600`, `MODE FIXED` and every `HORIZON` therefore never had an effect, only `RESET` and short `K` values did.
+
+Two rules are stricter than before:
+
+- Whole seconds must be whole. `trigger pre 2.5` was cut to 2 and is refused now.
+- `range`, `spi` and `preset` are refused without a working sensor, as `describe` reports it. Trigger settings still work.
+
 ## Open points
 
-- Connect the board in Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), once with the shell port and once with the data port. Check in the shell with `status` that no capture started.
-
+- Check F2 on the board. The firmware there is still `6383c15`.
+- Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
 - Mounting and supply of the bench.

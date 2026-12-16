@@ -14,6 +14,11 @@ inline constexpr uint32_t nominal_rate_hz = 26667;
 using Block = std::array<uint8_t, samples_per_block * bytes_per_sample>;
 
 enum class State { initialising, unavailable, idle, starting, recording, finished };
+// True from the start request until the data task has released the session.
+constexpr bool session_active(State state)
+{
+    return state == State::starting || state == State::recording || state == State::finished;
+}
 enum class Profile : uint8_t { full, monitoring };
 
 struct Result {
@@ -67,7 +72,7 @@ uint32_t queued_blocks();
 State state();
 int8_t frequency_trim();
 bool start(Profile profile = Profile::full);
-// Sets the SPI clock and burst mode for the next session. Only while idle.
+// Sets the SPI clock and burst mode for the next session. Not during a session.
 bool set_spi(int clock_hz, bool dma);
 SpiSettings spi_settings();
 // Sets the full scale in g (2, 4, 8 or 16). It takes effect at the next session start.
