@@ -120,6 +120,15 @@ On the board (firmware `6383c15`), with the page code running in Node.js on the 
 
 The browser opens a port through its own list, which a test cannot operate. Its delay is therefore not measured.
 
+The page was redesigned afterwards (`22759d1`). The table above describes the first version. The new page also plans changes, asks the node with `validate` and gives out shell commands.
+
+| Check of the redesigned page, 2026-12-16 | Result |
+| --- | --- |
+| Node.js tests of setup page, transport and live view | 54 passed |
+| `build_xyz_setup.py --check` and its tests | Passed |
+| Page in a browser with a simulated node and a simulated port | Passed, reported by the author of the redesign |
+| 20 shell commands pasted at once on the board (`0203e07`), 5 times each with CR, LF and CRLF | All answered in order, no character lost. The commands repeated the current values, so nothing changed |
+
 ## F2: one check for every change
 
 **Status 2026-12-16: passed with a simulated node and on the board (firmware `0203e07`).**
@@ -160,6 +169,7 @@ Two rules are stricter than before:
 
 ## Open points
 
+- Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
