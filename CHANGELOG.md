@@ -6,6 +6,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [XYZ setup baseline](docs/validation/xyz-setup.md): revisions, checks and reference recordings before the XYZ setup work, with `tests/test_xyz_setup_fixtures.py`. The reference calculations of baseline v2 stage C and of the band energies are included with their tests.
+- `scripts/check_setup.ps1` builds and runs the C++ host tests on the PC.
 - Documentation: the knock check of baseline v2 stage A failed on the bench (14 events after learning). The design note records the [known limit](docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) for recurring impacts of varying strength, with a replay of other settings.
 - The USB shell echoes typed characters, so terminals need no local echo. Backspace and Delete erase with `\b \b`, Ctrl+U erases the line, a line end is echoed once, and the password of `wifi set` is echoed as `*`. The echo rules are in `main/echo.hpp` with compile-time checks in `tests/echo_test.cpp`; `check_usb_shell.py` skips the echoed line. See [echo](docs/usb-schnittstellen.md#3-open-the-shell).
 - Documentation: the monitoring rate is 1,014 B/s over USB and 1,020 B/s over TCP without events, as the data budget expects. The earlier 14.1 KiB/s contained event raw data or a full-rate stretch. See [monitoring rate](docs/wifi-tcp.md#monitoring-rate-over-usb-and-tcp).
@@ -90,6 +92,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- The XYZ Live browser tests run again. They had failed since 2026-12-14 because the test harness lacked a variable of the page's port code.
 - `scripts/check.ps1` no longer reports `check: OK` for a build that never ran. A parallel run could hold the shared log file open, so `idf.py` did not start and an old exit code of 0 counted as success. Each run now has its own log `%TEMP%\esp32s3_iis3dwb_check_<pid>.log`, kept only after a failure, and a build that does not start fails the check.
 - Parallel pushes wait for each other instead of checking out different commits in `.git/prepush-worktree`. A push of several commits checks each one; before, only the last one was built.
 - The pre-push check no longer depends on `Get-FileHash`. It was not found in a push started from PowerShell 7, which left an empty stamp file, rebuilt `sdkconfig` and printed `InvokeMethodOnNull` on the next push.

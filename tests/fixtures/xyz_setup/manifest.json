@@ -1,0 +1,126 @@
+{
+  "about": "Recordings of the project's own bench board (XIAO ESP32S3, IIS3DWB, still sensor). They contain vibration data and counters only. sha256 is that of the uncompressed .xyz file. See docs/validation/xyz-setup.md.",
+  "rights": "Own bench recordings of this project. No third-party data.",
+  "recordings": [
+    {
+      "file": "monitoring-arms.xyz.gz",
+      "sha256": "4ab6c0458759b24e2b2bdf7b66f4afdc60566189a6ee8df93f340267c4d43be3",
+      "local_source": "v2a-learn30.xyz",
+      "firmware": "stage A development build of 2026-12-09, commit not recorded",
+      "origin": "Still sensor. Learns, arms in window 31 and stays quiet.",
+      "settings": "trigger learn 30s",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 121,
+        "events": 0,
+        "band_groups": 121,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 0,
+        "trailer": "final STATUS"
+      },
+      "events_check": {
+        "windows": 121,
+        "model": "v2",
+        "learned_windows": 121,
+        "set_size": 110,
+        "ready_at_end": true,
+        "events": 0,
+        "window_triggers": 0,
+        "fast_triggers": 0,
+        "ends": 0,
+        "ambiguous_decisions": 0
+      }
+    },
+    {
+      "file": "event.xyz.gz",
+      "sha256": "6b6ee1fb6c510ee623b3e5f4936d13b45e13cce2e935ff74f36f763363ee6c4f",
+      "local_source": "v2a-final4-20261211.xyz",
+      "firmware": "a6be5be",
+      "origin": "Still sensor. One fast-path event on Z from an unplanned disturbance, with raw clip.",
+      "settings": "trigger learn 1m",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 181,
+        "events": 1,
+        "band_groups": 181,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 46000,
+        "trailer": "final STATUS"
+      },
+      "events_check": {
+        "windows": 181,
+        "model": "v2",
+        "learned_windows": 178,
+        "set_size": 170,
+        "ready_at_end": true,
+        "events": 1,
+        "window_triggers": 0,
+        "fast_triggers": 1,
+        "ends": 1,
+        "ambiguous_decisions": 1
+      }
+    },
+    {
+      "file": "band-learned.xyz.gz",
+      "sha256": "8256665ea5daac92fcb2a0c07a55486943821c25bf3abb47800f10cf792c7260",
+      "local_source": "field-learn-20261211.xyz",
+      "firmware": "field basics of 2026-12-11, commit not recorded",
+      "origin": "Learns a band and stores it. One event found by the 1 s window check.",
+      "settings": "trigger learn 1m",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 101,
+        "events": 1,
+        "band_groups": 101,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 60000,
+        "trailer": "final STATUS"
+      },
+      "events_check": {
+        "windows": 101,
+        "model": "v2",
+        "learned_windows": 97,
+        "set_size": 90,
+        "ready_at_end": true,
+        "events": 1,
+        "window_triggers": 1,
+        "fast_triggers": 0,
+        "ends": 1,
+        "ambiguous_decisions": 1
+      }
+    },
+    {
+      "file": "band-restored.xyz.gz",
+      "sha256": "286eb79f514277f792ad5ac961589d59bb84e7a39d08b958485dfc2060c182b7",
+      "local_source": "field-restore-20261211.xyz",
+      "firmware": "field basics of 2026-12-11, commit not recorded",
+      "origin": "After a restart: the stored band arms from the first window (band header state bit 32). Two fast-path events.",
+      "settings": "trigger learn 1m, band restored from NVS",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 91,
+        "events": 2,
+        "band_groups": 91,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 101000,
+        "trailer": "final STATUS"
+      },
+      "events_check": {
+        "windows": 91,
+        "model": "v2",
+        "learned_windows": 84,
+        "set_size": 80,
+        "ready_at_end": true,
+        "events": 2,
+        "window_triggers": 0,
+        "fast_triggers": 2,
+        "ends": 2,
+        "ambiguous_decisions": 2
+      }
+    }
+  ]
+}
