@@ -15,6 +15,7 @@ function openSession(profile = "full", simulate = false) {
     function $() { return {}; }
     function resetSpectrum() {}
     function setSession(session) { S.session = session; }
+    const frameWaiters = new Set(); // filled by the port code, which this harness leaves out
     ${parserSource}
     ${frameSource}
     ${simulatorSource}
@@ -281,7 +282,7 @@ test("holds the learned model through outliers and detects a shift within the ol
   assert.ok(event.value > 0.205 && event.value < 0.235);
 });
 
-test("publishes only complete v2 bands linked to a statistics window", () => {
+test("publishes complete v2 band groups and abandons a group at the next STATS", () => {
   const { view, feed } = openSession("monitoring");
   const stats = Buffer.alloc(84), header = Buffer.alloc(48);
   stats.writeUInt32BE(10000);
@@ -293,21 +294,24 @@ test("publishes only complete v2 bands linked to a statistics window", () => {
     feed(0xe4, index, body);
   }
   feed(0xe4, 0, header);
-  for (let c = 0; c < 9; c++) channel(0, c);
+  for (let c = 0; c < 8; c++) channel(0, c);
   assert.equal(view.S.dev.band, null);
+  channel(0, 8);
+  assert.equal(view.S.dev.band.index, 0);
 
   feed(0xe2, 10000, stats);
   feed(0xe4, 10000, header);
   for (let c = 0; c < 8; c++) channel(10000, c);
-  channel(10000, 7);
-  assert.equal(view.S.dev.band, null);
+  channel(10000, 7); // a repeated channel does not complete the group
+  assert.equal(view.S.dev.band.index, 0);
   feed(0xe2, 20000, stats);
   channel(10000, 8);
-  assert.equal(view.S.dev.band, null);
+  assert.equal(view.S.dev.band.index, 0);
+  assert.equal(view.S.dev.groupsAbandoned, 1);
 
   feed(0xe4, 20000, header);
   for (let c = 0; c < 9; c++) channel(20000, c);
-  assert.equal(view.S.dev.bands.length, 1);
+  assert.equal(view.S.dev.bands.length, 2);
   assert.equal(view.S.dev.band.index, 20000);
   assert.equal(view.S.dev.band.channels[0].dropOn, 0.125);
 });
