@@ -35,9 +35,11 @@ Die Kapitel sind nach Zuständigkeit geordnet. Diese Tabelle legt fest, was zuer
 
 ### M0 – Ausgangsstand und Testmaterial sichern
 
+**Stand 16.12.2026** Der USB-Teil ist erledigt, siehe [Ausgangsprotokoll](../../validation/xyz-setup.md). Offen sind Montage und Stromversorgung im ersten Punkt und eine Aufnahme mit echten Rhythmusereignissen im zweiten.
+
 - [ ] In `docs/validation/xyz-setup.md` die Stände beider Repos, Buildvarianten, Board, Sensor, Montage, Stromversorgung, Netzbedingungen, wirksames Preset und Lernstand festhalten. Mit den bestehenden Prüfungen aus A3 starten. Fehler schon im Ausgangsstand separat protokollieren.
 - [ ] Je eine kurze Referenzaufnahme für Monitoring, Vollrate, ein normales Ereignis und einen Rhythmusfall über `scripts/capture_xyz.py` oder vorhandene Aufnahmen sichern. Eine Unterbrechung und einen Neustart im selben Boot ergänzen. Zu jedem Fall Sollwerte, Herkunft, Nutzungsrechte, Prüfsumme und Reproduktionsweg unter `tests/fixtures/xyz_setup/` ablegen. Große oder vertrauliche Messreihen lokal halten und einen kleinen reproduzierbaren Ersatz für die automatischen Tests liefern.
-- [ ] Die Beispieldaten aus beiden Forschungszweigen mit Commit-ID und Erzeugungsskript festhalten. Referenzrechnungen in den Umsetzungszweig übernehmen oder als versionierte Ein-/Ausgaben beilegen. Die späteren Tests müssen ohne ausgecheckte Forschungszweige funktionieren. Vergleichsprotokoll und freigegebene Testdaten gemeinsam committen.
+- [x] Die Beispieldaten aus beiden Forschungszweigen mit Commit-ID und Erzeugungsskript festhalten. Referenzrechnungen in den Umsetzungszweig übernehmen oder als versionierte Ein-/Ausgaben beilegen. Die späteren Tests müssen ohne ausgecheckte Forschungszweige funktionieren. Vergleichsprotokoll und freigegebene Testdaten gemeinsam committen.
 
 ### Was heute begrenzt ist
 

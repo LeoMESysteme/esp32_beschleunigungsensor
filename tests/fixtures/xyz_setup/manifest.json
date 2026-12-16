@@ -1,5 +1,5 @@
 {
-  "about": "Recordings of the project's own bench board (XIAO ESP32S3, IIS3DWB, still sensor). They contain vibration data and counters only. sha256 is that of the uncompressed .xyz file. See docs/validation/xyz-setup.md.",
+  "about": "Recordings of the project's own bench board (XIAO ESP32S3, IIS3DWB, resting on the bench). They contain vibration data and counters only. sha256 is that of the uncompressed .xyz file. See docs/validation/xyz-setup.md.",
   "rights": "Own bench recordings of this project. No third-party data.",
   "recordings": [
     {
@@ -120,6 +120,108 @@
         "fast_triggers": 2,
         "ends": 2,
         "ambiguous_decisions": 2
+      },
+      "first_band": {
+        "phase": "armed",
+        "restored": true,
+        "rhythm": false,
+        "learned_windows": 1
+      }
+    },
+    {
+      "file": "full-rate.xyz.gz",
+      "sha256": "e04b592d30725c4ec83e72ef28466c65993f286e470b565f90b4cb61dd0aabfb",
+      "local_source": "xyz-setup-m0/full-3s.xyz",
+      "firmware": "3cb0408 according to the bench log",
+      "origin": "Full profile, 3 s. A small disturbance at 0.12 s starts an event in the first window.",
+      "settings": "trigger learn 30s, band learned earlier in the same boot",
+      "verify": {
+        "profile": "full",
+        "full_scale_g": 2,
+        "stats_windows": 3,
+        "events": 1,
+        "band_groups": 3,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 31104,
+        "trailer": "final STATUS",
+        "samples": 82944,
+        "spectra": 3
+      },
+      "window_stats": {
+        "windows": 3,
+        "dropped_windows": 0,
+        "spectra": 3,
+        "dropped_spectra": 0
+      },
+      "first_band": {
+        "phase": "event",
+        "restored": false,
+        "rhythm": false,
+        "learned_windows": 51
+      }
+    },
+    {
+      "file": "interrupted.xyz.gz",
+      "sha256": "8676b0295e74358d6422b948fe615dc2804cdca276560a44e26bfc5b3005d06a",
+      "local_source": "xyz-setup-m0/interrupted.xyz.partial",
+      "firmware": "3cb0408 according to the bench log",
+      "origin": "The recorder was killed after 14 s without STOP. The file ends early and has no final STATUS.",
+      "settings": "trigger learn 30s, band learned earlier in the same boot",
+      "capture_error": "missing or truncated final STATUS",
+      "complete_band_groups": 8,
+      "first_band": {
+        "phase": "armed",
+        "restored": false,
+        "rhythm": false,
+        "learned_windows": 97
+      }
+    },
+    {
+      "file": "after-interruption.xyz.gz",
+      "sha256": "248c91bbe63cd6242ec01203bee76c9fce78ae379bf61ba6a607320a8120e8f9",
+      "local_source": "xyz-setup-m0/after-interruption.xyz",
+      "firmware": "3cb0408 according to the bench log",
+      "origin": "Next capture in the same boot: new sample indices, the learned band and its count continue.",
+      "settings": "trigger learn 30s, band learned earlier in the same boot",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 13,
+        "events": 0,
+        "band_groups": 13,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 0,
+        "trailer": "final STATUS"
+      },
+      "first_band": {
+        "phase": "armed",
+        "restored": false,
+        "rhythm": false,
+        "learned_windows": 110
+      }
+    },
+    {
+      "file": "rhythm-no-impacts.xyz.gz",
+      "sha256": "6597ba90648e95d9f5ddcc3302323c6d0f9b8103d5195b326cade642929b0f4b",
+      "local_source": "xyz-setup-m0/rhythm-quiet.xyz",
+      "firmware": "3cb0408 according to the bench log",
+      "origin": "Impact rhythm mode on, no impacts.",
+      "settings": "trigger learn 30s, trigger rhythm 2",
+      "verify": {
+        "profile": "monitoring",
+        "full_scale_g": 2,
+        "stats_windows": 13,
+        "events": 0,
+        "band_groups": 13,
+        "incomplete_band_groups": 0,
+        "event_raw_samples": 0,
+        "trailer": "final STATUS"
+      },
+      "first_band": {
+        "phase": "armed",
+        "restored": false,
+        "rhythm": true,
+        "learned_windows": 123
       }
     }
   ]

@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Implementation plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) · [Event detection](../firmware/ereigniserkennung.md) · [USB interfaces](../usb-schnittstellen.md)
 
-This page records the state before the XYZ setup work starts (step M0 of the plan). Later acceptance runs A1 to A3 are compared with it. **Status 2026-12-16: in progress.** The [open points](#open-points) need the board.
+This page records the state before the XYZ setup work starts (step M0 of the plan). Later acceptance runs A1 to A3 are compared with it. **Status 2026-12-16: the USB part is complete.** The [open points](#open-points) do not block the read-only step (F1, T1 over USB).
 
 ## Revisions
 
@@ -51,10 +51,17 @@ The recordings are in [`tests/fixtures/xyz_setup`](../../tests/fixtures/xyz_setu
 | Monitoring | `monitoring-arms.xyz.gz` | 121 windows, arms in window 31, no event |
 | Normal event | `event.xyz.gz` | 181 windows, 1 fast-path event with 46,000 raw samples |
 | Learned band | `band-learned.xyz.gz` | 101 windows, 1 event from the window check |
+| Full rate | `full-rate.xyz.gz` | 82,944 raw samples, 3 windows and 3 spectra that match the raw samples |
+| Interrupted recording | `interrupted.xyz.gz` | Recorder killed: rejected because the final STATUS is missing, 8 complete band groups |
+| Next capture, same boot | `after-interruption.xyz.gz` | 13 windows, indices start at 0, armed from window 0, learned count continues at 110 |
+| Rhythm mode without impacts | `rhythm-no-impacts.xyz.gz` | 13 windows, rhythm flag set, no event |
 | Restart with a stored band | `band-restored.xyz.gz` | 91 windows, armed from window 0, 2 fast-path events |
 | Impact rhythm | [`impact_rhythm_test.cpp`](../../tests/impact_rhythm_test.cpp) | Synthetic impacts, 8 cases |
 
-The original of `event.xyz.gz` is described in the bench log as run 4 of 2026-12-11. The large originals stay local.
+The original of `event.xyz.gz` is described in the bench log as run 4 of 2026-12-11. The large originals stay local, including a 60 s full-rate recording of 2026-12-16 whose 60 windows and 60 spectra match the raw samples.
+
+- After the killed recorder the node returned to `idle` by itself, and all error counters stayed at 0.
+- The bench was not undisturbed on 2026-12-16. Seven events occurred in the captures, and in the 60 s recording the sensor was moved. These captures show the data path, not the false alarm rate.
 
 ## Research references
 
@@ -69,7 +76,6 @@ Both tests generate their input themselves. The measured results in the reports 
 
 ## Open points
 
-- Full-rate recording, an interrupted recording and a second recording in the same boot, with the current firmware.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
 - Mounting and supply of the bench.

@@ -1,5 +1,6 @@
 # TODO
 
+- [ ] Build the [XYZ setup and local fault detection](docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) on `feature/xyz-setup`. The baseline M0 is recorded for USB ([baseline](docs/validation/xyz-setup.md)). Next: the read-only step with F1, the USB part of T1 and the P1 skeleton.
 - [ ] Read the [sensor node latency and CAN Edge integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) when scheduling the next work packages. Start with **A** (reconcile the two active firmware worktrees) and **B** (ingest the existing tap recording on the Pi). **C** can start offline. Record ownership, dependencies and verification results in the plan as work proceeds.
 - [ ] Before deploying GSV-pico 0.10.0, check whether any CAN Edge rules or dashboards use S24 `raw` values and whether they account for `overrange`. See the [upstream review](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16).
 - [ ] Follow up on [CAN Edge PR #3](https://ds1515.me-systeme.de/m.ziebura/can_edge/pulls/3) for the read-only IIS3DWB input. Add baseline v2 band decoding if Grafana needs to display the limits used by the firmware. Run the [Raspberry Pi USB/TCP comparison and one-hour TCP test](docs/wifi-tcp.md#hardware-acceptance).
