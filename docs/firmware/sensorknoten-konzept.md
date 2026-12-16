@@ -37,6 +37,8 @@ Status: **draft for discussion**, started 2026-12-02. It describes how the XIAO 
 
 The ESP takes over the processing that CAN Edge does on the Pi for the MCC 172. It uses the transport model of the GSV-32.
 
+The [2026-12-16 upstream review](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16) records the GSV-pico 0.10.0 change to S24 scaling, its effect on CAN Edge's `raw` field, and the status of the IIS3DWB gateway input.
+
 **Prepared for stage 4.** The data stream and the shell already run on the `transport::Port` interface ([transport.hpp](../../main/transport.hpp)), and only [usb_cdc.cpp](../../main/usb_cdc.cpp) uses TinyUSB. Stage 4 adds a TCP port. The processing queues have one reader each, so USB and TCP at the same time also need a fan-out or the send buffer below. [Modules on core 0](datenpfad-und-verarbeitung.md#1-overview)
 
 ## 3. Data flow

@@ -1,6 +1,8 @@
 # TODO
 
 - [ ] Read the [sensor node latency and CAN Edge integration plan](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md) when scheduling the next work packages. Start with **A** (reconcile the two active firmware worktrees) and **B** (ingest the existing tap recording on the Pi). **C** can start offline. Record ownership, dependencies and verification results in the plan as work proceeds.
+- [ ] Before deploying GSV-pico 0.10.0, check whether any CAN Edge rules or dashboards use S24 `raw` values and whether they account for `overrange`. See the [upstream review](docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16).
+- [ ] Follow up on [CAN Edge PR #3](https://ds1515.me-systeme.de/m.ziebura/can_edge/pulls/3) for the read-only IIS3DWB input. Add baseline v2 band decoding if Grafana needs to display the limits used by the firmware. Run the [Raspberry Pi USB/TCP comparison and one-hour TCP test](docs/wifi-tcp.md#hardware-acceptance).
 - [ ] Finish the acceptance of [baseline v2 stage A](docs/firmware/baseline-v2-design.md#9-stages-and-acceptance). The firmware (`main/monitor.cpp`), the v2 STATUS group, the data-port settings, `capture_xyz.py` and the v2 model in `events.py` are in main. Accepted on the bench with a still sensor: `trigger learn 30s` arms after 30 s, and 70 min with `trigger learn 10m` gave no event while `events.py check` matched the device in every window. Still open, with a person at the sensor:
   - Knock every 3 s: no event after learning.
   - Stop the vibration for 5 s: one drop event that ends.
