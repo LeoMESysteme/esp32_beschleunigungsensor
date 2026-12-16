@@ -71,7 +71,7 @@ From these the four thresholds follow:
 | Drop end | `lo − k/2 × spread` | The drop event can end once values are back above it |
 | Drop trigger | `lo − k × spread` | A value below it starts a drop event (EVENT flag 64) |
 
-- **Why `hi` and `lo`.** The band starts at the edges of the normal swing. A slow load cycle or a frequent knock lies inside it and is learned instead of triggering. `k` only adds a margin.
+- **Why `hi` and `lo`.** The band starts at the edges of the normal swing. A slow load cycle lies inside it and is learned instead of triggering. `k` only adds a margin. Frequent knocks of varying strength still trigger, because the margin follows the spread of the mostly quiet windows ([known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)).
 - **Drops.** A drop catches a machine that stops or runs empty. It applies only when drops are on (`trigger drop on`, default) and the channel's center is at or above a positive floor. Otherwise both drop lines are −infinity.
 - **Before the first band** the thresholds are infinite, so nothing triggers.
 

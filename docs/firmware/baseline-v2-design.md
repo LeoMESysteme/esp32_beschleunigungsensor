@@ -4,7 +4,7 @@
 
 Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.3](sensorknoten-konzept.md#53-baseline-and-trigger), [monitor.cpp](../../main/monitor.cpp)).
 
-**Status (2026-12-11):** stage A is implemented in the firmware, `capture_xyz.py` and `events.py`, and accepted on the bench with a still sensor. The knock and stop checks are still open ([TODO](../../TODO.md)). The band is saved in NVS ahead of stage C. Stages B and C are not implemented. [Event detection](ereigniserkennung.md) describes what the firmware does today; this note remains the specification.
+**Status (2026-12-11):** stage A is implemented in the firmware, `capture_xyz.py` and `events.py`, and accepted on the bench with a still sensor. The knock check of 2026-12-16 failed ([known limit](#known-limit-recurring-impacts-of-varying-strength)), and the stop check is still open ([TODO](../../TODO.md)). The band is saved in NVS ahead of stage C. Stages B and C are not implemented. [Event detection](ereigniserkennung.md) describes what the firmware does today; this note remains the specification.
 
 Readers: whoever builds the firmware (Codex), the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
 
@@ -92,7 +92,7 @@ The band is symmetric: the lower half follows the learned data exactly like the 
 
 **Band width (P8).** With `hi` and `lo` the band starts at the edges of the normal swing, not at its middle. `k` only adds a margin outside them. With the default `k = 3` and a curve that swings ±8 %, the trigger sits about 3 spreads above the highest normal windows, close to the curve but above its crests. In v1 the trigger was `k = 6` spreads above the middle. The [live view simulator](../live-view.md#try-a-trigger-without-hardware) shows the learned normal range and offers **Margin k** presets of 0.5, 1, 3 and 6.
 
-`k` is now a margin beyond the normal range, not a distance from the median. The default becomes **3**. The quantiles already contain recurring patterns that occur in at least `1 − q` of the windows. A knock every 3 s sits in about a third of the windows and therefore inside `hi`. This fixes P2 for frequent patterns. A pattern rarer than 1 % of the windows still triggers. For precise checks of regular impacts, the impact rhythm mode stays.
+`k` is now a margin beyond the normal range, not a distance from the median. The default becomes **3**. The quantiles already contain recurring patterns that occur in at least `1 − q` of the windows. A knock every 3 s sits in about a third of the windows, so `hi` lies among the learned knocks. This fixes P2 only for patterns that repeat with nearly the same strength; hand knocks still trigger ([known limit](#known-limit-recurring-impacts-of-varying-strength)). A pattern rarer than 1 % of the windows still triggers. For precise checks of regular impacts, the impact rhythm mode stays.
 
 **Phase:** `off` (triggers off), `learning`, `armed`, `event`, plus a new flag `holding` (section 5) that the viewer shows.
 
@@ -284,11 +284,31 @@ The live view writes text lines to the data port today (`MONITOR`, `FULL`, `STAR
 
 | Stage | Content | Accepted when |
 | --- | --- | --- |
-| A ✅ (bench) | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning. Stop for 5 s: one drop event that ends. `trigger learn 30s` arms after 30 s |
+| A 🔧 (still sensor accepted) | Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, `events.py` and `capture_xyz.py` | Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning (❌ failed 2026-12-16, [known limit](#known-limit-recurring-impacts-of-varying-strength)). Stop for 5 s (open): one drop event that ends. `trigger learn 30s` arms after 30 s |
 | B | Pending buffer, adoption, notices | Lasting RMS step of +50 %: events, then one adoption notice after the third max-length event, then quiet. The new level shows in the band |
 | C | Reference, health ratio and levels, NVS persistence | Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back |
 
 Every stage keeps the formatting and build check (`scripts/check.ps1`), the unit tests and a recording that `capture_xyz.py verify` and `events.py check` accept.
+
+### Known limit: recurring impacts of varying strength
+
+**Stage A does not reliably learn recurring impacts whose strength varies.** In the bench check of 2026-12-16, a person knocked every 3 s during 2 min of learning and 2 min armed (`k` 3, quantile 99 %, full profile). The node started 14 events after arming. `events.py check` accepted the recording, so the firmware follows the specification. The limit is in the threshold rule:
+
+- `hi` is the 99 % quantile. With 120 learned windows it lies just below the strongest learned knock, so a slightly harder knock exceeds it.
+- `spread` is the MAD over all windows. Two thirds of them are quiet, so `k × spread` is small compared with the variation between knocks. The knock peaks varied by 33 to 65 % (standard deviation over mean, per axis).
+
+A replay of the same recording with other settings, window checks only:
+
+| Quantile | `k` | Kurtosis trigger | Events |
+| --- | --- | --- | --- |
+| 99 % | 3 | on | 14 |
+| 99 % | 10 to 200 | on | 11 to 12 |
+| 99.9 % | 3 | on | 6 |
+| 99.9 % | 10 | on | 4, all kurtosis |
+| 99.9 % | 3 | off | 3 |
+| 99.9 % | 10 | off | 0 |
+
+These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode).
 
 ## 10. Bandwidth and memory
 
