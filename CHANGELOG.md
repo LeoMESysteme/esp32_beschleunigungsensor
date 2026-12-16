@@ -86,6 +86,9 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- `scripts/check.ps1` no longer reports `check: OK` for a build that never ran. A parallel run could hold the shared log file open, so `idf.py` did not start and an old exit code of 0 counted as success. Each run now has its own log `%TEMP%\esp32s3_iis3dwb_check_<pid>.log`, kept only after a failure, and a build that does not start fails the check.
+- Parallel pushes wait for each other instead of checking out different commits in `.git/prepush-worktree`. A push of several commits checks each one; before, only the last one was built.
+- The pre-push check no longer depends on `Get-FileHash`. It was not found in a push started from PowerShell 7, which left an empty stamp file, rebuilt `sdkconfig` and printed `InvokeMethodOnNull` on the next push.
 - Live view: the full-rate spectrum and signal draw as canvas paths instead of writing every pixel, which cuts a frame from about 13 ms to 3.5 ms at the same size. The 3D board and the plots no longer flash black or blank when the layout changes size, because they redraw before the browser paints.
 - Corrupt FIFO tags a few entries into a burst: the IIS3DWB INT1 output, switching as the FIFO level fell below the watermark during the burst, disturbed the SPI read. The firmware now keeps INT1 off (`INT1_CTRL` = `0x00`) and reads the FIFO every 4 ms. INT1 no longer needs a wire. A wake comes every 7.4 ms on average instead of every 2.4 ms, so raw samples wait about 5 ms longer in the sensor FIFO. A 1-hour full-rate capture ran without errors. The STATUS frame keeps its format; its last counter now counts FIFO wake-ups, and the verifier reports `fifo_wakeups` instead of `watermark_interrupts`. XYZ Live and the firmware tour describe the timed reads.
 - The firmware tour builds again: three code anchors had gone stale with the Stage 3 merge.
