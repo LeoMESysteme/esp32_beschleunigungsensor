@@ -122,7 +122,7 @@ The browser opens a port through its own list, which a test cannot operate. Its 
 
 ## F2: one check for every change
 
-**Status 2026-12-16: passed with a simulated node. Not checked on the board yet.**
+**Status 2026-12-16: passed with a simulated node and on the board (firmware `0203e07`).**
 
 | Check | Result |
 | --- | --- |
@@ -135,6 +135,22 @@ The browser opens a port through its own list, which a test cannot operate. Its 
 | `test_xyz_setup_contract.py` | 11 tests passed, 24 examples |
 | Firmware build and format | Passed |
 
+On the board, with the sensor at rest:
+
+| Check | Result |
+| --- | --- |
+| 14 invalid shell commands, each also as `validate` | Same error name both times. Settings unchanged, no write |
+| `nan` and `inf` | `outOfRange` |
+| 50 times `validate` with a preset | Same reply, no write, no capture |
+| `spi poll` during a capture | `busy`, by shell and by `validate` |
+| Data port: 5 invalid lines | ERROR frame with the error name and the setting, nothing changed |
+| Data port: `LEARN 7200`, `HORIZON 7200`, `MODE FIXED`, `K 4` | Set, and the three checked values were active within the next windows |
+| Error and loss counters after that capture | All 0 |
+| Preset `rail-bogie` plus four own values, then a restart | All settings loaded as saved |
+| Memory, idle | 189 KB internal heap free, largest block 144 KB, PSRAM 5,058 KB free |
+
+Not checked on the board: a missing sensor and damaged saved settings. Afterwards the starting settings were restored.
+
 **Defect found and repaired.** The data port kept only 8 characters of a line and ignored longer ones without a message. `LEARN 600`, `MODE FIXED` and every `HORIZON` therefore never had an effect, only `RESET` and short `K` values did.
 
 Two rules are stricter than before:
@@ -144,7 +160,6 @@ Two rules are stricter than before:
 
 ## Open points
 
-- Check F2 on the board. The firmware there is still `6383c15`.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
