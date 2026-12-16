@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- The [firmware tour](docs/firmware-tour.md) covers the current firmware in 53 steps and 11 chapters: NVS settings, PSRAM buffers, the detector with its learned set, presets, Wi-Fi and TCP output, and the `download` command. It adds an introduction, a data path diagram, definitions, a table of contents and controls within reach on narrow screens. Code ranges now end at an anchor instead of a line count, and the generator checks the documentation links.
 - Firmware and `events.py` implement the hybrid learned set. The latest 3,600 values per channel stay exact and longer horizons use hourly histograms. The band header identifies the learned-set format for replay. See the [illustrated explanation](docs/research/hybrid-lernset.md).
 - Documentation: [detection architecture](docs/firmware/detection-architecture.md) describes the open question how node, gateway and server share baselines, triggers and raw data, with the design space, a recomputed data budget per sensor and year and open questions. A [research brief](docs/research/codex-brief-detection-architecture.md) hands the deeper analysis to Codex.
 - The data port output (`output usb|tcp`) is saved with the other settings, so a node set to TCP comes back on TCP after a restart.
