@@ -6,6 +6,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Added
 
+- [XYZ Setup page](docs/xyz-setup.md) `tools/xyz-setup.html`: shows the settings, state and data quality of a node over the USB shell port, or of a simulated node. It only reads, and a data port chosen by mistake is closed before a recording starts. `scripts/build_xyz_setup.py` builds it.
 - Shell command `setup describe|read|status` and the [setup protocol](docs/xyz-setup-protocol.md): the node reports its abilities, limits, settings and state as text or as one line of JSON. It only reads. The node now also reports its own ID and firmware version.
 - [XYZ setup baseline](docs/validation/xyz-setup.md): revisions, checks and reference recordings before the XYZ setup work, with `tests/test_xyz_setup_fixtures.py`. The reference calculations of baseline v2 stage C and of the band energies are included with their tests.
 - `scripts/check_setup.ps1` builds and runs the C++ host tests on the PC.

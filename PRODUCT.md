@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Firmware: C++ on ESP-IDF 6.0.2 for the Seeed XIAO ESP32S3. Host tools: Python (`scripts/capture_xyz.py`) and one static HTML page (`tools/xyz-live.html`) with no framework, no build step and no external dependencies.
+Firmware: C++ on ESP-IDF 6.0.2 for the Seeed XIAO ESP32S3. Host tools: Python (`scripts/capture_xyz.py`) and static HTML pages (`tools/xyz-live.html`, `tools/xyz-setup.html`) with no framework and no external dependencies. `scripts/build_xyz_setup.py` joins the setup page from its sources.
 
 ## Users
 

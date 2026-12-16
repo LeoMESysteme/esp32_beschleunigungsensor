@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ Setup</title>
+<link rel="icon" href="data:,">
+<style>
+/* Shared with XYZ Live: change these sections in xyz-live.html. */
+/* @include xyz-live.html#base */
+/* @include xyz-live.html#field-head */
+/* @include xyz-live.html#segments */
+/* @include xyz-live.html#axes-table */
+/* @include xyz-live.html#groups */
+
+/* Setup page. The sheet grows with its content, the window scrolls. */
+[hidden] { display: none !important; }
+.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.sheet > header { grid-row: 1; }
+#notice { grid-row: 2; }
+#summary { grid-row: 3; }
+#welcome, #node { grid-row: 4; }
+
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 8px 14px; border-bottom: 1px solid var(--ink); font-size: 13px;
+}
+.notice p { margin: 0; max-width: 90ch; }
+.notice svg { width: 16px; height: 16px; flex: none; }
+.notice[data-kind="bad"] { background: #fdf1f1; color: #a81616; }
+.notice[data-kind="warn"] { background: #fff6e6; color: #7d4600; }
+.notice[data-kind="info"] { background: var(--hover); color: var(--ink-2); }
+
+.summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; border-bottom: 1.5px solid var(--ink); }
+.summary > div { padding: 8px 12px 10px; min-width: 0; }
+.summary > div + div { border-left: 1px solid var(--rule-soft); }
+.summary dt { font-size: 12px; color: var(--ink-2); }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+.summary .v { margin-top: 1px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.summary .d { font-size: 12px; color: var(--ink-2); }
+.summary .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--good); }
+.summary [data-level="warn"] .lamp { background: var(--warn); }
+.summary [data-level="bad"] .lamp { background: var(--bad); }
+.summary [data-level="bad"] .v { color: #a81616; }
+.summary [data-level="warn"] .v { color: #7d4600; }
+.progress { display: block; height: 4px; margin-top: 6px; background: var(--rule-soft); }
+.progress i { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+.side { border-left: 1.5px solid var(--ink); }
+.side section + section { border-top: 1px solid var(--ink); }
+.grp dd.v { font-size: 13px; }
+table.axes thead td { width: 96px; }
+table.axes tbody tr:last-child > * { border-bottom: 0; }
+table.axes td { font-size: 14px; }
+.empty-note { margin: 0; padding: 8px 12px 10px; font-size: 13px; color: var(--ink-2); }
+
+.scroll { overflow-x: auto; }
+table.settings { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.settings th, table.settings td { padding: 5px 12px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule-soft); }
+table.settings thead th { font-size: 12px; font-weight: 500; color: var(--ink-2); border-bottom-color: var(--ink); white-space: nowrap; }
+table.settings tbody th[scope="rowgroup"] { padding-top: 14px; font-size: 13px; font-weight: 650; border-bottom-color: var(--ink); }
+table.settings tbody th[scope="row"] { font-weight: 400; color: var(--ink-2); }
+table.settings td { white-space: nowrap; color: var(--ink-2); }
+table.settings td.value { font-weight: 600; color: var(--ink); }
+table.settings td.wrap { white-space: normal; min-width: 130px; }
+table.settings tr:hover > td, table.settings tr:hover > th[scope="row"] { background: var(--hover); }
+table.settings tr.pending > td, table.settings tr.pending > th { background: #fff6e6; }
+table.settings .tag { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+table.settings tr.pending .tag { color: #7d4600; font-weight: 600; }
+table.settings tr:last-child > td, table.settings tr:last-child > th { border-bottom-color: var(--rule-soft); }
+.foot-note { margin: 0; padding: 10px 12px 14px; max-width: 85ch; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.foot-note a { color: var(--ink); text-underline-offset: 2px; }
+.foot-note a:hover { color: var(--focus); }
+.stale .summary .v, .stale table.settings td.value, .stale .grp dd.v, .stale table.axes td { color: var(--ink-3); }
+.stale .lamp { background: #a5aaa2 !important; }
+
+.welcome { padding: 32px 32px 40px; max-width: 76ch; }
+.welcome h2 { margin: 0 0 8px; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.welcome p { margin: 0 0 14px; }
+.welcome ol { margin: 0 0 18px; padding-left: 22px; }
+.welcome li { padding: 3px 0 3px 4px; }
+.welcome .quiet-text { color: var(--ink-2); font-size: 13px; }
+
+@media (max-width: 1080px) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary > div:nth-child(4) { border-left: 0; }
+  .summary > div:nth-child(n+4) { border-top: 1px solid var(--rule-soft); }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .side { border-left: 0; border-top: 1.5px solid var(--ink); }
+}
+@media (max-width: 560px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > div { border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .summary > div:nth-child(-n+2) { border-top: 0; }
+  .summary > div:nth-child(even) { border-left: 1px solid var(--rule-soft); }
+  .welcome { padding: 20px 16px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <header>
+    <div class="ident">
+      <h1>XYZ Setup</h1>
+      <p>Settings and state of a sensor node</p>
+    </div>
+    <div class="status" id="status" data-kind="" role="status"><span class="lamp"></span><span id="statusText">Not connected</span></div>
+    <span class="badge" id="simBadge">Simulated</span>
+    <div class="controls">
+      <button class="btn quiet" id="btnRefresh" type="button" hidden>Read again</button>
+      <button class="btn quiet" id="btnSim" type="button">Simulate</button>
+      <button class="btn primary" id="btnConnect" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3"/></svg>
+        <span id="connectText">Connect USB</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v4M8 11.2v.05"/></svg>
+    <p id="noticeText" role="alert"></p>
+    <div class="seg" id="scenarios" role="group" aria-label="Simulated node" hidden></div>
+  </div>
+
+  <dl class="summary" id="summary" aria-label="Overview" hidden></dl>
+
+  <section class="welcome" id="welcome" aria-labelledby="h-welcome">
+    <h2 id="h-welcome">Connect a node by USB</h2>
+    <p>This page shows how a node is set and what it is doing. It only reads: connecting starts no measurement and changes no setting.</p>
+    <ol>
+      <li>Plug the XIAO into this computer.</li>
+      <li>Close terminals and pages that use its shell port.</li>
+      <li>Select <b>Connect USB</b> and choose a XIAO port.</li>
+    </ol>
+    <p class="quiet-text">The XIAO has two ports with similar names. If you pick the data port, the page closes it at once and you choose the other one.</p>
+    <p class="quiet-text">No node at hand? <b>Simulate</b> shows example values.</p>
+  </section>
+
+  <main id="node" hidden>
+    <section aria-labelledby="h-settings">
+      <div class="phead"><h2 id="h-settings">Settings</h2><span class="unit">read-only</span></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-settings">
+        <table class="settings">
+          <thead><tr><th scope="col">Setting</th><th scope="col">Set</th><th scope="col">Active</th><th scope="col">Source</th><th scope="col">Allowed</th><th scope="col">Change applies</th></tr></thead>
+        </table>
+      </div>
+      <p class="foot-note">A dash means that the node does not know the value yet, usually before the first capture. Change settings in the shell with a terminal. Disconnect here first, because only one program can use the shell port.</p>
+    </section>
+    <div class="side">
+      <section aria-labelledby="h-capture"><div class="phead"><h2 id="h-capture">Capture</h2></div><div class="grp"><dl id="capture"></dl></div></section>
+      <section aria-labelledby="h-events"><div class="phead"><h2 id="h-events">Events</h2></div><div class="grp"><dl id="events"></dl></div></section>
+      <section aria-labelledby="h-window">
+        <div class="phead"><h2 id="h-window">Last 1 s window</h2><span class="unit">m/s², kurtosis is unitless</span></div>
+        <table class="axes" id="windowTable">
+          <thead><tr><td></td><th scope="col"><span class="sw x"></span>X</th><th scope="col"><span class="sw y"></span>Y</th><th scope="col"><span class="sw z"></span>Z</th></tr></thead>
+          <tbody id="window"></tbody>
+        </table>
+        <p class="empty-note" id="noWindow">No complete window since the node started.</p>
+      </section>
+      <section aria-labelledby="h-stored"><div class="phead"><h2 id="h-stored">Saved in the node</h2></div><div class="grp"><dl id="stored"></dl></div></section>
+      <p class="foot-note"><a href="xyz-live.html">XYZ Live</a> shows the signal through the data port. Connecting there starts a measurement.</p>
+    </div>
+  </main>
+</div>
+
+<script type="application/json" id="examples">
+/* @include ../tests/fixtures/xyz_setup_v1.json */
+</script>
+<script type="module">
+/* @include xyz-setup-transport.js */
+/* @include xyz-setup-model.js */
+
+/* Page */
+const $ = (id) => document.getElementById(id);
+const el = (tag, values = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), values);
+  node.append(...children);
+  return node;
+};
+
+const examples = Object.fromEntries(JSON.parse($("examples").textContent).examples.map((e) => [e.name, e.reply]));
+const SCENARIOS = {
+  "Monitoring": ["describe", "read-monitoring", "status-event"],
+  "First start": ["describe", "read-first-start", "status-first-start"],
+  "Unknown sensor": ["describe-unknown-sensor", "read-unknown-sensor", "status-no-sensor"],
+};
+
+let simulated = null; // name of the scenario
+const session = new NodeSession(render);
+
+function simulate(name) {
+  simulated = name;
+  const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
+  // The examples show different sensor states. One node reports the same state in both replies.
+  session.connect(async () => new SimulatedTransport({ describe, read, status: { ...status, sensor: describe.sensor } }));
+}
+
+function connectUsb() {
+  simulated = null;
+  session.connect(async () => {
+    if (!("serial" in navigator)) {
+      throw new Error("This browser cannot use USB ports. Open the page in a current Chrome, Edge or Firefox on a computer.");
+    }
+    return UsbTransport.open(await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] }));
+  });
+}
+
+$("btnConnect").addEventListener("click", () => {
+  if (session.transport || session.state === "connecting") { simulated = null; session.disconnect(); } else connectUsb();
+});
+$("btnSim").addEventListener("click", () => simulate("Monitoring"));
+$("btnRefresh").addEventListener("click", () => session.refresh());
+for (const name of Object.keys(SCENARIOS)) {
+  const button = el("button", { type: "button", textContent: name });
+  button.addEventListener("click", () => simulate(name));
+  $("scenarios").append(button);
+}
+addEventListener("pagehide", () => session.disconnect());
+
+function notice() {
+  if (session.error) {
+    const last = session.state === "lost" ? ` The values below are from ${clock(session.node.at)}.` : "";
+    return [session.node ? "warn" : "bad", `${session.error.message}${last}`];
+  }
+  if (simulated && session.node) return ["info", "Example values from the protocol. No node is connected."];
+  return null;
+}
+
+const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
+
+function render() {
+  const { state, node } = session;
+  const [kind, text] = {
+    idle: ["", "Not connected"], connecting: ["warn", "Connecting"], lost: ["bad", "Connection lost"],
+    connected: [session.error ? "warn" : "ok", node && `${simulated ? "Simulated node" : "Connected by USB"}, read at ${clock(node.at)}`],
+  }[state];
+  $("status").dataset.kind = kind;
+  setText($("statusText"), text);
+  $("simBadge").classList.toggle("on", !!simulated && !!node);
+  setText($("connectText"), state === "connecting" ? "Cancel" : state === "connected" ? "Disconnect" : "Connect USB");
+  $("btnConnect").classList.toggle("primary", state === "idle" || state === "lost");
+  $("btnSim").hidden = state === "connected" || state === "connecting";
+  $("btnRefresh").hidden = state !== "connected";
+
+  const message = notice();
+  $("notice").hidden = !message;
+  $("notice").dataset.kind = message?.[0] ?? "";
+  setText($("noticeText"), message?.[1] ?? "");
+  $("scenarios").hidden = !simulated || !node;
+  for (const button of $("scenarios").children) button.setAttribute("aria-pressed", String(button.textContent === simulated));
+
+  $("sheet").classList.toggle("stale", state === "lost");
+  $("welcome").hidden = !!node;
+  $("node").hidden = $("summary").hidden = !node;
+  if (node && node !== shown) renderNode(node);
+  shown = node;
+}
+
+let shown = null;
+
+function renderNode(node) {
+  $("summary").replaceChildren(...summary(node).map(({ label, value, detail, level, progress }) => {
+    const main = el("dd", { className: "v" }, ...(level ? [el("span", { className: "lamp" })] : []), value);
+    const cell = el("div", {}, el("dt", { textContent: label }), main, el("dd", { className: "d", textContent: detail }));
+    cell.dataset.level = level;
+    if (progress != null) {
+      const bar = el("i");
+      bar.style.transform = `scaleX(${progress})`;
+      cell.lastChild.append(el("span", { className: "progress" }, bar));
+    }
+    return cell;
+  }));
+  for (const [id, rows] of [["capture", captureRows(node)], ["events", eventRows(node)], ["stored", storedRows(node)]]) {
+    $(id).replaceChildren(...rows.map(([label, value]) => el("div", { className: "row" },
+      el("dt", { textContent: label }), el("dd", { className: "v", textContent: value }))));
+  }
+  const rows = windowRows(node);
+  $("windowTable").hidden = !rows;
+  $("noWindow").hidden = !!rows;
+  $("window").replaceChildren(...(rows ?? []).map(([label, ...values]) => el("tr", {},
+    el("th", { scope: "row", textContent: label }), ...values.map((value) => el("td", { textContent: value })))));
+
+  const table = document.querySelector("table.settings");
+  for (const body of [...table.tBodies]) body.remove();
+  table.append(...settingGroups(node).map(({ name, rows }) => el("tbody", {},
+    el("tr", {}, el("th", { scope: "rowgroup", colSpan: 6, textContent: name })),
+    ...rows.map((row) => {
+      const active = el("td", { className: "value", textContent: row.active });
+      if (row.note) active.append(el("span", { className: "tag", textContent: row.note }));
+      return el("tr", { className: row.pending ? "pending" : "", title: row.key },
+        el("th", { scope: "row", textContent: row.label }), el("td", { className: "value", textContent: row.set }), active,
+        el("td", { textContent: row.origin }), el("td", { className: "wrap", textContent: row.allowed }), el("td", { textContent: row.effect }));
+    }))));
+}
+
+// Screen readers announce a live region again when its text is set, even to the same text.
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+render();
+</script>
+</body>
+</html>

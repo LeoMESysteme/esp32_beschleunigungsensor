@@ -1,0 +1,1020 @@
+<!doctype html>
+<!-- Built by scripts/build_xyz_setup.py from xyz-setup.template.html. Do not edit. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ Setup</title>
+<link rel="icon" href="data:,">
+<style>
+/* Shared with XYZ Live: change these sections in xyz-live.html. */
+:root {
+  color-scheme: light;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --desk: #e4e6e1;
+  --sheet: #ffffff;
+  --ink: #15191e;
+  --ink-2: #48505a;
+  --ink-3: #646c76;
+  --rule-soft: #dadcd6;
+  --hover: #f0f1ed;
+  --x: #f47230;
+  --y: #00b894;
+  --z: #257de0;
+  --good: #1f7a3a;
+  --warn: #9a5b00;
+  --bad: #c92a2a;
+  --focus: #257de0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  padding: 12px;
+  background: var(--desk);
+  color: var(--ink);
+  font: 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(37, 125, 224, 0.2); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #b9bdb6; border: 3px solid var(--desk); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.sheet {
+  height: calc(100vh - 24px);
+  min-height: 640px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgba(21, 25, 30, 0.06), 0 8px 24px rgba(21, 25, 30, 0.07);
+}
+
+/* Header */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.ident h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.ident p { margin: 1px 0 0; font-size: 12px; color: var(--ink-2); }
+.status {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0; flex: 1 1 260px;
+  font-size: 13px; color: var(--ink-2);
+}
+.status .lamp { width: 9px; height: 9px; border-radius: 50%; background: #a5aaa2; flex: none; }
+.status[data-kind="ok"] .lamp { background: var(--good); }
+.status[data-kind="live"] .lamp { background: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.status[data-kind="warn"] .lamp { background: var(--warn); }
+.status[data-kind="bad"] .lamp { background: var(--bad); }
+.status[data-kind="bad"] { color: var(--bad); }
+.status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge {
+  display: none;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 2px 7px; border: 1px solid var(--warn); color: var(--warn); border-radius: 3px;
+  white-space: nowrap;
+}
+.badge.on { display: inline-block; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .sep { width: 1px; height: 22px; background: var(--rule-soft); margin: 0 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 12px;
+  font: 500 13px/1 var(--font);
+  color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--ink); border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn:hover { background: var(--hover); }
+.btn:active { background: #e4e6e1; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2c333b; }
+.btn.primary:active { background: #000; }
+.btn.quiet { border-color: var(--rule-soft); }
+.btn.quiet:hover { border-color: var(--ink-3); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
+.btn.primary:disabled { background: var(--ink); }
+.phead {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
+  min-height: 38px; padding: 6px 12px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.phead h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.phead .unit { font-size: 12px; color: var(--ink-3); }
+.phead .grow { flex: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
+.seg { display: inline-flex; }
+.seg button {
+  height: 24px; padding: 0 9px;
+  font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 1px solid var(--rule-soft); margin-left: -1px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.seg button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button:hover { background: var(--hover); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
+.seg button:focus-visible { position: relative; z-index: 1; }
+table.axes { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.axes caption { padding: 8px 12px; text-align: left; }
+table.axes caption span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+table.axes thead td { width: 138px; }
+table.axes th, table.axes td { padding: 4px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+table.axes thead th { font-size: 13px; font-weight: 650; border-bottom-color: var(--ink); }
+table.axes tbody th { padding-left: 12px; font-size: 13px; font-weight: 500; text-align: left; color: var(--ink-2); }
+table.axes tbody tr > * { transition: background-color 150ms ease-out; }
+table.axes tbody tr:hover > * { background: var(--hover); }
+table.axes tbody tr:last-child > * { border-bottom: 0; }
+table.axes td { font-size: 15px; font-weight: 600; }
+table.axes tr > :first-child { border-right: 1px solid var(--ink); }
+table.axes td + td, table.axes thead th + th + th { border-left: 1px solid var(--rule-soft); }
+table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.grp { padding: 6px 0 6px; }
+.grp + .grp { border-top: 1px solid var(--rule-soft); }
+.grp h3 { display: flex; align-items: center; gap: 0; margin: 0 12px 2px; font-size: 13px; font-weight: 650; }
+.grp h3 > span { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.grp h3 > span:empty { display: none; }
+.grp dl { margin: 0; }
+.grp .row { display: grid; grid-template-columns: 138px minmax(0, 1fr) auto; align-items: baseline; padding: 0 12px; transition: background-color 200ms ease-out; }
+.grp .row:hover { background: var(--hover); }
+.grp .row.warn { background: #fff6e6; }
+.grp .row.bad { background: #fdf1f1; }
+.grp .row.warn .ico { color: #7d4600; }
+.grp .row.bad .ico { color: #a81616; }
+.grp dt { padding: 2px 0 3px; white-space: nowrap; font-size: 13px; color: var(--ink-2); }
+.grp dd { margin: 0; padding: 2px 0 3px; }
+.grp dd.v { grid-column: 2 / -1; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.grp dd.v.metered { grid-column: 2; }
+.grp dd:has(> .meter) { align-self: center; }
+.grp .sub { font-weight: 400; color: var(--ink-2); }
+
+/* Setup page. The sheet grows with its content, the window scrolls. */
+[hidden] { display: none !important; }
+.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.sheet > header { grid-row: 1; }
+#notice { grid-row: 2; }
+#summary { grid-row: 3; }
+#welcome, #node { grid-row: 4; }
+
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 8px 14px; border-bottom: 1px solid var(--ink); font-size: 13px;
+}
+.notice p { margin: 0; max-width: 90ch; }
+.notice svg { width: 16px; height: 16px; flex: none; }
+.notice[data-kind="bad"] { background: #fdf1f1; color: #a81616; }
+.notice[data-kind="warn"] { background: #fff6e6; color: #7d4600; }
+.notice[data-kind="info"] { background: var(--hover); color: var(--ink-2); }
+
+.summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; border-bottom: 1.5px solid var(--ink); }
+.summary > div { padding: 8px 12px 10px; min-width: 0; }
+.summary > div + div { border-left: 1px solid var(--rule-soft); }
+.summary dt { font-size: 12px; color: var(--ink-2); }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+.summary .v { margin-top: 1px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.summary .d { font-size: 12px; color: var(--ink-2); }
+.summary .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--good); }
+.summary [data-level="warn"] .lamp { background: var(--warn); }
+.summary [data-level="bad"] .lamp { background: var(--bad); }
+.summary [data-level="bad"] .v { color: #a81616; }
+.summary [data-level="warn"] .v { color: #7d4600; }
+.progress { display: block; height: 4px; margin-top: 6px; background: var(--rule-soft); }
+.progress i { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+.side { border-left: 1.5px solid var(--ink); }
+.side section + section { border-top: 1px solid var(--ink); }
+.grp dd.v { font-size: 13px; }
+table.axes thead td { width: 96px; }
+table.axes tbody tr:last-child > * { border-bottom: 0; }
+table.axes td { font-size: 14px; }
+.empty-note { margin: 0; padding: 8px 12px 10px; font-size: 13px; color: var(--ink-2); }
+
+.scroll { overflow-x: auto; }
+table.settings { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.settings th, table.settings td { padding: 5px 12px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule-soft); }
+table.settings thead th { font-size: 12px; font-weight: 500; color: var(--ink-2); border-bottom-color: var(--ink); white-space: nowrap; }
+table.settings tbody th[scope="rowgroup"] { padding-top: 14px; font-size: 13px; font-weight: 650; border-bottom-color: var(--ink); }
+table.settings tbody th[scope="row"] { font-weight: 400; color: var(--ink-2); }
+table.settings td { white-space: nowrap; color: var(--ink-2); }
+table.settings td.value { font-weight: 600; color: var(--ink); }
+table.settings td.wrap { white-space: normal; min-width: 130px; }
+table.settings tr:hover > td, table.settings tr:hover > th[scope="row"] { background: var(--hover); }
+table.settings tr.pending > td, table.settings tr.pending > th { background: #fff6e6; }
+table.settings .tag { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+table.settings tr.pending .tag { color: #7d4600; font-weight: 600; }
+table.settings tr:last-child > td, table.settings tr:last-child > th { border-bottom-color: var(--rule-soft); }
+.foot-note { margin: 0; padding: 10px 12px 14px; max-width: 85ch; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.foot-note a { color: var(--ink); text-underline-offset: 2px; }
+.foot-note a:hover { color: var(--focus); }
+.stale .summary .v, .stale table.settings td.value, .stale .grp dd.v, .stale table.axes td { color: var(--ink-3); }
+.stale .lamp { background: #a5aaa2 !important; }
+
+.welcome { padding: 32px 32px 40px; max-width: 76ch; }
+.welcome h2 { margin: 0 0 8px; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.welcome p { margin: 0 0 14px; }
+.welcome ol { margin: 0 0 18px; padding-left: 22px; }
+.welcome li { padding: 3px 0 3px 4px; }
+.welcome .quiet-text { color: var(--ink-2); font-size: 13px; }
+
+@media (max-width: 1080px) {
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary > div:nth-child(4) { border-left: 0; }
+  .summary > div:nth-child(n+4) { border-top: 1px solid var(--rule-soft); }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .side { border-left: 0; border-top: 1.5px solid var(--ink); }
+}
+@media (max-width: 560px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > div { border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .summary > div:nth-child(-n+2) { border-top: 0; }
+  .summary > div:nth-child(even) { border-left: 1px solid var(--rule-soft); }
+  .welcome { padding: 20px 16px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <header>
+    <div class="ident">
+      <h1>XYZ Setup</h1>
+      <p>Settings and state of a sensor node</p>
+    </div>
+    <div class="status" id="status" data-kind="" role="status"><span class="lamp"></span><span id="statusText">Not connected</span></div>
+    <span class="badge" id="simBadge">Simulated</span>
+    <div class="controls">
+      <button class="btn quiet" id="btnRefresh" type="button" hidden>Read again</button>
+      <button class="btn quiet" id="btnSim" type="button">Simulate</button>
+      <button class="btn primary" id="btnConnect" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3"/></svg>
+        <span id="connectText">Connect USB</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v4M8 11.2v.05"/></svg>
+    <p id="noticeText" role="alert"></p>
+    <div class="seg" id="scenarios" role="group" aria-label="Simulated node" hidden></div>
+  </div>
+
+  <dl class="summary" id="summary" aria-label="Overview" hidden></dl>
+
+  <section class="welcome" id="welcome" aria-labelledby="h-welcome">
+    <h2 id="h-welcome">Connect a node by USB</h2>
+    <p>This page shows how a node is set and what it is doing. It only reads: connecting starts no measurement and changes no setting.</p>
+    <ol>
+      <li>Plug the XIAO into this computer.</li>
+      <li>Close terminals and pages that use its shell port.</li>
+      <li>Select <b>Connect USB</b> and choose a XIAO port.</li>
+    </ol>
+    <p class="quiet-text">The XIAO has two ports with similar names. If you pick the data port, the page closes it at once and you choose the other one.</p>
+    <p class="quiet-text">No node at hand? <b>Simulate</b> shows example values.</p>
+  </section>
+
+  <main id="node" hidden>
+    <section aria-labelledby="h-settings">
+      <div class="phead"><h2 id="h-settings">Settings</h2><span class="unit">read-only</span></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-settings">
+        <table class="settings">
+          <thead><tr><th scope="col">Setting</th><th scope="col">Set</th><th scope="col">Active</th><th scope="col">Source</th><th scope="col">Allowed</th><th scope="col">Change applies</th></tr></thead>
+        </table>
+      </div>
+      <p class="foot-note">A dash means that the node does not know the value yet, usually before the first capture. Change settings in the shell with a terminal. Disconnect here first, because only one program can use the shell port.</p>
+    </section>
+    <div class="side">
+      <section aria-labelledby="h-capture"><div class="phead"><h2 id="h-capture">Capture</h2></div><div class="grp"><dl id="capture"></dl></div></section>
+      <section aria-labelledby="h-events"><div class="phead"><h2 id="h-events">Events</h2></div><div class="grp"><dl id="events"></dl></div></section>
+      <section aria-labelledby="h-window">
+        <div class="phead"><h2 id="h-window">Last 1 s window</h2><span class="unit">m/s², kurtosis is unitless</span></div>
+        <table class="axes" id="windowTable">
+          <thead><tr><td></td><th scope="col"><span class="sw x"></span>X</th><th scope="col"><span class="sw y"></span>Y</th><th scope="col"><span class="sw z"></span>Z</th></tr></thead>
+          <tbody id="window"></tbody>
+        </table>
+        <p class="empty-note" id="noWindow">No complete window since the node started.</p>
+      </section>
+      <section aria-labelledby="h-stored"><div class="phead"><h2 id="h-stored">Saved in the node</h2></div><div class="grp"><dl id="stored"></dl></div></section>
+      <p class="foot-note"><a href="xyz-live.html">XYZ Live</a> shows the signal through the data port. Connecting there starts a measurement.</p>
+    </div>
+  </main>
+</div>
+
+<script type="application/json" id="examples">
+{"protocol":1,"examples":[
+{"name":"describe","request":{"op":"describe","requestId":"q1"},"reply":{"protocol":1,"requestId":"q1","op":"describe","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","firmware":{"version":"v0.1-test","idf":"v6.0.2","settingsFormat":2},"sensor":{"state":"ok","type":"IIS3DWB","id":123},"measurement":{"available":true,"reason":null},"operations":{"describe":true,"read":true,"status":true,"validate":false,"apply":false,"preview.start":false,"preview.stop":false},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":true,"transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":true,"transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip"},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor"}}}},
+{"name":"read-first-start","request":{"op":"read","requestId":"q2"},"reply":{"protocol":1,"requestId":"q2","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":null,"activeRev":null,"stored":{"settings":false,"unsavedChanges":true,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"fields":{"range_g":{"set":2,"active":2,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"status-first-start","request":{"op":"status","requestId":"q3"},"reply":{"protocol":1,"requestId":"q3","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"idle","profile":null,"samples":0,"rateHz":26667},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
+{"name":"read-monitoring","request":{"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q4","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":null,"activeRev":null,"stored":{"settings":true,"unsavedChanges":true,"loadedAtBoot":true,"writes":12,"band":true,"bandWrites":3,"errors":0},"preset":{"lastApplied":"rail-carbody","matches":null},"pending":["range_g"],"fields":{"range_g":{"set":4,"active":8,"origin":"custom"},"spectrum.interval_s":{"set":10,"active":0,"origin":"preset","suspended":"monitoringProfile"},"monitor.enabled":{"set":true,"active":true,"origin":"preset"},"monitor.mode":{"set":"continuous","active":"continuous","origin":"preset"},"monitor.learn_s":{"set":7200,"active":7200,"origin":"preset"},"monitor.horizon_s":{"set":86400,"active":86400,"origin":"preset"},"monitor.quantile":{"set":0.995,"active":0.995,"origin":"preset"},"monitor.k":{"set":4,"active":4,"origin":"preset"},"monitor.floor_rms":{"set":0.3,"active":0.3,"origin":"preset"},"monitor.floor_peak":{"set":2,"active":2,"origin":"preset"},"monitor.floor_kurtosis":{"set":8,"active":8,"origin":"preset"},"monitor.drop":{"set":false,"active":false,"origin":"preset"},"monitor.pre_s":{"set":5,"active":5,"origin":"preset"},"monitor.post_s":{"set":5,"active":5,"origin":"preset"},"monitor.max_s":{"set":60,"active":60,"origin":"preset"},"monitor.rhythm_threshold":{"set":0,"active":0,"origin":"preset"},"data.mode":{"set":"monitor","active":"monitor","origin":"custom"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":"dma","origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"status-event","request":{"op":"status","requestId":"q5"},"reply":{"protocol":1,"requestId":"q5","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"recording","profile":"monitoring","samples":2133333,"rateHz":26627},"preview":null,"data":{"mode":"monitor","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":3,"windows":0,"eventFrames":0},"learning":{"phase":"event","learnedWindows":71,"learnWindows":7200,"bandSource":"restored","bandWindows":7200,"thresholdsHeld":true,"rhythm":"off","measuredAtUs":99500000},"events":1,"trigger":{"id":1,"reason":"above","axis":"z","feature":"peak","value":5.25,"threshold":3.5,"active":true,"measuredAtUs":98700000},"window":{"measuredAtUs":99500000,"rms":[0.25,0.5,0.75],"peak":[1.125,1.5,5.25],"kurtosis":[3,3.5,20]}}},
+{"name":"describe-unknown-sensor","request":{"op":"describe","requestId":"q6"},"reply":{"protocol":1,"requestId":"q6","op":"describe","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","firmware":{"version":"v0.2-test","idf":"v6.0.2","settingsFormat":2},"sensor":{"state":"unknown","type":null,"id":107},"measurement":{"available":false,"reason":"sensorUnknown"},"operations":{"describe":true,"read":true,"status":true,"validate":false,"apply":false,"preview.start":false,"preview.stop":false},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":false,"blocked":"sensorUnknown","transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip"},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor"}}}},
+{"name":"read-unknown-sensor","request":{"op":"read","requestId":"q7"},"reply":{"protocol":1,"requestId":"q7","op":"read","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","configRev":null,"activeRev":null,"stored":{"settings":false,"unsavedChanges":true,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"fields":{"range_g":{"set":2,"active":null,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":null,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":null,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"status-no-sensor","request":{"op":"status","requestId":"q8"},"reply":{"protocol":1,"requestId":"q8","op":"status","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","uptimeUs":100000000,"sensor":{"state":"notDetected","type":null,"id":null},"acquisition":{"state":"unavailable","profile":null,"samples":0,"rateHz":null},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
+{"name":"wrong-device","request":{"op":"read","requestId":"q9","deviceId":"esp-ffffffffffff"},"reply":{"protocol":1,"requestId":"q9","op":"read","ok":false,"error":"wrongDevice","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
+{"name":"not-supported","request":{"op":"apply","requestId":"q10","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"range_g":8}},"reply":{"protocol":1,"requestId":"q10","op":"apply","ok":false,"error":"notSupported","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
+{"name":"unknown-operation","request":{"op":"format","requestId":"q11"},"reply":{"protocol":1,"requestId":"q11","op":"format","ok":false,"error":"unknownOperation","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
+{"name":"missing-request-id","request":{"op":"read"},"reply":{"protocol":1,"requestId":null,"op":null,"ok":false,"error":"badRequest","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}}
+]}
+</script>
+<script type="module">
+// Connection between the setup page and a node: docs/xyz-setup-protocol.md.
+//
+// A transport has three members for the page:
+//   request(message) -> Promise<reply>   one request at a time, in order. A reply with ok: false
+//                                        is a reply. The promise only fails with TransportError.
+//   onLost(error)                        called once if the connection ends by itself
+//   close()                              ends the session and fails everything still waiting
+// onFrame(bytes) is reserved for the preview. No firmware sends preview frames yet.
+
+export const PROTOCOL = 1;
+
+const PROMPT = "iis3dwb> ";
+const LINE_LIMIT = 224; // line buffer of the shell
+const DATA_PREFIX = 0xaa; // first byte of every frame on the data port
+
+export class TransportError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "TransportError";
+    this.code = code;
+  }
+}
+
+class Transport {
+  constructor() {
+    this.onFrame = null;
+    this.onLost = null;
+    this.ended = null; // the error that ended the session
+    this.counter = 0;
+    this.queue = Promise.resolve();
+  }
+
+  request(message) {
+    const { op, requestId = `q${++this.counter}`, ...rest } = message;
+    const full = { op, requestId, ...rest };
+    const job = this.queue.then(async () => {
+      if (this.ended) throw this.ended;
+      const reply = await this.exchange(full);
+      if (reply.protocol !== PROTOCOL) {
+        throw new TransportError("unsupportedProtocol",
+          `The node speaks setup protocol ${reply.protocol}, this page protocol ${PROTOCOL}. Use the page that belongs to the firmware.`);
+      }
+      return reply;
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+}
+
+const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
+const toAscii = (s) => s.replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+
+// The shell port (MI_02) through Web Serial.
+export class UsbTransport extends Transport {
+  // probeMs: the shell greets 50 ms after the port opens, the data port starts a recording after
+  // 350 ms. A port that is silent for probeMs is closed before that, so a wrong choice starts
+  // nothing.
+  static async open(port, { probeMs = 200, greetingMs = 2000, timeoutMs = 3000 } = {}) {
+    const transport = new UsbTransport(port, timeoutMs);
+    try {
+      await port.open({ baudRate: 115200, bufferSize: 16384 });
+    } catch (e) {
+      throw new TransportError("portBusy",
+        "The port could not be opened. Close other programs or pages that use it, then connect again.");
+    }
+    try { await port.setSignals({ dataTerminalReady: true }); } catch { /* already set by open() */ }
+    transport.writer = port.writable.getWriter();
+    transport.loop = transport.readLoop();
+    const greeted = await transport.waitFor(() => transport.received || transport.binary, probeMs)
+      && !transport.binary
+      && await transport.waitFor(() => transport.prompt || transport.binary, greetingMs)
+      && !transport.binary;
+    if (!greeted) {
+      const lost = transport.ended;
+      await transport.close();
+      throw lost ?? new TransportError("wrongPort",
+        "This is not the shell port. Connect again and choose the other XIAO port.");
+    }
+    return transport;
+  }
+
+  constructor(port, timeoutMs) {
+    super();
+    this.port = port;
+    this.timeoutMs = timeoutMs;
+    this.text = ""; // received after the last line end
+    this.received = this.binary = this.prompt = false;
+    this.current = null; // the request on the wire
+    this.waiter = null;
+    this.reader = this.writer = this.loop = null;
+  }
+
+  async readLoop() {
+    const decoder = new TextDecoder();
+    // The browser replaces `readable` after a recoverable error and clears it when the port is gone.
+    while (!this.ended && this.port.readable) {
+      this.reader = this.port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          this.receive(value, decoder);
+        }
+      } catch { /* decided by the loop condition */ } finally {
+        this.reader.releaseLock();
+      }
+    }
+    this.end(new TransportError("lost", "The USB connection was lost. Check the cable, then connect again."));
+  }
+
+  receive(bytes, decoder) {
+    if (!bytes.length) return;
+    this.received = true;
+    if (bytes.includes(DATA_PREFIX)) this.binary = true;
+    this.text += decoder.decode(bytes, { stream: true });
+    for (let end; (end = this.text.indexOf("\n")) >= 0;) {
+      this.line(stripAnsi(this.text.slice(0, end)).trimEnd());
+      this.text = this.text.slice(end + 1);
+    }
+    this.prompt = stripAnsi(this.text) === PROMPT;
+    if (this.prompt) this.replyEnd();
+    this.waiter?.();
+  }
+
+  line(text) {
+    const job = this.current;
+    if (!job) return;
+    if (!text.startsWith("{")) {
+      if (text.includes(`"requestId":"${job.message.requestId}"`)) job.echoed = true;
+      else if (job.echoed && text) job.other = text;
+      return;
+    }
+    let reply = null;
+    try { reply = JSON.parse(text); } catch { job.other = text; return; }
+    // Anything else is the late reply to a request that timed out.
+    if (reply.requestId === job.message.requestId || (reply.requestId === null && job.echoed)) job.reply = reply;
+  }
+
+  // The prompt ends every reply. Before the echo of this request it belongs to an earlier one.
+  replyEnd() {
+    const job = this.current;
+    if (!job?.echoed) return;
+    if (job.reply) this.settle(null, job.reply);
+    else if (/unknown command/.test(job.other)) {
+      this.settle(new TransportError("unsupportedFirmware",
+        "This firmware has no setup command. Update the firmware of the node to use this page."));
+    } else this.settle(new TransportError("badReply", `The node sent no valid reply: ${job.other.slice(0, 80) || "empty"}`));
+  }
+
+  settle(error, reply) {
+    const job = this.current;
+    if (!job) return;
+    this.current = null;
+    clearTimeout(job.timer);
+    if (error) job.reject(error); else job.resolve(reply);
+  }
+
+  exchange(message) {
+    const line = `setup ${toAscii(JSON.stringify(message))}`;
+    if (line.length > LINE_LIMIT) {
+      throw new TransportError("tooLong", `The request has ${line.length} characters, the shell accepts ${LINE_LIMIT}.`);
+    }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => this.settle(new TransportError("timeout",
+        `The node did not answer within ${this.timeoutMs / 1000} s.`)), this.timeoutMs);
+      this.current = { message, resolve, reject, timer, echoed: false, reply: null, other: "" };
+      // A failed write also ends the read loop, which reports the loss.
+      this.writer.write(new TextEncoder().encode(`${line}\r`)).catch(() => {});
+    });
+  }
+
+  // True as soon as the condition holds, false after the time or when the session ends.
+  waitFor(condition, ms) {
+    return new Promise((resolve) => {
+      const finish = (result) => { this.waiter = null; clearTimeout(timer); resolve(result); };
+      const timer = setTimeout(() => finish(false), ms);
+      this.waiter = () => { if (condition()) finish(true); else if (this.ended) finish(false); };
+      this.waiter();
+    });
+  }
+
+  end(error) {
+    if (this.ended) return;
+    this.ended = error;
+    this.settle(error);
+    this.waiter?.();
+    if (error.code === "lost") {
+      this.release();
+      this.onLost?.(error);
+    }
+  }
+
+  async release() {
+    try { await this.reader?.cancel(); } catch { /* port is gone */ }
+    await this.loop;
+    try { this.writer?.releaseLock(); } catch { /* released */ }
+    try { await this.port.close(); } catch { /* closed */ }
+  }
+
+  async close() {
+    if (this.ended) return;
+    this.end(new TransportError("closed", "The connection was closed."));
+    await this.release();
+  }
+}
+
+// Answers with the examples of the protocol, so the page works without a node. A scenario holds
+// one reply for describe, read and status.
+export class SimulatedTransport extends Transport {
+  constructor(scenario, { delayMs = 60 } = {}) {
+    super();
+    this.scenario = scenario;
+    this.delayMs = delayMs;
+  }
+
+  async exchange(message) {
+    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    if (this.ended) throw this.ended;
+    const { op, requestId, deviceId } = message;
+    const node = this.scenario.describe;
+    const refuse = (error) => ({
+      protocol: PROTOCOL, requestId, op, ok: false, error, deviceId: node.deviceId, bootId: node.bootId,
+    });
+    if (deviceId !== undefined && deviceId !== node.deviceId) return refuse("wrongDevice");
+    if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
+    return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
+  }
+
+  async close() {
+    this.ended ??= new TransportError("closed", "The connection was closed.");
+  }
+}
+// Session and display values of the setup page, without any access to the document.
+// docs/xyz-setup-protocol.md explains the replies.
+
+/* Session: connect, read in a fixed interval, keep the last values after a loss. */
+export class NodeSession {
+  // onChange() runs after every change of the members below.
+  constructor(onChange = () => {}, { intervalMs = 5000 } = {}) {
+    this.onChange = onChange;
+    this.intervalMs = intervalMs;
+    this.state = "idle"; // idle, connecting, connected, lost
+    this.transport = null;
+    this.node = null; // { describe, read, status, at }
+    this.error = null;
+    this.busy = false;
+    this.attempt = 0;
+  }
+
+  // open(): a promise of the transport. It may fail with the reason for the person.
+  async connect(open) {
+    await this.disconnect();
+    const attempt = ++this.attempt;
+    this.change({ state: "connecting", node: null, error: null });
+    let transport = null;
+    try {
+      transport = await open();
+      if (attempt !== this.attempt) { await transport.close(); return; }
+      this.transport = transport;
+      transport.onLost = (error) => {
+        if (this.transport !== transport) return;
+        clearTimeout(this.timer);
+        this.transport = null;
+        this.change({ state: this.node ? "lost" : "idle", busy: false, error });
+      };
+      const node = await readNode(transport);
+      if (this.transport !== transport) return;
+      this.change({ state: "connected", node });
+      this.schedule();
+    } catch (error) {
+      if (attempt !== this.attempt) return;
+      this.transport = null;
+      await transport?.close();
+      // The person closed the port list without a choice.
+      this.change({ state: "idle", error: error.name === "NotFoundError" ? null : error });
+    }
+  }
+
+  // A failed reading keeps the last values. The next one may succeed.
+  async refresh() {
+    const { transport } = this;
+    if (!transport || !this.node || this.busy) return;
+    clearTimeout(this.timer);
+    this.change({ busy: true });
+    let next;
+    try {
+      next = { node: await readNode(transport, this.node.describe.deviceId), error: null };
+    } catch (error) { next = { error }; }
+    if (this.transport !== transport) return;
+    this.change({ busy: false, ...next });
+    this.schedule();
+  }
+
+  schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.refresh(), this.intervalMs);
+  }
+
+  async disconnect() {
+    const { transport } = this;
+    this.attempt++;
+    clearTimeout(this.timer);
+    this.transport = null;
+    this.change({ state: "idle", node: null, error: null, busy: false });
+    await transport?.close();
+  }
+
+  change(values) {
+    Object.assign(this, values);
+    this.onChange();
+  }
+}
+
+// The three replies belong together: same node, no restart in between.
+async function readNode(transport, deviceId, retry = true) {
+  const ask = async (op, target) => {
+    const reply = await transport.request(target ? { op, deviceId: target } : { op });
+    if (!reply.ok) throw new Error(REFUSED[reply.error] ?? `The node refused "${op}": ${reply.error}.`);
+    return reply;
+  };
+  const describe = await ask("describe", deviceId);
+  const read = await ask("read", describe.deviceId);
+  const status = await ask("status", describe.deviceId);
+  if (read.bootId !== describe.bootId || status.bootId !== describe.bootId) {
+    if (retry) return readNode(transport, deviceId, false);
+    throw new Error("The node restarts again and again. Check its power supply.");
+  }
+  return { describe, read, status, at: Date.now() };
+}
+
+const REFUSED = {
+  wrongDevice: "Another node answers on this port. Disconnect, then connect again.",
+};
+
+/* Values as text. null always means that the node does not know the value. */
+export const UNKNOWN = "—";
+const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+const n = (value) => number.format(value);
+const unitText = (unit) => unit.replace("m/s2", "m/s²");
+
+export function duration(seconds) {
+  // One day reads as 24 h, as in the presets.
+  for (const [size, unit, from] of [[86400, "d", 172800], [3600, "h", 3600], [60, "min", 60]]) {
+    if (seconds >= from && seconds % size === 0) return `${n(seconds / size)} ${unit}`;
+  }
+  return `${n(seconds)} s`;
+}
+
+const age = (seconds) => (seconds < 120 ? `${n(Math.round(seconds))} s`
+  : seconds < 7200 ? `${Math.round(seconds / 60)} min` : `${(seconds / 3600).toFixed(1)} h`);
+
+/* Presentation of the settings. Type, limits, unit and effect come from the node. A setting
+   that is missing here appears with its key in the last group. */
+const percent = (v) => `${n(v * 100)} %`;
+const zeroIsOff = (text) => (v) => (v === 0 ? "Off" : text(v));
+const GROUPS = {
+  "Measurement": {
+    "range_g": { label: "Measuring range", text: (v) => `±${n(v)} g` },
+    "spectrum.interval_s": { label: "Spectrum interval", text: zeroIsOff(duration) },
+  },
+  "Event detection": {
+    "monitor.enabled": { label: "Event triggers" },
+    "monitor.drop": { label: "Drop triggers" },
+    "monitor.mode": { label: "Learning mode", names: { continuous: "Continuous", fixed: "Fixed" } },
+    "monitor.learn_s": { label: "Learning time" },
+    "monitor.horizon_s": { label: "Learning horizon" },
+    "monitor.quantile": { label: "Normal range up to quantile", text: percent },
+    "monitor.k": { label: "Margin above the normal range" },
+    "monitor.floor_rms": { label: "Lowest trigger level, RMS" },
+    "monitor.floor_peak": { label: "Lowest trigger level, peak" },
+    "monitor.floor_kurtosis": { label: "Lowest trigger level, kurtosis" },
+    "monitor.rhythm_threshold": { label: "Impact rhythm threshold", text: zeroIsOff((v) => `${n(v)} m/s²`) },
+  },
+  "Event recording": {
+    "monitor.pre_s": { label: "Time before the event" },
+    "monitor.post_s": { label: "Quiet time that ends an event" },
+    "monitor.max_s": { label: "Longest event" },
+  },
+  "Connection": {
+    "data.mode": { label: "Data format", names: { raw: "Full rate", monitor: "Monitoring", gsvmulti: "GSVmulti" } },
+    "data.output": { label: "Data output", names: { usb: "USB", tcp: "Wi-Fi (TCP)" } },
+  },
+  "Sensor bus and processing": {
+    "sensor.spi_clock_hz": { label: "SPI clock", text: (v) => `${n(v / 1e6)} MHz` },
+    "sensor.spi_burst": { label: "SPI transfer", names: { dma: "DMA", poll: "Polling" } },
+    "processing.resampler": { label: "Resampler", names: { dsp: "ESP-DSP", plain: "Plain loop" } },
+    "sensor.rate_hz": { label: "Sensor rate" },
+    "processing.rate_hz": { label: "Processing rate" },
+    "processing.window_samples": { label: "Window length" },
+    "spectrum.fft_size": { label: "FFT length" },
+    "spectrum.fft_hop": { label: "FFT step" },
+  },
+};
+const OTHER = "Other settings";
+
+const EFFECTS = { now: "At once", nextWindow: "Next 1 s window", nextCapture: "Next capture", fixed: "Cannot change" };
+const ORIGINS = { preset: "Preset", default: "Default", custom: "Changed", fixed: "Firmware" };
+const SENSOR_REASONS = {
+  sensorUnknown: "unsupported sensor", sensorNotDetected: "no sensor", sensorInitialising: "sensor is starting", sensorFailed: "sensor failed",
+};
+const reason = (code) => SENSOR_REASONS[code] ?? code;
+
+function valueText(field, look, value) {
+  if (value === null || value === undefined) return UNKNOWN;
+  if (look.text) return look.text(value);
+  if (typeof value === "boolean") return value ? "On" : "Off";
+  if (typeof value === "string") return look.names?.[value] ?? value;
+  if (field.unit === "s") return duration(value);
+  return field.unit ? `${n(value)} ${unitText(field.unit)}` : n(value);
+}
+
+function allowedText(field, look) {
+  const text = (value) => valueText(field, look, value);
+  if (field.effect === "fixed") return "";
+  if (field.type === "boolean") return "On, off";
+  if (field.options) return field.options.map(text).join(", ");
+  if (field.max === null || field.max === undefined) return field.min === null || field.min === undefined ? "No limit" : `From ${text(field.min)}`;
+  const [from, to] = [text(field.min), text(field.max)].map((t) => t.split(" "));
+  return `${from[1] === to[1] ? from[0] : from.join(" ")} to ${to.join(" ")}`;
+}
+
+// [{ name, rows: [{ key, label, set, active, origin, allowed, effect, note }] }]
+export function settingGroups({ describe, read }) {
+  const groups = Object.entries(GROUPS).map(([name, looks]) => ({ name, looks, keys: Object.keys(looks) }));
+  const known = new Set(groups.flatMap((g) => g.keys));
+  groups.push({ name: OTHER, looks: {}, keys: Object.keys(describe.fields).filter((key) => !known.has(key)) });
+  return groups.map(({ name, looks, keys }) => ({
+    name,
+    rows: keys.filter((key) => describe.fields[key]).map((key) => {
+      const field = describe.fields[key], value = read.fields[key] ?? {}, look = looks[key] ?? { label: key };
+      const fixed = field.effect === "fixed";
+      return {
+        key,
+        label: look.label,
+        set: fixed ? "" : valueText(field, look, value.set),
+        active: valueText(field, look, value.active),
+        origin: ORIGINS[value.origin] ?? value.origin ?? UNKNOWN,
+        allowed: allowedText(field, look),
+        effect: EFFECTS[field.effect] ?? field.effect,
+        pending: read.pending.includes(key),
+        note: field.blocked ? `Blocked: ${reason(field.blocked)}`
+          : value.suspended === "monitoringProfile" ? "Paused while monitoring"
+            : value.suspended ? `Paused: ${value.suspended}`
+              : read.pending.includes(key) ? "Not active yet" : "",
+      };
+    }),
+  })).filter((group) => group.rows.length);
+}
+
+/* The line under the header: what a person checks first. level: ok, warn, bad or "". */
+const SENSOR_STATES = {
+  ok: ["Ready", "ok"], initialising: ["Starting", "warn"], notDetected: ["Not detected", "bad"],
+  unknown: ["Unsupported sensor", "bad"], failed: ["Failed, restart the node", "bad"],
+};
+const PHASES = { off: ["Triggers off", "warn"], learning: ["Learning", "warn"], armed: ["Armed", "ok"], event: ["Event active", "bad"] };
+const hex = (id) => `0x${id.toString(16).toUpperCase().padStart(2, "0")}`;
+
+export function summary({ describe, read, status }) {
+  const { sensor, learning, acquisition } = status;
+  const [sensorText, sensorLevel] = SENSOR_STATES[sensor.state] ?? [sensor.state, "warn"];
+  const { matches, lastApplied } = read.preset;
+  const range = settingGroups({ describe, read }).flatMap((g) => g.rows).find((row) => row.key === "range_g");
+  const problems = quality(status);
+  const [phase, phaseLevel] = PHASES[learning.phase] ?? [learning.phase, "warn"];
+  const band = learning.bandSource === "restored" ? "Band restored after restart" : learning.bandSource ? "Band learned since start" : "";
+  const progress = `${n(learning.learnedWindows)} of ${n(learning.learnWindows)} windows`;
+  return [
+    { label: "Node", value: describe.deviceId, detail: `Firmware ${describe.firmware.version}`, level: "" },
+    {
+      label: "Sensor", value: sensorText, level: sensorLevel,
+      detail: sensor.type ? `${sensor.type}, ID ${hex(sensor.id)}` : sensor.id === null ? "No answer on SPI" : `ID ${hex(sensor.id)}`,
+    },
+    {
+      label: "Preset", value: matches ?? "Own settings", level: "",
+      detail: lastApplied === null ? "None applied yet" : lastApplied === matches ? "As applied" : `Changed after ${lastApplied}`,
+    },
+    range && {
+      label: "Measuring range", value: range.active === UNKNOWN ? range.set : range.active, level: range.pending ? "warn" : "",
+      detail: range.pending ? `${range.set} from the next capture` : range.active === UNKNOWN ? "Not active yet" : "Active",
+    },
+    {
+      label: "Data quality", level: problems.length ? "bad" : acquisition.samples ? "ok" : "",
+      value: problems.length ? problems.join(", ") : acquisition.samples ? "No errors" : "No capture yet",
+      detail: acquisition.samples ? (acquisition.state === "recording" ? "Current capture" : "Last capture") : "Counted during a capture",
+    },
+    // Without a capture the phase is the one of the last capture, and nothing is monitored.
+    learning.phase === null ? { label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
+      : acquisition.state !== "recording" ? {
+        label: "Monitoring", value: "Paused", level: "", detail: learning.phase === "learning" ? `Learned ${progress}` : `Last state: ${phase.toLowerCase()}`,
+      } : {
+        label: "Monitoring", value: phase, level: phaseLevel,
+        detail: learning.phase === "learning" ? progress : `${band}${learning.thresholdsHeld ? ", thresholds held" : ""}`,
+        progress: learning.phase === "learning" && learning.learnWindows ? Math.min(1, learning.learnedWindows / learning.learnWindows) : null,
+    },
+  ].filter(Boolean);
+}
+
+function quality({ errors, losses }) {
+  return [
+    [errors.fifoOverruns, "FIFO overrun"], [errors.spi, "SPI error"], [errors.tag, "tag error"],
+    [losses.blocks, "lost block"], [losses.windows, "lost window"], [losses.eventFrames, "lost event frame"],
+  ].filter(([count]) => count).map(([count, name]) => `${n(count)} ${name}${count === 1 ? "" : "s"}`);
+}
+
+/* Side column */
+const CAPTURE_STATES = {
+  idle: "Idle", starting: "Starting", recording: "Recording", finished: "Finishing", unavailable: "Not possible",
+};
+const TRIGGER_REASONS = {
+  above: "above", below: "below", rhythmMissing: "Expected impact missing", rhythmExtra: "Additional impact", rhythmStrength: "Impact strength changed",
+};
+const FEATURES = { rms: "RMS", peak: "peak", kurtosis: "kurtosis" };
+
+export function captureRows({ describe, status }) {
+  const { acquisition } = status, { measurement, operations } = describe;
+  return [
+    ["State", `${CAPTURE_STATES[acquisition.state] ?? acquisition.state}${measurement.available ? "" : `: ${reason(measurement.reason)}`}`],
+    ["Type", { full: "Full rate", monitoring: "Monitoring" }[acquisition.profile] ?? acquisition.profile ?? UNKNOWN],
+    ["Samples", n(acquisition.samples)],
+    ["Estimated rate", acquisition.rateHz === null ? UNKNOWN : `${n(acquisition.rateHz)} Hz`],
+    ["Node running for", age(status.uptimeUs / 1e6)],
+    ["Preview", operations["preview.start"] ? "Available" : "Not in this firmware"],
+  ];
+}
+
+export function storedRows({ read: { stored } }) {
+  return [
+    ["Settings", !stored.settings ? "Nothing saved, defaults" : stored.unsavedChanges ? "Change not saved yet" : "Saved"],
+    ["Learned band", stored.band ? "Saved" : "Not saved"],
+    ["Write errors", n(stored.errors)],
+  ];
+}
+
+export function eventRows({ status }) {
+  const { trigger, events, learning } = status;
+  const rows = [["Since start", n(events)]];
+  if (learning.rhythm !== "off") rows.push(["Impact rhythm", learning.rhythm]);
+  if (!trigger) return rows;
+  const unit = trigger.feature === "kurtosis" ? "" : " m/s²";
+  rows.push(["Last reason", trigger.axis
+    ? `${trigger.axis.toUpperCase()} ${FEATURES[trigger.feature] ?? trigger.feature} ${n(trigger.value)} ${TRIGGER_REASONS[trigger.reason] ?? trigger.reason} ${n(trigger.threshold)}${unit}`
+    : TRIGGER_REASONS[trigger.reason] ?? trigger.reason]);
+  rows.push(["Last start", `${age((status.uptimeUs - trigger.measuredAtUs) / 1e6)} ago${trigger.active ? ", still active" : ""}`]);
+  return rows;
+}
+
+// [[name, x, y, z]], null before the first window
+export function windowRows({ status: { window } }) {
+  if (!window) return null;
+  const cells = (values, digits) => values.map((v) => (v === null ? UNKNOWN : v.toFixed(digits)));
+  return [["RMS", ...cells(window.rms, 3)], ["Peak", ...cells(window.peak, 3)], ["Kurtosis", ...cells(window.kurtosis, 2)]];
+}
+
+/* Page */
+const $ = (id) => document.getElementById(id);
+const el = (tag, values = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), values);
+  node.append(...children);
+  return node;
+};
+
+const examples = Object.fromEntries(JSON.parse($("examples").textContent).examples.map((e) => [e.name, e.reply]));
+const SCENARIOS = {
+  "Monitoring": ["describe", "read-monitoring", "status-event"],
+  "First start": ["describe", "read-first-start", "status-first-start"],
+  "Unknown sensor": ["describe-unknown-sensor", "read-unknown-sensor", "status-no-sensor"],
+};
+
+let simulated = null; // name of the scenario
+const session = new NodeSession(render);
+
+function simulate(name) {
+  simulated = name;
+  const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
+  // The examples show different sensor states. One node reports the same state in both replies.
+  session.connect(async () => new SimulatedTransport({ describe, read, status: { ...status, sensor: describe.sensor } }));
+}
+
+function connectUsb() {
+  simulated = null;
+  session.connect(async () => {
+    if (!("serial" in navigator)) {
+      throw new Error("This browser cannot use USB ports. Open the page in a current Chrome, Edge or Firefox on a computer.");
+    }
+    return UsbTransport.open(await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] }));
+  });
+}
+
+$("btnConnect").addEventListener("click", () => {
+  if (session.transport || session.state === "connecting") { simulated = null; session.disconnect(); } else connectUsb();
+});
+$("btnSim").addEventListener("click", () => simulate("Monitoring"));
+$("btnRefresh").addEventListener("click", () => session.refresh());
+for (const name of Object.keys(SCENARIOS)) {
+  const button = el("button", { type: "button", textContent: name });
+  button.addEventListener("click", () => simulate(name));
+  $("scenarios").append(button);
+}
+addEventListener("pagehide", () => session.disconnect());
+
+function notice() {
+  if (session.error) {
+    const last = session.state === "lost" ? ` The values below are from ${clock(session.node.at)}.` : "";
+    return [session.node ? "warn" : "bad", `${session.error.message}${last}`];
+  }
+  if (simulated && session.node) return ["info", "Example values from the protocol. No node is connected."];
+  return null;
+}
+
+const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
+
+function render() {
+  const { state, node } = session;
+  const [kind, text] = {
+    idle: ["", "Not connected"], connecting: ["warn", "Connecting"], lost: ["bad", "Connection lost"],
+    connected: [session.error ? "warn" : "ok", node && `${simulated ? "Simulated node" : "Connected by USB"}, read at ${clock(node.at)}`],
+  }[state];
+  $("status").dataset.kind = kind;
+  setText($("statusText"), text);
+  $("simBadge").classList.toggle("on", !!simulated && !!node);
+  setText($("connectText"), state === "connecting" ? "Cancel" : state === "connected" ? "Disconnect" : "Connect USB");
+  $("btnConnect").classList.toggle("primary", state === "idle" || state === "lost");
+  $("btnSim").hidden = state === "connected" || state === "connecting";
+  $("btnRefresh").hidden = state !== "connected";
+
+  const message = notice();
+  $("notice").hidden = !message;
+  $("notice").dataset.kind = message?.[0] ?? "";
+  setText($("noticeText"), message?.[1] ?? "");
+  $("scenarios").hidden = !simulated || !node;
+  for (const button of $("scenarios").children) button.setAttribute("aria-pressed", String(button.textContent === simulated));
+
+  $("sheet").classList.toggle("stale", state === "lost");
+  $("welcome").hidden = !!node;
+  $("node").hidden = $("summary").hidden = !node;
+  if (node && node !== shown) renderNode(node);
+  shown = node;
+}
+
+let shown = null;
+
+function renderNode(node) {
+  $("summary").replaceChildren(...summary(node).map(({ label, value, detail, level, progress }) => {
+    const main = el("dd", { className: "v" }, ...(level ? [el("span", { className: "lamp" })] : []), value);
+    const cell = el("div", {}, el("dt", { textContent: label }), main, el("dd", { className: "d", textContent: detail }));
+    cell.dataset.level = level;
+    if (progress != null) {
+      const bar = el("i");
+      bar.style.transform = `scaleX(${progress})`;
+      cell.lastChild.append(el("span", { className: "progress" }, bar));
+    }
+    return cell;
+  }));
+  for (const [id, rows] of [["capture", captureRows(node)], ["events", eventRows(node)], ["stored", storedRows(node)]]) {
+    $(id).replaceChildren(...rows.map(([label, value]) => el("div", { className: "row" },
+      el("dt", { textContent: label }), el("dd", { className: "v", textContent: value }))));
+  }
+  const rows = windowRows(node);
+  $("windowTable").hidden = !rows;
+  $("noWindow").hidden = !!rows;
+  $("window").replaceChildren(...(rows ?? []).map(([label, ...values]) => el("tr", {},
+    el("th", { scope: "row", textContent: label }), ...values.map((value) => el("td", { textContent: value })))));
+
+  const table = document.querySelector("table.settings");
+  for (const body of [...table.tBodies]) body.remove();
+  table.append(...settingGroups(node).map(({ name, rows }) => el("tbody", {},
+    el("tr", {}, el("th", { scope: "rowgroup", colSpan: 6, textContent: name })),
+    ...rows.map((row) => {
+      const active = el("td", { className: "value", textContent: row.active });
+      if (row.note) active.append(el("span", { className: "tag", textContent: row.note }));
+      return el("tr", { className: row.pending ? "pending" : "", title: row.key },
+        el("th", { scope: "row", textContent: row.label }), el("td", { className: "value", textContent: row.set }), active,
+        el("td", { textContent: row.origin }), el("td", { className: "wrap", textContent: row.allowed }), el("td", { textContent: row.effect }));
+    }))));
+}
+
+// Screen readers announce a live region again when its text is set, even to the same text.
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+render();
+</script>
+</body>
+</html>

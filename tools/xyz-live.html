@@ -6,6 +6,7 @@
 <title>IIS3DWB Live</title>
 <link rel="icon" href="data:,">
 <style>
+/* @shared base */
 :root {
   color-scheme: light;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -104,6 +105,7 @@ header {
 .btn.quiet:hover { border-color: var(--ink-3); }
 .btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
 .btn.primary:disabled { background: var(--ink); }
+/* @end base */
 .btn.rec[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); background: #fff5f5; }
 .btn.rec .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
 .btn.rec[aria-pressed="true"] .dot { background: var(--bad); border-color: var(--bad); }
@@ -123,6 +125,7 @@ main[data-profile="monitoring"] .right { grid-template-rows: 1.5fr 0.95fr 0.85fr
 main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
 .panel + .panel { border-top: 1px solid var(--ink); }
+/* @shared field-head */
 .phead {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
   min-height: 38px; padding: 6px 12px;
@@ -135,6 +138,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
+/* @end field-head */
 .sw.trig { background: var(--bad); height: 2px; border-radius: 0; }
 .sw.end { height: 0; border-top: 1.5px dashed var(--warn); border-radius: 0; }
 .sw.med { background: var(--ink-3); height: 1px; border-radius: 0; }
@@ -168,6 +172,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .explain p + p { margin-top: 2px; }
 .explain b { color: var(--ink); font-weight: 600; }
 
+/* @shared segments */
 .seg { display: inline-flex; }
 .seg button {
   height: 24px; padding: 0 9px;
@@ -181,6 +186,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .seg button:hover { background: var(--hover); color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
 .seg button:focus-visible { position: relative; z-index: 1; }
+/* @end segments */
 
 .plot { position: relative; min-height: 0; overflow: hidden; }
 .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -279,6 +285,7 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 .left { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #b9beb8; }
 .titleblock .phead, table.axes caption { background: var(--desk); border-bottom: 1px solid var(--ink); }
 .titleblock .phead h2, table.axes caption { font-size: 14px; font-weight: 650; }
+/* @shared axes-table */
 table.axes { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.axes caption { padding: 8px 12px; text-align: left; }
 table.axes caption span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
@@ -293,6 +300,7 @@ table.axes td { font-size: 15px; font-weight: 600; }
 table.axes tr > :first-child { border-right: 1px solid var(--ink); }
 table.axes td + td, table.axes thead th + th + th { border-left: 1px solid var(--rule-soft); }
 table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+/* @end axes-table */
 .stats-view + .block, table.axes + .stats-view { border-top: 1px solid var(--ink); }
 .cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--ink); }
 .cell.wide { border-top: 1px solid var(--ink); }
@@ -356,6 +364,7 @@ select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
 /* Definition groups of the left column: label, value and, for a load, a meter. */
 .block { border-top: 1px solid var(--ink); }
 .block .phead { min-height: 34px; }
+/* @shared groups */
 .grp { padding: 6px 0 6px; }
 .grp + .grp { border-top: 1px solid var(--rule-soft); }
 .grp h3 { display: flex; align-items: center; gap: 0; margin: 0 12px 2px; font-size: 13px; font-weight: 650; }
@@ -374,6 +383,7 @@ select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
 .grp dd.v.metered { grid-column: 2; }
 .grp dd:has(> .meter) { align-self: center; }
 .grp .sub { font-weight: 400; color: var(--ink-2); }
+/* @end groups */
 .grp .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp, #a5aaa2); margin-right: 7px; }
 .grp .lamp[data-phase="learning"] { --lamp: var(--warn); }
 .grp .lamp[data-phase="armed"], .grp .lamp[data-phase="ok"] { --lamp: var(--good); }

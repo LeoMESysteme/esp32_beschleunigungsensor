@@ -89,6 +89,8 @@ Ein normaler Browser kann den vorhandenen rohen TCP-Port nicht direkt wie ein Me
 
 ### T1 – Steuerung und Vorschau auf einem gemeinsamen Gerätevertrag
 
+**Stand 16.12.2026.** Der lesende USB-Teil ist umgesetzt: `tools/xyz-setup-transport.js` mit USB- und simuliertem Adapter, am Board geprüft ([Ergebnis](../../validation/xyz-setup.md#t1-and-p1-setup-page-over-usb-read-only)). Ein versehentlich gewählter Datenport wird vor dem Autostart der Aufnahme geschlossen. Offen sind der Maschinenmodus für lange Zeilen, die Reservierung des Datenports und `onFrame`, sie kommen mit F3 und F4.
+
 **Dateien** Neu `docs/xyz-setup-protocol.md`, `tests/fixtures/xyz_setup_v1.json`, `tests/test_xyz_setup_contract.py`, `tools/xyz-setup-transport.js` und `tests/test_xyz_setup_transport.mjs`. Integrationspunkte `main/shell.cpp`, `main/data_stream.cpp`, `main/frames.hpp` und `scripts/capture_xyz.py`.
 
 - [ ] Vor dem Gerätecode Vertragsbeispiele anlegen. Ein reines `describe → read → status` ergibt null Messframes. Eine zweite Statusabfrage während der Vorschau darf die binären Frames nicht beschädigen. Falsche Geräte-ID, veraltete Revision und ein wiederholtes Startkommando mit gleicher Kennung gezielt testen.
@@ -162,6 +164,8 @@ Für die erste Vertragsversion genügen wenige klar getrennte Aktionen. Diese Be
 ## Einrichtung
 
 ### P1 – Gerät verbinden und Vorschau gezielt starten
+
+**Stand 16.12.2026.** Das lesende Gerüst ist umgesetzt, siehe [Setup-Seite](../../xyz-setup.md). Aus XYZ Live sind bisher nur die Stile gemeinsam. Frame-Auswertung und Plots folgen mit der Vorschau aus F4, WLAN mit T2.
 
 - [ ] **Test zuerst.** In `tests/test_xyz_setup.mjs` USB und WLAN mit simuliertem Gerät durchspielen. Verbinden liest nur `describe`, `read` und `status`. Erst „Vorschau starten“ sendet `preview.start`. „Vorschau stoppen“ sendet `preview.stop`. Eine laufende autonome Erkennung bleibt aktiv. Bei fehlender Steuerfähigkeit bleibt Start gesperrt.
 - [ ] **Umsetzung.** `tools/xyz-setup.html` als zweite Offline-Seite neben `tools/xyz-live.html` bereitstellen. `scripts/build_xyz_setup.py` setzt `tools/xyz-setup.template.html` mit markierten, gemeinsam genutzten Abschnitten aus XYZ Live zusammen. Frame-Auswertung (`ingest`, `onFrame`), Datenhaltung, Status und Plots (`drawTime`, `drawMonitorTrend`, `drawSpectrum`, `drawEvent`) von transportspezifischer Bedienung trennen. Die bisherige Start-/STOP-Logik bleibt in XYZ Live. Fehlende Abschnittsmarken müssen den Bau abbrechen.

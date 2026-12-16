@@ -99,7 +99,30 @@ On the board, with the sensor at rest:
 
 Not checked on the board: a missing or unknown sensor, and a trigger in `status`, because no event occurred.
 
+## T1 and P1: setup page over USB, read-only
+
+**Status 2026-12-16: passed with a simulated port, in a browser and with the page code on the board. Open: a person connects the board in the browser.**
+
+| Check | Result |
+| --- | --- |
+| [`test_xyz_setup_transport.mjs`](../../tests/test_xyz_setup_transport.mjs) | 16 passed. USB and the simulator give the same replies. Split data, late and damaged replies, old firmware, busy port, pulled cable |
+| [`test_xyz_setup.mjs`](../../tests/test_xyz_setup.mjs) | 16 passed. The page sends only `describe`, `read` and `status` |
+| [`test_build_xyz_setup.py`](../../tests/test_build_xyz_setup.py) | 4 passed. A missing marker stops the build |
+| Page in a Chromium browser with a simulated port | Wrong port, cancelled choice, connection, lost cable, three simulated nodes, widths 1440, 820 and 480 px |
+
+On the board (firmware `6383c15`), with the page code running in Node.js on the real ports:
+
+| Check | Result |
+| --- | --- |
+| Greeting of the shell after opening, 20 times | 55 to 74 ms |
+| Data port chosen by mistake | Closed after 242 ms without a received byte. The node starts a recording after 350 ms |
+| 126 requests | Settings, learning, events, errors and losses unchanged, no capture started |
+
+The browser opens a port through its own list, which a test cannot operate. Its delay is therefore not measured.
+
 ## Open points
+
+- Connect the board in Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), once with the shell port and once with the data port. Check in the shell with `status` that no capture started.
 
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
 - The Wi-Fi resource test of T2 (TLS on a separate port), before the Wi-Fi path is fixed.
@@ -110,7 +133,7 @@ Not checked on the board: a missing or unknown sensor, and a trigger in `status`
 
 ```powershell
 .venv\Scripts\python -B -m unittest discover -s tests
-node --test tests/test_xyz_live_events.mjs
+node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs
 powershell -ExecutionPolicy Bypass -File scripts\check_setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```

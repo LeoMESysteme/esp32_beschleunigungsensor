@@ -1,6 +1,6 @@
 # XYZ setup protocol
 
-[Project overview](../README.md) · [USB interfaces](usb-schnittstellen.md) · [Implementation plan](superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) · [Validation](validation/xyz-setup.md)
+[Project overview](../README.md) · [USB interfaces](usb-schnittstellen.md) · [Setup page](xyz-setup.md) · [Implementation plan](superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) · [Validation](validation/xyz-setup.md)
 
 A program or a person can ask the node what it can do, how it is set and what it is doing. The shell port answers both from the same code: a program gets one line of JSON, a person gets the same values as text.
 
