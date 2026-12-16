@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IIS3DWB Live</title>
+<link rel="icon" href="data:,">
 <style>
 :root {
   color-scheme: light;
@@ -124,7 +125,6 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .monitor-values .axes th, .monitor-values .axes td { padding-inline: 5px; }
 .monitor-values .axes caption { padding: 8px 10px 4px; text-align: left; color: var(--ink-2); font-size: 12px; }
 .monitor-values .axes td { font-size: 12px; }
-.profile-select button:disabled { cursor: default; opacity: .7; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
 .panel + .panel { border-top: 1px solid var(--ink); }
 .phead {
@@ -135,7 +135,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .phead h2 { margin: 0; font-size: 13px; font-weight: 650; }
 .phead .unit { font-size: 12px; color: var(--ink-3); }
 .phead .grow { flex: 1; }
-.legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
@@ -256,24 +256,140 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
 .sim-label { width: 58px; flex: none; color: var(--ink-3); font-size: 12px; }
 .sim-row .seg button { height: 24px; font-size: 12px; }
 .sim-hint { margin-top: 5px; color: var(--ink-2); font-size: 12px; line-height: 1.4; }
-#eventChoices[hidden], .event-control[hidden], .plot[hidden] { display: none; }
-.event-choices { max-height: 84px; overflow-y: auto; padding: 3px 2px; }
-.event-choices .btn { height: auto; min-height: 26px; width: 100%; padding: 3px 8px; justify-content: flex-start; text-align: left; white-space: normal; }
-.event-choices .btn[aria-pressed="true"] { border-color: var(--focus); background: var(--hover); }
-.left:has(.event-choices:not([hidden])) .gl { min-height: 0; }
+.event-control[hidden], .plot[hidden] { display: none; }
 .event-control { display: inline-flex; gap: 12px; }
 #liveSignal { height: 24px; padding: 0 9px; font-size: 12px; }
 #eventStatus { color: var(--ink-2); flex-basis: 100%; }
 .cells .cell:nth-last-child(-n+6) { border-bottom: 0; }
 .foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: 12px; color: var(--ink-3); }
 
+/* Sheet rows: header, replay transport (only while a recording is open), main. */
+.sheet { grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.panel, .right { grid-template-columns: minmax(0, 1fr); }
+.sheet > header { grid-row: 1; }
+.transport { grid-row: 2; }
+main { grid-row: 3; }
+.badge.rec-data { border-color: var(--ink-2); color: var(--ink-2); }
+.transport {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 7px 14px; border-bottom: 1px solid var(--ink); font-size: 12px; color: var(--ink-2);
+}
+.transport[hidden] { display: none; }
+.transport > svg { width: 15px; height: 15px; flex: none; color: var(--ink-2); }
+.transport .fname { font-size: 13px; font-weight: 600; color: var(--ink); max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.transport input[type="range"] { flex: 1 1 200px; min-width: 140px; accent-color: var(--ink); margin: 0; }
+.transport .clock { min-width: 92px; text-align: right; color: var(--ink); font-weight: 600; }
+.transport .note { flex-basis: 100%; color: var(--ink-2); }
+.transport .note:empty { display: none; }
+.btn.compact { height: 24px; padding: 0 9px; font-size: 12px; gap: 5px; }
+.btn.compact svg { width: 13px; height: 13px; }
+.profile-ctl { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+.profile-ctl b { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 4.5em; }
+.profile-ctl [hidden] { display: none; }
+select.pick {
+  height: 32px; padding: 0 6px; font: 500 13px/1 var(--font); color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule-soft); border-radius: 3px; cursor: pointer;
+}
+select.pick:hover { border-color: var(--ink-3); }
+select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
+
+/* Definition grids of the left column: label, value, source of the value. */
+.block { border-top: 1px solid var(--ink); }
+.block .phead { min-height: 34px; }
+.defs { display: grid; grid-template-columns: minmax(104px, max-content) minmax(0, 1fr) auto; margin: 0; }
+.defs > dt, .defs > dd { margin: 0; padding: 4px 0 5px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+.defs > dt { padding-left: 12px; padding-right: 10px; font-size: 12px; color: var(--ink-3); }
+.defs > dd.v { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.defs > dd.v.bad { color: var(--bad); }
+.defs > dd.v.warn { color: var(--warn); }
+.defs > dd.v.dim { color: var(--ink-3); font-weight: 400; }
+.defs > dd.src { padding-left: 8px; padding-right: 12px; font-size: 11px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.defs .lamp { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp, #a5aaa2); margin-right: 7px; vertical-align: 0; }
+.defs .lamp[data-phase="learning"] { --lamp: var(--warn); }
+.defs .lamp[data-phase="armed"] { --lamp: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.defs .lamp[data-phase="event"] { --lamp: var(--bad); }
+.defs .sub { font-weight: 400; color: var(--ink-2); }
+.prog { display: block; height: 2px; margin-top: 4px; background: var(--rule-soft); max-width: 220px; }
+.prog i { display: block; height: 100%; background: var(--ink); transform-origin: left center; }
+.note { margin: 0; padding: 6px 12px 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.note:empty { display: none; }
+.shellbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 12px; border-bottom: 1px solid var(--rule-soft); font-size: 12px; color: var(--ink-2); }
+.shellbar b { font-size: 13px; font-weight: 650; color: var(--ink); }
+.shellbar .grow { flex: 1; }
+.shellbar #shellState.bad { color: var(--bad); }
+details.reply summary { padding: 6px 12px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+details.reply summary:hover { color: var(--ink); }
+details.reply pre {
+  margin: 0; padding: 4px 12px 10px; max-height: 240px; overflow: auto;
+  font: 12px/1.5 var(--mono); color: var(--ink-2); white-space: pre-wrap;
+}
+
+/* Trigger matrix legend swatches */
+.sw.cell { width: 10px; height: 10px; border-radius: 0; border: 1px solid var(--rule-soft); background: var(--sheet); }
+.sw.cell.above { background: var(--bad); border-color: var(--bad); }
+.sw.cell.below { background: var(--warn); border-color: var(--warn); }
+.sw.cell.outside { background: rgba(154, 91, 0, 0.2); }
+.sw.cell.learned { background: linear-gradient(to top, #967c54 0 2px, #fff 2px); }
+.sw.cell.ignored { background: repeating-linear-gradient(45deg, #646c76 0 1px, #fff 1px 3px); }
+.matrix-wrap canvas { cursor: pointer; }
+
+/* Event log */
+.evlog { overflow: auto; min-height: 0; }
+table.log { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.log th {
+  position: sticky; top: 0; z-index: 1; background: var(--sheet);
+  font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: left; white-space: nowrap;
+  padding: 5px 10px 4px; border-bottom: 1px solid var(--ink);
+}
+table.log td { padding: 5px 10px; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
+table.log td + td, table.log th + th { border-left: 1px solid var(--rule-soft); }
+table.log .num { text-align: right; }
+table.log td:last-child { white-space: normal; min-width: 13em; }
+table.log tbody tr { cursor: pointer; }
+table.log tbody tr:hover { background: var(--hover); }
+table.log tbody tr[aria-current="true"] { background: rgba(37, 125, 224, 0.09); }
+table.log tbody tr:focus-visible { outline-offset: -2px; }
+table.log .ax { font-weight: 650; }
+table.log .ax .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+table.log .open { color: var(--bad); font-weight: 600; }
+table.log svg { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }
+.evlog .empty-line { margin: 0; padding: 12px; font-size: 13px; color: var(--ink-2); }
+.evlog .empty-line[hidden] { display: none; }
+.phead .unit.open { color: var(--bad); font-weight: 600; }
+
+/* Panels that need a band, and the device statistics table, in either profile. */
+.band-view, .stats-view { display: none; }
+main[data-profile="monitoring"] .band-view, main[data-band="1"] .band-view { display: grid; }
+main[data-profile="monitoring"] .stats-view, main[data-stats="1"] .stats-view { display: block; }
+main[data-profile="monitoring"] .right > .stage { border-top: 0; }
+
+/* Fit: full rate without a band fills the viewport, as before, with the event log added. */
+body[data-layout="fit"] main:not([data-profile="monitoring"]) .left { grid-template-rows: minmax(320px, 1fr) auto; overflow-y: auto; }
+body[data-layout="fit"] main:not([data-profile="monitoring"]) .right { grid-template-rows: 1.1fr 0.9fr auto 1.1fr; }
+body[data-layout="fit"] .evpanel .evlog { max-height: 156px; }
+
+/* Tall: monitoring, or full rate with a band, grows with its panels and the page scrolls. */
+body[data-layout="tall"] .sheet { height: auto; min-height: calc(100vh - 24px); }
+body[data-layout="tall"] main .left { grid-template-rows: none; align-content: start; overflow: visible; }
+body[data-layout="tall"] main .right { grid-template-rows: none; align-content: start; }
+body[data-layout="tall"] .right > .panel > .plot { height: var(--ph, 300px); }
+body[data-layout="tall"] .gl { height: 320px; }
+body[data-layout="tall"] .evpanel .evlog { max-height: 340px; }
+
 @media (max-width: 1040px), (max-height: 660px) {
-  .sheet { height: auto; min-height: 0; }
-  main { grid-template-columns: 1fr; }
-  .left { border-right: 0; border-bottom: 1.5px solid var(--ink); grid-template-rows: auto auto; }
+  .sheet, body[data-layout="tall"] .sheet { height: auto; min-height: 0; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .left, body[data-layout] main .left { border-right: 0; border-bottom: 1.5px solid var(--ink); grid-template-rows: auto auto; overflow: visible; }
   .gl { height: 340px; }
-  .right { grid-template-rows: 320px 240px 340px; }
-  main[data-profile="monitoring"] .right { grid-template-rows: 320px 340px; }
+  .right, body[data-layout] main .right { grid-template-rows: none; }
+  .right > .panel > .plot { height: var(--ph, 300px); }
+  .evpanel .evlog, body[data-layout] .evpanel .evlog { max-height: 340px; }
+}
+@media (max-width: 760px) {
+  header { padding: 10px 12px; }
+  .controls { width: 100%; }
+  .transport .fname { max-width: 100%; flex-basis: calc(100% - 30px); }
+  .defs { grid-template-columns: minmax(92px, max-content) minmax(0, 1fr) auto; }
 }
 @media (max-width: 560px) {
   body { padding: 0; }
@@ -303,7 +419,13 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
       <span class="lamp" aria-hidden="true"></span><span id="statusText">Not connected</span>
     </div>
     <span class="badge" id="simBadge">Simulated data</span>
+    <span class="badge rec-data" id="recBadge">Recorded data</span>
     <div class="controls">
+      <button class="btn quiet" id="btnOpen" type="button" title="Replay an .xyz recording in this page, through the same parser as live data">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.5h7v8h-13z"/></svg>
+        Open recording
+      </button>
+      <input type="file" id="fileOpen" accept=".xyz" hidden>
       <button class="btn quiet" id="btnSim" type="button" title="Generate a synthetic data stream in the page">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>
         Simulate
@@ -313,8 +435,13 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         <span>Connect</span>
       </button>
       <span class="sep" aria-hidden="true"></span>
-      <div class="seg profile-select" role="group" aria-label="Acquisition profile" title="Monitoring sends what the gateway receives: 1 s statistics, events and raw data around each event. Full rate adds every native sample and the spectra.">
-        <button type="button" data-profile="monitoring" aria-pressed="true">Monitoring</button><button type="button" data-profile="full" aria-pressed="false">Full rate</button>
+      <div class="profile-ctl" role="group" aria-label="Acquisition profile" title="Monitoring sends what the gateway receives: 1 s statistics, events and raw data around each event. Full rate adds every native sample and the spectra.">
+        <span>Profile</span><b id="profileNow" title="As reported by the device in its INFO frame">—</b>
+        <select class="pick" id="startProfile" aria-label="Profile requested by the next Start">
+          <option value="monitoring">Start in monitoring</option>
+          <option value="full">Start in full rate</option>
+        </select>
+        <button class="btn" id="btnSwitch" type="button" hidden title="Stops the session, waits for the device report and starts the other profile. Confirmed only by the device's new INFO frame.">Switch to full rate</button>
       </div>
       <button class="btn" id="btnStart" type="button" disabled>
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg>
@@ -329,6 +456,22 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
       </button>
     </div>
   </header>
+
+  <div class="transport" id="transport" role="group" aria-label="Replay" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3"/></svg>
+    <span class="fname" id="replayName"></span>
+    <button class="btn compact" id="btnPlay" type="button">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"></svg><span>Pause</span>
+    </button>
+    <div class="seg" role="group" aria-label="Replay speed"><button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="10" aria-pressed="true">10×</button><button type="button" data-speed="60" aria-pressed="false">60×</button><button type="button" data-speed="max" aria-pressed="false">Max</button></div>
+    <input type="range" id="replaySeek" min="0" max="1000" step="1" value="0" aria-label="Position in the recording">
+    <span class="clock" id="replayClock">0:00 / 0:00</span>
+    <button class="btn compact quiet" id="btnRestart" type="button">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2v3h3"/></svg>Restart
+    </button>
+    <button class="btn compact quiet" id="btnCloseReplay" type="button">Close recording</button>
+    <span class="note" id="replayNote"></span>
+  </div>
 
   <main id="measurementSheet" data-profile="monitoring">
     <div class="left">
@@ -359,7 +502,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
             <tr><td><span class="sw z"></span>Z</td><td id="mZ">—</td><td id="rZ">—</td><td id="pZ">—</td><td id="cZ">—</td><td id="fZ">—</td></tr>
           </tbody>
         </table>
-        <div class="monitor-only monitor-values">
+        <div class="stats-view monitor-values">
           <table class="axes" aria-label="Device measurement window">
             <caption>Device measurements (m/s², kurtosis is unitless)</caption>
             <thead><tr><th scope="col">Axis</th><th scope="col">Mean</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">RMS AC</th><th scope="col">Peak AC</th><th scope="col">Kurtosis</th></tr></thead>
@@ -370,6 +513,23 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
             </tbody>
           </table>
         </div>
+        <section class="block" aria-labelledby="h-det">
+          <div class="phead"><h2 id="h-det">Detector state</h2><span class="unit">per window, from the device</span></div>
+          <dl class="defs" id="detDefs"></dl>
+          <p class="note" id="detNote">Waiting for the first window of the device.</p>
+        </section>
+        <section class="block" aria-labelledby="h-node">
+          <div class="phead"><h2 id="h-node">Node settings and health</h2></div>
+          <div class="shellbar">
+            <b>Shell</b><span id="shellState">Not connected</span><span class="grow"></span>
+            <button class="btn compact" id="btnShell" type="button" title="Open the XIAO shell port (MI_02). The page only reads: status, trigger, store, wifi status, preset, output.">Connect shell</button>
+            <button class="btn compact quiet" id="btnShellRefresh" type="button" disabled>Refresh</button>
+            <div class="seg" role="group" aria-label="Automatic refresh"><button type="button" data-shellauto="0" aria-pressed="false">Off</button><button type="button" data-shellauto="5" aria-pressed="false">5 s</button><button type="button" data-shellauto="15" aria-pressed="true">15 s</button></div>
+          </div>
+          <dl class="defs" id="nodeDefs"></dl>
+          <p class="note" id="nodeNote">Settings are read-only here. Change them on the shell port with a terminal.</p>
+          <details class="reply" id="shellReply" hidden><summary>Last reply</summary><pre id="shellRaw"></pre></details>
+        </section>
         <dl class="cells">
           <div class="cell"><dt>Sensor rate</dt><dd id="kRate">—</dd></div>
           <div class="cell"><dt id="kRecvLabel">Received rate</dt><dd id="kRecv">—</dd></div>
@@ -381,11 +541,6 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
           <div class="cell"><dt>Index gaps</dt><dd id="kGaps">—</dd></div>
           <div class="cell"><dt>Recording</dt><dd id="kRec">Off</dd></div>
           <div class="cell wide"><dt>On-device processing</dt><dd id="kDsp">Statistics every 1 s and spectra at 10 kHz, sent by the ESP32</dd></div>
-          <div class="cell wide">
-            <dt>Events</dt>
-            <dd id="kEvents">Stage 3 trigger events and their 10 kHz raw samples</dd>
-            <dd id="eventChoices" class="event-choices" role="group" aria-label="Recent events" hidden></dd>
-          </div>
           <div class="cell wide sim-cell" id="simCell" hidden>
             <dt>Simulator</dt>
             <dd class="sim-row"><span class="sim-label" id="simLearnLabel">Learning</span><div class="seg" role="group" aria-labelledby="simLearnLabel"><button type="button" data-simlearn="120" aria-pressed="true">2 min</button><button type="button" data-simlearn="300" aria-pressed="false">5 min</button><button type="button" data-simlearn="600" aria-pressed="false">10 min</button></div></dd>
@@ -401,7 +556,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
     </div>
 
     <div class="right">
-      <section class="panel full-only" aria-labelledby="h-spec">
+      <section class="panel full-only" aria-labelledby="h-spec" style="--ph: 320px">
         <div class="phead">
           <h2 id="h-spec">Spectrum</h2><span class="unit">peak amplitude, Hann, 8192 points</span>
           <div class="legend" aria-label="Legend"><span><i class="sw x"></i>X</span><span><i class="sw y"></i>Y</span><span><i class="sw z"></i>Z</span></div>
@@ -417,7 +572,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         </div>
       </section>
 
-      <section class="panel full-only" aria-labelledby="h-wf">
+      <section class="panel full-only" aria-labelledby="h-wf" style="--ph: 240px">
         <div class="phead">
           <h2 id="h-wf">Waterfall</h2><span class="unit">newest row on top, 20 s history</span>
           <span class="grow"></span>
@@ -429,7 +584,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         </div>
       </section>
 
-      <section class="panel monitor-only stage" aria-labelledby="h-stage">
+      <section class="panel band-view stage" aria-labelledby="h-stage" style="--ph: 330px">
         <div class="phead">
           <h2 id="h-stage">Detection</h2>
           <ol class="states" id="detStates" aria-label="Detector state">
@@ -452,7 +607,20 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         </div>
       </section>
 
-      <section class="panel monitor-only" aria-labelledby="h-monitor">
+      <section class="panel band-view" aria-labelledby="h-matrix" style="--ph: 258px">
+        <div class="phead">
+          <h2 id="h-matrix">Trigger lines per channel</h2><span class="unit">one cell per 1 s window</span>
+          <span class="grow"></span>
+          <div class="legend" aria-label="Cell colours"><span><i class="sw cell above"></i>Above trigger</span><span><i class="sw cell below"></i>Below drop trigger</span><span><i class="sw cell outside"></i>Outside end line</span><span><i class="sw cell learned"></i>Learned</span><span><i class="sw cell ignored"></i>Ignored</span></div>
+        </div>
+        <div class="plot matrix-wrap">
+          <canvas id="matrix" tabindex="0" role="img" aria-label="Verdict of every 1 s window for the nine channels. Click a row or use the arrow keys to show that channel in Detection."></canvas>
+          <div class="empty" id="matrixEmpty"><strong>No windows yet</strong><span>Each 1 s window of the device appears as one cell per channel.</span></div>
+          <div class="tip" id="matrixTip"></div>
+        </div>
+      </section>
+
+      <section class="panel monitor-only" aria-labelledby="h-monitor" style="--ph: 300px">
         <div class="phead">
           <h2 id="h-monitor">All channels</h2><span class="unit" id="trendUnit">RMS AC in m/s²</span>
           <span class="grow"></span>
@@ -464,7 +632,22 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="h-time">
+      <section class="panel evpanel" aria-labelledby="h-events">
+        <div class="phead">
+          <h2 id="h-events">Events</h2><span class="unit" id="evSummary">No events yet</span>
+          <span class="grow"></span>
+          <span class="unit">Select a row to see its raw data in Signal</span>
+        </div>
+        <div class="evlog">
+          <table class="log" aria-labelledby="h-events">
+            <thead><tr><th scope="col" class="num">#</th><th scope="col" class="num">Start</th><th scope="col">Channel</th><th scope="col">Reason</th><th scope="col">Path</th><th scope="col" class="num">Value / threshold</th><th scope="col" class="num">Duration</th><th scope="col">End</th><th scope="col">Raw data</th></tr></thead>
+            <tbody id="evRows"></tbody>
+          </table>
+          <p class="empty-line" id="evEmpty">No events in this session. An event starts when a channel crosses its trigger line.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-time" style="--ph: 340px">
         <div class="phead">
           <h2 id="h-time" tabindex="-1">Signal</h2><span class="unit" id="signalUnit">min/max per pixel, newest at right</span>
           <span class="grow"></span>
@@ -478,7 +661,7 @@ table.axes td:first-child .sw { width: 10px; height: 10px; border-radius: 2px; m
         <div class="plot" id="timeWrap">
           <canvas id="time"></canvas>
           <div class="tip" id="timeTip"></div>
-          <div class="empty monitor-only">Monitoring sends raw data only around an event. Choose an event above to see its raw signal with pre-trigger.</div>
+          <div class="empty monitor-only">Monitoring sends raw data only around an event. Select an event in the Events table to see its raw signal with pre-trigger.</div>
         </div>
         <div class="plot" id="eventWaveform" hidden>
           <canvas id="eventTime" role="img" aria-label="Raw X, Y and Z acceleration around the trigger" aria-describedby="eventStatus"></canvas>
@@ -537,6 +720,9 @@ function deviceState(interval) {
     events: 0, active: null, last: null, eventRaw: 0, history: [], selected: null, pendingRaw: [],
     eventRevision: 0, storedSamples: 0,
     bands: [], band: null, bandGroup: null,
+    // Lookups by window index (first 10 kHz sample of the window) and counters for checks.
+    statsByIndex: new Map(), bandByIndex: new Map(),
+    groupsComplete: 0, groupsAbandoned: 0, eventStarts: 0, eventEnds: 0, spectrumChunks: 0, notices: [],
   };
 }
 
@@ -555,13 +741,13 @@ const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
 const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32, EVENT_DROP = 64;
 const EVENT_RHYTHM = EVENT_EXTRA | EVENT_MISSING | EVENT_STRENGTH;
 const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
-const EVENT_HISTORY_LIMIT = 12;
+const EVENT_HISTORY_LIMIT = 100;  // event log rows; raw samples are limited by EVENT_SAMPLE_BUDGET
 const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
 // Non-final STATUS once per window: the baseline and trigger settings behind the threshold band.
 const STATUS_FINAL = 1, STATUS_BASELINE = 2, BASELINE_BODY = 101, BASELINE_RHYTHM = 1, BASELINE_DROP = 2;
 const STATUS_BAND_HEADER = 4, STATUS_BAND_CHANNEL = 8, BAND_HEADER_BODY = 48, BAND_CHANNEL_BODY = 60;
-const BAND_HOLDING = 1, BAND_FIXED = 2, BAND_DROP = 8, BAND_RHYTHM = 16, BAND_CHANNELS = 9;
+const BAND_HOLDING = 1, BAND_FIXED = 2, BAND_DROP = 8, BAND_RHYTHM = 16, BAND_RESTORED = 32, BAND_HYBRID = 64, BAND_CHANNELS = 9;
 const BAND_ABOVE = 1, BAND_BELOW = 2, BAND_OUTSIDE_END = 4, BAND_LEARNED = 8, BAND_IGNORED = 32;
 const MIN_LEARN_WINDOWS = 30;
 const PHASE_OFF = 0, PHASE_LEARNING = 1, PHASE_ARMED = 2, PHASE_EVENT = 3;
@@ -661,11 +847,12 @@ function onFrame(type, b, o, size, fo, flen) {
   const p = o + COMMON, end = o + size;
   const first = type === T_INFO && seq === 0;
   const final = type === T_STATUS && (b[p] & STATUS_FINAL) === STATUS_FINAL;
+  const infoProfile = type === T_INFO ? decodeProfile(b, p, size - COMMON) : null;
+  if (frameWaiters.size) notifyFrameWaiters({ type, first, final, profile: infoProfile });
   if (S.profileSwap) {
     if (final) finishProfileSwap();
     return;
   }
-  const infoProfile = type === T_INFO ? decodeProfile(b, p, size - COMMON) : null;
   if (type === T_INFO && (!infoProfile || (!first && infoProfile !== S.profile))) {
     S.error = "Unsupported or changed acquisition profile.";
     if (recorder) recorder.abort(S.error);
@@ -747,18 +934,21 @@ function onFrame(type, b, o, size, fo, flen) {
     S.dev.windows++;
     S.dev.load = be32(b, p + 4) / (S.dev.windowS * 1e4);
     S.dev.dropped = be32(b, p + 8);
-    if (S.profile === "monitoring") {
-      const view = new DataView(b.buffer, b.byteOffset + p, 84);
-      const axes = Array.from({ length: 3 }, (_, axis) => Array.from(
-        { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
-      ));
-      S.dev.stats.push({ index, samples: be32(b, p), axes });
-      S.dev.bandGroup = null;
-      S.dev.statsAt = performance.now();
-      if (S.dev.stats.length > TREND_HISTORY) S.dev.stats.shift();
-    }
+    // Kept in both profiles: full rate sends the same 1 s statistics and band groups.
+    const d = S.dev, view = new DataView(b.buffer, b.byteOffset + p, 84);
+    const axes = Array.from({ length: 3 }, (_, axis) => Array.from(
+      { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
+    ));
+    const entry = { index, samples: be32(b, p), axes };
+    d.stats.push(entry);
+    d.statsByIndex.set(index, entry);
+    // A new window abandons a band group that did not complete.
+    if (d.bandGroup) { d.groupsAbandoned++; d.bandGroup = null; }
+    d.statsAt = performance.now();
+    if (d.stats.length > TREND_HISTORY) d.statsByIndex.delete(d.stats.shift().index);
   } else if (type === T_SPECTRUM) {
     if (!live) return;
+    S.dev.spectrumChunks++;
     onSpectrumChunk(b, p, index);
   } else if (type === T_EVENT) {
     if (live) onEvent(b, p, index);
@@ -782,7 +972,14 @@ function onFrame(type, b, o, size, fo, flen) {
     S.report = r;
     setSession("finished");
   } else if (type === T_ERROR) {
-    S.error = new TextDecoder().decode(b.subarray(p, end));
+    const text = new TextDecoder().decode(b.subarray(p, end));
+    // A rejected settings line during a running session is not fatal: log it, keep the session.
+    if (/^error setting out of range/.test(text)) {
+      S.dev.notices.push(text);
+      showNotice("warn", `Device: ${text}`);
+      return;
+    }
+    S.error = text;
     if (recorder) recorder.abort("Device error before the session started");
     setSession("idle");
   }
@@ -813,15 +1010,22 @@ function onBaseline(b, p, index) {
   storeBand(band);
 }
 
+// Band group v2: a header (flags 4) and nine channel frames (flags 8) with the index of their
+// window's STATS. Any other frame may sit between them (an EVENT especially); only a new STATS or
+// a new header abandons an incomplete group. Values are drawn as sent, never recomputed.
 function onBandHeader(b, p, index) {
   const d = S.dev;
-  if (b[p + 3] !== 1 || d.stats.at(-1)?.index !== index || (d.band && index <= d.band.index)) return;
+  if (b[p + 3] !== 1) return;
+  if (d.bandGroup) { d.groupsAbandoned++; d.bandGroup = null; }
+  if (d.band && index <= d.band.index) return;
   const view = new DataView(b.buffer, b.byteOffset + p, BAND_HEADER_BODY), state = b[p + 2];
   d.bandGroup = {
-    v2: true, index, phase: b[p + 1], holding: !!(state & BAND_HOLDING),
+    v2: true, index, phase: b[p + 1], state, holding: !!(state & BAND_HOLDING), fixed: !!(state & BAND_FIXED),
     drop: !!(state & BAND_DROP), rhythm: !!(state & BAND_RHYTHM),
+    restored: !!(state & BAND_RESTORED), hybrid: !!(state & BAND_HYBRID),
     learned: view.getUint32(4), learnS: view.getUint32(8), horizon: view.getUint32(12), size: view.getUint32(16),
     k: view.getFloat32(20), q: view.getFloat32(24), floor: [0, 1, 2].map((f) => view.getFloat32(28 + 4 * f)),
+    adoptions: view.getUint32(40), referenceAge: view.getUint32(44),
     channels: Array(BAND_CHANNELS).fill(null), received: 0,
   };
 }
@@ -831,7 +1035,7 @@ function onBandChannel(b, p, index) {
   if (!band || index !== band.index || c >= BAND_CHANNELS || band.channels[c]) return;
   const view = new DataView(b.buffer, b.byteOffset + p, BAND_CHANNEL_BODY);
   band.channels[c] = {
-    verdict: b[p + 2],
+    verdict: b[p + 2], health: b[p + 3],
     on: view.getFloat32(4), off: view.getFloat32(8),
     dropOff: view.getFloat32(12), dropOn: view.getFloat32(16),
     median: view.getFloat32(20), spread: view.getFloat32(24),
@@ -839,6 +1043,7 @@ function onBandChannel(b, p, index) {
   };
   if (++band.received === BAND_CHANNELS) {
     d.bandGroup = null;
+    d.groupsComplete++;
     storeBand(band);
   }
 }
@@ -848,7 +1053,8 @@ function storeBand(band) {
   if (d.band && band.index <= d.band.index) return;
   d.band = band;
   d.bands.push(band);
-  if (d.bands.length > TREND_HISTORY) d.bands.shift();
+  d.bandByIndex.set(band.index, band);
+  if (d.bands.length > TREND_HISTORY) d.bandByIndex.delete(d.bands.shift().index);
 }
 
 function decodeProfile(b, p, length) {
@@ -864,6 +1070,7 @@ function onEvent(b, p, index) {
   const d = S.dev;
   if (kind === EVENT_START) {
     d.events++;
+    d.eventStarts++;
     const rawFirst = be64(b, p + 24);
     const prev = d.history.at(-1);
     const early = d.pendingRaw;
@@ -889,7 +1096,7 @@ function onEvent(b, p, index) {
     d.active = {
       id, index, axis, feature, flags: b[p + 1], value: view.getFloat32(8), median: view.getFloat32(12),
       threshold: view.getFloat32(20), preSeconds: Math.max(0, index - rawFirst) / S.eventRate,
-      rawFirst, rawEnd: null, nextRawFirst: Infinity, endFlags: 0,
+      rawFirst, rawEnd: null, nextRawFirst: Infinity, endFlags: 0, endIndex: null, endValue: NaN, endThreshold: NaN,
       rate: S.eventRate, scale: S.eventScale, chunks: [], received: 0, expired: false, revision: 0,
     };
     d.history.push(d.active);
@@ -901,11 +1108,15 @@ function onEvent(b, p, index) {
     early.sort((a, b) => a.first - b.first);
     for (const chunk of early) storeEventRaw(chunk);
   } else if (kind === EVENT_END) {
+    d.eventEnds++;
     const start = d.history.find((entry) => entry.id === id) || null;
     d.last = { id, start, flags: b[p + 1], seconds: start ? (index - start.index) / start.rate : null };
     if (start) {
       start.rawEnd = Math.max(start.rawFirst, be64(b, p + 32));
       start.endFlags = b[p + 1];
+      start.endIndex = index;
+      start.endValue = view.getFloat32(8);
+      start.endThreshold = view.getFloat32(20);
       d.eventRevision++;
       start.revision++;
     }
@@ -1117,6 +1328,153 @@ class SerialSource {
     try { if (this.reader) await this.reader.cancel(); } catch (_) { /* closing */ }
     try { if (this.writer) { this.writer.releaseLock(); } } catch (_) { /* closing */ }
     try { await this.port.close(); } catch (_) { /* closing */ }
+  }
+}
+
+// One-shot waits for a frame (the final STATUS, a new INFO) with a timeout. Resolves with the
+// frame summary or null.
+const frameWaiters = new Set();
+function waitFrame(test, ms) {
+  return new Promise((resolve) => {
+    const w = { test, resolve };
+    w.timer = setTimeout(() => { frameWaiters.delete(w); resolve(null); }, ms);
+    frameWaiters.add(w);
+  });
+}
+function notifyFrameWaiters(f) {
+  for (const w of [...frameWaiters]) {
+    if (!w.test(f)) continue;
+    frameWaiters.delete(w); clearTimeout(w.timer); w.resolve(f);
+  }
+}
+
+// A short status-line notice that wins over the periodic streaming status for a few seconds.
+function showNotice(kind, text, ms = 8000) {
+  S.notice = { kind, text, until: performance.now() + ms };
+  setStatus(kind, text);
+}
+
+/* Replay: an .xyz file is the raw byte stream of the data port. It is fed through the same
+   parser as live data, paced by the frames' timestamp_us relative to the first frame. */
+class ReplaySource {
+  constructor(name, bytes) {
+    this.kind = "replay"; this.name = name; this.bytes = bytes;
+    this.speed = 10; this.playing = false; this.seeking = false; this.ended = false;
+    this.pos = 0; this.frame = 0; this.media = 0; this.wall = 0; this.mediaAt = 0;
+    this.timer = 0; this.token = 0;
+    this.scan();
+  }
+  // Frame end offsets and media times (us since the first frame, never stepping back; event raw
+  // frames carry their packaging time, which can be a few ms older than the frame before).
+  scan() {
+    const b = this.bytes;
+    let cap = 1 << 12, ends = new Uint32Array(cap), times = new Float64Array(cap), n = 0, p = 0, t0 = -1, tmax = 0;
+    while (p + 7 <= b.length) {
+      if (b[p] !== PREFIX) { p++; continue; }
+      const type = b[p + 1], size = be16(b, p + 2), total = size + 7;
+      if (!Parser.sizeOk(type, size) || p + total > b.length || b[p + total - 1] !== SUFFIX) { p++; continue; }
+      const ts = be64(b, p + 20);
+      if (t0 < 0) t0 = ts;
+      tmax = Math.max(tmax, ts - t0);
+      if (n === cap) {
+        cap *= 2;
+        const e2 = new Uint32Array(cap); e2.set(ends); ends = e2;
+        const t2 = new Float64Array(cap); t2.set(times); times = t2;
+      }
+      ends[n] = p + total; times[n] = tmax; n++;
+      p += total;
+    }
+    this.ends = ends.subarray(0, n); this.times = times.subarray(0, n);
+    this.count = n; this.duration = n ? times[n - 1] : 0;
+  }
+  async open() {}
+  async write() {}       // a recording takes no commands
+  async close() { this.pause(); this.token++; }
+  // Feed frames up to (not including) frame k, as views into the file in slices of at most 1 MiB.
+  feedTo(k) {
+    const end = k >= this.count ? this.bytes.length : k > 0 ? this.ends[k - 1] : 0;
+    while (this.pos < end) {
+      const next = Math.min(end, this.pos + (1 << 20));
+      ingest(this.bytes.subarray(this.pos, next));
+      this.pos = next;
+    }
+    this.frame = Math.max(this.frame, Math.min(k, this.count));
+  }
+  play() {
+    if (this.seeking) { this.seekPlay = true; return; }
+    if (this.ended) { this.seek(0, true); return; }
+    this.playing = true;
+    this.wall = performance.now(); this.mediaAt = this.media;
+    clearTimeout(this.timer);
+    this.step();
+  }
+  pause() {
+    if (this.seeking) this.seekPlay = false;
+    this.playing = false; clearTimeout(this.timer); this.timer = 0;
+  }
+  get running() { return this.seeking ? !!this.seekPlay : this.playing; }
+  setSpeed(speed) {
+    this.speed = speed;
+    this.wall = performance.now(); this.mediaAt = this.media;
+  }
+  step() {
+    this.timer = 0;
+    if (!this.playing || this.seeking) return;
+    if (this.speed === Infinity) {
+      // As fast as the page keeps up: about 25 ms of parsing per task, then yield.
+      const t0 = performance.now();
+      while (this.frame < this.count && performance.now() - t0 < 25) {
+        let k = this.frame;
+        const limit = this.pos + (1 << 19);
+        while (k < this.count && this.ends[k] <= limit) k++;
+        this.feedTo(Math.max(k, this.frame + 1));
+      }
+      this.media = this.frame ? this.times[this.frame - 1] : 0;
+    } else {
+      const target = this.mediaAt + (performance.now() - this.wall) * 1000 * this.speed;
+      let k = this.frame;
+      while (k < this.count && this.times[k] <= target) k++;
+      this.feedTo(k);
+      this.media = Math.min(target, this.duration);
+    }
+    if (this.frame >= this.count) { this.finish(); return; }
+    this.timer = setTimeout(() => this.step(), this.speed === Infinity ? 0 : 16);
+  }
+  finish() {
+    this.feedTo(this.count);   // trailing bytes after the last frame, if any
+    this.media = this.duration;
+    this.playing = false; this.ended = true;
+    // A TCP capture ends by closing the socket: no final STATUS, the session just stops.
+    this.noFinal = !S.report;
+    if (S.session !== "idle") setSession("idle");
+    refreshControls();
+  }
+  // Seeking re-ingests from the start up to the target at full speed, yielding to keep the page
+  // responsive, because the session state (bands, events, rings) depends on every frame before.
+  async seek(target, thenPlay = this.running) {
+    const token = ++this.token;
+    this.playing = false; clearTimeout(this.timer); this.timer = 0;
+    this.seeking = true; this.seekPlay = thenPlay; this.seekTarget = target;
+    this.ended = false; this.noFinal = false;
+    resetSessionState();
+    this.pos = 0; this.frame = 0; this.media = 0;
+    refreshControls();
+    while (this.frame < this.count && this.times[this.frame] <= target) {
+      const t0 = performance.now();
+      while (this.frame < this.count && this.times[this.frame] <= target && performance.now() - t0 < 30) {
+        let k = this.frame;
+        const limit = this.pos + (1 << 19);
+        while (k < this.count && this.ends[k] <= limit && this.times[k] <= target) k++;
+        this.feedTo(Math.max(k, this.frame + 1));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (token !== this.token) return;
+    }
+    this.media = Math.min(target, this.duration);
+    this.seeking = false;
+    if (this.frame >= this.count) { this.finish(); return; }
+    refreshControls();
+    if (this.seekPlay) this.play();
   }
 }
 
@@ -1635,21 +1993,279 @@ function frameBytes(type, seq, index, stamp, body, config = 1) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Shell port (MI_02): read-only status client                         */
+/* Every reply is text lines ending CRLF, then the prompt "iis3dwb> ". */
+/* Firmware with echo repeats the typed command first; main has none.  */
+/* ------------------------------------------------------------------ */
+const SHELL_PROMPT = "iis3dwb> ";
+// The only commands this page ever sends. Never download, store forget, mode, wifi set or any
+// setting: settings stay with the person at a terminal.
+const SHELL_COMMANDS = ["status", "trigger", "store", "wifi status", "preset", "output"];
+const NOT_SHELL = "This is not the shell port. Pick the other XIAO port (MI_02).";
+const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, "").replace(/\x1b[@-_]/g, "");
+// Applies backspaces: "\b \b" erases one character, as the echo does for Backspace.
+function applyErase(s) {
+  let out = "";
+  for (const ch of s) out = ch === "\b" ? out.slice(0, -1) : out + ch;
+  return out;
+}
+// Reply lines without the prompt and without the echoed command line, if there is one.
+function cleanReply(text, cmd) {
+  let t = stripAnsi(text);
+  if (t.endsWith(SHELL_PROMPT)) t = t.slice(0, -SHELL_PROMPT.length);
+  const nl = t.indexOf("\r\n");
+  if (nl >= 0 && applyErase(t.slice(0, nl)).trim() === cmd) t = t.slice(nl + 2);
+  return applyErase(t).split(/\r?\n|\r/).map((line) => line.replace(/\s+$/, "")).filter(Boolean);
+}
+
+class ShellPort {
+  constructor(port) {
+    this.kind = "serial"; this.port = port; this.text = ""; this.frameBytes = 0;
+    this.reading = true; this.reader = null; this.writer = null; this.waiter = null; this.queue = Promise.resolve();
+  }
+  async open() {
+    await this.port.open({ baudRate: 115200 });
+    try { await this.port.setSignals({ dataTerminalReady: true }); } catch (_) { /* optional */ }
+    this.writer = this.port.writable.getWriter();
+    this.loop();
+    // The shell greets about 50 ms after DTR and ends with the prompt. A data port sends frames.
+    if (!(await this.waitPrompt(2000))) { await this.close(); throw new Error(NOT_SHELL); }
+    this.text = "";
+  }
+  async loop() {
+    const decoder = new TextDecoder();
+    while (this.reading && this.port.readable) {
+      this.reader = this.port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          if (!value) continue;
+          for (const byte of value) if (byte === PREFIX) this.frameBytes++;
+          this.text += decoder.decode(value, { stream: true });
+          if (this.text.length > 65536) this.text = this.text.slice(-32768);
+          this.check();
+        }
+      } catch (e) {
+        if (this.reading) { this.reading = false; shellLost(e); }
+      } finally {
+        try { this.reader.releaseLock(); } catch (_) { /* released */ }
+      }
+    }
+  }
+  check() {
+    if (this.waiter && stripAnsi(this.text).endsWith(SHELL_PROMPT)) {
+      const w = this.waiter; this.waiter = null; clearTimeout(w.timer); w.resolve(true);
+    }
+  }
+  waitPrompt(ms) {
+    return new Promise((resolve) => {
+      this.waiter = { resolve, timer: setTimeout(() => { this.waiter = null; resolve(false); }, ms) };
+      this.check();
+    });
+  }
+  // One command at a time; 3 s per command.
+  run(cmd) {
+    if (!SHELL_COMMANDS.includes(cmd)) return Promise.reject(new Error(`The page does not send "${cmd}"`));
+    const job = this.queue.then(async () => {
+      this.text = "";
+      await this.writer.write(new TextEncoder().encode(`${cmd}\r`));
+      if (!(await this.waitPrompt(3000))) throw new Error(`No reply to "${cmd}" within 3 s`);
+      return cleanReply(this.text, cmd);
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+  async close() {
+    this.reading = false;
+    try { if (this.reader) await this.reader.cancel(); } catch (_) { /* closing */ }
+    try { if (this.writer) this.writer.releaseLock(); } catch (_) { /* closing */ }
+    try { await this.port.close(); } catch (_) { /* closing */ }
+  }
+}
+
+// Answers the same commands with the firmware's templates, from the simulator's state. The echo
+// contains one typo erased with "\b \b", so the echo filter is exercised.
+class SimShell {
+  constructor() { this.kind = "sim"; this.boot = performance.now(); }
+  async open() {}
+  async close() {}
+  async run(cmd) {
+    if (!SHELL_COMMANDS.includes(cmd)) throw new Error(`The page does not send "${cmd}"`);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const echo = `${cmd.slice(0, -1)}x\b \b${cmd.slice(-1)}\r\n`;
+    const body = this.reply(cmd).map((line) => `${line}\r\n`).join("");
+    return cleanReply(`${echo}${body}${SHELL_PROMPT}`, cmd);
+  }
+  reply(cmd) {
+    const sim = S.source?.kind === "sim" ? S.source : null, d = S.dev, band = d.band;
+    const running = !!sim?.timer, samples = sim ? sim.blocks * SAMPLES_PER_BLOCK : 0;
+    const phase = band ? ["off", "learning", "armed", "event"][band.phase] : "learning";
+    const up = Math.round((performance.now() - this.boot) / 1000);
+    if (cmd === "status") return [
+      "  Sensor   id 0x7B, +/-2 g",
+      `  State    ${running ? "recording" : "idle"}`,
+      `  Rate     26667 Hz nominal, ${(sim ? sim.rate : 26627).toFixed(2)} Hz estimated`,
+      `  Samples  ${samples}`,
+      "  Buffer   0/1024 blocks, peak 3",
+      "  Errors   fifo 0, spi 0, tag 0, dropped 0",
+      `  Output   mode ${sim?.profile === "full" ? "raw" : "monitor"}, stream ${running ? "on" : "off"}, missed ticks 0`,
+      "  Memory   103 KB free, largest block 62 KB, PSRAM 2250 KB free",
+      running ? `  Core 1   ${(12 + Math.random() * 3).toFixed(1)} % busy, SPI 4.1 % (23 us per block)` : "  Core 1   no figures, start a capture",
+    ];
+    if (cmd === "trigger") return [
+      `  Phase    ${phase}`,
+      `  Baseline fixed, ${band ? band.learned : 0} windows learned of ${fmtDuration(sim ? sim.learnS : SIM_LEARN)}, set ${band ? band.size : 0} of ${sim ? sim.learnS : SIM_LEARN} windows, q 0.990${band?.holding ? ", holding" : ""}, late 0`,
+      `  Events   ${d.events} since boot, active ${d.active ? d.active.id : 0}, 0 frames dropped`,
+      `  Trigger  k ${(sim ? sim.k : SIM_K).toFixed(1)}, floor rms 0.100 peak 0.500 kurtosis 6.0, drops on`,
+      "  Raw      pre 2 s, post 2 s, max 30 s",
+      "  Rhythm   off, threshold 0.000, learned 0, period 0.00 ms +/- 0.00 ms",
+      "  Impacts  normal 0, extra 0, missing 0, strength notes 0, strength alarms 0",
+      "  Extra    closed, incidents 0, last sample 0",
+    ];
+    if (cmd === "store") return [
+      "  Settings saved, 12 writes, loaded at boot",
+      `  Band     saved, 3 writes, last at ${up} s uptime`,
+      "  In use   band learned since boot",
+      "  NVS      40 of 504 entries used, 0 errors",
+    ];
+    if (cmd === "wifi status") return ["wifi disabled"];
+    if (cmd === "preset") return ["  machine (active)", "  rail-carbody", "  rail-bogie", "  rail-axlebox", "  last applied: machine"];
+    return ["output usb"];
+  }
+}
+
+// Parses the templates of the read-only commands line by line. Lines it does not know stay in
+// the raw reply.
+function parseShellReply(cmd, lines, v) {
+  const unknown = [];
+  const num = (s) => (s === undefined ? null : Number(s));
+  for (const line of lines) {
+    const m = /^\s*(Core 1|[A-Z][A-Za-z-]*)\s+(.+)$/.exec(line);
+    const label = m ? m[1] : "", rest = m ? m[2].trim() : line.trim();
+    let r = null;
+    if (cmd === "status") {
+      if (label === "Sensor") v.sensorId = rest;
+      else if (label === "State") v.state = rest.split(/\s/)[0];
+      else if (label === "Errors" && (r = /fifo (\d+), spi (\d+), tag (\d+), dropped (\d+)/.exec(rest))) v.errors = r.slice(1).map(Number);
+      else if (label === "Memory" && (r = /(\d+) KB free, largest block (\d+) KB, PSRAM (\d+) KB free/.exec(rest))) v.memory = r.slice(1).map(Number);
+      else if (label === "Core 1") v.core = (r = /([\d.]+) % busy, SPI ([\d.]+) %/.exec(rest)) ? [num(r[1]), num(r[2])] : rest;
+      else if (label === "Output" && (r = /mode (\w+)/.exec(rest))) v.mode = r[1];
+      else if (!["Rate", "Samples", "Buffer"].includes(label)) unknown.push(line);
+    } else if (cmd === "trigger") {
+      if (label === "Phase") v.phase = rest.split(/\s/)[0];
+      else if (label === "Baseline" && (r = /^(continuous|fixed), (\d+) windows learned of ([^,]+), set (\d+) of (\d+) windows, q ([\d.]+)(, holding)?(?:, late (\d+))?/.exec(rest))) {
+        v.baseline = { mode: r[1], learned: num(r[2]), learn: r[3], set: num(r[4]), horizon: num(r[5]), q: num(r[6]), holding: !!r[7], late: r[8] === undefined ? null : num(r[8]) };
+      } else if (label === "Events" && (r = /(\d+) since boot, active (\d+), (\d+) frames dropped/.exec(rest))) v.events = r.slice(1).map(Number);
+      else if (label === "Trigger" && (r = /k ([\d.]+), floor rms ([\d.]+) peak ([\d.]+) kurtosis ([\d.]+), drops (on|off)/.exec(rest))) {
+        v.trigger = { k: num(r[1]), floor: [num(r[2]), num(r[3]), num(r[4])], drops: r[5] === "on" };
+      } else if (label === "Raw" && (r = /pre ([\d.]+) s, post ([\d.]+) s, max ([\d.]+) s/.exec(rest))) v.raw = r.slice(1).map(Number);
+      else if (label === "Rhythm") v.rhythm = rest.split(/[\s,]/)[0];
+      else if (!["Impacts", "Extra"].includes(label)) unknown.push(line);
+    } else if (cmd === "store") {
+      if (label === "Settings") v.storeSettings = rest;
+      else if (label === "Band") v.storeBand = rest;
+      else if (label === "In") v.storeInUse = rest.replace(/^use\s+/, "");
+      else if (label !== "NVS") unknown.push(line);
+    } else if (cmd === "wifi status") {
+      v.wifi = line.trim().replace(/^wifi\s+/, "");
+    } else if (cmd === "preset") {
+      if ((r = /^\s*(\S+) \(active\)/.exec(line))) v.preset = r[1];
+      else if ((r = /last applied: (\S+)/.exec(line))) v.presetLast = r[1];
+    } else if (cmd === "output") {
+      if ((r = /output (usb|tcp)/.exec(line))) v.output = r[1];
+      else unknown.push(line);
+    }
+  }
+  if (!v.preset && cmd === "preset") v.preset = null;
+  return unknown;
+}
+
+const shell = { port: null, values: {}, raw: {}, at: 0, auto: 15, timer: 0, busy: false, error: null, connecting: false };
+
+async function shellConnect() {
+  if (shell.port) { await shellDisconnect(); return; }
+  shell.error = null;
+  try {
+    let port;
+    if (S.source?.kind === "sim") port = new SimShell();
+    else {
+      if (!("serial" in navigator)) throw new Error("This browser has no Web Serial.");
+      port = new ShellPort(await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] }));
+    }
+    shell.connecting = true; renderNode(true);
+    await port.open();
+    shell.connecting = false;
+    shell.port = port; shell.values = {}; shell.raw = {};
+    await shellPoll();
+    shellSchedule();
+  } catch (e) {
+    shell.port = null; shell.connecting = false;
+    shell.error = e && e.name === "NotFoundError" ? "No port chosen." : e && e.message ? e.message : String(e);
+  }
+  renderNode(true);
+}
+
+async function shellDisconnect() {
+  const port = shell.port;
+  shell.port = null; clearTimeout(shell.timer);
+  if (port) await port.close();
+  shell.values = {}; shell.raw = {}; shell.at = 0;
+  renderNode(true);
+}
+
+function shellLost(e) {
+  shell.port = null; clearTimeout(shell.timer);
+  shell.error = `Shell connection lost${e && e.message ? `: ${e.message}` : ""}.`;
+  renderNode(true);
+}
+
+async function shellPoll() {
+  if (!shell.port || shell.busy) return;
+  shell.busy = true; renderNode(true);
+  const port = shell.port, values = {}, raw = {};
+  try {
+    for (const cmd of SHELL_COMMANDS) {
+      const lines = await port.run(cmd);
+      const unknown = parseShellReply(cmd, lines, values);
+      raw[cmd] = { lines, unknown };
+    }
+    if (shell.port === port) { shell.values = values; shell.raw = raw; shell.at = performance.now(); shell.error = null; }
+  } catch (e) {
+    if (shell.port === port) shell.error = e && e.message ? e.message : String(e);
+  }
+  shell.busy = false;
+  renderNode(true);
+  renderDetector(true);
+}
+
+function shellSchedule() {
+  clearTimeout(shell.timer);
+  if (!shell.port || !shell.auto) return;
+  shell.timer = setTimeout(async () => { await shellPoll(); shellSchedule(); }, shell.auto * 1000);
+}
+
+/* ------------------------------------------------------------------ */
 /* Session control and UI state                                        */
 /* ------------------------------------------------------------------ */
 const $ = (id) => document.getElementById(id);
 const ui = {
   status: $("status"), statusText: $("statusText"), simBadge: $("simBadge"),
   connect: $("btnConnect"), sim: $("btnSim"), start: $("btnStart"), rec: $("btnRec"), freeze: $("btnFreeze"),
-  impact: $("btnImpact"), stop: $("btnStopSim"), events: $("kEvents"),
-  eventChoices: $("eventChoices"), eventStatus: $("eventStatus"),
+  impact: $("btnImpact"), stop: $("btnStopSim"), events: $("evSummary"),
+  eventStatus: $("eventStatus"), evRows: $("evRows"), evEmpty: $("evEmpty"),
   eventWaveform: $("eventWaveform"), eventEmpty: $("eventEmpty"), liveSignal: $("liveSignal"),
+  open: $("btnOpen"), file: $("fileOpen"), recBadge: $("recBadge"), transport: $("transport"),
+  play: $("btnPlay"), seekBar: $("replaySeek"), clock: $("replayClock"), replayNote: $("replayNote"),
+  profileNow: $("profileNow"), startProfile: $("startProfile"), switchBtn: $("btnSwitch"),
+  shellBtn: $("btnShell"), shellRefresh: $("btnShellRefresh"), shellState: $("shellState"),
 };
 let startTimer = 0;
 
 function setStatus(kind, text) {
   ui.status.dataset.kind = kind;
   ui.statusText.textContent = text;
+  ui.statusText.title = text;
 }
 
 function setSession(s) {
@@ -1668,39 +2284,103 @@ function setSession(s) {
 }
 
 function refreshControls() {
-  const connected = !!S.source;
+  const connected = !!S.source, kind = S.source?.kind, replay = kind === "replay";
   const live = S.session === "streaming" || S.session === "starting" || S.session === "stopping";
-  ui.connect.querySelector("span").textContent = connected && S.source.kind === "serial" ? "Disconnect" : "Connect";
-  ui.connect.disabled = !("serial" in navigator) || (connected && S.source.kind === "sim") || live;
+  ui.connect.querySelector("span").textContent = kind === "serial" ? "Disconnect" : "Connect";
+  ui.connect.disabled = !("serial" in navigator) || kind === "sim" || replay || (live && kind !== "serial") || !!S.switching;
   ui.connect.classList.toggle("primary", !connected);
   ui.sim.textContent = "";
-  ui.sim.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>' + (connected && S.source.kind === "sim" ? "End simulation" : "Simulate"));
-  ui.sim.disabled = (connected && S.source.kind === "serial") || live;
-  ui.start.disabled = !connected || S.session === "starting" || S.session === "stopping";
-  ui.start.classList.toggle("primary", connected);
-  ui.start.querySelector("span").textContent = live ? "Stop" : "Start";
-  ui.start.querySelector("svg").innerHTML = live
+  ui.sim.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>' + (kind === "sim" ? "End simulation" : "Simulate"));
+  ui.sim.disabled = kind === "serial" || replay || live || !!S.switching;
+  ui.open.disabled = kind === "serial" || kind === "sim";
+  ui.start.disabled = !connected || replay || S.session === "starting" || S.session === "stopping" || !!S.switching;
+  ui.start.classList.toggle("primary", connected && !replay);
+  ui.start.querySelector("span").textContent = live && !replay ? "Stop" : "Start";
+  ui.start.querySelector("svg").innerHTML = live && !replay
     ? '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>'
     : '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/>';
-  ui.rec.disabled = !connected || live;
+  ui.rec.disabled = !connected || replay || live;
   ui.rec.setAttribute("aria-pressed", String(!!recorder && (recorder.state === "armed" || recorder.state === "live") || recArmed));
   ui.rec.classList.toggle("armed-live", !!recorder && recorder.state === "live");
   ui.freeze.disabled = !connected && !S.W;
-  ui.simBadge.classList.toggle("on", connected && S.source.kind === "sim");
-  $("simCell").hidden = S.source?.kind !== "sim";
+  ui.simBadge.classList.toggle("on", kind === "sim");
+  ui.recBadge.classList.toggle("on", replay);
+  ui.transport.hidden = !replay;
+  $("simCell").hidden = kind !== "sim";
   refreshSimControls();
-  for (const button of document.querySelectorAll(".profile-select button")) button.disabled = live;
+  refreshProfileControls();
+  refreshReplayControls();
   applyProfileView();
   refreshImpactControl();
+  renderNode(true);
+  if (replay) { setStatus(...replayStatus()); return; }
   if (connected && S.session === "idle" && !S.error && !S.report && ui.status.dataset.kind !== "bad" && ui.status.dataset.kind !== "warn") {
-    setStatus("ok", S.source.kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
+    setStatus("ok", kind === "sim" ? "Simulator ready. Press Start." : "Port open. Press Start to begin a session.");
   }
   if (S.error) setStatus("bad", `ESP32 reported: ${S.error}`);
 }
 
+// Profile read-out from INFO only, the next-start choice, and the switch while a session runs.
+function refreshProfileControls() {
+  const kind = S.source?.kind, replay = kind === "replay";
+  ui.profileNow.textContent = S.profile ? PROFILE_LABELS[S.profile] : "—";
+  const canSwitch = (kind === "serial" || kind === "sim") && (S.session === "streaming" || !!S.switching) && !!S.profile;
+  ui.switchBtn.hidden = !canSwitch;
+  ui.switchBtn.disabled = !!S.switching || S.session !== "streaming";
+  ui.switchBtn.textContent = S.switching ? "Switching…" : S.profile === "full" ? "Switch to monitoring" : "Switch to full rate";
+  ui.startProfile.hidden = canSwitch || replay;
+  const busy = S.session === "starting" || S.session === "stopping";
+  ui.startProfile.disabled = busy;
+  if (ui.startProfile.value !== S.preferredProfile) ui.startProfile.value = S.preferredProfile;
+}
+
+function replayStatus() {
+  const r = S.source;
+  const base = `Replay · ${r.name}`;
+  if (r.seeking) return ["ok", `${base} · Seeking…`];
+  if (r.ended) {
+    if (r.noFinal) return ["ok", `${base} · Recording ends without final STATUS (normal for TCP captures)`];
+    const rep = S.report, clean = rep && !(rep.fifo || rep.spi || rep.tag || rep.dropped);
+    return [clean ? "ok" : "warn", `${base} · End of recording${rep ? clean ? ", the device reported no errors" : ", the device reported errors" : ""}`];
+  }
+  const d = S.dev;
+  const what = !S.profile ? "" : ` · ${PROFILE_LABELS[S.profile]} · ${fmtInt(d.windows)} windows · ${fmtInt(d.events)} event${d.events === 1 ? "" : "s"}`;
+  const faults = [S.crc ? `${fmtInt(S.crc)} CRC errors` : "", S.gaps ? `${fmtInt(S.gaps)} index gaps` : ""].filter(Boolean).join(", ");
+  return [faults ? "warn" : r.playing ? "live" : "ok", `${base}${what}${faults ? ` · ${faults}` : ""}${r.playing ? "" : " · paused"}`];
+}
+
+const PLAY_ICON = '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/>';
+const PAUSE_ICON = '<rect x="3.5" y="2.5" width="3" height="11" rx=".6"/><rect x="9.5" y="2.5" width="3" height="11" rx=".6"/>';
+function fmtClock(us) {
+  const s = Math.max(0, us / 1e6);
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
+let seekDragging = false;
+function refreshReplayControls() {
+  const r = S.source?.kind === "replay" ? S.source : null;
+  if (!r) return;
+  $("replayName").textContent = r.name;
+  $("replayName").title = r.name;
+  const running = r.running;
+  ui.play.querySelector("span").textContent = running ? "Pause" : r.ended ? "Play again" : "Play";
+  ui.play.querySelector("svg").innerHTML = running ? PAUSE_ICON : PLAY_ICON;
+  ui.play.setAttribute("aria-label", running ? "Pause the replay" : "Play the replay");
+  for (const b of document.querySelectorAll("[data-speed]")) {
+    const v = b.dataset.speed === "max" ? Infinity : +b.dataset.speed;
+    b.setAttribute("aria-pressed", String(v === r.speed));
+  }
+  const media = r.seeking ? r.seekTarget : r.media;
+  if (!seekDragging) ui.seekBar.value = String(r.duration ? Math.round((media / r.duration) * 1000) : 0);
+  const clock = `${fmtClock(seekDragging ? (+ui.seekBar.value / 1000) * r.duration : media)} / ${fmtClock(r.duration)}`;
+  if (ui.clock.textContent !== clock) ui.clock.textContent = clock;
+  const note = r.seeking ? "Seeking… the page re-reads the recording from its start up to this point."
+    : r.ended && r.noFinal ? "Recording ends without final STATUS (normal for TCP captures)." : "";
+  if (ui.replayNote.textContent !== note) ui.replayNote.textContent = note;
+}
+
 const SIM_HINTS = {
   healthy: "The demo machine runs normally.",
-  phase: "The load cycle moves a quarter of a cycle earlier. The learned cycle stays at its original phase.",
+  phase: "Phase shift: simulator only, not part of the firmware detector. The load cycle moves a quarter of a cycle earlier; the learned cycle stays at its original phase.",
   overload: "The motor works 60 % harder. RMS and peak rise against the learned band.",
   bearing: "A bearing defect grows over 3 minutes. Knocks raise kurtosis first, then the louder bearing tone raises RMS.",
 };
@@ -1713,7 +2393,7 @@ function refreshSimControls() {
   for (const b of document.querySelectorAll("[data-simlearn]")) b.setAttribute("aria-pressed", String(+b.dataset.simlearn === sim.learnS));
   for (const b of document.querySelectorAll("[data-simfault]")) b.setAttribute("aria-pressed", String(b.dataset.simfault === fault));
   for (const b of document.querySelectorAll("[data-simk]")) b.setAttribute("aria-pressed", String(+b.dataset.simk === sim.k));
-  const text = `${SIM_HINTS[fault]} Start in Healthy to learn the reference cycle. Changing the learning time starts over.`;
+  const text = `${SIM_HINTS[fault]} Start in Healthy to learn the reference cycle. Changing the learning time starts over. The load-cycle model and Phase shift exist only in this simulator; the firmware learns one band per channel without a phase.`;
   if ($("simHint").textContent !== text) $("simHint").textContent = text;
 }
 
@@ -1834,30 +2514,59 @@ function failProfileStart(e) {
   setStatus("bad", e && e.message ? e.message : `Write failed: ${e}`);
 }
 
+// The panels follow the profile the device reported in INFO (before any INFO: the requested one).
+// Full rate gains the band panels when band groups arrive.
 function applyProfileView() {
   const profile = S.profile || S.preferredProfile;
   const sheet = $("measurementSheet");
   const monitoring = profile === "monitoring";
+  const band = S.dev.bands.length ? "1" : "0", stats = S.dev.stats.length ? "1" : "0";
+  const layout = monitoring || band === "1" ? "tall" : "fit";
   const recvLabel = monitoring ? "Statistics" : "Received rate";
-  if (sheet.dataset.profile !== profile || $("kRecvLabel").textContent !== recvLabel) {
+  if (sheet.dataset.profile !== profile || sheet.dataset.band !== band || sheet.dataset.stats !== stats
+      || document.body.dataset.layout !== layout || $("kRecvLabel").textContent !== recvLabel) {
     sheet.dataset.profile = profile;
+    sheet.dataset.band = band; sheet.dataset.stats = stats;
+    document.body.dataset.layout = layout;
     $("kRecvLabel").textContent = recvLabel;
     $("kSamplesLabel").textContent = monitoring ? "Acquired samples" : "Samples";
-    mp.dirty = true; tp.dirty = true;
-  }
-  for (const button of document.querySelectorAll(".profile-select button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.profile === S.preferredProfile));
+    mp.dirty = true; tp.dirty = true; gp.dirty = true; xp.dirty = true; sp.dirty = true; wfOff = null;
   }
 }
 
-for (const button of document.querySelectorAll(".profile-select button")) {
-  button.addEventListener("click", () => {
-    if (button.disabled) return;
-    S.preferredProfile = button.dataset.profile;
-    if (S.session === "idle") S.profile = null;
-    applyProfileView();
-  });
+ui.startProfile.addEventListener("change", () => {
+  S.preferredProfile = ui.startProfile.value;
+  applyProfileView();
+});
+
+// Live switch: STOP, wait for the final STATUS, send the other profile, and confirm only when the
+// new INFO reports it. Settings lines are never sent on the data port (8-character line buffer).
+async function switchProfile() {
+  const src = S.source;
+  if (!src || S.switching || S.session !== "streaming" || !S.profile) return;
+  const target = S.profile === "full" ? "monitoring" : "full";
+  S.switching = target;
+  refreshControls();
+  setStatus("ok", "Switching…");
+  let confirmed = false;
+  try {
+    const stopped = waitFrame((f) => f.final, 5000);
+    setSession("stopping");
+    await src.write("STOP\n");
+    if (await stopped) {
+      const info = waitFrame((f) => f.type === T_INFO && f.first, 5000);
+      S.requestedProfile = null;
+      await src.write(target === "full" ? "FULL\n" : "MONITOR\n");
+      const f = await info;
+      confirmed = !!f && f.profile === target;
+    }
+  } catch (_) { confirmed = false; }
+  S.switching = null;
+  if (confirmed) { S.preferredProfile = target; showNotice("ok", `The device confirmed ${PROFILE_LABELS[target].toLowerCase()}.`, 4000); }
+  else showNotice("bad", "Device did not confirm the switch", 10000);
+  refreshControls();
 }
+ui.switchBtn.addEventListener("click", switchProfile);
 
 ui.rec.addEventListener("click", () => {
   recArmed = !recArmed;
@@ -1867,7 +2576,9 @@ ui.rec.addEventListener("click", () => {
 
 ui.freeze.addEventListener("click", toggleFreeze);
 document.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && !(e.target instanceof HTMLButtonElement) && !ui.freeze.disabled) { e.preventDefault(); toggleFreeze(); }
+  if (e.code !== "Space" || e.defaultPrevented || ui.freeze.disabled) return;
+  if (e.target instanceof Element && e.target.closest("button, input, select, summary, tr, canvas[tabindex]")) return;
+  e.preventDefault(); toggleFreeze();
 });
 function toggleFreeze() {
   S.frozen = !S.frozen;
@@ -1887,10 +2598,76 @@ async function disconnect() {
   if (recorder && recorder.state === "live") recorder.abort("Port closed before the device report");
   S.source = null;
   await src.close();
+  if (shell.port?.kind === "sim") await shellDisconnect();
   setSession("idle");
-  setStatus("idle", "Not connected");
+  setStatus("idle", src.kind === "replay" ? "Not connected · recording closed" : "Not connected");
   refreshControls();
 }
+
+// Everything a session builds up, so a replay can seek by re-reading from the start.
+function resetSessionState() {
+  parser.reset();
+  clearTimeout(startTimer);
+  S.session = "idle"; S.profile = null; S.requestedProfile = null; S.profileSwap = null;
+  S.dev = deviceState(1);
+  S.W = 0; S.view = null; S.expected = 0; S.gaps = 0; S.lost = 0; S.crc = 0; S.frames = 0; S.bytes = 0;
+  S.seq = -1; S.sessionSamples = 0; S.report = null; S.error = null; S.notice = null;
+  S.hasSpectrum = false; S.lastFft = 0; resetSpectrum();
+  wf.rows = 0; wf.head = 0; wf.newRows = 0; wf.hist.fill(-200); wfOff = null;
+  orient.g = null; orient.lastW = 0;
+  tview.hold = [0, 0, 0];
+  signalEvent = undefined; evLogKey = "";
+  for (const p of [sp, wp, tp, ep, mp, gp, xp]) p.dirty = true;
+  specChanged = true;
+}
+
+async function openRecording(name, bytes, speed = 10) {
+  if (S.source && S.source.kind !== "replay") return;
+  if (S.source) await disconnect();
+  if (shell.port) await shellDisconnect();
+  recorder = null; recArmed = false;
+  resetSessionState();
+  const src = new ReplaySource(name, bytes);
+  if (!src.count) { setStatus("bad", `${name} holds no valid frames. Pick an .xyz file from capture_xyz.py or this page.`); refreshControls(); return; }
+  src.speed = speed;
+  S.source = src;
+  refreshControls();
+  src.play();
+}
+
+ui.open.addEventListener("click", () => { if (!ui.open.disabled) ui.file.click(); });
+ui.file.addEventListener("change", async () => {
+  const file = ui.file.files[0];
+  ui.file.value = "";
+  if (!file) return;
+  setStatus("ok", `Reading ${file.name}…`);
+  try { await openRecording(file.name, new Uint8Array(await file.arrayBuffer())); }
+  catch (e) { setStatus("bad", `Could not read ${file.name}: ${e && e.message ? e.message : e}`); }
+});
+ui.play.addEventListener("click", () => {
+  const r = S.source;
+  if (r?.kind !== "replay") return;
+  if (r.running) r.pause(); else r.play();
+  refreshControls();
+});
+seg("[data-speed]", (b) => {
+  const r = S.source;
+  if (r?.kind !== "replay") return;
+  r.setSpeed(b.dataset.speed === "max" ? Infinity : +b.dataset.speed);
+  refreshReplayControls();
+});
+ui.seekBar.addEventListener("input", () => { seekDragging = true; refreshReplayControls(); });
+ui.seekBar.addEventListener("change", () => {
+  seekDragging = false;
+  const r = S.source;
+  if (r?.kind === "replay") r.seek((+ui.seekBar.value / 1000) * r.duration);
+});
+$("btnRestart").addEventListener("click", () => { if (S.source?.kind === "replay") S.source.seek(0, true); });
+$("btnCloseReplay").addEventListener("click", () => { if (S.source?.kind === "replay") disconnect(); });
+
+ui.shellBtn.addEventListener("click", shellConnect);
+ui.shellRefresh.addEventListener("click", () => shellPoll());
+seg("[data-shellauto]", (b) => { shell.auto = +b.dataset.shellauto; shellSchedule(); renderNode(true); });
 
 function lostConnection(e) {
   if (recorder && recorder.state === "live") recorder.abort("Connection lost");
@@ -2015,7 +2792,11 @@ function pushWaterfallRow() {
 }
 
 function analyze() {
-  if (S.session !== "streaming" && S.session !== "stopping") return;
+  if (S.session !== "streaming" && S.session !== "stopping") {
+    // A replay at Max ends faster than the display loop: show the spectrum of the final samples once.
+    if (S.W !== S.lastFft && S.W >= FFT_N && S.sessionSamples >= FFT_N) { S.lastFft = S.W; runFFT(S.W); }
+    return;
+  }
   if (S.W - S.lastFft > 6 * FFT_HOP) S.lastFft = S.W - FFT_HOP;
   let n = 0;
   while (S.W - S.lastFft >= FFT_HOP && n < 2) {
@@ -2367,7 +3148,9 @@ function drawWaterfall() {
 const tp = makePlot("time", { l: 58, r: 16, t: 6, b: 22 });
 const ep = makePlot("eventTime", { l: 70, r: 20, t: 20, b: 24 });
 const mp = makePlot("monitorTrend", { l: 58, r: 16, t: 6, b: 24 });
-const gp = makePlot("stage", { l: 58, r: 184, t: 26, b: 24 });
+// Detection and the trigger matrix share margins, so their time axes line up column for column.
+const gp = makePlot("stage", { l: 84, r: 184, t: 26, b: 24 });
+const xp = makePlot("matrix", { l: 84, r: 184, t: 30, b: 24 });
 const TREND_FEATURES = [
   { stat: 3, unit: "RMS AC in m/s²", digits: 3, name: "RMS" },
   { stat: 4, unit: "Peak AC in m/s²", digits: 3, name: "Peak" },
@@ -2427,12 +3210,16 @@ function updateStates() {
     : phase === PHASE_OFF ? "Triggers are off (shell: trigger on). The baseline keeps learning." : "";
 }
 
+function noBandText() {
+  return S.source?.kind === "replay" ? "This recording carries no band; thresholds unknown."
+    : "This firmware sends no band; thresholds unknown.";
+}
+
 function stageRule(band, channel) {
   const f = channel % 3, spec = TREND_FEATURES[f], u = f === 2 ? "" : " m/s²";
   const fmt = (v) => `${v.toFixed(spec.digits)}${u}`;
   if (!band) {
-    return S.dev.windows >= 3 ? "This firmware sends no trigger band, so the page cannot show its thresholds."
-      : "The band appears with the first window of the device.";
+    return S.dev.windows >= 3 ? noBandText() : "The band appears with the first window of the device.";
   }
   if (band.rhythm && f !== 0) {
     return "Impact rhythm mode is on: windows trigger on RMS only, and the rhythm detector judges the single impacts.";
@@ -2493,6 +3280,7 @@ function trendEnd(rate) {
   const d = S.dev, last = d.stats.at(-1);
   const newest = (last.index + last.samples) / rate;
   if (S.session !== "streaming" || S.frozen) return newest;
+  if (S.source?.kind === "replay" && (S.source.speed !== 1 || !S.source.playing)) return newest;
   return newest + Math.min(Math.max(0, (performance.now() - d.statsAt) / 1000), d.windowS || 1);
 }
 // Scroll position in half device pixels: a plot redraws only when its time axis has moved
@@ -2605,7 +3393,7 @@ function bandLines(ctx, bands, channel, x, y, rate, windowSamples) {
 }
 
 // `right` is the plot's right edge for the event labels, or 0 for no labels.
-function eventSpans(ctx, x, rate, top, bottom, right) {
+function eventSpans(ctx, x, rate, top, bottom, right, leftEdge = -Infinity) {
   const d = S.dev;
   let labelEnd = -Infinity;
   for (const event of d.history) {
@@ -2617,17 +3405,34 @@ function eventSpans(ctx, x, rate, top, bottom, right) {
     ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0, bottom); ctx.stroke();
     ctx.setLineDash([]);
     if (right) {
-      // Near the right edge the label goes left of the line so it stays readable.
-      const text = `#${event.id}${event.flags & EVENT_DROP ? " drop" : ""}`;
-      ctx.font = FONT; ctx.fillStyle = BAD; ctx.textBaseline = "top";
-      const width = ctx.measureText(text).width, left = x0 + width + 6 > right;
-      const from = left ? x0 - 3 - width : x0 + 3;
+      // Near the right edge the label goes left of the line so it stays readable. A fast-path
+      // start (100 ms chunk) carries a small bolt at its exact sub-second position.
+      const fast = !!(event.flags & EVENT_FAST);
+      const text = `#${event.id}${event.flags & EVENT_DROP ? " drop" : ""}${fast ? " · 100 ms" : ""}`;
+      ctx.font = FONT_B; ctx.fillStyle = BAD; ctx.textBaseline = "top";
+      const width = ctx.measureText(text).width + (fast ? 10 : 0), left = x0 + width + 6 > right;
+      // An event that started left of the plot is labelled at the left edge while it is in view.
+      if (x1 < leftEdge) continue;
+      const from = Math.max(leftEdge + 3, left ? x0 - 3 - width : x0 + 3);
       if (from < labelEnd + 4) continue;
       labelEnd = from + width;
-      ctx.textAlign = left ? "right" : "left";
-      ctx.fillText(text, left ? x0 - 3 : x0 + 3, top + 3);
+      if (fast) bolt(ctx, from, top + 3, BAD);
+      ctx.textAlign = "left";
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineJoin = "round";
+      ctx.strokeText(text, from + (fast ? 10 : 0), top + 3);
+      ctx.fillText(text, from + (fast ? 10 : 0), top + 3);
     }
   }
+}
+
+// A filled lightning bolt, 7 x 11 px, top-left at (x, y): the 100 ms fast-path trigger.
+function bolt(ctx, x, y, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x + 4.5, y); ctx.lineTo(x, y + 6.2); ctx.lineTo(x + 3, y + 6.2); ctx.lineTo(x + 2, y + 11);
+  ctx.lineTo(x + 7, y + 4.6); ctx.lineTo(x + 4, y + 4.6); ctx.lineTo(x + 6, y);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = color;
 }
 
 function valueGrid(ctx, p, y, top, y0, y1, steps) {
@@ -2697,7 +3502,7 @@ function drawStage() {
     if (lx < m.l + pw - 120) ctx.fillText("Learning the baseline", lx, y1 - 4);
   }
   if (showBand) bandLines(ctx, bands, channel, x, y, rate, ws);
-  eventSpans(ctx, x, rate, y0, y1, m.l + pw);
+  eventSpans(ctx, x, rate, y0, y1, m.l + pw, m.l);
 
   // Values: a thin line through the windows, a dot per window, a red ring where a window was
   // outside the band that judged it.
@@ -2847,7 +3652,7 @@ function drawMonitorTrend() {
       bandZones(ctx, bands, channel, x, y, rate, ws, y0, y0 + laneH, false);
       bandLines(ctx, bands, channel, x, y, rate, ws);
     }
-    eventSpans(ctx, x, rate, y0, y0 + laneH, a === 0 ? m.l + pw : 0);
+    eventSpans(ctx, x, rate, y0, y0 + laneH, a === 0 ? m.l + pw : 0, m.l);
     ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.strokeStyle = AXIS_COLORS[a];
     ctx.beginPath();
     let pen = false;
@@ -2879,6 +3684,398 @@ function drawMonitorTrend() {
   ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(m.l + 0.5, m.t); ctx.lineTo(m.l + 0.5, m.t + ph + 0.5); ctx.lineTo(m.l + pw, m.t + ph + 0.5); ctx.stroke();
 }
+
+/* ------------------------------------------------------------------ */
+/* Trigger matrix: which channel crossed which line, and when          */
+/* ------------------------------------------------------------------ */
+let matrixDrawn = null, hatch = null, matrixEmptyKey = null;
+function hatchPattern(ctx) {
+  if (hatch) return hatch;
+  const c = document.createElement("canvas");
+  c.width = c.height = 4;
+  const g = c.getContext("2d");
+  g.strokeStyle = "rgba(100,108,118,0.8)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-1, 5); g.lineTo(5, -1); g.stroke();
+  hatch = ctx.createPattern(c, "repeat");
+  return hatch;
+}
+function fmtSession(s) {
+  const m = Math.floor(s / 60), r = s - m * 60;
+  return `${m}:${r.toFixed(1).padStart(4, "0")}`;
+}
+// Short verdict for the newest window column and long words for the tooltip.
+function verdictWords(bits, band) {
+  const words = [];
+  if (bits & BAND_IGNORED) words.push("ignored, the value was not finite");
+  if (bits & BAND_ABOVE) words.push("above the trigger");
+  if (bits & BAND_BELOW) words.push("below the drop trigger");
+  if (bits & BAND_OUTSIDE_END && !(bits & (BAND_ABOVE | BAND_BELOW))) words.push("outside the end lines");
+  if (!words.length) words.push(band && !bandArmed(band) ? "not judged, the detector is not armed" : "inside the band");
+  if (bits & BAND_LEARNED) words.push("learned into the set");
+  return words.join(", ");
+}
+function verdictShort(bits, band) {
+  if (bits & BAND_IGNORED) return ["ignored", INK_3, false];
+  if (bits & BAND_ABOVE) return ["above trigger", BAD, true];
+  if (bits & BAND_BELOW) return ["below drop trigger", WARN, true];
+  if (bits & BAND_OUTSIDE_END) return ["outside end line", WARN, false];
+  if (!bandArmed(band)) return [band.phase === PHASE_OFF ? "triggers off" : "learning", INK_3, false];
+  return ["inside", INK_2, false];
+}
+
+function drawMatrix() {
+  const d = S.dev, stats = d.stats;
+  const empty = !stats.length ? ["No windows yet", "Each 1 s window of the device appears as one cell per channel."]
+    : !d.bands.length ? [noBandText(), "The device values are in Device measurements. Trigger, end and drop lines are not part of this stream."]
+      : null;
+  const emptyKey = empty ? empty.join("|") : "";
+  if (emptyKey !== matrixEmptyKey) {
+    matrixEmptyKey = emptyKey;
+    const el = $("matrixEmpty");
+    el.hidden = !empty;
+    if (empty) { el.children[0].textContent = empty[0]; el.children[1].textContent = empty[1]; }
+  }
+  const channel = trend.axis * 3 + trend.feature;
+  const key = `${stats.length}:${stats.at(-1)?.index}:${d.eventRevision}:${d.band?.index}:${channel}:${trend.span}:${scrollStep(xp)}`;
+  if (!xp.dirty && matrixDrawn === key) return;
+  xp.dirty = false; matrixDrawn = key;
+  const ctx = xp.ctx, { pw, ph, m } = xp;
+  ctx.setTransform(xp.dpr, 0, 0, xp.dpr, 0, 0);
+  ctx.clearRect(0, 0, xp.w, xp.h);
+  if (!stats.length || !d.bands.length) { xp.view = null; return; }
+  const rate = S.eventRate || EVENT_HZ, ws = Math.round(d.windowS * rate) || rate;
+  const span = trend.span, end = trendEnd(rate), start = end - span;
+  const x = (t) => m.l + ((t - start) / span) * pw;
+  const rowH = ph / BAND_CHANNELS, y0 = m.t, y1 = m.t + ph;
+  xp.view = { start, span, rate, ws, rowH };
+
+  // The selected channel (shown in Detection) gets the change-mark wash across the sheet.
+  ctx.fillStyle = "rgba(37,125,224,0.09)";
+  ctx.fillRect(0, y0 + channel * rowH, xp.w, rowH);
+  for (let c = 0; c < BAND_CHANNELS; c++) {
+    const a = Math.floor(c / 3), f = c % 3, yy = y0 + c * rowH + rowH / 2;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = FONT_B; ctx.fillStyle = "#15191e"; ctx.fillText(AXIS_NAMES[a], 10, yy);
+    ctx.fillStyle = AXIS_COLORS[a]; ctx.fillRect(22, yy - 1.5, 8, 3);
+    ctx.font = c === channel ? FONT_B : FONT; ctx.fillStyle = c === channel ? "#15191e" : INK_2;
+    ctx.fillText(FEATURE_NAMES[f], 35, yy);
+  }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(m.l, y0, pw, ph); ctx.clip();
+  for (const band of d.bands) {
+    const t0 = band.index / rate;
+    if (t0 + ws / rate < start) continue;
+    const xa = x(t0), w = x((band.index + ws) / rate) - xa;
+    for (let c = 0; c < BAND_CHANNELS; c++) {
+      const ch = band.channels[c];
+      if (!ch) continue;
+      const bits = ch.verdict, ry = y0 + c * rowH;
+      let fill = null;
+      if (bits & BAND_IGNORED) fill = hatchPattern(ctx);
+      else if (bits & BAND_ABOVE) fill = BAD;
+      else if (bits & BAND_BELOW) fill = WARN;
+      else if (bits & BAND_OUTSIDE_END) fill = "rgba(154,91,0,0.22)";
+      // Crossings stay visible at 1 h, where a window is a fraction of a pixel.
+      if (fill) { ctx.fillStyle = fill; ctx.fillRect(xa, ry + 2, Math.max(w - (w > 4 ? 1 : 0), 1.5), rowH - 4); }
+      if (bits & BAND_LEARNED) {
+        ctx.fillStyle = "rgba(150,124,84,0.9)";
+        ctx.fillRect(xa + (w > 4 ? 1 : 0), ry + rowH - 4, Math.max(w - (w > 4 ? 2 : 0), 0.6), 2);
+      }
+    }
+  }
+  // Row rules: sepia within an axis, ink between axes.
+  ctx.lineWidth = 1;
+  for (let c = 1; c < BAND_CHANNELS; c++) {
+    const yy = Math.round(y0 + c * rowH) + 0.5;
+    ctx.strokeStyle = c % 3 ? `rgba(${SEPIA},0.3)` : "rgba(21,25,30,0.9)";
+    ctx.beginPath(); ctx.moveTo(m.l, yy); ctx.lineTo(m.l + pw, yy); ctx.stroke();
+  }
+  // Each event start as a dashed ink line through all rows, at its exact (sub-second) position.
+  ctx.setLineDash([2, 2]); ctx.strokeStyle = "rgba(21,25,30,0.6)";
+  for (const event of d.history) {
+    const xs = Math.round(x(event.index / event.rate)) + 0.5;
+    if (xs < m.l || xs > m.l + pw) continue;
+    ctx.beginPath(); ctx.moveTo(xs, y0); ctx.lineTo(xs, y1); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (xp.hover) {
+    const hx = xp.hover.x - m.l, hy = xp.hover.y - m.t;
+    const index = Math.floor(((start + (hx / pw) * span) * rate) / ws) * ws, c = Math.min(8, Math.floor(hy / rowH));
+    const xa = x(index / rate), w = Math.max(2, x((index + ws) / rate) - xa);
+    ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(xa) + 0.5, Math.round(y0 + c * rowH + 1) + 0.5, Math.round(w) - 1, Math.round(rowH) - 2);
+  }
+  ctx.restore();
+
+  // Event spans as ink brackets in the top margin, with the event id; a bolt marks the fast path.
+  let labelEnd = -Infinity;
+  const by = m.t - 8;
+  for (const event of d.history) {
+    const t0 = event.index / event.rate;
+    const t1 = event.endIndex != null ? event.endIndex / event.rate : Math.max(t0, end);
+    if (x(t1) < m.l || x(t0) > m.l + pw) continue;
+    const xa = Math.max(m.l, x(t0)), xb = Math.min(m.l + pw, Math.max(x(t1), xa + 2));
+    ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    if (x(t0) >= m.l) { ctx.moveTo(Math.round(xa) + 0.5, by + 5); ctx.lineTo(Math.round(xa) + 0.5, by); } else ctx.moveTo(xa, by);
+    ctx.lineTo(Math.round(xb) + 0.5, by);
+    if (event.endIndex != null && x(t1) <= m.l + pw) ctx.lineTo(Math.round(xb) + 0.5, by + 5);
+    ctx.stroke();
+    const fast = !!(event.flags & EVENT_FAST);
+    const text = `#${event.id}${fast ? " · 100 ms" : ""}`;
+    ctx.font = FONT_B;
+    const width = ctx.measureText(text).width + (fast ? 10 : 0);
+    let lx = Math.min(xa, m.l + pw - width);
+    if (lx < labelEnd + 6) continue;
+    labelEnd = lx + width;
+    if (fast) { bolt(ctx, lx, by - 14, "#15191e"); lx += 10; }
+    ctx.fillStyle = "#15191e"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(text, lx, by - 2);
+  }
+
+  // Newest window per channel at the right: its value and verdict in words.
+  const latest = d.band, sv = latest && d.statsByIndex.get(latest.index);
+  const rx = m.l + pw + 12;
+  ctx.font = FONT; ctx.fillStyle = INK_3; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.fillText(latest ? `Window at ${fmtSession(latest.index / rate)}` : "", rx, by - 2);
+  if (latest) for (let c = 0; c < BAND_CHANNELS; c++) {
+    const a = Math.floor(c / 3), f = c % 3, ch = latest.channels[c];
+    if (!ch) continue;
+    const value = sv ? sv.axes[a][TREND_FEATURES[f].stat] : NaN;
+    const [word, color, bold] = verdictShort(ch.verdict, latest);
+    const yy = y0 + c * rowH + rowH / 2;
+    ctx.textBaseline = "middle";
+    ctx.font = FONT; ctx.fillStyle = INK_2;
+    const vt = Number.isFinite(value) ? value.toFixed(TREND_FEATURES[f].digits) : "—";
+    ctx.fillText(vt, rx, yy);
+    ctx.font = bold ? FONT_B : FONT; ctx.fillStyle = color;
+    ctx.fillText(word, rx + 50, yy);
+  }
+
+  timeAxis(ctx, xp, span, y0, y1, true);
+  ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(m.l + 0.5, y0); ctx.lineTo(m.l + 0.5, y1 + 0.5); ctx.lineTo(m.l + pw, y1 + 0.5); ctx.stroke();
+}
+
+function selectChannel(c) {
+  c = Math.max(0, Math.min(BAND_CHANNELS - 1, c));
+  trend.axis = Math.floor(c / 3); trend.feature = c % 3;
+  for (const b of document.querySelectorAll("[data-axis]")) b.setAttribute("aria-pressed", String(+b.dataset.axis === trend.axis));
+  for (const b of document.querySelectorAll("[data-feature]")) b.setAttribute("aria-pressed", String(+b.dataset.feature === trend.feature));
+  $("trendUnit").textContent = TREND_FEATURES[trend.feature].unit;
+  mp.dirty = true; gp.dirty = true; xp.dirty = true;
+}
+xp.canvas.addEventListener("click", (e) => {
+  const r = xp.canvas.getBoundingClientRect(), py = e.clientY - r.top - xp.m.t;
+  if (py < 0 || py > xp.ph) return;
+  selectChannel(Math.floor(py / (xp.ph / BAND_CHANNELS)));
+});
+xp.canvas.addEventListener("keydown", (e) => {
+  const c = trend.axis * 3 + trend.feature;
+  if (e.key === "ArrowDown") { e.preventDefault(); selectChannel(c + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); selectChannel(c - 1); }
+});
+
+/* ------------------------------------------------------------------ */
+/* Detector state and node settings (left column)                      */
+/* ------------------------------------------------------------------ */
+const PHASE_NAMES = ["off", "learning", "armed", "event"];
+let detHtml = "", nodeHtml = "";
+function defsRow(rows, label, value, src, cls = "") {
+  rows.push(`<dt>${label}</dt><dd class="v ${cls}">${value}</dd><dd class="src">${src}</dd>`);
+}
+const shellSource = () => (shell.port && shell.at ? shell.port.kind === "sim" ? "simulated" : "shell" : null);
+const progRule = (share) => `<span class="prog" aria-hidden="true"><i style="transform:scaleX(${Math.max(0, Math.min(1, share)).toFixed(3)})"></i></span>`;
+
+function renderDetector(force) {
+  const d = S.dev, band = d.band, v = shell.values, sh = shellSource(), rows = [];
+  const lamp = (p) => `<i class="lamp" data-phase="${p}"></i>${p}`;
+  const dash = (label, src = "—") => defsRow(rows, label, "—", src, "dim");
+  if (band) {
+    const s = "stream", phase = PHASE_NAMES[band.phase] ?? `phase ${band.phase}`;
+    defsRow(rows, "Phase", lamp(phase), s);
+    if (band.v2) {
+      defsRow(rows, "Learning mode", band.fixed ? "fixed" : "continuous", s);
+      defsRow(rows, "Band", band.restored ? "restored from flash after a restart" : "learned since start", s);
+    } else { dash("Learning mode", s); dash("Band", s); }
+    defsRow(rows, "Learned", `${fmtInt(band.learned)} windows of ${fmtDuration(band.learnS)}${band.phase === PHASE_LEARNING ? progRule(learnShare(band)) : ""}`, s);
+    if (band.v2) defsRow(rows, "Set size", `${fmtInt(band.size)} of ${fmtInt(band.horizon)} windows${progRule(band.horizon ? band.size / band.horizon : 0)}`, s);
+    else dash("Set size", s);
+    defsRow(rows, "k", band.k.toFixed(1), s);
+    if (band.v2) defsRow(rows, "Quantile", band.q.toFixed(3), s); else dash("Quantile", s);
+    defsRow(rows, "Floors", `RMS ${band.floor[0].toFixed(3)} m/s²<span class="sub"> · </span>peak ${band.floor[1].toFixed(3)} m/s²<span class="sub"> · </span>kurtosis ${band.floor[2].toFixed(1)}`, s);
+    defsRow(rows, "Drop triggers", band.drop ? "on" : "off", s);
+    defsRow(rows, "Rhythm", band.rhythm ? "on" : "off", s);
+    if (band.v2) defsRow(rows, "Holding", band.holding ? "yes, thresholds held during the event" : "no", s); else dash("Holding", s);
+  } else if (sh && v.phase) {
+    const b = v.baseline, t = v.trigger;
+    defsRow(rows, "Phase", lamp(v.phase), sh);
+    if (b) {
+      defsRow(rows, "Learning mode", b.mode, sh);
+      defsRow(rows, "Band", v.storeInUse || "—", sh);
+      defsRow(rows, "Learned", `${fmtInt(b.learned)} windows of ${b.learn}`, sh);
+      defsRow(rows, "Set size", `${fmtInt(b.set)} of ${fmtInt(b.horizon)} windows${progRule(b.horizon ? b.set / b.horizon : 0)}`, sh);
+    } else ["Learning mode", "Band", "Learned", "Set size"].forEach((l) => dash(l, sh));
+    if (t) {
+      defsRow(rows, "k", t.k.toFixed(1), sh);
+      defsRow(rows, "Quantile", b ? b.q.toFixed(3) : "—", sh);
+      defsRow(rows, "Floors", `RMS ${t.floor[0].toFixed(3)} m/s²<span class="sub"> · </span>peak ${t.floor[1].toFixed(3)} m/s²<span class="sub"> · </span>kurtosis ${t.floor[2].toFixed(1)}`, sh);
+      defsRow(rows, "Drop triggers", t.drops ? "on" : "off", sh);
+    } else ["k", "Quantile", "Floors", "Drop triggers"].forEach((l) => dash(l, sh));
+    defsRow(rows, "Rhythm", v.rhythm || "—", sh);
+    defsRow(rows, "Holding", b ? b.holding ? "yes, thresholds held during the event" : "no" : "—", sh);
+  } else if (d.windows < 3) {
+    // Before the first windows: the rows that will fill in. Without a band they stay away.
+    ["Phase", "Learning mode", "Band", "Learned", "Set size", "k", "Quantile", "Floors", "Drop triggers", "Rhythm", "Holding"].forEach((l) => dash(l));
+  }
+  const late = v.baseline?.late;
+  if (sh && late != null) defsRow(rows, "Late recomputations", fmtInt(late), sh, late ? "warn" : "");
+  else if (rows.length) dash("Late recomputations", "shell");
+  const html = rows.join("");
+  if (force || html !== detHtml) { detHtml = html; $("detDefs").innerHTML = html; }
+  const note = band ? (band.v2 ? "" : "Older band frame (flags 2): thresholds derived as that firmware did.")
+    : d.windows >= 3 ? `${noBandText()}${sh ? " The rows above come from the shell." : ""}`
+      : S.source ? "Waiting for the first window of the device."
+        : "Connect the device, open a recording or start the simulator.";
+  if ($("detNote").textContent !== note) $("detNote").textContent = note;
+}
+
+function renderNode(force) {
+  const kind = S.source?.kind, replay = kind === "replay", v = shell.values, sh = shellSource(), d = S.dev;
+  let state, bad = false;
+  if (replay) state = "Not part of recordings";
+  else if (shell.port && !shell.at) state = shell.busy ? "Reading…" : "Connected";
+  else if (shell.port) {
+    const ago = Math.max(0, Math.round((performance.now() - shell.at) / 1000));
+    state = `${shell.port.kind === "sim" ? "Simulated shell" : "Connected"} · ${shell.busy ? "reading…" : `updated ${ago} s ago`}`;
+    if (shell.error) { state += ` · ${shell.error}`; bad = true; }
+  } else if (shell.error) { state = shell.error; bad = true; }
+  else state = shell.connecting ? "Connecting…" : "Not connected";
+  if (ui.shellState.textContent !== state) ui.shellState.textContent = state;
+  ui.shellState.classList.toggle("bad", bad);
+  const label = shell.port ? "Disconnect shell" : kind === "sim" ? "Connect simulated shell" : "Connect shell";
+  if (ui.shellBtn.textContent !== label) ui.shellBtn.textContent = label;
+  ui.shellBtn.disabled = replay || shell.connecting;
+  ui.shellRefresh.disabled = !shell.port || shell.busy;
+
+  const rows = [], s = sh || "shell";
+  const dash = (l) => defsRow(rows, l, "—", s, "dim");
+  defsRow(rows, "Profile", S.profile ? PROFILE_LABELS[S.profile] : "—", "stream", S.profile ? "" : "dim");
+  if (sh && v.preset !== undefined) defsRow(rows, "Preset", `${v.preset || "none active"}${v.presetLast && v.presetLast !== v.preset ? `<span class="sub"> · last applied ${v.presetLast}</span>` : ""}`, sh); else dash("Preset");
+  if (sh && v.output) defsRow(rows, "Output", v.output.toUpperCase(), sh); else dash("Output");
+  if (sh && v.wifi) defsRow(rows, "Wi-Fi", v.wifi, sh, /fail/.test(v.wifi) ? "bad" : ""); else dash("Wi-Fi");
+  if (sh && v.memory) defsRow(rows, "Memory", `${fmtInt(v.memory[0])} KB free<span class="sub"> · </span>largest block ${fmtInt(v.memory[1])} KB<span class="sub"> · </span>PSRAM ${fmtInt(v.memory[2])} KB`, sh); else dash("Memory");
+  const errText = (e) => `fifo ${e[0]} · spi ${e[1]} · tag ${e[2]} · dropped ${e[3]}`;
+  if (sh && v.errors) defsRow(rows, "Errors", errText(v.errors), sh, v.errors.some(Boolean) ? "bad" : "");
+  else if (S.report) { const e = [S.report.fifo, S.report.spi, S.report.tag, S.report.dropped]; defsRow(rows, "Errors", `${errText(e)}<span class="sub"> · final STATUS</span>`, "stream", e.some(Boolean) ? "bad" : ""); }
+  else dash("Errors");
+  if (sh && v.core) defsRow(rows, "Core 1", Array.isArray(v.core) ? `${v.core[0].toFixed(1)} % busy<span class="sub"> · </span>SPI ${v.core[1].toFixed(1)} %` : v.core, sh); else dash("Core 1");
+  if (d.load !== null) defsRow(rows, "DSP load", `${d.load.toFixed(1)} % of core 1<span class="sub"> · STATS</span>`, "stream"); else defsRow(rows, "DSP load", "—", "stream", "dim");
+  if (sh && v.raw) defsRow(rows, "Raw clip", `pre ${v.raw[0]} s · post ${v.raw[1]} s · max ${v.raw[2]} s`, sh); else dash("Raw clip");
+  if (sh && (v.storeSettings || v.storeInUse)) defsRow(rows, "Store", `${v.storeSettings ? `settings ${v.storeSettings.split(",")[0]}` : ""}${v.storeSettings && v.storeInUse ? "<span class=\"sub\"> · </span>" : ""}${v.storeInUse || ""}`, sh); else dash("Store");
+  if (sh && v.events) defsRow(rows, "Events", `${fmtInt(v.events[0])} since boot<span class="sub"> · </span>${fmtInt(v.events[2])} event frames dropped`, sh, v.events[2] ? "bad" : "");
+  else if (S.profile) defsRow(rows, "Events", `${fmtInt(d.eventStarts)} in this session`, "stream");
+  else dash("Events");
+  if (sh && v.state) defsRow(rows, "Sensor", `${v.state}${v.sensorId ? `<span class="sub"> · ${v.sensorId}</span>` : ""}`, sh, v.state === "unavailable" ? "bad" : ""); else dash("Sensor");
+  const html = rows.join("");
+  if (force || html !== nodeHtml) { nodeHtml = html; $("nodeDefs").innerHTML = html; }
+  const note = replay ? "Shell values are not part of recordings. Errors come from the final STATUS, DSP load from the STATS frames and the profile from INFO."
+    : shell.port?.kind === "sim" ? "Simulated shell: template replies built from the simulator, labelled simulated."
+      : "Settings are read-only here. Change them on the shell port with a terminal.";
+  if ($("nodeNote").textContent !== note) $("nodeNote").textContent = note;
+  const cmds = Object.keys(shell.raw);
+  $("shellReply").hidden = !cmds.length || replay;
+  const raw = cmds.map((cmd) => `${SHELL_PROMPT}${cmd}\n${shell.raw[cmd].lines.join("\n")}`).join("\n");
+  if ($("shellRaw").textContent !== raw) $("shellRaw").textContent = raw;
+}
+
+/* ------------------------------------------------------------------ */
+/* Event log                                                           */
+/* ------------------------------------------------------------------ */
+let evLogKey = "";
+const BOLT_SVG = '<svg viewBox="0 0 7 11" fill="currentColor" aria-hidden="true"><path d="M4.5 0 0 6.2h3L2 11l5-6.4H4L6 0z"/></svg>';
+function eventReason(e) {
+  if (e.flags & EVENT_RHYTHM) return `Rhythm: ${rhythmReasons(e.flags).map((r) => r.replace(/^Impact strength out of range$/, "strength").replace(/ impact$/, "").toLowerCase()).join(", ")}`;
+  return e.flags & EVENT_DROP ? "Below drop trigger" : "Above trigger";
+}
+// The quiet time before the end: the shell's post setting, else read from the band verdicts
+// (from the last window outside the end lines to the end). Null when unknown or not applicable.
+function eventPost(e) {
+  if (e.endIndex == null || e.endFlags & (EVENT_MAX_LENGTH | EVENT_SESSION_END)) return null;
+  if (shell.values.raw && shellSource()) return { s: shell.values.raw[1], src: shellSource() };
+  const d = S.dev, ws = Math.round(d.windowS * e.rate) || e.rate;
+  let loud = null, seen = false;
+  for (let i = Math.floor(e.index / ws) * ws; i < e.endIndex; i += ws) {
+    const band = d.bandByIndex.get(i);
+    if (!band) continue;
+    seen = true;
+    if (band.channels.some((ch) => ch && ch.verdict & (BAND_ABOVE | BAND_BELOW | BAND_OUTSIDE_END))) loud = i + ws;
+  }
+  if (!seen) return null;
+  if (loud === null) loud = Math.floor(e.index / ws) * ws + ws;
+  return { s: Math.max(0, e.endIndex - loud) / e.rate, src: "band verdicts" };
+}
+function renderEventLog() {
+  const d = S.dev, live = S.session === "streaming" || S.session === "stopping";
+  const rows = d.history.slice().reverse().map((e) => {
+    const unit = e.feature === 2 ? "" : " m/s²", digits = e.feature === 2 ? 2 : 3;
+    const fast = e.flags & EVENT_FAST;
+    const missing = e.flags & EVENT_MISSING;
+    const ratio = e.threshold > 0 && Number.isFinite(e.value) ? ` · ${(e.value / e.threshold).toFixed(2)}×` : "";
+    const value = missing ? "—" : `${e.value.toFixed(digits)} / ${Number.isFinite(e.threshold) ? e.threshold.toFixed(digits) : "—"}${unit}${ratio}`;
+    const ended = e.endIndex != null;
+    const dur = ended ? `${((e.endIndex - e.index) / e.rate).toFixed(1)} s`
+      : live ? `<span class="open">${Math.max(0, trendEndSafe() - e.index / e.rate).toFixed(0)} s, open</span>` : "—";
+    const endText = !ended ? (live ? '<span class="open">Open</span>' : "No end frame")
+      : e.endFlags & EVENT_MAX_LENGTH ? "Max length" : e.endFlags & EVENT_SESSION_END ? "Session stopped" : "Quiet for post time";
+    const pre = Math.max(0, e.index - e.rawFirst) / e.rate, post = eventPost(e);
+    const raw = `pre ${pre.toFixed(1)} s · post ${post ? `${post.s.toFixed(1)} s` : "—"} · ${e.expired ? "released" : `${fmtInt(e.received)} samples`}`;
+    const channel = e.flags & EVENT_RHYTHM ? `<span class="ax">${swatchSq(e.axis)}${AXIS_NAMES[e.axis]}</span> rhythm`
+      : `<span class="ax">${swatchSq(e.axis)}${AXIS_NAMES[e.axis]}</span> ${FEATURE_NAMES[e.feature]}`;
+    const current = d.selected === e ? "true" : "false";
+    return `<tr tabindex="0" data-event-id="${e.id}" aria-current="${current}" aria-label="Event ${e.id}, show its raw data">`
+      + `<td class="num">#${e.id}</td><td class="num">${fmtSession(e.index / e.rate)}</td><td>${channel}</td>`
+      + `<td>${eventReason(e)}</td><td>${fast ? `${BOLT_SVG}100 ms fast path` : "1 s window"}</td>`
+      + `<td class="num">${value}</td><td class="num">${dur}</td><td>${endText}</td>`
+      + `<td title="${post ? `post from ${post.src}` : "post time unknown"}">${raw}</td></tr>`;
+  });
+  const html = rows.join("");
+  if (html !== evLogKey) {
+    evLogKey = html;
+    const focused = document.activeElement?.closest?.("#evRows tr")?.dataset.eventId;
+    ui.evRows.innerHTML = html;
+    if (focused) ui.evRows.querySelector(`tr[data-event-id="${focused}"]`)?.focus({ preventScroll: true });
+  }
+  ui.evEmpty.hidden = rows.length > 0;
+  const empty = !S.source && !d.windows ? "No events yet. Connect the device, open a recording or start the simulator."
+    : "No events in this session. An event starts when a channel crosses its trigger line.";
+  if (ui.evEmpty.textContent !== empty) ui.evEmpty.textContent = empty;
+}
+function trendEndSafe() { return S.dev.stats.length ? trendEnd(S.eventRate || EVENT_HZ) : 0; }
+function swatchSq(a) { return `<i class="sw ${"xyz"[a]}"></i>`; }
+function selectEvent(id) {
+  const event = S.dev.history.find((entry) => entry.id === id);
+  if (!event) return;
+  S.dev.selected = event;
+  updateSignalView();
+  evLogKey = "";
+  renderEventLog();
+  $("h-time").closest("section").scrollIntoView({ block: "nearest" });
+}
+ui.evRows.addEventListener("click", (e) => {
+  const row = e.target.closest("tr[data-event-id]");
+  if (row) selectEvent(Number(row.dataset.eventId));
+});
+ui.evRows.addEventListener("keydown", (e) => {
+  const row = e.target.closest("tr[data-event-id]");
+  if (!row) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectEvent(Number(row.dataset.eventId)); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    (e.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling)?.focus();
+  }
+});
 
 function updateMonitorValues() {
   const latest = S.dev.stats.at(-1);
@@ -3070,8 +4267,20 @@ function drawEvent(now) {
   const left = p.m.l, top = p.m.t, bottom = top + p.ph;
   const mapX = (sample) => left + (sample - first) * p.pw / span;
   const triggerX = mapX(event.index);
-  ctx.fillStyle = `rgba(${SEPIA},0.08)`;
+  // Pre-trigger region shaded sepia; the post (quiet) time before the end lightly shaded after
+  // its line. The post time is the shell setting or is read from the band verdicts.
+  ctx.fillStyle = `rgba(${SEPIA},0.12)`;
   ctx.fillRect(left, top, Math.max(0, Math.min(p.pw, triggerX - left)), p.ph);
+  const post = eventPost(event);
+  const quietX = post && post.s > 0 ? mapX(event.endIndex - post.s * event.rate) : null;
+  if (quietX !== null && quietX > triggerX) {
+    ctx.fillStyle = `rgba(${SEPIA},0.05)`;
+    ctx.fillRect(quietX, top, Math.max(0, left + p.pw - quietX), p.ph);
+  }
+  ctx.font = FONT; ctx.fillStyle = INK_3; ctx.textBaseline = "bottom"; ctx.textAlign = "center";
+  const preS = Math.max(0, event.index - event.rawFirst) / event.rate;
+  if (triggerX - left > 70) ctx.fillText(`pre ${preS.toFixed(1)} s`, (left + triggerX) / 2, top - 4);
+  if (quietX !== null && left + p.pw - quietX > 70) ctx.fillText(`post ${post.s.toFixed(1)} s`, (quietX + left + p.pw) / 2, top - 4);
   ctx.font = FONT;
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   const firstS = (first - event.index) / event.rate;
@@ -3129,19 +4338,47 @@ function drawEvent(now) {
       ctx.lineTo(x, mapY(low[k]) + 0.5);
     }
     ctx.stroke();
+    // A peak trigger is one value per window (or 100 ms chunk): mark the threshold around the
+    // window mean on the triggering axis, without drawing anything the device did not send.
+    if (axis === event.axis && event.feature === 1 && !(event.flags & (EVENT_RHYTHM | EVENT_DROP)) && event.threshold > 0) {
+      const ws = Math.round(S.dev.windowS * event.rate) || event.rate;
+      const st = S.dev.statsByIndex.get(Math.floor(event.index / ws) * ws);
+      const meanG = st && Number.isFinite(st.axes[axis][0]) ? st.axes[axis][0] / 9.80665 : center;
+      const thrG = event.threshold / 9.80665, ky = Math.max(1, laneH / 2 - 4) / range;
+      ctx.strokeStyle = BAD; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+      let labelY = null;
+      for (const g of [meanG + thrG, meanG - thrG]) {
+        const yy = Math.round(yMid - (g - center) * ky) + 0.5;
+        if (yy < yTop + 1 || yy > yTop + laneH - 1) continue;
+        ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(left + p.pw, yy); ctx.stroke();
+        if (labelY === null) labelY = yy;
+      }
+      ctx.setLineDash([]);
+      if (labelY !== null) {
+        const text = `trigger ±${event.threshold.toFixed(3)} m/s² (peak, per window)`;
+        ctx.font = FONT; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineJoin = "round";
+        ctx.strokeText(text, left + p.pw - 4, labelY - 2);
+        ctx.fillStyle = BAD; ctx.fillText(text, left + p.pw - 4, labelY - 2);
+      }
+    }
   }
 
-  ctx.strokeStyle = "#15191e";
+  ctx.strokeStyle = "#15191e"; ctx.lineWidth = 1;
   ctx.strokeRect(left, top, p.pw, p.ph);
+  if (quietX !== null && quietX > triggerX && quietX <= left + p.pw) {
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(quietX, top); ctx.lineTo(quietX, bottom); ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (triggerX >= left && triggerX <= left + p.pw) {
     ctx.beginPath();
-    ctx.setLineDash([4, 3]);
-    ctx.moveTo(triggerX, top); ctx.lineTo(triggerX, bottom);
+    ctx.moveTo(Math.round(triggerX) + 0.5, top); ctx.lineTo(Math.round(triggerX) + 0.5, bottom);
     ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#15191e"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-    const marker = event.flags & EVENT_MISSING ? "Expected impact" : "Trigger";
-    ctx.fillText(marker, Math.min(triggerX + 4, left + p.pw - ctx.measureText(marker).width - 4), top - 4);
+    ctx.font = FONT_B; ctx.fillStyle = "#15191e"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    const marker = event.flags & EVENT_MISSING ? "Expected impact" : event.flags & EVENT_FAST ? "Trigger, 100 ms" : "Trigger";
+    const tx = Math.min(triggerX + 4, left + p.pw - ctx.measureText(marker).width - 4);
+    ctx.fillText(marker, tx, top - 4);
   }
 }
 
@@ -3191,6 +4428,26 @@ hookHover(wp, "wfTip", (px, py) => {
   const db = wf.hist[hr * WF_COLS + c];
   return `<b>${fmtHz(f)}</b><div class="r"><span>${wf.src === "sum" ? "|XYZ|" : AXIS_NAMES[+wf.src]}</span><span>${fmtG(Math.pow(10, db / 20))}</span></div><div class="r"><span>Age</span><span>${(r / rowsPerS).toFixed(1)} s</span></div>`;
 });
+hookHover(xp, "matrixTip", (px, py) => {
+  const v = xp.view, d = S.dev;
+  if (!v) return null;
+  const c = Math.min(BAND_CHANNELS - 1, Math.floor(py / v.rowH));
+  const index = Math.floor(((v.start + (px / xp.pw) * v.span) * v.rate) / v.ws) * v.ws;
+  const band = d.bandByIndex.get(index), st = d.statsByIndex.get(index);
+  if (!band && !st) return null;
+  const a = Math.floor(c / 3), f = c % 3, unit = f === 2 ? "" : " m/s²", digits = TREND_FEATURES[f].digits;
+  const fmt = (x) => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
+  const row = (label, value) => `<div class="r"><span>${label}</span><span>${value}</span></div>`;
+  const ch = band?.channels[c];
+  let h = `<b>${fmtSession(index / v.rate)} to ${fmtSession((index + v.ws) / v.rate)}</b>`;
+  h += row(`${swatch(a)}${AXIS_NAMES[a]} ${FEATURE_NAMES[f]}`, fmt(st?.axes[a][TREND_FEATURES[f].stat]));
+  if (ch) {
+    h += row("Trigger", fmt(ch.on)) + row("End", fmt(ch.off));
+    if (Number.isFinite(ch.dropOn)) h += row("Drop trigger", fmt(ch.dropOn)) + row("Drop end", fmt(ch.dropOff));
+    h += `<div>${verdictWords(ch.verdict, band).replace(/^./, (s) => s.toUpperCase())}</div>`;
+  } else h += "<div>No band for this window</div>";
+  return h;
+});
 hookHover(tp, "timeTip", (px) => {
   const src = S.frozen && S.view ? S.view : { rings: S.rings, W: S.W };
   if (!src.W) return null;
@@ -3224,10 +4481,10 @@ seg("[data-win]", (b) => { tview.ms = +b.dataset.win; tp.grid = null; tp.dirty =
 seg("[data-feature]", (b) => {
   trend.feature = +b.dataset.feature;
   $("trendUnit").textContent = TREND_FEATURES[trend.feature].unit;
-  mp.dirty = true; gp.dirty = true;
+  mp.dirty = true; gp.dirty = true; xp.dirty = true;
 });
-seg("[data-axis]", (b) => { trend.axis = +b.dataset.axis; gp.dirty = true; });
-seg("[data-span]", (b) => { trend.span = +b.dataset.span; mp.dirty = true; gp.dirty = true; });
+seg("[data-axis]", (b) => { trend.axis = +b.dataset.axis; gp.dirty = true; xp.dirty = true; });
+seg("[data-span]", (b) => { trend.span = +b.dataset.span; mp.dirty = true; gp.dirty = true; xp.dirty = true; });
 $("btnAvg").addEventListener("click", (e) => {
   spec.avg = !spec.avg;
   e.currentTarget.setAttribute("aria-pressed", String(spec.avg));
@@ -3620,7 +4877,7 @@ function updateStats(now) {
     $("pitch").textContent = `${pitch >= 0 ? "+" : "−"}${Math.abs(pitch).toFixed(1)}°`;
     $("amag").textContent = `${Math.hypot(x, y, z).toFixed(3)} g`;
   }
-  if (S.session !== "idle" || S.W) {
+  if (S.session !== "idle" || S.W || S.dev.windows) {
     $("kRate").textContent = `${fmtInt(S.fs)} Hz`;
     $("kRate").title = `Nominal ${fmtInt(S.nominal)} Hz, INTERNAL_FREQ_FINE ${S.trim}`;
     $("kRange").textContent = `±${S.rangeG} g`;
@@ -3630,14 +4887,16 @@ function updateStats(now) {
         : latest ? Math.round(((latest.index + latest.samples) / (S.eventRate || EVENT_HZ)) * S.fs) : 0;
       $("kRecv").textContent = `${fmtInt(S.dev.windows)} windows`;
       $("kSamples").textContent = `${S.report ? "" : "≈ "}${fmtInt(acquired)}`;
-      updateMonitorValues();
     } else {
       $("kRecv").textContent = sessionLive ? `${fmtInt(recvHz)} Hz` : "—";
       $("kSamples").textContent = fmtInt(S.sessionSamples);
     }
+    if (S.dev.stats.length) updateMonitorValues();
     $("kBytes").textContent = sessionLive ? `${(bps / 1024).toFixed(1)} KiB/s` : "—";
-    const secs = S.sessionStart && sessionLive ? (now - S.sessionStart) / 1000 : 0;
-    if (sessionLive) $("kTime").textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
+    // Replay: session time is the recording's own time, not the wall clock.
+    const replaySrc = S.source?.kind === "replay" ? S.source : null;
+    const secs = replaySrc ? replaySrc.media / 1e6 : S.sessionStart && sessionLive ? (now - S.sessionStart) / 1000 : 0;
+    if (sessionLive || replaySrc) $("kTime").textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
     setCount("kCrc", S.crc);
     setCount("kGaps", S.gaps, S.lost ? ` · ${fmtInt(S.lost)} samples lost` : "");
     const d = S.dev;
@@ -3671,8 +4930,16 @@ function updateStats(now) {
       ? `${faults.map(([n, v]) => `${fmtInt(v)} ${n}`).join(", ")}${r.diag ? ` (${r.diag})` : ""}`
       : `Clean. ${fmtInt(r.samples)} samples at ${fmtInt(r.measured)} Hz device time, ring peak ${r.high}/128, ${fmtInt(r.ints)} FIFO wake-ups${r.mismatch ? ". Sample count differs from received data" : ""}.`;
   }
-  // Status line while streaming
-  if (S.session === "streaming") {
+  renderDetector();
+  renderNode();
+  renderEventLog();
+  refreshProfileControls();
+  refreshReplayControls();
+  // Status line: a recent notice wins, then replay, then the streaming summary.
+  const notice = S.notice && now < S.notice.until ? S.notice : null;
+  if (notice) setStatus(notice.kind, notice.text);
+  else if (S.source?.kind === "replay") setStatus(...replayStatus());
+  else if (S.session === "streaming") {
     const rec = recorder && recorder.state === "live" ? ` · recording ${(recorder.bytes / 1048576).toFixed(1)} MiB` : "";
     const faults = [S.crc ? `${fmtInt(S.crc)} CRC errors` : "", S.gaps ? `${fmtInt(S.gaps)} index gaps` : "", S.hostOverruns ? `${S.hostOverruns} host overruns` : ""].filter(Boolean).join(", ");
     const what = monitoring
@@ -3687,34 +4954,7 @@ function updateStats(now) {
   else $("perf").textContent = `Render ${S.renderMs.toFixed(1)} ms · Parse ${((perfParse / 1000) * 100).toFixed(1)} % of one core`;
   refreshControlsLight();
 }
-let eventChoicesView = null, eventChoicesRevision = -1, signalEvent = null;
-
-function updateEventChoices() {
-  const d = S.dev;
-  if (eventChoicesView !== d || eventChoicesRevision !== d.eventRevision) {
-    eventChoicesView = d;
-    eventChoicesRevision = d.eventRevision;
-    const focused = document.activeElement?.dataset.eventId;
-    const buttons = d.history.slice().reverse().map((event) => {
-      const reasons = rhythmReasons(event.flags | event.endFlags);
-      if (!(event.flags & EVENT_RHYTHM)) reasons.unshift(`${AXIS_NAMES[event.axis]} ${FEATURE_NAMES[event.feature]}`);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn quiet";
-      button.dataset.eventId = event.id;
-      button.setAttribute("aria-controls", "eventWaveform");
-      button.textContent = `#${event.id} ${reasons.join(" · ")}`;
-      return button;
-    });
-    ui.eventChoices.hidden = buttons.length === 0;
-    ui.eventChoices.replaceChildren(...buttons);
-    buttons.find((button) => button.dataset.eventId === focused)?.focus({ preventScroll: true });
-  }
-  for (const button of ui.eventChoices.children) {
-    const pressed = String(Number(button.dataset.eventId) === d.selected?.id);
-    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
-  }
-}
+let signalEvent = null;
 
 function updateSignalView() {
   const event = S.dev.selected;
@@ -3735,56 +4975,37 @@ function updateSignalView() {
   tp.dirty = true;
 }
 
-ui.eventChoices.addEventListener("click", (e) => {
-  const button = e.target.closest("button[data-event-id]");
-  const event = button && S.dev.history.find((entry) => entry.id === Number(button.dataset.eventId));
-  if (!event) return;
-  S.dev.selected = event;
-  updateSignalView();
-  updateEventChoices();
-  const heading = $("h-time");
-  heading.focus({ preventScroll: true });
-  heading.closest("section").scrollIntoView({ block: "nearest" });
-});
-
 ui.liveSignal.addEventListener("click", () => {
   const id = S.dev.selected?.id;
   S.dev.selected = null;
   updateSignalView();
-  updateEventChoices();
-  ui.eventChoices.querySelector(`[data-event-id="${id}"]`)?.focus();
+  evLogKey = "";
+  renderEventLog();
+  ui.evRows.querySelector(`tr[data-event-id="${id}"]`)?.focus();
 });
 
+// One line above the event log: how many events, the active one, and simulator hints.
 function updateEvents() {
-  updateEventChoices();
+  if (S.dev.selected && !S.dev.history.includes(S.dev.selected)) S.dev.selected = null;
   updateSignalView();
-  const { events, active, last, eventRaw } = S.dev;
+  const { events, active, eventRaw } = S.dev;
   const simulated = S.source?.kind === "sim";
-  if (events || last || eventRaw) {
+  let text;
+  if (events || eventRaw) {
     const parts = [`${fmtInt(events)} event${events === 1 ? "" : "s"}`];
-    if (active) {
-      const state = S.session === "streaming" || S.session === "stopping" ? "Active" : "End frame missing for";
-      parts.push(`${state} ${describeEvent(active)} · ${active.preSeconds.toFixed(1)} s pre-trigger`);
-    } else if (last) {
-      const detail = last.start ? describeEvent(last.start) : `#${last.id}`;
-      const timing = last.start ? ` · ${last.seconds.toFixed(1)} s event + ${last.start.preSeconds.toFixed(1)} s pre-trigger` : "";
-      const reason = last.flags & EVENT_MAX_LENGTH ? " · max length" : last.flags & EVENT_SESSION_END ? " · session end" : "";
-      parts.push(`Last ${detail}${timing}${reason}`);
-    }
+    if (active) parts.push(`#${active.id} ${S.session === "streaming" || S.session === "stopping" ? "active" : "has no end frame"}`);
     parts.push(`${fmtInt(eventRaw)} raw samples at 10 kHz`);
-    ui.events.textContent = parts.join(" · ");
+    text = parts.join(" · ");
   } else if (simulated) {
-    ui.events.textContent = S.session !== "streaming"
-      ? "Start the simulation to try an impact."
+    text = S.session !== "streaming" ? "Start the simulation to try an impact."
       : S.dev.band?.phase === PHASE_LEARNING
-        ? `The demo is learning its baseline. Simulate an impact or wait ${fmtDuration(S.source.learnS)} for the band to arm.`
-        : "Baseline ready. Use Phase shift or Impact to test detection.";
+        ? `The demo is learning its baseline. Try Impact, or wait ${fmtDuration(S.source.learnS)} for the band to arm.`
+        : "Baseline ready. Use Impact, Stop for 5 s or a machine fault to test detection.";
   } else {
-    ui.events.textContent = S.session === "streaming" || S.W
-      ? "No events received in this session."
-      : "Stage 3 trigger events and their 10 kHz raw samples";
+    text = S.session === "streaming" || S.dev.windows || S.W ? "No events in this session" : "No events yet";
   }
-  ui.events.classList.toggle("warn", !!active);
+  if (ui.events.textContent !== text) ui.events.textContent = text;
+  ui.events.classList.toggle("open", !!active);
   refreshImpactControl();
 }
 
@@ -3808,6 +5029,7 @@ tp.redraw = () => { if (!S.dev.selected) drawTime(); };
 ep.redraw = () => { if (S.dev.selected) drawEvent(performance.now()); };
 mp.redraw = () => drawMonitorTrend();
 gp.redraw = () => drawStage();
+xp.redraw = () => drawMatrix();
 
 function frame(now) {
   const t0 = performance.now();
@@ -3819,10 +5041,13 @@ function frame(now) {
     updateOrientation(now);
   }
   if (specEmpty.hidden !== S.hasSpectrum) specEmpty.hidden = S.hasSpectrum;
-  if ((S.profile || S.preferredProfile) === "monitoring") {
+  const monitoringView = (S.profile || S.preferredProfile) === "monitoring";
+  if (monitoringView || S.dev.bands.length) {
     drawStage(now);
-    drawMonitorTrend(now);
-  } else {
+    drawMatrix();
+  }
+  if (monitoringView) drawMonitorTrend(now);
+  else {
     drawSpectrum();
     drawWaterfall();
   }
@@ -3843,6 +5068,43 @@ requestAnimationFrame(frame);
 if (location.hash === "#demo") {
   ui.sim.click();
   setTimeout(() => ui.start.click(), 50);
+}
+
+// Test hooks: window.xyzLive.summary() returns the counts of the current session, and
+// ?replay=<url>[&speed=1|10|60|max] loads a recording by URL (the server must allow the fetch).
+window.xyzLive = {
+  S, shell, openRecording,
+  summary() {
+    const d = S.dev, r = S.source?.kind === "replay" ? S.source : null;
+    return {
+      frames: S.frames, profile: S.profile, session: S.session,
+      statsWindows: d.windows, statsStored: d.stats.length,
+      bandGroupsComplete: d.groupsComplete, bandGroupsIncomplete: d.groupsAbandoned + (d.bandGroup ? 1 : 0),
+      eventStarts: d.eventStarts, eventEnds: d.eventEnds, eventRawSamples: d.eventRaw, eventStoredSamples: d.storedSamples,
+      spectrumChunks: d.spectrumChunks, spectra: d.spectra, nativeSamples: S.sessionSamples,
+      finalStatusSeen: !!S.report,
+      finalStatus: S.report && { fifo: S.report.fifo, spi: S.report.spi, tag: S.report.tag, dropped: S.report.dropped, samples: S.report.samples },
+      crcErrors: S.crc, gaps: S.gaps, lostSamples: S.lost, notices: d.notices.slice(),
+      events: d.history.map((e) => ({
+        id: e.id, channel: `${AXIS_NAMES[e.axis]} ${FEATURE_NAMES[e.feature]}`, flags: e.flags, endFlags: e.endFlags,
+        index: e.index, endIndex: e.endIndex, rawFirst: e.rawFirst, rawEnd: e.rawEnd, received: e.received,
+        value: e.value, threshold: e.threshold, post: eventPost(e),
+      })),
+      replay: r && { name: r.name, frames: r.count, fed: r.frame, ended: r.ended, noFinal: !!r.noFinal, media: r.media, duration: r.duration },
+    };
+  },
+};
+{
+  const params = new URLSearchParams(location.search), url = params.get("replay");
+  if (url) {
+    const speedParam = params.get("speed"), speed = speedParam === "max" ? Infinity : +speedParam || 10;
+    setStatus("ok", `Loading ${url}…`);
+    fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.arrayBuffer();
+    }).then((buffer) => openRecording(decodeURIComponent(url.split("/").pop()), new Uint8Array(buffer), speed))
+      .catch((e) => setStatus("bad", `Could not load ${url}: ${e.message || e}`));
+  }
 }
 </script>
 </body>

@@ -3,6 +3,7 @@
 #include <array>
 #include <string_view>
 
+#include "echo.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "shell_commands.hpp"
@@ -24,6 +25,7 @@ public:
                 line_.fill('\0');
             }
             offset_ = line_size_ = 0;
+            echo_size_ = echo_offset_ = erase_ = 0;
             connected_ = false;
             connected_at_ = 0;
             escape_ = Escape::none;
@@ -44,8 +46,14 @@ public:
             connected_ = true;
             send(session_.greeting());
         }
+        if (flush_echo()) {
+            return true;
+        }
         if (offset_ == output_.size()) {
             read_command();
+            if (flush_echo()) {
+                return true;
+            }
         }
         if (offset_ == output_.size()) {
             return false;
@@ -63,9 +71,53 @@ private:
         offset_ = 0;
     }
 
+    // Sends pending echo before any reply, so the typed line comes first. True while it waits.
+    bool flush_echo()
+    {
+        while (true) {
+            if (echo_offset_ == echo_size_) {
+                echo_offset_ = echo_size_ = 0;
+                while (erase_ != 0 && echo_size_ + ERASE.size() <= echo_.size()) {
+                    append_echo(ERASE);
+                    --erase_;
+                }
+                if (echo_size_ == 0) {
+                    return false;
+                }
+            }
+            const size_t count =
+                port_.write(reinterpret_cast<const uint8_t *>(echo_.data() + echo_offset_),
+                            echo_size_ - echo_offset_);
+            if (count == 0) {
+                return true;
+            }
+            echo_offset_ += count;
+        }
+    }
+
+    void append_echo(std::string_view text)
+    {
+        for (const char ch : text) {
+            echo_[echo_size_++] = ch;
+        }
+    }
+
+    // Removes the last character from the line and the terminal.
+    void erase_one()
+    {
+        if (line_size_ != 0 && line_size_ <= line_.size()) {
+            line_[--line_size_] = '\0';
+            ++erase_;
+        }
+    }
+
     void read_command()
     {
         for (size_t read = 0; read < line_.size(); ++read) {
+            // Leave room for the longest echo of one byte, the line end.
+            if (echo_size_ + LINE_END.size() > echo_.size() || erase_ != 0) {
+                return;
+            }
             uint8_t byte = 0;
             if (port_.read(&byte, 1) == 0) {
                 return;
@@ -79,6 +131,7 @@ private:
                 continue;
             }
             if (byte == '\n' || byte == '\r') {
+                append_echo(LINE_END);
                 if (line_size_ > line_.size()) {
                     send(session_.too_long());
                 } else {
@@ -90,14 +143,22 @@ private:
                     return;
                 }
             } else if (byte == '\b' || byte == 0x7F) {
-                // Backspace and DEL edit the line, as in a terminal with local echo.
-                if (line_size_ != 0 && line_size_ <= line_.size()) {
-                    line_[--line_size_] = '\0';
+                // Backspace and DEL erase the last character on the line and on the screen.
+                erase_one();
+            } else if (byte == CTRL_U) {
+                // Ctrl-U erases the whole line, as in a Unix terminal.
+                while (line_size_ != 0 && line_size_ <= line_.size()) {
+                    erase_one();
                 }
             } else if (byte < 0x20 && byte != '\t') {
                 continue;
             } else if (line_size_ < line_.size()) {
-                line_[line_size_++] = static_cast<char>(byte);
+                const std::string_view before(line_.data(), line_size_);
+                const char ch = static_cast<char>(byte);
+                // A tab takes one stored byte, so echo one column to keep backspace in step.
+                const char shown = echo::masked(before, ch) ? '*' : ch == '\t' ? ' ' : ch;
+                append_echo(std::string_view(&shown, 1));
+                line_[line_size_++] = ch;
             } else {
                 line_size_ = line_.size() + 1;
             }
@@ -130,6 +191,9 @@ private:
     enum class Escape : uint8_t { none, start, sequence };
 
     static constexpr TickType_t GREETING_DELAY = pdMS_TO_TICKS(50);
+    static constexpr uint8_t CTRL_U = 0x15;
+    static constexpr std::string_view ERASE = "\b \b";
+    static constexpr std::string_view LINE_END = "\r\n";
 
     transport::Port &port_;
     Session session_;
@@ -138,6 +202,12 @@ private:
     std::string_view output_;
     size_t offset_ = 0;
     size_t line_size_ = 0;
+    // Typed characters go back to the terminal, because the shell's ports have no local echo.
+    std::array<char, 48> echo_{};
+    size_t echo_size_ = 0;
+    size_t echo_offset_ = 0;
+    // Characters still to erase on the screen, sent in pieces that fit echo_.
+    size_t erase_ = 0;
     TickType_t connected_at_ = 0;
     Escape escape_ = Escape::none;
     uint8_t previous_ = 0;

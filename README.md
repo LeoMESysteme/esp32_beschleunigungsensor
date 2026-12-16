@@ -89,7 +89,7 @@ The script enables the hook with `core.hooksPath` and runs the check once. Git d
 | Check the working tree manually | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` |
 | Skip the check for one push | `git push --no-verify` |
 
-The first push on a machine builds everything once in `.git/prepush-worktree` (about 2–3 minutes). Later pushes build incrementally in a few seconds. The required ESP-IDF version comes from the image tag in [`.forgejo/workflows/build.yml`](.forgejo/workflows/build.yml), so hook and CI stay on the same version.
+The first push on a machine builds everything once in `.git/prepush-worktree` (about 2–3 minutes). Later pushes build incrementally in a few seconds. Parallel pushes wait for each other. The required ESP-IDF version comes from the image tag in [`.forgejo/workflows/build.yml`](.forgejo/workflows/build.yml), so hook and CI stay on the same version.
 
 ## Project layout
 

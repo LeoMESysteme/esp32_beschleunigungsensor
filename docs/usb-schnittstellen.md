@@ -57,12 +57,23 @@ Windows gives the ports arbitrary numbers such as `COM10` and `COM12`. The numbe
 The shell is a small command prompt on the XIAO. It never changes your recording, so you can use it while data flows.
 
 ```powershell
-python -m serial.tools.miniterm COM10 115200 --eol CRLF --echo --filter direct
+python -m serial.tools.miniterm COM10 115200 --eol CRLF --filter direct
 ```
 
-The shell sends plain text, so every terminal shows it cleanly. `color on` turns on ANSI colours for the current connection. Your terminal must then process ANSI codes: in miniterm add `--filter direct`, otherwise it shows codes such as `␛[1m` as text. Backspace works for corrections. The shell ignores arrow keys.
+The shell sends plain text, so every terminal shows it cleanly. `color on` turns on ANSI colours for the current connection. Your terminal must then process ANSI codes: in miniterm add `--filter direct`, otherwise it shows codes such as `␛[1m` as text. The shell ignores arrow keys.
 
-Settings for any other terminal program (PuTTY, Tera Term): **115200 baud, 8 data bits, no parity, 1 stop bit, no flow control**, local echo **on**, line ending **CR+LF**. In PuTTY choose *Connection type: Serial*.
+**Echo.** The shell sends every typed character back, so the terminal needs no local echo; with local echo on you see each character twice. Editing works as in a Unix terminal:
+
+- **Backspace** or **Delete** erases the last character with `\b \b`.
+- **Ctrl+U** erases the whole line.
+- **Enter** (CR, LF or CR+LF) echoes one line end before the reply.
+- A tab is echoed as one space, so backspace stays in step.
+- In `wifi set <ssid> <password>` the password is echoed as `*`, once the SSID argument is complete. A quoted SSID is complete at its closing quote, a plain one at the first space. See [Join a network](wifi-tcp.md#join-a-network).
+- Escape sequences such as arrow keys are dropped without echo. Characters beyond the line limit are not echoed, and the line is rejected with `error command too long`.
+
+Scripts that read replies see the echoed command line first. [check_usb_shell.py](../scripts/check_usb_shell.py) drops that line when it equals the command.
+
+Settings for any other terminal program (PuTTY, Tera Term): **115200 baud, 8 data bits, no parity, 1 stop bit, no flow control**, local echo **off**, line ending **CR+LF**. In PuTTY choose *Connection type: Serial*.
 
 You see a greeting and the prompt:
 
@@ -72,7 +83,7 @@ Type help for commands.
 iis3dwb>
 ```
 
-Press **Ctrl+]** to leave miniterm. A line can hold at most 48 characters.
+Press **Ctrl+]** to leave miniterm. A line can hold at most 224 characters.
 
 ### Shell commands
 
