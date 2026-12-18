@@ -1,5 +1,5 @@
 idf_component_register(SRCS "main.cpp" "iis3dwb.cpp" "xyz_capture.cpp" "processing.cpp" "spectrum.cpp" "band_values.cpp"
-                            "monitor.cpp" "monitor_learned_set.cpp" "impact_rhythm.cpp" "usb_cdc.cpp" "frame_builder.cpp" "data_stream.cpp"
+                            "monitor.cpp" "monitor_learned_set.cpp" "health_trend.cpp" "impact_rhythm.cpp" "usb_cdc.cpp" "frame_builder.cpp" "data_stream.cpp"
                             "gsvmulti_stream.cpp" "shell_commands.cpp" "shell.cpp" "node_store.cpp"
                             "presets.cpp" "tcp_port.cpp" "device_identity.cpp" "setup_service.cpp"
                             "setup_validation.cpp" "setup_changes.cpp" "setting_commands.cpp"
@@ -13,5 +13,5 @@ idf_component_register(SRCS "main.cpp" "iis3dwb.cpp" "xyz_capture.cpp" "processi
 set_source_files_properties(processing.cpp spectrum.cpp band_values.cpp monitor.cpp impact_rhythm.cpp
                             PROPERTIES COMPILE_OPTIONS "-O2")
 
-# Reconstruct histogram values with the same float32 operations as the replay.
-set_source_files_properties(monitor_learned_set.cpp PROPERTIES COMPILE_OPTIONS "-O2;-ffp-contract=off")
+# Match the replay's interpolation and float32 operations.
+set_source_files_properties(monitor_learned_set.cpp health_trend.cpp PROPERTIES COMPILE_OPTIONS "-O2;-ffp-contract=off")
