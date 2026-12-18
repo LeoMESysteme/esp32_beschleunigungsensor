@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+#include "acquisition.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
 #include "setup_changes.hpp"
@@ -30,6 +31,8 @@ struct Request {
     std::string_view id;
     std::string_view device;
     std::string_view preset;
+    std::string_view profile;        // preview.start: "full" or "monitoring"
+    std::string_view preview;        // preview.stop: the requestId of the preview.start
     std::array<Change, 32> changes;  // more than there are settings
     size_t change_count;
     double base_revision;  // a whole number, or -1 for null
@@ -39,7 +42,7 @@ struct Request {
     // Clears the members one by one: the changes are too large for a temporary on the stack.
     void clear()
     {
-        operation = id = device = preset = {};
+        operation = id = device = preset = profile = preview = {};
         change_count = 0;
         base_revision = -1;
         has_base_revision = has_changes = false;
@@ -79,11 +82,13 @@ private:
         Values active;
         bool spectrum_known;
         Effect staged;  // boundary a candidate waits for in the capture task
+        acquisition::Snapshot acquisition;
     };
 
     void collect();
     size_t validate(std::span<const Field> fields);
     const char *apply();
+    const char *preview();
     State state_{};
     Request request_{};
     Values candidate_{};
@@ -92,6 +97,7 @@ private:
     std::array<Problem, 72> problems_{};
     size_t problem_count_ = 0;
     ApplyResult applied_{};
+    acquisition::Reply previewed_{};
     const char *save_problem_ = nullptr;
     std::array<char, reply_bytes> reply_{};
 

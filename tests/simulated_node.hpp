@@ -5,6 +5,7 @@
 
 #include <atomic>
 
+#include "acquisition.hpp"
 #include "data_stream.hpp"
 #include "device_identity.hpp"
 #include "iis3dwb.hpp"
@@ -12,6 +13,7 @@
 #include "node_store.hpp"
 #include "presets.hpp"
 #include "processing.hpp"
+#include "setup_validation.hpp"
 #include "xyz_capture.hpp"
 
 // ---- Simulated node ---------------------------------------------------------------------
@@ -38,8 +40,28 @@ struct Node {
     bool unsaved = false;
     const char *mode = "raw";
     const char *output = "usb";
-    uint32_t revision = 0;  // configRev, see use()
+    uint32_t revision = 0;         // configRev, see use()
+    acquisition::Arbiter arbiter;  // the real one, as the data task holds it
 } node;
+
+acquisition::Conditions conditions(const Node &of = node)
+{
+    acquisition::Conditions now;
+    now.sensor = setup::inspect_sensor(of.capture.sensor_id, of.state).problem;
+    now.gsvmulti = std::string_view(of.mode) == "gsvmulti";
+    now.tcp = std::string_view(of.output) == "tcp";
+    now.mode_profile = std::string_view(of.mode) == "monitor" ? capture::Profile::monitoring
+                                                              : capture::Profile::full;
+    return now;
+}
+
+// Carries out a decision as far as the setup service can see it: a started capture.
+void carry_out(Node &target, const acquisition::Decision &decision)
+{
+    if (decision.capture == acquisition::Decision::Capture::start) {
+        target.arbiter.started(true);
+    }
+}
 
 // Calls that would start a capture, change the node or write flash. Atomic: tests run requests
 // in parallel.
@@ -55,8 +77,8 @@ Node fresh()
     return result;
 }
 
-// A node that monitors with the preset rail-carbody and has just seen an event. The range was
-// changed to 4 g during the capture.
+// A node that monitors autonomously with the preset rail-carbody and has just seen an event. The
+// range was changed to 4 g during the capture.
 [[maybe_unused]] Node monitoring()
 {
     Node result = fresh();
@@ -91,6 +113,9 @@ Node fresh()
     status.window_count = 80;
     status.window_done_us = 99'500'000;
     status.settings = result.settings;
+    acquisition::Decision decision;
+    result.arbiter.autonomous_start(conditions(result), decision);
+    carry_out(result, decision);
     result.trigger = {monitor::event_start,
                       monitor::flag_fast_path,
                       2,
@@ -277,5 +302,28 @@ const char *control(Command)
 {
     ++mutations;
     return "ok";
+}
+acquisition::Reply preview(Command command, std::string_view id,
+                           std::optional<capture::Profile> wish)
+{
+    acquisition::Decision decision;
+    const acquisition::Reply reply =
+        command == Command::preview_start
+            ? node.arbiter.preview_start(id, wish, conditions(), int64_t(node.uptime_us), decision)
+            : node.arbiter.preview_stop(id, decision);
+    carry_out(node, decision);
+    return reply;
+}
+acquisition::Reply autonomous(bool on)
+{
+    acquisition::Decision decision;
+    const acquisition::Reply reply = on ? node.arbiter.autonomous_start(conditions(), decision)
+                                        : node.arbiter.autonomous_stop(decision);
+    carry_out(node, decision);
+    return reply;
+}
+acquisition::Snapshot acquisition_state()
+{
+    return node.arbiter.snapshot();
 }
 }  // namespace data_stream

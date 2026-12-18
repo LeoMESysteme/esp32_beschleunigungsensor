@@ -19,11 +19,25 @@ ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "repl
 FRAME_ERRORS = {"incomplete", "tooLong", "badChecksum"}
 LINE_LIMIT = 224  # line buffer of the shell
 FRAME_LIMIT = 2048  # longest request in a frame
+# Errors of preview.start and preview.stop. busy and notOwner name the owner and the next action,
+# unavailable the reason.
+PREVIEW_ERRORS = {"busy", "unavailable", "notOwner"}
+OWNERS = {"classic", "autonomous", "preview"}
+PROFILES = {"full", "monitoring"}
 # Errors of one setting. These replies also name the field and what it allows.
 VALUE_ERRORS = {"wrongType", "outOfRange", "notAllowed", "conflict"}
 FIELD_ERRORS = VALUE_ERRORS | {"unknownField", "duplicateField", "readOnly", "blocked", "busy"}
 TYPES = {"boolean", "integer", "number", "choice"}
 EFFECTS = {"now", "nextWindow", "nextCapture", "fixed"}
+
+
+def is_preview(entry):
+    return entry["request"].get("op", "").startswith("preview.")
+
+
+def setting_error(entry):
+    """An error of one setting: it names the field and what it allows."""
+    return entry["reply"].get("error") in FIELD_ERRORS and not is_preview(entry)
 
 
 def replies(operation):
@@ -46,13 +60,16 @@ def allowed(field, value):
 
 class XyzSetupContract(unittest.TestCase):
     def test_every_operation_has_examples(self):
-        for operation in ("describe", "read", "status", "validate"):
+        for operation in ("describe", "read", "status", "validate", "preview.start"):
             self.assertGreaterEqual(len(replies(operation)), 2, operation)
+        self.assertGreaterEqual(len(replies("preview.stop")), 1)
         self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
                           if not entry["reply"]["ok"]},
                          # A parsed request cannot show a duplicate member. A failed save and
-                         # an oversized reply need a broken node.
-                         (ERRORS | FIELD_ERRORS) - {"replyTooLong", "duplicateField", "notSaved"})
+                         # an oversized reply need a broken node. This firmware supports every
+                         # operation of the protocol.
+                         (ERRORS | FIELD_ERRORS | PREVIEW_ERRORS)
+                         - {"replyTooLong", "duplicateField", "notSaved", "notSupported"})
         self.assertGreaterEqual(len(replies("apply")), 3)
 
     def test_envelope(self):
@@ -69,9 +86,13 @@ class XyzSetupContract(unittest.TestCase):
                     self.assertEqual(reply["requestId"], request["requestId"])
                     self.assertEqual(reply["op"], request["op"])
                 if not reply["ok"]:
-                    self.assertIn(reply["error"], ERRORS | FIELD_ERRORS)
+                    self.assertIn(reply["error"], ERRORS | FIELD_ERRORS | PREVIEW_ERRORS)
                     members = {"protocol", "requestId", "op", "ok", "error", "deviceId", "bootId"}
-                    if reply["error"] in FIELD_ERRORS:
+                    if is_preview(entry) and reply["error"] == "unavailable":
+                        members |= {"reason"}
+                    elif is_preview(entry) and reply["error"] in PREVIEW_ERRORS:
+                        members |= {"owner", "next"} | ({"profile"} & set(reply))
+                    elif reply["error"] in FIELD_ERRORS:
                         members |= {"field", "reason", "allowed", "problems"}
                     if reply["error"] == "staleRevision":
                         members |= {"configRev"}
@@ -97,7 +118,7 @@ class XyzSetupContract(unittest.TestCase):
         fields = EXAMPLES["describe"]["reply"]["fields"]
         for name, entry in EXAMPLES.items():
             request, reply = entry["request"], entry["reply"]
-            if reply.get("error") not in FIELD_ERRORS:
+            if not setting_error(entry):
                 continue
             with self.subTest(name):
                 self.assertEqual(reply["reason"] is not None, reply["error"] == "blocked")
@@ -125,7 +146,7 @@ class XyzSetupContract(unittest.TestCase):
         fields = EXAMPLES["describe"]["reply"]["fields"]
         for name, entry in EXAMPLES.items():
             request, reply = entry["request"], entry["reply"]
-            if reply.get("error") not in FIELD_ERRORS:
+            if not setting_error(entry):
                 continue
             with self.subTest(name):
                 problems = reply["problems"]
@@ -266,6 +287,47 @@ class XyzSetupContract(unittest.TestCase):
         self.assertIsNone(empty["trigger"])
         self.assertIsNone(empty["window"])
         self.assertIsNone(empty["learning"]["phase"])
+
+    def test_previews_name_owner_and_next_action(self):
+        for entry in EXAMPLES.values():
+            reply = entry["reply"]
+            if not is_preview(entry):
+                continue
+            with self.subTest(entry["name"]):
+                if not reply["ok"]:
+                    if reply["error"] == "unavailable":
+                        self.assertIsInstance(reply["reason"], str)
+                    elif reply["error"] in ("busy", "notOwner"):
+                        self.assertIn(reply["owner"], OWNERS)
+                        self.assertIn(reply["next"], ("wait", "preview.start"))
+                        # A new preview.start is allowed with exactly this profile.
+                        self.assertEqual("profile" in reply, reply["next"] == "preview.start")
+                        self.assertIn(reply.get("profile", "full"), PROFILES)
+                    continue
+                self.assertEqual(list(reply)[-2:], ["preview", "acquisition"])
+                preview = reply["preview"]
+                if entry["request"]["op"] == "preview.stop":
+                    self.assertIsNone(preview)
+                else:
+                    self.assertEqual(list(preview), ["state", "profile", "capture"])
+                    self.assertIn(preview["state"], ("reserved", "streaming"))
+                    self.assertIn(preview["profile"], PROFILES)
+                    self.assertIn(preview["capture"], ("own", "shared"))
+                    # A shared preview joins the capture of another owner.
+                    self.assertEqual(preview["capture"] == "shared",
+                                     reply["acquisition"]["owner"] not in (None, "preview"))
+                self.assertIn(reply["acquisition"]["owner"], OWNERS | {None})
+                self.assertIsInstance(reply["acquisition"]["epoch"], int)
+        for entry in replies("status"):
+            acquisition = entry["reply"]["acquisition"]
+            self.assertIn(acquisition["owner"], OWNERS | {None}, entry["name"])
+            self.assertIsInstance(acquisition["epoch"], int)
+            # Without a capture since boot there is no owner and the epoch is 0.
+            if acquisition["profile"] is None:
+                self.assertEqual((acquisition["owner"], acquisition["epoch"]), (None, 0))
+        for entry in replies("describe"):
+            operations = entry["reply"]["operations"]
+            self.assertTrue(operations["preview.start"] and operations["preview.stop"])
 
     def test_no_access_data(self):
         self.assertIsNone(re.search(r"ssid|password|passwd|secret|wifi|ipv4|hostname", TEXT, re.I))

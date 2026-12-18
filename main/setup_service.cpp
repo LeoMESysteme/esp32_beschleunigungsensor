@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "data_stream.hpp"
 #include "device_identity.hpp"
 #include "iis3dwb.hpp"
 #include "node_store.hpp"
@@ -102,8 +103,8 @@ struct Operation {
 };
 
 constexpr Operation OPERATIONS[] = {
-    {"describe", true}, {"read", true},           {"status", true},        {"validate", true},
-    {"apply", true},    {"preview.start", false}, {"preview.stop", false},
+    {"describe", true}, {"read", true},          {"status", true},       {"validate", true},
+    {"apply", true},    {"preview.start", true}, {"preview.stop", true},
 };
 
 const Operation *find_operation(std::string_view name)
@@ -346,6 +347,8 @@ private:
                                    : key == "requestId" ? &request.id
                                    : key == "deviceId"  ? &request.device
                                    : key == "preset"    ? &request.preset
+                                   : key == "profile"   ? &request.profile
+                                   : key == "previewId" ? &request.preview
                                                         : nullptr;
         if (member == nullptr) {
             return value(0);
@@ -656,6 +659,30 @@ public:
         }
     }
 
+    // After preview.start and preview.stop that were taken.
+    void previewed()
+    {
+        preview();
+        out_.open("acquisition");
+        out_.put("owner", acquisition::name(state_.acquisition.owner));
+        out_.put("epoch", double(state_.acquisition.epoch));
+        out_.close();
+    }
+
+    // After a refused preview request: who holds what it needs and what is allowed now.
+    void preview_refused(const acquisition::Reply &reply)
+    {
+        if (reply.result == acquisition::Result::unavailable) {
+            out_.put("reason", reply.reason);
+            return;
+        }
+        out_.put("owner", acquisition::name(reply.owner));
+        out_.put("next", reply.next);
+        if (reply.profile) {
+            out_.put("profile", acquisition::name(*reply.profile));
+        }
+    }
+
 private:
     void put_problem(const Problem &problem, const Values &candidate)
     {
@@ -936,14 +963,15 @@ private:
         out_.put("profile", !capture.has_session                              ? Value()
                             : capture.profile == capture::Profile::monitoring ? Value("monitoring")
                                                                               : Value("full"));
+        out_.put("owner", acquisition::name(state_.acquisition.owner));
+        out_.put("epoch", double(state_.acquisition.epoch));
         out_.put("samples", double(capture.samples));
         // Estimated from the sensor's frequency trim.
         out_.put("rateHz", sensor_.recognised ? Value(capture::nominal_rate_hz *
                                                       (1.0 + 0.0015 * capture.frequency_trim))
                                               : Value());
         out_.close();
-        // The node has no preview of its own yet: an open data port is the only consumer.
-        out_.put("preview", Value());
+        preview();
         out_.open("data");
         out_.put("mode", state_.set.mode);
         out_.put("output", state_.set.output);
@@ -957,11 +985,28 @@ private:
         out_.put("blocks", double(capture.dropped_blocks));
         out_.put("windows", state_.has_window ? Value(double(state_.window.dropped)) : Value());
         out_.put("eventFrames", double(state_.monitor.dropped_frames));
+        out_.put("preview", double(state_.acquisition.preview_losses));
+        out_.put("previewStalls", double(state_.acquisition.previews_stalled));
         out_.close();
         learning();
         out_.put("events", double(state_.monitor.events));
         trigger();
         window();
+    }
+
+    // The preview of the setup, null without one.
+    void preview()
+    {
+        const acquisition::Snapshot &acquisition = state_.acquisition;
+        if (acquisition.preview == acquisition::Phase::none) {
+            out_.put("preview", Value());
+            return;
+        }
+        out_.open("preview");
+        out_.put("state", acquisition::name(acquisition.preview));
+        out_.put("profile", acquisition::name(acquisition.preview_profile));
+        out_.put("capture", acquisition.preview_shared ? "shared" : "own");
+        out_.close();
     }
 
     void learning()
@@ -1060,6 +1105,7 @@ void Service::collect()
     state_.active.spi_clock_hz = iis3dwb::clock_hz();
     state_.active.spi_dma = state_.capture.spi_dma;
     state_.staged = waiting();
+    state_.acquisition = data_stream::acquisition_state();
 }
 
 namespace {
@@ -1091,9 +1137,12 @@ const char *check(std::string_view json, Request &request)
     const bool empty = request.preset.empty() && !request.has_changes;
     const bool changing = request.operation == "validate" || request.operation == "apply";
     // apply names the node and the revision it was prepared for.
+    // preview.stop names the preview it ends. A profile is full or monitoring.
     const bool incomplete =
-        request.operation == "apply" &&
-        (request.device.empty() || request.base_revision < 0 || request.base_revision > UINT32_MAX);
+        (request.operation == "apply" && (request.device.empty() || request.base_revision < 0 ||
+                                          request.base_revision > UINT32_MAX)) ||
+        (request.operation == "preview.stop" && request.preview.empty()) ||
+        (!request.profile.empty() && request.profile != "full" && request.profile != "monitoring");
     if (!read || (changing && empty) || incomplete) {
         request.clear();
         return "badRequest";
@@ -1210,6 +1259,20 @@ const char *Service::apply()
     return name(problems_[0].error);
 }
 
+// preview.start and preview.stop run in the data stream task, which owns capture and data port.
+const char *Service::preview()
+{
+    const bool start = request_.operation == "preview.start";
+    std::optional<capture::Profile> wish;
+    if (!request_.profile.empty()) {
+        wish = request_.profile == "full" ? capture::Profile::full : capture::Profile::monitoring;
+    }
+    previewed_ = start
+                     ? data_stream::preview(data_stream::Command::preview_start, request_.id, wish)
+                     : data_stream::preview(data_stream::Command::preview_stop, request_.preview);
+    return acquisition::name(previewed_.result);
+}
+
 std::string_view Service::request(std::string_view json, std::string_view end,
                                   std::span<const Field> fields)
 {
@@ -1218,11 +1281,15 @@ std::string_view Service::request(std::string_view json, std::string_view end,
     save_problem_ = nullptr;
     const bool validating = error == nullptr && request_.operation == "validate";
     const bool applying = error == nullptr && request_.operation == "apply";
+    const bool previewing = error == nullptr && request_.operation.starts_with("preview.");
     if (applying) {
         error = apply();
     }
+    if (previewing) {
+        error = preview();
+    }
     if (error == nullptr || applying) {
-        collect();  // after an apply: the state it left
+        collect();  // after an apply or a preview request: the state it left
     }
     if (validating) {
         problem_count_ = validate(fields);
@@ -1241,6 +1308,12 @@ std::string_view Service::request(std::string_view json, std::string_view end,
         renderer.revision(state_.revision, nullptr);
     } else if (applying && save_problem_ != nullptr) {
         renderer.revision(applied_.revision, save_problem_);
+    } else if (previewing) {
+        if (error == nullptr) {
+            renderer.previewed();
+        } else {
+            renderer.preview_refused(previewed_);
+        }
     } else if (error == nullptr) {
         renderer.operation(request_.operation);
     }

@@ -32,6 +32,8 @@ private:
     std::string_view saved(const char *done);
     std::string_view connection(data_stream::Command command);
     std::string_view status();
+    std::string_view acquisition_status();
+    std::string_view autonomous(bool on);
     std::string_view window_stats();
     std::string_view spectrum();
     std::string_view set_spectrum(std::string_view argument);

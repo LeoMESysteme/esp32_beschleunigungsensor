@@ -644,6 +644,14 @@ bool last_trigger(Event &out)
     return out.kind == event_start;
 }
 
+uint32_t dropped_frames()
+{
+    portENTER_CRITICAL(&status_lock);
+    const uint32_t count = shared_status.dropped_frames;
+    portEXIT_CRITICAL(&status_lock);
+    return count;
+}
+
 const Event *event_front()
 {
     const uint32_t read = tail.load(std::memory_order_relaxed);

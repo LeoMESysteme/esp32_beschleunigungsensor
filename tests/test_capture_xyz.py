@@ -265,6 +265,20 @@ class CaptureTest(unittest.TestCase):
         with self.assertRaisesRegex(cx.CaptureError, "duration"):
             session.report(min_seconds=2.1)
 
+    def test_the_versioned_stream_start_is_skipped(self):
+        # main/frame_builder.cpp: a STATUS that is not final, flags 32, layout 1, 48 bytes.
+        stream = Stream()
+        body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+        body += struct.pack(">IIQQ", 0x0A1B2C3D, 3, 0, 0) + bytes(14)
+        self.assertEqual(len(body), 48)
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, 0, body) + stream.stats()
+        recording += stream.stats(10000) + stream.monitor_status()
+        session = cx.Session(keep_samples=True)
+        session.feed(recording)
+        report = session.report(min_seconds=1.99)
+        self.assertEqual((report["profile"], report["stats_windows"]), ("monitoring", 2))
+        self.assertEqual(report["acquired_samples"], 53376)
+
     def test_baseline_status_is_decoded_once_per_window(self):
         stream = Stream()
         recording = (stream.monitor_info() + stream.stats() + stream.baseline()

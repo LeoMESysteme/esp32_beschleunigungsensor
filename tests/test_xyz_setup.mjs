@@ -302,7 +302,9 @@ test("the node checks a draft in lines that fit the shell", async () => {
   await transport.close();
   assert.equal((await checkDraft(ask, MONITORING, draft)).level, "warn");
   const reply = (name) => checkDraft(async () => EXAMPLES[name].reply, MONITORING, { "sensor.spi_burst": "poll" });
-  assert.deepEqual([(await reply("validate-busy")).level, (await reply("validate-conflict")).level, (await reply("not-supported")).level], ["warn", "bad", ""]);
+  // This firmware supports every operation; an older one refuses validate as notSupported.
+  const unsupported = await checkDraft(async () => ({ ...EXAMPLES["unknown-operation"].reply, op: "validate", error: "notSupported" }), MONITORING, { "sensor.spi_burst": "poll" });
+  assert.deepEqual([(await reply("validate-busy")).level, (await reply("validate-conflict")).level, unsupported.level], ["warn", "bad", ""]);
 });
 
 /* Page */

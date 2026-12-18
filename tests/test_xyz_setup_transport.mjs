@@ -23,10 +23,15 @@ for (const [name, node] of Object.entries({ MONITORING, NO_SENSOR })) {
 test("both adapters give the refusals of the protocol examples", async () => {
   const device = await usb(new FakePort({ answer: firmware() }));
   const simulator = new SimulatedTransport(MONITORING, { delayMs: 0 });
-  for (const name of ["wrong-device", "not-supported", "unknown-operation"]) {
+  for (const name of ["wrong-device", "unknown-operation"]) {
     const { request, reply } = EXAMPLES[name];
     assert.deepEqual(await device.request(request), reply, name);
     assert.deepEqual(await simulator.request(request), reply, name);
+  }
+  // The simulated node has no data port: only the USB adapter reaches a preview.
+  for (const name of ["preview-busy", "preview-stop-not-owner"]) {
+    const { request, reply } = EXAMPLES[name];
+    assert.deepEqual(await device.request(request), reply, name);
   }
   await device.close();
 });

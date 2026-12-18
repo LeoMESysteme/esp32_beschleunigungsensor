@@ -1,17 +1,43 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
+#include <string_view>
+
+#include "acquisition.hpp"
 
 // The data port: binary frames for full capture or monitoring, 10 Hz text in GSVmulti mode.
-// It runs on any transport::Port. Only this task starts and stops captures for the data port.
+// It runs on any transport::Port. Only this task starts and stops captures for the data port,
+// for a preview and for the autonomous detection; acquisition.hpp decides who owns a capture.
 namespace data_stream {
 
-enum class Command : uint8_t { none, raw, monitor, gsvmulti, stream_on, stream_off, usb, tcp };
+enum class Command : uint8_t {
+    none,
+    raw,
+    monitor,
+    gsvmulti,
+    stream_on,
+    stream_off,
+    usb,
+    tcp,
+    preview_start,
+    preview_stop,
+    autonomous_start,
+    autonomous_stop,
+};
 
 const char *mode_name();
 const char *output_name();
-// Runs `command` in the data stream task and returns its reply. One caller at a time.
+// Runs `command` in the data stream task and returns its reply. Any task, several at once: the
+// requests wait in a bounded queue and every caller gets its own reply.
 const char *control(Command command);
+// preview.start or preview.stop of the setup protocol. `id` names the preview.
+acquisition::Reply preview(Command command, std::string_view id,
+                           std::optional<capture::Profile> wish = std::nullopt);
+// Starts or stops the autonomous detection.
+acquisition::Reply autonomous(bool on);
+// Owner, epoch and preview as the data task saw them last. Any task.
+acquisition::Snapshot acquisition_state();
 // Task entry. `port` is the default USB data port.
 void run(void *port);
 

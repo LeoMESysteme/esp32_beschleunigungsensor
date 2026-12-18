@@ -208,6 +208,8 @@ std::string_view Session::execute(std::string_view line)
                  "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
                  "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
                  "  setup describe|read|status  Abilities, settings or state of the node\r\n"
+                 "  acquisition      Who owns the capture, epoch and preview\r\n"
+                 "  acquisition start|stop  Autonomous detection without a program\r\n"
                  "  store            Saved settings and band in flash\r\n"
                  "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
@@ -269,6 +271,12 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "status") {
         return status();
+    }
+    if (input == "acquisition") {
+        return acquisition_status();
+    }
+    if (input == "acquisition start" || input == "acquisition stop") {
+        return autonomous(input == "acquisition start");
     }
     if (input == "stats") {
         return window_stats();
@@ -478,6 +486,48 @@ std::string_view Session::status()
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
+}
+
+std::string_view Session::acquisition_status()
+{
+    const acquisition::Snapshot state = data_stream::acquisition_state();
+    const char *owner = acquisition::name(state.owner);
+    const char *preview = acquisition::name(state.preview);
+    return reply(DIM "  Owner  " RESET "  %s%s%s\r\n"                                 //
+                 DIM "  Epoch  " RESET "  %" PRIu32 " capture starts since boot\r\n"  //
+                 DIM "  Preview" RESET "  %s%s%s, %" PRIu32 " frames lost, %" PRIu32 " stalled\r\n",
+                 owner ? owner : "none", owner ? ", " : "",
+                 owner ? acquisition::name(state.profile) : "", state.epoch,
+                 preview ? preview : "none",
+                 preview ? (state.preview_shared ? ", shared " : ", own ") : "",
+                 preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
+                 state.previews_stalled);
+}
+
+// The autonomous detection measures without a program on the data port. Only an explicit stop
+// ends it; a program or preview that joined it then keeps the capture.
+std::string_view Session::autonomous(bool on)
+{
+    const acquisition::Reply answer = data_stream::autonomous(on);
+    switch (answer.result) {
+        case acquisition::Result::ok:
+            break;
+        case acquisition::Result::unavailable:
+            return reply("%serror unavailable %s" RESET "\r\n", result_colour("error"),
+                         answer.reason);
+        default: {
+            const char *owner = acquisition::name(answer.owner);
+            return reply("%sbusy capture of %s, %s" RESET "\r\n", result_colour("busy"),
+                         owner ? owner : "another task", answer.next ? answer.next : "wait");
+        }
+    }
+    if (on) {
+        return result("ok acquisition autonomous, monitoring profile");
+    }
+    const acquisition::Owner owner = data_stream::acquisition_state().owner;
+    return owner == acquisition::Owner::none || owner == acquisition::Owner::autonomous
+               ? result("ok acquisition stopped")
+               : result("ok acquisition handed to the program that joined it");
 }
 
 // Every setting changes here, so the shell follows the same rules as a setup request. `scale` and

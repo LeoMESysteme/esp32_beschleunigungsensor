@@ -150,7 +150,15 @@ const std::vector<Example> EXAMPLES{
     {"apply-wrong-device", fresh,
      R"({"op":"apply","requestId":"q29","deviceId":"esp-ffffffffffff","baseRev":0,"changes":{"monitor.k":4}})"},
     {"apply-profile", fresh, PROFILE},
-    {"not-supported", fresh, R"({"op":"preview.start","requestId":"q10"})"},
+    {"preview-start", fresh,
+     R"({"op":"preview.start","requestId":"q10","deviceId":"esp-0123456789ab"})"},
+    {"preview-start-shared", monitoring, R"({"op":"preview.start","requestId":"q31"})"},
+    {"preview-busy", monitoring, R"({"op":"preview.start","requestId":"q32","profile":"full"})"},
+    {"preview-unavailable", no_sensor, R"({"op":"preview.start","requestId":"q33"})"},
+    {"preview-stop", fresh, R"({"op":"preview.stop","requestId":"q34","previewId":"q10"})",
+     R"({"op":"preview.start","requestId":"q10"})"},
+    {"preview-stop-not-owner", fresh, R"({"op":"preview.stop","requestId":"q35","previewId":"q9"})",
+     R"({"op":"preview.start","requestId":"q10"})"},
     {"unknown-operation", fresh, R"({"op":"format","requestId":"q11"})"},
     {"missing-request-id", fresh, R"({"op":"read"})"},
 };
@@ -498,6 +506,47 @@ void reading_changes_nothing()
     assert(mutations == 0);
 }
 
+// preview.start and preview.stop go to the data task, which owns capture and data port.
+void previews_name_owner_and_next_action()
+{
+    use(fresh());
+    // preview.stop names the preview, a profile is full or monitoring.
+    assert(has(ask(R"({"op":"preview.stop","requestId":"a"})"), R"("error":"badRequest")"));
+    assert(has(ask(R"({"op":"preview.start","requestId":"a","profile":"fast"})"),
+               R"("error":"badRequest")"));
+    std::string reply = ask(R"({"op":"preview.start","requestId":"p1","profile":"monitoring"})");
+    assert(has(reply, R"("ok":true)"));
+    assert(has(reply, R"("preview":{"state":"reserved","profile":"monitoring","capture":"own"})"));
+    assert(has(reply, R"("acquisition":{"owner":null,"epoch":0})"));
+    // The status shows it; nothing measures before the data port opens.
+    reply = ask(R"({"op":"status","requestId":"s"})");
+    assert(has(reply, R"("state":"idle","profile":null,"owner":null,"epoch":0)"));
+    assert(has(reply, R"("preview":{"state":"reserved")"));
+    // The same request again, another client, a foreign stop.
+    assert(has(ask(R"({"op":"preview.start","requestId":"p1","profile":"monitoring"})"),
+               R"("ok":true)"));
+    assert(has(ask(R"({"op":"preview.start","requestId":"p2"})"),
+               R"("error":"busy","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d",)"
+               R"("owner":"preview","next":"wait"})"));
+    assert(has(ask(R"({"op":"preview.stop","requestId":"x","previewId":"p2"})"),
+               R"("error":"notOwner")"));
+    assert(has(ask(R"({"op":"preview.stop","requestId":"y","previewId":"p1"})"),
+               R"("ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","preview":null)"));
+    assert(has(ask(R"({"op":"preview.start","requestId":"p2"})"), R"("ok":true)"));
+    // What the data port is set to decides first.
+    Node gsvmulti = fresh();
+    gsvmulti.mode = "gsvmulti";
+    use(gsvmulti);
+    assert(has(ask(R"({"op":"preview.start","requestId":"p"})"),
+               R"("error":"unavailable","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d",)"
+               R"("reason":"gsvmulti"})"));
+    Node tcp = fresh();
+    tcp.output = "tcp";
+    use(tcp);
+    assert(has(ask(R"({"op":"preview.start","requestId":"p"})"), R"("reason":"tcpOutput")"));
+    assert(mutations == 0);
+}
+
 // Every problem of a request is listed. The first one is also in the members of one problem.
 void every_problem_is_listed()
 {
@@ -664,6 +713,7 @@ int main(int argc, char **argv)
     validate_reads_all_kinds_of_values();
     repeated_validation_has_no_side_effects();
     reading_changes_nothing();
+    previews_name_owner_and_next_action();
     every_problem_is_listed();
     presets_show_their_values();
     the_largest_replies_fit();

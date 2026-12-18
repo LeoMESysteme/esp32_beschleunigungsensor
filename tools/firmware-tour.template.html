@@ -1408,12 +1408,12 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "open",
     "title": "The PC opens the data port",
-    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough.",
+    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough. A port opened after `preview.start` of the setup page carries the preview instead and starts nothing by itself.",
     "code": [
      {
       "file": "data_stream.cpp",
       "anchor": "// Give the host time to select a profile",
-      "until": "begin(default_profile());"
+      "until": "esp_timer_get_time() - connected_us_ >= PROFILE_GRACE_US) {"
      },
      {
       "file": "data_stream.cpp",
@@ -1829,7 +1829,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "pick",
     "title": "Pick the next frame",
-    "body": "`data_stream` sends one frame at a time in a fixed order. INFO describes the settings and comes first. Then come statistics, events, the band of the last window, optional shadow frequency-band values and spectra, then raw blocks, then raw data around an event. Small, important frames overtake bulk data. The final STATUS comes once capture has finished.",
+    "body": "`data_stream` sends one frame at a time in a fixed order. INFO describes the settings and comes first. A preview, or a program that joined a running capture, gets a versioned start next. Then come statistics, events, the band of the last window, optional shadow frequency-band values and spectra, then raw blocks, then raw data around an event. Small, important frames overtake bulk data. The final STATUS comes once capture has finished.",
     "doc": [
      "../docs/usb-schnittstellen.md#41-raw-mode-frame-format-v1",
      "Frame format"
@@ -1838,11 +1838,16 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "data_stream.cpp",
       "anchor": "// INFO first and after every configuration change",
-      "until": "// whole groups are skipped"
+      "until": "// behind, whole groups are skipped"
      },
      {
       "file": "data_stream.cpp",
       "anchor": "if (!info_sent_ || config.number != info_config_) {",
+      "until": "output_.next().stream_start(start_);"
+     },
+     {
+      "file": "data_stream.cpp",
+      "anchor": "} else if (const processing::WindowStats *window = processing::front()) {",
       "until": "processing::pop();"
      },
      {
@@ -2645,13 +2650,13 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "if (raw.active() || gsvmulti::active() || port.connected()) {",
+      "anchor": "if (capture_busy(raw) || port.connected()) {",
       "until": "transport::tcp::poll(next_tcp);"
      },
      {
       "file": "data_stream.cpp",
       "anchor": "transport::tcp::poll(tcp);",
-      "until": ": stream.service(port);"
+      "until": "stream.service(port) : gsvmulti::service(port);"
      },
      {
       "file": "tcp_port.cpp",

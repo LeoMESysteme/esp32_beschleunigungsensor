@@ -5,7 +5,9 @@
 //                                        is a reply. The promise only fails with TransportError.
 //   onLost(error)                        called once if the connection ends by itself
 //   close()                              ends the session and fails everything still waiting
-// onFrame(bytes) is reserved for the preview. No firmware sends preview frames yet.
+// onFrame(bytes) is reserved for the preview. The firmware sends preview frames on the data port
+// after preview.start; neither adapter opens the data port yet, and the simulated node has none,
+// so it still refuses preview.start and preview.stop as notSupported.
 
 export const PROTOCOL = 1;
 

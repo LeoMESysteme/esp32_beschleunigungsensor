@@ -177,6 +177,9 @@ uint32_t window_count();
 // The last event start since boot, also after the event has ended. False when there was none.
 bool last_trigger(Event &out);
 
+// Event frames lost because the queue was full, since boot.
+uint32_t dropped_frames();
+
 // Data port task.
 const Event *event_front();
 void event_pop();

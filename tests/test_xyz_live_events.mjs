@@ -83,6 +83,23 @@ test("monitoring accepts device measurements without a continuous RAW stream", (
   assert.equal(view.S.dev.eventRaw, 1);
 });
 
+test("skips the versioned start of a preview or a joined stream", () => {
+  const { view, feed } = openSession("monitoring");
+  // main/frame_builder.cpp: a STATUS that is not final, flags 32, layout 1, 48 bytes.
+  const start = Buffer.alloc(48);
+  start.set([32, 1, 2, 1, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab]);
+  start.writeUInt32BE(0x0a1b2c3d, 10);
+  start.writeUInt32BE(3, 14);
+  feed(0xe4, 0, start);
+  const stats = Buffer.alloc(84);
+  stats.writeUInt32BE(10000);
+  feed(0xe2, 0, stats);
+  assert.equal(view.S.session, "streaming");
+  assert.equal(view.S.report, null);
+  assert.equal(view.S.dev.stats.length, 1);
+  assert.equal(view.S.gaps, 0);
+});
+
 test("labels the three rhythm reasons and keeps the ordinary trigger threshold", () => {
   const { event, view } = openSession();
   for (const [id, flag, reason] of [
