@@ -4,11 +4,13 @@
 #include <cmath>
 #include <numbers>
 
+#include "band_values.hpp"
 #include "dsps_fft2r.h"
 #include "esp_attr.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "processing.hpp"
+#include "sdkconfig.h"
 
 // Welch amplitude spectrum per averaging period of whole 1 s windows. Segments of fft_size
 // samples with a periodic Hann window advance by fft_hop. A segment belongs to the period
@@ -35,10 +37,27 @@ alignas(16) std::array<float, 2 * fft_size> work;
 EXT_RAM_BSS_ATTR std::array<float, fft_size> hann;
 float hann_sum;
 bool fft_ok;
-EXT_RAM_BSS_ATTR std::array<std::array<float, spectrum_bins>, AXES> power;
+EXT_RAM_BSS_ATTR std::array<bands::PowerSums, AXES> power;
+
+#ifdef CONFIG_XYZ_SHADOW_BANDS
+constexpr bool shadow_enabled = true;
+#else
+constexpr bool shadow_enabled = false;
+#endif
+
+// Independent one-second sums also give the strongest bin of the entire window,
+// regardless of the interval at which the full spectrum is sent.
+EXT_RAM_BSS_ATTR std::array<bands::PowerSums, AXES> band_power;
+uint16_t band_segments;
+bool band_finish_pending;
+uint64_t band_first;
+uint64_t band_done_us;
+bands::Values band_slot;
+std::atomic<bool> band_slot_full{false};
 
 size_t segment_start;
 size_t next_axis = AXES;  // AXES = no segment pending
+bool segment_for_spectrum;
 uint16_t segments;
 bool finish_pending;
 uint64_t period_first;
@@ -47,6 +66,7 @@ uint64_t closing_first;
 uint32_t closing_samples;
 uint64_t closing_done_us;
 bool session_enabled;
+bool spectrum_enabled;
 uint32_t active_interval;
 uint32_t dropped;
 
@@ -71,7 +91,7 @@ void clear_period()
         axis.fill(0.0f);
     }
     segments = 0;
-    next_axis = AXES;
+    segment_for_spectrum = false;
     finish_pending = false;
 }
 
@@ -79,6 +99,45 @@ void start_period(uint64_t first)
 {
     period_first = first;
     period_end = first + static_cast<uint64_t>(active_interval) * window_samples;
+}
+
+void accumulate_power(bands::PowerSums &sum)
+{
+    for (size_t bin = 0; bin < spectrum_bins; ++bin) {
+        const float re = work[2 * bin];
+        const float im = work[2 * bin + 1];
+        sum[bin] += re * re + im * im;
+    }
+}
+
+float peak_amplitude(float power_sum, uint16_t bin, float inverse_segments, float scale)
+{
+    const float edge = (bin == 0 || bin == spectrum_bins - 1) ? 1.0f : 2.0f;
+    return std::sqrt(power_sum * inverse_segments) * scale * edge;
+}
+
+void finish_bands()
+{
+    band_finish_pending = false;
+    if (band_segments != 0 && !band_slot_full.load(std::memory_order_acquire)) {
+        band_slot.first_index = band_first;
+        band_slot.done_us = band_done_us;
+        band_slot.segments = band_segments;
+        const float scale = 1.0f / hann_sum;
+        const float inverse_segments = 1.0f / band_segments;
+        for (size_t axis = 0; axis < AXES; ++axis) {
+            const auto &sum = band_power[axis];
+            const uint16_t bin = bands::strongest_bin(sum);
+            band_slot.rms[axis] = bands::rms(sum, band_segments);
+            band_slot.peak_bin[axis] = bin;
+            band_slot.peak_amplitude[axis] = peak_amplitude(sum[bin], bin, inverse_segments, scale);
+        }
+        band_slot_full.store(true, std::memory_order_release);
+    }
+    for (auto &axis : band_power) {
+        axis.fill(0.0f);
+    }
+    band_segments = 0;
 }
 
 void transform(size_t axis)
@@ -92,11 +151,11 @@ void transform(size_t axis)
     }
     dsps_fft2r_fc32(work.data(), fft_size);
     dsps_bit_rev_fc32(work.data(), fft_size);
-    auto &sum = power[axis];
-    for (size_t bin = 0; bin < spectrum_bins; ++bin) {
-        const float re = work[2 * bin];
-        const float im = work[2 * bin + 1];
-        sum[bin] += re * re + im * im;
+    if (!shadow_enabled || segment_for_spectrum) {
+        accumulate_power(power[axis]);
+    }
+    if constexpr (shadow_enabled) {
+        accumulate_power(band_power[axis]);
     }
 }
 
@@ -108,9 +167,8 @@ void finish()
     }
     const float scale = 1.0f / hann_sum;
     const float inverse_segments = 1.0f / segments;
-    auto amplitude = [&](size_t axis, size_t bin) {
-        const float edge = (bin == 0 || bin == spectrum_bins - 1) ? 1.0f : 2.0f;
-        return std::sqrt(power[axis][bin] * inverse_segments) * scale * edge;
+    auto amplitude = [&](size_t axis, uint16_t bin) {
+        return peak_amplitude(power[axis][bin], bin, inverse_segments, scale);
     };
 
     const bool deliver = !slot_full.load(std::memory_order_acquire);
@@ -123,16 +181,11 @@ void finish()
     peaks.segments = segments;
     peaks.dropped = dropped;
     for (size_t axis = 0; axis < AXES; ++axis) {
-        size_t best = 2;
-        for (size_t bin = 3; bin < spectrum_bins; ++bin) {
-            if (power[axis][bin] > power[axis][best]) {
-                best = bin;
-            }
-        }
+        const uint16_t best = bands::strongest_bin(power[axis]);
         peaks.peak_hz[axis] = static_cast<float>(best) * output_rate_hz / fft_size;
         peaks.peak_amplitude[axis] = amplitude(axis, best);
         if (deliver) {
-            for (size_t bin = 0; bin < spectrum_bins; ++bin) {
+            for (uint16_t bin = 0; bin < spectrum_bins; ++bin) {
                 slot.amplitude[axis][bin] = amplitude(axis, bin);
             }
         }
@@ -159,10 +212,11 @@ void finish()
 
 namespace welch {
 
-void reset(bool enabled)
+void reset(bool enable_spectrum)
 {
     static bool initialised = false;
-    session_enabled = enabled;
+    spectrum_enabled = enable_spectrum;
+    session_enabled = spectrum_enabled || shadow_enabled;
     if (session_enabled && !initialised) {
         initialised = true;
         const esp_err_t init = dsps_fft2r_init_fc32(nullptr, fft_size);
@@ -180,9 +234,17 @@ void reset(bool enabled)
     }
     ring_pos = 0;
     dropped = 0;
+    next_axis = AXES;
     clear_period();
+    if constexpr (shadow_enabled) {
+        for (auto &axis : band_power) {
+            axis.fill(0.0f);
+        }
+        band_segments = 0;
+        band_finish_pending = false;
+    }
     const uint32_t interval =
-        session_enabled && fft_ok ? requested.load(std::memory_order_relaxed) : 0;
+        enable_spectrum && fft_ok ? requested.load(std::memory_order_relaxed) : 0;
     if (interval != active_interval || config_word.load(std::memory_order_relaxed) == 0) {
         active_interval = interval;
         publish_config(interval);
@@ -202,7 +264,8 @@ void push(const std::array<float, 3> &value, uint64_t outputs)
         ring[axis][ring_pos] = value[axis];
     }
     ring_pos = ring_pos + 1 == RING ? 0 : ring_pos + 1;
-    if (active_interval == 0 || outputs < fft_size || (outputs - fft_size) % fft_hop != 0) {
+    if ((!shadow_enabled && active_interval == 0) || !fft_ok || outputs < fft_size ||
+        (outputs - fft_size) % fft_hop != 0) {
         return;
     }
     if (next_axis < AXES) {
@@ -210,6 +273,9 @@ void push(const std::array<float, 3> &value, uint64_t outputs)
         return;
     }
     segment_start = (ring_pos + RING - fft_size) % RING;
+    if constexpr (shadow_enabled) {
+        segment_for_spectrum = active_interval != 0;
+    }
     next_axis = 0;
 }
 
@@ -220,9 +286,17 @@ void step()
     }
     transform(next_axis);
     if (++next_axis == AXES) {
-        ++segments;
-        if (finish_pending) {
-            finish();
+        if (!shadow_enabled || segment_for_spectrum) {
+            ++segments;
+            if (finish_pending) {
+                finish();
+            }
+        }
+        if constexpr (shadow_enabled) {
+            ++band_segments;
+            if (band_finish_pending) {
+                finish_bands();
+            }
         }
     }
 }
@@ -232,10 +306,23 @@ void window_end(uint64_t outputs, uint64_t done_us)
     if (!session_enabled) {
         return;
     }
-    const uint32_t interval = fft_ok ? requested.load(std::memory_order_relaxed) : 0;
+    if constexpr (shadow_enabled) {
+        band_first = outputs - window_samples;
+        band_done_us = done_us;
+        if (next_axis < AXES) {
+            band_finish_pending = true;
+        } else {
+            finish_bands();
+        }
+    }
+    const uint32_t interval =
+        spectrum_enabled && fft_ok ? requested.load(std::memory_order_relaxed) : 0;
     if (interval != active_interval) {
         active_interval = interval;
         clear_period();
+        if constexpr (!shadow_enabled) {
+            next_axis = AXES;
+        }
         start_period(outputs);
         publish_config(interval);
         return;
@@ -254,7 +341,36 @@ void window_end(uint64_t outputs, uint64_t done_us)
     }
 }
 
+void finish_session()
+{
+    if constexpr (shadow_enabled) {
+        // A STOP can land in the few blocks between a window end and its last FFT.
+        if (band_finish_pending) {
+            segment_for_spectrum = false;
+            while (next_axis < AXES) {
+                step();
+            }
+        }
+    }
+}
+
 }  // namespace welch
+
+namespace bands {
+
+const Values *front()
+{
+    return shadow_enabled && band_slot_full.load(std::memory_order_acquire) ? &band_slot : nullptr;
+}
+
+void pop()
+{
+    if constexpr (shadow_enabled) {
+        band_slot_full.store(false, std::memory_order_release);
+    }
+}
+
+}  // namespace bands
 
 Config active_config()
 {

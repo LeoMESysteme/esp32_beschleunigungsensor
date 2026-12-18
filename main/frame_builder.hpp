@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string_view>
 
+#include "band_values.hpp"
 #include "frames.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
@@ -37,6 +38,7 @@ public:
     void stats(const processing::WindowStats &window);
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);
+    void shadow_band_values(const processing::bands::Values &values);
     void final_status(const capture::Result &result);
     // Band group of a window: one header, then one frame per channel, all non-final STATUS
     // frames with the window's first sample as index (baseline v2, design section 8.1).

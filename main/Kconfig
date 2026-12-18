@@ -1,0 +1,9 @@
+menu "Vibration analysis"
+    config XYZ_SHADOW_BANDS
+        bool "Send shadow frequency-band values"
+        default n
+        help
+            Compute and send twelve one-second Welch band RMS values in both
+            XYZ profiles. The FFT runs even with the spectrum interval set to
+            zero. Use this option for measurements of the CPU and memory cost.
+endmenu

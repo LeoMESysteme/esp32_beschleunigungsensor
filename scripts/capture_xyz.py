@@ -57,6 +57,9 @@ BAND_RESTORED, BAND_HYBRID = 32, 64
 VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING, VERDICT_IGNORED = (
     1, 2, 4, 8, 16, 32)
 BAND_CHANNELS = 9
+# Optional telemetry from the Welch transform. See docs/usb-schnittstellen.md.
+STATUS_SHADOW_VALUES, SHADOW_LAYOUT = 16, 1
+SHADOW_VALUES_BODY = struct.Struct(">4B5H12f" + "Hf" * 3)
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
@@ -129,6 +132,7 @@ class Session:
         self.baselines = []  # decoded baseline STATUS frames, see _baseline()
         self.bands = []  # complete v2 band groups, see _band_header() and _band_channel()
         self.band_group = None  # group being received
+        self.shadow_bands = []  # optional one-second frequency bands, see _shadow_values()
         self.incomplete_bands = 0
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
@@ -301,6 +305,9 @@ class Session:
         if frame.body[:1] == bytes([STATUS_BAND_CHANNEL]):
             self._band_channel(frame)
             return
+        if frame.body[:2] == bytes([STATUS_SHADOW_VALUES, SHADOW_LAYOUT]):
+            self._shadow_values(frame)
+            return
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
@@ -309,6 +316,21 @@ class Session:
         self.acquired_samples = frame.index
         self.trailer = trailer
         self.diagnostic = frame.body[STATUS_BODY.size:].decode("ascii", errors="replace")
+
+    def _shadow_values(self, frame):
+        if len(frame.body) != SHADOW_VALUES_BODY.size:
+            raise CaptureError(
+                f"Shadow band length {len(frame.body)}, expected {SHADOW_VALUES_BODY.size}")
+        previous = self.shadow_bands[-1]["index"] if self.shadow_bands else -1
+        if frame.index % self.info["window_samples"] or frame.index <= previous:
+            raise CaptureError(f"Shadow band index {frame.index} is not a new window start")
+        fields = SHADOW_VALUES_BODY.unpack(frame.body)
+        self.shadow_bands.append({
+            "index": frame.index, "timestamp_us": frame.timestamp_us,
+            "band_set": fields[2], "state": fields[3], "segments": fields[4],
+            "above": fields[5], "outside": fields[6], "learned": fields[7], "drift": fields[8],
+            "values": fields[9:21], "peak_bin": fields[21::2], "peak_amplitude": fields[22::2],
+        })
 
     def _baseline(self, frame):
         if len(frame.body) != BASELINE_BODY.size:
@@ -565,6 +587,7 @@ class Session:
             "events": sum(e["kind"] == EVENT_START for e in self.events),
             "baseline_frames": len(self.baselines),
             "band_groups": len(self.bands),
+            "shadow_band_windows": len(self.shadow_bands),
             "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),
             "event_raw_samples": self.event_raw_samples,
             **self._frame_type_report(duration),

@@ -152,7 +152,8 @@ private:
     }
 
     // INFO first and after every configuration change, then statistics, events, the band group
-    // of the last window and spectra as they become ready, then raw blocks, then event raw data,
+    // of the last window, shadow values and spectra as they become ready, then raw blocks,
+    // then event raw data,
     // and the final STATUS once capture has finished. A started band group is finished before
     // the next STATS frame, so the viewer can match it to its window. If the PC falls behind,
     // whole groups are skipped, never single frames of a group.
@@ -181,6 +182,9 @@ private:
             band_window_ = band_.window_count;
             output_.next().band_header(band_);
             band_part_ = 1;
+        } else if (const auto *shadow = processing::bands::front()) {
+            output_.next().shadow_band_values(*shadow);
+            processing::bands::pop();
         } else if (const processing::Spectrum *spectrum = profile_ == capture::Profile::full
                                                               ? processing::spectrum_front()
                                                               : nullptr) {
@@ -216,6 +220,7 @@ private:
             processing::pop();
         }
         processing::spectrum_pop();
+        processing::bands::pop();
         monitor::consumer_reset();
         band_window_ = monitor::window_count();
         band_part_ = 0;

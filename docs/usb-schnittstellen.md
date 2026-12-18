@@ -154,7 +154,7 @@ The data port has three modes. Switch with the shell (section 3). `raw` and `mon
 | `monitor` | Binary frames, **monitoring profile** | 1 s statistics and events, raw data at 10 kHz only around an event | What the CAN Edge gateway receives, long unattended runs |
 | `gsvmulti` | Text lines | 10 per second | Monitoring in GSVmulti |
 
-**Monitoring profile.** The sensor runs at full rate and the device computes statistics and the event trigger as usual. It sends no sensor RAW frames (stream 0) and no spectra, and it does not compute the spectra. When an event triggers, the pre-trigger and event raw data at 10 kHz follow as RAW stream 1. INFO announces the profile: protocol version 2, spectrum interval 0, and one extra byte `1` at the end (29 bytes). The final STATUS still counts every sensor sample the session acquired, so a recording can be checked without the raw stream.
+**Monitoring profile.** The sensor runs at full rate and the device computes statistics and the event trigger as usual. It sends no sensor RAW frames (stream 0) or spectra. The [optional band telemetry](#shadow-frequency-band-values) enables the Welch transform in this profile. When an event triggers, the pre-trigger and event raw data at 10 kHz follow as RAW stream 1. INFO announces the profile: protocol version 2, spectrum interval 0, and one extra byte `1` at the end (29 bytes). The final STATUS still counts every sensor sample the session acquired, so a recording can be checked without the raw stream.
 
 > [!WARNING]
 > In `raw` mode **opening the data port starts a recording by itself**. Never open it in a plain terminal. You get a stream of unreadable characters and the capture runs until you close the port. Closing the port stops the recording.
@@ -206,7 +206,7 @@ Bodies after the common header:
 | **RAW** `0xE1` | 4 + 6 × samples | Stream (`u8`), axes (`u8`, 3), samples (`u16`), then `X`, `Y`, `Z` per sample as `i16` raw counts. Stream 0: 64 samples at the sensor rate (388 bytes). Stream 1: 10 kHz event data, up to 500 samples per frame from the firmware (parsers accept up to 682) | Stream 0: first sensor sample of the block. Stream 1: first 10 kHz sample |
 | **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
-| **STATUS** `0xE4` | 41 + text, 48 or 60 | Flags (`u8`) select the layout. **Final** (flags 1, once at the end, 41 bytes + text): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Band header** (flags 4, 48 bytes) and **band channel** (flags 8, 60 bytes), once per 1 s window: see [baseline STATUS](#baseline-status). Firmware before baseline v2 sent flags 2 with 101 bytes instead | Final: total sensor samples of the session. Band: first 10 kHz sample of the window |
+| **STATUS** `0xE4` | 41 + text, 48, 60 or 80 | Flags (`u8`) select the layout. **Final** (flags 1, once at the end, 41 bytes + text): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Band header** (flags 4, 48 bytes) and **band channel** (flags 8, 60 bytes), once per 1 s window: see [baseline STATUS](#baseline-status). Firmware before baseline v2 sent flags 2 with 101 bytes instead. **Shadow frequency-band values** (flags 16, 80 bytes) are optional | Final: total sensor samples of the session. Band and shadow values: first 10 kHz sample of the window |
 | **ERROR** `0xE5` | text, at most 64 | ASCII message such as `sensor unavailable` | 0 |
 | **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session, bit 6 = drop below the baseline), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel, smallest for a drop), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold, the drop trigger and drop end for a drop), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
 
@@ -242,6 +242,22 @@ INFO also carries the gain in m/s² per count, so a parser needs no table. At ±
 **Sample spacing.** RAW frames carry the read time of their block, not of each sample. Use the sample index and the measured rate (about 26,667 Hz) to compute the time of a sample. The `capture_xyz.py verify` report prints the measured rate.
 
 **Reading the format in code.** [`scripts/capture_xyz.py`](../scripts/capture_xyz.py) is a complete reference parser in Python, [`main/frames.hpp`](../main/frames.hpp) the envelope, [`main/frame_builder.cpp`](../main/frame_builder.cpp) the payload of every frame type and [`main/data_stream.cpp`](../main/data_stream.cpp) the source of truth for the frame order.
+
+#### Shadow frequency-band values
+
+Build with `CONFIG_XYZ_SHADOW_BANDS=y` to send one additional non-final STATUS frame per complete 1 s window in both XYZ profiles. The FFT runs with `spectrum 0` and during a multi-second spectrum interval. The option defaults off. INFO, STATS, SPECTRUM, EVENT and the baseline STATUS group keep their existing layouts.
+
+The values use the `machine` frequency edges 10, 200, 1,000, 2,400 and 4,500 Hz. Each bin belongs to the range whose lower edge is inclusive and upper edge is exclusive. The common header contains the first 10 kHz sample of the window and the uptime when the window was complete. The last FFT segment can finish several blocks later. The stream can skip a whole values frame if the host falls behind. Use the sample index to detect gaps.
+
+| Body offset | Type | Field |
+| --- | --- | --- |
+| 0 | 4 × u8 | Flags `16`, layout `1`, band set `1` (machine), state `0` |
+| 4 | u16 | Welch segments ending in the window |
+| 6 | 4 × u16 | Above, outside, learned and drift masks. All four are reserved as zero in the telemetry build |
+| 14 | 12 × f32 | RMS in m/s², four bands each for X, Y and Z in that order |
+| 62 | 3 × (u16, f32) | Strongest bin and its peak amplitude in m/s², one pair per axis, searching bins 2 through Nyquist |
+
+The body is 80 bytes, or 111 bytes including the header and envelope. Older capture tools and XYZ Live skip the non-final STATUS frame. `capture_xyz.py verify` reports `shadow_band_windows`. Its `Session.shadow_bands` contains the decoded values in index order.
 
 ### 4.2 Control commands on the data port
 
@@ -312,7 +328,7 @@ Stage 3 of the [concept](firmware/sensorknoten-konzept.md) watches nine channels
 - **EVENT frames** mark the start and end of an event. They come right after the STATS frame of the window that caused them.
 - **Band groups** follow after every window, in both profiles, with the thresholds that judged that window ([layout](#baseline-status)).
 - **RAW stream 1** carries the event raw data at 10 kHz, from `pre` seconds before the trigger to the end of the event. It fills the bandwidth that is left.
-- **Order on the wire:** INFO, STATS and EVENT frames first, then the band group of the last window, then spectra, then the sensor RAW frames, then event raw data.
+- **Order on the wire:** INFO, STATS and EVENT frames first, then the band group of the last window, optional shadow frequency-band values, then spectra, then the sensor RAW frames, then event raw data.
 - **Check a recording** with `events.py check`. It replays the STATS frames through the reference model and compares every event and band ([how](firmware/ereigniserkennung.md#7-check-a-recording-against-the-reference-model)).
 
 ## 5. Reading the firmware logs

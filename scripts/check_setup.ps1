@@ -22,6 +22,7 @@ $root = Split-Path $PSScriptRoot -Parent
 
 # Test file and the firmware sources it links. tests\stubs replaces ESP-IDF headers.
 $tests = [ordered]@{
+    'band_values_test.cpp' = @('band_values.cpp')
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
     'setup_service_test.cpp'  = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp')
@@ -29,6 +30,7 @@ $tests = [ordered]@{
     'wifi_arguments_test.cpp' = @()
 }
 $arguments = @{
+    'band_values_test.cpp' = @(Join-Path $root 'tests/fixtures/band_values.txt')
     'setup_service_test.cpp' = @(Join-Path $root 'tests\fixtures\xyz_setup_v1.json')
 }
 if ($UpdateFixtures) { $arguments['setup_service_test.cpp'] += '--update' }
