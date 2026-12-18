@@ -38,6 +38,9 @@ struct Info {
     const char *boot;             // what the node found at boot, nullptr before
     const char *problem;          // last storage problem, nullptr for none
     const char *band_problem;     // why the saved band does not apply, nullptr for none
+    // Older firmware changed node/settings after the migration or the last save. Its values
+    // were not taken over. Cleared by the next saved change.
+    bool legacy_changed;
 };
 
 // Opens NVS. Call once at boot before the other functions. Never erases.

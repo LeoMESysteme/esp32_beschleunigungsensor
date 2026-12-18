@@ -23,259 +23,7 @@
 #include "presets.hpp"
 #include "setup_changes.hpp"
 
-// ---- Simulated node ---------------------------------------------------------------------
-
-namespace {
-
-struct Node {
-    device::Identity identity{{"esp-0123456789ab"}, {"0a1b2c3d"}, "v0.1-test", "v6.0.2"};
-    uint64_t uptime_us = 100'000'000;
-    capture::Snapshot capture{};
-    capture::State state = capture::State::idle;
-    uint8_t range_g = 2;
-    capture::SpiSettings spi{5'000'000, true};
-    int sensor_clock_hz = 5'000'000;
-    uint32_t spectrum_s = 1;
-    processing::Config spectrum{};
-    bool dsp = true;
-    monitor::Settings settings = monitor::default_settings();
-    monitor::Status status{};
-    monitor::Event trigger{};
-    bool has_window = false;
-    processing::WindowStats window{};
-    node_store::Info store{};
-    bool unsaved = false;
-    const char *mode = "raw";
-    const char *output = "usb";
-    uint32_t revision = 0;  // configRev, see use()
-} node;
-
-int mutations;  // calls that would start a capture, change the node or write flash
-
-// A node after its first start: sensor found, no capture yet, nothing saved.
-Node fresh()
-{
-    Node result;
-    result.capture.sensor_id = 0x7B;
-    result.capture.range_g = 2;
-    result.store.boot = "none";
-    return result;
-}
-
-// A node that monitors with the preset rail-carbody and has just seen an event. The range was
-// changed to 4 g during the capture.
-Node monitoring()
-{
-    Node result = fresh();
-    const presets::Preset &preset = *presets::find("rail-carbody", 12);
-    result.mode = "monitor";
-    result.settings = preset.monitor;
-    result.spectrum_s = preset.spectrum_interval_s;
-    result.range_g = 4;
-    result.spectrum = {2, 0};
-    result.state = capture::State::recording;
-    result.capture.has_session = true;
-    result.capture.profile = capture::Profile::monitoring;
-    result.capture.range_g = 8;
-    result.capture.spi_dma = true;
-    result.capture.frequency_trim = -1;
-    result.capture.samples = 2'133'333;
-    result.capture.ring_high_water_blocks = 18;
-    result.capture.dropped_blocks = 3;
-    result.store = {true, true,    true,    12,     3, 0, 60, 127, 2016, {"rail-carbody"},
-                    7,    "slots", nullptr, nullptr};
-    result.revision = 7;
-    auto &status = result.status;
-    status.phase = monitor::Phase::event;
-    status.holding = true;
-    status.restored = true;
-    status.band_basis = 7200;
-    status.learned_windows = 71;
-    status.set_size = 7200;
-    status.events = 1;
-    status.active_id = 1;
-    status.window_count = 80;
-    status.window_done_us = 99'500'000;
-    status.settings = result.settings;
-    result.trigger = {monitor::event_start,
-                      monitor::flag_fast_path,
-                      2,
-                      1,
-                      1,
-                      5.25f,
-                      1.0f,
-                      0.1f,
-                      3.5f,
-                      781'234,
-                      98'700'000,
-                      731'234,
-                      0};
-    result.has_window = true;
-    result.window.done_us = 99'500'000;
-    result.window.axis = {{{0.1f, -1, 1, 0.25f, 1.125f, 3.0f},
-                           {0.2f, -1, 1, 0.5f, 1.5f, 3.5f},
-                           {9.8f, 5, 15, 0.75f, 5.25f, 20.0f}}};
-    return result;
-}
-
-// Another device with other firmware on the desk, whose sensor answers with an unknown ID.
-Node unknown_sensor()
-{
-    Node result;
-    result.identity = {{"esp-ba9876543210"}, {"ffffffff"}, "v0.2-test", "v6.0.2"};
-    result.state = capture::State::unavailable;
-    result.capture.sensor_id = 0x6B;
-    result.capture.range_g = 2;
-    result.store.boot = "none";
-    return result;
-}
-
-// Nothing answers on SPI.
-Node no_sensor()
-{
-    Node result = unknown_sensor();
-    result.capture.sensor_id = 0;
-    return result;
-}
-
-}  // namespace
-
-namespace device {
-const Identity &identity()
-{
-    return node.identity;
-}
-uint64_t uptime_us()
-{
-    return node.uptime_us;
-}
-}  // namespace device
-
-namespace capture {
-Snapshot snapshot()
-{
-    return node.capture;
-}
-State state()
-{
-    return node.state;
-}
-uint32_t queued_blocks()
-{
-    return 0;
-}
-SpiSettings spi_settings()
-{
-    return node.spi;
-}
-uint8_t requested_range()
-{
-    return node.range_g;
-}
-bool set_range(uint8_t)
-{
-    return ++mutations != 0;
-}
-bool set_spi(int, bool)
-{
-    return ++mutations != 0;
-}
-bool start(Profile)
-{
-    return ++mutations != 0;
-}
-void stop()
-{
-    ++mutations;
-}
-}  // namespace capture
-
-namespace iis3dwb {
-int clock_hz()
-{
-    return node.sensor_clock_hz;
-}
-}  // namespace iis3dwb
-
-namespace processing {
-bool latest(WindowStats &out)
-{
-    out = node.window;
-    return node.has_window;
-}
-Config active_config()
-{
-    return node.spectrum;
-}
-uint32_t requested_spectrum_interval()
-{
-    return node.spectrum_s;
-}
-bool resampler_dsp()
-{
-    return node.dsp;
-}
-bool set_spectrum_interval(uint32_t)
-{
-    return ++mutations != 0;
-}
-void set_resampler_dsp(bool)
-{
-    ++mutations;
-}
-}  // namespace processing
-
-namespace monitor {
-Settings default_settings()
-{
-    return presets::find("machine", 7)->monitor;
-}
-Settings settings()
-{
-    return node.settings;
-}
-Status status()
-{
-    return node.status;
-}
-bool last_trigger(Event &out)
-{
-    out = node.trigger;
-    return out.kind == event_start;
-}
-bool set_settings(const Settings &)
-{
-    return ++mutations != 0;
-}
-void request_baseline_reset()
-{
-    ++mutations;
-}
-void request_rhythm_accept()
-{
-    ++mutations;
-}
-void restore_band(const SavedBand &)
-{
-    ++mutations;
-}
-}  // namespace monitor
-
-namespace data_stream {
-const char *mode_name()
-{
-    return node.mode;
-}
-const char *output_name()
-{
-    return node.output;
-}
-const char *control(Command)
-{
-    ++mutations;
-    return "ok";
-}
-}  // namespace data_stream
+#include "simulated_node.hpp"
 
 namespace node_store {
 Info info()
@@ -298,6 +46,11 @@ esp_err_t forget()
 {
     ++mutations;
     return ESP_OK;
+}
+const char *save_problem;  // what wait_saved() reports
+const char *wait_saved(uint32_t, uint32_t)
+{
+    return save_problem;
 }
 }  // namespace node_store
 
@@ -332,7 +85,17 @@ struct Example {
     const char *name;
     Node (*node)();
     const char *request;
+    const char *before = nullptr;  // a request that runs first, without its reply
 };
+
+// A full profile from a file: longer than a shell line, so it comes in a frame.
+constexpr char PROFILE[] =
+    R"({"op":"apply","requestId":"q30","deviceId":"esp-0123456789ab","baseRev":0,)"
+    R"("preset":"rail-carbody","changes":{"range_g":8,"spectrum.interval_s":10,)"
+    R"("monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,)"
+    R"("monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":4,"monitor.floor_rms":0.2,)"
+    R"("monitor.floor_peak":1,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,)"
+    R"("monitor.post_s":3,"monitor.max_s":30,"monitor.rhythm_threshold":0}})";
 
 const std::vector<Example> EXAMPLES{
     {"describe", fresh, R"({"op":"describe","requestId":"q1"})"},
@@ -368,8 +131,26 @@ const std::vector<Example> EXAMPLES{
     {"validate-unknown-sensor", unknown_sensor,
      R"({"op":"validate","requestId":"q22","preset":"rail-carbody"})"},
     {"validate-unknown-preset", fresh, R"({"op":"validate","requestId":"q23","preset":"rail"})"},
-    {"not-supported", fresh,
-     R"({"op":"apply","requestId":"q10","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"range_g":8}})"},
+    {"validate-problems", fresh,
+     R"({"op":"validate","requestId":"q24","changes":{"range_g":3,"monitor.k":4,"monitor.pre_s":11}})"},
+    {"apply", fresh,
+     R"({"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"range_g":8,"monitor.pre_s":3}})"},
+    {"apply-during-capture", monitoring,
+     R"({"op":"apply","requestId":"q26","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"monitor.k":5}})"},
+    {"apply-repeated", fresh,
+     R"({"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"range_g":8,"monitor.pre_s":3}})",
+     R"({"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"range_g":8,"monitor.pre_s":3}})"},
+    {"apply-request-id-reused", fresh,
+     R"({"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":1,"changes":{"monitor.k":5}})",
+     R"({"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"range_g":8,"monitor.pre_s":3}})"},
+    {"apply-stale", monitoring,
+     R"({"op":"apply","requestId":"q27","deviceId":"esp-0123456789ab","baseRev":6,"changes":{"monitor.k":4}})"},
+    {"apply-refused", fresh,
+     R"({"op":"apply","requestId":"q28","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"monitor.k":4,"monitor.post_s":0,"sensor.rate_hz":1000}})"},
+    {"apply-wrong-device", fresh,
+     R"({"op":"apply","requestId":"q29","deviceId":"esp-ffffffffffff","baseRev":0,"changes":{"monitor.k":4}})"},
+    {"apply-profile", fresh, PROFILE},
+    {"not-supported", fresh, R"({"op":"preview.start","requestId":"q10"})"},
     {"unknown-operation", fresh, R"({"op":"format","requestId":"q11"})"},
     {"missing-request-id", fresh, R"({"op":"read"})"},
 };
@@ -381,6 +162,9 @@ std::string fixture()
     std::string out = "{\"protocol\":1,\"examples\":[\n";
     for (const Example &example : EXAMPLES) {
         use(example.node());
+        if (example.before != nullptr) {
+            ask(example.before);
+        }
         out += "{\"name\":\"" + std::string(example.name) + "\",\"request\":" + example.request +
                ",\"reply\":" + ask(example.request) + "}";
         out += &example == &EXAMPLES.back() ? "\n" : ",\n";
@@ -519,6 +303,7 @@ void revisions_are_reported()
     all_active.status.window_count = 1;
     all_active.status.settings = all_active.settings;
     all_active.capture.has_session = true;
+    all_active.capture.configured = true;
     all_active.capture.spi_dma = true;
     all_active.spectrum = {1, 1};
     use(all_active);
@@ -534,11 +319,14 @@ void revisions_are_reported()
     use(monitoring());
     reply = ask(R"({"op":"read","requestId":"e"})");
     assert(has(reply, R"("configRev":7,"activeRev":null)"));
-    assert(has(reply, R"("savedRev":7,"boot":"slots","problem":null,"bandProblem":null)"));
+    assert(has(
+        reply,
+        R"("savedRev":7,"boot":"slots","problem":null,"bandProblem":null,"legacyChanged":false)"));
     node.store.problem = "writeFailed";
     node.store.band_problem = "otherRange";
+    node.store.legacy_changed = true;
     assert(has(ask(R"({"op":"read","requestId":"f"})"),
-               R"("problem":"writeFailed","bandProblem":"otherRange")"));
+               R"("problem":"writeFailed","bandProblem":"otherRange","legacyChanged":true)"));
 }
 
 void trigger_reasons_have_names()
@@ -631,6 +419,10 @@ void bad_requests_are_refused()
           R"({"op":"read","requestId":"a","x":1e})", R"({"op":null,"requestId":"a"})"}) {
         assert(has(ask(bad), R"("ok":false,"error":"badRequest")"));
     }
+    // A request in a frame may have line ends between its tokens.
+    assert(has(ask("{\r\n  \"op\": \"read\",\n  \"requestId\": \"a\"\r\n}\n"), R"("ok":true)"));
+    assert(has(ask("{\"op\":\"validate\",\"requestId\":\"a\",\"changes\":{\"monitor.k\":4\n}}"),
+               R"("changed":["monitor.k"])"));
     // Unknown members do not disturb, so the protocol can grow.
     assert(has(ask(" { \"op\" : \"read\" , \"requestId\" : \"a-1.b_2\", \"x\":[1,{\"y\":null}] } "),
                R"("requestId":"a-1.b_2","op":"read","ok":true)"));
@@ -706,6 +498,155 @@ void reading_changes_nothing()
     assert(mutations == 0);
 }
 
+// Every problem of a request is listed. The first one is also in the members of one problem.
+void every_problem_is_listed()
+{
+    use(fresh());
+    std::string reply = ask(
+        R"({"op":"validate","requestId":"a","preset":"rail","changes":{"x":1,"range_g":3,)"
+        R"("monitor.k":4,"monitor.k":5,"monitor.drop":1,"sensor.rate_hz":1,"monitor.pre_s":99}})");
+    assert(has(reply, R"("error":"notAllowed","deviceId")"));
+    assert(has(reply, R"("field":"preset","reason":null,"allowed":{"type":"choice")"));
+    assert(has(reply, R"("problems":[{"field":"preset","error":"notAllowed")"));
+    for (const char *problem :
+         {R"({"field":"x","error":"unknownField","reason":null,"allowed":null})",
+          R"({"field":"range_g","error":"notAllowed")",
+          R"({"field":"monitor.k","error":"duplicateField")",
+          R"({"field":"monitor.drop","error":"wrongType")",
+          R"({"field":"sensor.rate_hz","error":"readOnly")",
+          R"({"field":"monitor.pre_s","error":"outOfRange")"}) {
+        assert(has(reply, problem));
+    }
+    // A blocked sensor and a running capture are listed for every setting they stop.
+    use(unknown_sensor());
+    reply = ask(
+        R"({"op":"validate","requestId":"b","changes":{"range_g":8,"sensor.spi_burst":"poll"}})");
+    assert(
+        has(reply, R"("problems":[{"field":"range_g","error":"blocked","reason":"sensorUnknown")"));
+    assert(has(reply, R"({"field":"sensor.spi_burst","error":"blocked")"));
+    use(monitoring());
+    reply = ask(R"({"op":"validate","requestId":"c","changes":{"sensor.spi_burst":"poll",)"
+                R"("sensor.spi_clock_hz":2000000,"data.output":"tcp","data.mode":"gsvmulti"}})");
+    assert(has(reply, R"("problems":[{"field":"data.output","error":"conflict")"));
+    assert(has(reply, R"({"field":"sensor.spi_clock_hz","error":"busy")"));
+    assert(has(reply, R"({"field":"sensor.spi_burst","error":"busy")"));
+    // The same first problem as before the list.
+    for (const Example &example : EXAMPLES) {
+        use(example.node());
+        const std::string answer = ask(example.request);
+        const size_t list = answer.find(R"(,"problems":[{)");
+        if (list == std::string::npos) {
+            continue;
+        }
+        const std::string first = answer.substr(answer.find(R"("field":)"));
+        const std::string item = answer.substr(list + 14);
+        const std::string error = answer.substr(answer.find(R"("error":)"));
+        assert(item.starts_with(first.substr(0, first.find(R"(,"reason")"))));
+        assert(item.find(error.substr(0, error.find(','))) != std::string::npos);
+    }
+}
+
+void presets_show_their_values()
+{
+    use(fresh());
+    const std::string reply = ask(R"({"op":"describe","requestId":"a"})");
+    for (const presets::Preset &preset : presets::all()) {
+        // Each preset applied to a node gives the values it describes.
+        use(fresh());
+        ask(std::string(
+                R"({"op":"apply","requestId":"p","deviceId":"esp-0123456789ab","baseRev":0,"preset":")") +
+            preset.name + R"("})");
+        const std::string read = ask(R"({"op":"read","requestId":"r"})");
+        const size_t at = reply.find('"' + std::string(preset.name) + R"(":{"summary")");
+        assert(at != std::string::npos);
+        const size_t values = reply.find(R"("values":{)", at) + 10;
+        const std::string list = reply.substr(values, reply.find('}', values) - values);
+        size_t count = 0;
+        for (size_t from = 0; from < list.size(); ++count) {
+            const size_t end =
+                list.find(',', from) == std::string::npos ? list.size() : list.find(',', from);
+            const std::string member = list.substr(from, end - from);  // "key":value
+            const size_t colon = member.find(R"(":)");
+            const std::string key = member.substr(0, colon + 1);
+            const std::string value = member.substr(colon + 2);
+            assert(has(read, key + R"(:{"set":)" + value + ","));
+            from = end + 1;
+        }
+        assert(count == 16);  // range, spectrum and every monitor setting
+    }
+}
+
+// The largest replies fit the reply buffer with room to spare.
+void the_largest_replies_fit()
+{
+    size_t largest = 0;
+    size_t text = 0;
+    for (Node (*make)() : {fresh, monitoring, unknown_sensor, no_sensor}) {
+        use(make());
+        largest = std::max(largest, ask(R"({"op":"describe","requestId":"a"})").size());
+        text = std::max(text, service.text("describe", "iis3dwb> ").size());
+    }
+    std::cout << "describe: " << largest << " bytes as JSON, " << text << " as text, of "
+              << setup::reply_bytes << '\n';
+    assert(largest + 1024 <= setup::reply_bytes && text + 1024 <= setup::reply_bytes);
+}
+
+// A change becomes active as a whole at the latest boundary it needs.
+void changes_become_active_as_a_whole()
+{
+    const std::string id = R"("requestId":"a","deviceId":"esp-0123456789ab",)";
+    const auto apply = [&](uint32_t base, const std::string &changes) {
+        return ask(R"({"op":"apply",)" + id + R"("baseRev":)" + std::to_string(base) +
+                   R"(,"changes":)" + changes + "}");
+    };
+    // During a capture: the range waits for the next capture, so the window settings wait too.
+    use(monitoring());
+    const monitor::Settings before = node.settings;
+    std::string reply = ask(
+        R"({"op":"apply","requestId":"b","deviceId":"esp-0123456789ab","baseRev":7,"changes":{"range_g":16,"monitor.k":5}})");
+    assert(has(reply, R"("configRev":8,"activeRev":null,"effect":"nextCapture")"));
+    assert(node.range_g == 4 && node.settings == before);
+    reply = ask(R"({"op":"read","requestId":"c"})");
+    assert(
+        has(reply, R"("pending":["range_g","monitor.k"],"activation":{"waiting":"nextCapture")"));
+    assert(has(reply, R"("range_g":{"set":16,"active":8)"));
+    setup::window_boundary();
+    assert(node.range_g == 4 && node.settings == before);
+    {
+        const auto start = setup::start_capture();
+        assert(node.range_g == 16 && node.settings.k == 5.0f);
+    }
+    assert(setup::waiting() == setup::Effect::fixed);
+    node.capture.range_g = 16;  // the new capture has set up the sensor
+
+    // Window settings alone wait for the end of the next window.
+    reply = ask(
+        R"({"op":"apply","requestId":"d","deviceId":"esp-0123456789ab","baseRev":8,"changes":{"monitor.k":6,"monitor.pre_s":4}})");
+    assert(has(reply, R"("effect":"nextWindow")"));
+    assert(node.settings.k == 5.0f && setup::waiting() == setup::Effect::next_window);
+    assert(has(ask(R"({"op":"read","requestId":"e"})"), R"("activation":{"waiting":"nextWindow")"));
+    setup::window_boundary();
+    assert(node.settings.k == 6.0f && node.settings.pre_s == 4);
+    node.status.settings = node.settings;
+    reply = ask(R"({"op":"read","requestId":"f"})");
+    assert(has(reply, R"("pending":[],"activation":{"waiting":null,"problem":null})"));
+
+    // Without a capture the next capture takes it, all at once.
+    use(fresh());
+    reply = apply(0, R"({"range_g":8,"monitor.k":4})");
+    assert(has(reply, R"("configRev":1)") && node.range_g == 8 && node.settings.k == 4.0f);
+    assert(setup::waiting() == setup::Effect::fixed);
+
+    // A sensor that could not be set up at the capture start: its values are not reported as
+    // active, and the node says why.
+    use(monitoring());
+    node.capture.configured = false;
+    reply = ask(R"({"op":"read","requestId":"g"})");
+    assert(has(reply, R"("activeRev":null)"));
+    assert(has(reply, R"("problem":"sensorSetup"})"));
+    assert(has(reply, R"("range_g":{"set":4,"active":null)"));
+}
+
 }  // namespace
 
 int main(int argc, char **argv)
@@ -723,6 +664,10 @@ int main(int argc, char **argv)
     validate_reads_all_kinds_of_values();
     repeated_validation_has_no_side_effects();
     reading_changes_nothing();
+    every_problem_is_listed();
+    presets_show_their_values();
+    the_largest_replies_fit();
+    changes_become_active_as_a_whole();
 
     if (argc < 2) {
         std::cerr << "usage: setup_service_test <fixture> [--update]\n";

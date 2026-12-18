@@ -315,10 +315,18 @@ Conditions conditions(uint8_t sensor_id, capture::State state)
     return {inspect_sensor(sensor_id, state).problem, capture::session_active(state)};
 }
 
-Problem propose(const Values &current, const presets::Preset *preset,
-                std::span<const Change> changes, const Conditions &conditions, Values &candidate,
-                std::span<const Field> fields)
+size_t propose(const Values &current, const presets::Preset *preset,
+               std::span<const Change> changes, const Conditions &conditions, Values &candidate,
+               std::span<Problem> problems, std::span<const Field> fields)
 {
+    size_t count = 0;
+    // Records a problem. True when the list is full and the check ends.
+    const auto add = [&](const Problem &problem) {
+        if (count < problems.size()) {
+            problems[count++] = problem;
+        }
+        return count == problems.size();
+    };
     candidate = current;
     if (preset != nullptr) {
         candidate.range_g = preset->range_g;
@@ -327,25 +335,37 @@ Problem propose(const Values &current, const presets::Preset *preset,
         for (const Field &field : fields) {
             Value value = field.get(candidate);
             const Error error = field.set != nullptr ? check(field, value) : Error::none;
-            if (error != Error::none) {
-                return {error, field.key, &field, nullptr};
+            if (error != Error::none && add({error, field.key, &field, nullptr})) {
+                return count;
             }
         }
     }
+    // A refused change is left out, so the next ones are checked on their own.
     for (size_t i = 0; i < changes.size(); ++i) {
         const Field *field = find_field(changes[i].key, fields);
         if (field == nullptr) {
-            return {Error::unknown_field, changes[i].key, nullptr, nullptr};
-        }
-        for (size_t j = 0; j < i; ++j) {
-            if (changes[j].key == changes[i].key) {
-                return {Error::duplicate_field, changes[i].key, field, nullptr};
+            if (add({Error::unknown_field, changes[i].key, nullptr, nullptr})) {
+                return count;
             }
+            continue;
+        }
+        bool duplicate = false;
+        for (size_t j = 0; j < i; ++j) {
+            duplicate = duplicate || changes[j].key == changes[i].key;
+        }
+        if (duplicate) {
+            if (add({Error::duplicate_field, changes[i].key, field, nullptr})) {
+                return count;
+            }
+            continue;
         }
         Value value = changes[i].value;
         const Error error = check(*field, value);
         if (error != Error::none) {
-            return {error, changes[i].key, field, nullptr};
+            if (add({error, changes[i].key, field, nullptr})) {
+                return count;
+            }
+            continue;
         }
         field->set(candidate, value);
     }
@@ -353,20 +373,33 @@ Problem propose(const Values &current, const presets::Preset *preset,
         // Name the setting the request changed, so the answer helps.
         const bool output = std::string_view(candidate.output) != current.output;
         const Field *field = find_field(output ? "data.output" : "data.mode");
-        return {Error::conflict, field->key, field, nullptr};
+        if (add({Error::conflict, field->key, field, nullptr})) {
+            return count;
+        }
     }
     for (const Field &field : fields) {
         if (field.get(current) == field.get(candidate)) {
             continue;
         }
         if (field.sensor && conditions.sensor_problem != nullptr) {
-            return {Error::blocked, field.key, &field, conditions.sensor_problem};
-        }
-        if (needs_idle(field) && conditions.capturing) {
-            return {Error::busy, field.key, &field, nullptr};
+            if (add({Error::blocked, field.key, &field, conditions.sensor_problem})) {
+                return count;
+            }
+        } else if (needs_idle(field) && conditions.capturing &&
+                   add({Error::busy, field.key, &field, nullptr})) {
+            return count;
         }
     }
-    return {};
+    return count;
+}
+
+Problem propose(const Values &current, const presets::Preset *preset,
+                std::span<const Change> changes, const Conditions &conditions, Values &candidate,
+                std::span<const Field> fields)
+{
+    Problem first;
+    propose(current, preset, changes, conditions, candidate, {&first, 1}, fields);
+    return first;
 }
 
 bool repair(Values &values)

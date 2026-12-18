@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 // Two-slot storage of the settings record, free of ESP-IDF calls so that the host test
@@ -22,8 +23,11 @@ inline constexpr size_t request_id_bytes = 32;
 inline constexpr size_t header_bytes = 16 + request_id_bytes;
 inline constexpr size_t slot_bytes = header_bytes + max_payload + 4;
 inline constexpr size_t marker_bytes = 16;
+inline constexpr size_t legacy_mark_bytes = 16;
 
-enum class Key : uint8_t { slot_a, slot_b, marker };
+// legacy_mark: the CRC-32 of node/settings of older firmware as it was at the migration or at the
+// last save. Only a hint: when older firmware changed that record later, the node says so.
+enum class Key : uint8_t { slot_a, slot_b, marker, legacy_mark };
 
 enum class Read : uint8_t { found, missing, failed };
 
@@ -79,6 +83,10 @@ public:
     Loaded load();
     // Stores `record` as the new active record. Call load() first.
     Saved save(const Record &record);
+    // The CRC-32 of node/settings that was recorded last. nullopt when missing or damaged.
+    std::optional<uint32_t> legacy_mark();
+    // Records the CRC-32 of node/settings. True once it reads back.
+    bool set_legacy_mark(uint32_t legacy_crc);
 
     Loaded loaded() const
     {

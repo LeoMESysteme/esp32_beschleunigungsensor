@@ -122,10 +122,15 @@ struct Conditions {
 Conditions conditions(uint8_t sensor_id, capture::State state);
 
 // Builds the complete candidate: the current values, then the preset, then the changes. With a
-// problem the candidate must not be used.
+// problem the candidate must not be used. Returns the first problem.
 Problem propose(const Values &current, const presets::Preset *preset,
                 std::span<const Change> changes, const Conditions &conditions, Values &candidate,
                 std::span<const Field> fields = all_fields());
+// The same check, but it goes on after a problem and lists up to problems.size() of them in the
+// order of the check. The first one is the problem the function above returns. Returns the count.
+size_t propose(const Values &current, const presets::Preset *preset,
+               std::span<const Change> changes, const Conditions &conditions, Values &candidate,
+               std::span<Problem> problems, std::span<const Field> fields = all_fields());
 // After a conflict: whether this option of the problem's field would resolve it.
 bool allowed(const Problem &problem, const Values &candidate, const Value &option);
 // Replaces every invalid value by its default. False when there was one.

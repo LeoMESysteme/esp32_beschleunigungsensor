@@ -300,7 +300,7 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "range") {
         return reply("  next +/-%u g, last capture +/-%u g\r\n",
-                     static_cast<unsigned>(capture::requested_range()),
+                     static_cast<unsigned>(setup::set_point().values.range_g),
                      static_cast<unsigned>(capture::snapshot().range_g));
     }
     if (input.starts_with("range ")) {
@@ -523,9 +523,11 @@ std::string_view Session::spi(std::string_view arguments)
 std::string_view Session::preset_list()
 {
     const auto info = node_store::info();
+    const setup::Values set = setup::set_point().values;
     size_t used = 0;
     for (const presets::Preset &preset : presets::all()) {
-        const bool current = presets::matches(preset);
+        const bool current =
+            presets::matches(preset, set.range_g, set.spectrum_interval_s, set.monitor);
         const int length = std::snprintf(text_.data() + used, text_.size() - used,
                                          "  %s%-13s" RESET " %s%s\r\n", current ? GREEN : "",
                                          preset.name, preset.summary, current ? " (active)" : "");
@@ -545,16 +547,19 @@ std::string_view Session::store_status()
     }
     return reply(
         DIM "  Settings" RESET " %s, revision %" PRIu32 ", saved %s, %" PRIu32 " writes%s\r\n"  //
-        DIM "  At boot " RESET " %s\r\n"                                                        //
+        DIM "  At boot " RESET " %s%s\r\n"                                                      //
         DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime%s%s\r\n"  //
         DIM "  In use  " RESET " %s\r\n"                                                        //
         DIM "  NVS     " RESET " %" PRIu32 " of %" PRIu32 " entries used, %s%" PRIu32
             " errors%s%s" RESET "\r\n",
         node_store::unsaved_changes() ? "not saved" : "saved", setup::revision(), saved_revision,
         info.settings_writes, info.restored ? ", loaded at boot" : "",
-        info.boot != nullptr ? info.boot : "-", info.band_saved ? "saved" : "not saved",
-        info.band_writes, info.last_band_save_s, info.band_problem ? ", not used: " : "",
-        info.band_problem ? info.band_problem : "",
+        info.boot != nullptr ? info.boot : "-",
+        info.legacy_changed ? ", " RED
+                              "older firmware changed its settings since, not taken over" RESET
+                            : "",
+        info.band_saved ? "saved" : "not saved", info.band_writes, info.last_band_save_s,
+        info.band_problem ? ", not used: " : "", info.band_problem ? info.band_problem : "",
         status.restored ? "band restored after the restart" : "band learned since boot",
         info.nvs_used_entries, info.nvs_total_entries, info.errors || info.problem ? RED : GREEN,
         info.errors, info.problem ? ", last: " : "", info.problem ? info.problem : "");
@@ -571,9 +576,20 @@ std::string_view Session::setup_command(std::string_view argument)
     return text.empty() ? result("error use setup describe, read or status") : text;
 }
 
+std::string_view Session::frame(std::string_view request)
+{
+    return setup_service.request(request, "\r\n" PLAIN_PROMPT);
+}
+
+std::string_view Session::frame_refused(const char *error)
+{
+    return setup_service.refusal(error, "\r\n" PLAIN_PROMPT);
+}
+
 std::string_view Session::spi_status()
 {
-    const auto settings = capture::spi_settings();
+    const setup::Values set = setup::set_point().values;
+    const capture::SpiSettings settings{set.spi_clock_hz, set.spi_dma};
     const auto stats = capture::snapshot();
     return reply(DIM "  Next   " RESET "  %.1f MHz, %s\r\n"  //
                  DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
@@ -618,7 +634,7 @@ std::string_view Session::window_stats()
 std::string_view Session::spectrum()
 {
     const processing::Config config = processing::active_config();
-    const uint32_t wanted = processing::requested_spectrum_interval();
+    const uint32_t wanted = setup::set_point().values.spectrum_interval_s;
     int length = std::snprintf(text_.data(), text_.size(),
                                DIM "  Interval" RESET " %" PRIu32 " s%s, config %" PRIu32 "\r\n",
                                config.spectrum_interval_s,
@@ -662,7 +678,8 @@ std::string_view Session::set_spectrum(std::string_view argument)
 std::string_view Session::events()
 {
     const monitor::Status state = monitor::status();
-    const monitor::Settings settings = monitor::settings();
+    // The set values, which may still wait for the next window or capture.
+    const monitor::Settings settings = setup::set_point().values.monitor;
     return reply(
         DIM "  Phase   " RESET " %s%s" RESET "\r\n"  //
         DIM "  Baseline" RESET " %s, %" PRIu32 " windows learned of %" PRIu32 " s, set %" PRIu32

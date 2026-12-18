@@ -8,6 +8,7 @@
 
 #include "monitor.hpp"
 #include "processing.hpp"
+#include "setup_changes.hpp"
 #include "setup_validation.hpp"
 #include "xyz_capture.hpp"
 
@@ -16,8 +17,8 @@
 // docs/xyz-setup-protocol.md is the specification and tests/fixtures/xyz_setup_v1.json has one
 // example per message.
 //
-// This version only reads and checks. No request starts a capture, changes a setting or writes
-// flash. `read` reports the revision of the settings (configRev) and what is saved.
+// `apply` is the only request that changes settings. It goes through setup_changes.hpp like every
+// other change and waits until the new revision is saved. The other requests read and check.
 namespace setup {
 
 inline constexpr int protocol_version = 1;
@@ -31,6 +32,7 @@ struct Request {
     std::string_view preset;
     std::array<Change, 32> changes;  // more than there are settings
     size_t change_count;
+    double base_revision;  // a whole number, or -1 for null
     bool has_base_revision;
     bool has_changes;
 
@@ -39,9 +41,14 @@ struct Request {
     {
         operation = id = device = preset = {};
         change_count = 0;
+        base_revision = -1;
         has_base_revision = has_changes = false;
     }
 };
+
+// Requests longer than a shell line come in a frame of the shell's machine mode, at most this
+// long. shell.cpp checks length and checksum before the service sees the request.
+inline constexpr size_t frame_bytes = 2048;
 
 // Holds the collected state and the reply. One caller at a time, static storage.
 class Service {
@@ -54,6 +61,9 @@ public:
     // else returns an empty view.
     std::string_view text(std::string_view operation, std::string_view end = {},
                           std::span<const Field> fields = all_fields());
+    // A reply without a request, for a frame that was dropped before it was read: `error` is
+    // incomplete, tooLong or badChecksum.
+    std::string_view refusal(const char *error, std::string_view end = {});
 
 private:
     struct State {
@@ -68,13 +78,21 @@ private:
         uint32_t revision;  // configRev of `set`
         Values active;
         bool spectrum_known;
+        Effect staged;  // boundary a candidate waits for in the capture task
     };
 
     void collect();
-    Problem validate(std::span<const Field> fields);
+    size_t validate(std::span<const Field> fields);
+    const char *apply();
     State state_{};
     Request request_{};
     Values candidate_{};
+    // A request has at most 32 changes, so with the conflict and one problem per setting this
+    // holds every problem of a request.
+    std::array<Problem, 72> problems_{};
+    size_t problem_count_ = 0;
+    ApplyResult applied_{};
+    const char *save_problem_ = nullptr;
     std::array<char, reply_bytes> reply_{};
 
     friend class Renderer;

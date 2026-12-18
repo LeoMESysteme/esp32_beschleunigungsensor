@@ -169,7 +169,7 @@ Two rules are stricter than before:
 
 ## F3, part 1: atomic storage of the settings
 
-**Status 2026-12-18: passed offline with a simulated NVS. Not yet checked on the board.** `apply` still answers `notSupported`; it follows in part 2.
+**Status 2026-12-18: passed offline with a simulated NVS. Not yet checked on the board.** `apply` followed in [part 2](#f3-part-2-apply-and-activation).
 
 | Check | Result |
 | --- | --- |
@@ -184,9 +184,27 @@ Two rules are stricter than before:
 | `test_xyz_setup_contract.py` | 11 tests passed, 24 examples. The examples changed only by `settingsFormat` 3, `configRev` numbers and the new `stored` members |
 | Python, node and firmware checks | `unittest discover` 155 tests (11 skipped), `node --test` 54, firmware build and format passed |
 
+## F3, part 2: apply and activation
+
+**Status 2026-12-18: passed offline. Not yet checked on the board.** [`apply`](../xyz-setup-protocol.md#apply), the activation of a whole candidate, `problems`, `presets.*.values`, `read.activation` and the [machine mode](../xyz-setup-protocol.md#long-requests-in-a-frame).
+
+| Check | Result |
+| --- | --- |
+| `setup_apply_test.cpp`, real service, slots and boot code on a simulated flash | Passed. 200 rounds of two applies on the same `baseRev` in two threads: exactly one `ok`, the other `staleRevision`, one revision saved. 50 rounds of the same request twice at once: the same reply. A lost reply: five repetitions and one with other spacing and number forms give the identical reply, no write. Saved, restarted, repeated: the same `configRev`, no write; other content under that ID `requestIdReused`. Another node, missing or malformed `baseRev`, refused packages: no revision, no write, no change of a value, and the ID is not remembered. A failed save: `notSaved` with `configRev` and reason; after a restart the old revision |
+| `setup_service_test.cpp` | All examples, every problem of a refusal listed, preset values, largest replies. A change during a capture: nothing is active before the boundary, the window settings follow at the window end, a range holds every value back until the capture start, then all of it is active at once |
+| `setup_validation_test.cpp` | A shell change during a capture is staged as a whole, the window end does not take a range, the capture start takes all of it |
+| `machine_frame_test.cpp` | Headers and non-headers, a complete frame, a wrong checksum, Ctrl-C, a timeout, a frame longer than the buffer consumes all its bytes |
+| Reply sizes | Largest `describe` 5724 bytes of 8192 (5720 as text). The test requires 1024 bytes of headroom |
+| Changes of older firmware, `setup_transaction_test.cpp` | Passed. The migration records a CRC-32 mark of `node/settings`. A record changed later by older firmware is reported at every boot (`legacyChanged`), not taken over and nothing is written, until a saved change marks it anew. Slots without a mark (firmware before it) and a damaged mark compare the values instead. A power cut between the migrated slots and the mark reports nothing. 3 of 3 planted faults noticed: no mark comparison, no value comparison, no mark at the migration |
+| Stack | `-fstack-usage` of the firmware build: deepest new frames `setup::check` 304 B, `setup::apply` 208 B, `Service::apply` 176 B; the apply path from the shell task stays below 2 KB of its 4096. The capture task adds `start_capture` and `activate_stage` (144 B). Frame buffer 2 KB and the problem list in PSRAM |
+| Faults planted | 7 of 7 noticed: no `baseRev` check, `baseRev` checked before the repetition, no staging during a capture, a range taken at the window end, the frame checksum ignored, the request ID not written to flash, only the first problem listed |
+| `test_xyz_setup_contract.py` | 14 tests passed, 34 examples. The examples changed by `operations.apply`, `presets.*.values`, `read.activation`, `problems` in refusals and the new `apply` examples; `not-supported` now uses `preview.start` |
+| Python, node and firmware checks | `unittest discover` 171 tests (11 skipped), `node --test` 54, firmware build and format passed |
+
 ## Open points
 
-- F3 part 1 on the board: see the [plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#f3--profile-atomar-speichern-und-wirkung-nachweisen) for the list.
+- F3 parts 1 and 2 on the board: see the [plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#f3--profile-atomar-speichern-und-wirkung-nachweisen) for the lists.
+- The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply` with `notSupported`.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.

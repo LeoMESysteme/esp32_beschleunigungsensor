@@ -10,6 +10,7 @@
 #include "iis3dwb.hpp"
 #include "node_store.hpp"
 #include "presets.hpp"
+#include "settings_slots.hpp"
 #include "setup_changes.hpp"
 
 namespace setup {
@@ -102,7 +103,7 @@ struct Operation {
 
 constexpr Operation OPERATIONS[] = {
     {"describe", true}, {"read", true},           {"status", true},        {"validate", true},
-    {"apply", false},   {"preview.start", false}, {"preview.stop", false},
+    {"apply", true},    {"preview.start", false}, {"preview.stop", false},
 };
 
 const Operation *find_operation(std::string_view name)
@@ -191,6 +192,13 @@ public:
     {
         raw(text_ ? "" : "]");
         end();
+    }
+
+    // An object as an item of an array, JSON only. close() ends it.
+    void open_item(bool first)
+    {
+        raw(first ? "{" : ",{");
+        first_[++depth_] = true;
     }
 
     void append(std::string_view end)
@@ -345,14 +353,20 @@ private:
         return member->empty() && string(*member) && identifier(*member);
     }
 
-    // The node has no revisions yet, so it only checks the form: a whole number or null.
+    // A whole number or null. `apply` needs a number.
     bool read_base_revision(Request &request)
     {
         request.has_base_revision = true;
         Value revision;
-        return scalar(revision) && (revision.type == Value::Type::none ||
-                                    (revision.type == Value::Type::number && revision.number >= 0 &&
-                                     revision.number == std::floor(revision.number)));
+        if (!scalar(revision)) {
+            return false;
+        }
+        if (revision.type == Value::Type::none) {
+            return true;
+        }
+        request.base_revision = revision.number;
+        return revision.type == Value::Type::number && revision.number >= 0 &&
+               revision.number == std::floor(revision.number);
     }
 
     bool read_changes(Request &request)
@@ -399,7 +413,8 @@ private:
         } else if (first == '-' || digit(first)) {
             char buffer[40];
             size_t length = start.size() - text_.size();
-            while (start[length - 1] == ' ' || start[length - 1] == '\t') {
+            while (start[length - 1] == ' ' || start[length - 1] == '\t' ||
+                   start[length - 1] == '\r' || start[length - 1] == '\n') {
                 --length;
             }
             if (length >= sizeof(buffer)) {
@@ -427,9 +442,11 @@ private:
                });
     }
 
+    // JSON white space. A shell line has no line ends, a frame may.
     void skip()
     {
-        while (!text_.empty() && (text_.front() == ' ' || text_.front() == '\t')) {
+        while (!text_.empty() && (text_.front() == ' ' || text_.front() == '\t' ||
+                                  text_.front() == '\r' || text_.front() == '\n')) {
             text_.remove_prefix(1);
         }
     }
@@ -603,11 +620,52 @@ public:
         out_.end_array();
     }
 
-    // After a request that is refused because of one setting.
-    void refused(const Problem &problem, const Values &candidate)
+    // After a request that is refused because of its settings: the first problem, then all.
+    void refused(std::span<const Problem> problems, const Values &candidate)
+    {
+        put_problem(problems.front(), candidate);
+        out_.begin_array("problems");
+        for (size_t i = 0; i < problems.size(); ++i) {
+            out_.open_item(i == 0);
+            out_.put_identifier("field", problems[i].key);
+            out_.put("error", name(problems[i].error));
+            out_.put("reason", problems[i].reason);
+            put_allowed(problems[i], candidate);
+            out_.close();
+        }
+        out_.end_array();
+    }
+
+    // After an apply request that was taken.
+    void applied(const ApplyResult &result)
+    {
+        out_.put("configRev", double(result.revision));
+        out_.put("activeRev", active_revision() ? Value(double(state_.revision)) : Value());
+        // After a restart the node knows the request only from flash: it reports what still
+        // waits.
+        const Effect effect = result.effect_known ? result.effect : waiting();
+        out_.put("effect", effect == Effect::fixed ? Value() : Value(name(effect)));
+    }
+
+    // After staleRevision and notSaved.
+    void revision(uint32_t revision, const char *reason)
+    {
+        out_.put("configRev", double(revision));
+        if (reason != nullptr) {
+            out_.put("reason", reason);
+        }
+    }
+
+private:
+    void put_problem(const Problem &problem, const Values &candidate)
     {
         out_.put_identifier("field", problem.key);
         out_.put("reason", problem.reason);
+        put_allowed(problem, candidate);
+    }
+
+    void put_allowed(const Problem &problem, const Values &candidate)
+    {
         const Field *field = problem.field;
         if (problem.error == Error::not_allowed && field == nullptr) {
             out_.open("allowed");
@@ -644,7 +702,6 @@ public:
         out_.close();
     }
 
-private:
     void sensor()
     {
         out_.open("sensor");
@@ -682,6 +739,15 @@ private:
             out_.open(preset.name);
             out_.put("summary", preset.summary);
             out_.put("warning", preset.warning);
+            // Every setting the preset sets, with its value.
+            const Values values = with(preset, default_values());
+            out_.open("values");
+            for (const Field &field : fields_) {
+                if (field.effect != Effect::fixed && set_by_preset(field)) {
+                    out_.put(field.key, field.get(values));
+                }
+            }
+            out_.close();
             out_.close();
         }
         out_.close();
@@ -719,12 +785,19 @@ private:
     // The value in use, none when the node cannot know it.
     Value active(const Field &field) const
     {
+        // A capture start that could not set the sensor up leaves its values unknown.
+        const bool sensor_set = field.effect != Effect::next_capture || configured();
         const bool known = is(field, SPECTRUM_INTERVAL) ? state_.spectrum_known
-                           : is(field, SPI_BURST)       ? state_.capture.has_session
+                           : is(field, SPI_BURST)       ? state_.capture.has_session && sensor_set
                            : is(field, RESAMPLER)       ? false  // not published
                            : is_monitor(field)          ? state_.monitor.window_count != 0
-                                                        : true;
+                                                        : sensor_set;
         return known && (!field.sensor || sensor_.recognised) ? field.get(state_.active) : Value();
+    }
+
+    bool configured() const
+    {
+        return !state_.capture.has_session || state_.capture.configured;
     }
 
     bool pending(const Field &field) const
@@ -752,25 +825,44 @@ private:
         return true;
     }
 
+    static bool set_by_preset(const Field &field)
+    {
+        return is(field, "range_g") || is(field, SPECTRUM_INTERVAL) || is_monitor(field);
+    }
+
+    static Values with(const presets::Preset &preset, Values values)
+    {
+        values.range_g = preset.range_g;
+        values.spectrum_interval_s = preset.spectrum_interval_s;
+        values.monitor = preset.monitor;
+        return values;
+    }
+
     // Found by comparison: with the preset applied last, then with the firmware defaults.
     const char *origin(const Field &field, const presets::Preset *preset) const
     {
         if (field.effect == Effect::fixed) {
             return "fixed";
         }
-        Values values = default_values();
+        const Values defaults = default_values();
         const Value value = field.get(state_.set);
-        const bool is_default = value == field.get(values);
-        if (preset != nullptr &&
-            (is(field, "range_g") || is(field, SPECTRUM_INTERVAL) || is_monitor(field))) {
-            values.range_g = preset->range_g;
-            values.spectrum_interval_s = preset->spectrum_interval_s;
-            values.monitor = preset->monitor;
-            if (value == field.get(values)) {
-                return "preset";
+        if (preset != nullptr && set_by_preset(field) &&
+            value == field.get(with(*preset, defaults))) {
+            return "preset";
+        }
+        return value == field.get(defaults) ? "default" : "custom";
+    }
+
+    // The latest boundary the set values still wait for, fixed when none.
+    Effect waiting() const
+    {
+        Effect effect = state_.staged;
+        for (const Field &field : fields_) {
+            if (pending(field)) {
+                effect = std::max(effect, field.effect);
             }
         }
-        return is_default ? "default" : "custom";
+        return effect;
     }
 
     void read()
@@ -799,6 +891,7 @@ private:
         out_.put("boot", store.boot);
         out_.put("problem", store.problem);
         out_.put("bandProblem", store.band_problem);
+        out_.put("legacyChanged", store.legacy_changed);
         out_.close();
         out_.open("preset");
         out_.put("lastApplied", store.preset[0] != '\0' ? Value(store.preset.data()) : Value());
@@ -811,6 +904,12 @@ private:
             }
         }
         out_.end_array();
+        const Effect waits = waiting();
+        out_.open("activation");
+        out_.put("waiting", waits == Effect::fixed ? Value() : Value(name(waits)));
+        // The last capture start could not set the sensor up: its values are not in use.
+        out_.put("problem", configured() ? Value() : Value("sensorSetup"));
+        out_.close();
         out_.open("fields");
         for (const Field &field : fields_) {
             out_.open(field.key);
@@ -960,6 +1059,7 @@ void Service::collect()
     state_.active.monitor = state_.monitor.settings;
     state_.active.spi_clock_hz = iis3dwb::clock_hz();
     state_.active.spi_dma = state_.capture.spi_dma;
+    state_.staged = waiting();
 }
 
 namespace {
@@ -989,7 +1089,12 @@ const char *check(std::string_view json, Request &request)
     request.clear();
     const bool read = Parser(json).parse(request);
     const bool empty = request.preset.empty() && !request.has_changes;
-    if (!read || (request.operation == "validate" && empty)) {
+    const bool changing = request.operation == "validate" || request.operation == "apply";
+    // apply names the node and the revision it was prepared for.
+    const bool incomplete =
+        request.operation == "apply" &&
+        (request.device.empty() || request.base_revision < 0 || request.base_revision > UINT32_MAX);
+    if (!read || (changing && empty) || incomplete) {
         request.clear();
         return "badRequest";
     }
@@ -1002,42 +1107,140 @@ const char *check(std::string_view json, Request &request)
                                   : "notSupported";
 }
 
+// The content of an apply request: baseRev, preset and changes, as they were read. A repeated
+// request has the same checksum. Numbers count by value, so 8 and 8.0 are the same content.
+uint32_t content_checksum(const Request &request)
+{
+    uint32_t crc = 0;
+    const auto add = [&](std::string_view part) {
+        crc = settings_slots::crc32({reinterpret_cast<const uint8_t *>(part.data()), part.size()},
+                                    crc);
+    };
+    char number[40];
+    std::snprintf(number, sizeof(number), "%.0f\n", request.base_revision);
+    add(number);
+    add(request.preset);
+    add("\n");
+    for (size_t i = 0; i < request.change_count; ++i) {
+        const Change &change = request.changes[i];
+        add(change.key);
+        add("=");
+        switch (change.value.type) {
+            case Value::Type::none:
+                add("null");
+                break;
+            case Value::Type::boolean:
+                add(change.value.number != 0 ? "true" : "false");
+                break;
+            case Value::Type::number:
+                std::snprintf(number, sizeof(number), "%.17g", change.value.number);
+                add(number);
+                break;
+            case Value::Type::text:
+                add("\"");
+                add(change.value.text);
+                add("\"");
+                break;
+        }
+        add("\n");
+    }
+    return crc;
+}
+
 }  // namespace
 
-// Checks the change against the collected state. The node stays as it is.
-Problem Service::validate(std::span<const Field> fields)
+// Checks the change against the collected state and lists every problem. The node stays as it
+// is.
+size_t Service::validate(std::span<const Field> fields)
 {
+    size_t count = 0;
     const presets::Preset *preset = nullptr;
     if (!request_.preset.empty()) {
         preset = presets::find(request_.preset.data(), request_.preset.size());
         if (preset == nullptr) {
-            return {Error::not_allowed, "preset"};
+            problems_[count++] = {Error::not_allowed, "preset"};
         }
     }
-    return propose(state_.set, preset, {request_.changes.data(), request_.change_count},
-                   conditions(state_.capture.sensor_id, state_.capture_state), candidate_, fields);
+    return count + propose(state_.set, preset, {request_.changes.data(), request_.change_count},
+                           conditions(state_.capture.sensor_id, state_.capture_state), candidate_,
+                           std::span(problems_).subspan(count), fields);
+}
+
+// Hands an apply request to setup_changes and waits until its revision is saved. Returns the
+// error of the reply, nullptr when it was taken.
+const char *Service::apply()
+{
+    using Status = ApplyResult::Status;
+    size_t count = 0;
+    const presets::Preset *preset = nullptr;
+    if (!request_.preset.empty()) {
+        preset = presets::find(request_.preset.data(), request_.preset.size());
+        if (preset == nullptr) {
+            problems_[count++] = {Error::not_allowed, "preset"};
+        }
+    }
+    const ApplyRequest request{request_.id,
+                               content_checksum(request_),
+                               static_cast<uint32_t>(request_.base_revision),
+                               {preset, {request_.changes.data(), request_.change_count}}};
+    if (count != 0) {
+        // The rest of the request is checked as well, so the reply lists every problem.
+        collect();
+        count += propose(state_.set, nullptr, request.proposal.changes,
+                         conditions(state_.capture.sensor_id, state_.capture_state), candidate_,
+                         std::span(problems_).subspan(count));
+        applied_ = {Status::refused, state_.revision, Effect::fixed, true, 0};
+    } else {
+        applied_ = setup::apply(request, problems_, candidate_);
+        count = applied_.problem_count;
+    }
+    problem_count_ = count;
+    switch (applied_.status) {
+        case Status::applied:
+        case Status::repeated:
+            save_problem_ = node_store::wait_saved(applied_.revision);
+            return save_problem_ != nullptr ? "notSaved" : nullptr;
+        case Status::stale:
+            return "staleRevision";
+        case Status::reused:
+            return "requestIdReused";
+        case Status::refused:
+            break;
+    }
+    return name(problems_[0].error);
 }
 
 std::string_view Service::request(std::string_view json, std::string_view end,
                                   std::span<const Field> fields)
 {
     const char *error = check(json, request_);
-    Problem problem;
+    problem_count_ = 0;
+    save_problem_ = nullptr;
     const bool validating = error == nullptr && request_.operation == "validate";
-    if (error == nullptr) {
-        collect();
+    const bool applying = error == nullptr && request_.operation == "apply";
+    if (applying) {
+        error = apply();
+    }
+    if (error == nullptr || applying) {
+        collect();  // after an apply: the state it left
     }
     if (validating) {
-        problem = validate(fields);
-        error = name(problem.error);
+        problem_count_ = validate(fields);
+        error = problem_count_ != 0 ? name(problems_[0].error) : nullptr;
     }
     Out out(reply_, false);
     envelope(out, request_, error);
     Renderer renderer(*this, fields, out);
-    if (problem) {
-        renderer.refused(problem, candidate_);
+    if (problem_count_ != 0) {
+        renderer.refused({problems_.data(), problem_count_}, candidate_);
     } else if (validating) {
         renderer.validated(candidate_);
+    } else if (applying && error == nullptr) {
+        renderer.applied(applied_);
+    } else if (applying && applied_.status == ApplyResult::Status::stale) {
+        renderer.revision(state_.revision, nullptr);
+    } else if (applying && save_problem_ != nullptr) {
+        renderer.revision(applied_.revision, save_problem_);
     } else if (error == nullptr) {
         renderer.operation(request_.operation);
     }
@@ -1053,11 +1256,21 @@ std::string_view Service::request(std::string_view json, std::string_view end,
     return failure.view();
 }
 
+std::string_view Service::refusal(const char *error, std::string_view end)
+{
+    request_.clear();
+    Out out(reply_, false);
+    envelope(out, request_, error);
+    out.close();
+    out.append(end);
+    return out.view();
+}
+
 std::string_view Service::text(std::string_view operation, std::string_view end,
                                std::span<const Field> fields)
 {
-    const Operation *found = find_operation(operation);
-    if (found == nullptr || !found->supported || operation == "validate") {
+    // Only the reading operations have a text form.
+    if (operation != "describe" && operation != "read" && operation != "status") {
         return {};
     }
     Out out(reply_, true);

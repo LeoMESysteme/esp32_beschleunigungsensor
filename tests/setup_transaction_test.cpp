@@ -535,14 +535,15 @@ void older_settings_are_migrated_once()
         expected.output = format == 1 ? "usb" : "tcp";  // format 1 had no output: USB
         assert(same(boot.settings.values, expected));
         assert(std::string(boot.settings.preset.data()) == "rail-carbody");
-        assert(nvs.writes == 2);
+        assert(nvs.writes == 3);  // the slot, its selection and the mark of the old record
+        assert(boot.legacy_marked && !boot.legacy_changed);
 
         // The next boot reads the slots and writes nothing, also with the old key still there.
         Store next(nvs);
         boot = stored_settings::boot(next, old);
         assert(boot.source == stored_settings::Source::slots && boot.revision == 1);
         assert(same(boot.settings.values, expected));
-        assert(nvs.writes == 2);
+        assert(nvs.writes == 3);
         assert(boot.record == next.record());
     }
 
@@ -619,6 +620,85 @@ void unknown_saved_settings_block_saving()
     assert(damaged.data == damaged_kept);
 }
 
+// Older firmware changed node/settings after the migration. The slots stay in use, and the
+// node says so until the next saved change.
+void a_changed_old_record_is_reported()
+{
+    setup::Values values = carbody();
+    const std::vector<uint8_t> before = legacy(2, values, "rail-carbody");
+    values.monitor.k += 1.0f;  // for example `trigger k 5` under the old firmware
+    const std::vector<uint8_t> after = legacy(2, values, "rail-carbody");
+    assert(after != before);
+    const auto boot_with = [](Nvs &nvs, const std::vector<uint8_t> &old) {
+        Store store(nvs);
+        return stored_settings::boot(store, old);
+    };
+
+    Nvs nvs;
+    assert(boot_with(nvs, before).source == stored_settings::Source::migrated);
+    const int writes = nvs.writes;
+    stored_settings::Boot boot = boot_with(nvs, before);
+    assert(boot.source == stored_settings::Source::slots && !boot.legacy_changed);
+    assert(boot.legacy_marked);
+
+    // The old firmware wrote node/settings: reported, not taken over, nothing written.
+    for (int restart = 0; restart < 2; ++restart) {
+        boot = boot_with(nvs, after);
+        assert(boot.source == stored_settings::Source::slots);
+        assert(boot.legacy_changed && !boot.legacy_marked);
+        assert(boot.settings.values.monitor.k == carbody().monitor.k);
+        assert(nvs.writes == writes);
+    }
+    // Without the old record there is nothing to report.
+    assert(!boot_with(nvs, {}).legacy_changed);
+    Store plain(nvs);
+    assert(!stored_settings::boot(plain, std::nullopt).legacy_changed);
+
+    // The next saved change marks node/settings as it is now, as node_store does.
+    {
+        Store store(nvs);
+        boot = stored_settings::boot(store, after);
+        Record changed;
+        stored_settings::record({carbody(), {}}, 2, {}, 0, changed);
+        assert(store.save(changed) == Saved::written);
+        assert(store.set_legacy_mark(*boot.legacy_crc));
+    }
+    boot = boot_with(nvs, after);
+    assert(!boot.legacy_changed && boot.legacy_marked && boot.revision == 2);
+    assert(boot_with(nvs, before).legacy_changed);
+
+    // Slots without a mark, as firmware before it saved them: the values are compared.
+    Nvs unmarked;
+    boot_with(unmarked, before);
+    unmarked.data.erase(Key::legacy_mark);
+    boot = boot_with(unmarked, before);
+    assert(!boot.legacy_changed && !boot.legacy_marked);
+    assert(boot_with(unmarked, after).legacy_changed);
+    // A damaged mark counts as none.
+    Nvs damaged;
+    boot_with(damaged, before);
+    for (size_t at = 0; at < settings_slots::legacy_mark_bytes; ++at) {
+        Nvs copy = damaged;
+        flip(copy, Key::legacy_mark, at);
+        assert(!boot_with(copy, before).legacy_changed);
+        assert(boot_with(copy, after).legacy_changed);
+    }
+
+    // Power lost between the slots and the mark of the migration: the next boot finds the
+    // migrated values and no mark, and reports nothing.
+    for (Fault fault : {Fault::cut_before, Fault::cut_after, Fault::cut_torn}) {
+        Nvs cut;
+        cut.arm(SAVE_STEPS, fault);
+        Store store(cut);
+        cut.step = -3;  // load() reads three keys first
+        stored_settings::boot(store, before);
+        cut.restart();
+        boot = boot_with(cut, before);
+        assert(boot.source == stored_settings::Source::slots && !boot.legacy_changed);
+        assert(boot_with(cut, after).legacy_changed);
+    }
+}
+
 // ---- Band -------------------------------------------------------------------------------
 
 void a_band_applies_only_where_it_was_learned()
@@ -680,6 +760,7 @@ int main()
     settings_records_keep_every_value();
     older_settings_are_migrated_once();
     unknown_saved_settings_block_saving();
+    a_changed_old_record_is_reported();
     a_band_applies_only_where_it_was_learned();
     return 0;
 }

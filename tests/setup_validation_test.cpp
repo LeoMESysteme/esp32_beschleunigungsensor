@@ -509,7 +509,18 @@ void the_sensor_and_a_capture_block_some_settings()
     node.state = capture::State::recording;
     problem = setup::change({nullptr, std::array{Change{"sensor.spi_burst", "poll"}}});
     assert(problem.error == Error::busy && node.writes == 0);
+    // During a capture the change waits as a whole until the capture task takes it.
     assert(shell(setting_commands::range, "8") == Error::none);
+    assert(shell(setting_commands::trigger, "k 5") == Error::none);
+    assert(node.writes == 0 && setup::set_point().values.range_g == 8);
+    assert(setup::waiting() == setup::Effect::next_capture);
+    setup::window_boundary();  // the range needs a capture: the window settings wait as well
+    assert(node.writes == 0);
+    {
+        const auto start = setup::start_capture();
+        assert(node.values.range_g == 8 && node.values.monitor.k == 5.0f && node.writes == 2);
+    }
+    assert(setup::waiting() == setup::Effect::fixed);
 }
 
 void a_change_to_the_same_value_writes_nothing()

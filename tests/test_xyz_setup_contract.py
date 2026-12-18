@@ -13,7 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / "tests/fixtures/xyz_setup_v1.json").read_text(encoding="utf-8")
 EXAMPLES = {entry["name"]: entry for entry in json.loads(TEXT)["examples"]}
-ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "replyTooLong"}
+ERRORS = {"badRequest", "wrongDevice", "unknownOperation", "notSupported", "replyTooLong",
+          "staleRevision", "requestIdReused", "notSaved"}
+# Errors of a frame in the shell's machine mode. The frame was dropped before it was read.
+FRAME_ERRORS = {"incomplete", "tooLong", "badChecksum"}
+LINE_LIMIT = 224  # line buffer of the shell
+FRAME_LIMIT = 2048  # longest request in a frame
 # Errors of one setting. These replies also name the field and what it allows.
 VALUE_ERRORS = {"wrongType", "outOfRange", "notAllowed", "conflict"}
 FIELD_ERRORS = VALUE_ERRORS | {"unknownField", "duplicateField", "readOnly", "blocked", "busy"}
@@ -45,8 +50,10 @@ class XyzSetupContract(unittest.TestCase):
             self.assertGreaterEqual(len(replies(operation)), 2, operation)
         self.assertEqual({entry["reply"]["error"] for entry in EXAMPLES.values()
                           if not entry["reply"]["ok"]},
-                         # A parsed request cannot show a duplicate member.
-                         (ERRORS | FIELD_ERRORS) - {"replyTooLong", "duplicateField"})
+                         # A parsed request cannot show a duplicate member. A failed save and
+                         # an oversized reply need a broken node.
+                         (ERRORS | FIELD_ERRORS) - {"replyTooLong", "duplicateField", "notSaved"})
+        self.assertGreaterEqual(len(replies("apply")), 3)
 
     def test_envelope(self):
         for name, entry in EXAMPLES.items():
@@ -65,7 +72,11 @@ class XyzSetupContract(unittest.TestCase):
                     self.assertIn(reply["error"], ERRORS | FIELD_ERRORS)
                     members = {"protocol", "requestId", "op", "ok", "error", "deviceId", "bootId"}
                     if reply["error"] in FIELD_ERRORS:
-                        members |= {"field", "reason", "allowed"}
+                        members |= {"field", "reason", "allowed", "problems"}
+                    if reply["error"] == "staleRevision":
+                        members |= {"configRev"}
+                    if reply["error"] == "notSaved":
+                        members |= {"configRev", "reason"}
                     self.assertEqual(set(reply), members)
 
     def test_validate_names_changes_and_effect(self):
@@ -100,10 +111,75 @@ class XyzSetupContract(unittest.TestCase):
                     for member, expected in reply["allowed"].items():
                         self.assertEqual(expected, fields[key][member], member)
 
-    def test_requests_fit_the_shell_line(self):
+    def test_long_requests_need_a_frame(self):
+        framed = set()
         for name, entry in EXAMPLES.items():
-            line = "setup " + json.dumps(entry["request"], separators=(",", ":"))
-            self.assertLessEqual(len(line), 224, name)
+            request = json.dumps(entry["request"], separators=(",", ":"))
+            self.assertLessEqual(len(request), FRAME_LIMIT, name)
+            if len("setup " + request) > LINE_LIMIT:
+                framed.add(name)
+        # A complete profile does not fit a shell line.
+        self.assertEqual(framed, {"apply-profile"})
+
+    def test_every_problem_is_listed(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        for name, entry in EXAMPLES.items():
+            request, reply = entry["request"], entry["reply"]
+            if reply.get("error") not in FIELD_ERRORS:
+                continue
+            with self.subTest(name):
+                problems = reply["problems"]
+                self.assertGreaterEqual(len(problems), 1)
+                self.assertEqual(problems[0], {"field": reply["field"], "error": reply["error"],
+                                               "reason": reply["reason"], "allowed": reply["allowed"]})
+                for problem in problems:
+                    self.assertEqual(list(problem), ["field", "error", "reason", "allowed"])
+                    self.assertIn(problem["error"], FIELD_ERRORS)
+                    self.assertEqual(problem["reason"] is not None, problem["error"] == "blocked")
+                    self.assertEqual(problem["allowed"] is not None,
+                                     problem["error"] in VALUE_ERRORS)
+                    key = problem["field"]
+                    if key in fields and problem["error"] in VALUE_ERRORS - {"conflict"}:
+                        self.assertFalse(allowed(problem["allowed"], request["changes"][key]))
+        self.assertGreaterEqual(len(EXAMPLES["validate-problems"]["reply"]["problems"]), 2)
+        self.assertGreaterEqual(len(EXAMPLES["apply-refused"]["reply"]["problems"]), 2)
+
+    def test_apply_names_its_revision(self):
+        fields = EXAMPLES["describe"]["reply"]["fields"]
+        order = ["now", "nextWindow", "nextCapture"]
+        for name, entry in EXAMPLES.items():
+            request, reply = entry["request"], entry["reply"]
+            if request["op"] != "apply":
+                continue
+            with self.subTest(name):
+                # apply names the node and the revision the change was prepared for.
+                self.assertRegex(request["deviceId"], r"^esp-[0-9a-f]{12}$")
+                self.assertIsInstance(request["baseRev"], int)
+                if not reply["ok"]:
+                    continue
+                self.assertIsInstance(reply["configRev"], int)
+                self.assertIn(reply["activeRev"], (None, reply["configRev"]))
+                changed = [fields[key]["effect"] for key in request.get("changes", {})]
+                self.assertIn(reply["effect"], order + [None])
+                if "preset" not in request and reply["effect"] is not None:
+                    self.assertEqual(reply["effect"], max(changed, key=order.index))
+        # A repeated request gets the same answer.
+        self.assertEqual(EXAMPLES["apply-repeated"]["request"], EXAMPLES["apply"]["request"])
+        self.assertEqual(EXAMPLES["apply-repeated"]["reply"], EXAMPLES["apply"]["reply"])
+        self.assertEqual(EXAMPLES["apply-stale"]["reply"]["configRev"],
+                         EXAMPLES["read-monitoring"]["reply"]["configRev"])
+
+    def test_presets_list_their_values(self):
+        for entry in replies("describe"):
+            fields = entry["reply"]["fields"]
+            for name, preset in entry["reply"]["presets"].items():
+                with self.subTest(entry["name"], preset=name):
+                    self.assertEqual(list(preset), ["summary", "warning", "values"])
+                    self.assertIn("range_g", preset["values"])
+                    for key, value in preset["values"].items():
+                        self.assertTrue(fields[key]["transferable"], key)
+                        self.assertTrue(allowed({**fields[key], "type": fields[key]["type"]}, value),
+                                        key)
 
     def test_field_descriptions_are_complete(self):
         for entry in replies("describe"):
@@ -169,6 +245,16 @@ class XyzSetupContract(unittest.TestCase):
                 self.assertIn(stored["boot"], boots)
                 self.assertIn(stored["bandProblem"], bands | {None})
                 self.assertTrue(stored["problem"] is None or isinstance(stored["problem"], str))
+                self.assertIsInstance(stored["legacyChanged"], bool)
+                # What waits for the next window or capture, and why it may not be active.
+                activation = reply["activation"]
+                self.assertEqual(list(activation), ["waiting", "problem"])
+                self.assertIn(activation["waiting"], (None, "nextWindow", "nextCapture"))
+                self.assertIn(activation["problem"], (None, "sensorSetup"))
+                if reply["pending"]:
+                    self.assertIsNotNone(activation["waiting"])
+                if reply["activeRev"] is not None:
+                    self.assertIsNone(activation["waiting"])
 
     def test_measurements_carry_their_time(self):
         for entry in replies("status"):

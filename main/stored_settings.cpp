@@ -1,5 +1,6 @@
 #include "stored_settings.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <string_view>
@@ -72,6 +73,8 @@ uint8_t mode_code(const char *mode)
 
 }  // namespace
 
+static_assert(settings_bytes <= settings_slots::max_payload, "a settings record fits a slot");
+
 size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out)
 {
     const setup::Values &v = settings.values;
@@ -101,6 +104,18 @@ size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out)
     preset.back() = '\0';
     w.put(preset);
     return w.size();
+}
+
+void record(const Settings &settings, uint32_t revision, std::string_view request_id,
+            uint32_t request_crc, settings_slots::Record &out)
+{
+    out = {};
+    out.revision = revision;
+    request_id.copy(out.request_id.data(),
+                    std::min(request_id.size(), settings_slots::request_id_bytes));
+    out.request_crc = request_id.empty() ? 0 : request_crc;
+    std::span<uint8_t, settings_bytes> bytes(out.payload.data(), settings_bytes);
+    out.size = static_cast<uint16_t>(encode(settings, bytes));
 }
 
 bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found)
@@ -242,6 +257,24 @@ Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> 
             result.source = Source::slots;
             result.revision = record.revision;
             result.record = record;
+            if (legacy && !legacy->empty()) {
+                result.legacy_crc = settings_slots::crc32(*legacy);
+                const std::optional<uint32_t> mark = store.legacy_mark();
+                result.legacy_marked = mark == result.legacy_crc;
+                if (mark) {
+                    result.legacy_changed = !result.legacy_marked;
+                } else {
+                    // No mark: does the old record still hold the saved values?
+                    Settings old{};
+                    uint32_t old_format = 0;
+                    std::array<uint8_t, settings_bytes> encoded{};
+                    if (decode(*legacy, old, old_format) && old_format != format) {
+                        const size_t size = encode(old, encoded);
+                        result.legacy_changed =
+                            !std::ranges::equal(std::span(encoded.data(), size), record.bytes());
+                    }
+                }
+            }
             return result;
         }
         case Loaded::unreadable:
@@ -262,16 +295,16 @@ Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> 
         result.settings = {};
         return result;
     }
-    settings_slots::Record record;
-    std::array<uint8_t, settings_bytes> bytes{};
-    record.revision = 1;
-    record.size = static_cast<uint16_t>(encode(result.settings, bytes));
-    std::memcpy(record.payload.data(), bytes.data(), record.size);
-    result.migration = store.save(record);
+    settings_slots::Record migrated;
+    record(result.settings, 1, {}, 0, migrated);
+    result.migration = store.save(migrated);
     result.source = Source::migrated;
     result.revision = 1;
     if (*result.migration == settings_slots::Saved::written) {
-        result.record = record;
+        result.record = migrated;
+        // After the slots: a boot cut before the mark finds the same values and no mark.
+        result.legacy_crc = settings_slots::crc32(*legacy);
+        result.legacy_marked = store.set_legacy_mark(*result.legacy_crc);
     }
     return result;
 }

@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cstring>
 #include <mutex>
+#include <optional>
 
 #include "data_stream.hpp"
 #include "esp_check.h"
@@ -44,7 +45,17 @@ std::atomic<TaskHandle_t> store_task{nullptr};
 
 const char *key_name(Key key)
 {
-    return key == Key::slot_a ? "set.a" : key == Key::slot_b ? "set.b" : "set.sel";
+    switch (key) {
+        case Key::slot_a:
+            return "set.a";
+        case Key::slot_b:
+            return "set.b";
+        case Key::marker:
+            return "set.sel";
+        case Key::legacy_mark:
+            return "set.leg";
+    }
+    return "set.sel";
 }
 
 // The slots in NVS. nvs_set_blob writes the new value before it erases the old one, and
@@ -79,6 +90,9 @@ std::mutex store_lock;
 NvsBackend backend;
 settings_slots::Store slots(backend);
 bool may_save;
+// node/settings of older firmware at boot, and whether the slots hold its mark.
+std::optional<uint32_t> legacy_crc;
+bool legacy_marked;
 
 // Band state of the store task.
 std::array<uint8_t, stored_settings::band_bytes> saved_band{};
@@ -160,21 +174,28 @@ void save_settings()
         return;
     }
     static settings_slots::Record record;  // static: too large for the task stack
-    static std::array<uint8_t, stored_settings::settings_bytes> bytes;
     Saved result = Saved::blocked;
     {
         const std::lock_guard guard(store_lock);
         if (may_save) {
-            // The last applied request stays with the settings until the next one.
-            record = slots.active() >= 0 ? slots.record() : settings_slots::Record{};
-            record.revision = point.revision;
-            record.size =
-                static_cast<uint16_t>(stored_settings::encode({point.values, point.preset}, bytes));
-            std::memcpy(record.payload.data(), bytes.data(), record.size);
+            // The apply request is saved with the revision it made, so that its repetition is
+            // recognised after a restart. Other revisions have none.
+            stored_settings::record({point.values, point.preset}, point.revision,
+                                    point.request.data(), point.request_crc, record);
             result = slots.save(record);
+            // A saved change acknowledges node/settings as it is now.
+            if ((result == Saved::written || result == Saved::unchanged) && legacy_crc &&
+                !legacy_marked) {
+                legacy_marked = slots.set_legacy_mark(*legacy_crc);
+            }
         }
     }
     saved(point.revision, result);
+    if (legacy_marked) {
+        portENTER_CRITICAL(&info_lock);
+        shared.legacy_changed = false;
+        portEXIT_CRITICAL(&info_lock);
+    }
     refresh_nvs_stats();
 }
 
@@ -351,6 +372,8 @@ void apply_saved()
         const std::lock_guard guard(store_lock);
         boot = stored_settings::boot(slots, old);
         may_save = stored_settings::may_save(boot);
+        legacy_crc = boot.legacy_crc;
+        legacy_marked = boot.legacy_marked;
     }
     const bool loaded = boot.source == stored_settings::Source::slots ||
                         boot.source == stored_settings::Source::migrated;
@@ -363,6 +386,7 @@ void apply_saved()
     shared.settings_saved = boot.source == stored_settings::Source::slots || migrated;
     shared.saved_revision = shared.settings_saved ? boot.revision : 0;
     shared.settings_writes = migrated ? 1 : 0;
+    shared.legacy_changed = boot.legacy_changed;
     // fallback: the selected copy was damaged or missing, the other complete copy is in use.
     shared.problem = boot.legacy_unreadable                           ? "legacyUnreadable"
                      : boot.slots == settings_slots::Loaded::fallback ? "fallback"
@@ -376,9 +400,13 @@ void apply_saved()
         ESP_LOGI(TAG, "settings at boot: %s, revision %u", stored_settings::name(boot.source),
                  static_cast<unsigned>(boot.revision));
     }
+    if (boot.legacy_changed) {
+        ESP_LOGW(TAG, "older firmware changed node/settings after the migration, not taken over");
+    }
     restore_band();
     setup::finish_restore(boot.revision, boot.settings.preset.data(),
-                          loaded ? boot.settings.values : defaults);
+                          loaded ? boot.settings.values : defaults, boot.record.request_id.data(),
+                          boot.record.request_crc);
     refresh_nvs_stats();
 }
 

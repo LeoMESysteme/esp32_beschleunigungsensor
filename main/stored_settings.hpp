@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string_view>
 
 #include "monitor.hpp"
 #include "settings_slots.hpp"
@@ -32,6 +33,11 @@ struct Settings {
 
 // Format 3 for the slots.
 size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out);
+// Fills `out` with the slot record of `settings` at `revision`, with the apply request that made
+// this revision ("" for none) and its content checksum. An out parameter: a record is too large
+// for a temporary on a task stack.
+void record(const Settings &settings, uint32_t revision, std::string_view request_id,
+            uint32_t request_crc, settings_slots::Record &out);
 // Formats 1, 2 and 3. `found` is the format of the record. The values are not checked yet:
 // setup::restore() replaces invalid ones by their defaults.
 bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found);
@@ -62,10 +68,18 @@ struct Boot {
     Settings settings{};                             // valid for slots and migrated
     uint32_t revision = 0;                           // configRev of these settings
     settings_slots::Record record{};                 // the active record, for the next save
+    // node/settings of older firmware next to the slots: its CRC-32, whether the slots hold a
+    // mark of exactly this record, and whether older firmware changed it after the migration or
+    // the last save. Its values are never taken over the slots.
+    std::optional<uint32_t> legacy_crc;
+    bool legacy_marked = false;
+    bool legacy_changed = false;
 };
 
 // Loads the slots. When they are empty and `legacy` holds a readable older record, copies it
-// into the slots as revision 1. Writes nothing else.
+// into the slots as revision 1 and records its CRC-32 as the legacy mark. Writes nothing else.
+// When the slots exist, compares `legacy` with the mark. Without a mark (slots of firmware
+// before the mark, or a boot cut before it was written) it compares the values instead.
 Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> legacy);
 // Whether the node may save settings after this boot.
 bool may_save(const Boot &boot);

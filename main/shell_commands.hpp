@@ -18,6 +18,9 @@ public:
     std::string_view greeting();
     std::string_view execute(std::string_view line);
     std::string_view too_long();
+    // Machine mode: a complete request of a frame, or the reason a frame was dropped.
+    std::string_view frame(std::string_view request);
+    std::string_view frame_refused(const char *error);
 
 private:
     template <typename... Args>

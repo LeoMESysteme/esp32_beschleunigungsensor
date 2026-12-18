@@ -4,7 +4,7 @@
 
 A program or a person can ask the node what it can do, how it is set and what it is doing. The shell port answers both from the same code: a program gets one line of JSON, a person gets the same values as text.
 
-**This firmware reads and checks.** No request starts a capture, changes a setting, touches the learned band or writes flash. `validate` tells whether a change would be accepted. Applying a change and starting a preview follow later. Until then the node refuses these operations with `notSupported`. Changes from the shell, the data port and presets are saved as revisions, and `read` reports them.
+**This firmware reads, checks and applies.** `validate` tells whether a change would be accepted, [`apply`](#apply) makes it and saves it as one revision. No request starts a capture or touches the learned band. A preview follows later; until then the node refuses it with `notSupported`. Changes from the shell, the data port and presets are saved as revisions too, and `read` reports them.
 
 The examples in [`xyz_setup_v1.json`](../tests/fixtures/xyz_setup_v1.json) are part of this specification. The host test compares them byte by byte with the firmware code, and simulators should use them.
 
@@ -35,9 +35,33 @@ setup {"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"}
 | `op` | Operation, see below. Required |
 | `requestId` | Comes back in the reply. 1 to 32 characters from `A-Z a-z 0-9 - _ .`. Required |
 | `deviceId` | If present, only this node answers the request. Others reply `wrongDevice` |
-| `changes`, `preset`, `baseRev` | For [`validate`](#validate) |
+| `changes`, `preset`, `baseRev` | For [`validate`](#validate) and [`apply`](#apply) |
 
-The node checks the JSON syntax of the whole line and ignores members it does not know. A line can hold 224 characters. That is enough for a few changes, not for a complete profile. Longer lines follow with `apply`.
+The node checks the JSON syntax of the whole request and ignores members it does not know. A line can hold 224 characters. That is enough for a few changes, not for a complete profile: send longer requests [in a frame](#long-requests-in-a-frame).
+
+### Long requests in a frame
+
+The shell's machine mode takes one request of up to 2048 bytes. Send a header line, then exactly the announced bytes:
+
+```text
+setup frame <length> <crc32>
+<length bytes of JSON>
+```
+
+- `length`: decimal, the number of bytes after the header line's CR or CR LF.
+- `crc32`: eight hex digits, CRC-32 as in zlib and Ethernet (`zlib.crc32` in Python) over these bytes.
+- The node echoes the header line, but not the request. The request may contain line ends.
+- The reply follows as for a line, then the prompt. Afterwards the shell is a normal terminal again.
+
+The node drops the request before it reads it and answers with `requestId` and `op` `null`:
+
+| `error` | Reason |
+| --- | --- |
+| `incomplete` | Ctrl-C, more than 1 s without a byte, or the port closed |
+| `tooLong` | `length` is larger than 2048. The node still takes the announced bytes, so nothing of them runs as a command |
+| `badChecksum` | The CRC-32 does not match |
+
+A header with another form, for example a missing or seven-digit checksum, is no frame. The shell then treats the line as a normal command.
 
 Every reply starts with the same members:
 
@@ -56,6 +80,8 @@ Every reply starts with the same members:
 | `unknownOperation` | The firmware does not know `op` |
 | `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false` |
 | `replyTooLong` | The reply does not fit the 8 KB buffer |
+| `staleRevision`, `requestIdReused`, `notSaved` | See [`apply`](#apply) |
+| `incomplete`, `tooLong`, `badChecksum` | See [frames](#long-requests-in-a-frame) |
 
 ## Operations
 
@@ -76,7 +102,7 @@ Every reply starts with the same members:
 
 - `measurement`: whether a capture can start, and the `reason` if not.
 - `operations`: which operations this firmware supports.
-- `presets`: name, summary and warning.
+- `presets`: name, `summary`, `warning` and `values`, the setting of every key the preset sets.
 - `fields`: every setting by its key.
 
 | Member of a field | Meaning |
@@ -85,7 +111,7 @@ Every reply starts with the same members:
 | `unit` | `null` for none |
 | `min`, `max` | For changeable numbers. `null`: the firmware has no limit |
 | `options` | For a changeable `choice` |
-| `writable` | `false` for fixed values and while the sensor blocks the field. Writing also needs `operations.apply` |
+| `writable` | `false` for fixed values and while the sensor blocks the field. `apply` also needs `operations.apply` and does not write `data.*` |
 | `blocked` | Only when blocked: the sensor problem |
 | `transferable` | May be copied to another node with a profile. Not transferable are the host connection (`data.*`), the SPI settings of this wiring and the resampler |
 | `effect` | Earliest effect of a change: `now`, `nextWindow` (1 s), `nextCapture` or `fixed` |
@@ -108,9 +134,11 @@ Every reply starts with the same members:
 | `boot` | What the node found at boot: `none`, `slots`, `migrated` (settings of older firmware, copied once), `unreadable`, `newer` (both: defaults, saving blocked, nothing erased), `unavailable` (NVS cannot be used) |
 | `problem` | `null`, or the last storage problem: `writeFailed`, `verifyFailed`, `selectFailed`, `blocked`, `fallback` (one copy was damaged, the other complete copy is in use), `legacyUnreadable`, `nvsNoFreePages`, `nvsNewVersion`, `nvsFailed` |
 | `bandProblem` | `null`, or why the saved band is not used: `otherRange`, `otherSettings`, `unreadable`, `rangeChanged` (the range changed while the band went on, so it is no longer saved) |
+| `legacyChanged` | `true`: older firmware changed its settings (`node/settings`) after the migration or the last save of this firmware, for example after a flash back and forth. The node keeps the slots and does not take those values over. Compare them and set them again if they are wanted; the next saved change clears it. The shell `store` shows the same |
 
 - `preset`: the preset applied last, and the one that equals the current settings. They differ after a manual change.
 - `pending`: keys whose set value is not active yet.
+- `activation`: `waiting`, when the set values become active as a whole (`nextWindow`, `nextCapture` or `null`), and `problem`: `null`, or `sensorSetup` when the sensor refused the range or the SPI clock at the start of the capture. The capture then records nothing and stops; the set values wait for the next capture.
 - `fields`: for every setting
   - `set`: the requested value
   - `active`: the value in use, `null` if it is not known. Monitor settings are not known before the first window after a restart, and the resampler in use is not published.
@@ -141,7 +169,7 @@ setup {"op":"validate","requestId":"q13","preset":"rail-bogie","changes":{"monit
 | --- | --- |
 | `preset` | Name of a preset. Its values are taken first |
 | `changes` | Object with setting keys and new values, applied on top of the preset. At most 32 |
-| `baseRev` | Optional, a whole number or `null`. Checked for its form only. `apply` will compare it with `configRev` |
+| `baseRev` | Optional, a whole number or `null`. Checked for its form only. `apply` compares it with `configRev` |
 
 At least one of `preset` and `changes` is required. The node builds the complete set of settings from its current set values, the preset and the changes, and checks all of it.
 
@@ -156,7 +184,7 @@ When the change would be accepted:
 
 #### Errors of one setting
 
-The first problem ends the check. The reply then also has `field`, the key from the request, `reason`, the sensor problem when `blocked` and otherwise `null`, and `allowed`.
+The reply names the first problem in `error`, `field` (the key from the request), `reason` (the sensor problem when `blocked`, otherwise `null`) and `allowed`. `problems` lists every problem with these four members, the first one included. A change that failed is left out of the further checks, so a conflict with it is not reported twice.
 
 | `error` | Reason | `allowed` |
 | --- | --- | --- |
@@ -171,6 +199,45 @@ The first problem ends the check. The reply then also has `field`, the key from 
 | `busy` | Not while a capture runs: `sensor.spi_*` and `data.*` | `null` |
 
 An accepted change can still be refused later, for example when a capture starts in between. `data.mode` and `data.output` also need a closed data port, which `validate` does not check.
+
+### apply
+
+Checks a change like `validate`, then makes it and saves it as one revision.
+
+```text
+setup {"op":"apply","requestId":"q25","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"range_g":8,"monitor.pre_s":3}}
+```
+
+| Request member | Meaning |
+| --- | --- |
+| `deviceId` | Required |
+| `baseRev` | Required: the `configRev` of the `read` the change was prepared on |
+| `preset`, `changes` | As for `validate`. At least one of them |
+
+The node handles one request after the other:
+
+1. **Repetition.** It keeps the `requestId` of the last applied request with a CRC-32 of its `baseRev`, `preset` and `changes`. The same request again gets the same reply and changes nothing. After a restart it still gets its `configRev`, as flash keeps the `requestId` with the revision it made, until another change follows. Other content under this `requestId` gets `requestIdReused`. Use a new `requestId` for every new change.
+2. **Revision.** `baseRev` other than `configRev`: `staleRevision` with the current `configRev`. Something else changed the settings; read them again and prepare the change anew. Of two programs that send a change on the same revision exactly one succeeds.
+3. **Check.** As for `validate`, with every problem in `problems`. `data.mode` and `data.output` are `readOnly` here: the program on the data port owns them (`mode`, `output`).
+4. **Save.** The new values become one revision, and the node replies once it is saved. A refused request changes nothing and is not remembered.
+
+| Reply member | Meaning |
+| --- | --- |
+| `configRev` | The revision of the change, or the current one when nothing changed |
+| `activeRev` | As for `read`: `configRev` once all of it is in use, otherwise `null` |
+| `effect` | When the change becomes active, as for `validate`. After a restart, what still waits |
+
+The node takes the complete set of values at once, never part of them:
+
+- Without a capture: at once. The range and the SPI settings reach the sensor at the next capture start.
+- During a capture: changes that need the next window wait for the end of the current window. A change that needs the next capture also holds back every other changed value until the next capture start. `read` shows the old values as `active` and `activation.waiting` until then.
+- The node never restarts itself, and never stops or starts a capture for a change.
+
+| `error` | Reason |
+| --- | --- |
+| `staleRevision` | `baseRev` is not the current revision. The reply adds `configRev` |
+| `requestIdReused` | The last applied request had this `requestId` with other content |
+| `notSaved` | The change is in use, but flash refused it. The reply adds `configRev` and `reason`: a `stored.problem` value, `unavailable` or `timeout`. A restart brings back the last saved revision |
 
 ## The same rules everywhere
 
@@ -191,7 +258,7 @@ No reply contains Wi-Fi names, passwords or addresses. `deviceId` contains the M
 
 ## Change the protocol
 
-1. Change `main/setup_service.cpp`, or `main/setup_validation.cpp` for settings and their limits, and the tests in `tests/setup_service_test.cpp` and `tests/setup_validation_test.cpp`.
+1. Change `main/setup_service.cpp`, or `main/setup_validation.cpp` for settings and their limits, `main/setup_changes.cpp` for `apply` and the activation, and the tests in `tests/setup_service_test.cpp`, `tests/setup_validation_test.cpp` and `tests/setup_apply_test.cpp`.
 2. Run `scripts\check_setup.ps1 -UpdateFixtures` and review the diff of the examples.
 3. Run `python -B -m unittest discover -s tests -p test_xyz_setup_contract.py -v`.
 4. Update this page.

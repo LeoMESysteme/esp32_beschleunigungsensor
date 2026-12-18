@@ -59,6 +59,9 @@ struct Snapshot {
     int spi_clock_khz;
     bool spi_dma;
     uint32_t clock_check_mismatches;
+    // The last session start set the range and the SPI clock of the sensor. False after a
+    // failed setup: that session did not record.
+    bool configured;
 };
 
 struct SpiSettings {

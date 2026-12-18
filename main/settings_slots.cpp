@@ -7,6 +7,7 @@ namespace {
 
 constexpr uint32_t SLOT_MAGIC = 0x534C4E31;    // "1NLS" in flash: node settings slot
 constexpr uint32_t MARKER_MAGIC = 0x534D4E31;  // "1NMS": node settings selection
+constexpr uint32_t LEGACY_MAGIC = 0x4C4D4E31;  // "1NML": node settings, mark of the legacy key
 
 enum class Item : uint8_t { missing, valid, damaged, newer };
 
@@ -231,6 +232,27 @@ Saved Store::save(const Record &record)
     active_ = target;
     loaded_ = Loaded::ok;
     return Saved::written;
+}
+
+std::optional<uint32_t> Store::legacy_mark()
+{
+    std::array<uint8_t, legacy_mark_bytes> bytes{};
+    size_t size = 0;
+    if (backend_.read(Key::legacy_mark, bytes, size) != Read::found || size != legacy_mark_bytes ||
+        sealed({bytes.data(), size}, LEGACY_MAGIC) != Item::valid) {
+        return std::nullopt;
+    }
+    return get32(bytes.data() + 8);
+}
+
+bool Store::set_legacy_mark(uint32_t legacy_crc)
+{
+    uint8_t mark[legacy_mark_bytes] = {};
+    put32(mark, LEGACY_MAGIC);
+    put16(mark + 4, layout);
+    put32(mark + 8, legacy_crc);
+    put32(mark + 12, crc32({mark, 12}));
+    return backend_.write(Key::legacy_mark, mark) && legacy_mark() == legacy_crc;
 }
 
 const char *name(Loaded loaded)

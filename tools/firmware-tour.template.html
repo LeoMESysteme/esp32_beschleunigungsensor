@@ -1514,7 +1514,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "xyz_capture.cpp",
       "anchor": "esp_err_t clock = iis3dwb::set_range(range);",
-      "until": "iis3dwb::set_clock(requested_clock_hz"
+      "until": "clock = iis3dwb::set_clock(clock_hz"
      },
      {
       "file": "iis3dwb.cpp",
@@ -2338,7 +2338,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "preset",
     "title": "One command sets up a deployment",
-    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. The node checks the whole preset before it writes anything. Trigger settings apply at the next window, the range at the next capture.",
+    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. The node checks the whole preset before it writes anything. It becomes active as a whole: without a capture the next capture takes all of it, during a capture it waits for the next one, because the range needs one.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#1-presets",
      "Preset table"
@@ -2351,8 +2351,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "setup_changes.cpp",
-      "anchor": "const Values current = requested();",
-      "until": "return problem;"
+      "anchor": "if (check(proposal, candidate, capturing, {&problem, 1}) != 0) {",
+      "until": "return {};  // nothing changes"
      },
      {
       "file": "shell_commands.cpp",

@@ -13,6 +13,7 @@
 #include "monitor.hpp"
 #include "resampler_taps.hpp"
 #include "sdkconfig.h"
+#include "setup_changes.hpp"
 #include "spectrum.hpp"
 
 namespace processing {
@@ -254,6 +255,8 @@ void push_input(const std::array<float, 3> &xyz)
         in_window = 0;
         finish_window(outputs - window_samples);
         count(Part::statistics, start);
+        // A waiting candidate of window settings reaches the spectrum and the monitor together.
+        setup::window_boundary();
         welch::window_end(outputs, latest_done_us);
         count(Part::spectrum, start);
         monitor::window(latest_window, outputs);
