@@ -1,0 +1,73 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+
+#include "monitor.hpp"
+#include "settings_slots.hpp"
+#include "setup_validation.hpp"
+
+// What the node keeps in flash and how it reads it at boot, free of ESP-IDF calls so that the
+// host test runs the real code. node_store.cpp maps it to NVS.
+//
+// Settings: format 3 is the settings record of format 2 inside the two slots of
+// settings_slots.hpp. Formats 1 (no output, meaning USB) and 2 lie in the single key
+// node/settings of older firmware. They are migrated once into the slots, and the old key stays
+// unchanged, so older firmware still starts with its settings.
+// Band: node/band layout 1, unchanged. It applies only to the range and the learning settings
+// it was learned with.
+namespace stored_settings {
+
+inline constexpr uint32_t format = 3;  // layout number of the settings record, see describe
+inline constexpr size_t settings_bytes = 80;
+inline constexpr size_t band_bytes = 4 + 1 + 4 + 1 + 4 + 4 + 4 + 4 + monitor::channels * 16;
+
+struct Settings {
+    setup::Values values;
+    std::array<char, 16> preset;  // last applied preset, "" for none
+};
+
+// Format 3 for the slots.
+size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out);
+// Formats 1, 2 and 3. `found` is the format of the record. The values are not checked yet:
+// setup::restore() replaces invalid ones by their defaults.
+bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found);
+
+enum class BandFit : uint8_t { ok, unreadable, other_range, other_settings };
+size_t encode_band(const monitor::Status &status, uint8_t range_g,
+                   std::span<uint8_t, band_bytes> out);
+// Whether a saved band may be restored for the requested range and monitor settings.
+BandFit check_band(std::span<const uint8_t> in, uint8_t range_g, const monitor::Settings &settings,
+                   monitor::SavedBand &band);
+const char *name(BandFit fit);
+
+// What the node found at boot.
+enum class Source : uint8_t {
+    none,        // nothing saved: firmware defaults
+    slots,       // the slots
+    migrated,    // node/settings of older firmware, copied into the slots at this boot
+    unreadable,  // something is saved, but it cannot be read: defaults, saving blocked
+    newer,       // saved by newer firmware: defaults, saving blocked
+};
+const char *name(Source source);
+
+struct Boot {
+    Source source = Source::none;
+    settings_slots::Loaded slots = settings_slots::Loaded::empty;
+    bool legacy_unreadable = false;                  // node/settings exists but has no known layout
+    std::optional<settings_slots::Saved> migration;  // result of the copy into the slots
+    Settings settings{};                             // valid for slots and migrated
+    uint32_t revision = 0;                           // configRev of these settings
+    settings_slots::Record record{};                 // the active record, for the next save
+};
+
+// Loads the slots. When they are empty and `legacy` holds a readable older record, copies it
+// into the slots as revision 1. Writes nothing else.
+Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> legacy);
+// Whether the node may save settings after this boot.
+bool may_save(const Boot &boot);
+
+}  // namespace stored_settings
