@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="runtime-vs-duration-title runtime-vs-duration-desc">
+  <title id="runtime-vs-duration-title">Battery life against measurement duration</title>
+  <desc id="runtime-vs-duration-desc">Line chart of runtime in days on 7 Ah against the measurement duration from 1 to 30 s. Tuned, LoRa SF7, 1 h: 2058 days at 2 s, 1701 days at 5 s, 1296 days at 10.65 s, 728 days at 30 s; Tuned, LoRa SF7, 10 min: 1001 days at 2 s, 644 days at 5 s, 388 days at 10.65 s, 165 days at 30 s; Baseline, Wi-Fi 3 s, 1 h: 1003 days at 2 s, 794 days at 5 s, 573 days at 10.65 s, 294 days at 30 s; Baseline, Wi-Fi 3 s, 10 min: 258 days at 2 s, 185 days at 5 s, 121 days at 10.65 s, 55 days at 30 s.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #191919; }
+    .heading { font-size: 22px; font-weight: 700; }
+    .subtitle { font-size: 14px; fill: #5c5c5c; }
+    .panel { font-size: 15px; font-weight: 700; }
+    .tick { font-size: 12px; fill: #5c5c5c; }
+    .axis { font-size: 13px; fill: #5c5c5c; }
+    .label { font-size: 13px; }
+    .value { font-size: 12px; font-weight: 600; }
+    .note { font-size: 12px; fill: #5c5c5c; }
+    .grid { stroke: #e3e3e3; stroke-width: 1; }
+    .base { stroke: #5c5c5c; stroke-width: 1; }
+  </style>
+  <rect width="960" height="540" fill="#ffffff"/>
+  <text x="24.0" y="36.0" class="heading" text-anchor="start">Battery life against measurement duration</text>
+  <text x="24.0" y="60.0" class="subtitle" text-anchor="start">7 Ah, self-discharge 2 % per month of the remaining charge. Model estimate. Vertical lines: the order analysis study's limits.</text>
+  <line x1="80.0" y1="470.0" x2="710.0" y2="470.0" class="grid"/>
+  <text x="72.0" y="474.0" class="tick" text-anchor="end">0</text>
+  <line x1="80.0" y1="407.7" x2="710.0" y2="407.7" class="grid"/>
+  <text x="72.0" y="411.7" class="tick" text-anchor="end">400</text>
+  <line x1="80.0" y1="345.3" x2="710.0" y2="345.3" class="grid"/>
+  <text x="72.0" y="349.3" class="tick" text-anchor="end">800</text>
+  <line x1="80.0" y1="283.0" x2="710.0" y2="283.0" class="grid"/>
+  <text x="72.0" y="287.0" class="tick" text-anchor="end">1200</text>
+  <line x1="80.0" y1="220.7" x2="710.0" y2="220.7" class="grid"/>
+  <text x="72.0" y="224.7" class="tick" text-anchor="end">1600</text>
+  <line x1="80.0" y1="158.3" x2="710.0" y2="158.3" class="grid"/>
+  <text x="72.0" y="162.3" class="tick" text-anchor="end">2000</text>
+  <line x1="80.0" y1="96.0" x2="710.0" y2="96.0" class="grid"/>
+  <text x="72.0" y="100.0" class="tick" text-anchor="end">2400</text>
+  <text x="80.0" y="488.0" class="tick" text-anchor="middle">0</text>
+  <text x="185.0" y="488.0" class="tick" text-anchor="middle">5</text>
+  <text x="290.0" y="488.0" class="tick" text-anchor="middle">10</text>
+  <text x="395.0" y="488.0" class="tick" text-anchor="middle">15</text>
+  <text x="500.0" y="488.0" class="tick" text-anchor="middle">20</text>
+  <text x="605.0" y="488.0" class="tick" text-anchor="middle">25</text>
+  <text x="710.0" y="488.0" class="tick" text-anchor="middle">30</text>
+  <line x1="185.0" y1="96.0" x2="185.0" y2="470.0" class="base" stroke-dasharray="4 4"/>
+  <text x="189.0" y="108.0" class="note" text-anchor="start">5 s: lower limit</text>
+  <line x1="303.6" y1="96.0" x2="303.6" y2="470.0" class="base" stroke-dasharray="4 4"/>
+  <text x="307.6" y="108.0" class="note" text-anchor="start">10.65 s: recommended</text>
+  <text x="395.0" y="518.0" class="axis" text-anchor="middle">Measurement duration per cycle (s)</text>
+  <text x="18.0" y="283.0" class="axis" text-anchor="middle" transform="rotate(-90 18 283.0)">Runtime (days)</text>
+  <path d="M101.0,124.2 L111.5,137.3 L122.0,149.3 L132.5,160.4 L143.0,170.6 L153.5,180.1 L164.0,189.0 L174.5,197.2 L185.0,205.0 L195.5,212.3 L206.0,219.1 L216.5,225.6 L227.0,231.7 L237.5,237.5 L248.0,243.0 L258.5,248.2 L269.0,253.2 L279.5,257.9 L290.0,262.4 L300.5,266.8 L311.0,270.9 L321.5,274.9 L332.0,278.7 L342.5,282.3 L353.0,285.8 L363.5,289.2 L374.0,292.4 L384.5,295.6 L395.0,298.6 L405.5,301.5 L416.0,304.3 L426.5,307.0 L437.0,309.6 L447.5,312.2 L458.0,314.6 L468.5,317.0 L479.0,319.3 L489.5,321.5 L500.0,323.7 L510.5,325.8 L521.0,327.8 L531.5,329.8 L542.0,331.7 L552.5,333.6 L563.0,335.4 L573.5,337.2 L584.0,338.9 L594.5,340.6 L605.0,342.2 L615.5,343.8 L626.0,345.3 L636.5,346.9 L647.0,348.3 L657.5,349.8 L668.0,351.2 L678.5,352.6 L689.0,353.9 L699.5,355.2 L710.0,356.5" fill="none" stroke="#257de0" stroke-width="2.5"/>
+  <circle cx="185.0" cy="205.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="303.6" cy="268.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+  <path d="M101.0,277.8 L111.5,297.9 L122.0,314.0 L132.5,327.3 L143.0,338.5 L153.5,348.0 L164.0,356.2 L174.5,363.3 L185.0,369.6 L195.5,375.2 L206.0,380.2 L216.5,384.7 L227.0,388.7 L237.5,392.4 L248.0,395.8 L258.5,398.8 L269.0,401.7 L279.5,404.3 L290.0,406.7 L300.5,409.0 L311.0,411.0 L321.5,413.0 L332.0,414.8 L342.5,416.5 L353.0,418.1 L363.5,419.7 L374.0,421.1 L384.5,422.4 L395.0,423.7 L405.5,424.9 L416.0,426.1 L426.5,427.2 L437.0,428.2 L447.5,429.2 L458.0,430.1 L468.5,431.0 L479.0,431.9 L489.5,432.7 L500.0,433.5 L510.5,434.3 L521.0,435.0 L531.5,435.7 L542.0,436.4 L552.5,437.0 L563.0,437.6 L573.5,438.2 L584.0,438.8 L594.5,439.3 L605.0,439.9 L615.5,440.4 L626.0,440.9 L636.5,441.4 L647.0,441.8 L657.5,442.3 L668.0,442.7 L678.5,443.2 L689.0,443.6 L699.5,444.0 L710.0,444.3" fill="none" stroke="#f47230" stroke-width="2.5"/>
+  <circle cx="185.0" cy="369.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="303.6" cy="409.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+  <path d="M101.0,298.5 L111.5,306.5 L122.0,313.7 L132.5,320.3 L143.0,326.4 L153.5,331.9 L164.0,337.1 L174.5,341.8 L185.0,346.2 L195.5,350.4 L206.0,354.2 L216.5,357.8 L227.0,361.2 L237.5,364.4 L248.0,367.4 L258.5,370.2 L269.0,372.9 L279.5,375.4 L290.0,377.8 L300.5,380.1 L311.0,382.3 L321.5,384.3 L332.0,386.3 L342.5,388.2 L353.0,390.0 L363.5,391.7 L374.0,393.4 L384.5,394.9 L395.0,396.5 L405.5,397.9 L416.0,399.3 L426.5,400.7 L437.0,402.0 L447.5,403.2 L458.0,404.4 L468.5,405.6 L479.0,406.7 L489.5,407.8 L500.0,408.8 L510.5,409.8 L521.0,410.8 L531.5,411.7 L542.0,412.6 L552.5,413.5 L563.0,414.4 L573.5,415.2 L584.0,416.0 L594.5,416.8 L605.0,417.6 L615.5,418.3 L626.0,419.0 L636.5,419.7 L647.0,420.4 L657.5,421.1 L668.0,421.7 L678.5,422.4 L689.0,423.0 L699.5,423.6 L710.0,424.1" fill="none" stroke="#00b894" stroke-width="2.5"/>
+  <circle cx="185.0" cy="346.2" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="303.6" cy="380.8" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+  <path d="M101.0,423.7 L111.5,427.0 L122.0,429.8 L132.5,432.3 L143.0,434.5 L153.5,436.4 L164.0,438.2 L174.5,439.7 L185.0,441.2 L195.5,442.5 L206.0,443.7 L216.5,444.7 L227.0,445.7 L237.5,446.7 L248.0,447.5 L258.5,448.3 L269.0,449.1 L279.5,449.8 L290.0,450.4 L300.5,451.0 L311.0,451.6 L321.5,452.1 L332.0,452.6 L342.5,453.1 L353.0,453.6 L363.5,454.0 L374.0,454.4 L384.5,454.8 L395.0,455.2 L405.5,455.5 L416.0,455.8 L426.5,456.2 L437.0,456.5 L447.5,456.8 L458.0,457.0 L468.5,457.3 L479.0,457.6 L489.5,457.8 L500.0,458.1 L510.5,458.3 L521.0,458.5 L531.5,458.7 L542.0,458.9 L552.5,459.1 L563.0,459.3 L573.5,459.5 L584.0,459.7 L594.5,459.8 L605.0,460.0 L615.5,460.2 L626.0,460.3 L636.5,460.5 L647.0,460.6 L657.5,460.8 L668.0,460.9 L678.5,461.0 L689.0,461.2 L699.5,461.3 L710.0,461.4" fill="none" stroke="#f2a600" stroke-width="2.5"/>
+  <circle cx="185.0" cy="441.2" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="303.6" cy="451.2" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+  <rect x="722.00" y="349.48" width="12.00" height="12.00" fill="#257de0" rx="2"/>
+  <text x="740.0" y="360.5" class="label" text-anchor="start">Tuned, LoRa SF7, 1 h</text>
+  <text x="740.0" y="375.5" class="note" text-anchor="start">728 days at 30 s</text>
+  <rect x="722.00" y="417.15" width="12.00" height="12.00" fill="#00b894" rx="2"/>
+  <text x="740.0" y="428.1" class="label" text-anchor="start">Baseline, Wi-Fi 3 s, 1 h</text>
+  <text x="740.0" y="443.1" class="note" text-anchor="start">294 days at 30 s</text>
+  <rect x="722.00" y="455.15" width="12.00" height="12.00" fill="#f47230" rx="2"/>
+  <text x="740.0" y="466.1" class="label" text-anchor="start">Tuned, LoRa SF7, 10 min</text>
+  <text x="740.0" y="481.1" class="note" text-anchor="start">165 days at 30 s</text>
+  <rect x="722.00" y="493.15" width="12.00" height="12.00" fill="#f2a600" rx="2"/>
+  <text x="740.0" y="504.1" class="label" text-anchor="start">Baseline, Wi-Fi 3 s, 10 min</text>
+  <text x="740.0" y="519.1" class="note" text-anchor="start">55 days at 30 s</text>
+  <line x1="80.0" y1="470.0" x2="710.0" y2="470.0" class="base"/>
+</svg>
