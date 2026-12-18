@@ -26,6 +26,7 @@ struct Values {
     bool resampler_dsp;
     const char *mode;
     const char *output;
+    bool autonomous_on_boot = false;
 };
 
 Values default_values();

@@ -90,7 +90,7 @@ Every reply starts with the same members:
 
 ### describe
 
-- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions. Format 3 keeps the settings of format 2 in two slots with a selection record, see [how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band).
+- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions. Format 4 adds `acquisition.autostart` to the two-slot settings record. A format 3 slot is read with the same revision and the setting off. The next save writes format 4. See [how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band).
 - `sensor`: `state`, `type` and the WHO_AM_I value `id`. The sensor has no serial number, so `deviceId` identifies the node.
 
 | `sensor.state` | Meaning |
@@ -275,6 +275,12 @@ A taken request answers with:
 | `notOwner` | `preview.stop` names another preview. `owner` and `next` as for `busy`. The preview keeps running |
 
 **Stream start.** The stream of a preview, and of a classic program that joins the autonomous capture, begins with INFO and then a non-final STATUS with flags `32` that tells the owner, the boot and the capture epoch. See the [frame format](usb-schnittstellen.md#stream-start). Older programs skip it. A classic program on a free capture gets exactly the frames of older firmware.
+
+### Autonomous start after boot
+
+`acquisition.autostart` is a boolean, off by default. Use `describe` to discover it, `read` to see the saved preference, and `validate` and `apply` to check and save it. The shell commands `acquisition autostart on` and `acquisition autostart off` save the same setting.
+
+The new preference is visible immediately in `read` (effect `now`). It is used once per boot, after settings and any compatible learned band have been restored. With a usable sensor and a data mode other than GSVmulti, the node starts a monitoring capture owned by `autonomous`, independently of any connected client. While the sensor is still initialising, the start waits. Otherwise it is skipped for this boot and UART0 logs the reason. `acquisition start` and `acquisition stop` still control this boot's capture. The preference is specific to the node and is excluded from transferred profiles.
 
 ## The same rules everywhere
 

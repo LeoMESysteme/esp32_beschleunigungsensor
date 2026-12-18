@@ -20,7 +20,7 @@
 namespace node_store {
 
 inline constexpr uint32_t band_save_interval_s = 600;
-inline constexpr uint32_t settings_format = 3;  // layout number of the settings record
+inline constexpr uint32_t settings_format = 4;  // layout number of the settings record
 inline constexpr uint32_t save_timeout_ms = 3000;
 
 struct Info {

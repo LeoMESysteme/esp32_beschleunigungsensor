@@ -14,16 +14,16 @@
 // What the node keeps in flash and how it reads it at boot, free of ESP-IDF calls so that the
 // host test runs the real code. node_store.cpp maps it to NVS.
 //
-// Settings: format 3 is the settings record of format 2 inside the two slots of
-// settings_slots.hpp. Formats 1 (no output, meaning USB) and 2 lie in the single key
-// node/settings of older firmware. They are migrated once into the slots, and the old key stays
-// unchanged, so older firmware still starts with its settings.
+// Settings: format 4 adds the autonomous boot preference to format 3 in the same two slots.
+// Restoring a format 3 slot selects the same values and revision, with autonomous boot disabled.
+// The next save writes format 4. Formats 1 (USB output) and 2 were stored in node/settings.
+// They are migrated into the slots, leaving the old key intact.
 // Band: node/band layout 1, unchanged. It applies only to the range and the learning settings
 // it was learned with.
 namespace stored_settings {
 
-inline constexpr uint32_t format = 3;  // layout number of the settings record, see describe
-inline constexpr size_t settings_bytes = 80;
+inline constexpr uint32_t format = 4;  // layout number of the settings record, see describe
+inline constexpr size_t settings_bytes = 81;
 inline constexpr size_t band_bytes = 4 + 1 + 4 + 1 + 4 + 4 + 4 + 4 + monitor::channels * 16;
 
 struct Settings {
@@ -31,14 +31,14 @@ struct Settings {
     std::array<char, 16> preset;  // last applied preset, "" for none
 };
 
-// Format 3 for the slots.
+// Format 4 for the slots.
 size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out);
 // Fills `out` with the slot record of `settings` at `revision`, with the apply request that made
 // this revision ("" for none) and its content checksum. An out parameter: a record is too large
 // for a temporary on a task stack.
 void record(const Settings &settings, uint32_t revision, std::string_view request_id,
             uint32_t request_crc, settings_slots::Record &out);
-// Formats 1, 2 and 3. `found` is the format of the record. The values are not checked yet:
+// Formats 1 through 4. `found` is the format of the record. The values are not checked yet:
 // setup::restore() replaces invalid ones by their defaults.
 bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found);
 

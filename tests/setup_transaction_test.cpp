@@ -3,6 +3,7 @@
 // every single storage step, a full flash, damaged records and writes with an unclear result.
 // It also covers the one-time migration of node/settings of older firmware and the check of a
 // saved band.
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstring>
@@ -504,10 +505,10 @@ void settings_records_keep_every_value()
     assert(same(back.values, values));
     assert(std::string(back.preset.data()) == "rail-carbody");
 
-    // Format 3 has the fields of format 2.
-    std::vector<uint8_t> v2 = legacy(2, values, "rail-carbody");
-    v2[0] = 3;
-    assert(bytes(out) == v2);
+    // Format 4 keeps the format 3 fields and appends the opt-in flag.
+    std::vector<uint8_t> v4 = legacy(4, values, "rail-carbody");
+    v4.push_back(0);
+    assert(bytes(out) == v4);
 
     // Too short, too long, unknown tag.
     assert(!stored_settings::decode({out.data(), out.size() - 1}, back, found));
@@ -515,10 +516,54 @@ void settings_records_keep_every_value()
     longer.push_back(0);
     assert(!stored_settings::decode(longer, back, found));
     std::vector<uint8_t> newer = bytes(out);
-    newer[0] = 4;
-    assert(!stored_settings::decode(newer, back, found) && found == 4);
+    newer[0] = 5;
+    assert(!stored_settings::decode(newer, back, found) && found == 5);
     newer[2] = 0;
     assert(!stored_settings::decode(newer, back, found) && found == 0);
+}
+
+void format_three_slots_start_with_autonomous_boot_off()
+{
+    const setup::Values values = carbody();
+    assert(!values.autonomous_on_boot);
+    const auto old = legacy(3, values, "rail-carbody");
+    Record format_three;
+    format_three.revision = 8;
+    format_three.request_id[0] = 'q';
+    format_three.request_crc = 42;
+    format_three.size = static_cast<uint16_t>(old.size());
+    std::ranges::copy(old, format_three.payload.begin());
+
+    Nvs nvs;
+    Store store(nvs);
+    assert(store.load() == Loaded::empty);
+    assert(store.save(format_three) == Saved::written);
+    const int writes = nvs.writes;
+    auto loaded = stored_settings::boot(store, std::nullopt);
+    assert(loaded.source == stored_settings::Source::slots && loaded.slots == Loaded::ok);
+    assert(!loaded.settings.values.autonomous_on_boot && same(loaded.settings.values, values));
+    assert(loaded.revision == 8 && loaded.record == format_three);
+    assert(nvs.writes == writes);
+
+    loaded.settings.values.autonomous_on_boot = true;
+    Record format_four;
+    stored_settings::record(loaded.settings, 9, "enable", 43, format_four);
+    assert(store.save(format_four) == Saved::written);
+    loaded = stored_settings::boot(store, std::nullopt);
+    assert(loaded.slots == Loaded::ok && loaded.revision == 9);
+    assert(loaded.settings.values.autonomous_on_boot);
+
+    const Key active = store.active() == 0 ? Key::slot_a : Key::slot_b;
+    const Key inactive = active == Key::slot_a ? Key::slot_b : Key::slot_a;
+    flip(nvs, active, 0);
+    loaded = stored_settings::boot(store, std::nullopt);
+    assert(loaded.slots == Loaded::fallback && loaded.revision == 8);
+    assert(!loaded.settings.values.autonomous_on_boot && loaded.record == format_three);
+
+    flip(nvs, inactive, 0);
+    loaded = stored_settings::boot(store, std::nullopt);
+    assert(loaded.source == stored_settings::Source::unreadable);
+    assert(!loaded.settings.values.autonomous_on_boot && !stored_settings::may_save(loaded));
 }
 
 void older_settings_are_migrated_once()
@@ -595,7 +640,7 @@ void unknown_saved_settings_block_saving()
     // A complete slot whose settings record has a newer format.
     std::array<uint8_t, stored_settings::settings_bytes> out{};
     stored_settings::encode({carbody(), {}}, out);
-    out[0] = 4;
+    out[0] = static_cast<uint8_t>(stored_settings::format + 1);
     Record newer;
     newer.revision = 9;
     newer.size = static_cast<uint16_t>(out.size());
@@ -758,6 +803,7 @@ int main()
     the_result_tells_what_a_restart_finds();
     damaged_records_are_found_and_kept();
     settings_records_keep_every_value();
+    format_three_slots_start_with_autonomous_boot_off();
     older_settings_are_migrated_once();
     unknown_saved_settings_block_saving();
     a_changed_old_record_is_reported();

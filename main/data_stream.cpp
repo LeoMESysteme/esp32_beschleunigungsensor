@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "command_queue.hpp"
+#include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -22,6 +23,8 @@
 
 namespace data_stream {
 namespace {
+
+constexpr const char *TAG = "data";
 
 enum class Mode { raw, monitor, gsvmulti };
 std::atomic<Mode> mode{Mode::raw};
@@ -59,11 +62,11 @@ void publish()
     portEXIT_CRITICAL(&state_lock);
 }
 
-acquisition::Conditions conditions()
+acquisition::Conditions conditions(bool ready)
 {
     const capture::Snapshot snapshot = capture::snapshot();
     acquisition::Conditions now;
-    now.ready = setup::ready();
+    now.ready = ready;
     now.sensor = setup::inspect_sensor(snapshot.sensor_id, capture::state()).problem;
     now.gsvmulti = mode.load(std::memory_order_relaxed) == Mode::gsvmulti;
     now.tcp = use_tcp.load(std::memory_order_relaxed);
@@ -79,7 +82,7 @@ bool capture_busy(const RawStream &raw)
            arbiter.snapshot().preview != acquisition::Phase::none;
 }
 
-Reply apply_command(const Request &request, RawStream &raw, transport::Port &port)
+Reply apply_command(const Request &request, RawStream &raw, transport::Port &port, bool ready)
 {
     const Command command = request.command;
     const auto current = mode.load(std::memory_order_relaxed);
@@ -92,7 +95,7 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
             // guards against a program that opens the port by chance, not against an attacker.
             acquisition::Token token{};
             std::snprintf(token.data(), token.size(), "%08" PRIx32, esp_random());
-            reply.result = arbiter.preview_start(request.id.data(), request.wish, conditions(),
+            reply.result = arbiter.preview_start(request.id.data(), request.wish, conditions(ready),
                                                  esp_timer_get_time(), token.data(), decision);
             if (!raw.carry_out(decision, port)) {
                 reply.result = {};
@@ -106,13 +109,18 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
             raw.carry_out(decision, port);
             return reply;
         case Command::autonomous_start:
-            reply.result = arbiter.autonomous_start(conditions(), decision);
+            reply.result = arbiter.autonomous_start(conditions(ready), decision);
             if (!raw.carry_out(decision, port)) {
                 reply.result.result = acquisition::Result::unavailable;
                 reply.result.reason = "sensorNotReady";
             }
             return reply;
         case Command::autonomous_stop:
+            if (!ready) {
+                reply.result.result = acquisition::Result::unavailable;
+                reply.result.reason = "restoring";
+                return reply;
+            }
             reply.result = arbiter.autonomous_stop(decision);
             raw.carry_out(decision, port);
             return reply;
@@ -145,7 +153,7 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
     if (command == Command::stream_on || command == Command::stream_off) {
         if (current != Mode::gsvmulti) {
             reply.text = "error select gsvmulti first";
-        } else if (command == Command::stream_on && !setup::ready()) {
+        } else if (command == Command::stream_on && !ready) {
             reply.text = "busy restoring the saved settings, try again";
         } else if (command == Command::stream_off) {
             reply.text = gsvmulti::stop();
@@ -195,6 +203,27 @@ Reply ask(const Request &request)
         vTaskDelay(1);
     }
     return reply;
+}
+
+// The saved autonomous start, once per boot. Logs on UART0 why an enabled start did not happen,
+// because nothing else reports it.
+void start_after_boot(RawStream &stream, transport::Port &port, bool ready)
+{
+    const bool enabled = setup::boot_autonomous();
+    acquisition::Reply reply;
+    const acquisition::Decision decision =
+        arbiter.after_restore(conditions(ready), enabled, &reply);
+    if (!enabled || arbiter.boot_pending()) {
+        return;
+    }
+    if (reply.result != acquisition::Result::ok) {
+        ESP_LOGW(TAG, "saved autonomous start skipped for this boot: %s",
+                 reply.reason != nullptr ? reply.reason : acquisition::name(reply.result));
+    } else if (!stream.carry_out(decision, port)) {
+        ESP_LOGW(TAG, "saved autonomous start failed: the capture did not start");
+    } else {
+        ESP_LOGI(TAG, "saved autonomous start: monitoring");
+    }
 }
 
 }  // namespace
@@ -248,9 +277,15 @@ void run(void *arg)
         transport::tcp::poll(tcp);
         auto &port = tcp ? transport::tcp::port() : usb;
         const bool binary = mode.load(std::memory_order_relaxed) != Mode::gsvmulti;
+        // A restore may finish from another task. Use one readiness snapshot so every
+        // client start in this iteration comes after the autonomous boot decision.
+        const bool ready = setup::ready();
+        if (ready && arbiter.boot_pending()) {
+            start_after_boot(stream, port, ready);
+        }
         bool progress = false;
         if (binary) {
-            progress = stream.step(port);
+            progress = stream.step(port, ready);
         } else {
             progress = gsvmulti::service(port);
             stream.carry_out(arbiter.tick(esp_timer_get_time()), port);
@@ -261,7 +296,7 @@ void run(void *arg)
         }
         uint32_t ticket = 0;
         while (requests.next(ticket, request)) {
-            const Reply reply = apply_command(request, stream, port);
+            const Reply reply = apply_command(request, stream, port, ready);
             publish();  // the caller reads the state its request left
             requests.answer(ticket, reply);
         }

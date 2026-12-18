@@ -351,6 +351,31 @@ void a_failed_save_is_reported()
     assert(setup::revision() == 0 && node.settings.k != 4.0f);
 }
 
+void autonomous_boot_is_opt_in_and_takes_effect_only_after_restore()
+{
+    new_node();
+    assert(!setup::boot_autonomous());
+    assert(has(ask(R"({"op":"describe","requestId":"boot-describe"})"), R"("settingsFormat":4)"));
+    assert(has(ask(R"({"op":"read","requestId":"boot-read"})"),
+               R"("acquisition.autostart":{"set":false)"));
+    assert(has(apply("boot-bad", 0, R"({"acquisition.autostart":1})"), "wrongType"));
+
+    // Saving the preference while monitoring takes effect immediately in read, without
+    // touching the running capture or changing this boot's decision.
+    node.state = capture::State::recording;
+    assert(has(apply("boot-on", 0, R"({"acquisition.autostart":true})"), R"("configRev":1)"));
+    assert(has(ask(R"({"op":"read","requestId":"boot-after"})"),
+               R"("acquisition.autostart":{"set":true)"));
+    assert(!setup::boot_autonomous() && setup::waiting() == setup::Effect::fixed);
+    restart();
+    assert(setup::boot_autonomous() && setup::revision() == 1);
+
+    assert(has(apply("boot-off", 1, R"({"acquisition.autostart":false})"), R"("configRev":2)"));
+    assert(setup::boot_autonomous());
+    restart();
+    assert(!setup::boot_autonomous() && setup::revision() == 2);
+}
+
 }  // namespace
 
 int main()
@@ -361,6 +386,7 @@ int main()
     parallel_changes_on_one_revision();
     refused_requests_have_no_side_effect();
     a_failed_save_is_reported();
+    autonomous_boot_is_opt_in_and_takes_effect_only_after_restore();
     std::cout << "apply tests passed\n";
     return 0;
 }

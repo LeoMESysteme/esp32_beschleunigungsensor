@@ -14,6 +14,8 @@ std::mutex change_lock;
 // Written under change_lock.
 std::atomic<uint32_t> config_revision{0};
 std::atomic<bool> restored{false};
+std::atomic<bool> autonomous_on_boot{false};
+std::atomic<bool> restored_autostart{false};
 std::array<char, 16> last_preset{};
 // The apply request that made config_revision, "" when another path made it.
 RequestId revision_request{};
@@ -57,6 +59,7 @@ bool write(const Values &from, const Values &to)
     if (!(from.monitor == to.monitor)) {
         monitor::set_settings(to.monitor);
     }
+    autonomous_on_boot.store(to.autonomous_on_boot, std::memory_order_relaxed);
     return true;
 }
 
@@ -88,8 +91,11 @@ Values set_values()
 // handed over at once. False when the SPI setup was refused: nothing changed then.
 bool hand_over(const Values &candidate, bool capturing)
 {
-    const Values held = requested();
+    Values held = requested();
     if (capturing) {
+        // This preference changes now, even while other values wait for a capture boundary.
+        autonomous_on_boot.store(candidate.autonomous_on_boot, std::memory_order_relaxed);
+        held.autonomous_on_boot = candidate.autonomous_on_boot;
         // A spi_* change is refused during a capture, so the stage never holds one.
         const Effect needed = latest(held, candidate);
         staged = needed != Effect::fixed;
@@ -174,7 +180,8 @@ Values requested()
             spi.dma,
             processing::resampler_dsp(),
             data_stream::mode_name(),
-            data_stream::output_name()};
+            data_stream::output_name(),
+            autonomous_on_boot.load(std::memory_order_relaxed)};
 }
 
 SetPoint set_point()
@@ -192,6 +199,11 @@ uint32_t revision()
 bool ready()
 {
     return restored.load(std::memory_order_acquire);
+}
+
+bool boot_autonomous()
+{
+    return restored_autostart.load(std::memory_order_relaxed);
 }
 
 Effect waiting()
@@ -352,6 +364,8 @@ void finish_restore(uint32_t revision, std::string_view preset, const Values &sa
     if (!same(requested(), saved)) {
         next_revision();
     }
+    restored_autostart.store(autonomous_on_boot.load(std::memory_order_relaxed),
+                             std::memory_order_relaxed);
     restored.store(true, std::memory_order_release);
 }
 

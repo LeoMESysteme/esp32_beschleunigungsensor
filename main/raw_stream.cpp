@@ -11,9 +11,9 @@
 
 namespace data_stream {
 
-bool RawStream::step(transport::Port &port)
+bool RawStream::step(transport::Port &port, bool ready)
 {
-    const bool progress = service(port);
+    const bool progress = service(port, ready);
     // A claimed preview that waited for the capture before it may begin here.
     if (!carry_out(arbiter_.tick(esp_timer_get_time()), port)) {
         refused();
@@ -29,14 +29,14 @@ bool RawStream::step(transport::Port &port)
     return progress;
 }
 
-bool RawStream::service(transport::Port &port)
+bool RawStream::service(transport::Port &port, bool ready)
 {
     if (!service_connection(port)) {
         return false;
     }
 
-    read_commands(port);
-    start_on_connect();
+    read_commands(port, ready);
+    start_on_connect(ready);
     // A preview sends from its claim on: the host wrote the claim line after it opened the port,
     // so pyserial on Windows has emptied its receive buffer (F4 defect D2). Waiting longer lets
     // the ring of a full-rate capture overflow (F4 defect D3).
@@ -147,12 +147,12 @@ bool RawStream::service_connection(transport::Port &port)
     return connected;
 }
 
-void RawStream::start_on_connect()
+void RawStream::start_on_connect(bool ready)
 {
     // Give the host time to select a profile before starting the default once per connection.
     // No capture starts before the saved settings are restored. A port opened for a preview
     // starts nothing by itself.
-    if (!auto_started_ && !session_ && !output_.pending() && setup::ready() &&
+    if (!auto_started_ && !session_ && !output_.pending() && ready &&
         arbiter_.stream() == acquisition::Stream::classic &&
         esp_timer_get_time() - connected_us_ >= profile_grace_us) {
         const capture::State state = capture::state();
@@ -373,7 +373,7 @@ void RawStream::refused()
     }
 }
 
-void RawStream::command(std::string_view text)
+void RawStream::command(std::string_view text, bool ready)
 {
     constexpr std::string_view claim_prefix = "PREVIEW ";
     if (text.starts_with(claim_prefix)) {
@@ -396,7 +396,7 @@ void RawStream::command(std::string_view text)
         const auto profile = text == "FULL"      ? capture::Profile::full
                              : text == "MONITOR" ? capture::Profile::monitoring
                                                  : default_profile_();
-        if (!setup::ready()) {
+        if (!ready) {
             output_.next().error("node starting");
             return;
         }
@@ -412,7 +412,7 @@ void RawStream::command(std::string_view text)
     }
 }
 
-void RawStream::read_commands(transport::Port &port)
+void RawStream::read_commands(transport::Port &port, bool ready)
 {
     port_ = &port;
     uint8_t bytes[64];
@@ -425,7 +425,7 @@ void RawStream::read_commands(transport::Port &port)
                 if (!text.empty() && text.back() == '\r') {
                     text.remove_suffix(1);
                 }
-                command(text);
+                command(text, ready);
             }
             line_length_ = 0;
         } else if (line_length_ < line_.size()) {

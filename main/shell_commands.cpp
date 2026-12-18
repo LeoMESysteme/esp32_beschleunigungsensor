@@ -210,6 +210,7 @@ std::string_view Session::execute(std::string_view line)
                  "  setup describe|read|status  Abilities, settings or state of the node\r\n"
                  "  acquisition      Who owns the capture, epoch and preview\r\n"
                  "  acquisition start|stop  Autonomous detection without a program\r\n"
+                 "  acquisition autostart on|off  Save the startup preference\r\n"
                  "  store            Saved settings and band in flash\r\n"
                  "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
@@ -277,6 +278,11 @@ std::string_view Session::execute(std::string_view line)
     }
     if (input == "acquisition start" || input == "acquisition stop") {
         return autonomous(input == "acquisition start");
+    }
+    if (input == "acquisition autostart on" || input == "acquisition autostart off") {
+        const bool enabled = input == "acquisition autostart on";
+        return change({"acquisition.autostart", setup::Value(enabled)},
+                      enabled ? "ok acquisition autostart on" : "ok acquisition autostart off");
     }
     if (input == "stats") {
         return window_stats();

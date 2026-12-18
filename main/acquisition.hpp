@@ -15,8 +15,8 @@
 // One capture runs at a time and has exactly one owner:
 // - classic: a program on the data port (USB or TCP) outside the setup. It starts the capture
 //   when it connects and ends it when it leaves, as before.
-// - autonomous: the node itself, after an explicit start. Only an explicit stop ends it. It
-//   always uses the monitoring profile, which keeps no raw ring that could fill up.
+// - autonomous: the node itself, after a manual start or opt-in at boot. An explicit stop ends
+//   it. It always uses the monitoring profile, which keeps no raw ring that could fill up.
 // - preview: a preview.start of the setup protocol when no capture ran.
 // - gsvmulti: the GSVmulti text stream (shell stream on). Its mode refuses every other owner,
 //   so nothing joins or takes it.
@@ -102,6 +102,15 @@ struct Snapshot {
 
 class Arbiter {
 public:
+    // One startup decision after restore, before servicing the data port. While the sensor is
+    // still initialising, an enabled start waits for a later call. `reply`, when given, receives
+    // the answer of the autonomous start once it was tried.
+    bool boot_pending() const
+    {
+        return boot_pending_;
+    }
+    Decision after_restore(const Conditions &now, bool enabled, Reply *reply = nullptr);
+
     // ---- Requests, through the command queue of the data task ---------------------------
     // Reserves a preview for the connection that claims it with `token`, a fresh random value
     // of the data task. `wish` is the profile the client asks for; without one it gets the
@@ -175,6 +184,7 @@ private:
     Owner owner_ = Owner::none;
     capture::Profile profile_ = capture::Profile::full;
     bool starting_ = false;  // a start was decided, started() not yet called
+    bool boot_pending_ = true;
     bool running_ = false;
     bool stopping_ = false;
     uint32_t epoch_ = 0;

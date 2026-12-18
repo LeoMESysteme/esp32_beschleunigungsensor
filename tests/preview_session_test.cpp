@@ -726,6 +726,62 @@ void replies_never_mix_between_tasks()
 
 int main()
 {
+    {
+        acquisition::Arbiter arbiter;
+        assert(arbiter.after_restore({.ready = false}, true).capture ==
+               acquisition::Decision::Capture::none);
+        assert(arbiter.boot_pending());
+        const auto start = arbiter.after_restore({}, true);
+        assert(start.capture == acquisition::Decision::Capture::start);
+        assert(start.profile == capture::Profile::monitoring);
+        assert(start.stream == acquisition::Decision::Stream::none);
+        arbiter.started(true);
+        assert(arbiter.snapshot().owner == acquisition::Owner::autonomous);
+        assert(arbiter.snapshot().epoch == 1);
+        acquisition::Decision stop;
+        assert(arbiter.autonomous_stop(stop).result == acquisition::Result::ok);
+        arbiter.finished();
+        assert(!arbiter.boot_pending());
+        assert(arbiter.after_restore({}, true).capture == acquisition::Decision::Capture::none);
+        assert(arbiter.snapshot().owner == acquisition::Owner::none);
+    }
+    {
+        acquisition::Arbiter arbiter;
+        assert(arbiter.after_restore({}, false).capture == acquisition::Decision::Capture::none);
+        assert(!arbiter.boot_pending());
+        assert(arbiter.after_restore({}, true).capture == acquisition::Decision::Capture::none);
+        assert(arbiter.snapshot().epoch == 0);
+    }
+    for (const acquisition::Conditions now :
+         {acquisition::Conditions{.sensor = "sensorNotDetected"},
+          acquisition::Conditions{.gsvmulti = true}}) {
+        acquisition::Arbiter arbiter;
+        acquisition::Reply reply;
+        assert(arbiter.after_restore(now, true, &reply).capture ==
+               acquisition::Decision::Capture::none);
+        assert(reply.result == acquisition::Result::unavailable && reply.reason != nullptr);
+        assert(!arbiter.boot_pending() && arbiter.snapshot().owner == acquisition::Owner::none);
+    }
+    {
+        // A sensor that is still initialising delays an enabled start instead of dropping it.
+        acquisition::Arbiter arbiter;
+        const acquisition::Conditions initialising{.sensor = "sensorInitialising"};
+        assert(arbiter.after_restore(initialising, true).capture ==
+               acquisition::Decision::Capture::none);
+        assert(arbiter.boot_pending());
+        acquisition::Reply reply;
+        reply.result = acquisition::Result::busy;
+        assert(arbiter.after_restore({}, true, &reply).capture ==
+               acquisition::Decision::Capture::start);
+        assert(reply.result == acquisition::Result::ok && !arbiter.boot_pending());
+    }
+    {
+        // Without the opt-in there is nothing to wait for.
+        acquisition::Arbiter arbiter;
+        assert(arbiter.after_restore({.sensor = "sensorInitialising"}, false).capture ==
+               acquisition::Decision::Capture::none);
+        assert(!arbiter.boot_pending());
+    }
     a_classic_program_starts_and_ends_its_capture();
     a_classic_program_holds_the_port_against_a_preview();
     without_a_preview_no_data_flows();

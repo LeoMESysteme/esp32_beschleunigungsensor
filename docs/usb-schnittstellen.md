@@ -92,6 +92,7 @@ Every setting below except `color` and `stream` is **saved in flash** about 2 s 
 | Command | What it does | Notes |
 | --- | --- | --- |
 | `help` | Lists all commands | |
+| `acquisition autostart on` / `acquisition autostart off` | Saves whether autonomous monitoring starts after restoration at boot. Default off | Use `acquisition start` and `acquisition stop` for the running capture |
 | `download` | Restarts into the ROM download mode. The USB device detaches, the CDC ports disappear and the ROM flash port appears within a few seconds. Flash with `--after watchdog-reset`, because the ROM port cannot start the application with a plain hard reset | Flashing then needs no BOOT or RESET button |
 | `status` | Sensor ID, capture state, rate, sample count, buffer fill, error counters, output mode, free memory (`Memory N KB free, largest block M KB, PSRAM P KB free`, internal RAM first) and core 1 load during a capture (`Core 1 B % busy, SPI S % (U us per block)`) | `Sensor id 0x7B` is healthy |
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |

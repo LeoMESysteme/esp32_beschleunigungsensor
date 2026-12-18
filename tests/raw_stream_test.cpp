@@ -239,10 +239,6 @@ void request_baseline_reset() {}
 }  // namespace monitor
 
 namespace setup {
-bool ready()
-{
-    return sim::node.ready;
-}
 Problem change(const Proposal &proposal)
 {
     return {Error::out_of_range, proposal.changes[0].key};
@@ -381,7 +377,7 @@ struct Bench {
             if (host_time_us % sim::TICK_US == 0) {
                 sim::tick();
             }
-            for (int i = 0; i < 64 && stream.step(port); ++i) {
+            for (int i = 0; i < 64 && stream.step(port, sim::node.ready); ++i) {
             }
         }
     }
@@ -457,6 +453,24 @@ void check_order(const std::vector<Frame> &frames)
 }
 
 // ---- Classic programs ---------------------------------------------------------------------
+
+void a_ready_change_mid_iteration_cannot_start_a_classic_capture()
+{
+    auto bench = fresh();
+    bench->port.open = true;
+    sim::node.ready = false;
+    bench->run(400'000);
+    sim::node.ready = true;
+    // Present a classic command in an iteration that took its readiness snapshot before restore.
+    bench->send("FULL");
+    bench->stream.step(bench->port, false);
+    assert(bench->arbiter.snapshot().owner == acquisition::Owner::none);
+    assert(sim::node.state == capture::State::idle);
+
+    bench->stream.carry_out(bench->arbiter.after_restore({}, true), bench->port);
+    assert(bench->arbiter.snapshot().owner == acquisition::Owner::autonomous);
+    assert(bench->arbiter.snapshot().profile == capture::Profile::monitoring);
+}
 
 void a_classic_program_gets_the_frames_of_older_firmware()
 {
@@ -766,6 +780,7 @@ void a_preview_that_cannot_start_says_so_once()
 
 int main()
 {
+    a_ready_change_mid_iteration_cannot_start_a_classic_capture();
     a_classic_program_gets_the_frames_of_older_firmware();
     closing_the_port_stops_and_releases_the_own_capture();
     the_capture_is_released_only_after_the_final_status();

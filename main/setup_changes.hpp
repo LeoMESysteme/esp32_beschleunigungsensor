@@ -49,6 +49,8 @@ SetPoint set_point();
 uint32_t revision();
 // True once the saved settings are restored. Before, changes and capture starts wait.
 bool ready();
+// After ready(): the startup preference as restored on this boot.
+bool boot_autonomous();
 // The boundary the set values still wait for in the capture task, fixed when nothing waits there.
 Effect waiting();
 

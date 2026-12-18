@@ -11,6 +11,7 @@ namespace {
 
 // Record tags: "NS" and the format for settings, "NB" and the layout for the band.
 constexpr uint32_t SETTINGS_TAG = 0x4E530000;
+constexpr uint32_t SLOT_FORMAT_WITHOUT_AUTOSTART = 3;
 constexpr uint32_t BAND_TAG = 0x4E420001;
 constexpr const char *MODES[] = {"raw", "monitor", "gsvmulti"};
 
@@ -103,6 +104,7 @@ size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out)
     std::array<char, 16> preset = settings.preset;
     preset.back() = '\0';
     w.put(preset);
+    w.put(static_cast<uint8_t>(v.autonomous_on_boot));
     return w.size();
 }
 
@@ -133,13 +135,15 @@ bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found)
     setup::Values &v = settings.values;
     monitor::Settings &s = v.monitor;
     uint8_t enabled = 0, drop = 0, fixed = 0, dma = 0, dsp = 0, mode = 0, tcp = 0;
+    uint8_t autostart = 0;
     int32_t clock = 0;
     const bool ok = r.get(enabled) && r.get(s.k) && r.get(s.floor) && r.get(s.learn_s) &&
                     r.get(s.pre_s) && r.get(s.post_s) && r.get(s.max_s) &&
                     r.get(s.rhythm_threshold) && r.get(drop) && r.get(fixed) &&
                     r.get(s.horizon_s) && r.get(s.quantile) && r.get(v.spectrum_interval_s) &&
                     r.get(clock) && r.get(dma) && r.get(dsp) && r.get(v.range_g) && r.get(mode) &&
-                    (found == 1 || r.get(tcp)) && r.get(settings.preset) && r.done();
+                    (found == 1 || r.get(tcp)) && r.get(settings.preset) &&
+                    (found <= SLOT_FORMAT_WITHOUT_AUTOSTART || r.get(autostart)) && r.done();
     if (!ok) {
         return false;
     }
@@ -151,6 +155,7 @@ bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found)
     v.resampler_dsp = dsp != 0;
     v.mode = mode < 3 ? MODES[mode] : "";  // "" is refused and replaced by the default
     v.output = tcp != 0 ? "tcp" : "usb";   // format 1 had no output: USB
+    v.autonomous_on_boot = autostart == 1;
     settings.preset.back() = '\0';
     return true;
 }
@@ -248,7 +253,8 @@ Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> 
         case Loaded::fallback: {
             uint32_t found = 0;
             const settings_slots::Record &record = store.record();
-            if (!decode(record.bytes(), result.settings, found) || found != format) {
+            if (!decode(record.bytes(), result.settings, found) ||
+                found < SLOT_FORMAT_WITHOUT_AUTOSTART) {
                 // A complete slot with a payload this firmware does not know.
                 result.source = found > format ? Source::newer : Source::unreadable;
                 result.settings = {};
@@ -267,11 +273,12 @@ Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> 
                     // No mark: does the old record still hold the saved values?
                     Settings old{};
                     uint32_t old_format = 0;
-                    std::array<uint8_t, settings_bytes> encoded{};
-                    if (decode(*legacy, old, old_format) && old_format != format) {
-                        const size_t size = encode(old, encoded);
-                        result.legacy_changed =
-                            !std::ranges::equal(std::span(encoded.data(), size), record.bytes());
+                    if (decode(*legacy, old, old_format) &&
+                        old_format < SLOT_FORMAT_WITHOUT_AUTOSTART) {
+                        std::array<uint8_t, settings_bytes> previous{}, current{};
+                        encode(old, previous);
+                        encode(result.settings, current);
+                        result.legacy_changed = previous != current;
                     }
                 }
             }
@@ -290,7 +297,7 @@ Boot boot(settings_slots::Store &store, std::optional<std::span<const uint8_t>> 
         return result;
     }
     uint32_t found = 0;
-    if (!decode(*legacy, result.settings, found) || found == format) {
+    if (!decode(*legacy, result.settings, found) || found >= SLOT_FORMAT_WITHOUT_AUTOSTART) {
         result.legacy_unreadable = true;
         result.settings = {};
         return result;

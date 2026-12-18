@@ -1,6 +1,7 @@
 #include "acquisition.hpp"
 
 #include <algorithm>
+#include <string_view>
 
 namespace acquisition {
 
@@ -201,6 +202,27 @@ Reply Arbiter::preview_stop(std::string_view id, Decision &decision)
     }
     decision = end_preview(false);
     return {};
+}
+
+Decision Arbiter::after_restore(const Conditions &now, bool enabled, Reply *reply)
+{
+    Decision decision;
+    if (!boot_pending_ || !now.ready) {
+        return decision;
+    }
+    // A sensor that is still being set up may come up on a later pass: decide then, so a slow
+    // start after a brown-out does not cost the whole boot its autonomous capture.
+    if (enabled && now.sensor != nullptr && std::string_view(now.sensor) == "sensorInitialising") {
+        return decision;
+    }
+    boot_pending_ = false;
+    if (enabled) {
+        const Reply result = autonomous_start(now, decision);
+        if (reply != nullptr) {
+            *reply = result;
+        }
+    }
+    return decision;
 }
 
 Reply Arbiter::autonomous_start(const Conditions &now, Decision &decision)

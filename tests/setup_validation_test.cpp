@@ -584,7 +584,8 @@ void profiles_leave_out_what_belongs_to_one_node()
     for (const setup::Field &field : setup::all_fields()) {
         const std::string_view key(field.key);
         const bool local = key.starts_with("data.") || key.starts_with("sensor.") ||
-                           key == "processing.resampler" || field.set == nullptr;
+                           key == "processing.resampler" || key == "acquisition.autostart" ||
+                           field.set == nullptr;
         assert(field.transferable == !local);
         assert((field.set == nullptr) == (field.effect == setup::Effect::fixed));
     }

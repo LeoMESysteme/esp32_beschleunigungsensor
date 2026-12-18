@@ -79,17 +79,17 @@ public:
     // One pass of the data task in a binary mode: the port, then the timers of the arbiter, then
     // the capture nobody receives and the release of a finished one. Returns true when bytes
     // went out.
-    bool step(transport::Port &port);
+    bool step(transport::Port &port, bool ready);
 
     // Carries out a decision of the arbiter: first the capture, then the stream on the port.
     // Returns false when a start was refused.
     bool carry_out(const acquisition::Decision &decision, transport::Port &port);
 
 private:
-    bool service(transport::Port &port);
+    bool service(transport::Port &port, bool ready);
     void watch(bool waiting, bool progress, transport::Port &port);
     bool service_connection(transport::Port &port);
-    void start_on_connect();
+    void start_on_connect(bool ready);
     void next_frame();
     void count_losses(const processing::WindowStats &window);
     frames::StreamStart stream_start(bool joined) const;
@@ -99,8 +99,8 @@ private:
     bool settings_command(std::string_view text);
     void claim(std::string_view token);
     void refused();
-    void command(std::string_view text);
-    void read_commands(transport::Port &port);
+    void command(std::string_view text, bool ready);
+    void read_commands(transport::Port &port, bool ready);
 
     acquisition::Arbiter &arbiter_;
     ProfileSource default_profile_;

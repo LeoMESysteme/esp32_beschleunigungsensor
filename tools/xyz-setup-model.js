@@ -215,6 +215,11 @@ const GROUPS = {
     },
   },
   "Connection": {
+    "acquisition.autostart": {
+      label: "Start monitoring after boot", names: { true: "On", false: "Off" },
+      help: "Starts autonomous monitoring after settings are restored at the next boot.",
+      shell: (v) => `acquisition autostart ${v ? "on" : "off"}`,
+    },
     "data.mode": {
       label: "Data format", names: { raw: "Full rate", monitor: "Monitoring", gsvmulti: "GSVmulti" }, help: "What the node sends to the receiver of the measurement.",
       more: "Full rate sends every sample, for recordings and XYZ Live. Monitoring sends values once per second and the raw data of events, for long runs. GSVmulti sends 10 text lines per second.",
