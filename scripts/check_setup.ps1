@@ -28,6 +28,7 @@ $tests = [ordered]@{
     'envelope_test.cpp'       = @('envelope.cpp')
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
     'machine_frame_test.cpp'  = @('settings_slots.cpp')
+    'preview_session_test.cpp' = @('acquisition.cpp')
     'setup_apply_test.cpp'    = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp', 'stored_settings.cpp')
     'setup_service_test.cpp'  = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp')
     'setup_transaction_test.cpp' = @('settings_slots.cpp', 'stored_settings.cpp', 'setup_validation.cpp', 'presets.cpp')
