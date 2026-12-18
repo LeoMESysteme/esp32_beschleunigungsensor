@@ -1,0 +1,160 @@
+group,geometry,case,expected,windows,valid,suspect_outer,suspect_inner,suspect_ball,suspect_cage,exact,wrong,missed
+geometry,6205-like,outer 0.02 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,6205-like,inner 0.02 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,ball 0.02 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,6205-like,outer 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,6205-like,inner 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,ball 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,6205-like,inner in a zone of 120 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,inner in a zone of 180 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,ball with smooth cage modulation 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,6205-like,ball in a zone of 120 deg 0.04 g,BSF,20,18,0,0,12,3,12,3,6
+geometry,6205-like,inner in a zone of 120 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,inner in a zone of 180 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,6205-like,ball with smooth cage modulation 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,6205-like,ball in a zone of 120 deg 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,6205-like,cage 0.08 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,6205-like,cage 0.16 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,13 balls at 25 deg,outer 0.02 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,13 balls at 25 deg,inner 0.02 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,ball 0.02 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,13 balls at 25 deg,outer 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,13 balls at 25 deg,inner 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,ball 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,13 balls at 25 deg,inner in a zone of 120 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,inner in a zone of 180 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,ball with smooth cage modulation 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,13 balls at 25 deg,ball in a zone of 120 deg 0.04 g,BSF,20,18,0,0,14,0,14,0,4
+geometry,13 balls at 25 deg,inner in a zone of 120 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,inner in a zone of 180 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,13 balls at 25 deg,ball with smooth cage modulation 0.08 g,BSF,20,18,0,9,18,0,9,9,0
+geometry,13 balls at 25 deg,ball in a zone of 120 deg 0.08 g,BSF,20,18,0,7,18,0,11,7,0
+geometry,13 balls at 25 deg,cage 0.08 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,13 balls at 25 deg,cage 0.16 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,inner = outer + 1,outer 0.02 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,inner = outer + 1,inner 0.02 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 1,ball 0.02 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 1,outer 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,inner = outer + 1,inner 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 1,ball 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 1,inner in a zone of 120 deg 0.04 g,BPFI,20,18,0,18,9,0,9,9,0
+geometry,inner = outer + 1,inner in a zone of 180 deg 0.04 g,BPFI,20,18,0,18,9,0,9,9,0
+geometry,inner = outer + 1,ball with smooth cage modulation 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 1,ball in a zone of 120 deg 0.04 g,BSF,20,18,0,4,18,1,13,5,0
+geometry,inner = outer + 1,inner in a zone of 120 deg 0.08 g,BPFI,20,18,0,18,9,0,9,9,0
+geometry,inner = outer + 1,inner in a zone of 180 deg 0.08 g,BPFI,20,18,0,18,9,0,9,9,0
+geometry,inner = outer + 1,ball with smooth cage modulation 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 1,ball in a zone of 120 deg 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 1,cage 0.08 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,inner = outer + 1,cage 0.16 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,inner = outer + 2,outer 0.02 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,inner = outer + 2,inner 0.02 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,ball 0.02 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 2,outer 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+geometry,inner = outer + 2,inner 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,ball 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 2,inner in a zone of 120 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,inner in a zone of 180 deg 0.04 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,ball with smooth cage modulation 0.04 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 2,ball in a zone of 120 deg 0.04 g,BSF,20,18,0,0,14,0,14,0,4
+geometry,inner = outer + 2,inner in a zone of 120 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,inner in a zone of 180 deg 0.08 g,BPFI,20,18,0,18,0,0,18,0,0
+geometry,inner = outer + 2,ball with smooth cage modulation 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 2,ball in a zone of 120 deg 0.08 g,BSF,20,18,0,0,18,0,18,0,0
+geometry,inner = outer + 2,cage 0.08 g,FTF,20,18,0,0,0,18,18,0,0
+geometry,inner = outer + 2,cage 0.16 g,FTF,20,18,0,0,0,18,18,0,0
+outer at shaft order,default,outer modulated 0.3 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer modulated 0.6 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer modulated 1.0 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer in a rotating zone of 180 deg 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer modulated 0.3 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer modulated 0.6 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer modulated 1.0 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,default,outer in a rotating zone of 180 deg 0.08 g,BPFO,20,18,18,9,0,0,9,9,0
+outer at shaft order,6205-like,outer modulated 0.3 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,6205-like,outer modulated 0.6 with unbalance 0.04 g,BPFO,20,18,18,0,8,0,10,8,0
+outer at shaft order,6205-like,outer modulated 1.0 with unbalance 0.04 g,BPFO,20,18,18,0,9,0,9,9,0
+outer at shaft order,6205-like,outer in a rotating zone of 180 deg 0.04 g,BPFO,20,18,18,2,9,0,9,9,0
+outer at shaft order,6205-like,outer modulated 0.3 with unbalance 0.08 g,BPFO,20,18,18,0,9,0,9,9,0
+outer at shaft order,6205-like,outer modulated 0.6 with unbalance 0.08 g,BPFO,20,18,18,0,9,0,9,9,0
+outer at shaft order,6205-like,outer modulated 1.0 with unbalance 0.08 g,BPFO,20,18,18,0,9,0,9,9,0
+outer at shaft order,6205-like,outer in a rotating zone of 180 deg 0.08 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,13 balls at 25 deg,outer modulated 0.3 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer modulated 0.6 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer modulated 1.0 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer in a rotating zone of 180 deg 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer modulated 0.3 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer modulated 0.6 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer modulated 1.0 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,13 balls at 25 deg,outer in a rotating zone of 180 deg 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 1,outer modulated 0.3 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 1,outer modulated 0.6 with unbalance 0.04 g,BPFO,20,18,18,18,5,0,0,18,0
+outer at shaft order,inner = outer + 1,outer modulated 1.0 with unbalance 0.04 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,inner = outer + 1,outer in a rotating zone of 180 deg 0.04 g,BPFO,20,18,13,18,8,0,0,18,5
+outer at shaft order,inner = outer + 1,outer modulated 0.3 with unbalance 0.08 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,inner = outer + 1,outer modulated 0.6 with unbalance 0.08 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,inner = outer + 1,outer modulated 1.0 with unbalance 0.08 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,inner = outer + 1,outer in a rotating zone of 180 deg 0.08 g,BPFO,20,18,18,18,9,0,0,18,0
+outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.04 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.04 g,BPFO,20,18,18,4,0,0,14,4,0
+outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.08 g,BPFO,20,18,18,0,0,0,18,0,0
+outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.08 g,BPFO,20,18,18,18,0,0,0,18,0
+two faults,default,outer 0.08 g and ball 0.02 g,BPFO BSF,20,18,18,0,17,0,17,0,1
+two faults,default,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,0,0,0,0,18
+two faults,default,outer 0.02 g and ball 0.08 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.04 g and ball 0.02 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,0,0,0,0,18
+two faults,default,outer 0.02 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.08 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,default,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.08 g and ball 0.02 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,0,0,0,0,18
+two faults,6205-like,outer 0.02 g and ball 0.08 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.04 g and ball 0.02 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,1,0,1,0,17
+two faults,6205-like,outer 0.02 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.08 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,6205-like,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,13 balls at 25 deg,outer 0.08 g and ball 0.02 g,BPFO BSF,20,18,18,0,16,0,16,0,2
+two faults,13 balls at 25 deg,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,0,0,0,0,18
+two faults,13 balls at 25 deg,outer 0.02 g and ball 0.08 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,13 balls at 25 deg,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,20,18,0,9,18,0,0,9,18
+two faults,13 balls at 25 deg,outer 0.04 g and ball 0.02 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,13 balls at 25 deg,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,20,18,18,0,0,0,0,0,18
+two faults,13 balls at 25 deg,outer 0.02 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,13 balls at 25 deg,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,10,0,18,0,10,0,8
+two faults,13 balls at 25 deg,outer 0.08 g and ball 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+two faults,13 balls at 25 deg,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,20,18,18,0,18,0,18,0,0
+healthy,default,shaft orders 1 to 6 at 0.05 g,,20,18,0,0,0,0,18,0,0
+healthy,default,1 impact per revolution 0.04 g,,20,18,0,0,0,0,18,0,0
+healthy,default,2 impacts per revolution 0.04 g,,20,18,0,0,0,0,18,0,0
+healthy,default,1 impact per revolution 0.08 g,,20,18,0,0,0,0,18,0,0
+healthy,default,2 impacts per revolution 0.08 g,,20,18,0,0,0,0,18,0,0
+healthy,6205-like,shaft orders 1 to 6 at 0.05 g,,20,18,0,0,0,0,18,0,0
+healthy,6205-like,1 impact per revolution 0.04 g,,20,18,0,0,0,0,18,0,0
+healthy,6205-like,2 impacts per revolution 0.04 g,,20,18,0,0,0,0,18,0,0
+healthy,6205-like,1 impact per revolution 0.08 g,,20,18,0,0,0,0,18,0,0
+healthy,6205-like,2 impacts per revolution 0.08 g,,20,18,0,0,0,0,18,0,0
+healthy,13 balls at 25 deg,shaft orders 1 to 6 at 0.05 g,,20,18,0,0,0,0,18,0,0
+healthy,13 balls at 25 deg,1 impact per revolution 0.04 g,,20,18,0,0,18,0,0,18,0
+healthy,13 balls at 25 deg,2 impacts per revolution 0.04 g,,20,18,0,0,0,0,18,0,0
+healthy,13 balls at 25 deg,1 impact per revolution 0.08 g,,20,18,0,0,18,0,0,18,0
+healthy,13 balls at 25 deg,2 impacts per revolution 0.08 g,,20,18,0,0,0,0,18,0,0
+healthy,inner = outer + 1,shaft orders 1 to 6 at 0.05 g,,20,18,0,0,0,0,18,0,0
+healthy,inner = outer + 1,1 impact per revolution 0.04 g,,20,18,0,0,18,0,0,18,0
+healthy,inner = outer + 1,2 impacts per revolution 0.04 g,,20,18,0,0,18,0,0,18,0
+healthy,inner = outer + 1,1 impact per revolution 0.08 g,,20,18,0,0,18,0,0,18,0
+healthy,inner = outer + 1,2 impacts per revolution 0.08 g,,20,18,0,0,18,0,0,18,0
+healthy,inner = outer + 2,shaft orders 1 to 6 at 0.05 g,,20,18,0,0,0,0,18,0,0
+healthy,inner = outer + 2,1 impact per revolution 0.04 g,,20,18,0,18,0,0,0,18,0
+healthy,inner = outer + 2,2 impacts per revolution 0.04 g,,20,18,0,18,0,0,0,18,0
+healthy,inner = outer + 2,1 impact per revolution 0.08 g,,20,18,0,18,0,0,0,18,0
+healthy,inner = outer + 2,2 impacts per revolution 0.08 g,,20,18,0,18,0,0,0,18,0
