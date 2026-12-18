@@ -25,6 +25,7 @@ $tests = [ordered]@{
     'band_values_test.cpp' = @('band_values.cpp')
     'echo_test.cpp'           = @()
     'health_trend_test.cpp'   = @('health_trend.cpp')
+    'envelope_test.cpp'       = @('envelope.cpp')
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
     'machine_frame_test.cpp'  = @('settings_slots.cpp')
     'setup_apply_test.cpp'    = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp', 'stored_settings.cpp')
@@ -35,6 +36,7 @@ $tests = [ordered]@{
 }
 $arguments = @{
     'health_trend_test.cpp' = @(Join-Path $root 'tests/fixtures/health_trend.txt')
+    'envelope_test.cpp' = @(Join-Path $root 'tests/fixtures/envelope.txt')
     'band_values_test.cpp' = @(Join-Path $root 'tests/fixtures/band_values.txt')
     'setup_service_test.cpp' = @(Join-Path $root 'tests\fixtures\xyz_setup_v1.json')
 }
