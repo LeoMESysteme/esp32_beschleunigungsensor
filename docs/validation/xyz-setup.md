@@ -257,7 +257,7 @@ The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB 
 
 ## F4: preview and autonomous capture
 
-**Status 2026-12-18: passed offline, not yet on the board.** [`preview.start` and `preview.stop`](../xyz-setup-protocol.md#previewstart-and-previewstop), capture owner and epoch, the [stream start frame](../usb-schnittstellen.md#stream-start), shell `acquisition start|stop` and the request queue of the data task.
+**Status 2026-12-18: firmware `00e62e7` checked on the board with two defects, fixed offline; the fixes are not yet on the board** ([fixes](#f4-fixes-after-the-board-check)). [`preview.start` and `preview.stop`](../xyz-setup-protocol.md#previewstart-and-previewstop), capture owner and epoch, the [stream start frame](../usb-schnittstellen.md#stream-start), shell `acquisition start|stop` and the request queue of the data task.
 
 | Check | Result |
 | --- | --- |
@@ -270,7 +270,47 @@ The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB 
 | Stack | `-fstack-usage` of the firmware build: data task `next_frame` 672 B, `run` and `carry_out` 288 B each, `stream_start` 256 B. A preview request from the shell task goes through `Service::preview` 80 B and `data_stream::preview` 128 B, below 2 KB of its 4096 together with `collect` (848 B) |
 | Python, node and firmware checks | `unittest discover` 186 tests (none skipped in this environment), `node --test` 55, 13 host tests, firmware build and format passed, page and tour up to date |
 
-Classic byte streams were not compared on the host: `data_stream.cpp` needs FreeRTOS, the timer and the ports. A classic program on a free capture runs the same frame order and sends no new frame; the board checks below compare its recordings with the earlier ones.
+Classic byte streams were not compared on the host: `data_stream.cpp` needs FreeRTOS, the timer and the ports. A classic program on a free capture runs the same frame order and sends no new frame; the board checks below compare its recordings with the earlier ones. Since the fixes below, `raw_stream_test.cpp` runs the real stream code on the host.
+
+### F4 board check of `00e62e7`
+
+Standard build, flashed over the ROM port, NVS neither read nor erased. Passed: USB full rate 60 s (1,608,384 samples, ring peak 18 of 128, all counters 0, as with F3), USB monitoring 60 s, STOP and START on one connection (own final STATUS each, epoch 3 → 4), a new connection (start after 350 ms, epoch 5), TCP monitoring with `verify --tcp`, the frame parser of the live view on all recordings, `acquisition start` with learning and a preview that joined it (stream start owner 2, joined 1, next window = first STATS index, an event with 138 event raw frames and no sequence gap), closing the port or `preview.stop` with the capture running on (also with an open event), `busy`, `notOwner` and a profile wish during the autonomous capture, a stalled preview port (ended after 4–6 s, `previewStalls` 1, the capture went on), `acquisition stop` handing the capture to a joined preview or program, and the paste and apply regressions of F2 and F3. No losses, no restart. The status reply grew from 597 B to 953 B.
+
+| Defect | What the board showed | Fix |
+| --- | --- | --- |
+| D1 | `capture_xyz.py record … --profile monitoring` during `acquisition start` got, after its STOP, a final STATUS with first block time 0 and FIFO wake-ups 0. `record` and `verify` stopped with "No FIFO reads" | The final STATUS of a joined program carries the totals of the capture since its start, from one snapshot ([frame format](../usb-schnittstellen.md#stream-start)). `verify` checks the rate over the whole capture, reports `joined`, `acquired_before_samples`, `events_open_at_join`, and accepts the end of an event that began before the join |
+| D2 | A preview sent INFO and its start at once on DTR. pyserial on Windows raises DTR before it empties its receive buffer: INFO was missing in 3 of 4 starts, twice the start frame too. With DTR after opening: 3 of 3 complete | A preview begins only after the claim line, and its first frame waits until 350 ms after the port opened, like a classic session |
+
+The board also showed 65 KB less free PSRAM than F3 (4,988 against 5,053 KB), see [PSRAM](#psram-after-f4).
+
+### F4 fixes after the board check
+
+**Status 2026-12-18: passed offline, not yet on the board.**
+
+| Check | Result |
+| --- | --- |
+| `raw_stream_test.cpp`, the real `RawStream` and `Arbiter` with a simulated capture, processing, monitor and port, stepped in 1 ms | 12 tests passed. Classic session: nothing for 350 ms, then INFO and STATS from index 0 without a stream start, numbered frames, every band header after its STATS and followed by nine channels; STOP ends with the final STATUS and the release; no second automatic start. Closing the port stops and releases the own capture. The release waits for the final STATUS of a port that stopped reading. A refused setting gives its ERROR frame and the session goes on. An unavailable sensor gives one ERROR, also after a refused `START`, `FULL` or `MONITOR` (review nit a). A joined program gets INFO, the stream start (owner, joined, boot, epoch, next window = first STATS index) and after STOP a final STATUS whose sample count, first and last block time and wake-ups are those of the capture (D1); the capture runs on. A claimed preview: the capture starts on the claim, INFO not before 350 ms after the port opened (D2), the port takes no STOP. Another program during a reservation is a classic program, a wrong token and the right token during its session are ignored. A preview of the autonomous capture waits too and leaves it running when the port closes. A preview that cannot start sends one ERROR |
+| `preview_session_test.cpp` | 24 tests passed: the 19 before, with the claim, and the claim itself: a connection without the token stays classic and the reservation still expires, an old token claims nothing, a claim waits for a capture that still stops and then starts the preview, a claim takes neither a joined classic session nor a capture in another profile. A GSVmulti capture has the owner `gsvmulti` and its own epoch; nothing joins or takes it (review nit c) |
+| `setup_service_test.cpp` | The `preview.start` reply has `preview.token` (8 hex digits), the same on a repeated request; `status` shows the preview without it. A full request queue gives `busy` with `owner` null and `reason` `queueFull` (review nit d) |
+| Fixtures | `-UpdateFixtures` changed two replies: `preview-start` and `preview-start-shared` gained `"token":"5f3e9a01"`, the fixed token of the simulated node. The contract test checks the 8 hex digits and that `status` never shows a token |
+| `test_capture_xyz.py` | 45 tests: a joined recording with the totals verifies, with the end of an event that began before the join; without wake-ups it still fails with "No FIFO reads"; only a joined stream may begin with an event end |
+| Faults planted | 9 of 9 noticed: release before the final STATUS, joined flag 0 in the stream start, no first block time in the joined final STATUS (before the fix), automatic start after a refused START (before the fix), no epoch for GSVmulti, no `reason` for a full queue (before the fix), no settle delay for a preview, no token check, a claim accepted during a joined classic session |
+| Stack | `-fstack-usage` of the firmware build: data task `next_frame` 704 B, `open` 288 B, `stream_start` 272 B, `run` 192 B, `claim` 80 B. The deepest chain of the stream code adds up to about 1.3 KB of 4096, plus library calls such as `snprintf` as before F4; the token is formatted in `run` |
+| Python, node and firmware checks | `unittest discover` 188 tests, `node --test` 55, 14 host tests, firmware build and format passed, page and tour up to date |
+
+How the review points were settled:
+
+- **Claim.** `preview.start` only reserves and returns a token from `esp_random()`. The connection that sends `PREVIEW <token>` becomes the preview; every other connection is classic, so a recorder that opens the port by chance keeps its profile and its STOP. The token is not secret from someone who reads the shell; it is not derived from the device ID.
+- **a.** A refused `START`, `FULL` or `MONITOR` counts as the start of the connection again, as before F4: one ERROR.
+- **b.** `preview.start` no longer starts anything, so it cannot answer ok for a failed start; it still checks the result of what it carries out. A failed start on the claim sends an ERROR frame on the data port and ends the preview.
+- **c.** `stream on` of GSVmulti counts in the epoch and shows as owner `gsvmulti`. Nothing can join it: the mode refuses previews and the autonomous detection.
+- **d.** The shell answers a full request queue with `busy too many requests, try again`.
+
+Not tested on the host: `data_stream.cpp` itself (request queue in the task, `apply_command`, the GSVmulti epoch bookkeeping in `run`, the token from `esp_random()`), `gsvmulti_stream.cpp`, the shell text of `acquisition`, the TCP port, the capture task filling the new snapshot fields, and the real pyserial timing of D2.
+
+### PSRAM after F4
+
+F4 allocates no PSRAM at run time and only 72 B of static PSRAM (`.ext_ram.bss`, the larger setup service). The 64 KB come from code: the firmware runs code and read-only data from PSRAM (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), copied in 64 KB MMU pages at boot. `.flash.text` grew from 713,316 B (`412aa2e`) to 722,152 B (`00e62e7`) and 722,792 B now, past the boundary at 720,864 B, so instructions take 12 pages instead of 11. Read-only data stays at three pages. Getting back would need 1.9 KB less code than now; the code is needed, so nothing was removed. The next page boundary is about 62 KB away.
 
 ## D3a: shadow frequency-band values
 
@@ -297,7 +337,7 @@ Classic byte streams were not compared on the host: `data_stream.cpp` needs Free
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
 - The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply`, `preview.start` and `preview.stop` with `notSupported`. The page does not open the data port for a preview yet (P1).
-- F4 on the board: classic USB and TCP recordings, the live view, a preview during the autonomous detection with an open event, reconnection and the loss counters.
+- F4 fixes on the board: `record` and `verify` of a program that joined the autonomous capture (D1), INFO at the start of a claimed preview with standard pyserial and in the browser (D2), a program that opens the data port during a reservation, the claim of the setup page once its USB adapter opens the data port, and the PSRAM figure.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
