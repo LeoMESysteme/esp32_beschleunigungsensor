@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Improving fault detection](../firmware/fehlererkennung-verbessern.md) · [Detection architecture](../firmware/detection-architecture.md) · [Compact learned set](compact-learned-set.md) · [Research report](detection-improvements.md)
 
-**Research prototype · 16 December 2026 · Python only, no firmware change, no board test**
+**Research prototype · 16 December 2026. Firmware band telemetry is now available in an opt-in build. Board measurements are pending.**
 
 The prototype is [`scripts/research/band_energy.py`](../../scripts/research/band_energy.py) with tests in [`tests/test_band_energy.py`](../../tests/test_band_energy.py). It computes four frequency bands per axis from the node's own Welch spectrum and runs them beside stage A and stage C. **Shadow** means that the bands are learned, judged and reported, but never start an event, hold one open or change what the time channels learn.
 
@@ -11,7 +11,7 @@ The prototype is [`scripts/research/band_energy.py`](../../scripts/research/band
 - **The bands can be computed on the node as designed.** The float32 model agrees with the spectra the device sent in 510 windows to within 9·10⁻⁶ (relative). It is not bit-exact.
 - **Broad bands see weak tones earlier than the time features, but less clearly than a matched band.** In a simulated growing tone, stage A with its default floors reacted only at the largest amplitude, after 26 s. The bands reacted after 4 to 8 s at that amplitude, and at a quarter of it some band settings still did.
 - **Quiet levels drift more in single bands than in RMS.** Between two times of day, the 200–1000 Hz band of Y changed by 22 % in one recording and 31 % in another, while Y RMS changed by 8 % and 18 %. The 20 % limit of the stage C prototype is therefore too tight for bands. Start with 40 %.
-- **Cost:** 588 KiB PSRAM for 12 channels, about 1 ms CPU per second for the sums, and **58 ms per second for the spectrum itself**, which the monitoring profile does not compute today. On the wire: 190 B/s, against 25,065 B/s for the full spectrum.
+- **Cost:** the opt-in firmware sends 111 B/s. The earlier FFT alone took **58 ms per second**. The proposed learned sets would add 588 KiB PSRAM and bring telemetry up to 190 B/s. See [the implementation](#firmware-implementation) for the costs of band values.
 - **Recommendation: build it in shadow mode.** The benefit on a real machine is not shown yet. Only 8.5 minutes of full-rate recordings exist, so **nothing here says how often the bands would raise false alarms**.
 
 ## Bands
@@ -25,7 +25,7 @@ Adjacent bands share an edge, so nothing between the outer edges is lost. The lo
 | `rail-bogie` | 10–80 Hz | 80–400 Hz | 400–1500 Hz | 1500–4500 Hz |
 | `rail-axlebox` | 10–200 Hz | 200–1000 Hz | 1000–2400 Hz | 2400–4500 Hz |
 
-These edges are **proposals, not field results**. All results below use `machine`. Set the edges for a mount from its first full-rate recording. The sensor's real sample rate was 0.54 % above nominal in the 24 h quiet test, which shifts a 4500 Hz edge by 24 Hz. That does not matter for bands this wide, but it would for a band of a few hertz.
+The firmware uses the `machine` edges in every preset. These edges are proposals based on the research recordings. All results below use `machine`. Set the edges for a mount from its first full-rate recording. The sensor's real sample rate was 0.54 % above nominal in the 24 h quiet test, which shifts a 4500 Hz edge by 24 Hz. That does not matter for bands this wide, but it would for a band of a few hertz.
 
 ## From power sums to a channel value
 
@@ -42,7 +42,7 @@ There are two ways to form the sum:
 | A | One pass over the finished power sums | Simple, but the sums cover the **spectrum interval**. The rail presets use 5 s and 10 s |
 | **B** | One accumulator per band, filled while each segment is transformed | Always 1 s, independent of the spectrum interval. Reads no PSRAM again |
 
-Both agree to 8·10⁻⁷. **Use option B.**
+Both agree to 8·10⁻⁷. The prototype recommended B for the band sums. The firmware applies A to independent 1 s sums so the same bins also give the strongest bin and amplitude of the window.
 
 ### Comparison with the device
 
@@ -135,9 +135,9 @@ Quiet windows were drawn at random for 6 h, and X band 4 grew by 10 % of its sta
 
 As with the time channels, only a fixed reference sees slow growth. A 40 % limit costs two hours here and leaves room for the 31 % natural change.
 
-## Frame format proposal
+## Frame format
 
-Two more kinds of **non-final STATUS frame**. `capture_xyz.py` (unit test) and XYZ Live (read in the source) skip such a frame when its body has 41 to 104 bytes. A new frame type would make both stop.
+The proposal uses two additional **non-final STATUS frames**. The firmware sends the values frame only, with band set 1, state 0 and four zero masks. The rotating channel frame is reserved for shadow learning. Older capture tools and XYZ Live skip unknown non-final STATUS flags when the body has 41 to 104 bytes.
 
 **Values**, flag 16, one per window, 80-byte body:
 
@@ -160,9 +160,9 @@ Two more kinds of **non-final STATUS frame**. `capture_xyz.py` (unit test) and X
 
 | Stream, with envelope and header | Bytes per second |
 | --- | --- |
-| Values | 111 |
+| Values (firmware) | 111 |
 | Channel | 79 |
-| **Both** | **190** (+19 % on the 1,013 B/s of monitoring) |
+| Both (proposal) | 190 (+19 % on the 1,013 B/s of monitoring) |
 | Full 1 s spectrum, three axes | 25,065 (132 times as much) |
 
 190 B/s is 6.0 GB per sensor and year. Sending the channel frame only when a band changes would lower that towards 3.5 GB.
@@ -197,13 +197,23 @@ A band may leave shadow mode for a mount when:
 - the replayed false rate at the chosen `r` is acceptable to the operator
 - the band reported something useful that the time channels missed or reported later
 
-## Firmware plan
+## Firmware implementation
+
+Enable **Component config → Vibration analysis → Send shadow frequency-band values** (`CONFIG_XYZ_SHADOW_BANDS=y`) and build. The option defaults off. With it on, both XYZ profiles run the FFT and emit one values frame per complete 1 s window, including at `spectrum 0`. The spectral output interval still governs only the full SPECTRUM frames. Monitor INFO still advertises interval 0.
+
+Each segment is transformed once per axis and contributes to the independent band power sums for the second containing its last sample. A segment that finishes processing after the window boundary keeps its original window, index and timestamp, including when STOP follows the boundary or the spectrum interval changes. One outstanding values frame is buffered. The index shows any window skipped under transport backpressure.
+
+The opt-in build adds 24,588 bytes of static PSRAM for the band power sums, plus the small frame slot and state. Refer to the estimates above for future learned sets and the earlier FFT measurement. Measure the actual cost of the new path on the board before changing the default.
+
+See the [STATUS layout](../usb-schnittstellen.md#shadow-frequency-band-values). The data path only produces telemetry. The learned sets, thresholds, drift status, presets beyond `machine`, and display remain follow-up work.
+
+## Further firmware work
 
 | Step | Change | Check |
 | --- | --- | --- |
-| 1 | `spectrum.cpp`: band accumulators in `transform()`, closed per 1 s window; a band table per preset | `window_stats.py check` compares band values with the recorded raw data, tolerance 3·10⁻⁵ |
-| 2 | `xyz_capture.cpp`: run the Welch transform in the monitoring profile when shadow bands are on, without sending spectra | `stats` split, 1 h run without FIFO errors |
-| 3 | Values frame, `capture_xyz.py` decoder, shell command `bands on\|off` | Old tools still read the recording |
+| 1 | 1 s band values and the `machine` table are implemented. Add any further table after collecting a recording from its mount | Compare the band values with the recorded native samples |
+| 2 | The opt-in build runs Welch in monitoring and sends the band values | Compare 60 s profile runs, then run monitoring for 1 h before considering field use |
+| 3 | The values frame and `capture_xyz.py` decoder are implemented. Activation is a build option | Old tools ignore the frame |
 | 4 | Shadow learned sets, thresholds and the channel frame | `events.py check` compares every band |
 | 5 | Stage C state, after stage C itself is in the firmware | Same model as `stage_c.py` |
 | 6 | Band history in XYZ Live and on the gateway | Reading a 24 h recording |
@@ -223,7 +233,13 @@ Points to watch:
 
 ## Reproduce
 
-From the repository root, with the local recordings in `docs/lokal/`. The run takes about four minutes.
+Check a full-rate recording from the opt-in firmware. Complete windows must have the expected segment count and all twelve RMS values must match within 3·10⁻⁵ relative tolerance plus 10⁻⁸ m/s² absolute tolerance.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.research.band_energy --check-recording full.xyz
+```
+
+From the repository root, with the local research recordings in `docs/lokal/`. The run takes about four minutes.
 
 ```powershell
 .venv\Scripts\python.exe -m scripts.research.band_energy docs\lokal\aufnahmen --event-raw docs\lokal\ruhetest\quiet-24h-20261211.xyz docs\lokal\ruhetest\hybrid-26h-20261213.xyz.partial --out band-energy.json
