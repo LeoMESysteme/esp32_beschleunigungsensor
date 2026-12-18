@@ -86,6 +86,7 @@ private:
 
     Config config_{};
     std::array<Biquad, 2> carrier_{};
+    std::array<Biquad, 7> in_phase_{}, quadrature_{};
     std::array<Biquad, 4> lowpass_{};
     std::array<float, window_size> hann_{};
     std::array<float, fft_size / 2> twiddle_real_{}, twiddle_imag_{};

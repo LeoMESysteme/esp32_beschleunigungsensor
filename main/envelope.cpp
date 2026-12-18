@@ -73,6 +73,20 @@ bool Analyzer::configure(const Config &config)
         carrier_[i] = {gain, 0, -gain, a1, a2};
     }
 
+    // Mixing by Fs/4 moves the selected positive frequencies into -2400..2000 Hz
+    // and the conjugate image outside +/-2600 Hz. Filter both components before
+    // taking the magnitude. See scripts/research/envelope.py for the SOS design.
+    in_phase_ = {{
+        {0.002206227192F, 0.004194046981F, 0.002206227192F, -0.936789545F, 0.2555531292F},
+        {1, 1.330004431F, 1, -0.751954933F, 0.4081460577F},
+        {1, 0.7647526009F, 1, -0.5147975674F, 0.6046469693F},
+        {1, 0.406817989F, 1, -0.3247978884F, 0.7638992723F},
+        {1, 0.2102610048F, 1, -0.2029174259F, 0.8699405369F},
+        {1, 0.1106955573F, 1, -0.1356515671F, 0.9363306661F},
+        {1, 0.06932647163F, 1, -0.1070594234F, 0.9809070356F},
+    }};
+    quadrature_ = in_phase_;
+
     // Eighth-order Butterworth at 400 Hz. Use ascending Q to limit internal peaks.
     const double k = std::tan(pi * 400 / input_rate);
     for (size_t i = 0; i < lowpass_.size(); ++i) {
@@ -100,6 +114,10 @@ void Analyzer::reset()
 {
     for (auto &section : carrier_) {
         section.z1 = section.z2 = 0;
+    }
+    for (size_t section = 0; section < in_phase_.size(); ++section) {
+        in_phase_[section].z1 = in_phase_[section].z2 = 0;
+        quadrature_[section].z1 = quadrature_[section].z2 = 0;
     }
     for (auto &section : lowpass_) {
         section.z1 = section.z2 = 0;
@@ -135,7 +153,17 @@ void Analyzer::push(uint64_t first_sample, std::span<const float> samples, Recei
         for (auto &section : carrier_) {
             value = section.step(value);
         }
-        value = std::abs(value);
+        constexpr std::array<float, 4> cosine{1, 0, -1, 0};
+        constexpr std::array<float, 4> negative_sine{0, -1, 0, 1};
+        const size_t mixer_phase = (index - 1) & 3;
+        float i = value * cosine[mixer_phase];
+        float q = value * negative_sine[mixer_phase];
+        for (size_t section = 0; section < in_phase_.size(); ++section) {
+            i = in_phase_[section].step(i);
+            q = quadrature_[section].step(q);
+        }
+        // Mixing halves the positive-frequency amplitude of a real input.
+        value = 2 * std::sqrt(i * i + q * q);
         for (auto &section : lowpass_) {
             value = section.step(value);
         }
@@ -280,10 +308,23 @@ void Analyzer::analyze(Window &result)
         std::move_backward(at, end, end + 1);
         *at = peak;
     }
+    // Assign the nearest available prior peak, starting with the strongest current
+    // peak. A prior peak can extend only one track in this window.
+    std::array<bool, max_peaks> matched{};
     for (size_t i = 0; i < result.peak_count; ++i) {
         auto &current = result.peaks[i];
-        for (const auto &past : previous_) {
-            current.windows = std::max(current.windows, continued(current, past));
+        size_t closest = previous_.size();
+        float distance = tracking_hz;
+        for (size_t j = 0; j < previous_.size(); ++j) {
+            const float delta = std::abs(current.hz - previous_[j].hz);
+            if (!matched[j] && previous_[j].windows && delta <= distance) {
+                closest = j;
+                distance = delta;
+            }
+        }
+        if (closest < previous_.size()) {
+            current.windows = continued(current, previous_[closest]);
+            matched[closest] = true;
         }
     }
     previous_ = result.peaks;
@@ -325,7 +366,11 @@ void Analyzer::estimate_rates(Window &result, float repetitions_per_shaft_turn)
     result.peak_spacing_hz = *std::min_element(persistent.begin() + 1, end) - lowest;
     for (size_t i = 1; i < count; ++i) {
         const float order = std::round(persistent[i] / lowest);
-        if (order < 2 || order > 5 || std::abs(persistent[i] - order * lowest) > tracking_hz) {
+        // Allow half a bin of error in each measured frequency. The error of
+        // the lowest line is multiplied by the harmonic number.
+        constexpr float half_bin_hz = 0.5F * window_size / fft_size;
+        const float tolerance = std::max(tracking_hz, (order + 1) * half_bin_hz);
+        if (order < 2 || order > 5 || std::abs(persistent[i] - order * lowest) > tolerance) {
             result.evidence = Evidence::ambiguous;
             return;
         }

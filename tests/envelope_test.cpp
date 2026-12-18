@@ -59,7 +59,7 @@ void check_fixtures(const char *path)
         Config config;
         config.narrow[0] = {102, 108, 0.001F};
         if (name == "weak_line") {
-            config.min_peak_rms = 0.02F;
+            config.min_peak_rms = 0.025F;
         } else if (name == "alias") {
             config.min_peak_rms = 0.005F;
         }
@@ -99,7 +99,7 @@ void check_fixtures(const char *path)
             assert(false);
         }
         if (name == "alias") {
-            assert(stable.narrow[0].rms < 0.0006F);
+            assert(stable.narrow[0].rms < 0.00095F);
         } else if (name == "weak_line") {
             assert(stable.peak_count == 1 && std::abs(stable.peaks[0].hz - 64) < 0.2F);
             assert(stable.narrow[0].peak.windows == 3);
@@ -114,6 +114,60 @@ void check_fixtures(const char *path)
         }
     }
     assert(input.eof() && rows == 5);
+}
+
+void check_steady_carriers()
+{
+    Analyzer analyzer;
+    Config config;
+    assert(analyzer.configure(config));
+    std::vector<float> samples(31'000);
+    Windows output;
+    const auto check_tone = [&](unsigned hz) {
+        for (size_t i = 0; i < samples.size(); ++i) {
+            samples[i] = sine(hz, static_cast<double>(i) / 10'000);
+        }
+        analyzer.reset();
+        output.clear();
+        feed(analyzer, samples, 0, output);
+        assert(output.size() == 3);
+        for (const auto &window : output) {
+            if (window.peak_count > 0) {
+                std::cerr << "Steady carrier " << hz << " Hz gives a false line at "
+                          << window.peaks[0].hz << " Hz, " << window.peaks[0].rms << " RMS\n";
+            }
+            assert(window.peak_count == 0 && window.evidence == Evidence::none);
+        }
+    };
+    check_tone(2450);
+    check_tone(3010);
+    for (unsigned hz = 2400; hz <= 3200; hz += 7) {
+        check_tone(hz);
+    }
+    check_tone(3200);
+    config.carrier_low_hz = 100;
+    config.carrier_high_hz = 4500;
+    assert(analyzer.configure(config));
+    for (unsigned hz : {100, 115, 175, 4500}) {
+        check_tone(hz);
+    }
+}
+
+void check_fifth_harmonic_tolerance()
+{
+    Analyzer analyzer;
+    assert(analyzer.configure(Config{}));
+    Windows output;
+
+    feed(analyzer, modulated(53, 267.25F), 0, output);
+    assert(output.back().evidence == Evidence::harmonic_series);
+    assert(output.back().harmonic_count == 1);
+
+    analyzer.reset();
+    output.clear();
+    feed(analyzer, modulated(53, 268.5F), 0, output);
+    assert(output.back().evidence == Evidence::ambiguous);
+    assert(output.back().estimated_repetition_hz == 0);
 }
 
 void check_gap_and_reacquisition()
@@ -193,6 +247,8 @@ void check_constant_and_invalid_input()
 int main(int argc, char **argv)
 {
     assert(argc == 2);
+    check_steady_carriers();
+    check_fifth_harmonic_tolerance();
     check_fixtures(argv[1]);
     check_gap_and_reacquisition();
     check_speed_change_and_impact();

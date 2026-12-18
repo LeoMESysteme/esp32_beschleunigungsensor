@@ -18,7 +18,7 @@ CASES = (
 )
 
 
-def main():
+def render_fixture():
     time = np.arange(31_000) / envelope.RATE
     rows = []
     for case in CASES:
@@ -32,9 +32,13 @@ def main():
         frequencies, power = envelope.reference_spectra(values, (low, high))
         rms = [np.sqrt(power[-1, (frequencies >= a) & (frequencies < b)].sum())
                for a, b in ((102, 108), (124, 132))]
-        rows.append(" ".join(map(str, (name, *case[1:-1], *(f"{r:.9g}" for r in rms), evidence))))
+        rows.append(" ".join(map(str, (name, *case[1:-1], *(f"{r:.8f}" for r in rms), evidence))))
+    return "\n".join(rows) + "\n"
+
+
+def main():
     path = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "envelope.txt"
-    path.write_text("\n".join(rows) + "\n", encoding="ascii", newline="\n")
+    path.write_text(render_fixture(), encoding="ascii", newline="\n")
 
 
 if __name__ == "__main__":

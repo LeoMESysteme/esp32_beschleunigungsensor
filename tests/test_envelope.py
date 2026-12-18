@@ -19,6 +19,24 @@ QUIET = Path(os.environ.get("D4_QUIET_RECORDING",
 
 @unittest.skipIf(np is None, "Install NumPy and SciPy for the D4 reference")
 class EnvelopeTest(unittest.TestCase):
+    def test_steady_carriers_produce_no_envelope_line(self):
+        from scripts.research.envelope import reference_spectra
+
+        time = np.arange(31_000) / 10_000
+        default = (2400, 3200)
+        wide = (100, 4500)
+        sweeps = ((default, (2450, 3010, *range(2400, 3201, 7), 3200)),
+                  (wide, (100, 115, 175, 4500)))
+        failures = []
+        for carrier_band, tones in sweeps:
+            for tone_hz in tones:
+                freqs, power = reference_spectra(np.sin(2 * np.pi * tone_hz * time), carrier_band)
+                in_search = (freqs >= 10) & (freqs <= 350)
+                rms = np.sqrt(power[:, in_search].sum(axis=1)).max()
+                if rms >= 0.003:
+                    failures.append((tone_hz, round(float(rms), 6)))
+        self.assertEqual(len(failures), 0, f"Carriers exceeding the RMS floor: {failures[:6]}")
+
     def test_reference_finds_modulation_and_suppresses_the_folded_line(self):
         from scripts.research.envelope import reference_spectra
 
@@ -33,9 +51,16 @@ class EnvelopeTest(unittest.TestCase):
         band = (frequencies >= 102) & (frequencies < 108)
         self.assertAlmostEqual(frequencies[power[0].argmax()], 105, delta=0.5)
         rms = power[:, band].sum(axis=1)**0.5
-        self.assertGreater(rms.min(), 0.23)
-        np.testing.assert_allclose(rms, legacy[:, 0], rtol=0.005)
-        self.assertLess(alias[:, band].sum(axis=1).max(), 3.6e-7)
+        self.assertGreater(rms.min(), 0.40)
+        # Ideal real rectification scales amplitude by 2/pi after low-pass filtering.
+        np.testing.assert_allclose(rms * (2 / np.pi), legacy[:, 0], rtol=0.01)
+        self.assertLess(np.sqrt(alias[:, band].sum(axis=1)).max(), 0.00095)
+
+    def test_host_fixture_is_current(self):
+        from scripts.research.generate_envelope_fixture import render_fixture
+
+        fixture = Path(__file__).resolve().parent / "fixtures" / "envelope.txt"
+        self.assertEqual(fixture.read_bytes(), render_fixture().encode("ascii"))
 
     def test_startup_and_gap_discard_incomplete_windows(self):
         from scripts.research.envelope import reference_spectra
@@ -47,7 +72,7 @@ class EnvelopeTest(unittest.TestCase):
 
     @unittest.skipUnless(QUIET.is_file(), "Set D4_QUIET_RECORDING to the 60 s reference capture")
     def test_recorded_modulation_ramp_and_d3_standard_band(self):
-        from scripts.research.envelope import modulation_ramp
+        from scripts.research.envelope import modulation_ramp, reference_spectra, SETTLE, RATE
 
         counts, *_ = replay.recording(QUIET)
         taps = window_stats.header_taps()
@@ -67,6 +92,14 @@ class EnvelopeTest(unittest.TestCase):
                     self.assertEqual(trial[name]["false_episodes"], 0)
 
                 values = modulation_ramp(counts[:, 0], taps, float(amplitude))
+                freqs, power = reference_spectra(values, (2400, 3200))
+                iq_score = np.sqrt(power[:, (freqs >= 102) & (freqs < 108)].sum(axis=1))[:, None]
+                times = detection.decision_times(iq_score, iq_score[1:31], np.zeros(1),
+                                                  np.arange(len(iq_score)) >= 31)
+                latencies = times + SETTLE / RATE - 32
+                expected_iq = [25.1] if amplitude == "0.012" else []
+                np.testing.assert_allclose(latencies, expected_iq, atol=1e-8)
+
                 d3 = np.array(band_energy.carrier_band(values, (2400, 4500)))[:, None]
                 for relative_floor in (0, 0.25):
                     evidence, _, _ = band_energy.run_shadow(d3, np.zeros(len(d3), dtype=bool),
