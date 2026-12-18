@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Check formatting and build the firmware, the same way the Forgejo CI does.
+    Check formatting, build the firmware the same way the Forgejo CI does, and run the
+    host tests and golden replays (scripts/check_setup.ps1, not yet in CI).
 
 .DESCRIPTION
     Manual use (checks the current working tree, incl. uncommitted changes):
@@ -247,6 +248,14 @@ try {
         Test-Formatting $chkTarget.Root
         Write-Step "Building firmware with ESP-IDF $chkIdfVersion ($($chkTarget.Label))"
         Invoke-FirmwareBuild $chkTarget.Root
+        # Host tests and golden replays of the processing core. Older commits have no runner.
+        $chkHostTests = Join-Path $chkTarget.Root 'scripts\check_setup.ps1'
+        if (Test-Path $chkHostTests) {
+            Write-Step "Running host tests and golden replays ($($chkTarget.Label))"
+            $global:LASTEXITCODE = $null
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $chkHostTests
+            if ($LASTEXITCODE -ne 0) { Stop-Check 'Host tests failed (scripts\check_setup.ps1).' }
+        }
     }
 } catch {
     # Without this, an error inside try skips the rest of the checks and continues at "check: OK".

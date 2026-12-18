@@ -13,4 +13,6 @@ sdkconfig.defaults text eol=lf
 *.html text eol=lf
 *.json text eol=lf
 *.pdf binary
+*.xyz binary
+*.cyc binary
 *.ucf -text

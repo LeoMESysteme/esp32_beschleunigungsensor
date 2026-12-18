@@ -209,6 +209,8 @@ The statistics queue and the spectrum slot are lock-free in the same way as the 
 
 The processing runs inside `processing::feed()` in the capture task, once per block, while the next burst arrives by DMA ([processing.cpp](../../main/processing.cpp)). There is no separate DSP task. That keeps the order of the samples trivially correct and needs no extra queue.
 
+The resampler ([resampler.hpp](../../main/resampler.hpp)) and the window statistics ([moments.hpp](../../main/moments.hpp)) are portable C++ without ESP-IDF headers. The PC replay and the [cycle result](zyklusergebnis.md#7-processing-core-and-replay-on-the-pc) use the same code, and the replay checks the device's STATS and SPECTRUM frames against it.
+
 ```mermaid
 flowchart LR
     B["raw block<br/>64 × XYZ int16"] --> F["int16 → float<br/>counts"]
