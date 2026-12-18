@@ -169,7 +169,7 @@ Two rules are stricter than before:
 
 ## F3, part 1: atomic storage of the settings
 
-**Status 2026-12-18: passed offline with a simulated NVS. Not yet checked on the board.** `apply` followed in [part 2](#f3-part-2-apply-and-activation).
+**Status 2026-12-18: passed offline with a simulated NVS and on the board (firmware `9378a7c`).** `apply` followed in [part 2](#f3-part-2-apply-and-activation).
 
 | Check | Result |
 | --- | --- |
@@ -184,9 +184,31 @@ Two rules are stricter than before:
 | `test_xyz_setup_contract.py` | 11 tests passed, 24 examples. The examples changed only by `settingsFormat` 3, `configRev` numbers and the new `stored` members |
 | Python, node and firmware checks | `unittest discover` 155 tests (11 skipped), `node --test` 54, firmware build and format passed |
 
+On the board (firmware `9378a7c`, first started on the saved settings of `0203e07`), with the sensor at rest. The numbers refer to the board checks in the [plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#f3--profile-atomar-speichern-und-wirkung-nachweisen):
+
+| Check | Result | Numbers |
+| --- | --- | --- |
+| 1. First boot after `0203e07`, then a restart | Passed | `boot` `migrated`, `configRev` 1, `savedRev` 1, `writes` 1, `problem` null, all 21 values as under `0203e07`. Next boot `slots`, `writes` 0 |
+| 2. Back to `0203e07` and forward again | Passed | `0203e07` starts with the same values, `9378a7c` then boots from `slots` with the same values. A change made under `0203e07` in between was lost without a message; part 2 reports it as `legacyChanged` |
+| 3. One change by shell (`trigger k 4`), data port (`K 4`) and preset | Passed | `configRev` and `writes` +1 each, the same change again +0. Shell `ok` after 50–53 ms, with `savedRev` = `configRev` at once |
+| 4. `mode raw`, `mode monitor`, `output usb` | Passed | +1 per mode change, repetitions +0. `output usb` while on USB +0; a switch to TCP was not checked |
+| 5. 10 changes during 60 s at full rate | Passed | `configRev` 9 → 18 (9 real changes), all active at 29 s. `verify`: 1,609,536 samples, 60.13 s, FIFO/SPI/tag/dropped 0, ring peak 16 of 128 |
+| 6. Restart 0–200 ms after a change, 8 rounds | Passed with a limit | Always the complete new state, `boot` `slots`, `problem` null, `configRev` = `savedRev`. See below |
+| 7. Requests in the first 1–2 s after boot | Not observable | See below |
+| 8. Band and range | Passed | Band learned at ±2 g and saved (`bandWrites` 1). `range 4` and a restart: `bandProblem` `otherRange`, band not used. Range change while learning: `rangeChanged`, band not saved |
+| 9. `store` | Passed | Revision, saved state and writes match `setup read`. NVS entries 127 → 137 (migration) → 143 of 2016 |
+
+Not reachable on the board:
+
+- **An abort in the middle of an NVS write.** `download` restarts the node 300 ms after the command, and a save takes about 50 ms. Only the host test covers a cut write. A power cut during a series of changes was not part of the run.
+- **The boot gate `busy … restoring`.** The first shell reply came at 0.52 s of uptime, when the restore had already finished: no `busy`, `ok` at once. The data port opened at 0.73 s started its capture after the usual 350 ms.
+- `store forget` was not run, so that the saved settings stayed in place.
+
+The memory is in the [table of part 2](#memory-on-the-board). No crash and no unexpected restart in about 20 boots.
+
 ## F3, part 2: apply and activation
 
-**Status 2026-12-18: passed offline. Not yet checked on the board.** [`apply`](../xyz-setup-protocol.md#apply), the activation of a whole candidate, `problems`, `presets.*.values`, `read.activation` and the [machine mode](../xyz-setup-protocol.md#long-requests-in-a-frame).
+**Status 2026-12-18: passed offline and on the board (firmware `412aa2e`).** [`apply`](../xyz-setup-protocol.md#apply), the activation of a whole candidate, `problems`, `presets.*.values`, `read.activation` and the [machine mode](../xyz-setup-protocol.md#long-requests-in-a-frame).
 
 | Check | Result |
 | --- | --- |
@@ -201,9 +223,62 @@ Two rules are stricter than before:
 | `test_xyz_setup_contract.py` | 14 tests passed, 34 examples. The examples changed by `operations.apply`, `presets.*.values`, `read.activation`, `problems` in refusals and the new `apply` examples; `not-supported` now uses `preview.start` |
 | Python, node and firmware checks | `unittest discover` 171 tests (11 skipped), `node --test` 54, firmware build and format passed |
 
+On the board (firmware `412aa2e`, standard build, started on the slots of `9378a7c`), all 9 checks of the plan passed. The first boot found `boot` `slots`, `configRev` 32, `writes` 0, `legacyChanged` `false` and all 21 values unchanged.
+
+| Check | Result | Numbers |
+| --- | --- | --- |
+| 1. `setup describe` | Passed | `operations.apply` `true`, all 4 presets with 16 `values`. Replies: `describe` 5,609 B (largest), `read` 2,077 B, `status` 597 B, `validate` with 6 problems 931 B, `apply` with 5 problems 739 B, limit 8,192 B |
+| 2. `apply` `{"monitor.k":4}` | Passed | `configRev` 32 → 33, `writes` 0 → 1, effect `nextWindow`. The same line again: byte-identical reply, no write. Same `requestId` with k 5: `requestIdReused`. New `requestId` with `baseRev` 32: `staleRevision` |
+| 3. Refusals | Passed | Other `deviceId` `wrongDevice`, no `baseRev` `badRequest`, one bad value among valid ones `outOfRange` naming only that setting, 5 bad of 7 changes all 5 in `problems`, unknown preset `notAllowed`. `configRev`, `writes` and values unchanged each time |
+| 4. Restart right after the `apply` reply, 3 rounds | Passed | `download` 0 ms after the reply. After the restart the new `configRev` (34, 35, 36) is saved, `boot` `slots`. The same request again: `ok`, the same `configRev`, effect `null`, no write |
+| 5. `apply` during 60 s at full rate | Passed | `monitor.k` alone: `waiting` `nextWindow`, active after 0.86 s (`activeRev` = `configRev`). `range_g` 8 with k 5: `waiting` `nextCapture` until the end, ±2 g and k 4 stay active. `verify`: 1,608,256 samples, 60.09 s, ring peak 18 of 128, FIFO/SPI/tag/dropped 0. Next capture: INFO ±8 g, k 5 active, `verify` passed |
+| 6. Machine frames (`zlib.crc32`) | Passed | `apply-profile` from the contract examples (555 B): `ok`, +1 write; the same frame again: the same reply, no write. Wrong checksum `badChecksum`, half sent `incomplete` after 1.25 s, Ctrl-C `incomplete` after 0.27 s, 3000 B of `status\r` `tooLong` with no `status` run and one prompt. Echo, backspace and Ctrl-U unchanged after each case |
+| 7. Line length | Passed | 224 characters run, 225 and 307 give `error command too long`. `setup frame 10` without a checksum is an ordinary command |
+| 8. `legacyChanged` | Passed | `0203e07`, `trigger k 4`, back to `412aa2e`: k 3 from the slots, `legacyChanged` `true` and the hint in `store`, still `true` after a restart with `writes` 0. A saved change: `false`, also after a restart |
+| 9. Shell, data port, pasting | Passed | Shell setters and data port `K`, `LEARN`, `MODE` +1 revision and +1 write each, repetitions and refused values +0, `K 99` gives an ERROR frame with `outOfRange monitor.k`. 19 pasted commands with CR, LF and CRLF, 5 times each: all answered, nothing changed |
+
+**Behaviour to know.** When values change while no capture runs, `read` shows `activeRev` `null` and the last used values as `active` until the next capture, for example range 8 and k 5 after check 5 while 2 and 3 were set. The values are already handed over; `active` reports the state of the last capture or window. This matches the protocol text, but a program must not read it as a failed activation.
+
+As in part 1, an abort in the middle of an NVS write is not reachable on the board, because `download` restarts 300 ms after the command. No crash and no unexpected restart in about 12 boots.
+
+### Memory on the board
+
+Shell `status`, compared with F2:
+
+| State | Internal free | Largest block | PSRAM free |
+| --- | --- | --- | --- |
+| F2, `0203e07`, idle | 189 KB | 144 KB | 5,058 KB |
+| `9378a7c`, idle | 190 KB | 144 KB | 5,057 KB |
+| `9378a7c`, during a capture | 163 KB | 124 KB | 5,057 KB |
+| `412aa2e`, idle | 190 KB | 144 KB | 5,053 KB |
+| `412aa2e`, during a full-rate capture | 163 KB | 124 KB | 5,053 KB |
+
+The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB frame buffer. The stack reserve was not measured on the board, because the firmware has no command for it.
+
+## D3a: shadow frequency-band values
+
+**Status 2026-12-18: passed on the board (firmware `9378a7c`).** The standard build was compared with a build with `CONFIG_XYZ_SHADOW_BANDS=y` ([firmware implementation](../research/band-energy-shadow.md#firmware-implementation)). `spectrum 0`, sensor at rest, 60 s per profile.
+
+| Value | Full rate, off | Full rate, on | Monitoring, off | Monitoring, on |
+| --- | --- | --- | --- | --- |
+| DSP time, ms/s (mean / max) | 98.6 / 99.1 | 147.3 / 149.3 | 86.9 / 87.6 | 138.1 / 140.8 |
+| Of it spectrum, ms/s (share) | 4.7 (4.8 %) | 53.9 (36.6 %) | 1.2 (1.4 %) | 51.8 (37.5 %) |
+| Core 1 load | 14.6 % | 19.5 % | 12.9 % | 18.1 % |
+| Internal free / largest block | 163 / 124 KB | 163 / 124 KB | 163 / 124 KB | 163 / 124 KB |
+| PSRAM free | 5,057 KB | 5,033 KB | 5,057 KB | 5,033 KB |
+| Ring peak, of 128 | 2 | 3 | 0 | 0 |
+| FIFO / SPI / tag / dropped, `verify` | 0, passed | 0, passed | 0, passed | 0, passed |
+| Windows / `shadow_band_windows` | 60 / 0 | 60 / 60 | 61 / 0 | 61 / 61 |
+| STATUS data rate | 897.7 B/s | 1,008.6 B/s | 897.8 B/s | 1,008.3 B/s |
+
+- The option costs about 50 ms/s on core 1 (5 points of load), 24 KB of PSRAM (24,588 B static) and 110.8 B/s. The internal heap is unchanged.
+- Every complete second carries band values in both profiles.
+- `python -B -m scripts.research.band_energy --check-recording` on the full-rate recording with the option on: passed, 60 of 60 windows compared, no missing window, no wrong segment count or value, largest absolute error 6·10⁻⁸ m/s².
+
 ## Open points
 
-- F3 parts 1 and 2 on the board: see the [plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#f3--profile-atomar-speichern-und-wirkung-nachweisen) for the lists.
+- F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
+- D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
 - The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply` with `notSupported`.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
