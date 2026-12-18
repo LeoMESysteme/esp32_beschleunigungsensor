@@ -4,6 +4,8 @@
 
 Research note of 2026-12-18, revised twice the same day after two independent reviews. Nothing in the firmware has changed. The study replays 1 s window values in Python; it used no board.
 
+New to this study? The [illustrated explainer](impact-threshold-explained.md) tells it in order with figures and gives the source of every number.
+
 ## In short
 
 - **Recommendation after the second review:** keep the stage A band and add two things per channel ([section 5](#5-the-recommended-rule)):
