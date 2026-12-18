@@ -23,6 +23,7 @@ The **XIAO ESP32S3** records vibration on three axes, learns normal machine beha
 
 - **Firmware** · [Module structure](docs/firmware/modularitaet.md) · [Baseline v2](docs/firmware/baseline-v2-design.md)
 - **Fault detection** · [Recommendations](docs/firmware/fehlererkennung-verbessern.md) · [Research report](docs/research/detection-improvements.md)
+- **Bearing diagnosis** · [Interval mode](docs/firmware/intervallbetrieb-und-betriebsarten.md) · [Diagnosis demo with a 3D bearing](docs/diagnosis-demo.md)
 - **Node and gateway** · [Concept draft](docs/firmware/sensorknoten-konzept.md) · [Detection architecture](docs/firmware/detection-architecture.md) · [Research brief](docs/research/codex-brief-detection-architecture.md)
 
 ## Hardware and firmware
@@ -94,7 +95,8 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | `scripts/generate_*.py` | Generators for the SVG figures in `docs/assets/` and the firmware tour |
 | `tools/xyz-live.html` | Live view for the browser. See [Live view](docs/live-view.md) |
 | `tools/firmware-tour.html` | Interactive firmware tour. See [Firmware tour](docs/firmware-tour.md) |
-| `tests/` | Unit tests for the recorder: `python -B -m unittest discover -s tests -v` |
+| `tools/diagnosis-demo.html` | Bearing diagnosis demo with a 3D bearing for `bearing/1` cycle results. See [Diagnosis demo](docs/diagnosis-demo.md) |
+| `tests/` | Unit tests for the recorder: `python -B -m unittest discover -s tests -v`. Browser tools: `node --test "tests/*.mjs"` (Node 21 or newer for the glob) |
 | `PRODUCT.md`, `DESIGN.md` | Design context for the live view |
 | `sdkconfig.defaults` | Shared target, FreeRTOS and USB settings |
 | `.clang-format` | C/C++ formatting rules checked by CI |

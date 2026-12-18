@@ -1,0 +1,2303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bearing diagnosis demo</title>
+<link rel="icon" href="data:,">
+<style>
+/* Tokens and base styles follow DESIGN.md and tools/xyz-live.html. */
+:root {
+  color-scheme: light;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --desk: #e4e6e1;
+  --sheet: #ffffff;
+  --ink: #15191e;
+  --ink-2: #48505a;
+  --ink-3: #646c76;
+  --rule-soft: #dadcd6;
+  --hover: #f0f1ed;
+  --good: #1f7a3a;
+  --warn: #9a5b00;
+  --bad: #c92a2a;
+  --focus: #257de0;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 12px;
+  background: var(--desk); color: var(--ink);
+  font: 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(37, 125, 224, 0.2); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #b9bdb6; border: 3px solid var(--desk); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+code { font: 12.5px var(--mono); }
+
+[hidden] { display: none !important; }
+.sheet {
+  height: calc(100vh - 24px); min-height: 640px;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+  background: var(--sheet); border: 1.5px solid var(--ink);
+  box-shadow: 0 1px 2px rgba(21, 25, 30, 0.06), 0 8px 24px rgba(21, 25, 30, 0.07);
+}
+
+.sheet > header { grid-row: 1; }
+.transport { grid-row: 2; }
+main { grid-row: 3; }
+
+/* Header */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 14px; border-bottom: 1.5px solid var(--ink); }
+.ident h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.ident p { margin: 1px 0 0; font-size: 12px; color: var(--ink-2); }
+.status { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 150px; font-size: 13px; color: var(--ink-2); }
+.status .lamp { width: 9px; height: 9px; border-radius: 50%; background: #a5aaa2; flex: none; }
+.status[data-kind="ok"] .lamp { background: var(--good); }
+.status[data-kind="live"] .lamp { background: var(--good); box-shadow: 0 0 0 3px rgba(31, 122, 58, 0.16); }
+.status[data-kind="warn"] .lamp { background: var(--warn); }
+.status[data-kind="bad"] .lamp { background: var(--bad); }
+.status[data-kind="bad"] { color: var(--bad); }
+.status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { display: none; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 7px; border: 1px solid var(--warn); color: var(--warn); border-radius: 3px; white-space: nowrap; }
+.badge.on { display: inline-flex; align-items: center; gap: 5px; }
+.badge.src { border-color: var(--ink-2); color: var(--ink-2); }
+.badge.degraded { color: #7d4600; background: #ffe3b5; border-color: #ffe3b5; }
+.badge.invalid { color: #a81616; background: #fddcdc; border-color: #fddcdc; }
+.badge svg { width: 12px; height: 12px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.controls .sep { width: 1px; height: 22px; background: var(--rule-soft); margin: 0 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+  font: 500 13px/1 var(--font); color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--ink); border-radius: 3px; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn:hover { background: var(--hover); }
+.btn:active { background: #e4e6e1; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2c333b; }
+.btn.primary:active { background: #000; }
+.btn.quiet { border-color: var(--rule-soft); }
+.btn.quiet:hover { border-color: var(--ink-3); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
+.btn.primary:disabled { background: var(--ink); }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn.compact { height: 24px; padding: 0 9px; font-size: 12px; gap: 5px; }
+.btn.compact svg { width: 13px; height: 13px; }
+select.pick {
+  height: 32px; padding: 0 6px; font: 500 13px/1 var(--font); color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule-soft); border-radius: 3px; cursor: pointer;
+}
+select.pick:hover { border-color: var(--ink-3); }
+
+.seg { display: inline-flex; }
+.seg button {
+  height: 24px; padding: 0 9px; font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 1px solid var(--rule-soft); margin-left: -1px; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.seg button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button:hover { background: var(--hover); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
+.seg button:focus-visible { position: relative; z-index: 1; }
+
+/* Replay transport */
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 7px 14px; border-bottom: 1px solid var(--ink); font-size: 12px; color: var(--ink-2); }
+.transport[hidden] { display: none; }
+.transport > svg { width: 15px; height: 15px; flex: none; color: var(--ink-2); }
+.transport .fname { font-size: 13px; font-weight: 600; color: var(--ink); max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.transport input[type="range"] { flex: 1 1 200px; min-width: 140px; accent-color: var(--ink); margin: 0; }
+.transport .clock { min-width: 108px; text-align: right; color: var(--ink); font-weight: 600; }
+.transport .lbl { color: var(--ink-3); }
+
+/* Layout: the model and the spectrum on the left, the title block on the right. */
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); min-height: 0; }
+.left { display: grid; grid-template-rows: minmax(0, 1.9fr) minmax(180px, 1fr) auto; min-height: 0; border-right: 1.5px solid var(--ink); }
+.panel.trend { grid-template-rows: auto auto; }
+.panel.trend .plot { height: 124px; }
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; position: relative; }
+.panel.view { grid-template-rows: auto minmax(0, 1fr) auto; }
+.panel + .panel { border-top: 1px solid var(--ink); }
+.phead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-height: 38px; padding: 6px 12px; border-bottom: 1px solid var(--rule-soft); }
+.phead h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.phead .unit { font-size: 12px; color: var(--ink-3); }
+.phead .grow { flex: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.sw.trace { background: var(--ink); height: 1.5px; border-radius: 0; }
+.sw.suspect { background: var(--bad); width: 2px; height: 12px; border-radius: 0; }
+.sw.marker { width: 0; height: 12px; border-left: 1.5px dashed var(--ink-3); border-radius: 0; }
+.sw.zone { background: rgba(201, 42, 42, 0.55); width: 12px; height: 10px; border-radius: 0; }
+.sw.tint { width: 12px; height: 10px; border-radius: 0; background: #c98585; border: 1px solid #a81616; }
+.sw.cut { width: 12px; height: 10px; border-radius: 0; border: 1px solid var(--ink); background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, #f4f2ed 1px 4px); }
+
+.gl { position: relative; min-height: 260px; cursor: grab; touch-action: none; overflow: hidden; }
+.gl.dragging { cursor: grabbing; }
+.gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gl .banner {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2; pointer-events: none;
+  display: flex; gap: 8px; align-items: flex-start; max-width: min(430px, calc(100% - 24px)); padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12); font-size: 13px; line-height: 1.45; color: var(--ink-2);
+}
+.gl .banner[hidden] { display: none; }
+.gl .banner b { color: var(--ink); font-weight: 650; }
+.gl .banner.bad { border-color: #a81616; }
+.gl .banner.bad b { color: #a81616; }
+.gl .banner svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.gl .speedtag {
+  position: absolute; right: 0; bottom: 0; z-index: 1; pointer-events: none; padding: 4px 10px 5px;
+  background: rgba(255, 255, 255, 0.88); border-top: 1px solid var(--rule-soft); border-left: 1px solid var(--rule-soft);
+  border-top-left-radius: 3px; font-size: 12px; color: var(--ink-2);
+}
+.explain { border-top: 1px solid var(--rule-soft); padding: 6px 12px 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); min-height: 44px; }
+.explain p { margin: 0; max-width: 150ch; }
+.explain p + p { margin-top: 2px; }
+.explain b { color: var(--ink); font-weight: 600; }
+
+.plot { position: relative; min-height: 0; overflow: hidden; }
+.plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plot .empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; text-align: center; pointer-events: none; padding: 16px; font-size: 13px; color: var(--ink-2); }
+.plot .empty strong { font-size: 14px; color: var(--ink); font-weight: 600; }
+.plot .empty[hidden] { display: none; }
+.tip {
+  position: absolute; z-index: 3; pointer-events: none; min-width: 150px; padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.96); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12); font-size: 12px; line-height: 1.5; color: var(--ink);
+  opacity: 0; visibility: hidden; transition: opacity 130ms ease-out, visibility 130ms;
+}
+.tip.on { opacity: 1; visibility: visible; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.tip .r span:first-child { color: var(--ink-2); }
+.tip b { font-weight: 600; }
+
+/* Title block. Darker secondary tokens, as in the live view's left column. */
+.titleblock { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #b9beb8; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+.titleblock .head { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; background: var(--desk); border-bottom: 1px solid var(--ink); }
+.titleblock .head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.titleblock .head span { font-size: 12px; color: var(--ink-2); }
+.titleblock .head .grow { flex: 1; }
+.titleblock section + section { border-top: 1px solid var(--ink); }
+.verdict { padding: 10px 12px 11px; border-bottom: 1px solid var(--rule-soft); }
+.verdict .v { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 650; line-height: 1.3; }
+.verdict .v svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.verdict p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.verdict[data-kind="bad"] .v { color: #a81616; }
+.verdict[data-kind="invalid"] { background: #fdf1f1; }
+.verdict[data-kind="invalid"] .v { color: #a81616; }
+.verdict[data-kind="none"] .v { color: var(--ink); }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
+.cell { padding: 5px 12px 6px; border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+.cell:not(:nth-child(3n+1)) { border-left: 1px solid var(--rule-soft); }
+.cell dt { font-size: 13px; color: var(--ink-3); margin: 0; }
+.cell dd { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell.wide { grid-column: 1 / -1; border-left: 0 !important; }
+.cell.wide dd { white-space: normal; font-weight: 500; }
+.cell dd.warn { color: #7d4600; }
+.cell dd.bad { color: #a81616; }
+.cell:has(> dd.warn) { background: #fff6e6; }
+.cell:has(> dd.bad) { background: #fdf1f1; }
+
+table.comp { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.comp th, table.comp td { padding: 5px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft); }
+table.comp thead th { font-size: 12px; font-weight: 500; color: var(--ink-3); border-bottom-color: var(--ink); }
+table.comp th:first-child, table.comp td:first-child { text-align: left; padding-left: 12px; border-right: 1px solid var(--ink); }
+table.comp thead th:first-child { width: 36%; }
+table.comp tbody tr { cursor: pointer; transition: background-color 150ms ease-out; }
+table.comp tbody tr:hover { background: var(--hover); }
+table.comp tbody tr[aria-current="true"] { background: rgba(37, 125, 224, 0.09); }
+table.comp tbody tr[aria-current="true"] td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+table.comp tbody tr:focus-visible { outline-offset: -2px; }
+table.comp td { font-size: 14px; font-weight: 600; }
+table.comp td:first-child { font-weight: 500; font-size: 13px; }
+table.comp td:first-child b { display: block; font-weight: 650; font-size: 13px; }
+table.comp td:first-child span { font-size: 12px; color: var(--ink-2); }
+table.comp tr.suspect td:first-child b { color: #a81616; }
+table.comp td.na { color: var(--ink-3); font-weight: 400; }
+.lv { padding: 1px 5px 1px 4px; border-radius: 3px; font-weight: 650; }
+.lv.bad { color: #a81616; background: #fddcdc; }
+.lv.warn { color: #7d4600; background: #ffe3b5; }
+.lv svg { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; }
+.meter { position: relative; display: inline-block; width: 52px; height: 9px; margin-left: 6px; vertical-align: 0; border: 1px solid var(--ink-2); background: var(--sheet); overflow: hidden; }
+.meter i { position: absolute; inset: 0; background: var(--ink-2); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease-out; }
+.meter.bad i { background: var(--bad); }
+
+.grp { padding: 6px 0 8px; }
+.grp + .grp { border-top: 1px solid var(--rule-soft); }
+.grp h3 { margin: 0 12px 2px; font-size: 13px; font-weight: 650; }
+.grp dl { margin: 0; }
+.grp .row { display: grid; grid-template-columns: 138px minmax(0, 1fr); align-items: baseline; padding: 0 12px; }
+.grp dt { padding: 2px 0 3px; font-size: 13px; color: var(--ink-2); }
+.grp dd { margin: 0; padding: 2px 0 3px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.grp dd .sub { font-weight: 400; color: var(--ink-2); font-size: 13px; }
+/* "assumed": dashed like an optional part on the bench drawing; the value is not in the data. */
+.asm { display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ink-2); border: 1px dashed var(--ink-3); border-radius: 3px; vertical-align: 1px; }
+.grp p { margin: 4px 12px 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); max-width: 62ch; }
+.grp p b { color: var(--ink); font-weight: 600; }
+.foot { margin-top: auto; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; font-size: 12px; color: var(--ink-3); }
+.foot a { color: inherit; }
+
+/* Drop target */
+.drop {
+  position: fixed; inset: 12px; z-index: 20; display: grid; place-content: center; gap: 6px; text-align: center;
+  background: rgba(255, 255, 255, 0.92); border: 2px dashed var(--ink); border-radius: 3px;
+  font-size: 15px; font-weight: 650; color: var(--ink); pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity 130ms ease-out, visibility 130ms;
+}
+.drop span { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.drop.on { opacity: 1; visibility: visible; }
+
+/* Info button: explains the label or heading beside it. Hover shows the card, a click pins it.
+   Same markup, icon and behaviour as XYZ Live and the setup page. */
+.info {
+  position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
+  vertical-align: -2px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: help; flex: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.info::before { content: ""; position: absolute; inset: -5px; }
+.info svg { width: 14px; height: 14px; display: block; }
+.info:hover { color: var(--focus); }
+.info[aria-expanded="true"] { color: #fff; background: var(--focus); }
+.legend .info { margin-left: -1px; }
+.phead > span[data-term] { display: inline-flex; margin-left: -10px; }
+.badge .info { width: 12px; height: 12px; margin-left: 0; color: inherit; }
+.badge .info svg { width: 12px; height: 12px; }
+table.comp td:first-child b .info { vertical-align: -1px; }
+.pop {
+  position: fixed; left: 0; top: 0; z-index: 10; width: max-content; max-width: min(330px, calc(100vw - 16px));
+  padding: 9px 12px 10px; pointer-events: none;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  opacity: 0; visibility: hidden; translate: 0 4px;
+  transition: opacity 130ms ease-out, visibility 130ms, translate 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pop.on { opacity: 1; visibility: visible; translate: 0 0; }
+.pop.away { opacity: 0; visibility: hidden; }
+.pop.pinned { pointer-events: auto; }
+.pop h4 { margin: 0 24px 3px 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.pop p { margin: 0; }
+.pop p + p { margin-top: 5px; }
+.pop b { font-weight: 600; color: var(--ink); }
+.pop a { color: var(--focus); }
+.pop .asm { margin-left: 0; }
+.pop-x {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 6px; border: 0; border-radius: 3px;
+  background: none; color: var(--ink-2); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+.pop.pinned .pop-x { opacity: 1; visibility: visible; }
+.pop-x:hover { background: var(--hover); color: var(--ink); }
+.pop-x svg { display: block; width: 12px; height: 12px; }
+.verdict p.next { color: var(--ink); }
+.plot .empty .acts { display: flex; justify-content: center; gap: 8px; margin-top: 6px; pointer-events: auto; }
+#glPrint { display: none; }
+
+@media (max-width: 1040px), (max-height: 660px) {
+  .sheet { height: auto; min-height: 0; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .left { border-right: 0; border-bottom: 1.5px solid var(--ink); grid-template-rows: auto auto auto; }
+  .gl { height: 420px; }
+  .left .spec .plot { height: 280px; }
+  .titleblock { overflow: visible; }
+}
+@media (max-width: 760px) {
+  header { padding: 10px 12px; }
+  .controls { width: 100%; }
+}
+@media (max-width: 560px) {
+  body { padding: 0; }
+  .sheet { border-left: 0; border-right: 0; }
+  .gl { height: 340px; }
+  .cells { grid-template-columns: repeat(2, 1fr); }
+  .cell:not(:nth-child(3n+1)) { border-left: 0; }
+  .cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); }
+  .grp .row { grid-template-columns: 120px minmax(0, 1fr); }
+  .phead .unit { display: none; }
+  .meter { width: 40px; margin-left: 5px; }
+  table.comp th, table.comp td { padding-left: 6px; padding-right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; animation: none !important; }
+}
+/* Print: one A4 report of the current cycle. Controls go, the panels stack, the 3D view prints as
+   a snapshot taken just before printing. */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { padding: 0; background: #fff; }
+  .sheet { height: auto; min-height: 0; border: 0; }
+  .controls, .transport, .seg, #btnView, .info, .pop, .drop, .plot .empty .acts, .foot a { display: none !important; }
+  main { display: block; }
+  .left { border: 0; display: block; }
+  .panel { break-inside: avoid; }
+  /* Keep the screen size of the view, so the labels stay on their parts, and scale it to the page. */
+  .gl { width: var(--print-w, auto); height: var(--print-h, 300px); zoom: var(--print-zoom, 1); }
+  #gl, #glLabels { display: none; }
+  #glPrint { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .left .spec .plot, .left .trend .plot { height: 200px; }
+  .titleblock { overflow: visible; border-top: 1.5px solid var(--ink); break-before: page; }
+  .panel.trend:has(#trendEmpty:not([hidden])) { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <header>
+    <div class="ident">
+      <h1>Bearing diagnosis demo</h1>
+      <p>bearing/1 cycle results · component, not position</p>
+    </div>
+    <div class="status" id="status" data-kind="idle" role="status" aria-live="polite">
+      <span class="lamp" aria-hidden="true"></span><span id="statusText">No data. Choose an example, open a file, start the demo or connect.</span>
+    </div>
+    <span class="badge" id="simBadge" title="Generated in this page, not measured" data-term="b.sim">Simulated data</span>
+    <span class="badge src" id="srcBadge" data-term="b.source"><span></span></span>
+    <span class="badge degraded" id="degradedBadge" title="The cycle has repaired gaps; treat its evidence with care">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12v.01"/></svg><span>Degraded</span><span data-term="b.degraded"></span>
+    </span>
+    <span class="badge invalid" id="invalidBadge" title="The sender could not analyse this cycle">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 1.5h5.6l3.7 3.7v5.6l-3.7 3.7H5.2l-3.7-3.7V5.2z M8 4.5v4 M8 11v.01"/></svg><span>Invalid cycle</span><span data-term="b.invalid"></span>
+    </span>
+    <div class="controls">
+      <select class="pick" id="examplePick" aria-label="Load an example result" title="The bearing/1 examples of the order analysis (package 1). [ and ] step through them.">
+        <option value="">Examples…</option>
+      </select>
+      <button class="btn quiet" id="btnOpen" type="button" title="Open a bearing/1 JSON object, a JSON array (replay) or NDJSON lines. You can also drop a file on the page.">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.5h7v8h-13z"/></svg>
+        Open file
+      </button>
+      <input type="file" id="fileOpen" accept=".json,.ndjson,.jsonl,.txt,application/json" hidden>
+      <button class="btn quiet" id="btnDemo" type="button" aria-pressed="false" title="Play a generated series in which an outer-race defect grows over 24 cycles">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h2l2-5 3 10 2.5-7L12 8h3"/></svg>
+        <span>Demo</span>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="btn primary" id="btnConnect" type="button" title="Future interface: newline-delimited bearing/1 lines from the node over Web Serial. Today's firmware does not send them.">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3"/></svg>
+        <span>Connect</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="transport" id="transport" role="group" aria-label="Cycles" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3"/></svg>
+    <span class="fname" id="srcName"></span>
+    <button class="btn compact quiet" id="btnPrev" type="button" title="Previous cycle (Left arrow)" aria-label="Previous cycle">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10" rx=".5"/><path d="M13 3.4v9.2a.6.6 0 0 1-.9.5L5.5 8.5a.6.6 0 0 1 0-1l6.6-4.6a.6.6 0 0 1 .9.5z"/></svg>
+    </button>
+    <button class="btn compact" id="btnPlay" type="button" title="Play or pause (Space)">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z"/></svg><span>Play</span>
+    </button>
+    <button class="btn compact quiet" id="btnNext" type="button" title="Next cycle (Right arrow)" aria-label="Next cycle">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="11.5" y="3" width="2" height="10" rx=".5"/><path d="M3 3.4v9.2a.6.6 0 0 0 .9.5l6.6-4.6a.6.6 0 0 0 0-1L3.9 2.9a.6.6 0 0 0-.9.5z"/></svg>
+    </button>
+    <span class="lbl">Step</span>
+    <div class="seg" role="group" aria-label="Time per cycle"><button type="button" data-interval="600" aria-pressed="false">0.6 s</button><button type="button" data-interval="1500" aria-pressed="true">1.5 s</button><button type="button" data-interval="3000" aria-pressed="false">3 s</button></div>
+    <input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Cycle in the list">
+    <span class="clock" id="clock">–</span>
+    <button class="btn compact quiet" id="btnClose" type="button">Close</button>
+  </div>
+
+  <main>
+    <section class="left">
+      <div class="panel view">
+        <div class="phead">
+          <h2 data-term="p.bearing">Bearing</h2><span class="unit" id="viewUnit">drag to orbit, wheel to zoom, click a part</span>
+          <span class="grow"></span>
+          <div class="legend"><span id="cutLegend" data-term="l.cut"><i class="sw cut"></i>cut away</span><span data-term="l.tint"><i class="sw tint"></i>suspect, stronger = higher confidence</span><span id="zoneLegend" data-term="l.zone" hidden><i class="sw zone" id="zoneSwatch"></i>load zone (input)</span></div>
+          <div class="seg" role="group" aria-label="Motion"><button type="button" id="btnRotate" aria-pressed="true" title="Rotate the model at the cycle's speed, slowed down">Rotate</button></div>
+          <button class="btn compact quiet" id="btnView" type="button" title="Reset the view (double-click)">Reset view</button>
+        </div>
+        <div class="gl" id="glWrap" role="img" aria-label="3D bearing model. Use the component table to select parts by keyboard.">
+          <canvas id="gl"></canvas>
+          <canvas id="glLabels"></canvas>
+          <div class="banner" id="banner" hidden></div>
+          <div class="speedtag" id="speedTag" hidden></div>
+        </div>
+        <div class="explain" id="viewNote"></div>
+      </div>
+      <div class="panel spec">
+        <div class="phead">
+          <h2 data-term="p.spectrum">Order spectrum</h2><span class="unit" id="specUnit">g over order (× shaft speed)</span>
+          <span class="grow"></span>
+          <div class="legend"><span><i class="sw trace"></i>spectrum</span><span><i class="sw suspect"></i>suspect component</span><span><i class="sw marker"></i>fault orders, harmonics</span></div>
+          <div class="seg" role="group" aria-label="Spectrum"><button type="button" data-spec="envelope" aria-pressed="true">Envelope</button><button type="button" data-spec="raw" aria-pressed="false">Raw</button></div><span data-term="sp.kind"></span>
+          <div class="seg" role="group" aria-label="Amplitude scale"><button type="button" data-scale="log" aria-pressed="true">Log</button><button type="button" data-scale="lin" aria-pressed="false">Linear</button></div><span data-term="sp.scale"></span>
+        </div>
+        <div class="plot" id="specWrap">
+          <canvas id="spec"></canvas>
+          <div class="empty" id="specEmpty"><strong>No spectrum</strong><span>Load a cycle to see its order spectrum.</span></div>
+          <div class="tip" id="specTip"></div>
+        </div>
+      </div>
+      <div class="panel trend">
+        <div class="phead"><h2 data-term="p.history">History</h2><span class="unit">score in dB per cycle · red dot = suspect · × = invalid · tick = degraded · click to jump</span></div>
+        <div class="plot" id="trendWrap">
+          <canvas id="trend"></canvas>
+          <div class="empty" id="trendEmpty"><strong>No history yet</strong><span>The history needs more than one cycle: a replay file, all examples or the demo.</span><div class="acts"><button class="btn compact quiet" type="button" id="btnAllExamples">All examples</button><button class="btn compact quiet" type="button" id="btnEmptyDemo">Start demo</button></div></div>
+          <div class="tip" id="trendTip"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="titleblock" aria-label="Cycle result">
+      <section>
+        <div class="head"><h2 data-term="p.cycle">Cycle</h2><span id="cycleHead"></span></div>
+        <div class="verdict" id="verdict" data-kind="empty" aria-live="polite"></div>
+        <dl class="cells">
+          <div class="cell"><dt data-term="f.cycle">Cycle</dt><dd id="cNumber">–</dd></div>
+          <div class="cell"><dt data-term="f.config">Config ID</dt><dd id="cConfig">–</dd></div>
+          <div class="cell"><dt data-term="f.speed">Speed</dt><dd id="cSpeed">–</dd></div>
+          <div class="cell"><dt data-term="f.quality">Quality</dt><dd id="cQuality">–</dd></div>
+          <div class="cell"><dt data-term="f.repaired">Repaired gaps</dt><dd id="cRepaired">–</dd></div>
+          <div class="cell"><dt data-term="f.zone">Load zone</dt><dd id="cZone">–</dd></div>
+          <div class="cell wide"><dt data-term="f.geometry">Geometry</dt><dd id="cGeometry">–</dd></div>
+        </dl>
+      </section>
+      <section>
+        <div class="head"><h2 data-term="p.components">Components</h2><span>click a row or a part of the model</span></div>
+        <table class="comp" aria-label="Components">
+          <thead><tr><th scope="col">Component</th><th scope="col">Hz</th><th scope="col">Score</th><th scope="col">Confidence</th></tr></thead>
+          <tbody id="compRows"></tbody>
+        </table>
+      </section>
+      <section id="detail">
+        <div class="head"><h2 id="detailTitle">Component</h2><span id="detailSub"></span></div>
+        <div class="grp">
+          <dl>
+            <div class="row"><dt data-term="d.freq">Fault frequency</dt><dd id="dFreq">–</dd></div>
+            <div class="row"><dt data-term="d.order">Fault order</dt><dd id="dOrder">–</dd></div>
+            <div class="row"><dt data-term="d.score">Score</dt><dd id="dScore">–</dd></div>
+            <div class="row"><dt data-term="d.conf">Confidence</dt><dd id="dConf">–</dd></div>
+            <div class="row"><dt data-term="d.suspect">Suspect</dt><dd id="dSuspect">–</dd></div>
+          </dl>
+        </div>
+        <div class="grp"><p id="dWhat"></p><p id="dWhere"></p></div>
+      </section>
+      <section id="setup">
+        <div class="head"><h2 data-term="p.setup">Setup</h2><span id="setupSub"></span></div>
+        <div class="grp">
+          <dl>
+            <div class="row"><dt data-term="s.type">Bearing</dt><dd id="sType">–</dd></div>
+            <div class="row"><dt data-term="s.dims">Bore × OD × width</dt><dd id="sDims">–</dd></div>
+            <div class="row"><dt data-term="s.shaft">Shaft</dt><dd id="sShaft">–</dd></div>
+            <div class="row"><dt data-term="s.housing">Housing</dt><dd id="sHousing">–</dd></div>
+            <div class="row"><dt data-term="s.node">Sensor node</dt><dd id="sNode">–</dd></div>
+            <div class="row"><dt data-term="s.designation">Designation</dt><dd>– <span class="sub">not in the data</span></dd></div>
+          </dl>
+          <p>The 3D view is built from the cycle's geometry. Values marked <span class="asm">assumed</span> are not in the data; they follow typical proportions.</p>
+        </div>
+      </section>
+      <div class="foot"><span>Confidence is heuristic evidence from 0 to 1, not a probability.</span><a href="../docs/diagnosis-demo.md">Docs</a></div>
+    </aside>
+  </main>
+</div>
+<div class="pop" id="pop" role="tooltip">
+  <div id="popBody"></div>
+  <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+</div>
+<div class="drop" id="drop">Drop to open<span>bearing/1 JSON, a JSON array or NDJSON lines</span></div>
+
+<script src="diagnosis-data.js"></script>
+<script src="diagnosis-examples.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const D = window.DiagnosisData;
+const params = new URLSearchParams(location.search);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+const SLOWDOWN = 100;            // the model turns this many times slower than the shaft
+const MAX_FRAMES = 2000;         // serial sessions keep the newest cycles only
+
+const COMP = {
+  BPFO: {
+    part: "Outer race", name: "Ball pass frequency, outer race", short: "BPFO",
+    what: "The outer ring stands still in the housing, so a defect on it stays at one place. The result names the outer race; it does not say where on it.",
+  },
+  BPFI: {
+    part: "Inner race", name: "Ball pass frequency, inner race", short: "BPFI",
+    what: "The inner ring turns with the shaft, so a defect on it moves around once per revolution. There is no fixed position to show.",
+  },
+  BSF: {
+    part: "Rolling elements", name: "Ball spin frequency", short: "BSF",
+    what: "Points to the rolling elements as a group. Which element is affected is not known, so all of them are marked.",
+  },
+  FTF: {
+    part: "Cage", name: "Fundamental train frequency (cage speed)", short: "FTF",
+    what: "Points to the cage. The cage turns at the FTF order times the shaft speed, slower than the shaft.",
+  },
+};
+const PARTS = { 1: "Shaft", 2: "BPFI", 3: "BPFO", 4: "BSF", 5: "FTF", 6: "Housing", 7: "Sensor node" };
+const PART_NOTES = {
+  Shaft: "The shaft carries the inner ring. It is not a diagnosed component; the shaft rate (order 1) is the reference of the order axis.",
+  Housing: "The housing holds the outer ring and carries the sensor node. It is not a diagnosed component. Its shape is assumed: bearing/1 does not describe it.",
+  "Sensor node": "The sensor node measures vibration on the housing (IIS3DWB) and reports one bearing/1 result per measuring cycle. Its size and position are assumed.",
+};
+
+/* Info cards, as in XYZ Live and the setup page: hover or keyboard focus shows the card, a click
+   keeps it, Escape or a click outside closes it. TERMS: key -> [title, html]. */
+const DOC = "../docs/diagnosis-demo.md";
+const ASSUMED = '<span class="asm">assumed</span>';
+const TERMS = {
+  "p.bearing": ["Bearing view", `A ball bearing in a pillow block, built from the cycle's geometry, with a quarter cut away above the shaft. Rings, cage, balls and housing are cut by the same two planes. A suspect component is tinted as a whole: the view never shows where on a part a defect is. <a href="${DOC}#setup-from-the-data">How the model is built</a>`],
+  "p.spectrum": ["Order spectrum", "The cycle's spectrum over orders of the shaft speed, so a fault line stays in place when the speed changes. Dashed markers sit at BPFO, BPFI, BSF and FTF and their harmonics; the suspect component's markers are red. Hover the plot for order, Hz and amplitude."],
+  "p.history": ["History", "The score of every component over the loaded cycles. A red dot is a suspect cycle, a cross at the bottom an invalid cycle (no result), an amber tick a degraded one. A valid cycle between two invalid ones shows as a dot. Click to jump to a cycle."],
+  "p.cycle": ["Cycle", "One bearing/1 result: what the sender measured and concluded for one measuring cycle. The page shows it as it is and computes no diagnosis of its own."],
+  "p.components": ["Components", "The four parts a ball bearing fault can be traced to, each with its fault frequency, score and confidence. Click a row or a part of the model for details."],
+  "p.setup": ["Setup", `What the 3D view is built from. Only the geometry comes from the data; values marked ${ASSUMED} are typical proportions, not facts about the machine. <a href="${DOC}#proposed-optional-fields-for-package-1">Fields that would replace them</a>`],
+  "f.cycle": ["Cycle number", "The sender's running number of the measuring cycle."],
+  "f.config": ["Config ID", "Identifies the sender's settings (geometry, speed input, thresholds) used for this cycle. Results with different IDs are not directly comparable. The demo uses 0."],
+  "f.speed": ["Speed", "Mean shaft speed during the cycle, from the speed input. All fault frequencies scale with it. Unknown for an invalid cycle."],
+  "f.quality": ["Quality", "<b>ok</b>: the cycle was analysed as measured. <b>degraded</b>: isolated gaps in the speed pulses were repaired; read the evidence with care. <b>invalid</b>: no analysis was possible; the reason is shown. No diagnosis is not the same as healthy."],
+  "f.repaired": ["Repaired gaps", "How many missing speed pulses the sender filled in. More than 0 makes the cycle degraded and scales its confidence by 0.75."],
+  "f.zone": ["Load zone", "An input from the installation, not a measurement: the range of fixed housing degrees in which the outer ring carries the load. An outer-race defect usually lies there. Display convention: 0° at the top, clockwise as seen from the front of the model. A zone through 0° is written start > end."],
+  "f.geometry": ["Geometry", "Ball count n, ball diameter d, pitch diameter D and contact angle α. The four fault orders follow from them; the 3D view is built from them."],
+  "c.BPFO": ["Outer race (BPFO)", "Ball pass frequency, outer race: n/2 · (1 − d/D · cos α) × shaft speed. How often a ball rolls over one point of the outer ring. The outer ring stands still, so a defect on it stays at one place; the result does not say where."],
+  "c.BPFI": ["Inner race (BPFI)", "Ball pass frequency, inner race: n/2 · (1 + d/D · cos α) × shaft speed. The inner ring turns with the shaft, so a defect on it moves through the load zone once per revolution and often shows shaft-rate sidebands."],
+  "c.BSF": ["Rolling elements (BSF)", "Ball spin frequency: D/(2d) · (1 − (d/D · cos α)²) × shaft speed. A ball defect hits both races in one spin, so the sender scores the larger of 1× and 2× BSF. It cannot tell which ball is affected."],
+  "c.FTF": ["Cage (FTF)", "Fundamental train frequency: 1/2 · (1 − d/D · cos α) × shaft speed, the speed of the cage. A cage problem shows near this order, below the shaft speed."],
+  "d.freq": ["Fault frequency", "Fault order × shaft speed / 60, in Hz. It is where a defect of this component would show in a spectrum over frequency."],
+  "d.order": ["Fault order", "The fault frequency as a multiple of the shaft speed. It depends only on the geometry."],
+  "d.score": ["Score", `The largest envelope line near the fault order over the median of the lines around it, in dB, after the sender's pattern rules. A line that belongs to another component's pattern (comb, sideband, modulation) keeps its score but is not a suspect. <a href="${DOC}#limits-and-assumptions">Rule</a>`],
+  "d.conf": ["Confidence", "(score − 10 dB) / 16 dB, limited to 0 … 1, × 0.75 in a degraded cycle, 0 when the line belongs to another component. Heuristic evidence, not a probability."],
+  "d.suspect": ["Suspect", "Set by the sender: score of 16 dB or more and the line does not belong to another component's pattern. The page marks a part as suspect only from this flag."],
+  "s.type": ["Bearing type", "From the contact angle: below 5° deep-groove, from 5° angular-contact. Everything else about the bearing is derived."],
+  "s.dims": ["Bore × OD × width", `${ASSUMED} Derived from the ball diameter with rules of thumb fitted to the 6205 of dimension series 02, not from the data.`],
+  "s.shaft": ["Shaft", `${ASSUMED} Equal to the bore. Not cut in the view, as solid shafts are not sectioned in a technical drawing.`],
+  "s.housing": ["Housing", `${ASSUMED} A one-piece cast pillow block whose outline follows a UCP205 housing. bearing/1 does not describe the housing.`],
+  "s.node": ["Sensor node", `${ASSUMED} A 46 × 30 × 22 mm enclosure on the side of the housing at 270°, measuring radially. Its real position is not in the data.`],
+  "s.designation": ["Designation", "bearing/1 carries no bearing designation such as 6205. A later version could add it as an optional field."],
+  "sp.kind": ["Envelope and raw", "<b>Envelope:</b> the spectrum of the demodulated high-frequency band. Repeated impacts of a bearing defect show as lines at the fault order and its harmonics; the scores use this spectrum. <b>Raw:</b> the spectrum of the acceleration itself, for comparison."],
+  "sp.scale": ["Log and linear", "<b>Log:</b> amplitudes on a logarithmic axis, so weak lines next to strong ones stay visible. <b>Linear:</b> amplitudes as they are; only the strongest lines stand out."],
+  "b.source": ["Data source", "<b>Example (synthetic):</b> one of package 1's example results, made from a simulated signal. <b>File:</b> a file you opened. <b>Serial:</b> lines from a node over Web Serial, a future interface."],
+  "b.sim": ["Simulated data", "Generated in this page: a growing outer-race defect over 24 cycles, scored with the sender's rule. Not a measurement."],
+  "b.degraded": ["Degraded", "The cycle has repaired speed pulse gaps. Its confidence is scaled by 0.75."],
+  "b.invalid": ["Invalid cycle", "The sender could not analyse this cycle and says why. Nothing is highlighted; this does not mean that the bearing is healthy."],
+  "l.cut": ["Cut away", "Hatched faces are where the two cut planes go through rings, cage and housing; balls show a flat cut face. The cut only opens the view; it is not a finding."],
+  "l.tint": ["Suspect tint", "A suspect component is tinted red as a whole, including its cut faces. Stronger red means higher confidence. Components below the suspect rule are not tinted."],
+  "l.zone": ["Load zone (input)", "The configured load zone drawn on the outer ring: red while the outer race is suspect, gray otherwise. It marks a range where an outer-race defect is likely, never a measured position."],
+};
+const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6.1"/><path d="M7 6.3v3.6M7 3.9v.05"/></svg>';
+let card = null, cardTimer = 0, quietFocus = false; // card: { key, pinned }
+const infoOf = (key) => [...document.getElementById("sheet").querySelectorAll(".info")].find((b) => b.dataset.info === key && b.offsetParent !== null)
+  || [...document.getElementById("sheet").querySelectorAll(".info")].find((b) => b.dataset.info === key);
+function infoButton(key) {
+  const label = TERMS[key] ? TERMS[key][0] : key;
+  return `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="${!!(card && card.pinned && card.key === key)}">${INFO_SVG}</button>`;
+}
+for (const el of document.querySelectorAll("[data-term]")) el.insertAdjacentHTML("beforeend", infoButton(el.dataset.term));
+const cardHtml = (key) => `<h4>${TERMS[key][0]}</h4><p>${TERMS[key][1]}</p>`;
+function placeCard() {
+  const pop = document.getElementById("pop"), b = infoOf(card.key);
+  if (!b) return;
+  const r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+  const x = Math.max(8, Math.min(r.left - 12, vw - 8 - w)), y = r.bottom + 8 + h > innerHeight - 8 ? r.top - 8 - h : r.bottom + 8;
+  pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(8, y))}px)`;
+  pop.classList.toggle("away", r.bottom < 0 || r.top > innerHeight);
+}
+function showCard(key, pinned) {
+  const pop = document.getElementById("pop");
+  clearTimeout(cardTimer);
+  const same = card && card.key === key;
+  if (card && !same) { const old = infoOf(card.key); if (old) old.setAttribute("aria-expanded", "false"); }
+  card = { key, pinned };
+  pop.classList.toggle("pinned", pinned);
+  pop.setAttribute("role", pinned ? "dialog" : "tooltip");
+  infoOf(key).setAttribute("aria-expanded", String(pinned));
+  if (same) return;
+  pop.classList.remove("on");
+  pop.style.transition = "none";
+  document.getElementById("popBody").innerHTML = cardHtml(key);
+  pop.setAttribute("aria-label", TERMS[key][0]);
+  placeCard();
+  void pop.offsetWidth;
+  pop.style.transition = "";
+  pop.classList.add("on");
+}
+function closeCard(refocus) {
+  clearTimeout(cardTimer);
+  if (!card) return;
+  const button = infoOf(card.key);
+  card = null;
+  document.getElementById("pop").classList.remove("on", "pinned");
+  if (button) button.setAttribute("aria-expanded", "false");
+  if (refocus && button) { quietFocus = true; button.focus({ preventScroll: true }); quietFocus = false; }
+}
+function hoverCard(key) {
+  if (card && card.pinned) return;
+  clearTimeout(cardTimer);
+  if (key && card && card.key === key) return;
+  cardTimer = setTimeout(() => { if (key && TERMS[key] && infoOf(key)) showCard(key, false); else closeCard(); }, 90);
+}
+const infoKey = (t) => { const b = t instanceof Element ? t.closest(".info") : null; return b ? b.dataset.info : undefined; };
+document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverCard(infoKey(e.target)); });
+document.documentElement.addEventListener("pointerleave", () => hoverCard());
+document.addEventListener("focusin", (e) => { if (!quietFocus && e.target instanceof Element && e.target.matches(".info:focus-visible")) hoverCard(e.target.dataset.info); });
+document.addEventListener("focusout", (e) => { if (e.target instanceof Element && e.target.matches(".info")) hoverCard(); });
+document.addEventListener("click", (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (t && t.closest("#popClose")) { closeCard(true); return; }
+  if (t && t.closest("#pop")) return;
+  const key = infoKey(t);
+  if (!key || (card && card.pinned && card.key === key)) { if (card && card.pinned) closeCard(); return; }
+  showCard(key, true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(card && card.pinned); });
+addEventListener("scroll", () => { if (card && card.pinned) placeCard(); else closeCard(); }, { capture: true, passive: true });
+
+const S = {
+  frames: [], index: -1, source: null, name: "", selected: null, userPicked: false,
+  playing: false, timer: 0, interval: 1500, spec: "envelope", scale: "log", note: "",
+  serial: null,
+};
+const frame = () => S.frames[S.index] || null;
+const isInvalid = (f) => f && f.quality.state === "invalid";
+const suspects = (f) => (f && !isInvalid(f) ? D.COMPONENTS.filter((k) => f.components[k].suspect) : []);
+const fmt = (v, n) => (v === null || v === undefined ? "–" : Number(v).toFixed(n));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function setStatus(kind, text) {
+  $("status").dataset.kind = kind;
+  $("statusText").textContent = text;
+  $("statusText").title = text;
+}
+
+/* ------------------------------------------------------------------ */
+/* Data sources                                                        */
+/* ------------------------------------------------------------------ */
+function load(frames, source, name, opts = {}) {
+  stopPlay();
+  if (source !== "serial" && S.serial) disconnect(null, true);
+  S.frames = frames; S.source = source; S.name = name;
+  S.userPicked = false; S.selected = null; S.note = "";
+  show(opts.index === undefined ? 0 : opts.index);
+  refreshSource();
+  if (opts.play) startPlay();
+}
+
+function refreshSource() {
+  const src = S.source;
+  $("simBadge").classList.toggle("on", src === "demo");
+  const label = { example: "Example (synthetic)", file: "File", serial: "Serial" }[src];
+  $("srcBadge").firstElementChild.textContent = label || "";
+  $("srcBadge").classList.toggle("on", !!label);
+  $("btnDemo").setAttribute("aria-pressed", String(src === "demo"));
+  $("btnDemo").querySelector("span").textContent = src === "demo" ? "Stop demo" : "Demo";
+  $("btnConnect").querySelector("span").textContent = S.serial ? "Disconnect" : "Connect";
+  $("transport").hidden = !(S.frames.length > 1 || src === "serial" || src === "demo");
+  $("srcName").textContent = S.name;
+  const n = S.frames.length;
+  $("seek").max = String(Math.max(0, n - 1));
+  $("seek").value = String(Math.max(0, S.index));
+  $("seek").disabled = n < 2;
+  $("btnPrev").disabled = S.index <= 0;
+  $("btnNext").disabled = S.index >= n - 1;
+  $("btnPlay").disabled = n < 2;
+  $("clock").textContent = n ? `Cycle ${S.index + 1} of ${n}` : "No cycles yet";
+}
+
+function closeSource() {
+  stopPlay();
+  if (S.serial) disconnect(null, true);
+  S.frames = []; S.index = -1; S.source = null; S.name = ""; S.selected = null; S.note = "";
+  $("examplePick").value = "";
+  show(-1);
+  refreshSource();
+  setStatus("idle", "No data. Choose an example, open a file, start the demo or connect.");
+}
+
+// (a) Examples of package 1, bundled in diagnosis-examples.js for file:// use.
+const EXAMPLE_LABELS = { healthy: "No fault (healthy example)", BPFO: "Outer race (BPFO)", BPFI: "Inner race (BPFI)", BSF: "Rolling elements (BSF)", FTF: "Cage (FTF)", degraded: "Degraded: outer race, repaired gap", load_zone: "Outer race with load zone 300°–60°", invalid: "Invalid cycle" };
+const examples = (window.DiagnosisExamples || []).map((e) => ({ name: e.name, label: EXAMPLE_LABELS[e.name] || e.name, text: e.text }));
+for (const e of examples) $("examplePick").add(new Option(e.label, e.name));
+if (examples.length > 1) $("examplePick").add(new Option("All examples as a replay", "*"));
+function loadExample(name) {
+  try {
+    if (name === "*") {
+      const frames = examples.flatMap((e) => D.parse(e.text));
+      load(frames, "example", "Package 1 examples");
+      setStatus("ok", `${frames.length} example cycles loaded. Step through them or press Play.`);
+    } else {
+      const e = examples.find((x) => x.name === name);
+      if (!e) throw new Error(`no example named ${name}`);
+      load(D.parse(e.text), "example", `${e.label} example`);
+      setStatus("ok", `Example "${e.label}" loaded.`);
+    }
+    $("examplePick").value = name;
+  } catch (err) {
+    setStatus("bad", `Example could not be read: ${err.message}`);
+  }
+}
+$("examplePick").addEventListener("change", (e) => { if (e.target.value) loadExample(e.target.value); });
+$("btnAllExamples").addEventListener("click", () => loadExample("*"));
+$("btnEmptyDemo").addEventListener("click", () => startDemo());
+// Print: the WebGL canvas does not keep its picture, so print a snapshot taken right after a draw.
+addEventListener("beforeprint", () => {
+  let img = $("glPrint");
+  if (!img) {
+    img = document.createElement("img");
+    img.id = "glPrint"; img.alt = "Snapshot of the bearing view";
+    $("glWrap").insertBefore(img, $("glLabels"));
+  }
+  const wrap = $("glWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
+  wrap.style.setProperty("--print-w", `${w}px`);
+  wrap.style.setProperty("--print-h", `${h}px`);
+  wrap.style.setProperty("--print-zoom", String(Math.min(1, 680 / w)));  // A4 width less 12 mm margins is about 680 CSS px
+  // One picture of the model and its labels: Chromium prints a transparent canvas as an opaque one.
+  const gl3 = scene.kind === "3d" && scene.bench, base = gl3 ? $("gl") : $("glLabels");
+  const c = document.createElement("canvas");
+  c.width = base.width; c.height = base.height;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  if (gl3) { scene.bench(1); x.drawImage($("gl"), 0, 0); x.drawImage($("glLabels"), 0, 0, c.width, c.height); }
+  else x.drawImage($("glLabels"), 0, 0);
+  img.src = c.toDataURL("image/png");
+});
+addEventListener("afterprint", () => { for (const k of ["--print-w", "--print-h", "--print-zoom"]) $("glWrap").style.removeProperty(k); });
+
+// File open and drag and drop: a single object, a JSON array or NDJSON lines.
+async function openFile(file) {
+  if (!file) return;
+  if (file.size > 64 * 1024 * 1024) { setStatus("bad", `${file.name} is larger than 64 MB.`); return; }
+  try {
+    const frames = D.parse(await file.text());
+    load(frames, "file", file.name);
+    $("examplePick").value = "";
+    setStatus("ok", `${file.name}: ${frames.length} cycle${frames.length === 1 ? "" : "s"} loaded.`);
+  } catch (err) {
+    setStatus("bad", `${file.name} was not loaded: ${err.message}`);
+  }
+}
+$("btnOpen").addEventListener("click", () => $("fileOpen").click());
+$("fileOpen").addEventListener("change", (e) => { openFile(e.target.files[0]); e.target.value = ""; });
+let dragDepth = 0;
+const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+window.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $("drop").classList.add("on"); });
+window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("drop").classList.remove("on"); });
+window.addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; $("drop").classList.remove("on");
+  openFile(e.dataTransfer.files[0]);
+});
+
+// (c) Demo: a generated, growing outer-race defect with one degraded and one invalid cycle.
+function startDemo() {
+  load(D.demoSeries(24), "demo", "Demo: growing outer-race defect", { play: true });
+  $("examplePick").value = "";
+  setStatus("warn", "Demo: generated cycles, not a measurement. An outer-race defect grows over 24 cycles.");
+}
+$("btnDemo").addEventListener("click", () => { if (S.source === "demo") closeSource(); else startDemo(); });
+
+// (b) Web Serial: newline-delimited bearing/1 objects from the node (future interface).
+class SerialSession {
+  constructor(port) { this.port = port; this.reader = null; this.lines = new D.LineReader(); this.reading = false; this.lastError = ""; this.readErrors = 0; this.done = null; }
+  async open() { await this.port.open({ baudRate: 115200 }); }
+  start() { this.reading = true; this.done = this.loop(); }
+  async loop() {
+    let decoder = new TextDecoder();
+    let binary = 0, seen = 0;
+    while (this.reading && this.port.readable) {
+      this.reader = this.port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          seen += value.length;
+          for (const b of value) if (b < 9 || (b > 13 && b < 32)) binary++;
+          if (!this.lines.good && seen > 512 && binary > seen * 0.05) {
+            this.reading = false;
+            disconnect(`This port sends binary data, not bearing/1 lines. It is probably the data port; the page closed it. The node does not send cycle results over serial yet.`);
+            return;
+          }
+          const { frames, errors } = this.lines.push(decoder.decode(value, { stream: true }));
+          if (errors.length) this.lastError = errors[errors.length - 1];
+          if (frames.length) receive(frames);
+          else if (errors.length) serialStatus();
+        }
+      } catch (err) {
+        // A non-fatal read error (for example a buffer overrun) loses part of a line: drop the
+        // partial line, count the error and keep reading while the port stays readable.
+        if (!this.reading) break;
+        this.readErrors++;
+        this.lastError = `read error: ${err && err.message ? err.message : err}`;
+        this.lines.buffer = "";
+        decoder = new TextDecoder();
+        serialStatus();
+      } finally {
+        try { this.reader.releaseLock(); } catch (e) { /* already released */ }
+        this.reader = null;
+      }
+    }
+    if (this.reading) { this.reading = false; disconnect("Connection lost: the port is no longer readable."); }
+  }
+  async close() {
+    this.reading = false;
+    try { if (this.reader) await this.reader.cancel(); } catch (e) { /* ignore */ }
+    try { await this.done; } catch (e) { /* the loop reports its own errors */ }
+    try { await this.port.close(); } catch (e) { /* ignore */ }
+  }
+}
+
+function serialStatus() {
+  const s = S.serial;
+  if (!s) return;
+  const l = s.lines;
+  if (!l.good) {
+    setStatus(l.foreign + l.bad ? "warn" : "live", l.foreign + l.bad
+      ? `Connected, no bearing/1 line yet; ${l.foreign + l.bad} other line${l.foreign + l.bad === 1 ? "" : "s"} ignored. ${s.lastError}`
+      : "Connected. Waiting for bearing/1 lines; today's firmware does not send them yet.");
+    return;
+  }
+  const skipped = l.foreign + l.bad, errs = s.readErrors;
+  setStatus(skipped || errs ? "warn" : "live", `Live: ${l.good} cycle${l.good === 1 ? "" : "s"} received${skipped ? `, ${skipped} line${skipped === 1 ? "" : "s"} ignored` : ""}${errs ? `, ${errs} read error${errs === 1 ? "" : "s"}` : ""}${skipped || errs ? ` (last: ${s.lastError})` : ""}.`);
+}
+
+function receive(frames) {
+  const follow = S.index >= S.frames.length - 1;
+  S.frames.push(...frames);
+  const drop = Math.max(0, S.frames.length - MAX_FRAMES);
+  if (drop) { S.frames.splice(0, drop); S.index = Math.max(0, S.index - drop); }
+  if (follow) show(S.frames.length - 1); else drawTrend();
+  refreshSource();
+  serialStatus();
+}
+
+async function connectPort(port) {
+  if (S.serial) await disconnect();
+  stopPlay();
+  const session = new SerialSession(port);
+  try {
+    await session.open();
+  } catch (err) {
+    setStatus("bad", `Could not open the port: ${err && err.message ? err.message : err}. Close other programs using it.`);
+    return;
+  }
+  S.serial = session;
+  S.frames = []; S.index = -1; S.source = "serial"; S.name = "Web Serial"; S.userPicked = false; S.selected = null;
+  $("examplePick").value = "";
+  show(-1);
+  serialStatus();
+  session.start();
+}
+
+async function disconnect(message, quiet) {
+  const s = S.serial;
+  if (!s) return;
+  S.serial = null;
+  await s.close();
+  refreshSource();
+  if (quiet) return;
+  if (message) setStatus("bad", message);
+  else setStatus(S.frames.length ? "ok" : "idle", S.frames.length ? `Disconnected. ${S.frames.length} received cycles stay loaded.` : "Disconnected.");
+}
+
+$("btnConnect").addEventListener("click", async () => {
+  if (S.serial) { await disconnect(); return; }
+  if (!("serial" in navigator)) {
+    setStatus("warn", "This browser has no Web Serial. Use a current Chrome or Edge on desktop. Examples, files and the demo still work.");
+    return;
+  }
+  let port;
+  try {
+    port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+  } catch (err) {
+    if (err && err.name === "NotFoundError") setStatus("idle", "No port chosen.");
+    else setStatus("bad", `No port: ${err && err.message ? err.message : err}`);
+    return;
+  }
+  await connectPort(port);
+});
+if ("serial" in navigator) {
+  navigator.serial.addEventListener("disconnect", (ev) => {
+    if (S.serial && ev.target === S.serial.port) { S.serial.reading = false; disconnect("The device was unplugged."); }
+  });
+} else {
+  $("btnConnect").title = "Web Serial is not available in this browser. " + $("btnConnect").title;
+}
+
+/* ------------------------------------------------------------------ */
+/* Stepping and playing                                                */
+/* ------------------------------------------------------------------ */
+function show(i) {
+  S.index = S.frames.length ? Math.max(0, Math.min(S.frames.length - 1, i)) : -1;
+  const f = frame();
+  if (!S.userPicked) S.selected = pickDefault(f);
+  render();
+  refreshSource();
+}
+function pickDefault(f) {
+  const sus = suspects(f);
+  if (sus.length) return sus.reduce((a, b) => (f.components[b].confidence > f.components[a].confidence ? b : a));
+  return S.selected || null;
+}
+function step(d) { show(S.index + d); refreshSource(); }
+function startPlay() {
+  if (S.frames.length < 2) return;
+  if (S.index >= S.frames.length - 1) show(0);
+  S.playing = true;
+  clearInterval(S.timer);
+  S.timer = setInterval(() => {
+    if (S.index >= S.frames.length - 1) { if (S.source === "serial") return; stopPlay(); return; }
+    step(1);
+  }, S.interval);
+  refreshPlay();
+}
+function stopPlay() { S.playing = false; clearInterval(S.timer); refreshPlay(); }
+function refreshPlay() {
+  $("btnPlay").querySelector("span").textContent = S.playing ? "Pause" : "Play";
+  $("playIcon").setAttribute("d", S.playing ? "M4 2.5h3v11H4z M9 2.5h3v11H9z" : "M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z");
+}
+$("btnPlay").addEventListener("click", () => (S.playing ? stopPlay() : startPlay()));
+$("btnPrev").addEventListener("click", () => { stopPlay(); step(-1); });
+$("btnNext").addEventListener("click", () => { stopPlay(); step(1); });
+$("btnClose").addEventListener("click", closeSource);
+$("seek").addEventListener("input", (e) => { stopPlay(); show(+e.target.value); refreshSource(); });
+for (const b of document.querySelectorAll("[data-interval]")) {
+  b.addEventListener("click", () => {
+    S.interval = +b.dataset.interval;
+    for (const o of document.querySelectorAll("[data-interval]")) o.setAttribute("aria-pressed", String(o === b));
+    if (S.playing) startPlay();
+  });
+}
+document.addEventListener("keydown", (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if ((t && t.closest("input, select, textarea")) || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowLeft" && S.frames.length > 1) { stopPlay(); step(-1); e.preventDefault(); }
+  else if (e.key === "ArrowRight" && S.frames.length > 1) { stopPlay(); step(1); e.preventDefault(); }
+  else if (e.key === " " && S.frames.length > 1 && !(t && t.closest("button, tr"))) { S.playing ? stopPlay() : startPlay(); e.preventDefault(); }
+  else if ((e.key === "[" || e.key === "]") && examples.length) {
+    // Step through the examples in the order of the list.
+    const i = examples.findIndex((x) => x.name === $("examplePick").value);
+    const next = i < 0 ? (e.key === "]" ? 0 : examples.length - 1) : (i + (e.key === "]" ? 1 : examples.length - 1)) % examples.length;
+    loadExample(examples[next].name); e.preventDefault();
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Title block                                                         */
+/* ------------------------------------------------------------------ */
+const ICON_BAD = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 1.5h5.6l3.7 3.7v5.6l-3.7 3.7H5.2l-3.7-3.7V5.2z M8 4.5v4 M8 11v.01"/></svg>';
+const ICON_WARN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12v.01"/></svg>';
+const ICON_INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4 M8 4.8v.01"/></svg>';
+
+function zoneText(f, long) {
+  const z = f && f.load_zone_deg;
+  return z ? `${fmt(z[0], 0)}°–${fmt(z[1], 0)}°${long && z[0] > z[1] ? " (through 0°)" : ""}` : "not given";
+}
+
+function render() {
+  const f = frame(), invalid = isInvalid(f), sus = suspects(f);
+  $("degradedBadge").classList.toggle("on", !!f && f.quality.state === "degraded");
+  $("invalidBadge").classList.toggle("on", !!invalid);
+  $("degradedBadge").querySelector("span").textContent = f && f.quality.state === "degraded" ? `Degraded: ${f.quality.repaired} repaired gap${f.quality.repaired === 1 ? "" : "s"}` : "Degraded";
+
+  // Verdict
+  const v = $("verdict");
+  if (!f) {
+    v.dataset.kind = "empty";
+    v.innerHTML = `<div class="v">No cycle loaded</div><p>Choose an example, open a file, start the demo or connect to the node.</p>`;
+  } else if (invalid) {
+    v.dataset.kind = "invalid";
+    v.innerHTML = `<div class="v">${ICON_BAD}<span>Invalid cycle: ${esc(f.quality.reason)}</span></div><p>No diagnosis for this cycle. This does not mean the bearing is healthy.</p>`;
+  } else if (sus.length) {
+    v.dataset.kind = "bad";
+    const list = sus.map((k) => `${COMP[k].part} (${k}, ${fmt(f.components[k].confidence, 2)})`).join(", ");
+    v.innerHTML = `<div class="v">${ICON_BAD}<span>Suspect: ${esc(list)}</span></div><p>${sus.length > 1 ? "Several components exceed the sender's rule. " : ""}Confidence is heuristic evidence, not a probability. The result names the component, not the place of the defect.</p>`;
+  } else {
+    v.dataset.kind = "none";
+    v.innerHTML = `<div class="v">No suspect component in this cycle</div><p>One cycle without a suspect is not proof of a healthy bearing; follow the history.</p>`;
+  }
+  if (f) v.insertAdjacentHTML("beforeend", `<p class="next"><b>Next:</b> ${esc(D.nextStep(f))}</p>`);
+  if (f && f.quality.state === "degraded") {
+    v.insertAdjacentHTML("beforeend", `<p><span class="lv warn">${ICON_WARN}Degraded</span> ${f.quality.repaired} repaired gap${f.quality.repaired === 1 ? "" : "s"}; read the evidence with care.</p>`);
+  }
+
+  $("cycleHead").textContent = f ? `${S.name}` : "";
+  $("cNumber").textContent = f ? String(f.cycle_number) : "–";
+  $("cConfig").textContent = f ? `${f.config_id}${f.config_id === 0 && S.source === "demo" ? " (demo)" : ""}` : "–";
+  $("cSpeed").textContent = f ? (f.speed_rpm === null ? "unknown" : `${fmt(f.speed_rpm, 1)} rpm`) : "–";
+  const q = $("cQuality");
+  q.textContent = f ? f.quality.state : "–";
+  q.className = f ? ({ invalid: "bad", degraded: "warn" }[f.quality.state] || "") : "";
+  $("cRepaired").textContent = f ? String(f.quality.repaired) : "–";
+  $("cZone").textContent = f ? zoneText(f) : "–";
+  $("cZone").title = "Load zone in fixed housing degrees, an input to the analysis. Display convention: 0° at the top, counted clockwise as seen from the front of the model.";
+  const g = f ? f.geometry : null;
+  $("cGeometry").textContent = g ? `${g.balls} balls, ball ${g.ball_mm} mm, pitch ${g.pitch_mm} mm, contact angle ${g.angle_deg}°` : "–";
+
+  // Component table, updated in place so that keyboard focus survives a cycle change.
+  const body = $("compRows");
+  if (!body.rows.length) {
+    body.innerHTML = D.COMPONENTS.map((k) => `<tr data-key="${k}" tabindex="${k === D.COMPONENTS[0] ? 0 : -1}"><td><b>${COMP[k].part}${infoButton(`c.${k}`)}</b><span></span></td><td></td><td></td><td></td></tr>`).join("");
+  }
+  for (const tr of body.rows) {
+    const k = tr.dataset.key, c = f ? f.components[k] : null, sel = S.selected === k;
+    let hz = "–", score = "–", conf = "–";
+    if (c && !invalid) {
+      hz = fmt(c.hz, 1);
+      score = `${fmt(c.score_db, 1)} dB`;
+      conf = `${fmt(c.confidence, 2)}<span class="meter${c.suspect ? " bad" : ""}" aria-hidden="true"><i style="transform:scaleX(${c.confidence})"></i></span>`;
+      if (c.suspect) score = `<span class="lv bad">${ICON_BAD}${score}</span>`;
+    }
+    tr.classList.toggle("suspect", !!(c && !invalid && c.suspect));
+    if (sel) tr.setAttribute("aria-current", "true"); else tr.removeAttribute("aria-current");
+    tr.cells[0].querySelector("span").textContent = `${k} · order ${c ? fmt(c.order, 3) : "–"}`;
+    const na = !c || invalid;
+    const cells = [hz, score, conf];
+    for (let i = 1; i < 4; i++) {
+      if (tr.cells[i].innerHTML !== cells[i - 1]) tr.cells[i].innerHTML = cells[i - 1];
+      tr.cells[i].classList.toggle("na", na);
+    }
+  }
+
+  renderDetail();
+  renderViewNote();
+  renderSetup();
+  drawSpectrum();
+  drawTrend();
+  scene.update();
+}
+
+function renderDetail() {
+  const f = frame(), k = S.selected, invalid = isInvalid(f);
+  const c = f && k ? f.components[k] : null;
+  $("detail").hidden = !k;
+  if (!k) return;
+  $("detailTitle").textContent = `${COMP[k].part}`;
+  $("detailSub").textContent = `${k}: ${COMP[k].name}`;
+  if (!c || invalid) {
+    $("dFreq").textContent = invalid ? "unknown: invalid cycle" : "–";
+    $("dOrder").innerHTML = c ? `${fmt(c.order, 3)} <span class="sub">× shaft speed (from geometry)</span>` : "–";
+    for (const id of ["dScore", "dConf", "dSuspect"]) $(id).textContent = "–";
+  } else {
+    $("dFreq").innerHTML = `${fmt(c.hz, 2)} Hz <span class="sub">at ${fmt(f.speed_rpm, 1)} rpm</span>`;
+    $("dOrder").innerHTML = `${fmt(c.order, 3)} <span class="sub">× shaft speed</span>`;
+    $("dScore").innerHTML = `${fmt(c.score_db, 1)} dB <span class="sub">largest envelope line at the order over the local median (after the sender's pattern rules)</span>`;
+    $("dConf").innerHTML = `${fmt(c.confidence, 2)} <span class="sub">heuristic, not a probability</span>`;
+    // Contract: a line that belongs to another component's pattern (comb, sideband or modulation)
+    // keeps its score_db but is no suspect and has confidence 0. bearing/1 does not say which owner.
+    const owned = !c.suspect && c.confidence === 0 && c.score_db >= 16;
+    $("dSuspect").innerHTML = c.suspect ? `<span class="lv bad">${ICON_BAD}yes</span>` : owned ? `no <span class="sub">the sender credits this line to another component's pattern</span>` : "no";
+  }
+  $("dWhat").textContent = COMP[k].what;
+  const z = f && f.load_zone_deg;
+  let where = "";
+  if (k === "BPFO") {
+    where = z
+      ? `<b>Load zone ${zoneText(f, true)}</b> (an input, not a measurement): an outer-race defect usually lies in the loaded part of the ring, so the model marks this range on the outer ring: red while the outer race is suspect, gray otherwise. It is not a located defect.`
+      : "<b>No load zone given</b>, so the model shows no position on the outer ring.";
+  } else if (k === "BPFI") {
+    where = "<b>No position:</b> the defect turns with the shaft.";
+  } else if (k === "BSF") {
+    where = "<b>No position:</b> the elements roll and spin; the result does not tell them apart.";
+  } else {
+    where = "<b>No position:</b> the cage turns as a whole.";
+  }
+  $("dWhere").innerHTML = where;
+}
+
+function renderViewNote() {
+  const f = frame(), sus = suspects(f);
+  let html = "";
+  if (S.note) html = `<p>${esc(S.note)}</p>`;
+  else if (!f) html = "<p>The model shows a ball bearing in a pillow block with a quarter cut away, built from the cycle's geometry. A suspect component is tinted red as a whole; it is never a located defect.</p>";
+  else if (isInvalid(f)) html = "<p><b>Nothing is highlighted:</b> the sender could not analyse this cycle. The model stands still because the speed is unknown.</p>";
+  else if (!sus.length) html = "<p><b>Nothing is highlighted:</b> no component exceeds the sender's rule in this cycle.</p>";
+  else {
+    const parts = sus.map((k) => COMP[k].part.toLowerCase()).join(", ");
+    html = `<p><b>Red: ${esc(parts)}.</b> The tint covers the whole component and its cut face; stronger means higher confidence. ${f.load_zone_deg && sus.includes("BPFO") ? "The red band on the outer ring is the configured load zone, a range where an outer-race defect is likely, not a measured position." : "No position is shown on the component."}</p>`;
+  }
+  $("viewNote").innerHTML = html;
+  const s = setupOf(f);
+  $("glWrap").setAttribute("aria-label", `${s.type === "deep-groove" ? "Deep-groove" : "Angular-contact"} ball bearing with ${s.balls} balls in a pillow block, a quarter cut away. ${isInvalid(f) ? "Invalid cycle, nothing highlighted." : sus.length ? `Suspect: ${sus.map((k) => COMP[k].part).join(", ")}.` : f ? "No suspect component." : "No cycle loaded."} Use the component table to select parts by keyboard.`);
+  $("zoneLegend").hidden = !(f && f.load_zone_deg);
+  $("zoneSwatch").style.background = f && !isInvalid(f) && f.components.BPFO.suspect ? "" : "rgba(100,108,118,0.55)";
+}
+
+function renderSetup() {
+  const f = frame(), s = setupOf(f), asm = '<span class="asm">assumed</span>';
+  $("setupSub").textContent = f ? "from the cycle's geometry" : "default geometry, no cycle loaded";
+  const angular = s.type === "angular-contact";
+  $("sType").innerHTML = `${angular ? "Angular-contact" : "Deep-groove"} ball bearing <span class="sub">from contact angle ${fmt(s.angle, s.angle % 1 ? 1 : 0)}°${s.angle >= 45 ? "; a thrust angle, drawn as angular contact" : ""}</span>`;
+  $("sDims").innerHTML = `≈ ${fmt(s.d, 0)} × ${fmt(s.D, 0)} × ${fmt(s.B, 0)} mm ${asm} <span class="sub">rules of thumb fitted to the 6205 (series 02), from the ball diameter${s.clamped ? "; ring walls reduced to fit the pitch circle" : ""}</span>`;
+  $("sShaft").innerHTML = `⌀ ${fmt(s.shaft.d, 0)} mm ${asm} <span class="sub">equal to the bore. Like the key and the bolts, it is not cut in the view.</span>`;
+  $("sHousing").innerHTML = `Pillow block ${asm} <span class="sub">one-piece cast iron; a quarter above the shaft is cut away</span>`;
+  $("sNode").innerHTML = `On the side at 270° ${asm} <span class="sub">radial, horizontal measuring axis; ${s.node.scaled ? "drawn smaller than its 46 × 30 × 22 mm for this small bearing" : "46 × 30 × 22 mm"}</span>`;
+}
+
+function selectComponent(k, fromUser) {
+  S.selected = k; S.note = "";
+  if (fromUser) S.userPicked = true;
+  render();
+}
+$("compRows").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-key]");
+  if (!tr || e.target.closest(".info")) return;
+  for (const r of $("compRows").rows) r.tabIndex = r === tr ? 0 : -1;
+  selectComponent(tr.dataset.key, true);
+});
+$("compRows").addEventListener("keydown", (e) => {
+  const tr = e.target.closest("tr[data-key]");
+  if (!tr || e.target.closest(".info")) return;
+  if (e.key === "Enter" || e.key === " ") { selectComponent(tr.dataset.key, true); e.preventDefault(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const next = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling;
+    if (next) { tr.tabIndex = -1; next.tabIndex = 0; next.focus(); }
+    e.preventDefault();
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Canvas helpers and the order spectrum                               */
+/* ------------------------------------------------------------------ */
+function fitCanvas(canvas) {
+  const r = canvas.parentElement.getBoundingClientRect(), dpr = DPR();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+const SEPIA = (a) => `rgba(150,124,84,${a})`;
+const INK = "#15191e", INK2 = "#48505a", INK3 = "#646c76", BAD = "#c92a2a";
+function haloText(ctx, text, x, y, color = INK, font = "600 12px " + getComputedStyle(document.body).fontFamily) {
+  ctx.font = font;
+  ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+const FONT = () => getComputedStyle(document.body).fontFamily;
+
+const spec = { geo: null };
+function specData(f) {
+  if (!f || isInvalid(f)) return null;
+  return S.spec === "raw" ? f.spectrum.raw_g : f.spectrum.envelope_g;
+}
+function drawSpectrum() {
+  const { ctx, w, h } = fitCanvas($("spec"));
+  const f = frame(), data = specData(f);
+  const empty = $("specEmpty");
+  $("specUnit").textContent = `${S.spec === "raw" ? "raw" : "envelope"} amplitude in g over order (× shaft speed)${f && f.speed_rpm ? ` · 1 order = ${fmt(f.speed_rpm / 60, 2)} Hz` : ""}`;
+  spec.geo = null;
+  if (!data) {
+    empty.hidden = false;
+    empty.innerHTML = f ? `<strong>No spectrum</strong><span>Invalid cycle: ${esc(f.quality.reason)}. The sender sends no spectrum for it.</span>` : "<strong>No spectrum</strong><span>Load a cycle to see its order spectrum.</span>";
+    return;
+  }
+  empty.hidden = true;
+  const step = f.spectrum.step, n = data.length, xmax = (n - 1) * step;
+  const L = 54, R = 14, T = 30, B = 34, pw = w - L - R, ph = h - T - B;
+  if (pw < 40 || ph < 30) return;
+  let vmax = 0;
+  for (let i = 1; i < n; i++) vmax = Math.max(vmax, data[i]);
+  vmax = vmax || 1e-6;
+  const log = S.scale === "log";
+  const top = log ? Math.ceil(Math.log10(vmax * 1.2)) : 0, bottom = top - 4;
+  const linTop = vmax * 1.12;
+  const X = (o) => L + (o / xmax) * pw;
+  const Y = (v) => log ? T + ph * (1 - (Math.log10(Math.max(v, 10 ** bottom)) - bottom) / (top - bottom)) : T + ph * (1 - v / linTop);
+  spec.geo = { L, T, pw, ph, xmax, X, Y, step, data, f };
+
+  // Graph paper
+  ctx.lineWidth = 1;
+  const xStep = xmax > 20 ? 2 : 1;
+  for (let o = 0; o <= xmax + 1e-9; o += xStep / 4) {
+    const major = Math.abs(o / xStep - Math.round(o / xStep)) < 1e-6;
+    ctx.strokeStyle = SEPIA(major ? 0.3 : 0.1);
+    ctx.beginPath(); ctx.moveTo(Math.round(X(o)) + 0.5, T); ctx.lineTo(Math.round(X(o)) + 0.5, T + ph); ctx.stroke();
+  }
+  ctx.font = `400 11px ${FONT()}`; ctx.fillStyle = INK3;
+  if (log) {
+    for (let d = bottom; d <= top; d++) {
+      for (let m = 1; m < 10; m++) {
+        if (d === top && m > 1) break;
+        const y = Math.round(Y(m * 10 ** d)) + 0.5;
+        ctx.strokeStyle = SEPIA(m === 1 ? 0.3 : 0.1);
+        ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      }
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(`1e${d}`, L - 6, Y(10 ** d));
+    }
+  } else {
+    const t = niceStep(linTop / 5);
+    for (let v = 0; v <= linTop + 1e-12; v += t) {
+      const y = Math.round(Y(v)) + 0.5;
+      ctx.strokeStyle = SEPIA(v === 0 ? 0.55 : 0.3);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(v === 0 ? "0" : v.toPrecision(2), L - 6, y);
+    }
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let o = 0; o <= xmax + 1e-9; o += xStep) ctx.fillText(String(Math.round(o)), X(o), T + ph + 6);
+  ctx.textAlign = "right"; ctx.fillText("order", L + pw, T + ph + 20);
+
+  // Fault order markers: fundamentals labelled, harmonics dashed.
+  const labels = [];
+  for (const k of D.COMPONENTS) {
+    const c = f.components[k], sus = c.suspect, sel = S.selected === k;
+    const maxH = k === "FTF" ? 3 : 6;
+    for (let hn = 1; hn <= maxH && hn * c.order <= xmax; hn++) {
+      const x = Math.round(X(hn * c.order)) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = sus ? BAD : sel ? INK : INK3;
+      ctx.globalAlpha = sus || sel ? (hn === 1 ? 1 : 0.75) : 0.55;
+      ctx.lineWidth = sus && hn === 1 ? 1.5 : 1;
+      ctx.setLineDash(hn === 1 ? (sus || sel ? [] : [4, 3]) : [2, 3]);
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+      ctx.restore();
+      if (hn === 1 || sel) labels.push({ x, text: hn === 1 ? k : `${hn}×`, color: sus ? BAD : INK, strong: hn === 1 });
+    }
+  }
+  // Trace
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.25; ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (let i = 1; i < n; i++) { const x = X(i * step), y = Y(data[i]); i === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  ctx.stroke();
+  // Axes
+  ctx.strokeStyle = INK; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L + 0.5, T); ctx.lineTo(L + 0.5, T + ph + 0.5); ctx.lineTo(L + pw, T + ph + 0.5); ctx.stroke();
+  // Marker labels in two rows so neighbours do not collide.
+  labels.sort((a, b) => a.x - b.x);
+  const rowEnd = [-1e9, -1e9];
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  for (const lb of labels) {
+    ctx.font = `${lb.strong ? 600 : 500} ${lb.strong ? 12 : 11}px ${FONT()}`;
+    const wtxt = ctx.measureText(lb.text).width + 6;
+    const row = lb.x - wtxt / 2 > rowEnd[0] ? 0 : lb.x - wtxt / 2 > rowEnd[1] ? 1 : -1;
+    if (row < 0) continue;
+    rowEnd[row] = lb.x + wtxt / 2;
+    haloText(ctx, lb.text, lb.x, T - 4 - row * 13 + (row ? 0 : 0), lb.color, ctx.font);
+  }
+}
+function niceStep(raw) {
+  const p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+for (const b of document.querySelectorAll("[data-spec]")) b.addEventListener("click", () => { S.spec = b.dataset.spec; for (const o of document.querySelectorAll("[data-spec]")) o.setAttribute("aria-pressed", String(o === b)); drawSpectrum(); });
+for (const b of document.querySelectorAll("[data-scale]")) b.addEventListener("click", () => { S.scale = b.dataset.scale; for (const o of document.querySelectorAll("[data-scale]")) o.setAttribute("aria-pressed", String(o === b)); drawSpectrum(); });
+
+$("specWrap").addEventListener("pointermove", (e) => {
+  const g = spec.geo, tip = $("specTip");
+  if (!g) { tip.classList.remove("on"); return; }
+  const r = $("specWrap").getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (x < g.L || x > g.L + g.pw || y < g.T || y > g.T + g.ph) { tip.classList.remove("on"); drawSpectrum(); return; }
+  const o = ((x - g.L) / g.pw) * g.xmax, i = Math.max(1, Math.min(g.data.length - 1, Math.round(o / g.step)));
+  drawSpectrum();
+  const ctx = $("spec").getContext("2d");
+  ctx.save(); ctx.strokeStyle = "rgba(21,25,30,0.55)"; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(Math.round(g.X(i * g.step)) + 0.5, g.T); ctx.lineTo(Math.round(g.X(i * g.step)) + 0.5, g.T + g.ph); ctx.stroke(); ctx.restore();
+  let near = "";
+  for (const k of D.COMPONENTS) {
+    const c = g.f.components[k], hn = Math.round((i * g.step) / c.order);
+    if (hn >= 1 && Math.abs(i * g.step - hn * c.order) <= Math.max(0.025 * c.order * hn, 0.65 * g.step)) near = `${hn > 1 ? hn + "× " : ""}${k}`;
+  }
+  tip.innerHTML = `<div class="r"><span>Order</span><b>${fmt(i * g.step, 3)}</b></div><div class="r"><span>Frequency</span><b>${fmt((i * g.step * g.f.speed_rpm) / 60, 1)} Hz</b></div><div class="r"><span>Amplitude</span><b>${g.data[i].toExponential(2)} g</b></div>${near ? `<div class="r"><span>Near</span><b>${near}</b></div>` : ""}`;
+  tip.classList.add("on");
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = `${Math.min(r.width - tw - 6, x + 14)}px`;
+  tip.style.top = `${Math.max(4, Math.min(r.height - th - 4, y - th - 10))}px`;
+});
+$("specWrap").addEventListener("pointerleave", () => { $("specTip").classList.remove("on"); drawSpectrum(); });
+
+/* ------------------------------------------------------------------ */
+/* History of scores                                                   */
+/* ------------------------------------------------------------------ */
+const trend = { geo: null };
+function drawTrend() {
+  const { ctx, w, h } = fitCanvas($("trend"));
+  const n = S.frames.length;
+  $("trendEmpty").hidden = n > 1;
+  trend.geo = null;
+  if (n < 2) return;
+  const L = 40, R = 44, T = 12, B = 22, pw = w - L - R, ph = h - T - B;
+  let lo = 0, hi = 20;
+  for (const f of S.frames) if (!isInvalid(f)) for (const k of D.COMPONENTS) { hi = Math.max(hi, f.components[k].score_db); lo = Math.min(lo, f.components[k].score_db); }
+  hi = Math.ceil(hi / 10) * 10; lo = Math.floor(lo / 10) * 10;
+  const X = (i) => L + (n === 1 ? pw / 2 : (i / (n - 1)) * pw), Y = (v) => T + ph * (1 - (v - lo) / (hi - lo));
+  trend.geo = { L, T, pw, ph, n, X };
+  ctx.font = `400 11px ${FONT()}`; ctx.fillStyle = INK3; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const ys = niceStep((hi - lo) / 4);
+  for (let v = lo; v <= hi + 1e-9; v += ys / 2) {
+    const major = Math.abs(v / ys - Math.round(v / ys)) < 1e-6;
+    ctx.strokeStyle = SEPIA(major ? 0.3 : 0.1);
+    ctx.beginPath(); ctx.moveTo(L, Math.round(Y(v)) + 0.5); ctx.lineTo(L + pw, Math.round(Y(v)) + 0.5); ctx.stroke();
+    if (major) ctx.fillText(`${v}`, L - 6, Y(v));
+  }
+  ctx.textAlign = "left"; ctx.fillText("dB", 6, T + 2);
+  // Current cycle
+  const cx = X(S.index);
+  ctx.fillStyle = "rgba(37,125,224,0.13)"; ctx.fillRect(cx - 4, T, 8, ph);
+  ctx.strokeStyle = "rgba(37,125,224,0.6)"; ctx.strokeRect(Math.round(cx - 4) + 0.5, T + 0.5, 8, ph - 1);
+  // Lines: the selected component in ink, the others in Pencil Gray. Gaps at invalid cycles.
+  const order = [...D.COMPONENTS.filter((k) => k !== S.selected), ...D.COMPONENTS.filter((k) => k === S.selected)];
+  const endLabels = [];
+  for (const k of order) {
+    const sel = k === S.selected;
+    ctx.strokeStyle = sel ? INK : INK3; ctx.lineWidth = sel ? 1.75 : 1; ctx.globalAlpha = sel ? 1 : 0.6;
+    ctx.beginPath();
+    let pen = false;
+    S.frames.forEach((f, i) => {
+      if (isInvalid(f)) { pen = false; return; }
+      const x = X(i), y = Y(f.components[k].score_db);
+      pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
+    });
+    ctx.stroke();
+    // A valid cycle between two invalid ones has no line segment: draw it as a dot.
+    ctx.fillStyle = ctx.strokeStyle;
+    S.frames.forEach((f, i) => {
+      if (isInvalid(f)) return;
+      const prev = i > 0 && !isInvalid(S.frames[i - 1]), next = i < n - 1 && !isInvalid(S.frames[i + 1]);
+      if (!prev && !next) { ctx.beginPath(); ctx.arc(X(i), Y(f.components[k].score_db), sel ? 2.2 : 1.6, 0, Math.PI * 2); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    const last = [...S.frames].reverse().find((f) => !isInvalid(f));
+    if (last) endLabels.push({ k, y: Y(last.components[k].score_db), sel });
+  }
+  // Suspect points are red dots; invalid cycles a cross at the bottom; degraded an amber tick.
+  S.frames.forEach((f, i) => {
+    const x = X(i);
+    if (isInvalid(f)) {
+      ctx.strokeStyle = BAD; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x - 3.5, T + ph - 7.5); ctx.lineTo(x + 3.5, T + ph - 0.5); ctx.moveTo(x + 3.5, T + ph - 7.5); ctx.lineTo(x - 3.5, T + ph - 0.5); ctx.stroke();
+      return;
+    }
+    if (f.quality.state === "degraded") { ctx.fillStyle = "#d07400"; ctx.fillRect(x - 1, T + ph - 8, 2, 8); }
+    for (const k of D.COMPONENTS) if (f.components[k].suspect) {
+      ctx.fillStyle = BAD; ctx.beginPath(); ctx.arc(x, Y(f.components[k].score_db), k === S.selected ? 3.2 : 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  // End labels, spread so they do not overlap.
+  endLabels.sort((a, b) => a.y - b.y);
+  // Push down, then back up from the bottom edge, so only colliding labels move.
+  for (let i = 1; i < endLabels.length; i++) endLabels[i].y = Math.max(endLabels[i].y, endLabels[i - 1].y + 12);
+  for (let i = endLabels.length - 1; i >= 0; i--) endLabels[i].y = Math.min(endLabels[i].y, i === endLabels.length - 1 ? T + ph - 4 : endLabels[i + 1].y - 12);
+  for (let i = 0; i < endLabels.length; i++) endLabels[i].y = Math.max(endLabels[i].y, i === 0 ? T + 4 : endLabels[i - 1].y + 12);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (const lb of endLabels) haloText(ctx, lb.k, L + pw + 6, lb.y, lb.sel ? INK : INK3, `${lb.sel ? 650 : 500} 11px ${FONT()}`);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L + 0.5, T); ctx.lineTo(L + 0.5, T + ph + 0.5); ctx.lineTo(L + pw, T + ph + 0.5); ctx.stroke();
+  ctx.fillStyle = INK3; ctx.font = `400 11px ${FONT()}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillText(String(S.frames[0].cycle_number), L, T + ph + 5);
+  ctx.fillText(String(S.frames[n - 1].cycle_number), L + pw, T + ph + 5);
+  ctx.fillText("cycle", L + pw / 2, T + ph + 5);
+}
+function trendIndexAt(e) {
+  const g = trend.geo;
+  if (!g) return -1;
+  const r = $("trendWrap").getBoundingClientRect(), x = e.clientX - r.left;
+  return Math.max(0, Math.min(g.n - 1, Math.round(((x - g.L) / g.pw) * (g.n - 1))));
+}
+$("trendWrap").addEventListener("click", (e) => { const i = trendIndexAt(e); if (i >= 0) { stopPlay(); show(i); refreshSource(); } });
+$("trendWrap").addEventListener("pointermove", (e) => {
+  const i = trendIndexAt(e), tip = $("trendTip");
+  if (i < 0) { tip.classList.remove("on"); return; }
+  const f = S.frames[i], r = $("trendWrap").getBoundingClientRect();
+  tip.innerHTML = isInvalid(f)
+    ? `<b>Cycle ${f.cycle_number}</b><div>Invalid: ${esc(f.quality.reason)}</div>`
+    : `<b>Cycle ${f.cycle_number}${f.quality.state === "degraded" ? " · degraded" : ""}</b>` + D.COMPONENTS.map((k) => `<div class="r"><span>${k}</span><b>${fmt(f.components[k].score_db, 1)} dB${f.components[k].suspect ? " · suspect" : ""}</b></div>`).join("");
+  tip.classList.add("on");
+  const x = e.clientX - r.left, tw = tip.offsetWidth;
+  tip.style.left = `${x + 14 + tw > r.width ? x - tw - 14 : x + 14}px`;
+  tip.style.top = "6px";
+});
+$("trendWrap").addEventListener("pointerleave", () => $("trendTip").classList.remove("on"));
+
+/* ------------------------------------------------------------------ */
+/* 3D scene in native WebGL                                            */
+/* ------------------------------------------------------------------ */
+// The scene is a catalogue-style cut-away: rings, cage and housing lose a wedge above the shaft
+// so that the balls and the cage are visible. Following drawing practice (ISO 128-44), the
+// shaft, the key and the bolts are not sectioned. The balls are cut too (flat cut face), so a
+// moving ball splits at a cut plane instead of popping in or out. Every dimension comes from
+// DiagnosisData.bearingSetup(geometry); see docs/diagnosis-demo.md for the assumptions.
+const DEG = Math.PI / 180;
+// Housing angle θ: 0° at the top, clockwise as seen from the front (+z). Point = (r sin θ, r cos θ).
+const at = (r, th, z) => [r * Math.sin(th), r * Math.cos(th), z];
+const DEFAULT_GEOMETRY = { balls: 9, ball_mm: 8, pitch_mm: 40, angle_deg: 0 };
+const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** Ring cross-sections in (r, z), closed polygons. Points marked true are smooth (on an arc). */
+function ringProfiles(s) {
+  const rb = s.rb, rp = s.rp, B2 = s.B / 2, gr = rb * 1.035;
+  const ch = Math.min(0.06 * (s.D - s.d) / 2, 0.25 * B2);      // outer chamfers
+  const angular = s.type === "angular-contact";
+  const a = Math.min(s.angle, 60) * DEG;
+  // Groove half-angles: a deep groove wraps 52° to each side; an angular-contact ring has a high
+  // shoulder behind the contact (angle + 28°) and a low shoulder on the other side.
+  const hi = angular ? Math.min(80 * DEG, a + 28 * DEG) : 52 * DEG;
+  const lo = angular ? Math.max(14 * DEG, 30 * DEG - a / 2) : 52 * DEG;
+  const fit = (beta) => Math.min(beta, Math.asin(Math.min(0.98, (B2 - ch * 1.2) / gr)));
+  const arc = (sign, from, to) => {          // sign +1 outer raceway, -1 inner raceway
+    const pts = [], n = 12;
+    for (let i = 0; i <= n; i++) {
+      const p = from + ((to - from) * i) / n;
+      pts.push([rp + sign * gr * Math.cos(p), gr * Math.sin(p), i > 0 && i < n]);
+    }
+    return pts;
+  };
+  const c2 = ch * 0.6;
+  // Outer ring: high shoulder at +z (the contact runs from the outer ring at +z to the inner at -z).
+  const oHi = fit(hi), oLo = fit(lo), Ro = s.D / 2;
+  const outer = [
+    [Ro - ch, -B2], [Ro, -B2 + ch], [Ro, B2 - ch], [Ro - ch, B2],
+    [rp + gr * Math.cos(oHi) + c2, B2], [rp + gr * Math.cos(oHi), B2 - c2],
+    ...arc(1, oHi, -oLo),
+    [rp + gr * Math.cos(oLo), -B2 + c2], [rp + gr * Math.cos(oLo) + c2, -B2],
+  ];
+  const iHi = fit(hi), iLo = fit(lo), Ri = s.d / 2;
+  const inner = [
+    [Ri + ch, -B2], [rp - gr * Math.cos(iHi) - c2, -B2], [rp - gr * Math.cos(iHi), -B2 + c2],
+    ...arc(-1, -iHi, iLo),
+    [rp - gr * Math.cos(iLo), B2 - c2], [rp - gr * Math.cos(iLo) - c2, B2],
+    [Ri + ch, B2], [Ri, B2 - ch], [Ri, -B2 + ch],
+  ];
+  // landOut: the smallest radius of the outer ring (its high shoulder), landIn: the largest of the inner ring.
+  return { outer, inner, landOut: rp + gr * Math.cos(oHi), landIn: rp - gr * Math.cos(iHi), gr };
+}
+
+/* Mesh building. Vertex: position, normal, colour (9 floats). Every triangle is wound counter-
+   clockwise as seen from the side its normals point to, so gl_FrontFacing tells the inside of a
+   solid (the cut face) from its outside. */
+function tri(a, p0, p1, p2, n0, n1, n2, c) {
+  const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+  const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+  if (cx * (n0[0] + n1[0] + n2[0]) + cy * (n0[1] + n1[1] + n2[1]) + cz * (n0[2] + n1[2] + n2[2]) < 0) { [p1, p2] = [p2, p1]; [n1, n2] = [n2, n1]; }
+  a.push(p0[0], p0[1], p0[2], n0[0], n0[1], n0[2], c[0], c[1], c[2], p1[0], p1[1], p1[2], n1[0], n1[1], n1[2], c[0], c[1], c[2],
+    p2[0], p2[1], p2[2], n2[0], n2[1], n2[2], c[0], c[1], c[2]);
+}
+function quad(a, p0, p1, p2, p3, n0, n1, n2, n3, c) { tri(a, p0, p1, p2, n0, n1, n2, c); tri(a, p0, p2, p3, n0, n2, n3, c); }
+function seg(l, p, q) { l.push(p[0], p[1], p[2], 0, 0, 0, 0, 0, 0, q[0], q[1], q[2], 0, 0, 0, 0, 0, 0); }
+
+// Axis maps for lathe parts: around z (the shaft), around y (bolts, pad) and around x (gland).
+const AXIS_Z = { p: (r, t, z) => [r * Math.sin(t), r * Math.cos(t), z], n: (nr, nz, t) => [nr * Math.sin(t), nr * Math.cos(t), nz] };
+const axisY = (ox, oy, oz) => ({ p: (r, t, z) => [ox + r * Math.sin(t), oy + z, oz + r * Math.cos(t)], n: (nr, nz, t) => [nr * Math.sin(t), nz, nr * Math.cos(t)] });
+const axisX = (ox, oy, oz) => ({ p: (r, t, z) => [ox + z, oy + r * Math.cos(t), oz + r * Math.sin(t)], n: (nr, nz, t) => [nz, nr * Math.cos(t), nr * Math.sin(t)] });
+
+/** Solid of revolution from a closed (r, z) profile. Sharp profile corners become feature circles. */
+function lathe(a, lines, pts, segs, col, map = AXIS_Z, t0 = 0) {
+  const n = pts.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
+  const sg = area > 0 ? 1 : -1;
+  const en = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n], dr = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dr, dz) || 1;
+    en.push([(dz / l) * sg, (-dr / l) * sg]);
+  }
+  const nAt = (i, e) => {               // normal of point i at the end of edge e
+    if (!pts[i][2]) return en[e];
+    const m = en[(i - 1 + n) % n], k = en[i], x = m[0] + k[0], y = m[1] + k[1], l = Math.hypot(x, y) || 1;
+    return [x / l, y / l];
+  };
+  for (let j = 0; j < segs; j++) {
+    const ta = t0 + (j / segs) * 2 * Math.PI, tb = t0 + ((j + 1) / segs) * 2 * Math.PI;
+    for (let i = 0; i < n; i++) {
+      const i2 = (i + 1) % n, p = pts[i], q = pts[i2], np = nAt(i, i), nq = nAt(i2, i);
+      if (p[0] < 1e-9 && q[0] < 1e-9) continue;
+      quad(a, map.p(p[0], ta, p[1]), map.p(q[0], ta, q[1]), map.p(q[0], tb, q[1]), map.p(p[0], tb, p[1]),
+        map.n(np[0], np[1], ta), map.n(nq[0], nq[1], ta), map.n(nq[0], nq[1], tb), map.n(np[0], np[1], tb), col);
+    }
+  }
+  if (lines) for (const p of pts) {
+    if (p[2] || p[0] < 1e-9) continue;
+    for (let j = 0; j < segs; j++) seg(lines, map.p(p[0], t0 + (j / segs) * 2 * Math.PI, p[1]), map.p(p[0], t0 + ((j + 1) / segs) * 2 * Math.PI, p[1]));
+  }
+}
+/** The profile outline where a cut plane at angle t meets a solid of revolution. */
+function outline(lines, pts, t) {
+  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; seg(lines, at(p[0], t, p[1]), at(q[0], t, q[1])); }
+}
+/** Hexahedron from 8 corners (bottom 0-3, top 4-7, both counter-clockwise from above). */
+function hexa(a, lines, c, col) {
+  const F = (i, j, k, m4) => {
+    const p = [c[i], c[j], c[k], c[m4]];
+    const u = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]], v = [p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]];
+    let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+    // Point the normal away from the centre of the solid.
+    const m = [0, 1, 2].map((k2) => c.reduce((s2, q) => s2 + q[k2], 0) / 8), f = [0, 1, 2].map((k2) => (p[0][k2] + p[2][k2]) / 2 - m[k2]);
+    if (nx * f[0] + ny * f[1] + nz * f[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const l = Math.hypot(nx, ny, nz) || 1, nn = [nx / l, ny / l, nz / l];
+    quad(a, p[0], p[1], p[2], p[3], nn, nn, nn, nn, col);
+  };
+  F(0, 1, 2, 3); F(4, 5, 6, 7); F(0, 1, 5, 4); F(1, 2, 6, 5); F(2, 3, 7, 6); F(3, 0, 4, 7);
+  if (lines) for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) seg(lines, c[i], c[j]);
+}
+function box(a, lines, x0, x1, y0, y1, z0, z1, col) {
+  hexa(a, lines, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], col);
+}
+function sphere(a, r, col) {
+  const nu = 24, nv = 14;
+  const P = (u, v) => { const th = (u / nu) * 2 * Math.PI, ph = (v / nv) * Math.PI; return [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)]; };
+  for (let u = 0; u < nu; u++) for (let v = 0; v < nv; v++) {
+    const n = [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)];
+    quad(a, ...n.map((q) => [q[0] * r, q[1] * r, q[2] * r]), n[0], n[1], n[2], n[3], col);
+  }
+}
+
+/* Materials: base colour and [shininess, specular, metal]. They depict the real parts and are not
+   palette tokens, as in the live view's 3D board. */
+const MAT = {
+  ring: { c: hex("#c5c9cd"), m: [56, 0.5, 0.55] },
+  ball: { c: hex("#d3d6d9"), m: [96, 0.85, 0.65] },
+  shaft: { c: hex("#a9aeb3"), m: [36, 0.35, 0.45] },
+  cageBrass: { c: hex("#b39257"), m: [30, 0.35, 0.3] },
+  housing: { c: hex("#8a9095"), m: [10, 0.07, 0] },
+  bolt: { c: hex("#9a9fa3"), m: [22, 0.22, 0.3] },   // zinc-plated: close to the housing so the fasteners stay quiet
+  node: { c: hex("#dfe1dc"), m: [18, 0.12, 0] },
+  dark: { c: hex("#3a3f45"), m: [20, 0.2, 0] },
+};
+// Section faces: paper fill with ink hatching; adjacent parts differ in direction or pitch.
+const HATCH = { outer: [1, 5.5], inner: [-1, 5.5], cage: [1, 3.5], housing: [-1, 9], ball: [0, 0] };  // spacing 0: flat cut face
+const TINT = hex("#c92a2a");
+
+/** Meshes for one setup. Returns plain arrays; the GL scene uploads them. */
+/** One pocket cell per ball of the cage band: faces on the inner and outer cylinder with a round
+ *  hole, the radial pocket wall and the side faces. Cells share their edge points, so the band is closed. */
+function cageCell(cage, s, r0, r1, ha, Rp, zw, col) {
+  const K = s.balls > 20 ? 16 : 24, cn = Math.atan2(zw, ha), phis = [cn, Math.PI - cn, Math.PI + cn, 2 * Math.PI - cn];
+  for (let k = 0; k < K; k++) phis.push((k / K) * 2 * Math.PI);
+  phis.sort((x, y) => x - y);
+  const ring = phis.filter((x, i) => i === 0 || x - phis[i - 1] > 1e-6);
+  const P = ring.map((f) => [Rp * Math.cos(f), Rp * Math.sin(f), f]);
+  const Q = ring.map((f) => {
+    const c = Math.cos(f), sn = Math.sin(f), t = Math.min(Math.abs(c) > 1e-9 ? ha / Math.abs(c) : Infinity, Math.abs(sn) > 1e-9 ? zw / Math.abs(sn) : Infinity);
+    return [Math.max(-ha, Math.min(ha, t * c)), Math.max(-zw, Math.min(zw, t * sn))];
+  });
+  for (let i = 0; i < s.balls; i++) {
+    const tc = ((i + 0.5) / s.balls) * 2 * Math.PI - Math.PI / s.balls;
+    const pt = (r, q) => at(r, tc + q[0] / s.rp, q[1]);
+    const rad = (q, sg) => { const t = tc + q[0] / s.rp; return [sg * Math.sin(t), sg * Math.cos(t), 0]; };
+    for (let j = 0; j < ring.length; j++) {
+      const j1 = (j + 1) % ring.length, p0 = P[j], p1 = P[j1], q0 = Q[j], q1 = Q[j1];
+      for (const [r, sg] of [[r0, -1], [r1, 1]]) quad(cage.tris, pt(r, p0), pt(r, p1), pt(r, q1), pt(r, q0), rad(p0, sg), rad(p1, sg), rad(q1, sg), rad(q0, sg), col);
+      const wn = (p) => { const t = tc + p[0] / s.rp, c = Math.cos(p[2]), sn = Math.sin(p[2]); return [-c * Math.cos(t), c * Math.sin(t), -sn]; };
+      quad(cage.tris, pt(r0, p0), pt(r0, p1), pt(r1, p1), pt(r1, p0), wn(p0), wn(p1), wn(p1), wn(p0), col);
+      seg(cage.lines, pt(r1, p0), pt(r1, p1));
+      for (const zs of [-1, 1]) {
+        if (Math.abs(q0[1] - zs * zw) < 1e-9 && Math.abs(q1[1] - zs * zw) < 1e-9) {
+          const n = [0, 0, zs];
+          quad(cage.tris, pt(r0, q0), pt(r0, q1), pt(r1, q1), pt(r1, q0), n, n, n, n, col);
+          seg(cage.lines, pt(r1, q0), pt(r1, q1));
+        }
+      }
+    }
+  }
+}
+
+function buildSetup(g) {
+  const s = D.bearingSetup(g), h = s.housing, P = ringProfiles(s);
+  const out = { s, P, parts: {} };
+  const part = (name) => (out.parts[name] = out.parts[name] || { tris: [], lines: [] });
+  const ringSegs = Math.max(72, Math.min(128, Math.round(s.balls * 8)));
+  // Bearing rings and the outlines of their sections on both cut planes.
+  for (const [name, pts] of [["outer", P.outer], ["inner", P.inner]]) {
+    const p = part(name), pr = pts.map((q) => [q[0], q[1], !!q[2]]);
+    lathe(p.tris, p.lines, pr, ringSegs, MAT.ring.c);
+    p.cut = []; outline(p.cut, pr, 0); outline(p.cut, pr, 90 * DEG);
+  }
+  // Cage: a machined brass band around the pitch circle with one round pocket per ball (assumed;
+  // brass reads apart from the steel rings). Closed, so the cut shows its hatched section.
+  const cage = part("cage"), Dw = s.ball, cageCol = MAT.cageBrass.c, ct = 0.2 * Dw;
+  const cr0 = Math.max(s.rp - ct, P.landIn + 0.06 * Dw), cr1 = Math.min(s.rp + ct, P.landOut - 0.06 * Dw);
+  const ha = (Math.PI * s.rp) / s.balls, Rp = Math.min(0.53 * Dw, 0.92 * ha);
+  const zw = Math.min(Math.max(Rp + 0.12 * Dw, 0.68 * Dw), s.B / 2 - 0.04 * Dw);
+  cageCell(cage, s, cr0, cr1, ha, Rp, zw, cageCol);
+  sphere(part("ball").tris, s.rb * 0.995, MAT.ball.c);
+  // Shaft with chamfered ends and a key at the front end (not sectioned).
+  const sh = part("shaft"), r = (s.shaft.d / 2) * 0.997, sc = 0.05 * s.shaft.d, zf = s.shaft.front, zb = -s.shaft.back;
+  lathe(sh.tris, sh.lines, [[0, zb, false], [r - sc, zb, false], [r, zb + sc, false], [r, zf - sc, false], [r - sc, zf, false], [0, zf, false]], 48, MAT.shaft.c);
+  const kw = 0.28 * s.shaft.d, kh = 0.2 * s.shaft.d, kl = Math.min(0.9 * s.shaft.d, zf - h.hw / 2 - 0.1 * s.shaft.d);
+  if (kl > 0.2 * s.shaft.d) box(sh.tris, sh.lines, -kw / 2, kw / 2, r - 0.14 * s.shaft.d, r - 0.14 * s.shaft.d + kh, zf - sc - kl, zf - sc - 0.05 * s.shaft.d, MAT.bolt.c);
+  // Housing: one-piece pillow block (assumed). Ring body, tapered pedestal, foot, pad for the node.
+  const ho = part("housing"), hch = 0.04 * s.D, hw2 = h.hw / 2, yFootTop = -h.centre + h.foot, yFoot = -h.centre;
+  const body = [[s.D / 2 + hch * 0.5, -hw2, false], [h.Rh - hch, -hw2, false], [h.Rh, -hw2 + hch, false], [h.Rh, hw2 - hch, false],
+    [h.Rh - hch, hw2, false], [s.D / 2 + hch * 0.5, hw2, false], [s.D / 2, hw2 - hch * 0.5, false], [s.D / 2, -hw2 + hch * 0.5, false]];
+  lathe(ho.tris, ho.lines, body, ringSegs, MAT.housing.c);
+  ho.cut = []; outline(ho.cut, body, 0); outline(ho.cut, body, 90 * DEG);
+  const pz = hw2 * 0.82, yTop = -0.3 * h.Rh, xb = 0.98 * h.Rh, xt = 0.8 * h.Rh;
+  hexa(ho.tris, null, [[-xb, yFootTop, -pz], [xb, yFootTop, -pz], [xb, yFootTop, pz], [-xb, yFootTop, pz], [-xt, yTop, -pz], [xt, yTop, -pz], [xt, yTop, pz], [-xt, yTop, pz]], MAT.housing.c);
+  box(ho.tris, ho.lines, -h.length / 2, h.length / 2, yFoot, yFootTop, -hw2 * 0.9, hw2 * 0.9, MAT.housing.c);
+  // Spot-faced pad on the side of the housing for the node.
+  const nk = s.node.length / 46, padR = Math.min(s.node.height / 2 + 2 * nk, 0.45 * h.Rh), padTop = s.node.outer - s.node.radial, ny = s.node.y;
+  lathe(ho.tris, ho.lines, [[0, padTop - h.Rh * 0.85, false], [padR, padTop - h.Rh * 0.85, false], [padR, 0, false], [0, 0, false]], 32, MAT.housing.c, axisX(-padTop, ny, 0));
+  // Bolts and washers on the foot (not sectioned).
+  // Stud, washer and hex nut in ISO proportions of the bolt diameter: across flats 1.6 d, nut height 0.8 d.
+  const bo = part("bolts"), db = h.bolt, af = 1.6 * db, bR = af / Math.sqrt(3), tw = 0.16 * db, hn = 0.8 * db;  // nut and washer sit on the foot, the stud ends just above the nut
+  for (const sx of [-1, 1]) {
+    const m = axisY(sx * h.boltX, yFootTop, 0);
+    lathe(bo.tris, bo.lines, [[0, 0, false], [1.0 * db, 0, false], [1.0 * db, tw, false], [0, tw, false]], 24, MAT.bolt.c, m);
+    lathe(bo.tris, bo.lines, [[0, tw, false], [bR, tw, false], [bR, tw + hn, false], [0, tw + hn, false]], 6, MAT.bolt.c, m, Math.PI / 6);
+    lathe(bo.tris, bo.lines, [[0, tw + hn, false], [0.5 * db, tw + hn, false], [0.5 * db, tw + hn + 0.3 * db, false], [0.42 * db, tw + hn + 0.38 * db, false], [0, tw + hn + 0.38 * db, false]], 16, MAT.bolt.c, m);
+  }
+  // Sensor node (assumed size and position): enclosure, lid and a cable gland facing down.
+  // It sits on the far side (270°), so the cut-away above the shaft on the near side stays free.
+  const no = part("node"), nh = s.node.height / 2, nl = s.node.length / 2, x0 = -padTop, x1 = -s.node.outer;
+  const lid = 3 * nk, step = 0.6 * nk;
+  box(no.tris, no.lines, x1 + lid, x0, ny - nh, ny + nh, -nl, nl, MAT.node.c);
+  box(no.tris, no.lines, x1, x1 + lid, ny - nh + step, ny + nh - step, -nl + step, nl - step, MAT.node.c);
+  const gl2 = part("gland");
+  lathe(gl2.tris, gl2.lines, [[0, 0, false], [3.6 * nk, 0, false], [3.6 * nk, -4 * nk, false], [2.6 * nk, -7 * nk, false], [0, -7 * nk, false]], 6, MAT.dark.c, axisY((x0 + x1 + lid) / 2, ny - nh, nl * 0.5), Math.PI / 6);
+  // Contact line of an angular-contact bearing on the horizontal cut plane, dash-dot.
+  out.contact = [];
+  if (s.type === "angular-contact") {
+    const a = s.angle * DEG, dir = [Math.cos(a), Math.sin(a)], len = 1.75 * s.rb;
+    let t = -len;
+    const pt = (u) => at(s.rp + dir[0] * u, 0, dir[1] * u);
+    for (const [on, l] of [].concat(...Array.from({ length: 12 }, () => [[1, 0.42], [0, 0.12], [1, 0.05], [0, 0.12]]))) {
+      const u1 = Math.min(len, t + l * s.rb);
+      if (on) seg(out.contact, pt(t), pt(u1));
+      t = u1;
+      if (t >= len) break;
+    }
+  }
+  // Load zone (an input): a band on the outer ring face and boundary lines on to the housing face.
+  out.zone = null;
+  // Soft ground shadow under the foot: uv in the colour slot, z = softness.
+  const gx = h.length / 2 + 0.35 * s.D, gz = hw2 + 0.45 * s.D, gy = yFoot - 0.002 * s.D, soft = 0.35;
+  const shadow = [];
+  const sv = (x, z, u, v) => shadow.push(x, gy, z, 0, 1, 0, u, v, soft);
+  sv(-gx, -gz, -1, -1); sv(gx, -gz, 1, -1); sv(gx, gz, 1, 1); sv(-gx, -gz, -1, -1); sv(gx, gz, 1, 1); sv(-gx, gz, -1, 1);
+  out.shadow = shadow;
+  out.bounds = { x: Math.max(h.length / 2, s.node.outer), y0: yFoot, y1: Math.max(h.Rh, ny + s.node.height / 2), z0: -s.shaft.back, z1: s.shaft.front };
+  return out;
+}
+
+/** Band and boundary lines of the load zone on the outer ring face and the housing face. */
+function buildZone(s, P, zone) {
+  if (!zone) return null;
+  // start > end wraps through 0°: the band runs from start over the span, not back to end.
+  const span = D.loadZoneSpan(zone), t0 = zone[0] * DEG, t1 = t0 + span * DEG, band = [], lines = [], segs = Math.max(6, Math.ceil(span / 3));
+  const r0 = P.landOut + 0.15 * s.rb, r1 = s.D / 2 - 0.08 * s.rb, z = s.B / 2 + 0.002 * s.D, zh = s.housing.hw / 2 + 0.002 * s.D;
+  for (let j = 0; j < segs; j++) {
+    const a = t0 + ((t1 - t0) * j) / segs, b = t0 + ((t1 - t0) * (j + 1)) / segs, n = [0, 0, 1], c = [0, 0, 0];
+    quad(band, at(r0, a, z), at(r1, a, z), at(r1, b, z), at(r0, b, z), n, n, n, n, c);
+  }
+  for (const t of [t0, t1]) {
+    seg(lines, at(P.landOut, t, z), at(s.D / 2, t, z));
+    seg(lines, at(s.D / 2 + 0.02 * s.D, t, zh), at(s.housing.Rh - 0.06 * s.D, t, zh));
+  }
+  // The 0° reference on the housing face.
+  seg(lines, at(s.housing.Rh - 0.16 * s.D, 0, zh), at(s.housing.Rh - 0.06 * s.D, 0, zh));
+  return { band, lines };
+}
+
+/** Column-major 4x4 helpers that write into preallocated arrays. */
+const M4 = {
+  persp(o, fovy, aspect, n, f) {
+    const t = 1 / Math.tan(fovy / 2);
+    o.fill(0); o[0] = t / aspect; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = (2 * f * n) / (n - f);
+    return o;
+  },
+  lookAt(o, e, c) {
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz) || 1;
+    zx /= l; zy /= l; zz /= l;
+    let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;   // up = +y
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0; o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0; o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1;
+    return o;
+  },
+  mul(o, a, b) {
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  },
+  /** Rotation about z by -a (clockwise as seen from the front), then a move by (x, y). */
+  turn(o, a, x = 0, y = 0) {
+    const c = Math.cos(a), s = Math.sin(a);
+    o.fill(0); o[0] = c; o[1] = -s; o[4] = s; o[5] = c; o[10] = 1; o[12] = x; o[13] = y; o[15] = 1;
+    return o;
+  },
+};
+const I4 = M4.turn(new Float32Array(16), 0);
+
+const SECTIONED = ["housing", "outer", "inner"];
+const PART_KEY = { outer: "BPFO", inner: "BPFI", ball: "BSF", cage: "FTF", shaft: "Shaft", housing: "Housing", bolts: "Housing", node: "Sensor node", gland: "Sensor node" };
+const PART_IDS = ["", "shaft", "inner", "outer", "ball", "cage", "housing", "node", "bolts", "gland"];
+
+/** Tint of a component: red only for a suspect, stronger with confidence. Nothing else is tinted. */
+function tintOf(key) {
+  const f = frame();
+  if (!key || !f || isInvalid(f)) return 0;
+  const c = f.components[key];
+  return c && c.suspect ? 0.2 + 0.34 * c.confidence : 0;
+}
+function setupOf(f) { return D.bearingSetup(f ? f.geometry : DEFAULT_GEOMETRY); }
+
+/** Leader anchors: on the edge of each component where the cut-away shows its section. They mark
+ *  the component, never a place on it. The ball anchor lies on the pitch circle, where any ball passes. */
+function anchorOf(key, s, P, zone) {
+  const t = 0;
+  if (key === "BPFO") return at(s.D / 2 - 0.3 * (s.D / 2 - P.landOut), D.outerRaceAnchorDeg(zone) * DEG, s.B / 2);
+  if (key === "BPFI") return at(s.d / 2 + 0.3 * (P.landIn - s.d / 2), t, s.B / 2);
+  if (key === "BSF") return at(s.rp, t, s.rb * 0.98);
+  return at(s.rp, t, 0.5 * s.ball + 0.14 * s.ball);
+}
+
+function create3D(wrap, canvas, labels) {
+  if (params.get("webgl") === "0") return null;
+  let gl = null;
+  try { gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: false }); } catch (e) { gl = null; }
+  if (!gl) return null;
+  const vs = `attribute vec3 a_pos; attribute vec3 a_nrm; attribute vec3 a_col;
+    uniform mat4 u_vp; uniform mat4 u_model; varying vec3 v_n; varying vec3 v_c; varying vec3 v_w;
+    void main(){ vec4 w=u_model*vec4(a_pos,1.0); v_w=w.xyz; v_n=(u_model*vec4(a_nrm,0.0)).xyz; v_c=a_col; gl_Position=u_vp*w; }`;
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform int u_mode; uniform vec3 u_id; uniform vec3 u_eye; uniform vec3 u_mat; uniform vec4 u_tint; uniform vec4 u_col;
+    uniform float u_clip; uniform vec3 u_hatch; uniform vec3 u_hatchCol;
+    uniform vec4 u_ball; uniform float u_ao;
+    varying vec3 v_n; varying vec3 v_c; varying vec3 v_w;
+    void main(){
+      if(u_clip>0.5 && v_w.x>0.0 && v_w.y>0.0) discard;
+      if(u_mode==1){ gl_FragColor=vec4(u_id,1.0); return; }
+      if(u_mode==4){ gl_FragColor=u_col; return; }
+      if(u_mode==3){
+        vec2 q=max(abs(v_c.xy)-vec2(1.0-v_c.z),0.0)/v_c.z; float a=1.0-smoothstep(0.0,1.0,length(q));
+        gl_FragColor=vec4(0.09,0.1,0.12,a*a*u_col.a); return;
+      }
+      if(!gl_FrontFacing && u_hatch.y<0.5){
+        // Flat cut face (balls): a light steel tone, red-tinted with the part.
+        vec3 cap=mix(vec3(0.86,0.87,0.88),vec3(0.93,0.78,0.77),step(0.001,u_tint.a));
+        gl_FragColor=vec4(cap,1.0); return;
+      }
+      if(!gl_FrontFacing){
+        float s=(gl_FragCoord.x*u_hatch.x+gl_FragCoord.y)*0.70710678;
+        float d=abs(fract(s/u_hatch.y)-0.5)*u_hatch.y;
+        float ln=1.0-smoothstep(u_hatch.z*0.5,u_hatch.z*0.5+0.9,d);
+        vec3 base=mix(vec3(0.955,0.948,0.93),vec3(0.99,0.92,0.91),step(0.001,u_tint.a));
+        vec3 hc=mix(u_hatchCol,u_tint.rgb,step(0.001,u_tint.a));
+        gl_FragColor=vec4(mix(base,hc,ln*0.85),1.0); return;
+      }
+      vec3 n=normalize(v_n); vec3 v=normalize(u_eye-v_w);
+      vec3 l1=vec3(-0.4364,0.8106,0.3903); vec3 l2=vec3(0.8018,0.2673,0.5345);
+      float d1=max(dot(n,l1),0.0); float d2=max(dot(n,l2),0.0);
+      vec3 col=v_c*(0.30+0.18*(0.5+0.5*n.y)+0.62*d1+0.18*d2);
+      vec3 r=reflect(-v,n);
+      float env=mix(0.45,1.12,smoothstep(-0.25,0.6,r.y))*(0.9+0.1*r.x);
+      col=mix(col,v_c*env,u_mat.z);
+      col+=vec3(pow(max(dot(n,normalize(l1+v)),0.0),u_mat.x)*u_mat.y+pow(max(dot(n,normalize(l2+v)),0.0),u_mat.x)*u_mat.y*0.3);
+      col*=mix(0.74,1.0,smoothstep(0.0,0.42,max(dot(n,v),0.0)));
+      if(u_ao>0.5){
+        // Contact shading from the nearest ball (u_ball: count, cage angle, pitch radius, ball radius):
+        // raceways and cage pockets darken next to a ball; a ball darkens where it touches a raceway.
+        float pitch=6.2831853/u_ball.x;
+        float k=floor((atan(v_w.x,v_w.y)-u_ball.y)/pitch+0.5);
+        float th=u_ball.y+k*pitch;
+        vec3 c=vec3(u_ball.z*sin(th),u_ball.z*cos(th),0.0);
+        vec3 o=v_w-c;
+        float occ;
+        if(u_ao<1.5){ occ=0.5*exp(-max(length(o)-u_ball.w,0.0)/(0.22*u_ball.w)); }
+        else { float t=abs(dot(normalize(o),vec3(sin(th),cos(th),0.0))); occ=0.4*smoothstep(0.72,0.98,t); }
+        col*=1.0-occ;
+      }
+      col=mix(col,u_tint.rgb*(0.58+0.5*d1),u_tint.a);
+      gl_FragColor=vec4(col,1.0);
+    }`;
+  let prog;
+  try {
+    const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || "shader compile failed"); return sh; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || "link failed");
+  } catch (err) {
+    console.warn("3D view unavailable, using the 2D view:", err.message);
+    return null;
+  }
+  gl.useProgram(prog);
+  const loc = {};
+  for (const a of ["a_pos", "a_nrm", "a_col"]) loc[a] = gl.getAttribLocation(prog, a);
+  for (const u of ["u_vp", "u_model", "u_mode", "u_id", "u_eye", "u_mat", "u_tint", "u_col", "u_clip", "u_hatch", "u_hatchCol", "u_ball", "u_ao"]) loc[u] = gl.getUniformLocation(prog, u);
+  const lctx = labels.getContext("2d");
+  const ac = new AbortController(), on = (el, ev, fn, opt = {}) => el.addEventListener(ev, fn, Object.assign({ signal: ac.signal }, opt));
+
+  // State. Matrices and vectors are allocated once and reused every frame.
+  const st = { w: 1, h: 1, dpr: 1, dirty: true, phi: 0, cage: 0, last: 0, rotate: !calm.matches && params.get("motion") !== "0", lost: false };
+  const cam = { yaw: 0.5, pitch: 0.46, zoom: 1, R: 100, cy: 0, cz: 0, goal: { R: 100, cy: 0, cz: 0 } };
+  const vp = new Float32Array(16), proj = new Float32Array(16), view = new Float32Array(16), mS = new Float32Array(16), mC = new Float32Array(16), mB = new Float32Array(16);
+  const eye = [0, 0, 1], tgt = [0, 0, 0], clip4 = [0, 0, 0, 0];
+  let model = null, meshes = {}, geom = null, zoneKey = "", ballPos = new Float32Array(0);
+  const FAMILY = FONT(), EASED = ["R", "cy", "cz"];
+  const morph = { from: null, to: null, t: 1, start: 0 };
+
+  function upload(name, data, kind = gl.TRIANGLES) {
+    if (meshes[name]) gl.deleteBuffer(meshes[name].b);
+    if (!data || !data.length) { delete meshes[name]; return; }
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    meshes[name] = { b, n: data.length / 9, kind };
+  }
+  function build(g) {
+    model = buildSetup(g);
+    for (const [name, p] of Object.entries(model.parts)) {
+      upload(name, p.tris); upload(name + "L", p.lines, gl.LINES);
+      if (p.cut) upload(name + "C", p.cut, gl.LINES);
+    }
+    upload("contact", model.contact, gl.LINES);
+    upload("shadow", model.shadow);
+    zoneKey = "";
+    setZone(frame() && frame().load_zone_deg);
+    const s = model.s;
+    ballPos = new Float32Array(s.balls * 2);
+    // Camera goal: frame the foot, the node and the shaft ends.
+    const b = model.bounds, hx = b.x, hy = (b.y1 - b.y0) / 2, hz = (b.z1 - b.z0) / 2;
+    cam.goal.R = Math.hypot(hx, hy, hz) * 0.5; cam.goal.cy = 0.4 * (b.y0 + b.y1) / 2; cam.goal.cz = 0.3 * (b.z0 + b.z1) / 2;
+    st.dirty = true;
+  }
+  function setZone(zone) {
+    const key = JSON.stringify(zone || null);
+    if (key === zoneKey) return;
+    zoneKey = key;
+    const z = buildZone(model.s, model.P, zone);
+    upload("zone", z && z.band); upload("zoneL", z && z.lines, gl.LINES);
+  }
+
+  function bind(m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+    gl.enableVertexAttribArray(loc.a_pos); gl.vertexAttribPointer(loc.a_pos, 3, gl.FLOAT, false, 36, 0);
+    gl.enableVertexAttribArray(loc.a_nrm); gl.vertexAttribPointer(loc.a_nrm, 3, gl.FLOAT, false, 36, 12);
+    gl.enableVertexAttribArray(loc.a_col); gl.vertexAttribPointer(loc.a_col, 3, gl.FLOAT, false, 36, 24);
+  }
+  function drawMesh(name, mdl, mode, clip, mat, tint, hatch) {
+    const m = meshes[name];
+    if (!m) return;
+    bind(m);
+    gl.uniformMatrix4fv(loc.u_model, false, mdl);
+    gl.uniform1i(loc.u_mode, mode);
+    gl.uniform1f(loc.u_clip, clip ? 1 : 0);
+    if (mat) gl.uniform3f(loc.u_mat, mat[0], mat[1], mat[2]);
+    gl.uniform4f(loc.u_tint, TINT[0], TINT[1], TINT[2], tint || 0);
+    if (hatch) gl.uniform3f(loc.u_hatch, hatch[0], hatch[1] * st.dpr, Math.max(1, st.dpr));
+    gl.drawArrays(m.kind, 0, m.n);
+  }
+  function flat(name, mdl, clip, r, g, b, a) {
+    if (!meshes[name]) return;
+    gl.uniform4f(loc.u_col, r, g, b, a);
+    drawMesh(name, mdl, 4, clip);
+  }
+
+  function ink(part, mdl, clip, sel) {
+    const key = PART_KEY[part], a = key === sel ? 0.9 : 0.42;
+    if (tintOf(key) > 0) flat(part + "L", mdl, clip, 0.66, 0.09, 0.09, a); else flat(part + "L", mdl, clip, 0.082, 0.098, 0.118, a);
+  }
+  function camera() {
+    // The setup is wider than tall: fit the height with R and the width with 1.5 R.
+    const FOV = 0.55, aspect = st.w / st.h, hFov = 2 * Math.atan(Math.tan(FOV / 2) * aspect);
+    const dist = Math.max(cam.R / Math.sin(FOV / 2), (1.5 * cam.R) / Math.sin(hFov / 2)) * cam.zoom;
+    tgt[0] = 0; tgt[1] = cam.cy; tgt[2] = cam.cz;
+    eye[0] = Math.sin(cam.yaw) * Math.cos(cam.pitch) * dist; eye[1] = cam.cy + Math.sin(cam.pitch) * dist; eye[2] = cam.cz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * dist;
+    M4.persp(proj, FOV, aspect, Math.max(dist * 0.05, dist - 3 * cam.R), dist + 3 * cam.R);
+    M4.lookAt(view, eye, tgt);
+    M4.mul(vp, proj, view);
+  }
+  function parts() {
+    const s = model.s;
+    M4.turn(mS, st.phi); M4.turn(mC, st.cage);
+    for (let i = 0; i < s.balls; i++) {
+      const th = st.cage + (i / s.balls) * 2 * Math.PI;
+      ballPos[2 * i] = s.rp * Math.sin(th); ballPos[2 * i + 1] = s.rp * Math.cos(th);
+    }
+  }
+
+  function draw() {
+    if (st.lost || !model) return;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(1, 1, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    camera(); parts();
+    gl.uniformMatrix4fv(loc.u_vp, false, vp);
+    gl.uniform3f(loc.u_eye, eye[0], eye[1], eye[2]);
+    gl.uniform3f(loc.u_hatchCol, 0.082, 0.098, 0.118);
+    const f = frame(), sel = S.selected;
+    // Ground shadow first, without depth writes.
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.uniform4f(loc.u_col, 0, 0, 0, 0.22);
+    drawMesh("shadow", I4, 3, false);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    // Solids. Sectioned parts keep their back faces, which become the hatched cut faces.
+    gl.disable(gl.CULL_FACE);
+    drawMesh("housing", I4, 0, true, MAT.housing.m, 0, HATCH.housing);
+    gl.uniform4f(loc.u_ball, model.s.balls, st.cage, model.s.rp, model.s.rb); gl.uniform1f(loc.u_ao, 1);
+    drawMesh("outer", I4, 0, true, MAT.ring.m, tintOf("BPFO"), HATCH.outer);
+    drawMesh("inner", mS, 0, true, MAT.ring.m, tintOf("BPFI"), HATCH.inner);
+    drawMesh("cage", mC, 0, true, MAT.cageBrass.m, tintOf("FTF"), HATCH.cage);
+    gl.uniform1f(loc.u_ao, 0);
+    gl.enable(gl.CULL_FACE);
+    drawMesh("shaft", mS, 0, false, MAT.shaft.m, 0);
+    drawMesh("bolts", I4, 0, false, MAT.bolt.m, 0);
+    drawMesh("node", I4, 0, false, MAT.node.m, 0);
+    drawMesh("gland", I4, 0, false, MAT.dark.m, 0);
+    const tb = tintOf("BSF");
+    // Balls are cut by the same planes as rings and cage, in world space, so a moving ball is split
+    // where it crosses a plane and never pops in or out. Its back faces show as a flat cut face.
+    gl.disable(gl.CULL_FACE);
+    gl.uniform1f(loc.u_ao, 2);
+    for (let i = 0; i < model.s.balls; i++) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 0, true, MAT.ball.m, tb, HATCH.ball); }
+    gl.uniform1f(loc.u_ao, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    // Ink lines: feature edges and the section outlines. The selected part's edges are darker.
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    ink("housing", I4, true, sel); ink("outer", I4, true, sel); ink("inner", I4, true, sel); ink("cage", mC, true, sel);
+    ink("shaft", mS, false, sel); ink("bolts", I4, false, sel); ink("node", I4, false, sel); ink("gland", I4, false, sel);
+    for (const p of SECTIONED) {
+      const key = PART_KEY[p], red = tintOf(key) > 0;
+      if (red) flat(p + "C", I4, false, 0.66, 0.09, 0.09, 1); else flat(p + "C", I4, false, 0.082, 0.098, 0.118, key === sel ? 1 : 0.8);
+    }
+    flat("contact", I4, false, 0.082, 0.098, 0.118, 0.9);
+    // Load zone: a band on the outer ring face, red only while the outer race is suspect.
+    if (f && f.load_zone_deg && meshes.zone) {
+      const hot = zoneHot();
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+      flat("zone", I4, true, hot ? 0.79 : 0.39, hot ? 0.16 : 0.42, hot ? 0.16 : 0.46, hot ? 0.62 : 0.4);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      flat("zoneL", I4, true, hot ? 0.66 : 0.082, hot ? 0.09 : 0.098, hot ? 0.09 : 0.118, 0.95);
+    }
+    gl.disable(gl.BLEND);
+    drawLabels();
+  }
+
+  // Picking: draw part IDs offscreen and read the pixel under the pointer.
+  let fbo = null, fboTex = null, fboDepth = null, fboW = 0, fboH = 0;
+  const px = new Uint8Array(4);
+  function pick(cssX, cssY) {
+    const W = canvas.width, H = canvas.height;
+    if (!fbo || fboW !== W || fboH !== H) {
+      if (fbo) { gl.deleteFramebuffer(fbo); gl.deleteTexture(fboTex); gl.deleteRenderbuffer(fboDepth); }
+      fbo = gl.createFramebuffer(); fboTex = gl.createTexture(); fboDepth = gl.createRenderbuffer();
+      gl.bindTexture(gl.TEXTURE_2D, fboTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W, H);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
+      fboW = W; fboH = H;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return null; }
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    camera(); parts();
+    gl.uniformMatrix4fv(loc.u_vp, false, vp);
+    const id = (n) => gl.uniform3f(loc.u_id, PART_IDS.indexOf(n) / 255, 0, 0);
+    for (const [n, mdl, clip] of [["housing", I4, true], ["outer", I4, true], ["inner", mS, true], ["cage", mC, true], ["shaft", mS, false], ["bolts", I4, false], ["node", I4, false], ["gland", I4, false]]) {
+      id(n); drawMesh(n, mdl, 1, clip);
+    }
+    id("ball");
+    for (let i = 0; i < model.s.balls; i++) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 1, true); }
+    const x = Math.min(W - 1, Math.max(0, Math.floor(cssX * st.dpr))), y = Math.min(H - 1, Math.max(0, H - 1 - Math.floor(cssY * st.dpr)));
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    st.dirty = true;
+    return PART_KEY[PART_IDS[px[0]]] || null;
+  }
+
+  // Labels on the 2D overlay: the node, the load zone and one leader for the selected component.
+  function project(p) {
+    const x = p[0], y = p[1], z = p[2];
+    const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13], cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    if (cw <= 0) return null;
+    clip4[0] = (cx / cw * 0.5 + 0.5) * st.w; clip4[1] = (1 - (cy / cw * 0.5 + 0.5)) * st.h;
+    return clip4;
+  }
+  function drawLabels() {
+    lctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+    lctx.clearRect(0, 0, st.w, st.h);
+    const f = frame(), s = model.s, font = FAMILY;
+    const np = project([-s.node.outer, s.node.y + s.node.height / 2, s.node.length / 2]);
+    if (np) {
+      lctx.font = `500 12px ${font}`; lctx.textAlign = "left"; lctx.textBaseline = "bottom";
+      haloText(lctx, "Sensor node", Math.max(4, np[0] - 2 - lctx.measureText("Sensor node").width), np[1] - 4, INK2, `500 12px ${font}`);
+    }
+    if (f && f.load_zone_deg) {
+      const hot = zoneHot(), zh = s.housing.hw / 2, rl = s.housing.Rh - 0.11 * s.D;
+      lctx.textAlign = "center"; lctx.textBaseline = "middle";
+      const z0 = project(at(s.housing.Rh - 0.24 * s.D, 0, zh));
+      if (z0) haloText(lctx, "0°", z0[0], z0[1], INK3, `400 11px ${font}`);
+      for (const deg of f.load_zone_deg) {
+        const q = project(at(rl, deg * DEG, zh + 0.01 * s.D));
+        if (q) haloText(lctx, `${Math.round(deg)}°`, q[0], q[1], hot ? BAD : INK2, `600 12px ${font}`);
+      }
+      const mid = project(at(s.D / 2 + 0.06 * s.D, (f.load_zone_deg[0] + D.loadZoneSpan(f.load_zone_deg) / 2) * DEG, zh));
+      if (mid) haloText(lctx, "load zone (input)", mid[0], mid[1] + 14, hot ? BAD : INK2, `500 12px ${font}`);
+    }
+    if (!f || isInvalid(f) || !S.selected || !COMP[S.selected]) return;
+    const key = S.selected, c = f.components[key], a = project(anchorOf(key, s, model.P, f.load_zone_deg));
+    if (!a) return;
+    const ax = a[0], ay = a[1], ctr = project([0, 0, 0]);
+    const dx = ctr ? Math.sign(ax - ctr[0]) || 1 : 1;
+    const text = `${key === "BSF" ? "Rolling elements (all)" : COMP[key].part} · ${key}${c.suspect ? ` · suspect ${fmt(c.confidence, 2)}` : ""}`;
+    lctx.font = `600 12px ${font}`;
+    const tw = lctx.measureText(text).width + 14, th = 21;
+    const ex = ax + dx * 26, ey = ay - 34;
+    let tx = dx > 0 ? ex + 14 : ex - 14 - tw;
+    tx = Math.max(4, Math.min(st.w - tw - 4, tx));
+    const ty = Math.max(4, Math.min(st.h - th - 4, ey - th / 2));
+    const color = c.suspect ? "#a81616" : INK;
+    lctx.strokeStyle = "rgba(255,255,255,0.9)"; lctx.lineWidth = 3;
+    lctx.beginPath(); lctx.moveTo(ax, ay); lctx.lineTo(ex, ey); lctx.lineTo(dx > 0 ? tx : tx + tw, ty + th / 2); lctx.stroke();
+    lctx.strokeStyle = color; lctx.lineWidth = 1;
+    lctx.beginPath(); lctx.moveTo(ax, ay); lctx.lineTo(ex, ey); lctx.lineTo(dx > 0 ? tx : tx + tw, ty + th / 2); lctx.stroke();
+    lctx.fillStyle = color;
+    lctx.beginPath(); lctx.roundRect ? lctx.roundRect(tx, ty, tw, th, 3) : lctx.rect(tx, ty, tw, th); lctx.fill();
+    lctx.fillStyle = "#fff"; lctx.textAlign = "left"; lctx.textBaseline = "middle"; lctx.fillText(text, tx + 7, ty + th / 2 + 0.5);
+  }
+
+  function resize() {
+    const r = wrap.getBoundingClientRect(), dpr = DPR(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    if (w === st.w && h === st.h && dpr === st.dpr) return;
+    st.w = w; st.h = h; st.dpr = dpr;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    labels.width = canvas.width; labels.height = canvas.height;
+    draw();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(wrap);
+
+  function speedOf() { const f = frame(); return f && !isInvalid(f) ? f.speed_rpm : 0; }
+  let running = false, raf = 0;
+  function settle(dt) {
+    // Ease the camera framing and the geometry morph; report whether anything still moves.
+    let moving = false;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt * 9);
+    for (const p of EASED) {
+      const d = cam.goal[p] - cam[p];
+      if (Math.abs(d) > 1e-3 * cam.goal.R) { cam[p] += d * k; moving = true; } else cam[p] = cam.goal[p];
+    }
+    if (morph.t < 1) {
+      morph.t = calm.matches ? 1 : Math.min(1, (performance.now() - morph.start) / 520);
+      const e = 1 - Math.pow(1 - morph.t, 3), a = morph.from, b = morph.to;
+      build(morph.t >= 1 ? b : { balls: e < 0.5 ? a.balls : b.balls, ball_mm: lerp(a.ball_mm, b.ball_mm, e), pitch_mm: lerp(a.pitch_mm, b.pitch_mm, e), angle_deg: lerp(a.angle_deg, b.angle_deg, e) });
+      moving = moving || morph.t < 1;
+    }
+    return moving;
+  }
+  function tick(t) {
+    raf = 0;
+    const f = frame(), speed = speedOf();
+    const dt = st.last ? Math.min(0.1, (t - st.last) / 1000) : 0;
+    st.last = t;
+    if (st.rotate && speed && f) {
+      const dphi = dt * (speed / 60 / SLOWDOWN) * 2 * Math.PI;
+      st.phi += dphi; st.cage += dphi * f.components.FTF.order;
+      st.dirty = true;
+    }
+    if (settle(dt)) st.dirty = true;
+    if (st.dirty) { st.dirty = false; draw(); }
+    const moving = (st.rotate && speed) || drag || morph.t < 1 || cam.R !== cam.goal.R || cam.cy !== cam.goal.cy || cam.cz !== cam.goal.cz;
+    if (moving && !st.lost) raf = requestAnimationFrame(tick);
+    else { running = false; st.last = 0; }
+  }
+  function kick() { st.dirty = true; if (!running && !st.lost) { running = true; raf = requestAnimationFrame(tick); } }
+
+  // Orbit (drag), zoom (wheel, pinch), reset (double-click), pick (click without drag).
+  const pointers = new Map();
+  let drag = null, pinch = null;
+  const resetCam = () => { cam.yaw = 0.5; cam.pitch = 0.46; cam.zoom = 1; };
+  on(wrap, "pointerdown", (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    wrap.setPointerCapture(e.pointerId);
+    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: 0 };
+    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom }; drag = null; }
+    wrap.classList.add("dragging");
+    kick();
+  });
+  on(wrap, "pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      cam.zoom = Math.max(0.3, Math.min(2.2, pinch.zoom * pinch.d / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y))));
+      st.dirty = true; return;
+    }
+    if (!drag) return;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+    cam.yaw = drag.yaw - (e.clientX - drag.x) * 0.008;
+    cam.pitch = Math.max(-0.3, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * 0.008));
+    st.dirty = true;
+  });
+  function endPointer(e) {
+    const wasDrag = drag;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size) return;
+    wrap.classList.remove("dragging");
+    drag = null;
+    if (e.type === "pointerup" && wasDrag && wasDrag.moved < 5) {
+      const r = wrap.getBoundingClientRect(), part = pick(e.clientX - r.left, e.clientY - r.top);
+      if (part && COMP[part]) selectComponent(part, true);
+      else if (part) setNote(PART_NOTES[part]);
+    }
+    kick();
+  }
+  on(wrap, "pointerup", endPointer);
+  on(wrap, "pointercancel", endPointer);
+  on(wrap, "wheel", (e) => { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(2.2, cam.zoom * Math.exp(e.deltaY * 0.0012))); kick(); }, { passive: false });
+  on(wrap, "dblclick", () => { resetCam(); kick(); });
+  on($("btnView"), "click", () => { resetCam(); kick(); });
+  on($("btnRotate"), "click", () => { st.rotate = !st.rotate; $("btnRotate").setAttribute("aria-pressed", String(st.rotate)); kick(); });
+  on(calm, "change", () => { if (calm.matches) { st.rotate = false; $("btnRotate").setAttribute("aria-pressed", "false"); } kick(); });
+  $("btnRotate").setAttribute("aria-pressed", String(st.rotate));
+  $("btnView").hidden = false;
+  on(canvas, "webglcontextlost", (e) => { e.preventDefault(); st.lost = true; if (raf) cancelAnimationFrame(raf); fallBack("The WebGL context was lost"); });
+
+  function update() {
+    const f = frame(), g = f ? f.geometry : DEFAULT_GEOMETRY;
+    const same = geom && geom.balls === g.balls && geom.ball_mm === g.ball_mm && geom.pitch_mm === g.pitch_mm && geom.angle_deg === g.angle_deg;
+    if (!same) {
+      // A new geometry rebuilds the setup; between two geometries it morphs for about 0.5 s.
+      const first = !geom, prev = geom;
+      geom = { balls: g.balls, ball_mm: g.ball_mm, pitch_mm: g.pitch_mm, angle_deg: g.angle_deg };
+      if (first || calm.matches) { morph.t = 1; build(geom); if (first) { cam.R = cam.goal.R; cam.cy = cam.goal.cy; cam.cz = cam.goal.cz; } }
+      else { morph.from = morph.t < 1 ? morph.to : prev; morph.to = geom; morph.t = 0; morph.start = performance.now(); }
+    }
+    if (morph.t >= 1) setZone(f && f.load_zone_deg);
+    kick();
+  }
+  function dispose() { st.lost = true; if (raf) cancelAnimationFrame(raf); ac.abort(); ro.disconnect(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, labels.width, labels.height); }
+  /** Mean cost of one frame in ms (draw plus a 1-pixel read that waits for the GPU). */
+  function bench(n = 60) {
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) { st.phi += 0.01; st.cage += 0.004; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+    let tris = 0;
+    for (const m of Object.values(meshes)) if (m.kind === gl.TRIANGLES) tris += m.n / 3;
+    tris += (meshes.ball ? meshes.ball.n / 3 : 0) * (model.s.balls - 1);
+    return { msPerFrame: (performance.now() - t0) / n, triangles: Math.round(tris), canvas: [canvas.width, canvas.height] };
+  }
+  return { kind: "3d", update, kick, pick, dispose, bench, state: st, cam, get model() { return model; } };
+}
+
+/* ---------- 2D fallback: the same setup as a front view, still clickable ---------- */
+function create2D(wrap, labels, reason) {
+  const ac = new AbortController(), on = (el, ev, fn) => el.addEventListener(ev, fn, { signal: ac.signal });
+  $("gl").hidden = true;
+  $("viewUnit").textContent = `${reason}. Front view in 2D; the table, spectrum and history work as usual.`;
+  $("btnView").hidden = true;
+  const st = { rot: 0, last: 0, raf: 0, rotate: !calm.matches && params.get("motion") !== "0" };
+  function geom2d() {
+    const r = wrap.getBoundingClientRect(), s = setupOf(frame()), h = s.housing;
+    const k = Math.min((r.width * 0.9) / (2 * Math.max(h.length / 2, s.node.outer)), (r.height * 0.78) / (h.Rh + h.centre));
+    return { cx: r.width / 2, cy: r.height * 0.1 + h.Rh * k + 4, k, s, w: r.width, h: r.height };
+  }
+  function draw2d(t) {
+    st.raf = 0;
+    const { ctx } = fitCanvas(labels), g = geom2d(), { cx, cy, k, s } = g, f = frame(), h = s.housing, P = ringProfiles(s);
+    const speed = f && !isInvalid(f) ? f.speed_rpm : 0;
+    if (st.rotate && speed && st.last) st.rot += ((t - st.last) / 1000) * (speed / 60 / SLOWDOWN) * 2 * Math.PI;
+    st.last = st.rotate && speed ? t : 0;
+    const X = (x) => cx + x * k, Y = (y) => cy - y * k;
+    const tint = (key, base) => { const a = tintOf(key); return a ? `rgba(201,42,42,${(0.25 + a).toFixed(2)})` : base; };
+    const ring = (r0, r1) => { ctx.beginPath(); ctx.arc(cx, cy, r1 * k, 0, Math.PI * 2); ctx.moveTo(cx + r0 * k, cy); ctx.arc(cx, cy, r0 * k, 0, Math.PI * 2, true); };
+    const stroke = (key) => { ctx.lineWidth = key && key === S.selected ? 2 : 1; ctx.strokeStyle = key && tintOf(key) ? "#a81616" : INK; ctx.stroke(); };
+    ctx.lineJoin = "round";
+    // Housing: foot, pedestal and ring body in one outline colour.
+    ctx.fillStyle = "#c9ccc8";
+    ctx.beginPath(); ctx.rect(X(-h.length / 2), Y(-h.centre + h.foot), h.length * k, h.foot * k); ctx.fill(); stroke();
+    ctx.beginPath(); ctx.moveTo(X(-0.98 * h.Rh), Y(-h.centre + h.foot)); ctx.lineTo(X(-0.8 * h.Rh), Y(-0.3 * h.Rh)); ctx.lineTo(X(0.8 * h.Rh), Y(-0.3 * h.Rh)); ctx.lineTo(X(0.98 * h.Rh), Y(-h.centre + h.foot)); ctx.closePath(); ctx.fill(); stroke();
+    ring(s.D / 2, h.Rh); ctx.fill(); stroke();
+    for (const sx of [-1, 1]) { const bw = h.bolt * 1.6, bh = h.bolt * 0.96; ctx.beginPath(); ctx.rect(X(sx * h.boltX - bw / 2), Y(-h.centre + h.foot + bh), bw * k, bh * k); ctx.fillStyle = "#8e9398"; ctx.fill(); stroke(); }
+    ring(P.landOut, s.D / 2); ctx.fillStyle = tint("BPFO", "#eef0f2"); ctx.fill(); stroke("BPFO");
+    if (f && f.load_zone_deg) {
+      const a0 = f.load_zone_deg[0] * DEG - Math.PI / 2, a1 = a0 + D.loadZoneSpan(f.load_zone_deg) * DEG, hot = zoneHot();
+      ctx.beginPath(); ctx.arc(cx, cy, (s.D / 2 - 0.06 * s.rb) * k, a0, a1); ctx.arc(cx, cy, (P.landOut + 0.15 * s.rb) * k, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = hot ? "rgba(168,22,22,0.72)" : "rgba(100,108,118,0.4)"; ctx.fill();
+      // Band outline and the two radial boundary lines in #a81616, as the 3D view draws them,
+      // so a hot zone stays visible on a red-tinted outer ring.
+      ctx.strokeStyle = hot ? "#a81616" : INK2; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath();
+      for (const deg of f.load_zone_deg) { const p0 = at(P.landOut, deg * DEG, 0), p1 = at(s.D / 2 + 0.08 * s.D, deg * DEG, 0); ctx.moveTo(X(p0[0]), Y(p0[1])); ctx.lineTo(X(p1[0]), Y(p1[1])); }
+      ctx.stroke(); ctx.lineWidth = 1;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const deg of f.load_zone_deg) { const p = at(h.Rh - 0.11 * s.D, deg * DEG, 0); haloText(ctx, `${Math.round(deg)}°`, X(p[0]), Y(p[1]), hot ? BAD : INK2); }
+    }
+    ring(s.d / 2, P.landIn); ctx.fillStyle = tint("BPFI", "#eef0f2"); ctx.fill(); stroke("BPFI");
+    ctx.beginPath(); ctx.arc(cx, cy, (s.d / 2) * k, 0, Math.PI * 2); ctx.fillStyle = "#c5c9cd"; ctx.fill(); stroke();
+    const cageRot = st.rot * (f ? f.components.FTF.order : D.orders(DEFAULT_GEOMETRY).FTF);
+    ring(s.rp - 0.2 * s.ball, s.rp + 0.2 * s.ball); ctx.fillStyle = tint("FTF", "#d2bf94"); ctx.fill(); stroke("FTF");
+    for (let i = 0; i < s.balls; i++) {
+      const p = at(s.rp, cageRot + (i / s.balls) * 2 * Math.PI, 0);
+      ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), s.rb * k, 0, Math.PI * 2); ctx.fillStyle = tint("BSF", "#f7f8f9"); ctx.fill(); stroke("BSF");
+    }
+    // Key on the shaft: shows the shaft turning.
+    const k0 = at(s.d * 0.3, st.rot, 0), k1 = at(s.d * 0.48, st.rot, 0);
+    ctx.strokeStyle = INK2; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(k0[0]), Y(k0[1])); ctx.lineTo(X(k1[0]), Y(k1[1])); ctx.stroke();
+    const nTop = s.node.y + s.node.height / 2;
+    ctx.fillStyle = "#e8eae5"; ctx.beginPath(); ctx.rect(X(-s.node.outer), Y(nTop), s.node.radial * k, s.node.height * k); ctx.fill(); stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; haloText(ctx, "Sensor node", X(-h.Rh - 2), Y(nTop) - 4, INK2, `500 12px ${FONT()}`);
+    if (st.rotate && speed) st.raf = requestAnimationFrame(draw2d);
+  }
+  on(wrap, "click", (e) => {
+    const g = geom2d(), r = wrap.getBoundingClientRect(), x = (e.clientX - r.left - g.cx) / g.k, y = -(e.clientY - r.top - g.cy) / g.k, rr = Math.hypot(x, y), s = g.s, P = ringProfiles(s);
+    let hit = null;
+    if (-x > s.housing.Rh && -x < s.node.outer && Math.abs(y - s.node.y) < s.node.height / 2) hit = "Sensor node";
+    else if (rr < s.d / 2) hit = "Shaft"; else if (rr < P.landIn) hit = "BPFI"; else if (rr < P.landOut) hit = Math.abs(rr - s.rp) < s.rb * 0.75 ? "BSF" : "FTF"; else if (rr < s.D / 2) hit = "BPFO";
+    else if (rr < s.housing.Rh || (y < 0 && y > -s.housing.centre && Math.abs(x) < s.housing.length / 2)) hit = "Housing";
+    if (hit && COMP[hit]) selectComponent(hit, true); else if (hit) setNote(PART_NOTES[hit]);
+  });
+  const ro = new ResizeObserver(() => kick());
+  ro.observe(wrap);
+  const kick = () => { if (!st.raf) st.raf = requestAnimationFrame(draw2d); };
+  $("btnRotate").setAttribute("aria-pressed", String(st.rotate));
+  on($("btnRotate"), "click", () => { st.rotate = !st.rotate; $("btnRotate").setAttribute("aria-pressed", String(st.rotate)); kick(); });
+  return { kind: "2d", update: kick, kick, dispose() { ac.abort(); ro.disconnect(); if (st.raf) cancelAnimationFrame(st.raf); } };
+}
+
+function setNote(text) { S.note = text; renderViewNote(); }
+function zoneHot() { const f = frame(); return !!(f && !isInvalid(f) && f.components.BPFO.suspect); }
+let scene = create3D($("glWrap"), $("gl"), $("glLabels")) || create2D($("glWrap"), $("glLabels"), params.get("webgl") === "0" ? "3D view switched off (webgl=0)" : "WebGL is not available in this browser");
+$("cutLegend").hidden = scene.kind !== "3d";
+function fallBack(reason) {
+  if (scene.kind !== "3d") return;
+  scene.dispose();
+  scene = create2D($("glWrap"), $("glLabels"), `${reason}. Reload the page to restore the 3D view`);
+  $("cutLegend").hidden = true;
+  render();
+}
+
+function updateSpeedTag() {
+  const f = frame(), tagEl = $("speedTag"), banner = $("banner");
+  if (!f) { tagEl.hidden = true; }
+  else if (isInvalid(f)) { tagEl.hidden = false; tagEl.textContent = "Speed unknown · model stopped"; }
+  else { tagEl.hidden = false; tagEl.textContent = `${fmt(f.speed_rpm, 0)} rpm · shown ${SLOWDOWN}× slower · cage at FTF ${fmt(f.components.FTF.order, 3)}×`; }
+  if (f && isInvalid(f)) {
+    banner.hidden = false; banner.className = "banner bad";
+    banner.innerHTML = `${ICON_BAD}<span><b>Invalid cycle: ${esc(f.quality.reason)}.</b> No component is highlighted. No diagnosis is not the same as healthy.</span>`;
+  } else if (!f) {
+    banner.hidden = false; banner.className = "banner";
+    banner.innerHTML = `${ICON_INFO}<span><b>No cycle loaded.</b> Pick an example, open or drop a file, start the demo or connect.</span>`;
+  } else banner.hidden = true;
+}
+
+// Test and automation hook (no effect on normal use).
+window.diagnosisDemo = { state: S, load, loadExample, startDemo, connectPort, disconnect, show, selectComponent, get scene() { return scene; } };
+
+// Start: URL parameters help headless checks, for example ?example=BPFO or ?demo=1.
+if (params.get("demo") === "1") startDemo();
+else if (params.get("example")) loadExample(params.get("example"));
+else { render(); refreshSource(); }
+</script>
+</body>
+</html>
