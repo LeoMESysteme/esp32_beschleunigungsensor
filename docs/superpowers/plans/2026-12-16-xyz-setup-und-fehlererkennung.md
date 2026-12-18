@@ -263,10 +263,13 @@ Der ESP bewertet ausschließlich seinen eigenen Sensor. D1–D4 müssen bei getr
 
 ### D3 – Frequenzbänder und regelmäßige XYZ-Kontrollclips bereitstellen
 
-- [ ] **Test zuerst.** In `tests/test_band_energy.py` Sinus je Achse, Bandgrenzen, Rauschen und Stille gegen `scripts/research/band_energy.py` auf `research/band-energy-shadow` (`984759e`) prüfen. Soll sind zwölf Band-RMS-Werte pro Sekunde in m/s² ohne doppelte Grenzlinien, auch bei abgeschalteter Spektrumausgabe.
-- [ ] **Umsetzung.** In `main/spectrum.cpp` die Berechnung der Welch-Leistungen von der Spektrumausgabe entkoppeln. Für die Bandanalyse pro Sekunde und Achse die Leistungen korrekt normieren, summieren und die Wurzel ziehen. Startbänder liegen bei 10–200, 200–1.000, 1.000–2.400 und 2.400–4.500 Hz. In `main/monitor.cpp` unabhängig von Alarmen zunächst alle zehn Minuten vier Sekunden XYZ bei 10 kHz anfordern. Länge bei verlässlich geschätztem Takt und ausreichendem Budget an die erforderliche Umdrehungszahl anpassen. Ereignisclips priorisieren, verschobene oder fehlende Kontrollclips kennzeichnen.
+- [x] **Band values, test first.** The C++ host test checks all twelve values against the fixture from `scripts/research/band_energy.py`. It covers edge bins, Hann-windowed sine spectra, broadband noise power and silence.
+- [x] **Band values, firmware and capture.** Independently of the spectrum interval, the opt-in build sends 1 s Welch RMS values on X, Y and Z for 10–200, 200–1,000, 1,000–2,400 and 2,400–4,500 Hz. See the [firmware configuration and frame](../../research/band-energy-shadow.md#firmware-implementation) and `capture_xyz.py`. Stage A makes all event and learning decisions.
+- [x] **Commit** the firmware band values and host decoder.
+- [ ] **Band values, board check.** Compare full-rate and monitoring builds with the option off and on. Record CPU time per second, core 1 load, FIFO/SPI/tag errors, ring high-water mark, free heap and largest block. Compare all twelve values and segment counts in a full-rate recording with the Python reference.
+- [ ] **Umsetzung Kontrollclips.** In `main/monitor.cpp` unabhängig von Alarmen zunächst alle zehn Minuten vier Sekunden XYZ bei 10 kHz anfordern. Länge bei verlässlich geschätztem Takt und ausreichendem Budget an die erforderliche Umdrehungszahl anpassen. Ereignisclips priorisieren, verschobene oder fehlende Kontrollclips kennzeichnen.
 - [ ] **Verifikation.** 40.000 XYZ-Sätze pro vollständigem Standardclip und korrekte Zeitzuordnung bei Überschneidung prüfen. Blocklaufzeiten, FIFO-Fehler, Rückstau und freien Speicher erfassen. Pro Montagepunkt und Band gesunde Streuung separat bestimmen, dann D2 auf freigegebene Bänder anwenden. Resonanzen oberhalb des Nutzbands mit kurzen nativen Aufnahmen untersuchen.
-- [ ] **Commit** für Bandwerte und Kontrollclip-Anforderungen erstellen.
+- [ ] **Commit** für Kontrollclip-Anforderungen erstellen.
 
 ### D4 – Schwache periodische Schäden lokal untersuchen
 

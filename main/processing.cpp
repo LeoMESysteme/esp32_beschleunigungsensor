@@ -288,6 +288,7 @@ float m_s2_per_count()
 
 void finish_session()
 {
+    welch::finish_session();
     monitor::session_end(outputs, static_cast<uint64_t>(esp_timer_get_time()));
 }
 

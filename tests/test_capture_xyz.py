@@ -73,6 +73,43 @@ class FragmentedFile(io.BytesIO):
 
 
 class CaptureTest(unittest.TestCase):
+    def test_shadow_values_are_separate_from_the_stage_a_band_group(self):
+        from tests.test_band_v2 import band_group
+
+        stream = Stream()
+        values = tuple(i / 16 for i in range(12))
+        body = struct.pack(">4B5H12fHfHfHf", 16, 1, 1, 0, 3, 0, 0, 0, 0,
+                           *values, 41, 0.125, 246, 0.25, 2048, 0.5)
+        shadow = stream.monitor_info() + stream.stats() + band_group(stream)
+        shadow += stream.frame(cx.STATUS, 0, body, timestamp=900_000)
+        shadow += stream.stats(10000) + band_group(stream, 10000)
+        # A dropped optional frame leaves an index gap without invalidating the capture.
+        shadow += stream.stats(20000) + stream.frame(cx.STATUS, 20000, body, timestamp=2_900_000)
+        shadow += stream.status(index=80000, wakeups=1250, last_us=3_000_000)
+        session = cx.Session()
+        session.feed(shadow)
+        report = session.report()
+        self.assertEqual(report["band_groups"], 2)
+        self.assertEqual(report["shadow_band_windows"], 2)
+        first = session.shadow_bands[0]
+        self.assertEqual((first["index"], first["timestamp_us"], first["segments"]), (0, 900_000, 3))
+        self.assertEqual(first["values"], values)
+        self.assertEqual(first["peak_bin"], (41, 246, 2048))
+        self.assertEqual(first["peak_amplitude"], (0.125, 0.25, 0.5))
+        self.assertEqual(session.shadow_bands[1]["index"], 20000)
+
+    def test_rejects_truncated_or_duplicate_shadow_values(self):
+        body = struct.pack(">4B5H12fHfHfHf", 16, 1, 1, 0, 3, 0, 0, 0, 0,
+                           *([0] * 12), 2, 0, 2, 0, 2, 0)
+        stream = Stream()
+        session = cx.Session()
+        session.feed(stream.info(interval=0))
+        with self.assertRaisesRegex(cx.CaptureError, "Shadow band length"):
+            session.feed(stream.frame(cx.STATUS, 0, body[:-1]))
+        session.feed(stream.frame(cx.STATUS, 0, body))
+        with self.assertRaisesRegex(cx.CaptureError, "Shadow band index"):
+            session.feed(stream.frame(cx.STATUS, 0, body))
+
     def test_crc_matches_the_modbus_check_value(self):
         self.assertEqual(cx.crc16(b"123456789"), 0x4B37)
 

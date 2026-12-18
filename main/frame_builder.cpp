@@ -16,6 +16,9 @@ constexpr uint8_t STATUS_FINAL = 1;
 constexpr uint8_t STATUS_BAND_HEADER = 4;   // never combined with STATUS_FINAL
 constexpr uint8_t STATUS_BAND_CHANNEL = 8;  // never combined with STATUS_FINAL
 constexpr uint8_t BAND_LAYOUT = 1;
+constexpr uint8_t STATUS_SHADOW_VALUES = 16;
+constexpr uint8_t SHADOW_LAYOUT = 1;
+constexpr uint8_t MACHINE_BAND_SET = 1;
 // Band header state bits.
 constexpr uint8_t BAND_HOLDING = 1;
 constexpr uint8_t BAND_FIXED = 2;
@@ -133,6 +136,30 @@ void Builder::spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint1
     writer_.put(spectrum.dropped);
     for (size_t bin = first_bin; bin < size_t{first_bin} + bins; ++bin) {
         writer_.put(spectrum.amplitude[axis][bin]);
+    }
+    finish();
+}
+
+// 80-byte non-final STATUS body. Older readers skip it by flags.
+void Builder::shadow_band_values(const processing::bands::Values &values)
+{
+    begin(Type::status, values.first_index, values.done_us);
+    writer_.put(STATUS_SHADOW_VALUES);
+    writer_.put(SHADOW_LAYOUT);
+    writer_.put(MACHINE_BAND_SET);
+    writer_.put(uint8_t{0});  // Shadow detector state, reserved for learning.
+    writer_.put(values.segments);
+    for (size_t i = 0; i < 4; ++i) {
+        writer_.put(uint16_t{0});  // Above, outside, learned and drift masks.
+    }
+    for (const auto &axis : values.rms) {
+        for (const float value : axis) {
+            writer_.put(value);
+        }
+    }
+    for (size_t axis = 0; axis < values.peak_bin.size(); ++axis) {
+        writer_.put(values.peak_bin[axis]);
+        writer_.put(values.peak_amplitude[axis]);
     }
     finish();
 }

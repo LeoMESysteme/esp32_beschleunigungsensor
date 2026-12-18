@@ -404,6 +404,26 @@ def read(path):
     return counts, session
 
 
+def check_recorded_values(path):
+    """Check all shadow RMS values and segment counts against a full-rate recording."""
+    counts, session = read(path)
+    axes = to_10khz(counts, window_stats.session_scale(session))
+    model = spectral(axes, MOUNTS["machine"])
+    frames = session.shadow_bands
+    windows = np.array([frame["index"] // WINDOW for frame in frames], dtype=int)
+    if any(frame["band_set"] != 1 for frame in frames) or np.any(windows >= len(model.values)):
+        raise ValueError("Unexpected band set or window outside the native recording")
+    actual = np.asarray([frame["values"] for frame in frames], F32).reshape(-1, CHANNELS)
+    expected = model.values[windows]
+    bad_values = ~np.isclose(actual, expected, rtol=3e-5, atol=1e-8)
+    bad_segments = sum(frame["segments"] != int(model.segments[w]) for frame, w in zip(frames, windows))
+    report = {"windows": len(model.values), "compared": len(frames),
+              "missing": len(model.values) - len(frames), "bad_segments": bad_segments,
+              "bad_values": int(np.count_nonzero(bad_values)),
+              "max_abs_error_m_s2": float(np.max(np.abs(actual - expected), initial=0))}
+    return report
+
+
 def to_10khz(counts, scale, taps=None):
     taps = window_stats.header_taps() if taps is None else taps
     return [window_stats.resample(counts[:, axis], taps, scale) for axis in range(3)]
@@ -655,11 +675,18 @@ def event_background(path, mount="machine", seconds=1.6):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("recordings", type=Path, help="folder with the local recordings")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("recordings", type=Path, nargs="?", help="folder with the local recordings")
+    mode.add_argument("--check-recording", type=Path,
+                      help="compare the firmware shadow RMS and segment counts with native RAW")
     parser.add_argument("--event-raw", type=Path, nargs="*", default=[],
                         help="monitoring recordings whose event raw data shows levels over hours")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.check_recording:
+        report = check_recorded_values(args.check_recording)
+        print(json.dumps(report, indent=2))
+        return int(not report["compared"] or any(report[k] for k in ("missing", "bad_segments", "bad_values")))
     report = {"bins": {name: band_bins(edges) for name, edges in MOUNTS.items()},
               "stream_bytes_per_s": stream_cost(), "resources": resource_cost(), "recordings": {}}
     rows = {}
