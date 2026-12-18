@@ -257,7 +257,7 @@ The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB 
 
 ## F4: preview and autonomous capture
 
-**Status 2026-12-18: firmware `00e62e7` checked on the board with two defects, fixed offline; the fixes are not yet on the board** ([fixes](#f4-fixes-after-the-board-check)). [`preview.start` and `preview.stop`](../xyz-setup-protocol.md#previewstart-and-previewstop), capture owner and epoch, the [stream start frame](../usb-schnittstellen.md#stream-start), shell `acquisition start|stop` and the request queue of the data task.
+**Status 2026-12-18: D2 and D3 passed the board re-check on `708fb1b`** ([results](#f4-board-re-check-of-708fb1b)). [`preview.start` and `preview.stop`](../xyz-setup-protocol.md#previewstart-and-previewstop), capture owner and epoch, the [stream start frame](../usb-schnittstellen.md#stream-start), shell `acquisition start|stop` and the request queue of the data task.
 
 | Check | Result |
 | --- | --- |
@@ -316,6 +316,21 @@ Standard build. D1 (record and verify of a joined program, also with an open eve
 | --- | --- | --- |
 | D3 | `preview.start` with `profile` `full` from idle, then `PREVIEW <token>` at once: INFO, stream start and exactly 128 RAW frames, then a final STATUS with 8,192 samples, `dropped` 1, ring peak 128; `losses.blocks` 1, the preview ended. 3 of 3 times. The capture started on the claim, but the D2 hold kept the first frame until 350 ms after the port opened, and the ring of 128 blocks lasts about 0.31 s at 26.7 kHz. Monitoring previews and classic recordings were not affected | The preview sends from its claim on. The claim line is written after the client opened the port, so pyserial has emptied its receive buffer already; nothing is sent on DTR alone, so D2 stays fixed. Host test `a_full_preview_from_idle_loses_no_block` failed before the fix (INFO after the first block; without that check, a dropped block) and passes after it. Board re-check pending |
 
+### F4 board re-check of `708fb1b`
+
+Standard ESP-IDF 6.0.2 build, flashed on ROM COM13 with watchdog reset. USB data on COM14, shell on COM15, Windows and pyserial. The flash write left NVS intact.
+
+| Check | Result | Ring peak (of 128) |
+| --- | --- | --- |
+| D2, monitoring previews from idle | 5 of 5 starts with complete INFO and stream start. Each ran for about 2.4 s and ended on `preview.stop` | 0 |
+| D3, full-rate previews from idle | 3 of 3 starts with complete INFO and stream start. 2,057, 2,081 and 2,080 consecutive RAW frames from sample 0, with a final STATUS on explicit stop | 12 / 15 / 15 |
+| Classic USB full rate | `record` and `verify` passed, 60.09 s, 1,608,000 native samples | 17 |
+| Classic USB monitoring | `record` and `verify` passed, 61.11 s, 1,635,264 native samples and 61 windows | 0 |
+| TCP monitoring | `record` and `verify --tcp` passed, 60.79 s and 62 windows. Counters read over the shell | 0 |
+| Autonomous capture with joined USB preview | `acquisition start`, complete INFO and stream start with autonomous owner and joined flag, 38 windows, one complete event from a light tap with 49,984 event samples. The capture kept its owner and epoch after the preview stopped | 0 |
+
+FIFO overruns, SPI and tag errors, dropped blocks, lost windows, lost event frames, preview losses and preview stalls were 0. Shell samples showed 162–186 KB free internal heap (largest block 120–144 KB) and 4,988 KB free PSRAM. The original acquisition mode and learning time were restored. The TCP check used a connected Wi-Fi network. Testing an event during an interrupted Wi-Fi link remains open.
+
 ### PSRAM after F4
 
 F4 allocates no PSRAM at run time and only 72 B of static PSRAM (`.ext_ram.bss`, the larger setup service). The 64 KB come from code: the firmware runs code and read-only data from PSRAM (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), copied in 64 KB MMU pages at boot. `.flash.text` grew from 713,316 B (`412aa2e`) to 722,152 B (`00e62e7`) and 722,792 B now, past the boundary at 720,864 B, so instructions take 12 pages instead of 11. Read-only data stays at three pages. Getting back would need 1.9 KB less code than now; the code is needed, so nothing was removed. The next page boundary is about 62 KB away.
@@ -345,7 +360,7 @@ F4 allocates no PSRAM at run time and only 72 B of static PSRAM (`.ext_ram.bss`,
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
 - The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply`, `preview.start` and `preview.stop` with `notSupported`. The page does not open the data port for a preview yet (P1).
-- F4 fixes on the board: the D3 fix (full-rate preview from idle) and D2 again with it, INFO at the start of a claimed preview in the browser, and the claim of the setup page once its USB adapter opens the data port.
+- F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
