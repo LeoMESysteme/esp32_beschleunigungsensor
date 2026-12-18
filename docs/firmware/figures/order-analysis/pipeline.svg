@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="300" viewBox="0 0 780 300" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Processing steps of one window</title>
+<desc id="desc">Speed pulses become a shaft angle. The acceleration becomes an envelope, is resampled at equal angle steps and turned into an order spectrum, which is scored at the four bearing orders and checked against the pattern rules.</desc>
+<rect width="780" height="300" fill="#ffffff"/>
+<rect x="20" y="24" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<rect x="20" y="24" width="4" height="50" rx="2" fill="#9a9a9a"/>
+<text x="32" y="44" font-size="12.5" fill="#191919" font-weight="600">Speed pulses</text>
+<text x="32" y="62" font-size="11" fill="#666666">track A, 1 to 12 per turn</text>
+<rect x="216" y="24" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="228" y="44" font-size="12.5" fill="#191919" font-weight="600">Pulse check</text>
+<text x="228" y="62" font-size="11" fill="#666666">repair single gaps</text>
+<rect x="412" y="24" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="424" y="44" font-size="12.5" fill="#191919" font-weight="600">Shaft angle</text>
+<text x="424" y="62" font-size="11" fill="#666666">turns over time</text>
+<rect x="20" y="116" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<rect x="20" y="116" width="4" height="50" rx="2" fill="#9a9a9a"/>
+<text x="32" y="136" font-size="12.5" fill="#191919" font-weight="600">Acceleration</text>
+<text x="32" y="154" font-size="11" fill="#666666">one axis, 10 kHz</text>
+<rect x="216" y="116" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="228" y="136" font-size="12.5" fill="#191919" font-weight="600">Envelope</text>
+<text x="228" y="154" font-size="11" fill="#666666">band-pass 2–4 kHz, magnitude</text>
+<rect x="412" y="116" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="424" y="136" font-size="12.5" fill="#191919" font-weight="600">Low-pass</text>
+<text x="424" y="154" font-size="11" fill="#666666">32 orders, at most 2 kHz</text>
+<rect x="608" y="116" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="620" y="136" font-size="12.5" fill="#191919" font-weight="600">Angle resampling</text>
+<text x="620" y="154" font-size="11" fill="#666666">128 points per turn</text>
+<rect x="20" y="208" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="32" y="228" font-size="12.5" fill="#191919" font-weight="600">Order spectrum</text>
+<text x="32" y="246" font-size="11" fill="#666666">Hann window and FFT</text>
+<rect x="216" y="208" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="228" y="228" font-size="12.5" fill="#191919" font-weight="600">Score</text>
+<text x="228" y="246" font-size="11" fill="#666666">line against local floor</text>
+<rect x="412" y="208" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<text x="424" y="228" font-size="12.5" fill="#191919" font-weight="600">Pattern rules</text>
+<text x="424" y="246" font-size="11" fill="#666666">comb, sideband, modulation</text>
+<rect x="608" y="208" width="166" height="50" rx="6" fill="#f6f6f6" stroke="#d6d6d6"/>
+<rect x="608" y="208" width="4" height="50" rx="2" fill="#9a9a9a"/>
+<text x="620" y="228" font-size="12.5" fill="#191919" font-weight="600">Result bearing/1</text>
+<text x="620" y="246" font-size="11" fill="#666666">suspect, confidence, score</text>
+<polyline points="188,49 213,49" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="213,49 205.6,52.1 205.6,45.9" fill="#9a9a9a"/>
+<polyline points="384,49 409,49" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="409,49 401.6,52.1 401.6,45.9" fill="#9a9a9a"/>
+<polyline points="188,141 213,141" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="213,141 205.6,144.1 205.6,137.9" fill="#9a9a9a"/>
+<polyline points="384,141 409,141" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="409,141 401.6,144.1 401.6,137.9" fill="#9a9a9a"/>
+<polyline points="580,141 605,141" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="605,141 597.6,144.1 597.6,137.9" fill="#9a9a9a"/>
+<polyline points="188,233 213,233" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="213,233 205.6,236.1 205.6,229.9" fill="#9a9a9a"/>
+<polyline points="384,233 409,233" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="409,233 401.6,236.1 401.6,229.9" fill="#9a9a9a"/>
+<polyline points="580,233 605,233" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="605,233 597.6,236.1 597.6,229.9" fill="#9a9a9a"/>
+<polyline points="580,49 691,49 691,113" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="691,113 687.9,105.6 694.1,105.6" fill="#9a9a9a"/>
+<polyline points="691,168 691,186 103,186 103,205" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="103,205 99.9,197.6 106.1,197.6" fill="#9a9a9a"/>
+<text x="20" y="290" font-size="11" fill="#666666">Gray accent: input or output. Parameters are those of the Python prototype (analysis.py).</text>
+</svg>

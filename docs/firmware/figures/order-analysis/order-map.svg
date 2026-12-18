@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="372" viewBox="0 0 760 372" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Fault orders of the default bearing geometry</title>
+<desc id="desc">Lines that each fault produces between order 0 and 12: fault orders, harmonics and sidebands, with the score windows as gray bands.</desc>
+<rect width="760" height="372" fill="#ffffff"/>
+<text x="20" y="24" font-size="14" fill="#191919" font-weight="600">Where each fault puts its lines (default geometry: 9 balls, 8 mm, pitch 40 mm, 0°)</text>
+<text x="20" y="44" font-size="12" fill="#666666">Order = events per shaft revolution. At 1500 rpm, order 1 is 25 Hz.</text>
+<rect x="217.6" y="64" width="2" height="246" fill="#000000" fill-opacity="0.07"/>
+<rect x="305.3" y="64" width="5.4" height="246" fill="#000000" fill-opacity="0.07"/>
+<rect x="410.6" y="64" width="10.8" height="246" fill="#000000" fill-opacity="0.07"/>
+<rect x="358" y="64" width="8.1" height="246" fill="#000000" fill-opacity="0.07"/>
+<rect x="436.9" y="64" width="12.1" height="246" fill="#000000" fill-opacity="0.07"/>
+<line x1="200" y1="118" x2="740" y2="118" stroke="#e7e7e7" stroke-width="1"/>
+<text x="20" y="100" font-size="13" fill="#191919" font-weight="600">Outer race (BPFO)</text>
+<text x="20" y="116" font-size="11" fill="#666666">fixed ring: every ball rolls over it</text>
+<line x1="362" y1="118" x2="362" y2="88" stroke="#257de0" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
+<text x="362" y="83" font-size="11" fill="#191919" text-anchor="middle">3.6</text>
+<line x1="524" y1="118" x2="524" y2="101" stroke="#257de0" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="524" y="96" font-size="11" fill="#666666" text-anchor="middle">2×</text>
+<line x1="686" y1="118" x2="686" y2="101" stroke="#257de0" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="686" y="96" font-size="11" fill="#666666" text-anchor="middle">3×</text>
+<line x1="200" y1="178" x2="740" y2="178" stroke="#e7e7e7" stroke-width="1"/>
+<text x="20" y="160" font-size="13" fill="#191919" font-weight="600">Inner race (BPFI)</text>
+<text x="20" y="176" font-size="11" fill="#666666">turning ring; load zone adds ±1, ±2</text>
+<line x1="443" y1="178" x2="443" y2="148" stroke="#f47230" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
+<text x="443" y="143" font-size="11" fill="#191919" text-anchor="middle">5.4</text>
+<line x1="686" y1="178" x2="686" y2="161" stroke="#f47230" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="686" y="156" font-size="11" fill="#666666" text-anchor="middle">2×</text>
+<line x1="353" y1="178" x2="353" y2="168" stroke="#f47230" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<text x="353" y="163" font-size="11" fill="#666666" text-anchor="middle">−2</text>
+<line x1="398" y1="178" x2="398" y2="168" stroke="#f47230" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<text x="398" y="163" font-size="11" fill="#666666" text-anchor="middle">−1</text>
+<line x1="488" y1="178" x2="488" y2="168" stroke="#f47230" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<text x="488" y="163" font-size="11" fill="#666666" text-anchor="middle">+1</text>
+<line x1="533" y1="178" x2="533" y2="168" stroke="#f47230" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<text x="533" y="163" font-size="11" fill="#666666" text-anchor="middle">+2</text>
+<line x1="200" y1="238" x2="740" y2="238" stroke="#e7e7e7" stroke-width="1"/>
+<text x="20" y="220" font-size="13" fill="#191919" font-weight="600">Rolling element (BSF)</text>
+<text x="20" y="236" font-size="11" fill="#666666">spin; a spall hits both races: 2×</text>
+<line x1="308" y1="238" x2="308" y2="208" stroke="#00b894" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
+<text x="308" y="203" font-size="11" fill="#191919" text-anchor="middle">2.4</text>
+<line x1="416" y1="238" x2="416" y2="208" stroke="#00b894" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
+<text x="416" y="203" font-size="11" fill="#191919" text-anchor="middle">2× 4.8</text>
+<line x1="524" y1="238" x2="524" y2="221" stroke="#00b894" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="524" y="216" font-size="11" fill="#666666" text-anchor="middle">3×</text>
+<line x1="632" y1="238" x2="632" y2="221" stroke="#00b894" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="632" y="216" font-size="11" fill="#666666" text-anchor="middle">4×</text>
+<line x1="398" y1="238" x2="398" y2="228" stroke="#00b894" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<line x1="434" y1="238" x2="434" y2="228" stroke="#00b894" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+<line x1="200" y1="298" x2="740" y2="298" stroke="#e7e7e7" stroke-width="1"/>
+<text x="20" y="280" font-size="13" fill="#191919" font-weight="600">Cage (FTF)</text>
+<text x="20" y="296" font-size="11" fill="#666666">cage: one turn of the ball set</text>
+<line x1="218" y1="298" x2="218" y2="268" stroke="#6a4ce2" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
+<text x="218" y="263" font-size="11" fill="#191919" text-anchor="middle">0.4</text>
+<line x1="236" y1="298" x2="236" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="254" y1="298" x2="254" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="272" y1="298" x2="272" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="290" y1="298" x2="290" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="308" y1="298" x2="308" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="308" y="276" font-size="11" fill="#666666" text-anchor="middle">6× = BSF</text>
+<line x1="326" y1="298" x2="326" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="344" y1="298" x2="344" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="362" y1="298" x2="362" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="362" y="262" font-size="11" fill="#666666" text-anchor="middle">9× = BPFO</text>
+<line x1="380" y1="298" x2="380" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="398" y1="298" x2="398" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="416" y1="298" x2="416" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="434" y1="298" x2="434" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="452" y1="298" x2="452" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="470" y1="298" x2="470" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="488" y1="298" x2="488" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="506" y1="298" x2="506" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="524" y1="298" x2="524" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="542" y1="298" x2="542" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="560" y1="298" x2="560" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="578" y1="298" x2="578" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="596" y1="298" x2="596" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="614" y1="298" x2="614" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="632" y1="298" x2="632" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="650" y1="298" x2="650" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="668" y1="298" x2="668" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="686" y1="298" x2="686" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="704" y1="298" x2="704" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="722" y1="298" x2="722" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="740" y1="298" x2="740" y2="281" stroke="#6a4ce2" stroke-width="2" stroke-opacity="1" stroke-linecap="round"/>
+<text x="200" y="326" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<text x="245" y="326" font-size="12" fill="#666666" text-anchor="middle">1</text>
+<text x="290" y="326" font-size="12" fill="#666666" text-anchor="middle">2</text>
+<text x="335" y="326" font-size="12" fill="#666666" text-anchor="middle">3</text>
+<text x="380" y="326" font-size="12" fill="#666666" text-anchor="middle">4</text>
+<text x="425" y="326" font-size="12" fill="#666666" text-anchor="middle">5</text>
+<text x="470" y="326" font-size="12" fill="#666666" text-anchor="middle">6</text>
+<text x="515" y="326" font-size="12" fill="#666666" text-anchor="middle">7</text>
+<text x="560" y="326" font-size="12" fill="#666666" text-anchor="middle">8</text>
+<text x="605" y="326" font-size="12" fill="#666666" text-anchor="middle">9</text>
+<text x="650" y="326" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<text x="695" y="326" font-size="12" fill="#666666" text-anchor="middle">11</text>
+<text x="740" y="326" font-size="12" fill="#666666" text-anchor="middle">12</text>
+<text x="470" y="346" font-size="12" fill="#666666" text-anchor="middle">Order (events per shaft revolution)</text>
+<text x="20" y="364" font-size="11" fill="#666666">Tall mark: fault order. Medium: harmonic. Short: sideband. Gray bands: the ±2.5 % windows the score searches (rolling element at 1× and 2×).</text>
+</svg>
