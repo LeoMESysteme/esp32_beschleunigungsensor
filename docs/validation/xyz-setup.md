@@ -331,9 +331,39 @@ Standard ESP-IDF 6.0.2 build, flashed on ROM COM13 with watchdog reset. USB data
 
 FIFO overruns, SPI and tag errors, dropped blocks, lost windows, lost event frames, preview losses and preview stalls were 0. Shell samples showed 162–186 KB free internal heap (largest block 120–144 KB) and 4,988 KB free PSRAM. The original acquisition mode and learning time were restored. The TCP check used a connected Wi-Fi network. Testing an event during an interrupted Wi-Fi link remains open.
 
+### Saved autonomous start
+
+The host tests exercise a format 3 slot, the transition to format 4, both layouts present, fallback after corruption of the selected slot, and blocked saves when both slots are corrupt. Setup validation rejects non-boolean values. Saving the preference during a capture takes effect in `read` immediately. The boot logic waits for restore, starts at most once in monitoring, and respects an explicit stop. After the board check, a review found that a sensor still initialising at the boot decision cost the whole boot its start without a message. An enabled start now waits for such a sensor, and UART0 logs a skipped or failed start. `tests/preview_session_test.cpp` covers the wait; the board check of this change is open.
+
+On the board, the first build with settings format 4 read the existing format 3 revision 112 with autostart off and no writes. The shell switched it on and revision 113 started a monitoring capture on reboot (autonomous owner, epoch 1). Setup `apply` switched it off while monitoring continued. Reboot with revision 114 left the node idle at epoch 0. During learning at revision 116, unplugging and reconnecting USB changed the boot ID. The same saved revision started monitoring at epoch 1 and learned new windows. There were no FIFO, SPI, tag or loss errors. The test restored the original 3,600 s learning time and left the board idle with autostart off.
+
 ### PSRAM after F4
 
 F4 allocates no PSRAM at run time and only 72 B of static PSRAM (`.ext_ram.bss`, the larger setup service). The 64 KB come from code: the firmware runs code and read-only data from PSRAM (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), copied in 64 KB MMU pages at boot. `.flash.text` grew from 713,316 B (`412aa2e`) to 722,152 B (`00e62e7`) and 722,792 B now, past the boundary at 720,864 B, so instructions take 12 pages instead of 11. Read-only data stays at three pages. Getting back would need 1.9 KB less code than now; the code is needed, so nothing was removed. The next page boundary is about 62 KB away.
+
+## P1: claimed preview on the setup page
+
+The USB adapter takes the token from `preview.start`, writes the claim after opening the data port and consumes the binary stream with the parser shared with XYZ Live. Node tests cover the order of selection, reservation, opening and claim, cancellation of an invalid token, stopping with the reservation ID, the simulated stream and rejection of frames from another boot.
+
+The setup page's JavaScript adapter and decoder were run against the physical board on COM15 and COM14 through a Windows serial test bridge. Monitoring confirmed epoch 1 and decoded three statistics windows. Full rate confirmed epoch 2, decoded three windows and received 86,528 native samples. Both sessions reached firmware state `streaming` and returned to idle after stop. INFO and stream start matched the shell identity. There were no CRC or sequence gaps, capture errors or preview losses. Browser-side Web Serial port selection is a separate manual check.
+
+### Browser check (open, manual)
+
+**Status 2026-12-18: not done.** Two automated attempts could not choose a port. One browser automation refused Firefox. The browser pane of the Claude desktop app has `navigator.serial`, but `requestPort()` returns `NotFoundError` at once without showing a chooser. The port chooser needs a person.
+
+Do the check in Chrome or Edge with the board running the application, the shell port (`MI_02`) and the data port (`MI_00`) visible, and no terminal or capture script holding either port.
+
+1. Build the page with `python scripts/build_xyz_setup.py` and open `tools/xyz-setup.html` from disk.
+2. Select **Connect USB** and choose the shell port. Expect the node's state cells and no new capture: `status` in a shell shows the same owner and epoch as before.
+3. Select **Connect USB** again in a fresh tab and choose the data port. Expect the page to close it and ask for the other port.
+4. Under **USB preview**, choose **Monitoring** and select **Start preview**. In the chooser, cancel once. Expect "No data port selected." and `status` with no preview.
+5. Start again and choose the data port. Expect `Monitoring · Own capture · Epoch N`, then RMS values that change each second and no `frame gaps or CRC errors` note. `status` shows owner `preview` and state `streaming`.
+6. Select **Stop preview**. Expect the stale-values message, a released port and an idle node.
+7. Repeat steps 5 and 6 with **Full rate**. Expect a rising RAW sample count, no frame gap note and no preview loss in `status`.
+8. Start the autonomous capture with `acquisition start` on a second shell or before connecting. Start a monitoring preview and stop it. Expect `Shared capture` in the preview line, and `status` to show the autonomous owner with the same epoch after stop.
+9. Start a preview and unplug USB. Expect "Connection lost. The last preview values are stale." Reconnect and check that `status` shows no preview.
+
+Record the browser, its version and the counters from `status` here.
 
 ## D3a: shadow frequency-band values
 
@@ -359,8 +389,8 @@ F4 allocates no PSRAM at run time and only 72 B of static PSRAM (`.ext_ram.bss`,
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply`, `preview.start` and `preview.stop` with `notSupported`. The page does not open the data port for a preview yet (P1).
-- F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial.
+- The setup page does not use long request frames or apply changes itself. The simulated node does not apply settings.
+- F4/P1: an autonomous event during an interrupted Wi-Fi link and the preview claim in the browser over Web Serial ([browser check](#browser-check-open-manual)).
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.
