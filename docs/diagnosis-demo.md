@@ -21,7 +21,10 @@ Double-click `tools/diagnosis-demo.html` or drag it into Chrome, Edge or Firefox
 
 - **Mouse:** drag to orbit, wheel to zoom, double-click to reset, click a part to select it.
 - **Touch:** drag to orbit, pinch to zoom, tap a part.
-- **Keyboard:** Tab to the component table, Enter selects a row, Up and Down move between rows. Left and Right step through cycles, Space plays or pauses. Focus stays on its row when the cycle changes.
+- **Keyboard:** Tab to the component table, Enter selects a row, Up and Down move between rows. Left and Right step through cycles, Space plays or pauses, `[` and `]` load the previous or next example. Focus stays on its row when the cycle changes.
+- **Info buttons:** the (i) next to a heading, cycle fact, component, detail row, toggle, badge or legend entry explains it, as on the setup and live pages. Hover or keyboard focus shows the card, a click keeps it open, Escape or a click outside closes it. Cards for assumed setup values say so.
+- **Next step:** the verdict ends with one suggested next step (`DiagnosisData.nextStep`). It never calls a bearing healthy and never names a place on a part.
+- **Print:** the browser's print command gives an A4 report of the current cycle: the view (as a snapshot with its labels), the spectrum and, if loaded, the history on page 1, the cycle, components, detail and setup on page 2. Controls and info buttons are left out.
 
 ## Data sources
 
@@ -78,7 +81,7 @@ The page shows what the result says and nothing more.
 - **Web Serial** is untested with a node, because the firmware does not send `bearing/1` yet. It needs a desktop browser with Web Serial, such as Chrome or Edge; examples, files and the demo work without it.
 - **WebGL.** Without WebGL, or when a shader fails to compile or the WebGL context is lost, the page shows a clickable 2D front view instead of the 3D model; the table, spectrum and history work as usual. `diagnosis-demo.html?webgl=0` forces this view.
 - **Reduced motion.** With the system setting *reduce motion* the model does not turn, geometry changes switch at once instead of morphing, and nothing animates; **Rotate** turns rotation on by hand in 3D and 2D.
-- **Rendering cost.** The 3D view draws only when something changes (camera, rotation, morph, selection), caps the device pixel ratio at 2 and allocates nothing per frame. Measured in headless Edge with SwiftShader (software rendering, no GPU) about 16,400 triangles and 5.6–5.9 ms per frame for the 9-ball examples, 23,100 triangles and 6.3 ms for a 13-ball angular-contact bearing, at 933 × 345 CSS pixels (`diagnosisDemo.scene.bench(120)` in the console).
+- **Rendering cost.** The 3D view draws only when something changes (camera, rotation, morph, selection), caps the device pixel ratio at 2 and allocates nothing per frame. Measured in headless Edge with SwiftShader (software rendering, no GPU) about 16,400 triangles and 3.9–6.0 ms per frame for the 9-ball examples (run-to-run spread; cutting the balls changed no triangle count and no measurable time), 23,100 triangles and 6.3 ms for a 13-ball angular-contact bearing, at 933 × 345 CSS pixels (`diagnosisDemo.scene.bench(120)` in the console).
 - **Size.** A serial session keeps the newest 2,000 cycles; files are limited to 64 MB.
 
 ## Setup from the data
@@ -94,9 +97,9 @@ The page shows what the result says and nothing more.
 | Housing | outside diameter, width | One-piece cast pillow block whose outline follows a UCP205 housing (a real UCP205 holds a UC205 insert bearing with a wide inner ring and set screws; only the housing outline is borrowed here): rim, tapered pedestal, foot with two studs, washers and hexagon nuts. Bolt diameter 0.19 × outside diameter (M10 at 52 mm), nut across flats 1.6 d, height 0.8 d, zinc-coloured so they stay quiet. Catalogue bolt sizes for UCP205 housings differ between makers; this was not checked against a datasheet. |
 | Sensor node | fixed | 46 × 30 × 22 mm enclosure on a spot-faced pad at 270°, horizontal radial measuring axis. Drawn smaller when the bearing's outside diameter is below about 29 mm, so it does not hide the housing. |
 
-Balls sit in the raceway grooves (groove radius 1.035 × ball radius) and are shaded where they touch a raceway; raceways and cage pockets darken next to each ball. A ball wholly inside the removed quarter is left out; a ball on a cut plane stays whole, as unsectioned parts do in a drawing.
+Balls sit in the raceway grooves (groove radius 1.035 × ball radius) and are shaded where they touch a raceway; raceways and cage pockets darken next to each ball. Balls are cut by the same two planes as rings and cage, in the fragment shader, and show a flat light cut face; a rolling ball splits where it crosses a plane and never pops in or out. This departs from ISO 128, where balls stay whole, because a ball that appears and vanishes during the animation is more distracting than a cut ball.
 
-All sizes scale with the geometry, so a 10 mm pitch and a 300 mm pitch both give a coherent assembly. Drawing conventions follow ISO 128: shaft, balls, key and bolts are not sectioned; rings, cage and housing show hatched cut faces.
+All sizes scale with the geometry, so a 10 mm pitch and a 300 mm pitch both give a coherent assembly. Drawing conventions follow ISO 128: shaft, key and bolts are not sectioned; rings, cage and housing show hatched cut faces.
 
 ### Proposed optional fields for package 1
 
