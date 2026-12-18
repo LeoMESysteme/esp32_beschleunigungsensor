@@ -1411,13 +1411,13 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough. A port opened after `preview.start` of the setup page carries the preview instead and starts nothing by itself.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "// Give the host time to select a profile",
-      "until": "esp_timer_get_time() - connected_us_ >= PROFILE_GRACE_US) {"
+      "until": "esp_timer_get_time() - connected_us_ >= profile_grace_us) {"
      },
      {
-      "file": "data_stream.cpp",
-      "anchor": "constexpr int64_t PROFILE_GRACE_US"
+      "file": "raw_stream.hpp",
+      "anchor": "inline constexpr int64_t profile_grace_us"
      }
     ],
     "active": [
@@ -1448,9 +1448,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "const auto profile = text == \"FULL\"",
-      "until": ": default_profile();"
+      "until": ": default_profile_();"
      },
      {
       "file": "data_stream.cpp",
@@ -1836,22 +1836,22 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "// INFO first and after every configuration change",
       "until": "// behind, whole groups are skipped"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "if (!info_sent_ || config.number != info_config_) {",
       "until": "output_.next().stream_start(start_);"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "} else if (const processing::WindowStats *window = processing::front()) {",
       "until": "processing::pop();"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "} else if (const capture::Block *block =",
       "until": "output_.next().final_status(capture::result());"
      }
@@ -1881,7 +1881,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "finish();"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "output_.next().raw(*block, next_index_, capture::front_us());",
       "until": "capture::pop();"
      }
@@ -1927,7 +1927,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "body": "`Output::send` hands the bytes to the port, which queues them in TinyUSB and flushes. If the USB buffer is full, the rest goes out on the next pass. About 417 RAW frames per second, roughly 175 kB/s, reach the PC.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.hpp",
       "anchor": "bool send(transport::Port &port)",
       "until": "return count != 0;"
      },
@@ -2213,7 +2213,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "flag_max_length);"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "} else if (monitor::raw_next(event_chunk_)) {",
       "until": "output_.next().event_raw(event_chunk_);"
      }
@@ -2475,7 +2475,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "body": "The host writes `STOP` and a newline on the data port. `read_commands` collects the line, and `command()` calls `capture::stop`. That sets an atomic flag and notifies the capture task. Closing the port has the same effect.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "if (text == \"STOP\" && session_) {",
       "until": "capture::stop();"
      },
@@ -2656,7 +2656,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "data_stream.cpp",
       "anchor": "transport::tcp::poll(tcp);",
-      "until": "stream.service(port) : gsvmulti::service(port);"
+      "until": "progress = stream.step(port);"
      },
      {
       "file": "tcp_port.cpp",
