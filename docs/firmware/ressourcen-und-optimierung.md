@@ -2,26 +2,51 @@
 
 [Project overview](../../README.md) · [Optimisation catalogue](optimierungen.md) · [Data path and processing](datenpfad-und-verarbeitung.md)
 
-[Firmware size](#firmware-size) · [Bench results](#bench-results) · [Power measurement](#power-measurement-open) · [How to repeat the checks](#7-measure-again)
-
 ## Firmware size
 
-The ESP32-S3 build of commit `c264d27` with ESP-IDF 6.0.2 on 2026-12-16 produced an app binary of **929,504 bytes (907.7 KiB)**. It fills **29.5 %** of one 3 MiB app slot, leaving **2.11 MiB** in that slot. The two slots are defined in the [partition table](../../partitions.csv).
+| App image | Size |
+| --- | ---: |
+| `esp32s3_iis3dwb.bin` | **907.7 KiB** (929,504 bytes) |
+| Share of one 3 MiB OTA slot | **29.5 %** |
+| Space left in that slot | **2.11 MiB** |
+
+Built on 2026-12-16 from `c264d27` with ESP-IDF 6.0.2. [Flash partitions](../../partitions.csv)
 
 ## Bench results
 
-| Test | Duration | Result |
-| --- | --- | --- |
-| USB, full rate, 2026-12-16 | 120 s | No dropped block. The capture ring peaked at 17 of 128 blocks. [USB result](../wifi-tcp.md#memory) |
-| Wi-Fi/TCP, full rate, 2026-12-16 | 1 h | **Failed with 87 capture aborts.** Average throughput was 156.5 KiB/s. The internal heap stayed at 166 KiB free, with a largest free block of 124 KiB. Core 1 was 22.8 % busy in the full-rate memory checks. [TCP runs](../wifi-tcp.md#stability-at-full-rate) · [Memory checks](../wifi-tcp.md#memory) |
-| USB and TCP, monitoring, 2026-12-13 | 60 s each | About 1.0 KiB/s on either transport with the sensor still and no events. [Monitoring rates](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp) |
-| Wi-Fi/TCP, monitoring, 2026-12-12 | 1 h | Passed with no events. Average throughput was 1,017 B/s. [Hardware acceptance](../wifi-tcp.md#hardware-acceptance) · [Monitoring rates](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp) |
+> **Full-rate TCP needs a repeat test.** The cause of the network stalls is still open. [Test log](../wifi-tcp.md)
 
-The full-rate tests on 2026-12-16 used the smaller Wi-Fi and TinyUSB buffers. Earlier runs are listed below under [CPU time](#2-cpu-time-on-core-1), [latency and ring usage](#3-latency) and [memory](#4-memory).
+| Profile | Output | Duration | Result |
+| --- | --- | ---: | --- |
+| Full rate | USB | 120 s | No drops. Ring peak 17 of 128 blocks. |
+| Full rate | TCP | 1 h | **87 aborts** at 156.5 KiB/s on average |
+| Monitoring | USB and TCP | 60 s each | About 1.0 KiB/s each, no events |
+| Monitoring | TCP | 1 h | Passed at 1,017 B/s, no events |
+
+The full-rate runs used smaller Wi-Fi and TinyUSB buffers on 2026-12-16. Monitoring ran on 2026-12-13 (60 s) and 2026-12-12 (1 h).
+
+### Full-rate TCP resources
+
+| Measurement | 2026-12-16 |
+| --- | ---: |
+| Core 1 busy | 22.8 % |
+| Internal heap free | 166 KiB |
+| Largest free internal block | 124 KiB |
+| PSRAM free | 5,074 KiB |
+
+The heap and largest block stayed stable through the reconnects. [Wi-Fi tests](../wifi-tcp.md) · [Memory comparisons](optimierungen.md)
 
 ## Power measurement (open)
 
-Measure voltage and current at the supply input of the complete node, including the XIAO and the sensor. Record average and peak current for idle with Wi-Fi off, USB full rate, Wi-Fi connected without streaming, TCP monitoring, TCP full rate and Wi-Fi reconnect. Record the firmware commit, supply voltage and test duration with each result. The [power and sleep note](energiesparmodus-und-sleep.md) contains estimates. The measurement is part of [XYZ acceptance, A2](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#a2--laufzeit-speicher-strom-und-datenverluste-getrennt-messen).
+Measure voltage and current at the supply input of the XIAO and sensor together.
+
+- **Wi-Fi off** · Compare idle and full-rate USB.
+- **Wi-Fi on** · Compare an idle connection, TCP monitoring, full-rate TCP and reconnects.
+- **For each run** · Record the commit, supply voltage, duration, average current and peak current.
+
+[Power estimates](energiesparmodus-und-sleep.md) · [XYZ acceptance plan, section A2](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md)
+
+---
 
 ## 1. Where the data flows
 

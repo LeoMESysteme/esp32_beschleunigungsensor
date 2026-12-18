@@ -1,54 +1,45 @@
 # ESP32-S3 with IIS3DWB
 
-C++ firmware and wiring documentation for reading a three-axis IIS3DWB vibration sensor. The **STEVAL-MKI208V1** sensor board plugs into the **STEVAL-MKIGIBV2** adapter with its original ribbon cable. The **Seeed Studio XIAO ESP32S3** connects to the adapter's DIL24 headers.
-
-[![Wiring diagram showing the sensor board, ribbon cable, adapter, and XIAO jumpers](docs/assets/iis3dwb-xiao-wiring.svg)](docs/hardware/anschlussbilder.md)
-
-| Project status | Details |
-| --- | --- |
-| Firmware | ESP-IDF **6.0.2**, ESP32-S3 target, C++, USB-C CDC data and shell ports, 8 MB flash with two OTA slots |
-| Wiring | **3.3 V**, **4-wire SPI**, **mode 0**. INT1 is not used |
-| First sensor check | Read `WHO_AM_I` (`0x0F`) at **1 MHz**. The expected value is **`0x7B`**. |
-| Sample output | Binary frames (frame format v1): XYZ raw samples at the full sensor rate of 26.667 kHz, range ±2 to ±16 g. The firmware reads the sensor FIFO every 4 ms. |
-| On-device processing | 10 kHz resampling, 1 s statistics, Welch spectra, a learned band with triggers and events (baseline v2 stage A) |
-| Settings | Shell commands and presets. Settings and the learned band are saved in flash and survive a restart |
+The **XIAO ESP32S3** records vibration on three axes, learns normal machine behaviour and saves the learned limits in flash. Stream measurements over USB or Wi-Fi.
 
 ## Start here
 
-New to the project? Read these pages in order.
+1. [Set up the PC](docs/setup.md) with ESP-IDF 6.0.2.
+2. [Connect the boards](docs/hardware/anschlussbilder.md) and [check the wiring](docs/hardware/verdrahtung.md).
+3. [Record and verify 10 seconds](docs/quickstart.md) or [open the live view](docs/live-view.md).
 
-```mermaid
-flowchart LR
-    A["1. Setup<br/>install tools"] --> B["2. Quickstart<br/>first recording"]
-    B --> C["3. USB interfaces<br/>ports, shell, formats"]
-    C --> D["4. Configuration<br/>change settings"]
-    B -.-> E["Live view<br/>in the browser"]
-    B -.-> F["Troubleshooting<br/>and glossary"]
-    C -.-> G["Event detection<br/>band and triggers"]
-    D -.-> H["Deployment profiles<br/>presets, saved settings"]
-```
+**Having trouble?** [Troubleshooting and glossary](docs/glossar-fehlersuche.md) · [First sensor checks](docs/firmware/erste-inbetriebnahme.md)
 
-| I want to … | Read |
+## Documentation
+
+| Task | Guides |
 | --- | --- |
-| Install everything on a new PC | [Setup](docs/setup.md) |
-| Get a first verified recording in 10 minutes | [Quickstart](docs/quickstart.md) |
-| Open the shell, read logs, understand the output formats | [USB interfaces](docs/usb-schnittstellen.md) |
-| See the vibration live in the browser | [Live view](docs/live-view.md) |
-| Send the data over Wi-Fi and TCP instead of USB | [Wi-Fi station and TCP data](docs/wifi-tcp.md) |
-| Show values in GSVmulti | [GSVmulti](docs/firmware/gsvmulti.md) |
-| Change pins, settings or the ESP-IDF version | [Configuration](docs/config.md) |
-| Fix a problem or look up a term | [Troubleshooting and glossary](docs/glossar-fehlersuche.md) |
-| Step through the firmware on a drawing of the bench, line by line | [Firmware tour](docs/firmware-tour.md) |
-| Understand how data flows from the sensor to the PC: ring buffer, resampling, Welch spectrum, PSRAM | [Data path and processing](docs/firmware/datenpfad-und-verarbeitung.md) |
-| Understand how the node learns a band and triggers events | [Event detection](docs/firmware/ereigniserkennung.md) and the [baseline v2 design](docs/firmware/baseline-v2-design.md) |
-| Learn which fault-detection methods the research recommends and what the project adopts | [Improving fault detection](docs/firmware/fehlererkennung-verbessern.md) and the full [research report](docs/research/detection-improvements.md) |
-| Follow the open question how node, gateway and server share detection without flooding the server with raw data | [Detection architecture](docs/firmware/detection-architecture.md) and the [research brief](docs/research/codex-brief-detection-architecture.md) |
-| Find firmware size, bench results and open measurements | [Resources and optimisation](docs/firmware/ressourcen-und-optimierung.md) |
-| Set the node up for a machine or a rail vehicle, keep settings across restarts | [Deployment profiles](docs/firmware/einsatzprofile.md) |
-| See how the firmware is structured and how to add a sensor | [Modularity](docs/firmware/modularitaet.md) |
-| Wire the boards | [Wiring diagram](docs/hardware/anschlussbilder.md) and [electrical checklist](docs/hardware/verdrahtung.md) |
-| Check the sensor bring-up, the recording commands and the sensor accuracy | [Firmware bring-up](docs/firmware/erste-inbetriebnahme.md) |
-| Read the plan for the sensor node and the CAN Edge gateway | [Sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) |
+| Connect and record | [USB and shell](docs/usb-schnittstellen.md) · [Wi-Fi and TCP](docs/wifi-tcp.md) · [GSVmulti](docs/firmware/gsvmulti.md) |
+| Configure the node | [Pins and settings](docs/config.md) · [Deployment profiles](docs/firmware/einsatzprofile.md) |
+| Follow a sample | [Firmware tour](docs/firmware-tour.md) · [Data path](docs/firmware/datenpfad-und-verarbeitung.md) · [Event detection](docs/firmware/ereigniserkennung.md) |
+| Check performance | [Firmware size and bench results](docs/firmware/ressourcen-und-optimierung.md) · [Optimisations](docs/firmware/optimierungen.md) · [Power estimates](docs/firmware/energiesparmodus-und-sleep.md) |
+
+### Design and research
+
+- **Firmware** · [Module structure](docs/firmware/modularitaet.md) · [Baseline v2](docs/firmware/baseline-v2-design.md)
+- **Fault detection** · [Recommendations](docs/firmware/fehlererkennung-verbessern.md) · [Research report](docs/research/detection-improvements.md)
+- **Node and gateway** · [Concept draft](docs/firmware/sensorknoten-konzept.md) · [Detection architecture](docs/firmware/detection-architecture.md) · [Research brief](docs/research/codex-brief-detection-architecture.md)
+
+## Hardware and firmware
+
+Connect the **STEVAL-MKI208V1** sensor board to the **STEVAL-MKIGIBV2** adapter with the original ribbon cable. The XIAO connects to the adapter’s DIL24 headers.
+
+[![Wiring diagram showing the sensor board, ribbon cable, adapter, and XIAO jumpers](docs/assets/iis3dwb-xiao-wiring.svg)](docs/hardware/anschlussbilder.md)
+
+| Feature | Value |
+| --- | --- |
+| Firmware | C++ on ESP-IDF 6.0.2, 8 MB flash, two OTA slots |
+| Sensor bus | 3.3 V, four-wire SPI, mode 0, INT1 unused |
+| Sensor check | Read `WHO_AM_I` at `0x0F` over 1 MHz SPI. Expect `0x7B`. |
+| Acquisition | 26.667 kHz XYZ, ±2 to ±16 g, 4 ms FIFO timeout |
+| Processing | 10 kHz resampling, 1 s statistics, Welch spectra, baseline v2 stage A |
+| Output | Binary frames v1 over USB CDC or TCP. The shell uses the second USB port. |
+| Saved in flash | Settings, presets and learned limits |
 
 ## Reading the firmware code
 
@@ -58,7 +49,7 @@ Follow one block of 64 XYZ samples from the sensor to the PC.
 2. `capture::acquire()` reads a block from the sensor's FIFO (its built-in queue) into a ring buffer on the ESP. The ring buffer reuses its slots in order as the data task finishes reading them. [xyz_capture.cpp](main/xyz_capture.cpp)
 3. Before handing the raw block to the data task, the capture task calls `processing::feed()` on it. This feeds the 10 kHz resampler, the statistics for each second, and the frequency spectrum. [processing.cpp](main/processing.cpp)
 4. The monitor judges every 1 s window against its learned band and starts events. [monitor.cpp](main/monitor.cpp) · [Event detection](docs/firmware/ereigniserkennung.md)
-5. `RawStream::next_frame()` picks the next packet for USB. For raw data, it reads the oldest ready block with `capture::front()`, copies it into an outgoing packet, and marks the slot reusable with `capture::pop()`. [data_stream.cpp](main/data_stream.cpp)
+5. `RawStream::next_frame()` picks the next packet for USB or TCP. For raw data, it reads the oldest ready block with `capture::front()`, copies it into an outgoing packet, and marks the slot reusable with `capture::pop()`. [data_stream.cpp](main/data_stream.cpp)
 
 The diagram shows which task runs on which core and how the buffers connect them. [Data path overview](docs/firmware/datenpfad-und-verarbeitung.md#1-overview)
 
@@ -118,7 +109,6 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
 | `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 
-> [!TIP]
-> Open the project directory as an Obsidian vault and start with this README. The docs use relative Markdown links for navigation in the vault and the repository.
+**Obsidian** · Open the project directory as a vault and start with this README.
 
 Git excludes build output, the local `sdkconfig`, the Obsidian workspace and board notes under `docs/lokal/`.
