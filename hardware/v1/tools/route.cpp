@@ -5,7 +5,7 @@
 #include <map>
 #include <queue>
 #include <random>
-#include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 using namespace std;
@@ -43,62 +43,142 @@ bool sensitive(const string &n)
             return true;
     return false;
 }
-vector<Pad> obs;
-map<string, vector<int>> pads;
-bool through[N];
-int state[3 * N], parent_[3 * N];
-bool blocked[3 * N], via[N];
-int dir[] = {1, -1, W, -W, W - 1, W + 1, -W + 1, -W - 1};
-void block(const Pad &p, string net, double tw)
+// Plain square root instead of hypot(), which the optimizer may vectorize with different
+// rounding in different call sites; the grid tests must agree between all of them.
+double len(double x, double y)
 {
-    bool own = p.n == net;
+    return sqrt(x * x + y * y);
+}
+// Routing class of a net: its track width and the flags that set its gap to other tracks.
+struct Cls {
+    double tw;
+    bool gnd, sens;
+    bool operator==(const Cls &o) const
+    {
+        return tw == o.tw && gnd == o.gnd && sens == o.sens;
+    }
+};
+// Calls hit(i, l) for every cell i where p blocks a track of class c on layer l (0 F, 1 B,
+// 2 In2) and hit(i, 3) where p keeps vias away. Own obstacles only keep vias away.
+template <class F>
+void cover(const Pad &p, bool own, const Cls &c, F hit)
+{
     int cx = round(p.x * 10), cy = round(p.y * 10), w = ceil(p.w * 5) + 6, h = ceil(p.h * 5) + 6;
     for (int y = max(0, cy - h); y <= min(H - 1, cy + h); y++)
         for (int x = max(0, cx - w); x <= min(W - 1, cx + w); x++) {
             int i = x + y * W;
             double dx = abs(x * .1 - p.x), dy = abs(y * .1 - p.y);
             bool disk = p.type >= 3 && p.type != 7 && p.type != 8 && p.type != 10;
-            double d = disk ? hypot(dx, dy) - p.w / 2
-                            : hypot(max(0., dx - p.w / 2), max(0., dy - p.h / 2));
+            double d =
+                disk ? len(dx, dy) - p.w / 2 : len(max(0., dx - p.w / 2), max(0., dy - p.h / 2));
             if (d < .47 && (!own || p.type != 3 && p.type != 4))
-                via[i] = true;
-            if (p.type == 7)
+                hit(i, 3);
+            if (p.type == 7 || own)
                 continue;
             bool track = p.type == 3 || p.type == 4 || p.type == 6;
-            double gap = track && p.n != "GND" && net != "GND" && two_layer &&
-                                 sensitive(p.n) != sensitive(net)
+            double gap = track && p.n != "GND" && !c.gnd && two_layer && sensitive(p.n) != c.sens
                              ? .5
                              : .166;
-            if (!own && d < tw / 2 + gap) {
+            if (d < c.tw / 2 + gap) {
                 if (p.type != 4 && p.type != 6 && p.type != 8 && p.type != 9 && p.type != 10)
-                    blocked[i] = true;
+                    hit(i, 0);
                 if (p.type != 0 && p.type != 3 && p.type != 6)
-                    blocked[i + N] = true;
+                    hit(i, 1);
                 if (p.type == 1 || p.type == 5 || p.type == 6 || p.type == 8 || p.type == 9)
-                    blocked[i + N + N] = true;
+                    hit(i, 2);
             }
         }
 }
-using Item = pair<int, int>;
+vector<Pad> obs;  // fixed obstacles from stdin
+map<string, vector<int>> pads;
+bool through[N];
+long long state[3 * N + 1];
+int parent_[3 * N + 1];
+bool blocked[3 * N], via[N];
+int dir[] = {1, -1, W, -W, W - 1, W + 1, -W + 1, -W - 1};
+// Negotiated congestion (PathFinder): every net routes through the other nets' routes at a
+// cost that grows each pass, and nodes that stay shared collect a history cost.
+vector<Cls> classes;
+vector<vector<int>> occ;  // per class: number of other nets whose route blocks the node
+vector<int> vocc(N), hist(3 * N), vhist(N);
+struct Net {
+    string n;
+    double tw;
+    int k;              // class index
+    vector<char> hard;  // blocked (3 N) and via (N) from the fixed obstacles
+    vector<Pad> items;  // route: one track item per cell, and vias
+    vector<string> out, fails;
+    vector<int> nodes, vias;  // nodes entered and via cells, for the conflict check
+    vector<vector<int>> fp;   // nodes the route blocks, per class
+    vector<int> fpv;          // cells where the route keeps vias away
+};
+vector<Net> nets;
+using Item = pair<long long, int>;
 int dist(int a, int b)
 {
     int x = abs(X(a) - X(b)), y = abs(Y(a) - Y(b));
     return max(x, y) * 10 + min(x, y) * 4;
 }
-void addVia(int a, string n)
+// Adds (s = 1) or removes (s = -1) the footprint of net e's route.
+void apply(Net &e, int s)
 {
-    cout << n << " V " << X(a) << " " << Y(a) << endl;
-    obs.push_back({n, X(a) * .1, Y(a) * .1, .6, .6, 5});
-    block(obs.back(), n, .16);
+    for (size_t k = 0; k < classes.size(); k++)
+        for (int j : e.fp[k])
+            occ[k][j] += s;
+    for (int i : e.fpv)
+        vocc[i] += s;
 }
-bool route(string n, double tw)
+void footprint(Net &e)
 {
-    fill(blocked, blocked + 3 * N, false);
-    fill(via, via + N, false);
-    for (auto &p : obs)
-        block(p, n, tw);
+    static vector<int> seen(4 * N, -1);
+    static int tag = 0;
+    e.fp.assign(classes.size(), {});
+    e.fpv.clear();
+    for (size_t k = 0; k < classes.size(); k++) {
+        tag++;
+        for (auto &p : e.items)
+            cover(p, false, classes[k], [&](int i, int l) {
+                int j = i + l * N;
+                if (seen[j] == tag || (l == 3 && k))
+                    return;
+                seen[j] = tag;
+                if (l == 3)
+                    e.fpv.push_back(i);
+                else
+                    e.fp[k].push_back(j);
+            });
+    }
+}
+// Routes net e. Other nets' routes cost pres per net and node plus the node's history cost,
+// or block like fixed obstacles when pres < 0.
+void route(Net &e, double pres)
+{
+    copy(e.hard.begin(), e.hard.begin() + 3 * N, blocked);
+    copy(e.hard.begin() + 3 * N, e.hard.end(), via);
+    e.items.clear(), e.out.clear(), e.fails.clear(), e.nodes.clear(), e.vias.clear();
+    const string &n = e.n;
+    double tw = e.tw;
+    auto &oc = occ[e.k];
+    // Extra cost of entering node j or of a via at cell i, or -1 if it is not allowed. As in
+    // PathFinder, the history cost also scales the present congestion cost.
+    auto extra = [&](int j) -> long long {
+        return pres < 0 ? (oc[j] ? -1 : 0) : hist[j] + llround((10 + hist[j]) * pres * oc[j]);
+    };
+    auto vextra = [&](int i) -> long long {
+        return pres < 0 ? (vocc[i] ? -1 : 0) : vhist[i] + llround((10 + vhist[i]) * pres * vocc[i]);
+    };
+    auto addVia = [&](int a) {
+        e.out.push_back(n + " V " + to_string(X(a)) + " " + to_string(Y(a)));
+        e.items.push_back({n, X(a) * .1, Y(a) * .1, .6, .6, 5});
+        e.vias.push_back(a % N);
+        cover(e.items.back(), true, classes[e.k], [](int i, int l) {
+            if (l == 3)
+                via[i] = true;
+        });
+    };
     vector<int> left = pads[n], tree;
     bool ground = n == "GND";
+    const int sink = 3 * N;  // GND: reached any cell that takes a via
     if (!ground) {
         tree.push_back(left[0]);
         left.erase(left.begin());
@@ -114,7 +194,7 @@ bool route(string n, double tw)
             t = left.back();
         left.erase(find(left.begin(), left.end(), t));
         priority_queue<Item, vector<Item>, greater<Item>> q;
-        fill(state, state + 3 * N, 100000000);
+        fill(state, state + 3 * N + 1, (long long)4e18);
         auto start = [&](int a) {
             state[a] = 0;
             parent_[a] = -1;
@@ -134,12 +214,20 @@ bool route(string n, double tw)
         while (!q.empty()) {
             auto [val, i] = q.top();
             q.pop();
-            if (ground ? !via[i % N] : (i == t || t < N && through[t] && i % N == t)) {
-                end = i;
+            if (i == sink || !ground && (i == t || t < N && through[t] && i % N == t)) {
+                end = i == sink ? parent_[sink] : i;
                 break;
             }
-            if (!ground && val > state[i] + dist(i, t))
+            if (val > state[i] + (ground ? 0 : dist(i, t)))
                 continue;
+            if (ground && !via[i % N]) {
+                long long x = vextra(i % N);
+                if (x >= 0 && state[i] + x < state[sink]) {
+                    state[sink] = state[i] + x;
+                    parent_[sink] = i;
+                    q.push({state[sink], sink});
+                }
+            }
             for (int l = 0; l <= 9; l++) {
                 if (l >= 8 && (ground || via[i % N]))
                     continue;
@@ -147,10 +235,13 @@ bool route(string n, double tw)
                 if (j < 0 || j >= (two_layer ? 2 : 3) * N || X(j) < 3 || X(j) > 545 || Y(j) < 3 ||
                     Y(j) > 295 || blocked[j])
                     continue;
-                int c =
-                    state[i] + (l >= 8 ? (j >= N + N ? 550 : 330)
-                                       : (i >= N + N ? 3 : 0) + (l < 4 ? 10 : 14) +
-                                             (parent_[i] >= 0 && i - parent_[i] != j - i ? 27 : 0));
+                long long x = extra(j), v = l >= 8 ? vextra(i % N) : 0;
+                if (x < 0 || v < 0)
+                    continue;
+                long long c = state[i] + x + v +
+                              (l >= 8 ? (j >= N + N ? 550 : 330)
+                                      : (i >= N + N ? 3 : 0) + (l < 4 ? 10 : 14) +
+                                            (parent_[i] >= 0 && i - parent_[i] != j - i ? 27 : 0));
                 if (c < state[j]) {
                     state[j] = c;
                     parent_[j] = i;
@@ -159,35 +250,61 @@ bool route(string n, double tw)
             }
         }
         if (end < 0) {
-            cerr << "FAIL " << n << " " << X(t) << " " << Y(t) << endl;
+            e.fails.push_back("FAIL " + n + " " + to_string(X(t)) + " " + to_string(Y(t)));
             continue;
         }
         if (ground)
-            addVia(end, n);
+            addVia(end);
         int last = end;
         for (int j = end; j >= 0; j = parent_[j]) {
             tree.push_back(j);
             int a = parent_[j];
             if (a < 0)
                 break;
+            e.nodes.push_back(j);
             if (j / N != a / N) {
-                addVia(j, n);
+                addVia(j);
                 last = a;
                 continue;
             }
-            obs.push_back({n, X(j) * .1, Y(j) * .1, tw, tw, j >= N + N ? 6 : j >= N ? 4 : 3});
+            e.items.push_back({n, X(j) * .1, Y(j) * .1, tw, tw, j >= N + N ? 6 : j >= N ? 4 : 3});
             if (parent_[a] == -1 || a - parent_[a] != j - a) {
-                cout << n << " "
-                     << (j >= N + N ? "In2"
-                         : j >= N   ? "B"
-                                    : "F")
-                     << " " << X(last) << " " << Y(last) << " " << X(a) << " " << Y(a) << " " << tw
-                     << endl;
+                ostringstream s;
+                s << n << " "
+                  << (j >= N + N ? "In2"
+                      : j >= N   ? "B"
+                                 : "F")
+                  << " " << X(last) << " " << Y(last) << " " << X(a) << " " << Y(a) << " " << tw;
+                e.out.push_back(s.str());
                 last = a;
             }
         }
     }
-    return true;
+    footprint(e);
+}
+// Counts the nodes and via cells of net e that other nets' routes block, adding h to their
+// history cost.
+int conflicts(Net &e, int h)
+{
+    apply(e, -1);
+    int c = 0;
+    for (int j : e.nodes)
+        if (occ[e.k][j])
+            c++, hist[j] += h;
+    for (int i : e.vias)
+        if (vocc[i])
+            c++, vhist[i] += h;
+    apply(e, 1);
+    return c;
+}
+void addVia(int a, string n)
+{
+    cout << n << " V " << X(a) << " " << Y(a) << endl;
+    obs.push_back({n, X(a) * .1, Y(a) * .1, .6, .6, 5});
+    cover(obs.back(), true, {.16, false, false}, [](int i, int l) {
+        if (l == 3)
+            via[i] = true;
+    });
 }
 // Place one GND via next to every signal via, so return current can change layers.
 void stitch()
@@ -195,7 +312,8 @@ void stitch()
     fill(blocked, blocked + 3 * N, false);
     fill(via, via + N, false);
     for (auto &p : obs)
-        block(p, "GND", .16);
+        cover(p, p.n == "GND", {.16, true, false},
+              [](int i, int l) { (l == 3 ? via[i] : blocked[i + l * N]) = true; });
     vector<char> inside(N, 0);
     vector<int> todo;
     for (int a : pads["GND"]) {
@@ -253,9 +371,9 @@ int main(int argc, char **argv)
         if (p.n != "-" && !(p.n == "GND" && p.type == 1))
             pads[p.n].push_back(pos(p.x, p.y) + (p.type == 10 ? N : 0));
     }
-    vector<string> nets;
+    vector<string> rest;
     for (auto &it : pads)
-        nets.push_back(it.first);
+        rest.push_back(it.first);
     vector<string> first = {"VS",    "GND",  "MID",   "SW_E", "SW_M",   "STRAP",   "ENC_RAW",
                             "PULSE", "PU",   "VMEAS", "VENC", "SCK_IO", "MOSI_IO", "CS1_IO",
                             "SCK",   "MOSI", "MISO",  "CS1",  "V3",     "RPM",     "SCL",
@@ -266,16 +384,75 @@ int main(int argc, char **argv)
             first.push_back(argv[i]);
     }
     if (argc > 1)
-        shuffle(nets.begin(), nets.end(), mt19937(atoi(argv[1])));
+        shuffle(rest.begin(), rest.end(), mt19937(atoi(argv[1])));
+    // The seed and order only set the routing order within each pass, and the track widths.
+    auto add = [&](const string &n, double tw) {
+        Cls c{tw, two_layer && n == "GND", two_layer && sensitive(n)};
+        int k = int(find(classes.begin(), classes.end(), c) - classes.begin());
+        if (k == (int)classes.size())
+            classes.push_back(c);
+        nets.push_back({n, tw, k});
+    };
     for (string n : first) {
-        auto f = find(nets.begin(), nets.end(), n);
-        if (f == nets.end())
+        auto f = find(rest.begin(), rest.end(), n);
+        if (f == rest.end())
             continue;
-        nets.erase(f);
-        route(n, n == "VS" || n == "V5" || n == "VBUS" ? .24 : n == "V3" ? .2 : .16);
+        rest.erase(f);
+        add(n, n == "VS" || n == "V5" || n == "VBUS" ? .24 : n == "V3" ? .2 : .16);
     }
-    for (string n : nets)
-        route(n, n == "SW_M" || n == "SW_E" || n == "VMEAS" || n == "VENC" ? .24 : .16);
+    for (string n : rest)
+        add(n, n == "SW_M" || n == "SW_E" || n == "VMEAS" || n == "VENC" ? .24 : .16);
+    occ.assign(classes.size(), vector<int>(3 * N));
+    for (auto &e : nets) {
+        e.hard.assign(4 * N, 0);
+        for (auto &o : obs)
+            cover(o, o.n == e.n, classes[e.k], [&](int i, int l) { e.hard[i + l * N] = 1; });
+    }
+    // Negotiate until no node is shared, then reroute nets still in conflict without sharing.
+    int pass = 0, bad = 0;
+    for (double pres = .5; pass < 60; pass++, pres = min(pres * 1.5, 1000.)) {
+        for (auto &e : nets) {
+            if (pass)
+                apply(e, -1);
+            route(e, pres);
+            apply(e, 1);
+        }
+        bad = 0;
+        for (auto &e : nets)
+            bad += conflicts(e, 5) > 0;
+        if (!bad)
+            break;
+    }
+    if (bad) {
+        vector<Net *> redo;
+        for (auto &e : nets)
+            if (conflicts(e, 0))
+                redo.push_back(&e);
+        for (auto e : redo)
+            apply(*e, -1);
+        for (auto e : redo) {
+            route(*e, -1);
+            apply(*e, 1);
+        }
+    }
+    // Reroute every net once more without history costs, against the others' final routes. Its
+    // old route stays free, so this mostly shortens it; keep the old one if a pin fails anyway.
+    for (auto &e : nets) {
+        Net keep = e;
+        apply(e, -1);
+        route(e, -1);
+        if (e.fails.size() > keep.fails.size())
+            e = move(keep);
+        apply(e, 1);
+    }
+    cerr << "negotiated " << min(pass + 1, 60) << " passes, " << bad << " nets rerouted" << endl;
+    for (auto &e : nets) {
+        for (auto &l : e.out)
+            cout << l << endl;
+        for (auto &l : e.fails)
+            cerr << l << endl;
+        obs.insert(obs.end(), e.items.begin(), e.items.end());
+    }
     if (two_layer)
         stitch();
 }

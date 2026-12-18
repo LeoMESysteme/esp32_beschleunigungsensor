@@ -57,7 +57,7 @@ function show(isBase){
  const name=isBase?'carrier':'vibration';
  el('base').setAttribute('aria-pressed',isBase);el('card').setAttribute('aria-pressed',!isBase);
  for(const svg of document.querySelectorAll('svg'))svg.toggleAttribute('hidden',svg.id!==name);
- el('info').textContent=(isBase?'Carrier   /   54.50 × 29.50 mm':'IIS3DWB card   /   9.90 × 26.30 mm')+'   ·   1.60 mm FR4';
+ el('info').textContent=(isBase?'Carrier   /   52.60 × 29.50 mm':'IIS3DWB card   /   9.90 × 26.30 mm')+'   ·   1.60 mm FR4';
  el('circuit').href=name+'/'+name+'.pdf';el('step').href=name+'/'+name+'.step';el('bom').href=name+'/bom.csv';zoom(1);
 }
 el('base').onclick=()=>show(true);el('card').onclick=()=>show(false);

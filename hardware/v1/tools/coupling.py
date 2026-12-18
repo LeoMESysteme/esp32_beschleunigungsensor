@@ -13,7 +13,7 @@ from pathlib import Path
 
 V1 = Path(__file__).resolve().parents[1]
 # The sensitive net prefixes are defined once, in the router.
-SENSITIVE = tuple(re.search(r'for\(const char \*p:\{([^}]*)\}\)', (Path(__file__).parent / 'route.cpp').read_text(encoding='utf-8')).group(1).replace('"', '').split(','))
+SENSITIVE = tuple(n.strip() for n in re.search(r'for\s*\(const char \*p\s*:\s*\{([^}]*)\}\)', (Path(__file__).parent / 'route.cpp').read_text(encoding='utf-8')).group(1).replace('"', '').split(','))
 GAP, LIMIT, STEP = 0.5, 2.0, 0.05
 
 

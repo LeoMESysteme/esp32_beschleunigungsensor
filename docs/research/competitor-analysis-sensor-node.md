@@ -24,14 +24,14 @@ The research was split across three research subagents and reviewed here. Values
 
 | Property | ME sensor node V1 (draft) | Source |
 | --- | --- | --- |
-| Dimensions | Enclosure body **60.0 × 35.0 × 22.0 mm (46.2 cm³)**, **80.1 mm** over the lid's mounting ears (envelope 62.2 cm³). Carrier 54.5 × 29.5 mm, vibration PCB 9.9 × 26.3 mm. Cable glands, J3 speed connector, antenna and battery enclosure are not included | [Section 3](#3-size-check-is-it-the-smallest-measuring-amplifier) |
+| Dimensions | Enclosure body **60.0 × 35.0 × 22.0 mm (46.2 cm³)**, **80.1 mm** over the lid's mounting ears (envelope 62.2 cm³). Carrier 52.6 × 29.5 mm (54.5 mm before the USB-C rework), vibration PCB 9.9 × 26.3 mm. Cable glands, J3 speed connector, antenna and battery enclosure are not included | [Section 3](#3-size-check-is-it-the-smallest-measuring-amplifier) |
 | Sensor | ST IIS3DWB MEMS, ±2/4/8/16 g, about 6.3 kHz bandwidth, fixed 26.667 kHz ODR, resampled to 10 kHz on the node | [Concept, section 3](../firmware/sensorknoten-konzept.md#3-data-flow) |
 | Axes | 3 | |
 | Speed / load inputs | J3: two pulse tracks (A/B) for a remote speed sensor, 5–24 V in V1.1, switched sensor supply. J2: internal digital load port (I²C, switched supply) for a strain-gauge front end | [V1 README](../../hardware/v1/README.md#configuration-options) |
 | On-node processing | 1 s statistics (RMS, peak, kurtosis), Welch spectrum (4096 points), baseline v2 band with events and pre/post-trigger raw clips. Envelope spectrum planned (stage 6) | [Concept](../firmware/sensorknoten-konzept.md), [baseline v2](../firmware/baseline-v2-design.md) |
 | Interfaces | USB-C (two CDC ports: data and shell), Wi-Fi TCP with the GSV-32 frame format to CAN Edge, LoRa SX1262 hardware (firmware path open), BLE in hardware (unused). No CAN bus on the node | [USB interfaces](../usb-schnittstellen.md), [Wi-Fi TCP](../wifi-tcp.md) |
 | Power | V1: USB 5 V only. Today about 100–130 mA continuous (est.). Interval mode est. 2 mA at 10 min, 0.35 mA at 1 h, i.e. about 5 months or over 2 years on the planned separate 7 Ah battery | [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md), [Power saving](../firmware/energiesparmodus-und-sleep.md) |
-| IP, temperature | IP rating not established (gasketed GSV case, open USB-C wall relief). ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating | [Fit](../../hardware/v1/fit.md#usb-wall-clearance-for-review), [checklist](../todo/modular-sensor-pcb.md#review-checklist) |
+| IP, temperature | IP rating not established (gasketed GSV case, open 13 × 7 mm USB-C opening). ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating | [Fit](../../hardware/v1/fit.md#usb-c-access), [checklist](../todo/modular-sensor-pcb.md#review-checklist) |
 | Price | Not set. Key parts: XIAO ESP32S3 + Wio-SX1262 kit US$9.90 at launch [N1] (DigiKey NL €15.21 [N2]), IIS3DWB budgetary US$10.78 at 1k [N3] (about US$20 at qty 1 [D35]) | |
 
 ## 2. Competitor survey
@@ -129,7 +129,7 @@ The brief gave the GSV-32L4 enclosure as about 82 × 52 × 25 mm. The committed 
 | Gasket and lid screws | 58.20 × 33.20 × 11.25 |
 | **Closed enclosure** | **80.1 × 35.3 × 22.0** (62.2 cm³ envelope), body without ears **60.0 × 35.0 × 22.0** (46.2 cm³) |
 
-The carrier (54.5 × 29.5 mm) matches [fit.md](../../hardware/v1/fit.md), and the V1 assembly STEP measures 55.0 × 29.5 × 10.7 mm. The 82 mm figure is probably the lid length over the ears. The 52 and 25 mm figures could not be traced to these files. Cable glands, the J3 speed connector, the antenna and the separate battery enclosure are not part of these dimensions; a sold product would add at least the connector and antenna.
+The carrier (54.5 × 29.5 mm at the time, 52.6 mm long since the USB-C rework) matches [fit.md](../../hardware/v1/fit.md), and the V1 assembly STEP measures 55.0 × 29.5 × 10.7 mm. The 82 mm figure is probably the lid length over the ears. The 52 and 25 mm figures could not be traced to these files. Cable glands, the J3 speed connector, the antenna and the separate battery enclosure are not part of these dimensions; a sold product would add at least the connector and antenna.
 
 ### 3.2 Ranking
 

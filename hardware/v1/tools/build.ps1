@@ -3,7 +3,7 @@
 # Needs KiCad 8.0.9 (user-local install) and Visual Studio 2022 C++ tools for the router.
 # Keep this file ASCII-only: Windows PowerShell 5.1 reads BOM-less files with the ANSI code page.
 param(
-    [string]$Order = '24 SCK_IO SCL SCK VBUS STRAP SW_M CS1_IO CS1 VS VMEAS GND BASE IRQ PU VENC MOSI_IO PULSE SDA MOSI INT2 V5 TX ENC_RAW MISO V3 SW_E MID INT1 RPM_A'
+    [string]$Order = '8 SCK_IO SCL SCK VBUS STRAP CS1_IO CS1 VS VMEAS GND SW_M BASE IRQ PU BASE_A VENC MOSI_IO PULSE SDA MOSI INT2 V5 TX ENC_RAW MISO V3 SW_E MID INT1 RPM_A'
 )
 $ErrorActionPreference = 'Stop'
 
