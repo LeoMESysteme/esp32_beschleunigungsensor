@@ -28,8 +28,9 @@ from rules import FLOORS, RULES, fit_channel, replay
 HERE = Path(__file__).resolve().parent
 ARMED = 3600  # armed windows per synthetic run
 AMPLITUDES = (0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2, 3, 5, 8, 12, 20, 30, 50)
-FROZEN = "cluster_z4_run"  # the recommended rule: chosen from selection.csv as
-# cluster_z4_run_v1, revised after round 1 (_v2) and after the review of round 2
+FROZEN = "cluster_z4_run"  # the rule frozen for the confirmation runs (third form, v3):
+# chosen from selection.csv as cluster_z4_run_v1, revised after round 1 (_v2) and after the
+# review of round 2. The study recommends cluster_z4_run_v2; v3 was rejected in review.
 CONFIRM_RULES = ("stage_a", "q999_k10", "tail2", "cluster_z4_run_v1", "cluster_z4_run_v2",
                  FROZEN, "cluster_z3_run", "gap_z4_tol1_run")
 RECORDINGS = (("v2a-quiet-70min", 600), ("abnahme-a-fensterprobe-20261216-134700", 30),

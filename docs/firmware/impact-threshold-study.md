@@ -31,13 +31,13 @@ New to this study? The [illustrated explainer](impact-threshold-explained.md) te
 
 ## Decision needed
 
-The owner has to accept a trade-off before the firmware work starts. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of rows B and C in these cases.
+The owner has to accept a trade-off before the firmware work starts. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of row B in these cases. Row C was measured with the rejected third version at `z` = 3 (`cluster_z3_run`); the recommended rule at `z` = 3 gives 1.19 to 1.24 false events per hour with 1 h of learning and `min95` of 3 / 5 / 8 m/s², see [option C' in the explainer](impact-threshold-explained.md#8-the-decision-options-a-to-d).
 
 | Option | False events per hour, 1 h learning | False events per hour, 2 min learning | `min95` in m/s², 1 h learning | `min95` in m/s², 2 min learning |
 | --- | ---: | ---: | ---: | ---: |
 | A. Stage A as today | 61 to 62 | 139.5 to 142.0 | 1.5 to 2 / 2 to 3 / 2 to 3 | 1.5 to 2 / 1.5 to 2 / 1.5 to 3 |
 | B. Recommended rule, `z` = 4 | 0 to 0.06 | 0 to 0.04 | 5 / 8 to 12 / 12 to 20 | 5 to 8 / 12 to 20 / 20 to 30 |
-| C. Same rule, `z` = 3 | 0.44 to 0.56 | 0.5 to 0.8 | 3 to 5 / 5 to 8 / 8 to 12 | 3 to 5 / 5 to 8 / 8 to 12 |
+| C. Third version, `z` = 3 (see note above) | 0.44 to 0.56 | 0.5 to 0.8 | 3 to 5 / 5 to 8 / 8 to 12 | 3 to 5 / 5 to 8 / 8 to 12 |
 | D. Settings only: `quantile 99.9`, `k` 10 | 6.87 to 7.3 | 38.63 to 40.39 | 3 / 3 to 5 / 5 | 2 to 3 / 3 to 5 / 3 to 5 |
 
 1. **Is the lower sensitivity in the learned impact state acceptable?** With B a single impact must be 5 to 20 times the mean learned impact. No amplitude line can do better without false events, because a single impact of the size of the learned ones looks like a learned window. If it is not acceptable, the alternatives are A (an event at every harder impact) or a rule that uses time (question 4).
