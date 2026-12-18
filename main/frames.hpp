@@ -31,6 +31,7 @@ enum class Type : uint8_t {
     status = 0xE4,
     error = 0xE5,
     event = 0xE6,
+    cycle = 0xE7,  // draft, docs/firmware/zyklusergebnis.md
 };
 
 namespace detail {
