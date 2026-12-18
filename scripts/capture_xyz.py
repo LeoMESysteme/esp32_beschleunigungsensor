@@ -60,6 +60,11 @@ BAND_CHANNELS = 9
 # Optional telemetry from the Welch transform. See docs/usb-schnittstellen.md.
 STATUS_SHADOW_VALUES, SHADOW_LAYOUT = 16, 1
 SHADOW_VALUES_BODY = struct.Struct(">4B5H12f" + "Hf" * 3)
+# Stream start of a preview or of a program that joined a running capture: flags 32, layout 1,
+# owner, joined, base MAC address (not kept), boot ID, capture epoch, first window index the
+# stream can carry, samples acquired before the stream began, 14 reserved bytes.
+STATUS_STREAM_START, STREAM_START_LAYOUT = 32, 1
+STREAM_START_BODY = struct.Struct(">4B6xIIQQ14x")
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
@@ -151,6 +156,7 @@ class Session:
         self.frame_types = {}  # type name -> [frames, bytes including the envelope]
         self.first_stats_us = None
         self.last_stats_us = None
+        self.stream_start = None  # decoded stream start, see _stream_start()
 
     @property
     def info(self):
@@ -308,6 +314,9 @@ class Session:
         if frame.body[:2] == bytes([STATUS_SHADOW_VALUES, SHADOW_LAYOUT]):
             self._shadow_values(frame)
             return
+        if frame.body[:2] == bytes([STATUS_STREAM_START, STREAM_START_LAYOUT]):
+            self._stream_start(frame)
+            return
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
@@ -316,6 +325,24 @@ class Session:
         self.acquired_samples = frame.index
         self.trailer = trailer
         self.diagnostic = frame.body[STATUS_BODY.size:].decode("ascii", errors="replace")
+
+    def _stream_start(self, frame):
+        """A joined stream counts from the running capture: its final STATUS has the totals."""
+        if len(frame.body) != STREAM_START_BODY.size:
+            raise CaptureError(f"Stream start length {len(frame.body)}, expected 48")
+        _, _, owner, joined, boot_id, epoch, window, before = STREAM_START_BODY.unpack(frame.body)
+        if self.stream_start is None:
+            self.stream_start = {"owner": owner, "joined": bool(joined), "boot_id": boot_id,
+                                 "epoch": epoch, "window_index": window,
+                                 "acquired_before": before}
+
+    def joined(self):
+        return self.stream_start is not None and self.stream_start["joined"]
+
+    def _ended_after_join(self):
+        """True when a joined stream begins with the end of an event that began before it."""
+        return (self.joined() and bool(self.events) and self.events[0]["kind"] == EVENT_END
+                and self.events[0]["raw_first"] < self.stream_start["window_index"])
 
     def _shadow_values(self, frame):
         if len(frame.body) != SHADOW_VALUES_BODY.size:
@@ -426,7 +453,12 @@ class Session:
         start = None
         previous_end = 0
         raw_cut = 0  # events whose raw data the end of a truncated capture cut off
-        for event in self.events:
+        events = self.events
+        if self._ended_after_join():
+            # A joined stream gets the end of an event that began before it, without raw data.
+            events = events[1:]
+            previous_end = self.events[0]["raw_end"]
+        for event in events:
             event_id = event["id"]
             first, end = event["raw_first"], event["raw_end"]
             if event["kind"] == EVENT_START:
@@ -590,6 +622,12 @@ class Session:
             "shadow_band_windows": len(self.shadow_bands),
             "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),
             "event_raw_samples": self.event_raw_samples,
+            # A stream that joined a running capture: its final STATUS and the rate check cover
+            # the whole capture, acquired_before_samples of it before the stream began.
+            "joined": self.joined(),
+            "acquired_before_samples": (self.stream_start["acquired_before"]
+                                        if self.joined() else None),
+            "events_open_at_join": int(self._ended_after_join()),
             **self._frame_type_report(duration),
         }
 

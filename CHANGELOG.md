@@ -109,6 +109,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- A program that joined the autonomous capture and sent `STOP` got a final STATUS without first block time and FIFO wake-ups, so `capture_xyz.py record` and `verify` stopped with "No FIFO reads" (F4 board defect D1). The final STATUS now carries the [totals of the capture since its start](docs/usb-schnittstellen.md#stream-start), and `verify` reports `joined`, `acquired_before_samples` and `events_open_at_join` and accepts the end of an event that began before the join.
 - The data port commands `LEARN`, `MODE` and `HORIZON` work. The port kept only 8 characters of a line and ignored longer ones without a message.
 - The XYZ Live browser tests run again. They had failed since 2026-12-14 because the test harness lacked a variable of the page's port code.
 - `scripts/check.ps1` no longer reports `check: OK` for a build that never ran. A parallel run could hold the shared log file open, so `idf.py` did not start and an old exit code of 0 counted as success. Each run now has its own log `%TEMP%\esp32s3_iis3dwb_check_<pid>.log`, kept only after a failure, and a build that does not start fails the check.

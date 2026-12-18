@@ -274,7 +274,9 @@ Two kinds of stream begin with INFO and then one non-final STATUS with flags `32
 | 26 | u64 | Sensor samples the capture acquired before the stream began |
 | 34 | 14 bytes | Reserved, zero |
 
-The body is 48 bytes. A joined stream counts its windows from the running capture: the first STATS index is not 0, and its event raw data begins with events that start after it joined. `STOP` from a program that joined ends only its stream with a STATUS that has the final flag and the counters so far; the capture runs on.
+The body is 48 bytes. A joined stream counts its windows from the running capture: the first STATS index is not 0, and its event raw data begins with events that start after it joined. An event that was open when the stream joined may still send its EVENT end, without raw data.
+
+`STOP` from a program that joined ends only its stream; the capture runs on. The stream ends with a STATUS that has the final flag and the **totals of the capture since its start**, taken at one moment: the index is the sample count (the offset-26 value plus what followed), the first and last block times are those of the capture, and the counters and FIFO wake-ups count from its start. So `capture_xyz.py verify` checks the sample rate over the whole capture and reports `joined` true, `acquired_before_samples` and `events_open_at_join`. Its `duration_s` is the span of the capture, not of the recording. Firmware `00e62e7` sent 0 as the first block time and the wake-ups here, which `verify` refused with "No FIFO reads" (board defect D1).
 
 ### 4.2 Control commands on the data port
 

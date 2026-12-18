@@ -279,6 +279,48 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual((report["profile"], report["stats_windows"]), ("monitoring", 2))
         self.assertEqual(report["acquired_samples"], 53376)
 
+    def joined_recording(self, end_before_join=True, wakeups=900):
+        """A program that joined the autonomous capture (board check F4/9), then sent STOP."""
+        stream = Stream()
+        before, window = 888_576, 330_000
+        body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+        body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, before) + bytes(14)
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+        recording += stream.stats(window)
+        if end_before_join:
+            # The end of an event that began before the join; its raw data is not sent.
+            recording += stream.event(cx.EVENT_END, 3, window + 1000, 300_000, window + 1000)
+        recording += stream.stats(window + 10000)
+        # The final STATUS carries the totals of the capture since its start.
+        acquired = before + 53_376
+        last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+        final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, wakeups)
+        return recording + stream.frame(cx.STATUS, acquired, final)
+
+    def test_a_joined_recording_checks_the_totals_of_the_capture(self):
+        report = cx.verify(io.BytesIO(self.joined_recording()), min_seconds=20)
+        self.assertTrue(report["joined"])
+        self.assertEqual(report["acquired_before_samples"], 888_576)
+        self.assertEqual(report["acquired_samples"], 888_576 + 53_376)
+        self.assertEqual((report["stats_windows"], report["events"]), (2, 0))
+        self.assertEqual(report["events_open_at_join"], 1)
+        self.assertAlmostEqual(report["measured_hz"], 26587.0, delta=1)
+        # A capture of its own has no stream start.
+        own = cx.verify(io.BytesIO(Stream().session()))
+        self.assertFalse(own["joined"])
+        self.assertIsNone(own["acquired_before_samples"])
+        # The board defect D1: a final STATUS without FIFO wake-ups is still refused.
+        with self.assertRaisesRegex(cx.CaptureError, "No FIFO reads"):
+            cx.verify(io.BytesIO(self.joined_recording(wakeups=0)))
+
+    def test_only_a_joined_stream_may_begin_with_an_event_end(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats()
+                     + stream.event(cx.EVENT_END, 3, 1000, 0, 1000) + stream.stats(10000)
+                     + stream.monitor_status())
+        with self.assertRaisesRegex(cx.CaptureError, "Invalid monitoring EVENT end"):
+            cx.verify(io.BytesIO(recording))
+
     def test_baseline_status_is_decoded_once_per_window(self):
         stream = Stream()
         recording = (stream.monitor_info() + stream.stats() + stream.baseline()

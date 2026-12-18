@@ -128,8 +128,9 @@ private:
     int64_t connected_us_ = -1;
 };
 
-// The final STATUS for a program that joined a running capture and sent STOP: the counters of
-// the capture so far. The capture goes on.
+// The final STATUS for a program that joined a running capture and sent STOP: the totals of the
+// capture since its start, from one snapshot, so samples, block times and FIFO wake-ups fit
+// together and the sample rate can be checked. The capture goes on.
 capture::Result joined_result(const capture::Snapshot &snapshot);
 
 // Empties the queues of a capture that no stream receives.

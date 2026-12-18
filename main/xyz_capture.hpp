@@ -42,6 +42,7 @@ struct Snapshot {
     Profile profile;   // profile of the current or last session
     bool has_sample;
     std::array<int16_t, 3> xyz;
+    uint64_t first_block_us;  // read time of the first block of the current or last session
     uint64_t latest_block_us;
     uint64_t samples;
     uint32_t fifo_overruns;
@@ -49,6 +50,7 @@ struct Snapshot {
     uint32_t tag_errors;
     uint32_t dropped_blocks;
     uint32_t ring_high_water_blocks;
+    uint32_t fifo_wakeups;  // as in Result, so far
     // Core 1 use over the last second of a recording, in percent. Busy is the time the capture
     // task did not wait for the sensor. SPI is the CPU time spent in SPI driver calls.
     bool has_load;

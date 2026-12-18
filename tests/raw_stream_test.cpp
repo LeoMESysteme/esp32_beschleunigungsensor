@@ -108,7 +108,9 @@ Snapshot snapshot()
     snapshot.range_g = 2;
     snapshot.profile = sim::node.profile;
     snapshot.samples = sim::node.samples;
+    snapshot.first_block_us = sim::node.first_us;
     snapshot.latest_block_us = sim::node.last_us;
+    snapshot.fifo_wakeups = sim::node.wakeups;
     return snapshot;
 }
 int8_t frequency_trim()
@@ -357,6 +359,7 @@ std::vector<Frame> parse(const std::vector<uint8_t> &bytes)
 }
 
 constexpr uint8_t FINAL = 1, BAND_HEADER = 4, BAND_CHANNEL = 8, STREAM_START = 32;
+constexpr int64_t STEP_US = 1000;  // one pass of the data task
 
 struct Bench {
     acquisition::Arbiter arbiter;
@@ -565,12 +568,16 @@ void a_classic_program_joins_the_autonomous_capture_and_stops_only_its_stream()
     assert(start.field(26, 8) >= before);
     assert(frames.at(2).type == frames::Type::stats && frames.at(2).index == next_window);
     check_order(frames);
-    // STOP: a final STATUS for the program, the capture goes on.
+    // STOP: a final STATUS for the program, the capture goes on. It carries the counters of the
+    // capture so far, consistent with each other, so capture_xyz.py can check the rate.
     bench->send("STOP");
-    bench->run(200'000);
+    bench->run(STEP_US);
     frames = bench->frames();
     const Frame &final = frames.back();
-    assert(final.flags() == FINAL && final.index <= sim::node.samples);
+    assert(final.flags() == FINAL && final.index == sim::node.samples);
+    assert(final.field(1, 8) == sim::node.first_us && final.field(1, 8) != 0);  // first block
+    assert(final.field(9, 8) == sim::node.last_us && final.field(9, 8) > final.field(1, 8));
+    assert(final.field(37, 4) == sim::node.wakeups && sim::node.wakeups != 0);  // FIFO wake-ups
     assert(sim::node.state == capture::State::recording && sim::node.stops == 0);
     assert(bench->arbiter.snapshot().owner == Owner::autonomous);
     check_order(frames);

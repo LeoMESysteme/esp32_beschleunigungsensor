@@ -407,12 +407,14 @@ capture::Result joined_result(const capture::Snapshot &snapshot)
 {
     capture::Result result{};
     result.samples = snapshot.samples;
+    result.first_block_us = snapshot.first_block_us;
     result.last_block_us = snapshot.latest_block_us;
     result.fifo_overruns = snapshot.fifo_overruns;
     result.spi_errors = snapshot.spi_errors;
     result.tag_errors = snapshot.tag_errors;
     result.dropped_blocks = snapshot.dropped_blocks;
     result.ring_high_water_blocks = snapshot.ring_high_water_blocks;
+    result.fifo_wakeups = snapshot.fifo_wakeups;
     return result;
 }
 

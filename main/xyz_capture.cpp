@@ -122,6 +122,8 @@ void publish(const Block *block)
         current_status.has_sample = false;
     }
     current_status.samples = run_result.samples;
+    current_status.first_block_us = run_result.first_block_us;
+    current_status.fifo_wakeups = run_result.fifo_wakeups;
     current_status.fifo_overruns = run_result.fifo_overruns;
     current_status.spi_errors = run_result.spi_errors;
     current_status.tag_errors = run_result.tag_errors;
