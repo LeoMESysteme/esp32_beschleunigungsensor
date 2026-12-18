@@ -14,7 +14,10 @@ namespace data_stream {
 bool RawStream::step(transport::Port &port)
 {
     const bool progress = service(port);
-    carry_out(arbiter_.tick(esp_timer_get_time()), port);
+    // A claimed preview that waited for the capture before it may begin here.
+    if (!carry_out(arbiter_.tick(esp_timer_get_time()), port)) {
+        refused();
+    }
     if (!active() && capture::session_active(capture::state())) {
         drain();
     }
@@ -34,7 +37,9 @@ bool RawStream::service(transport::Port &port)
 
     read_commands(port);
     start_on_connect();
-    if (!output_.pending() && session_) {
+    // A preview waits as long as a classic program would: on Windows, pyserial raises DTR
+    // before it empties its receive buffer, which drops what arrives at once (F4 defect D2).
+    if (!output_.pending() && session_ && esp_timer_get_time() >= hold_until_us_) {
         next_frame();
     }
 
@@ -296,6 +301,9 @@ void RawStream::open(capture::Profile profile, bool start_frame, bool joined)
     info_sent_ = false;
     stop_joined_ = false;
     start_pending_ = start_frame;
+    // INFO of a preview not before the wait of a classic program after the port opened.
+    hold_until_us_ =
+        arbiter_.stream() == acquisition::Stream::setup ? connected_us_ + profile_grace_us : 0;
     if (start_frame) {
         start_ = stream_start(joined);
     }
@@ -346,9 +354,35 @@ bool RawStream::settings_command(std::string_view text)
     return true;
 }
 
+// "PREVIEW <token>" makes this connection the preview that preview.start reserved. Without a
+// reservation, with another token or during a classic session the line is ignored, as older
+// firmware ignores unknown lines.
+void RawStream::claim(std::string_view token)
+{
+    bool taken = false;
+    const acquisition::Decision decision = arbiter_.claim(token, esp_timer_get_time(), taken);
+    if (taken && !carry_out(decision, *port_)) {
+        refused();
+    }
+}
+
+// One ERROR frame for a session that could not begin.
+void RawStream::refused()
+{
+    if (!output_.pending()) {
+        output_.next().error(capture::state() == capture::State::unavailable ? "sensor unavailable"
+                                                                             : "sensor not ready");
+    }
+}
+
 void RawStream::command(std::string_view text)
 {
-    // The commands of the data port belong to the classic protocol. A preview takes none.
+    constexpr std::string_view claim_prefix = "PREVIEW ";
+    if (text.starts_with(claim_prefix)) {
+        claim(text.substr(claim_prefix.size()));
+        return;
+    }
+    // The other commands of the data port belong to the classic protocol. A preview takes none.
     if (arbiter_.stream() != acquisition::Stream::classic || settings_command(text)) {
         return;
     }
@@ -375,9 +409,7 @@ void RawStream::command(std::string_view text)
         const bool begins = decision.capture != acquisition::Decision::Capture::none ||
                             decision.stream != acquisition::Decision::Stream::none;
         if (!begins || !carry_out(decision, *port_)) {
-            output_.next().error(capture::state() == capture::State::unavailable
-                                     ? "sensor unavailable"
-                                     : "sensor not ready");
+            refused();
         }
     }
 }

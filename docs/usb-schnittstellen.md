@@ -264,7 +264,7 @@ The body is 80 bytes, or 111 bytes including the header and envelope. Older capt
 
 #### Stream start
 
-Two kinds of stream begin with INFO and then one non-final STATUS with flags `32`: the stream of a [preview](xyz-setup-protocol.md#previewstart-and-previewstop) of the setup page, and the stream of a program that opened the data port while the autonomous detection runs (shell `acquisition start`) and so joined its capture. A program that starts its own capture gets no stream start, so its byte stream is the one of older firmware. Older capture tools and XYZ Live skip the frame.
+Two kinds of stream begin with INFO and then one non-final STATUS with flags `32`: the stream of a [preview](xyz-setup-protocol.md#previewstart-and-previewstop) of the setup page, which a connection claims with the line `PREVIEW <token>`, and the stream of a program that opened the data port while the autonomous detection runs (shell `acquisition start`) and so joined its capture. A program that starts its own capture gets no stream start, so its byte stream is the one of older firmware. Older capture tools and XYZ Live skip the frame.
 
 | Body offset | Type | Field |
 | --- | --- | --- |
@@ -290,6 +290,7 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 | `START` | Begins a new session on the same connection in the profile of the shell mode (`raw` = full rate, `monitor` = monitoring) |
 | `FULL` | Begins a new session in the full-rate profile |
 | `MONITOR` | Begins a new session in the monitoring profile |
+| `PREVIEW <token>` | Makes this connection the [preview](xyz-setup-protocol.md#previewstart-and-previewstop) that `preview.start` reserved, with the token of its reply. Send it at once after opening the port. Ignored without such a reservation, with another token and during a classic session |
 
 A command that would begin a session is ignored while one runs. While the autonomous detection runs, `START`, `MONITOR` and `FULL` join its monitoring capture instead of starting one, with a [stream start](#stream-start) after INFO. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
 

@@ -53,6 +53,7 @@ struct Node {
     int start_frames = 0;  // versioned start frames: a stream that joined or a preview
     int final_frames = 0;
     int64_t now = 0;
+    std::string last_token;  // of the last preview.start that was taken
 
     void carry_out(const Decision &decision, bool preview_stream = false)
     {
@@ -106,17 +107,38 @@ struct Node {
         stream = Port::none;
     }
 
+    // The token is random on the node; here it is "tk" and the request ID.
     Result preview_start(const char *id, std::optional<Profile> wish = std::nullopt,
                          acquisition::Reply *reply = nullptr)
     {
         Decision decision;
+        const std::string token = std::string("tk") + id;
         const acquisition::Reply answer =
-            arbiter.preview_start(id, wish, conditions, now, decision);
-        carry_out(decision, true);
+            arbiter.preview_start(id, wish, conditions, now, token, decision);
+        assert(decision.capture == Decision::Capture::none);  // it only reserves
+        assert(decision.stream == Decision::Stream::none);
+        if (answer.result == Result::ok) {
+            last_token = answer.token.data();
+        }
         if (reply != nullptr) {
             *reply = answer;
         }
         return answer.result;
+    }
+
+    // The claim line on the data port.
+    bool claim(const std::string &token)
+    {
+        bool taken = false;
+        carry_out(arbiter.claim(token, now, taken), true);
+        return taken;
+    }
+
+    // The setup page opens the data port and claims the preview at once.
+    void open_preview()
+    {
+        open();
+        assert(claim(last_token));
     }
 
     Result preview_stop(const char *id)
@@ -239,7 +261,7 @@ void without_a_preview_no_data_flows()
     assert(snapshot.owner == Owner::none && snapshot.preview == Phase::none);
 }
 
-void a_preview_starts_its_own_capture_when_the_port_opens()
+void a_preview_starts_its_own_capture_when_it_is_claimed()
 {
     Node node;
     node.conditions.mode_profile = Profile::monitoring;
@@ -248,8 +270,8 @@ void a_preview_starts_its_own_capture_when_the_port_opens()
     assert(node.capture.starts == 0);  // nothing measures before the port opens
     node.run(2'000'000);
     assert(node.frames == 0);
-    node.open();
-    // At once, without the wait of a classic program.
+    node.open_preview();
+    // At once on the claim, without the wait of a classic program.
     assert(node.capture.starts == 1 && node.capture.profile == Profile::monitoring);
     assert(node.stream == Port::own && node.start_frames == 1 && node.epoch() == 1);
     const acquisition::Snapshot snapshot = node.arbiter.snapshot();
@@ -260,7 +282,7 @@ void a_preview_starts_its_own_capture_when_the_port_opens()
     // A wish for another profile starts that one.
     Node full;
     assert(full.preview_start("p2", Profile::full) == Result::ok);
-    full.open();
+    full.open_preview();
     assert(full.capture.profile == Profile::full);
 }
 
@@ -268,7 +290,7 @@ void a_double_start_repeats_and_another_one_is_busy()
 {
     Node node;
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     assert(node.preview_start("p1") == Result::ok);  // a lost reply, asked again
     assert(node.capture.starts == 1 && node.epoch() == 1);
     acquisition::Reply reply;
@@ -281,7 +303,7 @@ void only_the_owner_stops_a_preview()
 {
     Node node;
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     node.run(1'000'000);
     assert(node.preview_stop("other") == Result::not_owner);
     assert(node.capture.running && node.capture.stops == 0);
@@ -296,16 +318,82 @@ void only_the_owner_stops_a_preview()
     const int frames = node.frames;
     node.run(2'000'000);
     assert(node.capture.starts == 1 && node.frames == frames);
-    // A new preview on the same port begins at once, with a new capture and epoch.
+    // A new preview on the same port needs its own claim; the old token claims nothing.
     assert(node.preview_start("p3") == Result::ok);
+    assert(node.capture.starts == 1 && node.arbiter.snapshot().preview == Phase::reserved);
+    assert(!node.claim("tkp1"));
+    assert(node.claim(node.last_token));
     assert(node.capture.starts == 2 && node.epoch() == 2 && node.start_frames == 2);
+}
+
+// ---- The claim ----------------------------------------------------------------------------
+
+void a_connection_without_the_token_stays_a_classic_program()
+{
+    Node node;
+    acquisition::Reply reply;
+    assert(node.preview_start("p1", std::nullopt, &reply) == Result::ok);
+    assert(std::string(reply.token.data()) == "tkp1");
+    // Another program opens the port during the reservation: a classic program, as before.
+    node.open();
+    assert(!node.claim("tkp2") && !node.claim(""));  // a wrong or empty token changes nothing
+    node.run(GRACE_US + STEP_US);
+    assert(node.capture.starts == 1 && node.arbiter.snapshot().owner == Owner::classic);
+    assert(node.start_frames == 0 && node.stream == Port::own);
+    // Its STOP works; the reservation does not take its session, not even with the token.
+    assert(!node.claim("tkp1"));
+    node.carry_out(node.arbiter.classic_stop());
+    node.run(STEP_US);
+    assert(!node.capture.running && node.final_frames == 1);
+    node.close();
+    // The reservation still expires after 10 s from preview.start.
+    node.run(acquisition::reservation_us);
+    assert(node.arbiter.snapshot().preview == Phase::none);
+    node.open();
+    assert(!node.claim("tkp1"));
+}
+
+void a_claim_waits_for_the_capture_that_still_stops()
+{
+    // A program took the port during the reservation and leaves; its capture stops while the
+    // setup page opens the port and claims at once.
+    Node node;
+    assert(node.preview_start("p1") == Result::ok);
+    node.open();
+    node.run(GRACE_US + STEP_US);
+    assert(node.arbiter.snapshot().owner == Owner::classic);
+    node.port_open = false;
+    node.carry_out(node.arbiter.port_closed());
+    assert(node.capture.stopping);
+    node.open();
+    assert(node.claim(node.last_token));
+    assert(node.capture.starts == 1 && node.arbiter.snapshot().preview == Phase::reserved);
+    node.run(2 * STEP_US);  // the capture ends and is released, then the preview begins
+    assert(node.capture.starts == 2 && node.capture.running && node.epoch() == 2);
+    assert(node.arbiter.snapshot().owner == Owner::preview);
+    assert(node.arbiter.snapshot().preview == Phase::streaming);
+}
+
+void a_claim_does_not_take_a_capture_in_another_profile()
+{
+    // The detection took over a monitoring capture during a full-rate reservation.
+    Node node;
+    node.conditions.mode_profile = Profile::monitoring;
+    assert(node.preview_start("p1", Profile::full) == Result::ok);
+    node.open();
+    node.run(GRACE_US + STEP_US);  // no claim: a classic monitoring program
+    assert(node.autonomous(true) == Result::ok);
+    node.close();
+    node.open();
+    assert(!node.claim(node.last_token));
+    assert(node.arbiter.snapshot().owner == Owner::autonomous && node.capture.starts == 1);
 }
 
 void closing_the_port_ends_the_preview_and_its_capture()
 {
     Node node;
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     node.run(1'000'000);
     node.close();
     assert(node.capture.stops == 1);
@@ -335,7 +423,7 @@ void a_stalled_preview_ends_and_is_counted()
 {
     Node node;
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     node.run(1'000'000);
     node.stalled = true;
     node.arbiter.lost(3);
@@ -366,7 +454,7 @@ void a_preview_is_refused_when_the_node_cannot_measure()
     Node node;
     assert(node.preview_start("p1") == Result::ok);
     node.conditions.sensor = "sensorFailed";
-    node.open();
+    node.open_preview();
     assert(!node.capture.running && node.arbiter.snapshot().preview == Phase::none);
     assert(node.epoch() == 0);
 }
@@ -412,7 +500,7 @@ void a_preview_joins_the_autonomous_capture_and_leaves_it_alone()
     acquisition::Reply reply;
     assert(node.preview_start("p1", std::nullopt, &reply) == Result::ok);
     assert(node.arbiter.snapshot().preview_shared);
-    node.open();
+    node.open_preview();
     assert(node.stream == Port::joined && node.start_frames == 1);
     assert(node.arbiter.snapshot().preview_profile == Profile::monitoring);
     node.run(3'000'000);
@@ -446,7 +534,7 @@ void losing_or_stalling_a_preview_keeps_the_autonomous_capture()
 {
     Node node = autonomous();
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     node.run(1'000'000);
     node.close();  // abort
     node.run(1'000'000);
@@ -454,13 +542,25 @@ void losing_or_stalling_a_preview_keeps_the_autonomous_capture()
     assert(node.arbiter.snapshot().preview == Phase::none);
     // Reconnect: a new preview joins the same capture with a new start frame, same epoch.
     assert(node.preview_start("p2") == Result::ok);
-    node.open();
+    node.open_preview();
     assert(node.stream == Port::joined && node.start_frames == 2 && node.epoch() == 1);
     node.stalled = true;
     node.run(acquisition::stall_us + STEP_US);
     assert(node.arbiter.snapshot().previews_stalled == 1 && node.stream == Port::none);
     assert(node.capture.running && node.capture.stops == 0 && node.capture.open_event == 7);
     assert(node.capture.starts == 1);
+}
+
+void a_claim_does_not_turn_a_joined_program_into_the_preview()
+{
+    Node node = autonomous();
+    assert(node.preview_start("p1") == Result::ok);
+    node.open();
+    node.run(GRACE_US + STEP_US);  // a classic program joins the autonomous capture
+    assert(node.stream == Port::joined && node.arbiter.stream() == acquisition::Stream::classic);
+    assert(!node.claim(node.last_token));
+    assert(node.arbiter.stream() == acquisition::Stream::classic);
+    assert(node.arbiter.snapshot().preview == Phase::reserved);
 }
 
 void a_classic_program_joins_the_autonomous_capture()
@@ -486,7 +586,7 @@ void stopping_the_autonomous_detection_hands_the_capture_to_the_preview()
 {
     Node node = autonomous();
     assert(node.preview_start("p1") == Result::ok);
-    node.open();
+    node.open_preview();
     assert(node.autonomous(false) == Result::ok);
     // The preview goes on with the same capture, now its own.
     assert(node.capture.running && node.capture.stops == 0 && node.epoch() == 1);
@@ -629,11 +729,15 @@ int main()
     a_classic_program_starts_and_ends_its_capture();
     a_classic_program_holds_the_port_against_a_preview();
     without_a_preview_no_data_flows();
-    a_preview_starts_its_own_capture_when_the_port_opens();
+    a_preview_starts_its_own_capture_when_it_is_claimed();
     a_double_start_repeats_and_another_one_is_busy();
     only_the_owner_stops_a_preview();
     closing_the_port_ends_the_preview_and_its_capture();
     an_unused_reservation_expires();
+    a_connection_without_the_token_stays_a_classic_program();
+    a_claim_waits_for_the_capture_that_still_stops();
+    a_claim_does_not_turn_a_joined_program_into_the_preview();
+    a_claim_does_not_take_a_capture_in_another_profile();
     a_stalled_preview_ends_and_is_counted();
     a_preview_is_refused_when_the_node_cannot_measure();
     the_autonomous_capture_runs_without_anyone_on_the_port();

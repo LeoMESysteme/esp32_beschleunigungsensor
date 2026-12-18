@@ -4,6 +4,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdio>
 
 #include "acquisition.hpp"
 #include "data_stream.hpp"
@@ -40,9 +41,10 @@ struct Node {
     bool unsaved = false;
     const char *mode = "raw";
     const char *output = "usb";
-    uint32_t revision = 0;         // configRev, see use()
-    acquisition::Arbiter arbiter;  // the real one, as the data task holds it
-    bool queue_full = false;       // the request queue of the data task has no free slot
+    uint32_t revision = 0;             // configRev, see use()
+    acquisition::Arbiter arbiter;      // the real one, as the data task holds it
+    bool queue_full = false;           // the request queue of the data task has no free slot
+    uint32_t next_token = 0x5f3e9a01;  // claim tokens: random on the node, fixed here
 } node;
 
 acquisition::Conditions conditions(const Node &of = node)
@@ -315,9 +317,12 @@ acquisition::Reply preview(Command command, std::string_view id,
         return busy;
     }
     acquisition::Decision decision;
+    acquisition::Token token{};
+    std::snprintf(token.data(), token.size(), "%08x", static_cast<unsigned>(node.next_token++));
     const acquisition::Reply reply =
         command == Command::preview_start
-            ? node.arbiter.preview_start(id, wish, conditions(), int64_t(node.uptime_us), decision)
+            ? node.arbiter.preview_start(id, wish, conditions(), int64_t(node.uptime_us),
+                                         token.data(), decision)
             : node.arbiter.preview_stop(id, decision);
     carry_out(node, decision);
     return reply;

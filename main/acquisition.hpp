@@ -27,16 +27,17 @@
 // runs, so a preview that comes and goes leaves sample sequence, learned band and open event
 // alone.
 //
-// The USB data port carries a preview only after preview.start reserved it: opening the port
-// within reservation_us then begins the preview at once, without the 350 ms wait of a classic
-// program. Without a reservation the port behaves as before.
+// The USB data port carries a preview only when a connection claims it: preview.start reserves
+// the preview for reservation_us and returns a random token, and the connection that sends the
+// claim line "PREVIEW <token>" in that time becomes the preview. Every other connection is a
+// classic program, as before, also while a preview is reserved.
 namespace acquisition {
 
 enum class Owner : uint8_t { none, classic, autonomous, preview, gsvmulti };
 const char *name(Owner owner);  // nullptr for none
 
-// What the open data port is used for. setup: opened for a preview; it stays so after the
-// preview ended, without data, until the port closes.
+// What the open data port is used for. setup: claimed for a preview; it stays so after the
+// preview ended, without data and taking only a new claim, until the port closes.
 enum class Stream : uint8_t { none, classic, setup };
 
 enum class Phase : uint8_t { none, reserved, streaming };
@@ -47,6 +48,8 @@ const char *name(capture::Profile profile);  // "full" or "monitoring"
 inline constexpr int64_t reservation_us = 10'000'000;  // from preview.start to the open port
 inline constexpr int64_t stall_us = 5'000'000;  // a preview that takes no byte this long ends
 inline constexpr size_t id_bytes = 32;
+inline constexpr size_t token_bytes = 8;  // hex digits of the claim token
+using Token = std::array<char, token_bytes + 1>;
 
 // What the node allows when a request arrives.
 struct Conditions {
@@ -68,6 +71,7 @@ struct Reply {
                                    // sensor problem. busy with owner none: "queueFull", the
                                    // request queue of the data task had no free slot
     std::optional<capture::Profile> profile;  // busy with next preview.start: the one allowed
+    Token token{};  // preview.start, ok: what the connection must send to claim the preview
 };
 
 // What the data task does after an event, in this order: stop or start the capture, then begin
@@ -99,12 +103,13 @@ struct Snapshot {
 class Arbiter {
 public:
     // ---- Requests, through the command queue of the data task ---------------------------
-    // Reserves the data port for a preview, or begins it at once on a port that was opened for
-    // a preview. `wish` is the profile the client asks for; without one it gets the running
-    // capture or the profile of data.mode. The same id while that preview lives repeats the
-    // reply. Also returns what the data task must do.
+    // Reserves a preview for the connection that claims it with `token`, a fresh random value
+    // of the data task. `wish` is the profile the client asks for; without one it gets the
+    // running capture or the profile of data.mode. The same id while that preview lives repeats
+    // the reply with the first token. Starts nothing; `decision` stays empty.
     Reply preview_start(std::string_view id, std::optional<capture::Profile> wish,
-                        const Conditions &now, int64_t now_us, Decision &decision);
+                        const Conditions &now, int64_t now_us, std::string_view token,
+                        Decision &decision);
     // Ends only the preview with this id. Without a preview it is ok, so a lost reply can be
     // repeated. Ends the capture only when it was started for this preview alone.
     Reply preview_stop(std::string_view id, Decision &decision);
@@ -115,7 +120,12 @@ public:
     Reply autonomous_stop(Decision &decision);
 
     // ---- The data port ------------------------------------------------------------------
+    // Every new connection starts as a classic program.
     Decision port_opened(int64_t now_us);
+    // The claim line of a connection. `taken` is false, and nothing changes, unless a preview
+    // is reserved with this token and the connection carries no classic session. A taken claim
+    // begins the preview, or waits for a capture that is still stopping (see tick()).
+    Decision claim(std::string_view token, int64_t now_us, bool &taken);
     Decision port_closed();
     // A classic program wants a session: after the wait with the profile of data.mode, or with
     // START, FULL or MONITOR. Nothing while an earlier capture still ends.
@@ -127,7 +137,8 @@ public:
     // out. A preview that makes no progress for stall_us ends and is counted.
     Decision preview_output(bool waiting, bool progress, int64_t now_us);
     void lost(uint32_t frames);
-    // Ends a reservation that was not used in time.
+    // Begins a claimed preview once the capture before it has ended, and ends a reservation
+    // that was not claimed in time.
     Decision tick(int64_t now_us);
 
     // ---- Results of the capture ---------------------------------------------------------
@@ -154,6 +165,9 @@ private:
     using Id = std::array<char, id_bytes + 1>;
     bool capture_free() const;
     bool takeable() const;  // a running monitoring capture that is not stopping
+    // A running capture a claimed preview can carry: the autonomous one, or the one it handed
+    // to this reservation, in the profile of the preview.
+    bool joinable() const;
     Decision begin_preview();
     Decision end_preview(bool abandon);
     Reply busy(Owner owner, const char *next = "wait") const;
@@ -168,6 +182,7 @@ private:
     bool live_ = false;
     Phase phase_ = Phase::none;
     Id id_{};
+    Token token_{};
     capture::Profile preview_profile_ = capture::Profile::full;
     int64_t deadline_us_ = 0;
     int64_t progress_us_ = 0;

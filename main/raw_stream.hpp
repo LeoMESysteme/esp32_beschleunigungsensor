@@ -97,6 +97,8 @@ private:
     void open(capture::Profile profile, bool start_frame, bool joined);
     void close_session();
     bool settings_command(std::string_view text);
+    void claim(std::string_view token);
+    void refused();
     void command(std::string_view text);
     void read_commands(transport::Port &port);
 
@@ -126,6 +128,7 @@ private:
     size_t band_part_ = 0;  // 1 to 9: next channel frame of the started group
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
+    int64_t hold_until_us_ = 0;  // no frame of the session before this time
 };
 
 // The final STATUS for a program that joined a running capture and sent STOP: the totals of the

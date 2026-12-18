@@ -516,15 +516,18 @@ void previews_name_owner_and_next_action()
                R"("error":"badRequest")"));
     std::string reply = ask(R"({"op":"preview.start","requestId":"p1","profile":"monitoring"})");
     assert(has(reply, R"("ok":true)"));
-    assert(has(reply, R"("preview":{"state":"reserved","profile":"monitoring","capture":"own"})"));
+    // The token claims the preview on the data port. Only this reply carries it.
+    assert(has(reply, R"("preview":{"state":"reserved","profile":"monitoring","capture":"own",)"
+                      R"("token":"5f3e9a01"})"));
     assert(has(reply, R"("acquisition":{"owner":null,"epoch":0})"));
-    // The status shows it; nothing measures before the data port opens.
+    // The status shows it without the token; nothing measures before the data port opens.
     reply = ask(R"({"op":"status","requestId":"s"})");
     assert(has(reply, R"("state":"idle","profile":null,"owner":null,"epoch":0)"));
-    assert(has(reply, R"("preview":{"state":"reserved")"));
-    // The same request again, another client, a foreign stop.
+    assert(has(reply, R"("preview":{"state":"reserved","profile":"monitoring","capture":"own"})"));
+    assert(reply.find("token") == std::string::npos);
+    // The same request again gets the same token; another client, a foreign stop.
     assert(has(ask(R"({"op":"preview.start","requestId":"p1","profile":"monitoring"})"),
-               R"("ok":true)"));
+               R"("capture":"own","token":"5f3e9a01"})"));
     assert(has(ask(R"({"op":"preview.start","requestId":"p2"})"),
                R"("error":"busy","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d",)"
                R"("owner":"preview","next":"wait"})"));

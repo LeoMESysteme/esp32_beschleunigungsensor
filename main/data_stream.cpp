@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cinttypes>
 #include <cstdio>
 #include <string_view>
 
 #include "command_queue.hpp"
+#include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -85,11 +87,20 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
     acquisition::Decision decision;
     Reply reply{nullptr, {}};
     switch (command) {
-        case Command::preview_start:
+        case Command::preview_start: {
+            // Only the client that asked knows it. Random, not derived from the device ID; it
+            // guards against a program that opens the port by chance, not against an attacker.
+            acquisition::Token token{};
+            std::snprintf(token.data(), token.size(), "%08" PRIx32, esp_random());
             reply.result = arbiter.preview_start(request.id.data(), request.wish, conditions(),
-                                                 esp_timer_get_time(), decision);
-            raw.carry_out(decision, port);
+                                                 esp_timer_get_time(), token.data(), decision);
+            if (!raw.carry_out(decision, port)) {
+                reply.result = {};
+                reply.result.result = acquisition::Result::unavailable;
+                reply.result.reason = "sensorNotReady";
+            }
             return reply;
+        }
         case Command::preview_stop:
             reply.result = arbiter.preview_stop(request.id.data(), decision);
             raw.carry_out(decision, port);

@@ -255,13 +255,17 @@ A preview gives the setup page measuring data without a recording program. The n
 | `previewId` | `preview.stop`, required: the `requestId` of the `preview.start` |
 | `deviceId` | Optional, as for every request |
 
-`preview.start` reserves the data port for 10 s. When the port opens in that time, the stream begins at once, without the 350 ms wait of a classic program, and the port takes no commands. If no capture runs, the preview starts its own; if the autonomous detection runs (always in the monitoring profile) and the request names no other profile, the preview shares its capture. A repeated `preview.start` with the same `requestId` answers the same; one with another `requestId` is `busy` while the first preview lives.
+`preview.start` reserves a preview for 10 s and answers with a random `token` of eight hex digits. The client then opens the data port and sends the claim line `PREVIEW <token>` at once, before the 350 ms in which a classic program chooses its profile. Only the connection that sends the right token in time becomes the preview; every other connection is a classic program as before, also during the reservation, and the claim line of a classic session or with a wrong token is ignored like any unknown line. A port that stays open after a preview ended takes a new claim for the next `preview.start`.
 
-The preview ends with `preview.stop` of its owner, when the port closes, when the reservation expires, or when the port takes nothing for 5 s (`losses.previewStalls`). It then stops only a capture it started; a shared capture runs on with its sample index, learned band and open event. A preview of its own capture ends with the final STATUS, a shared one without.
+On the claim the preview begins: if no capture runs, it starts its own; if the autonomous detection runs (always in the monitoring profile) and the request named no other profile, it shares that capture. If a capture of the program before still stops, the preview begins once it has ended. The first frame comes no earlier than 350 ms after the port opened, as for a classic program: on Windows, pyserial raises DTR before it empties its receive buffer, so frames sent at once can be lost. After the claim the port takes no other command. If the capture cannot start, the port gets one ERROR frame (`sensor unavailable` or `sensor not ready`) and the preview ends.
+
+A repeated `preview.start` with the same `requestId` answers the same, with the same token; one with another `requestId` is `busy` while the first preview lives. The token is not secret from someone who can read the shell port; it keeps programs that open the data port by chance from becoming the preview.
+
+The preview ends with `preview.stop` of its owner, when the port closes, when no connection claims it within 10 s, or when the port takes nothing for 5 s (`losses.previewStalls`). It then stops only a capture it started; a shared capture runs on with its sample index, learned band and open event. A preview of its own capture ends with the final STATUS, a shared one without.
 
 A taken request answers with:
 
-- `preview`: `state` (`reserved` until the port opens, then `streaming`), `profile`, and `capture`: `own` or `shared`. `null` after `preview.stop`.
+- `preview`: `state` (`reserved` until the claim, then `streaming`), `profile`, `capture`: `own` or `shared`, and after `preview.start` the `token` of the claim. `status` shows the preview without the token. `null` after `preview.stop`.
 - `acquisition`: `owner` and `epoch` of the capture, as in `status`.
 
 | `error` | Reason and added members |

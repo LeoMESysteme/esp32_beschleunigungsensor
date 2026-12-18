@@ -76,6 +76,12 @@ bool Arbiter::takeable() const
     return running_ && !stopping_ && profile_ == capture::Profile::monitoring;
 }
 
+bool Arbiter::joinable() const
+{
+    return running_ && !stopping_ && profile_ == preview_profile_ &&
+           (owner_ == Owner::autonomous || owner_ == Owner::preview);
+}
+
 bool Arbiter::stream_owns() const
 {
     return (stream_ == Stream::classic && owner_ == Owner::classic) ||
@@ -96,7 +102,7 @@ Decision Arbiter::begin_preview()
     phase_ = Phase::streaming;
     live_ = true;
     if (!capture_free()) {
-        // The autonomous capture, or one it handed to this reservation.
+        // The autonomous capture, or one it handed to this reservation: see joinable().
         return {Decision::Capture::none, profile_, Decision::Stream::join};
     }
     owner_ = Owner::preview;
@@ -110,6 +116,7 @@ Decision Arbiter::end_preview(bool abandon)
     const bool streaming = phase_ == Phase::streaming;
     phase_ = Phase::none;
     id_ = {};
+    token_ = {};
     Decision decision;
     if (owner_ == Owner::preview) {
         // Started for the preview alone: it ends with the preview. Its stream sends the final
@@ -130,12 +137,15 @@ Decision Arbiter::end_preview(bool abandon)
 }
 
 Reply Arbiter::preview_start(std::string_view id, std::optional<capture::Profile> wish,
-                             const Conditions &now, int64_t now_us, Decision &decision)
+                             const Conditions &now, int64_t now_us, std::string_view token,
+                             Decision &decision)
 {
     decision = {};
     if (phase_ != Phase::none) {
         if (id == std::string_view(id_.data())) {
-            return {};  // the same request again
+            Reply again;  // the same request again
+            again.token = token_;
+            return again;
         }
         return busy(Owner::preview);
     }
@@ -168,13 +178,14 @@ Reply Arbiter::preview_start(std::string_view id, std::optional<capture::Profile
     }
     id_ = {};
     id.copy(id_.data(), std::min(id.size(), id_bytes));
+    token_ = {};
+    token.copy(token_.data(), std::min(token.size(), token_bytes));
     phase_ = Phase::reserved;
     deadline_us_ = now_us + reservation_us;
     progress_us_ = now_us;
-    if (stream_ == Stream::setup) {
-        decision = begin_preview();  // the port is still open from an earlier preview
-    }
-    return {};
+    Reply reply;
+    reply.token = token_;
+    return reply;
 }
 
 Reply Arbiter::preview_stop(std::string_view id, Decision &decision)
@@ -243,15 +254,31 @@ Reply Arbiter::autonomous_stop(Decision &decision)
     return {};
 }
 
-Decision Arbiter::port_opened(int64_t now_us)
+Decision Arbiter::port_opened(int64_t)
 {
-    if (phase_ == Phase::reserved) {
-        stream_ = Stream::setup;
-        progress_us_ = now_us;
-        return begin_preview();
-    }
     stream_ = Stream::classic;
     return {};
+}
+
+Decision Arbiter::claim(std::string_view token, int64_t now_us, bool &taken)
+{
+    taken = false;
+    const bool connection = stream_ == Stream::setup || (stream_ == Stream::classic && !live_);
+    if (phase_ != Phase::reserved || !connection || token.empty() ||
+        token != std::string_view(token_.data())) {
+        return {};
+    }
+    // A capture of another owner that is not stopping, or in another profile, stays as it is.
+    if (!capture_free() && !joinable() && !stopping_) {
+        return {};
+    }
+    taken = true;
+    stream_ = Stream::setup;
+    progress_us_ = now_us;
+    if (capture_free() || joinable()) {
+        return begin_preview();
+    }
+    return {};  // tick() begins it once the stopping capture is released
 }
 
 Decision Arbiter::port_closed()
@@ -328,6 +355,10 @@ void Arbiter::lost(uint32_t frames)
 
 Decision Arbiter::tick(int64_t now_us)
 {
+    if (phase_ == Phase::reserved && stream_ == Stream::setup && (capture_free() || joinable())) {
+        progress_us_ = now_us;
+        return begin_preview();
+    }
     if (phase_ == Phase::reserved && now_us >= deadline_us_) {
         return end_preview(false);
     }
@@ -348,6 +379,7 @@ void Arbiter::started(bool ok)
     if (owner_ == Owner::preview) {
         phase_ = Phase::none;
         id_ = {};
+        token_ = {};
     }
     owner_ = Owner::none;
 }
@@ -370,6 +402,7 @@ void Arbiter::finished()
     if (phase_ == Phase::streaming || ended == Owner::preview) {
         phase_ = Phase::none;
         id_ = {};
+        token_ = {};
     }
 }
 

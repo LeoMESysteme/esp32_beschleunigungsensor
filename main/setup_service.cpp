@@ -659,10 +659,11 @@ public:
         }
     }
 
-    // After preview.start and preview.stop that were taken.
-    void previewed()
+    // After preview.start and preview.stop that were taken. `token` claims the preview on the
+    // data port; only the reply to preview.start has one, status never shows it.
+    void previewed(const char *token)
     {
-        preview();
+        preview(token);
         out_.open("acquisition");
         out_.put("owner", acquisition::name(state_.acquisition.owner));
         out_.put("epoch", double(state_.acquisition.epoch));
@@ -998,7 +999,7 @@ private:
     }
 
     // The preview of the setup, null without one.
-    void preview()
+    void preview(const char *token = "")
     {
         const acquisition::Snapshot &acquisition = state_.acquisition;
         if (acquisition.preview == acquisition::Phase::none) {
@@ -1009,6 +1010,9 @@ private:
         out_.put("state", acquisition::name(acquisition.preview));
         out_.put("profile", acquisition::name(acquisition.preview_profile));
         out_.put("capture", acquisition.preview_shared ? "shared" : "own");
+        if (*token != '\0') {
+            out_.put("token", token);
+        }
         out_.close();
     }
 
@@ -1313,7 +1317,7 @@ std::string_view Service::request(std::string_view json, std::string_view end,
         renderer.revision(applied_.revision, save_problem_);
     } else if (previewing) {
         if (error == nullptr) {
-            renderer.previewed();
+            renderer.previewed(previewed_.token.data());
         } else {
             renderer.preview_refused(previewed_);
         }

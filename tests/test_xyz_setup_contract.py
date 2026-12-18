@@ -22,7 +22,7 @@ FRAME_LIMIT = 2048  # longest request in a frame
 # Errors of preview.start and preview.stop. busy and notOwner name the owner and the next action,
 # unavailable the reason.
 PREVIEW_ERRORS = {"busy", "unavailable", "notOwner"}
-OWNERS = {"classic", "autonomous", "preview"}
+OWNERS = {"classic", "autonomous", "preview", "gsvmulti"}
 PROFILES = {"full", "monitoring"}
 # Errors of one setting. These replies also name the field and what it allows.
 VALUE_ERRORS = {"wrongType", "outOfRange", "notAllowed", "conflict"}
@@ -309,7 +309,9 @@ class XyzSetupContract(unittest.TestCase):
                 if entry["request"]["op"] == "preview.stop":
                     self.assertIsNone(preview)
                 else:
-                    self.assertEqual(list(preview), ["state", "profile", "capture"])
+                    self.assertEqual(list(preview), ["state", "profile", "capture", "token"])
+                    # The claim line of the data port is "PREVIEW <token>".
+                    self.assertRegex(preview["token"], r"^[0-9a-f]{8}$")
                     self.assertIn(preview["state"], ("reserved", "streaming"))
                     self.assertIn(preview["profile"], PROFILES)
                     self.assertIn(preview["capture"], ("own", "shared"))
@@ -319,6 +321,8 @@ class XyzSetupContract(unittest.TestCase):
                 self.assertIn(reply["acquisition"]["owner"], OWNERS | {None})
                 self.assertIsInstance(reply["acquisition"]["epoch"], int)
         for entry in replies("status"):
+            # Only the client that started the preview knows its token.
+            self.assertNotIn("token", entry["reply"]["preview"] or {}, entry["name"])
             acquisition = entry["reply"]["acquisition"]
             self.assertIn(acquisition["owner"], OWNERS | {None}, entry["name"])
             self.assertIsInstance(acquisition["epoch"], int)

@@ -322,6 +322,7 @@ struct Frame {
     frames::Type type;
     uint32_t sequence;
     uint64_t index;
+    uint64_t timestamp_us;
     std::vector<uint8_t> body;
 
     uint8_t flags() const
@@ -352,6 +353,7 @@ std::vector<Frame> parse(const std::vector<uint8_t> &bytes)
         result.push_back({static_cast<frames::Type>(bytes[at + 1]),
                           static_cast<uint32_t>(big_endian(header + 4, 4)),
                           big_endian(header + 8, 8),
+                          big_endian(header + 16, 8),
                           {header + frames::header_bytes, &bytes[end - 3]}});
         at = end;
     }
@@ -396,15 +398,17 @@ struct Bench {
         return reply;
     }
 
-    acquisition::Reply preview_start(const char *id)
+    // Reserves a preview, as the data task does for preview.start.
+    std::string preview_start(const char *id, const char *token = "1a2b3c4d")
     {
         acquisition::Decision decision;
         acquisition::Conditions now;
         now.mode_profile = sim::node.mode;
         const acquisition::Reply reply =
-            arbiter.preview_start(id, std::nullopt, now, host_time_us, decision);
+            arbiter.preview_start(id, std::nullopt, now, host_time_us, token, decision);
+        assert(reply.result == acquisition::Result::ok);
         stream.carry_out(decision, port);
-        return reply;
+        return reply.token.data();
     }
 
     std::vector<Frame> frames() const
@@ -633,21 +637,91 @@ void closing_a_joined_port_leaves_the_capture_running()
 
 // ---- Preview ------------------------------------------------------------------------------
 
-void a_preview_begins_with_info_and_its_start()
+// The setup page reserves the preview, opens the port and claims it at once. pyserial on Windows
+// raises DTR before it empties its receive buffer (F4 defect D2), so the first frame waits as
+// long as for a classic program.
+void a_claimed_preview_begins_after_the_wait_of_a_classic_program()
 {
     auto bench = fresh();
-    assert(bench->preview_start("p1").result == acquisition::Result::ok);
+    const std::string token = bench->preview_start("p1");
     bench->port.open = true;
+    const int64_t opened = host_time_us;
+    bench->run(10'000);
+    assert(bench->port.output.empty() && sim::node.starts == 0);  // nothing without a claim
+    bench->send(("PREVIEW " + token).c_str());
+    bench->run(STEP_US);
+    assert(sim::node.starts == 1);  // the capture starts at once ...
+    bench->run(300'000);
+    assert(bench->port.output.empty());  // ... its frames wait
     bench->run(1'500'000);
     const std::vector<Frame> frames = bench->frames();
-    assert(frames.at(0).type == frames::Type::info);
+    const Frame &info = frames.at(0);
+    assert(info.type == frames::Type::info && info.sequence == 0);
+    assert(int64_t(info.timestamp_us) >= opened + data_stream::profile_grace_us);
     assert(frames.at(1).flags() == STREAM_START);
     assert(frames.at(1).body[2] == 3 && frames.at(1).body[3] == 0);  // own preview capture
+    assert(count(frames, frames::Type::stats) >= 1);
     check_order(frames);
+    assert(bench->arbiter.snapshot().preview == acquisition::Phase::streaming);
     // The port of a preview takes no classic command.
     bench->send("STOP");
     bench->run(200'000);
     assert(sim::node.stops == 0 && sim::node.state == capture::State::recording);
+}
+
+void during_a_reservation_another_program_is_a_classic_program()
+{
+    auto bench = fresh();
+    const std::string token = bench->preview_start("p1");
+    bench->port.open = true;
+    bench->send("PREVIEW 00000000");  // a wrong token is ignored like any unknown line
+    bench->run(1'500'000);
+    std::vector<Frame> frames = bench->frames();
+    assert(frames.at(0).type == frames::Type::info && frames.at(1).type == frames::Type::stats);
+    assert(count(frames, frames::Type::status, STREAM_START) == 0);
+    assert(bench->arbiter.snapshot().owner == Owner::classic);
+    // The right token cannot take a running classic session either.
+    bench->send(("PREVIEW " + token).c_str());
+    bench->run(1'000'000);
+    frames = bench->frames();
+    assert(count(frames, frames::Type::status, STREAM_START) == 0);
+    assert(bench->arbiter.snapshot().owner == Owner::classic);
+    assert(bench->arbiter.snapshot().preview == acquisition::Phase::reserved);
+    check_order(frames);
+}
+
+void a_preview_of_the_autonomous_capture_waits_too()
+{
+    auto bench = autonomous();
+    const std::string token = bench->preview_start("p1");
+    bench->port.open = true;
+    const int64_t opened = host_time_us;
+    bench->send(("PREVIEW " + token).c_str());
+    bench->run(1'500'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(frames.at(0).type == frames::Type::info);
+    assert(int64_t(frames.at(0).timestamp_us) >= opened + data_stream::profile_grace_us);
+    assert(frames.at(1).flags() == STREAM_START);
+    assert(frames.at(1).body[2] == 2 && frames.at(1).body[3] == 1);  // autonomous, joined
+    check_order(frames);
+    // Closing the port leaves the capture running.
+    bench->port.open = false;
+    bench->run(500'000);
+    assert(sim::node.state == capture::State::recording && sim::node.stops == 0);
+    assert(bench->arbiter.snapshot().preview == acquisition::Phase::none);
+}
+
+void a_preview_that_cannot_start_says_so_once()
+{
+    auto bench = fresh();
+    const std::string token = bench->preview_start("p1");
+    sim::node.state = capture::State::unavailable;  // the sensor failed after the reservation
+    bench->port.open = true;
+    bench->send(("PREVIEW " + token).c_str());
+    bench->run(2'000'000);
+    const std::vector<Frame> frames = bench->frames();
+    assert(frames.size() == 1 && frames[0].text() == "sensor unavailable");
+    assert(bench->arbiter.snapshot().preview == acquisition::Phase::none);
 }
 
 }  // namespace
@@ -662,7 +736,10 @@ int main()
     a_refused_start_is_not_repeated_by_the_automatic_start();
     a_classic_program_joins_the_autonomous_capture_and_stops_only_its_stream();
     closing_a_joined_port_leaves_the_capture_running();
-    a_preview_begins_with_info_and_its_start();
+    a_claimed_preview_begins_after_the_wait_of_a_classic_program();
+    during_a_reservation_another_program_is_a_classic_program();
+    a_preview_of_the_autonomous_capture_waits_too();
+    a_preview_that_cannot_start_says_so_once();
     std::puts("raw stream tests passed");
     return 0;
 }
