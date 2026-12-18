@@ -161,9 +161,12 @@ bool within(double actual, double expected, double relative, double absolute, Mi
 
 class Verifier {
 public:
+    // A new INFO frame starts a session whose indices count from 0 again.
     void info(uint32_t spectrum_interval_s)
     {
         interval_windows_ = spectrum_interval_s;
+        ++session_;
+        active_ = false;
     }
 
     void start(uint64_t first_input, float gain)
@@ -173,6 +176,8 @@ public:
         windows_.reset();
         welch_.reset();
         first_output_ = resampler_.outputs();
+        // From the session start the device primes its history the same way.
+        settle_ = first_input == 0 ? 0 : settle_outputs;
         in_window_ = false;
         active_ = true;
     }
@@ -192,7 +197,7 @@ public:
             const uint8_t *p = body + 12 + 24 * axis;
             axes[axis] = {bef(p), bef(p + 4), bef(p + 8), bef(p + 12), bef(p + 16), bef(p + 20)};
         }
-        recorded_stats_[index] = axes;
+        recorded_stats_[key(index)] = axes;
     }
 
     void spectrum(uint64_t index, const uint8_t *body, size_t size)
@@ -206,7 +211,7 @@ public:
         if (axis > 2 || first + count > spectrum_bins || size < 22 + 4 * count) {
             return;
         }
-        auto &entry = recorded_spectra_[index];
+        auto &entry = recorded_spectra_[key(index)];
         entry.segments = be16(body + 8);
         auto &values = entry.amplitude[axis];
         values.resize(spectrum_bins, std::nanf(""));
@@ -229,7 +234,7 @@ public:
             value *= gain_;
         }
         const uint64_t index = resampler_.outputs() - 1;
-        const bool settled = index >= first_output_ + settle_outputs;
+        const bool settled = index >= first_output_ + settle_;
         if (!in_window_ && settled && index % stats_window == 0) {
             in_window_ = true;
             windows_.reset();
@@ -237,7 +242,7 @@ public:
         if (in_window_) {
             std::array<processing::AxisStats, 3> axes;
             if (windows_.add(output, axes)) {
-                computed_stats_[index + 1 - stats_window] = axes;
+                computed_stats_[key(index + 1 - stats_window)] = axes;
             }
         }
         welch_.push(output, index + 1);
@@ -245,8 +250,8 @@ public:
             const uint64_t period = static_cast<uint64_t>(interval_windows_) * stats_window;
             const uint64_t first = index + 1 - period;
             // Every segment of the period must lie after the settling of the resampler.
-            if (first + 1 >= first_output_ + settle_outputs + fft_size && welch_.segments() > 0) {
-                auto &entry = computed_spectra_[first];
+            if (first + 1 >= first_output_ + settle_ + fft_size && welch_.segments() > 0) {
+                auto &entry = computed_spectra_[key(first)];
                 entry.segments = welch_.segments();
                 for (size_t axis = 0; axis < 3; ++axis) {
                     entry.amplitude[axis].resize(spectrum_bins);
@@ -287,10 +292,21 @@ public:
             }
         }
         size_t spectra = 0;
+        size_t incomplete = 0;
         size_t segment_mismatches = 0;
         for (const auto &[index, computed] : computed_spectra_) {
             const auto found = recorded_spectra_.find(index);
             if (found == recorded_spectra_.end()) {
+                continue;
+            }
+            const auto &recorded = found->second.amplitude;
+            const bool whole = std::all_of(recorded.begin(), recorded.end(), [](const auto &axis) {
+                return axis.size() == spectrum_bins &&
+                       std::none_of(axis.begin(), axis.end(),
+                                    [](float v) { return std::isnan(v); });
+            });
+            if (!whole) {
+                ++incomplete;  // a chunk was lost
                 continue;
             }
             ++spectra;
@@ -317,15 +333,24 @@ public:
                 spread.compared, kurtosis.failed, kurtosis.compared,
                 std::max({mean.worst, spread.worst, kurtosis.worst}));
             std::printf(
-                "verify: %zu spectra (%zu recorded), %zu/%zu bins off, %zu segment counts off, "
-                "worst %.3g of tolerance\n",
-                spectra, recorded_spectra_.size(), spectrum.failed, spectrum.compared,
+                "verify: %zu spectra (%zu recorded, %zu incomplete), %zu/%zu bins off, %zu segment "
+                "counts off, worst %.3g of tolerance\n",
+                spectra, recorded_spectra_.size(), incomplete, spectrum.failed, spectrum.compared,
                 segment_mismatches, spectrum.worst);
         }
         compared_windows_ = windows;
+        compared_spectra_ = spectra;
         return ok;
     }
 
+    size_t compared_spectra() const
+    {
+        return compared_spectra_;
+    }
+    size_t recorded_spectra() const
+    {
+        return recorded_spectra_.size();
+    }
     size_t compared_windows() const
     {
         return compared_windows_;
@@ -345,10 +370,19 @@ private:
     processing::Resampler resampler_;
     processing::WindowAccumulator windows_{stats_window};
     processing::WelchAccumulator welch_{fft_size, fft_hop};
+    // Session number in the top 16 bits, 10 kHz index below.
+    uint64_t key(uint64_t index) const
+    {
+        return (static_cast<uint64_t>(session_) << 48) | index;
+    }
+
+    uint32_t session_ = 0;
+    uint64_t settle_ = settle_outputs;
     std::map<uint64_t, std::array<processing::AxisStats, 3>> recorded_stats_;
     std::map<uint64_t, std::array<processing::AxisStats, 3>> computed_stats_;
     std::map<uint64_t, SpectrumEntry> recorded_spectra_;
     std::map<uint64_t, SpectrumEntry> computed_spectra_;
+    size_t compared_spectra_ = 0;
     size_t compared_windows_ = 0;
 };
 
@@ -414,7 +448,9 @@ bool same_result(const cycle::Result &a, const cycle::Result &b)
         }
     }
     return va.size() == vb.size() && a.kind == b.kind && a.range_g == b.range_g &&
-           a.done_us == b.done_us && a.config_number == b.config_number;
+           a.done_us == b.done_us && a.config_number == b.config_number && a.flags == b.flags &&
+           a.lost_blocks == b.lost_blocks && a.fft_size == b.fft_size &&
+           a.velocity_fft_size == b.velocity_fft_size && a.algorithm == b.algorithm;
 }
 
 // Compares the cycles with a golden CSV. Returns false on any difference beyond tolerance.
@@ -427,7 +463,16 @@ bool compare_golden(const std::string &path, const std::vector<cycle::Result> &r
     }
     const auto header = csv_header();
     std::string line;
-    std::getline(file, line);
+    auto read_line = [&]() {
+        if (!std::getline(file, line)) {
+            return false;
+        }
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();  // a checkout with CRLF line ends
+        }
+        return true;
+    };
+    read_line();
     std::string expected_header;
     for (size_t i = 0; i < header.size(); ++i) {
         expected_header += (i ? "," : "") + header[i];
@@ -438,7 +483,7 @@ bool compare_golden(const std::string &path, const std::vector<cycle::Result> &r
     }
     size_t row = 0;
     size_t failed = 0;
-    while (std::getline(file, line)) {
+    while (read_line()) {
         if (line.empty()) {
             continue;
         }
@@ -486,11 +531,15 @@ bool compare_golden(const std::string &path, const std::vector<cycle::Result> &r
 class CycleCutter {
 public:
     CycleCutter(const cycle::Config &config, uint64_t offset, uint64_t interval)
-        : processor_(config), next_start_(offset), interval_(interval)
+        : processor_(config), offset_(offset), next_start_(offset), interval_(interval)
     {}
 
+    // A new session: an unfinished cycle is dropped, the offset counts again.
     void info(uint32_t config_number, uint8_t range_g, float gain)
     {
+        running_ = false;
+        based_ = false;
+        next_start_ = offset_;
         config_number_ = config_number;
         range_g_ = range_g;
         gain_ = gain;
@@ -555,6 +604,7 @@ private:
     }
 
     cycle::Processor processor_;
+    uint64_t offset_;
     uint64_t next_start_;
     uint64_t interval_;
     uint64_t expected_ = 0;
@@ -689,9 +739,13 @@ int main(int argc, char **argv)
     }
     if (options.verify) {
         ok = verifier.report(options.quiet) && ok;
-        if (!options.golden.empty() && verifier.compared_windows() == 0) {
-            std::printf("verify: no STATS window to compare\n");
-            ok = false;
+        if (!options.golden.empty() || !options.write_golden.empty()) {
+            // A golden clip must actually be checked against the device.
+            if (verifier.compared_windows() == 0 ||
+                (verifier.recorded_spectra() > 0 && verifier.compared_spectra() == 0)) {
+                std::printf("verify: no STATS window or no spectrum to compare\n");
+                ok = false;
+            }
         }
     }
 

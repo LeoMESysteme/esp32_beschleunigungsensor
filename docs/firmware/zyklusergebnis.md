@@ -17,7 +17,7 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 ## 1. What a cycle is
 
 1. The cycle restarts the resampler at the first sensor sample it is fed, a 64-sample block boundary. Samples before it repeat it, as at a session start.
-2. A **pre-roll** of 64 outputs (about 6 ms, longer than the 135-input filter) is discarded. After it a restarted resampler gives the same samples as the running stream, so interval mode, shadow cycles and the replay agree.
+2. A **pre-roll** of 64 outputs (about 6 ms, longer than the 135-input filter) is discarded. After it a restarted resampler gives the same samples as the running stream, so interval mode, shadow cycles and the replay agree. The cycle uses the plain dot product: the SIMD dot product of the 1 s windows sums in a different order, which would break the bit-for-bit equality.
 3. The window takes `window samples` at 10 kHz after the [resampler](datenpfad-und-verarbeitung.md): **106,496 samples (10.65 s) by default**, which is 4096 + 50 · 2048 and 16384 + 11 · 8192. Both Welch sums then cover the window completely, with 51 and 12 segments. The window is half-open: `[first, first + window samples)`.
 4. All values come from this window only. Nothing is carried over from earlier cycles except the references (health, baseline) and the counters.
 
@@ -49,14 +49,14 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | --- | --- | --- | --- |
 | 0 | u8 | Layout | 1 |
 | 1 | u8 | Kind | 0 interval, 1 shadow cycle in continuous mode, 2 on command (`cycle now`), 3 replay on the PC |
-| 2 | u16 | Fixed length | Bytes before the bands, 236 in layout 1. Decoders skip what they do not know |
+| 2 | u16 | Fixed length | Bytes before the bands, 236 in layout 1. New fields go to the end of the fixed part and keep layout 1; decoders skip what they do not know. The layout number changes only for incompatible changes |
 | 4 | u16 | Flags | Bit 0 UTC valid, 1 sensor rate measured, 2 speed valid, 3 load valid, 4 operating state steady, 5 health reference present, 6 learning, 7 envelope valid, 8 window shorter than configured |
 | 6 | u16 | Algorithm revision | Version of the computation in section 2, 1 today |
 | 8 | u32 | Node ID | Low 32 bits of the factory MAC, 0 unknown |
 | 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch |
 | 16 | u32 | Boot ID | Random at every power-on, kept across deep sleep |
 | 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep, never reset. (boot ID, cycle number) is unique |
-| 24 | u32 | Configuration ID | Hash over all settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)), 0 until the settings table exists |
+| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): a hash or the settings revision `configRev` of `feature/xyz-setup`, still open. 0 until then |
 | 28 | u32 | UTC | Seconds since 1970 at the window start, 0 if unknown |
 | 32 | u32 | UTC age | Seconds since the last time synchronisation, `0xFFFFFFFF` never |
 | 36 | u32 | Window samples | 10 kHz samples in the window |
@@ -69,7 +69,7 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 52 | u16 | Lost blocks | FIFO overruns plus dropped blocks, saturating |
 | 54 | u16 | Bus errors | SPI and tag errors, saturating |
 
-A window with lost blocks is closed as short and marked with the gap bit. Its values are kept, so the gateway decides.
+The code that drives the cycle (the replay today, the interval mode later) closes a window with lost blocks as short and sets the gap bit. Its values are kept, so the gateway decides.
 
 **B. Operating state**
 
@@ -160,7 +160,9 @@ The cycle computation is portable C++ in `main/` and builds for the PC unchanged
 | [cycle.hpp](../../main/cycle.hpp) | Cycle processor: raw blocks in, cycle result out |
 | [cycle_record.hpp](../../main/cycle_record.hpp) | Frame encoder and decoder of section 3, compact status of section 4 |
 
-The firmware's 1 s spectrum (`spectrum.cpp`) keeps ESP-DSP and spreads its FFTs over several blocks. Instead of shared source, the replay checks it against the portable Welch on every recording.
+The firmware's 1 s spectrum (`spectrum.cpp`) keeps ESP-DSP and spreads its FFTs over several blocks. Instead of shared source, the replay checks it against the portable Welch on every recording; spectra with a lost chunk are skipped and counted.
+
+**Resources on the node.** One cycle processor allocates about 890 KB, most of it for the 16384-point velocity sum, and runs its FFTs inside `feed()`. Interval mode computes after the measurement, so that fits, but the buffers must come from PSRAM (`malloc` stays internal unless the PSRAM allocator is configured for it), and a shadow cycle in the capture task would have to spread the FFTs like `spectrum.cpp`. Both are work for step 3; the firmware does not create a processor yet.
 
 [`tools/xyz_replay.cpp`](../../tools/xyz_replay.cpp) reads an `.xyz` recording of the full-rate profile (monitoring recordings have no raw stream) and
 
@@ -183,4 +185,4 @@ On 2026-12-18 four full-rate recordings (60 to 300 s) matched the device: no val
 
 The device uses the SIMD dot product and the ESP-DSP FFT, so the results agree closely but not bit for bit.
 
-**Golden tests.** `scripts/check_setup.ps1` builds the host tests (`tests/*_test.cpp`) and the replay with the clang++ of Visual Studio, and replays the clips in `tests/fixtures/cycle/`: each clip must match its recorded frames, and its cycle results must match the expected CSV (1e-5 relative, 1e-4 for kurtosis and crest, counts exact). `scripts/check.ps1` runs it after the firmware build. `knock-6s.xyz` is cut from the knock check of 2026-12-16 with [`scripts/cut_xyz.py`](../../scripts/cut_xyz.py) and replayed with a 2.46 s window (24,576 samples), so two cycles fit. After a wanted change of the computation, write the CSVs again with `check_setup.ps1 -UpdateFixtures` and review the diff.
+**Golden tests.** `scripts/check_setup.ps1` builds the host tests (`tests/*_test.cpp`) and the replay with the clang++ of Visual Studio, and replays the clips in `tests/fixtures/cycle/`: each clip must match its recorded frames, and its cycle results must match the expected CSV (1e-5 relative plus 1e-6 absolute, 1e-4 relative for kurtosis and crest, counts and bins exact). A clip that yields no compared window or no spectrum fails. `scripts/check.ps1` runs it after the firmware build. `knock-6s.xyz` is cut from the knock check of 2026-12-16 with [`scripts/cut_xyz.py`](../../scripts/cut_xyz.py) and replayed with a 2.46 s window (24,576 samples), so two cycles fit. After a wanted change of the computation, write the CSVs again with `check_setup.ps1 -UpdateFixtures` and review the diff.

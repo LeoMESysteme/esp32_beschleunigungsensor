@@ -98,7 +98,7 @@ struct Result {
     uint32_t utc_s = 0;
     uint32_t utc_age_s = 0xFFFFFFFF;
     uint32_t window_samples = 0;
-    float sensor_rate_hz = 26667.0f;
+    float sensor_rate_hz = 80000.0f / 3.0f;  // nominal, 26,666.67 Hz
     uint16_t fft_size = 0;
     uint16_t velocity_fft_size = 0;
     uint8_t range_g = 0;
@@ -144,6 +144,11 @@ struct Result {
     std::array<std::array<float, max_bands>, 3> band_rms{};
 };
 
+// Allocates about 890 KB on construction, most of it for the 16384-point velocity Welch sum,
+// and runs the FFTs inside feed(). On the node it needs PSRAM and a task without a real-time
+// deadline (interval mode computes after the measurement). A shadow cycle in the capture task
+// would have to spread the FFTs over several blocks, as spectrum.cpp does. The resampler uses
+// the plain dot product, so a restarted cycle equals the running stream bit for bit.
 class Processor {
 public:
     explicit Processor(const Config &config = Config{});

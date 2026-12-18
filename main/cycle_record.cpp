@@ -277,6 +277,9 @@ DecodeError decode_frame(const uint8_t *frame, size_t size, Result &out)
 
     r.bands.id = in.get<uint8_t>();
     r.bands.count = in.get<uint8_t>();
+    for (auto &axis : r.band_rms) {
+        axis.fill(not_available);
+    }
     if (r.bands.count > max_bands) {
         return DecodeError::length;
     }

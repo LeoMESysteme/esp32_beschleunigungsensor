@@ -7,7 +7,7 @@
 #include "resampler_taps.hpp"
 
 // Polyphase rational resampler, 26 666.67 Hz * 3 / 8 = 10 000 Hz, for three axes.
-// Portable: the firmware (processing.cpp) and the PC replay (host/) use this code.
+// Portable: the firmware (processing.cpp) and the PC replay (tools/xyz_replay.cpp) use this code.
 // scripts/window_stats.py is the reference model.
 namespace processing {
 
@@ -75,6 +75,8 @@ struct PlainDot {
 // Three-axis resampler state. Dot is a callable float(const float *taps, const float *samples,
 // size_t count) with 16-byte aligned arguments and count divisible by 4; it is chosen per call,
 // so a caller can switch between implementations at a session start without a virtual call.
+// The history is 16-byte aligned for the SIMD dot product: allocate a Resampler on the heap
+// only with an aligned allocator (heap_caps_aligned_alloc on the ESP32-S3).
 class Resampler {
 public:
     // Starts a new stream. first_input is the index of the next input sample in its session,
