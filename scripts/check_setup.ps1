@@ -25,6 +25,7 @@ $tests = [ordered]@{
     'band_values_test.cpp' = @('band_values.cpp')
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
+    'machine_frame_test.cpp'  = @('settings_slots.cpp')
     'setup_service_test.cpp'  = @('setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp')
     'setup_transaction_test.cpp' = @('settings_slots.cpp', 'stored_settings.cpp', 'setup_validation.cpp', 'presets.cpp')
     'setup_validation_test.cpp' = @('setup_validation.cpp', 'setup_changes.cpp', 'setting_commands.cpp', 'presets.cpp')
