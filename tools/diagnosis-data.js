@@ -92,6 +92,20 @@
     if (z[0] === z[1]) fail("load_zone_deg", "start and end must differ");
   }
 
+  /** A short, honest next step for the verdict of a cycle. It never names a place on a part and
+   *  never calls a bearing healthy. */
+  const PART_NAMES = { BPFO: "outer race", BPFI: "inner race", BSF: "rolling elements", FTF: "cage" };
+  function nextStep(f) {
+    if (!f) return "";
+    if (f.quality.state === "invalid") return "Check the speed input and wait for the next valid cycle; this cycle has no result.";
+    const sus = COMPONENTS.filter((k) => f.components[k].suspect);
+    const confirm = f.quality.state === "degraded" ? " Confirm it with a cycle without repaired gaps." : "";
+    if (!sus.length) return `Keep collecting cycles and watch the history; one quiet cycle proves nothing.${confirm}`;
+    const names = sus.map((k) => PART_NAMES[k]);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+    return `Watch whether the ${list} stay${sus.length > 1 || sus[0] === "BSF" ? "" : "s"} suspect over the next cycles, then consider an inspection of the bearing.${confirm}`;
+  }
+
   /** True when a housing angle lies in a load zone, boundaries included; handles zones through 0°. */
   function angleInZone(deg, z) {
     return ((((deg - z[0]) % 360) + 360) % 360) <= loadZoneSpan(z);
@@ -499,5 +513,5 @@
     };
   }
 
-  return { SCHEMA, COMPONENTS, orders, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg };
+  return { SCHEMA, COMPONENTS, orders, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg, nextStep };
 });

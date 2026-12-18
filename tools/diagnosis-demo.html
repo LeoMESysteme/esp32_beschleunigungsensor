@@ -256,6 +256,52 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
 .drop span { font-size: 13px; font-weight: 400; color: var(--ink-2); }
 .drop.on { opacity: 1; visibility: visible; }
 
+/* Info button: explains the label or heading beside it. Hover shows the card, a click pins it.
+   Same markup, icon and behaviour as XYZ Live and the setup page. */
+.info {
+  position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
+  vertical-align: -2px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: help; flex: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.info::before { content: ""; position: absolute; inset: -5px; }
+.info svg { width: 14px; height: 14px; display: block; }
+.info:hover { color: var(--focus); }
+.info[aria-expanded="true"] { color: #fff; background: var(--focus); }
+.legend .info { margin-left: -1px; }
+.phead > span[data-term] { display: inline-flex; margin-left: -10px; }
+.badge .info { width: 12px; height: 12px; margin-left: 0; color: inherit; }
+.badge .info svg { width: 12px; height: 12px; }
+table.comp td:first-child b .info { vertical-align: -1px; }
+.pop {
+  position: fixed; left: 0; top: 0; z-index: 10; width: max-content; max-width: min(330px, calc(100vw - 16px));
+  padding: 9px 12px 10px; pointer-events: none;
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(21, 25, 30, 0.12);
+  font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  opacity: 0; visibility: hidden; translate: 0 4px;
+  transition: opacity 130ms ease-out, visibility 130ms, translate 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pop.on { opacity: 1; visibility: visible; translate: 0 0; }
+.pop.away { opacity: 0; visibility: hidden; }
+.pop.pinned { pointer-events: auto; }
+.pop h4 { margin: 0 24px 3px 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.pop p { margin: 0; }
+.pop p + p { margin-top: 5px; }
+.pop b { font-weight: 600; color: var(--ink); }
+.pop a { color: var(--focus); }
+.pop .asm { margin-left: 0; }
+.pop-x {
+  position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 6px; border: 0; border-radius: 3px;
+  background: none; color: var(--ink-2); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+.pop.pinned .pop-x { opacity: 1; visibility: visible; }
+.pop-x:hover { background: var(--hover); color: var(--ink); }
+.pop-x svg { display: block; width: 12px; height: 12px; }
+.verdict p.next { color: var(--ink); }
+.plot .empty .acts { display: flex; justify-content: center; gap: 8px; margin-top: 6px; pointer-events: auto; }
+#glPrint { display: none; }
+
 @media (max-width: 1040px), (max-height: 660px) {
   .sheet { height: auto; min-height: 0; }
   main { grid-template-columns: minmax(0, 1fr); }
@@ -283,6 +329,24 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; animation: none !important; }
 }
+/* Print: one A4 report of the current cycle. Controls go, the panels stack, the 3D view prints as
+   a snapshot taken just before printing. */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { padding: 0; background: #fff; }
+  .sheet { height: auto; min-height: 0; border: 0; }
+  .controls, .transport, .seg, #btnView, .info, .pop, .drop, .plot .empty .acts, .foot a { display: none !important; }
+  main { display: block; }
+  .left { border: 0; display: block; }
+  .panel { break-inside: avoid; }
+  /* Keep the screen size of the view, so the labels stay on their parts, and scale it to the page. */
+  .gl { width: var(--print-w, auto); height: var(--print-h, 300px); zoom: var(--print-zoom, 1); }
+  #gl, #glLabels { display: none; }
+  #glPrint { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .left .spec .plot, .left .trend .plot { height: 200px; }
+  .titleblock { overflow: visible; border-top: 1.5px solid var(--ink); break-before: page; }
+  .panel.trend:has(#trendEmpty:not([hidden])) { display: none; }
+}
 </style>
 </head>
 <body>
@@ -295,16 +359,16 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
     <div class="status" id="status" data-kind="idle" role="status" aria-live="polite">
       <span class="lamp" aria-hidden="true"></span><span id="statusText">No data. Choose an example, open a file, start the demo or connect.</span>
     </div>
-    <span class="badge" id="simBadge" title="Generated in this page, not measured">Simulated data</span>
-    <span class="badge src" id="srcBadge"></span>
+    <span class="badge" id="simBadge" title="Generated in this page, not measured" data-term="b.sim">Simulated data</span>
+    <span class="badge src" id="srcBadge" data-term="b.source"><span></span></span>
     <span class="badge degraded" id="degradedBadge" title="The cycle has repaired gaps; treat its evidence with care">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12v.01"/></svg><span>Degraded</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12v.01"/></svg><span>Degraded</span><span data-term="b.degraded"></span>
     </span>
     <span class="badge invalid" id="invalidBadge" title="The sender could not analyse this cycle">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 1.5h5.6l3.7 3.7v5.6l-3.7 3.7H5.2l-3.7-3.7V5.2z M8 4.5v4 M8 11v.01"/></svg><span>Invalid cycle</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 1.5h5.6l3.7 3.7v5.6l-3.7 3.7H5.2l-3.7-3.7V5.2z M8 4.5v4 M8 11v.01"/></svg><span>Invalid cycle</span><span data-term="b.invalid"></span>
     </span>
     <div class="controls">
-      <select class="pick" id="examplePick" aria-label="Load an example result" title="The bearing/1 examples of the order analysis (package 1)">
+      <select class="pick" id="examplePick" aria-label="Load an example result" title="The bearing/1 examples of the order analysis (package 1). [ and ] step through them.">
         <option value="">Examples…</option>
       </select>
       <button class="btn quiet" id="btnOpen" type="button" title="Open a bearing/1 JSON object, a JSON array (replay) or NDJSON lines. You can also drop a file on the page.">
@@ -347,9 +411,9 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
     <section class="left">
       <div class="panel view">
         <div class="phead">
-          <h2>Bearing</h2><span class="unit" id="viewUnit">drag to orbit, wheel to zoom, click a part</span>
+          <h2 data-term="p.bearing">Bearing</h2><span class="unit" id="viewUnit">drag to orbit, wheel to zoom, click a part</span>
           <span class="grow"></span>
-          <div class="legend"><span id="cutLegend"><i class="sw cut"></i>cut away</span><span><i class="sw tint"></i>suspect, stronger = higher confidence</span><span id="zoneLegend" hidden><i class="sw zone" id="zoneSwatch"></i>load zone (input)</span></div>
+          <div class="legend"><span id="cutLegend" data-term="l.cut"><i class="sw cut"></i>cut away</span><span data-term="l.tint"><i class="sw tint"></i>suspect, stronger = higher confidence</span><span id="zoneLegend" data-term="l.zone" hidden><i class="sw zone" id="zoneSwatch"></i>load zone (input)</span></div>
           <div class="seg" role="group" aria-label="Motion"><button type="button" id="btnRotate" aria-pressed="true" title="Rotate the model at the cycle's speed, slowed down">Rotate</button></div>
           <button class="btn compact quiet" id="btnView" type="button" title="Reset the view (double-click)">Reset view</button>
         </div>
@@ -363,11 +427,11 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
       </div>
       <div class="panel spec">
         <div class="phead">
-          <h2>Order spectrum</h2><span class="unit" id="specUnit">g over order (× shaft speed)</span>
+          <h2 data-term="p.spectrum">Order spectrum</h2><span class="unit" id="specUnit">g over order (× shaft speed)</span>
           <span class="grow"></span>
           <div class="legend"><span><i class="sw trace"></i>spectrum</span><span><i class="sw suspect"></i>suspect component</span><span><i class="sw marker"></i>fault orders, harmonics</span></div>
-          <div class="seg" role="group" aria-label="Spectrum"><button type="button" data-spec="envelope" aria-pressed="true">Envelope</button><button type="button" data-spec="raw" aria-pressed="false">Raw</button></div>
-          <div class="seg" role="group" aria-label="Amplitude scale"><button type="button" data-scale="log" aria-pressed="true">Log</button><button type="button" data-scale="lin" aria-pressed="false">Linear</button></div>
+          <div class="seg" role="group" aria-label="Spectrum"><button type="button" data-spec="envelope" aria-pressed="true">Envelope</button><button type="button" data-spec="raw" aria-pressed="false">Raw</button></div><span data-term="sp.kind"></span>
+          <div class="seg" role="group" aria-label="Amplitude scale"><button type="button" data-scale="log" aria-pressed="true">Log</button><button type="button" data-scale="lin" aria-pressed="false">Linear</button></div><span data-term="sp.scale"></span>
         </div>
         <div class="plot" id="specWrap">
           <canvas id="spec"></canvas>
@@ -376,10 +440,10 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
         </div>
       </div>
       <div class="panel trend">
-        <div class="phead"><h2>History</h2><span class="unit">score in dB per cycle · red dot = suspect · × = invalid · tick = degraded · click to jump</span></div>
+        <div class="phead"><h2 data-term="p.history">History</h2><span class="unit">score in dB per cycle · red dot = suspect · × = invalid · tick = degraded · click to jump</span></div>
         <div class="plot" id="trendWrap">
           <canvas id="trend"></canvas>
-          <div class="empty" id="trendEmpty"><span>The history needs more than one cycle: open a replay, play all examples or start the demo.</span></div>
+          <div class="empty" id="trendEmpty"><strong>No history yet</strong><span>The history needs more than one cycle: a replay file, all examples or the demo.</span><div class="acts"><button class="btn compact quiet" type="button" id="btnAllExamples">All examples</button><button class="btn compact quiet" type="button" id="btnEmptyDemo">Start demo</button></div></div>
           <div class="tip" id="trendTip"></div>
         </div>
       </div>
@@ -387,20 +451,20 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
 
     <aside class="titleblock" aria-label="Cycle result">
       <section>
-        <div class="head"><h2>Cycle</h2><span id="cycleHead"></span></div>
+        <div class="head"><h2 data-term="p.cycle">Cycle</h2><span id="cycleHead"></span></div>
         <div class="verdict" id="verdict" data-kind="empty" aria-live="polite"></div>
         <dl class="cells">
-          <div class="cell"><dt>Cycle</dt><dd id="cNumber">–</dd></div>
-          <div class="cell"><dt>Config ID</dt><dd id="cConfig">–</dd></div>
-          <div class="cell"><dt>Speed</dt><dd id="cSpeed">–</dd></div>
-          <div class="cell"><dt>Quality</dt><dd id="cQuality">–</dd></div>
-          <div class="cell"><dt>Repaired gaps</dt><dd id="cRepaired">–</dd></div>
-          <div class="cell"><dt>Load zone</dt><dd id="cZone">–</dd></div>
-          <div class="cell wide"><dt>Geometry</dt><dd id="cGeometry">–</dd></div>
+          <div class="cell"><dt data-term="f.cycle">Cycle</dt><dd id="cNumber">–</dd></div>
+          <div class="cell"><dt data-term="f.config">Config ID</dt><dd id="cConfig">–</dd></div>
+          <div class="cell"><dt data-term="f.speed">Speed</dt><dd id="cSpeed">–</dd></div>
+          <div class="cell"><dt data-term="f.quality">Quality</dt><dd id="cQuality">–</dd></div>
+          <div class="cell"><dt data-term="f.repaired">Repaired gaps</dt><dd id="cRepaired">–</dd></div>
+          <div class="cell"><dt data-term="f.zone">Load zone</dt><dd id="cZone">–</dd></div>
+          <div class="cell wide"><dt data-term="f.geometry">Geometry</dt><dd id="cGeometry">–</dd></div>
         </dl>
       </section>
       <section>
-        <div class="head"><h2>Components</h2><span>click a row or a part of the model</span></div>
+        <div class="head"><h2 data-term="p.components">Components</h2><span>click a row or a part of the model</span></div>
         <table class="comp" aria-label="Components">
           <thead><tr><th scope="col">Component</th><th scope="col">Hz</th><th scope="col">Score</th><th scope="col">Confidence</th></tr></thead>
           <tbody id="compRows"></tbody>
@@ -410,25 +474,25 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
         <div class="head"><h2 id="detailTitle">Component</h2><span id="detailSub"></span></div>
         <div class="grp">
           <dl>
-            <div class="row"><dt>Fault frequency</dt><dd id="dFreq">–</dd></div>
-            <div class="row"><dt>Fault order</dt><dd id="dOrder">–</dd></div>
-            <div class="row"><dt>Score</dt><dd id="dScore">–</dd></div>
-            <div class="row"><dt>Confidence</dt><dd id="dConf">–</dd></div>
-            <div class="row"><dt>Suspect</dt><dd id="dSuspect">–</dd></div>
+            <div class="row"><dt data-term="d.freq">Fault frequency</dt><dd id="dFreq">–</dd></div>
+            <div class="row"><dt data-term="d.order">Fault order</dt><dd id="dOrder">–</dd></div>
+            <div class="row"><dt data-term="d.score">Score</dt><dd id="dScore">–</dd></div>
+            <div class="row"><dt data-term="d.conf">Confidence</dt><dd id="dConf">–</dd></div>
+            <div class="row"><dt data-term="d.suspect">Suspect</dt><dd id="dSuspect">–</dd></div>
           </dl>
         </div>
         <div class="grp"><p id="dWhat"></p><p id="dWhere"></p></div>
       </section>
       <section id="setup">
-        <div class="head"><h2>Setup</h2><span id="setupSub"></span></div>
+        <div class="head"><h2 data-term="p.setup">Setup</h2><span id="setupSub"></span></div>
         <div class="grp">
           <dl>
-            <div class="row"><dt>Bearing</dt><dd id="sType">–</dd></div>
-            <div class="row"><dt>Bore × OD × width</dt><dd id="sDims">–</dd></div>
-            <div class="row"><dt>Shaft</dt><dd id="sShaft">–</dd></div>
-            <div class="row"><dt>Housing</dt><dd id="sHousing">–</dd></div>
-            <div class="row"><dt>Sensor node</dt><dd id="sNode">–</dd></div>
-            <div class="row"><dt>Designation</dt><dd>– <span class="sub">not in the data</span></dd></div>
+            <div class="row"><dt data-term="s.type">Bearing</dt><dd id="sType">–</dd></div>
+            <div class="row"><dt data-term="s.dims">Bore × OD × width</dt><dd id="sDims">–</dd></div>
+            <div class="row"><dt data-term="s.shaft">Shaft</dt><dd id="sShaft">–</dd></div>
+            <div class="row"><dt data-term="s.housing">Housing</dt><dd id="sHousing">–</dd></div>
+            <div class="row"><dt data-term="s.node">Sensor node</dt><dd id="sNode">–</dd></div>
+            <div class="row"><dt data-term="s.designation">Designation</dt><dd>– <span class="sub">not in the data</span></dd></div>
           </dl>
           <p>The 3D view is built from the cycle's geometry. Values marked <span class="asm">assumed</span> are not in the data; they follow typical proportions.</p>
         </div>
@@ -436,6 +500,10 @@ table.comp td.na { color: var(--ink-3); font-weight: 400; }
       <div class="foot"><span>Confidence is heuristic evidence from 0 to 1, not a probability.</span><a href="../docs/diagnosis-demo.md">Docs</a></div>
     </aside>
   </main>
+</div>
+<div class="pop" id="pop" role="tooltip">
+  <div id="popBody"></div>
+  <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </div>
 <div class="drop" id="drop">Drop to open<span>bearing/1 JSON, a JSON array or NDJSON lines</span></div>
 
@@ -476,6 +544,117 @@ const PART_NOTES = {
   "Sensor node": "The sensor node measures vibration on the housing (IIS3DWB) and reports one bearing/1 result per measuring cycle. Its size and position are assumed.",
 };
 
+/* Info cards, as in XYZ Live and the setup page: hover or keyboard focus shows the card, a click
+   keeps it, Escape or a click outside closes it. TERMS: key -> [title, html]. */
+const DOC = "../docs/diagnosis-demo.md";
+const ASSUMED = '<span class="asm">assumed</span>';
+const TERMS = {
+  "p.bearing": ["Bearing view", `A ball bearing in a pillow block, built from the cycle's geometry, with a quarter cut away above the shaft. Rings, cage, balls and housing are cut by the same two planes. A suspect component is tinted as a whole: the view never shows where on a part a defect is. <a href="${DOC}#setup-from-the-data">How the model is built</a>`],
+  "p.spectrum": ["Order spectrum", "The cycle's spectrum over orders of the shaft speed, so a fault line stays in place when the speed changes. Dashed markers sit at BPFO, BPFI, BSF and FTF and their harmonics; the suspect component's markers are red. Hover the plot for order, Hz and amplitude."],
+  "p.history": ["History", "The score of every component over the loaded cycles. A red dot is a suspect cycle, a cross at the bottom an invalid cycle (no result), an amber tick a degraded one. A valid cycle between two invalid ones shows as a dot. Click to jump to a cycle."],
+  "p.cycle": ["Cycle", "One bearing/1 result: what the sender measured and concluded for one measuring cycle. The page shows it as it is and computes no diagnosis of its own."],
+  "p.components": ["Components", "The four parts a ball bearing fault can be traced to, each with its fault frequency, score and confidence. Click a row or a part of the model for details."],
+  "p.setup": ["Setup", `What the 3D view is built from. Only the geometry comes from the data; values marked ${ASSUMED} are typical proportions, not facts about the machine. <a href="${DOC}#proposed-optional-fields-for-package-1">Fields that would replace them</a>`],
+  "f.cycle": ["Cycle number", "The sender's running number of the measuring cycle."],
+  "f.config": ["Config ID", "Identifies the sender's settings (geometry, speed input, thresholds) used for this cycle. Results with different IDs are not directly comparable. The demo uses 0."],
+  "f.speed": ["Speed", "Mean shaft speed during the cycle, from the speed input. All fault frequencies scale with it. Unknown for an invalid cycle."],
+  "f.quality": ["Quality", "<b>ok</b>: the cycle was analysed as measured. <b>degraded</b>: isolated gaps in the speed pulses were repaired; read the evidence with care. <b>invalid</b>: no analysis was possible; the reason is shown. No diagnosis is not the same as healthy."],
+  "f.repaired": ["Repaired gaps", "How many missing speed pulses the sender filled in. More than 0 makes the cycle degraded and scales its confidence by 0.75."],
+  "f.zone": ["Load zone", "An input from the installation, not a measurement: the range of fixed housing degrees in which the outer ring carries the load. An outer-race defect usually lies there. Display convention: 0° at the top, clockwise as seen from the front of the model. A zone through 0° is written start > end."],
+  "f.geometry": ["Geometry", "Ball count n, ball diameter d, pitch diameter D and contact angle α. The four fault orders follow from them; the 3D view is built from them."],
+  "c.BPFO": ["Outer race (BPFO)", "Ball pass frequency, outer race: n/2 · (1 − d/D · cos α) × shaft speed. How often a ball rolls over one point of the outer ring. The outer ring stands still, so a defect on it stays at one place; the result does not say where."],
+  "c.BPFI": ["Inner race (BPFI)", "Ball pass frequency, inner race: n/2 · (1 + d/D · cos α) × shaft speed. The inner ring turns with the shaft, so a defect on it moves through the load zone once per revolution and often shows shaft-rate sidebands."],
+  "c.BSF": ["Rolling elements (BSF)", "Ball spin frequency: D/(2d) · (1 − (d/D · cos α)²) × shaft speed. A ball defect hits both races in one spin, so the sender scores the larger of 1× and 2× BSF. It cannot tell which ball is affected."],
+  "c.FTF": ["Cage (FTF)", "Fundamental train frequency: 1/2 · (1 − d/D · cos α) × shaft speed, the speed of the cage. A cage problem shows near this order, below the shaft speed."],
+  "d.freq": ["Fault frequency", "Fault order × shaft speed / 60, in Hz. It is where a defect of this component would show in a spectrum over frequency."],
+  "d.order": ["Fault order", "The fault frequency as a multiple of the shaft speed. It depends only on the geometry."],
+  "d.score": ["Score", `The largest envelope line near the fault order over the median of the lines around it, in dB, after the sender's pattern rules. A line that belongs to another component's pattern (comb, sideband, modulation) keeps its score but is not a suspect. <a href="${DOC}#limits-and-assumptions">Rule</a>`],
+  "d.conf": ["Confidence", "(score − 10 dB) / 16 dB, limited to 0 … 1, × 0.75 in a degraded cycle, 0 when the line belongs to another component. Heuristic evidence, not a probability."],
+  "d.suspect": ["Suspect", "Set by the sender: score of 16 dB or more and the line does not belong to another component's pattern. The page marks a part as suspect only from this flag."],
+  "s.type": ["Bearing type", "From the contact angle: below 5° deep-groove, from 5° angular-contact. Everything else about the bearing is derived."],
+  "s.dims": ["Bore × OD × width", `${ASSUMED} Derived from the ball diameter with rules of thumb fitted to the 6205 of dimension series 02, not from the data.`],
+  "s.shaft": ["Shaft", `${ASSUMED} Equal to the bore. Not cut in the view, as solid shafts are not sectioned in a technical drawing.`],
+  "s.housing": ["Housing", `${ASSUMED} A one-piece cast pillow block whose outline follows a UCP205 housing. bearing/1 does not describe the housing.`],
+  "s.node": ["Sensor node", `${ASSUMED} A 46 × 30 × 22 mm enclosure on the side of the housing at 270°, measuring radially. Its real position is not in the data.`],
+  "s.designation": ["Designation", "bearing/1 carries no bearing designation such as 6205. A later version could add it as an optional field."],
+  "sp.kind": ["Envelope and raw", "<b>Envelope:</b> the spectrum of the demodulated high-frequency band. Repeated impacts of a bearing defect show as lines at the fault order and its harmonics; the scores use this spectrum. <b>Raw:</b> the spectrum of the acceleration itself, for comparison."],
+  "sp.scale": ["Log and linear", "<b>Log:</b> amplitudes on a logarithmic axis, so weak lines next to strong ones stay visible. <b>Linear:</b> amplitudes as they are; only the strongest lines stand out."],
+  "b.source": ["Data source", "<b>Example (synthetic):</b> one of package 1's example results, made from a simulated signal. <b>File:</b> a file you opened. <b>Serial:</b> lines from a node over Web Serial, a future interface."],
+  "b.sim": ["Simulated data", "Generated in this page: a growing outer-race defect over 24 cycles, scored with the sender's rule. Not a measurement."],
+  "b.degraded": ["Degraded", "The cycle has repaired speed pulse gaps. Its confidence is scaled by 0.75."],
+  "b.invalid": ["Invalid cycle", "The sender could not analyse this cycle and says why. Nothing is highlighted; this does not mean that the bearing is healthy."],
+  "l.cut": ["Cut away", "Hatched faces are where the two cut planes go through rings, cage and housing; balls show a flat cut face. The cut only opens the view; it is not a finding."],
+  "l.tint": ["Suspect tint", "A suspect component is tinted red as a whole, including its cut faces. Stronger red means higher confidence. Components below the suspect rule are not tinted."],
+  "l.zone": ["Load zone (input)", "The configured load zone drawn on the outer ring: red while the outer race is suspect, gray otherwise. It marks a range where an outer-race defect is likely, never a measured position."],
+};
+const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6.1"/><path d="M7 6.3v3.6M7 3.9v.05"/></svg>';
+let card = null, cardTimer = 0, quietFocus = false; // card: { key, pinned }
+const infoOf = (key) => [...document.getElementById("sheet").querySelectorAll(".info")].find((b) => b.dataset.info === key && b.offsetParent !== null)
+  || [...document.getElementById("sheet").querySelectorAll(".info")].find((b) => b.dataset.info === key);
+function infoButton(key) {
+  const label = TERMS[key] ? TERMS[key][0] : key;
+  return `<button type="button" class="info" data-info="${key}" aria-label="About ${label}" aria-expanded="${!!(card && card.pinned && card.key === key)}">${INFO_SVG}</button>`;
+}
+for (const el of document.querySelectorAll("[data-term]")) el.insertAdjacentHTML("beforeend", infoButton(el.dataset.term));
+const cardHtml = (key) => `<h4>${TERMS[key][0]}</h4><p>${TERMS[key][1]}</p>`;
+function placeCard() {
+  const pop = document.getElementById("pop"), b = infoOf(card.key);
+  if (!b) return;
+  const r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+  const x = Math.max(8, Math.min(r.left - 12, vw - 8 - w)), y = r.bottom + 8 + h > innerHeight - 8 ? r.top - 8 - h : r.bottom + 8;
+  pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(8, y))}px)`;
+  pop.classList.toggle("away", r.bottom < 0 || r.top > innerHeight);
+}
+function showCard(key, pinned) {
+  const pop = document.getElementById("pop");
+  clearTimeout(cardTimer);
+  const same = card && card.key === key;
+  if (card && !same) { const old = infoOf(card.key); if (old) old.setAttribute("aria-expanded", "false"); }
+  card = { key, pinned };
+  pop.classList.toggle("pinned", pinned);
+  pop.setAttribute("role", pinned ? "dialog" : "tooltip");
+  infoOf(key).setAttribute("aria-expanded", String(pinned));
+  if (same) return;
+  pop.classList.remove("on");
+  pop.style.transition = "none";
+  document.getElementById("popBody").innerHTML = cardHtml(key);
+  pop.setAttribute("aria-label", TERMS[key][0]);
+  placeCard();
+  void pop.offsetWidth;
+  pop.style.transition = "";
+  pop.classList.add("on");
+}
+function closeCard(refocus) {
+  clearTimeout(cardTimer);
+  if (!card) return;
+  const button = infoOf(card.key);
+  card = null;
+  document.getElementById("pop").classList.remove("on", "pinned");
+  if (button) button.setAttribute("aria-expanded", "false");
+  if (refocus && button) { quietFocus = true; button.focus({ preventScroll: true }); quietFocus = false; }
+}
+function hoverCard(key) {
+  if (card && card.pinned) return;
+  clearTimeout(cardTimer);
+  if (key && card && card.key === key) return;
+  cardTimer = setTimeout(() => { if (key && TERMS[key] && infoOf(key)) showCard(key, false); else closeCard(); }, 90);
+}
+const infoKey = (t) => { const b = t instanceof Element ? t.closest(".info") : null; return b ? b.dataset.info : undefined; };
+document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverCard(infoKey(e.target)); });
+document.documentElement.addEventListener("pointerleave", () => hoverCard());
+document.addEventListener("focusin", (e) => { if (!quietFocus && e.target instanceof Element && e.target.matches(".info:focus-visible")) hoverCard(e.target.dataset.info); });
+document.addEventListener("focusout", (e) => { if (e.target instanceof Element && e.target.matches(".info")) hoverCard(); });
+document.addEventListener("click", (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (t && t.closest("#popClose")) { closeCard(true); return; }
+  if (t && t.closest("#pop")) return;
+  const key = infoKey(t);
+  if (!key || (card && card.pinned && card.key === key)) { if (card && card.pinned) closeCard(); return; }
+  showCard(key, true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(card && card.pinned); });
+addEventListener("scroll", () => { if (card && card.pinned) placeCard(); else closeCard(); }, { capture: true, passive: true });
+
 const S = {
   frames: [], index: -1, source: null, name: "", selected: null, userPicked: false,
   playing: false, timer: 0, interval: 1500, spec: "envelope", scale: "log", note: "",
@@ -510,7 +689,7 @@ function refreshSource() {
   const src = S.source;
   $("simBadge").classList.toggle("on", src === "demo");
   const label = { example: "Example (synthetic)", file: "File", serial: "Serial" }[src];
-  $("srcBadge").textContent = label || "";
+  $("srcBadge").firstElementChild.textContent = label || "";
   $("srcBadge").classList.toggle("on", !!label);
   $("btnDemo").setAttribute("aria-pressed", String(src === "demo"));
   $("btnDemo").querySelector("span").textContent = src === "demo" ? "Stop demo" : "Demo";
@@ -560,6 +739,31 @@ function loadExample(name) {
   }
 }
 $("examplePick").addEventListener("change", (e) => { if (e.target.value) loadExample(e.target.value); });
+$("btnAllExamples").addEventListener("click", () => loadExample("*"));
+$("btnEmptyDemo").addEventListener("click", () => startDemo());
+// Print: the WebGL canvas does not keep its picture, so print a snapshot taken right after a draw.
+addEventListener("beforeprint", () => {
+  let img = $("glPrint");
+  if (!img) {
+    img = document.createElement("img");
+    img.id = "glPrint"; img.alt = "Snapshot of the bearing view";
+    $("glWrap").insertBefore(img, $("glLabels"));
+  }
+  const wrap = $("glWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
+  wrap.style.setProperty("--print-w", `${w}px`);
+  wrap.style.setProperty("--print-h", `${h}px`);
+  wrap.style.setProperty("--print-zoom", String(Math.min(1, 680 / w)));  // A4 width less 12 mm margins is about 680 CSS px
+  // One picture of the model and its labels: Chromium prints a transparent canvas as an opaque one.
+  const gl3 = scene.kind === "3d" && scene.bench, base = gl3 ? $("gl") : $("glLabels");
+  const c = document.createElement("canvas");
+  c.width = base.width; c.height = base.height;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  if (gl3) { scene.bench(1); x.drawImage($("gl"), 0, 0); x.drawImage($("glLabels"), 0, 0, c.width, c.height); }
+  else x.drawImage($("glLabels"), 0, 0);
+  img.src = c.toDataURL("image/png");
+});
+addEventListener("afterprint", () => { for (const k of ["--print-w", "--print-h", "--print-zoom"]) $("glWrap").style.removeProperty(k); });
 
 // File open and drag and drop: a single object, a JSON array or NDJSON lines.
 async function openFile(file) {
@@ -772,6 +976,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" && S.frames.length > 1) { stopPlay(); step(-1); e.preventDefault(); }
   else if (e.key === "ArrowRight" && S.frames.length > 1) { stopPlay(); step(1); e.preventDefault(); }
   else if (e.key === " " && S.frames.length > 1 && !(t && t.closest("button, tr"))) { S.playing ? stopPlay() : startPlay(); e.preventDefault(); }
+  else if ((e.key === "[" || e.key === "]") && examples.length) {
+    // Step through the examples in the order of the list.
+    const i = examples.findIndex((x) => x.name === $("examplePick").value);
+    const next = i < 0 ? (e.key === "]" ? 0 : examples.length - 1) : (i + (e.key === "]" ? 1 : examples.length - 1)) % examples.length;
+    loadExample(examples[next].name); e.preventDefault();
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -808,6 +1018,7 @@ function render() {
     v.dataset.kind = "none";
     v.innerHTML = `<div class="v">No suspect component in this cycle</div><p>One cycle without a suspect is not proof of a healthy bearing; follow the history.</p>`;
   }
+  if (f) v.insertAdjacentHTML("beforeend", `<p class="next"><b>Next:</b> ${esc(D.nextStep(f))}</p>`);
   if (f && f.quality.state === "degraded") {
     v.insertAdjacentHTML("beforeend", `<p><span class="lv warn">${ICON_WARN}Degraded</span> ${f.quality.repaired} repaired gap${f.quality.repaired === 1 ? "" : "s"}; read the evidence with care.</p>`);
   }
@@ -828,7 +1039,7 @@ function render() {
   // Component table, updated in place so that keyboard focus survives a cycle change.
   const body = $("compRows");
   if (!body.rows.length) {
-    body.innerHTML = D.COMPONENTS.map((k) => `<tr data-key="${k}" tabindex="${k === D.COMPONENTS[0] ? 0 : -1}"><td><b>${COMP[k].part}</b><span></span></td><td></td><td></td><td></td></tr>`).join("");
+    body.innerHTML = D.COMPONENTS.map((k) => `<tr data-key="${k}" tabindex="${k === D.COMPONENTS[0] ? 0 : -1}"><td><b>${COMP[k].part}${infoButton(`c.${k}`)}</b><span></span></td><td></td><td></td><td></td></tr>`).join("");
   }
   for (const tr of body.rows) {
     const k = tr.dataset.key, c = f ? f.components[k] : null, sel = S.selected === k;
@@ -920,7 +1131,7 @@ function renderSetup() {
   const angular = s.type === "angular-contact";
   $("sType").innerHTML = `${angular ? "Angular-contact" : "Deep-groove"} ball bearing <span class="sub">from contact angle ${fmt(s.angle, s.angle % 1 ? 1 : 0)}°${s.angle >= 45 ? "; a thrust angle, drawn as angular contact" : ""}</span>`;
   $("sDims").innerHTML = `≈ ${fmt(s.d, 0)} × ${fmt(s.D, 0)} × ${fmt(s.B, 0)} mm ${asm} <span class="sub">rules of thumb fitted to the 6205 (series 02), from the ball diameter${s.clamped ? "; ring walls reduced to fit the pitch circle" : ""}</span>`;
-  $("sShaft").innerHTML = `⌀ ${fmt(s.shaft.d, 0)} mm ${asm} <span class="sub">equal to the bore. Like the balls, it is not cut in the view.</span>`;
+  $("sShaft").innerHTML = `⌀ ${fmt(s.shaft.d, 0)} mm ${asm} <span class="sub">equal to the bore. Like the key and the bolts, it is not cut in the view.</span>`;
   $("sHousing").innerHTML = `Pillow block ${asm} <span class="sub">one-piece cast iron; a quarter above the shaft is cut away</span>`;
   $("sNode").innerHTML = `On the side at 270° ${asm} <span class="sub">radial, horizontal measuring axis; ${s.node.scaled ? "drawn smaller than its 46 × 30 × 22 mm for this small bearing" : "46 × 30 × 22 mm"}</span>`;
 }
@@ -932,13 +1143,13 @@ function selectComponent(k, fromUser) {
 }
 $("compRows").addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-key]");
-  if (!tr) return;
+  if (!tr || e.target.closest(".info")) return;
   for (const r of $("compRows").rows) r.tabIndex = r === tr ? 0 : -1;
   selectComponent(tr.dataset.key, true);
 });
 $("compRows").addEventListener("keydown", (e) => {
   const tr = e.target.closest("tr[data-key]");
-  if (!tr) return;
+  if (!tr || e.target.closest(".info")) return;
   if (e.key === "Enter" || e.key === " ") { selectComponent(tr.dataset.key, true); e.preventDefault(); }
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const next = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling;
@@ -1211,7 +1422,8 @@ $("trendWrap").addEventListener("pointerleave", () => $("trendTip").classList.re
 /* ------------------------------------------------------------------ */
 // The scene is a catalogue-style cut-away: rings, cage and housing lose a wedge above the shaft
 // so that the balls and the cage are visible. Following drawing practice (ISO 128-44), the
-// shaft, the balls, the key and the bolts are not sectioned. Every dimension comes from
+// shaft, the key and the bolts are not sectioned. The balls are cut too (flat cut face), so a
+// moving ball splits at a cut plane instead of popping in or out. Every dimension comes from
 // DiagnosisData.bearingSetup(geometry); see docs/diagnosis-demo.md for the assumptions.
 const DEG = Math.PI / 180;
 // Housing angle θ: 0° at the top, clockwise as seen from the front (+z). Point = (r sin θ, r cos θ).
@@ -1351,7 +1563,7 @@ const MAT = {
   dark: { c: hex("#3a3f45"), m: [20, 0.2, 0] },
 };
 // Section faces: paper fill with ink hatching; adjacent parts differ in direction or pitch.
-const HATCH = { outer: [1, 5.5], inner: [-1, 5.5], cage: [1, 3.5], housing: [-1, 9] };
+const HATCH = { outer: [1, 5.5], inner: [-1, 5.5], cage: [1, 3.5], housing: [-1, 9], ball: [0, 0] };  // spacing 0: flat cut face
 const TINT = hex("#c92a2a");
 
 /** Meshes for one setup. Returns plain arrays; the GL scene uploads them. */
@@ -1562,6 +1774,11 @@ function create3D(wrap, canvas, labels) {
         vec2 q=max(abs(v_c.xy)-vec2(1.0-v_c.z),0.0)/v_c.z; float a=1.0-smoothstep(0.0,1.0,length(q));
         gl_FragColor=vec4(0.09,0.1,0.12,a*a*u_col.a); return;
       }
+      if(!gl_FrontFacing && u_hatch.y<0.5){
+        // Flat cut face (balls): a light steel tone, red-tinted with the part.
+        vec3 cap=mix(vec3(0.86,0.87,0.88),vec3(0.93,0.78,0.77),step(0.001,u_tint.a));
+        gl_FragColor=vec4(cap,1.0); return;
+      }
       if(!gl_FrontFacing){
         float s=(gl_FragCoord.x*u_hatch.x+gl_FragCoord.y)*0.70710678;
         float d=abs(fract(s/u_hatch.y)-0.5)*u_hatch.y;
@@ -1699,7 +1916,6 @@ function create3D(wrap, canvas, labels) {
     }
   }
 
-  const ballShown = (i) => !(ballPos[2 * i] > model.s.rb && ballPos[2 * i + 1] > model.s.rb);
   function draw() {
     if (st.lost || !model) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1731,11 +1947,12 @@ function create3D(wrap, canvas, labels) {
     drawMesh("node", I4, 0, false, MAT.node.m, 0);
     drawMesh("gland", I4, 0, false, MAT.dark.m, 0);
     const tb = tintOf("BSF");
-    // Balls are not sectioned: a ball on a cut plane stays whole, a ball wholly in the removed quarter is left out.
-    gl.uniform1f(loc.u_ao, 2);
-    for (let i = 0; i < model.s.balls; i++) if (ballShown(i)) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 0, false, MAT.ball.m, tb); }
-    gl.uniform1f(loc.u_ao, 0);
+    // Balls are cut by the same planes as rings and cage, in world space, so a moving ball is split
+    // where it crosses a plane and never pops in or out. Its back faces show as a flat cut face.
     gl.disable(gl.CULL_FACE);
+    gl.uniform1f(loc.u_ao, 2);
+    for (let i = 0; i < model.s.balls; i++) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 0, true, MAT.ball.m, tb, HATCH.ball); }
+    gl.uniform1f(loc.u_ao, 0);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     // Ink lines: feature edges and the section outlines. The selected part's edges are darker.
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1790,7 +2007,7 @@ function create3D(wrap, canvas, labels) {
       id(n); drawMesh(n, mdl, 1, clip);
     }
     id("ball");
-    for (let i = 0; i < model.s.balls; i++) if (ballShown(i)) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 1, false); }
+    for (let i = 0; i < model.s.balls; i++) { M4.turn(mB, 0, ballPos[2 * i], ballPos[2 * i + 1]); drawMesh("ball", mB, 1, true); }
     const x = Math.min(W - 1, Math.max(0, Math.floor(cssX * st.dpr))), y = Math.min(H - 1, Math.max(0, H - 1 - Math.floor(cssY * st.dpr)));
     gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

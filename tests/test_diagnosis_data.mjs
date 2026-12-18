@@ -287,6 +287,21 @@ test("demo generator accepts another geometry and names a reason the reference e
     assert.equal(invalid.quality.reason, "Speed range too wide for angular filter");
 });
 
+test("the next step is short and honest for every state", () => {
+    const all = EXAMPLES.map(n => api.parse(example(n))[0]);
+    const texts = all.map(f => api.nextStep(f));
+    for (const t of texts) {
+        assert.ok(t.length > 20 && t.length < 160, t);
+        assert.doesNotMatch(t, /healthy|located|position|at \d+°/i, t);
+    }
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("invalid")]), /no result/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("healthy")]), /proves nothing/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("BPFO")]), /outer race stays suspect/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("BSF")]), /rolling elements stay suspect/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("degraded")]), /without repaired gaps/);
+    assert.equal(api.nextStep(null), "");
+});
+
 test("the outer-race label avoids the load zone where it can", () => {
     assert.equal(api.outerRaceAnchorDeg(undefined), 0, "no zone");
     assert.equal(api.outerRaceAnchorDeg([135, 225]), 0, "zone below the shaft");
