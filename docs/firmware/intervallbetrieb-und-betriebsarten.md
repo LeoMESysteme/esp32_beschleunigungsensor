@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Modularity](modularitaet.md) · [Detection architecture](detection-architecture.md) · [Improving fault detection](fehlererkennung-verbessern.md) · [Board review](../todo/modular-sensor-pcb-review.md)
 
-> **Status, 2026-12-18: concept.** The application was agreed with Herr Kabelitz on 2026-12-18. Nothing on this page is implemented. Values marked *estimate* are calculated, not measured.
+> **Status, 2026-12-18: concept.** The application was agreed with Herr Kabelitz on 2026-12-18. Only the [cycle result](zyklusergebnis.md) draft and the processing core on the PC (steps 1 and 2) exist; the rest is not implemented. Values marked *estimate* are calculated, not measured.
 
 The planned application measures in intervals and sleeps in between. The node gets a speed, load and torque input and diagnoses bearing faults itself. Continuous measurement stays for bench setups and training runs.
 
@@ -61,7 +61,7 @@ The planned application measures in intervals and sleeps in between. The node ge
 - **Shadow cycles.** In continuous mode the node cuts a window from the raw ring every X minutes and computes the cycle result on core 0 at low priority. A training run then delivers both the raw data and exactly the results a battery node would have sent.
 - **The cycle result** holds time, operating state, features, bands, bearing indicators, verdict and the configuration ID.
 - **Processing core on the PC.** The same C++ source is also built for the PC as a development tool. A replay tool feeds recordings through it, so parameters can be tuned on training data without a board, and Python research calls it instead of re-implementing algorithms. On the node nothing changes: the ESP computes everything. [Modularity, target structure](modularitaet.md#2-target-structure)
-- **Golden tests.** Selected recordings with their expected results run in `scripts/check.ps1` and CI. Today the host and Python tests run in neither.
+- **Golden tests.** Selected recordings with their expected results run in `scripts/check.ps1` and CI. Since 2026-12-18 `check.ps1` runs the C++ host tests and the [golden replays](zyklusergebnis.md#7-processing-core-and-replay-on-the-pc); CI and the Python tests do not yet.
 - **No long-lived branch.** Interval mode lands in `main` in small steps, off by default.
 
 ## 5. Learning
@@ -142,9 +142,24 @@ The live view and the setup page could be served by the node over Wi-Fi. The bro
 4. Shadow cycles in continuous mode.
 5. Interval mode with `sleep none` and `cycle now`, then light and deep sleep.
 6. Setup protocol in `main`, settings table, configuration ID.
-7. Speed input (MCPWM capture), LoRa output, further sensors.
+7. Speed input (MCPWM capture), LoRa output, further sensors. Pin facts from the [V1 carrier draft](../../hardware/v1/README.md#mcu-pin-map) (KiCad, 2026-12-18, not built):
+   - **Speed:** track A on D0/GPIO1 through an inverting transistor stage (sensor high → GPIO low). Track B on D1/GPIO2 through solder bridge R33, closed by default. The [V1.1 rework](../todo/modular-sensor-pcb-v1.1.md) may use a non-inverting Schmitt-trigger buffer instead, so the input polarity is a setting.
+   - **D1 alternatives:** IIS3DWB INT1 (R14) or front-end DRDY (R15) instead of track B. The firmware must keep working without INT1, as `main` already does with timed FIFO reads.
+   - **D2/GPIO3** is a strapping pin, optional CS2 for the J2 front end, left open.
+   - **I²C on D4/D5:** load front end on J2 (polled, no DRDY needed) and a TCA9536 I/O expander. P0 switches the front-end supply `VMEAS`, P1 the speed sensor supply. Both switches are off at reset: clear the output latches before setting the pins to output.
+   - **SPI on D8/D9/D10** is shared by the IIS3DWB (CS on D3) and the Wio-SX1262. In interval mode measuring and sending follow each other. In continuous mode the radio needs a bus lock and short transfers, so the sensor FIFO does not overflow.
+   - **Temperature:** the XIAO's ESP32-S3R8 is rated to 65 °C ambient, to 85 °C only with PSRAM ECC, which leaves less usable PSRAM. Keep PSRAM buffer sizes, and so the longest measurement window, configurable.
 
 Steps 1 to 4 pay off even without a battery: they make training data usable and algorithm changes testable.
+
+**Plan check, 2026-12-18,** before steps 1 and 2, against this page, [TODO.md](../../TODO.md), the [integration plan of 2026-12-04](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md), the [setup plan of 2026-12-16](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the open Codex and research branches:
+
+- **Still holds:** the order, the cycle result as the common contract, one code path for all modes, and the processing core on the PC.
+- **Steps 1 and 2 are drafted:** the [cycle result](zyklusergebnis.md) with its frame layout, the portable processing core in `main/`, the replay tool and golden tests in `check.ps1`. The gateway owner has not agreed the format yet.
+- **Step 6 is largely done on `feature/xyz-setup`** (F1–F3 of the setup plan: one validation path, settings revisions `configRev` in two NVS slots). The cycle result's configuration ID should be that revision. Bring `feature/xyz-setup` to `main` before step 3, not after.
+- **Step 3 overlaps** package D of the integration plan and F4 of the setup plan (preview and autonomous acquisition separated, an acquisition epoch per measurement start). Build it once, on top of F4. The epoch then joins the cycle result as an optional section.
+- **Detection exists only on branches,** all merged into `feature/xyz-setup`: D2 health trend, D3 band values, D4 envelope, the stage A threshold replay and the stage C prototype. The cycle result reserves their fields and uses the D3 bands ([relation](zyklusergebnis.md#5-relation-to-the-open-detection-branches)).
+- **New since the page was written:** the V1 carrier facts in step 7 and the PSRAM temperature limit.
 
 ## 11. Open points
 
@@ -152,3 +167,6 @@ Steps 1 to 4 pay off even without a battery: they make training data usable and 
 - The basis for operating LoRa without a duty-cycle limit.
 - Who computes the remaining-time forecast: CAN Edge alone or also the node.
 - Receiving side for LoRa (gateway, network server, reassembly of fragments) and its link to CAN Edge.
+- V1 carrier ([draft](../../hardware/v1/README.md)): the J3 contact assignment, the speed sensor supply voltage and the sensor type (push-pull or open collector) wait for the speed sensor datasheet. Which load front end sits on J2 and its I²C address are open.
+- Speed input polarity: inverting stage in V1, possibly a Schmitt-trigger buffer in V1.1. Decide before the capture code fixes a default.
+- Ambient temperature at the bearing housing: above 65 °C the node needs PSRAM ECC and smaller buffers, which limits the window length.
