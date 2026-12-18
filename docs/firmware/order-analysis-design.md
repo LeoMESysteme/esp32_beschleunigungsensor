@@ -4,6 +4,8 @@
 
 > **Status, 2026-12-18: research result.** A Python prototype and a synthetic study exist. Nothing is in the firmware. Every detection figure comes from simulated impacts over a quiet bench recording, not from a machine or a damaged bearing. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
 
+**New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md): what the detector does, how good it is and what is still open.
+
 The node shall name the suspected bearing component from one vibration axis and the shaft speed, while the speed varies. This page recommends a method, gives its limits and lists what the speed sensor, the board and the firmware need.
 
 **In short:**

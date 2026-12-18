@@ -1,0 +1,398 @@
+# Bearing diagnosis by order analysis, explained with pictures
+
+[Project overview](../../README.md) · [Design note](order-analysis-design.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md) · [Figure generator](../../tools/research/order_analysis/figures.py)
+
+> **Status, 2026-12-18: research result, nothing in the firmware.** This page explains the work in the [design note](order-analysis-design.md) for readers who were not involved. Every detection number comes from **simulated** bearing impacts added to a quiet bench recording, not from a machine or a damaged bearing. Each table names the file and column it comes from. Values marked *assumed* were not measured.
+
+**In short:**
+
+- The node shall say **which bearing part is damaged**: outer race, inner race, rolling element or cage. It uses one vibration axis and a speed pulse from the shaft.
+- On the default bearing of the study it found simulated impacts of **0.02 g** in every valid 10.65 s window, for the outer race, the inner race and the rolling elements. The cage needs **0.08 g**.
+- It raised **no wrong component** in 1,064 held-out windows and **no false alarm** in 464 healthy windows. The largest healthy score was 3.7 dB below the threshold.
+- On **four other bearing geometries** it raised wrong components, in the worst case group in 126 of 144 windows, and bearing suspects without any bearing fault. A rule revision (package R) must come before the firmware.
+- Speed range: **96 rpm** to **2000 rpm** with today's envelope module. One pulse per revolution is enough.
+
+## 1. The problem
+
+A damaged spot in a rolling bearing produces a short impact every time a rolling element passes over it. The impacts repeat at a rate that depends only on the bearing's geometry and the shaft speed. Each bearing part has its own rate:
+
+| Name | Part | In plain words | Formula (`a = d/D · cos α`) | Default geometry |
+| --- | --- | --- | --- | ---: |
+| BPFO | Outer race | Every ball rolls over a spot on the fixed outer ring | `n/2 · (1 − a)` | 3.6 |
+| BPFI | Inner race | Every ball rolls over a spot on the turning inner ring | `n/2 · (1 + a)` | 5.4 |
+| BSF | Rolling element | A spot on a ball turns once per ball spin | `D/(2d) · (1 − a²)` | 2.4 |
+| FTF | Cage | The ball set turns once around the shaft | `(1 − a)/2` | 0.4 |
+
+`n` is the number of balls, `d` the ball diameter, `D` the pitch diameter and `α` the contact angle. The values are **orders**: events per shaft revolution. The default geometry of the study has 9 balls, 8 mm balls, a 40 mm pitch diameter and 0° contact angle. At 1500 rpm (25 revolutions per second) its orders are 90, 135, 60 and 10 Hz. Source: `orders()` in [analysis.py](../../tools/research/order_analysis/analysis.py) and the `order` and `hz` fields of [examples/healthy.json](../../tools/research/order_analysis/examples/healthy.json).
+
+**Why the envelope.** One impact is too short to show as a line in a plain spectrum. It rings a structural resonance at a few kHz instead. The detector band-passes that resonance and takes its envelope (the magnitude of the signal). The envelope rises at every impact, so its spectrum has a line at the impact rate.
+
+**Why orders and a speed input.** If the speed changes by 2 % during a 10.65 s window, a line at a fixed frequency smears over many spectrum bins and loses half its height. The speed pulses tell where the shaft was at every moment. The detector resamples the signal at equal shaft angles instead of equal times, and the line stays sharp at any speed ramp ([section 3](#3-why-the-speed-pulses-matter)).
+
+**Why naming the part is hard.** One fault produces lines at several orders, and some of them fall on the order of another part:
+
+![Fault orders of the default geometry between order 0 and 12. Outer race at 3.6 with harmonics, inner race at 5.4 with sidebands at plus and minus 1 and 2, rolling element at 2.4 and 4.8, cage comb every 0.4 whose 6th and 9th lines fall on the rolling element and outer race orders.](figures/order-analysis/order-map.svg)
+
+*Figure 1. Where each fault puts its lines. The cage comb hits the rolling element order (6 × 0.4 = 2.4) and the outer race order (9 × 0.4 = 3.6). A load zone puts sidebands one shaft order beside the inner race line. Gray bands are the ±2.5 % windows the score searches. Generated from the orders in the example files.*
+
+## 2. How one window is processed
+
+![Processing chain: speed pulses, pulse check and shaft angle feed the angle resampling. The acceleration goes through envelope and low-pass into the same resampling, then the order spectrum, the score, the pattern rules and the bearing/1 result.](figures/order-analysis/pipeline.svg)
+
+*Figure 2. The steps of the Python prototype. Parameters from [analysis.py](../../tools/research/order_analysis/analysis.py) and the [method table](order-analysis-design.md#2-method) of the design note.*
+
+| Step | What happens | Prototype value |
+| --- | --- | --- |
+| 1. Pulses | Check the pulse times, repair a single missing pulse between good neighbours, count shaft turns over time | at least 10 pulses and 16 complete revolutions, speed step between pulses below 25 % |
+| 2. Envelope | Band-pass around the resonance, magnitude of the analytic signal | 2–4 kHz, *assumed*: the simulated resonance is at 3 kHz |
+| 3. Low-pass | Remove everything above 32 orders at the lowest speed | at most 2 kHz |
+| 4. Angle resampling | Interpolate at equal angle steps over whole revolutions | 128 points per revolution (64 give the same result) |
+| 5. Order spectrum | Hann window and FFT. The spectrum step is 1 / revolutions | scored up to 12 orders |
+| 6. Score | Highest envelope line within ±2.5 % of each order, against the median of the lines up to 1.5 orders around it, in dB | suspect from 16 dB |
+| 7. Pattern rules | Decide whether a line belongs to the pattern of another component | lines compared at half height |
+
+A window of 10.65 s at 1500 rpm holds 266 revolutions, so the spectrum step is 1/266 order (0.094 Hz). Source: `mean_step` and `mean_hz_bin` in [trials.csv](../../tools/research/order_analysis/trials.csv) (0.00376 order, 0.094 Hz).
+
+### 2.1 What the spectrum looks like
+
+![Three envelope order spectra on a log scale. Healthy: flat noise around 0.1 mg. Outer race fault: lines at 3.6, 7.2 and 10.8 orders of about 10 mg. Cage fault: a comb of lines every 0.4 orders at about 1 mg.](figures/order-analysis/spectrum-examples.svg)
+
+*Figure 3. Envelope order spectra of the example files: 2 s window, speed 1200 to 1800 rpm, 12 pulses per revolution, impacts of 0.12 g, white noise only. Coloured bands: the windows in which each component is scored. Source: [healthy.json](../../tools/research/order_analysis/examples/healthy.json), [BPFO.json](../../tools/research/order_analysis/examples/BPFO.json), [FTF.json](../../tools/research/order_analysis/examples/FTF.json).*
+
+- **Healthy:** the highest of the four scores is 7.1 dB, well below 16 dB.
+- **Outer race fault:** a line at 3.6 orders and its harmonics at 7.2 and 10.8. Score 36.6 dB, confidence 1.
+- **Cage fault:** a comb every 0.4 orders. Its sixth line is at the rolling element order and its ninth at the outer race order, so the rolling element scores 20.6 dB and the outer race 19.8 dB. The comb rule assigns both lines to the cage, and only the cage is reported.
+
+### 2.2 The score
+
+For each component the detector takes the highest envelope line within ±2.5 % of its order (the *tolerance*, for slip, geometry error and clock error together). It divides that line by the median of the lines further out, up to 1.5 orders away, and expresses the ratio in dB. A clean line over noise gains about 3 dB per doubling of the window: an outer race fault of 0.02 g scores 12.0 dB in 1 s, 18.5 dB in 5 s and 22.5 dB in 10.65 s (`db_outer` in [trials.csv](../../tools/research/order_analysis/trials.csv), steady speed).
+
+**The rolling element is scored twice.** A spall on a ball hits the outer and the inner race once per spin each, so the impacts come at twice the spin order. With two equal hits per spin the line at the spin order itself disappears. The detector therefore takes the larger of the scores at 1× and 2× the spin order. This was a blocking review finding ([section 5](#6-what-changed-today-and-why)).
+
+### 2.3 The pattern rules
+
+Three rules run after the scores and decide whether a component's line belongs to the pattern of another component, its *owner*. An owned component keeps its score but is not reported. The owner takes the highest score of its pattern. The exact rules are in the [contract](../../tools/research/order_analysis/contract.md#scoring-rules).
+
+| Rule | Pattern | Example |
+| --- | --- | --- |
+| Comb | An impact train has a line at every multiple of its order. A component at a whole multiple (2 or more) of a measured spacing belongs to that comb, when the comb has its first three lines and a line on each side of the component | Cage comb owns the outer race (9×) and the rolling element (6×) in Figure 3 |
+| Sideband | A fault that passes through a load zone has sidebands: an inner race fault at ±1, ±2 … shaft orders, a rolling element fault at ± the cage order. A component on such a sideband belongs to the carrier | In Figure 4 the upper cage sideband of the rolling element line falls on the inner race order |
+| Modulation | Cage sidebands on both sides of a rolling element line, without a complete cage comb | The cage line of a rolling element in a load zone belongs to the rolling element |
+
+![Three simulated envelope order spectra. Inner race fault in a 120 degree load zone: carrier at 5.49 with sidebands at plus and minus 1 and 2 shaft orders. Rolling element fault with hits 1 to 0.5 in a 120 degree load zone: line at twice the spin order with cage sidebands; the inner race and cage lines are owned by the rolling element. Rolling element fault with two equal hits: a strong line at twice the spin order and none at the spin order.](figures/order-analysis/spectrum-patterns.svg)
+
+*Figure 4. Load zones and rolling elements, simulated with the first held-out seed (500) of [study.py](../../tools/research/order_analysis/study.py) `signatures`: 10.65 s, 1050 to 1950 rpm, 0.08 g, slip +1.6 %, bench noise background. The "owned lines" in the subtitles come from the rules. Regenerate with `figures.py --simulate` ([section 10](#10-reproduce-the-figures)).*
+
+- **Inner race in a load zone:** the sidebands at ±1 shaft order are almost as high as the carrier. The old comb rule looked for neighbour lines within ±0.36 orders and did not check for a whole multiple, so sidebands one shaft order apart made the outer race the owner of this fault ([section 6.1](#61-first-review-two-blocking-findings)). Today only the inner race is reported.
+- **Rolling element in a load zone:** the inner race scores 25.2 dB and the cage 24.1 dB, but both belong to the rolling element (sideband and modulation rule). Only the rolling element is reported.
+- **Two equal hits per spin:** the score at the spin order alone is 8.0 dB. At twice the spin order it is 41.1 dB.
+
+### 2.4 Load zone
+
+"Load zone" means two different things on this page:
+
+- **As a fault signature:** a fault only produces strong impacts while it is in the loaded part of the bearing. That modulates the impact train and adds the sidebands of Figure 4. The study simulates it with a raised cosine clipped to 120° or 180° ([inputs.md](../../tools/research/order_analysis/inputs.md#synthetic-model)).
+- **As a result field:** `load_zone_deg` is an optional `[start, end]` in fixed housing degrees from the installation settings. The analysis passes it through for display and does not use it. Where 0° lies is still open ([contract](../../tools/research/order_analysis/contract.md#optional-load-zone)).
+
+## 3. Why the speed pulses matter
+
+![Two panels. Left: height of a line at a fixed assumed speed against the speed change within the window, falling to 10 to 32 percent at 60 percent change. Right: line width in spectrum steps, 1.6 steps with pulses in every case, up to 152 steps at a fixed speed.](figures/order-analysis/resolution.svg)
+
+*Figure 5. A clean outer race line (0.3 g, no background, 1500 rpm on average) with angle resampling and with a fixed assumed speed. Height is relative to the angle-resampled line of the same row. Source: `peak_g`, `fixed_peak_g`, `width_order`, `step_order`, `fixed_width_order` and `fixed_step_order` in [resolution.csv](../../tools/research/order_analysis/resolution.csv).*
+
+| Window | Speed change | Line height at fixed speed | Line width at fixed speed | Line width with pulses |
+| ---: | ---: | ---: | ---: | ---: |
+| 10.65 s | 2 % | 51 % | 0.64 Hz | 0.15 Hz |
+| 10.65 s | 10 % | 23 % | 3.16 Hz | 0.15 Hz |
+| 10.65 s | 60 % | 10 % | 14.3 Hz | 0.16 Hz |
+| 5 s | 2 % | 72 % | 0.66 Hz | 0.33 Hz |
+
+With pulses the line is 1.6 spectrum steps wide at every ramp (0.00608 / 0.00376 at 10.65 s). At a fixed speed the line spreads over the speed change times the order, 14 to 18 Hz at a 60 % change for every window length (`fixed_width_hz`). A longer window then only loses more line height: 32 % at 1 s, 10 % at 10.65 s.
+
+## 4. What "detected" means in `bearing/1`
+
+The result of one window is a JSON object in the format `bearing/1` ([contract](../../tools/research/order_analysis/contract.md)). Per component it carries:
+
+| Field | Meaning |
+| --- | --- |
+| `order`, `hz` | Fault order from the geometry, and its frequency at the mean speed |
+| `score_db` | The contrast of section 2.2. For an owner, the highest score of its pattern |
+| `suspect` | **The detection.** True when the component has no owner and its score is at least 16 dB |
+| `confidence` | `(score − 10) / 16`, limited to 0 … 1, times 0.75 when a pulse was repaired, 0 for an owned component. A heuristic, not a probability |
+
+`quality.state` is `ok`, `degraded` (single missing pulses were repaired) or `invalid` (the window is rejected; scores are null). Bad pulses reject a window instead of producing a wrong result.
+
+**Read `suspect`, not `score_db`.** In [FTF.json](../../tools/research/order_analysis/examples/FTF.json) the outer race scores 19.8 dB and the rolling element 20.6 dB, both above 16 dB, but `suspect` is false because the cage comb owns them. The cage reports 20.6 dB, the highest score in its pattern, with confidence 0.663. A component with a score between 10 and 16 dB and no owner has a confidence above 0 without being a suspect. Source: example files and [contract.md](../../tools/research/order_analysis/contract.md#result).
+
+## 5. How good it is now
+
+All numbers in this section are simulations on the default geometry, unless a row says otherwise. The noise is the X axis of a 60 s recording of a still sensor on the bench (0.0053 g RMS) plus 0.01 g of white noise, about 0.011 g RMS in total ([design note, section 5](order-analysis-design.md#5-limits)).
+
+### 5.1 Detection against impact size
+
+![Detection matrix: for each window length 1, 2, 5 and 10.65 s and impact peaks 0.01 to 0.08 g, the number of valid windows with the right suspect. At 10.65 s outer race, inner race and rolling element are found in 17 of 17 from 0.02 g; the cage from 0.08 g.](figures/order-analysis/detection-matrix.svg)
+
+*Figure 6. Windows with a suspect on the right component, speed ramp from 1050 to 1950 rpm. Source: `hit_outer`, `hit_inner`, `hit_ball`, `hit_cage` and `valid` (four faults per seed, so valid / 4 per component) in [trials.csv](../../tools/research/order_analysis/trials.csv), rows with `ramp_rpm` 900.*
+
+![Median score against impact peak for 5 s and 10.65 s windows, with the 16 dB threshold and the range of healthy windows. Outer race, inner race and rolling element cross the threshold below 0.02 g at 10.65 s; the cage only above 0.04 g.](figures/order-analysis/scores-vs-amplitude.svg)
+
+*Figure 7. Median score of the right component. Gray band: healthy windows of the same length, median to maximum. Sources: `db_outer`, `db_inner`, `db_ball`, `db_cage` in [trials.csv](../../tools/research/order_analysis/trials.csv) (`ramp_rpm` 900) and `median_db`, `max_db` in [healthy.csv](../../tools/research/order_analysis/healthy.csv).*
+
+| Window | Impact peak | Outer race | Inner race | Rolling element | Cage |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10.65 s | 0.01 g | 0 of 17 | 2 of 17 | 0 of 17 | 0 of 17 |
+| 10.65 s | 0.02 g | 17 of 17 (22.3 dB) | 17 of 17 (24.9 dB) | 17 of 17 (19.8 dB) | 0 of 17 (5.8 dB) |
+| 10.65 s | 0.04 g | 17 of 17 | 17 of 17 | 17 of 17 | 3 of 17 (15.2 dB) |
+| 10.65 s | 0.08 g | 17 of 17 | 17 of 17 | 17 of 17 | 17 of 17 (22.4 dB) |
+| 5 s | 0.02 g | 20 of 20 | 20 of 20 | 11 of 20 (15 at steady speed) | 0 of 20 |
+
+With ramp, from [trials.csv](../../tools/research/order_analysis/trials.csv); dB values are medians. At 10.65 s, 3 of 20 seeds were rejected because of missing pulses (`valid` 68 of 80 fault windows, `top_reason` "Ambiguous pulse spacing"), which is why the denominator is 17. Between steady speed and the ramp the scores of outer race, inner race and rolling element differ by at most 0.9 dB from 0.02 g up.
+
+- **The cage is weakest** because its impacts are nine times rarer than those of the outer race.
+- **This is the easiest fault model:** one impact of equal size per passage, no load zone. Section 5.2 shows what a load zone costs.
+
+### 5.2 Load zones, two faults and random slip
+
+Held-out seeds 500 to 519, 10.65 s, 1050 to 1950 rpm, 19 valid windows per row. Source: [signatures.csv](../../tools/research/order_analysis/signatures.csv), rows `held_out`, columns `suspect_*`, `exact` and `wrong`.
+
+| Case | 0.04 g | 0.08 g |
+| --- | ---: | ---: |
+| Inner race in a load zone of 120° or 180°, or modulated at the shaft order | 19 of 19 | 19 of 19 |
+| Rolling element, two hits per spin (1 : 1 or 1 : 0.5), also with cage modulation or a 180° zone | 19 of 19 | 19 of 19 |
+| Rolling element, hits 1 : 0.5, load zone 120° | **17 of 19** | 19 of 19 |
+| Rolling element, one hit per spin, load zone 120° | **1 of 19** | 19 of 19 |
+| Cage: the study doubles the cage impacts, so the real peaks are 0.08 and 0.16 g | 19 of 19 | 19 of 19 |
+
+- **Two faults at once** (outer + inner, outer + rolling element, inner + rolling element, at 0.02 and 0.04 g): both found in 19 of 19. A cage fault of 0.04 g beside another fault of 0.02 g was missed in all 57 windows; at 0.08 g beside 0.04 g it was found.
+- **Random slip** of 0.5 to 2 % per impact: 19 of 19 in all 24 rows.
+- **No wrong component in any of the 1,064 held-out windows.** The exact set of components, no more and no fewer, came out in 987.
+
+**How honest is "held out"?** The rules were set on seeds 100 to 119 (`tuning`). A first look at seeds 300 to 319 changed two thresholds, so they count as tuning too (`tuning_2`). Seeds 500 to 519 were run once after the last change. They change the noise and the pulse errors, not the kind of fault or the geometry ([design note, section 3.3](order-analysis-design.md#33-load-zones-double-impacts-two-faults-and-random-slip)).
+
+### 5.3 Wrong components
+
+![Two matrices of reported against true component. Default geometry: every flag on the diagonal except 9 inner race flags for a shaft-modulated outer race fault. Four other geometries: many orange cells, for example 168 inner race and 120 rolling element flags for 576 shaft-modulated outer race windows, and 72 inner race and 108 rolling element flags for 360 windows without a bearing fault.](figures/order-analysis/confusion.svg)
+
+*Figure 8. Windows in which each component was a suspect, for each true fault, single-fault cases only. Sources: [signatures.csv](../../tools/research/order_analysis/signatures.csv) (`held_out`), [healthy.csv](../../tools/research/order_analysis/healthy.csv) (10.65 s) and [geometries.csv](../../tools/research/order_analysis/geometries.csv) (columns `suspect_*`, `missed`). Missed for signatures.csv rows is `valid` minus the flags of the expected component.*
+
+- **Default geometry:** 0 wrong components in the held-out cases and in 464 healthy windows. The study's other tables had 3 wrong components in 9,300 valid fault windows ([section 8](#8-where-the-design-note-and-the-data-differ)). The only orange cell is a case from the second review: an outer race fault in a zone that turns with the shaft also raises the inner race (9 of 144).
+- **Four other geometries:** see [section 7.1](#71-other-geometries). The pattern rules were built on the default geometry only.
+
+### 5.4 False alarms
+
+![Median, 99th percentile and maximum of the largest component score in healthy windows of 1, 5 and 10.65 s. All maxima are between 11.4 and 12.3 dB, below the 16 dB threshold; margin 3.7 dB at 10.65 s.](figures/order-analysis/healthy-scores.svg)
+
+*Figure 9. Largest of the four scores per healthy window. Only these quantiles are stored. Source: [healthy.csv](../../tools/research/order_analysis/healthy.csv).*
+
+| Window | Valid windows | ≥ 12 dB | ≥ 16 dB (suspect) | Median | 99 % | Maximum |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 s | 492 of 500 | 0 | 0 | 7.0 dB | 11.1 dB | 11.4 dB |
+| 5 s | 480 of 500 | 1 | 0 | 8.5 dB | 11.4 dB | 12.1 dB |
+| 10.65 s | 464 of 500 | 4 | 0 | 9.1 dB | 11.9 dB | 12.3 dB |
+
+- **0 of 464 at 10.65 s.** For independent windows that would bound the false alarm rate below 0.65 % per window at 95 % confidence (3 / 464).
+- **The windows are not independent.** All 500 windows of 10.65 s are cut from one 60 s recording, so each of its samples appears in about 90 windows. The real bound is weaker and cannot be given from this data.
+- **The bench has no shaft content in the envelope band.** On other geometries, one or two impacts per revolution (looseness) already raised bearing suspects (Figure 8, last row). The 16 dB threshold must be set again from machine data.
+
+### 5.5 Speed range and pulses per revolution
+
+![Speed range per window length on a log scale. Lowest speed 1020 rpm at 1 s, 510 at 2 s, 204 at 5 s and 96 at 10.65 s. Highest speed 2000 rpm with the D4 envelope, 5682 rpm with a 2.5 kHz envelope and 9000 rpm in the prototype. Dots mark tested speeds; 96 and 120 rpm were rejected at 5 s.](figures/order-analysis/speed-range.svg)
+
+*Figure 10. The window must hold 16 complete revolutions between the first and the last pulse, which takes 17 revolutions with one pulse at a random angle. The envelope must pass 12 orders. Sources: [min_speed.csv](../../tools/research/order_analysis/min_speed.csv), `max_rpm()` in [budget.py](../../tools/research/order_analysis/budget.py), tested speeds from [ppr.csv](../../tools/research/order_analysis/ppr.csv), [trials.csv](../../tools/research/order_analysis/trials.csv) and [fast_ramp.csv](../../tools/research/order_analysis/fast_ramp.csv).*
+
+| Limit | Value | Source |
+| --- | --- | --- |
+| Lowest speed, 10.65 s window | 96 rpm (17 revolutions). At 16.02 revolutions (90.3 rpm) 1 of 20 pulse positions passed | [min_speed.csv](../../tools/research/order_analysis/min_speed.csv), `ppr` 1 |
+| Lowest speed, 5 s window | 204 rpm | same |
+| At 96 rpm | Inner race in every valid window (19–21 dB), outer race in 4 to 9 of 9 or 10, rolling element in at most 2, cage never | [ppr.csv](../../tools/research/order_analysis/ppr.csv), 10.65 s rows |
+| Highest speed | 2000 rpm with the D4 envelope module (400 Hz low-pass, 1 kHz output); 5682 rpm with a 2.5 kHz envelope; 9000 rpm in the prototype. Not tested above 3000 rpm | `max_rpm()` in [budget.py](../../tools/research/order_analysis/budget.py) |
+| Speed change within the window | highest / lowest speed up to 2.4, tested up to 1.86 (1050 to 1950 rpm) | prototype rule in [analysis.py](../../tools/research/order_analysis/analysis.py) |
+| Pulses per revolution | 1, 2, 4 and 12 give scores within 1.7 dB of each other. 60 pulses fail at 1500 and 3000 rpm, where 20 µs of timing noise is 3 and 6 % of the interval | `db_*` and `valid` in [ppr.csv](../../tools/research/order_analysis/ppr.csv) |
+| Speed change within one revolution | 360 to 840 rpm in 2 s (11 % per revolution): the same scores within 0.4 dB for 1, 2, 4 and 12 pulses | [fast_ramp.csv](../../tools/research/order_analysis/fast_ramp.csv), `ramp_rpm` 480 |
+| Edge timing noise | up to 1.5 % of the pulse interval (standard deviation), tested with 266 to 6,390 intervals per window | [jitter.csv](../../tools/research/order_analysis/jitter.csv) |
+| Missing pulses | 0.3 %: 80 of 80 valid; 1 %: 48 of 80 | [tach.csv](../../tools/research/order_analysis/tach.csv), `factor` missing |
+| Sensor clock error | up to 0.3 % | [tach.csv](../../tools/research/order_analysis/tach.csv), `factor` clock |
+
+**One pulse per revolution is enough** and is the recommendation for J3 ([design note, section 6](order-analysis-design.md#6-speed-sensor-requirements-for-j3)). *Assumed:* impacts have the same size at every speed. On a machine slow impacts are weaker, so low speeds will be harder than shown.
+
+### 5.6 Time and memory on the ESP32-S3
+
+An *estimate*, scaled from the measured resampler and Welch times on the board ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)) for a streaming implementation. One axis. Source: [budget.csv](../../tools/research/order_analysis/budget.csv), written by [budget.py](../../tools/research/order_analysis/budget.py).
+
+| Case | FFT points | Resampling | Envelope | Decimation, angle, FFT | Total | Working memory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 rpm, 10.65 s | 2,048 | 139 ms | 586 ms | 24 ms | 0.75 s | 233 KiB |
+| 1500 rpm, 5 s | 8,192 | 65 ms | 275 ms | 45 ms | 0.39 s | 200 KiB |
+| **1500 rpm, 10.65 s** | 32,768 | 139 ms | 586 ms | 189 ms | **0.91 s** | **604 KiB** |
+| 3000 rpm, 10.65 s | 65,536 | 139 ms | 586 ms | 383 ms | 1.11 s | 1,001 KiB |
+
+- **The envelope dominates** and its 55 ms per second is the *assumed* upper estimate of the D4 module, not a measurement.
+- **Memory fits in PSRAM**: 0.6 MiB beside the 1,664 KiB raw XYZ capture. A C++ copy of the prototype's whole-window filters would need 0.4 to 0.8 MiB more ([design note, section 7](order-analysis-design.md#7-esp32-s3-estimate)).
+- Interval mode records first and computes afterwards, so there is no real-time limit.
+
+## 6. What changed today and why
+
+The work was written by one model and reviewed twice on 2026-12-18. The [design note](order-analysis-design.md) records the result; this section shows what changed.
+
+### 6.1 First review: two blocking findings
+
+**Finding 1: the old comb rule named a realistic inner race fault as outer race.** The old rule credited a line to a lower-order component when lines appeared in wide neighbour windows (±10 % of the order, ±0.36 orders for the outer race). The shaft sidebands of an inner race fault in a load zone (Figure 4, top) fell into those windows, and nothing checked for a whole multiple.
+
+| Inner race fault, 120° load zone, seeds 100–119 | Before (review run) | After (`tuning` rows, same seeds) | After (`held_out`) |
+| --- | --- | --- | --- |
+| 0.04 g | inner race 0 of 17, outer race 14 of 17, rolling element 3 of 17 | inner race 17 of 17, wrong 0 | 19 of 19, wrong 0 |
+| 0.08 g | inner race 0 of 17, outer race 17 of 17 | inner race 17 of 17, wrong 0 | 19 of 19, wrong 0 |
+
+**Fix:** the single comb rule was replaced by the three rules of section 2.3. The comb rule now measures the spacing from the lines, needs a whole multiple of at least 2 and checks narrow windows (±2 spectrum steps) on both sides.
+
+**Finding 2: the rolling element was only scored at its spin order.** Simulator and detector shared the assumption of one impact per spin. A ball spall hits both races, so the line is at twice the spin order, often with cage sidebands.
+
+| Rolling element fault | Before (review run, seeds 100–119) | After (`tuning`, same seeds) | After (`held_out`) |
+| --- | --- | --- | --- |
+| Two equal hits per spin, 0.04 and 0.08 g | rolling element 0 of 17, no suspect at all | 17 of 17, wrong 0 | 19 of 19, wrong 0 |
+| Hits 1 : 0.5 with cage modulation | cage 17 of 17, inner race 5–7 of 17, rolling element 4 of 17 | 17 of 17, wrong 0 | 19 of 19, wrong 0 |
+
+**Fix:** score at the larger of 1× and 2× the spin order, the sideband and modulation rules for cage sidebands, and the 2× hit model in the simulator ([signals.py](../../tools/research/order_analysis/signals.py) `hits`, `zone`).
+
+![Rolling element score per held-out window with two equal hits per spin. Before, scored at the spin order only: 0 of 19 suspect at 0.04 and 0.08 g, medians 7.4 and 7.5 dB. After: 19 of 19, medians 33.9 and 41.0 dB.](figures/order-analysis/review-ball-2x.svg)
+
+*Figure 11. Finding 2 recomputed: one dot per held-out window, scored at 1× only and with today's rule. The "after" medians (33.9 and 41.0 dB) equal `db_ball` of the matching `held_out` rows in [signatures.csv](../../tools/research/order_analysis/signatures.csv).*
+
+**Where the "before" numbers come from.** The tables quote the first review's report of 2026-12-18, which is not stored in the repository. The five commits on `research/order-analysis` contain only the final code, so the old comb rule cannot be rerun. Figure 11 recomputes finding 2 with today's contrast function at 1× only, which is how the rolling element was scored before.
+
+**The first review's other fixes** (the "before" column again from the review report):
+
+| Topic | Before | After |
+| --- | --- | --- |
+| False alarm statistic | "< 0.21 % at 95 %", pooled over three window lengths as if independent | 0 of 464 for the recommended window, < 0.65 % only if independent, and stated as not independent ([section 5.4](#54-false-alarms)) |
+| Highest speed | 9000 rpm, while the planned D4 envelope passes only 400 Hz | One limit per envelope path: 2000, 5682 and 9000 rpm |
+| Memory | Whole-window buffers of the prototype not counted | Streaming estimate, plus 0.4–0.8 MiB for a whole-window copy |
+| Pulse check at the window edges | Median filter padded with zeros, so a speed change of about 9.5 % per revolution at the edge was rejected | Edge intervals repeated (`mode="nearest"`) |
+| First pulse | Always at t = 0, so no revolution was lost at the edges | Random angle per seed: the lowest speed became 17 revolutions (96 rpm) |
+| `load_zone_deg` | Location undefined | Optional top-level `[start, end]`, start > end wraps through 0° |
+
+### 6.2 Second review: other geometries
+
+The second review re-ran the first review's cases and tried four other bearing geometries, shaft-modulated outer race faults and shaft impacts without a bearing fault, on new seeds 700 to 719. It found wrong components that the default geometry hides ([section 7.1](#71-other-geometries)).
+
+**What changed:** the claims were narrowed to the default geometry, [section 3.9](order-analysis-design.md#39-other-geometries-and-patterns-the-rules-do-not-cover) of the design note records the cases, and the rule revision became **package R** (5 days, *estimated*), which must come **before firmware package 6** and before the JavaScript mirror of the demo is called final ([work packages](order-analysis-design.md#11-work-packages-for-the-c-implementation)). The contract got exact expressions, tie and rounding rules, and a second implementation in plain Python as golden test ([test_contract.py](../../tools/research/order_analysis/test_contract.py)). The contract now also defines owner chains (a score follows owners to the top of the chain) and `round(x) = floor(x + 0.5)`. The three rules themselves stayed; the revision for the uncovered patterns is **not** implemented.
+
+## 7. Known limits
+
+### 7.1 Other geometries
+
+Windows with a wrong component, 18 valid windows per row, seeds 700 to 719. Source: column `wrong` of [geometries.csv](../../tools/research/order_analysis/geometries.csv).
+
+| Geometry (balls, ball, pitch, angle) | Orders BPFO, BPFI, BSF, FTF | Single faults (16 rows) | Outer race modulated at the shaft order (8 rows) | No bearing fault, 1 or 2 impacts per revolution (4 rows) |
+| --- | --- | ---: | ---: | ---: |
+| default (9, 8 mm, 40 mm, 0°) | 3.6, 5.4, 2.4, 0.4 | not run here | 9 of 144 | 0 of 72 |
+| 6205-like (9, 7.94 mm, 39 mm, 0°) | 3.584, 5.416, 2.354, 0.398 | 3 of 288 | 71 of 144 | 0 of 72 |
+| 13 balls at 25° (13, 7.5 mm, 38.5 mm, 25°) | 5.352, 7.648, 2.487, 0.412 | 16 of 288 | 0 of 144 | 36 of 72 |
+| inner = outer + 1 (8, 5 mm, 40 mm, 0°) | 3.5, 4.5, 3.938, 0.438 | 41 of 288 | 126 of 144 | 72 of 72 |
+| inner = outer + 2 (10, 8 mm, 40 mm, 0°) | 4.0, 6.0, 2.4, 0.4 | 0 of 288 | 22 of 144 | 72 of 72 |
+
+Per row of 18 windows, single faults reach at most 9 wrong (13 balls at 25°, rolling element with cage modulation at 0.08 g), shaft-modulated outer race faults 18 of 18. The orders are from the design note's geometry table, computed by `orders()` in [analysis.py](../../tools/research/order_analysis/analysis.py). Shaft orders 1 to 6 at 0.05 g without impacts raised nothing on any geometry (0 of 90).
+
+**Three patterns have no rule yet:**
+
+1. **Harmonics of fault lines and their sidebands**, such as twice the inner race order or three times the rolling element order with cage sidebands.
+2. **An outer race fault modulated at the shaft order** (unbalance, a load that turns with the shaft). Its upper sideband can be the inner race order.
+3. **Combs at whole shaft orders** from looseness or rubbing. A bearing order near a whole number takes the line, so a healthy machine gets a bearing suspect.
+
+The default geometry escapes most of this because none of its orders, nor twice the rolling element order, lies within 2.5 % of a whole number. **A bearing order, or twice the rolling element order, near a whole shaft order is a warning sign** until package R is done.
+
+### 7.2 Cage or rolling element
+
+- A cage line needs four times the impact size of the other components (0.08 g against 0.02 g, Figure 6).
+- A rolling element fault in a narrow load zone produces a comb at the cage order. The modulation rule separates it from a cage fault only while the rolling element lines are strong.
+- A weak cage fault can show first at its sixth harmonic, which is the rolling element order of the default geometry. The one wrong component in [trials.csv](../../tools/research/order_analysis/trials.csv) (`wrong_extra` 1, 10.65 s, 0.04 g, ramp) is such a case according to the design note; the CSV counts the window but does not name the component.
+- On the 6205-like geometry, a rolling element fault in a 120° zone at 0.04 g was reported as cage in 3 of 18 windows.
+
+**Recommendation of the design note:** read cage and rolling element as one group ("rolling element set") until a test rig says otherwise.
+
+### 7.3 Other limits
+
+- **Simulator artefact at constant speed.** The simulator samples the abrupt start of each impact without an anti-aliasing filter. At a constant 2000 to 3000 rpm this added a second suspect in 14 to 26 of 60 windows; with band-limited impacts in 0 ([sampling.csv](../../tools/research/order_analysis/sampling.csv)). *Assumed:* the real sensor behaves like the band-limited model.
+- **No location.** The method names the part, not where on it the damage is.
+- **Two faults that fit one pattern** are reported as one.
+- **The sensor is useful up to about 6 kHz**, so early faults that ring at 10–30 kHz are out of reach ([interval mode, section 3](intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle)).
+
+### 7.4 Measured, simulated, assumed
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Bench background noise, 0.0053 g RMS, 60 s still sensor | measured | [inputs.md](../../tools/research/order_analysis/inputs.md) (0.00528 g) |
+| Resampler 39.1 ms and Welch 58.3 ms per second for three axes | measured on the board | [resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1) |
+| Every detection, false alarm and pulse figure on this page | simulated | the CSV files named in each table |
+| Impact model: 3 kHz ringing, 0.7 ms decay, same size at every speed, load zone as clipped raised cosine | assumed | [signals.py](../../tools/research/order_analysis/signals.py) |
+| Envelope band 2–4 kHz fits the structure | assumed | [analysis.py](../../tools/research/order_analysis/analysis.py) |
+| Threshold 16 dB, tolerance ±2.5 %, ratio 0.5 of the pattern rules, confidence from 10 to 26 dB | assumed, set on simulations | [contract.md](../../tools/research/order_analysis/contract.md#scoring-rules) |
+| The bench recording stands for a machine background | assumed | [design note, section 13](order-analysis-design.md#13-assumptions-and-open-points) |
+| The sensor's anti-aliasing filter removes the constant-speed artefact | assumed | [sampling.csv](../../tools/research/order_analysis/sampling.csv) |
+| ESP32-S3 envelope cost (55 ms/s), FFT in PSRAM twice as slow, 200 ns per interpolated point | assumed | [budget.py](../../tools/research/order_analysis/budget.py) |
+| Pulse capture resolution of 1 µs, MCPWM capture on the ESP32-S3 | assumed (read from the ESP32-C6 page of the IDF docs) | [design note, section 6](order-analysis-design.md#6-speed-sensor-requirements-for-j3) |
+
+## 8. Where the design note and the data differ
+
+Checked against the CSV files on 2026-12-18. The design note was not changed.
+
+| Design note says | Data says | Where |
+| --- | --- | --- |
+| "In the **four rows** at a constant 3000 rpm, 109 of 304 valid fault windows also flagged a second component" ([section 3.7](order-analysis-design.md#37-pulses-per-revolution-and-speed)) | 109 of 304 is right, but it is **eight rows**: 1, 2, 4 and 12 pulses at 5 s and at 10.65 s | [ppr.csv](../../tools/research/order_analysis/ppr.csv), `rpm` 3000, `ramp_rpm` 0, `wrong_extra` |
+| Random slip of 2 % that accumulates "lowers the score by 2 to 3 dB" ([section 3.3](order-analysis-design.md#33-load-zones-double-impacts-two-faults-and-random-slip)) | For the rolling element at 0.04 g it is **3.6 dB**: 33.9 dB with two equal hits, 30.3 dB with the 2 % walk, same seeds | [signatures.csv](../../tools/research/order_analysis/signatures.csv), `held_out`, `db_ball` |
+| Highest speed "about 5600 rpm" with a 2.5 kHz envelope | `max_rpm(rate_hz=2500)` gives **5682 rpm** (2500 / 2.2 / 12 × 60) | [budget.py](../../tools/research/order_analysis/budget.py) |
+| "In the other tables 3 of 9,300 valid windows had one" (wrong component) | Reproduced only as the sum of trials (2,464), tach (1,380), jitter (724), ppr without the constant 3000 rpm rows (3,192), fast_ramp (948) and the encoder rows of tacholess (592): 9,300 windows, 3 wrong. The note does not name the tables. The tracked rows of tacholess (1 of 1,310) and the constant rows (21 of 1,920) are not in it | `valid`, `wrong_extra` of those files |
+| Cage, held-out: "0.04 and 0.08 g, 19 of 19" ([section 3.3](order-analysis-design.md#33-load-zones-double-impacts-two-faults-and-random-slip)) | The single cage case doubles its impacts (`gain=2` in `study.signatures`), so the peaks were **0.08 and 0.16 g**. At 0.04 g the cage is found in only 0 to 3 of 17 windows of trials.csv | [study.py](../../tools/research/order_analysis/study.py), [signatures.csv](../../tools/research/order_analysis/signatures.csv) case `cage` |
+| Which component a single wrong window raised (for example "a cage fault … reported as rolling element") | The CSV files count windows with any extra suspect (`wrong_extra`) and do not name the component, so these statements cannot be checked from the data | [trials.csv](../../tools/research/order_analysis/trials.csv), [jitter.csv](../../tools/research/order_analysis/jitter.csv), [tacholess.csv](../../tools/research/order_analysis/tacholess.csv) |
+
+The line heights in the resolution table of the design note are relative to the angle-resampled line of the same row, as in Figure 5. Against the steady-speed line of the same window, the 5 s and 2 % value would be 71 % instead of 72 %.
+
+## 9. What the board, the test rig and the historical data must show
+
+**On the board, without a machine** ([protocol B1 to B7](order-analysis-design.md#101-board-on-the-bench-without-a-machine)):
+
+- Pulse capture from a function generator at 2 Hz to 3 kHz: no missing or extra pulse, timing spread below 1.5 % of the interval, also under full load with Wi-Fi.
+- Speed from a generator sweep within 0.1 %.
+- A common time base between pulses and samples, and the sensor sample rate measured to 0.1 % (the analysis tolerates 0.3 %).
+- Computing time and memory per step against [section 5.6](#56-time-and-memory-on-the-esp32-s3).
+
+**On a test rig or a machine with known bearings** ([protocol R1 to R9](order-analysis-design.md#102-test-rig-with-a-shaft-and-bearings)):
+
+- A healthy reference at 120 to 3000 rpm: no suspect. The largest score per speed sets the threshold.
+- The real resonance, to choose the envelope band instead of the assumed 2–4 kHz.
+- Seeded outer race, inner race and rolling element faults: the right component in at least 90 % of valid cycles and never a wrong one, **also at constant speed**, where the simulator has its artefact.
+- Load zone, slip and geometry tolerance, pulses per revolution, the fallback without a speed sensor, and a several-day run for the false alarm rate.
+
+**Herr Kabelitz's historical data** (about ten years, other sensors, not yet available). The import is ready: [inputs.py](../../tools/research/order_analysis/inputs.py) and `python study.py --dataset <file> --axis 0 --pulses <times.txt> --ppr 1 --geometry <geometry.json>` ([design note, section 9](order-analysis-design.md#9-historical-data)). The data can show:
+
+- **False alarm rates and thresholds on real machines**: the healthy score distribution that this page only has for the bench.
+- **Detection only with labels**: documented damages or bearing changes, and a speed signal or at least the speed range.
+- **Whether the rules work on the real bearing geometries**, which matters most after section 7.1.
+
+To clarify first: sample rate and bandwidth (the envelope band needs content up to 4 kHz), sensor and mounting, speed signal, bearing type, documented damages and usage rights. Keep the data out of Git.
+
+## 10. Reproduce the figures
+
+From `tools/research/order_analysis/`:
+
+```powershell
+python figures.py                                   # nine figures, plain Python
+python figures.py --simulate --background <path>\stage3-quiet60-20261204.xyz
+                                                    # also Figures 4 and 11, needs NumPy and SciPy
+```
+
+| Figure | File | Data |
+| --- | --- | --- |
+| 1 | [order-map.svg](figures/order-analysis/order-map.svg) | orders in `examples/healthy.json` |
+| 2 | [pipeline.svg](figures/order-analysis/pipeline.svg) | none (diagram) |
+| 3 | [spectrum-examples.svg](figures/order-analysis/spectrum-examples.svg) | `examples/healthy.json`, `BPFO.json`, `FTF.json` |
+| 4 | [spectrum-patterns.svg](figures/order-analysis/spectrum-patterns.svg) | runs `signals.py` and `analysis.py`, seed 500 |
+| 5 | [resolution.svg](figures/order-analysis/resolution.svg) | `resolution.csv` |
+| 6 | [detection-matrix.svg](figures/order-analysis/detection-matrix.svg) | `trials.csv` |
+| 7 | [scores-vs-amplitude.svg](figures/order-analysis/scores-vs-amplitude.svg) | `trials.csv`, `healthy.csv` |
+| 8 | [confusion.svg](figures/order-analysis/confusion.svg) | `signatures.csv`, `healthy.csv`, `geometries.csv` |
+| 9 | [healthy-scores.svg](figures/order-analysis/healthy-scores.svg) | `healthy.csv` |
+| 10 | [speed-range.svg](figures/order-analysis/speed-range.svg) | `min_speed.csv`, `ppr.csv`, `trials.csv`, `fast_ramp.csv`, limits of `budget.py` |
+| 11 | [review-ball-2x.svg](figures/order-analysis/review-ball-2x.svg) | runs `signals.py` and `analysis.py`, seeds 500–519 |
+
+The recording is private and stays outside Git. Without `--background` (or `ORDER_QUIET_XYZ`) Figures 4 and 11 use white noise only and say so in their subtitle. The CSV files themselves come from `study.py` ([design note, section 12](order-analysis-design.md#12-reproduce-the-numbers)); the long studies were not rerun for this page.
