@@ -334,7 +334,7 @@ The default geometry escapes most of this because none of its orders, nor twice 
 
 ## 8. Where the design note and the data differ
 
-Checked against the CSV files on 2026-12-18. The design note was not changed.
+Checked against the CSV files on 2026-12-18. The design note has since been corrected for the first, second and fifth row (eight rows, up to 3.6 dB, cage peaks 0.08 and 0.16 g); the other rows still apply.
 
 | Design note says | Data says | Where |
 | --- | --- | --- |

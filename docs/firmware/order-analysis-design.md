@@ -111,7 +111,7 @@ Window 10.65 s, ramp from 1050 to 1950 rpm, 19 valid windows per row. Source: [s
 | | 0.08 g | 19 of 19 | 0 |
 | Rolling element, one impact per spin, load zone of 120° | 0.04 g | **1 of 19** | 0 |
 | | 0.08 g | 19 of 19 | 0 |
-| Cage | 0.04 and 0.08 g | 19 of 19 | 0 |
+| Cage | 0.04 and 0.08 g nominal; the study doubles cage impacts, so the peaks were 0.08 and 0.16 g | 19 of 19 | 0 |
 | Outer and inner race, outer race and rolling element, inner race and rolling element | 0.02 and 0.04 g each | both in 19 of 19 | 0 |
 | Outer race, inner race or rolling element with a cage fault of twice the size | 0.02 g (cage 0.04 g) | the first in 19 of 19, the cage in 0 of 19 | 0 |
 | | 0.04 g (cage 0.08 g) | both in 19 of 19 | 0 |
@@ -122,7 +122,7 @@ Window 10.65 s, ramp from 1050 to 1950 rpm, 19 valid windows per row. Source: [s
 - **The misses are weak faults, not wrong names:** the cage beside another fault at 0.04 g (57 windows) and the rolling element in a load zone of 120° at 0.04 g (20 windows).
 - **A narrow load zone costs the rolling element a factor of two to four.** It passes the zone only during a third of each cage turn. With one impact per spin the fault needs 0.08 g instead of 0.02 g.
 - **On the tuning seeds** one of 952 valid windows had a wrong component: an inner race fault of 0.02 g with a cage fault of 0.04 g also raised the rolling element. The 840 windows of the second tuning set had none after the change.
-- **Random slip** of 2 % per impact that accumulates lowers the score by 2 to 3 dB. The other variants cost about 1 dB or less.
+- **Random slip** of 2 % per impact that accumulates lowers the score by 2 to 3.6 dB (3.6 dB for the rolling element at 0.04 g in `signatures.csv`). The other variants cost about 1 dB or less.
 - **Limits of this evidence.** The cases are the ones the rules were built for, with one geometry and one resonance. The held-out seeds change the noise and the pulse errors, not the kind of fault. They do not vary the slip either: it keeps its size of 1.6 % (1 % for a second fault) and takes its sign from the parity of the seed. A real fault can produce a pattern that none of these cases has, and section 3.9 shows three.
 
 ### 3.4 False alarms
@@ -219,7 +219,7 @@ The limit of 1.5 % holds for all three. The 12 windows that the last row loses a
 - **The impact size is the same at every speed** in this table. *Assumed*: on a machine slow impacts are weaker, so low speeds will be harder than shown.
 - **Not tested:** a speed that oscillates within one revolution, for example from torsional vibration. One pulse per revolution cannot follow it.
 
-**Simulator artefact at constant speed.** In the four rows at a constant 3000 rpm, 109 of 304 valid fault windows also flagged a second component, about 20 dB below the real one. The simulator samples the abrupt start of each impact without an anti-aliasing filter. At a constant impact rate the samples beat and add lines. With impacts that are low-passed before sampling the extra suspects disappear:
+**Simulator artefact at constant speed.** In the eight rows at a constant 3000 rpm in `ppr.csv`, 109 of 304 valid fault windows also flagged a second component, about 20 dB below the real one. The simulator samples the abrupt start of each impact without an anti-aliasing filter. At a constant impact rate the samples beat and add lines. With impacts that are low-passed before sampling the extra suspects disappear:
 
 | Constant speed | Windows with a further suspect, abrupt impacts | Band-limited impacts |
 | ---: | ---: | ---: |
