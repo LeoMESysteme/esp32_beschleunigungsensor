@@ -31,6 +31,8 @@ New to this study? The [illustrated explainer](impact-threshold-explained.md) te
 
 ## Decision needed
 
+> **Decided on 2026-12-18 (owner):** option B is the default, because the target application is slowly developing damage. The rule and its parameters (rule choice, `z`, the run test) must stay configurable, for example per preset, so a node can switch to A, C' or D for applications where single impacts matter. Questions 3 and 4 below stay open.
+
 The owner has to accept a trade-off before the firmware work starts. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of row B in these cases. Row C was measured with the rejected third version at `z` = 3 (`cluster_z3_run`); the recommended rule at `z` = 3 gives 1.19 to 1.24 false events per hour with 1 h of learning and `min95` of 3 / 5 / 8 m/s², see [option C' in the explainer](impact-threshold-explained.md#8-the-decision-options-a-to-d).
 
 | Option | False events per hour, 1 h learning | False events per hour, 2 min learning | `min95` in m/s², 1 h learning | `min95` in m/s², 2 min learning |
