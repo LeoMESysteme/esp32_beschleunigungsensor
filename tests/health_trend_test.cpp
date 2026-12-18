@@ -16,6 +16,7 @@ using namespace health_trend;
 
 constexpr Provenance provenance{4, 1, 1, 7};
 constexpr uint32_t revision = 42;
+constexpr uint64_t epoch = 0x1'0000'0002;
 
 struct Segment {
     uint32_t count;
@@ -142,11 +143,14 @@ void check_fixture(std::istream &input)
             for (uint32_t i = 0; i < segment.count; ++i, ++number) {
                 if (restart != 0 && number == restart) {
                     CheckpointBytes checkpoint{};
-                    assert(detector.save_checkpoint(checkpoint));
+                    assert(detector.save_checkpoint(checkpoint, {epoch, number - 1}));
                     Detector restored(provenance);
-                    assert(restored.load_checkpoint(checkpoint));
+                    assert(restored.load_reference(original));
+                    uint32_t last_window = 0;
+                    assert(restored.load_checkpoint(checkpoint, epoch, last_window));
+                    assert(last_window == number - 1);
                     CheckpointBytes roundtrip{};
-                    assert(restored.save_checkpoint(roundtrip));
+                    assert(restored.save_checkpoint(roundtrip, {epoch, last_window}));
                     assert(roundtrip == checkpoint);
                     detector = restored;
                 }
@@ -241,10 +245,12 @@ void check_approval_and_quality()
     assert(approved == expected);
     assert(detector.step(rise, 80).empty());
     CheckpointBytes before{}, after{};
-    assert(detector.save_checkpoint(before));
+    constexpr CheckpointPosition position{epoch, 80};
+    uint32_t last_window = 0;
+    assert(detector.save_checkpoint(before, position));
     for (const auto &invalid : {gap, saturated, error}) {
         assert(detector.step(invalid, 81).empty());
-        assert(detector.save_checkpoint(after));
+        assert(detector.save_checkpoint(after, position));
         assert(after == before);
     }
 
@@ -254,11 +260,11 @@ void check_approval_and_quality()
         Detector mismatch(current);
         assert(!mismatch.approve(reference));
         assert(!mismatch.load_reference(approved));
-        assert(!mismatch.load_checkpoint(before));
+        assert(!mismatch.load_checkpoint(before, epoch, last_window));
         assert(mismatch.step(rise, 0).empty());
     }
     detector.set_provenance(provenance);
-    assert(detector.save_checkpoint(after) && after == before);
+    assert(detector.save_checkpoint(after, position) && after == before);
     detector.set_provenance(mismatched.front());
     detector.set_provenance(provenance);
     assert(detector.reference() == nullptr);
@@ -268,13 +274,112 @@ void check_approval_and_quality()
     assert(!detector.load_reference(std::span{approved}.first(approved.size() - 1)));
     approved[4] ^= 1;  // format version
     assert(!detector.load_reference(approved));
-    assert(!detector.load_checkpoint(std::span{before}.first(before.size() - 1)));
-    before.back() = 0x80;  // illegal active detector flags
-    assert(!detector.load_checkpoint(before));
+    assert(
+        !detector.load_checkpoint(std::span{before}.first(before.size() - 1), epoch, last_window));
     assert(detector.reference()->revision == revision);
     detector.discard();
     assert(detector.reference() == nullptr);
     assert(detector.trend()[0].accumulator == 0);
+}
+
+void check_corruption(auto bytes, auto load)
+{
+    for (auto &byte : bytes) {
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            const auto mask = static_cast<uint8_t>(1u << bit);
+            byte ^= mask;
+            assert(!load(bytes));
+            byte ^= mask;
+        }
+    }
+}
+
+void check_record_integrity()
+{
+    Detector detector(provenance);
+    assert(detector.approve(simple_reference()));
+    ReferenceBytes approved{};
+    assert(detector.save_reference(approved));
+    assert(detector.load_reference(approved));
+    check_corruption(approved, [&](const auto &bytes) { return detector.load_reference(bytes); });
+    ReferenceBytes after{};
+    assert(detector.save_reference(after) && after == approved);
+
+    assert(detector.step(constant(1.3f), 5).empty());
+    CheckpointBytes checkpoint{};
+    assert(detector.save_checkpoint(checkpoint, {epoch, 5}));
+    uint32_t last_window = 0;
+    assert(detector.load_checkpoint(checkpoint, epoch, last_window));
+    assert(last_window == 5);
+    check_corruption(checkpoint, [&](const auto &bytes) {
+        return detector.load_checkpoint(bytes, epoch, last_window);
+    });
+    assert(last_window == 5);
+    assert(detector.save_reference(after) && after == approved);
+    assert(approved[4] == 2 && checkpoint[4] == 2);
+}
+
+void check_checkpoint_identity()
+{
+    const auto previous = simple_reference();
+    Detector detector(provenance);
+    assert(detector.approve(previous));
+    const auto rise = constant(1.3f);
+    assert(detector.step(rise, 87).empty());
+    CheckpointBytes checkpoint{};
+    assert(detector.save_checkpoint(checkpoint, {epoch, 87}));
+
+    uint32_t last_window = 0;
+    Detector empty(provenance);
+    assert(!empty.load_checkpoint(checkpoint, epoch, last_window));
+    assert(empty.reference() == nullptr && last_window == 0);
+
+    const uint64_t other_epoch = epoch + (uint64_t{1} << 32);
+    assert(!detector.load_checkpoint(checkpoint, other_epoch, last_window));
+    assert(detector.trend()[0].accumulator == 0);
+    assert(detector.reference()->revision == revision && last_window == 0);
+
+    assert(detector.load_checkpoint(checkpoint, epoch, last_window));
+    assert(last_window == 87 && detector.trend()[0].accumulator != 0);
+
+    auto current = simple_reference({}, 2.0f);
+    ++current.revision;
+    assert(detector.approve(current));
+    assert(detector.step(constant(2.6f), 88).empty());
+    assert(detector.trend()[0].accumulator != 0);
+    assert(!detector.load_checkpoint(checkpoint, epoch, last_window));
+    assert(detector.reference()->revision == current.revision);
+    assert(detector.reference()->channel[0].center == 2.0f);
+    assert(detector.trend()[0].accumulator == 0 && last_window == 87);
+}
+
+void check_feature_scales()
+{
+    Parameters parameters{};
+    parameters.scale_rel = {0.125f, 0.25f, 0.5f};
+    const auto reference = simple_reference(parameters, 16.0f);
+    const std::array expected_scales{2.0f, 4.0f, 8.0f};
+    const std::array expected_accumulators{160, 80, 40};
+    Detector detector(provenance);
+    assert(detector.approve(reference));
+    ReferenceBytes approved{};
+    assert(detector.save_reference(approved));
+    Detector restored(provenance);
+    assert(restored.load_reference(approved));
+    assert(restored.reference()->parameters.scale_rel == parameters.scale_rel);
+    assert(restored.step(constant(17.25f), 0).empty());
+    const auto trend = restored.trend();
+    for (size_t channel = 0; channel < channels; ++channel) {
+        const auto feature = channel % expected_scales.size();
+        assert(restored.reference()->channel[channel].scale == expected_scales[feature]);
+        assert(trend[channel].accumulator == expected_accumulators[feature]);
+    }
+
+    auto invalid = reference;
+    invalid.parameters.scale_rel[0] = -0.1f;
+    assert(!restored.approve(invalid));
+    invalid.parameters.scale_rel[0] = std::numeric_limits<float>::quiet_NaN();
+    assert(!restored.approve(invalid));
 }
 
 void check_nonfinite_channel()
@@ -331,9 +436,12 @@ void check_configuration()
     gap.quality = Quality::gap;
     assert(detector.step(gap, 2).empty());
     CheckpointBytes checkpoint{};
-    assert(detector.save_checkpoint(checkpoint));
+    assert(detector.save_checkpoint(checkpoint, {epoch, 2}));
     Detector resumed(provenance);
-    assert(resumed.load_checkpoint(checkpoint));
+    assert(resumed.approve(*detector.reference()));
+    uint32_t last_window = 0;
+    assert(resumed.load_checkpoint(checkpoint, epoch, last_window));
+    assert(last_window == 2);
     const auto start = resumed.step(rise, 3);
     assert(start.size() == channels);
     assert(start.front().edge == Edge::start && start.front().start_window == 3);
@@ -367,6 +475,9 @@ int main(int argc, char **argv)
     assert(input);
     check_fixture(input);
     check_approval_and_quality();
+    check_record_integrity();
+    check_checkpoint_identity();
+    check_feature_scales();
     check_nonfinite_channel();
     check_quantisation();
     check_configuration();

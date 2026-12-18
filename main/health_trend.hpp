@@ -7,7 +7,8 @@
 
 namespace health_trend {
 
-inline constexpr size_t channels = 9;
+inline constexpr size_t features = 3;
+inline constexpr size_t channels = 3 * features;
 inline constexpr uint32_t min_learned = 30;
 inline constexpr uint32_t max_learned = 86400;
 inline constexpr int32_t q8 = 256;
@@ -42,6 +43,7 @@ struct Parameters {
     uint16_t minimum_windows = 1;  // Consecutive usable threshold crossings.
     uint8_t ewma_shift = 8;
     bool falls = true;
+    std::array<float, features> scale_rel{0.05f, 0.05f, 0.05f};  // RMS, peak, kurtosis
 };
 
 struct ChannelReference {
@@ -118,9 +120,14 @@ struct Notices {
     }
 };
 
-// Versioned little-endian records, independent of struct padding and host byte order.
-using ReferenceBytes = std::array<uint8_t, 4 * (16 + 6 * channels)>;
-using CheckpointBytes = std::array<uint8_t, 8 + ReferenceBytes{}.size() + 40 * channels>;
+struct CheckpointPosition {
+    uint64_t capture_epoch;
+    uint32_t window;  // Last window supplied to step(), including a paused window.
+};
+
+// Versioned little-endian records with a trailing CRC-32, independent of struct padding.
+using ReferenceBytes = std::array<uint8_t, 4 * (17 + features + 6 * channels)>;
+using CheckpointBytes = std::array<uint8_t, 4 * (7 + 10 * channels)>;
 
 class Detector {
 public:
@@ -140,11 +147,14 @@ public:
     Notices step(const Window &window, uint32_t number);
 
     // Load only trusted, previously approved records. Reference-only restore starts a fresh
-    // trend. Checkpoint restore resumes within the same window numbering epoch.
+    // trend. The caller manages the epoch and window sequence.
     bool save_reference(ReferenceBytes &out) const;
     bool load_reference(std::span<const uint8_t> bytes);
-    bool save_checkpoint(CheckpointBytes &out) const;
-    bool load_checkpoint(std::span<const uint8_t> bytes);
+    bool save_checkpoint(CheckpointBytes &out, CheckpointPosition position) const;
+    // Keep the approved reference. On success, resume its trend after last_window.
+    // On failure, start a fresh trend and leave last_window unchanged.
+    bool load_checkpoint(std::span<const uint8_t> bytes, uint64_t capture_epoch,
+                         uint32_t &last_window);
 
 private:
     struct ChannelState {

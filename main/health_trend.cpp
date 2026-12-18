@@ -12,7 +12,8 @@ static_assert(std::numeric_limits<float>::is_iec559 && sizeof(float) == 4);
 
 constexpr uint32_t reference_magic = 0x46523244;   // D2RF
 constexpr uint32_t checkpoint_magic = 0x50433244;  // D2CP
-constexpr uint32_t format_version = 1;
+constexpr uint32_t format_version = 2;
+constexpr size_t crc_bytes = sizeof(uint32_t);
 
 bool valid_provenance(Provenance value)
 {
@@ -26,7 +27,9 @@ bool valid_parameters(const Parameters &p)
     // At most twice clip after debiasing. The shift and CUSUM cap keep additions in int32.
     return p.clip >= 2 && p.clip <= (1 << 15) && p.limit >= 2 && p.limit <= p.clip &&
            p.allowance >= 0 && p.allowance <= p.clip && p.cusum_h > 0 && p.cusum_h <= (1 << 28) &&
-           p.ewma_shift <= 14 && p.minimum_windows != 0;
+           p.ewma_shift <= 14 && p.minimum_windows != 0 &&
+           std::all_of(p.scale_rel.begin(), p.scale_rel.end(),
+                       [](float fraction) { return std::isfinite(fraction) && fraction >= 0; });
 }
 
 bool valid_quantile(float value)
@@ -116,6 +119,27 @@ struct Reader {
     }
 };
 
+// CRC-32/ISO-HDLC, as used by the settings store.
+constexpr uint32_t crc32(std::span<const uint8_t> bytes)
+{
+    uint32_t crc = 0xFFFFFFFFu;
+    for (uint8_t byte : bytes) {
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+    }
+    return ~crc;
+}
+
+static_assert(crc32(std::array<uint8_t, 9>{'1', '2', '3', '4', '5', '6', '7', '8', '9'}) ==
+              0xCBF43926u);
+
+bool crc_matches(std::span<const uint8_t> bytes)
+{
+    Reader trailer{bytes.last(crc_bytes)};
+    return crc32(bytes.first(bytes.size() - crc_bytes)) == trailer.get();
+}
+
 void write_reference(Writer &writer, const Reference &ref)
 {
     writer.put(reference_magic);
@@ -134,6 +158,8 @@ void write_reference(Writer &writer, const Reference &ref)
     writer.put(static_cast<uint32_t>(ref.parameters.minimum_windows));
     writer.put(static_cast<uint32_t>(ref.parameters.ewma_shift));
     writer.put(static_cast<uint32_t>(ref.parameters.falls));
+    for (float fraction : ref.parameters.scale_rel)
+        writer.put(fraction);
     for (const auto &c : ref.channel) {
         writer.put(c.center);
         writer.put(c.spread);
@@ -165,6 +191,8 @@ bool read_reference(Reader &reader, Reference &ref)
     p.minimum_windows = static_cast<uint16_t>(minimum);
     p.ewma_shift = static_cast<uint8_t>(shift);
     p.falls = falls != 0;
+    for (auto &fraction : p.scale_rel)
+        fraction = reader.get<float>();
     for (auto &c : ref.channel) {
         c = {reader.get<float>(), reader.get<float>(), reader.get<float>(),
              reader.get<float>(), reader.get<float>(), reader.get<int32_t>()};
@@ -210,7 +238,7 @@ bool fit_reference(std::span<const Window> windows, std::span<float> scratch, Pr
             value = std::abs(value - c.center);
         std::sort(values.begin(), values.end());
         c.spread = 1.4826f * quantile(values, 0.5f);
-        c.scale = std::max(c.spread, 0.05f * c.center);
+        c.scale = std::max(c.spread, parameters.scale_rel[channel % features] * c.center);
         if (c.scale <= 0.0f)
             c.scale = 1e-9f;
         const float inv = 1.0f / c.scale;
@@ -359,19 +387,20 @@ bool Detector::save_reference(ReferenceBytes &out) const
         return false;
     Writer writer{out};
     write_reference(writer, reference_);
+    writer.put(crc32(std::span{out}.first(out.size() - crc_bytes)));
     return true;
 }
 
 bool Detector::load_reference(std::span<const uint8_t> bytes)
 {
-    if (bytes.size() != ReferenceBytes{}.size())
+    if (bytes.size() != ReferenceBytes{}.size() || !crc_matches(bytes))
         return false;
     Reference ref{};
     Reader reader{bytes};
     return read_reference(reader, ref) && approve(ref);
 }
 
-bool Detector::save_checkpoint(CheckpointBytes &out) const
+bool Detector::save_checkpoint(CheckpointBytes &out, CheckpointPosition position) const
 {
     if (!reference())
         return false;
@@ -379,7 +408,10 @@ bool Detector::save_checkpoint(CheckpointBytes &out) const
     Writer writer{out};
     writer.put(checkpoint_magic);
     writer.put(format_version);
-    write_reference(writer, reference_);
+    writer.put(reference_.revision);
+    writer.put(static_cast<uint32_t>(position.capture_epoch));
+    writer.put(static_cast<uint32_t>(position.capture_epoch >> 32));
+    writer.put(position.window);
     for (const auto &state : state_) {
         writer.put(state.trend.accumulator);
         writer.put(state.trend.up);
@@ -392,6 +424,7 @@ bool Detector::save_checkpoint(CheckpointBytes &out) const
         writer.put(static_cast<int32_t>(state.active));
         writer.put(static_cast<uint32_t>(state.causes));
     }
+    writer.put(crc32(std::span{out}.first(out.size() - crc_bytes)));
     return true;
 }
 
@@ -417,17 +450,23 @@ bool Detector::valid_state(const ChannelState &state, const ChannelReference &re
            state.causes != 0;
 }
 
-bool Detector::load_checkpoint(std::span<const uint8_t> bytes)
+bool Detector::load_checkpoint(std::span<const uint8_t> bytes, uint64_t capture_epoch,
+                               uint32_t &last_window)
 {
-    if (bytes.size() != CheckpointBytes{}.size())
+    reset_trend();
+    if (!reference() || bytes.size() != CheckpointBytes{}.size() || !crc_matches(bytes))
         return false;
     Reader reader{bytes};
-    if (reader.get() != checkpoint_magic || reader.get() != format_version)
+    if (reader.get() != checkpoint_magic || reader.get() != format_version ||
+        reader.get() != reference_.revision) {
         return false;
+    }
 
-    Reference ref{};
-    if (!read_reference(reader, ref) || ref.provenance != current_ || !valid_reference(ref))
+    const uint64_t epoch_low = reader.get();
+    const uint64_t saved_epoch = epoch_low | (static_cast<uint64_t>(reader.get()) << 32);
+    if (saved_epoch != capture_epoch)
         return false;
+    const auto saved_window = reader.get();
 
     std::array<ChannelState, channels> restored{};
     for (size_t c = 0; c < channels; ++c) {
@@ -443,13 +482,14 @@ bool Detector::load_checkpoint(std::span<const uint8_t> bytes)
             return false;
         state.active = static_cast<Direction>(direction);
         state.causes = static_cast<uint8_t>(causes);
-        if (!valid_state(state, ref.channel[c], ref.parameters))
+        if (state.start_window > saved_window ||
+            !valid_state(state, reference_.channel[c], reference_.parameters)) {
             return false;
+        }
     }
 
-    if (!approve(ref))
-        return false;
     state_ = restored;
+    last_window = saved_window;
     return true;
 }
 
