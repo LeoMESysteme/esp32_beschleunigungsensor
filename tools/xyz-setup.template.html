@@ -269,6 +269,11 @@
   .num, .cv .seg button, .cv select { height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+.preview-panel { display: grid; gap: .75rem; margin-block: .75rem 1rem; }
+.preview-panel[hidden] { display: none; }
+.preview-panel h2, .preview-panel p { margin: 0; }
+.preview-panel .controls { justify-content: flex-start; flex-wrap: wrap; }
+.preview-panel select { font: inherit; }
 </style>
 </head>
 <body>
@@ -317,6 +322,20 @@
   </section>
 
   <main id="node" hidden>
+    <section class="preview-panel" aria-labelledby="previewHeading">
+      <h2 id="previewHeading">USB preview</h2>
+      <div class="controls">
+        <label for="previewProfile">Profile</label>
+        <select id="previewProfile">
+          <option value="monitoring">Monitoring</option>
+          <option value="full">Full rate</option>
+        </select>
+        <button id="previewStart" class="btn" type="button">Start preview</button>
+        <button id="previewStop" class="btn quiet" type="button" disabled>Stop preview</button>
+      </div>
+      <p id="previewState" role="status"></p>
+      <p id="previewValues"></p>
+    </section>
     <div class="flow" id="flow"></div>
     <div class="rest" id="rest"></div>
   </main>
@@ -334,6 +353,10 @@
 </script>
 <script type="module">
 /* @include xyz-setup-transport.js */
+/* @include xyz-live.html#frame-types */
+/* @include xyz-live.html#frame-parser */
+/* @include xyz-live.html#frame-fields */
+/* @include xyz-setup-preview.js */
 /* @include xyz-setup-model.js */
 /* @include xyz-setup-drawings.js */
 /* @include xyz-live.html#icons */
@@ -352,13 +375,156 @@ const SCENARIOS = {
 let simulated = null; // name of the scenario
 let draft = {}, draftNode = ""; // planned values and the node they belong to. They outlive a disconnect.
 const session = new NodeSession(render);
+let preview = null;
+let previewPaint = 0;
+
+function previewAvailable() {
+  const { node, transport, state } = session;
+  return state === "connected" && transport?.supportsPreview &&
+    node.describe.operations?.["preview.start"] === true &&
+    node.describe.operations?.["preview.stop"] === true &&
+    node.status.sensor.state === "ok" && node.status.data.output === "usb" &&
+    node.status.data.mode !== "gsvmulti";
+}
+
+function paintPreview() {
+  if (preview && preview.transport !== session.transport) {
+    clearTimeout(preview.timer);
+    if (session.node?.describe.deviceId === preview.frames.deviceId && session.state === "lost") {
+      preview.state = "stale";
+      preview.message = "Connection lost. The last preview values are stale.";
+    } else {
+      preview = null;
+    }
+  }
+  const busy = preview && ["starting", "confirming", "live", "stopping"].includes(preview.state);
+  $("previewStart").disabled = !!busy || !previewAvailable();
+  $("previewStop").disabled = !["confirming", "live"].includes(preview?.state);
+  $("previewProfile").disabled = !!busy;
+  if (!preview) {
+    $("previewState").textContent = previewAvailable() ? "" : "Preview is unavailable in the current node configuration.";
+    $("previewValues").textContent = "";
+    return;
+  }
+  const f = preview.frames;
+  $("previewState").textContent = preview.message ??
+    (preview.state === "live"
+      ? `${f.profile === "full" ? "Full rate" : "Monitoring"} · ${f.joined ? "Shared capture" : "Own capture"} · Epoch ${f.epoch}`
+      : "Waiting for INFO and stream start…");
+  const values = [];
+  if (f.axes) values.push(`Last RMS X/Y/Z ${f.axes.map((axis) => axis[3].toFixed(3)).join(" / ")} m/s²`);
+  if (f.phase) values.push(f.phase);
+  if (f.raw) values.push(`${f.raw.toLocaleString()} RAW samples`);
+  if (f.events || f.eventSamples) values.push(`${f.events} events · ${f.eventSamples} event samples`);
+  if (f.gaps) values.push(`${f.gaps} frame gaps or CRC errors`);
+  $("previewValues").textContent = values.join(" · ");
+}
+
+function schedulePreviewPaint() {
+  if (previewPaint) return;
+  previewPaint = requestAnimationFrame(() => { previewPaint = 0; paintPreview(); });
+}
+
+async function stopPreview(active, message = "Preview stopped. The last values are stale.") {
+  if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+  active.state = "stopping";
+  active.message = "Closing preview…";
+  clearTimeout(active.timer);
+  paintPreview();
+  try {
+    const reply = await active.transport.stopPreview();
+    if (reply && !reply.ok) message = `The node could not stop the preview: ${reply.error}.`;
+  } catch (error) {
+    message = error.message;
+  }
+  if (active !== preview) return;
+  active.state = "stale";
+  active.message = message;
+  active.transport.onFrame = active.transport.onPreviewLost = null;
+  paintPreview();
+}
+
+function watchPreview(active) {
+  const sequence = active.frames.sequence;
+  active.timer = setTimeout(() => {
+    if (active !== preview || active.state !== "live") return;
+    if (active.frames.sequence === sequence) {
+      void stopPreview(active, "Preview data stopped arriving. The last values are stale.");
+    } else {
+      watchPreview(active);
+    }
+  }, 7000);
+}
+
+async function confirmPreview(active) {
+  active.state = "confirming";
+  clearTimeout(active.timer);
+  try {
+    const status = await active.transport.request({ op: "status", deviceId: active.frames.deviceId });
+    if (active !== preview || active.state !== "confirming") return;
+    if (!active.frames.isClaimed(status)) {
+      await stopPreview(active, "The node did not confirm the preview claim. Check the selected data port.");
+      return;
+    }
+    active.state = "live";
+    if (!simulated) watchPreview(active);
+    paintPreview();
+  } catch (error) {
+    await stopPreview(active, error.message);
+  }
+}
+
+async function startPreview() {
+  if (!previewAvailable()) return;
+  const { transport, node } = session;
+  const profile = $("previewProfile").value;
+  const { deviceId, bootId } = node.describe;
+  const active = { transport, frames: new PreviewFrames({ deviceId, bootId, profile }), state: "starting" };
+  preview = active;
+  transport.onFrame = (bytes) => {
+    if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+    try {
+      active.frames.feed(bytes);
+      if (active.frames.epoch !== null && active.state === "starting") void confirmPreview(active);
+      if (active.frames.ended) {
+        void stopPreview(active, "The node ended the preview. The last values are stale.");
+      } else {
+        schedulePreviewPaint();
+      }
+    } catch (error) {
+      void stopPreview(active, error.message);
+    }
+  };
+  transport.onPreviewLost = (error) => { void stopPreview(active, error.message); };
+  paintPreview();
+  try {
+    const choosePort = simulated ? undefined :
+      () => navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    const reply = await transport.startPreview({ deviceId, profile }, choosePort);
+    if (active !== preview || active.state !== "starting") return;
+    if (!reply.ok) {
+      await stopPreview(active, `Preview refused: ${reply.reason ?? reply.error}.`);
+    } else {
+      active.timer = setTimeout(() => {
+        void stopPreview(active, "No preview stream start arrived. Check the selected data port.");
+      }, 3000);
+    }
+  } catch (error) {
+    const message = ["AbortError", "NotFoundError"].includes(error.name) ? "No data port selected." : error.message;
+    await stopPreview(active, message);
+  }
+}
+
+$("previewStart").addEventListener("click", startPreview);
+$("previewStop").addEventListener("click", () => { if (preview) void stopPreview(preview); });
 
 function simulate(name) {
   simulated = name;
   dropDraft();
   const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
   // The examples show different sensor states. One node reports the same state in both replies.
-  session.connect(async () => new SimulatedTransport({ describe, read, status: { ...status, sensor: describe.sensor } }));
+  session.connect(async () => new SimulatedTransport(
+    { describe, read, status: { ...status, sensor: describe.sensor } }, { previewFrames: demoPreviewFrames }));
 }
 
 function connectUsb() {
@@ -399,6 +565,7 @@ const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
 let shown = null;
 
 function render() {
+  paintPreview();
   const { state, node } = session;
   const [kind, text] = {
     idle: ["", "Not connected"], connecting: ["warn", "Connecting"], lost: ["bad", "Connection lost"],

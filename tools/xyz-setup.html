@@ -465,6 +465,11 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
   .num, .cv .seg button, .cv select { height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+.preview-panel { display: grid; gap: .75rem; margin-block: .75rem 1rem; }
+.preview-panel[hidden] { display: none; }
+.preview-panel h2, .preview-panel p { margin: 0; }
+.preview-panel .controls { justify-content: flex-start; flex-wrap: wrap; }
+.preview-panel select { font: inherit; }
 </style>
 </head>
 <body>
@@ -513,6 +518,20 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
   </section>
 
   <main id="node" hidden>
+    <section class="preview-panel" aria-labelledby="previewHeading">
+      <h2 id="previewHeading">USB preview</h2>
+      <div class="controls">
+        <label for="previewProfile">Profile</label>
+        <select id="previewProfile">
+          <option value="monitoring">Monitoring</option>
+          <option value="full">Full rate</option>
+        </select>
+        <button id="previewStart" class="btn" type="button">Start preview</button>
+        <button id="previewStop" class="btn quiet" type="button" disabled>Stop preview</button>
+      </div>
+      <p id="previewState" role="status"></p>
+      <p id="previewValues"></p>
+    </section>
     <div class="flow" id="flow"></div>
     <div class="rest" id="rest"></div>
   </main>
@@ -527,13 +546,13 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 
 <script type="application/json" id="examples">
 {"protocol":1,"examples":[
-{"name":"describe","request":{"op":"describe","requestId":"q1"},"reply":{"protocol":1,"requestId":"q1","op":"describe","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","firmware":{"version":"v0.1-test","idf":"v6.0.2","settingsFormat":3},"sensor":{"state":"ok","type":"IIS3DWB","id":123},"measurement":{"available":true,"reason":null},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":true,"transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":true,"transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
-{"name":"read-first-start","request":{"op":"read","requestId":"q2"},"reply":{"protocol":1,"requestId":"q2","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":2,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"describe","request":{"op":"describe","requestId":"q1"},"reply":{"protocol":1,"requestId":"q1","op":"describe","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","firmware":{"version":"v0.1-test","idf":"v6.0.2","settingsFormat":4},"sensor":{"state":"ok","type":"IIS3DWB","id":123},"measurement":{"available":true,"reason":null},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":true,"transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":true,"transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
+{"name":"read-first-start","request":{"op":"read","requestId":"q2"},"reply":{"protocol":1,"requestId":"q2","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":2,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-first-start","request":{"op":"status","requestId":"q3"},"reply":{"protocol":1,"requestId":"q3","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"idle","profile":null,"owner":null,"epoch":0,"samples":0,"rateHz":26667},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
-{"name":"read-monitoring","request":{"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q4","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":7,"activeRev":null,"stored":{"settings":true,"unsavedChanges":false,"loadedAtBoot":true,"writes":12,"band":true,"bandWrites":3,"errors":0,"savedRev":7,"boot":"slots","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":"rail-carbody","matches":null},"pending":["range_g"],"activation":{"waiting":"nextCapture","problem":null},"fields":{"range_g":{"set":4,"active":8,"origin":"custom"},"spectrum.interval_s":{"set":10,"active":0,"origin":"preset","suspended":"monitoringProfile"},"monitor.enabled":{"set":true,"active":true,"origin":"preset"},"monitor.mode":{"set":"continuous","active":"continuous","origin":"preset"},"monitor.learn_s":{"set":7200,"active":7200,"origin":"preset"},"monitor.horizon_s":{"set":86400,"active":86400,"origin":"preset"},"monitor.quantile":{"set":0.995,"active":0.995,"origin":"preset"},"monitor.k":{"set":4,"active":4,"origin":"preset"},"monitor.floor_rms":{"set":0.3,"active":0.3,"origin":"preset"},"monitor.floor_peak":{"set":2,"active":2,"origin":"preset"},"monitor.floor_kurtosis":{"set":8,"active":8,"origin":"preset"},"monitor.drop":{"set":false,"active":false,"origin":"preset"},"monitor.pre_s":{"set":5,"active":5,"origin":"preset"},"monitor.post_s":{"set":5,"active":5,"origin":"preset"},"monitor.max_s":{"set":60,"active":60,"origin":"preset"},"monitor.rhythm_threshold":{"set":0,"active":0,"origin":"preset"},"data.mode":{"set":"monitor","active":"monitor","origin":"custom"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":"dma","origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"read-monitoring","request":{"op":"read","requestId":"q4","deviceId":"esp-0123456789ab"},"reply":{"protocol":1,"requestId":"q4","op":"read","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":7,"activeRev":null,"stored":{"settings":true,"unsavedChanges":false,"loadedAtBoot":true,"writes":12,"band":true,"bandWrites":3,"errors":0,"savedRev":7,"boot":"slots","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":"rail-carbody","matches":null},"pending":["range_g"],"activation":{"waiting":"nextCapture","problem":null},"fields":{"range_g":{"set":4,"active":8,"origin":"custom"},"spectrum.interval_s":{"set":10,"active":0,"origin":"preset","suspended":"monitoringProfile"},"monitor.enabled":{"set":true,"active":true,"origin":"preset"},"monitor.mode":{"set":"continuous","active":"continuous","origin":"preset"},"monitor.learn_s":{"set":7200,"active":7200,"origin":"preset"},"monitor.horizon_s":{"set":86400,"active":86400,"origin":"preset"},"monitor.quantile":{"set":0.995,"active":0.995,"origin":"preset"},"monitor.k":{"set":4,"active":4,"origin":"preset"},"monitor.floor_rms":{"set":0.3,"active":0.3,"origin":"preset"},"monitor.floor_peak":{"set":2,"active":2,"origin":"preset"},"monitor.floor_kurtosis":{"set":8,"active":8,"origin":"preset"},"monitor.drop":{"set":false,"active":false,"origin":"preset"},"monitor.pre_s":{"set":5,"active":5,"origin":"preset"},"monitor.post_s":{"set":5,"active":5,"origin":"preset"},"monitor.max_s":{"set":60,"active":60,"origin":"preset"},"monitor.rhythm_threshold":{"set":0,"active":0,"origin":"preset"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"monitor","active":"monitor","origin":"custom"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":5000000,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":"dma","origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":26667,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-event","request":{"op":"status","requestId":"q5"},"reply":{"protocol":1,"requestId":"q5","op":"status","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","uptimeUs":100000000,"sensor":{"state":"ok","type":"IIS3DWB","id":123},"acquisition":{"state":"recording","profile":"monitoring","owner":"autonomous","epoch":1,"samples":2133333,"rateHz":26627},"preview":null,"data":{"mode":"monitor","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":3,"windows":0,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":"event","learnedWindows":71,"learnWindows":7200,"bandSource":"restored","bandWindows":7200,"thresholdsHeld":true,"rhythm":"off","measuredAtUs":99500000},"events":1,"trigger":{"id":1,"reason":"above","axis":"z","feature":"peak","value":5.25,"threshold":3.5,"active":true,"measuredAtUs":98700000},"window":{"measuredAtUs":99500000,"rms":[0.25,0.5,0.75],"peak":[1.125,1.5,5.25],"kurtosis":[3,3.5,20]}}},
-{"name":"describe-unknown-sensor","request":{"op":"describe","requestId":"q6"},"reply":{"protocol":1,"requestId":"q6","op":"describe","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","firmware":{"version":"v0.2-test","idf":"v6.0.2","settingsFormat":3},"sensor":{"state":"unknown","type":null,"id":107},"measurement":{"available":false,"reason":"sensorUnknown"},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":false,"blocked":"sensorUnknown","transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
-{"name":"read-unknown-sensor","request":{"op":"read","requestId":"q7"},"reply":{"protocol":1,"requestId":"q7","op":"read","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":null,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":null,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":null,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
+{"name":"describe-unknown-sensor","request":{"op":"describe","requestId":"q6"},"reply":{"protocol":1,"requestId":"q6","op":"describe","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","firmware":{"version":"v0.2-test","idf":"v6.0.2","settingsFormat":4},"sensor":{"state":"unknown","type":null,"id":107},"measurement":{"available":false,"reason":"sensorUnknown"},"operations":{"describe":true,"read":true,"status":true,"validate":true,"apply":true,"preview.start":true,"preview.stop":true},"fields":{"range_g":{"type":"choice","unit":"g","options":[2,4,8,16],"writable":false,"blocked":"sensorUnknown","transferable":true,"effect":"nextCapture"},"spectrum.interval_s":{"type":"integer","unit":"s","min":0,"max":3600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.enabled":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.mode":{"type":"choice","unit":null,"options":["continuous","fixed"],"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.learn_s":{"type":"integer","unit":"s","min":30,"max":604800,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.horizon_s":{"type":"integer","unit":"s","min":60,"max":86400,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.quantile":{"type":"number","unit":null,"min":0.9,"max":0.999,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.k":{"type":"number","unit":"spreads","min":0.5,"max":20,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_rms":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_peak":{"type":"number","unit":"m/s2","min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.floor_kurtosis":{"type":"number","unit":null,"min":0,"max":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.drop":{"type":"boolean","unit":null,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.pre_s":{"type":"integer","unit":"s","min":0,"max":10,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.post_s":{"type":"integer","unit":"s","min":1,"max":60,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.max_s":{"type":"integer","unit":"s","min":1,"max":600,"writable":true,"transferable":true,"effect":"nextWindow"},"monitor.rhythm_threshold":{"type":"number","unit":"m/s2","min":0,"max":100,"writable":true,"transferable":true,"effect":"nextWindow"},"acquisition.autostart":{"type":"boolean","unit":null,"writable":true,"transferable":false,"effect":"now"},"data.mode":{"type":"choice","unit":null,"options":["raw","monitor","gsvmulti"],"writable":true,"transferable":false,"effect":"now"},"data.output":{"type":"choice","unit":null,"options":["usb","tcp"],"writable":true,"transferable":false,"effect":"now"},"sensor.spi_clock_hz":{"type":"integer","unit":"Hz","min":1000000,"max":10000000,"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"sensor.spi_burst":{"type":"choice","unit":null,"options":["poll","dma"],"writable":false,"blocked":"sensorUnknown","transferable":false,"effect":"nextCapture"},"processing.resampler":{"type":"choice","unit":null,"options":["plain","dsp"],"writable":true,"transferable":false,"effect":"nextCapture"},"sensor.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.rate_hz":{"type":"integer","unit":"Hz","writable":false,"transferable":false,"effect":"fixed"},"processing.window_samples":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_size":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"},"spectrum.fft_hop":{"type":"integer","unit":"samples","writable":false,"transferable":false,"effect":"fixed"}},"presets":{"machine":{"summary":"stationary machine, +/-2 g, default settings","warning":null,"values":{"range_g":2,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":3600,"monitor.horizon_s":3600,"monitor.quantile":0.99,"monitor.k":3,"monitor.floor_rms":0.1,"monitor.floor_peak":0.5,"monitor.floor_kurtosis":6,"monitor.drop":true,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}},"rail-carbody":{"summary":"rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon","warning":null,"values":{"range_g":8,"spectrum.interval_s":10,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":0.3,"monitor.floor_peak":2,"monitor.floor_kurtosis":8,"monitor.drop":false,"monitor.pre_s":5,"monitor.post_s":5,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-bogie":{"summary":"rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon","warning":"bogie shocks can exceed +/-16 g and clip","values":{"range_g":16,"spectrum.interval_s":5,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.995,"monitor.k":4,"monitor.floor_rms":1,"monitor.floor_peak":10,"monitor.floor_kurtosis":10,"monitor.drop":false,"monitor.pre_s":3,"monitor.post_s":3,"monitor.max_s":60,"monitor.rhythm_threshold":0}},"rail-axlebox":{"summary":"rail vehicle axle box, +/-16 g, trials only","warning":"axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor","values":{"range_g":16,"spectrum.interval_s":1,"monitor.enabled":true,"monitor.mode":"continuous","monitor.learn_s":7200,"monitor.horizon_s":86400,"monitor.quantile":0.999,"monitor.k":5,"monitor.floor_rms":3,"monitor.floor_peak":50,"monitor.floor_kurtosis":12,"monitor.drop":false,"monitor.pre_s":2,"monitor.post_s":2,"monitor.max_s":30,"monitor.rhythm_threshold":0}}}}},
+{"name":"read-unknown-sensor","request":{"op":"read","requestId":"q7"},"reply":{"protocol":1,"requestId":"q7","op":"read","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","configRev":0,"activeRev":null,"stored":{"settings":false,"unsavedChanges":false,"loadedAtBoot":false,"writes":0,"band":false,"bandWrites":0,"errors":0,"savedRev":null,"boot":"none","problem":null,"bandProblem":null,"legacyChanged":false},"preset":{"lastApplied":null,"matches":"machine"},"pending":[],"activation":{"waiting":null,"problem":null},"fields":{"range_g":{"set":2,"active":null,"origin":"default"},"spectrum.interval_s":{"set":1,"active":null,"origin":"default"},"monitor.enabled":{"set":true,"active":null,"origin":"default"},"monitor.mode":{"set":"continuous","active":null,"origin":"default"},"monitor.learn_s":{"set":3600,"active":null,"origin":"default"},"monitor.horizon_s":{"set":3600,"active":null,"origin":"default"},"monitor.quantile":{"set":0.99,"active":null,"origin":"default"},"monitor.k":{"set":3,"active":null,"origin":"default"},"monitor.floor_rms":{"set":0.1,"active":null,"origin":"default"},"monitor.floor_peak":{"set":0.5,"active":null,"origin":"default"},"monitor.floor_kurtosis":{"set":6,"active":null,"origin":"default"},"monitor.drop":{"set":true,"active":null,"origin":"default"},"monitor.pre_s":{"set":2,"active":null,"origin":"default"},"monitor.post_s":{"set":2,"active":null,"origin":"default"},"monitor.max_s":{"set":30,"active":null,"origin":"default"},"monitor.rhythm_threshold":{"set":0,"active":null,"origin":"default"},"acquisition.autostart":{"set":false,"active":false,"origin":"default"},"data.mode":{"set":"raw","active":"raw","origin":"default"},"data.output":{"set":"usb","active":"usb","origin":"default"},"sensor.spi_clock_hz":{"set":5000000,"active":null,"origin":"default"},"sensor.spi_burst":{"set":"dma","active":null,"origin":"default"},"processing.resampler":{"set":"dsp","active":null,"origin":"default"},"sensor.rate_hz":{"active":null,"origin":"fixed"},"processing.rate_hz":{"active":10000,"origin":"fixed"},"processing.window_samples":{"active":10000,"origin":"fixed"},"spectrum.fft_size":{"active":4096,"origin":"fixed"},"spectrum.fft_hop":{"active":2048,"origin":"fixed"}}}},
 {"name":"status-no-sensor","request":{"op":"status","requestId":"q8"},"reply":{"protocol":1,"requestId":"q8","op":"status","ok":true,"deviceId":"esp-ba9876543210","bootId":"ffffffff","uptimeUs":100000000,"sensor":{"state":"notDetected","type":null,"id":null},"acquisition":{"state":"unavailable","profile":null,"owner":null,"epoch":0,"samples":0,"rateHz":null},"preview":null,"data":{"mode":"raw","output":"usb"},"errors":{"fifoOverruns":0,"spi":0,"tag":0},"losses":{"blocks":0,"windows":null,"eventFrames":0,"preview":0,"previewStalls":0},"learning":{"phase":null,"learnedWindows":0,"learnWindows":3600,"bandSource":null,"bandWindows":0,"thresholdsHeld":false,"rhythm":"off","measuredAtUs":null},"events":0,"trigger":null,"window":null}},
 {"name":"wrong-device","request":{"op":"read","requestId":"q9","deviceId":"esp-ffffffffffff"},"reply":{"protocol":1,"requestId":"q9","op":"read","ok":false,"error":"wrongDevice","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d"}},
 {"name":"validate","request":{"op":"validate","requestId":"q12","deviceId":"esp-0123456789ab","baseRev":null,"changes":{"range_g":8,"monitor.pre_s":3}},"reply":{"protocol":1,"requestId":"q12","op":"validate","ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":0,"changed":["range_g","monitor.pre_s"],"effect":"nextCapture","invalidates":["baseline"]}},
@@ -575,9 +594,8 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 //                                        is a reply. The promise only fails with TransportError.
 //   onLost(error)                        called once if the connection ends by itself
 //   close()                              ends the session and fails everything still waiting
-// onFrame(bytes) is reserved for the preview. The firmware sends preview frames on the data port
-// after preview.start; neither adapter opens the data port yet, and the simulated node has none,
-// so it still refuses preview.start and preview.stop as notSupported.
+// startPreview and stopPreview own a setup reservation and its data port. onFrame receives
+// raw byte chunks, and onPreviewLost reports that the data connection ended.
 
 export const PROTOCOL = 1;
 
@@ -596,10 +614,72 @@ export class TransportError extends Error {
 class Transport {
   constructor() {
     this.onFrame = null;
+    this.onPreviewLost = null;
     this.onLost = null;
+    this.preview = null;
     this.ended = null; // the error that ended the session
     this.counter = 0;
     this.queue = Promise.resolve();
+  }
+
+  async startPreview({ deviceId, profile }, choosePort) {
+    if (this.ended) throw this.ended;
+    if (this.preview) throw new TransportError("previewBusy", "A preview is already open.");
+    const preview = { deviceId, id: null, stop: null };
+    this.preview = preview;
+    try {
+      // The chooser runs on the click, and before the device's short reservation starts.
+      const port = await choosePort?.();
+      if (this.ended) throw this.ended;
+      if (this.preview !== preview) throw new TransportError("closed", "The preview was cancelled.");
+      if (port && port === this.port) {
+        throw new TransportError("wrongPort", "Choose the other XIAO port for preview data.");
+      }
+      const reply = await this.request({ op: "preview.start", deviceId, profile });
+      if (this.preview !== preview) {
+        if (reply.ok && !this.ended) {
+          await this.request({ op: "preview.stop", deviceId, previewId: reply.requestId });
+        }
+        throw new TransportError("closed", "The preview was cancelled.");
+      }
+      if (!reply.ok) {
+        this.preview = null;
+        return reply;
+      }
+      preview.id = reply.requestId;
+      const token = reply.preview?.token;
+      if (typeof token !== "string" || !/^[0-9a-f]{8}$/i.test(token)) {
+        throw new TransportError("badPreview", "The node did not return a valid preview token.");
+      }
+      if (this.ended) throw this.ended;
+      await this.openPreviewData(port, token, reply.preview.profile);
+      // A stop during the claim releases the reservation and the data port: report no preview.
+      if (this.preview !== preview || preview.stop) {
+        throw new TransportError("closed", "The preview was cancelled.");
+      }
+      return reply;
+    } catch (error) {
+      if (this.preview === preview) await this.stopPreview().catch(() => {});
+      throw error;
+    }
+  }
+
+  async stopPreview() {
+    const preview = this.preview;
+    if (!preview) return;
+    preview.stop ??= this.releasePreview(preview);
+    return preview.stop;
+  }
+
+  async releasePreview(preview) {
+    try {
+      if (preview.id && !this.ended) {
+        return await this.request({ op: "preview.stop", deviceId: preview.deviceId, previewId: preview.id });
+      }
+    } finally {
+      await this.closePreviewData();
+      this.preview = null;
+    }
   }
 
   request(message) {
@@ -660,6 +740,92 @@ export class UsbTransport extends Transport {
     this.current = null; // the request on the wire
     this.waiter = null;
     this.reader = this.writer = this.loop = null;
+    this.previewData = null;
+  }
+
+  get supportsPreview() { return true; }
+
+  async openPreviewData(port, token) {
+    if (!port) throw new TransportError("wrongPort", "Choose the XIAO data port to preview.");
+    const data = { port, opened: false, cancelled: false };
+    this.previewData = data;
+    let timer;
+    try {
+      await Promise.race([
+        this.claimPreviewData(data, token),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            data.cancelled = true;
+            reject(new TransportError("previewTimeout", "The data port did not accept the preview claim in time."));
+          }, this.timeoutMs);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async claimPreviewData(data, token) {
+    const { port } = data;
+    try {
+      await port.open({ baudRate: 115200, bufferSize: 65536 });
+    } catch {
+      throw new TransportError("portBusy", "The preview data port could not be opened.");
+    }
+    if (this.previewData !== data) {
+      await port.close();
+      throw new TransportError("closed", "The preview was cancelled.");
+    }
+    data.opened = true;
+    if (data.cancelled || this.ended) return;
+    await port.setSignals({ dataTerminalReady: true });
+    if (data.cancelled || this.ended) return;
+    data.reader = port.readable.getReader();
+    data.loop = this.readPreviewData(data);
+    const writer = port.writable.getWriter();
+    data.writer = writer;
+    try {
+      await writer.write(new TextEncoder().encode(`PREVIEW ${token}\n`));
+    } finally {
+      data.writer?.releaseLock();
+      data.writer = null;
+    }
+  }
+
+  async readPreviewData(data) {
+    try {
+      for (;;) {
+        const { value, done } = await data.reader.read();
+        if (done) break;
+        this.onFrame?.(value);
+      }
+    } catch { /* a disconnected or unreadable data port */ }
+    finally { data.reader.releaseLock(); }
+    if (this.previewData === data && !this.ended) {
+      this.onPreviewLost?.(new TransportError("lostPreview", "The preview data connection ended."));
+      this.stopPreview().catch(() => {});
+    }
+  }
+
+  async closePreviewData() {
+    const data = this.previewData;
+    if (!data) return;
+    this.previewData = null;
+    data.cancelled = true;
+    data.writer?.releaseLock();
+    data.writer = null;
+    try { await data.reader?.cancel(); } catch { /* port is gone */ }
+    await data.loop;
+    if (data.opened) {
+      // close() aborts a claim write that is still pending. Do not wait for ever on a port that
+      // never confirms it, so the page leaves "Closing preview".
+      let timer;
+      try {
+        await Promise.race([data.port.close(),
+          new Promise((resolve) => { timer = setTimeout(resolve, this.timeoutMs); })]);
+      } catch { /* port already closed */ }
+      finally { clearTimeout(timer); }
+    }
   }
 
   async readLoop() {
@@ -763,6 +929,7 @@ export class UsbTransport extends Transport {
   }
 
   async release() {
+    await this.closePreviewData();
     try { await this.reader?.cancel(); } catch { /* port is gone */ }
     await this.loop;
     try { this.writer?.releaseLock(); } catch { /* released */ }
@@ -779,11 +946,26 @@ export class UsbTransport extends Transport {
 // Answers with the examples of the protocol, so the page works without a node. A scenario holds
 // one reply for describe, read and status.
 export class SimulatedTransport extends Transport {
-  constructor(scenario, { delayMs = 60 } = {}) {
+  constructor(scenario, { delayMs = 60, previewFrames = null } = {}) {
     super();
     this.scenario = scenario;
     this.delayMs = delayMs;
+    this.previewFrames = previewFrames;
+    this.previewStream = null;
   }
+
+  get supportsPreview() { return !!this.previewFrames; }
+
+  async openPreviewData(_port, _token, profile) {
+    const running = this.scenario.status.acquisition;
+    const shared = running.owner === "autonomous";
+    const acquisition = shared ? running : { ...running, owner: "preview", epoch: running.epoch + 1,
+      state: "recording", profile };
+    this.previewStream = { acquisition, preview: { state: "streaming", capture: shared ? "shared" : "own", profile } };
+    this.onFrame?.(this.previewFrames(profile, this.scenario.describe, acquisition));
+  }
+
+  async closePreviewData() { this.previewStream = null; }
 
   async exchange(message) {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
@@ -794,6 +976,23 @@ export class SimulatedTransport extends Transport {
       protocol: PROTOCOL, requestId, op, ok: false, error, deviceId: node.deviceId, bootId: node.bootId,
     });
     if (deviceId !== undefined && deviceId !== node.deviceId) return refuse("wrongDevice");
+    if (this.supportsPreview && op === "preview.start") {
+      const running = this.scenario.status.acquisition;
+      const shared = running.owner === "autonomous";
+      const profile = message.profile ?? (shared ? running.profile : "monitoring");
+      if (shared && profile !== running.profile) {
+        return { ...refuse("busy"), owner: running.owner, next: "preview.start", profile: running.profile };
+      }
+      return { ...refuse(null), ok: true, preview: {
+        state: "reserved", profile, capture: shared ? "shared" : "own", token: "5f3e9a01",
+      } };
+    }
+    if (this.supportsPreview && op === "preview.stop") {
+      return { ...refuse(null), ok: true, preview: null };
+    }
+    if (op === "status" && this.previewStream) {
+      return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
+    }
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
   }
@@ -801,6 +1000,214 @@ export class SimulatedTransport extends Transport {
   async close() {
     this.ended ??= new TransportError("closed", "The connection was closed.");
   }
+}
+const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
+const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
+const T_EVENT = 0xe6;
+const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
+const CRC_TABLE = (() => {
+  const t = new Uint16Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xa001 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+function crc16(b, off, len) {
+  let c = 0xffff;
+  const end = off + len;
+  for (let i = off; i < end; i++) c = CRC_TABLE[(c ^ b[i]) & 0xff] ^ (c >>> 8);
+  return c;
+}
+const be16 = (b, o) => (b[o] << 8) | b[o + 1];
+const be32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+const be64 = (b, o) => be32(b, o) * 4294967296 + be32(b, o + 4);
+
+/* ------------------------------------------------------------------ */
+/* Stream parser                                                       */
+/* ------------------------------------------------------------------ */
+class Parser {
+  constructor(onFrame, onCrcError = () => {}, onWrongPort = null) {
+    this.onCrcError = onCrcError;
+    this.onWrongPort = onWrongPort;
+    this.buf = new Uint8Array(1 << 16);
+    this.len = 0;
+    this.onFrame = onFrame;
+    this.text = "";
+  }
+  reset() { this.len = 0; this.text = ""; }
+  static sizeOk(type, size) {
+    if (type === T_RAW) {
+      const sampleBytes = size - COMMON - 4;
+      return sampleBytes >= 6 && sampleBytes <= 6 * MAX_EVENT_RAW && sampleBytes % 6 === 0;
+    }
+    if (type === T_EVENT) return size === COMMON + 40;
+    if (type === T_INFO) return size === COMMON + 28 || size === COMMON + 29;
+    if (type === T_STATS) return size === COMMON + 12 + 72;
+    if (type === T_SPECTRUM) return size >= COMMON + 26 && size <= COMMON + 22 + 4000 && size % 4 === 2;
+    if (type === T_STATUS) return size >= COMMON + 41 && size <= COMMON + 41 + 63;
+    if (type === T_ERROR) return size > COMMON && size <= COMMON + 64;
+    return false;
+  }
+  feed(chunk) {
+    if (this.len + chunk.length > this.buf.length) {
+      let cap = this.buf.length;
+      while (cap < this.len + chunk.length) cap *= 2;
+      const nb = new Uint8Array(cap);
+      nb.set(this.buf.subarray(0, this.len));
+      this.buf = nb;
+    }
+    this.buf.set(chunk, this.len);
+    this.len += chunk.length;
+    const b = this.buf;
+    let p = 0;
+    while (this.len - p >= 4) {
+      if (b[p] !== PREFIX) { this.skip(b[p]); p++; continue; }
+      const type = b[p + 1];
+      const size = be16(b, p + 2);
+      if (!Parser.sizeOk(type, size)) { this.skip(b[p]); p++; continue; }
+      const total = size + 7;
+      if (this.len - p < total) break;
+      if (b[p + total - 1] !== SUFFIX) { p++; continue; }
+      if (crc16(b, p + 1, size + 3) !== be16(b, p + 4 + size)) { this.onCrcError(); p++; continue; }
+      this.onFrame(type, b, p + 4, size, p, total);
+      p += total;
+    }
+    // Drop tail bytes that cannot start a frame, so short text replies are seen at once.
+    while (p < this.len && b[p] !== PREFIX) { this.skip(b[p]); p++; }
+    if (p > 0) { b.copyWithin(0, p, this.len); this.len -= p; }
+  }
+  skip(byte) {
+    // Keep a little printable text so a reply from the status port can be recognized.
+    if (this.onWrongPort && byte >= 32 && byte < 127) {
+      this.text = (this.text + String.fromCharCode(byte)).slice(-48);
+      if (/error unknown command|type help|iis3dwb>|mode raw/.test(this.text)) {
+        this.onWrongPort();
+      }
+    }
+  }
+}
+function decodeProfile(b, p, length) {
+  if (length === 28 && b[p] === 1) return "full";
+  if (length === 29 && b[p] === 2 && b[p + 28] === 1) return "monitoring";
+  return null;
+}
+
+function statsAxes(b, p) {
+  const view = new DataView(b.buffer, b.byteOffset + p, 84);
+  return Array.from({ length: 3 }, (_, axis) => Array.from(
+    { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
+  ));
+}
+// Frame layouts also used by XYZ Live. See docs/usb-schnittstellen.md.
+const PREVIEW_STREAM_START = 32;
+const PREVIEW_FINAL = 1;
+const PREVIEW_PHASES = ["Off", "Learning", "Armed", "Event"];
+const hexByte = (byte) => byte.toString(16).padStart(2, "0");
+
+class PreviewFrames {
+  constructor({ deviceId, bootId, profile }) {
+    this.deviceId = deviceId;
+    this.bootId = bootId;
+    this.profile = profile;
+    this.sequence = null;
+    this.epoch = null;
+    this.joined = false;
+    this.ended = false;
+    this.windows = 0;
+    this.axes = null;
+    this.raw = 0;
+    this.eventSamples = 0;
+    this.events = 0;
+    this.gaps = 0;
+    this.phase = "";
+    this.parser = new Parser((...frame) => this.accept(...frame), () => this.gaps++);
+  }
+
+  feed(bytes) { this.parser.feed(bytes); }
+
+  isClaimed(status) {
+    return status.ok && status.deviceId === this.deviceId && status.bootId === this.bootId &&
+      this.epoch !== null && status.acquisition?.epoch === this.epoch &&
+      status.preview?.state === "streaming" && status.preview.profile === this.profile;
+  }
+
+  accept(type, bytes, offset, size) {
+    if (this.ended) return;
+    const body = offset + COMMON;
+    const length = size - COMMON;
+    const sequence = be32(bytes, offset + 4);
+    if (type === T_ERROR) throw new Error(new TextDecoder().decode(bytes.subarray(body, body + length)));
+    if (this.sequence === null) {
+      if (sequence !== 0 || type !== T_INFO || decodeProfile(bytes, body, length) !== this.profile) {
+        throw new Error("The data port did not send the requested preview INFO.");
+      }
+    } else if (this.epoch === null) {
+      if (sequence !== 1 || type !== T_STATUS || length !== 48 ||
+          bytes[body] !== PREVIEW_STREAM_START || bytes[body + 1] !== 1) {
+        throw new Error("The data port did not confirm the preview claim.");
+      }
+      const device = "esp-" + Array.from(bytes.subarray(body + 4, body + 10), hexByte).join("");
+      const boot = be32(bytes, body + 10).toString(16).padStart(8, "0");
+      if (device !== this.deviceId || boot !== this.bootId) {
+        throw new Error("The selected data port belongs to another node or boot.");
+      }
+      this.epoch = be32(bytes, body + 14);
+      this.joined = bytes[body + 3] === 1;
+    } else {
+      if (sequence !== ((this.sequence + 1) >>> 0)) this.gaps++;
+      if (type === T_STATS) {
+        this.axes = statsAxes(bytes, body);
+        this.windows++;
+      } else if (type === T_RAW) {
+        if (bytes[body] === 0) this.raw += be16(bytes, body + 2);
+        if (bytes[body] === 1) this.eventSamples += be16(bytes, body + 2);
+      } else if (type === T_EVENT && bytes[body] === 1) {
+        this.events++;
+      } else if (type === T_STATUS) {
+        if (bytes[body] === PREVIEW_FINAL) this.ended = true;
+        if (bytes[body] === 4 && length === 48) this.phase = PREVIEW_PHASES[bytes[body + 1]] ?? "";
+      }
+    }
+    this.sequence = sequence;
+  }
+}
+
+// A short deterministic stream for the page's offline simulator.
+function demoPreviewFrames(profile, { deviceId, bootId }, { owner = "preview", epoch = 1 } = {}) {
+  const info = new Uint8Array(profile === "full" ? 28 : 29);
+  info[0] = profile === "full" ? 1 : 2;
+  if (info.length === 29) info[28] = 1;
+  const start = new Uint8Array(48);
+  const shared = owner === "autonomous";
+  start.set([PREVIEW_STREAM_START, 1, shared ? 2 : 3, shared ? 1 : 0]);
+  start.set(deviceId.slice(4).match(/../g).map((byte) => parseInt(byte, 16)), 4);
+  const startView = new DataView(start.buffer);
+  startView.setUint32(10, parseInt(bootId, 16));
+  startView.setUint32(14, epoch);
+  const stats = new Uint8Array(84);
+  const statsView = new DataView(stats.buffer);
+  statsView.setUint32(0, 10000);
+  for (const [axis, rms] of [0.12, 0.18, 0.27].entries()) statsView.setFloat32(24 + axis * 24, rms);
+  return new Uint8Array([
+    ...demoPreviewFrame(T_INFO, 0, info), ...demoPreviewFrame(T_STATUS, 1, start),
+    ...demoPreviewFrame(T_STATS, 2, stats),
+  ]);
+}
+
+function demoPreviewFrame(type, sequence, body) {
+  const size = COMMON + body.length;
+  const frame = new Uint8Array(size + 7);
+  const view = new DataView(frame.buffer);
+  frame.set([PREFIX, type]);
+  view.setUint16(2, size);
+  view.setUint32(4, 1);
+  view.setUint32(8, sequence);
+  frame.set(body, 4 + COMMON);
+  view.setUint16(4 + size, crc16(frame, 1, size + 3));
+  frame[frame.length - 1] = SUFFIX;
+  return frame;
 }
 // Session and display values of the setup page, without any access to the document.
 // docs/xyz-setup-protocol.md explains the replies.
@@ -1019,6 +1426,11 @@ const GROUPS = {
     },
   },
   "Connection": {
+    "acquisition.autostart": {
+      label: "Start monitoring after boot", names: { true: "On", false: "Off" },
+      help: "Starts autonomous monitoring after settings are restored at the next boot.",
+      shell: (v) => `acquisition autostart ${v ? "on" : "off"}`,
+    },
     "data.mode": {
       label: "Data format", names: { raw: "Full rate", monitor: "Monitoring", gsvmulti: "GSVmulti" }, help: "What the node sends to the receiver of the measurement.",
       more: "Full rate sends every sample, for recordings and XYZ Live. Monitoring sends values once per second and the raw data of events, for long runs. GSVmulti sends 10 text lines per second.",
@@ -1689,13 +2101,156 @@ const SCENARIOS = {
 let simulated = null; // name of the scenario
 let draft = {}, draftNode = ""; // planned values and the node they belong to. They outlive a disconnect.
 const session = new NodeSession(render);
+let preview = null;
+let previewPaint = 0;
+
+function previewAvailable() {
+  const { node, transport, state } = session;
+  return state === "connected" && transport?.supportsPreview &&
+    node.describe.operations?.["preview.start"] === true &&
+    node.describe.operations?.["preview.stop"] === true &&
+    node.status.sensor.state === "ok" && node.status.data.output === "usb" &&
+    node.status.data.mode !== "gsvmulti";
+}
+
+function paintPreview() {
+  if (preview && preview.transport !== session.transport) {
+    clearTimeout(preview.timer);
+    if (session.node?.describe.deviceId === preview.frames.deviceId && session.state === "lost") {
+      preview.state = "stale";
+      preview.message = "Connection lost. The last preview values are stale.";
+    } else {
+      preview = null;
+    }
+  }
+  const busy = preview && ["starting", "confirming", "live", "stopping"].includes(preview.state);
+  $("previewStart").disabled = !!busy || !previewAvailable();
+  $("previewStop").disabled = !["confirming", "live"].includes(preview?.state);
+  $("previewProfile").disabled = !!busy;
+  if (!preview) {
+    $("previewState").textContent = previewAvailable() ? "" : "Preview is unavailable in the current node configuration.";
+    $("previewValues").textContent = "";
+    return;
+  }
+  const f = preview.frames;
+  $("previewState").textContent = preview.message ??
+    (preview.state === "live"
+      ? `${f.profile === "full" ? "Full rate" : "Monitoring"} · ${f.joined ? "Shared capture" : "Own capture"} · Epoch ${f.epoch}`
+      : "Waiting for INFO and stream start…");
+  const values = [];
+  if (f.axes) values.push(`Last RMS X/Y/Z ${f.axes.map((axis) => axis[3].toFixed(3)).join(" / ")} m/s²`);
+  if (f.phase) values.push(f.phase);
+  if (f.raw) values.push(`${f.raw.toLocaleString()} RAW samples`);
+  if (f.events || f.eventSamples) values.push(`${f.events} events · ${f.eventSamples} event samples`);
+  if (f.gaps) values.push(`${f.gaps} frame gaps or CRC errors`);
+  $("previewValues").textContent = values.join(" · ");
+}
+
+function schedulePreviewPaint() {
+  if (previewPaint) return;
+  previewPaint = requestAnimationFrame(() => { previewPaint = 0; paintPreview(); });
+}
+
+async function stopPreview(active, message = "Preview stopped. The last values are stale.") {
+  if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+  active.state = "stopping";
+  active.message = "Closing preview…";
+  clearTimeout(active.timer);
+  paintPreview();
+  try {
+    const reply = await active.transport.stopPreview();
+    if (reply && !reply.ok) message = `The node could not stop the preview: ${reply.error}.`;
+  } catch (error) {
+    message = error.message;
+  }
+  if (active !== preview) return;
+  active.state = "stale";
+  active.message = message;
+  active.transport.onFrame = active.transport.onPreviewLost = null;
+  paintPreview();
+}
+
+function watchPreview(active) {
+  const sequence = active.frames.sequence;
+  active.timer = setTimeout(() => {
+    if (active !== preview || active.state !== "live") return;
+    if (active.frames.sequence === sequence) {
+      void stopPreview(active, "Preview data stopped arriving. The last values are stale.");
+    } else {
+      watchPreview(active);
+    }
+  }, 7000);
+}
+
+async function confirmPreview(active) {
+  active.state = "confirming";
+  clearTimeout(active.timer);
+  try {
+    const status = await active.transport.request({ op: "status", deviceId: active.frames.deviceId });
+    if (active !== preview || active.state !== "confirming") return;
+    if (!active.frames.isClaimed(status)) {
+      await stopPreview(active, "The node did not confirm the preview claim. Check the selected data port.");
+      return;
+    }
+    active.state = "live";
+    if (!simulated) watchPreview(active);
+    paintPreview();
+  } catch (error) {
+    await stopPreview(active, error.message);
+  }
+}
+
+async function startPreview() {
+  if (!previewAvailable()) return;
+  const { transport, node } = session;
+  const profile = $("previewProfile").value;
+  const { deviceId, bootId } = node.describe;
+  const active = { transport, frames: new PreviewFrames({ deviceId, bootId, profile }), state: "starting" };
+  preview = active;
+  transport.onFrame = (bytes) => {
+    if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+    try {
+      active.frames.feed(bytes);
+      if (active.frames.epoch !== null && active.state === "starting") void confirmPreview(active);
+      if (active.frames.ended) {
+        void stopPreview(active, "The node ended the preview. The last values are stale.");
+      } else {
+        schedulePreviewPaint();
+      }
+    } catch (error) {
+      void stopPreview(active, error.message);
+    }
+  };
+  transport.onPreviewLost = (error) => { void stopPreview(active, error.message); };
+  paintPreview();
+  try {
+    const choosePort = simulated ? undefined :
+      () => navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    const reply = await transport.startPreview({ deviceId, profile }, choosePort);
+    if (active !== preview || active.state !== "starting") return;
+    if (!reply.ok) {
+      await stopPreview(active, `Preview refused: ${reply.reason ?? reply.error}.`);
+    } else {
+      active.timer = setTimeout(() => {
+        void stopPreview(active, "No preview stream start arrived. Check the selected data port.");
+      }, 3000);
+    }
+  } catch (error) {
+    const message = ["AbortError", "NotFoundError"].includes(error.name) ? "No data port selected." : error.message;
+    await stopPreview(active, message);
+  }
+}
+
+$("previewStart").addEventListener("click", startPreview);
+$("previewStop").addEventListener("click", () => { if (preview) void stopPreview(preview); });
 
 function simulate(name) {
   simulated = name;
   dropDraft();
   const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
   // The examples show different sensor states. One node reports the same state in both replies.
-  session.connect(async () => new SimulatedTransport({ describe, read, status: { ...status, sensor: describe.sensor } }));
+  session.connect(async () => new SimulatedTransport(
+    { describe, read, status: { ...status, sensor: describe.sensor } }, { previewFrames: demoPreviewFrames }));
 }
 
 function connectUsb() {
@@ -1736,6 +2291,7 @@ const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
 let shown = null;
 
 function render() {
+  paintPreview();
   const { state, node } = session;
   const [kind, text] = {
     idle: ["", "Not connected"], connecting: ["warn", "Connecting"], lost: ["bad", "Connection lost"],

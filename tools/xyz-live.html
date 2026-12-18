@@ -845,15 +845,17 @@ function deviceState(interval) {
 /* Big-endian. Every payload starts with configuration number (u32),   */
 /* sequence (u32), sample index (u64) and uptime in us (u64).          */
 /* ------------------------------------------------------------------ */
+/* @shared frame-types */
 const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
 const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
 const T_EVENT = 0xe6;
+const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
+/* @end frame-types */
 const EVENT_HZ = 10000;
 const EVENT_START = 1, EVENT_END = 2;
 const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
 const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32, EVENT_DROP = 64;
 const EVENT_RHYTHM = EVENT_EXTRA | EVENT_MISSING | EVENT_STRENGTH;
-const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const EVENT_HISTORY_LIMIT = 100;  // event log rows; raw samples are limited by EVENT_SAMPLE_BUDGET
 const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
@@ -868,6 +870,7 @@ const SIGMA_PER_MAD = 1.4826, OFF_FLOOR_RATIO = 0.8, MIN_MINUTES = 2;
 const DROP_ON_RATIO = 0.5, DROP_OFF_RATIO = 0.75;
 // Windows of statistics and baseline frames kept for the trend: one hour plus slack.
 const TREND_HISTORY = 3605;
+/* @shared frame-parser */
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
   for (let n = 0; n < 256; n++) {
@@ -891,7 +894,9 @@ const be64 = (b, o) => be32(b, o) * 4294967296 + be32(b, o + 4);
 /* Stream parser                                                       */
 /* ------------------------------------------------------------------ */
 class Parser {
-  constructor(onFrame) {
+  constructor(onFrame, onCrcError = () => {}, onWrongPort = null) {
+    this.onCrcError = onCrcError;
+    this.onWrongPort = onWrongPort;
     this.buf = new Uint8Array(1 << 16);
     this.len = 0;
     this.onFrame = onFrame;
@@ -931,7 +936,7 @@ class Parser {
       const total = size + 7;
       if (this.len - p < total) break;
       if (b[p + total - 1] !== SUFFIX) { p++; continue; }
-      if (crc16(b, p + 1, size + 3) !== be16(b, p + 4 + size)) { S.crc++; p++; continue; }
+      if (crc16(b, p + 1, size + 3) !== be16(b, p + 4 + size)) { this.onCrcError(); p++; continue; }
       this.onFrame(type, b, p + 4, size, p, total);
       p += total;
     }
@@ -941,17 +946,20 @@ class Parser {
   }
   skip(byte) {
     // Keep a little printable text so a reply from the status port can be recognized.
-    if (byte >= 32 && byte < 127) {
+    if (this.onWrongPort && byte >= 32 && byte < 127) {
       this.text = (this.text + String.fromCharCode(byte)).slice(-48);
       if (/error unknown command|type help|iis3dwb>|mode raw/.test(this.text)) {
-        if (!S.wrongPort && S.source && S.source.kind === "serial") setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
-        S.wrongPort = true;
+        this.onWrongPort();
       }
     }
   }
 }
+/* @end frame-parser */
 
-const parser = new Parser(onFrame);
+const parser = new Parser(onFrame, () => S.crc++, () => {
+  if (!S.wrongPort && S.source && S.source.kind === "serial") setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
+  S.wrongPort = true;
+});
 let recorder = null;
 
 function onFrame(type, b, o, size, fo, flen) {
@@ -1048,10 +1056,7 @@ function onFrame(type, b, o, size, fo, flen) {
     S.dev.load = be32(b, p + 4) / (S.dev.windowS * 1e4);
     S.dev.dropped = be32(b, p + 8);
     // Kept in both profiles: full rate sends the same 1 s statistics and band groups.
-    const d = S.dev, view = new DataView(b.buffer, b.byteOffset + p, 84);
-    const axes = Array.from({ length: 3 }, (_, axis) => Array.from(
-      { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
-    ));
+    const d = S.dev, axes = statsAxes(b, p);
     const entry = { index, samples: be32(b, p), axes };
     d.stats.push(entry);
     d.statsByIndex.set(index, entry);
@@ -1170,11 +1175,20 @@ function storeBand(band) {
   if (d.bands.length > TREND_HISTORY) d.bandByIndex.delete(d.bands.shift().index);
 }
 
+/* @shared frame-fields */
 function decodeProfile(b, p, length) {
   if (length === 28 && b[p] === 1) return "full";
   if (length === 29 && b[p] === 2 && b[p + 28] === 1) return "monitoring";
   return null;
 }
+
+function statsAxes(b, p) {
+  const view = new DataView(b.buffer, b.byteOffset + p, 84);
+  return Array.from({ length: 3 }, (_, axis) => Array.from(
+    { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
+  ));
+}
+/* @end frame-fields */
 
 function onEvent(b, p, index) {
   const view = new DataView(b.buffer, b.byteOffset + p, 40);

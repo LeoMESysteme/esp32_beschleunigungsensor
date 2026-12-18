@@ -43,17 +43,22 @@ test("USB and the simulator show the same values", async () => {
   assert.deepEqual(shown[0], shown[1]);
 });
 
-test("the page reads again by itself", async () => {
-  let readings = 0;
+test("the page reads again by itself", { timeout: 5000 }, async (t) => {
+  let readings = 0, refreshed;
+  const twoRefreshes = new Promise((resolve) => { refreshed = resolve; });
   const session = new NodeSession(() => {}, { intervalMs: 10 });
+  t.after(() => session.disconnect());
   await session.connect(async () => {
     const transport = new SimulatedTransport(MONITORING, { delayMs: 0 });
     const { request } = transport;
-    transport.request = (message) => { if (message.op === "status") readings++; return request.call(transport, message); };
+    transport.request = async (message) => {
+      const reply = await request.call(transport, message);
+      if (message.op === "status" && ++readings === 3) refreshed();
+      return reply;
+    };
     return transport;
   });
-  await pause(120);
-  assert.ok(readings >= 3, String(readings));
+  await twoRefreshes;
   await session.disconnect();
   const stopped = readings;
   await pause(60);
@@ -314,4 +319,27 @@ test("the built page holds the tested code and loads nothing from outside", () =
     assert.ok(page.includes(readFileSync(new URL(`../tools/${file}`, import.meta.url), "utf8").trimEnd()), file);
   }
   assert.doesNotMatch(page, /<script[^>]*\ssrc=|<link[^>]*stylesheet|https?:\/\//);
+});
+
+test("preview confirms the serial identity and decodes split INFO, stream start and STATS", () => {
+  const page = readFileSync(new URL("../tools/xyz-setup.html", import.meta.url), "utf8");
+  const source = page.slice(page.indexOf("const PREFIX ="), page.indexOf("// Session and display values"));
+  assert.ok(source.includes("class PreviewFrames") && source.includes("return frame;"));
+  const { PreviewFrames, demoPreviewFrames } = new Function(
+    source + "\nreturn { PreviewFrames, demoPreviewFrames };"
+  )();
+  const identity = { deviceId: MONITORING.describe.deviceId, bootId: MONITORING.describe.bootId, profile: "monitoring" };
+  const bytes = demoPreviewFrames(identity.profile, identity);
+  const frames = new PreviewFrames(identity);
+  for (let i = 0; i < bytes.length; i += 7) frames.feed(bytes.subarray(i, i + 7));
+  assert.equal(frames.epoch, 1);
+  const started = { ...identity, ok: true, acquisition: { epoch: 1 },
+    preview: { state: "streaming", profile: "monitoring" } };
+  assert.equal(frames.isClaimed(started), true);
+  assert.equal(frames.isClaimed({ ...started, preview: null }), false);
+  assert.equal(frames.isClaimed({ ...started, acquisition: { epoch: 2 } }), false);
+  assert.equal(frames.windows, 1);
+  assert.deepEqual(frames.axes.map((axis) => axis[3].toFixed(2)), ["0.12", "0.18", "0.27"]);
+  assert.throws(() => new PreviewFrames({ ...identity, bootId: "deadbeef" }).feed(bytes),
+    /another node or boot/);
 });

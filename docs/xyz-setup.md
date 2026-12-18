@@ -4,7 +4,7 @@
 
 `tools/xyz-setup.html` shows how a node is set, what it is doing and what another value would change. Open the file in a current Chrome, Edge or Firefox on a computer. It works offline.
 
-**The page changes nothing in the node.** Connecting starts no measurement. You plan changes on the page and bring them into the node with [shell commands](#plan-a-change). Applying them from the page and a signal preview follow later ([plan](superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md)).
+Connecting only reads the node. Select **Start preview** to request measuring data. You can plan settings on the page and apply them with [shell commands](#plan-a-change).
 
 ## Connect
 
@@ -23,6 +23,15 @@ The browser shows two XIAO ports with similar names. The page needs the [shell p
 | The USB connection was lost | Check the cable. The page keeps the last values and shows them in gray |
 
 **Simulate** shows the examples of the protocol without a node. They are labelled as simulated.
+
+## Preview over USB
+
+1. On a connected node, choose **Monitoring** or **Full rate** under **USB preview**.
+2. Select **Start preview**, then choose the other XIAO port, the data port (`MI_00`).
+3. The page shows the confirmed profile and capture epoch once it has verified INFO and the stream start. The latest one-second RMS values, learning phase, event and raw sample counts, and frame gaps appear as data arrives.
+4. Select **Stop preview** to release the port. An autonomous capture joined by the preview stays active.
+
+The page reserves the preview only after the data port is selected. It opens the port and sends `PREVIEW <token>` with the token from the reservation. The simulator sends example frames through the same parser. The [live view](live-view.md) provides the time plots, spectra and event clips.
 
 ## Read the page
 

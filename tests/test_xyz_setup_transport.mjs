@@ -153,3 +153,154 @@ test("a request that does not fit the shell line is not sent", async () => {
   assert.deepEqual(port.lines, ['setup {"op":"read","requestId":"q2","note":"\\u00b5\\r"}']);
   await device.close();
 });
+
+test("USB claims the reserved preview after opening the selected data port", async () => {
+  const starts = [];
+  const node = {
+    ...MONITORING,
+    "preview.start": EXAMPLES["preview-start"].reply,
+    "preview.stop": EXAMPLES["preview-stop"].reply,
+  };
+  const control = firmware(node);
+  const shellPort = new FakePort({ answer: (line) => {
+    const message = JSON.parse(line.slice(6));
+    starts.push(message);
+    return control(line);
+  } });
+  const transport = await UsbTransport.open(shellPort);
+  const writes = [], received = [];
+  const expected = new Uint8Array([0xaa, 0xe0, 0x00, 0x34]);
+  let output;
+  const data = {
+    async open() {
+      assert.equal(starts.at(-1).op, "preview.start");
+      this.readable = new ReadableStream({ start(controller) { output = controller; } });
+      this.writable = new WritableStream({ write(bytes) {
+        writes.push(new TextDecoder().decode(bytes));
+        output.enqueue(expected);
+      } });
+    },
+    async setSignals(options) { assert.equal(options.dataTerminalReady, true); },
+    async close() {
+      assert.equal(this.readable.locked || this.writable.locked, false);
+      this.closed = true;
+    },
+  };
+  transport.onFrame = (bytes) => received.push(bytes);
+  try {
+    await transport.startPreview({ deviceId: node.describe.deviceId, profile: "monitoring" },
+      () => {
+        assert.equal(starts.length, 0);
+        return data;
+      });
+    assert.deepEqual(writes, ["PREVIEW 5f3e9a01\n"]);
+    assert.deepEqual(received, [expected]);
+    await transport.stopPreview();
+    assert.equal(starts.at(-1).op, "preview.stop");
+    assert.equal(starts.at(-1).previewId, starts[0].requestId);
+    assert.equal(data.closed, true);
+  } finally {
+    await transport.close();
+  }
+});
+
+test("a missing or malformed claim cancels the reservation before opening the data port", async () => {
+  const requests = [];
+  const node = {
+    ...MONITORING,
+    "preview.start": { ...EXAMPLES["preview-start"].reply, preview: { token: "bad-token" } },
+    "preview.stop": EXAMPLES["preview-stop"].reply,
+  };
+  const control = firmware(node);
+  const port = new FakePort({ answer: (line) => {
+    requests.push(JSON.parse(line.slice(6)));
+    return control(line);
+  } });
+  const transport = await UsbTransport.open(port);
+  try {
+    const data = { async open() { assert.fail("Malformed token opened the data port"); } };
+    await assert.rejects(transport.startPreview({ profile: "monitoring" }, () => data),
+      { code: "badPreview" });
+    assert.deepEqual(requests.map(({ op }) => op), ["preview.start", "preview.stop"]);
+    assert.equal(requests[1].previewId, requests[0].requestId);
+  } finally {
+    await transport.close();
+  }
+});
+
+test("the simulated preview emits data and leaves an autonomous acquisition running", async () => {
+  const frame = new Uint8Array([0xaa, 0xe0, 0x00, 0x34]);
+  const transport = new SimulatedTransport(MONITORING, { delayMs: 0, previewFrames: () => frame });
+  const got = [];
+  transport.onFrame = (bytes) => got.push(bytes);
+  const initial = await transport.request({ op: "status" });
+  const reply = await transport.startPreview({ profile: "monitoring" });
+  assert.equal(reply.ok, true);
+  assert.equal(reply.preview.capture, "shared");
+  assert.deepEqual(got, [frame]);
+  await transport.stopPreview();
+  const refused = await transport.startPreview({ profile: "full" });
+  assert.equal(refused.error, "busy");
+  assert.equal(refused.profile, "monitoring");
+  assert.deepEqual((await transport.request({ op: "status" })).acquisition, initial.acquisition);
+  await transport.close();
+});
+
+test("a claim write that never settles releases the data port and reservation", { timeout: 5000 }, async (t) => {
+  const requests = [];
+  const node = {
+    ...MONITORING,
+    "preview.start": EXAMPLES["preview-start"].reply,
+    "preview.stop": EXAMPLES["preview-stop"].reply,
+  };
+  const control = firmware(node);
+  const transport = await usb(new FakePort({ answer: (line) => {
+    requests.push(JSON.parse(line.slice(6)));
+    return control(line);
+  } }));
+  t.after(() => transport.close());
+  const data = {
+    async open() {
+      this.readable = new ReadableStream();
+      this.writable = new WritableStream({ write: () => new Promise(() => {}) });
+    },
+    async setSignals() {},
+    async close() {
+      assert.equal(this.readable.locked || this.writable.locked, false);
+      this.closed = true;
+    },
+  };
+  await assert.rejects(transport.startPreview({ profile: "monitoring" }, () => data),
+    { code: "previewTimeout" });
+  assert.equal(data.closed, true);
+  assert.deepEqual(requests.map(({ op }) => op), ["preview.start", "preview.stop"]);
+});
+
+test("a stop during the claim makes the start fail instead of reporting a live preview", { timeout: 5000 }, async (t) => {
+  const requests = [];
+  const node = {
+    ...MONITORING,
+    "preview.start": EXAMPLES["preview-start"].reply,
+    "preview.stop": EXAMPLES["preview-stop"].reply,
+  };
+  const control = firmware(node);
+  const transport = await usb(new FakePort({ answer: (line) => {
+    requests.push(JSON.parse(line.slice(6)));
+    return control(line);
+  } }));
+  t.after(() => transport.close());
+  let stopping;
+  const data = {
+    async open() {
+      this.readable = new ReadableStream();
+      this.writable = new WritableStream({ write: () => { stopping = transport.stopPreview(); } });
+    },
+    async setSignals() {},
+    async close() { this.closed = true; },
+  };
+  await assert.rejects(transport.startPreview({ profile: "monitoring" }, () => data), { code: "closed" });
+  await stopping;
+  assert.equal(data.closed, true);
+  assert.equal(transport.preview, null);
+  assert.deepEqual(requests.map(({ op }) => op), ["preview.start", "preview.stop"]);
+});

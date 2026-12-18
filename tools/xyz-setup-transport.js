@@ -5,9 +5,8 @@
 //                                        is a reply. The promise only fails with TransportError.
 //   onLost(error)                        called once if the connection ends by itself
 //   close()                              ends the session and fails everything still waiting
-// onFrame(bytes) is reserved for the preview. The firmware sends preview frames on the data port
-// after preview.start; neither adapter opens the data port yet, and the simulated node has none,
-// so it still refuses preview.start and preview.stop as notSupported.
+// startPreview and stopPreview own a setup reservation and its data port. onFrame receives
+// raw byte chunks, and onPreviewLost reports that the data connection ended.
 
 export const PROTOCOL = 1;
 
@@ -26,10 +25,72 @@ export class TransportError extends Error {
 class Transport {
   constructor() {
     this.onFrame = null;
+    this.onPreviewLost = null;
     this.onLost = null;
+    this.preview = null;
     this.ended = null; // the error that ended the session
     this.counter = 0;
     this.queue = Promise.resolve();
+  }
+
+  async startPreview({ deviceId, profile }, choosePort) {
+    if (this.ended) throw this.ended;
+    if (this.preview) throw new TransportError("previewBusy", "A preview is already open.");
+    const preview = { deviceId, id: null, stop: null };
+    this.preview = preview;
+    try {
+      // The chooser runs on the click, and before the device's short reservation starts.
+      const port = await choosePort?.();
+      if (this.ended) throw this.ended;
+      if (this.preview !== preview) throw new TransportError("closed", "The preview was cancelled.");
+      if (port && port === this.port) {
+        throw new TransportError("wrongPort", "Choose the other XIAO port for preview data.");
+      }
+      const reply = await this.request({ op: "preview.start", deviceId, profile });
+      if (this.preview !== preview) {
+        if (reply.ok && !this.ended) {
+          await this.request({ op: "preview.stop", deviceId, previewId: reply.requestId });
+        }
+        throw new TransportError("closed", "The preview was cancelled.");
+      }
+      if (!reply.ok) {
+        this.preview = null;
+        return reply;
+      }
+      preview.id = reply.requestId;
+      const token = reply.preview?.token;
+      if (typeof token !== "string" || !/^[0-9a-f]{8}$/i.test(token)) {
+        throw new TransportError("badPreview", "The node did not return a valid preview token.");
+      }
+      if (this.ended) throw this.ended;
+      await this.openPreviewData(port, token, reply.preview.profile);
+      // A stop during the claim releases the reservation and the data port: report no preview.
+      if (this.preview !== preview || preview.stop) {
+        throw new TransportError("closed", "The preview was cancelled.");
+      }
+      return reply;
+    } catch (error) {
+      if (this.preview === preview) await this.stopPreview().catch(() => {});
+      throw error;
+    }
+  }
+
+  async stopPreview() {
+    const preview = this.preview;
+    if (!preview) return;
+    preview.stop ??= this.releasePreview(preview);
+    return preview.stop;
+  }
+
+  async releasePreview(preview) {
+    try {
+      if (preview.id && !this.ended) {
+        return await this.request({ op: "preview.stop", deviceId: preview.deviceId, previewId: preview.id });
+      }
+    } finally {
+      await this.closePreviewData();
+      this.preview = null;
+    }
   }
 
   request(message) {
@@ -90,6 +151,92 @@ export class UsbTransport extends Transport {
     this.current = null; // the request on the wire
     this.waiter = null;
     this.reader = this.writer = this.loop = null;
+    this.previewData = null;
+  }
+
+  get supportsPreview() { return true; }
+
+  async openPreviewData(port, token) {
+    if (!port) throw new TransportError("wrongPort", "Choose the XIAO data port to preview.");
+    const data = { port, opened: false, cancelled: false };
+    this.previewData = data;
+    let timer;
+    try {
+      await Promise.race([
+        this.claimPreviewData(data, token),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            data.cancelled = true;
+            reject(new TransportError("previewTimeout", "The data port did not accept the preview claim in time."));
+          }, this.timeoutMs);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async claimPreviewData(data, token) {
+    const { port } = data;
+    try {
+      await port.open({ baudRate: 115200, bufferSize: 65536 });
+    } catch {
+      throw new TransportError("portBusy", "The preview data port could not be opened.");
+    }
+    if (this.previewData !== data) {
+      await port.close();
+      throw new TransportError("closed", "The preview was cancelled.");
+    }
+    data.opened = true;
+    if (data.cancelled || this.ended) return;
+    await port.setSignals({ dataTerminalReady: true });
+    if (data.cancelled || this.ended) return;
+    data.reader = port.readable.getReader();
+    data.loop = this.readPreviewData(data);
+    const writer = port.writable.getWriter();
+    data.writer = writer;
+    try {
+      await writer.write(new TextEncoder().encode(`PREVIEW ${token}\n`));
+    } finally {
+      data.writer?.releaseLock();
+      data.writer = null;
+    }
+  }
+
+  async readPreviewData(data) {
+    try {
+      for (;;) {
+        const { value, done } = await data.reader.read();
+        if (done) break;
+        this.onFrame?.(value);
+      }
+    } catch { /* a disconnected or unreadable data port */ }
+    finally { data.reader.releaseLock(); }
+    if (this.previewData === data && !this.ended) {
+      this.onPreviewLost?.(new TransportError("lostPreview", "The preview data connection ended."));
+      this.stopPreview().catch(() => {});
+    }
+  }
+
+  async closePreviewData() {
+    const data = this.previewData;
+    if (!data) return;
+    this.previewData = null;
+    data.cancelled = true;
+    data.writer?.releaseLock();
+    data.writer = null;
+    try { await data.reader?.cancel(); } catch { /* port is gone */ }
+    await data.loop;
+    if (data.opened) {
+      // close() aborts a claim write that is still pending. Do not wait for ever on a port that
+      // never confirms it, so the page leaves "Closing preview".
+      let timer;
+      try {
+        await Promise.race([data.port.close(),
+          new Promise((resolve) => { timer = setTimeout(resolve, this.timeoutMs); })]);
+      } catch { /* port already closed */ }
+      finally { clearTimeout(timer); }
+    }
   }
 
   async readLoop() {
@@ -193,6 +340,7 @@ export class UsbTransport extends Transport {
   }
 
   async release() {
+    await this.closePreviewData();
     try { await this.reader?.cancel(); } catch { /* port is gone */ }
     await this.loop;
     try { this.writer?.releaseLock(); } catch { /* released */ }
@@ -209,11 +357,26 @@ export class UsbTransport extends Transport {
 // Answers with the examples of the protocol, so the page works without a node. A scenario holds
 // one reply for describe, read and status.
 export class SimulatedTransport extends Transport {
-  constructor(scenario, { delayMs = 60 } = {}) {
+  constructor(scenario, { delayMs = 60, previewFrames = null } = {}) {
     super();
     this.scenario = scenario;
     this.delayMs = delayMs;
+    this.previewFrames = previewFrames;
+    this.previewStream = null;
   }
+
+  get supportsPreview() { return !!this.previewFrames; }
+
+  async openPreviewData(_port, _token, profile) {
+    const running = this.scenario.status.acquisition;
+    const shared = running.owner === "autonomous";
+    const acquisition = shared ? running : { ...running, owner: "preview", epoch: running.epoch + 1,
+      state: "recording", profile };
+    this.previewStream = { acquisition, preview: { state: "streaming", capture: shared ? "shared" : "own", profile } };
+    this.onFrame?.(this.previewFrames(profile, this.scenario.describe, acquisition));
+  }
+
+  async closePreviewData() { this.previewStream = null; }
 
   async exchange(message) {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
@@ -224,6 +387,23 @@ export class SimulatedTransport extends Transport {
       protocol: PROTOCOL, requestId, op, ok: false, error, deviceId: node.deviceId, bootId: node.bootId,
     });
     if (deviceId !== undefined && deviceId !== node.deviceId) return refuse("wrongDevice");
+    if (this.supportsPreview && op === "preview.start") {
+      const running = this.scenario.status.acquisition;
+      const shared = running.owner === "autonomous";
+      const profile = message.profile ?? (shared ? running.profile : "monitoring");
+      if (shared && profile !== running.profile) {
+        return { ...refuse("busy"), owner: running.owner, next: "preview.start", profile: running.profile };
+      }
+      return { ...refuse(null), ok: true, preview: {
+        state: "reserved", profile, capture: shared ? "shared" : "own", token: "5f3e9a01",
+      } };
+    }
+    if (this.supportsPreview && op === "preview.stop") {
+      return { ...refuse(null), ok: true, preview: null };
+    }
+    if (op === "status" && this.previewStream) {
+      return { ...structuredClone(this.scenario.status), ...this.previewStream, requestId };
+    }
     if (Object.hasOwn(this.scenario, op)) return { ...structuredClone(this.scenario[op]), requestId };
     return refuse(Object.hasOwn(node.operations, op) ? "notSupported" : "unknownOperation");
   }
