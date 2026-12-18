@@ -255,6 +255,23 @@ Shell `status`, compared with F2:
 
 The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB frame buffer. The stack reserve was not measured on the board, because the firmware has no command for it.
 
+## F4: preview and autonomous capture
+
+**Status 2026-12-18: passed offline, not yet on the board.** [`preview.start` and `preview.stop`](../xyz-setup-protocol.md#previewstart-and-previewstop), capture owner and epoch, the [stream start frame](../usb-schnittstellen.md#stream-start), shell `acquisition start|stop` and the request queue of the data task.
+
+| Check | Result |
+| --- | --- |
+| `preview_session_test.cpp`, the real `acquisition::Arbiter` in a simulated node that steps in 100 ms | 19 tests passed. Classic program: the first connection starts its capture after 350 ms, closing ends it, a reconnection begins with a new capture and epoch, STOP is not followed by a second automatic start. Without a preview no frame reaches the setup client. Preview from idle: start, repeated start (same reply), a second client `busy`, a foreign stop `notOwner`, the owner's stop and a closed port end the preview and its own capture, an unused reservation expires after 10 s, 5 s without progress end it and count a stall. During the autonomous detection: a preview and a classic program join; stopping or losing them leaves sample count, learned state and open event of the capture as they were and keeps the epoch; an incompatible profile is `busy` with `next` `preview.start` and the running profile; stopping the detection hands the capture to a joined preview. Queue: bounded at its size, answers by ticket, 6 threads × 300 requests never get another caller's reply |
+| `stream_start_test.cpp` | The stream start is a non-final STATUS with a 48-byte body, every offset as documented, valid CRC |
+| `test_capture_xyz.py`, `test_xyz_live_events.mjs` | A monitoring stream with a stream start after INFO verifies in `capture_xyz.py` with the same samples and windows, and the live view keeps streaming without a gap or report |
+| `setup_service_test.cpp` | New examples `preview-start`, `preview-start-shared`, `preview-busy`, `preview-unavailable`, `preview-stop`, `preview-stop-not-owner`; `not-supported` is gone because this firmware supports every operation. Missing `previewId` and an unknown profile are `badRequest`; GSVmulti and TCP output give `unavailable` with `gsvmulti` and `tcpOutput`. No preview request changes a setting |
+| `test_xyz_setup_contract.py` | 15 tests passed, 38 examples. Refused preview requests name `owner` and `next` or `reason`, `profile` only with `next` `preview.start`; `status` has `acquisition.owner`, `acquisition.epoch`, `losses.preview` and `losses.previewStalls` |
+| Faults planted | 8 of 8 noticed: no ID check in `preview.stop`, a closed port stopping a joined capture, a join increasing the epoch, the autonomous detection taking over a full-rate capture, a stall counted without waiting output (arbiter); `capture` always `own`, a wrong epoch offset in the stream start, no `previewId` check (service and frame) |
+| Stack | `-fstack-usage` of the firmware build: data task `next_frame` 672 B, `run` and `carry_out` 288 B each, `stream_start` 256 B. A preview request from the shell task goes through `Service::preview` 80 B and `data_stream::preview` 128 B, below 2 KB of its 4096 together with `collect` (848 B) |
+| Python, node and firmware checks | `unittest discover` 186 tests (none skipped in this environment), `node --test` 55, 13 host tests, firmware build and format passed, page and tour up to date |
+
+Classic byte streams were not compared on the host: `data_stream.cpp` needs FreeRTOS, the timer and the ports. A classic program on a free capture runs the same frame order and sends no new frame; the board checks below compare its recordings with the earlier ones.
+
 ## D3a: shadow frequency-band values
 
 **Status 2026-12-18: passed on the board (firmware `9378a7c`).** The standard build was compared with a build with `CONFIG_XYZ_SHADOW_BANDS=y` ([firmware implementation](../research/band-energy-shadow.md#firmware-implementation)). `spectrum 0`, sensor at rest, 60 s per profile.
@@ -279,7 +296,8 @@ The internal heap is unchanged. Part 2 takes 4 KB of PSRAM, among them the 2 KB 
 
 - F3 on the board, not reachable: an abort in the middle of an NVS write and a power cut during a series of changes (host test only), the boot gate `busy … restoring`, a switch to `output tcp` and `store forget`.
 - D3a: a 1 h monitoring run with the option on before the default changes ([further firmware work](../research/band-energy-shadow.md#further-firmware-work)).
-- The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply` with `notSupported`.
+- The USB adapter of the setup page does not send frames yet, and the simulated node answers `apply`, `preview.start` and `preview.stop` with `notSupported`. The page does not open the data port for a preview yet (P1).
+- F4 on the board: classic USB and TCP recordings, the live view, a preview during the autonomous detection with an open event, reconnection and the loss counters.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.

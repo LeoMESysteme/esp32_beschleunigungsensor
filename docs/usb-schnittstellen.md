@@ -97,6 +97,7 @@ Every setting below except `color` and `stream` is **saved in flash** about 2 s 
 | `sample` | Shows the latest X, Y and Z in mg | Reports `error no sample yet` before the first block |
 | `range` / `range 2\|4\|8\|16` | Shows or sets the sensor full scale in g. Default ±2 g | Takes effect at the next capture. INFO carries the range and the gain, so the tools follow it. `status` shows the range of the last capture. `rail-*` presets set ±8 or ±16 g |
 | `preset` / `preset <name>` | Lists the presets or applies one: `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Sets range, trigger, learning and spectrum. See [deployment profiles](firmware/einsatzprofile.md) |
+| `acquisition` / `acquisition start\|stop` | Shows the owner and epoch of the capture and the preview, or starts and stops the autonomous detection | `start` measures in the monitoring profile without a program on the data port. Not saved: after a restart the detection is off. A program or [preview](xyz-setup-protocol.md#previewstart-and-previewstop) may join it; `stop` then hands the capture to it |
 | `setup describe\|read\|status` | Abilities and limits, settings, or state of the node. Programs send `setup {...}` and get the same values as one line of JSON | `describe`, `read`, `status` and `validate` change nothing. `apply` changes settings and saves them as one revision. See the [setup protocol](xyz-setup-protocol.md) |
 | `store` | Shows what is saved in flash: settings, band, write and error counts, NVS use, and whether the band in use was restored | Settings are saved 2 s after a change, the band when the monitor arms and then at most every 10 min |
 | `store forget` | Erases the saved settings and band | The defaults apply after the next restart |
@@ -206,7 +207,7 @@ Bodies after the common header:
 | **RAW** `0xE1` | 4 + 6 × samples | Stream (`u8`), axes (`u8`, 3), samples (`u16`), then `X`, `Y`, `Z` per sample as `i16` raw counts. Stream 0: 64 samples at the sensor rate (388 bytes). Stream 1: 10 kHz event data, up to 500 samples per frame from the firmware (parsers accept up to 682) | Stream 0: first sensor sample of the block. Stream 1: first 10 kHz sample |
 | **STATS** `0xE2` | 84 | Window samples (`u32`), DSP time for the window in µs (`u32`), dropped windows so far (`u32`), then per axis X, Y, Z six `f32` in m/s²: mean, min, max, RMS, peak, kurtosis | First 10 kHz sample of the window |
 | **SPECTRUM** `0xE3` | 22 + 4 × bins | Axis (`u8`, 0 to 2), kind (`u8`, 0 = peak amplitude in m/s²), first bin (`u16`), bins in this frame (`u16`), total bins (`u16`, 2049), averaged segments (`u16`), period samples (`u32`), bin width Hz (`f32`, 2.44), dropped spectra so far (`u32`), then the amplitudes (`f32`) | First 10 kHz sample of the averaging period |
-| **STATUS** `0xE4` | 41 + text, 48, 60 or 80 | Flags (`u8`) select the layout. **Final** (flags 1, once at the end, 41 bytes + text): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Band header** (flags 4, 48 bytes) and **band channel** (flags 8, 60 bytes), once per 1 s window: see [baseline STATUS](#baseline-status). Firmware before baseline v2 sent flags 2 with 101 bytes instead. **Shadow frequency-band values** (flags 16, 80 bytes) are optional | Final: total sensor samples of the session. Band and shadow values: first 10 kHz sample of the window |
+| **STATUS** `0xE4` | 41 + text, 48, 60 or 80 | Flags (`u8`) select the layout. **Final** (flags 1, once at the end, 41 bytes + text): first and last block read time in µs (`u64` each), then six `u32` counters: FIFO overruns, SPI errors, tag errors, dropped blocks, RAM ring high-water mark, FIFO wake-ups (timed wakes that read at least one block; INT1 interrupts in firmware before the INT1 fix). Up to 63 ASCII characters of diagnostic text may follow. **Band header** (flags 4, 48 bytes) and **band channel** (flags 8, 60 bytes), once per 1 s window: see [baseline STATUS](#baseline-status). Firmware before baseline v2 sent flags 2 with 101 bytes instead. **Shadow frequency-band values** (flags 16, 80 bytes) are optional. **Stream start** (flags 32, 48 bytes) follows INFO in the stream of a preview or of a program that joined a running capture, see [stream start](#stream-start) | Final: total sensor samples of the session. Band and shadow values: first 10 kHz sample of the window |
 | **ERROR** `0xE5` | text, at most 64 | ASCII message such as `sensor unavailable` | 0 |
 | **EVENT** `0xE6` | 40 | Kind (`u8`, 1 = start, 2 = end), flags (`u8`, bit 0 = 100 ms fast path, bit 1 = ended at the maximum length, bit 2 = ended with the session, bit 6 = drop below the baseline), axis (`u8`, 0 to 2), feature (`u8`, 0 = RMS, 1 = peak, 2 = kurtosis), event ID (`u32`), value (`f32`: start = triggering value, end = largest value of that channel, smallest for a drop), baseline median and MAD (`f32` each), threshold (`f32`: start = trigger, end = end threshold, the drop trigger and drop end for a drop), first event raw sample (`u64`), end of the event raw samples (`u64`, 0 in the start frame) | Start: first 10 kHz sample of the triggering window or 100 ms chunk. End: first 10 kHz sample after the event |
 
@@ -259,6 +260,22 @@ The values use the `machine` frequency edges 10, 200, 1,000, 2,400 and 4,500 Hz.
 
 The body is 80 bytes, or 111 bytes including the header and envelope. Older capture tools and XYZ Live skip the non-final STATUS frame. `capture_xyz.py verify` reports `shadow_band_windows`. Its `Session.shadow_bands` contains the decoded values in index order.
 
+#### Stream start
+
+Two kinds of stream begin with INFO and then one non-final STATUS with flags `32`: the stream of a [preview](xyz-setup-protocol.md#previewstart-and-previewstop) of the setup page, and the stream of a program that opened the data port while the autonomous detection runs (shell `acquisition start`) and so joined its capture. A program that starts its own capture gets no stream start, so its byte stream is the one of older firmware. Older capture tools and XYZ Live skip the frame.
+
+| Body offset | Type | Field |
+| --- | --- | --- |
+| 0 | 4 × u8 | Flags `32`, layout `1`, owner of the capture (`1` classic program, `2` autonomous detection, `3` preview), `1` when the stream joined a running capture, `0` when it started it |
+| 4 | 6 × u8 | Device: the base MAC address, as in the `deviceId` of the setup protocol |
+| 10 | u32 | Boot ID, as `bootId` |
+| 14 | u32 | Capture epoch: capture starts since boot. A new capture, also after STOP and START on the same boot, has a new epoch; a preview that comes or goes does not change it |
+| 18 | u64 | First 10 kHz sample of the next window the stream can carry, also the index of the common header. `0` for a new capture |
+| 26 | u64 | Sensor samples the capture acquired before the stream began |
+| 34 | 14 bytes | Reserved, zero |
+
+The body is 48 bytes. A joined stream counts its windows from the running capture: the first STATS index is not 0, and its event raw data begins with events that start after it joined. `STOP` from a program that joined ends only its stream with a STATUS that has the final flag and the counters so far; the capture runs on.
+
 ### 4.2 Control commands on the data port
 
 In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
@@ -270,7 +287,7 @@ In `raw` mode the PC can also send ASCII lines ending with LF to the data port:
 | `FULL` | Begins a new session in the full-rate profile |
 | `MONITOR` | Begins a new session in the monitoring profile |
 
-A command that would begin a session is ignored while one runs. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
+A command that would begin a session is ignored while one runs. While the autonomous detection runs, `START`, `MONITOR` and `FULL` join its monitoring capture instead of starting one, with a [stream start](#stream-start) after INFO. After the port opens, the firmware waits 350 ms for one of these lines before it starts the shell mode's profile by itself. Programs that must also work with older firmware send `MONITOR` or `FULL` followed by `START`: newer firmware starts the named profile and ignores the `START`, older firmware ignores the unknown line and starts full rate, which the INFO version reveals.
 
 The baseline settings can also be changed from the data port, at any time, with the same ranges and effects as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). An invalid value changes nothing and answers with an ERROR frame, for example `error setting out of range: outOfRange monitor.learn_s`. A line can hold 32 characters:
 

@@ -4,7 +4,7 @@
 
 A program or a person can ask the node what it can do, how it is set and what it is doing. The shell port answers both from the same code: a program gets one line of JSON, a person gets the same values as text.
 
-**This firmware reads, checks and applies.** `validate` tells whether a change would be accepted, [`apply`](#apply) makes it and saves it as one revision. No request starts a capture or touches the learned band. A preview follows later; until then the node refuses it with `notSupported`. Changes from the shell, the data port and presets are saved as revisions too, and `read` reports them.
+**This firmware reads, checks, applies and previews.** `validate` tells whether a change would be accepted, [`apply`](#apply) makes it and saves it as one revision. [`preview.start`](#previewstart-and-previewstop) asks for measuring data on the data port; it starts a capture only for itself or shares one that runs, and never touches the learned band. Changes from the shell, the data port and presets are saved as revisions too, and `read` reports them.
 
 The examples in [`xyz_setup_v1.json`](../tests/fixtures/xyz_setup_v1.json) are part of this specification. The host test compares them byte by byte with the firmware code, and simulators should use them.
 
@@ -69,7 +69,7 @@ Every reply starts with the same members:
 | --- | --- |
 | `protocol` | `1`. Changes when old programs would misread a reply. New members do not change it |
 | `requestId`, `op` | From the request, `null` after `badRequest` |
-| `ok` | `false` adds `error`. After the two IDs nothing else follows, except for [errors of one setting](#errors-of-one-setting) |
+| `ok` | `false` adds `error`. After the two IDs nothing else follows, except for [errors of one setting](#errors-of-one-setting) and refused [preview requests](#previewstart-and-previewstop) |
 | `deviceId` | `esp-` and the base MAC address of the ESP32. It stays with the module, also when the sensor is replaced |
 | `bootId` | Random, changes with every restart |
 
@@ -78,7 +78,8 @@ Every reply starts with the same members:
 | `badRequest` | No valid JSON object, or a member of the request is missing, duplicated or malformed |
 | `wrongDevice` | `deviceId` belongs to another node |
 | `unknownOperation` | The firmware does not know `op` |
-| `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false` |
+| `notSupported` | The operation exists in the protocol, but not in this firmware. `describe` lists it as `false`. Firmware before F4 answers `preview.start` and `preview.stop` with it |
+| `busy`, `unavailable`, `notOwner` | See [preview](#previewstart-and-previewstop). `busy` is also an [error of one setting](#errors-of-one-setting) for `validate` and `apply` |
 | `replyTooLong` | The reply does not fit the 8 KB buffer |
 | `staleRevision`, `requestIdReused`, `notSaved` | See [`apply`](#apply) |
 | `incomplete`, `tooLong`, `badChecksum` | See [frames](#long-requests-in-a-frame) |
@@ -148,9 +149,9 @@ Every reply starts with the same members:
 ### status
 
 - `uptimeUs`: time base of every `measuredAtUs`. There is no wall clock.
-- `acquisition`: `state`, `profile` and `samples` of the current or last capture, `rateHz` estimated from the sensor's frequency trim.
-- `preview`: `null`. The node has no separate preview yet. The program on the data port is the only consumer.
-- `errors`, `losses`: counters of the current or last capture. `eventFrames` counts since boot.
+- `acquisition`: `state`, `profile`, `owner` and `epoch` of the current or last capture, its `samples`, and `rateHz` estimated from the sensor's frequency trim. `owner` is `classic` (a program on the data port started it), `autonomous` (the detection started with the shell `acquisition start`), `preview`, or `null` before the first capture. `epoch` counts capture starts since boot.
+- `preview`: `null`, or the preview as in the reply to `preview.start`.
+- `errors`, `losses`: counters of the current or last capture. `eventFrames` counts since boot. `preview` counts windows and event frames a preview did not get because it fell behind, `previewStalls` previews that ended because they took nothing for 5 s, both since boot.
 - `learning`: `phase`, learned windows, `bandSource` (`learned` or `restored` after a restart) and `rhythm`. The phase belongs to the window at `measuredAtUs`. After a capture starts, it still shows the previous capture until the first window is complete.
 - `trigger`: the last event start since boot, also after the event has ended. `reason` is `above`, `below`, `rhythmMissing`, `rhythmExtra` or `rhythmStrength`. Rhythm alarms have no axis, feature or threshold.
 - `window`: RMS, peak and kurtosis of the last complete 1 s window for X, Y and Z. Kurtosis is `null` without variance.
@@ -238,6 +239,38 @@ The node takes the complete set of values at once, never part of them:
 | `staleRevision` | `baseRev` is not the current revision. The reply adds `configRev` |
 | `requestIdReused` | The last applied request had this `requestId` with other content |
 | `notSaved` | The change is in use, but flash refused it. The reply adds `configRev` and `reason`: a `stored.problem` value, `unavailable` or `timeout`. A restart brings back the last saved revision |
+
+### preview.start and preview.stop
+
+A preview gives the setup page measuring data without a recording program. The node sends it on the data port of the current output (USB data port `MI_00`); without a preview, nothing measured reaches the setup client.
+
+```json
+{"op":"preview.start","requestId":"p1","profile":"monitoring"}
+{"op":"preview.stop","requestId":"p2","previewId":"p1"}
+```
+
+| Request member | Meaning |
+| --- | --- |
+| `profile` | `preview.start`, optional: `full` or `monitoring`. Without it the preview takes the profile of a running autonomous capture, otherwise the one of the shell mode, as a program on the data port does |
+| `previewId` | `preview.stop`, required: the `requestId` of the `preview.start` |
+| `deviceId` | Optional, as for every request |
+
+`preview.start` reserves the data port for 10 s. When the port opens in that time, the stream begins at once, without the 350 ms wait of a classic program, and the port takes no commands. If no capture runs, the preview starts its own; if the autonomous detection runs (always in the monitoring profile) and the request names no other profile, the preview shares its capture. A repeated `preview.start` with the same `requestId` answers the same; one with another `requestId` is `busy` while the first preview lives.
+
+The preview ends with `preview.stop` of its owner, when the port closes, when the reservation expires, or when the port takes nothing for 5 s (`losses.previewStalls`). It then stops only a capture it started; a shared capture runs on with its sample index, learned band and open event. A preview of its own capture ends with the final STATUS, a shared one without.
+
+A taken request answers with:
+
+- `preview`: `state` (`reserved` until the port opens, then `streaming`), `profile`, and `capture`: `own` or `shared`. `null` after `preview.stop`.
+- `acquisition`: `owner` and `epoch` of the capture, as in `status`.
+
+| `error` | Reason and added members |
+| --- | --- |
+| `busy` | Another client holds what the preview needs. `owner`: `preview`, `classic` or `autonomous`. `next`: `wait`, or `preview.start` when a new request with `profile` set to the added member `profile` would share the running capture |
+| `unavailable` | The node cannot give a preview now. `reason`: `restoring` (the saved settings are not loaded yet), a `sensor.state` such as `sensorNotDetected`, `gsvmulti` (the data port sends GSVmulti text) or `tcpOutput` (frames go to TCP port 5001, which carries no preview) |
+| `notOwner` | `preview.stop` names another preview. `owner` and `next` as for `busy`. The preview keeps running |
+
+**Stream start.** The stream of a preview, and of a classic program that joins the autonomous capture, begins with INFO and then a non-final STATUS with flags `32` that tells the owner, the boot and the capture epoch. See the [frame format](usb-schnittstellen.md#stream-start). Older programs skip it. A classic program on a free capture gets exactly the frames of older firmware.
 
 ## The same rules everywhere
 
