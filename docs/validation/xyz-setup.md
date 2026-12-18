@@ -167,8 +167,26 @@ Two rules are stricter than before:
 - Whole seconds must be whole. `trigger pre 2.5` was cut to 2 and is refused now.
 - `range`, `spi` and `preset` are refused without a working sensor, as `describe` reports it. Trigger settings still work.
 
+## F3, part 1: atomic storage of the settings
+
+**Status 2026-12-18: passed offline with a simulated NVS. Not yet checked on the board.** `apply` still answers `notSupported`; it follows in part 2.
+
+| Check | Result |
+| --- | --- |
+| `setup_transaction_test.cpp`, restart after every step | Passed. Each of the 4 storage steps of a save (write slot, read back, write selection, read back) cut before, after and during the write, from 3 start states (nothing saved, slot a active, slot b active), and a second cut save after the restart: always the complete old or new record, and the next save works. 36 cases |
+| Full flash, unclear write results | Passed. A full flash, a write that stored the value but reported an error, a damaged value with an error and a damaged value reported as success at each step: the result of the save says exactly what a restart finds, and the store in RAM agrees with the flash |
+| Damaged and newer records | Every single damaged byte of the selected slot and of the selection record is noticed; the other complete slot is used. Two damaged slots or a newer layout are reported, saving is blocked and nothing is overwritten |
+| Migration | `node/settings` formats 1 (output USB) and 2 are copied once as revision 1 with all values; the next boot writes nothing and leaves `node/settings` unchanged. A cut at any step of the migration leads to the same values at the next boot. Unreadable old records are reported and not migrated |
+| Saved band | Restored only with the same range, learning time, mode, horizon and quantile; other settings do not block it. Damaged or non-finite bands are refused |
+| `setup_validation_test.cpp`, revisions | Before the restore every change is `busy` and nothing is written. Each change that alters a value is one revision and one save request, by shell, data port, package, preset and `mode`/`output`. The same values again, a refused package and a busy data stream are none. A value refused at boot makes the corrected values the next revision |
+| `setup_service_test.cpp` | `read` reports `configRev`, `activeRev` and the new `stored` members; `validate` reports `configRev` |
+| Faults planted | 5 of 5 noticed: no read-back of the slot, no new read after a failed selection write, the selection written before the slot, a revision for equal values, format 1 read as TCP |
+| `test_xyz_setup_contract.py` | 11 tests passed, 24 examples. The examples changed only by `settingsFormat` 3, `configRev` numbers and the new `stored` members |
+| Python, node and firmware checks | `unittest discover` 155 tests (11 skipped), `node --test` 54, firmware build and format passed |
+
 ## Open points
 
+- F3 part 1 on the board: see the [plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#f3--profile-atomar-speichern-und-wirkung-nachweisen) for the list.
 - Use the redesigned setup page with the board: review a plan and bring it into the node with the copied commands.
 - Connect the board in each of Chrome, Edge and Firefox on the [setup page](../xyz-setup.md), and choose the data port once. Check in the shell with `status` that no capture started.
 - A recording with real rhythm events. It needs a regular impact source at the sensor.

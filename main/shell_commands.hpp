@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <string_view>
 
+#include "data_stream.hpp"
 #include "setup_validation.hpp"
 
 // The shell's commands and replies for one connection, without any I/O, so any transport can
@@ -25,6 +26,8 @@ private:
     std::string_view result(const char *text);
     std::string_view change(const setup::Change &wanted, const char *done, double scale = 1,
                             const char *unit = nullptr);
+    std::string_view saved(const char *done);
+    std::string_view connection(data_stream::Command command);
     std::string_view status();
     std::string_view window_stats();
     std::string_view spectrum();

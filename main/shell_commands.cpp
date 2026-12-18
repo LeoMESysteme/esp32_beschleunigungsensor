@@ -238,13 +238,13 @@ std::string_view Session::execute(std::string_view line)
         return reply("mode " BOLD "%s" RESET "\r\n", data_stream::mode_name());
     }
     if (input == "mode raw") {
-        return result(data_stream::control(data_stream::Command::raw));
+        return connection(data_stream::Command::raw);
     }
     if (input == "mode monitor") {
-        return result(data_stream::control(data_stream::Command::monitor));
+        return connection(data_stream::Command::monitor);
     }
     if (input == "mode gsvmulti") {
-        return result(data_stream::control(data_stream::Command::gsvmulti));
+        return connection(data_stream::Command::gsvmulti);
     }
     if (input == "stream on") {
         return result(data_stream::control(data_stream::Command::stream_on));
@@ -261,8 +261,8 @@ std::string_view Session::execute(std::string_view line)
         return reply("output %s\r\n", data_stream::output_name());
     }
     if (input == "output usb" || input == "output tcp") {
-        return result(data_stream::control(input == "output tcp" ? data_stream::Command::tcp
-                                                                 : data_stream::Command::usb));
+        return connection(input == "output tcp" ? data_stream::Command::tcp
+                                                : data_stream::Command::usb);
     }
     if (input == "wifi" || input.starts_with("wifi ") || input.starts_with("wifi\t")) {
         return wifi(trim(input.substr(4)));
@@ -321,6 +321,11 @@ std::string_view Session::execute(std::string_view line)
         if (const setup::Problem problem = setup::change({preset, {}})) {
             setup::explain(problem, text_);
             return result(text_.data());
+        }
+        if (const char *problem = node_store::wait_saved(setup::revision())) {
+            return reply("%serror preset %s active until the next restart, not saved: %s" RESET
+                         "\r\n",
+                         result_colour("error"), preset->name, problem);
         }
         if (preset->warning != nullptr) {
             return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
@@ -484,7 +489,24 @@ std::string_view Session::change(const setup::Change &wanted, const char *done, 
         setup::explain(problem, text_, scale, unit);
         return result(text_.data());
     }
+    return saved(done);
+}
+
+// Success only once the change is in flash. A change that is active but not saved says so.
+std::string_view Session::saved(const char *done)
+{
+    if (const char *problem = node_store::wait_saved(setup::revision())) {
+        return reply("%serror active until the next restart, not saved: %s" RESET "\r\n",
+                     result_colour("error"), problem);
+    }
     return result(done);
+}
+
+// data.mode and data.output: the data stream task switches, setup_changes counts the revision.
+std::string_view Session::connection(data_stream::Command command)
+{
+    const char *answer = setup::change_connection(command);
+    return std::string_view(answer).starts_with("ok") ? saved(answer) : result(answer);
 }
 
 std::string_view Session::spi(std::string_view arguments)
@@ -517,17 +539,25 @@ std::string_view Session::store_status()
 {
     const auto info = node_store::info();
     const auto status = monitor::status();
+    char saved_revision[16] = "-";
+    if (info.settings_saved) {
+        std::snprintf(saved_revision, sizeof(saved_revision), "%" PRIu32, info.saved_revision);
+    }
     return reply(
-        DIM "  Settings" RESET " %s, %" PRIu32 " writes%s\r\n"                              //
-        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime\r\n"  //
-        DIM "  In use  " RESET " %s\r\n"                                                    //
+        DIM "  Settings" RESET " %s, revision %" PRIu32 ", saved %s, %" PRIu32 " writes%s\r\n"  //
+        DIM "  At boot " RESET " %s\r\n"                                                        //
+        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime%s%s\r\n"  //
+        DIM "  In use  " RESET " %s\r\n"                                                        //
         DIM "  NVS     " RESET " %" PRIu32 " of %" PRIu32 " entries used, %s%" PRIu32
-            " errors" RESET "\r\n",
-        info.settings_saved ? "saved" : "not saved", info.settings_writes,
-        info.restored ? ", loaded at boot" : "", info.band_saved ? "saved" : "not saved",
-        info.band_writes, info.last_band_save_s,
+            " errors%s%s" RESET "\r\n",
+        node_store::unsaved_changes() ? "not saved" : "saved", setup::revision(), saved_revision,
+        info.settings_writes, info.restored ? ", loaded at boot" : "",
+        info.boot != nullptr ? info.boot : "-", info.band_saved ? "saved" : "not saved",
+        info.band_writes, info.last_band_save_s, info.band_problem ? ", not used: " : "",
+        info.band_problem ? info.band_problem : "",
         status.restored ? "band restored after the restart" : "band learned since boot",
-        info.nvs_used_entries, info.nvs_total_entries, info.errors ? RED : GREEN, info.errors);
+        info.nvs_used_entries, info.nvs_total_entries, info.errors || info.problem ? RED : GREEN,
+        info.errors, info.problem ? ", last: " : "", info.problem ? info.problem : "");
 }
 
 // Programs send one JSON object and read the reply line that starts with "{". Every other

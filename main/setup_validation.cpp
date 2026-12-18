@@ -402,7 +402,10 @@ size_t explain(const Problem &problem, std::span<char> out, double scale, const 
     Text text(out);
     const Field *field = problem.field;
     if (problem.error == Error::busy) {
-        text.add("busy %s, stop the capture first", field->key);
+        // Without a reason the setting waits for the end of the capture.
+        text.add("busy %.*s, %s", static_cast<int>(problem.key.size()), problem.key.data(),
+                 problem.reason != nullptr ? "the node is restoring its saved settings, try again"
+                                           : "stop the capture first");
         return text.size();
     }
     text.add("error %s %.*s", name(problem.error), static_cast<int>(problem.key.size()),

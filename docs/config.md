@@ -76,11 +76,11 @@ If you made local changes with `idf.py menuconfig`, note them first. They are lo
 
 ## Runtime settings
 
-Most settings of the running node are shell commands. They need no rebuild, and the node saves them in NVS about 2 s after a change:
+Most settings of the running node are shell commands. They need no rebuild, and the node saves every change in NVS at once:
 
 - **What is saved:** range, trigger and learning settings, spectrum interval, SPI clock and burst mode, resampler variant, data port mode and the last preset. The learned band is saved separately. The full list is in [deployment profiles, section 3](firmware/einsatzprofile.md#3-saved-settings-and-band).
 - **Show and reset:** `store` shows what is saved. `store forget` erases it; the defaults apply after the next restart. `preset machine` returns range, trigger and spectrum settings to the defaults at once.
-- **Reflashing keeps the settings.** `idf.py flash` does not touch the NVS partition. A changed record layout in new firmware is ignored, and the defaults apply.
+- **Reflashing keeps the settings.** `idf.py flash` does not touch the NVS partition. Settings of older firmware are taken over once. An unreadable or newer record is reported by `setup read` and kept, and the node runs on its defaults ([how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band)).
 
 The commands and their ranges are in [USB interfaces, shell commands](usb-schnittstellen.md#shell-commands).
 

@@ -21,6 +21,7 @@
 #include "iis3dwb.hpp"
 #include "node_store.hpp"
 #include "presets.hpp"
+#include "setup_changes.hpp"
 
 // ---- Simulated node ---------------------------------------------------------------------
 
@@ -43,9 +44,10 @@ struct Node {
     bool has_window = false;
     processing::WindowStats window{};
     node_store::Info store{};
-    bool unsaved = true;
+    bool unsaved = false;
     const char *mode = "raw";
     const char *output = "usb";
+    uint32_t revision = 0;  // configRev, see use()
 } node;
 
 int mutations;  // calls that would start a capture, change the node or write flash
@@ -56,6 +58,7 @@ Node fresh()
     Node result;
     result.capture.sensor_id = 0x7B;
     result.capture.range_g = 2;
+    result.store.boot = "none";
     return result;
 }
 
@@ -79,7 +82,9 @@ Node monitoring()
     result.capture.samples = 2'133'333;
     result.capture.ring_high_water_blocks = 18;
     result.capture.dropped_blocks = 3;
-    result.store = {true, true, true, 12, 3, 0, 60, 127, 2016, {"rail-carbody"}};
+    result.store = {true, true,    true,    12,     3, 0, 60, 127, 2016, {"rail-carbody"},
+                    7,    "slots", nullptr, nullptr};
+    result.revision = 7;
     auto &status = result.status;
     status.phase = monitor::Phase::event;
     status.holding = true;
@@ -121,6 +126,7 @@ Node unknown_sensor()
     result.state = capture::State::unavailable;
     result.capture.sensor_id = 0x6B;
     result.capture.range_g = 2;
+    result.store.boot = "none";
     return result;
 }
 
@@ -284,6 +290,10 @@ void set_preset(const char *)
 {
     ++mutations;
 }
+void request_save()
+{
+    ++mutations;
+}
 esp_err_t forget()
 {
     ++mutations;
@@ -296,6 +306,13 @@ esp_err_t forget()
 namespace {
 
 setup::Service service;
+
+// Makes `made` the simulated node, with its revision.
+void use(const Node &made)
+{
+    node = made;
+    setup::finish_restore(node.revision, {}, setup::requested());
+}
 
 std::string ask(const std::string &json)
 {
@@ -363,7 +380,7 @@ std::string fixture()
 {
     std::string out = "{\"protocol\":1,\"examples\":[\n";
     for (const Example &example : EXAMPLES) {
-        node = example.node();
+        use(example.node());
         out += "{\"name\":\"" + std::string(example.name) + "\",\"request\":" + example.request +
                ",\"reply\":" + ask(example.request) + "}";
         out += &example == &EXAMPLES.back() ? "\n" : ",\n";
@@ -481,7 +498,7 @@ void missing_values_are_null()
     assert(has(reply, R"("trigger":null)"));
     assert(has(reply, R"("window":null)"));
     assert(has(reply, R"("phase":null)"));
-    assert(has(ask(R"({"op":"read","requestId":"b"})"), R"("configRev":null,"activeRev":null)"));
+    assert(has(ask(R"({"op":"read","requestId":"b"})"), R"("activeRev":null)"));
 
     // A window without variance has no kurtosis, and JSON has no NaN.
     node = monitoring();
@@ -490,6 +507,38 @@ void missing_values_are_null()
     reply = ask(R"({"op":"status","requestId":"c"})");
     assert(has(reply, R"("kurtosis":[3,null,20])"));
     assert(has(reply, R"("threshold":null)"));
+}
+
+// configRev comes from setup_changes. activeRev follows it once every value is known and in use.
+void revisions_are_reported()
+{
+    use(fresh());
+    assert(has(ask(R"({"op":"read","requestId":"a"})"), R"("configRev":0,"activeRev":null)"));
+    Node all_active = fresh();
+    all_active.revision = 3;
+    all_active.status.window_count = 1;
+    all_active.status.settings = all_active.settings;
+    all_active.capture.has_session = true;
+    all_active.capture.spi_dma = true;
+    all_active.spectrum = {1, 1};
+    use(all_active);
+    std::string reply = ask(R"({"op":"read","requestId":"b"})");
+    assert(has(reply, R"("configRev":3,"activeRev":3)"));
+    assert(has(reply, R"("pending":[])"));
+    assert(has(ask(R"({"op":"validate","requestId":"c","changes":{"monitor.k":4}})"),
+               R"("configRev":3,"changed":["monitor.k"])"));
+    // A value that waits for the next capture.
+    node.range_g = 8;
+    assert(has(ask(R"({"op":"read","requestId":"d"})"), R"("configRev":3,"activeRev":null)"));
+
+    use(monitoring());
+    reply = ask(R"({"op":"read","requestId":"e"})");
+    assert(has(reply, R"("configRev":7,"activeRev":null)"));
+    assert(has(reply, R"("savedRev":7,"boot":"slots","problem":null,"bandProblem":null)"));
+    node.store.problem = "writeFailed";
+    node.store.band_problem = "otherRange";
+    assert(has(ask(R"({"op":"read","requestId":"f"})"),
+               R"("problem":"writeFailed","bandProblem":"otherRange")"));
 }
 
 void trigger_reasons_have_names()
@@ -666,6 +715,7 @@ int main(int argc, char **argv)
     pending_lists_only_settings_that_will_still_apply();
     the_preset_must_really_match();
     missing_values_are_null();
+    revisions_are_reported();
     trigger_reasons_have_names();
     shell_and_panel_agree();
     the_shell_prompt_follows_the_reply();

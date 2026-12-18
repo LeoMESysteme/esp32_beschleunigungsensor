@@ -17,7 +17,7 @@
 // example per message.
 //
 // This version only reads and checks. No request starts a capture, changes a setting or writes
-// flash.
+// flash. `read` reports the revision of the settings (configRev) and what is saved.
 namespace setup {
 
 inline constexpr int protocol_version = 1;
@@ -65,6 +65,7 @@ private:
         bool has_window;
         processing::WindowStats window;
         Values set;
+        uint32_t revision;  // configRev of `set`
         Values active;
         bool spectrum_known;
     };

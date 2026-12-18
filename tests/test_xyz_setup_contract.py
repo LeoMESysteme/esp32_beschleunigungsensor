@@ -74,7 +74,8 @@ class XyzSetupContract(unittest.TestCase):
         for entry in replies("validate"):
             request, reply = entry["request"], entry["reply"]
             with self.subTest(entry["name"]):
-                self.assertIsNone(reply["configRev"])
+                self.assertIsInstance(reply["configRev"], int)
+                self.assertGreaterEqual(reply["configRev"], 0)
                 self.assertLessEqual(set(reply["invalidates"]), {"baseline", "rhythm"})
                 if "preset" not in request:
                     self.assertLessEqual(set(reply["changed"]), set(request["changes"]))
@@ -149,10 +150,25 @@ class XyzSetupContract(unittest.TestCase):
                     self.assertEqual(key in reply["pending"],
                                      differs and "suspended" not in state)
 
-    def test_no_revision_is_invented(self):
+    def test_revisions_and_storage_agree(self):
+        boots = {"none", "slots", "migrated", "unreadable", "newer", "unavailable"}
+        bands = {"unreadable", "otherRange", "otherSettings", "rangeChanged"}
         for entry in replies("read"):
-            self.assertIsNone(entry["reply"]["configRev"])
-            self.assertIsNone(entry["reply"]["activeRev"])
+            reply = entry["reply"]
+            stored = reply["stored"]
+            with self.subTest(entry["name"]):
+                revision = reply["configRev"]
+                self.assertIsInstance(revision, int)
+                self.assertGreaterEqual(revision, 0)
+                # activeRev is configRev once all of it is in use, otherwise not known.
+                self.assertIn(reply["activeRev"], (None, revision))
+                self.assertEqual(stored["savedRev"] is None, not stored["settings"])
+                if stored["savedRev"] is not None:
+                    self.assertLessEqual(stored["savedRev"], revision)
+                    self.assertEqual(stored["unsavedChanges"], stored["savedRev"] != revision)
+                self.assertIn(stored["boot"], boots)
+                self.assertIn(stored["bandProblem"], bands | {None})
+                self.assertTrue(stored["problem"] is None or isinstance(stored["problem"], str))
 
     def test_measurements_carry_their_time(self):
         for entry in replies("status"):

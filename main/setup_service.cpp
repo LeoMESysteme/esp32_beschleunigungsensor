@@ -576,7 +576,7 @@ public:
     void validated(const Values &candidate)
     {
         Effect effect = Effect::fixed;
-        out_.put("configRev", Value());
+        out_.put("configRev", double(state_.revision));
         out_.begin_array("changed");
         for (const Field &field : fields_) {
             if (!(field.get(candidate) == field.get(state_.set))) {
@@ -736,6 +736,22 @@ private:
         return current.type != Value::Type::none && !(current == field.get(state_.set));
     }
 
+    // configRev is in use when every value of it that the node can know is active. The resampler
+    // in use is not published, and a suspended interval waits for a full-rate capture.
+    bool active_revision() const
+    {
+        for (const Field &field : fields_) {
+            if (field.effect == Effect::fixed || is(field, RESAMPLER) || suspended(field)) {
+                continue;
+            }
+            const Value current = active(field);
+            if (current.type == Value::Type::none || !(current == field.get(state_.set))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // Found by comparison: with the preset applied last, then with the firmware defaults.
     const char *origin(const Field &field, const presets::Preset *preset) const
     {
@@ -769,9 +785,8 @@ private:
                 matching = &preset;
             }
         }
-        // The settings have no revision yet. The members announce that instead of a made-up one.
-        out_.put("configRev", Value());
-        out_.put("activeRev", Value());
+        out_.put("configRev", double(state_.revision));
+        out_.put("activeRev", active_revision() ? Value(double(state_.revision)) : Value());
         out_.open("stored");
         out_.put("settings", store.settings_saved);
         out_.put("unsavedChanges", node_store::unsaved_changes());
@@ -780,6 +795,10 @@ private:
         out_.put("band", store.band_saved);
         out_.put("bandWrites", double(store.band_writes));
         out_.put("errors", double(store.errors));
+        out_.put("savedRev", store.settings_saved ? Value(double(store.saved_revision)) : Value());
+        out_.put("boot", store.boot);
+        out_.put("problem", store.problem);
+        out_.put("bandProblem", store.band_problem);
         out_.close();
         out_.open("preset");
         out_.put("lastApplied", store.preset[0] != '\0' ? Value(store.preset.data()) : Value());
@@ -927,7 +946,9 @@ void Service::collect()
 {
     state_.capture = capture::snapshot();
     state_.capture_state = capture::state();
-    state_.set = requested();
+    const SetPoint point = set_point();
+    state_.set = point.values;
+    state_.revision = point.revision;
     state_.monitor = monitor::status();
     state_.has_trigger = monitor::last_trigger(state_.trigger);
     state_.has_window = processing::latest(state_.window);

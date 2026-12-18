@@ -85,7 +85,7 @@ struct Problem {
     Error error = Error::none;
     std::string_view key;          // as requested, also when no such field exists
     const Field *field = nullptr;  // nullptr for an unknown field
-    const char *reason = nullptr;  // blocked: the sensor problem
+    const char *reason = nullptr;  // blocked: the sensor problem, busy: "restoring" at boot
 
     explicit operator bool() const
     {

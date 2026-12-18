@@ -4,7 +4,7 @@
 
 A program or a person can ask the node what it can do, how it is set and what it is doing. The shell port answers both from the same code: a program gets one line of JSON, a person gets the same values as text.
 
-**This firmware reads and checks.** No request starts a capture, changes a setting, touches the learned band or writes flash. `validate` tells whether a change would be accepted. Applying a change and starting a preview follow later. Until then the node refuses these operations with `notSupported`.
+**This firmware reads and checks.** No request starts a capture, changes a setting, touches the learned band or writes flash. `validate` tells whether a change would be accepted. Applying a change and starting a preview follow later. Until then the node refuses these operations with `notSupported`. Changes from the shell, the data port and presets are saved as revisions, and `read` reports them.
 
 The examples in [`xyz_setup_v1.json`](../tests/fixtures/xyz_setup_v1.json) are part of this specification. The host test compares them byte by byte with the firmware code, and simulators should use them.
 
@@ -63,7 +63,7 @@ Every reply starts with the same members:
 
 ### describe
 
-- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions.
+- `firmware`: `version` (git describe of the build), `idf` and `settingsFormat`, the layout number of the saved settings. Protocol, settings format and firmware have separate versions. Format 3 keeps the settings of format 2 in two slots with a selection record, see [how settings are saved](firmware/einsatzprofile.md#3-saved-settings-and-band).
 - `sensor`: `state`, `type` and the WHO_AM_I value `id`. The sensor has no serial number, so `deviceId` identifies the node.
 
 | `sensor.state` | Meaning |
@@ -92,8 +92,23 @@ Every reply starts with the same members:
 
 ### read
 
-- `configRev`, `activeRev`: `null` in this version. The saved settings have no revision number yet.
-- `stored`: what is in flash. `unsavedChanges` is `true` from a change until the node has saved it, usually after 2 to 4 s. `writes` and `bandWrites` count since boot.
+- `configRev`: revision of the set values. Every change from the shell, the data port or a preset that alters a value adds one, a change to the same values none. `0`: the firmware defaults of a node that has never saved settings. After a restart it continues with the saved revision.
+- `activeRev`: `configRev` once every value of it that the node can know is in use. `null` while a value waits for the next window or capture, or before the node knows it, for example before the first window after a restart.
+- `stored`: what is in flash.
+
+| Member of `stored` | Meaning |
+| --- | --- |
+| `settings` | Flash holds settings this firmware can read |
+| `unsavedChanges` | `configRev` is not saved yet. The node saves a change at once. It stays `true` after a failed save until the next change is saved |
+| `loadedAtBoot` | The settings came from flash at this boot |
+| `writes`, `bandWrites` | Saves that reached flash since boot. One per revision, plus one for a migration |
+| `band` | Flash holds a band |
+| `errors` | Failed saves since boot |
+| `savedRev` | Revision in flash, `null` without saved settings |
+| `boot` | What the node found at boot: `none`, `slots`, `migrated` (settings of older firmware, copied once), `unreadable`, `newer` (both: defaults, saving blocked, nothing erased), `unavailable` (NVS cannot be used) |
+| `problem` | `null`, or the last storage problem: `writeFailed`, `verifyFailed`, `selectFailed`, `blocked`, `fallback` (one copy was damaged, the other complete copy is in use), `legacyUnreadable`, `nvsNoFreePages`, `nvsNewVersion`, `nvsFailed` |
+| `bandProblem` | `null`, or why the saved band is not used: `otherRange`, `otherSettings`, `unreadable`, `rangeChanged` (the range changed while the band went on, so it is no longer saved) |
+
 - `preset`: the preset applied last, and the one that equals the current settings. They differ after a manual change.
 - `pending`: keys whose set value is not active yet.
 - `fields`: for every setting
@@ -126,7 +141,7 @@ setup {"op":"validate","requestId":"q13","preset":"rail-bogie","changes":{"monit
 | --- | --- |
 | `preset` | Name of a preset. Its values are taken first |
 | `changes` | Object with setting keys and new values, applied on top of the preset. At most 32 |
-| `baseRev` | Optional, a whole number or `null`. Checked for its form only, because the settings have no revision yet |
+| `baseRev` | Optional, a whole number or `null`. Checked for its form only. `apply` will compare it with `configRev` |
 
 At least one of `preset` and `changes` is required. The node builds the complete set of settings from its current set values, the preset and the changes, and checks all of it.
 
@@ -134,7 +149,7 @@ When the change would be accepted:
 
 | Reply member | Meaning |
 | --- | --- |
-| `configRev` | `null` in this version |
+| `configRev` | Revision the check was made against |
 | `changed` | Keys whose set value would become a different one |
 | `effect` | When the last of these changes applies: `now`, `nextWindow` or `nextCapture`. `null` when nothing changes |
 | `invalidates` | `baseline`: `monitor.learn_s` or `monitor.mode` starts learning anew at the next window. After a change of `range_g` the node goes on with its band, but does not load a band saved at the old range after a restart. `rhythm`: the impact rhythm must be trained again |
@@ -165,7 +180,7 @@ The table in `main/setup_validation.cpp` describes the settings and checks every
 | --- | --- |
 | Shell: `range`, `spectrum`, `spi`, `resampler`, `trigger`, `preset` | Reply starts with `error` and the error name, or with `busy` |
 | Data port: `LEARN`, `MODE`, `HORIZON`, `K` | ERROR frame `error setting out of range: <error> <key>` |
-| Settings saved in flash, at the start | An invalid value falls back to its default, the others stay |
+| Settings saved in flash, at the start | An invalid value falls back to its default, the others stay. The corrected values are the next revision |
 | `mode` and `output` in the shell | Only the rule that `gsvmulti` needs `usb` is shared. The data stream also needs a closed port |
 
 A refused change leaves all settings, the learned band and the flash as they were. This also holds for a preset of which only one value is refused.

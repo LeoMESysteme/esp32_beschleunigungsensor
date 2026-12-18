@@ -139,7 +139,8 @@ private:
     void start_on_connect()
     {
         // Give the host time to select a profile before starting the default once per connection.
-        if (!auto_started_ && !session_ && !output_.pending() &&
+        // No capture starts before the saved settings are restored.
+        if (!auto_started_ && !session_ && !output_.pending() && setup::ready() &&
             esp_timer_get_time() - connected_us_ >= PROFILE_GRACE_US) {
             const capture::State state = capture::state();
             if (state == capture::State::idle) {
@@ -240,7 +241,8 @@ private:
     }
 
     // Baseline settings from the viewer, as on the shell (design section 8.4). Unknown lines
-    // are ignored, so older viewers and firmware stay compatible.
+    // are ignored, so older viewers and firmware stay compatible. setup::change() never waits
+    // for flash: the store task saves the new revision.
     bool settings_command(std::string_view text)
     {
         if (text == "RESET") {
@@ -280,7 +282,9 @@ private:
             const auto profile = text == "FULL"      ? capture::Profile::full
                                  : text == "MONITOR" ? capture::Profile::monitoring
                                                      : default_profile();
-            if (!begin(profile)) {
+            if (!setup::ready()) {
+                output_.next().error("node starting");
+            } else if (!begin(profile)) {
                 output_.next().error(capture::state() == capture::State::unavailable
                                          ? "sensor unavailable"
                                          : "sensor not ready");
@@ -356,6 +360,9 @@ const char *apply_command(Command command, const RawStream &raw, transport::Port
     if (command == Command::stream_on || command == Command::stream_off) {
         if (current != Mode::gsvmulti) {
             return "error select gsvmulti first";
+        }
+        if (command == Command::stream_on && !setup::ready()) {
+            return "busy restoring the saved settings, try again";
         }
         return command == Command::stream_on ? gsvmulti::start(port) : gsvmulti::stop();
     }

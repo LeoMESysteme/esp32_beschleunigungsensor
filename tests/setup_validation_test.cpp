@@ -33,6 +33,7 @@ struct Node {
     std::string preset;
     int writes = 0;    // settings written
     int relearns = 0;  // windows learned so far are lost
+    int saves = 0;     // revisions handed to node_store for saving
 } node;
 
 }  // namespace
@@ -125,12 +126,31 @@ const char *output_name()
 {
     return node.values.output;
 }
+// As the data stream task: refused during a capture.
+const char *control(Command command)
+{
+    if (node.state == capture::State::recording) {
+        return "busy capture active";
+    }
+    if (command == Command::usb || command == Command::tcp) {
+        node.values.output = command == Command::tcp ? "tcp" : "usb";
+    } else {
+        node.values.mode = command == Command::monitor    ? "monitor"
+                           : command == Command::gsvmulti ? "gsvmulti"
+                                                          : "raw";
+    }
+    return "ok";
+}
 }  // namespace data_stream
 
 namespace node_store {
 void set_preset(const char *name)
 {
     node.preset = name;
+}
+void request_save()
+{
+    ++node.saves;
 }
 }  // namespace node_store
 
@@ -600,10 +620,91 @@ void refusals_explain_themselves()
     }
 }
 
+std::string explained(const setup::Problem &problem)
+{
+    char text[160];
+    return {text, setup::explain(problem, text)};
+}
+
+// Until node_store has restored the saved settings, nothing changes and nothing is saved.
+void nothing_changes_before_the_restore()
+{
+    node = {};
+    assert(!setup::ready() && setup::revision() == 0);
+    setup::Problem problem = setup::change({nullptr, std::array{Change{"range_g", 8.0}}});
+    assert(problem.error == Error::busy && problem.reason != nullptr);
+    assert(explained(problem) ==
+           "busy range_g, the node is restoring its saved settings, try again");
+    problem = setup::change({presets::find("rail-bogie", 10), {}});
+    assert(problem.error == Error::busy && problem.key == "preset");
+    assert(explained(problem).starts_with("busy preset,"));
+    assert(
+        std::string(setup::change_connection(data_stream::Command::monitor)).starts_with("busy"));
+    assert(node.writes == 0 && node.saves == 0 && std::string(node.values.mode) == "raw");
+
+    // The saved revision 4 had a value that is refused now: the corrected values are the next
+    // revision, saved once.
+    Values saved = node.values;
+    saved.monitor.k = std::numeric_limits<float>::quiet_NaN();
+    Values running = saved;
+    assert(!setup::restore(running));
+    setup::finish_restore(4, "", saved);
+    assert(setup::ready() && setup::revision() == 5 && node.saves == 1);
+    // A clean restore is no new revision.
+    setup::finish_restore(5, "", setup::requested());
+    assert(setup::revision() == 5 && node.saves == 1);
+    const setup::SetPoint point = setup::set_point();
+    assert(point.revision == 5 && point.preset[0] == '\0' && same(point.values, node.values));
+}
+
+// Every change that alters a value is one revision and one save, whatever its path. Equal values
+// and refused changes are none.
+void every_change_is_one_revision()
+{
+    node = {};
+    const uint32_t start = setup::revision();
+    const auto changes = [&] { return setup::revision() - start; };
+    assert(shell(setting_commands::trigger, "k 4") == Error::none);
+    assert(changes() == 1 && node.saves == 1);
+    assert(shell(setting_commands::trigger, "k 4") == Error::none);
+    assert(changes() == 1 && node.saves == 1);
+    assert(data_port("LEARN 60") == Error::none && changes() == 2 && node.saves == 2);
+    assert(data_port("LEARN 60") == Error::none && changes() == 2 && node.saves == 2);
+
+    // A package is one revision, a refused one none.
+    const std::array package{Change{"monitor.k", 5.0}, Change{"monitor.pre_s", 3.0}};
+    assert(!setup::change({nullptr, package}) && changes() == 3 && node.saves == 3);
+    const std::array refused{Change{"monitor.k", 6.0}, Change{"monitor.pre_s", 11.0}};
+    assert(setup::change({nullptr, refused}).error == Error::out_of_range);
+    assert(changes() == 3 && node.saves == 3);
+
+    // A preset is one revision. Applying it again with equal values is none.
+    assert(!setup::change({presets::find("rail-bogie", 10), {}}) && changes() == 4);
+    assert(node.preset == "rail-bogie");
+    assert(!setup::change({presets::find("rail-bogie", 10), {}}) && changes() == 4);
+    // The name of the preset applied last is saved as well: another name is a change.
+    node = {};
+    const uint32_t before = setup::revision();
+    assert(!setup::change({presets::find("machine", 7), {}}));
+    assert(setup::revision() == before + 1 && node.writes == 0 && node.preset == "machine");
+    assert(std::string(setup::set_point().preset.data()) == "machine");
+
+    // data.mode and data.output through the data stream task.
+    assert(std::string(setup::change_connection(data_stream::Command::monitor)) == "ok");
+    assert(setup::revision() == before + 2 && node.saves == 2);
+    assert(std::string(setup::change_connection(data_stream::Command::monitor)) == "ok");
+    assert(setup::revision() == before + 2 && node.saves == 2);
+    node.state = capture::State::recording;
+    assert(std::string(setup::change_connection(data_stream::Command::raw)).starts_with("busy"));
+    assert(setup::revision() == before + 2 && node.saves == 2);
+}
+
 }  // namespace
 
 int main()
 {
+    nothing_changes_before_the_restore();
+    every_change_is_one_revision();
     every_path_has_the_same_limits();
     one_bad_setting_stops_the_whole_package();
     the_preset_comes_first_and_changes_on_top();

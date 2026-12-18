@@ -7,7 +7,7 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 **In short:**
 
 - `preset` lists the presets, `preset rail-bogie` applies one. The range and the spectrum interval take effect at the next capture, the trigger settings at the next window.
-- Settings are saved in NVS about 2 s after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
+- Every change of a setting is saved in NVS at once, as a new revision. A power cut while saving leaves the complete old or the complete new settings. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
 - **The rail presets are starting points.** Their ranges follow the EN 61373 mounting categories; their thresholds are not yet based on recordings from a vehicle. Tune them from the first recordings at the real position.
 - **The IIS3DWB covers car body and bogie, not the axle box.** Axle box shocks reach far beyond its ±16 g.
 
@@ -53,23 +53,29 @@ sequenceDiagram
     participant S as node_store
     participant N as NVS (flash)
     participant M as monitor
-    U->>S: a setting changes
-    S->>N: save after 2 s without further change
+    U->>S: a setting changes: one revision
+    S->>N: write the inactive slot, read it back
+    S->>N: switch the selection record, read it back
+    S-->>U: shell: ok only once saved
     M->>S: armed, band ready
     S->>N: save band (then at most every 10 min)
     Note over S,M: restart
     N->>S: settings and band at boot
-    S->>M: apply settings, queue band
+    S->>M: apply settings, queue band if it fits
+    Note over U,S: changes and captures wait until here
     M->>M: first window: band armed at once
     M->>M: after a full new learning time: new band replaces it
 ```
 
+- **How settings are saved:** every change that alters a value is one revision (`configRev` in [`setup read`](../xyz-setup-protocol.md#read)) and one save. The same value again saves nothing. The `store` task writes the inactive one of two slots (`node/set.a`, `node/set.b`) with length, CRC-32, revision and the last request, reads it back and only then switches the selection record `node/set.sel`, which it reads back too. A power cut at any step leaves the complete old or the complete new settings. When a write reports an error, the task reads everything again and reports what a restart would find. The shell replies `ok` only once the change is saved, otherwise `error active until the next restart, not saved: <reason>`. The data port never waits for flash: it only wakes the `store` task.
+- **Older firmware:** firmware up to `0203e07` kept one record in `node/settings` (format 1 without the output, which means USB, and format 2). At the first start of newer firmware it is copied once into the slots as revision 1. `node/settings` stays unchanged, so the older firmware still starts with its settings after a way back. Once the slots exist, they win: changes made with the older firmware in between are not taken over.
+- **Nothing is erased on its own.** Unreadable or newer records are reported in `setup read` (`stored.boot`, `stored.problem`) and kept, and saving is blocked so that it cannot hide them; `store forget` clears them. If NVS cannot be used at all (`nvsNoFreePages`, `nvsNewVersion`), the node runs on its defaults, saves nothing and keeps the partition, Wi-Fi credentials included. Erasing it is a deliberate step with a flash tool.
 - **What is saved:** trigger and learning settings, spectrum interval, SPI clock and mode, resampler, range, data port mode, the data output (USB or TCP) and the last preset. The Wi-Fi credentials are kept separately ([Wi-Fi and TCP](../wifi-tcp.md)). The band is saved with the settings that shape it (learning time, mode, horizon, quantile, range).
-- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band.
+- **When a saved band is used:** only if those settings are the same at boot. Otherwise the node learns anew and erases the saved band. `setup read` names the reason in `stored.bandProblem` (`otherRange`, `otherSettings`, `unreadable`). The band is saved with the range it was learned with. If the range changes while the band goes on, the band is not saved any more (`rangeChanged`), so a restart never loads it as a band of either range.
 - **Restored band:** it arms at once. Learning continues in the background; requests for a new band wait until a full new learning time is collected, so a band from a few minutes of data cannot replace a band from hours. The band header sets state bit 32 while a restored band is in use, and `events.py check` replays the same rule.
 - **Flash and the capture:** the firmware executes from PSRAM, so saving does not stall the sensor FIFO. Tested with 64 sector erases during a full-rate capture, see the [optimisation catalogue](optimierungen.md#done).
 - **Wear:** a settings record is about 80 bytes, a band record about 170 bytes. At one band save every 10 minutes the 64 KB NVS partition lasts far longer than the flash's 100,000 erase cycles per sector would suggest, because NVS spreads entries over its pages.
-- **Commands:** `store` shows what is saved, `store forget` erases it (defaults after the next restart).
+- **Commands:** `store` shows the revision, what is saved and the last problem, `store forget` erases the namespace `node`, `node/settings` included (defaults after the next restart).
 
 ## 4. Planned: operating states and context
 
