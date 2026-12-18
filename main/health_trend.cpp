@@ -276,16 +276,18 @@ std::array<Trend, channels> Detector::trend() const
 Notices Detector::step(const Window &window, uint32_t number)
 {
     Notices notices;
-    if (!reference() || !usable(window))
+    if (!reference() || window.quality != Quality::good)
         return notices;
 
     const auto &p = reference_.parameters;
     for (size_t channel = 0; channel < channels; ++channel) {
+        const float value = window.values[channel];
+        if (!std::isfinite(value))
+            continue;
         const auto &ref = reference_.channel[channel];
         auto &state = state_[channel];
         auto &trend = state.trend;
-        const int32_t u =
-            quantise(window.values[channel], ref.center, inv_[channel], p.clip) - ref.bias;
+        const int32_t u = quantise(value, ref.center, inv_[channel], p.clip) - ref.bias;
         trend.accumulator += u - (trend.accumulator >> p.ewma_shift);
         const int32_t e = trend.accumulator >> p.ewma_shift;
         update_cusum(trend.up, trend.up_windows, u - p.allowance, 2 * p.cusum_h);

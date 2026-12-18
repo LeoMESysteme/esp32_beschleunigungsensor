@@ -14,13 +14,14 @@ inline constexpr int32_t q8 = 256;
 
 using Values = std::array<float, channels>;  // X/Y/Z, each RMS, peak, kurtosis
 
-enum class Quality : uint8_t { good, gap, saturation };
+enum class Quality : uint8_t { good, gap, saturation, capture_error };
 
 struct Window {
     Values values{};
     Quality quality = Quality::good;
 };
 
+// Candidate fitting needs a good window with all nine values finite.
 bool usable(const Window &window);
 
 struct Provenance {
@@ -134,7 +135,8 @@ public:
     std::array<Trend, channels> trend() const;
 
     // Call once per window in increasing window order. When an epoch ends, reset the trend
-    // before feeding the next one. An unusable window leaves all state untouched.
+    // before feeding the next one. Bad window quality pauses all channels. A non-finite
+    // feature in an otherwise good window pauses only its channel.
     Notices step(const Window &window, uint32_t number);
 
     // Load only trusted, previously approved records. Reference-only restore starts a fresh

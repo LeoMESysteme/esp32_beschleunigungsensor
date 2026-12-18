@@ -21,7 +21,7 @@ class Segment:
     count: int
     values: np.ndarray
     slope: tuple = (0,) * sc.CHANNELS
-    quality: int = 0  # gap=1, saturation=2; non-finite values are encoded in the row itself
+    quality: int = 0  # gap=1, saturation=2, capture error=3
 
 
 def learned_segments():
@@ -41,15 +41,19 @@ def sequences():
     rise[0] *= F32(1.3)
     both = rise.copy()
     both[8] *= F32(0.7)
-    invalid = BASE.copy()
-    invalid[3] = np.nan
+    rising = BASE.copy()
+    rising[[0, 8]] *= F32(1.3)
+    missing = rising.copy()
+    missing[8] = np.nan
     return {
         "quiet": learned_segments() + (Segment(360, BASE),),
         "step_return": (Segment(60, BASE), Segment(120, mixed), Segment(500, BASE)),
         "slow_ramp": (Segment(30, BASE), Segment(4400, BASE, (2**-18,) + (0,) * 8)),
         "restart": (Segment(16, rise), Segment(74, both),
                     Segment(5, BASE, quality=1), Segment(7, BASE, quality=2),
-                    Segment(4, invalid), Segment(54, both), Segment(550, BASE)),
+                    Segment(4, BASE, quality=3), Segment(54, both), Segment(550, BASE)),
+        "single_nan": (Segment(59, rising), Segment(1, missing), Segment(1, rising),
+                       Segment(160, BASE)),
     }
 
 
@@ -59,7 +63,7 @@ def expand(segments):
         offsets = np.arange(segment.count, dtype=F32)[:, None]
         rows = segment.values + offsets * np.asarray(segment.slope, F32)
         values.extend(rows)
-        valid.extend(np.isfinite(rows).all(axis=1) & (segment.quality == 0))
+        valid.extend([segment.quality == 0] * segment.count)
     return np.asarray(values, F32), valid
 
 
@@ -76,7 +80,7 @@ class Replay:
         self.detector = None
 
     def step(self, values, number, valid=True):
-        if self.detector is None or not valid or not np.isfinite(values).all():
+        if self.detector is None or not valid:
             return []
         return self.detector.step(values, number)
 

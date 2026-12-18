@@ -210,12 +210,14 @@ void check_approval_and_quality()
     gap.quality = Quality::gap;
     auto saturated = gap;
     saturated.quality = Quality::saturation;
+    auto error = gap;
+    error.quality = Quality::capture_error;
     auto nonfinite = constant(100.0f);
     nonfinite.values.back() = std::numeric_limits<float>::infinity();
 
     const auto reference = simple_reference();
     std::vector<Window> learning(min_learned - 1, normal);
-    learning.insert(learning.end(), {gap, saturated, nonfinite});
+    learning.insert(learning.end(), {gap, saturated, error, nonfinite});
     std::array<float, min_learned> scratch{};
     Reference candidate{};
     assert(!fit_reference(learning, scratch, provenance, revision, {}, candidate));
@@ -240,7 +242,7 @@ void check_approval_and_quality()
     assert(detector.step(rise, 80).empty());
     CheckpointBytes before{}, after{};
     assert(detector.save_checkpoint(before));
-    for (const auto &invalid : {gap, saturated, nonfinite}) {
+    for (const auto &invalid : {gap, saturated, error}) {
         assert(detector.step(invalid, 81).empty());
         assert(detector.save_checkpoint(after));
         assert(after == before);
@@ -273,6 +275,29 @@ void check_approval_and_quality()
     detector.discard();
     assert(detector.reference() == nullptr);
     assert(detector.trend()[0].accumulator == 0);
+}
+
+void check_nonfinite_channel()
+{
+    Detector detector(provenance);
+    assert(detector.approve(simple_reference()));
+    const auto rise = constant(1.3f);
+    for (uint32_t number = 0; number < 59; ++number)
+        assert(detector.step(rise, number).empty());
+
+    auto missing = rise;
+    missing.values.back() = std::numeric_limits<float>::quiet_NaN();
+    const auto before = detector.trend().back();
+    const auto start = detector.step(missing, 59);
+    assert(start.size() == channels - 1 && start.front().channel == 0);
+    const auto after = detector.trend().back();
+    assert(after.accumulator == before.accumulator && after.up == before.up &&
+           after.down == before.down && after.up_windows == before.up_windows &&
+           after.down_windows == before.down_windows);
+
+    const auto resumed = detector.step(rise, 60);
+    assert(resumed.size() == 1 && resumed.front().channel == channels - 1);
+    assert(resumed.front().start_window == 60);
 }
 
 void check_quantisation()
@@ -342,6 +367,7 @@ int main(int argc, char **argv)
     assert(input);
     check_fixture(input);
     check_approval_and_quality();
+    check_nonfinite_channel();
     check_quantisation();
     check_configuration();
 }

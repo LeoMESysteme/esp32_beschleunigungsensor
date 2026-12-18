@@ -75,6 +75,27 @@ class HealthReferenceTest(unittest.TestCase):
         replay.discard()
         self.assertIsNone(replay.detector)
 
+    def test_nan_kurtosis_pauses_only_that_channel(self):
+        replay = fixture.approved_replay()
+        reference = replay.detector.reference
+        rise = fixture.BASE.copy()
+        rise[[0, 8]] *= np.float32(1.3)
+        for number in range(59):
+            self.assertEqual(replay.step(rise, number), [])
+
+        before = fixture.state_words(replay.detector)
+        missing = rise.copy()
+        missing[8] = np.nan
+        started = replay.step(missing, 59)
+        self.assertEqual([(n.channel, n.window) for n in started], [(0, 59)])
+        after = fixture.state_words(replay.detector)
+        self.assertEqual(before[-5:], after[-5:])
+        self.assertNotEqual(before[:5], after[:5])
+        self.assertIs(replay.detector.reference, reference)
+
+        started = replay.step(rise, 60)
+        self.assertEqual([(n.channel, n.window) for n in started], [(8, 60)])
+
     def test_quality_pauses_the_trend_and_restart_continues_an_active_notice(self):
         windows, ok = fixture.expand(self.cases["restart"])
         reference = sc.freeze(self.learned, fixture.PARAMS)
