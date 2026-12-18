@@ -544,6 +544,13 @@ void previews_name_owner_and_next_action()
     tcp.output = "tcp";
     use(tcp);
     assert(has(ask(R"({"op":"preview.start","requestId":"p"})"), R"("reason":"tcpOutput")"));
+    // The request queue of the data task is full: busy without an owner, and why.
+    Node crowded = fresh();
+    crowded.queue_full = true;
+    use(crowded);
+    assert(has(ask(R"({"op":"preview.start","requestId":"p"})"),
+               R"("error":"busy","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d",)"
+               R"("owner":null,"next":"wait","reason":"queueFull"})"));
     assert(mutations == 0);
 }
 

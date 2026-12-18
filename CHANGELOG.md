@@ -109,6 +109,8 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- A refused `START`, `FULL` or `MONITOR` on the data port again counts as the start of the connection: one ERROR frame when the sensor is unavailable, not a second one from the automatic start after 350 ms, as before F4.
+- The GSVmulti text stream (`stream on`) now counts in the capture epoch and shows as owner `gsvmulti` in `setup status` and the shell command `acquisition`. A full request queue of the data task answers the shell with `busy too many requests, try again` instead of naming no owner, and a setup request with `busy`, `owner` `null` and `reason` `queueFull`.
 - A program that joined the autonomous capture and sent `STOP` got a final STATUS without first block time and FIFO wake-ups, so `capture_xyz.py record` and `verify` stopped with "No FIFO reads" (F4 board defect D1). The final STATUS now carries the [totals of the capture since its start](docs/usb-schnittstellen.md#stream-start), and `verify` reports `joined`, `acquired_before_samples` and `events_open_at_join` and accepts the end of an event that began before the join.
 - The data port commands `LEARN`, `MODE` and `HORIZON` work. The port kept only 8 characters of a line and ignored longer ones without a message.
 - The XYZ Live browser tests run again. They had failed since 2026-12-14 because the test harness lacked a variable of the page's port code.

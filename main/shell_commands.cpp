@@ -517,8 +517,13 @@ std::string_view Session::autonomous(bool on)
                          answer.reason);
         default: {
             const char *owner = acquisition::name(answer.owner);
-            return reply("%sbusy capture of %s, %s" RESET "\r\n", result_colour("busy"),
-                         owner ? owner : "another task", answer.next ? answer.next : "wait");
+            if (owner == nullptr) {
+                // Not a capture owner: the data task had no free request slot.
+                return reply("%sbusy too many requests, try again" RESET "\r\n",
+                             result_colour("busy"));
+            }
+            return reply("%sbusy capture of %s, %s" RESET "\r\n", result_colour("busy"), owner,
+                         answer.next ? answer.next : "wait");
         }
     }
     if (on) {

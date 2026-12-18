@@ -538,6 +538,34 @@ void an_unavailable_sensor_gives_one_error()
     assert(frames[0].text() == "sensor unavailable");
 }
 
+// A refused START, FULL or MONITOR counts as the start of this connection, as in older firmware:
+// no second ERROR from the automatic start 350 ms later.
+void a_refused_start_is_not_repeated_by_the_automatic_start()
+{
+    for (const char *command : {"START", "FULL", "MONITOR"}) {
+        auto bench = fresh();
+        sim::node.state = capture::State::unavailable;
+        bench->port.open = true;
+        bench->send(command);
+        bench->run(2'000'000);
+        const std::vector<Frame> frames = bench->frames();
+        assert(frames.size() == 1 && frames[0].text() == "sensor unavailable");
+        assert(bench->arbiter.snapshot().owner == Owner::none);
+    }
+    // While an earlier capture still ends, START is refused once, then nothing starts by itself.
+    auto bench = fresh();
+    bench->port.open = true;
+    bench->run(1'500'000);
+    bench->port.room = 0;
+    bench->send("STOP");
+    bench->run(300'000);
+    bench->send("START");  // read, but the final STATUS still waits
+    bench->run(STEP_US);
+    bench->port.room = std::numeric_limits<size_t>::max();
+    bench->run(1'000'000);
+    assert(sim::node.starts == 1);
+}
+
 // ---- Autonomous capture -------------------------------------------------------------------
 
 std::unique_ptr<Bench> autonomous()
@@ -631,6 +659,7 @@ int main()
     the_capture_is_released_only_after_the_final_status();
     a_refused_setting_answers_with_an_error_frame();
     an_unavailable_sensor_gives_one_error();
+    a_refused_start_is_not_repeated_by_the_automatic_start();
     a_classic_program_joins_the_autonomous_capture_and_stops_only_its_stream();
     closing_a_joined_port_leaves_the_capture_running();
     a_preview_begins_with_info_and_its_start();

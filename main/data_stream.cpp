@@ -136,8 +136,14 @@ Reply apply_command(const Request &request, RawStream &raw, transport::Port &por
             reply.text = "error select gsvmulti first";
         } else if (command == Command::stream_on && !setup::ready()) {
             reply.text = "busy restoring the saved settings, try again";
+        } else if (command == Command::stream_off) {
+            reply.text = gsvmulti::stop();
         } else {
-            reply.text = command == Command::stream_on ? gsvmulti::start(port) : gsvmulti::stop();
+            const bool was_active = gsvmulti::active();
+            reply.text = gsvmulti::start(port);
+            if (!was_active && gsvmulti::active()) {
+                arbiter.gsvmulti_started();  // owner and epoch, as for every capture
+            }
         }
         return reply;
     }
@@ -170,6 +176,7 @@ Reply ask(const Request &request)
     Reply reply{"busy too many requests, try again", {}};
     reply.result.result = acquisition::Result::busy;
     reply.result.next = "wait";
+    reply.result.reason = "queueFull";
     if (!requests.submit(request, ticket)) {
         return reply;
     }
@@ -236,6 +243,10 @@ void run(void *arg)
         } else {
             progress = gsvmulti::service(port);
             stream.carry_out(arbiter.tick(esp_timer_get_time()), port);
+        }
+        // The GSVmulti stream releases its capture itself.
+        if (arbiter.snapshot().owner == acquisition::Owner::gsvmulti && !gsvmulti::active()) {
+            arbiter.finished();
         }
         uint32_t ticket = 0;
         while (requests.next(ticket, request)) {

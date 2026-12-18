@@ -681,6 +681,9 @@ public:
         if (reply.profile) {
             out_.put("profile", acquisition::name(*reply.profile));
         }
+        if (reply.reason != nullptr) {
+            out_.put("reason", reply.reason);  // queueFull
+        }
     }
 
 private:

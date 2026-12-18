@@ -136,6 +136,8 @@ Replies start with `ok`, `busy` or `error`. Typical messages:
 | --- | --- | --- |
 | `busy close data port before switching` | A program has the data port open | Close it, then repeat the command |
 | `busy capture active` | A recording or stream is running | Stop it first (`stream off`, or close the recorder) |
+| `busy capture of classic, wait` | `acquisition start` while another owner holds the capture: `classic`, `preview` or `gsvmulti` | Wait, or end that program first |
+| `busy too many requests, try again` | Four requests from the shell, the setup and the restore already wait for the data task | Repeat the command |
 | `busy sensor.spi_burst, stop the capture first` | `spi ...` while a capture runs | Close the data port, then repeat |
 | `error select gsvmulti first` | `stream on` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |

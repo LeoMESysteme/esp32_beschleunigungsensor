@@ -520,6 +520,32 @@ void the_autonomous_detection_takes_over_a_monitoring_capture()
     assert(decision.capture == Decision::Capture::none);
 }
 
+// ---- GSVmulti ------------------------------------------------------------------------------
+
+void a_gsvmulti_capture_has_an_owner_and_an_epoch()
+{
+    Node node;
+    node.conditions.gsvmulti = true;
+    node.arbiter.gsvmulti_started();  // shell stream on
+    acquisition::Snapshot snapshot = node.arbiter.snapshot();
+    assert(snapshot.owner == Owner::gsvmulti && snapshot.running && snapshot.epoch == 1);
+    assert(std::strcmp(acquisition::name(Owner::gsvmulti), "gsvmulti") == 0);
+    // Nothing else takes or joins it.
+    acquisition::Reply reply;
+    assert(node.preview_start("p1", std::nullopt, &reply) == Result::unavailable);
+    assert(node.autonomous(true) == Result::unavailable);
+    node.conditions.gsvmulti = false;  // as if the mode changed under it
+    Decision decision;
+    reply = node.arbiter.autonomous_start(node.conditions, decision);
+    assert(reply.result == Result::busy && reply.owner == Owner::gsvmulti);
+    assert(decision.capture == Decision::Capture::none);
+    // stream off: the capture ends and is released.
+    node.arbiter.finished();
+    snapshot = node.arbiter.snapshot();
+    assert(snapshot.owner == Owner::none && !snapshot.running && snapshot.epoch == 1);
+    assert(node.autonomous(true) == Result::ok && node.epoch() == 2);
+}
+
 // ---- Command queue --------------------------------------------------------------------------
 
 struct Request {
@@ -617,6 +643,7 @@ int main()
     a_classic_program_joins_the_autonomous_capture();
     stopping_the_autonomous_detection_hands_the_capture_to_the_preview();
     the_autonomous_detection_takes_over_a_monitoring_capture();
+    a_gsvmulti_capture_has_an_owner_and_an_epoch();
     the_queue_is_bounded_and_answers_by_ticket();
     replies_never_mix_between_tasks();
     std::puts("preview session tests passed");

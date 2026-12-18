@@ -149,7 +149,7 @@ Every reply starts with the same members:
 ### status
 
 - `uptimeUs`: time base of every `measuredAtUs`. There is no wall clock.
-- `acquisition`: `state`, `profile`, `owner` and `epoch` of the current or last capture, its `samples`, and `rateHz` estimated from the sensor's frequency trim. `owner` is `classic` (a program on the data port started it), `autonomous` (the detection started with the shell `acquisition start`), `preview`, or `null` before the first capture. `epoch` counts capture starts since boot.
+- `acquisition`: `state`, `profile`, `owner` and `epoch` of the current or last capture, its `samples`, and `rateHz` estimated from the sensor's frequency trim. `owner` is `classic` (a program on the data port started it), `autonomous` (the detection started with the shell `acquisition start`), `preview`, `gsvmulti` (the GSVmulti text stream, shell `stream on`), or `null` without a running capture. `epoch` counts capture starts since boot, GSVmulti captures included.
 - `preview`: `null`, or the preview as in the reply to `preview.start`.
 - `errors`, `losses`: counters of the current or last capture. `eventFrames` counts since boot. `preview` counts windows and event frames a preview did not get because it fell behind, `previewStalls` previews that ended because they took nothing for 5 s, both since boot.
 - `learning`: `phase`, learned windows, `bandSource` (`learned` or `restored` after a restart) and `rhythm`. The phase belongs to the window at `measuredAtUs`. After a capture starts, it still shows the previous capture until the first window is complete.
@@ -266,7 +266,7 @@ A taken request answers with:
 
 | `error` | Reason and added members |
 | --- | --- |
-| `busy` | Another client holds what the preview needs. `owner`: `preview`, `classic` or `autonomous`. `next`: `wait`, or `preview.start` when a new request with `profile` set to the added member `profile` would share the running capture |
+| `busy` | Another client holds what the preview needs. `owner`: `preview`, `classic` or `autonomous`. `next`: `wait`, or `preview.start` when a new request with `profile` set to the added member `profile` would share the running capture. `owner` `null` with `reason` `queueFull`: the node had no free slot for the request; try again |
 | `unavailable` | The node cannot give a preview now. `reason`: `restoring` (the saved settings are not loaded yet), a `sensor.state` such as `sensorNotDetected`, `gsvmulti` (the data port sends GSVmulti text) or `tcpOutput` (frames go to TCP port 5001, which carries no preview) |
 | `notOwner` | `preview.stop` names another preview. `owner` and `next` as for `busy`. The preview keeps running |
 

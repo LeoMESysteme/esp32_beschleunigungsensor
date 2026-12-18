@@ -42,6 +42,7 @@ struct Node {
     const char *output = "usb";
     uint32_t revision = 0;         // configRev, see use()
     acquisition::Arbiter arbiter;  // the real one, as the data task holds it
+    bool queue_full = false;       // the request queue of the data task has no free slot
 } node;
 
 acquisition::Conditions conditions(const Node &of = node)
@@ -306,6 +307,13 @@ const char *control(Command)
 acquisition::Reply preview(Command command, std::string_view id,
                            std::optional<capture::Profile> wish)
 {
+    if (node.queue_full) {  // as data_stream::ask() answers
+        acquisition::Reply busy;
+        busy.result = acquisition::Result::busy;
+        busy.next = "wait";
+        busy.reason = "queueFull";
+        return busy;
+    }
     acquisition::Decision decision;
     const acquisition::Reply reply =
         command == Command::preview_start

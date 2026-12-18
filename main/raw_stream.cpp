@@ -368,6 +368,9 @@ void RawStream::command(std::string_view text)
             output_.next().error("node starting");
             return;
         }
+        // This is the start of the connection, also when it is refused: one ERROR, no automatic
+        // start after it, as in older firmware.
+        auto_started_ = true;
         const acquisition::Decision decision = arbiter_.classic_session(profile);
         const bool begins = decision.capture != acquisition::Decision::Capture::none ||
                             decision.stream != acquisition::Decision::Stream::none;

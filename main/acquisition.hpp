@@ -18,6 +18,8 @@
 // - autonomous: the node itself, after an explicit start. Only an explicit stop ends it. It
 //   always uses the monitoring profile, which keeps no raw ring that could fill up.
 // - preview: a preview.start of the setup protocol when no capture ran.
+// - gsvmulti: the GSVmulti text stream (shell stream on). Its mode refuses every other owner,
+//   so nothing joins or takes it.
 // A stream that finds a running capture of another owner joins it: it starts nothing, and its
 // end stops nothing. An owner change never restarts a capture: the autonomous detection takes
 // over a running monitoring capture, and a joined stream takes over when the autonomous detection
@@ -30,7 +32,7 @@
 // program. Without a reservation the port behaves as before.
 namespace acquisition {
 
-enum class Owner : uint8_t { none, classic, autonomous, preview };
+enum class Owner : uint8_t { none, classic, autonomous, preview, gsvmulti };
 const char *name(Owner owner);  // nullptr for none
 
 // What the open data port is used for. setup: opened for a preview; it stays so after the
@@ -63,7 +65,8 @@ struct Reply {
     Owner owner = Owner::none;     // busy, not_owner: who holds what the request needs
     const char *next = nullptr;    // busy, not_owner: "wait" or "preview.start"
     const char *reason = nullptr;  // unavailable: "restoring", "gsvmulti", "tcpOutput" or the
-                                   // sensor problem
+                                   // sensor problem. busy with owner none: "queueFull", the
+                                   // request queue of the data task had no free slot
     std::optional<capture::Profile> profile;  // busy with next preview.start: the one allowed
 };
 
@@ -129,7 +132,9 @@ public:
 
     // ---- Results of the capture ---------------------------------------------------------
     void started(bool ok);  // after Decision::Capture::start
-    void finished();        // the capture ended, every stream on it closed, it is released
+    // The GSVmulti text stream started its own capture. It ends with finished().
+    void gsvmulti_started();
+    void finished();  // the capture ended, every stream on it closed, it is released
 
     // ---- Queries ------------------------------------------------------------------------
     Stream stream() const

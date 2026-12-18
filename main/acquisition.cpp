@@ -13,6 +13,8 @@ const char *name(Owner owner)
             return "autonomous";
         case Owner::preview:
             return "preview";
+        case Owner::gsvmulti:
+            return "gsvmulti";
         case Owner::none:
             break;
     }
@@ -348,6 +350,14 @@ void Arbiter::started(bool ok)
         id_ = {};
     }
     owner_ = Owner::none;
+}
+
+void Arbiter::gsvmulti_started()
+{
+    owner_ = Owner::gsvmulti;
+    profile_ = capture::Profile::full;
+    running_ = true;
+    ++epoch_;
 }
 
 void Arbiter::finished()
