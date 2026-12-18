@@ -1,0 +1,144 @@
+import gen as g
+from gen import *
+# Rounded common points from Rev01 centerline in the imported top view
+edge=[(7.28622,0),(47.21378,0),(47.65161,.25853,47.63667,.76677),(47.04889,2.2188,47.0045,3.78467),(47.10971,4.02394,47.32129,4.17743),(54.17761,6.78284),(54.41159,6.96633,54.5,7.25023),(54.5,22.24977),(54.41159,22.53367,54.17761,22.71716),(47.32129,25.32257),(47.10971,25.47606,47.0045,25.71533),(47.04889,27.2812,47.63667,28.73323),(47.65161,29.24147,47.21378,29.5),(7.28622,29.5),(6.84839,29.24147,6.86333,28.73323),(6.25041,23.24959,.76677,22.63667),(.25853,22.65161,0,22.21378),(0,7.28622),(.25853,6.84839,.76677,6.86333),(6.25041,6.25041,6.86333,.76677),(6.84839,.25853,7.28622,0)]
+def coord(x,y):return dims(100+x,80+y)
+BOTTOM={'DF40_Plug_12'}  # footprints that sit on the bottom side
+# V1.1 layout rules (rework plan, package 4): solid In2, speed node spacing, no tracks under the
+# IIS3DWB. The grid router cannot route the V1 placement with them yet, so they are opt-in.
+V11=bool(os.environ.get('PCB_V11_LAYOUT'))
+REV='V1.1' if V11 else 'V1'
+# Finish (D6): black mask, white silkscreen, ENIG. The ME logo is bare gold-plated copper.
+# Rectangles in pixels of the official 1000 px logo image (x1, x2, y1, y2); colour #00B5AF.
+LOGO=[(160,237,284,599),(258,335,284,451),(356,433,284,599),(479,556,284,599),(578,836,284,357),(578,836,405,478),(578,836,526,599)]
+# Left, top and width in mm. Carrier: the free corner right of the FE label, outside the daughterboard.
+LOGO_AT={'vibration':(10.6,20.3,5.0),'carrier':(21.6,25.9,5.0)}
+def logo_keepout():
+ x,y,w=LOGO_AT[board];obs.append(('-',x+w/2,y+w*316/676/2,w+.4,w*316/676+.4,0))
+def setup():
+ global seg,obs,nets
+ seg=[];obs=[];nets={s:i+1 for i,s in enumerate(sorted(set(n for p in parts.values() for n in p[4] if n!='-')))}
+ for n,i in nets.items():seg.append(f'(net {i} "/{n}")')
+ path=edge if board=='carrier' else [(7.1,1.6),(17,1.6),(17,27.9),(7.1,27.9),(7.1,1.6)]
+ for a,b in zip(path,path[1:]):
+  mid='(mid '+coord(*b[:2])+')' if len(b)==4 else ''
+  seg.append(f'(gr_{"arc" if mid else "line"} (start {coord(*a[-2:])}) {mid} (end {coord(*b[-2:])}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))')
+ logo_keepout()
+ if board=='carrier':
+  obs.extend([('-',27.25,0,54.5,.4,1),('-',27.25,29.5,54.5,.4,1),('-',54.5,14.75,.4,29.5,1),('-',2,2,9,9,1),('-',2,27.5,9,9,1)])
+  # Keep B.Cu tracks and vias off the right bosses (V1.1 plan R9). F.Cu waits for D2: XIAO pads sit there.
+  obs.extend([('-',44.75,4.75,5.5,5.5,9),('-',44.75,24.75,5.5,5.5,9)])
+  for i in range(75):
+   x=47+i*.1;y=4.18+i*.038
+   obs.extend([('-',x,y/2,.3,y+.45,1),('-',x,29.5-y/2,.3,y+.45,1)])
+ else:
+  obs.extend(([('-',10.4,10.5,3.0,2.5,8),('-',10.4,10.5,1.0,.6,0)] if V11 else [('-',10.4,10.5,3.0,2.5,7)])+[('-',7.1,14.75,.4,27,1),('-',17,14.75,.4,27,1),('-',12,1.6,10,.4,1),('-',12,27.9,10,.4,1)])
+ for ref,(v,f,x,y,ns,ps,ang,dn) in parts.items():
+  w,h,pads=fp[f];hole=f=='Hole';tht=len(pads[0])>4
+  atr='through_hole' if tht else 'smd'
+  if hole or f=='Probe':atr='exclude_from_pos_files'
+  attr='(attr '+atr+')'
+  def draw(l,dx,dy):
+   return f'(fp_rect (start {dims(-dx,-dy)}) (end {dims(dx,dy)}) (stroke (width {0.05 if l=="CrtYd" else 0.1}) (type default)) (fill none) (layer "F.{l}"))'
+  features=draw('CrtYd',w/2,h/2)+draw('Fab',w/2-.175,h/2-.175)
+  if hole:features=f'(fp_circle (center 0 0) (end 2.5 0) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))'
+  if f in ('XIAO','DF40_Rcpt_12','DF40_Plug_12','Port_2x06','LGA14','Speed_5','UART_3','SC70_6','VSSOP8','SOD323','SOD123','SOT23'):
+   u,z=pads[0][:2];features+=f'(fp_circle (center {dims(u,z)}) (end {dims(u+.21,z)}) (stroke (width 0.09) (type default)) (fill solid) (layer "F.Fab"))'
+  def props(ref,val):
+   return f'(property "Reference" "{ref}" (at 0 0 {ang}) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08)))) (property "Value" "{val}" (at 0 {h/2+1} {ang}) (layer "F.Fab") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1))))'
+  mod=f'(footprint "V1:{f}" (layer "F.Cu") (uuid "{uid("pcb"+ref)}") (at {coord(x,y)} {ang}) '+props(ref,v)+f'(path "/{uid(ref)}") (sheetname "/") (sheetfile "{board}.kicad_sch") '+attr+features
+  lib=f'(footprint "{f}" (version 20240108) (generator "pcbnew") (layer "F.Cu") '+props('REF**',f).replace(f'0 0 {ang})','0 0 0)').replace(f' {ang}) (layer',' 0) (layer')+attr+features
+  for i,pad in enumerate(pads):
+   dx,dy,pw,ph=pad[:4];n=ns[i]
+   px,py,ww,hh=(x+dy,y-dx,ph,pw) if ang==90 else (x-dx,y-dy,pw,ph) if ang==180 else (x+dx,y+dy,pw,ph)
+   # The plug is flipped to B.Cu after loading (see save): mirror x and mark it as a B pad.
+   if f in BOTTOM:obs.append((n,2*x-px,py,ww,hh,10))
+   else:obs.append((n,px,py,5.2 if hole else ww,5.2 if hole else hh,5 if hole else int(tht)))
+   num='' if hole else str(i+1)
+   kind='np_thru_hole circle' if hole else ('thru_hole rect' if i==0 else 'thru_hole circle') if tht else 'smd circle' if f=='Probe' else 'smd rect'
+   layer='(drill '+str(pad[4])+') (layers "*.Cu" "*.Mask")' if tht else '(layers "F.Cu" "F.Mask")' if f in ('Probe','Bridge') else '(layers "F.Cu" "F.Paste" "F.Mask")'
+   pn=f'(net {nets[n]} "/{n}")' if n!='-' else ''
+   if n=='-' and not hole:
+    nc=f'unconnected-({ref}-{ps[i]}-Pad{i+1})';code=len(nets)+1;nets[nc]=code;seg.insert(0,f'(net {code} "{nc}")');pn=f'(net {code} "{nc}")'
+   def pd(a,net):return f'(pad "{num}" {kind} (at {dims(dx,dy)} {a}) (size {dims(pw,ph)}) {layer} {net})'
+   mod+=pd(ang,pn);lib+=pd(0,'')
+  if dn:mod=mod.replace('(attr smd)','(attr smd dnp)')
+  seg.append(mod+')');write('V1.pretty/'+f+'.kicad_mod',lib+')')
+ def silk(x,y,s,z=.8,l='F.SilkS'):
+  seg.append(f'(gr_text "{s}" (at {coord(x,y)} 0) (layer "{l}") (effects (font (size {z} {z}) (thickness 0.12))))')
+ if board=='carrier':
+  for x,y,s in [(2,8.5,'J3'),(14.8,11.3,'J1'),(20,9.7,'J2'),(30,25.35,'TX R G'),(20,24,'FE'),(36,4,'D1'),(29.5,22.3,'SW')]:silk(x,y,s)
+  silk(43,14.75,'XIAO   /   USB >',1)
+  silk(43,17.1,'WIO ABOVE')
+  silk(14,22,'SENSOR')
+  silk(1.9,21,'V1')
+  # Name, version and maker on the free underside, mirrored for B.SilkS.
+  for y,t in [(13.2,f'SENSOR NODE {REV}'),(15.6,'ME-Meßsysteme  2026')]:
+   seg.append(f'(gr_text "{t}" (at {coord(38,y)} 0) (layer "B.SilkS") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))')
+ else:
+  silk(8.7,20.85,'VIB');silk(8.7,22.05,REV)
+ x0,y0,w=LOGO_AT[board];k=w/676
+ for a,b,c,d in LOGO:
+  for l in ['F.Cu','F.Mask']:
+   seg.append(f'(gr_rect (start {coord(x0+(a-160)*k,y0+(c-284)*k)}) (end {coord(x0+(b+1-160)*k,y0+(d+1-284)*k)}) (stroke (width 0) (type solid)) (fill solid) (layer "{l}"))')
+ # Pin 1 dots; the daughterboard J1 plug sits on the bottom side, so its dot is on B.SilkS.
+ for x,y,l in ([(12.5,15.8,'F'),(18.45,11.83,'F'),(.75,10.75,'F'),(28,27,'F')] if board=='carrier' else [(12.65,15.8,'B'),(8.45,9.15,'F')]):
+  seg.append(f'(gr_circle (center {coord(x,y)}) (end {coord(x+.16,y)}) (stroke (width 0.12) (type default)) (fill yes) (layer "{l}.SilkS"))')
+def route():
+ data='\n'.join(' '.join(map(str,p)) for p in obs)
+ (T/(board+'.in')).write_text(data)
+ routes=subprocess.run([str(T/'route.exe')]+sys.argv[1:],input=data,capture_output=True,text=True,check=True)
+ print(board,routes.stderr)
+ # Stop before the board file is rewritten when a net stays unrouted.
+ if 'FAIL' in routes.stderr:sys.exit(f'{board}: router left nets unconnected, board file not written')
+ for line in routes.stdout.splitlines():
+  n,l,*p=line.split();x,y=map(lambda a:float(a)/10,p[:2])
+  if l=='V':seg.append(f'(via (at {coord(x,y)}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {nets[n]}))')
+  else:seg.append(f'(segment (start {coord(x,y)}) (end {coord(int(p[2])/10,int(p[3])/10)}) (width {p[4]}) (layer "{l}.Cu") (net {nets[n]}))')
+def keepout(name,layers,pts):
+ seg.append(f'(zone (net 0) (net_name "") (layers {" ".join(chr(34)+l+chr(34) for l in layers)}) (name "{name}") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour allowed) (footprints allowed)) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts '+' '.join(f'(xy {coord(x,y)})' for x,y in pts)+')))')
+def layer(n,t,extra=''):return f'(layer "{n}" (type "{t}"){extra})'
+def diel(i,t,typ):return f'(layer "dielectric {i}" (type "{typ}") (color "FR4 natural") (thickness {t}) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))'
+STACKUP='(stackup '+' '.join([layer('F.SilkS','Top Silk Screen',' (color "White")'),layer('F.Paste','Top Solder Paste'),
+ layer('F.Mask','Top Solder Mask',' (color "Black") (thickness 0.01)'),layer('F.Cu','copper',' (thickness 0.035)'),diel(1,0.2,'prepreg'),
+ layer('In1.Cu','copper',' (thickness 0.035)'),diel(2,1.04,'core'),layer('In2.Cu','copper',' (thickness 0.035)'),diel(3,0.2,'prepreg'),
+ layer('B.Cu','copper',' (thickness 0.035)'),layer('B.Mask','Bottom Solder Mask',' (color "Black") (thickness 0.01)'),layer('B.Paste','Bottom Solder Paste'),
+ layer('B.SilkS','Bottom Silk Screen',' (color "White")'),'(copper_finish "ENIG") (dielectric_constraints no))'])
+def save():
+ if board=='carrier':
+  for x,y in [(44.75,4.75),(44.75,24.75)]:
+   keepout('Boss keepout',['B.Cu'],[(x+2.75*math.cos(i*math.pi/8),y+2.75*math.sin(i*math.pi/8)) for i in range(16)])
+ elif V11:
+  keepout('No tracks under IIS3DWB',['B.Cu'],[(8.9,9.25),(11.9,9.25),(11.9,11.75),(8.9,11.75)])
+  keepout('No tracks between IIS3DWB pads',['F.Cu'],[(9.9,10.2),(10.9,10.2),(10.9,10.8),(9.9,10.8)])
+ for l in ['In1.Cu','In2.Cu']:
+  seg.append(f'(zone (net {nets["GND"]}) (net_name "/GND") (layer "{l}") (hatch edge 0.5) (connect_pads yes (clearance 0.2)) (min_thickness 0.2) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts (xy 99 79) (xy 155 79) (xy 155 111) (xy 99 111))))')
+ pre='''(kicad_pcb (version 20240108) (generator "pcbnew") (general (thickness 1.6)) (paper "A4")
+ (layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" signal) (31 "B.Cu" signal)
+ (32 "B.Adhes" user) (33 "F.Adhes" user) (34 "B.Paste" user) (35 "F.Paste" user)
+ (36 "B.SilkS" user) (37 "F.SilkS" user) (38 "B.Mask" user) (39 "F.Mask" user)
+ (40 "Dwgs.User" user) (41 "Cmts.User" user) (42 "Eco1.User" user) (43 "Eco2.User" user)
+ (44 "Edge.Cuts" user) (45 "Margin" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user)
+ (48 "B.Fab" user) (49 "F.Fab" user))
+ (setup '''+STACKUP+''' (pad_to_mask_clearance 0) (aux_axis_origin 100 80) (grid_origin 100 80))'''
+ file=board+'.kicad_pcb';write(file,pre+'\n'+'\n'.join(seg)+')')
+ path=str((folder/file).absolute())
+ b=pcb.LoadBoard(path)
+ for f in b.GetFootprints():
+  if str(f.GetFPID().GetLibItemName()) in BOTTOM:f.Flip(f.GetPosition(),True)
+ pcb.ZONE_FILLER(b).Fill(b.Zones())
+ pcb.SaveBoard(path,b)
+ print('pads',len(b.GetPads()),'segments+vias',len(b.GetTracks()))
+for board in ['vibration','carrier']:
+ g.init(board);folder=g.folder;parts=g.parts
+ setup()
+ args=sys.argv
+ # Daughterboard order found by search for the DF40 plug (all nets routed).
+ if board=='vibration':sys.argv=['pcb.py']+'75 VS GND SCK V3 INT1 MOSI INT2 CS1 MISO'.split()
+ route();save()
+ sys.argv=args
+
+
+
+
+

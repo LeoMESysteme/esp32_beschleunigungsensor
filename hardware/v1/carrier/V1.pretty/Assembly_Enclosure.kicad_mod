@@ -1,0 +1,43 @@
+(footprint "Assembly_Enclosure" (version 20240108) (generator "assign_models")
+		(layer "F.Cu")
+		(uuid "f43e6b2d-33ac-5d50-ace6-5ccf83b470d6")
+		(property "Reference" "A2" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "908619ea-875a-5687-9aa9-0899219f1663") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(property "Value" "GSV-32L4 enclosure" (at 27 15 0) (layer "F.Fab") (hide yes) (uuid "6e19bc89-c7e6-5b0c-9ffe-514eb0accbba") (effects (font (size 0.5 0.5) (thickness 0.1))))
+		(attr board_only exclude_from_pos_files exclude_from_bom dnp)
+		(model "${KIPRJMOD}/../3d/enclosure/case_bottom.step"
+			(opacity 0.35)
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/enclosure/case_lid.step"
+			(opacity 0.3)
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/../3d/enclosure/case_gasket_screws.step"
+			(opacity 0.6)
+			(offset
+				(xyz 0 0 -1.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)

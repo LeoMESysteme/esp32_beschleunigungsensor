@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 728" width="1200" height="728" role="img" aria-labelledby="title description">
+  <title id="title">Modular sensor PCB — V1 assembly concept</title>
+  <desc id="description">Scaled top view of the 54.5 by 29.5 millimetre carrier. A vibration daughterboard uses both enclosure screws. The XIAO and its stacked Wio-SX1262 radio sit at the right with USB-C facing outward. The five-pin remote speed header runs vertically along the left edge. Four orange squares identify pin 1 on the sensor, measurement, speed and debug connectors. Assembly concept for review only.</desc>
+  <defs>
+    <path id="carrier" d="M7.286 0 H47.214 Q47.9 0 47.637 .767 Q46.9 2 47.005 3.785 Q47 4 47.32 4.18 L54.18 6.78 Q54.5 6.88 54.5 7.25 V22.25 Q54.5 22.62 54.18 22.72 L47.32 25.32 Q47 25.5 47.005 25.715 Q46.9 27.5 47.637 28.733 Q47.9 29.5 47.214 29.5 H7.286 Q6.5 29.5 6.863 28.733 C8.9 25 4.5 20.7 .77 22.64 Q0 23 0 22.214 V7.286 Q0 6.5 .77 6.86 C4.5 8.8 8.9 4.5 6.863 .767 Q6.5 0 7.286 0 Z"/>
+    <g id="pair">
+      <circle cx="-.635" r=".26"/>
+      <circle cx=".635" r=".26"/>
+    </g>
+    <g id="single-row">
+      <circle cx="-1.27" r=".27"/>
+      <circle r=".27"/>
+      <circle cx="1.27" r=".27"/>
+    </g>
+    <rect id="pin-one" x="-.36" y="-.36" width=".72" height=".72" rx=".06" fill="#ffb452" stroke="#291801" stroke-width=".08"/>
+    <g id="screw">
+      <circle r="2" fill="#afded0" stroke="#437e71" stroke-width=".09"/>
+      <circle r="1.3" fill="#fff" stroke="#164740" stroke-width=".12"/>
+    </g>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+      text:not([fill]) { fill: #142e36; }
+      .title { font-size: 41px; font-weight: 700; }
+      text.subtitle { font-size: 16px; fill: #526771; }
+      .tag { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; }
+      .label { font-size: 16px; font-weight: 700; }
+      text.detail { font-size: 13px; fill: #526771; }
+      text.dim { fill: #4a636e; font-size: 13px; font-weight: 600; }
+      .leader { fill: none; stroke: #52727b; stroke-width: 1.25; stroke-linejoin: round; }
+      .on-board { stroke: #e1ece8; }
+      .dimension-line { fill: none; stroke: #9aadb4; stroke-width: 1; }
+      .endpoint { fill: #fff; stroke: #52727b; stroke-width: 1.25; }
+      text.dark-label { fill: #eef7f6; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="728" fill="#fff"/>
+  <text class="tag" x="42" y="50" fill="#24685e">MODULAR SENSOR PCB</text>
+  <text class="title" x="40" y="96">V1 assembly concept</text>
+  <text class="subtitle" x="42" y="126">Scaled top view · Mechanical and interface review</text>
+  <rect x="1016" y="42" width="142" height="32" rx="16" fill="#f3f6f7" stroke="#d7e2e4"/>
+  <text class="tag" x="1087" y="63" text-anchor="middle" fill="#39525c">REVIEW ONLY</text>
+  <path d="M42 146H1158" stroke="#dce6e8"/>
+
+  <!-- Board geometry and component positions are expressed in millimetres. -->
+  <g transform="translate(222 212) scale(11.5)">
+    <use href="#carrier" fill="#073b39" stroke="#002c2b" stroke-width=".14"/>
+
+    <!-- Vibration PCB and its two through holes. -->
+    <rect x="7.1" y="1.6" width="9.9" height="26.3" rx=".5" fill="#7ebcaf" stroke="#28594f" stroke-width=".11"/>
+    <use href="#screw" x="9.75" y="4.75"/>
+    <use href="#screw" x="9.75" y="24.75"/>
+    <rect x="8.9" y="9.25" width="3" height="2.5" rx=".12" fill="#23363a" stroke="#142327" stroke-width=".09"/>
+    <circle cx="9.37" cy="9.72" r=".17" fill="#edf8f3"/>
+
+    <!-- Headers. The upper-left pad is identified by its square marker. -->
+    <g fill="#e1cf9f">
+      <g transform="translate(14.5 14.75)">
+        <rect x="-1.3" y="-2.56" width="2.6" height="5.12" rx=".19" fill="#203843" stroke="#d1e2de" stroke-width=".09"/>
+        <use href="#pair" y="-1.905"/>
+        <use href="#pair" y="-.635"/>
+        <use href="#pair" y=".635"/>
+        <use href="#pair" y="1.905"/>
+        <use href="#pin-one" x="-.635" y="-1.905"/>
+      </g>
+      <g transform="translate(20 15)">
+        <rect x="-1.3" y="-3.83" width="2.6" height="7.66" rx=".19" fill="#203843" stroke="#a2c2bd" stroke-width=".09"/>
+        <use href="#pair" y="-3.175"/>
+        <use href="#pair" y="-1.905"/>
+        <use href="#pair" y="-.635"/>
+        <use href="#pair" y=".635"/>
+        <use href="#pair" y="1.905"/>
+        <use href="#pair" y="3.175"/>
+        <use href="#pin-one" x="-.635" y="-3.175"/>
+      </g>
+      <g transform="translate(1.85 14.75)">
+        <rect x="-.82" y="-4.8" width="1.64" height="9.6" rx=".16" fill="#203843" stroke="#a2c2bd" stroke-width=".09"/>
+        <use href="#pin-one" y="-4"/>
+        <circle cy="-2" r=".32"/>
+        <circle r=".32"/>
+        <circle cy="2" r=".32"/>
+        <circle cy="4" r=".32"/>
+      </g>
+      <g transform="translate(30 27)">
+        <rect x="-1.99" y="-.65" width="3.98" height="1.3" rx=".16" fill="#203843" stroke="#a2c2bd" stroke-width=".09"/>
+        <use href="#single-row"/>
+        <use href="#pin-one" x="-1.27"/>
+      </g>
+    </g>
+
+    <!-- The XIAO outline uses the supplied dimensions. Radio and USB shell are indicative. -->
+    <g transform="translate(-.977 0)">
+      <rect x="33.48" y="5.86" width="20.96" height="17.78" rx=".68" fill="#202c39" stroke="#aac0bb" stroke-width=".12"/>
+      <path d="M35 6.34H49.9 M35 23.16H49.9" stroke="#c3a778" stroke-width=".57" stroke-dasharray=".8 .65"/>
+      <rect x="35.2" y="8.1" width="13.8" height="12.1" rx=".65" fill="#345369" stroke="#94b7c1" stroke-width=".1"/>
+      <circle cx="36.58" cy="9.55" r=".44" fill="#a2c4cd" stroke="#1b3746" stroke-width=".14"/>
+      <rect x="49.9" y="10.9" width="4.54" height="7.7" rx=".55" fill="#c1d0d5" stroke="#425b67" stroke-width=".13"/>
+      <path d="M53.88 11.87V17.63" stroke="#4c6671" stroke-width=".23" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Overall dimensions. -->
+  <path class="dimension-line" d="M222 196V184M848.75 196V184M222 190H848.75 M201 212H213M201 551.25H213M207 212V551.25"/>
+  <rect x="496" y="179" width="79" height="20" fill="#fff"/>
+  <text class="dim" x="535.4" y="194" text-anchor="middle">54.5 mm</text>
+  <g transform="translate(207 381.6) rotate(-90)">
+    <rect x="-37" y="-11" width="74" height="21" fill="#fff"/>
+    <text class="dim" x="0" y="4" text-anchor="middle">29.5 mm</text>
+  </g>
+
+  <!-- Layer labels and connector references are kept outside the bulk of the drawing. -->
+  <text class="dark-label" x="695" y="360" text-anchor="middle" font-size="15">Wio-SX1262</text>
+  <text x="695" y="380" text-anchor="middle" font-size="11" fill="#e1edf0">stacked on XIAO</text>
+  <text class="dark-label" x="705" y="468" text-anchor="middle" font-size="12">XIAO ESP32S3</text>
+
+  <g>
+    <path class="leader" d="M42 260H180L192 246H308"/>
+    <path class="leader on-board" d="M227 246H308"/>
+    <circle class="endpoint" cx="308" cy="246" r="3"/>
+    <text class="label" x="42" y="231">Vibration PCB</text>
+    <text class="detail" x="42" y="249">Mounted over carrier</text>
+
+    <path class="leader" d="M42 330H177L192 315H259L277 333H321"/>
+    <path class="leader on-board" d="M222 315H259L277 333H321"/>
+    <circle class="endpoint" cx="321" cy="333" r="3"/>
+    <text class="label" x="42" y="302">IIS3DWB</text>
+    <text class="detail" x="42" y="320">Bare MEMS sensor</text>
+
+    <path class="leader" d="M42 419H174L192 428H234"/>
+    <path class="leader on-board" d="M222 428H234"/>
+    <circle class="endpoint" cx="234" cy="428" r="3"/>
+    <text class="label" x="42" y="390">J3 · Remote speed</text>
+    <text class="detail" x="42" y="408">5 pins · 2.0 mm pitch</text>
+
+    <path class="leader" d="M42 521H181L193 497H318"/>
+    <path class="leader on-board" d="M248 497H318"/>
+    <circle class="endpoint" cx="318" cy="497" r="3"/>
+    <text class="label" x="42" y="492">Enclosure screws</text>
+    <text class="detail" x="42" y="510">2 × Ø2.6 mm holes</text>
+
+    <path class="leader" d="M404 360H414L426 348V252L442 236H866L887 244H1158"/>
+    <path class="leader on-board" d="M404 360H414L426 348V252L442 236H760"/>
+    <circle class="endpoint" cx="404" cy="360" r="3"/>
+    <text class="label" x="900" y="215">J1 · Sensor link</text>
+    <text class="detail" x="900" y="233">2 × 4 · 1.27 mm pitch</text>
+
+    <path class="leader" d="M833 382H865L887 391H1158"/>
+    <circle class="endpoint" cx="833" cy="382" r="3"/>
+    <text class="label" x="900" y="362">USB-C</text>
+    <text class="detail" x="900" y="380">Faces right · Wall clearance under review</text>
+
+    <path class="leader" d="M748 512H867L887 520H1158"/>
+    <path class="leader on-board" d="M748 512H762"/>
+    <circle class="endpoint" cx="748" cy="512" r="3"/>
+    <text class="label" x="900" y="491">Carrier PCB</text>
+    <text class="detail" x="900" y="509">GSV-32L4 Rev01 outline reference</text>
+
+    <path class="leader" d="M452 431V566L437 582H237"/>
+    <path class="leader on-board" d="M452 431V551"/>
+    <circle class="endpoint" cx="452" cy="431" r="3"/>
+    <text class="label" x="237" y="605">J2 · Internal load measurement port</text>
+    <text class="detail" x="237" y="626">2 × 6 · 1.27 mm pitch · I²C load front end</text>
+
+    <path class="leader" d="M567 531V560L593 582H787"/>
+    <path class="leader on-board" d="M567 531V551"/>
+    <circle class="endpoint" cx="567" cy="531" r="3"/>
+    <text class="label" x="604" y="605">J4 · UART debug</text>
+    <text class="detail" x="604" y="626">3 pins · Serial console</text>
+  </g>
+
+  <path d="M42 654H1158" stroke="#dce6e8"/>
+  <use href="#pin-one" transform="translate(48 682) scale(15)"/>
+  <text class="detail" x="62" y="687">Connector pin 1</text>
+  <text class="detail" x="228" y="687">Hole centers from the top-left outline bounds · x 9.75 mm · y 4.75 and 24.75 mm</text>
+  <path d="M1026 675V683M1026 679H1141M1141 675V683" stroke="#32545c" fill="none" stroke-width="1.4"/>
+  <text class="dim" x="1083.5" y="701" text-anchor="middle">10 mm</text>
+</svg>

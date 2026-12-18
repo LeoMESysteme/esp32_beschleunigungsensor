@@ -19,7 +19,8 @@ The planned application measures in intervals and sleeps in between. The node ge
 | Requirement | Consequence |
 | --- | --- |
 | Measure every 10 min, 30 min, 1 h or longer, sleep in between | Deep sleep with timer wake, interval as a setting |
-| Battery operation, possibly charged by solar | Separate enclosure variant. The first carrier board has no battery ([board review](../todo/modular-sensor-pcb-review.md)) |
+| Battery operation with about 7 Ah, possibly charged by solar | Separate enclosure variant. The first carrier board is USB powered and has no battery ([board review](../todo/modular-sensor-pcb-review.md), [V1 CAD draft](../../hardware/v1/README.md)) |
+| Node on the stationary bearing housing of a machine shaft, speed sensor elsewhere on a cable with a 5-pin connector | Vibration, speed and load on the same node at the same time. The speed sensor is not available yet; the carrier's J3 keeps every contact configurable |
 | Speed, load and torque input | Bearing diagnosis on the node: fault frequencies from speed, baseline per operating state |
 | Send over USB, Wi-Fi or LoRa | Data in tiers, see [section 6](#6-data-tiers-and-transmission) |
 | Continuous measurement stays | For bench setups without waiting hours, and for training runs such as rides on a train to collect data |
@@ -104,6 +105,8 @@ The planned application measures in intervals and sleeps in between. The node ge
 | 1 h | about 0.35 mA |
 | 1 h, 35 s waiting for CAN Edge to connect | about 1.3 mA |
 
+With the planned 7 Ah battery this gives roughly 5 months at 10 min and over 2 years at 1 h, before self-discharge, cold and raw clips (*estimate*). The speed sensor's supply is not included: many industrial sensors need 10–30 V and some mA, so it must be off between measurements.
+
 - **Low battery behaviour is configurable:** thresholds, a longer interval, no raw data, and a last message before pausing until the battery is charged. Example defaults: below 30 % longer interval and no clips, below 15 % last message and pause.
 - **Remaining time.** The node reports the state of charge and the energy per cycle with every status. CAN Edge forecasts from the trend and the solar yield of the last days when the node will stop. Whether the node also sends its own estimate is open.
 - **Silent failure.** CAN Edge flags a low battery and a missing expected report.
@@ -148,7 +151,7 @@ Steps 1 to 4 pay off even without a battery: they make training data usable and 
 
 ## 11. Open points
 
-- Answers from Herr Kabelitz: machines, speed and torque signals, runtime, mounting, radio infrastructure, expected results. The user keeps the question list.
+- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The user keeps the question list.
 - The basis for operating LoRa without a duty-cycle limit.
 - Who computes the remaining-time forecast: CAN Edge alone or also the node.
 - Receiving side for LoRa (gateway, network server, reassembly of fragments) and its link to CAN Edge.
