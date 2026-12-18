@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Concept](sensorknoten-konzept.md#12-open-points) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Wi-Fi and TCP](../wifi-tcp.md) · [Detection architecture](detection-architecture.md)
 
-> **Status, 2026-12-16: consideration only.** Nothing on this page is decided or implemented, and it is open whether it will be. The node's current has not been measured. Values marked *estimate* are calculated from datasheets and assumptions.
+> **Status, 2026-12-18:** the planned application now measures in intervals and sleeps in between, with a battery possibly charged by solar in a separate enclosure variant. The modes, the measurement cycle, low battery behaviour and remaining-time forecast are in [interval mode and operating modes](intervallbetrieb-und-betriebsarten.md). Nothing is implemented. The node's current has not been measured. Values marked *estimate* are calculated from datasheets and assumptions.
 
 The question: could the node run for a long time on a battery and a solar panel, and would a power saving or sleep mode help?
 

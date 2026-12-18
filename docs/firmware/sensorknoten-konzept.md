@@ -366,6 +366,6 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 - Trigger defaults, to be set from recordings on the real machine
 - Detection improvements from the [research](fehlererkennung-verbessern.md#what-this-changes-in-the-plan): a fixed health reference with an EWMA notice (stage C), frequency-band channels in shadow mode once the learned set is smaller, and envelope, order and track analysis on the gateway first
 - Detection architecture across node, gateway and server: where baselines and history live, trigger budgets, control clips and the data volume per year. [Detection architecture](detection-architecture.md) (open question)
-- Battery and solar operation: whether a power saving or sleep mode is worth it. [Power consumption and sleep](energiesparmodus-und-sleep.md) (consideration only, nothing decided)
+- Interval operation with sleep, a speed and load input and on-node bearing diagnosis, agreed as the target application on 2026-12-18. Continuous measurement stays for bench setups and training runs. [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) (concept, nothing implemented)
 - Several ESP nodes on one gateway: device identity in `INFO`, such as MAC or serial number, as with `instance.id`
 - Wi-Fi provisioning and security of port 5001 on the network

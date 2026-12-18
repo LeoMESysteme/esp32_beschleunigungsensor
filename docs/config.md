@@ -84,6 +84,8 @@ Most settings of the running node are shell commands. They need no rebuild, and 
 
 The commands and their ranges are in [USB interfaces, shell commands](usb-schnittstellen.md#shell-commands).
 
+**Storage format.** The settings are one packed binary record under the NVS key `settings`, starting with a layout tag (`0x4E530002`, layout 2); the band is a second record `band`. The field order is defined only in [`main/node_store.cpp`](../main/node_store.cpp). There is no export or import yet. A readable JSON format, a settings table as the only source and a configuration ID are planned, see [interval mode and operating modes, section 8](firmware/intervallbetrieb-und-betriebsarten.md#8-configuration).
+
 ## Change the sensor settings
 
 The sensor range is a runtime setting: `range 2|4|8|16`. INFO carries the range and the gain in m/s² per count, so `capture_xyz.py`, the live view, GSVmulti and the reference models follow it.

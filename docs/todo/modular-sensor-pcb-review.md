@@ -1,0 +1,142 @@
+# Modular sensor PCB: Claude review
+
+[Plan under review](modular-sensor-pcb.md) · [Earlier Rev A requirements](../hardware/traegerplatine-anforderungen.md) · [Interval mode and operating modes](../firmware/intervallbetrieb-und-betriebsarten.md) · [XIAO schematic](../referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf) · [Current wiring](../hardware/verdrahtung.md)
+
+**Status: review of the plan as of 2026-12-18.** V1 can start with the working assumptions in [section 2](#2-working-assumptions-for-v1). The torque and load front end stays generic until the sensors are known. Record the agreed outcome in the plan's review checklist before the schematic starts.
+
+## 1. Context from 2026-12-18
+
+- **Application.** The node measures in intervals (10 min to 1 h), evaluates on the ESP32-S3, sends and sleeps. A speed, load and torque input lets the node diagnose bearing faults itself. Continuous measurement stays available for bench setups and training runs. [Concept](../firmware/intervallbetrieb-und-betriebsarten.md)
+- **V1 has no battery.** The battery and solar build gets another enclosure. V1 is powered from the XIAO's USB-C only. Keep the pin map usable for the later battery variant.
+- **Division of work.** The ESP computes features and diagnosis. CAN Edge stores, displays, alarms and keeps long-term trends.
+- **LoRa.** According to the project, the LoRa link is not limited by a duty cycle. The basis for this is still to be documented.
+
+## 2. Working assumptions for V1
+
+| Topic | Assumption |
+| --- | --- |
+| Supply | XIAO USB-C only, 5 V `VBUS` and the XIAO's 3.3 V. No battery, no charger, no fuel gauge |
+| Switched rails | Load switch for the measurement input's 3.3 V, controlled by firmware. Optional switched encoder supply (3.3 V or 5 V from `VBUS`) on the external connector only, never on sensor supply or IIS3DWB signal pins |
+| Current measurement | Jumper or shunt footprint in the `VBUS` input and in the switched rail, for the energy model of interval mode |
+| Vibration sensor | Bare IIS3DWB on a rigidly fixed sensor board. CS on D3, SPI on D8/D9/D10 as today. INT1 to D1 through a solder jumper |
+| Speed input | One pulse input for 5–24 V signals (open collector or push-pull), protected, to D0/GPIO1 for MCPWM capture |
+| Torque and load | Generic measurement input, see [F5](#f5-measurement-input-and-front-ends). The front end is a plug-in assembly added once the sensor is known |
+| LoRa | Seeed XIAO ESP32S3 and Wio-SX1262 kit on the XIAO's board-to-board connector |
+| Debug | UART0 on D6/D7 to a debug header, as today |
+
+Pin map for V1:
+
+| XIAO pad | GPIO | Use |
+| --- | --- | --- |
+| D0 | 1 | Speed pulse input (MCPWM capture, RTC GPIO) |
+| D1 | 2 | IIS3DWB INT1 for wake on vibration, or a front-end DRDY, selected by solder jumper |
+| D2 | 3 | CS2 of a front-end ADC on the shared SPI bus. **Verify** the strapping behaviour of GPIO3 and that the Wio-SX1262 board does not use D2, which is also on the B2B connector |
+| D3 | 4 | IIS3DWB CS |
+| D4 / D5 | 5 / 6 | I²C to the measurement input: ID EEPROM per assembly, I²C ADC or I/O expander for enables |
+| D6 / D7 | 43 / 44 | UART0 debug |
+| D8 / D9 / D10 | 7 / 8 / 9 | Shared SPI: IIS3DWB, SX1262, front-end ADC |
+| B2B | 38–42 | SX1262 through the kit: RXEN 38, DIO1 39, BUSY 40, CS 41, RESET 42 |
+
+No castellated pad is left. Slow functions therefore go on I²C.
+
+## 3. Verified facts
+
+| Fact | Source |
+| --- | --- |
+| The XIAO's B2B connector `J3` is a Hirose DF40C-30DP-0.4V. It carries D2, D8–D10, IO10–IO18, IO21, IO38–IO42, IO47, IO48, `VIN` and 3.3 V | [XIAO schematic](../referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4) |
+| The 3.3 V rail comes from an SGM6029 DC-DC converter rated 600 mA | same, page 3 and 4 |
+| The battery charger SGM40567 charges at 110 mA and has no temperature input. The XIAO has no battery voltage divider and no 32 kHz crystal | same, page 4. Relevant for the battery variant |
+| The kit uses SCK 7, MISO 8, MOSI 9, CS 41, RESET 42, BUSY 40, DIO1 39, RXEN 38. DIO2 switches the antenna, DIO3 powers the TCXO at 1.8 V | [Meshtastic `variant.h`](https://github.com/meshtastic/firmware/blob/develop/variants/esp32s3/seeed_xiao_s3/variant.h), firmware source, not a schematic |
+| The Wio-SX1262 connects through the B2B interface and is sold only within the kit | [Seeed wiki](https://wiki.seeedstudio.com/get_started_with_esp32s3_meshcore/#connected-to-sx-1262) |
+| The IIS3DWB driver adds its own SPI device and uses polling and queued DMA transactions without `spi_device_acquire_bus`. ESP-IDF therefore arbitrates a second device on `SPI2_HOST` | [`main/iis3dwb.cpp`](../../main/iis3dwb.cpp), [ESP-IDF SPI master, bus acquiring](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html) |
+
+Not verified: the Wio-SX1262 schematic, the SX1262 transmit current, the enclosure material and whether the enclosure has card guides.
+
+## 4. Findings
+
+### F1. The speed input is missing
+
+The plan names torque, load and other measurements, but not speed. Bearing diagnosis needs the shaft speed: fault frequencies scale with it, and order analysis needs it when the speed varies. Load and torque mainly classify the operating state. Add a protected pulse input with an optional switched encoder supply. One pulse per revolution is enough at steady speed; more pulses improve order analysis.
+
+### F2. Mechanical coupling of the sensor
+
+Both mounting holes sit at x = 9.75 mm, on the same short edge. If only these hold the board, it behaves like a cantilever. Estimate for bare 1.6 mm FR4 over 54.5 mm: first bending mode about 300 Hz, lower with the XIAO and the LoRa module on it. That is inside the measuring band.
+
+- Place the IIS3DWB next to the fixing point, add fixing points around it, or screw the sensor board directly to the enclosure base.
+- Check in the FreeCAD fit whether the enclosure has guides that hold the other edges.
+- Decide how the enclosure is fixed to the machine. A soft fixing damps the kHz range in which bearing faults show.
+- Add a tap or shaker test against a reference accelerometer up to 6 kHz to the bring-up.
+
+### F3. Pin budget
+
+The pin map in section 2 fits, but leaves no castellated pad. Anything slow (ID, enables, a slow ADC) belongs on I²C.
+
+**Alternative for a later revision:** the carrier mates with the XIAO's B2B connector itself and carries its own SX1262 module. This frees about 12 GPIOs (IO10–IO18, IO21, IO47, IO48), including the 32 kHz crystal pins for a more accurate clock during deep sleep. It costs a harder mechanical stack (DF40 stack height against the XIAO mounting) and RF layout on the carrier.
+
+### F4. LoRa kit and shared SPI bus
+
+- **DIO1 (GPIO39) is not an RTC GPIO.** A LoRa reception cannot wake the ESP from deep sleep. LoRaWAN class A does not need that.
+- **GPIO39–42 are the JTAG pins.** The project does not use JTAG.
+- **Sourcing:** the module is sold only in the kit, which is a risk for a series.
+- **Boot state:** pull-ups on both chip selects, so no device drives MISO before the firmware configures the bus.
+- **Library:** the LoRa library must use the ESP-IDF SPI master driver as a second device on `SPI2_HOST`, not direct register access.
+- **Timing:** in interval mode, measurement and transmission run one after the other. In continuous mode, measure the longest SX1262 transaction against the FIFO budget of about 12 ms ([blocking budget](../firmware/ressourcen-und-optimierung.md)).
+- **Supply:** Wi-Fi and LoRa must never transmit at the same time. Wi-Fi peaks reach 340 mA on a 600 mA rail.
+
+### F5. Measurement input and front ends
+
+The carrier provides one generic measurement input. The front end sits on a plug-in assembly:
+
+| Signal | Front end | Note |
+| --- | --- | --- |
+| Raw strain-gauge bridge (mV/V) | Ratiometric ADC close to the input, switched excitation | 350 Ω at 3.3 V draws about 9.4 mA. Reuse proven in-house bridge front-end know-how |
+| ±10 V or 0–10 V | Divider and level shift, then the ADC | |
+| 4–20 mA | Shunt and ADC | Needs a loop supply, unsuited to a later battery build |
+| Digital (GSV, CAN, RS-485) | Transceiver and UART | No pin left in V1. Needs the B2B alternative of F3 |
+| Pulse (speed) | Comparator or optocoupler with protection | On D0 |
+
+For operating-state classification, 10–100 samples per second are enough. A dynamic torque analysis would need a fast ADC and is out of scope until requested. Whether vibration, speed and load must run at the same time is still an open question. The pin map allows it.
+
+### F6. Grounding and EMC of the external harness
+
+TVS and series resistors on every external line, and the shield to the enclosure. A laptop on USB together with an externally powered torque sensor can form a ground loop. Decide before the schematic whether the measurement input needs galvanic isolation.
+
+### F7. Sensor supply
+
+Filter the IIS3DWB supply locally or give it its own LDO. Wi-Fi and LoRa transmit bursts on the shared 3.3 V rail must not reach the measurement in continuous mode.
+
+### F8. SPI and test access
+
+Footprints for 22–33 Ω series resistors at the master end of SCK, MOSI and the chip selects, and test points for SPI, I²C, the pulse input and the rails.
+
+### F9. Keep firmware and documents aligned
+
+The firmware should get one board definition that lists every pin, used by the drivers and by the diagram generator. When the carrier's pin map is fixed, update the [wiring table](../hardware/verdrahtung.md), the [XIAO pinout](../hardware/xiao-esp32s3-pinout.md) and `CONNECTIONS` in the diagram generator together, as `CLAUDE.md` requires.
+
+### F10. Later battery variant (not V1)
+
+Keep these in mind so the V1 pin map survives: a solar charger with a temperature sensor instead of the XIAO's charger, a fuel gauge on I²C, switched front ends, and access to the battery connection, since the XIAO's battery pads sit under the LoRa module.
+
+### F11. CAD workflow
+
+No objection. The KiCad-to-Altium import test before the design is the right order.
+
+## 5. Additions to the bring-up
+
+1. Current at the `VBUS` input: idle, capture, Wi-Fi connected, LoRa transmitting, deep sleep.
+2. Wake by timer and by INT1.
+3. Speed capture with a function generator at 5 V and 24 V levels, over the expected pulse frequency range.
+4. Full-rate capture while the SX1262 transmits: FIFO, SPI and tag counters stay at zero.
+5. Mechanical transfer against a reference accelerometer up to 6 kHz, in the enclosure and with the intended fixing.
+
+## 6. Open questions that affect the board
+
+The user keeps the full question list for Herr Kabelitz. These answers change the board:
+
+1. Source and signal of the speed: encoder type, level, pulses per revolution, own supply or from the node.
+2. Torque and load sensor: type, output (bridge, voltage, current, digital), supply.
+3. Must vibration, speed and load run at the same time on one node?
+4. Cable length, connector and shielding at the enclosure.
+5. How the enclosure is fixed to the machine, its material and protection class.
+6. Expected vibration and shock levels. The IIS3DWB measures up to ±16 g and about 6 kHz.
+7. Hazardous areas (Ex). A yes would change the whole design.
