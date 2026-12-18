@@ -37,9 +37,10 @@ bool RawStream::service(transport::Port &port)
 
     read_commands(port);
     start_on_connect();
-    // A preview waits as long as a classic program would: on Windows, pyserial raises DTR
-    // before it empties its receive buffer, which drops what arrives at once (F4 defect D2).
-    if (!output_.pending() && session_ && esp_timer_get_time() >= hold_until_us_) {
+    // A preview sends from its claim on: the host wrote the claim line after it opened the port,
+    // so pyserial on Windows has emptied its receive buffer (F4 defect D2). Waiting longer lets
+    // the ring of a full-rate capture overflow (F4 defect D3).
+    if (!output_.pending() && session_) {
         next_frame();
     }
 
@@ -301,9 +302,6 @@ void RawStream::open(capture::Profile profile, bool start_frame, bool joined)
     info_sent_ = false;
     stop_joined_ = false;
     start_pending_ = start_frame;
-    // INFO of a preview not before the wait of a classic program after the port opened.
-    hold_until_us_ =
-        arbiter_.stream() == acquisition::Stream::setup ? connected_us_ + profile_grace_us : 0;
     if (start_frame) {
         start_ = stream_start(joined);
     }

@@ -10,6 +10,7 @@
 #include <deque>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,8 @@ struct Node {
     int starts = 0;
     int stops = 0;
     int releases = 0;
-    uint32_t ring = 0;  // full profile: blocks waiting for the data task
+    uint32_t ring = 0;     // full profile: blocks waiting for the data task
+    uint32_t dropped = 0;  // blocks that found the ring full
     int ticks = 0;
     bool ready = true;
     capture::Profile mode = capture::Profile::monitoring;
@@ -82,7 +84,9 @@ void tick()
     node.last_us = now;
     ++node.wakeups;
     if (node.profile == capture::Profile::full) {
-        node.ring = std::min<uint32_t>(node.ring + BLOCKS_PER_TICK, capture::ring_blocks);
+        const uint32_t blocks = node.ring + BLOCKS_PER_TICK;
+        node.dropped += blocks > capture::ring_blocks ? blocks - capture::ring_blocks : 0;
+        node.ring = std::min<uint32_t>(blocks, capture::ring_blocks);
     }
     if (++node.ticks % 10 == 0) {
         processing::WindowStats window{};
@@ -132,6 +136,7 @@ bool start(Profile profile)
     sim::node.wakeups = 0;
     sim::node.stop_requested = false;
     sim::node.ring = 0;
+    sim::node.dropped = 0;
     ++sim::node.starts;
     return true;
 }
@@ -399,13 +404,13 @@ struct Bench {
     }
 
     // Reserves a preview, as the data task does for preview.start.
-    std::string preview_start(const char *id, const char *token = "1a2b3c4d")
+    std::string preview_start(const char *id, std::optional<Profile> wish = std::nullopt)
     {
         acquisition::Decision decision;
         acquisition::Conditions now;
         now.mode_profile = sim::node.mode;
         const acquisition::Reply reply =
-            arbiter.preview_start(id, std::nullopt, now, host_time_us, token, decision);
+            arbiter.preview_start(id, wish, now, host_time_us, "1a2b3c4d", decision);
         assert(reply.result == acquisition::Result::ok);
         stream.carry_out(decision, port);
         return reply.token.data();
@@ -638,26 +643,25 @@ void closing_a_joined_port_leaves_the_capture_running()
 // ---- Preview ------------------------------------------------------------------------------
 
 // The setup page reserves the preview, opens the port and claims it at once. pyserial on Windows
-// raises DTR before it empties its receive buffer (F4 defect D2), so the first frame waits as
-// long as for a classic program.
-void a_claimed_preview_begins_after_the_wait_of_a_classic_program()
+// raises DTR before it empties its receive buffer (F4 defect D2), so nothing may be sent on the
+// open port alone. The claim line comes after the host opened the port, so the preview sends
+// from the claim on.
+void a_claimed_preview_begins_on_its_claim()
 {
     auto bench = fresh();
     const std::string token = bench->preview_start("p1");
     bench->port.open = true;
-    const int64_t opened = host_time_us;
-    bench->run(10'000);
+    bench->run(300'000);
     assert(bench->port.output.empty() && sim::node.starts == 0);  // nothing without a claim
     bench->send(("PREVIEW " + token).c_str());
+    const int64_t claimed = host_time_us;
     bench->run(STEP_US);
-    assert(sim::node.starts == 1);  // the capture starts at once ...
-    bench->run(300'000);
-    assert(bench->port.output.empty());  // ... its frames wait
+    assert(sim::node.starts == 1);  // the capture starts at once, and so does the stream
     bench->run(1'500'000);
     const std::vector<Frame> frames = bench->frames();
     const Frame &info = frames.at(0);
     assert(info.type == frames::Type::info && info.sequence == 0);
-    assert(int64_t(info.timestamp_us) >= opened + data_stream::profile_grace_us);
+    assert(int64_t(info.timestamp_us) > claimed);
     assert(frames.at(1).flags() == STREAM_START);
     assert(frames.at(1).body[2] == 3 && frames.at(1).body[3] == 0);  // own preview capture
     assert(count(frames, frames::Type::stats) >= 1);
@@ -690,17 +694,19 @@ void during_a_reservation_another_program_is_a_classic_program()
     check_order(frames);
 }
 
-void a_preview_of_the_autonomous_capture_waits_too()
+void a_preview_of_the_autonomous_capture_begins_on_its_claim()
 {
     auto bench = autonomous();
     const std::string token = bench->preview_start("p1");
     bench->port.open = true;
-    const int64_t opened = host_time_us;
+    bench->run(100'000);
+    assert(bench->port.output.empty());  // nothing without a claim
     bench->send(("PREVIEW " + token).c_str());
+    const int64_t claimed = host_time_us;
     bench->run(1'500'000);
     const std::vector<Frame> frames = bench->frames();
     assert(frames.at(0).type == frames::Type::info);
-    assert(int64_t(frames.at(0).timestamp_us) >= opened + data_stream::profile_grace_us);
+    assert(int64_t(frames.at(0).timestamp_us) <= claimed + STEP_US);
     assert(frames.at(1).flags() == STREAM_START);
     assert(frames.at(1).body[2] == 2 && frames.at(1).body[3] == 1);  // autonomous, joined
     check_order(frames);
@@ -709,6 +715,38 @@ void a_preview_of_the_autonomous_capture_waits_too()
     bench->run(500'000);
     assert(sim::node.state == capture::State::recording && sim::node.stops == 0);
     assert(bench->arbiter.snapshot().preview == acquisition::Phase::none);
+}
+
+// F4 defect D3: a full-rate preview from idle. Its capture starts on the claim, and the ring
+// holds only 128 blocks, about 0.3 s, so its frames must flow from the start of the capture on.
+void a_full_preview_from_idle_loses_no_block()
+{
+    auto bench = fresh();
+    const std::string token = bench->preview_start("f1", Profile::full);
+    bench->run(60'000);  // the port opens between two capture ticks
+    bench->port.open = true;
+    bench->run(5'000);
+    bench->send(("PREVIEW " + token).c_str());
+    bench->run(3'000'000);
+    const std::vector<Frame> frames = bench->frames();
+    // The first frame leaves before the capture published its first block.
+    assert(frames.at(0).type == frames::Type::info);
+    assert(sim::node.first_us != 0 && frames.at(0).timestamp_us <= sim::node.first_us);
+    assert(frames.at(1).flags() == STREAM_START);
+    assert(sim::node.dropped == 0);
+    // Every block arrives once, in order, from index 0.
+    uint64_t index = 0;
+    for (const Frame &frame : frames) {
+        if (frame.type == frames::Type::raw) {
+            assert(frame.index == index);
+            index += capture::samples_per_block;
+        }
+    }
+    assert(index + uint64_t{sim::node.ring} * capture::samples_per_block == sim::node.samples);
+    assert(sim::node.samples >= 25'000 * 2);
+    check_order(frames);
+    assert(sim::node.state == capture::State::recording);
+    assert(bench->arbiter.snapshot().preview == acquisition::Phase::streaming);
 }
 
 void a_preview_that_cannot_start_says_so_once()
@@ -736,9 +774,10 @@ int main()
     a_refused_start_is_not_repeated_by_the_automatic_start();
     a_classic_program_joins_the_autonomous_capture_and_stops_only_its_stream();
     closing_a_joined_port_leaves_the_capture_running();
-    a_claimed_preview_begins_after_the_wait_of_a_classic_program();
+    a_claimed_preview_begins_on_its_claim();
     during_a_reservation_another_program_is_a_classic_program();
-    a_preview_of_the_autonomous_capture_waits_too();
+    a_preview_of_the_autonomous_capture_begins_on_its_claim();
+    a_full_preview_from_idle_loses_no_block();
     a_preview_that_cannot_start_says_so_once();
     std::puts("raw stream tests passed");
     return 0;

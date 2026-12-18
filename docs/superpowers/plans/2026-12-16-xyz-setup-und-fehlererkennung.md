@@ -195,6 +195,8 @@ Am Board geprüft (Teil 1):
 
 **Stand 18.12.2026, nach der Board-Prüfung von `00e62e7`.** Bestanden bis auf D1 (finaler STATUS eines beigetretenen Programms ohne erste Blockzeit und Wake-ups) und D2 (INFO einer Vorschau ging unter Windows verloren). Behoben und offline geprüft ([Ergebnis](../../validation/xyz-setup.md#f4-fixes-after-the-board-check)): der finale STATUS trägt die Summen der Aufnahme, `capture_xyz.py` erkennt den Beitritt; eine Vorschau gehört nur der Verbindung, die `PREVIEW <token>` aus der Antwort von `preview.start` sendet, und ihr erster Frame wartet 350 ms nach dem Öffnen; ein abgelehnter START gibt wieder nur ein ERROR; GSVmulti zählt in der Epoche; volle Warteschlange mit eigener Meldung. Der Datenstrom liegt jetzt in `main/raw_stream.cpp` und läuft im Host-Test. Die 65 KB PSRAM sind eine zusätzliche 64-KB-Code-Seite (XIP aus PSRAM), kein Puffer. Offen: Board-Nachprüfung der Fixes; die Setup-Seite muss beim Öffnen des Datenports künftig die Claim-Zeile senden (P1).
 
+**Stand 18.12.2026, nach der Board-Prüfung von `696fcfb`.** D1 und D2 bestanden. Neuer Befund D3: eine Full-Rate-Vorschau aus dem Leerlauf verlor einen Block und endete nach 128 RAW-Frames, weil ihr erster Frame bis 350 ms nach dem Öffnen wartete, der Ring aber nur etwa 0,31 s fasst. Behoben und offline geprüft ([Ergebnis](../../validation/xyz-setup.md#f4-board-check-of-696fcfb)): die Vorschau sendet ab der Claim-Zeile, vor ihr weiterhin nichts. Offen: Board-Nachprüfung von D3 und D2.
+
 ## Einrichtung
 
 ### P1 – Gerät verbinden und Vorschau gezielt starten

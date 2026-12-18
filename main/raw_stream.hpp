@@ -128,7 +128,6 @@ private:
     size_t band_part_ = 0;  // 1 to 9: next channel frame of the started group
     bool auto_started_ = false;
     int64_t connected_us_ = -1;
-    int64_t hold_until_us_ = 0;  // no frame of the session before this time
 };
 
 // The final STATUS for a program that joined a running capture and sent STOP: the totals of the

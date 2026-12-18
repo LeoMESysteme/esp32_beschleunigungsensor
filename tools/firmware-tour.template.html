@@ -1408,7 +1408,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "open",
     "title": "The PC opens the data port",
-    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough. A connection that sends `PREVIEW <token>` from `preview.start` of the setup page carries the preview instead and starts nothing by itself; its first frame also waits 350 ms.",
+    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough. A connection that sends `PREVIEW <token>` from `preview.start` of the setup page carries the preview instead and starts nothing by itself; it sends from the claim on.",
     "code": [
      {
       "file": "raw_stream.cpp",
