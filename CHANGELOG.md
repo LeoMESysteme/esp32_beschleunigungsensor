@@ -106,6 +106,7 @@ Notable firmware and documentation changes. The format follows [Keep a Changelog
 
 ### Fixed
 
+- The XYZ Live view again draws a v2 band group only when its header carries the index of the last STATS frame, as the wire protocol defines; the check was lost when the band state view was added. `tests/test_xyz_live_events.mjs` runs again (12 of 12): its harness leaves out the port code and now declares the frame waiters the parser notifies.
 - `scripts/check.ps1` no longer reports `check: OK` for a build that never ran. A parallel run could hold the shared log file open, so `idf.py` did not start and an old exit code of 0 counted as success. Each run now has its own log `%TEMP%\esp32s3_iis3dwb_check_<pid>.log`, kept only after a failure, and a build that does not start fails the check.
 - Parallel pushes wait for each other instead of checking out different commits in `.git/prepush-worktree`. A push of several commits checks each one; before, only the last one was built.
 - The pre-push check no longer depends on `Get-FileHash`. It was not found in a push started from PowerShell 7, which left an empty stamp file, rebuilt `sdkconfig` and printed `InvokeMethodOnNull` on the next push.

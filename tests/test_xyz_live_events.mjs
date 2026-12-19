@@ -15,6 +15,7 @@ function openSession(profile = "full", simulate = false) {
     function $() { return {}; }
     function resetSpectrum() {}
     function setSession(session) { S.session = session; }
+    const frameWaiters = new Set(); // filled by the port code, which this harness leaves out
     ${parserSource}
     ${frameSource}
     ${simulatorSource}
