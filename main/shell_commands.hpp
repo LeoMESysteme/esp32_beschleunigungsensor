@@ -48,7 +48,7 @@ private:
     std::string_view wifi(std::string_view arguments);
 
     std::array<char, 2560> reply_{};
-    std::array<char, 1536> text_{};
+    std::array<char, 2304> text_{};  // `baseline` with the rule B table needs about 1.8 KB
     bool colour_ = false;
 };
 
