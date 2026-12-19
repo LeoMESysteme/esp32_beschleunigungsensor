@@ -24,6 +24,7 @@ inline constexpr double end_share = 0.75;           // end line as a share of th
 inline constexpr uint8_t run_margin = 2;            // windows beyond the longest learned run
 inline constexpr uint8_t run_limit = 255;           // run counters saturate here
 inline constexpr float z_min = 2.0f, z_max = 8.0f;  // setting range, 0 = rule off
+inline constexpr float end_floor_ratio = 0.8f;      // end lines stay above this share of the floor
 
 // Learned-set statistics of the impact cluster of one channel. members is 0 when there is no
 // active cluster; the other fields are then not used.

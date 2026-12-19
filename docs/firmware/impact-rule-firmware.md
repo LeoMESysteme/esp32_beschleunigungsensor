@@ -41,7 +41,8 @@ Sustained rise, per channel and window: `run` counts windows in a row above the 
 Differences from the replay of the study, chosen for the node:
 
 - `run` and `longest` saturate at 255 (`uint8_t`). A channel whose longest learned run is 253 or more has no sustained-rise test.
-- While learning, `longest` covers the exact part of the learned set, that is the last hour. The replay covers the whole learning time. Both are the same for learning times up to 1 h (default).
+- While learning, `longest` covers the exact part of the learned set, that is the last hour. The replay covers the whole learning time. Both are the same for learning times up to 1 h (default). With a longer learning time a rescan never shortens `longest`: the longer of the old and the new value stays, which can only make a sustained-rise event less likely.
+- When `k`, a floor or `quantile` changes while armed, the body trigger moves. `longest` is then measured again in the learned values against the new line, again without shortening it. The replay has no such change.
 - Armed, `longest` forgets nothing until the next relearn. The study proposed a forgetting per hour block, but never simulated it. The replay keeps it for the whole run as well.
 - Lines are computed in `float`, the logarithms in `double`. The host test bounds the difference (section 5).
 - A sustained-rise event is assigned to the channel with an active cluster that is furthest beyond its longest learned run. The replay takes the furthest channel of all, also one without a cluster; its end line would then be the ordinary end. The start window is the same.
@@ -66,7 +67,7 @@ Differences from the replay of the study, chosen for the node:
 
 - Settings record format 5 appends `impact_z` (`f32`) to format 4: 85 bytes instead of 81, same two slots.
 - A record of format 1 to 4 restores with `impact_z` = 0. The node keeps the behaviour it had before the update, and the setting stays readable and changeable. `preset machine` or `trigger impact 4` turns the rule on. Format 4 firmware reading a format 5 record reports `newer` and blocks saving, as for every newer format.
-- Saved band layout 2 appends `impact_z` and, per channel, the cluster statistics (`members` `u16`, `A`, `B`, `C`, body hi `f32`) and `longest` (`u8`). A layout 1 band restores only when `impact_z` is 0; with the rule on, the node learns anew. The lines are recomputed from the restored statistics with the active `k` and floors, as for stage A today.
+- Saved band layout 2 appends `impact_z` and, per channel, the cluster statistics (`members` `u16`, `A`, `B`, `C`, body hi `f32`) and `longest` (`u8`): 349 bytes instead of 174. It restores only with the same `impact_z`. A layout 1 band of older firmware restores only when `impact_z` is 0. The lines are recomputed from the restored statistics with the active `k` and floors, as for stage A today. Firmware with layout 1 reads a layout 2 band as unreadable and learns anew.
 
 ## 3. Shell, setup protocol and data port
 

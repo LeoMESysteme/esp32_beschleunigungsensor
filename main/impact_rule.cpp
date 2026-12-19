@@ -53,7 +53,7 @@ Lines fit(float center, float spread, float stage_on, float stage_off, float k, 
     out.on = std::max(stage_on, inverse(part * std::exp(reach)));
     out.off = std::max(stage_off, inverse(part * std::exp(end_share * reach)));
     out.body_on = std::max(cluster.body_hi + k * spread, floor);
-    out.body_off = std::max(cluster.body_hi + 0.5f * k * spread, 0.8f * floor);
+    out.body_off = std::max(cluster.body_hi + 0.5f * k * spread, end_floor_ratio * floor);
     out.split = split(center, spread);
     return out;
 }

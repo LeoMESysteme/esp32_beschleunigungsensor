@@ -45,7 +45,7 @@ inline constexpr uint32_t apply_delay = 2;       // windows from request to appl
 inline constexpr uint32_t chunk_samples = 1000;  // 100 ms fast path at 10 kHz
 inline constexpr size_t raw_chunk_samples = 500;
 inline constexpr float sigma_per_mad = 1.4826f;
-inline constexpr float off_floor_ratio = 0.8f;
+inline constexpr float off_floor_ratio = impact::end_floor_ratio;
 
 // Verdict bits of a channel for one window, as sent in the band channel STATUS.
 inline constexpr uint8_t verdict_above = 1;    // above the trigger
@@ -175,12 +175,15 @@ struct SavedBand {
     uint32_t basis;
     uint32_t size;
     std::array<std::array<float, 4>, channels> band;  // center, spread, lo, hi
+    float impact_z;                                   // rule B setting the band was learned with
+    std::array<impact::Cluster, channels> cluster;    // rule B cluster statistics, layout 2
+    std::array<uint8_t, channels> longest;            // rule B longest learned runs, layout 2
 };
 
 // Any task.
 Settings settings();
 // Queues a saved band for the first window of the next capture. It is dropped there unless
-// learn_s, fixed, horizon_s and quantile match the active settings and it was ready.
+// learn_s, fixed, horizon_s, quantile and impact_z match the active settings and it was ready.
 void restore_band(const SavedBand &band);
 bool set_settings(const Settings &value);  // applied at the next window boundary
 void request_baseline_reset();             // applied at the next window boundary

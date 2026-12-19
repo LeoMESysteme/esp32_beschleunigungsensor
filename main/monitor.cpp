@@ -397,7 +397,7 @@ bool take_restore()
     if (saved.learn_s != active.learn_s || saved.fixed != active.fixed ||
         saved.horizon_s != active.horizon_s || saved.quantile != active.quantile ||
         saved.basis < target || saved.size < min_learned || learned != 0 ||
-        active.impact_z != 0.0f) {
+        saved.impact_z != active.impact_z) {
         return false;
     }
     for (size_t channel = 0; channel < channels; ++channel) {
@@ -406,7 +406,8 @@ bool take_restore()
         entry.spread = saved.band[channel][1];
         entry.lo = saved.band[channel][2];
         entry.hi = saved.band[channel][3];
-        entry.cluster = {};
+        entry.cluster = saved.cluster[channel];
+        entry.run = {0, saved.longest[channel]};
     }
     baseline_valid = true;
     restored = true;
@@ -522,8 +523,10 @@ bool strongest(const std::array<float, channels> &values, size_t &best, bool &dr
 }
 
 // Rule B while learning: every finite value is in the learned set, so the longest run above the
-// new body trigger is found in it, as the replay does over all windows. Covers the exact hour.
-void rescan_runs()
+// new body trigger is found in it, as the replay does over all windows. The exact hour covers
+// them all up to 3,600 learned windows. Beyond that, or when `keep` is set because lines moved
+// while armed, a learned run is never shortened: the longer of the old and the new value stays.
+void rescan_runs(bool keep)
 {
     for (size_t channel = 0; channel < channels; ++channel) {
         auto &entry = baseline[channel];
@@ -535,7 +538,8 @@ void rescan_runs()
             impact::advance(scan, history.newest(back), entry.body_on);
             longest = std::max(longest, scan.run);
         }
-        entry.run.longest = longest;
+        const bool partial = keep || history.seen > count;
+        entry.run.longest = partial ? std::max(entry.run.longest, longest) : longest;
     }
 }
 
@@ -546,7 +550,7 @@ size_t longest_rise()
     int best_excess = std::numeric_limits<int>::min();
     for (size_t channel = 0; channel < channels; ++channel) {
         const auto &entry = baseline[channel];
-        if (!window_channel(channel) || !std::isfinite(entry.split)) {
+        if (!window_channel(channel) || !impact::sustained(entry.run, std::isfinite(entry.split))) {
             continue;
         }
         const int excess = int{entry.run.run} - int{entry.run.longest};
@@ -914,8 +918,11 @@ void window(const processing::WindowStats &stats, uint64_t outputs)
     if (band_dirty && phase != Phase::event) {
         update_thresholds();
     }
-    if (new_band && !armed_before) {
-        rescan_runs();
+    // The body lines moved: the learned runs are measured again against them. While armed, or
+    // after a change of k, a floor or the quantile, without shortening a learned run.
+    if (baseline_valid && active.impact_z > 0 && phase != Phase::event &&
+        ((new_band && !armed_before) || changed)) {
+        rescan_runs(armed_before);
     }
     if (recompute && !(active.fixed && ready())) {
         request_band(window_number);

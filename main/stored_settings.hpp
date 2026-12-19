@@ -16,16 +16,21 @@
 //
 // Settings: format 4 adds the autonomous boot preference to format 3 in the same two slots.
 // Restoring a format 3 slot selects the same values and revision, with autonomous boot disabled.
+// Formats 1 (USB output) and 2 were stored in node/settings. They are migrated into the slots,
+// leaving the old key intact.
+//
 // Format 5 adds monitor.impact_z (rule B). Formats 1 to 4 restore it as 0, so the node keeps
-// stage A, the behaviour it had before the update. The next save writes format 5. Formats 1 (USB
-// output) and 2 were stored in node/settings. They are migrated into the slots, leaving the old key
-// intact. Band: node/band layout 1, unchanged. It applies only to the range and the learning
-// settings it was learned with, and only with rule B off: it holds no impact cluster statistics.
+// stage A, the behaviour it had before the update. The next save writes format 5.
+//
+// Band: node/band layout 2 appends rule B: impact_z, and per channel the impact cluster
+// statistics and the longest learned run. A band applies only to the range and the learning
+// settings it was learned with. Layout 1 is still read, and applies only with rule B off.
 namespace stored_settings {
 
 inline constexpr uint32_t format = 5;  // layout number of the settings record, see describe
 inline constexpr size_t settings_bytes = 85;
-inline constexpr size_t band_bytes = 4 + 1 + 4 + 1 + 4 + 4 + 4 + 4 + monitor::channels * 16;
+inline constexpr size_t band_bytes_layout1 = 4 + 1 + 4 + 1 + 4 + 4 + 4 + 4 + monitor::channels * 16;
+inline constexpr size_t band_bytes = band_bytes_layout1 + 4 + monitor::channels * (2 + 16 + 1);
 
 struct Settings {
     setup::Values values;

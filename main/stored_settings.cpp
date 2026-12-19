@@ -13,7 +13,8 @@ namespace {
 constexpr uint32_t SETTINGS_TAG = 0x4E530000;
 constexpr uint32_t SLOT_FORMAT_WITHOUT_AUTOSTART = 3;
 constexpr uint32_t SLOT_FORMAT_WITHOUT_IMPACT = 4;
-constexpr uint32_t BAND_TAG = 0x4E420001;
+constexpr uint32_t BAND_TAG_LAYOUT1 = 0x4E420001;
+constexpr uint32_t BAND_TAG = 0x4E420002;
 constexpr const char *MODES[] = {"raw", "monitor", "gsvmulti"};
 
 // Packs field by field in the byte order of the ESP32-S3 and the PC (little endian).
@@ -182,6 +183,16 @@ size_t encode_band(const monitor::Status &status, uint8_t range_g,
         w.put(channel.lo);
         w.put(channel.hi);
     }
+    w.put(status.settings.impact_z);
+    for (const monitor::Channel &channel : status.channel) {
+        const auto &cluster = channel.cluster;
+        w.put(static_cast<uint16_t>(std::min<uint32_t>(cluster.members, UINT16_MAX)));
+        w.put(cluster.a);
+        w.put(cluster.b);
+        w.put(cluster.c);
+        w.put(cluster.body_hi);
+        w.put(channel.run.longest);
+    }
     return w.size();
 }
 
@@ -192,13 +203,23 @@ BandFit check_band(std::span<const uint8_t> in, uint8_t range_g, const monitor::
     uint32_t tag = 0;
     uint8_t range = 0, fixed = 0;
     band = {};
-    bool ok = r.get(tag) && tag == BAND_TAG && r.get(range) && r.get(band.learn_s) &&
-              r.get(fixed) && r.get(band.horizon_s) && r.get(band.quantile) && r.get(band.basis) &&
-              r.get(band.size);
+    bool ok = r.get(tag) && (tag == BAND_TAG || tag == BAND_TAG_LAYOUT1) && r.get(range) &&
+              r.get(band.learn_s) && r.get(fixed) && r.get(band.horizon_s) &&
+              r.get(band.quantile) && r.get(band.basis) && r.get(band.size);
     for (auto &channel : band.band) {
         ok = ok && r.get(channel);
         for (const float value : channel) {
             ok = ok && !std::isnan(value);
+        }
+    }
+    if (ok && tag == BAND_TAG) {
+        ok = r.get(band.impact_z);
+        for (size_t c = 0; ok && c < monitor::channels; ++c) {
+            uint16_t members = 0;
+            auto &cluster = band.cluster[c];
+            ok = r.get(members) && r.get(cluster.a) && r.get(cluster.b) && r.get(cluster.c) &&
+                 r.get(cluster.body_hi) && r.get(band.longest[c]);
+            cluster.members = members;
         }
     }
     if (!ok || !r.done()) {
@@ -210,7 +231,7 @@ BandFit check_band(std::span<const uint8_t> in, uint8_t range_g, const monitor::
     }
     if (band.learn_s != settings.learn_s || band.fixed != settings.fixed ||
         band.horizon_s != settings.horizon_s || band.quantile != settings.quantile ||
-        settings.impact_z != 0.0f) {
+        band.impact_z != settings.impact_z) {
         return BandFit::other_settings;
     }
     return BandFit::ok;

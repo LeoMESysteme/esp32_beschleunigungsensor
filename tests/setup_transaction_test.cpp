@@ -793,10 +793,31 @@ void a_band_applies_only_where_it_was_learned()
         } else if (i == 3) {
             other.quantile = 0.995f;
         } else {
-            other.impact_z = 4.0f;  // rule B needs the cluster statistics: learn anew
+            other.impact_z = 4.0f;  // learned with rule B off: no cluster statistics
         }
         assert(stored_settings::check_band(out, 2, other, band) == BandFit::other_settings);
     }
+    // Layout 2 keeps the rule B setting, the cluster statistics and the longest runs.
+    status.settings.impact_z = 4.0f;
+    status.channel[5].cluster = {40, 1.0f, 1.5f, 2.0f, 0.25f};
+    status.channel[5].run = {3, 7};
+    assert(stored_settings::encode_band(status, 2, out) == out.size());
+    assert(stored_settings::check_band(out, 2, status.settings, band) == BandFit::ok);
+    assert(band.impact_z == 4.0f && band.cluster[5].members == 40 && band.cluster[5].b == 1.5f &&
+           band.cluster[5].body_hi == 0.25f && band.longest[5] == 7 && band.longest[4] == 0);
+    assert(stored_settings::check_band(out, 2, settings, band) == BandFit::other_settings);
+    // Layout 1 of older firmware is still read, and applies with rule B off only.
+    std::vector<uint8_t> layout1(out.begin(), out.begin() + stored_settings::band_bytes_layout1);
+    layout1[0] = 1;
+    assert(stored_settings::check_band(layout1, 2, settings, band) == BandFit::ok);
+    assert(band.impact_z == 0.0f && band.cluster[5].members == 0);
+    assert(stored_settings::check_band(layout1, 2, status.settings, band) ==
+           BandFit::other_settings);
+    status.settings.impact_z = 0.0f;
+    status.channel[5].cluster = {};
+    status.channel[5].run = {};
+    assert(stored_settings::encode_band(status, 2, out) == out.size());
+
     // Settings that do not shape the band do not block it.
     monitor::Settings other = settings;
     other.k = 5.0f;
@@ -807,7 +828,7 @@ void a_band_applies_only_where_it_was_learned()
     bad.pop_back();
     assert(stored_settings::check_band(bad, 2, settings, band) == BandFit::unreadable);
     bad = bytes(out);
-    bad[0] = 2;
+    bad[0] = 3;  // an unknown band layout
     assert(stored_settings::check_band(bad, 2, settings, band) == BandFit::unreadable);
     status.channel[4].hi = std::numeric_limits<float>::quiet_NaN();
     stored_settings::encode_band(status, 2, out);
