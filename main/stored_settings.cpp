@@ -12,6 +12,7 @@ namespace {
 // Record tags: "NS" and the format for settings, "NB" and the layout for the band.
 constexpr uint32_t SETTINGS_TAG = 0x4E530000;
 constexpr uint32_t SLOT_FORMAT_WITHOUT_AUTOSTART = 3;
+constexpr uint32_t SLOT_FORMAT_WITHOUT_IMPACT = 4;
 constexpr uint32_t BAND_TAG = 0x4E420001;
 constexpr const char *MODES[] = {"raw", "monitor", "gsvmulti"};
 
@@ -105,6 +106,7 @@ size_t encode(const Settings &settings, std::span<uint8_t, settings_bytes> out)
     preset.back() = '\0';
     w.put(preset);
     w.put(static_cast<uint8_t>(v.autonomous_on_boot));
+    w.put(s.impact_z);
     return w.size();
 }
 
@@ -137,13 +139,15 @@ bool decode(std::span<const uint8_t> in, Settings &settings, uint32_t &found)
     uint8_t enabled = 0, drop = 0, fixed = 0, dma = 0, dsp = 0, mode = 0, tcp = 0;
     uint8_t autostart = 0;
     int32_t clock = 0;
+    s.impact_z = 0.0f;  // older formats: stage A, as before the update
     const bool ok = r.get(enabled) && r.get(s.k) && r.get(s.floor) && r.get(s.learn_s) &&
                     r.get(s.pre_s) && r.get(s.post_s) && r.get(s.max_s) &&
                     r.get(s.rhythm_threshold) && r.get(drop) && r.get(fixed) &&
                     r.get(s.horizon_s) && r.get(s.quantile) && r.get(v.spectrum_interval_s) &&
                     r.get(clock) && r.get(dma) && r.get(dsp) && r.get(v.range_g) && r.get(mode) &&
                     (found == 1 || r.get(tcp)) && r.get(settings.preset) &&
-                    (found <= SLOT_FORMAT_WITHOUT_AUTOSTART || r.get(autostart)) && r.done();
+                    (found <= SLOT_FORMAT_WITHOUT_AUTOSTART || r.get(autostart)) &&
+                    (found <= SLOT_FORMAT_WITHOUT_IMPACT || r.get(s.impact_z)) && r.done();
     if (!ok) {
         return false;
     }
@@ -205,7 +209,8 @@ BandFit check_band(std::span<const uint8_t> in, uint8_t range_g, const monitor::
         return BandFit::other_range;
     }
     if (band.learn_s != settings.learn_s || band.fixed != settings.fixed ||
-        band.horizon_s != settings.horizon_s || band.quantile != settings.quantile) {
+        band.horizon_s != settings.horizon_s || band.quantile != settings.quantile ||
+        settings.impact_z != 0.0f) {
         return BandFit::other_settings;
     }
     return BandFit::ok;

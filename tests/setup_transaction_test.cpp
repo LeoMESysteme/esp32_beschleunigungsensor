@@ -505,10 +505,23 @@ void settings_records_keep_every_value()
     assert(same(back.values, values));
     assert(std::string(back.preset.data()) == "rail-carbody");
 
-    // Format 4 keeps the format 3 fields and appends the opt-in flag.
-    std::vector<uint8_t> v4 = legacy(4, values, "rail-carbody");
+    // Format 4 keeps the format 3 fields and appends the opt-in flag, format 5 rule B.
+    std::vector<uint8_t> v5 = legacy(5, values, "rail-carbody");
+    v5.push_back(0);
+    put(v5, values.monitor.impact_z);
+    assert(bytes(out) == v5);
+
+    // A format 4 record restores rule B as off: the node keeps stage A, as before the update.
+    setup::Values rule_b = values;
+    rule_b.monitor.impact_z = 3.0f;
+    stored_settings::Settings with_rule{rule_b, {"rail-carbody"}};
+    assert(stored_settings::encode(with_rule, out) == out.size());
+    assert(stored_settings::decode(out, back, found) && back.values.monitor.impact_z == 3.0f);
+    std::vector<uint8_t> v4 = legacy(4, rule_b, "rail-carbody");
     v4.push_back(0);
-    assert(bytes(out) == v4);
+    assert(stored_settings::decode(v4, back, found) && found == 4);
+    assert(back.values.monitor.impact_z == 0.0f && same(back.values, values));
+    assert(stored_settings::encode(settings, out) == out.size());
 
     // Too short, too long, unknown tag.
     assert(!stored_settings::decode({out.data(), out.size() - 1}, back, found));
@@ -516,8 +529,8 @@ void settings_records_keep_every_value()
     longer.push_back(0);
     assert(!stored_settings::decode(longer, back, found));
     std::vector<uint8_t> newer = bytes(out);
-    newer[0] = 5;
-    assert(!stored_settings::decode(newer, back, found) && found == 5);
+    newer[0] = 6;
+    assert(!stored_settings::decode(newer, back, found) && found == 6);
     newer[2] = 0;
     assert(!stored_settings::decode(newer, back, found) && found == 0);
 }
@@ -750,10 +763,15 @@ void a_band_applies_only_where_it_was_learned()
 {
     monitor::Status status{};
     status.settings = monitor::default_settings();
+    status.settings.impact_z = 0.0f;  // layout 1 holds no impact cluster statistics
     status.band_basis = 3600;
     status.set_size = 3600;
     for (size_t c = 0; c < monitor::channels; ++c) {
-        status.channel[c] = {float(c), 0.5f, float(c) - 1, float(c) + 1, 0, 0, 0, 0, 0, 0};
+        status.channel[c] = {};
+        status.channel[c].center = float(c);
+        status.channel[c].spread = 0.5f;
+        status.channel[c].lo = float(c) - 1;
+        status.channel[c].hi = float(c) + 1;
     }
     std::array<uint8_t, stored_settings::band_bytes> out{};
     assert(stored_settings::encode_band(status, 2, out) == out.size());
@@ -764,7 +782,7 @@ void a_band_applies_only_where_it_was_learned()
     assert(band.basis == 3600 && band.size == 3600 && band.band[8][3] == 9.0f);
     assert(stored_settings::check_band(out, 4, settings, band) == BandFit::other_range);
 
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
         monitor::Settings other = settings;
         if (i == 0) {
             other.learn_s = 60;
@@ -772,8 +790,10 @@ void a_band_applies_only_where_it_was_learned()
             other.fixed = !other.fixed;
         } else if (i == 2) {
             other.horizon_s = 7200;
-        } else {
+        } else if (i == 3) {
             other.quantile = 0.995f;
+        } else {
+            other.impact_z = 4.0f;  // rule B needs the cluster statistics: learn anew
         }
         assert(stored_settings::check_band(out, 2, other, band) == BandFit::other_settings);
     }

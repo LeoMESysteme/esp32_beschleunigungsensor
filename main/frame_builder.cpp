@@ -30,6 +30,7 @@ constexpr uint8_t BAND_DROP = 8;
 constexpr uint8_t BAND_RHYTHM = 16;
 constexpr uint8_t BAND_RESTORED = 32;  // the band was restored after a restart
 constexpr uint8_t BAND_HYBRID = 64;    // hourly histograms for horizons beyond the exact hour
+constexpr uint8_t BAND_IMPACT = 128;   // rule B: impact cluster lines and the sustained-rise test
 constexpr uint8_t HEALTH_NONE = 255;
 
 uint64_t now()
@@ -218,7 +219,8 @@ void Builder::band_header(const monitor::Status &status)
     writer_.put(static_cast<uint8_t>(
         (status.holding ? BAND_HOLDING : 0) | (status.restored ? BAND_RESTORED : 0) |
         (settings.fixed ? BAND_FIXED : 0) | (settings.drop ? BAND_DROP : 0) |
-        (settings.rhythm_threshold > 0 ? BAND_RHYTHM : 0) | BAND_HYBRID));
+        (settings.rhythm_threshold > 0 ? BAND_RHYTHM : 0) | BAND_HYBRID |
+        (settings.impact_z > 0 ? BAND_IMPACT : 0)));
     writer_.put(BAND_LAYOUT);
     writer_.put(status.learned_windows);
     writer_.put(settings.learn_s);
@@ -250,9 +252,14 @@ void Builder::band_channel(const monitor::Status &status, uint8_t channel)
         writer_.put(value);
     }
     writer_.put(uint32_t{0});  // pending windows, stage B
-    for (int i = 0; i < 3; ++i) {
-        writer_.put(uint32_t{0});  // reserved
-    }
+    // Rule B, zero while it is off: body lines, cluster size, run and longest learned run.
+    const bool impact = status.settings.impact_z > 0;
+    writer_.put(impact ? c.body_on : 0.0f);
+    writer_.put(impact ? c.body_off : 0.0f);
+    writer_.put(
+        static_cast<uint16_t>(impact ? std::min<uint32_t>(c.cluster.members, UINT16_MAX) : 0));
+    writer_.put(impact ? c.run.run : uint8_t{0});
+    writer_.put(impact ? c.run.longest : uint8_t{0});
     finish();
 }
 

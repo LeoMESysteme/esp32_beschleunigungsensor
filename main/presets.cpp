@@ -10,7 +10,11 @@ namespace presets {
 namespace {
 
 // Settings fields in order: enabled, k, floor {rms m/s^2, peak m/s^2, kurtosis}, learn_s, pre_s,
-// post_s, max_s, rhythm threshold, drop, fixed, horizon_s, quantile.
+// post_s, max_s, rhythm threshold, drop, fixed, horizon_s, quantile, impact_z.
+//
+// Rule B (impact_z 4) is the default for stationary machines, by the owner's decision of
+// 2026-12-18. The rail presets keep stage A (impact_z 0) until a vehicle recording shows how
+// the rule behaves there, see docs/firmware/impact-rule-firmware.md.
 //
 // Rail ranges follow the EN 61373 mounting categories: car body, bogie, axle box, with shock
 // test levels of about 5, 30 and 100 g. Verify these levels against the standard before a
@@ -21,25 +25,25 @@ constexpr std::array<Preset, 4> PRESETS{{
      "stationary machine, +/-2 g, default settings",
      nullptr,
      2,
-     {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f},
+     {true, 3.0f, {0.1f, 0.5f, 6.0f}, 3600, 2, 2, 30, 0.0f, true, false, 3600, 0.99f, 4.0f},
      1},
     {"rail-carbody",
      "rail vehicle car body or cabinet, +/-8 g, 2 h learning, 24 h horizon",
      nullptr,
      8,
-     {true, 4.0f, {0.3f, 2.0f, 8.0f}, 7200, 5, 5, 60, 0.0f, false, false, 86400, 0.995f},
+     {true, 4.0f, {0.3f, 2.0f, 8.0f}, 7200, 5, 5, 60, 0.0f, false, false, 86400, 0.995f, 0.0f},
      10},
     {"rail-bogie",
      "rail vehicle bogie frame, +/-16 g, 2 h learning, 24 h horizon",
      "bogie shocks can exceed +/-16 g and clip",
      16,
-     {true, 4.0f, {1.0f, 10.0f, 10.0f}, 7200, 3, 3, 60, 0.0f, false, false, 86400, 0.995f},
+     {true, 4.0f, {1.0f, 10.0f, 10.0f}, 7200, 3, 3, 60, 0.0f, false, false, 86400, 0.995f, 0.0f},
      5},
     {"rail-axlebox",
      "rail vehicle axle box, +/-16 g, trials only",
      "axle box shocks reach about 100 g; the IIS3DWB clips at 16 g, use a high-g sensor",
      16,
-     {true, 5.0f, {3.0f, 50.0f, 12.0f}, 7200, 2, 2, 30, 0.0f, false, false, 86400, 0.999f},
+     {true, 5.0f, {3.0f, 50.0f, 12.0f}, 7200, 2, 2, 30, 0.0f, false, false, 86400, 0.999f, 0.0f},
      1},
 }};
 

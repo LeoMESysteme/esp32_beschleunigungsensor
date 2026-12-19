@@ -122,6 +122,13 @@ bool trigger(std::string_view arguments, setup::Change &change)
     if (name == "horizon") {
         return duration(arguments, "monitor.horizon_s", change);
     }
+    if (name == "impact") {
+        if (arguments == "off") {
+            change = {"monitor.impact_z", 0.0};
+            return true;
+        }
+        return scaled(arguments, 1, "monitor.impact_z", change);
+    }
     if (name == "quantile") {
         double percent = 0;
         change = {"monitor.quantile", 0.0};

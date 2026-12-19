@@ -44,6 +44,8 @@ Differences from the replay of the study, chosen for the node:
 - While learning, `longest` covers the exact part of the learned set, that is the last hour. The replay covers the whole learning time. Both are the same for learning times up to 1 h (default).
 - Armed, `longest` forgets nothing until the next relearn. The study proposed a forgetting per hour block, but never simulated it. The replay keeps it for the whole run as well.
 - Lines are computed in `float`, the logarithms in `double`. The host test bounds the difference (section 5).
+- A sustained-rise event is assigned to the channel with an active cluster that is furthest beyond its longest learned run. The replay takes the furthest channel of all, also one without a cluster; its end line would then be the ordinary end. The start window is the same.
+- In rhythm mode (`trigger rhythm` above 0) only the RMS channels have the rule, as the window triggers of peak and kurtosis are off there.
 
 ## 2. Settings
 

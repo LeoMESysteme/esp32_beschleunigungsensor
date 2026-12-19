@@ -203,7 +203,7 @@ std::string_view Session::execute(std::string_view line)
                  "  trigger accept      Confirm the current good-run rhythm\r\n"
                  "  trigger ...      on|off, k <x>, floor rms|peak|kurt <x>, drop on|off,\r\n"
                  "                   mode fixed|continuous, learn|horizon <30s|10m|1h|7d>,\r\n"
-                 "                   quantile <%>, pre|post|max <s>\r\n"  //
+                 "                   quantile <%>, impact <2..8>|off, pre|post|max <s>\r\n"  //
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
                  "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
@@ -748,6 +748,7 @@ std::string_view Session::events()
         DIM "  Events  " RESET " %" PRIu32 " since boot, active %" PRIu32 ", %" PRIu32
             " frames dropped\r\n"                                                               //
         DIM "  Trigger " RESET " k %.1f, floor rms %.3f peak %.3f kurtosis %.1f, drops %s\r\n"  //
+        DIM "  Rule B  " RESET " %s, z %.1f\r\n"                                                //
         DIM "  Raw     " RESET " pre %" PRIu32 " s, post %" PRIu32 " s, max %" PRIu32 " s\r\n" DIM
             "  Rhythm  " RESET " %s, threshold %.3f, learned %u, period %.2f ms +/- %.2f ms\r\n" DIM
             "  Impacts " RESET " normal %" PRIu32 ", extra %" PRIu32 ", missing %" PRIu32
@@ -759,8 +760,9 @@ std::string_view Session::events()
         settings.fixed ? std::min(settings.learn_s, monitor::ring_windows) : settings.horizon_s,
         settings.quantile, state.holding ? ", holding" : "", state.late_bands, state.events,
         state.active_id, state.dropped_frames, settings.k, settings.floor[0], settings.floor[1],
-        settings.floor[2], settings.drop ? "on" : "off", settings.pre_s, settings.post_s,
-        settings.max_s,
+        settings.floor[2], settings.drop ? "on" : "off",
+        settings.impact_z > 0 ? "on, impact lines and sustained rise" : "off, stage A",
+        settings.impact_z, settings.pre_s, settings.post_s, settings.max_s,
         !settings.enabled || settings.rhythm_threshold == 0 ? "off"
         : state.rhythm.accepted                             ? "armed"
         : state.rhythm.acceptance_rejected                  ? "training rejected"
@@ -793,6 +795,23 @@ std::string_view Session::baseline()
                                 FEATURES[channel % monitor::features], c.center, c.spread, c.lo,
                                 c.hi, c.on, c.off, c.drop_on, c.drop_off, c.last);
     }
+    if (state.settings.impact_z > 0) {
+        length += std::snprintf(
+            text_.data() + length, text_.size() - length,
+            BOLD "  Rule B     cluster  body trig   body end  run  longest" RESET "\r\n");
+        for (size_t channel = 0; channel < monitor::channels; ++channel) {
+            if (length <= 0 || static_cast<size_t>(length) >= text_.size()) {
+                break;
+            }
+            const auto &c = state.channel[channel];
+            length +=
+                std::snprintf(text_.data() + length, text_.size() - length,
+                              "  %c %-4s %11" PRIu32 " %10.5f %10.5f %4u %8u\r\n",
+                              "xyz"[channel / monitor::features],
+                              FEATURES[channel % monitor::features], c.cluster.members, c.body_on,
+                              c.body_off, unsigned{c.run.run}, unsigned{c.run.longest});
+        }
+    }
     return reply("%s", text_.data());
 }
 
@@ -818,7 +837,7 @@ std::string_view Session::trigger(std::string_view arguments)
         return result(
             "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
             "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
-            "pre, post, max <s>, rhythm <0..100>, accept");
+            "impact 2..8|off, pre, post, max <s>, rhythm <0..100>, accept");
     }
     const bool percent = wanted.key == "monitor.quantile";
     return change(wanted, "ok trigger, takes effect at the next window", percent ? 100 : 1,

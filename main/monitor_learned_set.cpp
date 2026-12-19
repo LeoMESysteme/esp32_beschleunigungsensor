@@ -223,6 +223,11 @@ void History::copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) 
     }
 }
 
+float History::newest(uint32_t back) const
+{
+    return raw[(seen - 1 - back) % raw.size()];
+}
+
 const Block &History::block(uint32_t number) const
 {
     return blocks[number % blocks.size()];

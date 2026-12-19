@@ -5,6 +5,7 @@
 #include <cstdint>
 
 #include "impact_rhythm.hpp"
+#include "impact_rule.hpp"
 #include "processing.hpp"
 
 // Long-term monitoring: a learned band per feature, triggers on outliers and events with
@@ -24,6 +25,11 @@
 // The band is recomputed in a low-priority task from the set after every `recompute_every`
 // learned windows and applies exactly `apply_delay` windows after the request.
 // Fast path: the peak of every 100 ms chunk is checked against the peak thresholds.
+// Rule B (impact_z > 0, impact_rule.hpp): a channel whose learned set holds a cluster of impact
+// windows gets impact lines above the cluster and body lines for the windows between the
+// impacts. Its trigger and end are the larger of the stage A and the impact lines. A run of
+// windows above the body trigger that is `run_margin` longer than the longest learned run starts
+// a sustained-rise event, which ends at the body end line. docs/firmware/impact-rule-firmware.md.
 // Restore: a band saved by node_store applies at the first window after a restart when it was
 // learned with the active settings. It arms at once and stays until a band computed from a
 // full new learning time replaces it; requests wait until then.
@@ -64,6 +70,7 @@ struct Settings {
     bool fixed;              // fixed mode: learn once, then freeze the band
     uint32_t horizon_s;      // memory of the continuous band in windows
     float quantile;          // upper quantile q of the normal range, 0.9 to 0.999
+    float impact_z;          // rule B: margin of the impact lines, 0 for stage A alone
 
     bool operator==(const Settings &) const = default;
 };
@@ -81,21 +88,27 @@ inline constexpr uint32_t pre_max_s = 10;
 inline constexpr uint32_t post_min_s = 1, post_max_s = 60;
 inline constexpr uint32_t event_min_s = 1, event_max_s = 600;
 inline constexpr float rhythm_max = 100.0f;
+inline constexpr float impact_z_min = impact::z_min, impact_z_max = impact::z_max;  // or 0
 }  // namespace limits
 
 enum class Phase : uint8_t { off, learning, armed, event };
 
 struct Channel {
-    float center;     // median of the learned set
-    float spread;     // 1.4826 * MAD of the learned set
-    float lo;         // quantile 1 - q
-    float hi;         // quantile q
-    float on;         // trigger threshold
-    float off;        // end threshold
-    float drop_on;    // drop trigger threshold, -infinity when drops are off for this channel
-    float drop_off;   // drop end threshold, -infinity when drops are off for this channel
-    float last;       // value of the last window
-    uint8_t verdict;  // verdict bits of the last window
+    float center;    // median of the learned set
+    float spread;    // 1.4826 * MAD of the learned set
+    float lo;        // quantile 1 - q
+    float hi;        // quantile q
+    float on;        // trigger threshold
+    float off;       // end threshold
+    float drop_on;   // drop trigger threshold, -infinity when drops are off for this channel
+    float drop_off;  // drop end threshold, -infinity when drops are off for this channel
+    float body_on;   // rule B body trigger, equal to `on` without an impact cluster
+    float body_off;  // rule B body end, equal to `off` without an impact cluster
+    float split;     // rule B cluster split, +infinity without an impact cluster
+    impact::Cluster cluster;  // impact cluster statistics of the band, members 0 for none
+    impact::Run run;          // windows above the body trigger and the longest learned run
+    float last;               // value of the last window
+    uint8_t verdict;          // verdict bits of the last window
 };
 
 struct Status {
@@ -125,7 +138,8 @@ inline constexpr uint8_t flag_session_end = 4;  // ended because the capture sto
 inline constexpr uint8_t flag_rhythm_extra = 8;
 inline constexpr uint8_t flag_rhythm_missing = 16;
 inline constexpr uint8_t flag_rhythm_strength = 32;
-inline constexpr uint8_t flag_drop = 64;  // the value fell below the drop trigger threshold
+inline constexpr uint8_t flag_drop = 64;        // the value fell below the drop trigger threshold
+inline constexpr uint8_t flag_sustained = 128;  // rule B: a run above the body trigger
 inline constexpr uint8_t flag_rhythm_mask =
     flag_rhythm_extra | flag_rhythm_missing | flag_rhythm_strength;
 
@@ -138,7 +152,7 @@ struct Event {
     float value;   // start: triggering value, end: largest (drop: smallest) value of that channel
     float median;  // band center
     float mad;     // band spread / 1.4826
-    float threshold;  // start: trigger threshold, end: end threshold (drop: drop thresholds)
+    float threshold;  // start: trigger, end: end threshold (drop: drop, sustained rise: body)
     uint64_t index;   // start: trigger sample, end: first sample after the event (10 kHz)
     uint64_t timestamp_us;
     uint64_t raw_first;  // first raw sample sent for this event

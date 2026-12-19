@@ -32,6 +32,8 @@ struct Block {
 struct History {
     void append(float value);
     void copy_raw(uint32_t at, uint32_t offset, float *to, uint32_t count) const;
+    // The value `back` places before the newest one, for back < hour_windows. Writer only.
+    float newest(uint32_t back) const;
     const Block &block(uint32_t number) const;
 
     uint32_t seen;
