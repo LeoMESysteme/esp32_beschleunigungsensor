@@ -1,6 +1,7 @@
 #include "monitor_learned_set.hpp"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -105,7 +106,7 @@ uint32_t select(uint32_t first, uint32_t last, uint32_t rank, CountAtMost at_mos
 
 // Numpy's linear quantile with float32 inputs and double interpolation weights.
 template <typename SelectPair>
-float quantile(uint32_t count, float q, SelectPair pair)
+float quantile(uint32_t count, double q, SelectPair pair)
 {
     const double position = static_cast<double>(count - 1) * q;
     const auto rank = static_cast<uint32_t>(position);
@@ -116,18 +117,43 @@ float quantile(uint32_t count, float q, SelectPair pair)
                        : below;
 }
 
-float quantile_of(float *values, uint32_t count, float q)
+// Values sorted in ascending order.
+float sorted_quantile(const float *values, uint32_t count, double q)
 {
     return quantile(count, q, [&](uint32_t rank, bool next) {
-        auto *const end = values + count;
-        std::nth_element(values, values + rank, values + count);
-        const float below = values[rank];
-        return std::pair{below, next ? *std::min_element(values + rank + 1, end) : below};
+        return std::pair{values[rank], values[next ? rank + 1 : rank]};
+    });
+}
+
+// Median of |x - center| over sorted values, from the two sides of the center outwards.
+float sorted_mad(const float *values, uint32_t count, float center)
+{
+    const auto middle =
+        static_cast<uint32_t>(std::lower_bound(values, values + count, center) - values);
+    return quantile(count, 0.5, [&](uint32_t rank, bool next) {
+        uint32_t left = middle;
+        uint32_t right = middle;
+        std::array<float, 2> out{};
+        constexpr float none = std::numeric_limits<float>::infinity();
+        for (uint32_t step = 0; step <= rank + (next ? 1 : 0); ++step) {
+            const float below = left > 0 ? center - values[left - 1] : none;
+            const float above = right < count ? values[right] - center : none;
+            const float deviation = below <= above ? below : above;
+            if (below <= above) {
+                --left;
+            } else {
+                ++right;
+            }
+            if (step >= rank) {
+                out[step - rank] = deviation;
+            }
+        }
+        return std::pair{out[0], next ? out[1] : out[0]};
     });
 }
 
 template <typename CountAtMost>
-float quantile_of(uint32_t count, float q, float min, float max, CountAtMost at_most)
+float quantile_of(uint32_t count, double q, float min, float max, CountAtMost at_most)
 {
     return quantile(count, q, [&](uint32_t rank, bool next) {
         const uint32_t last = ordered_bits(max);
@@ -210,20 +236,34 @@ void Snapshot::prepare(uint32_t seen, uint32_t count)
     block_count = (count - raw_count + hour_windows - 1) / hour_windows;
 }
 
-Stats Snapshot::stats(float q)
+Stats Snapshot::stats(float q, bool cluster)
 {
     if (count_ == 0) {
         const float nan = std::numeric_limits<float>::quiet_NaN();
-        return {nan, nan, nan, nan};
+        return {nan, nan, nan, nan, {}};
     }
     if (block_count == 0) {
-        const float center = quantile_of(raw.data(), raw_count, 0.5f);
-        const float lo = quantile_of(raw.data(), raw_count, 1.0f - q);
-        const float hi = quantile_of(raw.data(), raw_count, q);
-        for (uint32_t i = 0; i < raw_count; ++i) {
-            raw[i] = std::fabs(raw[i] - center);
+        float *const values = raw.data();
+        std::sort(values, values + raw_count);
+        const float center = sorted_quantile(values, raw_count, 0.5);
+        Stats out{center,
+                  sigma_per_mad * sorted_mad(values, raw_count, center),
+                  sorted_quantile(values, raw_count, 1.0f - q),
+                  sorted_quantile(values, raw_count, q),
+                  {}};
+        if (cluster) {
+            const float split = impact::split(out.center, out.spread);
+            const auto members = static_cast<uint32_t>(
+                values + raw_count - std::upper_bound(values, values + raw_count, split));
+            if (impact::active(members, raw_count, q, split)) {
+                const auto level = impact::levels(members, raw_count, q);
+                out.cluster = {members, sorted_quantile(values, raw_count, level.a),
+                               sorted_quantile(values, raw_count, level.b),
+                               sorted_quantile(values, raw_count, level.c),
+                               sorted_quantile(values, raw_count, level.body)};
+            }
         }
-        return {center, sigma_per_mad * quantile_of(raw.data(), raw_count, 0.5f), lo, hi};
+        return out;
     }
 
     std::sort(raw.begin(), raw.begin() + raw_count);
@@ -242,7 +282,7 @@ Stats Snapshot::stats(float q)
     const auto at_most = [&](float value) {
         return count_before(*this, oldest, [value](float x) { return x <= value; });
     };
-    const float center = quantile_of(count_, 0.5f, min, max, at_most);
+    const float center = quantile_of(count_, 0.5, min, max, at_most);
     const float lo = quantile_of(count_, 1.0f - q, min, max, at_most);
     const float hi = quantile_of(count_, q, min, max, at_most);
     const auto deviations_at_most = [&](float radius) {
@@ -255,8 +295,20 @@ Stats Snapshot::stats(float q)
         return after - before;
     };
     const float farthest = std::max(center - min, max - center);
-    const float mad = quantile_of(count_, 0.5f, 0.0f, farthest, deviations_at_most);
-    return {center, sigma_per_mad * mad, lo, hi};
+    const float mad = quantile_of(count_, 0.5, 0.0f, farthest, deviations_at_most);
+    Stats out{center, sigma_per_mad * mad, lo, hi, {}};
+    if (cluster) {
+        const float split = impact::split(out.center, out.spread);
+        const uint32_t members = count_ - at_most(split);
+        if (impact::active(members, count_, q, split)) {
+            const auto level = impact::levels(members, count_, q);
+            out.cluster = {members, quantile_of(count_, level.a, min, max, at_most),
+                           quantile_of(count_, level.b, min, max, at_most),
+                           quantile_of(count_, level.c, min, max, at_most),
+                           quantile_of(count_, level.body, min, max, at_most)};
+        }
+    }
+    return out;
 }
 
 }  // namespace monitor::learned_set
