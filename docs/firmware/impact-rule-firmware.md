@@ -103,3 +103,19 @@ Differences from the replay of the study, chosen for the node:
 - The same event starts: window and whether it was a sustained rise. The channel may differ, because the firmware picks the channel by distance in spreads and the replay by ratio to the trigger.
 
 `monitor.cpp` itself is checked by review and on the board.
+
+## 6. Status and board check of 2026-12-19
+
+Done on `feature/impact-rule-b`: steps 1 to 4 of section 4, and the checks of step 5. `scripts/check.ps1` and `scripts/check_setup.ps1` (15 host tests) pass, as do the setup page tests (`node tests/test_xyz_setup.mjs` 26 of 26, `tests/test_xyz_setup_transport.mjs` 21, `tests/test_xyz_live_events.mjs` 13) and the Python tests of `capture_xyz`, `events` and the setup contract (69). `tests/impact_rule_test.cpp` matches all 18 learned sets and all 20 replays of the fixture. An independent review found no bug; its four risks led to band layout 2, the rescan that keeps learned runs and the stricter channel choice of a sustained rise.
+
+Board, XIAO ESP32S3 on the bench without a vibration source, firmware `2fdc541`, then `44ff4ed`:
+
+| Check | Result |
+| --- | --- |
+| Settings format 4 of the previous firmware after the update | Read, `stored.boot` slots, rule B off (`z` 0), revision kept |
+| `preset machine`, `trigger learn 10m`, `acquisition start` | Rule B on with `z` 4, armed after 600 windows, 0 late bands |
+| 30 min armed and quiet | 0 events, 0 FIFO, SPI, tag or block errors, 13 % of core 1, 184 KB free internal heap |
+| `trigger impact off`, `1`, `9`, `4` | Off starts learning anew with stage A; 1 and 9 are refused (`use 0 (off) or 2 to 8 sigma`); 4 turns the rule on and learns anew |
+| Restart (flash of `44ff4ed`) | `z` 4 and the learning time kept, revision 124; the layout 2 band was restored and armed at once at the next capture |
+
+Not checked on the board: the quiet bench forms no impact cluster, so all channels kept the stage A lines and no sustained rise could occur. The cluster lines, a sustained-rise event and the knock check of the study (section 10, acceptance) need a person and an impact or vibration source at the sensor. `events.py check` and the XYZ Live view do not model rule B yet (study, section 10, steps 4 and 5).
