@@ -107,7 +107,7 @@ def fig_charge(verbose):
     gap = 26
     height = top + len(rows) * row + gap + 70
     body = [t(24, 36, "Where the charge of one measurement cycle goes", "heading"),
-            t(24, 60, "Battery-side charge per cycle in mAh, 10 s measurement, sleep excluded "
+            t(24, 60, "Battery-side charge per cycle in mAh, 10.65 s measurement, sleep excluded "
               "(sleep adds 0.005 mAh at 10 min). Model estimate, not measured.", "subtitle")]
     # legend
     lx = 24
@@ -176,7 +176,7 @@ def fig_runtime(verbose):
 
     minutes = [5 + i for i in range(0, 116)]
     body = [t(24, 36, "Battery life against measurement interval", "heading"),
-            t(24, 60, "7 Ah Li-ion, 85 % usable, 10 s measurement, self-discharge 2 % per month of the "
+            t(24, 60, "7 Ah Li-ion, 85 % usable, 10.65 s measurement, self-discharge 2 % per month of the "
               "remaining charge (lines). Model estimate, not measured.", "subtitle"),
             t(24, 80, "Shaded: tuned LoRa SF7 down to the conservative bound, 2 % of the nominal "
               "capacity per month.", "subtitle"),
@@ -243,8 +243,9 @@ def fig_runtime(verbose):
 #  unfavourable value, basis of the range). apply returns (scenario, {budget constant: value})
 # or None when the assumption does not apply to the scenario.
 SENSITIVITY = (
-    ("Compute factor for envelope and order analysis (2.0)", "1.0", "3.0",
-     lambda s, v: (replace(s, compute_factor=v), {}), 1.0, 3.0, "budget page, section 5"),
+    ("Order analysis axes (one, compute factor 1.55)", "none (1.0)", "three (2.64)",
+     lambda s, v: (replace(s, compute_factor=budget.order_compute_factor(v)), {}), 0, 3,
+     "order analysis design, section 7: 0.91 s per axis"),
     ("Awake share while recording with light sleep (15 %)", "10 %", "30 %",
      lambda s, v: (replace(s, record_awake=v) if s.record_light_sleep else None, {}), 0.10, 0.30,
      "30 % from the budget page; 10 % chosen here"),

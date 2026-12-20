@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="charge-per-cycle-title charge-per-cycle-desc">
   <title id="charge-per-cycle-title">Charge per measurement cycle by phase</title>
-  <desc id="charge-per-cycle-desc">Stacked horizontal bars of the charge per cycle by phase group. Baseline Wi-Fi, 3 s connect: 0.310 mAh, of which record 0.150, compute 0.061, radio 0.091, radio waiting 0.000, boot and save 0.008; Baseline Wi-Fi, 32 s CAN Edge wait: 1.223 mAh, of which record 0.150, compute 0.061, radio 0.091, radio waiting 0.913, boot and save 0.008; Baseline LoRa SF7: 0.247 mAh, of which record 0.150, compute 0.061, radio 0.006, radio waiting 0.023, boot and save 0.008; Baseline LoRa SF12: 0.348 mAh, of which record 0.150, compute 0.061, radio 0.107, radio waiting 0.023, boot and save 0.008; Tuned Wi-Fi, 3 s connect: 0.170 mAh, of which record 0.028, compute 0.047, radio 0.091, radio waiting 0.000, boot and save 0.004; Tuned Wi-Fi, 32 s wait in power save: 0.191 mAh, of which record 0.028, compute 0.047, radio 0.091, radio waiting 0.022, boot and save 0.004; Tuned LoRa SF7: 0.083 mAh, of which record 0.028, compute 0.047, radio 0.004, radio waiting 0.001, boot and save 0.004; Tuned LoRa SF12: 0.160 mAh, of which record 0.028, compute 0.047, radio 0.081, radio waiting 0.001, boot and save 0.004.</desc>
+  <desc id="charge-per-cycle-desc">Stacked horizontal bars of the charge per cycle by phase group. Baseline Wi-Fi, 3 s connect: 0.309 mAh, of which record 0.159, compute 0.050, radio 0.091, radio waiting 0.000, boot and save 0.008; Baseline Wi-Fi, 32 s CAN Edge wait: 1.222 mAh, of which record 0.159, compute 0.050, radio 0.091, radio waiting 0.913, boot and save 0.008; Baseline LoRa SF7: 0.246 mAh, of which record 0.159, compute 0.050, radio 0.006, radio waiting 0.023, boot and save 0.008; Baseline LoRa SF12: 0.347 mAh, of which record 0.159, compute 0.050, radio 0.107, radio waiting 0.023, boot and save 0.008; Tuned Wi-Fi, 3 s connect: 0.163 mAh, of which record 0.029, compute 0.039, radio 0.091, radio waiting 0.000, boot and save 0.004; Tuned Wi-Fi, 32 s wait in power save: 0.185 mAh, of which record 0.029, compute 0.039, radio 0.091, radio waiting 0.022, boot and save 0.004; Tuned LoRa SF7: 0.077 mAh, of which record 0.029, compute 0.039, radio 0.004, radio waiting 0.001, boot and save 0.004; Tuned LoRa SF12: 0.154 mAh, of which record 0.029, compute 0.039, radio 0.081, radio waiting 0.001, boot and save 0.004.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #191919; }
     .heading { font-size: 22px; font-weight: 700; }
@@ -16,7 +16,7 @@
   </style>
   <rect width="960" height="500" fill="#ffffff"/>
   <text x="24.0" y="36.0" class="heading" text-anchor="start">Where the charge of one measurement cycle goes</text>
-  <text x="24.0" y="60.0" class="subtitle" text-anchor="start">Battery-side charge per cycle in mAh, 10 s measurement, sleep excluded (sleep adds 0.005 mAh at 10 min). Model estimate, not measured.</text>
+  <text x="24.0" y="60.0" class="subtitle" text-anchor="start">Battery-side charge per cycle in mAh, 10.65 s measurement, sleep excluded (sleep adds 0.005 mAh at 10 min). Model estimate, not measured.</text>
   <rect x="24.00" y="78.00" width="14.00" height="14.00" fill="#257de0" rx="3"/>
   <text x="44.0" y="90.0" class="label" text-anchor="start">Record (incl. sensor start)</text>
   <rect x="247.00" y="78.00" width="14.00" height="14.00" fill="#f47230" rx="3"/>
@@ -51,59 +51,59 @@
   <text x="560.0" y="472.0" class="axis" text-anchor="middle">Charge per cycle (mAh)</text>
   <text x="24.0" y="126.0" class="panel" text-anchor="start">Baseline firmware</text>
   <text x="240.0" y="154.0" class="label" text-anchor="end">Wi-Fi, 3 s connect</text>
-  <rect x="250.00" y="138.00" width="69.36" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="321.36" y="138.00" width="27.17" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="350.53" y="138.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="394.07" y="138.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="403.8" y="154.0" class="value" text-anchor="start">0.310</text>
+  <rect x="250.00" y="138.00" width="73.99" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="325.99" y="138.00" width="22.00" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="350.00" y="138.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="393.54" y="138.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="403.3" y="154.0" class="value" text-anchor="start">0.309</text>
   <text x="240.0" y="188.0" class="label" text-anchor="end">Wi-Fi, 32 s CAN Edge wait</text>
-  <rect x="250.00" y="172.00" width="69.36" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="321.36" y="172.00" width="27.17" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="350.53" y="172.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="394.07" y="172.00" width="433.39" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="829.46" y="172.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="839.2" y="188.0" class="value" text-anchor="start">1.223</text>
+  <rect x="250.00" y="172.00" width="73.99" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="325.99" y="172.00" width="22.00" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="350.00" y="172.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="393.54" y="172.00" width="433.39" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="828.93" y="172.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="838.6" y="188.0" class="value" text-anchor="start">1.222</text>
   <text x="240.0" y="222.0" class="label" text-anchor="end">LoRa SF7</text>
-  <rect x="250.00" y="206.00" width="69.36" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="321.36" y="206.00" width="27.17" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="350.53" y="206.00" width="0.80" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="353.30" y="206.00" width="8.79" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="364.09" y="206.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="373.8" y="222.0" class="value" text-anchor="start">0.247</text>
+  <rect x="250.00" y="206.00" width="73.99" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="325.99" y="206.00" width="22.00" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="350.00" y="206.00" width="0.80" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="352.76" y="206.00" width="8.79" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="363.55" y="206.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="373.3" y="222.0" class="value" text-anchor="start">0.246</text>
   <text x="240.0" y="256.0" class="label" text-anchor="end">LoRa SF12</text>
-  <rect x="250.00" y="240.00" width="69.36" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="321.36" y="240.00" width="27.17" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="350.53" y="240.00" width="48.84" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="401.37" y="240.00" width="8.79" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="412.16" y="240.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="421.9" y="256.0" class="value" text-anchor="start">0.348</text>
+  <rect x="250.00" y="240.00" width="73.99" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="325.99" y="240.00" width="22.00" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="350.00" y="240.00" width="48.84" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="400.83" y="240.00" width="8.79" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="411.63" y="240.00" width="1.72" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="421.3" y="256.0" class="value" text-anchor="start">0.347</text>
   <text x="24.0" y="288.0" class="panel" text-anchor="start">Tuned firmware</text>
   <text x="240.0" y="316.0" class="label" text-anchor="end">Wi-Fi, 3 s connect</text>
-  <rect x="250.00" y="300.00" width="11.16" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="263.16" y="300.00" width="20.44" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="285.60" y="300.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="329.14" y="300.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="337.0" y="316.0" class="value" text-anchor="start">0.170</text>
+  <rect x="250.00" y="300.00" width="12.01" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="264.01" y="300.00" width="16.46" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="282.48" y="300.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="326.01" y="300.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="333.9" y="316.0" class="value" text-anchor="start">0.163</text>
   <text x="240.0" y="350.0" class="label" text-anchor="end">Wi-Fi, 32 s wait in power save</text>
-  <rect x="250.00" y="334.00" width="11.16" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="263.16" y="334.00" width="20.44" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="285.60" y="334.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="329.14" y="334.00" width="8.29" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="339.43" y="334.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="347.3" y="350.0" class="value" text-anchor="start">0.191</text>
+  <rect x="250.00" y="334.00" width="12.01" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="264.01" y="334.00" width="16.46" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="282.48" y="334.00" width="41.54" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="326.01" y="334.00" width="8.29" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="336.31" y="334.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="344.2" y="350.0" class="value" text-anchor="start">0.185</text>
   <text x="240.0" y="384.0" class="label" text-anchor="end">LoRa SF7</text>
-  <rect x="250.00" y="368.00" width="11.16" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="263.16" y="368.00" width="20.44" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="285.60" y="368.00" width="0.80" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="287.35" y="368.00" width="0.80" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="287.90" y="368.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="295.8" y="384.0" class="value" text-anchor="start">0.083</text>
+  <rect x="250.00" y="368.00" width="12.01" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="264.01" y="368.00" width="16.46" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="282.48" y="368.00" width="0.80" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="284.23" y="368.00" width="0.80" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="284.77" y="368.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="292.6" y="384.0" class="value" text-anchor="start">0.077</text>
   <text x="240.0" y="418.0" class="label" text-anchor="end">LoRa SF12</text>
-  <rect x="250.00" y="402.00" width="11.16" height="22.00" fill="#257de0" rx="0"/>
-  <rect x="263.16" y="402.00" width="20.44" height="22.00" fill="#f47230" rx="0"/>
-  <rect x="285.60" y="402.00" width="36.53" height="22.00" fill="#00b894" rx="0"/>
-  <rect x="324.13" y="402.00" width="0.80" height="22.00" fill="#f2a600" rx="0"/>
-  <rect x="324.67" y="402.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
-  <text x="332.5" y="418.0" class="value" text-anchor="start">0.160</text>
+  <rect x="250.00" y="402.00" width="12.01" height="22.00" fill="#257de0" rx="0"/>
+  <rect x="264.01" y="402.00" width="16.46" height="22.00" fill="#f47230" rx="0"/>
+  <rect x="282.48" y="402.00" width="36.53" height="22.00" fill="#00b894" rx="0"/>
+  <rect x="321.01" y="402.00" width="0.80" height="22.00" fill="#f2a600" rx="0"/>
+  <rect x="321.55" y="402.00" width="0.80" height="22.00" fill="#ee7fac" rx="0"/>
+  <text x="329.4" y="418.0" class="value" text-anchor="start">0.154</text>
   <line x1="250.0" y1="124.0" x2="250.0" y2="430.0" class="base"/>
 </svg>
