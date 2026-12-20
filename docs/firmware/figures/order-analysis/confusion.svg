@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="758" viewBox="0 0 760 758" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
 <title id="title">Reported against true component</title>
-<desc id="desc">Two matrices of windows in which each component was flagged, for each true fault: the default geometry with held-out seeds, and four other geometries.</desc>
+<desc id="desc">Two matrices of windows in which each component was flagged, for each true fault: the default geometry with held-out seeds, and eight other geometries.</desc>
 <rect width="760" height="758" fill="#ffffff"/>
-<text x="20" y="24" font-size="14" fill="#191919" font-weight="600">Reported against true component: clean on the default geometry, not on others</text>
+<text x="20" y="24" font-size="14" fill="#191919" font-weight="600">Reported against true component: clean on the default geometry, errors left on others</text>
 <text x="20" y="44" font-size="12" fill="#666666">Cell: windows in which the column's component was a suspect, out of N valid windows. Several flags per window are possible.</text>
 <text x="20" y="62" font-size="12" fill="#666666">Blue: right component. Orange: wrong component. Gray: true component not flagged. 10.65 s, 1050 to 1950 rpm.</text>
 <text x="20" y="100" font-size="13" fill="#191919" font-weight="600">Default geometry</text>
@@ -32,8 +32,8 @@
 <text x="244" y="202" font-size="11" fill="#666666" text-anchor="end">N 144</text>
 <rect x="253" y="183" width="54" height="30" rx="3" fill="#1757ac"/>
 <text x="280" y="202" font-size="11.5" fill="#ffffff" text-anchor="middle">144</text>
-<rect x="309" y="183" width="54" height="30" rx="3" fill="#f2dace"/>
-<text x="336" y="202" font-size="11.5" fill="#191919" text-anchor="middle">9</text>
+<rect x="309" y="183" width="54" height="30" rx="3" fill="#f1f1f1"/>
+<text x="336" y="202" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="365" y="183" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="392" y="202" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="421" y="183" width="54" height="30" rx="3" fill="#f1f1f1"/>
@@ -98,8 +98,8 @@
 <rect x="421" y="343" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="448" y="362" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <text x="504" y="362" font-size="11" fill="#666666" text-anchor="middle">–</text>
-<text x="20" y="408" font-size="13" fill="#191919" font-weight="600">Four other geometries</text>
-<text x="20" y="424" font-size="11" fill="#666666">geometries.csv, seeds 700–719: 6205-like, 13 balls at 25°, inner = outer + 1, inner = outer + 2, pooled.</text>
+<text x="20" y="408" font-size="13" fill="#191919" font-weight="600">Eight other geometries</text>
+<text x="20" y="424" font-size="11" fill="#666666">geometries_confirm.csv, final run, seeds 5000–5019, random slip, pooled. Most errors: orders near whole numbers.</text>
 <text x="280" y="448" font-size="11" fill="#191919" text-anchor="middle">BPFO</text>
 <rect x="270" y="452" width="20" height="3" fill="#257de0"/>
 <text x="336" y="448" font-size="11" fill="#191919" text-anchor="middle">BPFI</text>
@@ -110,9 +110,9 @@
 <rect x="438" y="452" width="20" height="3" fill="#6a4ce2"/>
 <text x="504" y="448" font-size="11" fill="#191919" text-anchor="middle">missed</text>
 <text x="20" y="478" font-size="12" fill="#191919">Outer race</text>
-<text x="244" y="478" font-size="11" fill="#666666" text-anchor="end">N 144</text>
+<text x="244" y="478" font-size="11" fill="#666666" text-anchor="end">N 288</text>
 <rect x="253" y="459" width="54" height="30" rx="3" fill="#1757ac"/>
-<text x="280" y="478" font-size="11.5" fill="#ffffff" text-anchor="middle">144</text>
+<text x="280" y="478" font-size="11.5" fill="#ffffff" text-anchor="middle">288</text>
 <rect x="309" y="459" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="336" y="478" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="365" y="459" width="54" height="30" rx="3" fill="#f1f1f1"/>
@@ -122,43 +122,43 @@
 <rect x="477" y="459" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="504" y="478" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <text x="20" y="510" font-size="12" fill="#191919">Outer race, shaft-modulated</text>
-<text x="244" y="510" font-size="11" fill="#666666" text-anchor="end">N 576</text>
-<rect x="253" y="491" width="54" height="30" rx="3" fill="#1958ad"/>
-<text x="280" y="510" font-size="11.5" fill="#ffffff" text-anchor="middle">571</text>
-<rect x="309" y="491" width="54" height="30" rx="3" fill="#e7b8a2"/>
-<text x="336" y="510" font-size="11.5" fill="#191919" text-anchor="middle">168</text>
-<rect x="365" y="491" width="54" height="30" rx="3" fill="#ebc4b2"/>
-<text x="392" y="510" font-size="11.5" fill="#191919" text-anchor="middle">120</text>
+<text x="244" y="510" font-size="11" fill="#666666" text-anchor="end">N 1152</text>
+<rect x="253" y="491" width="54" height="30" rx="3" fill="#1959ad"/>
+<text x="280" y="510" font-size="11.5" fill="#ffffff" text-anchor="middle">1138</text>
+<rect x="309" y="491" width="54" height="30" rx="3" fill="#f5e2d9"/>
+<text x="336" y="510" font-size="11.5" fill="#191919" text-anchor="middle">6</text>
+<rect x="365" y="491" width="54" height="30" rx="3" fill="#f3ddd2"/>
+<text x="392" y="510" font-size="11.5" fill="#191919" text-anchor="middle">50</text>
 <rect x="421" y="491" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="448" y="510" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="477" y="491" width="54" height="30" rx="3" fill="#e5e5e5"/>
-<text x="504" y="510" font-size="11.5" fill="#191919" text-anchor="middle">5</text>
+<text x="504" y="510" font-size="11.5" fill="#191919" text-anchor="middle">14</text>
 <text x="20" y="542" font-size="12" fill="#191919">Inner race</text>
-<text x="244" y="542" font-size="11" fill="#666666" text-anchor="end">N 432</text>
-<rect x="253" y="523" width="54" height="30" rx="3" fill="#f1f1f1"/>
-<text x="280" y="542" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
-<rect x="309" y="523" width="54" height="30" rx="3" fill="#1757ac"/>
-<text x="336" y="542" font-size="11.5" fill="#ffffff" text-anchor="middle">432</text>
-<rect x="365" y="523" width="54" height="30" rx="3" fill="#f1d7ca"/>
-<text x="392" y="542" font-size="11.5" fill="#191919" text-anchor="middle">36</text>
+<text x="244" y="542" font-size="11" fill="#666666" text-anchor="end">N 864</text>
+<rect x="253" y="523" width="54" height="30" rx="3" fill="#f4ddd3"/>
+<text x="280" y="542" font-size="11.5" fill="#191919" text-anchor="middle">33</text>
+<rect x="309" y="523" width="54" height="30" rx="3" fill="#1e5cae"/>
+<text x="336" y="542" font-size="11.5" fill="#ffffff" text-anchor="middle">835</text>
+<rect x="365" y="523" width="54" height="30" rx="3" fill="#f2d7cb"/>
+<text x="392" y="542" font-size="11.5" fill="#191919" text-anchor="middle">69</text>
 <rect x="421" y="523" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="448" y="542" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
-<rect x="477" y="523" width="54" height="30" rx="3" fill="#f1f1f1"/>
-<text x="504" y="542" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
+<rect x="477" y="523" width="54" height="30" rx="3" fill="#e2e2e2"/>
+<text x="504" y="542" font-size="11.5" fill="#191919" text-anchor="middle">29</text>
 <text x="20" y="574" font-size="12" fill="#191919">Rolling element</text>
-<text x="244" y="574" font-size="11" fill="#666666" text-anchor="end">N 432</text>
-<rect x="253" y="555" width="54" height="30" rx="3" fill="#f1f1f1"/>
-<text x="280" y="574" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
-<rect x="309" y="555" width="54" height="30" rx="3" fill="#f3dcd1"/>
-<text x="336" y="574" font-size="11.5" fill="#191919" text-anchor="middle">20</text>
-<rect x="365" y="555" width="54" height="30" rx="3" fill="#1d5cae"/>
-<text x="392" y="574" font-size="11.5" fill="#ffffff" text-anchor="middle">418</text>
+<text x="244" y="574" font-size="11" fill="#666666" text-anchor="end">N 864</text>
+<rect x="253" y="555" width="54" height="30" rx="3" fill="#f6e3da"/>
+<text x="280" y="574" font-size="11.5" fill="#191919" text-anchor="middle">1</text>
+<rect x="309" y="555" width="54" height="30" rx="3" fill="#f1f1f1"/>
+<text x="336" y="574" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
+<rect x="365" y="555" width="54" height="30" rx="3" fill="#2561b1"/>
+<text x="392" y="574" font-size="11.5" fill="#ffffff" text-anchor="middle">800</text>
 <rect x="421" y="555" width="54" height="30" rx="3" fill="#f5e2d9"/>
-<text x="448" y="574" font-size="11.5" fill="#191919" text-anchor="middle">4</text>
-<rect x="477" y="555" width="54" height="30" rx="3" fill="#e2e2e2"/>
-<text x="504" y="574" font-size="11.5" fill="#191919" text-anchor="middle">14</text>
+<text x="448" y="574" font-size="11.5" fill="#191919" text-anchor="middle">8</text>
+<rect x="477" y="555" width="54" height="30" rx="3" fill="#dddddd"/>
+<text x="504" y="574" font-size="11.5" fill="#191919" text-anchor="middle">64</text>
 <text x="20" y="606" font-size="12" fill="#191919">Cage</text>
-<text x="244" y="606" font-size="11" fill="#666666" text-anchor="end">N 144</text>
+<text x="244" y="606" font-size="11" fill="#666666" text-anchor="end">N 288</text>
 <rect x="253" y="587" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="280" y="606" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="309" y="587" width="54" height="30" rx="3" fill="#f1f1f1"/>
@@ -166,19 +166,19 @@
 <rect x="365" y="587" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="392" y="606" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="421" y="587" width="54" height="30" rx="3" fill="#1757ac"/>
-<text x="448" y="606" font-size="11.5" fill="#ffffff" text-anchor="middle">144</text>
+<text x="448" y="606" font-size="11.5" fill="#ffffff" text-anchor="middle">288</text>
 <rect x="477" y="587" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="504" y="606" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <text x="20" y="638" font-size="12" fill="#191919">No fault, bench noise</text>
 <text x="392" y="638" font-size="11" fill="#666666" text-anchor="middle">not simulated</text>
 <text x="20" y="670" font-size="12" fill="#191919">No fault, shaft lines</text>
-<text x="244" y="670" font-size="11" fill="#666666" text-anchor="end">N 360</text>
+<text x="244" y="670" font-size="11" fill="#666666" text-anchor="end">N 720</text>
 <rect x="253" y="651" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="280" y="670" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
-<rect x="309" y="651" width="54" height="30" rx="3" fill="#ecc6b4"/>
-<text x="336" y="670" font-size="11.5" fill="#191919" text-anchor="middle">72</text>
-<rect x="365" y="651" width="54" height="30" rx="3" fill="#e7b7a1"/>
-<text x="392" y="670" font-size="11.5" fill="#191919" text-anchor="middle">108</text>
+<rect x="309" y="651" width="54" height="30" rx="3" fill="#f1f1f1"/>
+<text x="336" y="670" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
+<rect x="365" y="651" width="54" height="30" rx="3" fill="#f1f1f1"/>
+<text x="392" y="670" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <rect x="421" y="651" width="54" height="30" rx="3" fill="#f1f1f1"/>
 <text x="448" y="670" font-size="11.5" fill="#191919" text-anchor="middle">0</text>
 <text x="504" y="670" font-size="11" fill="#666666" text-anchor="middle">–</text>

@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-18: research result.** A Python prototype and a synthetic study exist. Nothing is in the firmware. Every detection figure comes from simulated impacts over a quiet bench recording, not from a machine or a damaged bearing. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
+> **Status, 2026-12-20: research result, pattern rules revised for other geometries (package R).** A Python prototype and a synthetic study exist. Nothing is in the firmware. Every detection figure comes from simulated impacts over a quiet bench recording, not from a machine or a damaged bearing. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
 
 **New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md): what the detector does, how good it is and what is still open.
 
@@ -15,7 +15,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 - **Measurement time.** The default cycle window of 10.65 s is enough and needs no extra measurement. It found simulated outer race, inner race and rolling element impacts of 0.02 g peak in every valid window. A 5 s window missed a quarter to half of the weak rolling element faults.
 - **Rolling element faults are the weak point.** The figure above holds for an even impact train. Inside a load zone of 120° the same fault needed 0.08 g.
 - **Wrong components, default geometry only.** None in 1,064 valid windows with load zones, double impacts, two faults and random slip, which were run once after the rules were fixed. In the other tables 3 of 9,300 valid windows had one, two of them a cage fault near the threshold, reported as or with another component.
-- **Other geometries: the rules are not finished.** A review with four other bearing geometries found wrong components in up to half of the windows of single cases, and bearing suspects from shaft impacts without any bearing fault. The patterns behind it are known and a rule revision is planned before the firmware work ([section 3.9](#39-other-geometries-and-patterns-the-rules-do-not-cover)).
+- **Other geometries: revised rules, one known gap.** Package R added rules for shaft-modulated outer race faults, harmonics of fault lines and impacts once or twice per revolution. In a final run on nine geometries with random slip, 166 of 5,670 valid windows had a wrong component, against 1,127 with the first rules, and shaft impacts without a bearing fault raised no suspect (0 of 810). Geometries without an order near a whole shaft order had at most 2 such windows; on the others up to 71 of 702 remain, and a configuration check names these geometries ([section 3.9](#39-other-geometries-and-the-package-r-rules)).
 - **False alarms.** None in 464 valid healthy windows of 10.65 s. The largest healthy score was 12.3 dB against the threshold of 16 dB. This holds for the bench noise only, which has no shaft-related content in the envelope band, and the windows are not independent.
 - **Speed sensor.** One pulse per revolution is enough. More pulses did not improve the result. Edge timing must stay within 1.5 % of the pulse interval (standard deviation), and at most 0.3 % of the pulses may be missing.
 - **Limits.** 17 revolutions per window: 96 rpm for 10.65 s. The highest speed depends on the envelope path: 2000 rpm with the present envelope module, about 5600 rpm with a 2.5 kHz envelope. Speed may change by a factor of 2.4 within the window. The sensor sample rate must be known to 0.3 %.
@@ -56,7 +56,7 @@ The code is [analysis.py](../../tools/research/order_analysis/analysis.py). The 
 | Sideband | A fault that passes through a load zone has sidebands at the shaft order (inner race) or the cage order (rolling element) on both sides of its line | An inner race fault reported as outer race, and a rolling element fault reported as inner race, when a sideband falls on that order |
 | Modulation | Cage sidebands on both sides of a rolling element line, without a complete cage comb | A rolling element fault in a load zone reported as cage |
 
-**Default geometry of the study:** 9 balls, ball diameter 8 mm, pitch diameter 40 mm, contact angle 0°. The orders are 3.6 (outer race), 5.4 (inner race), 2.4 (rolling element) and 0.4 (cage). This geometry is a hard case for the rules: the rolling element order is six times the cage order, the inner race order minus three shaft orders is the rolling element order, and twice the rolling element order plus the cage order is 5.2, which slip moves into the window of the inner race order. **The rules were set and tested on this geometry only.** Every "no wrong component" on this page refers to it. [Section 3.9](#39-other-geometries-and-patterns-the-rules-do-not-cover) shows other geometries.
+**Default geometry of the study:** 9 balls, ball diameter 8 mm, pitch diameter 40 mm, contact angle 0°. The orders are 3.6 (outer race), 5.4 (inner race), 2.4 (rolling element) and 0.4 (cage). This geometry is a hard case for the rules: the rolling element order is six times the cage order, the inner race order minus three shaft orders is the rolling element order, and twice the rolling element order plus the cage order is 5.2, which slip moves into the window of the inner race order. **The rules were set and tested on this geometry only.** Every "no wrong component" on this page refers to it. [Section 3.9](#39-other-geometries-and-the-package-r-rules) shows other geometries.
 
 ## 3. Study
 
@@ -137,7 +137,7 @@ Window 10.65 s, ramp from 1050 to 1950 rpm, 19 valid windows per row. Source: [s
 
 - **For the recommended window: 0 of 464.** For independent windows that would mean a rate below 0.65 % per window at 95 % confidence.
 - **The windows are not independent.** The recording is 60 s long, so each of its samples is used in about 90 of the 500 windows of 10.65 s. Only the added white noise, the speed and the pulse errors are new in each. The true bound is weaker and cannot be given from this data.
-- **No shaft content in the envelope band.** The background is a still sensor, and the simulated shaft line lies far below the band. Impacts once or twice per revolution, as from looseness, raised a bearing suspect on three of five geometries ([section 3.9](#39-other-geometries-and-patterns-the-rules-do-not-cover)).
+- **No shaft content in the envelope band.** The background is a still sensor, and the simulated shaft line lies far below the band. Impacts once or twice per revolution, as from looseness, raised a bearing suspect on three of five geometries with the first rules and on none of nine with the rules of package R ([section 3.9](#39-other-geometries-and-the-package-r-rules)).
 - **This is a bench figure.** A machine adds lines to the envelope that this background does not have. The threshold of 16 dB leaves 3.7 dB of margin here and must be set again from machine data.
 
 ### 3.5 Frequency resolution
@@ -259,49 +259,78 @@ With pulses and with the tracked phase, one cage window each at 5 s and a 2 % ra
 
 Computing and memory do not decide between the methods: both are small against the envelope and the FFT in [section 7](#7-esp32-s3-estimate). The decision is robustness. A balanced shaft on a stiff bearing housing may show no usable once-per-turn line, and a neighbouring machine can put a stronger line into the range. **Keep the tracked phase as a fallback** for nodes without a speed sensor and report its use in the data quality.
 
-### 3.9 Other geometries and patterns the rules do not cover
+### 3.9 Other geometries and the package R rules
 
-A second review tried the rules on four other geometries and on patterns outside sections 3.2 to 3.8. Window 10.65 s, ramp from 1050 to 1950 rpm, seeds 700 to 719, which were not used for the rules; 18 valid windows per row. Source: [geometries.csv](../../tools/research/order_analysis/geometries.csv).
+A second review on 2026-12-18 tried the first rules on four other geometries and on patterns outside sections 3.2 to 3.8, and found wrong components that the default geometry hides. Package R revised the rules on 2026-12-20. The rules for the default geometry give the same result in every table of sections 3.2 to 3.8: no row of `trials.csv`, `signatures.csv`, `healthy.csv`, `tach.csv`, `jitter.csv` and the other tables changed.
 
-| Geometry | Balls, ball and pitch diameter, contact angle | Outer race, inner race, rolling element, cage order |
-| --- | --- | --- |
-| default | 9, 8 mm, 40 mm, 0° | 3.6, 5.4, 2.4, 0.4 |
-| 6205-like | 9, 7.94 mm, 39 mm, 0° | 3.584, 5.416, 2.354, 0.398 |
-| 13 balls at 25° | 13, 7.5 mm, 38.5 mm, 25° | 5.352, 7.648, 2.487, 0.412 |
-| inner = outer + 1 | 8, 5 mm, 40 mm, 0° | 3.5, 4.5, 3.938, 0.438 |
-| inner = outer + 2 | 10, 8 mm, 40 mm, 0° | 4.0, 6.0, 2.4, 0.4 |
+**Geometries.** The first five were used to choose the rules. The last four were kept out of the choice; the configuration warnings are explained below.
 
-The last two are chosen to be hard: their race orders differ by a whole shaft order.
+| Geometry | Balls, ball and pitch diameter, contact angle | Outer race, inner race, rolling element, cage order | Configuration warning |
+| --- | --- | --- | --- |
+| default | 9, 8 mm, 40 mm, 0° | 3.6, 5.4, 2.4, 0.4 | none |
+| 6205-like | 9, 7.94 mm, 39 mm, 0° | 3.584, 5.416, 2.354, 0.398 | none |
+| 13 balls at 25° | 13, 7.5 mm, 38.5 mm, 25° | 5.352, 7.648, 2.487, 0.412 | twice BSF near 5 |
+| inner = outer + 1 | 8, 5 mm, 40 mm, 0° | 3.5, 4.5, 3.938, 0.438 | BSF near 4, twice BSF near 8, races one order apart |
+| inner = outer + 2 | 10, 8 mm, 40 mm, 0° | 4.0, 6.0, 2.4, 0.4 | BPFO 4, BPFI 6, races two orders apart |
+| 6309-like *(unseen)* | 8, 17.46 mm, 72.5 mm, 0° | 3.037, 4.963, 1.956, 0.380 | BPFO near 3, BPFI near 5, BSF near 2, twice BSF near 4, races about two orders apart |
+| 13 balls at 40° *(unseen)* | 13, 9.525 mm, 46 mm, 40° | 5.469, 7.531, 2.354, 0.421 | races about two orders apart |
+| 12 balls at 15° *(unseen)* | 12, 7.938 mm, 34 mm, 15° | 4.647, 7.353, 2.033, 0.387 | BSF near 2, twice BSF near 4 |
+| 6203-like *(unseen)* | 8, 6.747 mm, 28.5 mm, 0° | 3.053, 4.947, 1.994, 0.382 | BPFO near 3, BPFI near 5, BSF near 2, twice BSF near 4 |
 
-| Case | Geometry | Windows with a wrong component | What happens |
-| --- | --- | ---: | --- |
-| The single faults of sections 3.2 and 3.3 (16 rows per geometry) | 6205-like | 3 of 288 | A rolling element fault in a load zone of 120° at 0.04 g is reported as cage |
-| | 13 balls at 25° | 16 of 288 | See the next row |
-| | inner = outer + 1 | 41 of 288 | See the row after that, and 5 windows of a rolling element fault in a load zone |
-| | inner = outer + 2 | 0 of 288 | |
-| Rolling element fault of 0.08 g with cage modulation or in a load zone | 13 balls at 25° | 16 of 36 | The inner race is flagged too. The third harmonic of the rolling element order and its cage sidebands lie around the inner race order |
-| Inner race fault in a load zone, 0.04 and 0.08 g | inner = outer + 1 | 36 of 72 | The rolling element is flagged too. Twice the inner race order minus one shaft order is 8.0, inside the window of twice the rolling element order (7.875) |
-| Outer race fault modulated at the shaft order, with unbalance, or in a zone that turns with the shaft (8 rows) | default | 9 of 144 | The inner race is flagged too, in the rotating zone at 0.08 g |
-| | 6205-like | 71 of 144 | The rolling element is flagged too, and the inner race in the rotating zone. The outer race order plus one shaft order lies in the window of twice the rolling element order |
-| | 13 balls at 25° | 0 of 144 | |
-| | inner = outer + 1 | 126 of 144 | The inner race is flagged too. The upper sideband of the outer race is the inner race order |
-| | inner = outer + 2 | 22 of 144 | The inner race is flagged too, in the rotating zone |
-| Outer race fault of 0.02 g beside a rolling element fault of 0.08 g with cage modulation | 13 balls at 25° | outer race missed in 18 of 18, inner race flagged in 9 | The comb of the stronger fault hides the weaker one |
-| No bearing fault, shaft orders 1 to 6 at 0.05 g | all five | 0 of 90 | The envelope band keeps low-frequency lines out |
-| No bearing fault, one or two impacts per revolution of 0.04 and 0.08 g, as from looseness | default and 6205-like | 0 of 144 | |
-| | 13 balls at 25° | 36 of 72 | Rolling element flagged with one impact per revolution: twice its order is 4.97 |
-| | inner = outer + 1 | 72 of 72 | Rolling element flagged: its order is 3.94 |
-| | inner = outer + 2 | 72 of 72 | Inner race flagged: its order is 6.0 |
+The 6205-, 6309- and 6203-like rows use approximate catalogue dimensions; the others are made up. "inner = outer + 1" and "+ 2" are chosen to be hard.
 
-**Three patterns are not covered by the rules:**
+**What the review found** (first rules, seeds 700 to 719, fixed slip of 1.6 %): wrong components in 477 of 2,862 valid windows. Three patterns had no rule:
 
-1. **Harmonics of fault lines and their sidebands.** The rules know the cage comb and the sidebands of the inner race line and of the rolling element lines at 1× and 2×. They do not know twice the inner race order, three times the rolling element order or the sidebands around these.
-2. **An outer race fault modulated at the shaft order,** from unbalance or a load that turns with the shaft. The outer race is not a head of the sideband rule.
-3. **Combs at whole shaft orders,** from looseness, rubbing or a coupling. No rule owns them, so a bearing order near a whole number takes the line. Here a healthy machine gets a bearing suspect.
+1. **Harmonics of fault lines and their sidebands,** such as twice the inner race order or three times the rolling element order with cage sidebands.
+2. **An outer race fault modulated at the shaft order,** from unbalance or a load that turns with the shaft. Its upper sideband can be the inner race order.
+3. **Combs at whole shaft orders** from looseness, rubbing or a coupling. A bearing order near a whole number took the line, so a healthy machine got a bearing suspect (180 of 450 windows).
 
-- **The default geometry escapes most of this** because none of its orders, nor twice the rolling element order, lies within 2.5 % of a whole number, and the outer race sidebands miss the other windows. That is a property of the geometry, not of the rules.
-- **Consequence.** "No wrong component" is a result for the default geometry and the simulated fault models. It is not a property of the method. The rule revision is [package R in section 11](#11-work-packages-for-the-c-implementation).
-- **Until then** the firmware indicators and the JavaScript mirror of the demo follow rules that will change.
+**The rules of package R** ([contract](../../tools/research/order_analysis/contract.md#patterns), `explain()` in [analysis.py](../../tools/research/order_analysis/analysis.py)):
+
+- **Sideband rule with three heads.** The outer race joins the inner race as a head with shaft-order sidebands. Each head has harmonic carriers: twice the race orders, and one to four times the rolling element order with cage spacing. When several heads explain the same line, the head with the strongest carrier wins.
+- **Shaft comb.** A comb of impacts once or twice per revolution owns its lines at exactly whole orders, its first line included, when the comb is complete around the line. It is never reported.
+- **Configuration check.** `geometry_warnings()` names a scored order, or twice the rolling element order, within 2.5 % of a whole order (`whole`), and race orders that differ by about a whole number (`races`).
+
+**How the rules were chosen and checked.** The study draws the slip of every fault at random within ±2.5 % (`study.py --only selection` and `--only confirm`). Each run has 20 seeds per row and the four groups of the review: single faults in 16 variants per geometry, shaft-modulated outer race faults, two faults, and no bearing fault with shaft impacts.
+
+| Run | Seeds | Geometries | Purpose | Windows with a wrong component, first rules | Package R rules |
+| --- | --- | --- | --- | ---: | ---: |
+| Review | 700 to 719, fixed slip | first five | selection | 477 of 2,862 | 19 of 2,862 |
+| Selection | 2000 to 2019 | first five | selection | 491 of 2,862 | 10 of 2,862 |
+| Confirmation 1 | 3000 to 3019 | first five, 6309-like, 13 balls at 40° | failed, see below | not run | 92 of 4,503 |
+| Confirmation 2 | 4000 to 4019 | as 1, and 12 balls at 15° | failed, see below | not run | 156 of 4,416 |
+| **Final** | **5000 to 5019** | **all nine** | **run once** | **1,127 of 5,670** | **166 of 5,670** |
+
+- **Confirmation 1** found that impacts twice per revolution on the 6309-like bearing raised the rolling element in 38 of 95 healthy windows: its order 1.956 lies just below the comb spacing 2, which the shaft comb then did not try. The shaft comb became a rule of its own that tries every component and also its first line ([geometries_confirm_first.csv](../../tools/research/order_analysis/geometries_confirm_first.csv)).
+- **Confirmation 2** showed that the shaft comb searched its spacing within ±10 %, like the bearing combs, and so took a real rolling element comb at 1.956 or 2.033 for a shaft comb: rolling element faults were missed. The spacing is now exactly 1 or 2 ([geometries_confirm_second.csv](../../tools/research/order_analysis/geometries_confirm_second.csv); with the final rules the same seeds give 116 instead of 156 wrong and 314 instead of 437 missed windows).
+- **Both confirmation runs therefore became selection data.** Only the final run and the 6203-like geometry were never looked at before the rules were frozen. The first rules were run on the final seeds afterwards, for the comparison only.
+
+**Final run, per geometry** (windows with a wrong component, and windows where an expected component was missed). Source: [geometries_confirm.csv](../../tools/research/order_analysis/geometries_confirm.csv).
+
+| Geometry | Single faults | Outer race at the shaft order | Two faults | No bearing fault, shaft impacts | Total wrong, package R | Total wrong, first rules | Missed, package R | Missed, first rules |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| default | not run | 0 of 144 | 0 of 180 | 0 of 90 | **0 of 414** | 20 | 38 | 38 |
+| 6205-like | 2 of 288 | 0 of 144 | 0 of 180 | 0 of 90 | **2 of 702** | 69 | 43 | 43 |
+| 13 balls at 25° | 1 of 288 | 0 of 144 | 0 of 180 | 0 of 90 | **1 of 702** | 60 | 59 | 59 |
+| inner = outer + 1 | 11 of 288 | 0 of 144 | not run | 0 of 90 | **11 of 522** | 247 | 9 | 6 |
+| inner = outer + 2 | 0 of 288 | 2 of 144 | not run | 0 of 90 | **2 of 522** | 95 | 9 | 9 |
+| 6309-like | 30 of 288 | 17 of 144 | 2 of 180 | 0 of 90 | **49 of 702** | 172 | 86 | 66 |
+| 13 balls at 40° | 1 of 288 | 0 of 144 | 0 of 180 | 0 of 90 | **1 of 702** | 87 | 43 | 43 |
+| 12 balls at 15° | 39 of 288 | 32 of 144 | 0 of 180 | 0 of 90 | **71 of 702** | 194 | 60 | 60 |
+| 6203-like | 21 of 288 | 5 of 144 | 3 of 180 | 0 of 90 | **29 of 702** | 183 | 81 | 61 |
+| **All** | | | | **0 of 810** (first rules 396) | **166 of 5,670** | **1,127** | **428** | **385** |
+
+**What the numbers say:**
+
+- **Shaft impacts no longer raise a bearing suspect** on any of the nine geometries: 0 of 810 healthy windows, against 396 with the first rules.
+- **Geometries without a `whole` warning stay clean:** default 0, 6205-like 2 and 13 balls at 40° 1 windows with a wrong component. The 6205-like windows are a rolling element fault in a load zone of 120° reported as cage, the known limit of [section 5](#5-limits); the 13-ball window is an inner race fault in a zone of 180° at 0.08 g with the rolling element flagged too.
+- **Geometries with a `whole` warning keep most of the remaining errors** (163 of 166). Two patterns cause them:
+  - **A race fault in a load zone, or a shaft-modulated outer race fault, puts lines on whole orders 1 to 3.** These are the modulation itself, not sidebands of a carrier, and the shaft comb is incomplete there. When the rolling element order lies near 2 (12 balls at 15°, 6309-like, 6203-like), it takes such a line: 18 of 18 windows for an inner race fault in a zone of 180° on 12 balls at 15°, 5 to 18 of 18 for an outer race fault in a rotating zone at 0.08 g.
+  - **Races about a whole number apart** (inner = outer + 1, 6309-like, 6203-like): a race fault in a narrow load zone has sidebands as high as its carrier, and the other race can win.
+- **Misses rose by 43 windows** (385 to 428), all on geometries with races or an order near a whole number (6309-like +20, 6203-like +20, inner = outer + 1 +3). There the sideband and shaft rules can take the line of a real fault. The two-fault cases where a weak fault beside a strong one is hidden are unchanged and make up most misses on every geometry.
+- **The study gives no line in the load zone direction or speed-dependent impact strength**, and the shaft impacts are an even train. A real looseness pattern with uneven impacts may complete or break the shaft comb differently.
+
+**Consequence.** On a geometry with a `whole` warning, read a rolling element suspect next to a race suspect as "check this race", and show the warning in the setup. The remaining pattern (low modulation lines on whole orders) would need a rule that ties lines at orders 1 to 3 to a shaft-modulated race head; it is not implemented, because it was found in the confirmation runs and could not be checked on fresh data any more.
 
 ## 4. Required measurement time per cycle
 
@@ -342,8 +371,8 @@ Source: `python budget.py` prints the three speeds. A bearing with higher orders
 
 - **No location.** An inner race fault turns with the shaft, and the outer race position is only known with a load zone from the configuration.
 - **Cage or rolling element.** A rolling element fault in a narrow load zone produces a comb at the cage order. The modulation rule keeps it apart from a cage fault only while the rolling element lines are strong enough. A weak cage fault can show first at its sixth harmonic, which is the rolling element order of the default geometry. Both point to the rolling element set.
-- **Three patterns have no rule yet:** harmonics of fault lines and their sidebands, an outer race fault modulated at the shaft order, and combs at whole shaft orders. On geometries where such a line falls on a bearing order the result is wrong, also without a bearing fault ([section 3.9](#39-other-geometries-and-patterns-the-rules-do-not-cover)).
-- **Other geometries.** The rules were set on one geometry. A bearing order, or twice the rolling element order, within 2.5 % of a whole shaft order is a warning sign.
+- **Orders near a whole shaft order.** A race fault in a load zone and a shaft-modulated outer race fault put lines on whole orders 1 to 3. A rolling element order near 2 then takes one, and races about a whole number apart can be confused in a narrow load zone. `geometry_warnings()` names such geometries; on them up to 71 of 702 windows had a wrong component ([section 3.9](#39-other-geometries-and-the-package-r-rules)).
+- **A fault on a whole shaft order** can be taken by the shaft comb when its load zone fills the comb, and is then missed.
 - **Two faults that fit one pattern** are reported as one. The comb rule hides a real outer race fault beside a cage comb unless its line is more than twice as high as the neighbouring cage lines.
 - **The rolling element model is simple.** Scored are the lines at 1× and 2× the spin order. A real fault can change its contact from turn to turn and smear both. Check on the test rig.
 - **A fixed outer race** and one direction of rotation are assumed.
@@ -468,14 +497,14 @@ After the merge of `claude/fw-cycle-result-replay-77256c`, which brings the port
 | 3 | Shaft angle in the core | Pulse check, repair of single gaps, turns over time, mean speed and variation into section B of the cycle result. Host tests from the pulse cases of `test_analysis.py` | replay merge | 2 |
 | 4 | Envelope for the cycle window | Reuse the I/Q envelope of D4 (`main/envelope.cpp` on `feature/xyz-setup`) and keep the decimated envelope of the window. Widen its low-pass and raise its output rate for speeds above 2000 rpm ([section 5](#5-limits)) | D4 in `main` | 3 |
 | 5 | Angle resampling and order spectrum | Low-pass, interpolation at equal angles, power-of-two FFT in PSRAM, one FFT implementation shared with `welch.cpp` | 3, 4 | 4 |
-| R | **Rule revision in the Python prototype. Open, and required before package 6 and before the JavaScript mirror of the demo is called final** | The outer race as a head of the sideband rule with step 1, and the strongest carrier wins when heads compete. Harmonic carriers: twice the inner race order, and multiples of the rolling element order with cage spacing. A comb at whole shaft orders as an owner that is never reported. A warning at configuration time when a scored order or twice the rolling element order lies near a whole order. A new study on at least two other geometries with new held-out seeds and slip drawn at random within ±2.5 %. Then the contract, the golden test and the examples again | none | 5 |
+| R | **Rule revision in the Python prototype. Done on 2026-12-20** on the branch `research/order-analysis-r`: outer race as sideband head, harmonic carriers, strongest carrier wins, shaft comb, configuration check, study with random slip and four unseen geometries, contract, golden test and the JavaScript mirror. One pattern stays open ([section 3.9](#39-other-geometries-and-the-package-r-rules)) | none | 5 |
 | 6 | Bearing indicators | Orders from the geometry, score, pattern rules, thresholds as settings. Golden fixtures from the Python prototype with a tolerance | 5, R | 3 |
 | 7 | Result | Optional section in the cycle result, the `bearing/1` projection in the replay tool, decoder in `capture_xyz.py` | 6, gateway owner | 3 |
 | 8 | Settings | Geometry, pulses per revolution, envelope band and tolerance in the settings table and the setup protocol | setup protocol in `main` | 2 |
 | 9 | On the board | Time and memory per step, buffer placement, bench protocol B1 to B7 | 1 to 7 | 3 |
 | 10 | Historical data | Evaluation per data set and a threshold study once the data arrive | data | 2 |
 
-About 34 days in total. Package R is Python only and can start at once: about 2 days for the rules, 2 for the study on other geometries and 1 for contract, golden test and note (*estimated*). Packages 3 and 5 can start from recordings with simulated pulses before the board has a speed input; package 6 waits for R. Package 2 comes before any test rig recording.
+About 34 days in total, package R included, which is done. Packages 3 and 5 can start from recordings with simulated pulses before the board has a speed input; package 6 can now start from the rules of package R. Package 2 comes before any test rig recording.
 
 ## 12. Reproduce the numbers
 
@@ -483,7 +512,7 @@ From `tools/research/order_analysis/`, with NumPy and SciPy:
 
 ```powershell
 $env:ORDER_QUIET_XYZ = "<path>\stage3-quiet60-20261204.xyz"
-python -m unittest                                   # 38 tests
+python -m unittest                                   # 39 tests
 python study.py --background $env:ORDER_QUIET_XYZ    # all CSV files and the examples
 python budget.py                                     # budget.csv
 ```
@@ -494,6 +523,9 @@ python budget.py                                     # budget.csv
 | `signatures.csv` | `--only signatures` | 3.3 |
 | `healthy.csv` | `--only healthy` | 3.4 |
 | `geometries.csv` | `--only geometries` | 3.9 |
+| `geometries_selection.csv`, `geometries_confirm.csv` | `--only selection`, `--only confirm` | 3.9 |
+| `geometries_confirm_first.csv`, `geometries_confirm_second.csv` | earlier rules, kept as a record; not written by the present script | 3.9 |
+| `rule_cases.json` | `--only rule_cases`, read by `tests/test_diagnosis_data.mjs` | 8 |
 | `resolution.csv` | `--only resolution` (no background) | 3.5 |
 | `tach.csv`, `jitter.csv` | `--only tach`, `--only jitter` | 3.6 |
 | `ppr.csv`, `fast_ramp.csv`, `sampling.csv` | `--only ppr`, `--only fast_ramp`, `--only sampling` | 3.7 |
@@ -513,7 +545,7 @@ The complete study runs in 20 to 30 minutes on the development PC. The recording
 - The envelope band of 2–4 kHz fits the structure.
 - The bench recording stands for the background of a machine.
 - The threshold of 16 dB, the tolerance of ±2.5 %, the half-height ratio of the pattern rules and the confidence scale from 10 to 26 dB.
-- The fault models cover what a real bearing does. Section 3.9 shows that one bearing geometry does **not** stand for others with the present rules.
+- The fault models cover what a real bearing does. Section 3.9 shows that one bearing geometry does **not** stand for others; the package R rules were checked on nine synthetic geometries only.
 - The ESP32-S3 times in section 7 and the capture resolution in section 6.
 - The MCPWM capture facts come from the ESP-IDF release-v6.0 documentation through Context7, which served the ESP32-C6 page. Confirm them for the ESP32-S3 in package 1.
 
@@ -523,6 +555,6 @@ The complete study runs in 20 to 30 minutes on the development PC. The recording
 
 **The historical data can show:** false alarm rates and thresholds on real machines, and detection only if damages are documented and a speed signal or range exists.
 
-**Open work:** the rule revision, package R in section 11.
+**Open work:** a rule for the low modulation lines on whole orders 1 to 3 (section 3.9), to be checked on fresh seeds and new geometries, and the setup tool showing the configuration warnings.
 
 **Open decisions:** the speed sensor type and its pulses per revolution, the use of track B or INT1 on D1, the envelope rate and with it the highest speed, the angle reference of the load zone, the section ID and scaling in the cycle result, and how a suspect enters the verdict.

@@ -352,10 +352,10 @@
       }
     }
     // 2. Shaft comb: impacts once or twice per revolution own any line of their complete comb,
-    //    the first one included. Never reported.
-    for (const spaced of SHAFT_SPACINGS) {
-      const { sp, lines } = spacing(spaced);
-      if (!(sp > 0)) continue;
+    //    the first one included. Locked to the shaft: the spacing is exactly 1 or 2, not searched.
+    //    Never reported.
+    for (const sp of SHAFT_SPACINGS) {
+      const lines = [1, 2, 3].map((m) => line(m * sp, tol)[0]);
       for (const key of COMPONENTS) {
         const c = found[key], k = roundHalfUp(c.at / sp);
         if (key in owners || c.score < EVIDENCE_DB || k < 1 || Math.abs(c.at - k * sp) > tol || Math.min(...lines) < PATTERN_RATIO * c.peak) continue;

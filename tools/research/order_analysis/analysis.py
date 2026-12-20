@@ -136,8 +136,8 @@ def explain(envelope, axis, rev, found):
                at least COMB_RATIO of the component's line. BPFO is always
                balls * FTF.
     shaft      Impacts once or twice per revolution, as from looseness, make a
-               comb at spacing 1 or 2. A line at a whole multiple k >= 1 of
-               the measured spacing belongs to it when the comb has its first
+               comb at exactly 1 or 2 orders. A line at a whole multiple
+               k >= 1 of this spacing belongs to it when the comb has its first
                three lines and the comb lines next to the component, all at
                least COMB_RATIO of the component's line. This owner is never
                reported.
@@ -170,10 +170,12 @@ def explain(envelope, axis, rev, found):
                    line(envelope, axis, c["at"]+s, 2/rev)[0]) >= COMB_RATIO*c["peak"]:
                 owners[key] = other
                 break
-    # Shaft comb: impacts once or twice per revolution. Any line of the comb,
-    # its first one included, when the comb is complete around it.
-    for spaced in SHAFT_SPACINGS:
-        s, lines = spacing(envelope, axis, rev, spaced)
+    # Shaft comb: impacts once or twice per revolution. Locked to the shaft,
+    # so its lines lie on whole orders and the spacing is not searched. Any
+    # line of the comb, its first one included, when the comb is complete
+    # around it.
+    for s in SHAFT_SPACINGS:
+        lines = [line(envelope, axis, m*s, 2/rev)[0] for m in (1, 2, 3)]
         for key, c in found.items():
             k = math.floor(c["at"]/s + .5)
             if (key in owners or c["score_db"] < EVIDENCE_DB or k < 1 or abs(c["at"]-k*s) > 2/rev

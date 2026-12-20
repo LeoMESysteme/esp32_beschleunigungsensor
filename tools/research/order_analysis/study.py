@@ -311,14 +311,16 @@ GEOMETRIES = {
     "inner = outer + 1": dict(balls=8, ball_mm=5, pitch_mm=40, angle_deg=0),
     "inner = outer + 2": dict(balls=10, ball_mm=8, pitch_mm=40, angle_deg=0),
 }
-# Package R: geometries fixed before the rule revision. The first two were
+# Package R: geometries kept out of the rule selection. The first two were
 # used in the first confirmation run (seeds 3000), which failed on 6309-like
-# and led to the shaft comb rule in its present form. The third was used only
-# in the second confirmation run (seeds 4000).
+# and led to the shaft comb as a rule of its own. The third came with the
+# second run (seeds 4000), which led to the fixed shaft spacing. The fourth
+# was used only in the final run (seeds 5000).
 UNSEEN = {
     "6309-like": dict(balls=8, ball_mm=17.46, pitch_mm=72.5, angle_deg=0),
     "13 balls at 40 deg": dict(balls=13, ball_mm=9.525, pitch_mm=46, angle_deg=40),
     "12 balls at 15 deg": dict(balls=12, ball_mm=7.938, pitch_mm=34, angle_deg=15),
+    "6203-like": dict(balls=8, ball_mm=6.747, pitch_mm=28.5, angle_deg=0),
 }
 SLIP_LIMIT = .025   # the order tolerance of the rules
 
@@ -336,11 +338,12 @@ def geometries(background, repeats, first=700, random_slip=False, shapes=None,
 
     Seeds from 700 with the fixed slip of the other tables made the review
     (geometries.csv). Package R chose its rules on these and on seeds from
-    2000 with random slip (geometries_selection.csv). A first confirmation on
-    seeds from 3000 failed on an unseen geometry (geometries_confirm_first.csv,
-    rules before the last change of the shaft comb). The second ran once on
-    seeds from 4000 with random slip and a further unseen geometry
-    (geometries_confirm.csv)."""
+    2000 with random slip (geometries_selection.csv). Two confirmation runs
+    on seeds from 3000 and 4000 failed on unseen geometries and led to the
+    two changes of the shaft comb (geometries_confirm_first.csv and
+    geometries_confirm_second.csv, written by the rules of their time). The
+    final run on seeds from 5000 with random slip and a further unseen
+    geometry was made once (geometries_confirm.csv)."""
     shapes = shapes or GEOMETRIES
 
     def fault(key, amplitude, i=0, times=1, **keywords):
@@ -549,7 +552,7 @@ if __name__ == "__main__":
                      geometries=lambda: geometries(noise, args.repeats),
                      selection=lambda: geometries(noise, args.repeats, 2000, True,
                                                   name="geometries_selection.csv"),
-                     confirm=lambda: geometries(noise, args.repeats, 4000, True,
+                     confirm=lambda: geometries(noise, args.repeats, 5000, True,
                                                 {**GEOMETRIES, **UNSEEN},
                                                 "geometries_confirm.csv"),
                      tach=lambda: tach(noise, args.repeats),

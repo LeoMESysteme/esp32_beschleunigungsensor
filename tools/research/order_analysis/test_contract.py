@@ -87,8 +87,8 @@ def reference(envelope, step, nominal, repaired):
                 owners[key] = other
                 break
     # 2. Shaft comb
-    for spaced in (1., 2.):
-        s, lines = spacing(spaced)
+    for s in (1., 2.):
+        lines = [line(m*s, 2/rev)[0] for m in (1, 2, 3)]
         for key in KEYS:
             c = found[key]
             k = math.floor(c["at"]/s + .5)

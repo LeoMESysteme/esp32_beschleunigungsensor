@@ -623,7 +623,8 @@ def confusion():
         ("No fault, shaft lines*", "",
          tally([r for r in geo if r["group"] == "healthy" and r["geometry"] == "default"], "")),
     ]
-    others = [r for r in geo if r["geometry"] != "default"]
+    # Other geometries: the final package R run, seeds 5000 to 5019, random slip.
+    others = [r for r in rows("geometries_confirm.csv") if r["geometry"] != "default"]
     other = [
         ("Outer race", "BPFO", tally([r for r in others if r["group"] == "geometry" and r["expected"] == "BPFO"], "BPFO")),
         ("Outer race, shaft-modulated", "BPFO",
@@ -639,9 +640,9 @@ def confusion():
     head, block = 150, 7*32 + 84
     svg = Svg(760, head + block + 7*ch + 76, "Reported against true component",
               "Two matrices of windows in which each component was flagged, for each true "
-              "fault: the default geometry with held-out seeds, and four other geometries.")
-    svg.text(20, 24, "Reported against true component: clean on the default geometry, not "
-             "on others", size=14, fill=INK, weight=600)
+              "fault: the default geometry with held-out seeds, and eight other geometries.")
+    svg.text(20, 24, "Reported against true component: clean on the default geometry, errors "
+             "left on others", size=14, fill=INK, weight=600)
     svg.text(20, 44, "Cell: windows in which the column's component was a suspect, out of N "
              "valid windows. Several flags per window are possible.")
     svg.text(20, 62, "Blue: right component. Orange: wrong component. Gray: true component "
@@ -651,8 +652,8 @@ def confusion():
     for p, (title, source, table) in enumerate([
             ("Default geometry", "Rows without *: held-out seeds 500–519 (signatures.csv) and "
              "healthy.csv. Rows with *: geometries.csv, seeds 700–719.", default),
-            ("Four other geometries", "geometries.csv, seeds 700–719: 6205-like, 13 balls at "
-             "25°, inner = outer + 1, inner = outer + 2, pooled.", other)]):
+            ("Eight other geometries", "geometries_confirm.csv, final run, seeds 5000–5019, "
+             "random slip, pooled. Most errors: orders near whole numbers.", other)]):
         top = head + p*block
         svg.text(x0, top-50, title, size=13, fill=INK, weight=600)
         svg.text(x0, top-34, source, size=11)
@@ -768,20 +769,16 @@ def simulated(background):
         return analysis.analyse(x, p, 12)
 
     def owners(result):
-        """The owner table of analysis.indicators(), which it does not return."""
+        """The owner table of analysis.indicators() and the BSF score at 1x."""
         sp = result["spectrum"]
         rev = round(1/sp["step"])
         env = np.asarray(sp["envelope_g"])
         axis = np.arange(len(env))/rev
-        found = {k: dict(order=c["order"], **analysis.contrast(env, axis, rev, c["order"]))
-                 for k, c in result["components"].items()}
-        ball = found["BSF"]
-        once = ball["score_db"]
-        twice = analysis.contrast(env, axis, rev, 2*ball["order"])
-        ball["carriers"] = [(ball["at"], ball["peak"]), (twice["at"], twice["peak"])]
-        if twice["score_db"] > ball["score_db"]:
-            ball.update(twice)
-        return analysis.explain(env, axis, rev, found), once
+        once = analysis.contrast(env, axis, rev, result["components"]["BSF"]["order"])["score_db"]
+        table = {}
+        analysis.indicators(env, rev, {k: c["order"] for k, c in result["components"].items()},
+                            result["quality"]["repaired"], table)
+        return table, once
 
     return o, window, owners
 
