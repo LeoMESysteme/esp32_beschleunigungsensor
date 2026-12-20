@@ -367,3 +367,12 @@ test("JS scoring follows the package R rules on other geometries", () => {
     // and harmonic carriers of the rolling element.
     for (const pair of ["BPFI->BPFO", "BPFI->shaft", "BPFI->BSF"]) assert.ok(seen.has(pair), pair);
 });
+
+test("the modulation rule uses only the 1x and 2x ball carriers, as test_contract.py", () => {
+    // Cage sidebands only around three times the spin order: the cage stays a suspect.
+    const rev = 20, env = new Array(12 * rev + 1).fill(1e-3);
+    for (const [o, a] of [[0.4, 0.05], [2.4, 0.01], [7.2, 0.01], [6.8, 0.004], [7.6, 0.004]]) env[Math.round(o * rev)] = a;
+    const s = api.scoreComponents(env, 1 / rev, api.orders({ balls: 9, ball_mm: 8, pitch_mm: 40, angle_deg: 0 }), 0);
+    assert.equal(s.FTF.owner, null);
+    assert.equal(s.FTF.suspect, true);
+});

@@ -9,7 +9,7 @@
 - The node shall say **which bearing part is damaged**: outer race, inner race, rolling element or cage. It uses one vibration axis and a speed pulse from the shaft.
 - On the default bearing of the study it found simulated impacts of **0.02 g** in every valid 10.65 s window, for the outer race, the inner race and the rolling elements. The cage needs **0.08 g**.
 - It raised **no wrong component** in 1,064 held-out windows and **no false alarm** in 464 healthy windows. The largest healthy score was 3.7 dB below the threshold.
-- On **eight other bearing geometries** the revised rules of package R raised a wrong component in 166 of 5,670 windows (first rules: 1,127) and **no suspect from shaft impacts** without a bearing fault. Almost all remaining errors are on geometries where a bearing order lies near a whole shaft order; a configuration check names them ([section 6.3](#63-package-r-rules-for-other-geometries)).
+- On **eight other bearing geometries** the revised rules of package R raised a wrong component in 166 of 5,256 windows (first rules: 1,107) and **no suspect from shaft impacts** without a bearing fault. Almost all remaining errors are on geometries where a bearing order lies near a whole shaft order; a configuration check names them ([section 6.3](#63-package-r-rules-for-other-geometries)).
 - Speed range: **96 rpm** to **2000 rpm** with today's envelope module. One pulse per revolution is enough.
 
 ## 1. The problem
@@ -276,7 +276,7 @@ The work was written by one model and reviewed twice on 2026-12-18. The [design 
 
 The second review re-ran the first review's cases and tried four other bearing geometries, shaft-modulated outer race faults and shaft impacts without a bearing fault, on new seeds 700 to 719. It found wrong components that the default geometry hides ([section 7.1](#71-other-geometries)).
 
-**What changed:** the claims were narrowed to the default geometry, [section 3.9](order-analysis-design.md#39-other-geometries-and-the-package-r-rules) of the design note records the cases, and the rule revision became **package R** (5 days, *estimated*), which must come **before firmware package 6** and before the JavaScript mirror of the demo is called final ([work packages](order-analysis-design.md#11-work-packages-for-the-c-implementation)). The contract got exact expressions, tie and rounding rules, and a second implementation in plain Python as golden test ([test_contract.py](../../tools/research/order_analysis/test_contract.py)). The contract now also defines owner chains (a score follows owners to the top of the chain) and `round(x) = floor(x + 0.5)`. The three rules themselves stayed; the revision for the uncovered patterns is **not** implemented.
+**What changed:** the claims were narrowed to the default geometry, [section 3.9](order-analysis-design.md#39-other-geometries-and-the-package-r-rules) of the design note records the cases, and the rule revision became **package R** (5 days, *estimated*), which must come **before firmware package 6** and before the JavaScript mirror of the demo is called final ([work packages](order-analysis-design.md#11-work-packages-for-the-c-implementation)). The contract got exact expressions, tie and rounding rules, and a second implementation in plain Python as golden test ([test_contract.py](../../tools/research/order_analysis/test_contract.py)). The contract now also defines owner chains (a score follows owners to the top of the chain) and `round(x) = floor(x + 0.5)`. The three rules themselves stayed; the revision for the uncovered patterns followed later in package R ([section 6.3](#63-package-r-rules-for-other-geometries)).
 
 ### 6.3 Package R: rules for other geometries
 
@@ -287,7 +287,7 @@ On 2026-12-20 the rules were revised for the three patterns of the second review
 - **Impacts once or twice per revolution** (looseness, rubbing) form a comb on whole orders. That comb now owns its lines and is never reported, so a healthy machine with looseness raises no bearing suspect.
 - **A configuration check** names geometries where a bearing order lies within 2.5 % of a whole order, or where the two race orders differ by about a whole number.
 
-**How it was tested.** The slip of each fault is now drawn at random within ±2.5 %. The rules were chosen on five geometries and two seed sets. Two confirmation runs on fresh seeds found two flaws in the new shaft comb rule, which were fixed; those runs then counted as selection data. A final run on seeds never used before, with nine geometries, one of them never seen, was made once.
+**How it was tested.** The slip of each fault is now drawn at random within ±2.5 %. The rules were chosen on five geometries and two seed sets. Two confirmation runs on fresh seeds found two flaws in the new shaft comb rule, which were fixed; those runs then counted as selection data. A final run on seeds never used before, with nine geometries, was made once. Only one of the nine, a 6203-like bearing, had not been seen before; it alone is fully independent evidence: 29 of 702 windows with a wrong component (first rules 183) and no suspect in 90 healthy windows (first rules 72). No pass criterion was set beforehand.
 
 | Final run, seeds 5000 to 5019 | First rules | Package R |
 | --- | ---: | ---: |
@@ -322,9 +322,10 @@ The orders are computed by `orders()` and the warnings by `geometry_warnings()` 
 
 **What is left:**
 
-1. **Low lines on whole orders.** An inner race fault in a load zone, or an outer race fault modulated by the shaft, puts lines at orders 1, 2 and 3: the modulation itself. A rolling element order near 2 (6203-, 6309-like, 12 balls at 15°) takes such a line. On 12 balls at 15° an inner race fault in a zone of 180° raised the rolling element in every window.
-2. **Races a whole number apart.** In a narrow load zone the sidebands of a race fault are as high as the line itself, and the other race can win.
-3. **A fault on a whole order** can be taken by the shaft comb when its load zone fills the comb, and is then missed.
+1. **Low lines on whole orders.** An inner race fault in a load zone, or an outer race fault modulated by the shaft, puts lines at orders 1, 2 and 3: the modulation itself. A rolling element order near 2 (6203-, 6309-like, 12 balls at 15°) or an outer race order near 3 (6203-, 6309-like) takes such a line. On 12 balls at 15° an inner race fault in a zone of 180° raised the rolling element in every window.
+2. **Races a whole number apart** (inner = outer + 1, 6309-like). In a narrow load zone the sidebands of a race fault are as high as the line itself, and the other race can win.
+3. **A fault on a whole order** can be taken by the shaft comb and is then missed: when its load zone fills the comb, or when a rolling element fault with a strong line at the spin order lands exactly on order 2.
+4. **Harmonic carriers beyond the end of the spectrum** (12 orders, or 1.1 times the highest scored order) have no line, so on bearings with high orders the harmonic sideband rule does not act.
 
 **A bearing order, or twice the rolling element order, near a whole shaft order is still a warning sign**, now named by the configuration check. On such a bearing, read a rolling element suspect next to a race suspect as "check the race".
 

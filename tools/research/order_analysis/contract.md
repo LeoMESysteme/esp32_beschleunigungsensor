@@ -31,7 +31,7 @@ Scores are heuristic. They rank evidence and are not probabilities. A reader tha
 
 - **Reference:** `indicators()` in [analysis.py](analysis.py).
 - **Golden test:** [test_contract.py](test_contract.py) holds a second implementation in plain Python, written from this section. It reproduces every example file exactly and agrees with `analysis.py` on cases where each rule decides. A port passes when it gives the same `suspect` for every example and `score_db` and `confidence` within 0.001.
-- **Scope:** the rules were set on the default geometry and revised in package R on four other geometries, then confirmed on four more. On geometries where a bearing order lies near a whole shaft order they still report wrong components in a part of the windows: check the geometry with `geometry_warnings()` (see [Configuration check](#configuration-check)). [Results per geometry](../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)
+- **Scope:** the rules were set on the default geometry and revised in package R on eight other geometries, seven of which were used to choose or correct them; the final run had one never-seen geometry. On geometries where a bearing order lies near a whole shaft order they still report wrong components in a part of the windows: check the geometry with `geometry_warnings()` (see [Configuration check](#configuration-check)). [Results per geometry](../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)
 
 ### Numbers
 
@@ -63,7 +63,7 @@ Scores are heuristic. They rank evidence and are not probabilities. A reader tha
 - Components are always visited in the order BPFO, BPFI, BSF, FTF.
 - `c.order` is the `order` field of the component: the 1× order, also for BSF.
 - BPFO, BPFI and FTF: `c.at`, `c.peak` and `c.score` are the contrast of `c.order`.
-- *Carriers* of a component are `(at, peak)` of the contrast at `m·c.order` for `m = 1 … H`, in rising `m`, with `H` = 2 for BPFO, 2 for BPFI, 4 for BSF and 1 for FTF. They are computed before BSF changes its line.
+- *Carriers* of a component are `(at, peak)` of the contrast at `m·c.order` for `m = 1 … H`, in rising `m`, with `H` = 2 for BPFO, 2 for BPFI, 4 for BSF and 1 for FTF. They are computed before BSF changes its line. A carrier beyond the end of the spectrum has amplitude 0 and owns nothing.
 - BSF: compute the contrast at `c.order` and at `2·c.order`. BSF takes `at`, `peak` and `score` of the 2× contrast only when its score is strictly larger. On an equal score 1× stays. Its carriers do not change. The *two BSF carriers* are its first two carriers (1× and 2×).
 - These are the *raw* scores. All conditions below use raw scores.
 
@@ -110,7 +110,7 @@ A component can belong to the pattern of another one, its *owner*. The owner can
 **4. Modulation.** BSF owns FTF if all of these hold:
 
 - `FTF.score >= 16`, `BSF.score >= 10`, and neither has an owner.
-- For at least one BSF carrier `(at, peak)` with `peak >= ratio·BSF.peak`, the amplitudes of `line(at − s, w)` and `line(at + s, w)` are both `>= ratio/2·peak`. `s` is the comb spacing of FTF.
+- For at least one of the two BSF carriers (1× and 2×, not the harmonic carriers) `(at, peak)` with `peak >= ratio·BSF.peak`, the amplitudes of `line(at − s, w)` and `line(at + s, w)` are both `>= ratio/2·peak`. `s` is the comb spacing of FTF.
 - The smaller of the second and third comb line of FTF is below `0.7 ×` the first.
 
 ### Result
@@ -127,7 +127,7 @@ A component can belong to the pattern of another one, its *owner*. The owner can
 - The cage has a wider tolerance than the other components: its spacing is searched within ±10 %, and a cage comb found through another component's line raises the cage score even when the cage line itself is outside ±2.5 %.
 - A rolling element fault inside a narrow load zone can look like a cage comb and is then reported as cage.
 - Two real faults whose lines fit one pattern are reported as one.
-- A bearing fault whose order lies on a whole shaft order can be taken by the shaft comb when a load zone fills the comb around it, and is then missed.
+- A bearing fault whose order lies on a whole shaft order can be taken by the shaft comb and is then missed: when a load zone fills the comb around it, or when a rolling element fault with a strong line at the spin order lands exactly on order 2.
 - Two races whose orders differ by about a whole number lie on each other's shaft sidebands. A race fault in a narrow load zone can then be reported as the other race: the strongest carrier wins, and in a narrow zone a sideband can be as high as the carrier.
 - Not covered: the low lines that a shaft-modulated race fault itself puts on whole orders 1, 2 and 3. When a bearing order lies there, as the rolling element order of some deep groove bearings near 2.0, that component is reported too.
 
@@ -136,7 +136,7 @@ A component can belong to the pattern of another one, its *owner*. The owner can
 `geometry_warnings(geometry)` in [analysis.py](analysis.py) lists the coincidences the rules must resolve, before any measurement. A setup tool should show them with the geometry:
 
 - `whole`: BPFO, BPFI, BSF or twice BSF lies within 2.5 % of its own order of a whole shaft order (FTF is not checked).
-- `races`: BPFI − BPFO lies within 2.5 % of BPFO of a whole number.
+- `races`: BPFI − BPFO lies within 2.5 % of BPFO of a whole number. The rules reach further (both tolerance windows together, about 2.5 % of BPFO + BPFI), so a geometry just outside this check can still confuse the races.
 
 On geometries without a `whole` warning, the package R study found at most 2 windows with a wrong component per geometry in its final run. With such a warning it found up to 71 of 702.
 

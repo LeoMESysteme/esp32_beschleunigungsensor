@@ -216,7 +216,7 @@ class Golden(unittest.TestCase):
                 if expected is not None:
                     with self.subTest(case=name, seed=seed):
                         self.assertLessEqual(expected.items(), owners.items())
-        # The cases must exercise all three rules, or the test proves little.
+        # The cases must exercise the rules, or the test proves little.
         self.assertIn("FTF", set(seen["cage comb"].values()))
         self.assertIn("BPFI", set(seen["inner race in a load zone"].values()))
         self.assertEqual(seen["ball in a load zone"].get("FTF"), "BSF")
@@ -226,6 +226,22 @@ class Golden(unittest.TestCase):
         # belongs to the inner race sidebands, or to the comb at whole orders
         # that the load zone also makes.
         self.assertIn("BSF", seen["inner race harmonic with sidebands"])
+
+    def test_modulation_rule_uses_only_the_first_two_ball_carriers(self):
+        # Cage sidebands only around three times the spin order: the harmonic
+        # carriers of the sideband rule must not let the ball own the cage.
+        rev, nominal = 20, analysis.orders(analysis.GEOMETRY)
+        envelope = [1e-3]*(12*rev+1)
+        for order, amplitude in ((.4, .05), (2.4, .01), (7.2, .01), (6.8, .004), (7.6, .004)):
+            envelope[round(order*rev)] = amplitude
+        owners = {}
+        got = analysis.indicators(envelope, rev, nominal, 0, owners)
+        ref, ref_owners = reference(envelope, 1/rev, nominal, 0)
+        self.assertNotIn("FTF", owners)
+        self.assertTrue(got["FTF"]["suspect"])
+        self.assertEqual(ref_owners, owners)
+        for key, c in got.items():
+            self.assertEqual(ref[key], (c["score_db"], c["confidence"], c["suspect"]))
 
     def test_scores_follow_a_chain_of_owners_to_its_top(self):
         scores = dict(BPFO=30., BPFI=12., BSF=20., FTF=18.)
