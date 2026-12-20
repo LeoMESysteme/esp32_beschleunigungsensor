@@ -6,12 +6,12 @@
 
 **In short:**
 
-- **The plan's order of magnitude holds.** A direct port of today's firmware costs about **0.31 mAh per cycle** with Wi-Fi; the plan estimated 0.32 mAh. With 7 Ah that is **about 4 months at 10 min and 15–19 months at 1 h**, not the 5 months and "over 2 years" of the plan, whose figures exclude self-discharge and the usable share of the cell, as it notes. The range comes from the self-discharge *assumption*: 2 % per month of the remaining charge gives the upper end, 2 % of the nominal capacity for the whole life the lower, conservative end.
+- **The plan's order of magnitude holds.** A direct port of today's firmware, with order analysis on one axis added, costs about **0.31 mAh per cycle** with Wi-Fi; the plan estimated 0.32 mAh with 10 s of measuring and 2 s of computing, the model has 10.65 s and 2.6 s. With 7 Ah that is **about 4 months at 10 min and 15–19 months at 1 h**, not the 5 months and "over 2 years" of the plan, whose figures exclude self-discharge and the usable share of the cell, as it notes. The range comes from the self-discharge *assumption*: 2 % per month of the remaining charge gives the upper end, 2 % of the nominal capacity for the whole life the lower, conservative end.
 - **Measuring is not cheap yet.** Recording 10.65 s with the CPU awake at 240 MHz is the largest item of a cycle (51 %), larger than the 3 s Wi-Fi connection (27 %, 29 % with sending). Recording at 80 MHz with light sleep between FIFO reads cuts the recording current to a fifth.
 - **The biggest risks are waiting, not computing:** a 32 s wait for CAN Edge with the radio fully on quadruples the cycle charge, light sleep instead of deep sleep between cycles costs 0.4–2 mA all the time, and a user LED left on costs 0.9 mA.
 - **With tuned firmware and LoRa SF7, 7 Ah lasts about 12–14 months at 10 min and 2.3–3.8 years at 1 h**, with the same self-discharge range (2 % per month of nominal or of remaining charge, *assumption*). At 1 h, self-discharge then draws 63 % as much charge as the node itself, so a larger cell helps less than its capacity suggests. Calendar ageing of the cell is not modelled, so the multi-year figures are optimistic.
 - **Computing fast and then sleeping is right.** At 240 MHz a cycle's computation takes 50 µAh, at 80 MHz 81 µAh. Compute optimisations (real FFT, radix-4, internal RAM) change the runtime by a few percent only, until recording and radio are tuned; then computing is half of the cycle charge and they become worth 12–31 %.
-- **Order analysis on one axis is affordable, on three it costs a fifth of the runtime.** The study's estimate of 0.91 s per axis raises the compute work by a factor of 1.55 for one axis and 2.64 for three. With tuned LoRa at 10 min that is 434 and 337 days, against 508 days without order analysis.
+- **Order analysis on one axis is affordable, on three it costs 22 % of the runtime.** The study's estimate of 0.91 s per axis raises the compute work by a factor of 1.55 for one axis and 2.64 for three. With tuned LoRa at 10 min that is 434 and 337 days, against 508 days without order analysis.
 
 ## 1. Reproduce
 
@@ -32,7 +32,7 @@ python -B tools/research/interval_energy/bench.py
 
 The model splits each interval into phases with a duration and a battery-side current at 3.7 V. Chip currents on the 3.3 V rail are converted with 90 % converter efficiency while awake and 75 % in sleep (*assumptions*, [why](interval-energy-sources.md#where-the-current-is-measured)). Board figures from Seeed are used where they exist, chip figures plus an assumed 5 mA for memory and board parts otherwise.
 
-**Baseline: a direct port of today's firmware**, Wi-Fi, 10 min interval, 10.65 s measurement, order analysis on one axis:
+**Baseline: a direct port of today's firmware plus order analysis on one axis**, Wi-Fi, 10 min interval, 10.65 s measurement. "Baseline" in the tables below always includes the one-axis order analysis:
 
 | Phase | Time (s) | Battery current (mA) | Charge (mAh) | Share |
 | --- | ---: | ---: | ---: | ---: |
@@ -52,7 +52,7 @@ Self-discharge at 7 Ah adds 0.080 mA on average over the runtime to the load of 
 | Boot | 0.35 s at 240 MHz, one core busy | *assumption*: ROM, bootloader with image check, test of the 8 MB PSRAM (`CONFIG_SPIRAM_MEMTEST`, on by IDF default), app init. No Espressif wake latency found |
 | Sensor start | 20 ms | IIS3DWB turn-on 10 ms typ. ([DS12569 p. 6](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=6)) plus configuration (*assumption*). The sensor stays supplied in power-down, so the 10 ms boot ([AN5444 p. 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=20)) does not recur |
 | Record | `measure_s` with the CPU mostly idle, plus IIS3DWB 1.1 mA | idle and busy currents from the ESP32-S3 datasheet table 5-9; busy share 3 % at 240 MHz from the measured SPI share of core 1 |
-| Compute | `measure_s × 0.157 s × 1.55`, at 240 MHz one core busy | 156.7 ms per signal second measured ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)). The factor adds the order analysis *estimate* of 0.91 s per axis and 10.65 s window ([order analysis, section 7](order-analysis-design.md#7-esp32-s3-estimate)): 1 + 0.91 / (10.65 × 0.157) = 1.55 for one axis, 2.64 for three. The 0.91 s include 0.14 s of resampling that today's work already contains; counting it once would give 1.46 and 2.39. The model keeps the larger value |
+| Compute | `measure_s × 0.157 s × 1.55`, at 240 MHz one core busy | 156.7 ms per signal second measured ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)). The factor adds the order analysis *estimate* of 0.91 s per axis and 10.65 s window ([order analysis, section 7](order-analysis-design.md#7-esp32-s3-estimate)): 1 + 0.91 / (10.65 × 0.157) = 1.55 for one axis, 2.64 for three. The 0.91 s include 0.14 s of resampling that today's work already contains; counting it once would give 1.46 and 2.39. The model keeps the larger value. 0.91 s is the study's 1500 rpm row; 120 rpm (0.75 s) and 3000 rpm (1.11 s) give 1.45 and 1.66 for one axis. The 1.3× compute speedup of the tuned firmware is applied to the order analysis too, although it was derived from today's work only (*assumption*) |
 | Save | 50 ms | *assumption*: RTC/NVS state, sleep entry |
 | Wi-Fi | 3 s connect, 0.2 s send at the board's 100 mA | Seeed "Wi-Fi active"; 3 s is the plan's *estimate* |
 | LoRa | time on air by the Semtech formula, 125 mA at +22 dBm, two RX windows of 50 ms, 2 s wait for RX2 | Wio-SX1262 module datasheet; RX timing is an *assumption* |
@@ -197,7 +197,7 @@ Starting point: 156.7 ms per signal second at 240 MHz, split into resampler 39.1
 | Hot loops and their buffers in internal RAM | 5–10 % of compute (*assumption*) | moving code from flash to PSRAM cut core 1 by 16 %; internal RAM avoids cache misses entirely. 166 KiB internal RAM free | after measuring with `stats` |
 | Q15 resampler (`dsps_dotprod_s16`) | up to 11 ms per signal second (**about 7 %**) | 307 instead of 432 cycles per 256-tap dot product. PC: 0.44 counts RMS error, accumulator bound 2.25 × 10⁹ exceeds 32 bits | no: small gain, overflow and accuracy risk |
 | Q15 FFT (`dsps_fft2r_sc16`) | up to 24 ms per signal second (**about 15 %**) | 6.3× fewer cycles at 1024 points | no for Welch amplitudes: each stage scales by ½ and buries weak tones. Possibly for the envelope after a study |
-| Run at 240 MHz | 61 instead of 99 µAh per cycle against 80 MHz | datasheet table 5-9 currents | yes |
+| Run at 240 MHz | 50 instead of 81 µAh per cycle against 80 MHz | datasheet table 5-9 currents | yes |
 
 The model combines the first three into a 1.3× speedup (*assumption*). Effect with the baseline: 611 mAh per year at 10 min (+4 % runtime). With tuned LoRa at 10 min, computing is 50 % of the cycle charge (sleep excluded); 1.3× then gives +12 % and 2× +31 % runtime against no optimisation (387 days). The number of order analysis axes matters as much: none gives 508 days, one 434 and three 337.
 
