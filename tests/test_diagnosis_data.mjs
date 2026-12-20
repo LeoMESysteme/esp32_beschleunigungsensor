@@ -346,3 +346,24 @@ test("bearing setup stays ordered for any geometry the parser accepts", () => {
     }
     assert.equal(api.bearingSetup(cases[0]).clamped, true, "two large balls clamp the inner ring wall");
 });
+
+test("JS scoring follows the package R rules on other geometries", () => {
+    // Written by `python study.py --only rule_cases` in tools/research/order_analysis.
+    const cases = JSON.parse(readFileSync(new URL("../tools/research/order_analysis/rule_cases.json", import.meta.url), "utf8"));
+    assert.equal(cases.length, 5);
+    const seen = new Set();
+    for (const c of cases) {
+        const scores = api.scoreComponents(c.envelope_g, c.step, api.orders(c.geometry), 0);
+        for (const key of api.COMPONENTS) {
+            const want = c.components[key], got = scores[key];
+            assert.ok(Math.abs(got.score_db - want.score_db) <= 0.001, `${c.name} ${key} ${got.score_db} vs ${want.score_db}`);
+            assert.ok(Math.abs(got.confidence - want.confidence) <= 0.001, `${c.name} ${key}`);
+            assert.equal(got.suspect, want.suspect, `${c.name} ${key}`);
+            assert.equal(got.owner, c.owners[key] || null, `${c.name} ${key} owner`);
+            if (got.owner) seen.add(`${key}->${got.owner}`);
+        }
+    }
+    // Each new rule must decide somewhere: the outer race as a sideband head, the shaft comb,
+    // and harmonic carriers of the rolling element.
+    for (const pair of ["BPFI->BPFO", "BPFI->shaft", "BPFI->BSF"]) assert.ok(seen.has(pair), pair);
+});
