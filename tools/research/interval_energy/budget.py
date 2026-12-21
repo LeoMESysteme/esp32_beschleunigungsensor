@@ -60,12 +60,25 @@ BATTERY_HW_MA = 0.005       # fuel gauge and switched boost in shutdown. The cel
 DSP_S_PER_S = 0.1567        # resampler, statistics, Welch spectrum, monitor per signal second
 RECORD_BUSY_240 = 0.03      # SPI share of core 1, measured 2.6-4.5 %
 
+# --- Order analysis, order-analysis-design.md sections 4 and 7 (estimate, not measured)
+CYCLE_WINDOW_S = 10.65      # 106,496 samples at 10 kHz, the recommended measurement
+ORDER_AXIS_S = 0.91         # streaming order analysis of one axis and window at 240 MHz,
+                            # 1500 rpm row; includes 0.139 s resampling that today's firmware
+                            # also does (kept, so the factor stays on the safe side)
+
+
+def order_compute_factor(axes):
+    """Compute work relative to today's DSP for the same window, with order analysis on
+    the given number of axes. Both parts scale with the window length, so the factor does
+    not depend on it (assumption: the FFT's N log N growth is ignored)."""
+    return 1 + axes * ORDER_AXIS_S / (CYCLE_WINDOW_S * DSP_S_PER_S)
+
 
 @dataclass(frozen=True)
 class Scenario:
     """Defaults describe a direct port of today's firmware to interval mode."""
     interval_s: float = 600
-    measure_s: float = 10.0       # plan section 3; package 1 trials favour >= 5 s
+    measure_s: float = CYCLE_WINDOW_S   # order analysis study: 10.65 s, 5 s lower limit
     radio: str = "wifi"           # wifi, lora or none
     wifi_connect_s: float = 3.0   # plan sections 6 and 7 (estimate)
     wifi_wait_s: float = 0.0      # associated, waiting for CAN Edge to open the connection
@@ -83,7 +96,7 @@ class Scenario:
     record_light_sleep: bool = False
     record_awake: float = 0.15    # assumption: awake share with light sleep between FIFO reads
     compute_mhz: int = 240
-    compute_factor: float = 2.0   # assumption: envelope and order analysis double today's work
+    compute_factor: float = order_compute_factor(1)   # 1.55: order analysis on one axis
     compute_speedup: float = 1.0
     compute_bound: float = 0.7    # assumption: share of compute time that scales with clock
     save_s: float = 0.05          # assumption: RTC/NVS state and sleep entry
@@ -254,8 +267,10 @@ LEVERS = [
     ("No 32 s wait for CAN Edge to connect", dict(wifi_wait_s=32), {}),
     ("32 s CAN Edge wait in Wi-Fi auto light sleep", dict(wifi_wait_s=32),
      dict(wifi_wait_s=32, wifi_wait_ps=True)),
-    ("Measurement 10 s instead of 30 s", dict(measure_s=30), {}),
-    ("Measurement 5 s instead of 10 s", {}, dict(measure_s=5)),
+    ("Measurement 10.65 s instead of 30 s", dict(measure_s=30), {}),
+    ("Measurement 5 s instead of 10.65 s", {}, dict(measure_s=5)),
+    ("Order analysis on one axis instead of three",
+     dict(compute_factor=order_compute_factor(3)), {}),
     ("LoRa SF7 instead of Wi-Fi", {}, dict(radio="lora")),
     ("LoRa SF7 instead of SF12", dict(radio="lora", lora_sf=12), dict(radio="lora")),
     ("LoRa +14 dBm instead of +22 dBm (SF7)", dict(radio="lora"), dict(radio="lora", lora_dbm=14)),
@@ -345,7 +360,7 @@ def scenarios_csv(out):
                 *(f"days_{c}" for c in BATTERIES)])
     for name, radio in RADIOS.items():
         for firmware, extra in (("baseline", {}), ("tuned", TUNED)):
-            for measure in (2, 5, 10, 30):
+            for measure in (2, 5, CYCLE_WINDOW_S, 30):
                 for interval in INTERVALS:
                     s = Scenario(interval_s=interval, measure_s=measure, **radio, **extra)
                     p = cycle(s)

@@ -1,16 +1,17 @@
 # Interval energy and compute budget
 
-[Explained with figures](interval-energy-explained.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Source values](interval-energy-sources.md) · [Model](../../tools/research/interval_energy/budget.py) · [PC benchmark](../../tools/research/interval_energy/bench.md)
+[Explained with figures](interval-energy-explained.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Source values](interval-energy-sources.md) · [Model](../../tools/research/interval_energy/budget.py) · [PC benchmark](../../tools/research/interval_energy/bench.md) · [Battery runtime calculator](../../tools/energy-calculator.html)
 
-> **Status, 2026-12-18: estimate.** No board was measured for this page. Currents come from manufacturer documents ([source values](interval-energy-sources.md), each marked verified or assumption) and the firmware's measured CPU times. Every number below comes from `budget.py` and changes when its constants change. The [measurement protocol](#6-measurement-protocol) replaces the assumptions with a current trace.
+> **Status, 2026-12-18, updated 2026-12-20: estimate.** No board was measured for this page. The 2026-12-20 update takes the measurement duration (10.65 s) and the computing time (0.91 s per axis) from the [order analysis study](order-analysis-design.md#7-esp32-s3-estimate). Currents come from manufacturer documents ([source values](interval-energy-sources.md), each marked verified or assumption) and the firmware's measured CPU times. Every number below comes from `budget.py` and changes when its constants change. The [measurement protocol](#6-measurement-protocol) replaces the assumptions with a current trace.
 
 **In short:**
 
-- **The plan's order of magnitude holds.** A direct port of today's firmware costs about **0.31 mAh per cycle** with Wi-Fi; the plan estimated 0.32 mAh. With 7 Ah that is **about 4 months at 10 min and 15–19 months at 1 h**, not the 5 months and "over 2 years" of the plan, whose figures exclude self-discharge and the usable share of the cell, as it notes. The range comes from the self-discharge *assumption*: 2 % per month of the remaining charge gives the upper end, 2 % of the nominal capacity for the whole life the lower, conservative end.
-- **Measuring is not cheap yet.** Recording 10 s with the CPU awake at 240 MHz is the largest item of a cycle (47 %), larger than the 3 s Wi-Fi connection (27 %, 29 % with sending). Recording at 80 MHz with light sleep between FIFO reads cuts the recording current to a fifth.
+- **The plan's order of magnitude holds.** A direct port of today's firmware, with order analysis on one axis added, costs about **0.31 mAh per cycle** with Wi-Fi; the plan estimated 0.32 mAh with 10 s of measuring and 2 s of computing, the model has 10.65 s and 2.6 s. With 7 Ah that is **about 4 months at 10 min and 15–19 months at 1 h**, not the 5 months and "over 2 years" of the plan, whose figures exclude self-discharge and the usable share of the cell, as it notes. The range comes from the self-discharge *assumption*: 2 % per month of the remaining charge gives the upper end, 2 % of the nominal capacity for the whole life the lower, conservative end.
+- **Measuring is not cheap yet.** Recording 10.65 s with the CPU awake at 240 MHz is the largest item of a cycle (51 %), larger than the 3 s Wi-Fi connection (27 %, 29 % with sending). Recording at 80 MHz with light sleep between FIFO reads cuts the recording current to a fifth.
 - **The biggest risks are waiting, not computing:** a 32 s wait for CAN Edge with the radio fully on quadruples the cycle charge, light sleep instead of deep sleep between cycles costs 0.4–2 mA all the time, and a user LED left on costs 0.9 mA.
-- **With tuned firmware and LoRa SF7, 7 Ah lasts about 11–13 months at 10 min and 2.2–3.6 years at 1 h**, with the same self-discharge range (2 % per month of nominal or of remaining charge, *assumption*). At 1 h, self-discharge then draws 60 % as much charge as the node itself, so a larger cell helps less than its capacity suggests. Calendar ageing of the cell is not modelled, so the multi-year figures are optimistic.
-- **Computing fast and then sleeping is right.** At 240 MHz a cycle's computation takes 61 µAh, at 80 MHz 99 µAh. Compute optimisations (real FFT, radix-4, internal RAM) change the runtime by a few percent only, until recording and radio are tuned; then computing is the largest item and they become worth 14–36 %.
+- **With tuned firmware and LoRa SF7, 7 Ah lasts about 12–14 months at 10 min and 2.3–3.8 years at 1 h**, with the same self-discharge range (2 % per month of nominal or of remaining charge, *assumption*). At 1 h, self-discharge then draws 63 % as much charge as the node itself, so a larger cell helps less than its capacity suggests. Calendar ageing of the cell is not modelled, so the multi-year figures are optimistic.
+- **Computing fast and then sleeping is right.** At 240 MHz a cycle's computation takes 50 µAh, at 80 MHz 81 µAh. Compute optimisations (real FFT, radix-4, internal RAM) change the runtime by a few percent only, until recording and radio are tuned; then computing is half of the cycle charge and they become worth 12–31 %.
+- **Order analysis on one axis is affordable, on three it costs 22 % of the runtime.** The study's estimate of 0.91 s per axis raises the compute work by a factor of 1.55 for one axis and 2.64 for three. With tuned LoRa at 10 min that is 434 and 337 days, against 508 days without order analysis.
 
 ## 1. Reproduce
 
@@ -25,39 +26,39 @@ python -B tools/research/interval_energy/bench.py --test
 python -B tools/research/interval_energy/bench.py
 ```
 
-[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio, interval, measurement duration (2, 5, 10, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`.
+[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio, interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`. The [battery runtime calculator](../../tools/energy-calculator.html) does the same in the browser: an offline page with every `Scenario` field as an input, the named scenarios as presets, the phase table, the charge per phase group and the runtime against the interval for the normal and the cold case. It implements the same equations; `tests/test_energy_calculator.mjs` compares it with `budget.py` (run `node --test tests/test_energy_calculator.mjs` with `PYTHON` set to the project's interpreter).
 
 ## 2. The cycle
 
 The model splits each interval into phases with a duration and a battery-side current at 3.7 V. Chip currents on the 3.3 V rail are converted with 90 % converter efficiency while awake and 75 % in sleep (*assumptions*, [why](interval-energy-sources.md#where-the-current-is-measured)). Board figures from Seeed are used where they exist, chip figures plus an assumed 5 mA for memory and board parts otherwise.
 
-**Baseline: a direct port of today's firmware**, Wi-Fi, 10 min interval, 10 s measurement:
+**Baseline: a direct port of today's firmware plus order analysis on one axis**, Wi-Fi, 10 min interval, 10.65 s measurement. "Baseline" in the tables below always includes the one-axis order analysis:
 
 | Phase | Time (s) | Battery current (mA) | Charge (mAh) | Share |
 | --- | ---: | ---: | ---: | ---: |
 | boot | 0.350 | 70.261 | 0.0068 | 2.2 % |
 | sensor start | 0.020 | 53.760 | 0.0003 | 0.1 % |
-| record | 10.000 | 53.760 | 0.1493 | 47.4 % |
-| compute | 3.134 | 70.261 | 0.0612 | 19.4 % |
+| record | 10.650 | 53.760 | 0.1590 | 50.6 % |
+| compute | 2.579 | 70.261 | 0.0503 | 16.0 % |
 | save | 0.050 | 70.261 | 0.0010 | 0.3 % |
-| wifi connect | 3.000 | 102.703 | 0.0856 | 27.1 % |
+| wifi connect | 3.000 | 102.703 | 0.0856 | 27.2 % |
 | wifi send | 0.200 | 102.703 | 0.0057 | 1.8 % |
-| sleep | 583.246 | 0.033 | 0.0054 | 1.7 % |
+| sleep | 583.151 | 0.033 | 0.0054 | 1.7 % |
 
-Self-discharge at 7 Ah adds 0.080 mA on average over the runtime to the load of 1.892 mA.
+Self-discharge at 7 Ah adds 0.080 mA on average over the runtime to the load of 1.885 mA.
 
 | Phase | Model | Basis |
 | --- | --- | --- |
 | Boot | 0.35 s at 240 MHz, one core busy | *assumption*: ROM, bootloader with image check, test of the 8 MB PSRAM (`CONFIG_SPIRAM_MEMTEST`, on by IDF default), app init. No Espressif wake latency found |
 | Sensor start | 20 ms | IIS3DWB turn-on 10 ms typ. ([DS12569 p. 6](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=6)) plus configuration (*assumption*). The sensor stays supplied in power-down, so the 10 ms boot ([AN5444 p. 20](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=20)) does not recur |
 | Record | `measure_s` with the CPU mostly idle, plus IIS3DWB 1.1 mA | idle and busy currents from the ESP32-S3 datasheet table 5-9; busy share 3 % at 240 MHz from the measured SPI share of core 1 |
-| Compute | `measure_s × 0.157 s × 2.0`, at 240 MHz one core busy | 156.7 ms per signal second measured ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)). The factor 2.0 for envelope and order analysis is an *assumption* until package 1 gives an ESP estimate |
+| Compute | `measure_s × 0.157 s × 1.55`, at 240 MHz one core busy | 156.7 ms per signal second measured ([resources, section 2](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)). The factor adds the order analysis *estimate* of 0.91 s per axis and 10.65 s window ([order analysis, section 7](order-analysis-design.md#7-esp32-s3-estimate)): 1 + 0.91 / (10.65 × 0.157) = 1.55 for one axis, 2.64 for three. The 0.91 s include 0.14 s of resampling that today's work already contains; counting it once would give 1.46 and 2.39. The model keeps the larger value. 0.91 s is the study's 1500 rpm row; 120 rpm (0.75 s) and 3000 rpm (1.11 s) give 1.45 and 1.66 for one axis. The 1.3× compute speedup of the tuned firmware is applied to the order analysis too, although it was derived from today's work only (*assumption*) |
 | Save | 50 ms | *assumption*: RTC/NVS state, sleep entry |
 | Wi-Fi | 3 s connect, 0.2 s send at the board's 100 mA | Seeed "Wi-Fi active"; 3 s is the plan's *estimate* |
 | LoRa | time on air by the Semtech formula, 125 mA at +22 dBm, two RX windows of 50 ms, 2 s wait for RX2 | Wio-SX1262 module datasheet; RX timing is an *assumption* |
 | Sleep | rest of the interval: XIAO 14 µA, IIS3DWB 5 µA, Wio-SX1262 1.6 µA, carrier 5 µA, battery hardware 5 µA | Seeed, ST and Seeed module figures; carrier and battery hardware are *assumptions* |
 
-**Measurement duration** is a parameter (`measure_s`) because the sister packages have not settled it. On 2026-12-18 the order analysis trials of package 1 (`tools/research/order_analysis/trials.csv` on branch `research/order-analysis`, work in progress) found weak (0.02 g) outer-ring faults in at most 5 of 20 trials with 1–2 s windows, and outer- and inner-ring faults in 20 of 20 with 5 s. Package 2 (`research/impact-threshold`) works on 1 s window statistics and sets no duration. The model uses the plan's **10 s**. Runtime with 7 Ah and Wi-Fi at 10 min falls from 258 days at 2 s to 185 at 5 s, 126 at 10 s and 55 at 30 s; the full grid is in `scenarios.csv`.
+**Measurement duration** is a parameter (`measure_s`). The model uses **10.65 s**, the cycle window of 106,496 samples that the [order analysis study](order-analysis-design.md#4-required-measurement-time-per-cycle) recommends: it detects 0.02 g faults that 5 s finds only in part and allows speeds down to 96 rpm. 5 s is the study's lower limit. The impact threshold study works on 1 s window statistics and sets no duration. Runtime with 7 Ah and Wi-Fi at 10 min falls from 263 days at 2 s to 191 at 5 s, 126 at 10.65 s and 58 at 30 s; the full grid is in `scenarios.csv`. The compute factor is kept constant over the duration, because the order analysis scales with the window like today's work (the larger FFT of a longer window is ignored).
 
 ## 3. Runtime per battery, interval and radio
 
@@ -67,54 +68,54 @@ Runtime in days for 2.6, 3.5 and 7 Ah Li-ion, with 85 % usable capacity and a se
 
 | Radio | Interval | Cycle charge (mAh) | Mean (mA) | 2.6 Ah (days) | 3.5 Ah (days) | 7 Ah (days) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Wi-Fi, 3 s connect | 10 min | 0.310 | 1.892 | 48 | 64 | 126 |
-| Wi-Fi, 3 s connect | 30 min | 0.310 | 0.653 | 135 | 179 | 339 |
-| Wi-Fi, 3 s connect | 60 min | 0.310 | 0.343 | 247 | 324 | 592 |
-| Wi-Fi, 32 s CAN Edge wait | 10 min | 1.223 | 7.367 | 12 | 17 | 33 |
-| Wi-Fi, 32 s CAN Edge wait | 30 min | 1.223 | 2.478 | 37 | 49 | 97 |
-| Wi-Fi, 32 s CAN Edge wait | 60 min | 1.223 | 1.256 | 72 | 96 | 186 |
-| LoRa SF7, +22 dBm | 10 min | 0.247 | 1.515 | 60 | 80 | 155 |
-| LoRa SF7, +22 dBm | 30 min | 0.247 | 0.527 | 165 | 219 | 410 |
-| LoRa SF7, +22 dBm | 60 min | 0.247 | 0.280 | 298 | 388 | 698 |
-| LoRa SF12, +22 dBm | 10 min | 0.348 | 2.119 | 43 | 57 | 113 |
-| LoRa SF12, +22 dBm | 30 min | 0.348 | 0.729 | 121 | 161 | 307 |
-| LoRa SF12, +22 dBm | 60 min | 0.348 | 0.381 | 224 | 295 | 542 |
+| Wi-Fi, 3 s connect | 10 min | 0.309 | 1.885 | 48 | 64 | 126 |
+| Wi-Fi, 3 s connect | 30 min | 0.309 | 0.650 | 135 | 180 | 340 |
+| Wi-Fi, 3 s connect | 60 min | 0.309 | 0.342 | 248 | 325 | 593 |
+| Wi-Fi, 32 s CAN Edge wait | 10 min | 1.222 | 7.361 | 12 | 17 | 33 |
+| Wi-Fi, 32 s CAN Edge wait | 30 min | 1.222 | 2.476 | 37 | 49 | 97 |
+| Wi-Fi, 32 s CAN Edge wait | 60 min | 1.222 | 1.254 | 72 | 96 | 186 |
+| LoRa SF7, +22 dBm | 10 min | 0.246 | 1.508 | 60 | 80 | 156 |
+| LoRa SF7, +22 dBm | 30 min | 0.246 | 0.525 | 166 | 220 | 411 |
+| LoRa SF7, +22 dBm | 60 min | 0.246 | 0.279 | 299 | 390 | 700 |
+| LoRa SF12, +22 dBm | 10 min | 0.347 | 2.112 | 43 | 58 | 113 |
+| LoRa SF12, +22 dBm | 30 min | 0.347 | 0.726 | 122 | 162 | 308 |
+| LoRa SF12, +22 dBm | 60 min | 0.347 | 0.380 | 225 | 296 | 543 |
 
 ### Tuned firmware: record at 80 MHz with light sleep, fast boot, ESP asleep on air, compute 30 % faster, CAN Edge wait in power save
 
 | Radio | Interval | Cycle charge (mAh) | Mean (mA) | 2.6 Ah (days) | 3.5 Ah (days) | 7 Ah (days) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Wi-Fi, 3 s connect | 10 min | 0.170 | 1.051 | 85 | 114 | 219 |
-| Wi-Fi, 3 s connect | 30 min | 0.170 | 0.373 | 229 | 301 | 552 |
-| Wi-Fi, 3 s connect | 60 min | 0.170 | 0.203 | 397 | 514 | 897 |
-| Wi-Fi, 32 s CAN Edge wait | 10 min | 0.191 | 1.179 | 76 | 102 | 197 |
-| Wi-Fi, 32 s CAN Edge wait | 30 min | 0.191 | 0.415 | 207 | 273 | 504 |
-| Wi-Fi, 32 s CAN Edge wait | 60 min | 0.191 | 0.224 | 364 | 472 | 831 |
-| LoRa SF7, +22 dBm | 10 min | 0.083 | 0.533 | 164 | 217 | 406 |
-| LoRa SF7, +22 dBm | 30 min | 0.083 | 0.200 | 403 | 521 | 908 |
-| LoRa SF7, +22 dBm | 60 min | 0.083 | 0.116 | 637 | 807 | 1332 |
-| LoRa SF12, +22 dBm | 10 min | 0.160 | 0.995 | 90 | 120 | 231 |
-| LoRa SF12, +22 dBm | 30 min | 0.160 | 0.354 | 240 | 315 | 576 |
-| LoRa SF12, +22 dBm | 60 min | 0.160 | 0.194 | 414 | 535 | 929 |
+| Wi-Fi, 3 s connect | 10 min | 0.163 | 1.012 | 88 | 118 | 227 |
+| Wi-Fi, 3 s connect | 30 min | 0.163 | 0.359 | 237 | 311 | 569 |
+| Wi-Fi, 3 s connect | 60 min | 0.163 | 0.196 | 409 | 528 | 919 |
+| Wi-Fi, 32 s CAN Edge wait | 10 min | 0.185 | 1.140 | 79 | 105 | 203 |
+| Wi-Fi, 32 s CAN Edge wait | 30 min | 0.185 | 0.402 | 213 | 281 | 518 |
+| Wi-Fi, 32 s CAN Edge wait | 60 min | 0.185 | 0.218 | 373 | 484 | 850 |
+| LoRa SF7, +22 dBm | 10 min | 0.077 | 0.493 | 176 | 233 | 434 |
+| LoRa SF7, +22 dBm | 30 min | 0.077 | 0.187 | 428 | 551 | 955 |
+| LoRa SF7, +22 dBm | 60 min | 0.077 | 0.110 | 668 | 844 | 1384 |
+| LoRa SF12, +22 dBm | 10 min | 0.154 | 0.956 | 93 | 124 | 240 |
+| LoRa SF12, +22 dBm | 30 min | 0.154 | 0.341 | 249 | 326 | 595 |
+| LoRa SF12, +22 dBm | 60 min | 0.154 | 0.187 | 427 | 550 | 954 |
 
 ### Self-discharge assumption, 7 Ah, runtime in days
 
 | Case | Interval | None | 1 %/month | 2 %/month | 3 %/month | 2 %/month linear |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Baseline, Wi-Fi 3 s | 10 min | 131 | 128 | 126 | 123 | 119 |
-| Baseline, Wi-Fi 3 s | 60 min | 723 | 649 | 592 | 546 | 464 |
-| Tuned, LoRa SF7 | 10 min | 466 | 433 | 406 | 383 | 342 |
-| Tuned, LoRa SF7 | 60 min | 2129 | 1614 | 1332 | 1148 | 805 |
+| Baseline, Wi-Fi 3 s | 10 min | 132 | 129 | 126 | 124 | 119 |
+| Baseline, Wi-Fi 3 s | 60 min | 725 | 651 | 593 | 547 | 465 |
+| Tuned, LoRa SF7 | 10 min | 503 | 465 | 434 | 408 | 362 |
+| Tuned, LoRa SF7 | 60 min | 2256 | 1688 | 1384 | 1188 | 822 |
 
 How to read the tables:
 
-- **LoRa SF7 is ahead of Wi-Fi in both states, by much more after tuning.** In the baseline it needs 20 % less charge per cycle (0.247 against 0.310 mAh), because the ESP stays awake through recording and computing, which dwarfs the radio. Once the ESP sleeps while recording and while the radio is on air, LoRa SF7 needs half the charge of Wi-Fi with a 3 s connection (0.083 against 0.170 mAh).
-- **SF12 costs twice the cycle charge of SF7** with the tuned firmware: 2.3 s instead of 0.1 s on air at 125 mA. In the baseline SF12 is worse than Wi-Fi (0.348 against 0.310 mAh).
+- **LoRa SF7 is ahead of Wi-Fi in both states, by much more after tuning.** In the baseline it needs 20 % less charge per cycle (0.246 against 0.309 mAh), because the ESP stays awake through recording and computing, which dwarfs the radio. Once the ESP sleeps while recording and while the radio is on air, LoRa SF7 needs less than half the charge of Wi-Fi with a 3 s connection (0.077 against 0.163 mAh).
+- **SF12 costs twice the cycle charge of SF7** with the tuned firmware: 2.3 s instead of 0.1 s on air at 125 mA. In the baseline SF12 is worse than Wi-Fi (0.347 against 0.309 mAh).
 - **Transmit power.** The LoRa cases use the module's +22 dBm. In the EU868 band most sub-bands allow only +14 dBm ERP (25 mW) with a duty-cycle limit of 1 % or less (*to be confirmed* against ETSI EN 300 220 and the LoRaWAN regional parameters). The plan's "LoRa without a duty-cycle limit" still needs its basis ([plan, section 11](intervallbetrieb-und-betriebsarten.md#11-open-points)). At +14 dBm with the optimal PA setting the cycle charge drops slightly (lever table); a duty-cycle limit would restrict clips more than status messages.
-- **Cold.** With 60 % usable capacity (a rough −10 °C case) the 7 Ah runtimes drop by about 29 %: 90 instead of 126 days for the baseline at 10 min, 1,045 instead of 1,332 days for tuned LoRa at 1 h. The 35E cell keeps only 40 % at −10 °C and 1 C; the node draws far less on average but up to 340 mA in Wi-Fi peaks, so test the chosen cell cold.
-- **Self-discharge sets a ceiling.** Without it, tuned LoRa at 1 h would last 2,129 days on 7 Ah instead of 1,332 (805 with the linear bound). Doubling the cell from 3.5 to 7 Ah adds only 65 % runtime at 1 h. A primary lithium cell would avoid this but cannot be solar-charged.
+- **Cold.** With 60 % usable capacity (a rough −10 °C case) the 7 Ah runtimes drop by 21–29 %: 90 instead of 126 days (−29 %) for the baseline at 10 min, 1,090 instead of 1,384 days (−21 %) for tuned LoRa at 1 h. Without self-discharge every case would lose 29.4 %, the ratio 60/85. Self-discharge in proportion to the remaining charge takes less from a smaller charge, so the cases where it dominates, the long runtimes, lose less. The 35E cell keeps only 40 % at −10 °C and 1 C; the node draws far less on average but up to 340 mA in Wi-Fi peaks, so test the chosen cell cold.
+- **Self-discharge sets a ceiling.** Without it, tuned LoRa at 1 h would last 2,256 days on 7 Ah instead of 1,384 (822 with the linear bound). Doubling the cell from 3.5 to 7 Ah adds only 64 % runtime at 1 h. A primary lithium cell would avoid this but cannot be solar-charged.
 - **Clips.** One reduced 8 KB clip costs 0.087 mAh over Wi-Fi and 0.46–0.63 mAh over LoRa SF7 (ESP asleep or awake on air); one clip a day costs about 3 % of the tuned LoRa runtime at 10 min. A full 1.6 MB raw clip costs 0.39 mAh over Wi-Fi and 91–123 mAh over LoRa SF7, as much as half a year of daily reduced clips: fetch raw clips over Wi-Fi or USB only, as the plan says.
-- **Speed sensor.** A 10–30 V speed sensor drawing 0.25 W while measuring (`encoder_w=0.25`, *assumption*) would cut tuned LoRa at 10 min from 406 to 128 days. Its supply must be off between measurements, and its choice matters as much as the firmware.
+- **Speed sensor.** A 10–30 V speed sensor drawing 0.25 W while measuring (`encoder_w=0.25`, *assumption*) would cut tuned LoRa at 10 min from 434 to 125 days. Its supply must be off between measurements, and its choice matters as much as the firmware.
 
 ## 4. Levers ranked by effect
 
@@ -124,22 +125,23 @@ Each lever compares two variants of the baseline firmware at 7 Ah, everything el
 
 | Lever | Kind | Saves (mAh/year) | Runtime change |
 | --- | --- | ---: | ---: |
-| No 32 s wait for CAN Edge to connect | loss avoided | 48,007 | +278 % |
-| 32 s CAN Edge wait in Wi-Fi auto light sleep | gain vs variant | 46,887 | +255 % |
-| Measurement 10 s instead of 30 s | loss avoided | 22,136 | +128 % |
-| Deep instead of light sleep between cycles | loss avoided | 17,385 | +101 % |
-| User LED off in sleep (GPIO21 not driven low) | loss avoided | 7,321 | +42 % |
-| Light sleep between FIFO reads while recording | gain vs baseline | 5,917 | +52 % |
-| Measurement 5 s instead of 10 s | gain vs baseline | 5,537 | +47 % |
+| No 32 s wait for CAN Edge to connect | loss avoided | 48,007 | +279 % |
+| 32 s CAN Edge wait in Wi-Fi auto light sleep | gain vs variant | 46,887 | +256 % |
+| Measurement 10.65 s instead of 30 s | loss avoided | 20,002 | +116 % |
+| Deep instead of light sleep between cycles | loss avoided | 17,383 | +101 % |
+| User LED off in sleep (GPIO21 not driven low) | loss avoided | 7,320 | +42 % |
+| Light sleep between FIFO reads while recording | gain vs baseline | 6,301 | +58 % |
+| Measurement 5 s instead of 10.65 s | gain vs baseline | 5,844 | +51 % |
 | LoRa SF7 instead of SF12 | gain vs variant | 5,304 | +38 % |
 | Wi-Fi batched: send every 6th cycle | gain vs baseline | 4,003 | +30 % |
 | LoRa SF7 instead of Wi-Fi | gain vs baseline | 3,308 | +24 % |
 | Wi-Fi fast connect 1 s (static IP, stored channel) | gain vs baseline | 3,002 | +21 % |
-| Compute at 240 MHz instead of 80 MHz | loss avoided | 1,965 | +11 % |
-| Record at 80 MHz instead of 240 MHz | gain vs baseline | 1,664 | +11 % |
+| Order analysis on one axis instead of three | loss avoided | 1,868 | +11 % |
+| Record at 80 MHz instead of 240 MHz | gain vs baseline | 1,772 | +11 % |
+| Compute at 240 MHz instead of 80 MHz | loss avoided | 1,617 | +9 % |
 | ESP light sleep during LoRa airtime and RX wait | gain vs variant | 1,243 | +10 % |
-| Compute 30 % faster (real FFT, radix-4, IRAM) | gain vs baseline | 742 | +4 % |
-| Compute at 240 MHz instead of 160 MHz | loss avoided | 433 | +3 % |
+| Compute 30 % faster (real FFT, radix-4, IRAM) | gain vs baseline | 611 | +4 % |
+| Compute at 240 MHz instead of 160 MHz | loss avoided | 357 | +2 % |
 | Self-discharge 1 %/month instead of 2 %/month | gain vs baseline | 350 | +2 % |
 | No daily 8 KB clip over LoRa SF7 | gain vs variant | 229 | +2 % |
 | Boot 0.15 s instead of 0.35 s (no PSRAM test) | gain vs baseline | 205 | +1 % |
@@ -150,24 +152,25 @@ Each lever compares two variants of the baseline firmware at 7 Ah, everything el
 
 | Lever | Kind | Saves (mAh/year) | Runtime change |
 | --- | --- | ---: | ---: |
-| Deep instead of light sleep between cycles | loss avoided | 17,835 | +485 % |
+| Deep instead of light sleep between cycles | loss avoided | 17,834 | +487 % |
 | No 32 s wait for CAN Edge to connect | loss avoided | 8,032 | +219 % |
-| 32 s CAN Edge wait in Wi-Fi auto light sleep | gain vs variant | 7,843 | +203 % |
+| 32 s CAN Edge wait in Wi-Fi auto light sleep | gain vs variant | 7,843 | +204 % |
 | User LED off in sleep (GPIO21 not driven low) | loss avoided | 7,525 | +205 % |
-| Measurement 10 s instead of 30 s | loss avoided | 3,712 | +101 % |
-| Light sleep between FIFO reads while recording | gain vs baseline | 1,003 | +38 % |
-| Measurement 5 s instead of 10 s | gain vs baseline | 938 | +34 % |
-| LoRa SF7 instead of SF12 | gain vs variant | 895 | +29 % |
+| Measurement 10.65 s instead of 30 s | loss avoided | 3,355 | +92 % |
+| Light sleep between FIFO reads while recording | gain vs baseline | 1,068 | +41 % |
+| Measurement 5 s instead of 10.65 s | gain vs baseline | 990 | +37 % |
+| LoRa SF7 instead of SF12 | gain vs variant | 896 | +29 % |
 | Wi-Fi batched: send every 6th cycle | gain vs baseline | 677 | +23 % |
 | LoRa SF7 instead of Wi-Fi | gain vs baseline | 559 | +18 % |
 | Wi-Fi fast connect 1 s (static IP, stored channel) | gain vs baseline | 507 | +16 % |
-| Compute at 240 MHz instead of 80 MHz | loss avoided | 331 | +9 % |
-| Self-discharge 1 %/month instead of 2 %/month | gain vs baseline | 324 | +10 % |
-| Record at 80 MHz instead of 240 MHz | gain vs baseline | 281 | +8 % |
+| Self-discharge 1 %/month instead of 2 %/month | gain vs baseline | 323 | +10 % |
+| Order analysis on one axis instead of three | loss avoided | 315 | +9 % |
+| Record at 80 MHz instead of 240 MHz | gain vs baseline | 299 | +9 % |
+| Compute at 240 MHz instead of 80 MHz | loss avoided | 273 | +7 % |
 | No daily 8 KB clip over LoRa SF7 | gain vs variant | 233 | +7 % |
 | ESP light sleep during LoRa airtime and RX wait | gain vs variant | 211 | +7 % |
-| Compute 30 % faster (real FFT, radix-4, IRAM) | gain vs baseline | 125 | +4 % |
-| Compute at 240 MHz instead of 160 MHz | loss avoided | 73 | +2 % |
+| Compute 30 % faster (real FFT, radix-4, IRAM) | gain vs baseline | 103 | +3 % |
+| Compute at 240 MHz instead of 160 MHz | loss avoided | 60 | +2 % |
 | IIS3DWB supply switched off in sleep | gain vs baseline | 53 | +1 % |
 | Boot 0.15 s instead of 0.35 s (no PSRAM test) | gain vs baseline | 35 | +1 % |
 | LoRa +14 dBm instead of +22 dBm (SF7) | gain vs variant | 19 | +1 % |
@@ -175,8 +178,8 @@ Each lever compares two variants of the baseline firmware at 7 Ah, everything el
 **Ranking for decisions,** in the order of the charge saved per year at 10 min (at 1 h, deep sleep and the LED move ahead of the measurement duration):
 
 1. **Never wait for CAN Edge with the radio fully on** (loss avoided). Either the node connects out by itself in about 3 s, or it waits in Wi-Fi power save with automatic light sleep (2.45 mA at DTIM 1 instead of 100 mA, [ESP-IDF measurements](interval-energy-sources.md#esp-idf-measurements)). The firmware sets `WIFI_PS_NONE` today because of stalls ([power page](energiesparmodus-und-sleep.md#1-where-the-current-goes)); a short wait in power save needs its own test.
-2. **Keep the measurement short** (loss avoided against 30 s, gain for 5 s). Every second of recording and computing costs about 21 µAh in the baseline. Choose the duration from packages 1 and 2, not longer.
-3. **Deep sleep between cycles**, as planned (loss avoided). The model uses Seeed's 2 mA light-sleep figure for the whole board, whose cause is not stated. At chip level light sleep needs 240 µA plus 140 µA for the octal PSRAM ([source values](interval-energy-sources.md#esp32-s3-chip)), about 0.47 mA at the battery. Light sleep between cycles would therefore cost 0.4–2 mA, or 18–50 % of the baseline runtime at 10 min and 51–83 % at 1 h. Measure the floor before deciding; keep raw clips in flash, not PSRAM, either way.
+2. **Keep the measurement short** (loss avoided against 30 s, gain for 5 s). Every second of recording and computing costs about 20 µAh in the baseline. The order analysis needs 10.65 s for weak faults and accepts 5 s with less sensitivity; do not measure longer without a reason.
+3. **Deep sleep between cycles**, as planned (loss avoided). The model uses Seeed's 2 mA light-sleep figure for the whole board, whose cause is not stated. At chip level light sleep needs 240 µA plus 140 µA for the octal PSRAM ([source values](interval-energy-sources.md#esp32-s3-chip)), about 0.47 mA at the battery. Light sleep between cycles would therefore cost 0.4–2 mA, or 19–50 % of the baseline runtime at 10 min and 53–83 % at 1 h. Measure the floor before deciding; keep raw clips in flash, not PSRAM, either way.
 4. **Check the sleep floor for stray loads** (loss avoided): user LED (0.9 mA if GPIO21 is driven low), speed sensor supply, load front end, pull-ups against unpowered parts.
 5. **Sleep while recording** (gain). Light sleep between FIFO reads (assumed 15 % awake) brings recording from 54 to 13 mA at 240 MHz, or 10 mA together with 80 MHz. Recording at 80 MHz without sleep gets only to 42 mA.
 6. **Radio settings** (gain): LoRa SF7 instead of SF12, batched Wi-Fi contacts if the latency is acceptable, LoRa instead of Wi-Fi, fast Wi-Fi reconnect with a stored channel and a static IP.
@@ -194,9 +197,9 @@ Starting point: 156.7 ms per signal second at 240 MHz, split into resampler 39.1
 | Hot loops and their buffers in internal RAM | 5–10 % of compute (*assumption*) | moving code from flash to PSRAM cut core 1 by 16 %; internal RAM avoids cache misses entirely. 166 KiB internal RAM free | after measuring with `stats` |
 | Q15 resampler (`dsps_dotprod_s16`) | up to 11 ms per signal second (**about 7 %**) | 307 instead of 432 cycles per 256-tap dot product. PC: 0.44 counts RMS error, accumulator bound 2.25 × 10⁹ exceeds 32 bits | no: small gain, overflow and accuracy risk |
 | Q15 FFT (`dsps_fft2r_sc16`) | up to 24 ms per signal second (**about 15 %**) | 6.3× fewer cycles at 1024 points | no for Welch amplitudes: each stage scales by ½ and buries weak tones. Possibly for the envelope after a study |
-| Run at 240 MHz | 61 instead of 99 µAh per cycle against 80 MHz | datasheet table 5-9 currents | yes |
+| Run at 240 MHz | 50 instead of 81 µAh per cycle against 80 MHz | datasheet table 5-9 currents | yes |
 
-The model combines the first three into a 1.3× speedup (*assumption*). Effect with the baseline: 742 mAh per year at 10 min (+4 % runtime). With tuned LoRa at 10 min, computing is 56 % of the cycle charge (sleep excluded); 1.3× then gives +14 % and 2× +36 % runtime against no optimisation (356 days). The compute factor for the new methods matters more: 1.0 instead of 2.0 gives 530 instead of 406 days, 3.0 gives 330 days.
+The model combines the first three into a 1.3× speedup (*assumption*). Effect with the baseline: 611 mAh per year at 10 min (+4 % runtime). With tuned LoRa at 10 min, computing is 50 % of the cycle charge (sleep excluded); 1.3× then gives +12 % and 2× +31 % runtime against no optimisation (387 days). The number of order analysis axes matters as much: none gives 508 days, one 434 and three 337.
 
 The [PC benchmark](../../tools/research/interval_energy/bench.md) was repeated on 2026-12-18 with the same host and libraries: float FIR 1.23 ms, Q15 FIR 4.18 ms, complex-FFT Welch 1.25 ms and real-FFT Welch 0.51 ms median per signal second. It checks correctness and relative costs on the PC only; the S3 numbers above come from ESP-DSP cycle counts.
 
@@ -205,14 +208,14 @@ The [PC benchmark](../../tools/research/interval_energy/bench.md) was repeated o
 | Assumption | Value | Effect if wrong | Settled by |
 | --- | --- | --- | --- |
 | Wi-Fi connect time | 3 s | 1 s adds 21 %, a 32 s wait at full power costs 74 % of the runtime at 10 min | protocol step 6 |
-| Awake share while recording with light sleep | 15 % | 30 % costs 16 % runtime (tuned LoRa, 10 min) | protocol step 4 |
-| Compute factor for envelope and order analysis | 2.0 | 1.0 → +31 %, 3.0 → −19 % runtime (tuned LoRa, 10 min) | package 1 ESP estimate, `stats` on the board |
-| Self-discharge | 2 %/month of the remaining charge | 1 %/month → +21 %, 2 % of nominal (linear) → −40 % runtime at 1 h (tuned LoRa) | cell datasheet or storage test |
-| Usable capacity | 85 % | 60 % (cold) → −29 % runtime | cold test with the chosen cell |
+| Awake share while recording with light sleep | 15 % | 30 % costs 17 % runtime (tuned LoRa, 10 min) | protocol step 4 |
+| Order analysis compute | 0.91 s per axis, one axis (factor 1.55) | none → +17 %, three axes (2.64) → −22 % runtime (tuned LoRa, 10 min) | `stats` on the board with the C++ core (order analysis B1–B7) |
+| Self-discharge | 2 %/month of the remaining charge | 1 %/month → +22 %, 2 % of nominal (linear) → −41 % runtime at 1 h (tuned LoRa) | cell datasheet or storage test |
+| Usable capacity | 85 % | 60 % (cold) → −21 to −29 % runtime, less where self-discharge dominates | cold test with the chosen cell |
 | Light-sleep floor | 2 mA (Seeed board) | 0.47 mA (chip and PSRAM figures) halves the penalty of light sleep between cycles | protocol step 1, light-sleep variant |
 | Memory and board current while awake | 5 mA | ±5 mA → ±7–10 % of the awake phases | protocol steps 2–5 |
 | Boot time | 0.35 s | ±0.2 s → ±1 % runtime | protocol step 2 |
-| Sleep floor beyond the XIAO | 19 µA | the user LED left on (0.86 mA) cuts the baseline Wi-Fi runtime at 1 h from 592 to 194 days | protocol step 1 |
+| Sleep floor beyond the XIAO | 19 µA | the user LED left on (0.86 mA) cuts the baseline Wi-Fi runtime at 1 h from 593 to 194 days | protocol step 1 |
 
 ## 6. Measurement protocol
 
@@ -236,7 +239,7 @@ The [PC benchmark](../../tools/research/interval_energy/bench.md) was repeated o
 | 1 | Deep-sleep floor, average over ≥ 60 s at ≥ 1 kS/s | with and without Wio-SX1262 and sensor board; GPIO21 state | ≤ 40 µA for the whole node |
 | 2 | Wake to first SPI access | `CONFIG_SPIRAM_MEMTEST` on/off, `CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP`, log levels | duration and charge per variant |
 | 3 | Sensor start to first valid sample | sensor kept in power-down / supply switched | first valid sample against a continuously powered reference |
-| 4 | Recording 10 s | 240 MHz without PM; 80 MHz with DFS; light sleep between FIFO reads | no FIFO overrun, SPI or tag error (`capture_xyz.py verify` on a recorded clip); mean current |
+| 4 | Recording 10.65 s | 240 MHz without PM; 80 MHz with DFS; light sleep between FIFO reads | no FIFO overrun, SPI or tag error (`capture_xyz.py verify` on a recorded clip); mean current |
 | 5 | Computing one cycle | 80, 160, 240 MHz; before and after the compute levers | duration from the markers matches `stats` |
 | 6 | Wi-Fi contact, 20 cycles | stored channel and BSSID, static IP; waiting for CAN Edge with `WIFI_PS_NONE` and with power save | connect time distribution, charge per contact, no stalls |
 | 7 | LoRa status message | SF7 and SF12; +14 dBm optimal PA and +22 dBm; ESP awake and in light sleep on air | charge per message, airtime against the formula |
@@ -254,16 +257,16 @@ The order follows the [plan, section 10](intervallbetrieb-und-betriebsarten.md#1
 | WP1 | **Energy instrumentation.** Phase markers on D0 (GPIO1) in a measurement build, set from early app init; phase times and battery voltage in the cycle result; "energy per cycle" field for the remaining-time forecast ([plan, section 7](intervallbetrieb-und-betriebsarten.md#7-energy-low-battery-and-remaining-time)) | makes every later step measurable | 1–2 | cycle result |
 | WP2 | **Deep-sleep cycle.** Timer wake, state in RTC memory, sensor in power-down, GPIO isolation with GPIO21 and the speed-sensor enable defined, boot trimming (PSRAM test off, skip validation on deep-sleep wake, quiet bootloader), discard the first 10 ms of samples | sleep floor and boot; protects against the 2 mA and 0.9 mA traps | 3–4 | interval mode with `sleep none` |
 | WP3 | **Measurement on step 1–2 of the protocol** and update of `budget.py` | replaces the largest assumptions | 1 + bench time | WP1, WP2 |
-| WP4 | **Low-power recording.** `CONFIG_PM_ENABLE` with 80 MHz, FIFO watermark wake and light sleep between reads. The PSRAM keeps its supply in light sleep; `CONFIG_ESP_SLEEP_PSRAM_LEAKAGE_WORKAROUND` (IDF default on) only pulls its CS pin up to avoid leakage and corruption. Check that the recording in PSRAM survives the sleeps. Timed wake first; INT1 only after the [SPI fault history](energiesparmodus-und-sleep.md#5-how-deep-sleep-could-work) is retested | 80 MHz with light sleep: recording 54 → about 10 mA, +59 % runtime at 10 min (light sleep alone at 240 MHz: 13 mA, +52 %) | 4–6, risky | WP3 |
+| WP4 | **Low-power recording.** `CONFIG_PM_ENABLE` with 80 MHz, FIFO watermark wake and light sleep between reads. The PSRAM keeps its supply in light sleep; `CONFIG_ESP_SLEEP_PSRAM_LEAKAGE_WORKAROUND` (IDF default on) only pulls its CS pin up to avoid leakage and corruption. Check that the recording in PSRAM survives the sleeps. Timed wake first; INT1 only after the [SPI fault history](energiesparmodus-und-sleep.md#5-how-deep-sleep-could-work) is retested | 80 MHz with light sleep: recording 54 → about 10 mA, +66 % runtime at 10 min (light sleep alone at 240 MHz: 13 mA, +58 %) | 4–6, risky | WP3 |
 | WP5 | **Wi-Fi contact.** Fast reconnect (stored channel and BSSID, static IP), hard timeout, power save while waiting for CAN Edge, optional batching of results | removes the largest risk; up to +21 % with a 1 s connect | 3–5 | WP3, CAN Edge behaviour |
-| WP6 | **Compute.** Run at 240 MHz and sleep afterwards; real FFT for Welch; radix-4 if supported; hot loops in internal RAM. Check with `window_stats.py check` and `stats` | +4 % now, +14–36 % once WP4 and LoRa are in | 3–5 | processing core on the PC |
+| WP6 | **Compute.** Run at 240 MHz and sleep afterwards; real FFT for Welch; radix-4 if supported; hot loops in internal RAM. Check with `window_stats.py check` and `stats` | +4 % now, +12–31 % once WP4 and LoRa are in | 3–5 | processing core on the PC |
 | WP7 | **LoRa path.** SX1262 on the shared SPI bus, PA configuration (+14 dBm optimal or +22 dBm by link budget), SF choice, ESP light sleep until DIO1, fragments for reduced clips | LoRa SF7 instead of Wi-Fi: +24 % now, the best tuned case | 5–8 | receiving side decided ([plan, section 11](intervallbetrieb-und-betriebsarten.md#11-open-points)) |
 | WP8 | **Battery hardware and low-battery behaviour.** Fuel gauge, thresholds, self-discharge in the forecast | correct remaining time | with the battery carrier | battery variant |
 | WP9 | **Full measurement** (protocol steps 4–9) and final budget | acceptance | 2 + bench time | WP4–WP7 |
 
 ## 8. Open points
 
-- The ESP estimate of package 1 for envelope and order analysis replaces the compute factor 2.0, and its required duration replaces the 10 s default.
+- The compute factor rests on the order analysis *estimate* (0.91 s per axis, streaming, not measured). Replace it with the time measured by `stats` once the C++ core runs on the board, and decide between one and three axes.
 - The behaviour of CAN Edge decides between connecting out and waiting in power save ([power page, section 6](energiesparmodus-und-sleep.md#6-effect-on-can-edge)).
 - Battery chemistry, cell and self-discharge; converter, fuel gauge and speed-sensor supply of the battery carrier are not selected.
 - Verify the XIAO board revision, the Wio-SX1262 supply path in the kit, and the SX1262 values against datasheet rev. 2.1.

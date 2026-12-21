@@ -4,9 +4,9 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from budget import (BATTERIES, Scenario, cycle, cycle_mah, lever_rows, lora_airtime_s,
-                    mean_ma, phase_table, runtime_days, scenarios_csv, self_discharge_ma,
-                    tables)
+from budget import (BATTERIES, DSP_S_PER_S, TUNED, Scenario, compute_s, cycle, cycle_mah,
+                    lever_rows, lora_airtime_s, mean_ma, order_compute_factor, phase_table,
+                    runtime_days, scenarios_csv, self_discharge_ma, tables)
 
 
 class Accounting(unittest.TestCase):
@@ -47,6 +47,38 @@ class Accounting(unittest.TestCase):
                 runtime_days(Scenario(**bad), 7000)
         with self.assertRaises(ValueError):
             runtime_days(Scenario(self_discharge="exponential"), 7000)
+
+
+class OrderAnalysisInputs(unittest.TestCase):
+    def test_measurement_is_the_cycle_window(self):
+        # order-analysis-design.md section 4: 106,496 samples at 10 kHz.
+        self.assertAlmostEqual(Scenario().measure_s, 106496 / 10e3, places=2)
+
+    def test_compute_time_adds_0_91_s_per_axis(self):
+        today = Scenario().measure_s * DSP_S_PER_S
+        for axes in (0, 1, 3):
+            s = Scenario(compute_factor=order_compute_factor(axes))
+            self.assertAlmostEqual(compute_s(s), today + 0.91 * axes)
+        self.assertAlmostEqual(order_compute_factor(1), 1.55, places=2)
+        self.assertAlmostEqual(order_compute_factor(3), 2.64, places=2)
+
+
+class ColdCapacity(unittest.TestCase):
+    def test_runtime_drop_depends_on_self_discharge(self):
+        # 60 % instead of 85 % usable: without self-discharge the runtime falls by the
+        # capacity ratio, 29.4 %. Self-discharge in proportion to the remaining charge
+        # takes less from a smaller charge, so long runtimes fall by less.
+        ratio = 1 - 0.60 / 0.85
+        none = Scenario(self_discharge_pct_month=0)
+        self.assertAlmostEqual(1 - runtime_days(replace(none, usable=0.60), 7000)
+                               / runtime_days(none, 7000), ratio)
+        drops = []
+        for kw in (dict(), dict(radio="lora", interval_s=3600, **TUNED)):
+            s = Scenario(**kw)
+            drops.append(1 - runtime_days(replace(s, usable=0.60), 7000) / runtime_days(s, 7000))
+        self.assertLess(drops[1], drops[0])
+        self.assertLess(drops[0], ratio)
+        self.assertGreater(drops[1], 0.20)
 
 
 class LoRaAirtime(unittest.TestCase):
