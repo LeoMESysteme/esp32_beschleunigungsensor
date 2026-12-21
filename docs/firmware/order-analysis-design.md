@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-20: research result, pattern rules revised for other geometries (package R).** A Python prototype and a synthetic study exist. Nothing is in the firmware. The detection figures on this page come from simulated impacts over a quiet bench recording. Since 2026-12-21 the chain has also been tested on public recordings of real damaged bearings from lab test rigs: races mostly found with a measured speed, ball and cage weak, false calls on healthy bearings in every data set ([real-bearing test](../research/real-bearing-data.md), [improvements on held-out records](../research/bearing-detection-improvements.md)). No machine of the target application has been tested. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
+> **Status, 2026-12-21.** Package R and the subsequent tests on public bearing recordings are Python research. [Section 2.1](#21-rules-for-the-firmware-port) specifies the three changes selected for the firmware port. The C++ implementation and validation on the target machine are pending. Sections 3 and 4 report the earlier synthetic study. The [real-bearing test](../research/real-bearing-data.md) and the [improvement study](../research/bearing-detection-improvements.md) report the lab-rig results. [Reproduce the numbers](#12-reproduce-the-numbers)
 
 **New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md): what the detector does, how good it is and what is still open.
 
@@ -20,7 +20,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 - **Speed sensor.** One pulse per revolution is enough. More pulses did not improve the result. Edge timing must stay within 1.5 % of the pulse interval (standard deviation), and at most 0.3 % of the pulses may be missing.
 - **Limits.** 17 revolutions per window: 96 rpm for 10.65 s. The highest speed depends on the envelope path: 2000 rpm with the present envelope module, about 5600 rpm with a 2.5 kHz envelope. Speed may change by a factor of 2.4 within the window. The sensor sample rate must be known to 0.3 %.
 - **Cost on the ESP32-S3.** About 0.9 s of computing per axis and window and 0.6 MiB of PSRAM beside the raw capture, for a streaming implementation (*estimate*).
-- **Without a speed sensor** the phase of the shaft line can replace the pulses, but only with a clear once-per-turn line and a known speed range. It stays a fallback.
+- **Speed accuracy for the firmware port.** For shaft-locked envelope removal, keep the mean speed error within ±0.5 % and the drift of that error below 0.5 % within the window. Use measured pulses on the node. The sensorless fallback remains a research option.
 
 ## 1. Recommendation
 
@@ -29,9 +29,11 @@ The node shall name the suspected bearing component from one vibration axis and 
 3. **Keep the cycle window of 106,496 samples** (10.65 s at 10 kHz) from the cycle result draft on the branch `claude/fw-cycle-result-replay-77256c`. Shorter windows are possible down to 5 s with less sensitivity.
 4. **Ask for one pulse per revolution** from the speed sensor, on track A. Track B is not needed for the diagnosis.
 5. **Report the component, not a place.** The result names outer race, inner race, rolling element or cage with a score. The score is a heuristic contrast, not a probability.
-6. **Read cage and rolling element as one group** until a test rig says otherwise. A cage line needs four times the impact size of the other components in this study, real cage faults rarely produce a clean impact train, and these two are the components the rules confuse.
+6. **Report rolling element and cage indications with low confidence.** Keep their scores as diagnostic hints. An alarm requires separate evidence from a race or a rise above the healthy level. See [section 2.1](#21-rules-for-the-firmware-port).
 
 ## 2. Method
+
+The table describes the package R research baseline used in the synthetic study. The changes for the node follow in [section 2.1](#21-rules-for-the-firmware-port).
 
 | Step | What happens | Parameters in the prototype |
 | --- | --- | --- |
@@ -57,6 +59,14 @@ The code is [analysis.py](../../tools/research/order_analysis/analysis.py). The 
 | Modulation | Cage sidebands on both sides of a rolling element line, without a complete cage comb | A rolling element fault in a load zone reported as cage |
 
 **Default geometry of the study:** 9 balls, ball diameter 8 mm, pitch diameter 40 mm, contact angle 0°. The orders are 3.6 (outer race), 5.4 (inner race), 2.4 (rolling element) and 0.4 (cage). This geometry is a hard case for the rules: the rolling element order is six times the cage order, the inner race order minus three shaft orders is the rolling element order, and twice the rolling element order plus the cage order is 5.2, which slip moves into the window of the inner race order. **The first rules were set and tested on this geometry only;** package R revised them on other geometries ([section 3.9](#39-other-geometries-and-the-package-r-rules)). Every "no wrong component" outside section 3.9 refers to the default geometry. [Section 3.9](#39-other-geometries-and-the-package-r-rules) shows other geometries.
+
+### 2.1 Rules for the firmware port
+
+1. **Reject unusable cycles before scoring.** Check the raw counts of the selected axis before resampling, using the configured sensor full scale for clipping. Reject clipping, dropouts, a flat signal or an RMS far below the learned healthy level of that axis when available, and a dominant isolated knock. Failed pulse checks or speed outside the configured range also invalidate the diagnosis. Report the reason with `quality.state = invalid` and leave bearing scores unavailable. The prototype thresholds are in the [cycle rejection study](../research/bearing-detection-improvements.md#22-unusable-cycle-rejection-adopt).
+2. **Remove the shaft-locked part of the envelope by default.** After angle resampling over complete revolutions, average the envelope at each shaft angle and subtract that average revolution from every revolution before windowing and computing the envelope order spectrum. Apply the package R scoring rules to the resulting spectrum. With the planned power-of-two FFT grid, use the equivalent tested procedure that zeros the whole-order bins in the unwindowed envelope spectrum and then applies the Hann window in the frequency domain. Keep the raw order spectrum for display. A fault line within about one spectrum step of a whole order can be suppressed along with the shaft harmonics. See the [envelope study](../research/bearing-detection-improvements.md#21-shaft-locked-envelope-removed-adopt) and the [speed requirement](#6-speed-sensor-requirements-for-j3).
+3. **Report rolling element (BSF) and cage (FTF) as hints.** After scoring and applying the pattern rules, keep the component score and surface a hint where the baseline would raise a suspect. The research variant uses `noted = true`, caps confidence at 0.25 and clears `suspect` for these components. A hint alone cannot trigger an alarm. The final rule for combining it with race evidence or a rise above the healthy level remains open. See the [reporting-policy study](../research/bearing-detection-improvements.md#23-rolling-element-and-cage-at-low-confidence-adopt-as-reporting-policy).
+
+The two-step verdict based on a learned healthy level and the configured mains-frequency mask still need tests on target-machine data. See the [two-step verdict study](../research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data) and the [mains-frequency study](../research/bearing-detection-improvements.md#25-mains-harmonic-mask-option-try-on-machine-data).
 
 ## 3. Study
 
@@ -257,7 +267,7 @@ With pulses and with the tracked phase, one cage window each at 5 s and a 2 % ra
 | Needs | clean edges | a dominant once-per-turn line of about 0.005 g in this noise, a known speed range, no other line in that range | the same, and steady speed |
 | Fails how | window rejected | window rejected when the phase is noisy. A wrong line in the range gives a wrong speed without a warning | weaker lines and wrong components, no warning |
 
-Computing and memory do not decide between the methods: both are small against the envelope and the FFT in [section 7](#7-esp32-s3-estimate). The decision is robustness. A balanced shaft on a stiff bearing housing may show no usable once-per-turn line, and a neighbouring machine can put a stronger line into the range. **Keep the tracked phase as a fallback** for nodes without a speed sensor and report its use in the data quality.
+Computing and memory do not decide between the methods: both are small against the envelope and the FFT in [section 7](#7-esp32-s3-estimate). The decision is robustness. A balanced shaft on a stiff bearing housing may show no usable once-per-turn line, and a neighbouring machine can put a stronger line into the range. Measured pulses are required for node diagnosis. Keep phase tracking for tests on machine data. The [public-recording study](../research/bearing-detection-improvements.md#27-speed-handling) observed a false lock even with the revised tracker.
 
 ### 3.9 Other geometries and the package R rules
 
@@ -394,6 +404,7 @@ Input for the J3 pin assignment of the [modular sensor PCB](../todo/modular-sens
 | Pulses per revolution | **1** preferred, up to 12 accepted | Same scores, and one mark per turn has no spacing error. It also gives the absolute shaft angle |
 | High-resolution encoders | Divide in hardware to 1 to 12 pulses per revolution | 60 pulses at 1500 rpm fail at 20 µs timing noise. The MCPWM capture channel has an input prescaler (`prescale` in `mcpwm_capture_channel_config_t`). This was read from the ESP32-C6 page of the release-v6.0 documentation; support on the ESP32-S3 hardware is not confirmed ([ESP32-S3 page to check](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/mcpwm.html)) |
 | Edge timing | Standard deviation at most 1.5 % of the pulse interval, including sensor, cable, input stage and uneven marks | 50 µs at 1500 rpm and 12 pulses, 600 µs at 1500 rpm and 1 pulse, 7.5 ms at 120 rpm and 1 pulse. Tested with up to 6,390 intervals per window ([section 3.6](#36-pulse-faults-slip-and-clock-error)) |
+| Speed accuracy for shaft-locked envelope removal | Mean speed error within ±0.5 % and drift of the speed error below 0.5 % within the window | The accuracy target comes from windows of about 100 revolutions. Drift refers to error against the true speed profile, so an actual speed ramp is allowed. The edge jitter and sample clock have separate limits. [Speed study](../research/bearing-detection-improvements.md#27-speed-handling) |
 | Missing or extra pulses | Below 0.3 % | [Section 3.6](#36-pulse-faults-slip-and-clock-error). Extra pulses were not simulated and are rejected as bad spacing |
 | Speed range | From 96 rpm for the default window up to the limit of the envelope path: 2000 or about 5600 rpm | [Section 5](#5-limits) |
 | Time stamps | Hardware capture of the edge time, not a GPIO interrupt with a software clock | Interrupt latency would add to the timing noise. *Assumed* resolution of 1 µs or better |
@@ -432,6 +443,7 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 
 - **Load zone.** The optional top-level field `load_zone_deg` is `[start, end]` in fixed housing degrees, both in [0, 360). A start above the end wraps through 0°, as in `[300, 60]`. It comes from the installation settings and is passed through. **Open:** the installation configuration must define where 0° lies and in which direction the angle counts.
 - **Scoring rules.** A reader that recomputes scores from the spectrum needs the rules in the [contract](../../tools/research/order_analysis/contract.md#scoring-rules). A component that belongs to the pattern of another one keeps its score and has `suspect` false and confidence 0.
+- **Firmware port.** Document shaft-locked removal as a chain option in the result contract. Agree on the encoding of an invalid cycle and of a low-confidence hint when integrating the cycle result. The existing `bearing/1` examples describe the research baseline.
 - **Proposal for a later `bearing/2`:** an optional field per component that names the owner of its line, so a display can say "part of the cage comb". Not part of `bearing/1`.
 
 **In the cycle result** (draft on `claude/fw-cycle-result-replay-77256c`, `docs/firmware/zyklusergebnis.md`):
@@ -440,8 +452,8 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 | --- | --- |
 | Flags, bit 2 "speed valid" | Set when the pulse check passes |
 | Section B, speed and speed variation | Mean speed in rpm and (max − min) / mean in % from the pulse train |
-| Quality | *Proposal:* one more bit for "pulses repaired" |
-| Section F, verdict | Raised by a suspect, together with the health reference. The rule is open |
+| Quality | Carry the invalid diagnosis reason and the pulse repair status. Encoding is open |
+| Section F, verdict | A BSF or FTF hint alone cannot raise an alarm. The combined verdict rule is open |
 | Optional section after the bands | *Proposal:* a section "bearing" with geometry, pulses per revolution, revolutions in the window, repaired pulses and per component the order, score in 0.01 dB, confidence and suspect flag. About 60 bytes |
 | Diagnostic product tier, 0.3–1 KB | *Proposal:* the envelope order spectrum within ±0.25 order of the four orders, one byte per line in dB |
 
@@ -468,7 +480,7 @@ Record commit, date, configuration and the raw data for every run. Keep recordin
 | --- | --- | --- | --- |
 | B1 Capture accuracy | Function generator on track A, square wave at 2 Hz, 25 Hz, 300 Hz and 3 kHz, 60 s each | Pulse count, mean and standard deviation of the interval | No missing or extra pulse. Standard deviation below 1.5 % of the interval at every frequency, target below 5 µs |
 | B2 Under load | As B1 at 300 Hz while the node measures at full rate and sends over Wi-Fi | As B1, plus core load | As B1 |
-| B3 Sweep | Generator sweep 15 to 35 Hz in 10 s | Speed and speed variation in the result | Within 0.1 % of the generator |
+| B3 Sweep | Generator sweep 15 to 35 Hz in 10 s | Speed and speed variation in the result, mean error and drift against the reference profile | Within 0.1 % of the generator for the result fields. Mean error and drift meet [section 6](#6-speed-sensor-requirements-for-j3) |
 | B4 Common time base | The generator pulse also drives a small exciter or a tap on the sensor | Delay between the pulse time and the burst in the samples, over 10 min | Constant within one sample at 10 kHz after the rate correction |
 | B5 Sensor rate | 10 cycles of 10.65 s | Measured sample rate against the node clock | Repeatable within 0.1 % |
 | B6 Time and memory | Recorded window with a known result, replayed on the node | Computing time per step, free heap, PSRAM | Compare with [section 7](#7-esp32-s3-estimate) and correct the estimate |
@@ -480,9 +492,9 @@ Record commit, date, configuration and the raw data for every run. Keep recordin
 | --- | --- | --- | --- |
 | R1 Healthy reference | Healthy bearing, node on the housing, 120, 300, 600, 1500 and 3000 rpm, held as steady as the rig allows, at least 100 cycles each | Raw XYZ with pulses (training mode), cycle results | No suspect. Note the largest score per speed |
 | R2 Resonance | From R1 | Spectrum up to 5 kHz, with a tap test on the housing | Choose the envelope band and repeat R1 if it differs from 2–4 kHz |
-| R3 Seeded faults | Bearings with an outer race, inner race and rolling element fault of known size, same speeds held steady, at least 30 cycles each | As R1 | Right component in at least 90 % of the valid cycles, no wrong component, also at constant speed ([section 3.7](#37-pulses-per-revolution-and-speed)) |
+| R3 Seeded faults | Bearings with an outer race, inner race and rolling element fault of known size, same speeds held steady, at least 30 cycles each | As R1, including low-confidence hints | Right race in at least 90 % of the valid race-fault cycles and no wrong race, also at constant speed ([section 3.7](#37-pulses-per-revolution-and-speed)). Record the rolling element hint rate separately and check that hints alone raise no alarm |
 | R4 Speed changes | R3 with ramps of 2 %, 10 % and 30 % in the window and a run-up | As R1 | Scores within 3 dB of the steady run |
-| R5 Load | R3 at two or three loads, with the fault inside and outside the load zone where the rig allows | As R1, with the load | Right component, no wrong one. Note the score against load, input for the baseline per operating state |
+| R5 Load | R3 at two or three loads, with the fault inside and outside the load zone where the rig allows | As R3, with the load | Apply the R3 criteria at each load. Record the score against load as input for the baseline per operating state |
 | R6 Slip and geometry | From R3 | Measured order of each fault line against the geometry | Inside ±2.5 %, otherwise correct the geometry or the tolerance |
 | R7 Pulses per revolution | R3 at 1500 rpm with 1 pulse and with the highest planned count | Valid cycles, repaired pulses | At least 95 % valid cycles |
 | R8 Without sensor | Replay R1 to R4 through the tracked phase | Speed error, valid cycles, detection | Decide whether the fallback is offered |
@@ -498,17 +510,17 @@ After the merge of `claude/fw-cycle-result-replay-77256c`, which brings the port
 | --- | --- | --- | --- | ---: |
 | 1 | Pulse capture | MCPWM capture on GPIO1 with hardware time stamps, a pulse ring, the link between pulse time and sample index, the measured sensor rate, a shell readout. Firmware only | board, J3 input stage | 4 |
 | 2 | Pulse track in recordings | A frame type for pulse times in the `.xyz` format, reader support in `capture_xyz.py` and `xyz_replay` | agreement with the gateway owner | 3 |
-| 3 | Shaft angle in the core | Pulse check, repair of single gaps, turns over time, mean speed and variation into section B of the cycle result. Host tests from the pulse cases of `test_analysis.py` | replay merge | 2 |
+| 3 | Shaft angle in the core | Pulse check, repair of single gaps, turns over time, mean speed and variation into section B of the cycle result. Host tests from the pulse cases of `test_analysis.py`. Verify speed accuracy against [section 6](#6-speed-sensor-requirements-for-j3) | replay merge | 2 |
 | 4 | Envelope for the cycle window | Reuse the I/Q envelope of D4 (`main/envelope.cpp` on `feature/xyz-setup`) and keep the decimated envelope of the window. Widen its low-pass and raise its output rate for speeds above 2000 rpm ([section 5](#5-limits)) | D4 in `main` | 3 |
-| 5 | Angle resampling and order spectrum | Low-pass, interpolation at equal angles, power-of-two FFT in PSRAM, one FFT implementation shared with `welch.cpp` | 3, 4 | 4 |
+| 5 | Angle resampling and order spectrum | Low-pass, interpolation at equal angles, power-of-two FFT in PSRAM shared with `welch.cpp`, shaft-locked envelope removal by default | 3, 4 | 4 |
 | R | **Rule revision in the Python prototype. Done on 2026-12-20** on the branch `research/order-analysis-r`: outer race as sideband head, harmonic carriers, strongest carrier wins, shaft comb, configuration check, study with random slip, two failed confirmation runs and a final run with one never-seen geometry, contract, golden test and the JavaScript mirror. One pattern stays open ([section 3.9](#39-other-geometries-and-the-package-r-rules)) | none | 5 |
-| 6 | Bearing indicators | Orders from the geometry, score, pattern rules, thresholds as settings. Golden fixtures from the Python prototype with a tolerance | 5, R | 3 |
-| 7 | Result | Optional section in the cycle result, the `bearing/1` projection in the replay tool, decoder in `capture_xyz.py` | 6, gateway owner | 3 |
+| 6 | Bearing indicators | Raw-cycle validity checks, orders from the geometry, score and pattern rules, BSF and FTF hints at low confidence. Golden fixtures from the Python prototype with a tolerance | 5, R | 3 |
+| 7 | Result | Optional section in the cycle result, replay projection and decoder in `capture_xyz.py`. Agree on the contract for validity and hints and enforce the hint alarm rule | 6, gateway owner | 3 |
 | 8 | Settings | Geometry, pulses per revolution, envelope band and tolerance in the settings table and the setup protocol | setup protocol in `main` | 2 |
 | 9 | On the board | Time and memory per step, buffer placement, bench protocol B1 to B7 | 1 to 7 | 3 |
 | 10 | Historical data | Evaluation per data set and a threshold study once the data arrive | data | 2 |
 
-About 34 days in total, package R included, which is done. Packages 3 and 5 can start from recordings with simulated pulses before the board has a speed input; package 6 can now start from the rules of package R. Package 2 comes before any test rig recording.
+The original estimate was about 34 days, including the completed package R. The work for the rules in [section 2.1](#21-rules-for-the-firmware-port) still needs an estimate. Packages 3 and 5 can start from recordings with simulated pulses before the board has a speed input. Package 2 comes before any test rig recording.
 
 ## 12. Reproduce the numbers
 

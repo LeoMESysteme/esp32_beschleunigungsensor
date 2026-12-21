@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Design note](order-analysis-design.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md) · [Figure generator](../../tools/research/order_analysis/figures.py)
 
-> **Status, 2026-12-20: research result, nothing in the firmware. Pattern rules revised for other geometries (package R).** This page explains the work in the [design note](order-analysis-design.md) for readers who were not involved. Every detection number comes from **simulated** bearing impacts added to a quiet bench recording, not from a machine or a damaged bearing. Each table names the file and column it comes from. Values marked *assumed* were not measured.
+> **Status, 2026-12-21.** The detection figures on this page come from simulated bearing impacts added to a quiet bench recording. The [public bearing recordings](../research/real-bearing-data.md) and [follow-up study](../research/bearing-detection-improvements.md) provide the lab-rig evidence. The [design for the firmware port](order-analysis-design.md#21-rules-for-the-firmware-port) calls for removing the shaft-locked part of the envelope, rejecting unusable cycles and treating rolling element and cage findings as low-confidence hints. For envelope correction, the [speed requirement](order-analysis-design.md#6-speed-sensor-requirements-for-j3) is a mean error within ±0.5 % and error drift below 0.5 % in the window. Firmware implementation and validation on the target machine are pending.
 
 **In short:**
 
@@ -388,8 +388,8 @@ The line heights in the resolution table of the design note are relative to the 
 
 - A healthy reference at 120 to 3000 rpm: no suspect. The largest score per speed sets the threshold.
 - The real resonance, to choose the envelope band instead of the assumed 2–4 kHz.
-- Seeded outer race, inner race and rolling element faults: the right component in at least 90 % of valid cycles and never a wrong one, **also at constant speed**, where the simulator has its artefact.
-- Load zone, slip and geometry tolerance, pulses per revolution, the fallback without a speed sensor, and a several-day run for the false alarm rate.
+- Seeded outer and inner race faults: the right race in at least 90 % of valid cycles and no wrong race, including at constant speed. Measure how often seeded rolling element faults produce a hint and check that hints alone raise no alarm.
+- Load zone, slip and geometry tolerance, pulses per revolution, trials of the experimental sensorless fallback, and a several-day run for the false alarm rate.
 
 **Herr Kabelitz's historical data** (about ten years, other sensors, not yet available). The import is ready: [inputs.py](../../tools/research/order_analysis/inputs.py) and `python study.py --dataset <file> --axis 0 --pulses <times.txt> --ppr 1 --geometry <geometry.json>` ([design note, section 9](order-analysis-design.md#9-historical-data)). The data can show:
 
