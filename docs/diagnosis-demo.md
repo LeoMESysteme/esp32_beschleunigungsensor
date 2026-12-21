@@ -4,6 +4,26 @@
 
 `tools/diagnosis-demo.html` shows bearing diagnosis results on a 3D model of a rolling bearing for demonstrations. It reads cycle results in the `bearing/1` format of the order analysis (package 1) and tints the component that the result names as suspect. It is a presentation tool. It computes no diagnosis of its own.
 
+The page opens with a **guided tour** for visitors and keeps every tool in an **expert view**. It speaks German and English and can be embedded in a website page (see [Embedding on a website](#embedding-on-a-website)).
+
+## Guided tour and expert view
+
+The switch at the top right chooses the mode.
+
+- **Guided tour** (default). Three steps beside the model, each with a short caption:
+  1. **Healthy bearing.** One quiet cycle: no line stands out in the envelope order spectrum, nothing is tinted. The caption says that a quiet cycle alone does not prove a healthy bearing.
+  2. **An outer-race fault grows.** The cycles play one by one (about 0.7 s each). The line at the outer-race order (3.6 for the default geometry) and its harmonics grow in the spectrum, the outer-race score climbs in a small chart towards the 16 dB threshold, and the outer ring turns red once the score passes it.
+  3. **Verdict: outer race.** The tour runs on to the last cycle and shows the verdict strip, the suggested next step and one line of the [accuracy from the study](bearing-diagnosis.md#3-how-accurate-is-it) (0.02 g on outer race, inner race and rolling elements; no wrong part in 1,064 test windows; simulation only). The caption repeats that the node names the part, not the place.
+
+  Next and Back move between steps, Pause or Continue holds the playback, Start again returns to step 1 and Expert view opens the same cycles with all tools. The tour spectrum uses one fixed linear scale over all its cycles, so the fault line visibly grows; it labels the fundamentals with the part names. The status line and the amber chip on the model mark the data as generated.
+- **Expert view.** The toolbar (examples, file, demo, Web Serial), the transport strip, the spectrum with envelope or raw and log or linear scale, the history and the title block with cycle, components, detail and setup, as described below.
+
+The tour data comes from `DiagnosisData.storySeries()`: the 24 cycles of the demo generator without a load zone, without the degraded and the invalid cycle, so the tour shows no position and no repaired gaps. It also returns the step ranges (healthy cycle 1; growth from the cycle before the score starts to rise to two cycles after the first suspect; verdict to the last cycle) and the largest envelope amplitude for the fixed scale. The demo in the expert view is unchanged.
+
+## Language
+
+German and English are built in; German is the default unless the browser prefers English. The **DE / EN** switch changes every label, caption, info card, status message, plot label and model label without reloading, and number formats follow the language (`1,00` or `1.00`). `?lang=de` or `?lang=en` fixes the start language. The German texts use Außenring, Innenring, Wälzkörper, Käfig, Ordnung, Hüllkurve and Kennwert; `DiagnosisData.nextStep(frame, "de")` gives the next step in German.
+
 ## Purpose
 
 The node is planned to measure in intervals, take the shaft speed as an input and rate the bearing per measuring cycle ([interval mode, section 4](firmware/intervallbetrieb-und-betriebsarten.md)). The page makes one such cycle result readable at a glance:
@@ -21,7 +41,8 @@ Double-click `tools/diagnosis-demo.html` or drag it into Chrome, Edge or Firefox
 
 - **Mouse:** drag to orbit, wheel to zoom, double-click to reset, click a part to select it.
 - **Touch:** drag to orbit, pinch to zoom, tap a part.
-- **Keyboard:** Tab to the component table, Enter selects a row, Up and Down move between rows. Left and Right step through cycles, Space plays or pauses, `[` and `]` load the previous or next example. Focus stays on its row when the cycle changes.
+- **Motion.** The model turns at the cycle's speed and the camera drifts gently around the front view. The first drag, zoom or key on the model stops the drift; **Reset view** starts it again. The pause button on the model (tour) or **Rotate** (expert view) stops both. With `prefers-reduced-motion` or `?motion=0` nothing moves: the tour jumps to the end of each step and tints appear at once. The model draws nothing while it is scrolled out of sight.
+- **Keyboard:** every control is reachable with Tab and shows a focus ring. On the focused model, the arrow keys orbit, `+` and `-` zoom and `0` resets. In the tour, Left and Right change the step and Space pauses or continues. In the expert view, Tab to the component table, Enter selects a row, Up and Down move between rows. Left and Right step through cycles, Space plays or pauses, `[` and `]` load the previous or next example. Focus stays on its row when the cycle changes.
 - **Info buttons:** the (i) next to a heading, cycle fact, component, detail row, toggle, badge or legend entry explains it, as on the setup and live pages. Hover or keyboard focus shows the card, a click keeps it open, Escape or a click outside closes it. Cards for assumed setup values say so.
 - **Next step:** the verdict ends with one suggested next step (`DiagnosisData.nextStep`). It never calls a bearing healthy and never names a place on a part.
 - **Print:** the browser's print command gives an A4 report of the current cycle: the view (as a snapshot with its labels), the spectrum and, if loaded, the history on page 1, the cycle, components, detail and setup on page 2. Controls and info buttons are left out.
@@ -63,7 +84,8 @@ The page shows what the result says and nothing more.
 - **Invalid cycles.** The page shows the reason, tints nothing, stops the model (the speed is unknown) and says that no diagnosis is not the same as healthy.
 - **Degraded cycles.** A badge in the header and a note in the verdict name the repaired gaps.
 - **No suspect.** The verdict says "No suspect component in this cycle", not "healthy".
-- **Demo data** carries the amber **Simulated data** badge.
+- **Demo data** carries the amber **Simulated data** badge; the tour also shows an amber chip on the model, and the footer says on every view that the page is a demonstration with simulated data and that the diagnosis has not yet been tested on a damaged bearing in a real machine.
+- **Tour captions** claim no more than [section 3 of the bearing diagnosis page](bearing-diagnosis.md#3-how-accurate-is-it): simulation results, no real machine measured, the part and not the place.
 
 ## Limits and assumptions
 
@@ -119,6 +141,45 @@ node --test tests/test_diagnosis_data.mjs
 
 `node --test "tests/*.mjs"` runs all browser-tool tests, but glob patterns need Node 21 or newer.
 
-The tests cover the parser (single object, pretty-printed array, NDJSON with CRLF and BOM, rejected malformed input, invalid and degraded states, load zone checks including zones through 0°, `hz` rounding), the serial line reader, the demo generator with other geometries, the scoring rule against the package 1 examples, the derived setup (6205 proportions, type from the contact angle, ordered dimensions for any geometry the parser accepts), the example bundle and that the page loads nothing from the network.
+The tests cover the parser (single object, pretty-printed array, NDJSON with CRLF and BOM, rejected malformed input, invalid and degraded states, load zone checks including zones through 0°, `hz` rounding), the serial line reader, the demo generator with other geometries, the tour series (step order, threshold crossing inside step 2, only the outer race suspect, clean data, fixed scale, deterministic), the scoring rule against the package 1 examples, the next step in English and German, the derived setup (6205 proportions, type from the contact angle, ordered dimensions for any geometry the parser accepts), the example bundle, that the page loads nothing from the network and that it offers both languages and the embed mode.
 
-URL parameters help with headless checks: `?example=BPFO` (any example name, or `*` for all), `?demo=1`, `?webgl=0` and `?motion=0`.
+## URL parameters
+
+| Parameter | Effect |
+| --- | --- |
+| `?lang=de`, `?lang=en` | Start language. Default: German unless the browser prefers English. |
+| `?mode=expert` | Start in the expert view instead of the tour. |
+| `?step=1`, `2`, `3` | Start the tour at that step. |
+| `?embed=1` | Website mode: no page frame, no file opening, drag and drop, Web Serial, keyboard help or documentation link; reports its height to the host page. |
+| `?example=BPFO` | Load an example (any example name, or `*` for all) in the expert view. |
+| `?demo=1` | Play the demo in the expert view. |
+| `?webgl=0` | Use the 2D front view instead of WebGL. |
+| `?motion=0` | No rotation, camera drift or playback animation, as with `prefers-reduced-motion`. |
+
+Parameters combine, for example `?embed=1&lang=en&step=2`.
+
+## Embedding on a website
+
+The page is one HTML file with two scripts beside it. Copy `tools/diagnosis-demo.html`, `tools/diagnosis-data.js` and `tools/diagnosis-examples.js` into one folder on the web server; nothing else is loaded, no fonts, no CDN, no cookies, no storage. Embed it with an iframe and `?embed=1`:
+
+```html
+<iframe id="bearing-demo"
+        src="/demo/diagnosis-demo.html?embed=1&lang=de"
+        title="Lagerdiagnose: interaktive Demonstration mit simulierten Daten"
+        style="width: 100%; height: 1180px; border: 0; display: block;"
+        loading="lazy"></iframe>
+<script>
+  // Optional: the page reports its content height, so the iframe needs no scroll bar.
+  addEventListener("message", (e) => {
+    const f = document.getElementById("bearing-demo");
+    if (e.source === f.contentWindow && e.data && e.data.type === "diagnosis-demo:height") {
+      f.style.height = e.data.height + "px";
+    }
+  });
+</script>
+```
+
+- The layout follows the iframe width, not the window: from 360 px (one column: model, steps, caption, plots, verdict) to wide screens (model beside the tour). It never assumes the window size.
+- The height message is `{ type: "diagnosis-demo:height", height }` and carries nothing else. Without the script, a fixed height of about 1,200 px (desktop) or 1,700 px (phone) shows the whole tour; the expert view is longer and scrolls inside the iframe.
+- In embed mode the expert view stays available for interested visitors, but without file opening, Web Serial and the documentation link.
+- `prefers-reduced-motion` of the visitor's system applies inside the iframe as well.
