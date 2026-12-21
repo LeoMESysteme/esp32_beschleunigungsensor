@@ -1,0 +1,369 @@
+id,dataset,bearing,condition,split,fault_type,nominal_hz,ref_hz,ref_ratio,raw_h1_db,raw_h2_db,raw_h3_db,raw_h4_db,raw_top_ratio,raw_top_db,raw_line_share,env_h1_db,env_h2_db,env_h3_db,env_h4_db,env_top_ratio,env_top_db,tracked_err_pct,tracked_jitter_pct,tracked_state,constant_err_pct,constant_jitter_pct,constant_state
+CWRU__106__1772-rpm__1,CWRU,106,1772 rpm,test,inner,29.533,29.533,1.0,40.8,55.5,46.5,47.8,0.9999,40.8,0.974,29.6,38.8,22.1,21.2,0.9999,29.6,-0.356,4.72,Ambiguous pulse spacing,-0.011,0.0,ok
+CWRU__131__1773-rpm__1,CWRU,131,1773 rpm,test,outer,29.55,29.55,1.0,45.8,40.4,39.7,43.7,0.9998,45.8,0.959,43.0,36.6,26.2,25.8,0.9998,43.0,-0.215,3.76,Abrupt speed change,-0.025,0.0,ok
+CWRU__145__1774-rpm__1,CWRU,145,1774 rpm,test,outer,29.567,29.567,1.0,40.6,31.6,24.1,39.1,0.9995,40.6,0.823,38.8,25.8,28.9,44.5,0.9995,38.8,-0.392,6.43,Ambiguous pulse spacing,-0.047,0.0,ok
+CWRU__210__1774-rpm__1,CWRU,210,1774 rpm,test,inner,29.567,29.567,1.0,33.2,33.1,29.4,37.9,0.9998,33.2,0.912,35.3,25.6,33.0,18.9,0.9998,35.3,-0.211,5.41,Ambiguous pulse spacing,-0.018,0.0,ok
+CWRU__223__1774-rpm__1,CWRU,223,1774 rpm,test,ball,29.567,29.567,1.0,38.8,40.9,32.4,45.7,0.9995,38.8,0.973,18.6,17.6,17.5,5.3,0.9995,18.6,-0.061,2.04,ok,-0.053,0.0,ok
+CWRU__235__1771-rpm__1,CWRU,235,1771 rpm,test,outer,29.517,29.517,1.0,34.5,29.9,25.3,29.7,1.0,34.5,0.926,36.3,31.0,22.8,19.0,1.0,36.3,-0.032,2.22,ok,0.003,0.0,ok
+CWRU__3007__1750-rpm__1,CWRU,3007,1750 rpm,test,ball,29.167,29.167,1.0,12.8,5.5,-4.3,12.0,0.7999,23.8,0.039,8.8,19.5,10.1,9.4,1.2013,26.9,-5.037,24.92,Ambiguous pulse spacing,-20.013,0.0,ok
+CWRU__98__1772-rpm__1,CWRU,98,1772 rpm,test,healthy,29.533,29.533,1.0,20.9,26.8,25.5,31.0,1.0002,20.9,0.433,9.5,15.8,8.8,7.6,1.0002,9.5,-1.148,16.33,Ambiguous pulse spacing,0.025,0.0,ok
+Ottawa__B__profile-A__1,Ottawa,B,profile A,tune,ball,19.319,19.314,1.715,5.1,3.9,-14.0,-3.2,0.8891,6.9,0.131,-1.0,4.3,3.2,6.1,1.0754,7.6,0.214,15.9,ok,-11.09,0.0,ok
+Ottawa__B__profile-A__2,Ottawa,B,profile A,tune,ball,20.265,20.279,2.135,2.9,2.5,-7.7,-2.1,0.7994,7.3,0.076,7.1,2.8,0.7,5.0,1.0423,8.8,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__B__profile-A__3,Ottawa,B,profile A,test,ball,20.026,20.018,2.062,3.9,6.0,-7.2,-0.9,0.8357,8.9,0.073,4.8,6.4,4.7,4.8,0.9385,9.5,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__B__profile-B__1,Ottawa,B,profile B,tune,ball,18.827,18.853,2.267,7.7,3.6,-4.0,-0.4,0.872,13.7,0.083,6.4,5.0,2.9,4.7,0.9651,8.3,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__B__profile-B__2,Ottawa,B,profile B,tune,ball,17.259,17.242,2.496,16.4,3.3,1.1,-3.4,0.9366,18.7,0.219,1.3,2.7,1.4,6.6,1.3635,9.1,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__B__profile-B__3,Ottawa,B,profile B,test,ball,22.303,22.305,1.979,3.7,-1.5,-9.5,7.3,1.127,5.1,0.09,7.0,6.4,7.5,5.6,0.9799,8.2,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__B__profile-C__1,Ottawa,B,profile C,tune,ball,19.575,19.643,1.507,7.1,10.3,-7.5,3.1,1.1191,13.3,0.065,2.8,5.0,3.7,4.4,1.1564,9.9,0.138,10.94,ok,11.912,0.0,ok
+Ottawa__B__profile-C__2,Ottawa,B,profile C,tune,ball,19.267,19.322,1.649,2.5,2.3,-9.0,-1.7,1.1318,7.9,0.078,1.1,4.1,-2.0,5.8,1.1083,8.6,-0.08,13.44,ok,13.178,0.0,ok
+Ottawa__B__profile-C__3,Ottawa,B,profile C,test,ball,18.226,18.285,1.524,6.5,-1.2,-10.3,-3.0,1.1725,10.0,0.096,4.6,4.7,5.6,3.5,1.1684,12.1,0.143,11.66,ok,17.25,0.0,ok
+Ottawa__B__profile-D__1,Ottawa,B,profile D,tune,ball,17.314,17.257,1.535,14.5,2.7,1.3,-13.6,0.9212,21.0,0.116,1.0,-2.8,-4.3,4.2,1.298,7.4,-0.191,11.86,ok,-7.883,0.0,ok
+Ottawa__B__profile-D__2,Ottawa,B,profile D,tune,ball,18.507,18.439,1.546,9.5,-4.1,-1.4,-2.7,0.8724,22.1,0.031,7.0,6.5,5.5,6.3,0.8655,7.8,-0.063,11.89,ok,-12.763,0.0,ok
+Ottawa__B__profile-D__3,Ottawa,B,profile D,test,ball,20.438,20.386,1.484,7.1,7.1,-0.5,0.1,0.846,18.4,0.028,9.2,-0.8,1.9,11.2,1.0015,9.2,-0.159,10.71,ok,-15.396,0.0,ok
+Ottawa__C__profile-A__1,Ottawa,C,profile A,tune,combined,20.45,20.47,2.07,1.9,14.5,14.3,15.8,1.2311,8.4,0.043,6.0,13.6,7.7,8.5,1.3915,8.5,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-A__2,Ottawa,C,profile A,tune,combined,20.398,20.403,2.123,1.5,14.7,12.5,17.0,1.2197,7.8,0.04,8.0,9.0,9.8,8.1,0.9957,8.0,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-A__3,Ottawa,C,profile A,test,combined,20.664,20.679,2.068,1.8,15.5,16.6,15.6,1.2205,9.4,0.036,-0.4,8.6,5.3,11.9,1.3115,8.7,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-B__1,Ottawa,C,profile B,tune,combined,18.597,18.604,2.304,3.3,-0.2,10.5,9.1,0.8714,14.3,0.04,2.4,9.9,8.2,7.4,1.2264,8.9,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-B__2,Ottawa,C,profile B,tune,combined,19.221,19.242,2.228,0.8,9.7,10.7,14.4,0.8531,9.8,0.036,6.2,7.2,8.4,7.8,0.9653,7.3,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-B__3,Ottawa,C,profile B,test,combined,19.757,19.797,2.17,-0.4,9.8,8.4,19.5,0.8266,8.4,0.031,2.7,9.2,7.5,10.1,1.3259,8.6,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__C__profile-C__1,Ottawa,C,profile C,tune,combined,17.076,17.122,1.713,8.8,-5.2,5.3,11.5,0.9631,10.3,0.225,4.1,7.9,7.7,13.8,1.0921,9.7,0.236,14.0,Abrupt speed change,-3.693,0.0,ok
+Ottawa__C__profile-C__2,Ottawa,C,profile C,tune,combined,17.557,17.63,1.599,7.7,8.5,5.8,9.2,0.931,9.4,0.131,1.0,4.9,4.9,14.6,1.0506,10.1,0.081,12.68,ok,-6.896,0.0,ok
+Ottawa__C__profile-C__3,Ottawa,C,profile C,test,combined,18.761,18.824,1.53,2.5,6.7,10.8,18.2,1.1624,13.3,0.035,8.1,10.3,8.7,14.0,1.0437,13.7,0.331,11.94,Abrupt speed change,16.241,0.0,ok
+Ottawa__C__profile-D__1,Ottawa,C,profile D,tune,combined,18.659,18.599,1.586,7.6,5.8,13.5,16.1,0.8676,24.3,0.014,5.9,10.4,7.2,8.6,1.2695,8.8,-0.222,12.54,ok,-13.242,0.0,ok
+Ottawa__C__profile-D__2,Ottawa,C,profile D,tune,combined,19.098,19.033,1.512,6.5,4.0,16.8,14.4,0.8405,24.2,0.008,4.9,11.2,9.6,5.5,0.9666,10.9,0.005,11.65,ok,-15.949,0.0,ok
+Ottawa__C__profile-D__3,Ottawa,C,profile D,test,combined,19.425,19.372,1.477,5.8,14.8,17.3,21.7,0.8395,23.7,0.008,1.6,10.4,7.9,4.8,0.8688,8.5,-0.114,11.3,ok,-16.05,0.0,ok
+Ottawa__H__profile-A__1,Ottawa,H,profile A,tune,healthy,19.821,19.84,1.653,8.0,4.7,2.3,-3.3,1.0252,8.4,0.238,7.0,5.8,-0.2,2.9,0.8776,8.1,0.0,13.88,ok,2.523,0.0,ok
+Ottawa__H__profile-A__2,Ottawa,H,profile A,tune,healthy,21.59,21.594,2.034,4.9,5.0,7.2,0.5,1.0706,5.3,0.12,6.9,4.5,1.6,-0.2,1.1373,9.7,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__H__profile-A__3,Ottawa,H,profile A,test,healthy,21.254,21.263,1.745,8.0,-2.4,5.3,7.3,1.0101,8.1,0.182,9.4,4.9,-1.6,6.5,1.0392,9.7,0.03,16.44,Ambiguous pulse spacing,1.006,0.0,ok
+Ottawa__H__profile-B__1,Ottawa,H,profile B,tune,healthy,21.369,21.408,2.032,4.4,-0.1,0.1,3.1,1.0687,4.5,0.112,6.3,-2.5,2.6,2.9,1.1123,9.1,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__H__profile-B__2,Ottawa,H,profile B,tune,healthy,18.579,18.571,2.181,8.9,-4.7,-1.6,4.2,0.875,12.9,0.102,7.3,5.1,1.1,4.5,1.2,8.8,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__H__profile-B__3,Ottawa,H,profile B,test,healthy,21.348,21.376,2.032,4.4,-4.6,1.3,0.4,1.0083,4.5,0.122,6.7,0.9,4.3,3.8,0.8606,8.1,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__H__profile-C__1,Ottawa,H,profile C,tune,healthy,20.923,20.964,1.697,3.5,-4.2,-0.7,-0.0,1.1829,8.9,0.088,-0.3,4.4,1.4,5.7,1.1485,7.0,0.056,15.02,ok,18.286,0.0,ok
+Ottawa__H__profile-C__2,Ottawa,H,profile C,tune,healthy,19.906,19.951,1.664,3.2,-8.7,-3.1,1.1,1.1334,8.8,0.08,0.6,2.5,2.5,1.5,1.1664,8.0,0.011,13.77,ok,13.344,0.0,ok
+Ottawa__H__profile-C__3,Ottawa,H,profile C,test,healthy,20.745,20.792,1.595,5.3,0.4,-1.8,3.7,1.1593,12.0,0.073,6.6,4.0,1.4,8.4,1.1556,12.3,0.092,12.52,ok,15.927,0.0,ok
+Ottawa__H__profile-D__1,Ottawa,H,profile D,tune,healthy,18.846,18.789,1.619,6.7,-19.7,-0.1,-2.1,0.8628,17.5,0.05,6.7,3.0,2.4,4.8,0.9663,8.5,-0.067,13.2,ok,-13.716,0.0,ok
+Ottawa__H__profile-D__2,Ottawa,H,profile D,tune,healthy,18.399,18.349,1.745,6.5,-4.6,-5.0,-2.2,0.8849,14.0,0.087,0.6,-1.2,-3.1,6.1,0.9021,7.4,-0.138,15.92,ok,-11.508,0.0,ok
+Ottawa__H__profile-D__3,Ottawa,H,profile D,test,healthy,20.906,20.847,1.52,7.2,14.6,11.6,14.9,0.937,8.7,0.161,4.4,2.4,3.4,5.6,0.9648,9.1,0.451,12.92,Ambiguous pulse spacing,-6.303,0.0,ok
+Ottawa__I__profile-A__1,Ottawa,I,profile A,tune,inner,19.975,19.988,2.158,4.3,3.0,2.2,5.5,0.8301,8.6,0.085,-1.1,6.7,9.3,5.6,1.0505,9.9,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-A__2,Ottawa,I,profile A,tune,inner,19.979,19.994,1.963,1.2,-3.9,-1.8,-1.1,0.8431,4.2,0.091,1.5,9.2,7.7,6.0,0.6467,9.1,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-A__3,Ottawa,I,profile A,test,inner,20.969,20.98,2.081,1.3,1.6,-3.4,2.7,0.7962,2.8,0.08,2.9,11.1,9.2,7.6,1.2518,6.4,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-B__1,Ottawa,I,profile B,tune,inner,16.822,16.844,2.364,19.2,7.8,10.1,6.8,0.9775,21.0,0.333,-5.1,5.8,7.3,5.7,0.6012,7.7,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-B__2,Ottawa,I,profile B,tune,inner,18.773,18.753,1.898,9.4,0.7,6.0,-2.0,0.9157,19.7,0.082,-0.2,7.5,7.0,5.2,1.3836,8.5,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-B__3,Ottawa,I,profile B,test,inner,19.439,19.475,2.122,4.7,1.9,5.5,-0.0,0.85,9.3,0.084,-0.6,6.3,8.3,2.6,1.3939,6.0,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__I__profile-C__1,Ottawa,I,profile C,tune,inner,20.344,20.393,1.61,4.4,10.4,-3.1,2.4,1.1628,10.2,0.071,2.9,8.5,9.0,9.1,1.1646,8.5,-0.154,13.31,ok,16.278,0.0,ok
+Ottawa__I__profile-C__2,Ottawa,I,profile C,tune,inner,19.509,19.556,1.658,2.6,0.6,0.3,1.3,1.1325,7.7,0.088,3.7,6.8,8.7,11.9,1.1305,10.2,0.246,13.48,Abrupt speed change,13.248,0.0,ok
+Ottawa__I__profile-C__3,Ottawa,I,profile C,test,inner,17.89,17.939,1.58,7.7,-5.9,-4.1,6.4,1.1318,9.8,0.116,3.0,4.0,5.2,8.3,1.1761,9.1,0.131,12.31,ok,13.178,0.0,ok
+Ottawa__I__profile-D__1,Ottawa,I,profile D,tune,inner,19.183,19.133,1.697,5.3,1.2,6.4,-2.2,0.848,15.4,0.058,-2.1,10.0,5.8,2.3,0.9411,8.1,-0.17,15.04,Abrupt speed change,-15.199,0.0,ok
+Ottawa__I__profile-D__2,Ottawa,I,profile D,tune,inner,19.324,19.273,1.671,4.9,5.1,4.6,-0.3,0.851,14.9,0.054,1.2,8.4,8.6,5.3,1.1379,7.1,-0.156,14.43,ok,-14.9,0.0,ok
+Ottawa__I__profile-D__3,Ottawa,I,profile D,test,inner,19.555,19.499,1.493,7.8,3.5,8.8,-1.6,0.8425,20.9,0.02,3.0,12.3,9.7,3.0,1.174,8.3,-0.125,11.03,ok,-15.754,0.0,ok
+Ottawa__O__profile-A__1,Ottawa,O,profile A,tune,outer,21.649,21.665,1.81,5.5,4.2,-10.5,5.2,1.1085,7.7,0.132,-0.1,7.6,11.0,3.3,0.739,11.8,0.064,17.23,ok,10.849,0.0,ok
+Ottawa__O__profile-A__2,Ottawa,O,profile A,tune,outer,18.58,18.59,1.753,4.9,-2.4,-7.2,0.5,0.9183,9.4,0.137,3.7,9.6,10.3,8.3,0.6819,9.7,0.072,15.69,ok,-8.174,0.0,ok
+Ottawa__O__profile-A__3,Ottawa,O,profile A,test,outer,20.402,20.41,1.974,1.4,3.0,-0.3,3.0,0.7993,4.5,0.095,-5.1,4.8,4.4,4.0,1.2793,11.2,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__O__profile-B__1,Ottawa,O,profile B,tune,outer,17.427,17.463,2.426,14.8,7.0,2.5,3.5,0.9356,18.4,0.164,6.9,6.3,7.6,6.4,1.4873,7.9,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__O__profile-B__2,Ottawa,O,profile B,tune,outer,17.265,17.248,2.411,15.7,-5.2,-0.6,2.7,0.9421,18.4,0.2,5.9,5.0,3.1,4.8,0.5827,8.6,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__O__profile-B__3,Ottawa,O,profile B,test,outer,17.85,17.898,2.371,13.2,6.3,3.4,5.7,0.9079,17.5,0.122,-4.3,8.9,9.4,9.0,0.5905,8.7,,,range factor 2 or more,,,range factor 2 or more
+Ottawa__O__profile-C__1,Ottawa,O,profile C,tune,outer,17.952,18.017,1.536,7.6,-1.7,-7.3,1.9,1.1724,9.8,0.107,1.7,2.8,9.7,11.8,0.8655,9.1,0.011,11.97,ok,17.243,0.0,ok
+Ottawa__O__profile-C__2,Ottawa,O,profile C,tune,outer,20.17,20.214,1.723,1.1,4.3,1.8,0.7,1.1449,4.7,0.093,-4.9,8.0,6.3,7.8,0.7789,9.6,0.088,15.29,ok,14.493,0.0,ok
+Ottawa__O__profile-C__3,Ottawa,O,profile C,test,outer,19.452,19.504,1.632,3.4,5.2,0.7,6.9,1.1297,7.8,0.086,6.0,8.9,9.0,10.4,0.7315,11.4,0.025,13.22,ok,12.967,0.0,ok
+Ottawa__O__profile-D__1,Ottawa,O,profile D,tune,outer,22.408,22.363,1.37,8.3,6.2,-0.4,0.5,0.8689,13.7,0.069,4.1,11.8,12.0,8.5,0.8661,9.4,-0.121,8.76,ok,-13.106,0.0,ok
+Ottawa__O__profile-D__2,Ottawa,O,profile D,tune,outer,19.161,19.11,1.687,5.2,-2.2,0.8,5.5,0.849,15.5,0.053,3.1,5.5,7.7,9.3,1.1972,7.8,-0.158,14.79,ok,-15.097,0.0,ok
+Ottawa__O__profile-D__3,Ottawa,O,profile D,test,outer,19.35,19.3,1.689,4.2,2.0,3.6,-0.5,0.8472,14.3,0.052,5.7,7.5,9.0,11.3,0.9035,7.3,-0.116,14.92,ok,-15.281,0.0,ok
+Paderborn__K001__N09_M07_F10__1,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.995,1.001,-1.0,7.8,1.0,2.3,0.6943,7.0,0.023,4.1,2.9,1.2,5.5,0.9797,9.1,-2.066,26.8,Ambiguous pulse spacing,-30.569,0.0,ok
+Paderborn__K001__N09_M07_F10__10,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.997,1.001,2.3,-5.0,1.2,3.6,1.1085,5.6,0.101,7.8,4.2,-1.2,5.3,0.9955,7.8,8.867,20.88,Ambiguous pulse spacing,10.852,0.0,ok
+Paderborn__K001__N09_M07_F10__11,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.997,1.001,5.4,-3.5,8.3,9.0,0.7925,9.3,0.064,10.0,-6.0,1.1,0.8,0.9976,10.0,-1.156,20.84,Ambiguous pulse spacing,-20.749,0.0,ok
+Paderborn__K001__N09_M07_F10__12,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.997,1.001,1.0,-6.1,1.2,3.3,0.8634,9.4,0.075,13.5,-6.2,4.6,4.5,0.9959,13.5,0.374,23.12,Ambiguous pulse spacing,-13.657,0.0,ok
+Paderborn__K001__N09_M07_F10__13,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.001,-1.6,4.4,6.2,7.0,1.0302,7.4,0.09,10.3,7.1,5.6,4.0,0.9896,11.1,1.632,19.8,Ambiguous pulse spacing,3.02,0.0,ok
+Paderborn__K001__N09_M07_F10__14,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.002,5.3,-0.7,3.4,0.5,0.7541,8.0,0.139,11.6,-9.8,2.0,-4.3,0.9976,11.6,6.931,22.73,Ambiguous pulse spacing,-24.589,0.0,ok
+Paderborn__K001__N09_M07_F10__15,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.001,5.4,3.2,0.3,5.7,0.8182,8.3,0.13,11.7,-5.4,-1.2,4.4,0.9955,11.7,4.606,19.97,Ambiguous pulse spacing,-18.184,0.0,ok
+Paderborn__K001__N09_M07_F10__16,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.001,3.1,4.6,8.3,9.1,1.2689,7.4,0.113,7.4,0.1,6.8,2.6,0.9934,7.4,9.28,20.4,Ambiguous pulse spacing,26.895,0.0,ok
+Paderborn__K001__N09_M07_F10__17,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.997,1.001,3.0,5.3,8.6,8.0,1.2753,10.8,0.051,9.3,0.9,6.3,2.0,0.989,9.7,2.765,26.39,Ambiguous pulse spacing,27.528,0.0,ok
+Paderborn__K001__N09_M07_F10__18,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.001,0.6,0.0,5.9,2.1,1.2204,6.5,0.056,0.8,0.7,1.8,6.4,0.9276,8.0,1.108,23.04,Ambiguous pulse spacing,22.042,0.0,ok
+Paderborn__K001__N09_M07_F10__19,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.994,1.001,3.7,-1.1,6.7,4.8,0.8268,8.0,0.123,9.5,-0.2,-2.9,4.6,0.9913,9.9,2.44,20.27,Ambiguous pulse spacing,-17.319,0.0,ok
+Paderborn__K001__N09_M07_F10__2,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.995,1.001,7.0,1.9,8.4,8.0,1.1408,8.5,0.191,10.5,3.8,7.6,2.5,0.9955,10.5,1.203,20.58,Ambiguous pulse spacing,14.08,0.0,ok
+Paderborn__K001__N09_M07_F10__20,Paderborn,K001,N09_M07_F10,test,healthy,15.0,14.996,1.002,3.2,3.3,4.5,1.6,1.2048,7.3,0.086,6.9,-2.1,1.8,3.5,0.9869,7.9,2.116,23.2,Ambiguous pulse spacing,20.48,0.0,ok
+Paderborn__K001__N09_M07_F10__3,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.996,1.001,6.5,5.0,3.5,4.1,0.987,7.5,0.184,13.0,2.8,6.2,3.3,0.9912,13.2,9.755,20.73,Ambiguous pulse spacing,-1.305,0.0,ok
+Paderborn__K001__N09_M07_F10__4,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.996,1.001,7.0,0.1,-3.7,4.1,1.0083,7.2,0.237,13.3,3.3,2.5,8.6,0.9933,13.3,-6.389,20.41,Ambiguous pulse spacing,0.83,0.0,ok
+Paderborn__K001__N09_M07_F10__5,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.995,1.001,-9.6,4.5,5.9,2.1,1.2348,7.4,0.013,16.5,4.8,3.7,6.6,0.9955,16.5,2.81,18.13,Ambiguous pulse spacing,23.481,0.0,ok
+Paderborn__K001__N09_M07_F10__6,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.995,1.001,1.5,3.8,-0.4,5.0,0.9602,9.2,0.059,6.3,5.4,6.8,6.4,1.3405,10.2,2.914,19.36,Ambiguous pulse spacing,-3.98,0.0,ok
+Paderborn__K001__N09_M07_F10__7,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.996,1.002,2.2,3.3,-2.3,1.1,0.7477,7.4,0.074,11.8,4.2,2.6,1.4,0.9976,11.8,-3.024,23.59,Ambiguous pulse spacing,-25.231,0.0,ok
+Paderborn__K001__N09_M07_F10__8,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.996,1.002,-1.5,8.5,4.8,6.1,1.3502,8.7,0.053,13.4,6.4,3.4,3.1,0.9924,13.5,10.301,22.01,Ambiguous pulse spacing,35.019,0.0,ok
+Paderborn__K001__N09_M07_F10__9,Paderborn,K001,N09_M07_F10,tune,healthy,15.0,14.996,1.001,2.4,-1.4,1.6,1.8,0.9677,6.4,0.162,9.7,2.6,6.8,6.2,0.9912,10.0,1.987,19.96,Ambiguous pulse spacing,-3.232,0.0,ok
+Paderborn__K001__N15_M01_F10__1,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.0,1.3,5.5,4.3,7.0,1.2138,7.2,0.044,11.5,9.4,1.4,17.8,0.9998,11.5,1.937,21.72,Ambiguous pulse spacing,21.38,0.0,ok
+Paderborn__K001__N15_M01_F10__10,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.0,7.4,5.4,2.7,8.1,0.7465,9.8,0.11,8.0,4.7,1.3,13.3,1.0,8.0,0.019,21.45,Ambiguous pulse spacing,-25.351,0.0,ok
+Paderborn__K001__N15_M01_F10__11,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.994,1.001,8.4,4.8,6.8,4.4,0.7434,9.5,0.117,13.1,7.4,-1.4,17.9,0.9972,13.1,-5.452,20.99,Ambiguous pulse spacing,-25.661,0.0,ok
+Paderborn__K001__N15_M01_F10__12,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.994,1.0,6.0,0.4,3.9,6.8,0.828,8.8,0.06,10.9,-3.6,-1.5,13.5,0.9985,10.9,-4.492,23.51,Ambiguous pulse spacing,-17.201,0.0,ok
+Paderborn__K001__N15_M01_F10__13,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.994,1.0,7.5,1.5,-2.1,-1.5,1.0033,7.5,0.126,8.8,3.6,3.7,15.0,0.9969,8.8,1.968,21.63,Ambiguous pulse spacing,0.33,0.0,ok
+Paderborn__K001__N15_M01_F10__14,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.993,1.001,5.3,5.1,5.1,5.3,0.9536,8.4,0.055,11.3,4.1,9.1,17.7,1.0011,11.3,4.29,20.14,Ambiguous pulse spacing,-4.636,0.0,ok
+Paderborn__K001__N15_M01_F10__15,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.993,1.0,2.5,3.6,1.5,4.1,0.7396,6.7,0.035,11.9,2.7,4.6,18.4,0.9985,11.9,-4.244,21.33,Ambiguous pulse spacing,-26.044,0.0,ok
+Paderborn__K001__N15_M01_F10__16,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.993,1.001,-8.7,2.9,-0.2,4.1,0.978,5.7,0.009,8.4,11.7,0.8,13.7,0.9998,8.4,-1.819,24.0,Ambiguous pulse spacing,-2.196,0.0,ok
+Paderborn__K001__N15_M01_F10__17,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.992,1.001,-3.9,2.4,-1.4,-0.5,1.1139,7.1,0.04,8.9,7.9,4.3,16.4,1.0024,8.9,0.034,22.11,Ambiguous pulse spacing,11.39,0.0,ok
+Paderborn__K001__N15_M01_F10__18,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.992,1.001,6.2,5.6,-0.7,5.9,1.2267,8.1,0.12,11.7,4.8,5.3,15.7,0.9998,11.7,0.36,23.04,Ambiguous pulse spacing,22.667,0.0,ok
+Paderborn__K001__N15_M01_F10__19,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.993,1.0,5.8,0.1,3.9,8.0,0.687,9.4,0.073,11.6,10.9,2.6,15.9,1.0011,11.6,-2.439,23.3,Ambiguous pulse spacing,-31.297,0.0,ok
+Paderborn__K001__N15_M01_F10__2,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.0,5.0,-0.2,1.9,8.8,1.1753,9.6,0.054,10.6,10.3,0.9,14.7,0.9997,10.6,-0.096,20.44,Ambiguous pulse spacing,17.535,0.0,ok
+Paderborn__K001__N15_M01_F10__20,Paderborn,K001,N15_M01_F10,test,healthy,25.0,24.994,1.001,4.6,-2.8,3.7,3.5,1.2837,8.0,0.041,12.0,8.1,0.5,16.6,0.9951,12.0,-2.711,22.39,Ambiguous pulse spacing,28.367,0.0,ok
+Paderborn__K001__N15_M01_F10__3,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.001,4.3,4.6,1.5,-0.0,0.7332,7.4,0.053,9.6,7.8,-0.9,17.4,1.0011,9.6,-1.321,24.49,Ambiguous pulse spacing,-26.684,0.0,ok
+Paderborn__K001__N15_M01_F10__4,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.001,10.3,3.9,3.8,4.5,1.001,10.3,0.167,12.7,9.2,-1.2,14.8,1.001,12.7,2.007,23.61,Ambiguous pulse spacing,0.104,0.0,ok
+Paderborn__K001__N15_M01_F10__5,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.001,0.7,3.2,2.7,1.4,0.8357,8.0,0.017,13.4,12.0,-0.8,18.7,0.9972,13.4,-1.724,20.45,Ambiguous pulse spacing,-16.43,0.0,ok
+Paderborn__K001__N15_M01_F10__6,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.994,1.001,3.4,4.7,3.4,2.2,0.7854,5.4,0.068,11.4,9.4,3.1,16.6,1.0003,11.4,0.021,23.93,Ambiguous pulse spacing,-21.463,0.0,ok
+Paderborn__K001__N15_M01_F10__7,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.995,1.001,4.5,5.4,3.2,0.9,1.2804,6.1,0.06,12.1,6.0,6.1,18.9,0.9997,12.1,-3.114,24.75,Ambiguous pulse spacing,28.038,0.0,ok
+Paderborn__K001__N15_M01_F10__8,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.001,4.3,2.1,3.2,4.0,0.7883,7.9,0.055,8.5,4.1,3.3,15.6,0.9998,8.5,-1.23,22.7,Ambiguous pulse spacing,-21.173,0.0,ok
+Paderborn__K001__N15_M01_F10__9,Paderborn,K001,N15_M01_F10,tune,healthy,25.0,24.993,1.0,4.3,4.3,7.0,2.8,0.7716,8.3,0.053,9.6,8.2,4.1,17.8,1.0062,9.6,-3.487,21.83,Ambiguous pulse spacing,-22.84,0.0,ok
+Paderborn__K001__N15_M07_F04__1,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.992,1.001,6.8,9.3,4.7,0.1,0.6813,9.1,0.08,14.5,2.1,1.5,17.3,0.9998,14.5,-2.772,19.81,Ambiguous pulse spacing,-31.867,0.0,ok
+Paderborn__K001__N15_M07_F04__10,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.994,1.001,2.8,-3.1,0.4,8.2,1.3368,7.8,0.032,16.6,-5.4,3.7,15.4,0.9997,16.6,0.176,20.57,Ambiguous pulse spacing,33.681,0.0,ok
+Paderborn__K001__N15_M07_F04__11,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.0,-0.0,5.4,5.6,5.6,0.9101,7.9,0.024,17.9,6.0,4.1,11.6,1.0011,17.9,-2.115,21.61,Ambiguous pulse spacing,-8.994,0.0,ok
+Paderborn__K001__N15_M07_F04__12,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.001,3.0,5.9,5.3,4.5,0.8143,5.1,0.064,18.0,7.7,5.9,17.3,1.0003,18.0,-4.819,22.22,Ambiguous pulse spacing,-18.568,0.0,ok
+Paderborn__K001__N15_M07_F04__13,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.994,1.001,7.1,3.1,4.2,1.5,1.183,7.5,0.081,17.5,9.8,2.9,16.9,1.001,17.5,-1.895,23.56,Ambiguous pulse spacing,18.303,0.0,ok
+Paderborn__K001__N15_M07_F04__14,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.001,11.0,9.9,9.5,4.2,0.8819,11.1,0.175,14.4,-2.9,-2.0,14.5,0.9998,14.4,2.424,20.65,Ambiguous pulse spacing,-11.814,0.0,ok
+Paderborn__K001__N15_M07_F04__15,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.001,9.4,3.9,1.0,6.9,1.2982,11.5,0.143,16.5,1.2,6.5,16.9,0.9998,16.5,0.955,19.95,Ambiguous pulse spacing,29.816,0.0,ok
+Paderborn__K001__N15_M07_F04__16,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.994,1.001,-0.2,3.3,8.5,2.5,1.0715,8.5,0.012,17.7,4.3,0.1,16.6,1.001,17.7,-4.476,23.22,Ambiguous pulse spacing,7.152,0.0,ok
+Paderborn__K001__N15_M07_F04__17,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.0,1.4,6.9,1.1,7.4,1.2924,8.4,0.022,17.0,4.8,4.4,16.4,0.9998,17.0,-2.012,24.72,Ambiguous pulse spacing,29.243,0.0,ok
+Paderborn__K001__N15_M07_F04__18,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.001,6.3,2.1,5.2,2.2,1.001,6.3,0.073,15.6,4.0,6.1,18.0,0.9998,15.6,-0.479,21.65,Ambiguous pulse spacing,0.103,0.0,ok
+Paderborn__K001__N15_M07_F04__19,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.994,1.001,-0.5,3.3,3.6,7.8,1.0534,7.9,0.03,17.1,5.9,1.6,18.2,0.9985,17.1,1.023,20.77,Ambiguous pulse spacing,5.344,0.0,ok
+Paderborn__K001__N15_M07_F04__2,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.992,1.0,3.4,2.3,3.2,6.6,1.1253,8.0,0.042,16.7,2.5,-1.1,15.3,1.0008,16.7,-0.227,24.25,Ambiguous pulse spacing,12.528,0.0,ok
+Paderborn__K001__N15_M07_F04__20,Paderborn,K001,N15_M07_F04,test,healthy,25.0,24.993,1.001,-0.4,3.2,4.3,1.8,1.0993,7.8,0.033,16.5,2.8,7.8,15.9,1.0008,16.5,-2.826,22.76,Ambiguous pulse spacing,9.932,0.0,ok
+Paderborn__K001__N15_M07_F04__3,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.993,1.001,2.9,1.6,4.7,4.2,0.9241,7.4,0.035,17.3,-1.0,1.4,15.7,0.9998,17.3,3.713,20.64,Ambiguous pulse spacing,-7.587,0.0,ok
+Paderborn__K001__N15_M07_F04__4,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.994,1.001,12.4,6.8,5.2,7.4,1.0036,12.4,0.258,17.0,3.5,3.2,18.5,0.9985,17.0,3.398,20.39,Ambiguous pulse spacing,0.359,0.0,ok
+Paderborn__K001__N15_M07_F04__5,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.993,1.0,11.3,2.5,5.3,6.4,1.0036,11.3,0.229,19.3,8.4,5.6,18.3,0.9985,19.3,1.935,20.17,Ambiguous pulse spacing,0.361,0.0,ok
+Paderborn__K001__N15_M07_F04__6,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.993,1.001,1.4,2.2,6.8,5.4,1.0231,8.6,0.085,17.5,2.9,5.3,17.4,1.0013,17.5,-2.772,22.49,Ambiguous pulse spacing,2.308,0.0,ok
+Paderborn__K001__N15_M07_F04__7,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.994,1.0,8.9,6.4,11.1,8.1,0.7132,9.7,0.136,17.8,6.9,6.2,18.8,1.0,17.8,-2.133,20.45,Ambiguous pulse spacing,-28.682,0.0,ok
+Paderborn__K001__N15_M07_F04__8,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.993,1.001,2.5,0.4,2.2,-0.1,0.9601,6.0,0.07,18.7,1.7,6.3,17.6,1.0011,18.7,0.081,21.44,Ambiguous pulse spacing,-3.995,0.0,ok
+Paderborn__K001__N15_M07_F04__9,Paderborn,K001,N15_M07_F04,tune,healthy,25.0,24.994,1.0,7.8,-1.3,4.7,7.1,0.9987,7.8,0.124,16.5,2.4,1.3,14.5,1.0,16.5,0.184,22.31,Ambiguous pulse spacing,-0.129,0.0,ok
+Paderborn__K001__N15_M07_F10__1,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.993,1.0,6.4,-3.5,4.8,3.0,1.2894,7.2,0.109,9.4,6.1,6.9,16.1,0.9998,9.4,-0.335,21.96,Ambiguous pulse spacing,28.943,0.0,ok
+Paderborn__K001__N15_M07_F10__10,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.993,1.001,1.9,1.9,2.6,3.5,1.1451,8.2,0.032,8.4,8.6,3.3,14.1,1.0036,8.4,2.041,23.17,Ambiguous pulse spacing,14.513,0.0,ok
+Paderborn__K001__N15_M07_F10__11,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.992,1.0,7.2,3.3,4.9,-3.0,0.9998,7.2,0.103,8.5,-0.8,2.6,16.0,0.9985,8.5,0.234,20.35,Ambiguous pulse spacing,-0.021,0.0,ok
+Paderborn__K001__N15_M07_F10__12,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.993,1.0,6.2,4.4,5.1,8.5,1.1043,7.9,0.085,8.4,9.6,0.5,17.4,0.9959,8.4,-3.617,22.18,Ambiguous pulse spacing,10.433,0.0,ok
+Paderborn__K001__N15_M07_F10__13,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.993,1.0,4.7,1.6,5.0,5.7,1.0395,6.7,0.057,11.7,7.3,3.5,14.2,0.9997,11.7,-1.308,22.5,Ambiguous pulse spacing,3.948,0.0,ok
+Paderborn__K001__N15_M07_F10__14,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.992,1.0,0.0,3.7,3.7,3.1,0.7492,7.9,0.045,7.8,6.5,3.3,13.8,1.0023,7.8,-1.605,22.36,Ambiguous pulse spacing,-25.08,0.0,ok
+Paderborn__K001__N15_M07_F10__15,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.993,1.001,7.6,7.0,5.3,5.9,1.1843,7.7,0.097,6.6,6.2,2.1,13.5,1.3048,6.8,4.565,19.9,Ambiguous pulse spacing,18.433,0.0,ok
+Paderborn__K001__N15_M07_F10__16,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.992,1.001,4.9,5.3,-0.9,5.5,1.0254,8.1,0.106,11.3,7.9,9.0,17.3,0.9998,11.3,-2.216,20.44,Ambiguous pulse spacing,2.543,0.0,ok
+Paderborn__K001__N15_M07_F10__17,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.994,1.001,4.7,3.3,1.1,4.4,0.6807,7.6,0.062,10.8,4.6,6.8,17.2,1.0,10.8,-0.38,23.23,Ambiguous pulse spacing,-31.929,0.0,ok
+Paderborn__K001__N15_M07_F10__18,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.994,1.001,3.2,-3.4,8.3,2.9,0.9203,9.1,0.038,11.5,10.0,0.6,15.6,1.0023,11.5,3.777,21.08,Ambiguous pulse spacing,-7.972,0.0,ok
+Paderborn__K001__N15_M07_F10__19,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.994,1.0,7.4,4.8,5.0,7.4,1.2317,8.8,0.123,3.8,9.4,5.6,14.6,1.1664,10.5,-4.16,23.86,Ambiguous pulse spacing,23.173,0.0,ok
+Paderborn__K001__N15_M07_F10__2,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.994,1.001,10.5,7.6,6.8,6.0,1.0061,10.6,0.176,14.3,3.4,2.8,14.7,0.9959,14.3,-4.82,20.57,Ambiguous pulse spacing,0.615,0.0,ok
+Paderborn__K001__N15_M07_F10__20,Paderborn,K001,N15_M07_F10,test,healthy,25.0,24.994,1.0,5.9,4.3,4.7,5.9,0.9639,8.6,0.121,11.8,4.7,6.7,15.4,1.001,11.8,-1.855,21.88,Ambiguous pulse spacing,-3.614,0.0,ok
+Paderborn__K001__N15_M07_F10__3,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.994,1.0,1.3,2.7,4.9,7.9,0.787,7.8,0.029,9.0,9.8,1.6,12.9,0.9997,9.0,3.51,22.92,Ambiguous pulse spacing,-21.302,0.0,ok
+Paderborn__K001__N15_M07_F10__4,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.994,1.0,3.6,0.8,5.7,5.6,1.1728,8.3,0.053,10.9,8.6,4.2,16.9,1.0049,10.9,3.743,19.36,Ambiguous pulse spacing,17.277,0.0,ok
+Paderborn__K001__N15_M07_F10__5,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.993,1.001,8.1,3.2,6.2,9.1,1.1907,8.6,0.068,12.6,4.3,6.8,17.4,0.9997,12.6,-1.71,19.7,Ambiguous pulse spacing,19.073,0.0,ok
+Paderborn__K001__N15_M07_F10__6,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.994,1.001,4.8,4.7,6.1,3.8,1.0613,6.6,0.061,12.7,9.2,7.2,19.1,0.9972,12.7,-1.61,23.28,Ambiguous pulse spacing,6.125,0.0,ok
+Paderborn__K001__N15_M07_F10__7,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.992,1.001,3.1,4.5,1.5,4.0,0.6806,6.0,0.041,9.5,1.2,1.8,16.1,0.9985,9.5,-1.628,21.5,Ambiguous pulse spacing,-31.937,0.0,ok
+Paderborn__K001__N15_M07_F10__8,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.993,1.001,7.1,3.5,6.3,-0.2,0.7639,10.2,0.077,9.9,5.3,-4.1,13.9,0.9985,9.9,-1.932,19.29,Ambiguous pulse spacing,-23.607,0.0,ok
+Paderborn__K001__N15_M07_F10__9,Paderborn,K001,N15_M07_F10,tune,healthy,25.0,24.994,1.001,6.3,1.8,3.2,7.7,0.9075,7.7,0.071,12.1,10.2,8.3,16.0,1.001,12.1,-3.148,22.56,Ambiguous pulse spacing,-9.254,0.0,ok
+Paderborn__KA04__N09_M07_F10__1,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.993,1.002,8.8,-0.9,2.7,4.2,1.0021,8.8,0.258,10.9,7.1,1.8,2.8,1.0021,10.9,-3.721,24.27,Ambiguous pulse spacing,0.206,0.0,ok
+Paderborn__KA04__N09_M07_F10__10,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.998,1.002,4.9,5.0,3.2,3.0,1.3499,7.9,0.126,6.3,2.5,5.5,4.7,0.7732,8.3,4.331,22.18,Pulse coverage,34.994,0.0,ok
+Paderborn__KA04__N09_M07_F10__11,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.993,1.001,8.2,3.7,7.1,1.3,1.0384,8.7,0.177,12.3,3.5,6.4,7.4,1.0042,12.3,-0.753,20.59,Ambiguous pulse spacing,3.839,0.0,ok
+Paderborn__KA04__N09_M07_F10__12,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.994,1.002,2.8,6.7,-3.1,0.8,1.064,6.5,0.098,10.7,-5.1,4.6,3.4,1.0063,10.8,2.29,21.55,Ambiguous pulse spacing,6.396,0.0,ok
+Paderborn__KA04__N09_M07_F10__13,Paderborn,KA04,N09_M07_F10,test,outer,15.0,15.519,1.874,8.7,-0.9,8.8,10.4,0.9888,9.1,0.257,-6.8,2.2,10.2,6.2,0.6688,6.0,-3.151,19.15,Ambiguous pulse spacing,-1.122,0.0,ok
+Paderborn__KA04__N09_M07_F10__14,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.996,1.003,3.2,0.3,0.0,2.8,0.6879,6.6,0.064,4.2,1.4,0.1,4.2,0.831,5.0,0.578,19.96,Ambiguous pulse spacing,-31.211,0.0,ok
+Paderborn__KA04__N09_M07_F10__15,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.995,1.003,10.9,0.8,4.9,5.4,0.9955,10.9,0.295,3.8,6.7,6.1,2.4,0.7456,8.8,-3.099,23.73,Ambiguous pulse spacing,-0.448,0.0,ok
+Paderborn__KA04__N09_M07_F10__16,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.995,1.001,8.5,7.9,-4.1,4.5,1.0025,8.5,0.175,9.1,4.6,-2.9,-2.8,1.0003,9.1,2.364,24.73,Pulse coverage,0.247,0.0,ok
+Paderborn__KA04__N09_M07_F10__17,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.993,1.002,-1.3,-1.9,-1.1,3.3,1.0811,8.1,0.02,11.0,7.5,2.0,-2.2,1.0021,11.0,-2.306,21.58,Ambiguous pulse spacing,8.112,0.0,ok
+Paderborn__KA04__N09_M07_F10__18,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.993,1.002,-1.3,-1.9,-1.1,3.3,1.0811,8.1,0.02,11.0,7.5,2.0,-2.2,1.0021,11.0,-2.306,21.58,Ambiguous pulse spacing,8.112,0.0,ok
+Paderborn__KA04__N09_M07_F10__19,Paderborn,KA04,N09_M07_F10,test,outer,15.0,14.995,1.003,8.9,-2.7,6.3,3.3,0.9977,8.9,0.246,9.1,1.2,12.0,7.4,1.002,9.1,3.722,19.14,Ambiguous pulse spacing,-0.231,0.0,ok
+Paderborn__KA04__N09_M07_F10__2,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.996,1.002,11.0,0.9,0.9,3.7,0.9976,11.0,0.302,10.6,9.7,6.8,1.3,1.004,10.6,-1.113,18.09,Ambiguous pulse spacing,-0.236,0.0,ok
+Paderborn__KA04__N09_M07_F10__20,Paderborn,KA04,N09_M07_F10,test,outer,15.0,15.0,1.003,5.5,5.4,9.7,8.5,1.3241,6.5,0.152,14.3,1.5,7.3,6.9,1.0016,14.3,0.895,24.37,Ambiguous pulse spacing,32.411,0.0,ok
+Paderborn__KA04__N09_M07_F10__3,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.994,1.002,10.3,-0.9,5.0,10.5,1.2285,10.8,0.202,12.4,2.2,6.6,-5.8,1.0042,12.4,6.535,20.25,Ambiguous pulse spacing,22.848,0.0,ok
+Paderborn__KA04__N09_M07_F10__4,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.997,1.001,10.6,-2.8,1.0,5.4,1.0023,10.6,0.334,7.9,7.2,4.8,3.1,1.0002,7.9,1.35,21.82,Ambiguous pulse spacing,0.232,0.0,ok
+Paderborn__KA04__N09_M07_F10__5,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.997,1.001,11.0,1.2,1.4,5.7,0.9976,11.0,0.304,14.0,6.2,6.2,5.4,0.9997,14.0,-2.286,17.78,Ambiguous pulse spacing,-0.244,0.0,ok
+Paderborn__KA04__N09_M07_F10__6,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.993,1.002,8.1,1.7,4.4,4.0,0.9893,8.4,0.209,14.1,10.2,6.5,4.6,1.0021,14.1,-4.544,23.55,Ambiguous pulse spacing,-1.07,0.0,ok
+Paderborn__KA04__N09_M07_F10__7,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.994,1.003,9.1,3.1,5.2,2.0,1.0027,9.1,0.169,10.2,5.4,4.4,-0.6,0.9984,10.2,-4.354,22.47,Ambiguous pulse spacing,0.269,0.0,ok
+Paderborn__KA04__N09_M07_F10__8,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.996,1.002,7.2,-2.8,1.4,4.3,0.9549,8.4,0.141,11.6,10.2,6.3,7.5,1.0019,11.6,-10.014,21.07,Ambiguous pulse spacing,-4.512,0.0,ok
+Paderborn__KA04__N09_M07_F10__9,Paderborn,KA04,N09_M07_F10,tune,outer,15.0,14.994,1.001,3.6,3.6,-0.7,2.2,1.126,5.1,0.074,7.0,5.5,2.3,4.7,0.9999,7.0,-2.055,28.74,Ambiguous pulse spacing,12.596,0.0,ok
+Paderborn__KA04__N15_M01_F10__1,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.995,1.002,15.6,7.4,3.3,6.1,0.9986,15.6,0.43,18.2,6.3,5.0,1.4,0.9986,18.2,0.891,15.25,Ambiguous pulse spacing,-0.135,0.0,ok
+Paderborn__KA04__N15_M01_F10__10,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.995,1.001,16.2,5.7,3.5,3.7,0.9989,16.2,0.449,12.2,8.5,4.2,2.9,1.0002,12.2,-2.987,18.68,Ambiguous pulse spacing,-0.107,0.0,ok
+Paderborn__KA04__N15_M01_F10__11,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.995,1.002,16.3,4.5,3.4,5.8,0.9997,16.3,0.411,14.5,7.5,5.4,3.9,1.001,14.5,-2.131,19.19,Pulse coverage,-0.029,0.0,ok
+Paderborn__KA04__N15_M01_F10__12,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.995,1.001,16.4,2.2,2.8,3.4,0.9984,16.4,0.485,14.1,1.6,3.7,4.9,1.001,14.1,-0.002,16.94,Ambiguous pulse spacing,-0.159,0.0,ok
+Paderborn__KA04__N15_M01_F10__13,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.993,1.002,19.2,2.6,5.4,4.8,0.9998,19.2,0.543,13.3,5.5,1.5,7.3,1.001,13.3,-1.096,15.92,Ambiguous pulse spacing,-0.025,0.0,ok
+Paderborn__KA04__N15_M01_F10__14,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.994,1.001,18.1,2.0,-0.5,3.3,0.9997,18.1,0.589,13.3,7.5,-1.7,-0.9,1.001,13.3,0.707,11.43,Ambiguous pulse spacing,-0.029,0.0,ok
+Paderborn__KA04__N15_M01_F10__15,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.994,1.0,18.2,5.6,2.8,5.9,0.9997,18.2,0.545,10.3,10.8,3.1,-1.1,0.9997,10.3,-3.278,17.37,Ambiguous pulse spacing,-0.026,0.0,ok
+Paderborn__KA04__N15_M01_F10__16,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.991,1.002,17.5,3.4,9.2,5.3,1.0001,17.5,0.562,7.6,3.7,2.7,7.7,1.0525,7.7,-0.002,12.51,Ambiguous pulse spacing,0.009,0.0,ok
+Paderborn__KA04__N15_M01_F10__17,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.996,1.001,17.5,5.6,2.0,8.5,0.9989,17.5,0.497,14.4,5.8,2.4,3.8,1.0002,14.4,-0.019,15.8,Ambiguous pulse spacing,-0.111,0.0,ok
+Paderborn__KA04__N15_M01_F10__18,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.994,1.001,12.2,2.5,7.3,2.3,0.9992,12.2,0.236,12.1,6.5,3.8,-2.5,0.9992,12.1,-1.861,20.99,Ambiguous pulse spacing,-0.08,0.0,ok
+Paderborn__KA04__N15_M01_F10__19,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.994,1.001,17.9,7.2,5.9,6.2,0.9997,17.9,0.523,13.8,10.3,3.2,4.9,0.9985,13.8,0.556,14.62,Ambiguous pulse spacing,-0.027,0.0,ok
+Paderborn__KA04__N15_M01_F10__2,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.991,1.001,17.1,0.2,7.6,7.0,0.9985,17.1,0.477,13.7,4.9,-0.1,-1.3,0.9998,13.7,0.566,18.16,Ambiguous pulse spacing,-0.145,0.0,ok
+Paderborn__KA04__N15_M01_F10__20,Paderborn,KA04,N15_M01_F10,test,outer,25.0,24.996,1.001,15.0,2.9,0.1,6.0,0.9996,15.0,0.331,10.0,7.5,-10.0,1.9,1.0022,10.0,-1.044,17.56,Ambiguous pulse spacing,-0.036,0.0,ok
+Paderborn__KA04__N15_M01_F10__3,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.992,1.002,17.2,8.9,3.4,6.2,0.9998,17.2,0.468,16.6,10.2,6.8,4.2,1.0011,16.6,0.063,14.3,Ambiguous pulse spacing,-0.021,0.0,ok
+Paderborn__KA04__N15_M01_F10__4,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.993,1.001,18.9,6.5,1.7,10.2,1.0011,18.9,0.566,15.6,12.5,-0.1,3.1,1.0011,15.6,0.519,14.54,Ambiguous pulse spacing,0.106,0.0,ok
+Paderborn__KA04__N15_M01_F10__5,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.994,1.001,17.7,5.0,6.4,4.9,0.9997,17.7,0.524,13.4,6.0,5.6,1.1,1.001,13.4,-2.52,18.52,Ambiguous pulse spacing,-0.027,0.0,ok
+Paderborn__KA04__N15_M01_F10__6,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.993,1.001,15.4,1.8,7.9,4.4,0.999,15.4,0.42,13.0,7.7,4.7,4.0,1.0003,13.0,-1.994,17.62,Ambiguous pulse spacing,-0.099,0.0,ok
+Paderborn__KA04__N15_M01_F10__7,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.994,1.001,16.6,7.3,-0.4,8.9,0.9997,16.6,0.457,9.8,5.6,-0.9,1.4,0.9985,9.8,0.461,16.89,Ambiguous pulse spacing,-0.027,0.0,ok
+Paderborn__KA04__N15_M01_F10__8,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.992,1.001,17.5,3.0,7.7,3.3,0.9985,17.5,0.538,9.7,11.7,-4.7,4.5,0.9998,9.7,0.594,15.6,Ambiguous pulse spacing,-0.147,0.0,ok
+Paderborn__KA04__N15_M01_F10__9,Paderborn,KA04,N15_M01_F10,tune,outer,25.0,24.992,1.001,15.8,2.5,8.7,3.8,0.9998,15.8,0.466,10.1,7.0,1.3,5.6,1.0011,10.1,1.934,15.32,Ambiguous pulse spacing,-0.018,0.0,ok
+Paderborn__KA04__N15_M07_F04__1,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.993,1.001,22.5,7.8,3.0,4.9,0.9995,22.5,0.72,15.9,8.7,5.4,6.8,0.9995,15.9,-0.012,7.07,Pulse coverage,-0.047,0.0,ok
+Paderborn__KA04__N15_M07_F04__10,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.992,1.003,19.4,8.7,6.9,2.7,0.9998,19.4,0.635,16.0,9.4,8.7,5.7,0.9998,16.0,-3.169,15.9,Ambiguous pulse spacing,-0.02,0.0,ok
+Paderborn__KA04__N15_M07_F04__11,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.993,1.001,19.2,2.1,3.1,4.7,0.999,19.2,0.596,16.0,8.2,4.1,4.1,0.999,16.0,-1.787,14.16,Ambiguous pulse spacing,-0.101,0.0,ok
+Paderborn__KA04__N15_M07_F04__12,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.996,1.001,16.9,2.7,2.6,6.1,1.0009,16.9,0.493,17.2,5.8,7.4,1.0,0.9997,17.2,0.055,10.89,Ambiguous pulse spacing,0.093,0.0,ok
+Paderborn__KA04__N15_M07_F04__13,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.993,1.001,18.9,3.7,7.9,2.4,0.9998,18.9,0.633,17.6,11.8,8.6,4.4,0.9998,17.6,1.877,12.61,Ambiguous pulse spacing,-0.023,0.0,ok
+Paderborn__KA04__N15_M07_F04__14,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.995,1.002,19.5,-2.6,1.5,5.0,0.9997,19.5,0.602,14.4,5.7,5.3,0.6,0.9997,14.4,-0.536,14.5,Ambiguous pulse spacing,-0.032,0.0,ok
+Paderborn__KA04__N15_M07_F04__15,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.994,1.001,18.3,5.4,5.8,10.1,0.9985,18.3,0.495,17.2,7.1,7.8,8.7,1.001,17.2,-3.179,14.79,Ambiguous pulse spacing,-0.154,0.0,ok
+Paderborn__KA04__N15_M07_F04__16,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.989,1.003,19.5,2.3,5.9,7.5,0.9999,19.5,0.636,16.0,1.2,2.2,6.4,0.9999,16.0,-0.582,10.21,Ambiguous pulse spacing,-0.007,0.0,ok
+Paderborn__KA04__N15_M07_F04__17,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.994,1.002,19.1,1.8,4.1,6.5,0.9997,19.1,0.624,12.5,5.5,7.1,0.3,0.9997,12.5,-0.181,11.37,Ambiguous pulse spacing,-0.029,0.0,ok
+Paderborn__KA04__N15_M07_F04__18,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.993,1.002,18.6,7.5,-0.4,9.1,0.9998,18.6,0.567,18.7,7.9,6.4,7.0,1.001,18.7,-1.524,12.62,Ambiguous pulse spacing,-0.025,0.0,ok
+Paderborn__KA04__N15_M07_F04__19,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.991,1.001,20.0,4.1,4.4,5.1,1.0004,20.0,0.664,13.2,10.5,4.7,1.7,1.0017,13.2,-1.442,12.38,Ambiguous pulse spacing,0.037,0.0,ok
+Paderborn__KA04__N15_M07_F04__2,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.997,1.002,17.3,3.2,-0.3,2.7,1.0009,17.3,0.483,15.8,6.8,9.4,0.7,0.9996,15.8,-0.467,12.76,Ambiguous pulse spacing,0.09,0.0,ok
+Paderborn__KA04__N15_M07_F04__20,Paderborn,KA04,N15_M07_F04,test,outer,25.0,24.994,1.001,18.3,5.4,5.8,10.1,0.9985,18.3,0.495,17.2,7.1,7.8,8.7,1.001,17.2,-3.179,14.79,Ambiguous pulse spacing,-0.154,0.0,ok
+Paderborn__KA04__N15_M07_F04__3,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.989,1.001,19.0,4.3,6.1,-3.2,1.0004,19.0,0.544,14.1,5.9,2.0,4.3,0.9991,14.1,0.64,14.69,Ambiguous pulse spacing,0.043,0.0,ok
+Paderborn__KA04__N15_M07_F04__4,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.996,1.002,18.6,3.6,4.0,2.9,0.9997,18.6,0.569,17.5,11.7,4.8,4.9,0.9984,17.5,0.597,12.63,Ambiguous pulse spacing,-0.033,0.0,ok
+Paderborn__KA04__N15_M07_F04__5,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.991,1.001,20.0,4.1,4.4,5.1,1.0004,20.0,0.664,13.2,10.5,4.7,1.7,1.0017,13.2,-1.442,12.38,Ambiguous pulse spacing,0.037,0.0,ok
+Paderborn__KA04__N15_M07_F04__6,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.994,1.001,18.3,5.4,5.8,10.1,0.9985,18.3,0.495,17.2,7.1,7.8,8.7,1.001,17.2,-3.179,14.79,Ambiguous pulse spacing,-0.154,0.0,ok
+Paderborn__KA04__N15_M07_F04__7,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.992,1.002,19.4,0.6,7.0,5.6,0.9998,19.4,0.632,17.1,8.3,1.5,1.6,0.9998,17.1,-0.029,9.44,Ambiguous pulse spacing,-0.02,0.0,ok
+Paderborn__KA04__N15_M07_F04__8,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.994,1.001,20.2,1.4,9.4,6.1,0.9997,20.2,0.608,17.1,11.8,11.4,5.1,0.9997,17.1,1.952,11.76,Ambiguous pulse spacing,-0.025,0.0,ok
+Paderborn__KA04__N15_M07_F04__9,Paderborn,KA04,N15_M07_F04,tune,outer,25.0,24.991,1.001,18.1,5.4,8.2,7.7,0.9999,18.1,0.566,18.0,6.0,-0.8,0.9,0.9986,18.0,-0.892,12.58,Ambiguous pulse spacing,-0.013,0.0,ok
+Paderborn__KA04__N15_M07_F10__1,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.997,1.001,15.5,6.9,7.3,5.0,0.9996,15.5,0.361,14.2,4.8,7.0,2.5,1.0009,14.2,-0.563,15.71,Ambiguous pulse spacing,-0.039,0.0,ok
+Paderborn__KA04__N15_M07_F10__10,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.992,1.001,17.3,0.3,8.2,6.2,0.9998,17.3,0.482,15.3,12.3,0.3,6.5,0.9998,15.3,-1.979,18.08,Ambiguous pulse spacing,-0.019,0.0,ok
+Paderborn__KA04__N15_M07_F10__11,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.996,1.002,16.5,3.8,1.4,1.8,0.9996,16.5,0.489,12.0,7.1,-0.5,0.3,0.9984,12.0,-0.943,16.4,Ambiguous pulse spacing,-0.037,0.0,ok
+Paderborn__KA04__N15_M07_F10__12,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.994,1.001,12.6,3.1,5.3,7.1,0.9989,12.6,0.267,17.6,4.7,4.7,6.5,1.0002,17.6,-0.76,19.05,Ambiguous pulse spacing,-0.106,0.0,ok
+Paderborn__KA04__N15_M07_F10__13,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.99,1.001,17.0,6.5,4.9,8.4,0.9999,17.0,0.474,15.3,10.0,-7.5,2.7,0.9999,15.3,0.436,16.18,Ambiguous pulse spacing,-0.01,0.0,ok
+Paderborn__KA04__N15_M07_F10__14,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.992,1.001,17.5,3.5,1.9,5.0,1.0011,17.5,0.514,12.4,9.9,2.9,2.5,1.0011,12.4,0.893,17.26,Ambiguous pulse spacing,0.11,0.0,ok
+Paderborn__KA04__N15_M07_F10__15,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.989,1.002,15.0,2.0,7.9,4.5,0.9999,15.0,0.341,14.0,5.7,6.1,0.7,1.0025,14.0,-0.994,19.71,Ambiguous pulse spacing,-0.005,0.0,ok
+Paderborn__KA04__N15_M07_F10__16,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.995,1.002,18.8,2.9,3.6,9.3,1.0023,18.8,0.57,15.9,9.8,1.7,-1.2,0.9997,15.9,0.643,17.81,Ambiguous pulse spacing,0.227,0.0,ok
+Paderborn__KA04__N15_M07_F10__17,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.998,1.001,15.8,4.3,7.2,9.9,0.9995,15.8,0.412,11.3,7.7,6.9,2.9,0.9983,11.3,-1.331,16.39,Pulse coverage,-0.045,0.0,ok
+Paderborn__KA04__N15_M07_F10__18,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.987,1.002,16.6,5.4,10.0,6.8,1.0,16.6,0.424,13.6,11.9,1.4,5.2,1.0,13.6,0.155,13.75,Ambiguous pulse spacing,0.0,0.0,ok
+Paderborn__KA04__N15_M07_F10__19,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.995,1.001,14.6,-6.2,-2.7,4.1,0.9984,14.6,0.377,12.8,7.2,3.7,-0.8,0.9984,12.8,-0.873,19.45,Ambiguous pulse spacing,-0.158,0.0,ok
+Paderborn__KA04__N15_M07_F10__2,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.999,1.001,15.9,2.1,-3.9,4.9,0.9998,15.9,0.433,12.5,8.7,6.5,1.4,0.9998,12.5,-0.93,16.54,Ambiguous pulse spacing,-0.022,0.0,ok
+Paderborn__KA04__N15_M07_F10__20,Paderborn,KA04,N15_M07_F10,test,outer,25.0,24.993,1.001,17.1,8.0,6.7,3.8,0.9985,17.1,0.495,13.1,9.5,3.0,2.0,1.0011,13.1,1.585,15.16,Ambiguous pulse spacing,-0.151,0.0,ok
+Paderborn__KA04__N15_M07_F10__3,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,25.0,1.002,16.1,-6.1,3.2,5.8,1.0005,16.1,0.467,17.3,5.2,4.6,10.1,0.9992,17.3,2.121,17.71,Ambiguous pulse spacing,0.052,0.0,ok
+Paderborn__KA04__N15_M07_F10__4,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.995,1.001,16.7,1.1,6.0,7.4,0.9997,16.7,0.487,15.2,9.7,1.6,2.5,0.9997,15.2,1.025,14.32,Ambiguous pulse spacing,-0.032,0.0,ok
+Paderborn__KA04__N15_M07_F10__5,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.996,1.002,15.7,-4.9,8.3,9.5,0.9996,15.7,0.439,15.5,11.6,6.1,-2.4,1.0009,15.5,-1.936,19.68,Ambiguous pulse spacing,-0.035,0.0,ok
+Paderborn__KA04__N15_M07_F10__6,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.987,1.002,16.6,4.2,6.2,9.2,1.0,16.6,0.45,16.7,10.7,5.2,5.1,1.0,16.7,1.203,16.55,Ambiguous pulse spacing,-0.001,0.0,ok
+Paderborn__KA04__N15_M07_F10__7,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.995,1.002,19.5,3.6,2.7,10.2,0.9984,19.5,0.615,15.8,2.5,0.4,7.9,0.9971,15.8,-0.367,13.69,Ambiguous pulse spacing,-0.159,0.0,ok
+Paderborn__KA04__N15_M07_F10__8,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.992,1.002,17.8,-3.0,4.5,5.5,1.0024,17.8,0.495,15.2,11.5,5.3,3.0,0.9998,15.2,3.01,16.59,Ambiguous pulse spacing,0.238,0.0,ok
+Paderborn__KA04__N15_M07_F10__9,Paderborn,KA04,N15_M07_F10,tune,outer,25.0,24.996,1.002,16.1,1.9,6.1,4.1,0.9984,16.1,0.443,15.1,10.6,1.1,0.0,0.9984,15.1,-0.939,15.47,Ambiguous pulse spacing,-0.165,0.0,ok
+Paderborn__KI18__N09_M07_F10__1,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.996,1.002,5.5,5.6,-6.2,-7.5,1.0489,7.2,0.138,17.8,14.8,11.1,4.8,0.9998,17.8,1.895,18.12,Ambiguous pulse spacing,4.889,0.0,ok
+Paderborn__KI18__N09_M07_F10__10,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.996,1.002,10.3,4.2,6.3,6.5,0.9933,10.4,0.265,13.2,12.7,9.3,6.9,0.9997,13.2,3.009,21.25,Ambiguous pulse spacing,-0.667,0.0,ok
+Paderborn__KI18__N09_M07_F10__11,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.996,1.002,3.7,5.1,6.3,-3.1,0.799,3.9,0.114,14.7,11.1,12.2,5.2,1.0019,14.7,1.237,19.91,Ambiguous pulse spacing,-20.103,0.0,ok
+Paderborn__KI18__N09_M07_F10__12,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.994,1.001,10.0,-5.6,5.1,8.3,0.9999,10.0,0.235,14.1,12.0,9.4,5.9,0.9977,14.1,-0.36,20.33,Ambiguous pulse spacing,-0.013,0.0,ok
+Paderborn__KI18__N09_M07_F10__13,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.996,1.001,8.5,2.8,2.3,2.2,1.0019,8.5,0.223,11.5,13.0,9.7,5.6,1.0019,11.5,2.409,21.49,Ambiguous pulse spacing,0.188,0.0,ok
+Paderborn__KI18__N09_M07_F10__14,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.997,1.002,2.2,4.4,8.6,8.3,0.9548,7.0,0.049,16.4,15.0,-0.0,6.4,0.9997,16.4,1.571,21.44,Ambiguous pulse spacing,-4.516,0.0,ok
+Paderborn__KI18__N09_M07_F10__15,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.994,1.002,8.6,-3.5,-2.6,-0.6,0.9977,8.6,0.196,12.7,14.7,6.3,6.4,0.9977,12.7,4.378,21.81,Ambiguous pulse spacing,-0.227,0.0,ok
+Paderborn__KI18__N09_M07_F10__16,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.995,1.001,8.4,3.0,3.4,5.5,1.0019,8.4,0.162,17.8,13.7,3.2,5.8,0.9998,17.8,-1.336,27.23,Ambiguous pulse spacing,0.193,0.0,ok
+Paderborn__KI18__N09_M07_F10__17,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.998,1.001,7.4,7.9,4.6,-0.5,1.0018,7.4,0.203,13.9,13.2,1.4,3.7,1.006,14.0,-2.134,17.11,Ambiguous pulse spacing,0.177,0.0,ok
+Paderborn__KI18__N09_M07_F10__18,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.997,1.001,9.8,6.0,-0.1,3.6,0.9981,9.8,0.196,14.3,11.9,7.2,9.8,1.0002,14.3,1.154,21.91,Ambiguous pulse spacing,-0.192,0.0,ok
+Paderborn__KI18__N09_M07_F10__19,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.995,1.002,13.0,3.8,8.5,7.8,1.0025,13.0,0.405,15.1,12.3,-1.4,7.9,1.0003,15.1,1.799,17.29,Ambiguous pulse spacing,0.245,0.0,ok
+Paderborn__KI18__N09_M07_F10__2,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.993,1.002,2.3,1.2,2.2,5.3,0.8354,6.6,0.057,18.4,14.8,5.1,3.6,1.0021,18.4,0.66,20.15,Ambiguous pulse spacing,-16.457,0.0,ok
+Paderborn__KI18__N09_M07_F10__20,Paderborn,KI18,N09_M07_F10,test,inner,15.0,14.997,1.001,4.8,7.9,0.7,6.1,1.2139,10.0,0.077,11.0,15.3,8.4,3.7,1.0002,11.0,2.901,21.08,Ambiguous pulse spacing,21.393,0.0,ok
+Paderborn__KI18__N09_M07_F10__3,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.998,1.002,12.6,-1.9,-0.8,2.1,1.0017,12.6,0.355,15.3,16.6,6.0,8.0,0.9975,15.3,1.706,15.34,Ambiguous pulse spacing,0.173,0.0,ok
+Paderborn__KI18__N09_M07_F10__4,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.996,1.002,10.6,10.9,0.7,1.7,0.996,10.6,0.303,17.5,14.3,4.8,7.1,1.0024,17.5,-2.259,18.06,Ambiguous pulse spacing,-0.398,0.0,ok
+Paderborn__KI18__N09_M07_F10__5,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.994,1.002,4.0,2.3,-3.2,1.7,0.9358,7.1,0.15,16.0,12.1,7.1,8.8,0.9978,16.0,3.119,19.27,Ambiguous pulse spacing,-6.418,0.0,ok
+Paderborn__KI18__N09_M07_F10__6,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.997,1.001,6.7,4.1,-0.3,-1.0,0.996,6.7,0.175,13.9,13.4,4.7,6.8,1.0002,13.9,6.924,20.34,Ambiguous pulse spacing,-0.405,0.0,ok
+Paderborn__KI18__N09_M07_F10__7,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.997,1.003,6.8,2.7,7.8,7.5,0.701,7.3,0.197,16.6,14.2,4.8,5.5,1.0002,16.6,4.503,22.72,Ambiguous pulse spacing,-29.898,0.0,ok
+Paderborn__KI18__N09_M07_F10__8,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.998,1.003,0.2,3.6,-0.7,1.0,0.7411,6.6,0.084,15.2,12.6,3.1,5.5,0.9975,15.2,4.516,19.39,Ambiguous pulse spacing,-25.885,0.0,ok
+Paderborn__KI18__N09_M07_F10__9,Paderborn,KI18,N09_M07_F10,tune,inner,15.0,14.997,1.003,6.3,2.4,7.2,7.3,0.7255,8.7,0.111,14.2,11.1,6.8,5.9,1.0028,14.2,2.884,21.52,Ambiguous pulse spacing,-27.448,0.0,ok
+Paderborn__KI18__N15_M01_F10__1,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.994,1.002,18.0,11.5,0.5,6.5,1.001,18.0,0.519,29.3,23.6,14.7,5.5,0.9997,29.3,-0.396,14.64,Ambiguous pulse spacing,0.101,0.0,ok
+Paderborn__KI18__N15_M01_F10__10,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.993,1.001,16.6,-0.1,8.5,4.5,1.001,16.6,0.469,27.5,21.2,13.0,4.2,0.9998,27.5,1.114,13.46,Ambiguous pulse spacing,0.104,0.0,ok
+Paderborn__KI18__N15_M01_F10__11,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.996,1.001,16.1,9.2,10.7,9.1,0.9983,16.1,0.422,27.9,22.1,12.2,2.2,0.9996,27.9,3.027,16.51,Ambiguous pulse spacing,-0.165,0.0,ok
+Paderborn__KI18__N15_M01_F10__12,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.993,1.001,12.5,8.2,4.1,3.7,0.999,12.5,0.246,28.6,24.0,13.6,3.3,1.0003,28.6,1.335,15.99,Ambiguous pulse spacing,-0.099,0.0,ok
+Paderborn__KI18__N15_M01_F10__13,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.994,1.002,16.8,13.0,8.0,6.9,1.001,16.8,0.421,28.7,22.6,13.9,6.5,0.9997,28.7,3.213,16.43,Ambiguous pulse spacing,0.102,0.0,ok
+Paderborn__KI18__N15_M01_F10__14,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.992,1.001,13.7,4.3,10.9,5.8,0.9998,13.7,0.272,27.5,21.4,11.8,0.8,0.9998,27.5,-0.192,16.16,Pulse coverage,-0.019,0.0,ok
+Paderborn__KI18__N15_M01_F10__15,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.993,1.001,15.9,13.7,5.7,5.1,1.0003,15.9,0.426,27.7,22.2,14.1,6.6,1.0003,27.7,2.999,14.4,Ambiguous pulse spacing,0.029,0.0,ok
+Paderborn__KI18__N15_M01_F10__16,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.993,1.001,14.6,8.4,3.0,8.8,0.9998,14.6,0.37,27.7,21.1,12.3,3.6,0.9998,27.7,2.711,16.19,Ambiguous pulse spacing,-0.023,0.0,ok
+Paderborn__KI18__N15_M01_F10__17,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.991,1.001,13.5,10.6,8.3,7.6,0.9978,13.5,0.34,28.5,22.8,14.8,5.8,1.0004,28.5,0.628,16.53,Ambiguous pulse spacing,-0.221,0.0,ok
+Paderborn__KI18__N15_M01_F10__18,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.994,1.001,17.7,2.2,3.7,5.8,1.001,17.7,0.58,27.9,22.3,14.0,4.7,0.9997,27.9,-0.266,13.29,Ambiguous pulse spacing,0.099,0.0,ok
+Paderborn__KI18__N15_M01_F10__19,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.993,1.001,18.8,7.5,7.2,7.6,0.9998,18.8,0.602,26.5,20.5,12.9,2.5,0.9998,26.5,2.402,14.54,Ambiguous pulse spacing,-0.025,0.0,ok
+Paderborn__KI18__N15_M01_F10__2,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.992,1.001,17.1,11.0,9.9,5.6,1.0003,17.1,0.452,28.4,21.7,11.9,3.3,1.0003,28.4,1.085,16.5,Ambiguous pulse spacing,0.032,0.0,ok
+Paderborn__KI18__N15_M01_F10__20,Paderborn,KI18,N15_M01_F10,test,inner,25.0,24.996,1.001,14.4,8.7,8.4,5.1,0.9989,14.4,0.363,26.8,22.4,10.6,0.2,1.0002,26.8,1.108,14.83,Ambiguous pulse spacing,-0.111,0.0,ok
+Paderborn__KI18__N15_M01_F10__3,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.991,1.001,17.5,12.5,9.7,2.1,0.9999,17.5,0.51,27.2,21.3,13.3,3.3,0.9999,27.2,0.35,13.05,Ambiguous pulse spacing,-0.015,0.0,ok
+Paderborn__KI18__N15_M01_F10__4,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.993,1.001,14.5,10.7,5.2,9.7,0.9985,14.5,0.35,27.9,22.0,14.6,6.2,0.9998,27.9,-0.013,16.32,Ambiguous pulse spacing,-0.151,0.0,ok
+Paderborn__KI18__N15_M01_F10__5,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.989,1.002,16.0,11.3,-0.7,4.1,0.9999,16.0,0.418,29.7,22.1,14.7,5.1,0.9999,29.7,3.152,12.72,Ambiguous pulse spacing,-0.008,0.0,ok
+Paderborn__KI18__N15_M01_F10__6,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.99,1.002,14.0,5.2,7.8,4.9,0.9991,14.0,0.34,28.2,22.5,14.5,4.2,1.0004,28.2,0.644,14.49,Ambiguous pulse spacing,-0.088,0.0,ok
+Paderborn__KI18__N15_M01_F10__7,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.993,1.001,16.4,12.3,5.8,8.8,0.999,16.4,0.414,27.1,21.5,12.5,0.4,1.0003,27.1,1.739,16.24,Ambiguous pulse spacing,-0.102,0.0,ok
+Paderborn__KI18__N15_M01_F10__8,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.998,1.001,16.2,10.4,2.7,4.6,0.9983,16.2,0.48,29.4,23.1,16.5,3.8,0.9996,29.4,-2.124,18.93,Ambiguous pulse spacing,-0.17,0.0,ok
+Paderborn__KI18__N15_M01_F10__9,Paderborn,KI18,N15_M01_F10,tune,inner,25.0,24.99,1.001,15.2,11.7,5.7,2.5,0.9991,15.2,0.383,28.2,22.2,14.7,4.7,1.0004,28.2,0.866,15.06,Ambiguous pulse spacing,-0.087,0.0,ok
+Paderborn__KI18__N15_M07_F04__1,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.991,1.001,18.8,13.9,13.5,7.1,1.0001,18.8,0.521,27.3,21.1,8.8,10.4,1.0001,27.3,0.633,14.47,Ambiguous pulse spacing,0.012,0.0,ok
+Paderborn__KI18__N15_M07_F04__10,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.991,1.001,16.7,10.1,8.0,2.4,1.0011,16.7,0.491,26.2,20.3,4.5,5.2,0.9998,26.2,-0.155,15.34,Ambiguous pulse spacing,0.112,0.0,ok
+Paderborn__KI18__N15_M07_F04__11,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.997,1.001,16.6,14.2,9.5,4.9,0.9996,16.6,0.441,26.5,21.4,3.0,5.6,0.9996,26.5,0.097,12.82,Ambiguous pulse spacing,-0.04,0.0,ok
+Paderborn__KI18__N15_M07_F04__12,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.991,1.001,17.3,10.6,11.4,1.9,0.9998,17.3,0.507,26.2,21.4,0.7,2.6,0.9998,26.2,1.921,13.49,Ambiguous pulse spacing,-0.017,0.0,ok
+Paderborn__KI18__N15_M07_F04__13,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.992,1.001,19.1,14.1,11.3,2.1,0.999,19.1,0.628,28.6,22.5,7.4,7.2,0.999,28.6,-0.86,12.78,Ambiguous pulse spacing,-0.096,0.0,ok
+Paderborn__KI18__N15_M07_F04__14,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.993,1.001,19.2,13.5,7.4,8.1,1.0011,19.2,0.627,25.8,20.6,9.2,0.6,0.9998,25.8,0.043,11.04,Ambiguous pulse spacing,0.106,0.0,ok
+Paderborn__KI18__N15_M07_F04__15,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.993,1.001,17.5,11.9,5.2,4.6,0.9998,17.5,0.523,27.7,22.4,10.3,7.2,0.9998,27.7,-1.376,14.24,Ambiguous pulse spacing,-0.024,0.0,ok
+Paderborn__KI18__N15_M07_F04__16,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.995,1.001,18.1,9.7,10.4,5.3,0.9997,18.1,0.516,27.0,20.9,6.8,5.1,0.9997,27.0,0.022,11.62,Ambiguous pulse spacing,-0.029,0.0,ok
+Paderborn__KI18__N15_M07_F04__17,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.994,1.001,17.4,9.7,5.8,-1.7,0.9989,17.4,0.517,26.3,21.0,10.2,8.7,1.0002,26.3,0.601,12.6,Ambiguous pulse spacing,-0.106,0.0,ok
+Paderborn__KI18__N15_M07_F04__18,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.99,1.001,14.1,8.6,4.1,4.7,0.9986,14.1,0.366,27.9,22.9,9.8,7.6,0.9999,27.9,-0.005,16.54,Ambiguous pulse spacing,-0.14,0.0,ok
+Paderborn__KI18__N15_M07_F04__19,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.993,1.001,19.2,12.8,9.0,7.8,0.9995,19.2,0.589,27.1,21.7,9.2,3.8,1.0008,27.1,0.768,12.25,Ambiguous pulse spacing,-0.049,0.0,ok
+Paderborn__KI18__N15_M07_F04__2,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.991,1.002,15.9,13.5,8.4,7.0,1.0011,15.9,0.375,26.6,20.4,2.8,6.0,0.9999,26.6,-1.025,15.58,Ambiguous pulse spacing,0.115,0.0,ok
+Paderborn__KI18__N15_M07_F04__20,Paderborn,KI18,N15_M07_F04,test,inner,25.0,24.994,1.001,14.8,14.4,4.6,4.9,0.9997,14.8,0.341,25.2,20.3,5.8,8.0,0.9997,25.2,0.407,17.08,Ambiguous pulse spacing,-0.027,0.0,ok
+Paderborn__KI18__N15_M07_F04__3,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.993,1.001,20.4,15.0,7.7,8.6,0.9998,20.4,0.715,25.7,21.2,3.3,-2.9,0.9998,25.7,-0.776,11.99,Ambiguous pulse spacing,-0.025,0.0,ok
+Paderborn__KI18__N15_M07_F04__4,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.996,1.001,17.1,13.6,5.4,8.1,0.9997,17.1,0.521,27.1,20.9,6.2,6.5,0.9997,27.1,-1.355,15.02,Ambiguous pulse spacing,-0.035,0.0,ok
+Paderborn__KI18__N15_M07_F04__5,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.998,1.001,18.3,12.7,7.7,9.8,1.0008,18.3,0.594,26.7,20.5,6.3,6.5,1.0008,26.7,-0.897,11.62,Ambiguous pulse spacing,0.083,0.0,ok
+Paderborn__KI18__N15_M07_F04__6,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.996,1.002,17.1,11.7,-1.9,3.0,0.9997,17.1,0.509,25.5,20.0,7.1,1.3,0.9997,25.5,-0.919,18.42,Ambiguous pulse spacing,-0.033,0.0,ok
+Paderborn__KI18__N15_M07_F04__7,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.995,1.001,18.9,12.3,7.8,7.6,0.9989,18.9,0.593,27.0,20.7,6.5,7.3,1.0002,27.0,-0.94,11.8,Ambiguous pulse spacing,-0.107,0.0,ok
+Paderborn__KI18__N15_M07_F04__8,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.994,1.001,17.5,14.4,7.2,8.0,0.9997,17.5,0.511,28.1,22.3,10.9,11.0,0.9997,28.1,1.137,12.26,Ambiguous pulse spacing,-0.028,0.0,ok
+Paderborn__KI18__N15_M07_F04__9,Paderborn,KI18,N15_M07_F04,tune,inner,25.0,24.991,1.001,18.6,14.2,10.1,9.6,1.0011,18.6,0.612,27.3,21.4,9.2,10.2,0.9999,27.3,-0.538,11.98,Ambiguous pulse spacing,0.114,0.0,ok
+Paderborn__KI18__N15_M07_F10__1,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.996,1.001,13.3,2.9,6.1,1.5,0.9971,13.3,0.342,27.5,22.0,13.9,5.0,0.9997,27.5,2.754,17.94,Ambiguous pulse spacing,-0.29,0.0,ok
+Paderborn__KI18__N15_M07_F10__10,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.994,1.001,14.4,4.0,1.8,6.8,0.9984,14.4,0.372,28.2,22.7,15.6,2.8,0.9997,28.2,-2.31,17.29,Ambiguous pulse spacing,-0.156,0.0,ok
+Paderborn__KI18__N15_M07_F10__11,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.993,1.001,12.5,3.0,4.9,12.5,0.9985,12.5,0.21,27.4,21.5,10.8,1.8,0.9998,27.4,4.347,18.53,Ambiguous pulse spacing,-0.151,0.0,ok
+Paderborn__KI18__N15_M07_F10__12,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.993,1.001,14.7,12.7,-2.9,4.7,0.9985,14.7,0.39,28.5,22.4,15.4,4.8,0.9998,28.5,4.39,15.46,Ambiguous pulse spacing,-0.151,0.0,ok
+Paderborn__KI18__N15_M07_F10__13,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.994,1.001,14.6,8.4,0.6,6.2,0.9959,14.6,0.343,27.5,21.5,12.8,-1.4,0.9997,27.5,0.231,16.54,Ambiguous pulse spacing,-0.411,0.0,ok
+Paderborn__KI18__N15_M07_F10__14,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.995,1.0,13.9,9.8,1.3,9.6,0.9997,13.9,0.299,27.5,21.1,12.5,-0.1,0.9997,27.5,-1.592,19.44,Ambiguous pulse spacing,-0.03,0.0,ok
+Paderborn__KI18__N15_M07_F10__15,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.993,1.001,16.4,8.7,7.7,7.4,1.0011,16.4,0.461,27.3,21.2,10.5,8.4,0.9998,27.3,0.236,14.89,Ambiguous pulse spacing,0.107,0.0,ok
+Paderborn__KI18__N15_M07_F10__16,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.994,1.001,16.4,11.4,3.8,8.8,1.001,16.4,0.434,27.7,22.6,14.6,2.8,0.9997,27.7,-3.274,16.57,Ambiguous pulse spacing,0.101,0.0,ok
+Paderborn__KI18__N15_M07_F10__17,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.996,1.001,15.3,14.7,6.5,4.6,0.9989,15.3,0.371,27.5,21.7,14.7,4.7,1.0001,27.5,-2.182,15.63,Ambiguous pulse spacing,-0.114,0.0,ok
+Paderborn__KI18__N15_M07_F10__18,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.99,1.002,15.2,12.3,7.1,3.3,0.9999,15.2,0.409,28.3,22.5,16.4,-1.8,0.9999,28.3,1.686,15.67,Ambiguous pulse spacing,-0.012,0.0,ok
+Paderborn__KI18__N15_M07_F10__19,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.996,1.001,15.5,6.4,7.8,6.6,1.0002,15.5,0.339,28.9,22.3,14.6,3.9,1.0002,28.9,2.458,16.1,Ambiguous pulse spacing,0.016,0.0,ok
+Paderborn__KI18__N15_M07_F10__2,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.989,1.001,14.3,6.2,4.0,4.3,0.9999,14.3,0.282,27.4,21.0,15.4,3.8,0.9999,27.4,-0.804,18.68,Ambiguous pulse spacing,-0.006,0.0,ok
+Paderborn__KI18__N15_M07_F10__20,Paderborn,KI18,N15_M07_F10,test,inner,25.0,24.993,1.001,14.1,6.2,3.4,4.4,0.9998,14.1,0.289,28.2,22.4,12.5,4.3,0.9998,28.2,1.04,16.94,Ambiguous pulse spacing,-0.024,0.0,ok
+Paderborn__KI18__N15_M07_F10__3,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.99,1.001,9.0,6.9,5.9,6.8,0.9991,9.0,0.128,26.9,20.9,11.6,0.6,1.0004,26.9,1.279,19.11,Ambiguous pulse spacing,-0.089,0.0,ok
+Paderborn__KI18__N15_M07_F10__4,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.993,1.001,12.2,10.7,6.2,6.4,0.9985,12.2,0.265,28.9,23.3,16.8,5.5,0.9998,28.9,2.021,18.44,Ambiguous pulse spacing,-0.151,0.0,ok
+Paderborn__KI18__N15_M07_F10__5,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.991,1.001,13.5,10.3,5.0,3.8,0.9991,13.5,0.335,29.8,23.8,16.3,5.3,1.0004,29.8,2.132,18.53,Ambiguous pulse spacing,-0.091,0.0,ok
+Paderborn__KI18__N15_M07_F10__6,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.996,1.001,12.1,6.8,1.4,3.2,1.0009,12.1,0.278,25.8,19.8,10.1,-0.8,0.9997,25.8,-1.7,19.77,Ambiguous pulse spacing,0.094,0.0,ok
+Paderborn__KI18__N15_M07_F10__7,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.993,1.002,17.4,10.4,1.2,8.7,0.9998,17.4,0.573,27.8,22.2,16.6,1.7,0.9998,27.8,-1.938,16.36,Ambiguous pulse spacing,-0.024,0.0,ok
+Paderborn__KI18__N15_M07_F10__8,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.994,1.001,9.5,8.4,-0.9,6.6,0.9997,9.5,0.174,26.1,20.3,12.8,3.8,0.9997,26.1,0.745,18.25,Ambiguous pulse spacing,-0.027,0.0,ok
+Paderborn__KI18__N15_M07_F10__9,Paderborn,KI18,N15_M07_F10,tune,inner,25.0,24.987,1.002,12.3,7.9,-0.1,5.1,0.9987,12.3,0.307,27.9,22.3,14.3,5.4,1.0,27.9,3.589,17.86,Ambiguous pulse spacing,-0.126,0.0,ok
+UORED__B_11__developing__1,UORED,B_11,developing,tune,ball,28.483,28.483,1.0,3.2,12.0,21.1,5.4,1.0431,38.3,0.001,-2.3,5.0,18.1,-0.5,0.8068,30.4,4.424,4.15,Ambiguous pulse spacing,4.305,0.0,ok
+UORED__B_11__faulty__2,UORED,B_11,faulty,tune,ball,28.483,28.483,1.0,0.8,9.6,8.6,5.1,1.0422,37.3,0.0,-1.1,8.5,7.2,4.7,0.8063,29.0,3.98,5.31,Abrupt speed change,4.217,0.0,ok
+UORED__B_12__developing__1,UORED,B_12,developing,tune,ball,28.667,28.667,1.0,5.7,10.7,5.3,5.2,1.0373,44.7,0.0,-2.9,8.2,4.1,8.0,0.7981,23.5,3.971,3.7,Ambiguous pulse spacing,3.726,0.0,ok
+UORED__B_12__faulty__2,UORED,B_12,faulty,tune,ball,28.667,28.667,1.0,2.1,7.0,8.2,9.0,1.0377,34.8,0.002,10.1,15.6,2.8,13.3,0.9597,16.9,3.804,3.02,ok,3.77,0.0,ok
+UORED__B_13__developing__1,UORED,B_13,developing,tune,ball,28.75,28.75,1.0,1.6,2.3,18.4,8.3,1.0351,36.8,0.001,1.0,3.6,14.0,2.9,1.0351,17.7,2.884,6.62,Ambiguous pulse spacing,3.513,0.0,ok
+UORED__B_13__faulty__2,UORED,B_13,faulty,tune,ball,28.75,28.75,1.0,5.7,0.0,20.1,13.3,1.0347,36.7,0.002,7.3,6.7,17.1,1.4,1.0347,23.1,3.0,5.88,Pulse coverage,3.469,0.0,ok
+UORED__B_14__developing__1,UORED,B_14,developing,test,ball,28.933,28.933,1.0,4.7,2.0,13.6,8.2,1.0281,37.5,0.001,3.9,2.5,9.1,15.4,1.0273,20.8,2.969,2.95,Abrupt speed change,2.814,0.0,ok
+UORED__B_14__faulty__2,UORED,B_14,faulty,test,ball,28.933,28.933,1.0,7.9,3.5,10.5,3.7,1.0281,31.4,0.008,-6.0,16.3,0.9,6.2,0.7977,20.3,2.819,4.08,Ambiguous pulse spacing,2.814,0.0,ok
+UORED__B_15__developing__1,UORED,B_15,developing,test,ball,28.667,28.667,1.0,8.6,11.8,5.0,6.4,1.0364,43.2,0.0,10.9,13.9,12.5,7.5,1.0364,19.4,3.752,2.07,Abrupt speed change,3.638,0.0,ok
+UORED__B_15__faulty__2,UORED,B_15,faulty,test,ball,28.7,28.7,1.0,4.3,6.7,6.1,5.3,1.0361,36.5,0.001,5.8,8.3,8.5,6.5,1.0361,15.8,3.557,2.29,Abrupt speed change,3.606,0.0,ok
+UORED__C_16__developing__1,UORED,C_16,developing,tune,cage,29.667,29.667,1.0,2.0,32.0,9.7,10.4,0.7933,8.2,0.044,2.7,18.8,7.6,3.1,0.7508,9.3,-0.353,22.13,Ambiguous pulse spacing,-20.667,0.0,ok
+UORED__C_16__faulty__2,UORED,C_16,faulty,tune,cage,28.333,28.333,1.0,4.2,15.9,13.5,22.6,1.184,10.7,0.036,1.4,10.4,5.6,2.4,1.2442,9.6,6.628,24.79,Ambiguous pulse spacing,18.405,0.0,ok
+UORED__C_17__developing__1,UORED,C_17,developing,tune,cage,30.0,30.0,1.0,5.9,9.4,15.6,17.3,1.2517,29.7,0.007,7.6,2.1,4.6,1.2,1.2517,17.6,22.559,15.82,Ambiguous pulse spacing,25.168,0.0,ok
+UORED__C_17__faulty__2,UORED,C_17,faulty,tune,cage,28.833,28.833,1.0,2.5,20.1,12.8,33.9,1.3496,20.7,0.034,4.2,2.0,2.3,2.4,1.3496,18.5,-15.429,29.09,Ambiguous pulse spacing,34.962,0.0,ok
+UORED__C_18__developing__1,UORED,C_18,developing,tune,cage,29.667,29.667,1.0,5.9,21.6,17.4,38.5,1.3011,54.1,0.0,4.7,0.4,5.8,11.6,1.3011,20.5,29.418,11.76,Ambiguous pulse spacing,30.107,0.0,ok
+UORED__C_18__faulty__2,UORED,C_18,faulty,tune,cage,29.667,29.667,1.0,6.1,8.0,11.0,35.8,1.3023,44.3,0.0,2.0,5.1,3.1,8.9,1.3023,30.9,29.766,7.47,Ambiguous pulse spacing,30.235,0.0,ok
+UORED__C_19__developing__1,UORED,C_19,developing,test,cage,29.75,29.75,1.0,-2.7,28.2,11.3,43.1,1.3025,48.6,0.0,3.9,4.2,1.9,11.7,1.3021,16.4,28.511,26.49,Ambiguous pulse spacing,30.252,0.0,ok
+UORED__C_19__faulty__2,UORED,C_19,faulty,test,cage,29.75,29.75,1.0,24.4,44.5,19.4,35.2,1.3102,56.1,0.001,12.6,10.9,7.2,7.1,0.8072,17.5,28.746,13.73,Abrupt speed change,31.016,0.0,ok
+UORED__C_20__developing__1,UORED,C_20,developing,test,cage,29.633,29.633,1.0,33.8,35.7,9.3,20.4,1.0026,33.8,0.93,15.8,14.7,9.7,9.4,0.7793,21.2,0.412,4.15,Abrupt speed change,0.257,0.0,ok
+UORED__C_20__faulty__2,UORED,C_20,faulty,test,cage,29.45,29.45,1.0,53.5,55.0,54.0,55.3,1.0007,53.5,0.999,28.3,27.1,25.5,22.1,1.0007,28.3,-0.235,4.99,Abrupt speed change,0.067,0.0,ok
+UORED__H_10__healthy__0,UORED,H_10,healthy,test,healthy,29.933,29.933,1.0,42.3,31.5,32.8,64.7,0.9934,42.5,0.988,29.4,30.4,25.5,24.2,0.9934,29.7,-0.509,3.06,Abrupt speed change,-0.663,0.0,ok
+UORED__H_11__healthy__0,UORED,H_11,healthy,tune,healthy,28.483,28.483,1.0,2.3,21.4,12.2,7.8,1.0439,47.0,0.0,-0.6,7.7,6.6,2.1,1.0444,11.2,3.791,6.25,Abrupt speed change,4.394,0.0,ok
+UORED__H_12__healthy__0,UORED,H_12,healthy,tune,healthy,28.667,28.667,1.0,2.9,15.1,2.4,7.8,1.0373,45.0,0.0,8.2,6.8,4.0,6.5,1.0373,19.5,3.64,2.08,Abrupt speed change,3.726,0.0,ok
+UORED__H_13__healthy__0,UORED,H_13,healthy,tune,healthy,28.75,28.75,1.0,2.2,14.2,28.5,8.8,1.0334,44.3,0.0,-0.8,5.1,11.8,1.7,1.0329,12.1,3.222,3.11,Ambiguous pulse spacing,3.338,0.0,ok
+UORED__H_14__healthy__0,UORED,H_14,healthy,test,healthy,28.933,28.933,1.0,17.0,16.0,28.0,17.4,1.0277,51.3,0.0,4.8,4.8,2.4,8.6,0.9199,19.9,2.709,1.46,ok,2.77,0.0,ok
+UORED__H_15__healthy__0,UORED,H_15,healthy,test,healthy,28.667,28.667,1.0,13.5,18.2,7.4,15.2,1.0364,50.4,0.0,7.7,21.8,7.2,1.0,1.0364,20.0,3.7,0.89,ok,3.638,0.0,ok
+UORED__H_16__healthy__0,UORED,H_16,healthy,tune,healthy,29.667,29.667,1.0,3.4,40.4,25.2,44.8,1.3155,42.1,0.002,3.6,12.0,2.6,16.0,1.316,21.1,14.842,30.98,Pulse coverage,31.554,0.0,ok
+UORED__H_17__healthy__0,UORED,H_17,healthy,tune,healthy,30.0,30.0,1.0,5.2,30.2,3.6,15.9,1.3005,38.5,0.0,4.0,16.6,5.3,9.2,1.3001,20.3,-31.915,54.07,Ambiguous pulse spacing,30.051,0.0,ok
+UORED__H_18__healthy__0,UORED,H_18,healthy,tune,healthy,29.667,29.667,1.0,-1.1,37.9,6.2,25.8,1.3249,39.9,0.0,-6.4,2.8,9.9,7.2,1.3143,22.0,-35.277,86.94,Ambiguous pulse spacing,32.491,0.0,ok
+UORED__H_19__healthy__0,UORED,H_19,healthy,test,healthy,29.75,29.75,1.0,11.3,38.6,2.5,37.1,1.311,54.7,0.0,-2.9,14.8,12.7,13.9,1.311,28.6,26.037,43.43,Abrupt speed change,31.101,0.0,ok
+UORED__H_1__healthy__0,UORED,H_1,healthy,tune,healthy,30.317,30.317,1.0,7.3,1.4,21.5,16.1,0.9796,51.9,0.174,10.7,4.4,6.7,12.1,0.9796,22.3,-2.301,4.28,Ambiguous pulse spacing,-2.044,0.0,ok
+UORED__H_20__healthy__0,UORED,H_20,healthy,test,healthy,29.633,29.633,1.0,44.4,38.3,23.4,22.7,1.0039,44.4,0.994,24.9,17.6,12.7,7.1,1.0039,24.9,0.457,3.04,Abrupt speed change,0.385,0.0,ok
+UORED__H_2__healthy__0,UORED,H_2,healthy,tune,healthy,30.0,30.0,1.0,45.2,28.0,40.7,80.5,0.9916,48.4,0.997,19.9,10.2,6.7,12.2,0.9916,22.9,-1.871,7.07,Pulse coverage,-0.842,0.0,ok
+UORED__H_3__healthy__0,UORED,H_3,healthy,tune,healthy,29.833,29.833,1.0,50.4,26.3,18.7,69.5,0.9971,50.4,0.995,25.2,26.7,13.0,15.2,0.9971,25.2,-0.208,2.87,Abrupt speed change,-0.288,0.0,ok
+UORED__H_4__healthy__0,UORED,H_4,healthy,test,healthy,29.817,29.817,1.0,52.3,42.2,38.6,71.0,0.9973,52.3,0.998,19.1,23.9,13.1,13.6,0.9977,19.1,-0.2,1.91,Abrupt speed change,-0.274,0.0,ok
+UORED__H_5__healthy__0,UORED,H_5,healthy,test,healthy,29.983,29.983,1.0,44.7,25.3,32.9,67.6,0.9917,48.4,0.996,5.9,6.6,1.8,4.8,0.755,14.3,-1.275,5.3,Ambiguous pulse spacing,-0.829,0.0,ok
+UORED__H_6__healthy__0,UORED,H_6,healthy,tune,healthy,30.3,30.3,1.0,5.6,4.9,41.0,13.5,0.9813,45.9,0.001,5.0,9.0,20.1,7.6,0.9813,18.5,-1.969,2.18,ok,-1.865,0.0,ok
+UORED__H_7__healthy__0,UORED,H_7,healthy,tune,healthy,31.333,31.333,1.0,5.3,4.6,6.0,6.9,0.9478,45.1,0.0,1.0,7.1,5.2,3.5,0.874,27.5,-5.094,1.8,ok,-5.222,0.0,ok
+UORED__H_8__healthy__0,UORED,H_8,healthy,tune,healthy,32.467,32.467,1.0,5.8,12.7,31.6,22.2,0.917,43.6,0.0,7.8,2.5,5.5,6.2,0.9567,19.0,-8.522,3.09,ok,-8.298,0.0,ok
+UORED__H_9__healthy__0,UORED,H_9,healthy,test,healthy,30.0,30.0,1.0,41.9,40.6,63.3,73.8,0.992,44.5,0.914,11.1,10.1,11.4,35.4,0.9916,14.4,-1.134,4.43,Ambiguous pulse spacing,-0.8,0.0,ok
+UORED__I_1__developing__1,UORED,I_1,developing,tune,inner,30.317,30.317,1.0,4.5,30.4,33.7,29.3,0.9754,52.2,0.001,8.2,13.9,15.2,5.4,0.9754,37.7,-2.843,4.49,Abrupt speed change,-2.461,0.0,ok
+UORED__I_1__faulty__2,UORED,I_1,faulty,tune,inner,30.317,30.317,1.0,2.8,51.7,24.4,56.9,0.98,37.7,0.294,4.6,18.8,13.8,17.4,0.9804,29.6,-3.472,14.23,Ambiguous pulse spacing,-2.002,0.0,ok
+UORED__I_2__developing__1,UORED,I_2,developing,tune,inner,30.0,30.0,1.0,24.8,19.5,29.8,46.0,0.9878,51.6,0.995,5.7,1.8,16.6,14.5,0.9878,35.0,-1.488,4.55,Abrupt speed change,-1.221,0.0,ok
+UORED__I_2__faulty__2,UORED,I_2,faulty,tune,inner,29.833,29.833,1.0,25.4,19.5,10.5,48.0,0.9874,57.8,0.997,8.7,5.2,7.9,3.6,0.9874,23.0,-1.268,2.34,Abrupt speed change,-1.261,0.0,ok
+UORED__I_3__developing__1,UORED,I_3,developing,tune,inner,29.833,29.833,1.0,30.4,22.6,20.8,49.6,0.9882,56.5,0.999,11.7,1.9,5.6,6.7,0.9882,33.2,-1.502,5.19,Abrupt speed change,-1.177,0.0,ok
+UORED__I_3__faulty__2,UORED,I_3,faulty,tune,inner,29.833,29.833,1.0,33.2,19.2,15.5,48.0,0.9887,53.5,0.999,9.5,5.9,3.6,7.2,0.9882,27.9,-1.281,3.24,Ambiguous pulse spacing,-1.134,0.0,ok
+UORED__I_4__developing__1,UORED,I_4,developing,test,inner,29.817,29.817,1.0,25.7,18.8,15.9,46.4,0.9884,52.9,0.998,11.4,9.6,7.1,15.2,0.9884,35.1,-1.213,3.82,Abrupt speed change,-1.164,0.0,ok
+UORED__I_4__faulty__2,UORED,I_4,faulty,test,inner,29.867,29.867,1.0,48.3,46.1,27.8,42.0,0.9914,52.6,0.997,29.5,14.7,14.3,19.8,0.9914,35.0,-1.058,4.1,ok,-0.864,0.0,ok
+UORED__I_5__developing__1,UORED,I_5,developing,test,inner,29.983,29.983,1.0,39.9,29.8,45.8,43.6,0.9896,52.8,0.996,20.1,5.8,8.5,14.0,0.9896,32.9,-1.065,2.62,Ambiguous pulse spacing,-1.039,0.0,ok
+UORED__I_5__faulty__2,UORED,I_5,faulty,test,inner,29.917,29.917,1.0,33.6,20.5,36.5,43.0,0.9889,52.6,0.998,21.6,7.4,15.8,7.5,0.9893,36.3,-1.159,1.17,ok,-1.114,0.0,ok
+UORED__O_10__developing__1,UORED,O_10,developing,test,outer,29.933,29.933,1.0,36.3,25.5,26.2,58.9,0.9934,36.6,0.952,17.0,17.9,12.0,15.8,1.0659,20.5,-1.102,4.93,Abrupt speed change,-0.663,0.0,ok
+UORED__O_10__faulty__2,UORED,O_10,faulty,test,outer,29.933,29.933,1.0,31.6,22.6,22.5,54.4,0.9934,32.1,0.9,14.4,13.6,2.9,10.8,0.9508,21.2,-1.114,6.16,Ambiguous pulse spacing,-0.663,0.0,ok
+UORED__O_6__developing__1,UORED,O_6,developing,tune,outer,30.3,30.3,1.0,2.8,4.2,22.8,11.2,0.9813,38.6,0.001,-2.5,3.2,3.5,2.1,0.763,13.1,-1.845,1.93,ok,-1.865,0.0,ok
+UORED__O_6__faulty__2,UORED,O_6,faulty,tune,outer,30.3,30.3,1.0,-3.5,5.7,24.4,10.8,0.9813,37.5,0.296,6.5,4.7,2.5,4.2,0.7634,16.2,-1.97,3.15,Abrupt speed change,-1.865,0.0,ok
+UORED__O_7__developing__1,UORED,O_7,developing,tune,outer,31.333,31.333,1.0,8.9,8.7,10.5,15.0,0.949,23.1,0.037,6.9,4.1,7.3,8.0,0.949,14.9,-3.15,15.84,Ambiguous pulse spacing,-5.102,0.0,ok
+UORED__O_7__faulty__2,UORED,O_7,faulty,tune,outer,36.5,36.5,1.0,3.5,9.7,5.7,15.7,0.815,23.0,0.019,3.3,5.3,9.8,3.2,0.815,16.9,-12.342,18.33,Ambiguous pulse spacing,-18.5,0.0,ok
+UORED__O_8__developing__1,UORED,O_8,developing,tune,outer,32.467,32.467,1.0,10.9,20.6,27.4,22.0,0.9166,44.0,0.001,6.9,0.7,16.5,8.5,0.6864,24.7,-8.51,2.65,ok,-8.336,0.0,ok
+UORED__O_8__faulty__2,UORED,O_8,faulty,tune,outer,32.417,32.417,1.0,12.6,10.0,23.5,20.5,0.918,48.3,0.0,1.7,6.2,14.2,8.9,0.6875,20.7,-8.203,1.58,Abrupt speed change,-8.195,0.0,ok
+UORED__O_9__developing__1,UORED,O_9,developing,test,outer,30.0,30.0,1.0,31.3,22.4,23.2,55.2,0.9916,34.4,0.932,20.9,7.2,3.9,6.5,0.9916,24.6,-0.994,3.5,Ambiguous pulse spacing,-0.842,0.0,ok
+UORED__O_9__faulty__2,UORED,O_9,faulty,test,outer,30.0,30.0,1.0,31.2,23.2,24.4,55.8,0.9916,34.3,0.937,23.4,5.2,8.9,1.2,0.9916,26.5,-1.148,6.38,Abrupt speed change,-0.842,0.0,ok

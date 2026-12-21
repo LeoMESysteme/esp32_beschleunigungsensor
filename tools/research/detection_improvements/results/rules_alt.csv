@@ -1,0 +1,85 @@
+spectra,variant,status,split,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high,paired_better,paired_worse,paired_same,licence
+measured speed,package R,baseline,tune,Paderborn,healthy,40,40,0,0,0,0,21,19,0,52.5,37.5,67.1,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,package R,baseline,tune,Paderborn,inner,40,39,39,31,0,0,0,0,1,100.0,91.0,100,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,package R,baseline,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,package R,baseline,test,Paderborn,healthy,40,40,0,0,0,0,21,19,0,52.5,37.5,67.1,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,package R,baseline,test,Paderborn,inner,40,40,36,32,0,4,0,0,0,90.0,76.9,96.0,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,package R,baseline,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,0,0,120,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,tune,Paderborn,inner,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,test,Paderborn,inner,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,notch prototype (window),comparison,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,tune,Paderborn,inner,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,test,Paderborn,inner,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,notch exact,comparison,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,tune,Paderborn,inner,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,test,Paderborn,inner,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,"notch exact, keep comb",candidate,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,tune,Paderborn,inner,40,39,39,31,0,0,0,0,1,100.0,91.0,100,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,test,Paderborn,inner,40,40,36,32,0,4,0,0,0,90.0,76.9,96.0,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,mains harmonics,candidate,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,21,0,99,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,tune,Paderborn,inner,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,test,Paderborn,inner,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,combination,candidate,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,tune,Paderborn,inner,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,tune,Paderborn,outer,40,39,39,39,0,0,0,0,1,100.0,91.0,100,29,0,91,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,test,Paderborn,inner,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,25,0,95,CC BY-NC; clarify with KAt before product use
+measured speed,recommended,post hoc,test,Paderborn,outer,40,39,38,38,0,1,0,0,1,97.4,86.8,99.5,25,0,95,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,tune,Paderborn,healthy,40,40,0,0,0,0,30,10,0,75.0,59.8,85.8,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,tune,Paderborn,inner,40,40,40,30,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,test,Paderborn,healthy,40,40,0,0,0,0,30,10,0,75.0,59.8,85.8,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,test,Paderborn,inner,40,40,40,30,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,package R,baseline,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,tune,Paderborn,inner,40,40,40,19,0,0,0,0,0,100.0,91.2,100,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,30,10,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,test,Paderborn,inner,40,40,40,20,0,0,0,0,0,100.0,91.2,100,30,10,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch prototype (window),comparison,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,30,10,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,tune,Paderborn,inner,40,40,40,19,0,0,0,0,0,100.0,91.2,100,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,30,11,79,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,test,Paderborn,healthy,40,40,0,0,0,0,1,39,0,2.5,0.4,12.9,29,10,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,test,Paderborn,inner,40,40,40,20,0,0,0,0,0,100.0,91.2,100,29,10,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,notch exact,comparison,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,29,10,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,test,Paderborn,healthy,40,40,0,0,0,0,1,39,0,2.5,0.4,12.9,39,0,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,test,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,39,0,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,"notch exact, keep comb",candidate,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,39,0,81,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,tune,Paderborn,inner,40,40,40,30,0,0,0,0,0,100.0,91.2,100,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,test,Paderborn,inner,40,40,40,30,0,0,0,0,0,100.0,91.2,100,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,mains harmonics,candidate,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,30,0,90,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,test,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,combination,candidate,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,test,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,40,0,80,CC BY-NC; clarify with KAt before product use
+0.5-1.5 kHz band,recommended,post hoc,test,Paderborn,outer,40,40,39,38,0,1,0,0,0,97.5,87.1,99.6,40,0,80,CC BY-NC; clarify with KAt before product use

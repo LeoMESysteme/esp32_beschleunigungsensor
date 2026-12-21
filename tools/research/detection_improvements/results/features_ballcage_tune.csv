@@ -1,0 +1,151 @@
+split,dataset,fault,spectrum,feature,n_fault,n_healthy,n_races,auc_vs_healthy,auc_vs_races,median_fault_db,median_healthy_db,median_races_db
+tune,UORED,ball,2-4 kHz,BSF line,6,12,12,0.514,0.472,18.4,17.3,18.0
+tune,UORED,ball,2-4 kHz,2xBSF line,6,12,12,0.375,0.347,16.2,16.3,20.1
+tune,UORED,ball,2-4 kHz,larger of both (package R),6,12,12,0.403,0.486,18.7,20.3,22.2
+tune,UORED,ball,2-4 kHz,"BSF harmonics 1-4, mean",6,12,12,0.444,0.403,15.2,15.6,19.6
+tune,UORED,ball,2-4 kHz,"2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.472,0.847,14.2,14.1,12.5
+tune,UORED,ball,2-4 kHz,"cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.542,0.889,14.1,14.6,8.4
+tune,UORED,ball,2-4 kHz,"BSF +- FTF, mean",6,12,12,0.736,0.903,13.3,10.2,7.0
+tune,UORED,ball,2-4 kHz,FTF line,6,12,12,0.472,0.5,6.6,7.0,5.8
+tune,UORED,ball,2-4 kHz,"FTF harmonics 1-3, mean",6,12,12,0.514,0.764,8.3,7.8,6.7
+tune,UORED,ball,2-4 kHz,"FTF harmonics 1-3, smallest",6,12,12,0.486,0.556,5.1,6.6,5.1
+tune,UORED,ball,2-4 kHz,"shaft +- FTF (k = 1..5), mean",6,12,12,0.639,0.889,13.4,12.1,7.6
+tune,UORED,ball,2-4 kHz,"BPFO +- FTF, mean",6,12,12,0.639,0.847,14.6,12.2,7.4
+tune,UORED,ball,"2-4 kHz, envelope average removed",BSF line,6,12,12,0.514,0.472,18.4,17.4,18.1
+tune,UORED,ball,"2-4 kHz, envelope average removed",2xBSF line,6,12,12,0.375,0.347,16.2,15.9,20.1
+tune,UORED,ball,"2-4 kHz, envelope average removed",larger of both (package R),6,12,12,0.403,0.486,18.8,20.3,22.2
+tune,UORED,ball,"2-4 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.444,0.403,15.2,15.6,19.6
+tune,UORED,ball,"2-4 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.472,0.847,14.2,14.1,12.5
+tune,UORED,ball,"2-4 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.542,0.889,14.1,14.6,8.4
+tune,UORED,ball,"2-4 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.736,0.903,13.4,10.3,7.0
+tune,UORED,ball,"2-4 kHz, envelope average removed",FTF line,6,12,12,0.472,0.5,6.6,7.0,5.9
+tune,UORED,ball,"2-4 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.514,0.764,8.3,7.8,6.7
+tune,UORED,ball,"2-4 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.486,0.556,5.1,6.6,5.1
+tune,UORED,ball,"2-4 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.639,0.889,13.5,12.1,7.6
+tune,UORED,ball,"2-4 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.639,0.847,14.7,12.2,7.4
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed",BSF line,6,12,12,0.486,0.472,17.6,18.3,18.3
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed",2xBSF line,6,12,12,0.347,0.306,14.8,15.6,22.5
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed",larger of both (package R),6,12,12,0.375,0.431,17.9,20.8,23.8
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.389,0.389,15.5,17.0,21.2
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.542,0.917,15.0,15.0,12.7
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.653,0.972,14.7,14.0,8.8
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.778,0.875,13.9,9.7,7.0
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed",FTF line,6,12,12,0.444,0.417,5.6,6.5,6.5
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.556,0.653,8.3,7.1,7.5
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.472,0.431,4.7,6.4,6.5
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.653,0.889,13.5,11.4,7.6
+tune,UORED,ball,"0.5-4.9 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.667,0.847,15.0,11.8,7.3
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed",BSF line,6,12,12,0.278,0.375,13.1,17.5,19.3
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed",2xBSF line,6,12,12,0.444,0.403,13.4,13.7,17.8
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed",larger of both (package R),6,12,12,0.347,0.347,14.1,18.3,23.4
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.389,0.375,15.2,15.3,20.8
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.625,0.653,14.9,13.9,13.3
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.736,0.931,14.9,11.4,10.2
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.722,0.792,11.8,10.1,7.4
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed",FTF line,6,12,12,0.597,0.653,7.1,5.6,5.0
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.222,0.431,6.3,8.7,6.8
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.347,0.444,3.3,5.5,4.1
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.583,0.806,10.7,10.6,9.0
+tune,UORED,ball,"0.5-1.5 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.472,0.764,11.0,11.6,8.1
+tune,UORED,ball,raw order spectrum,raw spectrum: FTF line,6,12,12,0.479,0.674,3.6,3.5,0.3
+tune,UORED,ball,raw order spectrum,"raw spectrum: 1 +- FTF, mean",6,12,12,0.153,0.306,5.1,8.8,6.4
+tune,Ottawa,ball,2-4 kHz,BSF line,7,8,14,0.732,0.408,6.8,5.6,7.0
+tune,Ottawa,ball,2-4 kHz,2xBSF line,7,8,14,0.643,0.184,9.7,8.1,13.5
+tune,Ottawa,ball,2-4 kHz,larger of both (package R),7,8,14,0.607,0.194,9.7,8.2,13.5
+tune,Ottawa,ball,2-4 kHz,"BSF harmonics 1-4, mean",7,8,14,0.821,0.01,8.4,7.5,12.0
+tune,Ottawa,ball,2-4 kHz,"2xBSF and 4xBSF with cage sidebands, mean",7,8,14,0.696,0.051,9.8,8.7,13.2
+tune,Ottawa,ball,2-4 kHz,"cage sidebands of 2xBSF and 4xBSF only, mean",7,8,14,0.679,0.071,9.5,8.6,13.0
+tune,Ottawa,ball,2-4 kHz,"BSF +- FTF, mean",7,8,14,0.321,0.51,5.6,6.2,5.5
+tune,Ottawa,ball,2-4 kHz,FTF line,7,8,14,0.768,0.643,6.5,3.9,5.8
+tune,Ottawa,ball,2-4 kHz,"FTF harmonics 1-3, mean",7,8,14,0.696,0.755,6.5,5.4,5.1
+tune,Ottawa,ball,2-4 kHz,"FTF harmonics 1-3, smallest",7,8,14,0.768,0.857,4.2,2.7,1.9
+tune,Ottawa,ball,2-4 kHz,"shaft +- FTF (k = 1..5), mean",7,8,14,0.643,0.02,8.7,8.6,16.1
+tune,Ottawa,ball,2-4 kHz,"BPFO +- FTF, mean",7,8,14,0.804,0.204,9.4,7.3,10.6
+tune,Ottawa,ball,"2-4 kHz, envelope average removed",BSF line,7,8,14,0.732,0.408,6.8,5.6,7.0
+tune,Ottawa,ball,"2-4 kHz, envelope average removed",2xBSF line,7,8,14,0.643,0.184,9.7,8.1,13.5
+tune,Ottawa,ball,"2-4 kHz, envelope average removed",larger of both (package R),7,8,14,0.607,0.194,9.7,8.2,13.5
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","BSF harmonics 1-4, mean",7,8,14,0.821,0.01,8.5,7.6,12.0
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",7,8,14,0.714,0.041,9.8,8.7,13.2
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",7,8,14,0.679,0.082,9.5,8.6,13.0
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","BSF +- FTF, mean",7,8,14,0.321,0.51,5.7,6.3,5.5
+tune,Ottawa,ball,"2-4 kHz, envelope average removed",FTF line,7,8,14,0.768,0.633,6.5,3.9,5.8
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","FTF harmonics 1-3, mean",7,8,14,0.696,0.755,6.5,5.4,5.1
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","FTF harmonics 1-3, smallest",7,8,14,0.768,0.847,4.2,2.7,1.9
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",7,8,14,0.643,0.02,8.8,8.6,16.1
+tune,Ottawa,ball,"2-4 kHz, envelope average removed","BPFO +- FTF, mean",7,8,14,0.821,0.214,9.5,7.3,10.6
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed",BSF line,7,8,14,0.607,0.418,5.6,5.4,6.7
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed",2xBSF line,7,8,14,0.357,0.224,8.5,8.9,13.2
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed",larger of both (package R),7,8,14,0.357,0.133,8.5,8.9,13.2
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","BSF harmonics 1-4, mean",7,8,14,0.714,0.01,9.6,8.9,13.1
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",7,8,14,0.75,0.122,10.2,9.3,13.0
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",7,8,14,0.643,0.092,9.8,9.6,12.6
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","BSF +- FTF, mean",7,8,14,0.161,0.194,5.4,6.8,7.8
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed",FTF line,7,8,14,0.5,0.5,4.2,5.9,6.4
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, mean",7,8,14,0.375,0.612,5.8,7.3,5.0
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, smallest",7,8,14,0.5,0.673,4.2,5.0,3.7
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",7,8,14,0.714,0.01,9.3,8.7,14.3
+tune,Ottawa,ball,"0.5-4.9 kHz, envelope average removed","BPFO +- FTF, mean",7,8,14,0.607,0.531,11.8,10.8,11.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed",BSF line,7,8,14,0.464,0.5,5.0,6.2,5.2
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed",2xBSF line,7,8,14,0.5,0.265,7.1,8.2,9.9
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed",larger of both (package R),7,8,14,0.429,0.286,7.5,8.2,9.9
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","BSF harmonics 1-4, mean",7,8,14,0.339,0.051,9.0,9.5,13.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",7,8,14,0.411,0.133,9.6,9.8,13.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",7,8,14,0.304,0.122,9.3,10.6,13.4
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","BSF +- FTF, mean",7,8,14,0.411,0.469,5.9,6.3,6.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed",FTF line,7,8,14,0.429,0.469,4.6,7.1,5.9
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, mean",7,8,14,0.375,0.429,5.0,5.9,5.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, smallest",7,8,14,0.464,0.526,3.8,3.1,1.8
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",7,8,14,0.839,0.01,8.6,7.5,15.3
+tune,Ottawa,ball,"0.5-1.5 kHz, envelope average removed","BPFO +- FTF, mean",7,8,14,0.089,0.041,9.2,14.0,13.6
+tune,Ottawa,ball,raw order spectrum,raw spectrum: FTF line,7,8,14,0.518,0.571,0.0,0.0,0.0
+tune,Ottawa,ball,raw order spectrum,"raw spectrum: 1 +- FTF, mean",7,8,14,0.232,0.633,5.2,6.0,4.8
+tune,UORED,cage,2-4 kHz,BSF line,6,12,12,0.431,0.458,14.7,17.3,18.0
+tune,UORED,cage,2-4 kHz,2xBSF line,6,12,12,0.264,0.292,10.2,16.3,20.1
+tune,UORED,cage,2-4 kHz,larger of both (package R),6,12,12,0.319,0.375,15.9,20.3,22.2
+tune,UORED,cage,2-4 kHz,"BSF harmonics 1-4, mean",6,12,12,0.278,0.278,10.6,15.6,19.6
+tune,UORED,cage,2-4 kHz,"2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.153,0.236,8.9,14.1,12.5
+tune,UORED,cage,2-4 kHz,"cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.083,0.556,8.5,14.6,8.4
+tune,UORED,cage,2-4 kHz,"BSF +- FTF, mean",6,12,12,0.056,0.444,6.7,10.2,7.0
+tune,UORED,cage,2-4 kHz,FTF line,6,12,12,0.333,0.417,5.3,7.0,5.8
+tune,UORED,cage,2-4 kHz,"FTF harmonics 1-3, mean",6,12,12,0.306,0.486,6.5,7.8,6.7
+tune,UORED,cage,2-4 kHz,"FTF harmonics 1-3, smallest",6,12,12,0.264,0.347,3.9,6.6,5.1
+tune,UORED,cage,2-4 kHz,"shaft +- FTF (k = 1..5), mean",6,12,12,0.097,0.625,8.8,12.1,7.6
+tune,UORED,cage,2-4 kHz,"BPFO +- FTF, mean",6,12,12,0.181,0.528,8.0,12.2,7.4
+tune,UORED,cage,"2-4 kHz, envelope average removed",BSF line,6,12,12,0.417,0.458,14.7,17.4,18.1
+tune,UORED,cage,"2-4 kHz, envelope average removed",2xBSF line,6,12,12,0.264,0.292,10.2,15.9,20.1
+tune,UORED,cage,"2-4 kHz, envelope average removed",larger of both (package R),6,12,12,0.306,0.375,15.9,20.3,22.2
+tune,UORED,cage,"2-4 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.306,0.292,10.4,15.6,19.6
+tune,UORED,cage,"2-4 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.167,0.25,9.0,14.1,12.5
+tune,UORED,cage,"2-4 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.083,0.556,8.6,14.6,8.4
+tune,UORED,cage,"2-4 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.056,0.444,6.7,10.3,7.0
+tune,UORED,cage,"2-4 kHz, envelope average removed",FTF line,6,12,12,0.333,0.431,5.3,7.0,5.9
+tune,UORED,cage,"2-4 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.292,0.486,6.5,7.8,6.7
+tune,UORED,cage,"2-4 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.264,0.347,3.9,6.6,5.1
+tune,UORED,cage,"2-4 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.083,0.625,8.8,12.1,7.6
+tune,UORED,cage,"2-4 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.181,0.528,8.1,12.2,7.4
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed",BSF line,6,12,12,0.528,0.5,16.6,18.3,18.3
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed",2xBSF line,6,12,12,0.333,0.375,10.1,15.6,22.5
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed",larger of both (package R),6,12,12,0.431,0.403,16.6,20.8,23.8
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.403,0.333,11.2,17.0,21.2
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.181,0.236,8.7,15.0,12.7
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.083,0.403,8.6,14.0,8.8
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.153,0.375,6.6,9.7,7.0
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed",FTF line,6,12,12,0.361,0.431,5.0,6.5,6.5
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.417,0.319,6.8,7.1,7.5
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.333,0.333,4.5,6.4,6.5
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.167,0.667,8.4,11.4,7.6
+tune,UORED,cage,"0.5-4.9 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.306,0.667,8.6,11.8,7.3
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed",BSF line,6,12,12,0.597,0.444,20.9,17.5,19.3
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed",2xBSF line,6,12,12,0.417,0.361,10.3,13.7,17.8
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed",larger of both (package R),6,12,12,0.528,0.375,20.9,18.3,23.4
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","BSF harmonics 1-4, mean",6,12,12,0.403,0.347,13.3,15.3,20.8
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","2xBSF and 4xBSF with cage sidebands, mean",6,12,12,0.167,0.181,9.3,13.9,13.3
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","cage sidebands of 2xBSF and 4xBSF only, mean",6,12,12,0.083,0.153,8.7,11.4,10.2
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","BSF +- FTF, mean",6,12,12,0.222,0.417,7.1,10.1,7.4
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed",FTF line,6,12,12,0.438,0.562,7.0,5.6,5.0
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, mean",6,12,12,0.167,0.444,6.7,8.7,6.8
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","FTF harmonics 1-3, smallest",6,12,12,0.368,0.562,4.6,5.5,4.1
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","shaft +- FTF (k = 1..5), mean",6,12,12,0.333,0.653,9.7,10.6,9.0
+tune,UORED,cage,"0.5-1.5 kHz, envelope average removed","BPFO +- FTF, mean",6,12,12,0.403,0.694,8.9,11.6,8.1
+tune,UORED,cage,raw order spectrum,raw spectrum: FTF line,6,12,12,0.201,0.424,0.2,3.5,0.3
+tune,UORED,cage,raw order spectrum,"raw spectrum: 1 +- FTF, mean",6,12,12,0.486,0.694,9.1,8.8,6.4

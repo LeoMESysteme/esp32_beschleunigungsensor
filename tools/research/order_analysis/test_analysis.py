@@ -156,6 +156,28 @@ class Tracking(unittest.TestCase):
                                        atol=2e-4*max(fine["spectrum"][key]))
         self.assertEqual(coarse["spectrum"]["step"], fine["spectrum"]["step"])
 
+    def test_whole_orders_removed(self):
+        """A line at exactly order 4 (100 Hz at 1500 rpm, as twice the mains)
+        lies in the window of twice the rolling element order of a 6203 and
+        raises it. whole_orders="remove" takes it out and keeps an outer race
+        line at 3.054."""
+        kat_6203 = dict(balls=8, ball_mm=6.75, pitch_mm=28.55, angle_deg=0)
+        t = np.arange(100000) / 10000
+        noise = np.random.default_rng(1).normal(0, .3, len(t))
+        carrier = np.sin(2*np.pi*3000*t)
+        shaft = (1 + .5*np.cos(2*np.pi*100*t))*carrier + noise
+        p = np.arange(0, 10, 1/25)
+        keep = analyse(shaft, p, 1, geometry=kat_6203)
+        gone = analyse(shaft, p, 1, geometry=kat_6203, whole_orders="remove")
+        self.assertTrue(keep["components"]["BSF"]["suspect"])
+        self.assertFalse(any(c["suspect"] for c in gone["components"].values()))
+        np.testing.assert_array_equal(gone["spectrum"]["raw_g"], keep["spectrum"]["raw_g"])
+        fault = (1 + .5*np.cos(2*np.pi*3.054*25*t))*carrier + noise
+        self.assertTrue(analyse(fault, p, 1, geometry=kat_6203,
+                                whole_orders="remove")["components"]["BPFO"]["suspect"])
+        with self.assertRaises(ValueError):
+            analyse(shaft, p, 1, whole_orders="notch")
+
 
 class Contract(unittest.TestCase):
     """The rules of contract.md, applied to the committed examples."""

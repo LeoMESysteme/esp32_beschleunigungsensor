@@ -1,0 +1,400 @@
+variant,set,geometry,valid,wrong,missed,healthy_valid,healthy_false,wrong_package_r,missed_package_r,healthy_false_package_r
+package R,confirm,12 balls at 15 deg,702,71,60,90,0,71,60,0
+package R,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+package R,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+package R,confirm,6203-like,702,29,81,90,0,29,81,0
+package R,confirm,6205-like,702,2,43,90,0,2,43,0
+package R,confirm,6309-like,702,49,86,90,0,49,86,0
+package R,confirm,default,414,0,38,90,0,0,38,0
+package R,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+package R,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+package R,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+package R,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+package R,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+package R,fresh,6203-like,702,42,79,90,0,42,79,0
+package R,fresh,6205-like,702,2,45,90,0,2,45,0
+package R,fresh,6309-like,702,42,84,90,0,42,84,0
+package R,fresh,default,414,0,38,90,0,0,38,0
+package R,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+package R,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+package R,signatures,default,2856,1,198,0,0,1,198,0
+notch prototype (window),confirm,12 balls at 15 deg,702,0,62,90,0,71,60,0
+notch prototype (window),confirm,13 balls at 25 deg,702,5,62,90,0,1,59,0
+notch prototype (window),confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+notch prototype (window),confirm,6203-like,702,12,113,90,0,29,81,0
+notch prototype (window),confirm,6205-like,702,2,43,90,0,2,43,0
+notch prototype (window),confirm,6309-like,702,14,105,90,0,49,86,0
+notch prototype (window),confirm,default,414,0,38,90,0,0,38,0
+notch prototype (window),confirm,inner = outer + 1,522,15,9,90,0,11,9,0
+notch prototype (window),confirm,inner = outer + 2,522,2,15,90,0,2,9,0
+notch prototype (window),fresh,12 balls at 15 deg,702,11,89,90,0,75,70,0
+notch prototype (window),fresh,13 balls at 25 deg,702,4,59,90,0,0,57,0
+notch prototype (window),fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+notch prototype (window),fresh,6203-like,702,13,118,90,0,42,79,0
+notch prototype (window),fresh,6205-like,702,2,45,90,0,2,45,0
+notch prototype (window),fresh,6309-like,702,14,103,90,0,42,84,0
+notch prototype (window),fresh,default,414,0,38,90,0,0,38,0
+notch prototype (window),fresh,inner = outer + 1,522,15,13,90,0,8,7,0
+notch prototype (window),fresh,inner = outer + 2,522,2,24,90,0,3,12,0
+notch prototype (window),signatures,default,2856,1,198,0,0,1,198,0
+notch exact,confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+notch exact,confirm,13 balls at 25 deg,702,5,60,90,0,1,59,0
+notch exact,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+notch exact,confirm,6203-like,702,6,83,90,0,29,81,0
+notch exact,confirm,6205-like,702,2,43,90,0,2,43,0
+notch exact,confirm,6309-like,702,11,94,90,0,49,86,0
+notch exact,confirm,default,414,0,38,90,0,0,38,0
+notch exact,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+notch exact,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+notch exact,fresh,12 balls at 15 deg,702,12,82,90,0,75,70,0
+notch exact,fresh,13 balls at 25 deg,702,0,56,90,0,0,57,0
+notch exact,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+notch exact,fresh,6203-like,702,8,91,90,0,42,79,0
+notch exact,fresh,6205-like,702,2,45,90,0,2,45,0
+notch exact,fresh,6309-like,702,14,84,90,0,42,84,0
+notch exact,fresh,default,414,0,38,90,0,0,38,0
+notch exact,fresh,inner = outer + 1,522,12,7,90,0,8,7,0
+notch exact,fresh,inner = outer + 2,522,2,12,90,0,3,12,0
+notch exact,signatures,default,2856,1,198,0,0,1,198,0
+"notch exact, keep comb",confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+"notch exact, keep comb",confirm,13 balls at 25 deg,702,5,60,90,0,1,59,0
+"notch exact, keep comb",confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+"notch exact, keep comb",confirm,6203-like,702,6,83,90,0,29,81,0
+"notch exact, keep comb",confirm,6205-like,702,2,43,90,0,2,43,0
+"notch exact, keep comb",confirm,6309-like,702,11,94,90,0,49,86,0
+"notch exact, keep comb",confirm,default,414,0,38,90,0,0,38,0
+"notch exact, keep comb",confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+"notch exact, keep comb",confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+"notch exact, keep comb",fresh,12 balls at 15 deg,702,12,82,90,0,75,70,0
+"notch exact, keep comb",fresh,13 balls at 25 deg,702,0,56,90,0,0,57,0
+"notch exact, keep comb",fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+"notch exact, keep comb",fresh,6203-like,702,8,91,90,0,42,79,0
+"notch exact, keep comb",fresh,6205-like,702,2,45,90,0,2,45,0
+"notch exact, keep comb",fresh,6309-like,702,14,84,90,0,42,84,0
+"notch exact, keep comb",fresh,default,414,0,38,90,0,0,38,0
+"notch exact, keep comb",fresh,inner = outer + 1,522,12,7,90,0,8,7,0
+"notch exact, keep comb",fresh,inner = outer + 2,522,2,12,90,0,3,12,0
+"notch exact, keep comb",signatures,default,2856,1,198,0,0,1,198,0
+"notch exact snap 1, keep comb",confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+"notch exact snap 1, keep comb",confirm,13 balls at 25 deg,702,5,62,90,0,1,59,0
+"notch exact snap 1, keep comb",confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+"notch exact snap 1, keep comb",confirm,6203-like,702,8,110,90,0,29,81,0
+"notch exact snap 1, keep comb",confirm,6205-like,702,2,43,90,0,2,43,0
+"notch exact snap 1, keep comb",confirm,6309-like,702,15,105,90,0,49,86,0
+"notch exact snap 1, keep comb",confirm,default,414,0,38,90,0,0,38,0
+"notch exact snap 1, keep comb",confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+"notch exact snap 1, keep comb",confirm,inner = outer + 2,522,2,18,90,0,2,9,0
+"notch exact snap 1, keep comb",fresh,12 balls at 15 deg,702,14,89,90,0,75,70,0
+"notch exact snap 1, keep comb",fresh,13 balls at 25 deg,702,4,58,90,0,0,57,0
+"notch exact snap 1, keep comb",fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+"notch exact snap 1, keep comb",fresh,6203-like,702,13,123,90,0,42,79,0
+"notch exact snap 1, keep comb",fresh,6205-like,702,2,45,90,0,2,45,0
+"notch exact snap 1, keep comb",fresh,6309-like,702,14,97,90,0,42,84,0
+"notch exact snap 1, keep comb",fresh,default,414,0,38,90,0,0,38,0
+"notch exact snap 1, keep comb",fresh,inner = outer + 1,522,15,13,90,0,8,7,0
+"notch exact snap 1, keep comb",fresh,inner = outer + 2,522,2,24,90,0,3,12,0
+"notch exact snap 1, keep comb",signatures,default,2856,1,198,0,0,1,198,0
+shaft-cage mirror,confirm,12 balls at 15 deg,702,71,60,90,0,71,60,0
+shaft-cage mirror,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+shaft-cage mirror,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+shaft-cage mirror,confirm,6203-like,702,29,81,90,0,29,81,0
+shaft-cage mirror,confirm,6205-like,702,2,43,90,0,2,43,0
+shaft-cage mirror,confirm,6309-like,702,49,86,90,0,49,86,0
+shaft-cage mirror,confirm,default,414,0,38,90,0,0,38,0
+shaft-cage mirror,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+shaft-cage mirror,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+shaft-cage mirror,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+shaft-cage mirror,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+shaft-cage mirror,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+shaft-cage mirror,fresh,6203-like,702,42,79,90,0,42,79,0
+shaft-cage mirror,fresh,6205-like,702,2,45,90,0,2,45,0
+shaft-cage mirror,fresh,6309-like,702,42,84,90,0,42,84,0
+shaft-cage mirror,fresh,default,414,0,38,90,0,0,38,0
+shaft-cage mirror,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+shaft-cage mirror,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+shaft-cage mirror,signatures,default,2856,1,198,0,0,1,198,0
+shaft-cage three,confirm,12 balls at 15 deg,702,71,60,90,0,71,60,0
+shaft-cage three,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+shaft-cage three,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+shaft-cage three,confirm,6203-like,702,29,81,90,0,29,81,0
+shaft-cage three,confirm,6205-like,702,2,43,90,0,2,43,0
+shaft-cage three,confirm,6309-like,702,49,86,90,0,49,86,0
+shaft-cage three,confirm,default,414,0,38,90,0,0,38,0
+shaft-cage three,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+shaft-cage three,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+shaft-cage three,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+shaft-cage three,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+shaft-cage three,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+shaft-cage three,fresh,6203-like,702,42,79,90,0,42,79,0
+shaft-cage three,fresh,6205-like,702,2,45,90,0,2,45,0
+shaft-cage three,fresh,6309-like,702,42,84,90,0,42,84,0
+shaft-cage three,fresh,default,414,0,38,90,0,0,38,0
+shaft-cage three,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+shaft-cage three,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+shaft-cage three,signatures,default,2856,1,198,0,0,1,198,0
+shaft-cage neighbours,confirm,12 balls at 15 deg,702,71,61,90,0,71,60,0
+shaft-cage neighbours,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+shaft-cage neighbours,confirm,13 balls at 40 deg,702,2,44,90,0,1,43,0
+shaft-cage neighbours,confirm,6203-like,702,29,81,90,0,29,81,0
+shaft-cage neighbours,confirm,6205-like,702,2,43,90,0,2,43,0
+shaft-cage neighbours,confirm,6309-like,702,49,86,90,0,49,86,0
+shaft-cage neighbours,confirm,default,414,0,38,90,0,0,38,0
+shaft-cage neighbours,confirm,inner = outer + 1,522,14,12,90,0,11,9,0
+shaft-cage neighbours,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+shaft-cage neighbours,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+shaft-cage neighbours,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+shaft-cage neighbours,fresh,13 balls at 40 deg,702,2,52,90,0,1,51,0
+shaft-cage neighbours,fresh,6203-like,702,42,79,90,0,42,79,0
+shaft-cage neighbours,fresh,6205-like,702,2,45,90,0,2,45,0
+shaft-cage neighbours,fresh,6309-like,702,42,84,90,0,42,84,0
+shaft-cage neighbours,fresh,default,414,0,38,90,0,0,38,0
+shaft-cage neighbours,fresh,inner = outer + 1,522,12,11,90,0,8,7,0
+shaft-cage neighbours,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+shaft-cage neighbours,signatures,default,2856,1,198,0,0,1,198,0
+sideband 6,confirm,12 balls at 15 deg,702,71,60,90,0,71,60,0
+sideband 6,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+sideband 6,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+sideband 6,confirm,6203-like,702,29,81,90,0,29,81,0
+sideband 6,confirm,6205-like,702,2,43,90,0,2,43,0
+sideband 6,confirm,6309-like,702,49,86,90,0,49,86,0
+sideband 6,confirm,default,414,0,38,90,0,0,38,0
+sideband 6,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+sideband 6,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+sideband 6,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+sideband 6,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+sideband 6,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+sideband 6,fresh,6203-like,702,42,79,90,0,42,79,0
+sideband 6,fresh,6205-like,702,2,45,90,0,2,45,0
+sideband 6,fresh,6309-like,702,42,84,90,0,42,84,0
+sideband 6,fresh,default,414,0,38,90,0,0,38,0
+sideband 6,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+sideband 6,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+sideband 6,signatures,default,2856,1,198,0,0,1,198,0
+second harmonic 10 dB,confirm,12 balls at 15 deg,702,71,168,90,0,71,60,0
+second harmonic 10 dB,confirm,13 balls at 25 deg,702,1,167,90,0,1,59,0
+second harmonic 10 dB,confirm,13 balls at 40 deg,702,1,151,90,0,1,43,0
+second harmonic 10 dB,confirm,6203-like,702,22,81,90,0,29,81,0
+second harmonic 10 dB,confirm,6205-like,702,2,43,90,0,2,43,0
+second harmonic 10 dB,confirm,6309-like,702,47,86,90,0,49,86,0
+second harmonic 10 dB,confirm,default,414,0,38,90,0,0,38,0
+second harmonic 10 dB,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+second harmonic 10 dB,confirm,inner = outer + 2,522,2,65,90,0,2,9,0
+second harmonic 10 dB,fresh,12 balls at 15 deg,702,75,178,90,0,75,70,0
+second harmonic 10 dB,fresh,13 balls at 25 deg,702,0,165,90,0,0,57,0
+second harmonic 10 dB,fresh,13 balls at 40 deg,702,1,159,90,0,1,51,0
+second harmonic 10 dB,fresh,6203-like,702,33,79,90,0,42,79,0
+second harmonic 10 dB,fresh,6205-like,702,2,45,90,0,2,45,0
+second harmonic 10 dB,fresh,6309-like,702,33,84,90,0,42,84,0
+second harmonic 10 dB,fresh,default,414,0,38,90,0,0,38,0
+second harmonic 10 dB,fresh,inner = outer + 1,522,7,7,90,0,8,7,0
+second harmonic 10 dB,fresh,inner = outer + 2,522,2,54,90,0,3,12,0
+second harmonic 10 dB,signatures,default,2856,1,198,0,0,1,198,0
+ball both lines 10 dB,confirm,12 balls at 15 deg,702,21,75,90,0,71,60,0
+ball both lines 10 dB,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+ball both lines 10 dB,confirm,13 balls at 40 deg,702,0,53,90,0,1,43,0
+ball both lines 10 dB,confirm,6203-like,702,18,91,90,0,29,81,0
+ball both lines 10 dB,confirm,6205-like,702,2,50,90,0,2,43,0
+ball both lines 10 dB,confirm,6309-like,702,28,95,90,0,49,86,0
+ball both lines 10 dB,confirm,default,414,0,40,90,0,0,38,0
+ball both lines 10 dB,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+ball both lines 10 dB,confirm,inner = outer + 2,522,2,13,90,0,2,9,0
+ball both lines 10 dB,fresh,12 balls at 15 deg,702,24,79,90,0,75,70,0
+ball both lines 10 dB,fresh,13 balls at 25 deg,702,0,62,90,0,0,57,0
+ball both lines 10 dB,fresh,13 balls at 40 deg,702,1,58,90,0,1,51,0
+ball both lines 10 dB,fresh,6203-like,702,27,82,90,0,42,79,0
+ball both lines 10 dB,fresh,6205-like,702,2,50,90,0,2,45,0
+ball both lines 10 dB,fresh,6309-like,702,26,92,90,0,42,84,0
+ball both lines 10 dB,fresh,default,414,0,38,90,0,0,38,0
+ball both lines 10 dB,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+ball both lines 10 dB,fresh,inner = outer + 2,522,3,13,90,0,3,12,0
+ball both lines 10 dB,signatures,default,2856,1,906,0,0,1,198,0
+one-sided sideband,confirm,12 balls at 15 deg,702,71,62,90,0,71,60,0
+one-sided sideband,confirm,13 balls at 25 deg,702,1,62,90,0,1,59,0
+one-sided sideband,confirm,13 balls at 40 deg,702,0,48,90,0,1,43,0
+one-sided sideband,confirm,6203-like,702,29,85,90,0,29,81,0
+one-sided sideband,confirm,6205-like,702,3,56,90,0,2,43,0
+one-sided sideband,confirm,6309-like,702,49,89,90,0,49,86,0
+one-sided sideband,confirm,default,414,0,44,90,0,0,38,0
+one-sided sideband,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+one-sided sideband,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+one-sided sideband,fresh,12 balls at 15 deg,702,75,71,90,0,75,70,0
+one-sided sideband,fresh,13 balls at 25 deg,702,0,61,90,0,0,57,0
+one-sided sideband,fresh,13 balls at 40 deg,702,1,54,90,0,1,51,0
+one-sided sideband,fresh,6203-like,702,43,87,90,0,42,79,0
+one-sided sideband,fresh,6205-like,702,2,52,90,0,2,45,0
+one-sided sideband,fresh,6309-like,702,41,87,90,0,42,84,0
+one-sided sideband,fresh,default,414,0,46,90,0,0,38,0
+one-sided sideband,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+one-sided sideband,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+one-sided sideband,signatures,default,2856,1,198,0,0,1,198,0
+suspect 18 dB,confirm,12 balls at 15 deg,702,59,92,90,0,71,60,0
+suspect 18 dB,confirm,13 balls at 25 deg,702,0,88,90,0,1,59,0
+suspect 18 dB,confirm,13 balls at 40 deg,702,0,76,90,0,1,43,0
+suspect 18 dB,confirm,6203-like,702,28,120,90,0,29,81,0
+suspect 18 dB,confirm,6205-like,702,2,71,90,0,2,43,0
+suspect 18 dB,confirm,6309-like,702,51,136,90,0,49,86,0
+suspect 18 dB,confirm,default,414,0,51,90,0,0,38,0
+suspect 18 dB,confirm,inner = outer + 1,522,8,7,90,0,11,9,0
+suspect 18 dB,confirm,inner = outer + 2,522,2,20,90,0,2,9,0
+suspect 18 dB,fresh,12 balls at 15 deg,702,61,100,90,0,75,70,0
+suspect 18 dB,fresh,13 balls at 25 deg,702,0,90,90,0,0,57,0
+suspect 18 dB,fresh,13 balls at 40 deg,702,1,88,90,0,1,51,0
+suspect 18 dB,fresh,6203-like,702,36,121,90,0,42,79,0
+suspect 18 dB,fresh,6205-like,702,1,70,90,0,2,45,0
+suspect 18 dB,fresh,6309-like,702,38,121,90,0,42,84,0
+suspect 18 dB,fresh,default,414,0,53,90,0,0,38,0
+suspect 18 dB,fresh,inner = outer + 1,522,12,10,90,0,8,7,0
+suspect 18 dB,fresh,inner = outer + 2,522,2,24,90,0,3,12,0
+suspect 18 dB,signatures,default,2856,0,265,0,0,1,198,0
+suspect 20 dB,confirm,12 balls at 15 deg,702,54,127,90,0,71,60,0
+suspect 20 dB,confirm,13 balls at 25 deg,702,0,122,90,0,1,59,0
+suspect 20 dB,confirm,13 balls at 40 deg,702,0,111,90,0,1,43,0
+suspect 20 dB,confirm,6203-like,702,26,216,90,0,29,81,0
+suspect 20 dB,confirm,6205-like,702,1,143,90,0,2,43,0
+suspect 20 dB,confirm,6309-like,702,37,236,90,0,49,86,0
+suspect 20 dB,confirm,default,414,0,111,90,0,0,38,0
+suspect 20 dB,confirm,inner = outer + 1,522,13,36,90,0,11,9,0
+suspect 20 dB,confirm,inner = outer + 2,522,1,28,90,0,2,9,0
+suspect 20 dB,fresh,12 balls at 15 deg,702,54,132,90,0,75,70,0
+suspect 20 dB,fresh,13 balls at 25 deg,702,0,122,90,0,0,57,0
+suspect 20 dB,fresh,13 balls at 40 deg,702,1,115,90,0,1,51,0
+suspect 20 dB,fresh,6203-like,702,31,211,90,0,42,79,0
+suspect 20 dB,fresh,6205-like,702,1,127,90,0,2,45,0
+suspect 20 dB,fresh,6309-like,702,31,227,90,0,42,84,0
+suspect 20 dB,fresh,default,414,0,105,90,0,0,38,0
+suspect 20 dB,fresh,inner = outer + 1,522,6,30,90,0,8,7,0
+suspect 20 dB,fresh,inner = outer + 2,522,2,28,90,0,3,12,0
+suspect 20 dB,signatures,default,2856,0,444,0,0,1,198,0
+combination without mains,confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+combination without mains,confirm,13 balls at 25 deg,702,5,60,90,0,1,59,0
+combination without mains,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+combination without mains,confirm,6203-like,702,6,83,90,0,29,81,0
+combination without mains,confirm,6205-like,702,2,43,90,0,2,43,0
+combination without mains,confirm,6309-like,702,11,94,90,0,49,86,0
+combination without mains,confirm,default,414,0,38,90,0,0,38,0
+combination without mains,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+combination without mains,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+combination without mains,fresh,12 balls at 15 deg,702,12,82,90,0,75,70,0
+combination without mains,fresh,13 balls at 25 deg,702,0,56,90,0,0,57,0
+combination without mains,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+combination without mains,fresh,6203-like,702,8,91,90,0,42,79,0
+combination without mains,fresh,6205-like,702,2,45,90,0,2,45,0
+combination without mains,fresh,6309-like,702,14,84,90,0,42,84,0
+combination without mains,fresh,default,414,0,38,90,0,0,38,0
+combination without mains,fresh,inner = outer + 1,522,12,7,90,0,8,7,0
+combination without mains,fresh,inner = outer + 2,522,2,12,90,0,3,12,0
+combination without mains,signatures,default,2856,1,198,0,0,1,198,0
+sideband fold,confirm,12 balls at 15 deg,702,71,60,90,0,71,60,0
+sideband fold,confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+sideband fold,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+sideband fold,confirm,6203-like,702,29,81,90,0,29,81,0
+sideband fold,confirm,6205-like,702,2,43,90,0,2,43,0
+sideband fold,confirm,6309-like,702,49,86,90,0,49,86,0
+sideband fold,confirm,default,414,0,38,90,0,0,38,0
+sideband fold,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+sideband fold,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+sideband fold,fresh,12 balls at 15 deg,702,75,70,90,0,75,70,0
+sideband fold,fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+sideband fold,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+sideband fold,fresh,6203-like,702,42,79,90,0,42,79,0
+sideband fold,fresh,6205-like,702,2,45,90,0,2,45,0
+sideband fold,fresh,6309-like,702,42,84,90,0,42,84,0
+sideband fold,fresh,default,414,0,38,90,0,0,38,0
+sideband fold,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+sideband fold,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+sideband fold,signatures,default,2856,1,198,0,0,1,198,0
+sideband fold + one-sided,confirm,12 balls at 15 deg,702,71,62,90,0,71,60,0
+sideband fold + one-sided,confirm,13 balls at 25 deg,702,1,62,90,0,1,59,0
+sideband fold + one-sided,confirm,13 balls at 40 deg,702,0,48,90,0,1,43,0
+sideband fold + one-sided,confirm,6203-like,702,29,85,90,0,29,81,0
+sideband fold + one-sided,confirm,6205-like,702,3,56,90,0,2,43,0
+sideband fold + one-sided,confirm,6309-like,702,49,89,90,0,49,86,0
+sideband fold + one-sided,confirm,default,414,0,44,90,0,0,38,0
+sideband fold + one-sided,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+sideband fold + one-sided,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+sideband fold + one-sided,fresh,12 balls at 15 deg,702,75,71,90,0,75,70,0
+sideband fold + one-sided,fresh,13 balls at 25 deg,702,0,61,90,0,0,57,0
+sideband fold + one-sided,fresh,13 balls at 40 deg,702,1,54,90,0,1,51,0
+sideband fold + one-sided,fresh,6203-like,702,43,87,90,0,42,79,0
+sideband fold + one-sided,fresh,6205-like,702,2,52,90,0,2,45,0
+sideband fold + one-sided,fresh,6309-like,702,41,87,90,0,42,84,0
+sideband fold + one-sided,fresh,default,414,0,46,90,0,0,38,0
+sideband fold + one-sided,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+sideband fold + one-sided,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+sideband fold + one-sided,signatures,default,2856,1,198,0,0,1,198,0
+minor line 0.1,confirm,12 balls at 15 deg,702,71,87,90,0,71,60,0
+minor line 0.1,confirm,13 balls at 25 deg,702,1,91,90,0,1,59,0
+minor line 0.1,confirm,13 balls at 40 deg,702,1,77,90,0,1,43,0
+minor line 0.1,confirm,6203-like,702,28,91,90,0,29,81,0
+minor line 0.1,confirm,6205-like,702,2,57,90,0,2,43,0
+minor line 0.1,confirm,6309-like,702,49,93,90,0,49,86,0
+minor line 0.1,confirm,default,414,0,51,90,0,0,38,0
+minor line 0.1,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+minor line 0.1,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+minor line 0.1,fresh,12 balls at 15 deg,702,75,97,90,0,75,70,0
+minor line 0.1,fresh,13 balls at 25 deg,702,0,89,90,0,0,57,0
+minor line 0.1,fresh,13 balls at 40 deg,702,1,78,90,0,1,51,0
+minor line 0.1,fresh,6203-like,702,42,87,90,0,42,79,0
+minor line 0.1,fresh,6205-like,702,2,55,90,0,2,45,0
+minor line 0.1,fresh,6309-like,702,41,91,90,0,42,84,0
+minor line 0.1,fresh,default,414,0,50,90,0,0,38,0
+minor line 0.1,fresh,inner = outer + 1,522,8,7,90,0,8,7,0
+minor line 0.1,fresh,inner = outer + 2,522,3,12,90,0,3,12,0
+minor line 0.1,signatures,default,2856,1,198,0,0,1,198,0
+combination,confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+combination,confirm,13 balls at 25 deg,702,5,60,90,0,1,59,0
+combination,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+combination,confirm,6203-like,702,6,83,90,0,29,81,0
+combination,confirm,6205-like,702,2,43,90,0,2,43,0
+combination,confirm,6309-like,702,11,94,90,0,49,86,0
+combination,confirm,default,414,0,38,90,0,0,38,0
+combination,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+combination,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+combination,fresh,12 balls at 15 deg,702,12,82,90,0,75,70,0
+combination,fresh,13 balls at 25 deg,702,0,56,90,0,0,57,0
+combination,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+combination,fresh,6203-like,702,8,91,90,0,42,79,0
+combination,fresh,6205-like,702,2,45,90,0,2,45,0
+combination,fresh,6309-like,702,14,84,90,0,42,84,0
+combination,fresh,default,414,0,38,90,0,0,38,0
+combination,fresh,inner = outer + 1,522,12,7,90,0,8,7,0
+combination,fresh,inner = outer + 2,522,2,12,90,0,3,12,0
+combination,signatures,default,2856,1,198,0,0,1,198,0
+recommended,confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+recommended,confirm,13 balls at 25 deg,702,5,60,90,0,1,59,0
+recommended,confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+recommended,confirm,6203-like,702,6,83,90,0,29,81,0
+recommended,confirm,6205-like,702,2,43,90,0,2,43,0
+recommended,confirm,6309-like,702,11,94,90,0,49,86,0
+recommended,confirm,default,414,0,38,90,0,0,38,0
+recommended,confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+recommended,confirm,inner = outer + 2,522,2,9,90,0,2,9,0
+recommended,fresh,12 balls at 15 deg,702,12,82,90,0,75,70,0
+recommended,fresh,13 balls at 25 deg,702,0,56,90,0,0,57,0
+recommended,fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+recommended,fresh,6203-like,702,8,91,90,0,42,79,0
+recommended,fresh,6205-like,702,2,45,90,0,2,45,0
+recommended,fresh,6309-like,702,14,84,90,0,42,84,0
+recommended,fresh,default,414,0,38,90,0,0,38,0
+recommended,fresh,inner = outer + 1,522,12,7,90,0,8,7,0
+recommended,fresh,inner = outer + 2,522,2,12,90,0,3,12,0
+recommended,signatures,default,2856,1,198,0,0,1,198,0
+mains worst case (mask on even orders),confirm,12 balls at 15 deg,702,0,60,90,0,71,60,0
+mains worst case (mask on even orders),confirm,13 balls at 25 deg,702,1,59,90,0,1,59,0
+mains worst case (mask on even orders),confirm,13 balls at 40 deg,702,1,43,90,0,1,43,0
+mains worst case (mask on even orders),confirm,6203-like,702,20,95,90,0,29,81,0
+mains worst case (mask on even orders),confirm,6205-like,702,2,43,90,0,2,43,0
+mains worst case (mask on even orders),confirm,6309-like,702,26,94,90,0,49,86,0
+mains worst case (mask on even orders),confirm,default,414,0,38,90,0,0,38,0
+mains worst case (mask on even orders),confirm,inner = outer + 1,522,11,9,90,0,11,9,0
+mains worst case (mask on even orders),confirm,inner = outer + 2,522,2,18,90,0,2,9,0
+mains worst case (mask on even orders),fresh,12 balls at 15 deg,702,14,89,90,0,75,70,0
+mains worst case (mask on even orders),fresh,13 balls at 25 deg,702,0,57,90,0,0,57,0
+mains worst case (mask on even orders),fresh,13 balls at 40 deg,702,1,51,90,0,1,51,0
+mains worst case (mask on even orders),fresh,6203-like,702,24,84,90,0,42,79,0
+mains worst case (mask on even orders),fresh,6205-like,702,2,45,90,0,2,45,0
+mains worst case (mask on even orders),fresh,6309-like,702,24,84,90,0,42,84,0
+mains worst case (mask on even orders),fresh,default,414,0,38,90,0,0,38,0
+mains worst case (mask on even orders),fresh,inner = outer + 1,522,15,13,90,0,8,7,0
+mains worst case (mask on even orders),fresh,inner = outer + 2,522,2,24,90,0,3,12,0
+mains worst case (mask on even orders),signatures,default,2856,1,198,0,0,1,198,0

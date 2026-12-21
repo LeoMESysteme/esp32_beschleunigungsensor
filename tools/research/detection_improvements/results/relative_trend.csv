@@ -1,0 +1,25 @@
+dataset,part,bearing,allowance_db,limit_db,sequences,alarms,first_alarm_cycle
+Paderborn (CC BY-NC),tune,K001,2.0,6.0,4,2,3 - 4 -
+Paderborn (CC BY-NC),tune,KA04,2.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),tune,KI18,2.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),tune,K001,3.0,6.0,4,2,4 - 5 -
+Paderborn (CC BY-NC),tune,KA04,3.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),tune,KI18,3.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),tune,K001,3.0,8.0,4,2,4 - 5 -
+Paderborn (CC BY-NC),tune,KA04,3.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),tune,KI18,3.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),tune,K001,4.0,8.0,4,0,- - - -
+Paderborn (CC BY-NC),tune,KA04,4.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),tune,KI18,4.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),test,K001,2.0,6.0,4,2,3 - 5 -
+Paderborn (CC BY-NC),test,KA04,2.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),test,KI18,2.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),test,K001,3.0,6.0,4,2,5 - 5 -
+Paderborn (CC BY-NC),test,KA04,3.0,6.0,4,4,1 1 1 1
+Paderborn (CC BY-NC),test,KI18,3.0,6.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),test,K001,3.0,8.0,4,2,5 - 6 -
+Paderborn (CC BY-NC),test,KA04,3.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),test,KI18,3.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),test,K001,4.0,8.0,4,1,- - 7 -
+Paderborn (CC BY-NC),test,KA04,4.0,8.0,4,4,2 1 1 1
+Paderborn (CC BY-NC),test,KI18,4.0,8.0,4,4,2 1 1 1

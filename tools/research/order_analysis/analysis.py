@@ -219,12 +219,23 @@ def explain(envelope, axis, rev, found):
 
 
 def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1,
-            points_per_rev=128, load_zone_deg=None, band=(2000, 4000)):
+            points_per_rev=128, load_zone_deg=None, band=(2000, 4000), whole_orders="keep"):
     """Return one bearing/1 result. points_per_rev of 64 or more keeps aliases
     of the 32-order low-pass out of the 12 scored orders. load_zone_deg is
     [start, end] in housing degrees from the installation and is passed on
     for display. start > end wraps through 0. band is the envelope band in
-    Hz; the node uses the default, real_data.py also tries others."""
+    Hz; the node uses the default, real_data.py also tries others.
+
+    whole_orders="remove" subtracts the per-revolution mean of the angle
+    resampled envelope before its FFT. That takes every line at a whole
+    shaft order out of the envelope order spectrum (shaft content, and a
+    mains harmonic that happens to be one), with its window leakage, and
+    nothing farther than about one spectrum step. It needs the exact speed
+    of the pulses and loses a fault line that lies within about one step of
+    a whole order. Default "keep" is package R. Evidence and limits:
+    docs/research/bearing-detection-improvements.md."""
+    if whole_orders not in ("keep", "remove"):
+        raise ValueError('whole_orders is "keep" or "remove"')
     x, p = np.asarray(samples, float), np.asarray(pulses, float)
     components = {key: dict(order=o, hz=None, score_db=None, confidence=None, suspect=None)
                   for key, o in orders(geometry).items()}
@@ -262,10 +273,16 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
     indices = FS*np.interp(start + np.arange(rev*points_per_rev)/points_per_rev, turns, p)
     window = np.hanning(len(indices))
 
-    def fft(data):
-        return spectrum(signal.sosfiltfilt(low, data), indices, upper*rev+1, window)
+    def fft(data, remove=False):
+        if not remove:
+            return spectrum(signal.sosfiltfilt(low, data), indices, upper*rev+1, window)
+        y = np.interp(indices, np.arange(len(data)), signal.sosfiltfilt(low, data))
+        y = (y.reshape(rev, points_per_rev) - y.reshape(rev, points_per_rev).mean(axis=0)).ravel()
+        a = np.abs(np.fft.rfft((y - y.mean())*window))[:upper*rev+1] * (2/window.sum())
+        a[0] = 0
+        return a
 
-    raw, envelope = fft(x), fft(env)
+    raw, envelope = fft(x), fft(env, whole_orders == "remove")
     rate = float(turns[-1]/(p[-1]-p[0]))
     result.update(speed_rpm=60*rate, spectrum=dict(step=1/rev, raw_g=raw.tolist(),
                                                    envelope_g=envelope.tolist()))

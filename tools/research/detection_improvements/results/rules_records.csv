@@ -1,0 +1,691 @@
+variant,status,split,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high,paired_better,paired_worse,paired_same,licence
+package R,baseline,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+package R,baseline,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+package R,baseline,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+package R,baseline,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+package R,baseline,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+package R,baseline,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+package R,baseline,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+package R,baseline,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+package R,baseline,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+package R,baseline,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+package R,baseline,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+package R,baseline,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+package R,baseline,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+package R,baseline,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+package R,baseline,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+package R,baseline,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+package R,baseline,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+package R,baseline,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+package R,baseline,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+package R,baseline,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+package R,baseline,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+package R,baseline,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+package R,baseline,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+package R,baseline,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+package R,baseline,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+package R,baseline,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+package R,baseline,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+package R,baseline,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+package R,baseline,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+package R,baseline,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+notch prototype (window),comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+notch prototype (window),comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+notch prototype (window),comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+notch prototype (window),comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+notch prototype (window),comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+notch prototype (window),comparison,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,0,0,36,
+notch prototype (window),comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+notch prototype (window),comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+notch prototype (window),comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+notch prototype (window),comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+notch prototype (window),comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+notch prototype (window),comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+notch prototype (window),comparison,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+notch prototype (window),comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+notch prototype (window),comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+notch prototype (window),comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+notch prototype (window),comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+notch prototype (window),comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+notch prototype (window),comparison,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+notch prototype (window),comparison,test,UORED,cage,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,24,
+notch prototype (window),comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+notch prototype (window),comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+notch prototype (window),comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+notch prototype (window),comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+notch prototype (window),comparison,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+notch exact,comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+notch exact,comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+notch exact,comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+notch exact,comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+notch exact,comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+notch exact,comparison,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+notch exact,comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+notch exact,comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+notch exact,comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+notch exact,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+notch exact,comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+notch exact,comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+notch exact,comparison,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+notch exact,comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+notch exact,comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+notch exact,comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+notch exact,comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+notch exact,comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+notch exact,comparison,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+notch exact,comparison,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+notch exact,comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+notch exact,comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+notch exact,comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+notch exact,comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+notch exact,comparison,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+"notch exact, keep comb",candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+"notch exact, keep comb",candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+"notch exact, keep comb",candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+"notch exact, keep comb",candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+"notch exact, keep comb",candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+"notch exact, keep comb",candidate,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+"notch exact, keep comb",candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+"notch exact, keep comb",candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+"notch exact, keep comb",candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+"notch exact, keep comb",candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+"notch exact, keep comb",candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+"notch exact, keep comb",candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+"notch exact, keep comb",candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+"notch exact, keep comb",candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+"notch exact, keep comb",candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+"notch exact, keep comb",candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+"notch exact, keep comb",candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+"notch exact, keep comb",candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+"notch exact, keep comb",candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+"notch exact, keep comb",candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+"notch exact, keep comb",candidate,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+"notch exact, keep comb",candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+"notch exact, keep comb",candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+"notch exact, keep comb",candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+"notch exact, keep comb",candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+"notch exact snap 1, keep comb",comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+"notch exact snap 1, keep comb",comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+"notch exact snap 1, keep comb",comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+"notch exact snap 1, keep comb",comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+"notch exact snap 1, keep comb",comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+"notch exact snap 1, keep comb",comparison,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,0,0,36,
+"notch exact snap 1, keep comb",comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+"notch exact snap 1, keep comb",comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+"notch exact snap 1, keep comb",comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+"notch exact snap 1, keep comb",comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,1,88,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,1,88,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,tune,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,31,1,88,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+"notch exact snap 1, keep comb",comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+"notch exact snap 1, keep comb",comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+"notch exact snap 1, keep comb",comparison,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+"notch exact snap 1, keep comb",comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+"notch exact snap 1, keep comb",comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+"notch exact snap 1, keep comb",comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+"notch exact snap 1, keep comb",comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+"notch exact snap 1, keep comb",comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+"notch exact snap 1, keep comb",comparison,test,UORED,ball,4,4,2,1,0,2,0,0,0,50.0,15.0,85.0,0,0,24,
+"notch exact snap 1, keep comb",comparison,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+"notch exact snap 1, keep comb",comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+"notch exact snap 1, keep comb",comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+"notch exact snap 1, keep comb",comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+"notch exact snap 1, keep comb",comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,2,96,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,2,96,CC BY-NC; clarify with KAt before product use
+"notch exact snap 1, keep comb",comparison,test,Paderborn,outer,40,40,37,37,0,3,0,0,0,92.5,80.1,97.4,22,2,96,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+shaft-cage mirror,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage mirror,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+shaft-cage mirror,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage mirror,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+shaft-cage mirror,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+shaft-cage mirror,candidate,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+shaft-cage mirror,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+shaft-cage mirror,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+shaft-cage mirror,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+shaft-cage mirror,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+shaft-cage mirror,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+shaft-cage mirror,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+shaft-cage mirror,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+shaft-cage mirror,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage mirror,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage mirror,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+shaft-cage mirror,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage mirror,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage mirror,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+shaft-cage mirror,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+shaft-cage mirror,candidate,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+shaft-cage mirror,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage mirror,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage mirror,candidate,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage mirror,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+shaft-cage three,comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage three,comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+shaft-cage three,comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage three,comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+shaft-cage three,comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+shaft-cage three,comparison,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+shaft-cage three,comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+shaft-cage three,comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+shaft-cage three,comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+shaft-cage three,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+shaft-cage three,comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+shaft-cage three,comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+shaft-cage three,comparison,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+shaft-cage three,comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage three,comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage three,comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+shaft-cage three,comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage three,comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage three,comparison,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+shaft-cage three,comparison,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+shaft-cage three,comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+shaft-cage three,comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage three,comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage three,comparison,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage three,comparison,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+shaft-cage neighbours,comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage neighbours,comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+shaft-cage neighbours,comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+shaft-cage neighbours,comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+shaft-cage neighbours,comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+shaft-cage neighbours,comparison,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+shaft-cage neighbours,comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+shaft-cage neighbours,comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+shaft-cage neighbours,comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+shaft-cage neighbours,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,1,7,
+shaft-cage neighbours,comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,1,7,
+shaft-cage neighbours,comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,1,7,
+shaft-cage neighbours,comparison,test,CWRU,outer,3,3,2,0,1,0,0,0,0,66.7,20.8,93.9,0,1,7,
+shaft-cage neighbours,comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage neighbours,comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage neighbours,comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+shaft-cage neighbours,comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+shaft-cage neighbours,comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+shaft-cage neighbours,comparison,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+shaft-cage neighbours,comparison,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+shaft-cage neighbours,comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+shaft-cage neighbours,comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage neighbours,comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+shaft-cage neighbours,comparison,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+shaft-cage neighbours,comparison,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+mains harmonics,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+mains harmonics,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+mains harmonics,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+mains harmonics,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+mains harmonics,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+mains harmonics,candidate,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+mains harmonics,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+mains harmonics,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+mains harmonics,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+mains harmonics,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,22,0,98,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,22,0,98,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+mains harmonics,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+mains harmonics,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+mains harmonics,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+mains harmonics,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+mains harmonics,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+mains harmonics,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+mains harmonics,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+mains harmonics,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+mains harmonics,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,1,0,23,
+mains harmonics,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,1,0,23,
+mains harmonics,candidate,test,UORED,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,1,0,23,
+mains harmonics,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+mains harmonics,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+mains harmonics,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,18,0,102,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,18,0,102,CC BY-NC; clarify with KAt before product use
+mains harmonics,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,18,0,102,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+learned lines,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+learned lines,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+learned lines,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+learned lines,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+learned lines,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+learned lines,candidate,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,0,0,36,
+learned lines,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+learned lines,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+learned lines,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+learned lines,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,22,0,98,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,22,0,98,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+learned lines,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+learned lines,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+learned lines,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+learned lines,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+learned lines,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+learned lines,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+learned lines,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+learned lines,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+learned lines,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+learned lines,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+learned lines,candidate,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+learned lines,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+learned lines,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+learned lines,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,18,0,102,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,18,0,102,CC BY-NC; clarify with KAt before product use
+learned lines,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,18,0,102,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+sideband 6,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband 6,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+sideband 6,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband 6,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+sideband 6,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+sideband 6,candidate,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+sideband 6,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+sideband 6,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+sideband 6,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+sideband 6,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+sideband 6,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+sideband 6,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+sideband 6,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+sideband 6,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+sideband 6,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband 6,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+sideband 6,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband 6,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+sideband 6,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+sideband 6,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+sideband 6,candidate,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+sideband 6,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband 6,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband 6,candidate,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband 6,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,tune,Ottawa,ball,8,7,0,0,0,7,0,0,1,0.0,0,35.4,0,0,40,
+second harmonic 10 dB,dropped on tune,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+second harmonic 10 dB,dropped on tune,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+second harmonic 10 dB,dropped on tune,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+second harmonic 10 dB,dropped on tune,tune,Ottawa,outer,8,6,0,0,5,1,0,0,2,0.0,0,39.0,0,0,40,
+second harmonic 10 dB,dropped on tune,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,1,0,35,
+second harmonic 10 dB,dropped on tune,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,1,0,35,
+second harmonic 10 dB,dropped on tune,tune,UORED,healthy,12,12,0,0,0,0,10,2,0,83.3,55.2,95.3,1,0,35,
+second harmonic 10 dB,dropped on tune,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,1,0,35,
+second harmonic 10 dB,dropped on tune,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,1,0,35,
+second harmonic 10 dB,dropped on tune,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,7,6,107,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,tune,Paderborn,inner,40,40,40,38,0,0,0,0,0,100.0,91.2,100,7,6,107,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,tune,Paderborn,outer,40,40,34,34,0,6,0,0,0,85.0,70.9,92.9,7,6,107,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+second harmonic 10 dB,dropped on tune,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+second harmonic 10 dB,dropped on tune,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+second harmonic 10 dB,dropped on tune,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+second harmonic 10 dB,dropped on tune,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+second harmonic 10 dB,dropped on tune,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+second harmonic 10 dB,dropped on tune,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+second harmonic 10 dB,dropped on tune,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+second harmonic 10 dB,dropped on tune,test,Ottawa,outer,4,4,0,0,3,1,0,0,0,0.0,0,49.0,0,0,20,
+second harmonic 10 dB,dropped on tune,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+second harmonic 10 dB,dropped on tune,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+second harmonic 10 dB,dropped on tune,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+second harmonic 10 dB,dropped on tune,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+second harmonic 10 dB,dropped on tune,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+second harmonic 10 dB,dropped on tune,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,3,3,114,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,test,Paderborn,inner,40,40,34,33,1,5,0,0,0,85.0,70.9,92.9,3,3,114,CC BY-NC; clarify with KAt before product use
+second harmonic 10 dB,dropped on tune,test,Paderborn,outer,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0,3,3,114,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,1,0,39,
+ball both lines 10 dB,dropped on tune,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,1,0,39,
+ball both lines 10 dB,dropped on tune,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,1,0,39,
+ball both lines 10 dB,dropped on tune,tune,Ottawa,inner,8,8,8,6,0,0,0,0,0,100.0,67.6,100,1,0,39,
+ball both lines 10 dB,dropped on tune,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,1,0,39,
+ball both lines 10 dB,dropped on tune,tune,UORED,ball,6,6,3,1,3,0,0,0,0,50.0,18.8,81.2,0,2,34,
+ball both lines 10 dB,dropped on tune,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,0,2,34,
+ball both lines 10 dB,dropped on tune,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,2,34,
+ball both lines 10 dB,dropped on tune,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,2,34,
+ball both lines 10 dB,dropped on tune,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,2,34,
+ball both lines 10 dB,dropped on tune,tune,Paderborn,healthy,40,40,0,0,0,0,1,39,0,2.5,0.4,12.9,21,0,99,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,21,0,99,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,21,0,99,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+ball both lines 10 dB,dropped on tune,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+ball both lines 10 dB,dropped on tune,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+ball both lines 10 dB,dropped on tune,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+ball both lines 10 dB,dropped on tune,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,2,0,18,
+ball both lines 10 dB,dropped on tune,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,2,0,18,
+ball both lines 10 dB,dropped on tune,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,2,0,18,
+ball both lines 10 dB,dropped on tune,test,Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100,2,0,18,
+ball both lines 10 dB,dropped on tune,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,2,0,18,
+ball both lines 10 dB,dropped on tune,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+ball both lines 10 dB,dropped on tune,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+ball both lines 10 dB,dropped on tune,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+ball both lines 10 dB,dropped on tune,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+ball both lines 10 dB,dropped on tune,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+ball both lines 10 dB,dropped on tune,test,Paderborn,healthy,40,40,0,0,0,0,3,37,0,7.5,2.6,19.9,15,0,105,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,15,0,105,CC BY-NC; clarify with KAt before product use
+ball both lines 10 dB,dropped on tune,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,15,0,105,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+one-sided sideband,dropped on tune,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+one-sided sideband,dropped on tune,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+one-sided sideband,dropped on tune,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+one-sided sideband,dropped on tune,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+one-sided sideband,dropped on tune,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+one-sided sideband,dropped on tune,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+one-sided sideband,dropped on tune,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+one-sided sideband,dropped on tune,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+one-sided sideband,dropped on tune,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+one-sided sideband,dropped on tune,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,test,CWRU,ball,2,2,1,1,1,0,0,0,0,50.0,9.5,90.5,1,0,7,
+one-sided sideband,dropped on tune,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,1,0,7,
+one-sided sideband,dropped on tune,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,1,0,7,
+one-sided sideband,dropped on tune,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,1,0,7,
+one-sided sideband,dropped on tune,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+one-sided sideband,dropped on tune,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+one-sided sideband,dropped on tune,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+one-sided sideband,dropped on tune,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+one-sided sideband,dropped on tune,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+one-sided sideband,dropped on tune,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+one-sided sideband,dropped on tune,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+one-sided sideband,dropped on tune,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+one-sided sideband,dropped on tune,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+one-sided sideband,dropped on tune,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+one-sided sideband,dropped on tune,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+one-sided sideband,dropped on tune,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,tune,Ottawa,ball,8,7,0,0,0,7,0,0,1,0.0,0,35.4,2,0,38,
+suspect 18 dB,dropped on tune,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,2,0,38,
+suspect 18 dB,dropped on tune,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,2,0,38,
+suspect 18 dB,dropped on tune,tune,Ottawa,inner,8,8,8,6,0,0,0,0,0,100.0,67.6,100,2,0,38,
+suspect 18 dB,dropped on tune,tune,Ottawa,outer,8,6,0,0,5,1,0,0,2,0.0,0,39.0,2,0,38,
+suspect 18 dB,dropped on tune,tune,UORED,ball,6,6,3,0,2,1,0,0,0,50.0,18.8,81.2,3,4,29,
+suspect 18 dB,dropped on tune,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,3,4,29,
+suspect 18 dB,dropped on tune,tune,UORED,healthy,12,12,0,0,0,0,8,4,0,66.7,39.1,86.2,3,4,29,
+suspect 18 dB,dropped on tune,tune,UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0,3,4,29,
+suspect 18 dB,dropped on tune,tune,UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0,3,4,29,
+suspect 18 dB,dropped on tune,tune,Paderborn,healthy,40,40,0,0,0,0,5,35,0,12.5,5.5,26.1,25,7,88,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,tune,Paderborn,inner,40,40,33,32,0,7,0,0,0,82.5,68.0,91.3,25,7,88,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,25,7,88,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+suspect 18 dB,dropped on tune,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+suspect 18 dB,dropped on tune,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+suspect 18 dB,dropped on tune,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+suspect 18 dB,dropped on tune,test,Ottawa,ball,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,20,
+suspect 18 dB,dropped on tune,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+suspect 18 dB,dropped on tune,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+suspect 18 dB,dropped on tune,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+suspect 18 dB,dropped on tune,test,Ottawa,outer,4,4,0,0,3,1,0,0,0,0.0,0,49.0,0,0,20,
+suspect 18 dB,dropped on tune,test,UORED,ball,4,4,2,1,0,2,0,0,0,50.0,15.0,85.0,0,0,24,
+suspect 18 dB,dropped on tune,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+suspect 18 dB,dropped on tune,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+suspect 18 dB,dropped on tune,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+suspect 18 dB,dropped on tune,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+suspect 18 dB,dropped on tune,test,Paderborn,healthy,40,40,0,0,0,0,4,36,0,10.0,4.0,23.1,18,5,97,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,test,Paderborn,inner,40,40,29,29,1,10,0,0,0,72.5,57.2,83.9,18,5,97,CC BY-NC; clarify with KAt before product use
+suspect 18 dB,dropped on tune,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,18,5,97,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,tune,Ottawa,ball,8,7,0,0,0,7,0,0,1,0.0,0,35.4,3,1,36,
+suspect 20 dB,dropped on tune,tune,Ottawa,combined,8,8,7,7,0,1,0,0,0,87.5,52.9,97.8,3,1,36,
+suspect 20 dB,dropped on tune,tune,Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4,3,1,36,
+suspect 20 dB,dropped on tune,tune,Ottawa,inner,8,8,8,7,0,0,0,0,0,100.0,67.6,100,3,1,36,
+suspect 20 dB,dropped on tune,tune,Ottawa,outer,8,6,0,0,2,4,0,0,2,0.0,0,39.0,3,1,36,
+suspect 20 dB,dropped on tune,tune,UORED,ball,6,6,2,0,0,4,0,0,0,33.3,9.7,70.0,4,5,27,
+suspect 20 dB,dropped on tune,tune,UORED,cage,6,6,0,0,1,5,0,0,0,0.0,0,39.0,4,5,27,
+suspect 20 dB,dropped on tune,tune,UORED,healthy,12,12,0,0,0,0,7,5,0,58.3,32.0,80.7,4,5,27,
+suspect 20 dB,dropped on tune,tune,UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0,4,5,27,
+suspect 20 dB,dropped on tune,tune,UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0,4,5,27,
+suspect 20 dB,dropped on tune,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,18,71,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,tune,Paderborn,inner,40,40,30,30,0,10,0,0,0,75.0,59.8,85.8,31,18,71,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,tune,Paderborn,outer,40,40,32,32,0,8,0,0,0,80.0,65.2,89.5,31,18,71,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+suspect 20 dB,dropped on tune,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+suspect 20 dB,dropped on tune,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+suspect 20 dB,dropped on tune,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+suspect 20 dB,dropped on tune,test,Ottawa,ball,4,4,0,0,1,3,0,0,0,0.0,0,49.0,2,0,18,
+suspect 20 dB,dropped on tune,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,2,0,18,
+suspect 20 dB,dropped on tune,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,2,0,18,
+suspect 20 dB,dropped on tune,test,Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100,2,0,18,
+suspect 20 dB,dropped on tune,test,Ottawa,outer,4,4,0,0,1,3,0,0,0,0.0,0,49.0,2,0,18,
+suspect 20 dB,dropped on tune,test,UORED,ball,4,4,1,1,0,3,0,0,0,25.0,4.6,69.9,1,2,21,
+suspect 20 dB,dropped on tune,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,1,2,21,
+suspect 20 dB,dropped on tune,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,1,2,21,
+suspect 20 dB,dropped on tune,test,UORED,inner,4,4,3,0,1,0,0,0,0,75.0,30.1,95.4,1,2,21,
+suspect 20 dB,dropped on tune,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,2,21,
+suspect 20 dB,dropped on tune,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,11,87,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,test,Paderborn,inner,40,40,29,29,1,10,0,0,0,72.5,57.2,83.9,22,11,87,CC BY-NC; clarify with KAt before product use
+suspect 20 dB,dropped on tune,test,Paderborn,outer,40,40,33,33,0,7,0,0,0,82.5,68.0,91.3,22,11,87,CC BY-NC; clarify with KAt before product use
+combination,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+combination,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+combination,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+combination,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+combination,candidate,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+combination,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+combination,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+combination,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+combination,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+combination,candidate,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+combination,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+combination,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+combination,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+combination,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+combination,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+combination,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+combination,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,1,0,23,
+combination,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,1,0,23,
+combination,candidate,test,UORED,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,1,0,23,
+combination,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+combination,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+combination,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+combination,candidate,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+combination,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+combination + learned lines,candidate,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination + learned lines,candidate,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+combination + learned lines,candidate,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination + learned lines,candidate,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+combination + learned lines,candidate,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+combination + learned lines,candidate,tune,UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0,0,0,36,
+combination + learned lines,candidate,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+combination + learned lines,candidate,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+combination + learned lines,candidate,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+combination + learned lines,candidate,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+combination + learned lines,candidate,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+combination + learned lines,candidate,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+combination + learned lines,candidate,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+combination + learned lines,candidate,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+combination + learned lines,candidate,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination + learned lines,candidate,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+combination + learned lines,candidate,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination + learned lines,candidate,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+combination + learned lines,candidate,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,1,0,23,
+combination + learned lines,candidate,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,1,0,23,
+combination + learned lines,candidate,test,UORED,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,1,0,23,
+combination + learned lines,candidate,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+combination + learned lines,candidate,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+combination + learned lines,candidate,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+combination + learned lines,candidate,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+combination without mains,comparison,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination without mains,comparison,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+combination without mains,comparison,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+combination without mains,comparison,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+combination without mains,comparison,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+combination without mains,comparison,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+combination without mains,comparison,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+combination without mains,comparison,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+combination without mains,comparison,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+combination without mains,comparison,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+combination without mains,comparison,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+combination without mains,comparison,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+combination without mains,comparison,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+combination without mains,comparison,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+combination without mains,comparison,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination without mains,comparison,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+combination without mains,comparison,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+combination without mains,comparison,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+combination without mains,comparison,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+combination without mains,comparison,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+combination without mains,comparison,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+combination without mains,comparison,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+combination without mains,comparison,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+combination without mains,comparison,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+combination without mains,comparison,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+sideband fold,post hoc,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband fold,post hoc,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+sideband fold,post hoc,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband fold,post hoc,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+sideband fold,post hoc,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+sideband fold,post hoc,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+sideband fold,post hoc,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+sideband fold,post hoc,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+sideband fold,post hoc,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+sideband fold,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+sideband fold,post hoc,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+sideband fold,post hoc,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+sideband fold,post hoc,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+sideband fold,post hoc,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+sideband fold,post hoc,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband fold,post hoc,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+sideband fold,post hoc,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband fold,post hoc,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+sideband fold,post hoc,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+sideband fold,post hoc,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+sideband fold,post hoc,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+sideband fold,post hoc,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband fold,post hoc,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband fold,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold,post hoc,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+sideband fold + one-sided,post hoc,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband fold + one-sided,post hoc,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+sideband fold + one-sided,post hoc,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+sideband fold + one-sided,post hoc,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+sideband fold + one-sided,post hoc,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+sideband fold + one-sided,post hoc,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+sideband fold + one-sided,post hoc,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+sideband fold + one-sided,post hoc,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+sideband fold + one-sided,post hoc,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+sideband fold + one-sided,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,test,CWRU,ball,2,2,1,1,1,0,0,0,0,50.0,9.5,90.5,2,0,6,
+sideband fold + one-sided,post hoc,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,2,0,6,
+sideband fold + one-sided,post hoc,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,2,0,6,
+sideband fold + one-sided,post hoc,test,CWRU,outer,3,3,3,1,0,0,0,0,0,100.0,43.8,100,2,0,6,
+sideband fold + one-sided,post hoc,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+sideband fold + one-sided,post hoc,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband fold + one-sided,post hoc,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+sideband fold + one-sided,post hoc,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+sideband fold + one-sided,post hoc,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+sideband fold + one-sided,post hoc,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,0,0,24,
+sideband fold + one-sided,post hoc,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,0,0,24,
+sideband fold + one-sided,post hoc,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,0,0,24,
+sideband fold + one-sided,post hoc,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband fold + one-sided,post hoc,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,0,0,24,
+sideband fold + one-sided,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+sideband fold + one-sided,post hoc,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+minor line 0.1,post hoc,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+minor line 0.1,post hoc,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+minor line 0.1,post hoc,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+minor line 0.1,post hoc,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+minor line 0.1,post hoc,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+minor line 0.1,post hoc,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+minor line 0.1,post hoc,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+minor line 0.1,post hoc,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+minor line 0.1,post hoc,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+minor line 0.1,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,tune,Paderborn,inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,1,0,7,
+minor line 0.1,post hoc,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,1,0,7,
+minor line 0.1,post hoc,test,CWRU,inner,2,2,2,1,0,0,0,0,0,100.0,34.2,100,1,0,7,
+minor line 0.1,post hoc,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,1,0,7,
+minor line 0.1,post hoc,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+minor line 0.1,post hoc,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+minor line 0.1,post hoc,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+minor line 0.1,post hoc,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+minor line 0.1,post hoc,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+minor line 0.1,post hoc,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,2,0,22,
+minor line 0.1,post hoc,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,2,0,22,
+minor line 0.1,post hoc,test,UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100,2,0,22,
+minor line 0.1,post hoc,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,2,0,22,
+minor line 0.1,post hoc,test,UORED,outer,4,4,4,2,0,0,0,0,0,100.0,51.0,100,2,0,22,
+minor line 0.1,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,test,Paderborn,inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9,0,0,120,CC BY-NC; clarify with KAt before product use
+minor line 0.1,post hoc,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,0,0,120,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,tune,Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4,0,0,40,
+recommended,post hoc,tune,Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100,0,0,40,
+recommended,post hoc,tune,Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1,0,0,40,
+recommended,post hoc,tune,Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100,0,0,40,
+recommended,post hoc,tune,Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0,0,0,40,
+recommended,post hoc,tune,UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0,0,0,36,
+recommended,post hoc,tune,UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0,0,0,36,
+recommended,post hoc,tune,UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5,0,0,36,
+recommended,post hoc,tune,UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0,0,0,36,
+recommended,post hoc,tune,UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2,0,0,36,
+recommended,post hoc,tune,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,31,0,89,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,tune,Paderborn,inner,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,tune,Paderborn,outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100,31,0,89,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,test,CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5,0,0,8,
+recommended,post hoc,test,CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100,0,0,8,
+recommended,post hoc,test,CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100,0,0,8,
+recommended,post hoc,test,CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100,0,0,8,
+recommended,post hoc,test,Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0,0,0,20,
+recommended,post hoc,test,Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100,0,0,20,
+recommended,post hoc,test,Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0,0,0,20,
+recommended,post hoc,test,Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100,0,0,20,
+recommended,post hoc,test,Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0,0,0,20,
+recommended,post hoc,test,UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0,1,0,23,
+recommended,post hoc,test,UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0,1,0,23,
+recommended,post hoc,test,UORED,healthy,8,8,0,0,0,0,7,1,0,87.5,52.9,97.8,1,0,23,
+recommended,post hoc,test,UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+recommended,post hoc,test,UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100,1,0,23,
+recommended,post hoc,test,Paderborn,healthy,40,40,0,0,0,0,0,40,0,0.0,0,8.8,22,0,98,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,test,Paderborn,inner,40,40,34,34,1,5,0,0,0,85.0,70.9,92.9,22,0,98,CC BY-NC; clarify with KAt before product use
+recommended,post hoc,test,Paderborn,outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6,22,0,98,CC BY-NC; clarify with KAt before product use
