@@ -1,0 +1,263 @@
+{
+ "outline_area": 1310.2,
+ "f2w_area": 1454.8,
+ "removed_area": 144.5,
+ "xiao_dx": 3.512,
+ "xiao_pcb": [
+  33.732,
+  54.692,
+  5.86,
+  23.64
+ ],
+ "xiao_ufl": [
+  35.461999999999996,
+  10.02
+ ],
+ "top": {
+  "blocks": [
+   [
+    "U1",
+    "XIAO ESP32S3",
+    "module",
+    33.732,
+    54.692,
+    5.86,
+    23.64,
+    3.2,
+    "existing"
+   ],
+   [
+    "P1",
+    "P1 speed (5-pin)",
+    "conn",
+    7.3,
+    18.9,
+    7.75,
+    13.35,
+    5.2,
+    "GSV"
+   ],
+   [
+    "P2",
+    "P2 battery (5-pin)",
+    "conn",
+    15.6,
+    27.2,
+    0.25,
+    5.85,
+    5.2,
+    "GSV"
+   ],
+   [
+    "P3",
+    "P3 load J2 (5-pin)",
+    "conn",
+    27.3,
+    38.9,
+    0.25,
+    5.85,
+    5.2,
+    "GSV"
+   ],
+   [
+    "P4",
+    "P4 sensor (6-pin, M8 leads)",
+    "conn",
+    7.3,
+    20.2,
+    14.0,
+    19.6,
+    5.2,
+    "NEW"
+   ],
+   [
+    "HEAD",
+    "head I/F: TPD4E05U06, 4x33R, TPS22919",
+    "support",
+    12.7,
+    20.2,
+    19.9,
+    24.6,
+    1.0,
+    "MIX"
+   ],
+   [
+    "PROT",
+    "PMEG1020EH, PTC/0R, TVS dnp, 100uF",
+    "power",
+    19.2,
+    29.6,
+    6.1,
+    8.9,
+    2.0,
+    "MIX"
+   ],
+   [
+    "BB",
+    "TPS63031 + L1 1.5uH + C, Vbat 2x1M",
+    "power",
+    34.0,
+    43.4,
+    23.9,
+    28.6,
+    1.2,
+    "GSV"
+   ],
+   [
+    "ADC",
+    "J2 bridge option: ADS1234, filters, REF, TPS22919",
+    "option",
+    20.5,
+    33.4,
+    17.6,
+    28.6,
+    1.2,
+    "GSV"
+   ],
+   [
+    "U5o",
+    "IIS3DWB option (DNP)",
+    "option",
+    16.4,
+    20.0,
+    25.0,
+    28.3,
+    0.83,
+    "V1"
+   ],
+   [
+    "IOX",
+    "TCA6408A I/O expander",
+    "support",
+    26.8,
+    31.6,
+    12.9,
+    17.3,
+    1.0,
+    "NEW"
+   ],
+   [
+    "J2B",
+    "J2 I2C buffer TCA9517 (D5)",
+    "support",
+    26.8,
+    33.4,
+    9.3,
+    12.6,
+    1.1,
+    "NEW"
+   ],
+   [
+    "DBG",
+    "UART0 / boot test pads",
+    "support",
+    19.5,
+    26.4,
+    9.3,
+    13.7,
+    0.1,
+    "none"
+   ]
+  ],
+  "checks": {
+   "edge": {
+    "P1": 0.3,
+    "P2": 0.25,
+    "P3": 0.25,
+    "P4": 0.3,
+    "HEAD": 4.3,
+    "PROT": 6.0,
+    "BB": 0.3,
+    "ADC": 0.3,
+    "U5o": 0.6,
+    "IOX": 6.0,
+    "J2B": 6.0,
+    "DBG": 6.0
+   },
+   "overlaps": [
+    [
+     "U1",
+     "P3",
+     0.01
+    ],
+    [
+     "P2",
+     "P3",
+     0.1
+    ]
+   ],
+   "keepout": [
+    [
+     "U1",
+     "lid press spacer",
+     0.11
+    ],
+    [
+     "U1",
+     "lid press spacer",
+     0.11
+    ]
+   ]
+  },
+  "area": 975.4
+ },
+ "bottom": {
+  "blocks": [
+   [
+    "FE",
+    "speed inputs x2: 74LVC1G17GW, TSD36DYFR, BZX384-C5V1, Rs/Rb, 100p, 100n",
+    "zone",
+    7.6,
+    20.4,
+    8.0,
+    16.3,
+    1.5,
+    "NEW"
+   ],
+   [
+    "U6",
+    "SD NAND 6x8 (0.8 mm)",
+    "sd",
+    21.0,
+    28.2,
+    15.6,
+    24.6,
+    0.8,
+    "NEW"
+   ],
+   [
+    "U7",
+    "SD load switch, pull-ups",
+    "support",
+    21.0,
+    27.0,
+    10.2,
+    14.8,
+    1.0,
+    "GSV"
+   ],
+   [
+    "LORA",
+    "LoRa option: SX1262 module + U.FL",
+    "option",
+    35.0,
+    47.6,
+    8.6,
+    21.0,
+    2.2,
+    "NEW"
+   ]
+  ],
+  "checks": {
+   "edge": {
+    "FE": 0.6,
+    "U6": 4.3,
+    "U7": 6.0,
+    "LORA": 4.12
+   },
+   "overlaps": [],
+   "keepout": []
+  },
+  "area": 354.9
+ }
+}

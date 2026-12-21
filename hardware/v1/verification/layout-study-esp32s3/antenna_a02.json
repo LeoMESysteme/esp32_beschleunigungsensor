@@ -1,0 +1,533 @@
+{
+ "radiator": [
+  37.4,
+  17.5,
+  0.3
+ ],
+ "xiao_dx": 3.512,
+ "machine_z": 15.8,
+ "flat": {
+  "floor (outer side), lying on the floor": {
+   "z": -3.84,
+   "best_margin": -7.8,
+   "centre": [
+    21.5,
+    18.5
+   ],
+   "angle": 90.0,
+   "machine_dist": 19.49,
+   "floor_out_dist": 2.21,
+   "fits": false
+  },
+  "on spacers between floor and carrier": {
+   "z": -2.0,
+   "best_margin": -7.5,
+   "centre": [
+    21.5,
+    18.5
+   ],
+   "angle": 90.0,
+   "machine_dist": 17.65,
+   "floor_out_dist": 4.05,
+   "fits": false
+  },
+  "stuck to the carrier underside": {
+   "z": -0.16,
+   "best_margin": -7.4,
+   "centre": [
+    21.5,
+    18.5
+   ],
+   "angle": 90.0,
+   "machine_dist": 15.81,
+   "floor_out_dist": 5.89,
+   "fits": false
+  },
+  "mid height on spacers above the parts": {
+   "z": 8.45,
+   "best_margin": 2.34,
+   "centre": [
+    25.75,
+    15.5
+   ],
+   "angle": 11.0,
+   "machine_dist": 7.2,
+   "floor_out_dist": 14.5,
+   "fits": true
+  },
+  "under the lid (old position)": {
+   "z": 13.14,
+   "best_margin": 2.97,
+   "centre": [
+    27.25,
+    14.75
+   ],
+   "angle": 172.5,
+   "machine_dist": 2.51,
+   "floor_out_dist": 19.19,
+   "fits": true
+  }
+ },
+ "bent": [
+  {
+   "name": "floor channel R1 x0 0.4",
+   "note": "edges bent up 88 deg with inner R 1.0; plan width 16.57, height 1.26",
+   "dist": {
+    "case": 0.0,
+    "lid": 12.505,
+    "gasket_screws": 7.082
+   },
+   "overlap_mm3": {
+    "case": 3.873
+   },
+   "fits": false,
+   "board_dist": 2.71,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 4.31,
+   "z_range": [
+    -3.98,
+    -2.71
+   ],
+   "machine_dist_min": 18.51,
+   "area_check": 654.2
+  },
+  {
+   "name": "floor channel R1 x0 6.0",
+   "note": "edges bent up 88 deg with inner R 1.0; plan width 16.57, height 1.26",
+   "dist": {
+    "case": 0.0,
+    "lid": 12.617,
+    "gasket_screws": 8.069
+   },
+   "overlap_mm3": {
+    "case": 3.926
+   },
+   "fits": false,
+   "board_dist": 2.71,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 4.31,
+   "z_range": [
+    -3.98,
+    -2.71
+   ],
+   "machine_dist_min": 18.51,
+   "area_check": 654.2
+  },
+  {
+   "name": "floor channel R1 x0 12.0",
+   "note": "edges bent up 88 deg with inner R 1.0; plan width 16.57, height 1.26",
+   "dist": {
+    "case": 0.0,
+    "lid": 12.556,
+    "gasket_screws": 7.717
+   },
+   "overlap_mm3": {
+    "case": 3.873
+   },
+   "fits": false,
+   "board_dist": 2.71,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 4.31,
+   "z_range": [
+    -3.98,
+    -2.71
+   ],
+   "machine_dist_min": 18.51,
+   "area_check": 654.2
+  },
+  {
+   "name": "floor channel R1 x0 16.0",
+   "note": "edges bent up 88 deg with inner R 1.0; plan width 16.57, height 1.26",
+   "dist": {
+    "case": 0.0,
+    "lid": 12.505,
+    "gasket_screws": 7.082
+   },
+   "overlap_mm3": {
+    "case": 3.873
+   },
+   "fits": false,
+   "board_dist": 2.71,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 4.31,
+   "z_range": [
+    -3.98,
+    -2.71
+   ],
+   "machine_dist_min": 18.51,
+   "area_check": 654.2
+  },
+  {
+   "name": "U across the floor R1",
+   "note": "radiator across the floor, 3.18 mm up each long wall to z 0.50",
+   "dist": {
+    "case": 0.0,
+    "lid": 9.295,
+    "gasket_screws": 9.76
+   },
+   "overlap_mm3": {
+    "case": 3.402
+   },
+   "fits": false,
+   "board_dist": 0.0,
+   "board_overlap": 0.707,
+   "board_cut": false,
+   "xiao_dist": 6.47,
+   "z_range": [
+    -3.98,
+    0.5
+   ],
+   "machine_dist_min": 15.3,
+   "area_check": 654.4
+  },
+  {
+   "name": "U across the floor R1, carrier edges cut back 0.6 mm",
+   "note": "same",
+   "dist": {
+    "case": 0.0,
+    "lid": 9.295,
+    "gasket_screws": 9.76
+   },
+   "overlap_mm3": {
+    "case": 3.402
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 6.47,
+   "z_range": [
+    -3.98,
+    0.5
+   ],
+   "machine_dist_min": 15.3,
+   "area_check": 654.4
+  },
+  {
+   "name": "long wall L, flap under the lid lip, R1, x0 6.6",
+   "note": "vertical 11.80 mm from z -3.40, flap 3.89 mm inward at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.1,
+    "gasket_screws": 1.311
+   },
+   "overlap_mm3": {
+    "case": 2.339
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 5.82,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.4
+  },
+  {
+   "name": "long wall L, flap under the lid lip, R1, x0 8.5",
+   "note": "vertical 11.80 mm from z -3.40, flap 3.89 mm inward at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.308,
+    "gasket_screws": 1.431
+   },
+   "overlap_mm3": {
+    "case": 2.318
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 5.82,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.4
+  },
+  {
+   "name": "end wall L (x = 0), flap over the carrier, R1",
+   "note": "standing 0.9 mm off the end wall, flap 23.8 mm along x at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.1,
+    "gasket_screws": 0.876
+   },
+   "overlap_mm3": {
+    "case": 0.003
+   },
+   "fits": false,
+   "board_dist": 0.7,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 10.28,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.4
+  },
+  {
+   "name": "floor channel R3 x0 0.4",
+   "note": "edges bent up 88 deg with inner R 3.0; plan width 14.42, height 3.19",
+   "dist": {
+    "case": 0.0,
+    "lid": 10.576,
+    "gasket_screws": 6.208
+   },
+   "overlap_mm3": {
+    "case": 1.648
+   },
+   "fits": false,
+   "board_dist": 0.78,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 2.38,
+   "z_range": [
+    -3.98,
+    -0.78
+   ],
+   "machine_dist_min": 16.58,
+   "area_check": 653.5
+  },
+  {
+   "name": "floor channel R3 x0 6.0",
+   "note": "edges bent up 88 deg with inner R 3.0; plan width 14.42, height 3.19",
+   "dist": {
+    "case": 0.0,
+    "lid": 10.848,
+    "gasket_screws": 7.365
+   },
+   "overlap_mm3": {
+    "case": 1.647
+   },
+   "fits": false,
+   "board_dist": 0.78,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 2.38,
+   "z_range": [
+    -3.98,
+    -0.78
+   ],
+   "machine_dist_min": 16.58,
+   "area_check": 653.5
+  },
+  {
+   "name": "floor channel R3 x0 12.0",
+   "note": "edges bent up 88 deg with inner R 3.0; plan width 14.42, height 3.19",
+   "dist": {
+    "case": 0.0,
+    "lid": 10.753,
+    "gasket_screws": 6.962
+   },
+   "overlap_mm3": {
+    "case": 1.647
+   },
+   "fits": false,
+   "board_dist": 0.78,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 2.38,
+   "z_range": [
+    -3.98,
+    -0.78
+   ],
+   "machine_dist_min": 16.58,
+   "area_check": 653.5
+  },
+  {
+   "name": "floor channel R3 x0 16.0",
+   "note": "edges bent up 88 deg with inner R 3.0; plan width 14.42, height 3.19",
+   "dist": {
+    "case": 0.0,
+    "lid": 10.609,
+    "gasket_screws": 6.208
+   },
+   "overlap_mm3": {
+    "case": 1.647
+   },
+   "fits": false,
+   "board_dist": 0.78,
+   "board_overlap": 0.0,
+   "board_cut": false,
+   "xiao_dist": 2.38,
+   "z_range": [
+    -3.98,
+    -0.78
+   ],
+   "machine_dist_min": 16.58,
+   "area_check": 653.5
+  },
+  {
+   "name": "U across the floor R3",
+   "note": "radiator across the floor, 2.05 mm up each long wall to z 1.37",
+   "dist": {
+    "case": 0.0,
+    "lid": 8.434,
+    "gasket_screws": 8.904
+   },
+   "overlap_mm3": {
+    "case": 2.16
+   },
+   "fits": false,
+   "board_dist": 0.0,
+   "board_overlap": 1.912,
+   "board_cut": false,
+   "xiao_dist": 6.47,
+   "z_range": [
+    -3.98,
+    1.37
+   ],
+   "machine_dist_min": 14.43,
+   "area_check": 654.1
+  },
+  {
+   "name": "U across the floor R3, carrier edges cut back 0.6 mm",
+   "note": "same",
+   "dist": {
+    "case": 0.0,
+    "lid": 8.434,
+    "gasket_screws": 8.904
+   },
+   "overlap_mm3": {
+    "case": 2.16
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 6.47,
+   "z_range": [
+    -3.98,
+    1.37
+   ],
+   "machine_dist_min": 14.43,
+   "area_check": 654.1
+  },
+  {
+   "name": "long wall L, flap under the lid lip, R3, x0 6.6",
+   "note": "vertical 9.80 mm from z -3.40, flap 2.76 mm inward at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.115,
+    "gasket_screws": 1.409
+   },
+   "overlap_mm3": {
+    "case": 2.339
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 5.34,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.1
+  },
+  {
+   "name": "long wall L, flap under the lid lip, R3, x0 8.5",
+   "note": "vertical 9.80 mm from z -3.40, flap 2.76 mm inward at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 1.103,
+    "gasket_screws": 2.259
+   },
+   "overlap_mm3": {
+    "case": 2.318
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 5.34,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.1
+  },
+  {
+   "name": "end wall L (x = 0), flap over the carrier, R3",
+   "note": "standing 0.9 mm off the end wall, flap 22.7 mm along x at z 9.55",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.1,
+    "gasket_screws": 1.115
+   },
+   "overlap_mm3": {
+    "case": 0.003
+   },
+   "fits": false,
+   "board_dist": 0.7,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 9.55,
+   "z_range": [
+    -3.4,
+    9.7
+   ],
+   "machine_dist_min": 6.1,
+   "area_check": 654.3
+  },
+  {
+   "name": "plate leaning on the long wall, top at z 13.2",
+   "note": "bottom edge at the wall, top edge 5.54 mm in from the wall",
+   "dist": {
+    "case": 0.0,
+    "lid": 0.053,
+    "gasket_screws": 2.054
+   },
+   "overlap_mm3": {
+    "case": 0.158
+   },
+   "fits": false,
+   "board_dist": 0.5,
+   "board_overlap": 0.0,
+   "board_cut": true,
+   "xiao_dist": 3.53,
+   "z_range": [
+    -3.45,
+    13.25
+   ],
+   "machine_dist_min": 2.55,
+   "area_check": 654.5
+  },
+  {
+   "name": "plate leaning on the long wall, top at z 9.7",
+   "note": "bottom edge at the wall, top edge 11.60 mm in from the wall",
+   "dist": {
+    "case": 0.0,
+    "lid": 3.501,
+    "gasket_screws": 4.929
+   },
+   "overlap_mm3": {
+    "case": 0.699
+   },
+   "fits": false,
+   "board_dist": 0.0,
+   "board_overlap": 23.982,
+   "board_cut": true,
+   "xiao_dist": 0.17,
+   "z_range": [
+    -3.5,
+    9.8
+   ],
+   "machine_dist_min": 6.0,
+   "area_check": 654.5
+  }
+ ]
+}

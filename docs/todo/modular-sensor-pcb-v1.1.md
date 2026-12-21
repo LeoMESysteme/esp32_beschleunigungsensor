@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1 PCB verification](../../hardware/v1/verification/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
-**Status:** draft plan of 2026-12-18. D2, D3 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D4, D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
+**Status:** draft plan of 2026-12-18. D2, D3, D4 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
 **Goal:** Turn the V1 draft into a board that can be ordered as a small prototype batch: correct speed inputs, intact ground planes, a defined mechanical stack, fabrication data and a readable silkscreen.
 
@@ -12,7 +12,8 @@
 > **In short**
 >
 > - **Answered:** D2 (the lid presses the carrier onto the right bosses), D3 (Hirose DF40 at 1.5 mm stack height, converted on both boards) and D6 (black mask, white silkscreen, ENIG, ME logo). D1 is assumed as recommended.
-> - **Open:** D4 (speed input topology), D5 (J2 bus protection) and D7 (temperature at the bearing housing). Parts for D4 and D5 are proposed.
+> - **D4 answered (user, 2026-12-21):** Schmitt-trigger speed inputs with the 74LVC1G17 as proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md#1-speed-input-per-channel-d4); the transistor stage (MMBT3904, or the NSBC114ED that was also considered) is dropped because it has no hysteresis and a drifting threshold. The TCA6408A (8 ports, VQFN-16) replaces the TCA9536 I/O expander, so its spare ports can serve the optional strain-gauge ADC.
+> - **Open:** D5 (J2 bus protection) and D7 (temperature at the bearing housing). Parts for D5 are proposed.
 > - **Done or prepared:** package 1 (generator in the repository), R10, and the V1.1 layout rules behind `PCB_V11_LAYOUT=1`.
 > - **Next:** the layout (package 4) and the fit with the populated stack (package 5), then fabrication data, review and a prototype batch.
 
@@ -98,8 +99,8 @@ flowchart LR
     R12[Temperature measurement R12] -.-> P8
     classDef done fill:#d1fae5,stroke:#047857
     classDef open fill:#fff7ed,stroke:#c2410c
-    class P1,D23 done
-    class D4,D5 open
+    class P1,D23,D4 done
+    class D5 open
 ```
 
 *Green: done or answered. Orange: open decisions. The dashed arrow marks the temperature measurement, which does not depend on the board.*

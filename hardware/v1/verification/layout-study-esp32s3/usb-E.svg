@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 412" width="950" height="412" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b3a"/></marker></defs><text x="10" y="24" font-size="17" font-weight="700" fill="#1f2933">E  No hole: USB only with the lid off</text>
+<text x="10" y="44" font-size="11.5" fill="#55606b">XIAO PCB end 0.10 mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#55606b">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#55606b">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#c9c9c9" fill-opacity="0.80" stroke="#8c8c8c" stroke-width="1.0"/>
+<path d="M98.9,361.0 V167.8" stroke="#55606b" stroke-dasharray="3 2"/>
+<path d="M346.1,361.0 V167.8" stroke="#55606b" stroke-dasharray="3 2"/>
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#55606b" stroke-dasharray="3 2"/>
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#55606b">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#55606b">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#55606b">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
+<rect x="436.0" y="83.8" width="238.1" height="35.0" rx="0.0" fill="none" fill-opacity="0.00" stroke="#55606b" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="534.0" y="106.2" font-size="10" text-anchor="middle" fill="#55606b">lid removed</text>
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#e3f1dc" fill-opacity="1.00" stroke="#2f6b3a" stroke-width="1.0"/>
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a6fdb" stroke-width="1.0" stroke-dasharray="3 2"/>
+<rect x="436.0" y="265.1" width="181.4" height="17.5" rx="0.0" fill="#dde7f3" fill-opacity="1.00" stroke="#3b5b8c" stroke-width="1.0"/>
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#3b5b8c">XIAO PCB</text>
+<rect x="643.1" y="155.2" width="31.1" height="236.6" rx="0.0" fill="#d9d9d9" fill-opacity="1.00" stroke="#8c8c8c" stroke-width="1.0"/>
+<rect x="536.7" y="219.9" width="102.2" height="45.6" rx="0.0" fill="#e8e8e8" fill-opacity="1.00" stroke="#6b7c8c" stroke-width="1.0"/>
+<text x="587.1" y="246.9" font-size="9" text-anchor="middle" fill="#1f2933">receptacle</text>
+<rect x="638.9" y="225.9" width="130.2" height="33.6" rx="0.0" fill="none" fill-opacity="0.00" stroke="#c62828" stroke-width="1.0" stroke-dasharray="3 2"/>
+<text x="695.0" y="193.0" font-size="10" text-anchor="middle" fill="#c62828" font-weight="700">a plug cannot enter: wall in front</text>
+<path d="M492.0,88.0 V278.6" stroke="#2f6b3a" stroke-width="2.4" marker-end="url(#arr)"/>
+<text x="520.0" y="81.0" font-size="10" text-anchor="middle" fill="#2f6b3a" font-weight="700">pogo adapter on 4 carrier pads beside the XIAO (VBUS, D-, D+, GND)</text>
+<text x="534.0" y="212.6" font-size="9.5" text-anchor="middle" fill="#3b5b8c">XIAO PCB end 1.83 mm from the wall</text>
+<text x="222.5" y="242.0" font-size="12" text-anchor="middle" fill="#55606b" font-weight="700">no opening</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#55606b">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#55606b">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#55606b">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#55606b">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#55606b">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#1f2933"/>
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#1f2933">wall 2.22</text>
+</svg>
