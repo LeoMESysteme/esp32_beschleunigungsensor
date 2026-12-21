@@ -19,6 +19,9 @@ constexpr gpio_num_t PIN_MISO = GPIO_NUM_8;
 constexpr gpio_num_t PIN_MOSI = GPIO_NUM_9;
 // INT1 is no longer used. A wire left on D1 stays a plain input. See init().
 constexpr gpio_num_t PIN_INT1 = GPIO_NUM_2;
+// Chip select (NSS) of the SX1262 on the planned Wio-SX1262 radio, on the XIAO B2B connector. No
+// radio code exists yet; init() only keeps the radio deselected.
+constexpr gpio_num_t LORA_NSS_GPIO = GPIO_NUM_41;
 
 constexpr uint8_t REG_FIFO_CTRL1 = 0x07;
 constexpr uint8_t REG_FIFO_CTRL2 = 0x08;
@@ -136,6 +139,19 @@ esp_err_t check_registers(uint32_t &mismatches)
 
 esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
 {
+    // Drive the SX1262 NSS high before the shared SPI bus starts. GPIO41 (MTDI) has no pull at
+    // reset, so a floating NSS could select the radio while the IIS3DWB drives MISO. On the XIAO,
+    // GPIO41 reaches only the B2B connector (PDM_DATA of the Sense board's microphone, which this
+    // firmware never clocks), and the V1 carrier does not route it. A radio driver later takes the
+    // pin over as its chip select. Before this line, only a pull-up on the radio board keeps NSS
+    // high. See hardware/v1/verification/wiring.md, finding S2.
+    ESP_RETURN_ON_ERROR(gpio_set_level(LORA_NSS_GPIO, 1), TAG, "radio NSS level");
+    gpio_config_t radio_nss{};
+    radio_nss.pin_bit_mask = 1ULL << LORA_NSS_GPIO;
+    radio_nss.mode = GPIO_MODE_OUTPUT;
+    radio_nss.intr_type = GPIO_INTR_DISABLE;
+    ESP_RETURN_ON_ERROR(gpio_config(&radio_nss), TAG, "radio NSS high");
+
     spi_bus_config_t bus{};
     bus.sclk_io_num = PIN_SCK;
     bus.miso_io_num = PIN_MISO;

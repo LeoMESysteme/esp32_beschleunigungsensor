@@ -94,6 +94,8 @@ The IIS3DWB runs its ADC at a fixed **26.667 kHz** for all three axes. It does n
 | `CTRL1_XL` (`0x10`) | `0xA0`, `0xA8`, `0xAC` or `0xA4` | Accelerometer on, 26.667 kHz, ±2, 4, 8 or 16 g (`range`, set at every capture start) |
 | `FIFO_CTRL4` (`0x0A`) | `0x06` / `0x00` | Continuous FIFO mode while recording, bypass otherwise |
 
+Before it starts the SPI bus, `init()` drives GPIO41 high. GPIO41 is the chip select (NSS) of the SX1262 on the planned Wio-SX1262 radio, which plugs into the XIAO's B2B connector and shares SCK, MOSI and MISO with the sensor. The pin has no pull at reset, so a floating NSS could select the radio while the sensor drives MISO. On the XIAO, GPIO41 goes only to the B2B connector ([XIAO schematic, page 4](../referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4)), and the V1 carrier does not route it, so the bench is unaffected. A future radio driver takes the pin over as its chip select. Between reset and this line only a pull-up on the radio board keeps NSS high ([wiring review, S2](../../hardware/v1/verification/wiring.md#should-fix)).
+
 ### 2.2 One block, step by step
 
 The ESP does not poll the sensor 26 667 times per second. It waits until 64 samples have collected and then fetches all of them at once. That is one **block**, every 2.4 ms, about 417 times per second.
