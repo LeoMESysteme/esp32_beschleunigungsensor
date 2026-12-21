@@ -38,11 +38,12 @@ function close(actual, expected, what) {
         `${what}: JS ${actual} vs budget.py ${expected} (rel. ${Math.abs(actual - expected) / Math.abs(expected)})`);
 }
 
-// Cases: the scenarios.csv grid, the levers, the self-discharge table, the cold case and edge
-// inputs. Each is a set of Scenario keyword arguments, sent to Python as JSON.
+// Cases: the scenarios.csv grid (with the radio split and batched modes), the levers, the
+// self-discharge table, the cold case and edge inputs. Each is a set of Scenario keyword
+// arguments, sent to Python as JSON.
 function cases(py) {
     const out = [];
-    for (const [name, radio] of Object.entries(py.RADIOS)) {
+    for (const [name, radio] of Object.entries({ ...py.RADIOS, ...py.RADIO_SPLIT })) {
         for (const [fw, extra] of [["baseline", {}], ["tuned", py.TUNED]]) {
             for (const measure of [2, 5, py.CONSTANTS.CYCLE_WINDOW_S, 30]) {
                 for (const interval of py.INTERVALS) {
@@ -75,6 +76,18 @@ function cases(py) {
         { boot_s: 0, save_s: 0, measure_s: 0, radio: "none" }, { usable: 1, self_discharge_pct_month: 10, interval_s: 7200 },
         { self_discharge: "linear", self_discharge_pct_month: 0.5, interval_s: 43200 },
         { interval_s: 10 }, { send_every: 0 },
+        // Radio split: LoRa every cycle, Wi-Fi on demand.
+        { radio: "lora_wifi", wifi_raw_per_day: 0, wifi_suspicion_per_day: 0 },
+        { radio: "lora_wifi", wifi_raw_per_day: 4, wifi_suspicion_per_day: 0.5, wifi_config_per_day: 1 / 7, interval_s: 3600 },
+        { radio: "lora_wifi", wifi_raw_bytes: 8000, wifi_wait_s: 32, wifi_wait_ps: true, lora_sf: 12, esp_sleeps_on_air: true },
+        { radio: "lora_wifi", send_every: 6, alarms_per_day: 2, clips_per_day: 1, interval_s: 1800 },
+        { radio: "lora_wifi", wifi_raw_per_day: 0, wifi_suspicion_per_day: 0, wifi_config_per_day: 1, wifi_connect_s: 1 },
+        { radio: "lora_wifi", wifi_raw_per_day: 24, wifi_raw_bytes: 16000000, interval_s: 86400 },
+        // Batched sending with alarms sent at once.
+        { send_every: 12, alarms_per_day: 0.1 }, { send_every: 6, alarms_per_day: 24, interval_s: 3600 },
+        { send_every: 1, alarms_per_day: 5 }, { radio: "lora", send_every: 4, alarms_per_day: 1 },
+        { radio: "none", send_every: 3, alarms_per_day: 1 },
+        { radio: "lora_wifi", wifi_raw_per_day: -1 }, { alarms_per_day: -0.1 },
     ];
     edge.forEach((kw, k) => out.push({ label: `edge ${k} ${JSON.stringify(kw)}`, kw }));
     return out;
@@ -87,7 +100,7 @@ import budget as b
 from dataclasses import fields
 req = json.load(sys.stdin)
 info = {
-    "RADIOS": b.RADIOS, "TUNED": b.TUNED, "INTERVALS": list(b.INTERVALS), "BATTERIES": list(b.BATTERIES),
+    "RADIOS": b.RADIOS, "RADIO_SPLIT": b.RADIO_SPLIT, "TUNED": b.TUNED, "INTERVALS": list(b.INTERVALS), "BATTERIES": list(b.BATTERIES),
     "LEVERS": [[l, w, x] for l, w, x in b.LEVERS],
     "DEFAULTS": {f.name: getattr(b.Scenario(), f.name) for f in fields(b.Scenario)},
     "CONSTANTS": {k: getattr(b, k) for k in req["constants"]},
@@ -130,6 +143,7 @@ test("constants, defaults and named scenarios equal budget.py's", () => {
     assert.deepEqual(norm(M.CONSTANTS), norm(meta.CONSTANTS));
     assert.deepEqual({ ...M.DEFAULTS }, meta.DEFAULTS);
     assert.deepEqual(norm(M.RADIOS), meta.RADIOS);
+    assert.deepEqual(norm(M.RADIO_SPLIT), meta.RADIO_SPLIT);
     assert.deepEqual(norm(M.TUNED), meta.TUNED);
     assert.deepEqual([...M.INTERVALS], meta.INTERVALS);
     assert.deepEqual([...M.BATTERIES], meta.BATTERIES);
@@ -166,19 +180,23 @@ test(`every phase, charge, current and runtime matches budget.py (${CASES.length
         close(M.mahPerYear(s, 7000), r.mah_per_year, `${c.label}: mAh per year`);
         scenarios++;
     });
-    assert.ok(scenarios >= 96 + 88, `only ${scenarios} cases compared`);
+    assert.ok(scenarios >= 168 + 88 + 15, `only ${scenarios} cases compared`);
     assert.ok(errors >= 1, "the too-short interval case must be rejected");
 });
 
 test("every row of scenarios.csv is reproduced to its printed rounding", () => {
     const lines = readFileSync(CSV, "utf8").trim().split(/\r?\n/);
-    assert.equal(lines.length, 1 + 4 * 2 * 4 * 3);
+    const radios = { ...M.RADIOS, ...M.RADIO_SPLIT };
+    assert.equal(lines.length, 1 + Object.keys(radios).length * 2 * 4 * 3);
     const header = lines[0].split(",");
     assert.deepEqual(header, ["radio", "interval_s", "measure_s", "firmware", "cycle_mAh", "mean_mA", "days_2600", "days_3500", "days_7000"]);
     for (const line of lines.slice(1)) {
-        const m = line.match(/^"([^"]+)",(.*)$/);
-        const [interval, measure, fw, cyc, mean, ...days] = m[2].split(",");
-        const s = M.scenario({ interval_s: +interval, measure_s: +measure, ...M.RADIOS[m[1]], ...(fw === "tuned" ? M.TUNED : {}) });
+        // Names with a comma are quoted by Python's csv module, the others are not.
+        const m = line.match(/^(?:"([^"]+)"|([^,"]+)),(.*)$/);
+        const name = m[1] ?? m[2];
+        assert.ok(name in radios, `${line}: unknown radio`);
+        const [interval, measure, fw, cyc, mean, ...days] = m[3].split(",");
+        const s = M.scenario({ interval_s: +interval, measure_s: +measure, ...radios[name], ...(fw === "tuned" ? M.TUNED : {}) });
         const p = M.cycle(s);
         // Python's round() to 4 and 1 decimals; allow half a unit of the last digit plus float noise.
         assert.ok(Math.abs(M.cycleMah(p) - +cyc) <= 0.5e-4 + 1e-12, `${line}: cycle mAh ${M.cycleMah(p)}`);
@@ -199,8 +217,30 @@ test("the two documented presets: baseline Wi-Fi and tuned LoRa SF7 at 10 min on
     assert.equal(Math.round(M.runtimeDays({ ...tuned, interval_s: 3600, usable: 0.6 }, 7000)), 1090);
 });
 
+test("radio split and batched sending: documented values and limiting cases", () => {
+    const at = (radio, kw = {}) => M.runtimeDays(M.scenario({ interval_s: 600, ...radio, ...M.TUNED, ...kw }), 7000);
+    // Radio split table of the budget page, tuned firmware, 10 min, 7 Ah.
+    assert.equal(Math.round(at(M.RADIO_SPLIT["LoRa SF7 + Wi-Fi on demand"])), 421);
+    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 6th"])), 391);
+    assert.equal(Math.round(at(M.RADIO_SPLIT["Wi-Fi, batched every 12th"])), 422);
+    // Without Wi-Fi sessions the split is LoRa only; alarms cost nothing without batching.
+    const lora = at(M.RADIOS["LoRa SF7, +22 dBm"]);
+    assert.ok(Math.abs(at({ radio: "lora_wifi", wifi_raw_per_day: 0, wifi_suspicion_per_day: 0 }) - lora) < 1e-9 * lora);
+    const wifi = at(M.RADIOS["Wi-Fi, 3 s connect"]);
+    assert.ok(Math.abs(at({ radio: "wifi", alarms_per_day: 5 }) - wifi) < 1e-9 * wifi);
+    // An alarm every cycle makes batching pointless: back to sending every cycle.
+    assert.ok(Math.abs(at({ radio: "wifi", send_every: 6, alarms_per_day: 144 }) - wifi) < 1e-9 * wifi);
+    // The Wi-Fi phases of the split carry the daily charge of their sessions.
+    const s = M.scenario({ radio: "lora_wifi", interval_s: 600 });
+    const wifiMah = M.cycle(s).filter((p) => p[0].startsWith("wifi")).reduce((a, p) => a + p[1] * p[2], 0) / 3600;
+    const session = M.board(100) * (3 + 0.2 + 1.6e6 / 150e3) / 3600;
+    assert.ok(Math.abs(wifiMah * 144 - 1.1 * session) < 1e-12);
+});
+
 test("inputs budget.py rejects are rejected", () => {
     for (const bad of [{ interval_s: 5 }, { radio: "ble" }, { sleep: "hibernate" }, { send_every: 0 },
+        { alarms_per_day: -1 }, { radio: "lora_wifi", wifi_suspicion_per_day: -0.1 }, { wifi_config_per_day: -1 },
+        { radio: "lora_wifi", wifi_raw_bytes: -1 },
         { lora_dbm: 17 }, { record_awake: 0 }, { record_awake: 1.5 }, { measure_s: -1 }, { encoder_w: -0.1 },
         { record_mhz: 120 }, { compute_mhz: 40 }]) {
         assert.throws(() => M.runtimeDays(M.scenario(bad), 7000), undefined, JSON.stringify(bad));

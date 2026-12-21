@@ -346,7 +346,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
           <h3>Formula chain</h3>
           <ol>
             <li><b>Battery-side currents.</b> A chip load on the 3.3 V rail costs <span class="eq">I<sub>bat</sub> = I<sub>3V3</sub> · 3.3 V / (3.7 V · η)</span> at the cell, with η = 0.90 awake and 0.75 in sleep. XIAO board figures given at 3.8 V are converted at constant power: <span class="eq">I<sub>bat</sub> = I<sub>board</sub> · 3.8 / 3.7</span>.</li>
-            <li><b>Phases.</b> One interval is split into boot, sensor start (20 ms), record (window length), compute, save, the radio phases and sleep, each with a time <span class="eq">t<sub>i</sub></span> and a battery current <span class="eq">I<sub>i</sub></span> (table above). Radio times are divided by <i>send every n</i>. Daily clips are spread over the cycles as an equivalent 1 s phase.</li>
+            <li><b>Phases.</b> One interval is split into boot, sensor start (20 ms), record (window length), compute, save, the radio phases and sleep, each with a time <span class="eq">t<sub>i</sub></span> and a battery current <span class="eq">I<sub>i</sub></span> (table above). Radio times are divided by <i>send every n</i>; with batching, alarms sent at once add <span class="eq">alarms/day · interval / 86400 · (n − 1)</span> to the <span class="eq">1</span> contact per n cycles. <b>LoRa + Wi-Fi on demand</b> sends LoRa every cycle and counts each Wi-Fi phase with its average time per cycle: <span class="eq">t · sessions/day · interval / 86400</span>, where a session is connect, wait and send, and raw and suspicion sessions add an upload of <span class="eq">raw block / 150 kB/s</span> at 100 mA. Daily clips are spread over the cycles as an equivalent 1 s phase.</li>
             <li><b>Compute time.</b> <span class="eq">t<sub>c</sub> = window · 0.1567 s/s · factor / speed-up · (bound · 240 / f + 1 − bound)</span>, with <span class="eq">factor = 1 + axes · 0.91 s / (10.65 s · 0.1567)</span>: 1.00, 1.55 and 2.64 for 0, 1 and 3 axes.</li>
             <li><b>Recording current.</b> Without light sleep: idle (WAITI) current plus the busy share <span class="eq">min(1, 0.03 · 240 / f)</span> of the gap to the busy current, plus 5 mA memory and 1.1 mA sensor. With light sleep: <span class="eq">awake · (I<sub>CPU</sub> + 5 mA) + 1.1 mA</span> on the rail, plus <span class="eq">(1 − awake) · 2 mA</span> board light sleep.</li>
             <li><b>LoRa time on air</b> (Semtech SX1261/2 §6.1.4): <span class="eq">2<sup>SF</sup>/125 kHz · (8 + 4.25 + 8 + ⌈max(8·PL + 16 − 4·SF + 8 + 20, 0) / (4·(SF − 2·LDRO))⌉ · 5)</span>, LDRO from SF11.</li>
@@ -391,6 +391,8 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   const XIAO_DEEP_SLEEP_MA = 0.014, XIAO_LIGHT_SLEEP_MA = 2.0, XIAO_WIFI_MA = 100.0, XIAO_V = 3.8;
   const USER_LED_MA = (3.3 - 2.0) / 1.5;
   const WIFI_AUTO_LIGHT_SLEEP_MA = 2.45;
+  // Sustained TCP upload over Wi-Fi (assumption: below the 193 KiB/s measured on the bench)
+  const WIFI_BYTES_PER_S = 150e3;
   // --- IIS3DWB
   const IIS_ON_MA = 1.1, IIS_PD_MA = 0.005, IIS_START_S = 0.02;
   // --- Wio-SX1262
@@ -411,7 +413,10 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   const DEFAULTS = Object.freeze({
     interval_s: 600, measure_s: CYCLE_WINDOW_S, radio: "wifi",
     wifi_connect_s: 3.0, wifi_wait_s: 0.0, wifi_wait_ps: false, wifi_send_s: 0.2, send_every: 1,
+    alarms_per_day: 0.0,
     lora_sf: 7, lora_payload: 50, lora_dbm: 22, lora_rx_s: 0.1, lora_wait_s: 2.0,
+    wifi_raw_per_day: 1.0, wifi_suspicion_per_day: 0.1, wifi_config_per_day: 0.0,
+    wifi_raw_bytes: 1600000,
     esp_sleeps_on_air: false, boot_s: 0.35, record_mhz: 240, record_light_sleep: false,
     record_awake: 0.15, compute_mhz: 240, compute_factor: orderComputeFactor(1),
     compute_speedup: 1.0, compute_bound: 0.7, save_s: 0.05, sleep: "deep", sensor_gated: false,
@@ -445,7 +450,8 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
   const espWaiting = (s) => (s.esp_sleeps_on_air ? board(XIAO_LIGHT_SLEEP_MA) : rail(WAITI_MA[80] + MEM_MA));
 
   function clipMah(s) {
-    if (s.radio === "wifi") return board(XIAO_WIFI_MA) * (s.wifi_connect_s + s.clip_bytes / 150e3) / 3600;
+    // With the radio split clips go over Wi-Fi.
+    if (s.radio === "wifi" || s.radio === "lora_wifi") return board(XIAO_WIFI_MA) * (s.wifi_connect_s + s.clip_bytes / WIFI_BYTES_PER_S) / 3600;
     if (s.radio === "lora") {
       const packets = Math.ceil(s.clip_bytes / 214);
       const onAir = packets * loraAirtimeS(222, s.lora_sf);
@@ -457,9 +463,11 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
 
   // Inputs budget.py rejects (ValueError, or KeyError for a clock without a table row).
   function check(s) {
-    if (!["wifi", "lora", "none"].includes(s.radio) || !["deep", "light"].includes(s.sleep)
+    if (!["wifi", "lora", "lora_wifi", "none"].includes(s.radio) || !["deep", "light"].includes(s.sleep)
         || !Object.prototype.hasOwnProperty.call(LORA_TX_MA, s.lora_dbm)
         || Math.min(s.measure_s, s.boot_s, s.encoder_w) < 0
+        || Math.min(s.alarms_per_day, s.wifi_raw_per_day, s.wifi_suspicion_per_day,
+          s.wifi_config_per_day, s.wifi_raw_bytes) < 0
         || s.send_every < 1 || !(0 < s.record_awake && s.record_awake <= 1)) {
       throw new Error("Check scenario");
     }
@@ -490,16 +498,30 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
       ["compute", computeS(s), rail(CPU_MA[s.compute_mhz] + MEM_MA)],
       ["save", s.save_s, awake],
     ];
-    const n = s.send_every;
+    // Contacts per cycle of the per-cycle path: every n-th cycle, plus alarms in the cycles that
+    // would not send anyway (probability 1 - 1/n). Without alarms c is 1: exactly t / n.
+    const n = s.send_every, day = s.interval_s / 86400;
+    const c = 1 + s.alarms_per_day * day * (n - 1);
+    const wifiMa = board(XIAO_WIFI_MA);
+    const wifiWaitMa = s.wifi_wait_ps ? rail(WIFI_AUTO_LIGHT_SLEEP_MA) : wifiMa;
     if (s.radio === "wifi") {
-      p.push(["wifi connect", s.wifi_connect_s / n, board(XIAO_WIFI_MA)]);
-      p.push(["wifi wait", s.wifi_wait_s / n, s.wifi_wait_ps ? rail(WIFI_AUTO_LIGHT_SLEEP_MA) : board(XIAO_WIFI_MA)]);
-      p.push(["wifi send", s.wifi_send_s / n, board(XIAO_WIFI_MA)]);
-    } else if (s.radio === "lora") {
+      p.push(["wifi connect", s.wifi_connect_s * c / n, wifiMa]);
+      p.push(["wifi wait", s.wifi_wait_s * c / n, wifiWaitMa]);
+      p.push(["wifi send", s.wifi_send_s * c / n, wifiMa]);
+    } else if (s.radio === "lora" || s.radio === "lora_wifi") {
       const wait = espWaiting(s);
-      p.push(["lora tx", loraAirtimeS(s.lora_payload, s.lora_sf) / n, rail(LORA_TX_MA[s.lora_dbm]) + wait]);
-      p.push(["lora rx", s.lora_rx_s / n, rail(LORA_RX_MA) + wait]);
-      p.push(["lora wait", s.lora_wait_s / n, wait]);
+      p.push(["lora tx", loraAirtimeS(s.lora_payload, s.lora_sf) * c / n, rail(LORA_TX_MA[s.lora_dbm]) + wait]);
+      p.push(["lora rx", s.lora_rx_s * c / n, rail(LORA_RX_MA) + wait]);
+      p.push(["lora wait", s.lora_wait_s * c / n, wait]);
+    }
+    if (s.radio === "lora_wifi") {
+      // Wi-Fi sessions and raw uploads per cycle, as average times at their real currents.
+      const uploads = (s.wifi_raw_per_day + s.wifi_suspicion_per_day) * day;
+      const sessions = uploads + s.wifi_config_per_day * day;
+      p.push(["wifi connect", s.wifi_connect_s * sessions, wifiMa]);
+      p.push(["wifi wait", s.wifi_wait_s * sessions, wifiWaitMa]);
+      p.push(["wifi send", s.wifi_send_s * sessions, wifiMa]);
+      p.push(["wifi upload", s.wifi_raw_bytes / WIFI_BYTES_PER_S * uploads, wifiMa]);
     }
     if (s.clips_per_day) {
       // Spread the clip charge over the cycles as an equivalent 1 s phase.
@@ -553,6 +575,12 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
     "LoRa SF7, +22 dBm": { radio: "lora" },
     "LoRa SF12, +22 dBm": { radio: "lora", lora_sf: 12 },
   };
+  // Radio split and batched sending (user, 2026-12-21).
+  const RADIO_SPLIT = {
+    "LoRa SF7 + Wi-Fi on demand": { radio: "lora_wifi" },
+    "Wi-Fi, batched every 6th": { radio: "wifi", send_every: 6, alarms_per_day: 0.1 },
+    "Wi-Fi, batched every 12th": { radio: "wifi", send_every: 12, alarms_per_day: 0.1 },
+  };
   const TUNED = {
     record_mhz: 80, record_light_sleep: true, boot_s: 0.15, esp_sleeps_on_air: true,
     compute_speedup: 1.3, wifi_wait_ps: true,
@@ -560,13 +588,14 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
 
   const CONSTANTS = {
     V_BAT, ETA_ACTIVE, ETA_SLEEP, CPU_MA, WAITI_MA, MEM_MA, XIAO_DEEP_SLEEP_MA,
-    XIAO_LIGHT_SLEEP_MA, XIAO_WIFI_MA, XIAO_V, USER_LED_MA, WIFI_AUTO_LIGHT_SLEEP_MA, IIS_ON_MA,
+    XIAO_LIGHT_SLEEP_MA, XIAO_WIFI_MA, XIAO_V, USER_LED_MA, WIFI_AUTO_LIGHT_SLEEP_MA,
+    WIFI_BYTES_PER_S, IIS_ON_MA,
     IIS_PD_MA, IIS_START_S, LORA_TX_MA, LORA_RX_MA, LORA_SLEEP_MA, CARRIER_SLEEP_MA,
     BATTERY_HW_MA, DSP_S_PER_S, RECORD_BUSY_240, CYCLE_WINDOW_S, ORDER_AXIS_S, HOURS_PER_MONTH,
   };
 
   root.EnergyModel = Object.freeze({
-    CONSTANTS, DEFAULTS, BATTERIES, INTERVALS, RADIOS, TUNED, scenario, rail, board, loraAirtimeS,
+    CONSTANTS, DEFAULTS, BATTERIES, INTERVALS, RADIOS, RADIO_SPLIT, TUNED, scenario, rail, board, loraAirtimeS,
     orderComputeFactor, computeS, clipMah, cycle, meanMa, cycleMah, runtimeHours, runtimeDays,
     selfDischargeMa, mahPerYear,
   });
@@ -588,7 +617,7 @@ const PAGE_DEFAULTS = { capacity_ah: 7, cold_usable: 0.60 };
 const KEEP = ["interval_s"];          // a preset keeps these scenario fields
 const PRESETS = [];
 for (const [fw, extra] of [["Baseline", {}], ["Tuned", M.TUNED]]) {
-  for (const [name, radio] of Object.entries(M.RADIOS)) {
+  for (const [name, radio] of Object.entries({ ...M.RADIOS, ...M.RADIO_SPLIT })) {
     PRESETS.push({ id: `${fw}|${name}`, fw, name, values: M.scenario({ ...radio, ...extra }) });
   }
 }
@@ -606,6 +635,8 @@ const presetOf = () => PRESETS.find((p) => p.id === presetId);
 const pct = { to: (v) => v * 100, from: (d) => d / 100 };
 const AXES = [0, 1, 2, 3];
 const axesOf = (f) => AXES.find((n) => near(M.orderComputeFactor(n), f));
+const hasWifi = (s) => s.radio === "wifi" || s.radio === "lora_wifi";
+const hasLora = (s) => s.radio === "lora" || s.radio === "lora_wifi";
 
 const SECTIONS = [
   { id: "cycle", title: "Cycle", sub: "when and how long the node measures" },
@@ -637,32 +668,46 @@ const FIELDS = [
   { key: "self_discharge", sec: "battery", kind: "seg", label: "Self-discharge applies to", opts: [["proportional", "remaining charge"], ["linear", "nominal capacity"]],
     hint: "Remaining charge: exponential loss, the model's case. Nominal capacity for the whole life: the conservative bound." },
 
-  { key: "radio", sec: "radio", kind: "seg", label: "Radio", opts: [["wifi", "Wi-Fi"], ["lora", "LoRa"], ["none", "None"]],
-    hint: "Wi-Fi uses the XIAO board's 100 mA while on; LoRa the Wio-SX1262 module. None: the result stays on the node." },
-  { key: "wifi_connect_s", sec: "radio", kind: "num", label: "Wi-Fi connect time", unit: "s", min: 0, max: 30, step: 0.1, digits: 2, show: (s) => s.radio === "wifi",
+  { key: "radio", sec: "radio", kind: "seg", label: "Radio", opts: [["wifi", "Wi-Fi"], ["lora", "LoRa"], ["lora_wifi", "LoRa + Wi-Fi on demand"], ["none", "None"]],
+    hint: "Wi-Fi uses the XIAO board's 100 mA while on; LoRa the Wio-SX1262 module. LoRa + Wi-Fi on demand: LoRa sends every cycle, Wi-Fi only for raw data, suspicion and configuration. None: the result stays on the node." },
+  { key: "wifi_connect_s", sec: "radio", kind: "num", label: "Wi-Fi connect time", unit: "s", min: 0, max: 30, step: 0.1, digits: 2, show: (s) => hasWifi(s),
     hint: `From radio on until associated, at 100 mA. ${EST} from the interval-mode plan; 1 s with a stored channel and static IP.` },
-  { key: "wifi_wait_s", sec: "radio", kind: "num", label: "Wait for CAN Edge", unit: "s", min: 0, max: 120, step: 1, digits: 1, show: (s) => s.radio === "wifi",
+  { key: "wifi_wait_s", sec: "radio", kind: "num", label: "Wait for CAN Edge", unit: "s", min: 0, max: 120, step: 1, digits: 1, show: (s) => hasWifi(s),
     hint: "Associated, waiting for CAN Edge to open the connection. The model's risk case is 32 s." },
-  { key: "wifi_wait_ps", sec: "radio", kind: "check", label: "Wait in Wi-Fi power save", show: (s) => s.radio === "wifi",
+  { key: "wifi_wait_ps", sec: "radio", kind: "check", label: "Wait in Wi-Fi power save", show: (s) => hasWifi(s),
     hint: "Auto light sleep at DTIM 1 while waiting: 2.45 mA on the rail instead of 100 mA (ESP-IDF measurement)." },
-  { key: "wifi_send_s", sec: "radio", kind: "num", label: "Wi-Fi send time", unit: "s", min: 0, max: 5, step: 0.05, digits: 2, show: (s) => s.radio === "wifi",
-    hint: `Status and result over the open socket, at 100 mA. ${ASM}` },
-  { key: "lora_sf", sec: "radio", kind: "seg", label: "Spreading factor", opts: [7, 8, 9, 10, 11, 12].map((v) => [v, `SF${v}`]), show: (s) => s.radio === "lora",
+  { key: "wifi_send_s", sec: "radio", kind: "num", label: "Wi-Fi send time", unit: "s", min: 0, max: 5, step: 0.05, digits: 2, show: (s) => hasWifi(s),
+    hint: `Status and result over the open socket, at 100 mA; batched results are assumed to fit in the same time. ${ASM}` },
+  { key: "wifi_raw_per_day", sec: "radio", kind: "num", label: "Reference raw uploads", unit: "per day", min: 0, max: 24, step: 0.1, digits: 3, show: (s) => s.radio === "lora_wifi",
+    quick: [[1 / 7, "weekly"], [1, "daily"], [4, "every 6 h"]],
+    hint: `Periodic Wi-Fi sessions with one raw block each; every H hours is 24 / H per day. ${ASM}: daily.` },
+  { key: "wifi_suspicion_per_day", sec: "radio", kind: "num", label: "Suspicion uploads", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio === "lora_wifi",
+    hint: `Extra Wi-Fi sessions with a raw block when the node suspects a fault. ${ASM}: 0.1, one in ten days.` },
+  { key: "wifi_config_per_day", sec: "radio", kind: "num", label: "Own configuration checks", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio === "lora_wifi",
+    quick: [[0, "none"], [1 / 7, "weekly"], [1, "daily"]],
+    hint: `Wi-Fi sessions without upload (connect, wait, send). ${ASM}: none, the checks for configuration and updates ride on the raw upload session.` },
+  { key: "wifi_raw_bytes", sec: "radio", kind: "log", label: "Raw block size", unit: "kB", min: 1, max: 16000, digits: 1, show: (s) => s.radio === "lora_wifi",
+    to: (v) => v / 1000, from: (d) => Math.round(d * 1000),
+    quick: [[8000, "8 kB"], [1600000, "1.6 MB raw"]],
+    hint: "Uploaded at 150 kB/s and 100 mA (assumption). 1.6 MB is a full 10 s native XYZ clip, 8 kB a reduced clip." },
+  { key: "lora_sf", sec: "radio", kind: "seg", label: "Spreading factor", opts: [7, 8, 9, 10, 11, 12].map((v) => [v, `SF${v}`]), show: (s) => hasLora(s),
     hint: "Each step roughly doubles the time on air. Low data rate optimisation from SF11 at 125 kHz." },
-  { key: "lora_dbm", sec: "radio", kind: "seg", label: "Transmit power", opts: [[22, "+22 dBm"], [14, "+14 dBm"]], show: (s) => s.radio === "lora",
+  { key: "lora_dbm", sec: "radio", kind: "seg", label: "Transmit power", opts: [[22, "+22 dBm"], [14, "+14 dBm"]], show: (s) => hasLora(s),
     hint: "+22 dBm: 125 mA (module datasheet). +14 dBm: 47 mA with the optimal PA setting plus TCXO and switch." },
-  { key: "lora_payload", sec: "radio", kind: "num", label: "Payload", unit: "B", min: 1, max: 222, step: 1, digits: 0, show: (s) => s.radio === "lora",
+  { key: "lora_payload", sec: "radio", kind: "num", label: "Payload", unit: "B", min: 1, max: 222, step: 1, digits: 0, show: (s) => hasLora(s),
     hint: "Status message size (plan: 20–50 B). Time on air by the Semtech formula, 125 kHz, CR 4/5." },
-  { key: "lora_rx_s", sec: "radio", kind: "num", label: "Receive windows", unit: "s", min: 0, max: 2, step: 0.01, digits: 2, show: (s) => s.radio === "lora",
+  { key: "lora_rx_s", sec: "radio", kind: "num", label: "Receive windows", unit: "s", min: 0, max: 2, step: 0.01, digits: 2, show: (s) => hasLora(s),
     hint: `Two receive windows without downlink, at 7.6 mA. ${ASM}` },
-  { key: "lora_wait_s", sec: "radio", kind: "num", label: "Wait for the second window", unit: "s", min: 0, max: 5, step: 0.1, digits: 2, show: (s) => s.radio === "lora",
+  { key: "lora_wait_s", sec: "radio", kind: "num", label: "Wait for the second window", unit: "s", min: 0, max: 5, step: 0.1, digits: 2, show: (s) => hasLora(s),
     hint: `LoRaWAN-like RX2 delay; only the ESP32-S3 draws current. ${ASM}` },
-  { key: "esp_sleeps_on_air", sec: "radio", kind: "check", label: "ESP32-S3 sleeps while the radio is on air", show: (s) => s.radio === "lora",
+  { key: "esp_sleeps_on_air", sec: "radio", kind: "check", label: "ESP32-S3 sleeps while the radio is on air", show: (s) => hasLora(s),
     hint: "Light sleep (2 mA board) instead of 80 MHz idle (about 41 mA) during time on air, receive windows and wait." },
   { key: "send_every", sec: "radio", kind: "num", label: "Send every n-th cycle", unit: "cycles", min: 1, max: 24, step: 1, digits: 0, show: (s) => s.radio !== "none",
-    hint: "Results are batched; every radio phase is divided by n. Adds latency." },
+    hint: "Results are batched; every per-cycle radio phase is divided by n (with LoRa + Wi-Fi the LoRa messages). Adds latency." },
+  { key: "alarms_per_day", sec: "radio", kind: "num", label: "Alarms sent at once", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio !== "none" && s.send_every > 1,
+    hint: `With batching, an alarm is sent at once outside the batch. Costs one contact unless that cycle sends anyway: (n − 1) / n. ${ASM}: 0.1 per day in the batched presets.` },
   { key: "clips_per_day", sec: "radio", kind: "num", label: "Raw clips per day", unit: "per day", min: 0, max: 24, step: 1, digits: 2,
-    hint: "Reduced clips sent over the chosen radio, spread over the cycles. Over LoRa they go in 222 B frames." },
+    hint: "Reduced clips sent over the chosen radio, spread over the cycles. Over LoRa they go in 222 B frames; with LoRa + Wi-Fi over Wi-Fi." },
   { key: "clip_bytes", sec: "radio", kind: "log", label: "Clip size", unit: "kB", min: 1, max: 1600, digits: 1, show: (s) => s.clips_per_day > 0,
     to: (v) => v / 1000, from: (d) => Math.round(d * 1000),
     quick: [[8000, "8 kB"], [1600000, "1.6 MB raw"]],
@@ -822,7 +867,7 @@ function syncInputs(active) {
 const GROUPS = [
   { id: "record", label: "Record", phases: ["sensor start", "record"], color: "var(--g-record)" },
   { id: "compute", label: "Compute", phases: ["compute"], color: "var(--g-compute)" },
-  { id: "radio", label: "Radio", phases: ["wifi connect", "wifi wait", "wifi send", "lora tx", "lora rx", "lora wait"], color: "var(--g-radio)" },
+  { id: "radio", label: "Radio", phases: ["wifi connect", "wifi wait", "wifi send", "wifi upload", "lora tx", "lora rx", "lora wait"], color: "var(--g-radio)" },
   { id: "wake", label: "Wake and save", phases: ["boot", "save"], color: "var(--g-wake)" },
   { id: "clips", label: "Clips", phases: ["clips"], color: "var(--g-clips)" },
   { id: "sleep", label: "Sleep", phases: ["sleep"], color: "var(--g-sleep)" },
@@ -853,6 +898,7 @@ function explain(e) {
   const why = [];
   if (S.measure_s < 0 || S.boot_s < 0 || S.encoder_w < 0) why.push("window, boot time and speed sensor power must not be negative");
   if (S.send_every < 1) why.push("send every n-th cycle needs n ≥ 1");
+  if (Math.min(S.alarms_per_day, S.wifi_raw_per_day, S.wifi_suspicion_per_day, S.wifi_config_per_day, S.wifi_raw_bytes) < 0) why.push("alarms, uploads, checks and the raw block size must not be negative");
   if (!(S.record_awake > 0 && S.record_awake <= 1)) why.push("the awake share must be above 0 and at most 100 %");
   return `<b>budget.py rejects this input.</b> ${why.length ? why.join("; ") + "." : "Check the values marked red."}`;
 }
@@ -1102,6 +1148,7 @@ const CONST_SOURCES = {
   XIAO_V: ["V", "voltage of the Seeed board figures"],
   USER_LED_MA: ["mA", "(3.3 − 2.0 V) / 1.5 kΩ; 2.0 V forward voltage assumed"],
   WIFI_AUTO_LIGHT_SLEEP_MA: ["mA", "ESP-IDF v6.0, DTIM 1, auto light sleep"],
+  WIFI_BYTES_PER_S: ["B/s", "assumption: sustained TCP upload, below the 193 KiB/s full rate measured on the bench"],
   IIS_ON_MA: ["mA", "ST DS12569, table 4"],
   IIS_PD_MA: ["mA", "ST DS12569, table 4"],
   IIS_START_S: ["s", "10 ms turn-on plus configuration, assumption"],

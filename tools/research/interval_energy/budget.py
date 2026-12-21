@@ -31,7 +31,8 @@ MEM_MA = 5.0        # assumption: octal PSRAM traffic and board parts while awak
 # --- XIAO ESP32S3 board at the battery pad, 3.8 V (Seeed wiki specification table)
 XIAO_DEEP_SLEEP_MA = 0.014
 XIAO_LIGHT_SLEEP_MA = 2.0
-XIAO_WIFI_MA = 100.0    # "Wi-Fi active mode", workload unspecified: used for connect and send
+XIAO_WIFI_MA = 100.0    # "Wi-Fi active mode", workload unspecified: used for connect, send
+                        # and uploads
 XIAO_V = 3.8
 # User LED D3: 1.5 kOhm from 3V3 to GPIO21, lit when GPIO21 is low (XIAO schematic sheet 4).
 # Forward voltage 2.0 V is an assumption.
@@ -39,6 +40,10 @@ USER_LED_MA = (3.3 - 2.0) / 1.5
 # ESP-IDF v6.0 low-power mode, Wi-Fi scenarios: S3 at 160 MHz, DTIM 1, auto light sleep
 # (supply voltage not stated, taken as the 3.3 V rail)
 WIFI_AUTO_LIGHT_SLEEP_MA = 2.45
+
+# Sustained TCP upload over Wi-Fi. Assumption: the bench sent 193 KiB/s at full rate over TCP
+# (docs/wifi-tcp.md, 2026-12-11), taken lower for a site network with retries.
+WIFI_BYTES_PER_S = 150e3
 
 # --- IIS3DWB, DS12569 rev 8, table 4, p. 6 (3.0 V, 25 C, typical)
 IIS_ON_MA = 1.1
@@ -79,17 +84,25 @@ class Scenario:
     """Defaults describe a direct port of today's firmware to interval mode."""
     interval_s: float = 600
     measure_s: float = CYCLE_WINDOW_S   # order analysis study: 10.65 s, 5 s lower limit
-    radio: str = "wifi"           # wifi, lora or none
+    radio: str = "wifi"           # wifi, lora, lora_wifi (LoRa + Wi-Fi on demand) or none
     wifi_connect_s: float = 3.0   # plan sections 6 and 7 (estimate)
     wifi_wait_s: float = 0.0      # associated, waiting for CAN Edge to open the connection
     wifi_wait_ps: bool = False    # wait in Wi-Fi power save with auto light sleep
     wifi_send_s: float = 0.2      # assumption: status and result over an open socket
     send_every: int = 1           # transmit every n-th cycle, results batched
+    alarms_per_day: float = 0.0   # with batching: alarms sent at once, outside the batch
     lora_sf: int = 7
     lora_payload: int = 50        # plan section 6: status 20-50 B
     lora_dbm: int = 22
     lora_rx_s: float = 0.1        # assumption: two receive windows without downlink
     lora_wait_s: float = 2.0      # assumption: LoRaWAN-like RX2 delay
+    # LoRa + Wi-Fi on demand (radio split, user 2026-12-21): LoRa every cycle, Wi-Fi sessions
+    # (connect, wait, send, upload) only for the cases below, averaged over the cycles.
+    wifi_raw_per_day: float = 1.0           # assumption: one reference raw block a day
+    wifi_suspicion_per_day: float = 0.1     # assumption: one suspicion upload in ten days
+    wifi_config_per_day: float = 0.0        # assumption: config and update checks ride on the
+                                            # raw upload session; 1/7 = a weekly own session
+    wifi_raw_bytes: int = 1_600_000         # full 10 s native XYZ clip (plan section 6)
     esp_sleeps_on_air: bool = False
     boot_s: float = 0.35          # assumption: ROM, bootloader, 8 MB PSRAM test, app init
     record_mhz: int = 240
@@ -148,8 +161,8 @@ def esp_waiting(s):
 
 def clip_mah(s):
     """Charge to send one reduced clip with the scenario's radio."""
-    if s.radio == "wifi":
-        return board(XIAO_WIFI_MA) * (s.wifi_connect_s + s.clip_bytes / 150e3) / 3600
+    if s.radio in ("wifi", "lora_wifi"):    # with the radio split clips go over Wi-Fi
+        return board(XIAO_WIFI_MA) * (s.wifi_connect_s + s.clip_bytes / WIFI_BYTES_PER_S) / 3600
     if s.radio == "lora":
         packets = math.ceil(s.clip_bytes / 214)   # 222 B frames with an 8 B fragment header
         on_air = packets * lora_airtime_s(222, s.lora_sf)
@@ -160,8 +173,10 @@ def clip_mah(s):
 
 def cycle(s=Scenario()):
     """Return {phase: (seconds, battery mA)}. The phases fill exactly one interval."""
-    if (s.radio not in ("wifi", "lora", "none") or s.sleep not in ("deep", "light")
+    if (s.radio not in ("wifi", "lora", "lora_wifi", "none") or s.sleep not in ("deep", "light")
             or s.lora_dbm not in LORA_TX_MA or min(s.measure_s, s.boot_s, s.encoder_w) < 0
+            or min(s.alarms_per_day, s.wifi_raw_per_day, s.wifi_suspicion_per_day,
+                   s.wifi_config_per_day, s.wifi_raw_bytes) < 0
             or s.send_every < 1 or not 0 < s.record_awake <= 1):
         raise ValueError("Check scenario")
     encoder = s.encoder_w * 1e3 / (V_BAT * s.encoder_eff)
@@ -180,18 +195,31 @@ def cycle(s=Scenario()):
         "compute": (compute_s(s), rail(CPU_MA[s.compute_mhz] + MEM_MA)),
         "save": (s.save_s, awake),
     }
-    n = s.send_every
+    # Contacts per cycle of the per-cycle path: every n-th cycle, plus alarms in the cycles
+    # that would not send anyway (probability 1 - 1/n). Without alarms c is 1, so the times
+    # are exactly the earlier t / n.
+    n, day = s.send_every, s.interval_s / 86400
+    c = 1 + s.alarms_per_day * day * (n - 1)
+    wifi_ma = board(XIAO_WIFI_MA)
+    wifi_wait_ma = rail(WIFI_AUTO_LIGHT_SLEEP_MA) if s.wifi_wait_ps else wifi_ma
     if s.radio == "wifi":
-        p["wifi connect"] = (s.wifi_connect_s / n, board(XIAO_WIFI_MA))
-        p["wifi wait"] = (s.wifi_wait_s / n, rail(WIFI_AUTO_LIGHT_SLEEP_MA)
-                          if s.wifi_wait_ps else board(XIAO_WIFI_MA))
-        p["wifi send"] = (s.wifi_send_s / n, board(XIAO_WIFI_MA))
-    elif s.radio == "lora":
+        p["wifi connect"] = (s.wifi_connect_s * c / n, wifi_ma)
+        p["wifi wait"] = (s.wifi_wait_s * c / n, wifi_wait_ma)
+        p["wifi send"] = (s.wifi_send_s * c / n, wifi_ma)
+    elif s.radio in ("lora", "lora_wifi"):
         wait = esp_waiting(s)
-        p["lora tx"] = (lora_airtime_s(s.lora_payload, s.lora_sf) / n,
+        p["lora tx"] = (lora_airtime_s(s.lora_payload, s.lora_sf) * c / n,
                         rail(LORA_TX_MA[s.lora_dbm]) + wait)
-        p["lora rx"] = (s.lora_rx_s / n, rail(LORA_RX_MA) + wait)
-        p["lora wait"] = (s.lora_wait_s / n, wait)
+        p["lora rx"] = (s.lora_rx_s * c / n, rail(LORA_RX_MA) + wait)
+        p["lora wait"] = (s.lora_wait_s * c / n, wait)
+    if s.radio == "lora_wifi":
+        # Wi-Fi sessions and raw uploads per cycle, as average times at their real currents.
+        uploads = (s.wifi_raw_per_day + s.wifi_suspicion_per_day) * day
+        sessions = uploads + s.wifi_config_per_day * day
+        p["wifi connect"] = (s.wifi_connect_s * sessions, wifi_ma)
+        p["wifi wait"] = (s.wifi_wait_s * sessions, wifi_wait_ma)
+        p["wifi send"] = (s.wifi_send_s * sessions, wifi_ma)
+        p["wifi upload"] = (s.wifi_raw_bytes / WIFI_BYTES_PER_S * uploads, wifi_ma)
     if s.clips_per_day:
         # Spread the clip charge over the cycles as an equivalent 1 s phase.
         p["clips"] = (1.0, clip_mah(s) * 3600 * s.clips_per_day * s.interval_s / 86400)
@@ -256,6 +284,13 @@ RADIOS = {
     "Wi-Fi, 32 s CAN Edge wait": dict(radio="wifi", wifi_wait_s=32),
     "LoRa SF7, +22 dBm": dict(radio="lora"),
     "LoRa SF12, +22 dBm": dict(radio="lora", lora_sf=12),
+}
+# Radio split and batched sending (user, 2026-12-21), kept apart from RADIOS so the earlier
+# tables and the first rows of scenarios.csv stay as they were.
+RADIO_SPLIT = {
+    "LoRa SF7 + Wi-Fi on demand": dict(radio="lora_wifi"),
+    "Wi-Fi, batched every 6th": dict(radio="wifi", send_every=6, alarms_per_day=0.1),
+    "Wi-Fi, batched every 12th": dict(radio="wifi", send_every=12, alarms_per_day=0.1),
 }
 TUNED = dict(record_mhz=80, record_light_sleep=True, boot_s=0.15, esp_sleeps_on_air=True,
              compute_speedup=1.3, wifi_wait_ps=True)
@@ -329,6 +364,19 @@ def tables(out):
           "| Lever | Kind | Saves (mAh/year) | Runtime change |\n| --- | --- | ---: | ---: |\n")
         for label, kind, saved, gain in sorted(lever_rows(interval), key=lambda r: -r[2]):
             w(f"| {label} | {kind} | {saved:,.0f} | {gain:+.0f} % |\n")
+    w("\n### Radio split and batched sending, tuned firmware\n\n| Radio | Interval | "
+      "Cycle charge (mAh) | Mean (mA) | "
+      + " | ".join(f"{c / 1000:g} Ah (days)" for c in BATTERIES) + " |\n")
+    w("| --- | --- | ---: | ---: | " + " | ".join("---:" for _ in BATTERIES) + " |\n")
+    split = {"Wi-Fi only, 3 s connect": RADIOS["Wi-Fi, 3 s connect"],
+             "LoRa SF7 only": RADIOS["LoRa SF7, +22 dBm"], **RADIO_SPLIT}
+    for name, radio in split.items():
+        for interval in INTERVALS:
+            s = Scenario(interval_s=interval, **radio, **TUNED)
+            p = cycle(s)
+            days = " | ".join(f"{runtime_days(s, c):.0f}" for c in BATTERIES)
+            w(f"| {name} | {interval // 60:g} min | {cycle_mah(p):.3f} | "
+              f"{mean_ma(p):.3f} | {days} |\n")
     w("\n### Self-discharge assumption, 7 Ah, runtime in days\n\n"
       "| Case | Interval | None | 1 %/month | 2 %/month | 3 %/month | 2 %/month linear |\n"
       "| --- | --- | ---: | ---: | ---: | ---: | ---: |\n")
@@ -358,7 +406,7 @@ def scenarios_csv(out):
     w = csv.writer(out, lineterminator="\n")
     w.writerow(["radio", "interval_s", "measure_s", "firmware", "cycle_mAh", "mean_mA",
                 *(f"days_{c}" for c in BATTERIES)])
-    for name, radio in RADIOS.items():
+    for name, radio in {**RADIOS, **RADIO_SPLIT}.items():
         for firmware, extra in (("baseline", {}), ("tuned", TUNED)):
             for measure in (2, 5, CYCLE_WINDOW_S, 30):
                 for interval in INTERVALS:

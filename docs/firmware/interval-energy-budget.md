@@ -12,6 +12,7 @@
 - **With tuned firmware and LoRa SF7, 7 Ah lasts about 12–14 months at 10 min and 2.3–3.8 years at 1 h**, with the same self-discharge range (2 % per month of nominal or of remaining charge, *assumption*). At 1 h, self-discharge then draws 63 % as much charge as the node itself, so a larger cell helps less than its capacity suggests. Calendar ageing of the cell is not modelled, so the multi-year figures are optimistic.
 - **Computing fast and then sleeping is right.** At 240 MHz a cycle's computation takes 50 µAh, at 80 MHz 81 µAh. Compute optimisations (real FFT, radix-4, internal RAM) change the runtime by a few percent only, until recording and radio are tuned; then computing is half of the cycle charge and they become worth 12–31 %.
 - **Order analysis on one axis is affordable, on three it costs 22 % of the runtime.** The study's estimate of 0.91 s per axis raises the compute work by a factor of 1.55 for one axis and 2.64 for three. With tuned LoRa at 10 min that is 434 and 337 days, against 508 days without order analysis.
+- **The radio split costs little** (user decision of 2026-12-21, *pending confirmation*): LoRa every cycle plus Wi-Fi only for a daily 1.6 MB raw block and one suspicion upload in ten days gives 421 days at 10 min on 7 Ah, against 434 for LoRa only and 227 for Wi-Fi only (tuned). Without LoRa, sending over Wi-Fi only every 6th or 12th cycle gives 391 and 422 days, at up to 1 or 2 h latency. [Details](#radio-split-and-batched-sending)
 
 ## 1. Reproduce
 
@@ -26,7 +27,7 @@ python -B tools/research/interval_energy/bench.py --test
 python -B tools/research/interval_energy/bench.py
 ```
 
-[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio, interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`. The [battery runtime calculator](../../tools/energy-calculator.html) does the same in the browser: an offline page with every `Scenario` field as an input, the named scenarios as presets, the phase table, the charge per phase group and the runtime against the interval for the normal and the cold case. It implements the same equations; `tests/test_energy_calculator.mjs` compares it with `budget.py` (run `node --test tests/test_energy_calculator.mjs` with `PYTHON` set to the project's interpreter).
+[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio (including the radio split and batched Wi-Fi of `RADIO_SPLIT`, appended after the earlier rows), interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`. The [battery runtime calculator](../../tools/energy-calculator.html) does the same in the browser: an offline page with every `Scenario` field as an input, the named scenarios as presets, the phase table, the charge per phase group and the runtime against the interval for the normal and the cold case. It implements the same equations; `tests/test_energy_calculator.mjs` compares it with `budget.py` (run `node --test tests/test_energy_calculator.mjs` with `PYTHON` set to the project's interpreter).
 
 ## 2. The cycle
 
@@ -116,6 +117,45 @@ How to read the tables:
 - **Self-discharge sets a ceiling.** Without it, tuned LoRa at 1 h would last 2,256 days on 7 Ah instead of 1,384 (822 with the linear bound). Doubling the cell from 3.5 to 7 Ah adds only 64 % runtime at 1 h. A primary lithium cell would avoid this but cannot be solar-charged.
 - **Clips.** One reduced 8 KB clip costs 0.087 mAh over Wi-Fi and 0.46–0.63 mAh over LoRa SF7 (ESP asleep or awake on air); one clip a day costs about 3 % of the tuned LoRa runtime at 10 min. A full 1.6 MB raw clip costs 0.39 mAh over Wi-Fi and 91–123 mAh over LoRa SF7, as much as half a year of daily reduced clips: fetch raw clips over Wi-Fi or USB only, as the plan says.
 - **Speed sensor.** A 10–30 V speed sensor drawing 0.25 W while measuring (`encoder_w=0.25`, *assumption*) would cut tuned LoRa at 10 min from 434 to 125 days. Its supply must be off between measurements, and its choice matters as much as the firmware.
+
+### Radio split and batched sending
+
+**Status, 2026-12-21: the user decided this; the hardware lead has not yet confirmed it.** In the radio split, LoRa carries the monitoring data of every cycle: the cycle result, key values and status, a few dozen bytes. Wi-Fi is used only for periodic reference raw data, on suspicion of a fault, and for configuration and firmware updates. In the model, `radio="lora_wifi"` sends the LoRa message every cycle as `radio="lora"` does. It adds Wi-Fi sessions with the existing Wi-Fi figures (3 s connect, optional CAN Edge wait, 0.2 s send, the board's 100 mA). Each phase is counted with its average time per cycle, `t × sessions per day × interval / 86400`. The second mode, batched sending, measures and evaluates every cycle but connects over Wi-Fi only every K-th cycle (`send_every=K`). Alarms go out at once. The new inputs:
+
+| Input | Value | Basis |
+| --- | --- | --- |
+| `wifi_raw_per_day` | 1 reference raw upload a day | *assumption*: one reference block a day. Every H hours is 24 / H per day |
+| `wifi_suspicion_per_day` | 0.1 a day | *assumption*: one suspicion upload in ten days. Each one is a session with a raw block |
+| `wifi_config_per_day` | 0 | *assumption*: configuration and update checks ride on the daily raw session. 1/7 gives a weekly session of its own without upload (420 instead of 421 days, tuned, 10 min, 7 Ah) |
+| `wifi_raw_bytes` | 1.6 MB | full 10 s native XYZ clip ([plan, section 6](intervallbetrieb-und-betriebsarten.md#6-data-tiers-and-transmission)) |
+| `WIFI_BYTES_PER_S` | 150 kB/s | *assumption*: the bench sent 193 KiB/s at full rate over TCP ([Wi-Fi TCP](../wifi-tcp.md#stability-at-full-rate)), taken lower for a site network. The model already used this rate for clips. A 1.6 MB upload then takes 10.7 s, and a whole session costs 0.40 mAh |
+| `alarms_per_day` | 0.1 a day in the batched presets (default 0) | *assumption*, the same rate as suspicion uploads. An alarm costs one extra contact unless its cycle sends anyway, so each cycle carries an extra `alarms per day × interval / 86400 × (K − 1) / K` contacts. The alarm sends the status only. The batch is assumed to fit into the same 0.2 s send |
+
+Firmware updates are not modelled as a rate. One update image of about 1.5 MB (*assumption*) costs about as much as one raw session (0.4 mAh), so a few a year do not show up in the runtime. With the radio split, clips (`clips_per_day`) go over Wi-Fi.
+
+### Radio split and batched sending, tuned firmware
+
+| Radio | Interval | Cycle charge (mAh) | Mean (mA) | 2.6 Ah (days) | 3.5 Ah (days) | 7 Ah (days) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Wi-Fi only, 3 s connect | 10 min | 0.163 | 1.012 | 88 | 118 | 227 |
+| Wi-Fi only, 3 s connect | 30 min | 0.163 | 0.359 | 237 | 311 | 569 |
+| Wi-Fi only, 3 s connect | 60 min | 0.163 | 0.196 | 409 | 528 | 919 |
+| LoRa SF7 only | 10 min | 0.077 | 0.493 | 176 | 233 | 434 |
+| LoRa SF7 only | 30 min | 0.077 | 0.187 | 428 | 551 | 955 |
+| LoRa SF7 only | 60 min | 0.077 | 0.110 | 668 | 844 | 1384 |
+| LoRa SF7 + Wi-Fi on demand | 10 min | 0.080 | 0.511 | 170 | 225 | 421 |
+| LoRa SF7 + Wi-Fi on demand | 30 min | 0.086 | 0.205 | 394 | 510 | 891 |
+| LoRa SF7 + Wi-Fi on demand | 60 min | 0.095 | 0.128 | 589 | 749 | 1249 |
+| Wi-Fi, batched every 6th | 10 min | 0.087 | 0.556 | 157 | 208 | 391 |
+| Wi-Fi, batched every 6th | 30 min | 0.087 | 0.208 | 389 | 504 | 881 |
+| Wi-Fi, batched every 6th | 60 min | 0.088 | 0.121 | 619 | 785 | 1301 |
+| Wi-Fi, batched every 12th | 10 min | 0.080 | 0.510 | 170 | 225 | 422 |
+| Wi-Fi, batched every 12th | 30 min | 0.080 | 0.193 | 416 | 537 | 933 |
+| Wi-Fi, batched every 12th | 60 min | 0.080 | 0.113 | 652 | 826 | 1358 |
+
+"Cycle charge" includes the Wi-Fi sessions averaged over the cycles. For the radio split it therefore grows with the interval: the same daily sessions are spread over fewer cycles.
+
+**What dominates.** With tuned firmware the radio is no longer the main cost of any of these modes. In the radio split at 10 min, computing takes 48 % of the cycle charge (sleep excluded) and recording 37 %. LoRa takes 6 %, the averaged Wi-Fi sessions 4 % and wake and save 5 %. Without any radio the node would last 458 days at 10 min on 7 Ah, so the split's 421 days are within 8 % of that ceiling. Further gains must come from measuring and computing (window length, number of order analysis axes, compute speed-up) or from the interval. The daily 1.6 MB raw upload costs 3 % of the runtime at 10 min and 9 % at 1 h, where it is a larger share of a smaller load. A weekly upload instead of a daily one gives 431 and 1,352 days. Batching is the lever without LoRa: K = 6 raises Wi-Fi only from 227 to 391 days at 10 min, and K = 12 reaches the split (422 days), but with up to 2 h latency for normal results. The comparison is not quite fair. The Wi-Fi rows carry no raw data, while the split includes 1.1 raw blocks a day. Sent as 1.6 MB clips with their own connection, the same raw data cut batched Wi-Fi to 380 days (K = 6) and 409 days (K = 12) at 10 min, and to 1,184 and 1,230 days at 1 h. That leaves the split ahead in every case except K = 12 at 10 min. The largest open number is the current during a sustained upload. The model uses the board's 100 mA "Wi-Fi active" figure, but TX peaks reach 283–340 mA ([source values](interval-energy-sources.md#esp32-s3-chip)). At a mean of about 200 mA during the upload, the split drops from 421 to 411 days at 10 min and from 1,249 to 1,163 at 1 h. Protocol step 6 should measure a 1.6 MB upload.
 
 ## 4. Levers ranked by effect
 
