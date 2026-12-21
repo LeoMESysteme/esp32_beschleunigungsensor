@@ -346,3 +346,62 @@ test("bearing setup stays ordered for any geometry the parser accepts", () => {
     }
     assert.equal(api.bearingSetup(cases[0]).clamped, true, "two large balls clamp the inner ring wall");
 });
+
+test("the German next step uses the right terms and stays as honest as the English one", () => {
+    const all = EXAMPLES.map(n => api.parse(example(n))[0]);
+    for (const f of all) {
+        const t = api.nextStep(f, "de");
+        assert.ok(t.length > 20 && t.length < 190, t);
+        assert.doesNotMatch(t, /gesund|Position|Stelle|bei \d+°/i, t);
+        assert.notEqual(t, api.nextStep(f), "German differs from English");
+    }
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("invalid")], "de"), /kein Ergebnis/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("healthy")], "de"), /beweist nichts/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("BPFO")], "de"), /der Außenring in den nächsten Zyklen verdächtig bleibt/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("BPFI")], "de"), /der Innenring/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("BSF")], "de"), /die Wälzkörper in den nächsten Zyklen verdächtig bleiben/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("FTF")], "de"), /der Käfig/);
+    assert.match(api.nextStep(all[EXAMPLES.indexOf("degraded")], "de"), /ohne reparierte Lücken/);
+    assert.equal(api.nextStep(null, "de"), "");
+    // An unknown language falls back to English.
+    assert.equal(api.nextStep(all[1], "fr"), api.nextStep(all[1]));
+});
+
+test("the guided tour goes healthy, growing outer-race fault, verdict", () => {
+    const tour = api.storySeries();
+    const { frames, steps } = tour;
+    assert.equal(frames.length, 24);
+    assert.deepEqual(steps.map(s => s.key), ["healthy", "growth", "verdict"]);
+    for (const s of steps) assert.ok(s.from >= 0 && s.from <= s.to && s.to < frames.length, s.key);
+    const sus = (i, k = "BPFO") => frames[i].components[k].suspect;
+    // Step 1: a quiet cycle. Step 2 starts below the threshold and ends with the outer race suspect.
+    assert.equal(api.COMPONENTS.some(k => sus(steps[0].to, k)), false);
+    assert.equal(sus(steps[1].from), false);
+    assert.equal(sus(steps[1].to), true);
+    assert.ok(tour.firstSuspect > steps[1].from && tour.firstSuspect <= steps[1].to);
+    // Step 3 stays on the outer race, with confidence not falling below the end of step 2.
+    for (let i = steps[2].from; i <= steps[2].to; i++) assert.equal(sus(i), true, `cycle ${i + 1}`);
+    assert.ok(frames.at(-1).components.BPFO.confidence >= frames[steps[1].to].components.BPFO.confidence);
+    // Clean data: no invalid or degraded cycle, no load zone, demo config, only the outer race suspect.
+    for (const f of frames) {
+        assert.equal(f.quality.state, "ok");
+        assert.equal(f.load_zone_deg, undefined);
+        assert.equal(f.config_id, 0);
+        for (const k of ["BPFI", "BSF", "FTF"]) assert.equal(f.components[k].suspect, false, k);
+    }
+    // The page draws the tour's spectra on one fixed scale.
+    const peak = Math.max(...frames.flatMap(f => f.spectrum.envelope_g.slice(1)));
+    assert.equal(tour.envelopeMax, peak);
+    assert.ok(peak > 0);
+    // Deterministic and valid bearing/1.
+    assert.deepEqual(api.storySeries(), tour);
+    assert.equal(api.parse(JSON.stringify(frames)).length, frames.length);
+});
+
+test("the page offers both languages and the embed mode", () => {
+    const html = readFileSync(new URL("../tools/diagnosis-demo.html", import.meta.url), "utf8");
+    for (const s of ['data-lang="de"', 'data-lang="en"', 'data-mode="story"', 'data-mode="expert"', 'params.get("embed")', 'params.get("lang")', "storySeries", "prefers-reduced-motion"]) {
+        assert.ok(html.includes(s), s);
+    }
+    assert.doesNotMatch(html, /\r\n/, "LF line endings");
+});

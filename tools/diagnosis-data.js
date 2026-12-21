@@ -8,6 +8,7 @@
  *   DiagnosisData.validate(obj, i) -> obj, or throws naming the record
  *   new DiagnosisData.LineReader() -> incremental NDJSON reader for a serial stream
  *   DiagnosisData.demoSeries(n)    -> n generated cycles of a growing outer-race defect
+ *   DiagnosisData.storySeries(n)   -> the guided tour: a clean demo series and its three steps
  *   DiagnosisData.bearingSetup(g)  -> drawable bearing, shaft and housing derived from geometry
  *
  * Validation is strict: a cycle that breaks the contract never reaches the display. The
@@ -95,11 +96,28 @@
   /** A short, honest next step for the verdict of a cycle. It never names a place on a part and
    *  never calls a bearing healthy. */
   const PART_NAMES = { BPFO: "outer race", BPFI: "inner race", BSF: "rolling elements", FTF: "cage" };
-  function nextStep(f) {
+  // German: technical terms as used on the website (Außenring, Innenring, Wälzkörper, Käfig).
+  const PART_NAMES_DE = { BPFO: "Außenring", BPFI: "Innenring", BSF: "Wälzkörper", FTF: "Käfig" };
+  const ARTICLE_DE = { BPFO: "der", BPFI: "der", BSF: "die", FTF: "der" };
+  /** lang: "en" (default) or "de". */
+  function nextStep(f, lang = "en") {
     if (!f) return "";
-    if (f.quality.state === "invalid") return "Check the speed input and wait for the next valid cycle; this cycle has no result.";
+    const de = lang === "de";
+    if (f.quality.state === "invalid") {
+      return de ? "Den Drehzahleingang prüfen und den nächsten gültigen Zyklus abwarten; dieser Zyklus hat kein Ergebnis."
+        : "Check the speed input and wait for the next valid cycle; this cycle has no result.";
+    }
     const sus = COMPONENTS.filter((k) => f.components[k].suspect);
-    const confirm = f.quality.state === "degraded" ? " Confirm it with a cycle without repaired gaps." : "";
+    const degraded = f.quality.state === "degraded";
+    if (de) {
+      const confirm = degraded ? " Mit einem Zyklus ohne reparierte Lücken bestätigen." : "";
+      if (!sus.length) return `Weiter Zyklen sammeln und den Verlauf beobachten; ein ruhiger Zyklus beweist nichts.${confirm}`;
+      const names = sus.map((k) => PART_NAMES_DE[k]);
+      const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}` : `${ARTICLE_DE[sus[0]]} ${names[0]}`;
+      const plural = sus.length > 1 || sus[0] === "BSF";
+      return `Beobachten, ob ${list} in den nächsten Zyklen verdächtig ${plural ? "bleiben" : "bleibt"}, dann eine Inspektion des Lagers erwägen.${confirm}`;
+    }
+    const confirm = degraded ? " Confirm it with a cycle without repaired gaps." : "";
     if (!sus.length) return `Keep collecting cycles and watch the history; one quiet cycle proves nothing.${confirm}`;
     const names = sus.map((k) => PART_NAMES[k]);
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
@@ -458,6 +476,30 @@
     return out;
   }
 
+  /** The guided tour: the demo's growing outer-race defect without load zone, gap or invalid
+   *  cycle, so a visitor without background sees one clean story, and three steps on it:
+   *  healthy (one quiet cycle), growth (from the last quiet cycle to two cycles past the first
+   *  suspect) and verdict (on to the last cycle). Each step is a range of indices [from, to];
+   *  the page plays a range from its first to its last cycle. */
+  function storySeries(n = 24) {
+    const frames = demoSeries(n, { loadZone: null, invalidAt: 0, degradedAt: 0 });
+    const score = (i) => frames[i].components.BPFO.score_db;
+    const first = frames.findIndex((f) => f.components.BPFO.suspect);
+    if (first < 1) throw new Error("the story needs a quiet start and an outer-race suspect");
+    // The growth starts at the last cycle before the line rises clearly above the quiet floor.
+    let onset = frames.findIndex((f, i) => i > 0 && score(i) > score(0) + 4);
+    if (onset < 1 || onset > first) onset = first;
+    const peak = Math.min(n - 1, first + 2);
+    const steps = [
+      { key: "healthy", from: 0, to: 0 },
+      { key: "growth", from: onset - 1, to: peak },
+      { key: "verdict", from: peak, to: n - 1 },
+    ];
+    let envelopeMax = 0;
+    for (const f of frames) for (let i = 1; i < f.spectrum.envelope_g.length; i++) envelopeMax = Math.max(envelopeMax, f.spectrum.envelope_g[i]);
+    return { frames, steps, firstSuspect: first, envelopeMax };
+  }
+
   /* ------------------------------------------------------------------ */
   /* Drawable setup derived from the geometry (display only)             */
   /* ------------------------------------------------------------------ */
@@ -513,5 +555,5 @@
     };
   }
 
-  return { SCHEMA, COMPONENTS, orders, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg, nextStep };
+  return { SCHEMA, COMPONENTS, orders, validate, parse, LineReader, scoreComponents, resolveScores, demoCycle, demoSeries, storySeries, bearingSetup, loadZoneSpan, angleInZone, outerRaceAnchorDeg, nextStep };
 });
