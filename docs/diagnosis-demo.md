@@ -13,7 +13,7 @@ The switch at the top right chooses the mode.
 - **Guided tour** (default). Three steps beside the model, each with a short caption:
   1. **Healthy bearing.** One quiet cycle: no line stands out in the envelope order spectrum, nothing is tinted. The caption says that a quiet cycle alone does not prove a healthy bearing.
   2. **An outer-race fault grows.** The cycles play one by one (about 0.7 s each). The line at the outer-race order (3.6 for the default geometry) and its harmonics grow in the spectrum, the outer-race score climbs in a small chart towards the 16 dB threshold, and the outer ring turns red once the score passes it.
-  3. **Verdict: outer race.** The tour runs on to the last cycle and shows the verdict strip, the suggested next step and one line of the [accuracy from the study](bearing-diagnosis.md#3-how-accurate-is-it) (0.02 g on outer race, inner race and rolling elements; no wrong part in 1,064 test windows; simulation only). The caption repeats that the node names the part, not the place.
+  3. **Verdict: outer race.** The tour runs on to the last cycle and shows the verdict strip, the suggested next step and one line of the [accuracy from the study](bearing-diagnosis.md#3-how-accurate-is-it) (0.02 g in simulation; on public lab recordings of damaged bearings most inner and outer race faults found with a speed signal, few ball or cage faults, and suspects on many healthy bearings; not yet tested on a real machine). The caption repeats that the node names the part, not the place.
 
   Next and Back move between steps, Pause or Continue holds the playback, Start again returns to step 1 and Expert view opens the same cycles with all tools. The tour spectrum uses one fixed linear scale over all its cycles, so the fault line visibly grows; it labels the fundamentals with the part names. The status line and the amber chip on the model mark the data as generated.
 - **Expert view.** The toolbar (examples, file, demo, Web Serial), the transport strip, the spectrum with envelope or raw and log or linear scale, the history and the title block with cycle, components, detail and setup, as described below.
@@ -84,8 +84,8 @@ The page shows what the result says and nothing more.
 - **Invalid cycles.** The page shows the reason, tints nothing, stops the model (the speed is unknown) and says that no diagnosis is not the same as healthy.
 - **Degraded cycles.** A badge in the header and a note in the verdict name the repaired gaps.
 - **No suspect.** The verdict says "No suspect component in this cycle", not "healthy".
-- **Demo data** carries the amber **Simulated data** badge; the tour also shows an amber chip on the model, and the footer says on every view that the page is a demonstration with simulated data and that the diagnosis has not yet been tested on a damaged bearing in a real machine.
-- **Tour captions** claim no more than [section 3 of the bearing diagnosis page](bearing-diagnosis.md#3-how-accurate-is-it): simulation results, no real machine measured, the part and not the place.
+- **Demo data** carries the amber **Simulated data** badge; the tour also shows an amber chip on the model, and the footer says on every view that the page is a demonstration with simulated data and that the diagnosis was tested in simulations and on public recordings of damaged bearings from lab test rigs, not yet on a real machine.
+- **Tour captions** claim no more than [section 3 of the bearing diagnosis page](bearing-diagnosis.md#3-how-accurate-is-it): simulation results and the public lab recordings ([real-bearing test](research/real-bearing-data.md)), no real machine measured, the part and not the place.
 
 ## Limits and assumptions
 

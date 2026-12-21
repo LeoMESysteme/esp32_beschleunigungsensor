@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-20: research result, pattern rules revised for other geometries (package R).** A Python prototype and a synthetic study exist. Nothing is in the firmware. Every detection figure comes from simulated impacts over a quiet bench recording, not from a machine or a damaged bearing. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
+> **Status, 2026-12-20: research result, pattern rules revised for other geometries (package R).** A Python prototype and a synthetic study exist. Nothing is in the firmware. The detection figures on this page come from simulated impacts over a quiet bench recording. Since 2026-12-21 the chain has also been tested on public recordings of real damaged bearings from lab test rigs: races mostly found with a measured speed, ball and cage weak, false calls on healthy bearings in every data set ([real-bearing test](../research/real-bearing-data.md), [improvements on held-out records](../research/bearing-detection-improvements.md)). No machine of the target application has been tested. Values marked *assumed* are not measured. [Reproduce the numbers](#12-reproduce-the-numbers)
 
 **New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md): what the detector does, how good it is and what is still open.
 
