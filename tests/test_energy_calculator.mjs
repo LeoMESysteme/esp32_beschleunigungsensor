@@ -171,7 +171,7 @@ test(`every phase, charge, current and runtime matches budget.py (${CASES.length
 });
 
 test("every row of scenarios.csv is reproduced to its printed rounding", () => {
-    const lines = readFileSync(CSV, "utf8").trim().split("\n");
+    const lines = readFileSync(CSV, "utf8").trim().split(/\r?\n/);
     assert.equal(lines.length, 1 + 4 * 2 * 4 * 3);
     const header = lines[0].split(",");
     assert.deepEqual(header, ["radio", "interval_s", "measure_s", "firmware", "cycle_mAh", "mean_mA", "days_2600", "days_3500", "days_7000"]);
