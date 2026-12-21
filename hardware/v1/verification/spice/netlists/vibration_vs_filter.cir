@@ -1,0 +1,16 @@
+.title Vibration board VS filter (R2 4R7, C1 C2 100n, C3 1u)
+Vin v3 0 DC 3.3 AC 1
+R2 v3 vs 4.7
+C1 vs c1a 100n
+Rc1 c1a c1b 20m
+Lc1 c1b 0 0.6n
+C2 vs c2a 100n
+Rc2 c2a c2b 20m
+Lc2 c2b 0 0.6n
+* C3 1 uF X5R derated to 0.7 uF at 3.3 V DC bias (assumption)
+C3 vs c3a 0.7u
+Rc3 c3a c3b 10m
+Lc3 c3b 0 0.6n
+Rload vs 0 2538.4615384615386
+.ac dec 50 10 100meg
+.end

@@ -1,0 +1,20 @@
+.title speed input DC abuse sweep
+.include C:/Users/PaulBrand/Desktop/esp32-s3_stevalmki_project/hardware/v1/verification/spice/models.lib
+.model QX NPN(IS=6.734e-15 XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=0.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=0.3085 VJC=0.75 FC=0.5 CJE=4.493p MJE=0.2593 VJE=0.75 TR=239.5n TF=301.2p ITF=0.4 VTF=4 XTF=2 RB=10)
+V3 v3 0 3.3
+Vin src 0 0
+Rs src j3 10
+Vtvs j3 tk 0
+XD5 tk 0 PESD24VS1UA
+R23 j3 pulse 1m
+Vr17 pulse p2 0
+R17 p2 mid 10k
+R18 mid base 10k
+R19 base 0 10k
+C6 base 0 100p
+Vb base bq 0
+Q1 rpm bq 0 QX
+R20 v3 rpm 10k
+XU1 rpm ESPIN
+.dc Vin -30 35 0.01
+.end

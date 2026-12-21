@@ -1,0 +1,11 @@
+.title I2C SDA/SCL rise and fall, Rp=4700, Cb=100 pF
+* R12/R13 4k7 to V3 (gen.py). Open-drain driver as a 25 ohm switch. Cb lumps pins, traces,
+* J1/J2 stubs and the load card (assumption, see ../spice.md).
+Vdd vdd 0 3.3
+Rp vdd sda 4700.0
+Cb sda 0 1e-10
+S1 sda 0 ctl 0 SWD
+.model SWD SW(RON=25 ROFF=1e10 VT=0.5 VH=0.05)
+Vctl ctl 0 PULSE(1 0 0.2u 2n 2n 6u 12u)
+.tran 1n 7u
+.end
