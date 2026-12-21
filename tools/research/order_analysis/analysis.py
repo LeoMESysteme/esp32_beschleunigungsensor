@@ -219,11 +219,12 @@ def explain(envelope, axis, rev, found):
 
 
 def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1,
-            points_per_rev=128, load_zone_deg=None):
+            points_per_rev=128, load_zone_deg=None, band=(2000, 4000)):
     """Return one bearing/1 result. points_per_rev of 64 or more keeps aliases
     of the 32-order low-pass out of the 12 scored orders. load_zone_deg is
     [start, end] in housing degrees from the installation and is passed on
-    for display. start > end wraps through 0."""
+    for display. start > end wraps through 0. band is the envelope band in
+    Hz; the node uses the default, real_data.py also tries others."""
     x, p = np.asarray(samples, float), np.asarray(pulses, float)
     components = {key: dict(order=o, hz=None, score_db=None, confidence=None, suspect=None)
                   for key, o in orders(geometry).items()}
@@ -235,6 +236,8 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
         if len(zone) != 2 or not all(0 <= v < 360 for v in zone) or zone[0] == zone[1]:
             raise ValueError("Load zone needs two different angles in [0, 360)")
         result["load_zone_deg"] = zone
+    if not 0 < band[0] < band[1] < FS/2:
+        raise ValueError("Envelope band must lie between 0 and FS/2")
     try:
         if x.ndim != 1 or len(x) < 1000 or not np.isfinite(x).all():
             raise ValueError("Invalid acceleration")
@@ -254,7 +257,7 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
 
     # Filter in time before sampling 128 points/rev. Remove the carrier first.
     low = signal.butter(8, cutoff, fs=FS, output="sos")
-    band = signal.butter(4, [2000, 4000], btype="bandpass", fs=FS, output="sos")
+    band = signal.butter(4, list(band), btype="bandpass", fs=FS, output="sos")
     env = abs(signal.hilbert(signal.sosfiltfilt(band, x)))
     indices = FS*np.interp(start + np.arange(rev*points_per_rev)/points_per_rev, turns, p)
     window = np.hanning(len(indices))
