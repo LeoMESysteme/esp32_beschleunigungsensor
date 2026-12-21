@@ -4,7 +4,9 @@ KiCad 8 has no `pcb render`, so this script uses a KiCad 10 installation. The bo
 in KiCad 8 format. Views without the daughterboard or the enclosure render a temporary
 copy of carrier.kicad_pcb in the same folder, so ${KIPRJMOD} paths still resolve. In that
 copy the daughterboard model is a KiCad 10 STEP export with mask, silkscreen and copper, and
-the enclosure loses its DNP flag (renders leave DNP models out).
+the enclosure loses its DNP flag (renders leave DNP models out). Every view renders such a copy, in
+which the black solder mask is a little more translucent than KiCad's predefined "Black", so that the
+tracks under it show as on a real board. The board files keep "Black".
 
 Usage: python hardware/v1/tools/render.py [view ...]     (writes hardware/v1/renders/*.jpg)
 """
@@ -44,11 +46,13 @@ VIEWS = {
 
 
 STACK = V1 / "carrier" / "_render_vibration.step"
+MASK = "#0C0C0CB4"  # render-only mask colour: near black at about 70 % opacity
 
 
 def strip(text, names):
     text = text.replace("${KIPRJMOD}/../vibration/vibration.step", "${KIPRJMOD}/" + STACK.name)
     text = text.replace("exclude_from_bom dnp)", "exclude_from_bom)")
+    text = re.sub(r'(\(type "(?:Top|Bottom) Solder Mask"\)\s*\(color )"Black"', r'\1"' + MASK + '"', text)
     for n in names:
         if n.startswith("Assembly_"):
             text = re.sub(r'\t\(footprint "V1:' + n + r'".*?\n\t\)\n', "", text, flags=re.S)
@@ -60,10 +64,8 @@ def strip(text, names):
 def render(name):
     board, drop, (w, h), camera = VIEWS[name]
     src = V1 / board / f"{board}.kicad_pcb"
-    pcb = src
-    if board == "carrier":
-        pcb = src.with_name(f"_render_{name}.kicad_pcb")
-        pcb.write_text(strip(src.read_text("utf8"), drop), "utf8", newline="\n")
+    pcb = src.with_name(f"_render_{name}.kicad_pcb")
+    pcb.write_text(strip(src.read_text("utf8"), drop), "utf8", newline="\n")
     try:
         cmd = [str(CLI), "pcb", "render", "-D", f"KICAD8_3DMODEL_DIR={MODELS}", "--use-board-stackup-colors",
                "--quality", "high", "--floor", "--background", "opaque", "-w", str(w), "-h", str(h),
@@ -73,9 +75,8 @@ def render(name):
             sys.exit(f"{name}: {r.stderr or r.stdout}")
         print(name, "ok")
     finally:
-        if pcb != src:
-            pcb.unlink()
-            pcb.with_suffix(".kicad_prl").unlink(missing_ok=True)
+        pcb.unlink()
+        pcb.with_suffix(".kicad_prl").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

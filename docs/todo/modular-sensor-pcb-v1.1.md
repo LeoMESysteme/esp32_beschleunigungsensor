@@ -1,10 +1,30 @@
 # Modular sensor PCB: V1.1 rework plan
 
+[Project overview](../../README.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1 PCB verification](../../hardware/v1/verification/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
+
 **Status:** draft plan of 2026-12-18. D2, D3 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D4, D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
 **Goal:** Turn the V1 draft into a board that can be ordered as a small prototype batch: correct speed inputs, intact ground planes, a defined mechanical stack, fabrication data and a readable silkscreen.
 
 **Not in V1.1:** battery, boost converter for 10–30 V speed sensors, IEPE accelerometers, and a carrier with its own ESP32-S3 module instead of the XIAO (candidate for V2, [review F3](modular-sensor-pcb-review.md#f3-pin-budget)).
+
+> [!NOTE]
+> **In short**
+>
+> - **Answered:** D2 (the lid presses the carrier onto the right bosses), D3 (Hirose DF40 at 1.5 mm stack height, converted on both boards) and D6 (black mask, white silkscreen, ENIG, ME logo). D1 is assumed as recommended.
+> - **Open:** D4 (speed input topology), D5 (J2 bus protection) and D7 (temperature at the bearing housing). Parts for D4 and D5 are proposed.
+> - **Done or prepared:** package 1 (generator in the repository), R10, and the V1.1 layout rules behind `PCB_V11_LAYOUT=1`.
+> - **Next:** the layout (package 4) and the fit with the populated stack (package 5), then fabrication data, review and a prototype batch.
+
+| Section | Content |
+| --- | --- |
+| [1. Starting point](#1-starting-point) | Review findings R1–R12 and their status |
+| [2. Decisions](#2-decisions-before-the-rework) | D1–D7 with recommendation and answer |
+| [3. Work packages](#3-work-packages) and [4. Order](#4-order) | Eight packages, each with its check, and how they depend on each other |
+| [5. Progress](#5-progress) | What is done, with the decision material |
+| [6. Product goals](#6-product-goals-user-2026-12-18) and [7. Rail enclosure](#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) | Look, competitors and the BOPLA enclosure |
+
+![Blender render of the V1 assembly: carrier with XIAO footprint and USB-C socket, vibration daughterboard on the left](../../hardware/v1/renders/photo-assembly-front.jpg)
 
 ## 1. Starting point
 
@@ -24,7 +44,7 @@ The schematic, netlist and the pinouts of the IIS3DWB, TPS22919, TCA9536, PESD24
 | R4 | The router uses In2 for signals. The In2 ground zone falls into three pieces, and the SPI lines on B.Cu (SCK 30 mm, MOSI 37 mm, MISO 27 mm) run over it | `hardware/v1/carrier/carrier.kicad_pcb` before the DF40 change | Open, rules prepared (package 4). Current figures in [progress](#5-progress) |
 | R5 | High-impedance speed nodes run next to digital lines: INT1 beside MID_A for 13 mm at 0.24 mm, CS1 beside MID_B for 5 mm, MISO beside SCK for 11 mm | Coupling check of 2026-12-18, before the DF40 change | Open, rules prepared (package 4) |
 | R6 | GND tracks cross under the IIS3DWB body | Vibration board F.Cu | Open, rules prepared (package 4) |
-| R7 | XIAO pads 1 (D0) and 14 (5 V) end inside the module edge, so they cannot be side-soldered. The XIAO corner overhangs the chamfered outline | `V1.pretty/XIAO.kicad_mod` | Open (package 4) |
+| R7 | XIAO pads 1 (D0) and 14 (5 V) end inside the module edge, so they cannot be side-soldered. The XIAO corner overhangs the outline at the USB tab (courtyard 1.4 mm with the F2 outline) | `V1.pretty/XIAO.kicad_mod` | Open (package 4). With F2, the pad extension needs a 5.1 mm inside radius at the right cutouts ([outline study](../../hardware/v1/verification/outline-study/outline-study.md#f-every-corner-at-most-90)) |
 | R8 | The 1.27 mm header and socket at J1 are taller than the 3 mm spacer gap | 3D model of 2026-12-18 | Resolved by D3 (DF40 at 1.5 mm) |
 | R9 | The carrier rests on the right bosses without fixing. XIAO and Wio-SX1262 can move with the vibration | [Enclosure fit](../../hardware/v1/fit.md) | Partly, see [progress](#5-progress) |
 | R10 | The R33 bridge has no paste, so the default-closed jumper is a manual soldering step | `V1.pretty/Bridge.kicad_mod` | Done: R33 is a 0 Ω 0603 resistor |
@@ -55,7 +75,7 @@ Each package ends with its check. Run `hardware/v1/3d/assign_models.py`, ERC, DR
    - Keep speed input nodes at least 0.5 mm away from digital lines, or separate them with a ground track.
    - Keep the area under the IIS3DWB free of tracks and route its GND pads outward to vias.
    - Add copper keepouts of about Ø5.5 mm on all layers at the four bosses.
-   - Extend XIAO pads 1 and 14 to the module edge and resolve the outline overhang together with the USB-C access ([fit.md](../../hardware/v1/fit.md#usb-c-access): the XIAO now sits 2.3 mm back from the corner columns and the tab is 1.9 mm shorter).
+   - Extend XIAO pads 1 and 14 to the module edge and resolve the outline overhang together with the USB-C access ([fit.md](../../hardware/v1/fit.md#usb-c-access): the XIAO now sits 2.3 mm back from the corner columns and the tab is 1.9 mm shorter). The carrier has the F2 outline (owner, 2026-12-21). Its R4 inside corners leave only 0.08 mm from extended pads to the edge; widen them to a 5.1 mm inside radius (0.51 mm), so the arc runs straight into the 90° tab tip ([outline study, section F](../../hardware/v1/verification/outline-study/outline-study.md#f-every-corner-at-most-90)).
    - *Check:* DRC with 0 violations, In1 and In2 each one filled polygon, and the coupling check with no sensitive pair under 0.5 mm over more than 2 mm.
 5. **Mechanics (R9, D2).** J1 is placed (D3). Add the spacers and the lid support for the right bosses. Repeat the FreeCAD fit with the populated STEP files, including the Wio-SX1262, antenna cable, connectors and the 1.5 mm stack. *Check:* the fit report in [fit.md](../../hardware/v1/fit.md) shows no collision and states the support at the right bosses.
 6. **Silkscreen and fabrication data (R11, D6).** Add reference designators, polarity marks, the board name, version, date and logo. Define the 4-layer 1.6 mm stackup. Export Gerber, drill, placement and BOM files. Run the Altium import test from the [V1 plan](modular-sensor-pcb.md#v1-draft-decisions-after-claude-review). *Check:* the Gerber viewer shows all layers and the import opens the schematic and PCB together.
@@ -64,6 +84,26 @@ Each package ends with its check. Run `hardware/v1/3d/assign_models.py`, ERC, DR
 
 ## 4. Order
 
+```mermaid
+flowchart LR
+    D1[D1 generator as master] --> P1[1 Tooling]
+    D4[D4 speed input] --> P2[2 Speed inputs]
+    D5[D5 J2 bus] --> P3[3 J2 bus]
+    P2 --> P4[4 Layout]
+    P3 --> P4
+    D23[D2 and D3 answered] --> P5[5 Mechanics]
+    P4 --> P6[6 Silkscreen and fabrication data]
+    P5 --> P6
+    P6 --> P7[7 Independent review] --> P8[8 Prototype]
+    R12[Temperature measurement R12] -.-> P8
+    classDef done fill:#d1fae5,stroke:#047857
+    classDef open fill:#fff7ed,stroke:#c2410c
+    class P1,D23 done
+    class D4,D5 open
+```
+
+*Green: done or answered. Orange: open decisions. The dashed arrow marks the temperature measurement, which does not depend on the board.*
+
 D1 enables package 1. Packages 2 and 3 can run in parallel once D4 and D5 are answered. Package 4 follows them, because the new parts change the placement. Package 5 needs D2 and D3, which are answered, and can run in parallel with package 2. Packages 6 to 8 run in sequence after packages 4 and 5. The temperature measurement (R12) does not depend on the board and can start as soon as the target machine is accessible.
 
 ## 5. Progress
@@ -71,6 +111,8 @@ D1 enables package 1. Packages 2 and 3 can run in parallel once D4 and D5 are an
 State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C access rework and the negotiated router are not committed yet. ERC and DRC with schematic parity report 0 violations on both boards after all changes below.
 
 ### Decisions
+
+- **Carrier outline F2** (owner, 2026-12-21). Every corner of the carrier outline is exactly 90°: R5.5 quarter-arc cutouts about the left case columns with straight legs, R4 inside corners and a 16.7 mm USB tab with sharp tips on the right. Implemented in the generator and rerouted: ERC and DRC 0, coupling unchanged, 0.50 mm from the tab tips to the columns in the case model (about 0.40 mm physical). [Outline study](../../hardware/v1/verification/outline-study/outline-study.md#f-every-corner-at-most-90) · [Fit](../../hardware/v1/fit.md#outline-f2). R7 then needs a 5.1 mm inside radius, see package 4.
 
 - **D2.** The lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later.
 - **D3, Hirose DF40 at 1.5 mm stack height, 12 contacts** (user, 2026-12-18).
@@ -90,6 +132,8 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 - **Freerouting 2.6.0 tested** (installed under `C:\Users\PaulBrand\Tools\freerouting-2.6.0`). With In2 declared a plane layer it routes the unchanged V1 carrier on F.Cu and B.Cu in 36 s with 48 vias and no unrouted nets, and both inner layers stay single GND planes. With a `Speed` net class at 0.5 mm clearance three connections stay open on the V1 placement; the coupling check then shows no speed node closer than 0.5 mm to another net. The generator does not call Freerouting yet.
 - **R9, partly.** B.Cu tracks and vias keep 2.75 mm away from the right bosses. F.Cu was left for D2, because XIAO pads sit inside that circle. D2 is answered now; settle the F.Cu keepout in package 4.
 - **R10 done.** R33 is a fitted 0 Ω 0603 resistor. R14 and R15 stay open solder bridges.
+
+- **Soldered SD NAND, decided** (user and Herr Kabelitz, 2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.
 
 ### Decision material
 
@@ -128,3 +172,11 @@ The larger boxes used for the rail measurements are the BOPLA Euromas X XT 09060
 - a wider carrier variant for this box that also takes the battery connector.
 
 About 80 × 50 mm of floor leaves room for a battery beside the node; check the height against the lid.
+
+## Related pages
+
+- [V1 CAD draft](../../hardware/v1/README.md): the boards, pin map, renders and how to regenerate them
+- [V1 PCB verification](../../hardware/v1/verification/README.md): the checks on the V1 design and which findings this rework fixes
+- [Part selection](modular-sensor-pcb-v1.1-parts.md): parts proposed for D4 and D5
+- [Implementation plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md)
+- [Enclosure fit](../../hardware/v1/fit.md) · [Competitor analysis](../research/competitor-analysis-sensor-node.md)

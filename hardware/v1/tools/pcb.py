@@ -1,7 +1,11 @@
 import gen as g
 from gen import *
-# Rounded common points from Rev01 centerline in the imported top view
-edge=[(7.28622,0),(47.21378,0),(47.65161,.25853,47.63667,.76677),(47.04889,2.2188,47.0045,3.78467),(47.10971,4.02394,47.32129,4.17743),(52.27761,6.78284),(52.51159,6.96633,52.6,7.25023),(52.6,22.24977),(52.51159,22.53367,52.27761,22.71716),(47.32129,25.32257),(47.10971,25.47606,47.0045,25.71533),(47.04889,27.2812,47.63667,28.73323),(47.65161,29.24147,47.21378,29.5),(7.28622,29.5),(6.84839,29.24147,6.86333,28.73323),(6.25041,23.24959,.76677,22.63667),(.25853,22.65161,0,22.21378),(0,7.28622),(.25853,6.84839,.76677,6.86333),(6.25041,6.25041,6.86333,.76677),(6.84839,.25853,7.28622,0)]
+# Outline F2 (owner's choice, 2026-12-21; hardware/v1/verification/outline-study/outline-study.md, section F):
+# every corner is exactly 90 degrees. Left: R5.5 quarter arcs about the case column axes (1.5, 1.5) and
+# (1.5, 28.0) with tangent legs at x = 7.0 and y = 7.0 / 22.5. Right: legs at x = 47.5, R4 inside corners
+# about (51.5, 2.4) and (51.5, 27.1), straight USB tab edges at y = 6.4 and 23.1 with sharp tips at x = 52.6.
+# Points are (x, y) for lines and (mid x, mid y, end x, end y) for arcs; study.py reads this line.
+edge=[(7,0),(47.5,0),(47.5,2.4),(48.671573,5.228427,51.5,6.4),(52.6,6.4),(52.6,23.1),(51.5,23.1),(48.671573,24.271573,47.5,27.1),(47.5,29.5),(7,29.5),(7,28),(5.389087,24.110913,1.5,22.5),(0,22.5),(0,7),(1.5,7),(5.389087,5.389087,7,1.5),(7,0)]
 def coord(x,y):return dims(100+x,80+y)
 BOTTOM={'DF40_Plug_12'}  # footprints that sit on the bottom side
 # V1.1 layout rules (rework plan, package 4): solid In2, speed node spacing, no tracks under the
@@ -25,14 +29,16 @@ def setup():
   seg.append(f'(gr_{"arc" if mid else "line"} (start {coord(*a[-2:])}) {mid} (end {coord(*b[-2:])}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))')
  logo_keepout()
  if board=='carrier':
-  obs.extend([('-',26.3,0,52.6,.4,1),('-',26.3,29.5,52.6,.4,1),('-',52.6,14.75,.4,29.5,1),('-',2,2,9,9,1),('-',2,27.5,9,9,1)])
+  # Edge keepouts on all layers reach 0.2 mm past the outline, like the straight edge bands.
+  obs.extend([('-',26.3,0,52.6,.4,1),('-',26.3,29.5,52.6,.4,1),('-',52.6,14.75,.4,29.5,1)])
   # Keep B.Cu tracks and vias off the right bosses (V1.1 plan R9). F.Cu waits for D2: XIAO pads sit there.
   obs.extend([('-',44.75,4.75,5.5,5.5,9),('-',44.75,24.75,5.5,5.5,9)])
-  # Tab flanks from (47.3, 4.18) to (52.28, 6.78): the tab ends 0.1 mm before the USB-C
-  # receptacle so a plug overmold has room above the board.
-  for i in range(53):
-   x=47+i*.1;y=4.18+i*.0524
-   obs.extend([('-',x,y/2,.3,y+.45,1),('-',x,29.5-y/2,.3,y+.45,1)])
+  for m in (lambda y:y,lambda y:29.5-y):  # top cutouts, then the mirrored bottom ones
+   # Left: disc over the R5.5 arc about the column axis, rectangles over the legs at x = 7.0 and y = 7.0.
+   obs.extend([('-',1.5,m(1.5),11.4,11.4,5),('-',3.1,m(.65),8.2,1.7,1),('-',.65,m(3.1),1.7,8.2,1)])
+   # Right: disc over the R4 inside corner, rectangles over the leg at x = 47.5 and above the tab edge
+   # y = 6.4. The tab ends 0.1 mm before the USB-C receptacle so a plug overmold has room above the board.
+   obs.extend([('-',51.5,m(2.4),8.4,8.4,5),('-',49.4,m(1.1),4.2,2.6,1),('-',52.15,m(3.2),1.3,6.8,1)])
  else:
   obs.extend(([('-',10.4,10.5,3.0,2.5,8),('-',10.4,10.5,1.0,.6,0)] if V11 else [('-',10.4,10.5,3.0,2.5,7)])+[('-',7.1,14.75,.4,27,1),('-',17,14.75,.4,27,1),('-',12,1.6,10,.4,1),('-',12,27.9,10,.4,1)])
  for ref,(v,f,x,y,ns,ps,ang,dn) in parts.items():
