@@ -1,0 +1,31 @@
+variant,split,dataset,fault_type,n,valid,found,alone,wrong,missed,false,invalid,rate_pct,ci_low,ci_high,base_found,base_alone,base_false
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,40,31,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,UORED,ball,6,6,2,2,2,2,0,0,33.3,9.7,70.0,5,1,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,9,0,75.0,46.8,91.1,0,0,11
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",tune,UORED,outer,6,6,3,3,0,3,0,0,50.0,18.8,81.2,3,2,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,CWRU,ball,2,2,1,1,1,0,0,0,50.0,9.5,90.5,1,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1
+"block CPW (4096), 2-4 kHz, envelope average removed",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,1,0,25.0,4.6,69.9,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,0,97.5,87.1,99.6,34,30,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,UORED,ball,4,4,1,1,1,2,0,0,25.0,4.6,69.9,2,1,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,UORED,cage,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8
+"block CPW (4096), 2-4 kHz, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0
+"block CPW (4096), 2-4 kHz, envelope average removed",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0

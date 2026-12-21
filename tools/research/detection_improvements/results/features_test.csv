@@ -1,0 +1,571 @@
+variant,split,dataset,fault_type,n,valid,found,alone,wrong,missed,false,invalid,rate_pct,ci_low,ci_high,base_found,base_alone,base_false,base_rate_pct,base_ci_low,base_ci_high,better,worse,same
+"baseline (package R, 2-4 kHz)",tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"baseline (package R, 2-4 kHz)",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"baseline (package R, 2-4 kHz)",tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+"baseline (package R, 2-4 kHz)",tune,Ottawa,inner,8,8,8,5,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,0,0,8
+"baseline (package R, 2-4 kHz)",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"baseline (package R, 2-4 kHz)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,22,0,55.0,39.8,69.3,0,0,22,55.0,39.8,69.3,0,0,40
+"baseline (package R, 2-4 kHz)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,0,0,40
+"baseline (package R, 2-4 kHz)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"baseline (package R, 2-4 kHz)",tune,UORED,ball,6,6,5,1,1,0,0,0,83.3,43.6,97.0,5,1,0,83.3,43.6,97.0,0,0,6
+"baseline (package R, 2-4 kHz)",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"baseline (package R, 2-4 kHz)",tune,UORED,healthy,12,12,0,0,0,0,11,0,91.7,64.6,98.5,0,0,11,91.7,64.6,98.5,0,0,12
+"baseline (package R, 2-4 kHz)",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+"baseline (package R, 2-4 kHz)",tune,UORED,outer,6,6,3,2,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,0,0,6
+"baseline (package R, 2-4 kHz)",test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"baseline (package R, 2-4 kHz)",test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+"baseline (package R, 2-4 kHz)",test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+"baseline (package R, 2-4 kHz)",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+"baseline (package R, 2-4 kHz)",test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"baseline (package R, 2-4 kHz)",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"baseline (package R, 2-4 kHz)",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"baseline (package R, 2-4 kHz)",test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+"baseline (package R, 2-4 kHz)",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"baseline (package R, 2-4 kHz)",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,0,45.0,30.7,60.2,0,0,18,45.0,30.7,60.2,0,0,40
+"baseline (package R, 2-4 kHz)",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,1,5,0,0,85.0,70.9,92.9,34,30,0,85.0,70.9,92.9,0,0,40
+"baseline (package R, 2-4 kHz)",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"baseline (package R, 2-4 kHz)",test,UORED,ball,4,4,2,1,1,1,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+"baseline (package R, 2-4 kHz)",test,UORED,cage,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"baseline (package R, 2-4 kHz)",test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+"baseline (package R, 2-4 kHz)",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"baseline (package R, 2-4 kHz)",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+envelope average removed,tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+envelope average removed,tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+envelope average removed,tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+envelope average removed,tune,Ottawa,inner,8,8,8,5,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,0,0,8
+envelope average removed,tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,9,0,31
+envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+envelope average removed,tune,UORED,ball,6,6,5,1,1,0,0,0,83.3,43.6,97.0,5,1,0,83.3,43.6,97.0,0,0,6
+envelope average removed,tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+envelope average removed,tune,UORED,healthy,12,12,0,0,0,0,11,0,91.7,64.6,98.5,0,0,11,91.7,64.6,98.5,0,0,12
+envelope average removed,tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+envelope average removed,tune,UORED,outer,6,6,3,2,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,0,0,6
+envelope average removed,test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+envelope average removed,test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+envelope average removed,test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+envelope average removed,test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+envelope average removed,test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+envelope average removed,test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+envelope average removed,test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+envelope average removed,test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+envelope average removed,test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,35,35,1,4,0,0,87.5,73.9,94.5,34,30,0,85.0,70.9,92.9,5,0,35
+envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+envelope average removed,test,UORED,ball,4,4,2,1,1,1,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+envelope average removed,test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+envelope average removed,test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+envelope average removed,test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+envelope average removed,test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+raw average removed,tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+raw average removed,tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+raw average removed,tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+raw average removed,tune,Ottawa,inner,8,8,8,6,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,1,0,7
+raw average removed,tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+raw average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,21,0,52.5,37.5,67.1,0,0,22,55.0,39.8,69.3,1,0,39
+raw average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,38,29,0,2,0,0,95.0,83.5,98.6,40,31,0,100.0,91.2,100,2,4,34
+raw average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+raw average removed,tune,UORED,ball,6,6,5,1,1,0,0,0,83.3,43.6,97.0,5,1,0,83.3,43.6,97.0,0,0,6
+raw average removed,tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+raw average removed,tune,UORED,healthy,12,12,0,0,0,0,10,0,83.3,55.2,95.3,0,0,11,91.7,64.6,98.5,1,0,11
+raw average removed,tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+raw average removed,tune,UORED,outer,6,6,3,2,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,0,0,6
+raw average removed,test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+raw average removed,test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+raw average removed,test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+raw average removed,test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+raw average removed,test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw average removed,test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+raw average removed,test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw average removed,test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+raw average removed,test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,0,45.0,30.7,60.2,0,0,18,45.0,30.7,60.2,1,1,38
+raw average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,33,29,3,4,0,0,82.5,68.0,91.3,34,30,0,85.0,70.9,92.9,1,2,37
+raw average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+raw average removed,test,UORED,ball,4,4,2,1,1,1,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+raw average removed,test,UORED,cage,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw average removed,test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+raw average removed,test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+raw average removed,test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+raw and envelope average removed,tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+raw and envelope average removed,tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+raw and envelope average removed,tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+raw and envelope average removed,tune,Ottawa,inner,8,8,8,6,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,1,0,7
+raw and envelope average removed,tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+raw and envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+raw and envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,9,1,30
+raw and envelope average removed,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+raw and envelope average removed,tune,UORED,ball,6,6,5,1,1,0,0,0,83.3,43.6,97.0,5,1,0,83.3,43.6,97.0,0,0,6
+raw and envelope average removed,tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+raw and envelope average removed,tune,UORED,healthy,12,12,0,0,0,0,11,0,91.7,64.6,98.5,0,0,11,91.7,64.6,98.5,0,0,12
+raw and envelope average removed,tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+raw and envelope average removed,tune,UORED,outer,6,6,3,2,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,0,0,6
+raw and envelope average removed,test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+raw and envelope average removed,test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+raw and envelope average removed,test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+raw and envelope average removed,test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+raw and envelope average removed,test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw and envelope average removed,test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+raw and envelope average removed,test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw and envelope average removed,test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+raw and envelope average removed,test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw and envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+raw and envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,33,33,3,4,0,0,82.5,68.0,91.3,34,30,0,85.0,70.9,92.9,4,2,34
+raw and envelope average removed,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+raw and envelope average removed,test,UORED,ball,4,4,2,1,1,1,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+raw and envelope average removed,test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+raw and envelope average removed,test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+raw and envelope average removed,test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+raw and envelope average removed,test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 2-4 kHz",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"CPW, 2-4 kHz",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"CPW, 2-4 kHz",tune,Ottawa,healthy,8,8,0,0,0,0,2,0,25.0,7.1,59.1,0,0,1,12.5,2.2,47.1,0,1,7
+"CPW, 2-4 kHz",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"CPW, 2-4 kHz",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"CPW, 2-4 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,29,0,72.5,57.2,83.9,0,0,22,55.0,39.8,69.3,0,7,33
+"CPW, 2-4 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,9,1,30
+"CPW, 2-4 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"CPW, 2-4 kHz",tune,UORED,ball,6,6,0,0,2,4,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"CPW, 2-4 kHz",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"CPW, 2-4 kHz",tune,UORED,healthy,12,12,0,0,0,0,8,0,66.7,39.1,86.2,0,0,11,91.7,64.6,98.5,3,0,9
+"CPW, 2-4 kHz",tune,UORED,inner,6,6,5,0,1,0,0,0,83.3,43.6,97.0,6,0,0,100.0,61.0,100.0,0,1,5
+"CPW, 2-4 kHz",tune,UORED,outer,6,6,2,2,1,3,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+"CPW, 2-4 kHz",test,CWRU,ball,2,2,2,2,0,0,0,0,100.0,34.2,100,1,0,0,50.0,9.5,90.5,2,0,0
+"CPW, 2-4 kHz",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"CPW, 2-4 kHz",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+"CPW, 2-4 kHz",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"CPW, 2-4 kHz",test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"CPW, 2-4 kHz",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,1,0,3
+"CPW, 2-4 kHz",test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,29,0,72.5,57.2,83.9,0,0,18,45.0,30.7,60.2,0,11,29
+"CPW, 2-4 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,37,37,1,2,0,0,92.5,80.1,97.4,34,30,0,85.0,70.9,92.9,8,1,31
+"CPW, 2-4 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"CPW, 2-4 kHz",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"CPW, 2-4 kHz",test,UORED,cage,4,4,1,0,1,2,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"CPW, 2-4 kHz",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8,100.0,67.6,100,2,0,6
+"CPW, 2-4 kHz",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 2-4 kHz",test,UORED,outer,4,4,4,2,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,2,0,2
+"CPW, 2-4 kHz, envelope average removed",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"CPW, 2-4 kHz, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"CPW, 2-4 kHz, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,2,0,25.0,7.1,59.1,0,0,1,12.5,2.2,47.1,0,1,7
+"CPW, 2-4 kHz, envelope average removed",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"CPW, 2-4 kHz, envelope average removed",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"CPW, 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"CPW, 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,9,1,30
+"CPW, 2-4 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"CPW, 2-4 kHz, envelope average removed",tune,UORED,ball,6,6,0,0,2,4,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"CPW, 2-4 kHz, envelope average removed",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"CPW, 2-4 kHz, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,8,0,66.7,39.1,86.2,0,0,11,91.7,64.6,98.5,3,0,9
+"CPW, 2-4 kHz, envelope average removed",tune,UORED,inner,6,6,5,0,1,0,0,0,83.3,43.6,97.0,6,0,0,100.0,61.0,100.0,0,1,5
+"CPW, 2-4 kHz, envelope average removed",tune,UORED,outer,6,6,2,2,1,3,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+"CPW, 2-4 kHz, envelope average removed",test,CWRU,ball,2,2,2,2,0,0,0,0,100.0,34.2,100,1,0,0,50.0,9.5,90.5,2,0,0
+"CPW, 2-4 kHz, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"CPW, 2-4 kHz, envelope average removed",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+"CPW, 2-4 kHz, envelope average removed",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"CPW, 2-4 kHz, envelope average removed",test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"CPW, 2-4 kHz, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz, envelope average removed",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,1,0,3
+"CPW, 2-4 kHz, envelope average removed",test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"CPW, 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,0,1,0,0,97.5,87.1,99.6,34,30,0,85.0,70.9,92.9,9,0,31
+"CPW, 2-4 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"CPW, 2-4 kHz, envelope average removed",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"CPW, 2-4 kHz, envelope average removed",test,UORED,cage,4,4,1,0,2,1,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"CPW, 2-4 kHz, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8,100.0,67.6,100,2,0,6
+"CPW, 2-4 kHz, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 2-4 kHz, envelope average removed",test,UORED,outer,4,4,4,2,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,2,0,2
+"CPW, 0.5-4.9 kHz",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"CPW, 0.5-4.9 kHz",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"CPW, 0.5-4.9 kHz",tune,Ottawa,healthy,8,8,0,0,0,0,3,0,37.5,13.7,69.4,0,0,1,12.5,2.2,47.1,0,2,6
+"CPW, 0.5-4.9 kHz",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"CPW, 0.5-4.9 kHz",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"CPW, 0.5-4.9 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,30,0,75.0,59.8,85.8,0,0,22,55.0,39.8,69.3,0,8,32
+"CPW, 0.5-4.9 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,38,1,0,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,9,2,29
+"CPW, 0.5-4.9 kHz",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"CPW, 0.5-4.9 kHz",tune,UORED,ball,6,6,0,0,3,3,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"CPW, 0.5-4.9 kHz",tune,UORED,cage,6,6,0,0,4,2,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"CPW, 0.5-4.9 kHz",tune,UORED,healthy,12,12,0,0,0,0,8,0,66.7,39.1,86.2,0,0,11,91.7,64.6,98.5,3,0,9
+"CPW, 0.5-4.9 kHz",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+"CPW, 0.5-4.9 kHz",tune,UORED,outer,6,6,2,1,2,2,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,2,4
+"CPW, 0.5-4.9 kHz",test,CWRU,ball,2,2,2,1,0,0,0,0,100.0,34.2,100,1,0,0,50.0,9.5,90.5,1,0,1
+"CPW, 0.5-4.9 kHz",test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+"CPW, 0.5-4.9 kHz",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+"CPW, 0.5-4.9 kHz",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"CPW, 0.5-4.9 kHz",test,Ottawa,ball,4,4,0,0,0,4,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz",test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,30,0,75.0,59.8,85.8,0,0,18,45.0,30.7,60.2,0,12,28
+"CPW, 0.5-4.9 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,36,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,10,4,26
+"CPW, 0.5-4.9 kHz",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"CPW, 0.5-4.9 kHz",test,UORED,ball,4,4,0,0,0,4,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"CPW, 0.5-4.9 kHz",test,UORED,cage,4,4,1,0,0,3,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"CPW, 0.5-4.9 kHz",test,UORED,healthy,8,8,0,0,0,0,5,0,62.5,30.6,86.3,0,0,8,100.0,67.6,100,3,0,5
+"CPW, 0.5-4.9 kHz",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz",test,UORED,outer,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,3,0,37.5,13.7,69.4,0,0,1,12.5,2.2,47.1,0,2,6
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,1,0,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,9,1,30
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,UORED,ball,6,6,0,0,3,3,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,8,0,66.7,39.1,86.2,0,0,11,91.7,64.6,98.5,3,0,9
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+"CPW, 0.5-4.9 kHz, envelope average removed",tune,UORED,outer,6,6,2,1,2,2,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,2,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,CWRU,ball,2,2,2,1,0,0,0,0,100.0,34.2,100,1,0,0,50.0,9.5,90.5,1,0,1
+"CPW, 0.5-4.9 kHz, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+"CPW, 0.5-4.9 kHz, envelope average removed",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+"CPW, 0.5-4.9 kHz, envelope average removed",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Ottawa,ball,4,4,0,0,0,4,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,39,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,10,1,29
+"CPW, 0.5-4.9 kHz, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"CPW, 0.5-4.9 kHz, envelope average removed",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"CPW, 0.5-4.9 kHz, envelope average removed",test,UORED,cage,4,4,1,0,1,2,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"CPW, 0.5-4.9 kHz, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,5,0,62.5,30.6,86.3,0,0,8,100.0,67.6,100,3,0,5
+"CPW, 0.5-4.9 kHz, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 0.5-4.9 kHz, envelope average removed",test,UORED,outer,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Ottawa,healthy,8,8,0,0,0,0,0,0,0.0,0,32.4,0,0,1,12.5,2.2,47.1,1,0,7
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Ottawa,outer,8,6,0,0,2,4,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,27,0,1,0,0,97.5,87.1,99.6,40,31,0,100.0,91.2,100,3,7,30
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,UORED,ball,6,6,0,0,1,5,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,UORED,cage,6,6,0,0,1,5,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,UORED,healthy,12,12,0,0,0,0,4,0,33.3,13.8,60.9,0,0,11,91.7,64.6,98.5,7,0,5
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,UORED,inner,6,6,2,0,4,0,0,0,33.3,9.7,70.0,6,0,0,100.0,61.0,100.0,0,4,2
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",tune,UORED,outer,6,6,2,2,2,2,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,CWRU,ball,2,2,1,1,0,1,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,1,0,1
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,CWRU,inner,2,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,2,0,0
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Ottawa,outer,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,38,28,0,2,0,0,95.0,83.5,98.6,34,30,0,85.0,70.9,92.9,9,11,20
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8,100.0,67.6,100,2,0,6
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"CPW, 1.5-2.5 kHz, envelope average removed (best fixed combination on tune)",test,UORED,outer,4,4,4,4,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,4,0,0
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,0,2.5,0.4,12.9,0,0,22,55.0,39.8,69.3,21,0,19
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,37,22,0,3,0,0,92.5,80.1,97.4,40,31,0,100.0,91.2,100,0,9,31
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,UORED,ball,6,6,5,1,1,0,0,0,83.3,43.6,97.0,5,1,0,83.3,43.6,97.0,0,0,6
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,UORED,cage,6,6,0,0,2,4,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,UORED,healthy,12,12,0,0,0,0,10,0,83.3,55.2,95.3,0,0,11,91.7,64.6,98.5,1,0,11
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+2.5-3.5 kHz (best fixed band without pre-processing on tune),tune,UORED,outer,6,6,2,2,0,4,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Ottawa,ball,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,0,2.5,0.4,12.9,0,0,18,45.0,30.7,60.2,17,0,23
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,32,20,1,7,0,0,80.0,65.2,89.5,34,30,0,85.0,70.9,92.9,1,10,29
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,UORED,ball,4,4,2,1,0,2,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+2.5-3.5 kHz (best fixed band without pre-processing on tune),test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+band per record: largest kurtosis,tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+band per record: largest kurtosis,tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+band per record: largest kurtosis,tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+band per record: largest kurtosis,tune,Ottawa,inner,8,8,8,3,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,1,3,4
+band per record: largest kurtosis,tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+band per record: largest kurtosis,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,30,0,75.0,59.8,85.8,0,0,22,55.0,39.8,69.3,0,8,32
+band per record: largest kurtosis,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,30,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,5,6,29
+band per record: largest kurtosis,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,39,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,1,39
+band per record: largest kurtosis,tune,UORED,ball,6,6,4,2,1,1,0,0,66.7,30.0,90.3,5,1,0,83.3,43.6,97.0,1,1,4
+band per record: largest kurtosis,tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+band per record: largest kurtosis,tune,UORED,healthy,12,12,0,0,0,0,10,0,83.3,55.2,95.3,0,0,11,91.7,64.6,98.5,1,0,11
+band per record: largest kurtosis,tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+band per record: largest kurtosis,tune,UORED,outer,6,6,3,2,1,2,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,0,0,6
+band per record: largest kurtosis,test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+band per record: largest kurtosis,test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+band per record: largest kurtosis,test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+band per record: largest kurtosis,test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+band per record: largest kurtosis,test,Ottawa,ball,4,4,0,0,0,4,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+band per record: largest kurtosis,test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+band per record: largest kurtosis,test,Ottawa,healthy,4,4,0,0,0,0,1,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,0,1,3
+band per record: largest kurtosis,test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,1,1
+band per record: largest kurtosis,test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+band per record: largest kurtosis,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,30,0,75.0,59.8,85.8,0,0,18,45.0,30.7,60.2,0,12,28
+band per record: largest kurtosis,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,30,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,9,8,23
+band per record: largest kurtosis,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,36,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,3,37
+band per record: largest kurtosis,test,UORED,ball,4,4,1,1,2,1,0,0,25.0,4.6,69.9,2,1,0,50.0,15.0,85.0,1,2,1
+band per record: largest kurtosis,test,UORED,cage,4,4,1,0,0,3,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+band per record: largest kurtosis,test,UORED,healthy,8,8,0,0,0,0,7,0,87.5,52.9,97.8,0,0,8,100.0,67.6,100,1,0,7
+band per record: largest kurtosis,test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+band per record: largest kurtosis,test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Ottawa,inner,8,8,8,6,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,3,2,3
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,39,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,9,1,30
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,UORED,ball,6,6,0,0,3,3,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,UORED,healthy,12,12,0,0,0,0,6,0,50.0,25.4,74.6,0,0,11,91.7,64.6,98.5,5,0,7
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,UORED,inner,6,6,5,0,1,0,0,0,83.3,43.6,97.0,6,0,0,100.0,61.0,100.0,0,1,5
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",tune,UORED,outer,6,6,2,0,2,2,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,3,3
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,CWRU,ball,2,2,1,0,0,1,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,CWRU,inner,2,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,2,0,0
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Ottawa,ball,4,4,0,0,0,4,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,1,1
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,39,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,10,1,29
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,UORED,cage,4,4,0,0,0,4,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8,100.0,67.6,100,2,0,6
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per record: largest kurtosis, CPW, envelope average removed (best per record on tune)",test,UORED,outer,4,4,4,2,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,2,0,2
+"band per record: infogram, envelope average removed",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per record: infogram, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per record: infogram, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,3,0,37.5,13.7,69.4,0,0,1,12.5,2.2,47.1,0,2,6
+"band per record: infogram, envelope average removed",tune,Ottawa,inner,8,8,8,3,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,1,3,4
+"band per record: infogram, envelope average removed",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per record: infogram, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,0,2.5,0.4,12.9,0,0,22,55.0,39.8,69.3,22,1,17
+"band per record: infogram, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,20,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,5,16,19
+"band per record: infogram, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per record: infogram, envelope average removed",tune,UORED,ball,6,6,4,0,1,1,0,0,66.7,30.0,90.3,5,1,0,83.3,43.6,97.0,0,1,5
+"band per record: infogram, envelope average removed",tune,UORED,cage,6,6,0,0,3,3,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per record: infogram, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,10,0,83.3,55.2,95.3,0,0,11,91.7,64.6,98.5,1,0,11
+"band per record: infogram, envelope average removed",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+"band per record: infogram, envelope average removed",tune,UORED,outer,6,6,4,2,0,2,0,0,66.7,30.0,90.3,3,2,0,50.0,18.8,81.2,1,0,5
+"band per record: infogram, envelope average removed",test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"band per record: infogram, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"band per record: infogram, envelope average removed",test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+"band per record: infogram, envelope average removed",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+"band per record: infogram, envelope average removed",test,Ottawa,ball,4,4,1,1,1,2,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"band per record: infogram, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per record: infogram, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,1,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,0,1,3
+"band per record: infogram, envelope average removed",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,1,1
+"band per record: infogram, envelope average removed",test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: infogram, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,0,2.5,0.4,12.9,0,0,18,45.0,30.7,60.2,17,0,23
+"band per record: infogram, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,20,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,9,18,13
+"band per record: infogram, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,38,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,1,39
+"band per record: infogram, envelope average removed",test,UORED,ball,4,4,3,2,1,0,0,0,75.0,30.1,95.4,2,1,0,50.0,15.0,85.0,1,0,3
+"band per record: infogram, envelope average removed",test,UORED,cage,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: infogram, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+"band per record: infogram, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per record: infogram, envelope average removed",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,1,12.5,2.2,47.1,0,5,3
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,1,0,2.5,0.4,12.9,0,0,22,55.0,39.8,69.3,22,1,17
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,20,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,5,16,19
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,UORED,ball,6,6,4,0,2,0,0,0,66.7,30.0,90.3,5,1,0,83.3,43.6,97.0,1,2,3
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,UORED,cage,6,6,0,0,5,1,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,12,0,100.0,75.7,100,0,0,11,91.7,64.6,98.5,0,1,11
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,UORED,inner,6,6,6,0,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,0,0,6
+"band per record: largest contrast at the bearing orders, envelope average removed",tune,UORED,outer,6,6,3,2,1,2,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,1,1,4
+"band per record: largest contrast at the bearing orders, envelope average removed",test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"band per record: largest contrast at the bearing orders, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+"band per record: largest contrast at the bearing orders, envelope average removed",test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+"band per record: largest contrast at the bearing orders, envelope average removed",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Ottawa,ball,4,4,1,1,2,1,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,2,0,50.0,15.0,85.0,0,0,0,0.0,0,49.0,0,2,2
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Ottawa,inner,4,4,4,4,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,0,2
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,2,0,5.0,1.4,16.5,0,0,18,45.0,30.7,60.2,17,1,22
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,20,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,9,18,13
+"band per record: largest contrast at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,38,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,1,39
+"band per record: largest contrast at the bearing orders, envelope average removed",test,UORED,ball,4,4,2,1,2,0,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,1,1,2
+"band per record: largest contrast at the bearing orders, envelope average removed",test,UORED,cage,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per record: largest contrast at the bearing orders, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,8,0,100.0,67.6,100,0,0,8,100.0,67.6,100,0,0,8
+"band per record: largest contrast at the bearing orders, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per record: largest contrast at the bearing orders, envelope average removed",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,0,0,0.0,0,32.4,0,0,1,12.5,2.2,47.1,1,0,7
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Ottawa,inner,8,8,8,5,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,2,4
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Ottawa,outer,8,6,0,0,5,1,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,9,0,31
+"band per installation: quietest at the bearing orders, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per installation: quietest at the bearing orders, envelope average removed",tune,UORED,ball,6,6,1,0,2,3,0,0,16.7,3.0,56.4,5,1,0,83.3,43.6,97.0,0,4,2
+"band per installation: quietest at the bearing orders, envelope average removed",tune,UORED,cage,6,6,0,0,1,5,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per installation: quietest at the bearing orders, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,6,0,50.0,25.4,74.6,0,0,11,91.7,64.6,98.5,5,0,7
+"band per installation: quietest at the bearing orders, envelope average removed",tune,UORED,inner,6,6,5,0,1,0,0,0,83.3,43.6,97.0,6,0,0,100.0,61.0,100.0,0,1,5
+"band per installation: quietest at the bearing orders, envelope average removed",tune,UORED,outer,6,6,2,2,1,3,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+"band per installation: quietest at the bearing orders, envelope average removed",test,CWRU,ball,2,2,1,0,1,0,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"band per installation: quietest at the bearing orders, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"band per installation: quietest at the bearing orders, envelope average removed",test,CWRU,inner,2,2,2,0,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,0,0,2
+"band per installation: quietest at the bearing orders, envelope average removed",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+"band per installation: quietest at the bearing orders, envelope average removed",test,Ottawa,ball,4,4,1,1,2,1,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"band per installation: quietest at the bearing orders, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,Ottawa,inner,4,4,4,3,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,1,0,3
+"band per installation: quietest at the bearing orders, envelope average removed",test,Ottawa,outer,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"band per installation: quietest at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,39,39,1,0,0,0,97.5,87.1,99.6,34,30,0,85.0,70.9,92.9,10,1,29
+"band per installation: quietest at the bearing orders, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"band per installation: quietest at the bearing orders, envelope average removed",test,UORED,ball,4,4,2,1,2,0,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,6,0,75.0,40.9,92.9,0,0,8,100.0,67.6,100,2,0,6
+"band per installation: quietest at the bearing orders, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per installation: quietest at the bearing orders, envelope average removed",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Ottawa,healthy,8,8,0,0,0,0,0,0,0.0,0,32.4,0,0,1,12.5,2.2,47.1,1,0,7
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Ottawa,inner,8,8,8,8,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,3,0,5
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Ottawa,outer,8,6,0,0,3,3,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,9,0,31
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,UORED,ball,6,6,0,0,2,4,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,UORED,cage,6,6,0,0,2,4,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,UORED,healthy,12,12,0,0,0,0,3,0,25.0,8.9,53.2,0,0,11,91.7,64.6,98.5,8,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,UORED,inner,6,6,1,0,4,1,0,0,16.7,3.0,56.4,6,0,0,100.0,61.0,100.0,0,5,1
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",tune,UORED,outer,6,6,2,2,1,3,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,1,5
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,CWRU,ball,2,2,2,1,0,0,0,0,100.0,34.2,100,1,0,0,50.0,9.5,90.5,2,0,0
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,CWRU,inner,2,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,2,0,0
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,CWRU,outer,3,3,3,2,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,2,0,1
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Ottawa,inner,4,4,4,4,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,0,2
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Ottawa,outer,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,34,30,0,85.0,70.9,92.9,10,0,30
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,UORED,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,8,100.0,67.6,100,7,0,1
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,UORED,inner,4,4,2,0,2,0,0,0,50.0,15.0,85.0,4,0,0,100.0,51.0,100,0,2,2
+"band per installation: quietest at the bearing orders, CPW, envelope average removed (best per installation on tune)",test,UORED,outer,4,4,4,2,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,2,0,2
+"band per installation: least impulsive, envelope average removed",tune,Ottawa,ball,8,7,0,0,0,7,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"band per installation: least impulsive, envelope average removed",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"band per installation: least impulsive, envelope average removed",tune,Ottawa,healthy,8,8,0,0,0,0,0,0,0.0,0,32.4,0,0,1,12.5,2.2,47.1,1,0,7
+"band per installation: least impulsive, envelope average removed",tune,Ottawa,inner,8,8,8,4,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,1,2,5
+"band per installation: least impulsive, envelope average removed",tune,Ottawa,outer,8,6,0,0,5,1,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"band per installation: least impulsive, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"band per installation: least impulsive, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,34,0,6,0,0,85.0,70.9,92.9,40,31,0,100.0,91.2,100,9,6,25
+"band per installation: least impulsive, envelope average removed",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"band per installation: least impulsive, envelope average removed",tune,UORED,ball,6,6,2,2,3,1,0,0,33.3,9.7,70.0,5,1,0,83.3,43.6,97.0,2,3,1
+"band per installation: least impulsive, envelope average removed",tune,UORED,cage,6,6,0,0,4,2,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"band per installation: least impulsive, envelope average removed",tune,UORED,healthy,12,12,0,0,0,0,8,0,66.7,39.1,86.2,0,0,11,91.7,64.6,98.5,4,1,7
+"band per installation: least impulsive, envelope average removed",tune,UORED,inner,6,6,5,0,1,0,0,0,83.3,43.6,97.0,6,0,0,100.0,61.0,100.0,0,1,5
+"band per installation: least impulsive, envelope average removed",tune,UORED,outer,6,6,2,0,1,3,0,0,33.3,9.7,70.0,3,2,0,50.0,18.8,81.2,0,3,3
+"band per installation: least impulsive, envelope average removed",test,CWRU,ball,2,2,1,0,0,1,0,0,50.0,9.5,90.5,1,0,0,50.0,9.5,90.5,0,0,2
+"band per installation: least impulsive, envelope average removed",test,CWRU,healthy,1,1,0,0,0,0,0,0,0.0,0,79.3,0,0,1,100.0,20.7,100,1,0,0
+"band per installation: least impulsive, envelope average removed",test,CWRU,inner,2,2,2,1,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,1,0,1
+"band per installation: least impulsive, envelope average removed",test,CWRU,outer,3,3,3,0,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,0,0,3
+"band per installation: least impulsive, envelope average removed",test,Ottawa,ball,4,4,1,1,2,1,0,0,25.0,4.6,69.9,0,0,0,0.0,0,49.0,1,0,3
+"band per installation: least impulsive, envelope average removed",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"band per installation: least impulsive, envelope average removed",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: least impulsive, envelope average removed",test,Ottawa,inner,4,4,4,2,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,0,0,4
+"band per installation: least impulsive, envelope average removed",test,Ottawa,outer,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: least impulsive, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"band per installation: least impulsive, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,30,30,1,9,0,0,75.0,59.8,85.8,34,30,0,85.0,70.9,92.9,5,5,30
+"band per installation: least impulsive, envelope average removed",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,38,38,0,2,0,0,95.0,83.5,98.6,39,39,0,97.5,87.1,99.6,0,1,39
+"band per installation: least impulsive, envelope average removed",test,UORED,ball,4,4,2,1,0,2,0,0,50.0,15.0,85.0,2,1,0,50.0,15.0,85.0,0,0,4
+"band per installation: least impulsive, envelope average removed",test,UORED,cage,4,4,0,0,3,1,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"band per installation: least impulsive, envelope average removed",test,UORED,healthy,8,8,0,0,0,0,7,0,87.5,52.9,97.8,0,0,8,100.0,67.6,100,1,0,7
+"band per installation: least impulsive, envelope average removed",test,UORED,inner,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+"band per installation: least impulsive, envelope average removed",test,UORED,outer,4,4,4,0,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,0,0,4
+low-confidence rolling element and cage,tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+low-confidence rolling element and cage,tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+low-confidence rolling element and cage,tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+low-confidence rolling element and cage,tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+low-confidence rolling element and cage,tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+low-confidence rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+low-confidence rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,0,0,40
+low-confidence rolling element and cage,tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+low-confidence rolling element and cage,tune,UORED,ball,6,6,0,0,5,1,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+low-confidence rolling element and cage,tune,UORED,cage,6,6,0,0,0,6,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+low-confidence rolling element and cage,tune,UORED,healthy,12,12,0,0,0,0,7,0,58.3,32.0,80.7,0,0,11,91.7,64.6,98.5,4,0,8
+low-confidence rolling element and cage,tune,UORED,inner,6,6,6,5,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,5,0,1
+low-confidence rolling element and cage,tune,UORED,outer,6,6,3,3,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,1,0,5
+low-confidence rolling element and cage,test,CWRU,ball,2,2,0,0,2,0,0,0,0.0,0,65.8,1,0,0,50.0,9.5,90.5,0,1,1
+low-confidence rolling element and cage,test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+low-confidence rolling element and cage,test,CWRU,inner,2,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,2,0,0
+low-confidence rolling element and cage,test,CWRU,outer,3,3,3,1,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,1,0,2
+low-confidence rolling element and cage,test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+low-confidence rolling element and cage,test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+low-confidence rolling element and cage,test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+low-confidence rolling element and cage,test,Ottawa,inner,4,4,4,4,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,0,2
+low-confidence rolling element and cage,test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+low-confidence rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+low-confidence rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,0,6,0,0,85.0,70.9,92.9,34,30,0,85.0,70.9,92.9,0,0,40
+low-confidence rolling element and cage,test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+low-confidence rolling element and cage,test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+low-confidence rolling element and cage,test,UORED,cage,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+low-confidence rolling element and cage,test,UORED,healthy,8,8,0,0,0,0,7,0,87.5,52.9,97.8,0,0,8,100.0,67.6,100,1,0,7
+low-confidence rolling element and cage,test,UORED,inner,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3
+low-confidence rolling element and cage,test,UORED,outer,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3
+"envelope average removed, low-confidence rolling element and cage",tune,Ottawa,ball,8,7,0,0,1,6,0,1,0.0,0,35.4,0,0,0,0.0,0,35.4,0,0,8
+"envelope average removed, low-confidence rolling element and cage",tune,Ottawa,combined,8,8,8,8,0,0,0,0,100.0,67.6,100,8,8,0,100.0,67.6,100,0,0,8
+"envelope average removed, low-confidence rolling element and cage",tune,Ottawa,healthy,8,8,0,0,0,0,1,0,12.5,2.2,47.1,0,0,1,12.5,2.2,47.1,0,0,8
+"envelope average removed, low-confidence rolling element and cage",tune,Ottawa,inner,8,8,8,7,0,0,0,0,100.0,67.6,100,8,5,0,100.0,67.6,100,2,0,6
+"envelope average removed, low-confidence rolling element and cage",tune,Ottawa,outer,8,6,0,0,6,0,0,2,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,8
+"envelope average removed, low-confidence rolling element and cage",tune,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,22,55.0,39.8,69.3,22,0,18
+"envelope average removed, low-confidence rolling element and cage",tune,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,40,0,0,0,0,100.0,91.2,100,40,31,0,100.0,91.2,100,9,0,31
+"envelope average removed, low-confidence rolling element and cage",tune,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,100.0,91.2,100,40,40,0,100.0,91.2,100,0,0,40
+"envelope average removed, low-confidence rolling element and cage",tune,UORED,ball,6,6,0,0,5,1,0,0,0.0,0,39.0,5,1,0,83.3,43.6,97.0,0,5,1
+"envelope average removed, low-confidence rolling element and cage",tune,UORED,cage,6,6,0,0,0,6,0,0,0.0,0,39.0,0,0,0,0.0,0,39.0,0,0,6
+"envelope average removed, low-confidence rolling element and cage",tune,UORED,healthy,12,12,0,0,0,0,7,0,58.3,32.0,80.7,0,0,11,91.7,64.6,98.5,4,0,8
+"envelope average removed, low-confidence rolling element and cage",tune,UORED,inner,6,6,6,5,0,0,0,0,100.0,61.0,100.0,6,0,0,100.0,61.0,100.0,5,0,1
+"envelope average removed, low-confidence rolling element and cage",tune,UORED,outer,6,6,3,3,0,3,0,0,50.0,18.8,81.2,3,2,0,50.0,18.8,81.2,1,0,5
+"envelope average removed, low-confidence rolling element and cage",test,CWRU,ball,2,2,0,0,2,0,0,0,0.0,0,65.8,1,0,0,50.0,9.5,90.5,0,1,1
+"envelope average removed, low-confidence rolling element and cage",test,CWRU,healthy,1,1,0,0,0,0,1,0,100.0,20.7,100,0,0,1,100.0,20.7,100,0,0,1
+"envelope average removed, low-confidence rolling element and cage",test,CWRU,inner,2,2,2,2,0,0,0,0,100.0,34.2,100,2,0,0,100.0,34.2,100,2,0,0
+"envelope average removed, low-confidence rolling element and cage",test,CWRU,outer,3,3,3,1,0,0,0,0,100.0,43.8,100,3,0,0,100.0,43.8,100,1,0,2
+"envelope average removed, low-confidence rolling element and cage",test,Ottawa,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"envelope average removed, low-confidence rolling element and cage",test,Ottawa,combined,4,4,4,4,0,0,0,0,100.0,51.0,100,4,4,0,100.0,51.0,100,0,0,4
+"envelope average removed, low-confidence rolling element and cage",test,Ottawa,healthy,4,4,0,0,0,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"envelope average removed, low-confidence rolling element and cage",test,Ottawa,inner,4,4,4,4,0,0,0,0,100.0,51.0,100,4,2,0,100.0,51.0,100,2,0,2
+"envelope average removed, low-confidence rolling element and cage",test,Ottawa,outer,4,4,0,0,4,0,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"envelope average removed, low-confidence rolling element and cage",test,Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,0,0,0.0,0,8.8,0,0,18,45.0,30.7,60.2,18,0,22
+"envelope average removed, low-confidence rolling element and cage",test,Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,35,35,0,5,0,0,87.5,73.9,94.5,34,30,0,85.0,70.9,92.9,5,0,35
+"envelope average removed, low-confidence rolling element and cage",test,Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,97.5,87.1,99.6,39,39,0,97.5,87.1,99.6,0,0,40
+"envelope average removed, low-confidence rolling element and cage",test,UORED,ball,4,4,0,0,1,3,0,0,0.0,0,49.0,2,1,0,50.0,15.0,85.0,0,2,2
+"envelope average removed, low-confidence rolling element and cage",test,UORED,cage,4,4,0,0,2,2,0,0,0.0,0,49.0,0,0,0,0.0,0,49.0,0,0,4
+"envelope average removed, low-confidence rolling element and cage",test,UORED,healthy,8,8,0,0,0,0,7,0,87.5,52.9,97.8,0,0,8,100.0,67.6,100,1,0,7
+"envelope average removed, low-confidence rolling element and cage",test,UORED,inner,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3
+"envelope average removed, low-confidence rolling element and cage",test,UORED,outer,4,4,4,1,0,0,0,0,100.0,51.0,100,4,0,0,100.0,51.0,100,1,0,3

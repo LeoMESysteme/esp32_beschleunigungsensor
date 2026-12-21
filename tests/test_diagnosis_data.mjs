@@ -405,3 +405,33 @@ test("the page offers both languages and the embed mode", () => {
     }
     assert.doesNotMatch(html, /\r\n/, "LF line endings");
 });
+
+test("JS scoring follows the package R rules on other geometries", () => {
+    // Written by `python study.py --only rule_cases` in tools/research/order_analysis.
+    const cases = JSON.parse(readFileSync(new URL("../tools/research/order_analysis/rule_cases.json", import.meta.url), "utf8"));
+    assert.equal(cases.length, 5);
+    const seen = new Set();
+    for (const c of cases) {
+        const scores = api.scoreComponents(c.envelope_g, c.step, api.orders(c.geometry), 0);
+        for (const key of api.COMPONENTS) {
+            const want = c.components[key], got = scores[key];
+            assert.ok(Math.abs(got.score_db - want.score_db) <= 0.001, `${c.name} ${key} ${got.score_db} vs ${want.score_db}`);
+            assert.ok(Math.abs(got.confidence - want.confidence) <= 0.001, `${c.name} ${key}`);
+            assert.equal(got.suspect, want.suspect, `${c.name} ${key}`);
+            assert.equal(got.owner, c.owners[key] || null, `${c.name} ${key} owner`);
+            if (got.owner) seen.add(`${key}->${got.owner}`);
+        }
+    }
+    // Each new rule must decide somewhere: the outer race as a sideband head, the shaft comb,
+    // and harmonic carriers of the rolling element.
+    for (const pair of ["BPFI->BPFO", "BPFI->shaft", "BPFI->BSF"]) assert.ok(seen.has(pair), pair);
+});
+
+test("the modulation rule uses only the 1x and 2x ball carriers, as test_contract.py", () => {
+    // Cage sidebands only around three times the spin order: the cage stays a suspect.
+    const rev = 20, env = new Array(12 * rev + 1).fill(1e-3);
+    for (const [o, a] of [[0.4, 0.05], [2.4, 0.01], [7.2, 0.01], [6.8, 0.004], [7.6, 0.004]]) env[Math.round(o * rev)] = a;
+    const s = api.scoreComponents(env, 1 / rev, api.orders({ balls: 9, ball_mm: 8, pitch_mm: 40, angle_deg: 0 }), 0);
+    assert.equal(s.FTF.owner, null);
+    assert.equal(s.FTF.suspect, true);
+});

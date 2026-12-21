@@ -311,13 +311,41 @@ GEOMETRIES = {
     "inner = outer + 1": dict(balls=8, ball_mm=5, pitch_mm=40, angle_deg=0),
     "inner = outer + 2": dict(balls=10, ball_mm=8, pitch_mm=40, angle_deg=0),
 }
+# Package R: geometries kept out of the rule selection. The first two were
+# used in the first confirmation run (seeds 3000), which failed on 6309-like
+# and led to the shaft comb as a rule of its own. The third came with the
+# second run (seeds 4000), which led to the fixed shaft spacing. The fourth
+# was used only in the final run (seeds 5000).
+UNSEEN = {
+    "6309-like": dict(balls=8, ball_mm=17.46, pitch_mm=72.5, angle_deg=0),
+    "13 balls at 40 deg": dict(balls=13, ball_mm=9.525, pitch_mm=46, angle_deg=40),
+    "12 balls at 15 deg": dict(balls=12, ball_mm=7.938, pitch_mm=34, angle_deg=15),
+    "6203-like": dict(balls=8, ball_mm=6.747, pitch_mm=28.5, angle_deg=0),
+}
+SLIP_LIMIT = .025   # the order tolerance of the rules
 
 
-def geometries(background, repeats, first=700):
-    """Cases from the second review that the pattern rules do not cover:
-    other bearing geometries, an outer race fault modulated at the shaft
-    order, a strong fault beside a weak one, and shaft impacts without a
-    bearing fault. Seeds from 700, not used for the rules."""
+def drawn_slip(seed, i):
+    """Slip of fault i in seed, uniform within the order tolerance."""
+    return float(np.random.default_rng([seed, 3, i]).uniform(-SLIP_LIMIT, SLIP_LIMIT))
+
+
+def geometries(background, repeats, first=700, random_slip=False, shapes=None,
+               name="geometries.csv"):
+    """Cases from the second review: other bearing geometries, an outer race
+    fault modulated at the shaft order, a strong fault beside a weak one, and
+    shaft impacts without a bearing fault.
+
+    Seeds from 700 with the fixed slip of the other tables made the review
+    (geometries.csv). Package R chose its rules on these and on seeds from
+    2000 with random slip (geometries_selection.csv). Two confirmation runs
+    on seeds from 3000 and 4000 failed on unseen geometries and led to the
+    two changes of the shaft comb (geometries_confirm_first.csv and
+    geometries_confirm_second.csv, written by the rules of their time). The
+    final run on seeds from 5000 with random slip and a further unseen
+    geometry was made once (geometries_confirm.csv)."""
+    shapes = shapes or GEOMETRIES
+
     def fault(key, amplitude, i=0, times=1, **keywords):
         """key names a component, or gives impacts per revolution without slip."""
         def make(o, seed):
@@ -326,14 +354,16 @@ def geometries(background, repeats, first=700):
             for name in ("zone", "modulation"):
                 if name in k and k[name][0] == "cage":
                     k[name] = (o["FTF"], k[name][1])
+            slip = 0
+            if named:
+                slip = drawn_slip(seed, i) if random_slip else (.016, .01)[i]*(-1)**seed
             return impacts(times*o[key] if named else key, WINDOW, 1050, 1950,
-                           amplitude=amplitude, slip=(.016, .01)[i]*(-1)**seed if named else 0,
-                           seed=seed+500*i, **k)
+                           amplitude=amplitude, slip=slip, seed=seed+500*i, **k)
         return make
 
     ball = dict(times=2, hits=(1, .5))
     plan = []   # group, geometry, case, expected, [faults], shaft harmonics
-    for g in list(GEOMETRIES)[1:]:
+    for g in [g for g in shapes if g != "default"]:
         for a in (.02, .04):
             plan += [("geometry", g, f"outer {a} g", "BPFO", [fault("BPFO", a)], ()),
                      ("geometry", g, f"inner {a} g", "BPFI", [fault("BPFI", a)], ()),
@@ -348,21 +378,21 @@ def geometries(background, repeats, first=700):
                      ("geometry", g, f"ball in a zone of 120 deg {a} g", "BSF",
                       [fault("BSF", a, zone=("cage", 120), **ball)], ())]
         plan += [("geometry", g, f"cage {a} g", "FTF", [fault("FTF", a)], ()) for a in (.08, .16)]
-    for g in GEOMETRIES:
+    for g in shapes:
         for a in (.04, .08):
             plan += [("outer at shaft order", g, f"outer modulated {depth} with unbalance {a} g",
                       "BPFO", [fault("BPFO", a, modulation=(1, depth))], ((1, .05),))
                      for depth in (.3, .6, 1.0)]
             plan.append(("outer at shaft order", g, f"outer in a rotating zone of 180 deg {a} g",
                          "BPFO", [fault("BPFO", a, zone=(1, 180))], ()))
-    for g in list(GEOMETRIES)[:3]:
+    for g in [g for g in shapes if g not in ("inner = outer + 1", "inner = outer + 2")]:
         for a1, a2 in ((.08, .02), (.02, .08), (.04, .02), (.02, .04), (.08, .04)):
             plan += [("two faults", g, f"outer {a1} g and ball {a2} g", "BPFO BSF",
                       [fault("BPFO", a1), fault("BSF", a2, 1, **ball)], ()),
                      ("two faults", g, f"outer {a1} g and ball with smooth cage modulation {a2} g",
                       "BPFO BSF",
                       [fault("BPFO", a1), fault("BSF", a2, 1, zone=("cage", 360), **ball)], ())]
-    for g in GEOMETRIES:
+    for g in shapes:
         plan.append(("healthy", g, "shaft orders 1 to 6 at 0.05 g", "", [],
                      tuple((h, .05) for h in range(1, 7))))
         for a in (.04, .08):
@@ -377,14 +407,14 @@ def geometries(background, repeats, first=700):
                                background=background, pulse_offset=offset(seed))
     rows = []
     for group, g, case, expected, faults, shaft in plan:
-        o = orders(GEOMETRIES[g])
+        o = orders(shapes[g])
         counts, valid, exact, wrong, missed = Counter(), 0, 0, 0, 0
         for seed, (x, p) in clean.items():
             for harmonic, amplitude in shaft:
                 x = x + amplitude*np.sin(harmonic*angle + harmonic)
             for make in faults:
                 x = x + make(o, seed)
-            r = analyse(x, p, 12, geometry=GEOMETRIES[g])
+            r = analyse(x, p, 12, geometry=shapes[g])
             if not r["spectrum"]:
                 continue
             valid += 1
@@ -395,7 +425,7 @@ def geometries(background, repeats, first=700):
             missed += any(key not in found for key in expected.split())
         rows.append([group, g, case, expected, repeats, valid, *(counts[key] for key in o),
                      exact, wrong, missed])
-    table("geometries.csv", "group geometry case expected windows valid suspect_outer "
+    table(name, "group geometry case expected windows valid suspect_outer "
           "suspect_inner suspect_ball suspect_cage exact wrong missed".split(), rows)
 
 
@@ -451,6 +481,44 @@ def example_files():
         yield name, json.dumps(r, allow_nan=False, separators=(",", ":"))+"\n"
 
 
+RULE_CASES = {   # name: (geometry, impacts keywords), one case per rule of package R
+    "outer race at the shaft order": (
+        dict(balls=8, ball_mm=5, pitch_mm=40, angle_deg=0), dict(key="BPFO", modulation=(1, 1.))),
+    "inner race in a load zone, races one order apart": (
+        dict(balls=8, ball_mm=5, pitch_mm=40, angle_deg=0), dict(key="BPFI", zone=(1, 180))),
+    "rolling element harmonics with cage sidebands": (
+        dict(balls=13, ball_mm=7.5, pitch_mm=38.5, angle_deg=25),
+        dict(key="BSF", times=2, hits=(1, .5), zone=("FTF", 360))),
+    "impacts once per revolution": (dict(balls=10, ball_mm=8, pitch_mm=40, angle_deg=0),
+                                    dict(order=1.)),
+    "impacts twice per revolution": (dict(balls=10, ball_mm=8, pitch_mm=40, angle_deg=0),
+                                     dict(order=2.)),
+}
+
+
+def rule_cases():
+    """Envelope spectra and scores of RULE_CASES for the JavaScript mirror
+    (tests/test_diagnosis_data.mjs). Spectra are rounded to nine decimals and
+    scored again, as in the examples."""
+    cases = []
+    for name, (geometry, fault) in RULE_CASES.items():
+        o, fault = orders(geometry), dict(fault)
+        key, times = fault.pop("key", None), fault.pop("times", 1)
+        if "zone" in fault and fault["zone"][0] == "FTF":
+            fault["zone"] = (o["FTF"], fault["zone"][1])
+        x, p = simulate(None, 6, 1100, 1900, 12, 3)
+        x = x + impacts(times*o[key] if key else fault.pop("order"), 6, 1100, 1900, amplitude=.3,
+                        slip=.012 if key else 0, seed=3, **fault)
+        r = analyse(x, p, 12, geometry=geometry)
+        envelope = [round(a, 9) for a in r["spectrum"]["envelope_g"]]
+        owners = {}
+        scores = indicators(envelope, round(1/r["spectrum"]["step"]), o, 0, owners)
+        cases.append(dict(name=name, geometry=geometry, step=r["spectrum"]["step"],
+                          envelope_g=envelope, components=scores, owners=owners))
+    (HERE/"rule_cases.json").write_text(json.dumps(cases, allow_nan=False, separators=(",", ":"))
+                                        + "\n", encoding="utf-8", newline="\n")
+
+
 def examples():
     for name, text in example_files():
         (HERE/"examples"/(name+".json")).write_text(text, encoding="utf-8", newline="\n")
@@ -460,7 +528,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--background", type=Path, help="Full-rate XYZ recording used as noise")
     parser.add_argument("--repeats", type=int, default=20)
-    parser.add_argument("--only", choices="trials healthy signatures geometries tach jitter sampling min_speed ppr fast_ramp tacholess resolution examples".split())
+    parser.add_argument("--only", choices="trials healthy signatures geometries selection confirm rule_cases tach jitter sampling min_speed ppr fast_ramp tacholess resolution examples".split())
     parser.add_argument("--dataset", type=Path, help="Local XYZ or CSV file for a separate evaluation")
     parser.add_argument("--axis", type=int, default=0)
     parser.add_argument("--pulses", type=Path, help="One timestamp in seconds per line")
@@ -477,11 +545,16 @@ if __name__ == "__main__":
     else:
         noise = load(args.background) if args.background else None
         (HERE/"examples").mkdir(exist_ok=True)
-        steps = dict(examples=examples, resolution=resolution,
+        steps = dict(examples=examples, rule_cases=rule_cases, resolution=resolution,
                      trials=lambda: trials(noise, args.repeats),
                      healthy=lambda: healthy(noise, args.repeats),
                      signatures=lambda: signatures(noise, args.repeats),
                      geometries=lambda: geometries(noise, args.repeats),
+                     selection=lambda: geometries(noise, args.repeats, 2000, True,
+                                                  name="geometries_selection.csv"),
+                     confirm=lambda: geometries(noise, args.repeats, 5000, True,
+                                                {**GEOMETRIES, **UNSEEN},
+                                                "geometries_confirm.csv"),
                      tach=lambda: tach(noise, args.repeats),
                      jitter=lambda: jitter(noise, args.repeats),
                      sampling=lambda: sampling(noise, args.repeats),

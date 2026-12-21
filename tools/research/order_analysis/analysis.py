@@ -26,6 +26,35 @@ def orders(geometry):
     return {key: round(value, 6) for key, value in found.items()}
 
 
+def geometry_warnings(geometry, tolerance=.025):
+    """Configuration check: lines the pattern rules must tell apart.
+
+    Returns a list of {component, order, near, kind}, empty for a geometry
+    without such coincidences:
+
+    whole   a scored order, or twice the rolling element order, lies within
+            the tolerance of a whole shaft order. Impacts once or twice per
+            revolution, as from looseness, put a line there. The shaft comb
+            rule removes it when the comb is complete. A fault on such an
+            order in a load zone can then be missed.
+    races   the inner and outer race orders differ by about a whole number,
+            so each lies on a shaft sideband of the other. A race fault in a
+            narrow load zone can then be reported as the other race.
+    """
+    o = orders(geometry)
+    found = []
+    for key, order in (*o.items(), ("2xBSF", 2*o["BSF"])):
+        k = math.floor(order + .5)
+        if key != "FTF" and k >= 1 and abs(order - k) <= tolerance*order:
+            found.append(dict(component=key, order=order, near=float(k), kind="whole"))
+    gap = o["BPFI"] - o["BPFO"]
+    k = math.floor(gap + .5)
+    if k >= 1 and abs(gap - k) <= tolerance*o["BPFO"]:
+        found.append(dict(component="BPFI", order=o["BPFI"], near=round(o["BPFO"]+k, 6),
+                          kind="races"))
+    return found
+
+
 def phase(p, ppr, duration):
     """Infer a single missing edge only when neighboring intervals agree."""
     if not (isinstance(ppr, int) and 1 <= ppr <= 256 and p.ndim == 1 and len(p) >= 10
@@ -90,10 +119,15 @@ def spacing(envelope, axis, rev, order):
     return s, [first] + [line(envelope, axis, m*s, 2/rev)[0] for m in (2, 3)]
 
 
+HARMONICS = dict(BPFO=2, BPFI=2, BSF=4)   # carriers of a sideband head: 1x to this multiple
+SHAFT = "shaft"     # owner of a comb at whole shaft orders, never reported
+SHAFT_SPACINGS = (1., 2.)   # impacts once or twice per revolution
+
+
 def explain(envelope, axis, rev, found):
     """Name components whose line belongs to the pattern of another one.
 
-    Returns {component: owner}. Three patterns, tried in this order:
+    Returns {component: owner}. Four patterns, tried in this order:
 
     comb       An impact train at order f has lines at every multiple of f.
                A component at a whole multiple k >= 2 of the measured spacing
@@ -101,12 +135,21 @@ def explain(envelope, axis, rev, found):
                lines and lines one spacing below and above the component, all
                at least COMB_RATIO of the component's line. BPFO is always
                balls * FTF.
-    sideband   A load zone modulates an inner race fault at the shaft order
-               and a rolling element fault at the cage order. A component on
-               such a sideband belongs to the carrier when the carrier and
-               the mirrored sideband are at least COMB_RATIO of its line. The carrier's
-               component then takes the score, also when its own line is
-               below the suspect threshold.
+    shaft      Impacts once or twice per revolution, as from looseness, make a
+               comb at exactly 1 or 2 orders. A line at a whole multiple
+               k >= 1 of this spacing belongs to it when the comb has its first
+               three lines and the comb lines next to the component, all at
+               least COMB_RATIO of the component's line. This owner is never
+               reported.
+    sideband   A load or an unbalance modulates an outer or inner race fault at
+               the shaft order, and a load zone a rolling element fault at the
+               cage order. The carriers are the head's line and its harmonics
+               (HARMONICS). A suspect component on a sideband n = +-1 to +-4
+               steps from a carrier belongs to the head when the carrier and
+               the mirrored sideband are at least COMB_RATIO of its line. When
+               several heads fit, the one with the strongest carrier wins.
+               The head then takes the score, also when its own line is below
+               the suspect threshold.
     modulation A suspect cage line belongs to a rolling element line with
                cage sidebands, unless the cage has a comb of its own: second
                and third line at least COMPLETE_RATIO of the first.
@@ -127,38 +170,72 @@ def explain(envelope, axis, rev, found):
                    line(envelope, axis, c["at"]+s, 2/rev)[0]) >= COMB_RATIO*c["peak"]:
                 owners[key] = other
                 break
+    # Shaft comb: impacts once or twice per revolution. Locked to the shaft,
+    # so its lines lie on whole orders and the spacing is not searched. Any
+    # line of the comb, its first one included, when the comb is complete
+    # around it.
+    for s in SHAFT_SPACINGS:
+        lines = [line(envelope, axis, m*s, 2/rev)[0] for m in (1, 2, 3)]
+        for key, c in found.items():
+            k = math.floor(c["at"]/s + .5)
+            if (key in owners or c["score_db"] < EVIDENCE_DB or k < 1 or abs(c["at"]-k*s) > 2/rev
+                    or min(lines) < COMB_RATIO*c["peak"]):
+                continue
+            if min(line(envelope, axis, (k-1)*s, 2/rev)[0] if k >= 2 else math.inf,
+                   line(envelope, axis, (k+1)*s, 2/rev)[0]) >= COMB_RATIO*c["peak"]:
+                owners[key] = SHAFT
 
     cage, cage_lines = combs["FTF"]
-    heads = [("BPFI", 1., [(found["BPFI"]["at"], found["BPFI"]["peak"])]),
-             ("BSF", cage, found["BSF"]["carriers"])]
-    for key, c in suspects.items():
-        for head, step, carriers in heads:
-            if (key in owners or key == head or head in owners
-                    or found[head]["score_db"] < EVIDENCE_DB):
+    heads = [("BPFO", 1.), ("BPFI", 1.), ("BSF", cage)]
+    candidates = []     # (-carrier peak, head rank, member rank, member, head)
+    for rank, (head, step) in enumerate(heads):
+        if head in owners or found[head]["score_db"] < EVIDENCE_DB:
+            continue
+        for key, c in suspects.items():
+            if key in owners or key == head:
                 continue
-            for at, peak in carriers:
+            best = 0.
+            for at, peak in found[head]["carriers"]:
                 for n in (-4, -3, -2, -1, 1, 2, 3, 4):
                     if (peak >= COMB_RATIO*c["peak"] and abs(c["at"]-(at+n*step)) <= 2/rev
                             and line(envelope, axis, at-n*step, 2/rev)[0] >= COMB_RATIO*c["peak"]):
-                        owners[key] = head
+                        best = max(best, peak)
+            if best:
+                candidates.append((-best, rank, list(found).index(key), key, head))
+    # Strongest carrier first; on a tie the head and then the member in table order.
+    for *_, key, head in sorted(candidates):
+        if key not in owners and head not in owners:
+            owners[key] = head
 
     ball = found["BSF"]
     if ("FTF" in suspects and ball["score_db"] >= EVIDENCE_DB and "BSF" not in owners
             and "FTF" not in owners):
         sidebands = any(min(line(envelope, axis, at-cage, 2/rev)[0],
                             line(envelope, axis, at+cage, 2/rev)[0]) >= COMB_RATIO/2*peak
-                        for at, peak in ball["carriers"] if peak >= COMB_RATIO*ball["peak"])
+                        for at, peak in ball["carriers"][:2] if peak >= COMB_RATIO*ball["peak"])
         if sidebands and min(cage_lines[1:]) < COMPLETE_RATIO*cage_lines[0]:
             owners["FTF"] = "BSF"
     return owners
 
 
 def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1,
-            points_per_rev=128, load_zone_deg=None):
+            points_per_rev=128, load_zone_deg=None, band=(2000, 4000), whole_orders="keep"):
     """Return one bearing/1 result. points_per_rev of 64 or more keeps aliases
     of the 32-order low-pass out of the 12 scored orders. load_zone_deg is
     [start, end] in housing degrees from the installation and is passed on
-    for display. start > end wraps through 0."""
+    for display. start > end wraps through 0. band is the envelope band in
+    Hz; the node uses the default, real_data.py also tries others.
+
+    whole_orders="remove" subtracts the per-revolution mean of the angle
+    resampled envelope before its FFT. That takes every line at a whole
+    shaft order out of the envelope order spectrum (shaft content, and a
+    mains harmonic that happens to be one), with its window leakage, and
+    nothing farther than about one spectrum step. It needs the exact speed
+    of the pulses and loses a fault line that lies within about one step of
+    a whole order. Default "keep" is package R. Evidence and limits:
+    docs/research/bearing-detection-improvements.md."""
+    if whole_orders not in ("keep", "remove"):
+        raise ValueError('whole_orders is "keep" or "remove"')
     x, p = np.asarray(samples, float), np.asarray(pulses, float)
     components = {key: dict(order=o, hz=None, score_db=None, confidence=None, suspect=None)
                   for key, o in orders(geometry).items()}
@@ -170,6 +247,8 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
         if len(zone) != 2 or not all(0 <= v < 360 for v in zone) or zone[0] == zone[1]:
             raise ValueError("Load zone needs two different angles in [0, 360)")
         result["load_zone_deg"] = zone
+    if not 0 < band[0] < band[1] < FS/2:
+        raise ValueError("Envelope band must lie between 0 and FS/2")
     try:
         if x.ndim != 1 or len(x) < 1000 or not np.isfinite(x).all():
             raise ValueError("Invalid acceleration")
@@ -189,15 +268,21 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
 
     # Filter in time before sampling 128 points/rev. Remove the carrier first.
     low = signal.butter(8, cutoff, fs=FS, output="sos")
-    band = signal.butter(4, [2000, 4000], btype="bandpass", fs=FS, output="sos")
+    band = signal.butter(4, list(band), btype="bandpass", fs=FS, output="sos")
     env = abs(signal.hilbert(signal.sosfiltfilt(band, x)))
     indices = FS*np.interp(start + np.arange(rev*points_per_rev)/points_per_rev, turns, p)
     window = np.hanning(len(indices))
 
-    def fft(data):
-        return spectrum(signal.sosfiltfilt(low, data), indices, upper*rev+1, window)
+    def fft(data, remove=False):
+        if not remove:
+            return spectrum(signal.sosfiltfilt(low, data), indices, upper*rev+1, window)
+        y = np.interp(indices, np.arange(len(data)), signal.sosfiltfilt(low, data))
+        y = (y.reshape(rev, points_per_rev) - y.reshape(rev, points_per_rev).mean(axis=0)).ravel()
+        a = np.abs(np.fft.rfft((y - y.mean())*window))[:upper*rev+1] * (2/window.sum())
+        a[0] = 0
+        return a
 
-    raw, envelope = fft(x), fft(env)
+    raw, envelope = fft(x), fft(env, whole_orders == "remove")
     rate = float(turns[-1]/(p[-1]-p[0]))
     result.update(speed_rpm=60*rate, spectrum=dict(step=1/rev, raw_g=raw.tolist(),
                                                    envelope_g=envelope.tolist()))
@@ -209,33 +294,42 @@ def analyse(samples, pulses, ppr, geometry=GEOMETRY, cycle_number=1, config_id=1
     return result
 
 
-def indicators(envelope, rev, nominal, repaired=0):
+def indicators(envelope, rev, nominal, repaired=0, owners_out=None):
     """Score, confidence and suspect per component from the envelope order
     spectrum alone, as contract.md describes it.
 
     envelope[i] is the line at order i/rev. nominal is {component: order} in
-    the key order of orders(). repaired > 0 marks a degraded cycle.
+    the key order of orders(). repaired > 0 marks a degraded cycle. A dict
+    passed as owners_out receives the owner table, for tests.
     """
     envelope = np.asarray(envelope, float)
     axis = np.arange(len(envelope))/rev
     found = {key: dict(order=order, **contrast(envelope, axis, rev, order))
              for key, order in nominal.items()}
+    # Carriers of the sideband rule: the line at 1x and its harmonics.
+    for key, c in found.items():
+        c["carriers"] = [(c["at"], c["peak"])] + [
+            (h["at"], h["peak"]) for h in (contrast(envelope, axis, rev, m*c["order"])
+                                           for m in range(2, HARMONICS.get(key, 0)+1))]
     # A rolling element defect hits both races in one spin: score the larger
     # of the lines at one and two times the spin order.
     ball = found["BSF"]
     twice = contrast(envelope, axis, rev, 2*ball["order"])
-    ball["carriers"] = [(ball["at"], ball["peak"]), (twice["at"], twice["peak"])]
     if twice["score_db"] > ball["score_db"]:
         ball.update(twice)
     owners = explain(envelope, axis, rev, found)
+    if owners_out is not None:
+        owners_out.update(owners)
     # The pattern is evidence for the component at the top of the chain of
-    # owners, not for its members. Members keep their own score.
+    # owners, not for its members. Members keep their own score. A comb at
+    # whole shaft orders is no component: its members only lose the suspect.
     final = {key: c["score_db"] for key, c in found.items()}
     for member in owners:
         top = member
         while top in owners:
             top = owners[top]
-        final[top] = max(final[top], found[member]["score_db"])
+        if top != SHAFT:
+            final[top] = max(final[top], found[member]["score_db"])
     scored = {}
     for key, score in final.items():
         mine = key not in owners

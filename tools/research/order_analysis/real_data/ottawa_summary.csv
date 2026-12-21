@@ -1,0 +1,93 @@
+dataset,bearing,speed_method,band_method,rule,n,valid,correct,correct_extra,wrong,missed,false,quiet
+Ottawa,B,encoder,fixed,R,12,11,0,0,3,8,0,0
+Ottawa,B,encoder,kurtosis,R,12,11,0,0,0,11,0,0
+Ottawa,B,encoder,native 12000-13000,R,1,1,0,0,0,1,0,0
+Ottawa,B,encoder,native 17500-19500,R,1,1,0,0,0,1,0,0
+Ottawa,B,encoder,native 6000-7000,R,2,2,0,0,2,0,0,0
+Ottawa,B,encoder,native 6500-8500,R,1,1,0,0,0,1,0,0
+Ottawa,B,encoder,native 7000-8000,R,1,1,0,0,0,1,0,0
+Ottawa,B,encoder16,fixed,R,12,11,0,0,3,8,0,0
+Ottawa,B,encoder16,kurtosis,R,12,11,0,0,0,11,0,0
+Ottawa,B,encoder2,fixed,R,12,11,0,0,3,8,0,0
+Ottawa,B,encoder2,kurtosis,R,12,11,0,0,0,11,0,0
+Ottawa,B,encoder4,fixed,R,12,11,0,0,3,8,0,0
+Ottawa,B,encoder4,kurtosis,R,12,11,0,0,0,11,0,0
+Ottawa,B,encoder8,fixed,R,12,11,0,0,3,8,0,0
+Ottawa,B,encoder8,kurtosis,R,12,11,0,0,0,11,0,0
+Ottawa,B,nominal,fixed,R,12,12,0,0,0,12,0,0
+Ottawa,B,nominal,kurtosis,R,12,12,0,0,0,12,0,0
+Ottawa,B,tacholess,fixed,R,12,7,0,0,3,4,0,0
+Ottawa,B,tacholess,kurtosis,R,12,7,0,0,0,7,0,0
+Ottawa,B,tacholess_constant,fixed,R,12,7,0,0,0,7,0,0
+Ottawa,B,tacholess_constant,kurtosis,R,12,7,0,0,0,7,0,0
+Ottawa,C,encoder,fixed,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder,kurtosis,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder,native 11500-13500,R,1,1,1,0,0,0,0,0
+Ottawa,C,encoder,native 17000-18000,R,1,1,1,0,0,0,0,0
+Ottawa,C,encoder,native 20500-22500,R,1,1,1,0,0,0,0,0
+Ottawa,C,encoder16,fixed,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder16,kurtosis,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder2,fixed,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder2,kurtosis,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder4,fixed,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder4,kurtosis,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder8,fixed,R,12,12,12,0,0,0,0,0
+Ottawa,C,encoder8,kurtosis,R,12,12,12,0,0,0,0,0
+Ottawa,C,nominal,fixed,R,12,12,0,0,0,12,0,0
+Ottawa,C,nominal,kurtosis,R,12,12,0,0,0,12,0,0
+Ottawa,C,tacholess,fixed,R,12,4,1,0,0,3,0,0
+Ottawa,C,tacholess,kurtosis,R,12,4,4,0,0,0,0,0
+Ottawa,C,tacholess_constant,fixed,R,12,6,0,0,0,6,0,0
+Ottawa,C,tacholess_constant,kurtosis,R,12,6,0,0,0,6,0,0
+Ottawa,H,encoder,fixed,R,12,12,0,0,0,0,1,11
+Ottawa,H,encoder,kurtosis,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder,native 17500-19500,R,11,11,0,0,0,0,0,11
+Ottawa,H,encoder16,fixed,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder16,kurtosis,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder2,fixed,R,12,12,0,0,0,0,1,11
+Ottawa,H,encoder2,kurtosis,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder4,fixed,R,12,12,0,0,0,0,1,11
+Ottawa,H,encoder4,kurtosis,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder8,fixed,R,12,12,0,0,0,0,2,10
+Ottawa,H,encoder8,kurtosis,R,12,12,0,0,0,0,2,10
+Ottawa,H,nominal,fixed,R,12,12,0,0,0,0,0,12
+Ottawa,H,nominal,kurtosis,R,12,12,0,0,0,0,0,12
+Ottawa,H,tacholess,fixed,R,12,6,0,0,0,0,0,6
+Ottawa,H,tacholess,kurtosis,R,12,6,0,0,0,0,0,6
+Ottawa,H,tacholess_constant,fixed,R,12,8,0,0,0,0,0,8
+Ottawa,H,tacholess_constant,kurtosis,R,12,8,0,0,0,0,0,8
+Ottawa,I,encoder,fixed,R,12,12,7,5,0,0,0,0
+Ottawa,I,encoder,kurtosis,R,12,12,6,6,0,0,0,0
+Ottawa,I,encoder,native 17500-19500,R,2,2,1,1,0,0,0,0
+Ottawa,I,encoder,native 26500-28500,R,5,5,4,1,0,0,0,0
+Ottawa,I,encoder,native 27000-28000,R,1,1,1,0,0,0,0,0
+Ottawa,I,encoder16,fixed,R,12,11,7,4,0,0,0,0
+Ottawa,I,encoder16,kurtosis,R,12,11,6,5,0,0,0,0
+Ottawa,I,encoder2,fixed,R,12,12,7,5,0,0,0,0
+Ottawa,I,encoder2,kurtosis,R,12,12,6,6,0,0,0,0
+Ottawa,I,encoder4,fixed,R,12,12,7,5,0,0,0,0
+Ottawa,I,encoder4,kurtosis,R,12,12,6,6,0,0,0,0
+Ottawa,I,encoder8,fixed,R,12,12,7,5,0,0,0,0
+Ottawa,I,encoder8,kurtosis,R,12,12,6,6,0,0,0,0
+Ottawa,I,nominal,fixed,R,12,12,0,0,0,12,0,0
+Ottawa,I,nominal,kurtosis,R,12,12,0,0,0,12,0,0
+Ottawa,I,tacholess,fixed,R,12,4,3,1,0,0,0,0
+Ottawa,I,tacholess,kurtosis,R,12,4,3,1,0,0,0,0
+Ottawa,I,tacholess_constant,fixed,R,12,6,0,0,0,6,0,0
+Ottawa,I,tacholess_constant,kurtosis,R,12,6,0,0,0,6,0,0
+Ottawa,O,encoder,fixed,R,12,10,0,0,10,0,0,0
+Ottawa,O,encoder,kurtosis,R,12,10,0,0,10,0,0,0
+Ottawa,O,encoder16,fixed,R,12,9,0,0,8,1,0,0
+Ottawa,O,encoder16,kurtosis,R,12,9,0,0,9,0,0,0
+Ottawa,O,encoder2,fixed,R,12,9,0,0,8,1,0,0
+Ottawa,O,encoder2,kurtosis,R,12,9,0,0,9,0,0,0
+Ottawa,O,encoder4,fixed,R,12,9,0,0,8,1,0,0
+Ottawa,O,encoder4,kurtosis,R,12,9,0,0,9,0,0,0
+Ottawa,O,encoder8,fixed,R,12,9,0,0,8,1,0,0
+Ottawa,O,encoder8,kurtosis,R,12,9,0,0,9,0,0,0
+Ottawa,O,nominal,fixed,R,12,12,0,0,0,12,0,0
+Ottawa,O,nominal,kurtosis,R,12,12,0,0,0,12,0,0
+Ottawa,O,tacholess,fixed,R,12,8,0,0,8,0,0,0
+Ottawa,O,tacholess,kurtosis,R,12,8,0,0,8,0,0,0
+Ottawa,O,tacholess_constant,fixed,R,12,8,0,0,0,8,0,0
+Ottawa,O,tacholess_constant,kurtosis,R,12,8,0,0,0,8,0,0

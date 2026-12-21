@@ -1,0 +1,322 @@
+variant,set,group,geometry,case,expected,windows,valid,suspect_BPFO,suspect_BPFI,suspect_BSF,suspect_FTF,exact,wrong,missed
+R,seeds 6000,geometry,6309-like,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,6309-like,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.04 g,BPFI,10,9,1,7,1,0,7,1,2
+envelope average removed,seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.04 g,BPFI,10,9,1,8,1,0,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.04 g,BPFI,10,9,4,5,0,0,5,4,4
+R,seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,3,0,6,3,0
+envelope average removed,seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.04 g,BPFI,10,9,3,6,0,0,6,3,3
+R,seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,4,0,4,0,5
+envelope average removed,seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,4,0,4,0,5
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,0,0,0,0,9
+R,seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.08 g,BPFI,10,9,4,8,0,0,4,4,1
+envelope average removed,seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,3,0,6,3,0
+envelope average removed,seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,6309-like,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,geometry,6309-like,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,6309-like,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,6309-like,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,7,1,0,0,7,1,2
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,8,1,0,0,8,1,1
+R,seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,6,2,1,0,5,3,3
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,8,1,0,0,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,7,1,0,0,7,1,2
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,7,1,0,0,7,1,2
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,7,1,5,0,2,6,2
+envelope average removed,seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,6309-like,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,6,0,6,0,3
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,6,0,6,0,3
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,0,0,9,0,0,0,9
+R,seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,3,0,8,1,2,1,7
+R,seeds 6000,two faults,6309-like,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,7,0,7,0,2
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,7,0,7,0,2
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,1,0,1,0,8
+R,seeds 6000,two faults,6309-like,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,6,0,8,0,5,0,4
+R,seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+R,seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,8,0,8,0,1
+R,seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+envelope average removed,seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,8,1,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,6309-like,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,healthy,6309-like,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,6309-like,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,6309-like,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,6309-like,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,6309-like,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,6309-like,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,6309-like,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,6309-like,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,6309-like,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,6309-like,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,6309-like,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,6309-like,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,6309-like,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,6309-like,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,6309-like,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball 0.02 g,BSF,10,9,0,0,8,0,8,0,1
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball 0.02 g,BSF,10,9,0,0,5,0,5,0,4
+R,seeds 6000,geometry,12 balls at 15 deg,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball 0.04 g,BSF,10,9,0,0,8,0,8,0,1
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,9,0,0,9,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,8,1,8,1,1
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,2,0,2,0,7
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,2,0,2,0,7
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,0,0,0,0,9
+R,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,9,0,0,9,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,8,1,8,1,1
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,1,8,1,8,1,1
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,geometry,12 balls at 15 deg,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,12 balls at 15 deg,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,12 balls at 15 deg,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,9,0,8,0,1,8,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,9,0,0,9,0
+envelope average removed,seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,12 balls at 15 deg,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,5,0,5,0,4
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,5,0,5,0,4
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.08 g,BPFO BSF,10,9,7,0,9,0,7,0,2
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,8,0,9,0,8,0,1
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,8,0,9,0,8,0,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.08 g,BPFO BSF,10,9,8,0,9,0,8,0,1
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.04 g and ball with smooth cage modulation 0.02 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.02 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+R,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+envelope average removed,seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,two faults,12 balls at 15 deg,outer 0.08 g and ball with smooth cage modulation 0.04 g,BPFO BSF,10,9,9,0,0,0,0,0,9
+R,seeds 6000,healthy,12 balls at 15 deg,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,12 balls at 15 deg,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,12 balls at 15 deg,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,12 balls at 15 deg,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,12 balls at 15 deg,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,outer 0.02 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner 0.02 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball 0.02 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,outer 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,8,0,0,8,0,1
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.04 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.04 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,4,0,4,0,5
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,4,0,4,0,5
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.04 g,BSF,10,9,0,0,0,0,0,0,9
+R,seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.08 g,BPFI,10,9,1,8,0,0,7,1,1
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner in a zone of 120 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,inner in a zone of 180 deg 0.08 g,BPFI,10,9,0,9,0,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball with smooth cage modulation 0.08 g,BSF,10,9,0,0,9,0,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,8,1,8,1,1
+envelope average removed,seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,1,8,1,8,1,1
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,ball in a zone of 120 deg 0.08 g,BSF,10,9,0,0,8,1,8,1,1
+R,seeds 6000,geometry,inner = outer + 2,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,cage 0.08 g,FTF,10,9,0,0,1,9,8,1,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,cage 0.08 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,geometry,inner = outer + 2,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+envelope average removed,seeds 6000,geometry,inner = outer + 2,cage 0.16 g,FTF,10,9,0,0,1,9,8,1,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,geometry,inner = outer + 2,cage 0.16 g,FTF,10,9,0,0,0,9,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,8,0,0,0,8,0,1
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.04 g,BPFO,10,9,8,0,0,0,8,0,1
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.3 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 0.6 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer modulated 1.0 with unbalance 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,8,0,0,0,8,0,1
+envelope average removed,seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,outer at shaft order,inner = outer + 2,outer in a rotating zone of 180 deg 0.08 g,BPFO,10,9,9,0,0,0,9,0,0
+R,seeds 6000,healthy,inner = outer + 2,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,inner = outer + 2,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,inner = outer + 2,shaft orders 1 to 6 at 0.05 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.04 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,inner = outer + 2,1 impact per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+R,seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+envelope average removed,seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0
+"CPW 2-4 kHz, envelope average removed",seeds 6000,healthy,inner = outer + 2,2 impacts per revolution 0.08 g,,10,9,0,0,0,0,9,0,0

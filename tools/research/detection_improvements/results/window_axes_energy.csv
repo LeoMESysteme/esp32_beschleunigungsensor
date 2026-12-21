@@ -1,0 +1,4 @@
+case,measure_s,axes,tuned_lora_cycle_mah,tuned_lora_days_10min,tuned_lora_days_60min,baseline_wifi_cycle_mah,baseline_wifi_days_10min,baseline_wifi_days_60min
+"1 axis, 10.65 s",10.6496,1,0.0882,388,1296,0.3236,121,573
+"3 axes, 10.65 s",10.6496,3,0.1383,263,1017,0.3887,101,497
+"1 axis, 10.65 s, +0.91 s per extra axis (budget.py)",10.6496,1,0.1156,308,1126,0.3592,109,529

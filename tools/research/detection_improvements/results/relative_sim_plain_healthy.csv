@@ -1,0 +1,10 @@
+geometry,windows,absolute,(ii) rise only [final step 1],(iii) rise and pattern [final step 2],"(iii) rise and pattern, score_db dB"
+default,20,0,0,0,0
+6205-like,20,0,0,0,0
+13 balls at 25 deg,20,0,0,0,0
+inner = outer + 1,20,0,0,0,0
+inner = outer + 2,20,0,0,0,0
+6309-like,20,0,0,0,0
+13 balls at 40 deg,20,0,0,0,0
+12 balls at 15 deg,20,0,0,0,0
+6203-like,20,0,0,0,0

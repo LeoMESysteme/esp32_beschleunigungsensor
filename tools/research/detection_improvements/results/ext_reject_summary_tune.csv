@@ -1,0 +1,19 @@
+split,corruption,n,verdict_changed,detection_lost,new_false_call,chain_invalid,rejected,rejected_pct,rejected_ci_low,rejected_ci_high,harmful,harmful_not_rejected,changed_not_rejected
+tune,clip at 0.8 of the peak,193,1,0,0,0,80,41.5,34.7,48.5,0,0,1
+tune,clip at 0.5 of the peak,193,14,7,0,0,191,99.0,96.3,99.7,7,0,0
+tune,clip at 0.25 of the peak,193,66,23,0,0,192,99.5,97.1,99.9,23,0,0
+tune,clip at 0.1 of the peak,193,82,31,0,0,193,100.0,98.0,100.0,31,0,0
+tune,scaled down 100x,193,0,0,0,0,193,100.0,98.0,100.0,0,0,0
+tune,detached: 100x down plus noise 3x that level,193,148,97,0,0,192,99.5,97.1,99.9,97,1,1
+tune,"one knock, 1x the peak",193,26,6,0,0,0,0.0,0,2.0,6,6,26
+tune,"one knock, 3x the peak",193,69,21,0,0,42,21.8,16.5,28.1,21,17,53
+tune,"one knock, 5x the peak",193,92,43,0,0,179,92.7,88.2,95.6,43,6,6
+tune,"one knock, 10x the peak",193,125,82,0,0,193,100.0,98.0,100.0,82,0,0
+tune,"one knock, 30x the peak",193,148,103,0,0,193,100.0,98.0,100.0,103,0,0
+tune,dropout 5 ms (held sample),193,5,0,0,0,193,100.0,98.0,100.0,0,0,0
+tune,dropout 20 ms (held sample),193,5,0,0,0,193,100.0,98.0,100.0,0,0,0
+tune,dropout 100 ms (held sample),193,13,3,0,0,193,100.0,98.0,100.0,3,0,0
+tune,dropout 500 ms (held sample),193,34,9,0,0,193,100.0,98.0,100.0,9,0,0
+tune,2 % of the pulses lost,193,0,0,0,60,60,31.1,25.0,37.9,0,0,0
+tune,10 % of the pulses lost,193,0,0,0,192,192,99.5,97.1,99.9,0,0,0
+tune,5 pulses in a row lost,193,0,0,0,193,193,100.0,98.0,100.0,0,0,0

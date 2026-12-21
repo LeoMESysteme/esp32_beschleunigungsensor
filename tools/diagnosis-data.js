@@ -272,6 +272,9 @@
   const EVIDENCE_DB = 10;     // confidence starts here; weaker lines take part in no rule
   const PATTERN_RATIO = 0.5;  // lines this strong against a component's line belong to its pattern
   const COMPLETE_RATIO = 0.7; // second and third cage line against the first in a cage comb
+  const HARMONICS = { BPFO: 2, BPFI: 2, BSF: 4, FTF: 1 }; // sideband carriers: 1x up to this multiple
+  const SHAFT = "shaft";      // owner of a comb at whole shaft orders, never reported
+  const SHAFT_SPACINGS = [1, 2]; // impacts once or twice per revolution
 
   /** The contract's round(): floor(x + 0.5). */
   const roundHalfUp = (x) => Math.floor(x + 0.5);
@@ -286,7 +289,8 @@
       if (!(member in owners)) continue;
       let top = member;
       for (let hops = 0; top in owners && hops <= COMPONENTS.length; hops++) top = owners[top];
-      final[top] = Math.max(final[top], raw[member]);
+      // A comb at whole shaft orders is no component: its members only lose the suspect.
+      if (top !== SHAFT) final[top] = Math.max(final[top], raw[member]);
     }
     const round3 = (x) => Math.round(x * 1000) / 1000;
     const out = {};
@@ -300,11 +304,10 @@
 
   /** Scores of all four components as package 1 computes them: the rules under "Scoring rules"
    *  in tools/research/order_analysis/contract.md, mirrored from analysis.py (indicators, contrast,
-   *  spacing, explain). This is package 1's research rule; package R (other geometries) may still
-   *  change it. Self-contained on purpose: when package 1 changes its rule, only this function and
+   *  spacing, explain), as revised by package R for other geometries. Self-contained on purpose: when package 1 changes its rule, only this function and
    *  the bundled examples change. The tests check it against every example to 0.002 dB.
    *  Returns { KEY: { score_db, confidence, suspect, owner } }; owner is the component whose
-   *  pattern the line belongs to, or null. bearing/1 carries no owner, so the page does not use it. */
+   *  pattern the line belongs to, "shaft" for a comb at whole shaft orders, or null. bearing/1 carries no owner, so the page does not use it. */
   function scoreComponents(envelope, step, orderOf, repaired) {
     // Grid as in the contract: rev = floor(1/step + 0.5), order(i) = i / rev (not i * step).
     const rev = Math.floor(1 / step + 0.5), n = envelope.length, tol = 2 / rev;
@@ -340,10 +343,15 @@
 
     const found = {};
     for (const key of COMPONENTS) found[key] = Object.assign({ order: orderOf[key] }, contrast(orderOf[key]));
+    // Carriers of the sideband rule: the line at 1x and its harmonics.
+    for (const key of COMPONENTS) {
+      const c = found[key];
+      c.carriers = [[c.at, c.peak]];
+      for (let m = 2; m <= HARMONICS[key]; m++) { const h = contrast(m * c.order); c.carriers.push([h.at, h.peak]); }
+    }
     // A rolling element defect hits both races in one spin: score the larger of 1x and 2x.
-    const ball = found.BSF, twice = contrast(2 * ball.order);
-    ball.carriers = [[ball.at, ball.peak], [twice.at, twice.peak]];
-    if (twice.score > ball.score) Object.assign(ball, twice);
+    const ball = found.BSF, twice = contrast(2 * ball.order), ballCarriers = ball.carriers.slice(0, 2);
+    if (twice.score > ball.score) Object.assign(ball, twice, { carriers: ball.carriers });
 
     const owners = {};
     const combs = {};
@@ -361,25 +369,42 @@
         if (Math.min(line(c.at - sp, tol)[0], line(c.at + sp, tol)[0]) >= PATTERN_RATIO * c.peak) { owners[key] = other; break; }
       }
     }
-    // 2. Sideband: BPFI modulated at the shaft order, BSF (both carriers) at the cage spacing.
-    const cage = combs.FTF.sp, cageLines = combs.FTF.lines;
-    const heads = [["BPFI", 1, [[found.BPFI.at, found.BPFI.peak]]], ["BSF", cage, ball.carriers]];
-    for (const key of COMPONENTS) {
-      const c = found[key];
-      if (c.score < SUSPECT_DB) continue;
-      for (const [head, stp, carriers] of heads) {
-        if (key in owners || key === head || head in owners || found[head].score < EVIDENCE_DB) continue;
-        for (const [at, peak] of carriers) {
-          for (const m of [-4, -3, -2, -1, 1, 2, 3, 4]) {
-            if (peak >= PATTERN_RATIO * c.peak && Math.abs(c.at - (at + m * stp)) <= tol && line(at - m * stp, tol)[0] >= PATTERN_RATIO * c.peak) owners[key] = head;
-          }
-        }
+    // 2. Shaft comb: impacts once or twice per revolution own any line of their complete comb,
+    //    the first one included. Locked to the shaft: the spacing is exactly 1 or 2, not searched.
+    //    Never reported.
+    for (const sp of SHAFT_SPACINGS) {
+      const lines = [1, 2, 3].map((m) => line(m * sp, tol)[0]);
+      for (const key of COMPONENTS) {
+        const c = found[key], k = roundHalfUp(c.at / sp);
+        if (key in owners || c.score < EVIDENCE_DB || k < 1 || Math.abs(c.at - k * sp) > tol || Math.min(...lines) < PATTERN_RATIO * c.peak) continue;
+        const below = k >= 2 ? line((k - 1) * sp, tol)[0] : Infinity;
+        if (Math.min(below, line((k + 1) * sp, tol)[0]) >= PATTERN_RATIO * c.peak) owners[key] = SHAFT;
       }
     }
-    // 3. Modulation: a suspect cage line belongs to a ball line with cage sidebands,
+    // 3. Sideband: BPFO and BPFI modulated at the shaft order, BSF at the cage spacing, each
+    //    with its harmonic carriers. When several heads fit, the strongest carrier wins.
+    const cage = combs.FTF.sp, cageLines = combs.FTF.lines;
+    const heads = [["BPFO", 1], ["BPFI", 1], ["BSF", cage]], candidates = [];
+    heads.forEach(([head, stp], rank) => {
+      if (head in owners || found[head].score < EVIDENCE_DB) return;
+      COMPONENTS.forEach((key, memberRank) => {
+        const c = found[key];
+        if (c.score < SUSPECT_DB || key in owners || key === head) return;
+        let best = 0;
+        for (const [at, peak] of found[head].carriers) {
+          for (const m of [-4, -3, -2, -1, 1, 2, 3, 4]) {
+            if (peak >= PATTERN_RATIO * c.peak && Math.abs(c.at - (at + m * stp)) <= tol && line(at - m * stp, tol)[0] >= PATTERN_RATIO * c.peak) best = Math.max(best, peak);
+          }
+        }
+        if (best > 0) candidates.push({ best, rank, memberRank, key, head });
+      });
+    });
+    candidates.sort((a, b) => b.best - a.best || a.rank - b.rank || a.memberRank - b.memberRank);
+    for (const { key, head } of candidates) if (!(key in owners) && !(head in owners)) owners[key] = head;
+    // 4. Modulation: a suspect cage line belongs to a ball line with cage sidebands,
     //    unless the cage has a comb of its own.
     if (found.FTF.score >= SUSPECT_DB && ball.score >= EVIDENCE_DB && !("BSF" in owners) && !("FTF" in owners)) {
-      const sidebands = ball.carriers.some(([at, peak]) => peak >= PATTERN_RATIO * ball.peak
+      const sidebands = ballCarriers.some(([at, peak]) => peak >= PATTERN_RATIO * ball.peak
         && Math.min(line(at - cage, tol)[0], line(at + cage, tol)[0]) >= (PATTERN_RATIO / 2) * peak);
       if (sidebands && Math.min(cageLines[1], cageLines[2]) < COMPLETE_RATIO * cageLines[0]) owners.FTF = "BSF";
     }

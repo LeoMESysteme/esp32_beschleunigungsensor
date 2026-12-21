@@ -1,0 +1,11 @@
+impact_g,case,windows,valid,rejected_flat_top,rejected_full_scale_16g,speed_rejected_but_chain_ok
+0.08,BPFO,20,20,0,0,0
+0.08,BPFI,20,20,0,0,0
+0.08,BSF,20,20,0,0,0
+0.08,FTF,20,20,0,0,0
+0.08,healthy,20,20,0,0,0
+1.0,BPFO,20,20,0,0,0
+1.0,BPFI,20,20,0,0,0
+1.0,BSF,20,20,0,0,0
+1.0,FTF,20,20,0,0,0
+1.0,healthy,20,20,0,0,0

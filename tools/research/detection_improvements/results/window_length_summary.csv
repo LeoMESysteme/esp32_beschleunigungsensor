@@ -1,0 +1,325 @@
+split,variant,dataset,fault_type,n,valid,found,alone,wrong,missed,false,quiet,invalid,rate_pct,ci_low,ci_high
+test,"2 s, all sub-windows (not independent)",CWRU,ball,10,10,6,6,1,3,0,0,0,60.0,31.3,83.2
+test,"2 s, all sub-windows (not independent)",CWRU,healthy,5,5,0,0,0,0,0,5,0,0.0,0,43.4
+test,"2 s, all sub-windows (not independent)",CWRU,inner,10,10,10,1,0,0,0,0,0,100.0,72.2,100
+test,"2 s, all sub-windows (not independent)",CWRU,outer,15,15,15,2,0,0,0,0,0,100.0,79.6,100
+test,"2 s, all sub-windows (not independent)",Ottawa,ball,20,20,1,1,0,19,0,0,0,5.0,0.9,23.6
+test,"2 s, all sub-windows (not independent)",Ottawa,combined,20,20,18,18,0,2,0,0,0,90.0,69.9,97.2
+test,"2 s, all sub-windows (not independent)",Ottawa,healthy,20,20,0,0,0,0,0,20,0,0.0,0,16.1
+test,"2 s, all sub-windows (not independent)",Ottawa,inner,20,20,20,18,0,0,0,0,0,100.0,83.9,100
+test,"2 s, all sub-windows (not independent)",Ottawa,outer,20,20,3,3,8,9,0,0,0,15.0,5.2,36.0
+test,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,80,80,0,0,0,0,5,75,0,6.2,2.7,13.8
+test,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,80,80,60,60,1,19,0,0,0,75.0,64.5,83.2
+test,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,80,80,71,71,0,9,0,0,0,88.8,80.0,94.0
+test,"2 s, all sub-windows (not independent)",UORED,ball,20,20,1,0,0,19,0,0,0,5.0,0.9,23.6
+test,"2 s, all sub-windows (not independent)",UORED,cage,20,20,2,2,2,16,0,0,0,10.0,2.8,30.1
+test,"2 s, all sub-windows (not independent)",UORED,healthy,40,40,0,0,0,0,27,13,0,67.5,52.0,79.9
+test,"2 s, all sub-windows (not independent)",UORED,inner,20,20,11,11,9,0,0,0,0,55.0,34.2,74.2
+test,"2 s, all sub-windows (not independent)",UORED,outer,20,20,20,16,0,0,0,0,0,100.0,83.9,100
+test,"2 s, first window",CWRU,ball,2,2,1,1,0,1,0,0,0,50.0,9.5,90.5
+test,"2 s, first window",CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+test,"2 s, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"2 s, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"2 s, first window",Ottawa,ball,4,4,0,0,0,4,0,0,0,0.0,0,49.0
+test,"2 s, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"2 s, first window",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"2 s, first window",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"2 s, first window",Ottawa,outer,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,2,38,0,5.0,1.4,16.5
+test,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,30,30,1,9,0,0,0,75.0,59.8,85.8
+test,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,36,36,0,4,0,0,0,90.0,76.9,96.0
+test,"2 s, first window",UORED,ball,4,4,0,0,0,4,0,0,0,0.0,0,49.0
+test,"2 s, first window",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"2 s, first window",UORED,healthy,8,8,0,0,0,0,5,3,0,62.5,30.6,86.3
+test,"2 s, first window",UORED,inner,4,4,3,3,1,0,0,0,0,75.0,30.1,95.4
+test,"2 s, first window",UORED,outer,4,4,4,3,0,0,0,0,0,100.0,51.0,100
+test,"4 s, all sub-windows (not independent)",CWRU,ball,4,4,2,2,2,0,0,0,0,50.0,15.0,85.0
+test,"4 s, all sub-windows (not independent)",CWRU,healthy,2,2,0,0,0,0,1,1,0,50.0,9.5,90.5
+test,"4 s, all sub-windows (not independent)",CWRU,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"4 s, all sub-windows (not independent)",CWRU,outer,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+test,"4 s, all sub-windows (not independent)",Ottawa,ball,8,8,0,0,3,5,0,0,0,0.0,0,32.4
+test,"4 s, all sub-windows (not independent)",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+test,"4 s, all sub-windows (not independent)",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+test,"4 s, all sub-windows (not independent)",Ottawa,inner,8,8,8,7,0,0,0,0,0,100.0,67.6,100
+test,"4 s, all sub-windows (not independent)",Ottawa,outer,8,8,2,2,5,1,0,0,0,25.0,7.1,59.1
+test,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2
+test,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9
+test,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,"4 s, all sub-windows (not independent)",UORED,ball,8,8,1,1,0,7,0,0,0,12.5,2.2,47.1
+test,"4 s, all sub-windows (not independent)",UORED,cage,8,8,2,0,0,6,0,0,0,25.0,7.1,59.1
+test,"4 s, all sub-windows (not independent)",UORED,healthy,16,16,0,0,0,0,16,0,0,100.0,80.6,100
+test,"4 s, all sub-windows (not independent)",UORED,inner,8,8,6,2,2,0,0,0,0,75.0,40.9,92.9
+test,"4 s, all sub-windows (not independent)",UORED,outer,8,8,8,1,0,0,0,0,0,100.0,67.6,100
+test,"4 s, first window",CWRU,ball,2,2,1,1,1,0,0,0,0,50.0,9.5,90.5
+test,"4 s, first window",CWRU,healthy,1,1,0,0,0,0,0,1,0,0.0,0,79.3
+test,"4 s, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"4 s, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"4 s, first window",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"4 s, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"4 s, first window",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"4 s, first window",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"4 s, first window",Ottawa,outer,4,4,1,1,2,1,0,0,0,25.0,4.6,69.9
+test,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2
+test,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9
+test,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,"4 s, first window",UORED,ball,4,4,1,1,0,3,0,0,0,25.0,4.6,69.9
+test,"4 s, first window",UORED,cage,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,"4 s, first window",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"4 s, first window",UORED,inner,4,4,3,1,1,0,0,0,0,75.0,30.1,95.4
+test,"4 s, first window",UORED,outer,4,4,4,1,0,0,0,0,0,100.0,51.0,100
+test,"5 s, all sub-windows (not independent)",CWRU,ball,4,4,3,0,1,0,0,0,0,75.0,30.1,95.4
+test,"5 s, all sub-windows (not independent)",CWRU,healthy,2,2,0,0,0,0,1,1,0,50.0,9.5,90.5
+test,"5 s, all sub-windows (not independent)",CWRU,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"5 s, all sub-windows (not independent)",CWRU,outer,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+test,"5 s, all sub-windows (not independent)",Ottawa,ball,8,8,0,0,4,4,0,0,0,0.0,0,32.4
+test,"5 s, all sub-windows (not independent)",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+test,"5 s, all sub-windows (not independent)",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+test,"5 s, all sub-windows (not independent)",Ottawa,inner,8,8,8,6,0,0,0,0,0,100.0,67.6,100
+test,"5 s, all sub-windows (not independent)",Ottawa,outer,8,8,2,2,3,3,0,0,0,25.0,7.1,59.1
+test,"5 s, all sub-windows (not independent)",UORED,ball,8,8,1,0,0,7,0,0,0,12.5,2.2,47.1
+test,"5 s, all sub-windows (not independent)",UORED,cage,8,8,0,0,2,6,0,0,0,0.0,0,32.4
+test,"5 s, all sub-windows (not independent)",UORED,healthy,16,16,0,0,0,0,16,0,0,100.0,80.6,100
+test,"5 s, all sub-windows (not independent)",UORED,inner,8,8,7,1,1,0,0,0,0,87.5,52.9,97.8
+test,"5 s, all sub-windows (not independent)",UORED,outer,8,8,8,0,0,0,0,0,0,100.0,67.6,100
+test,"5 s, first window",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"5 s, first window",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"5 s, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"5 s, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"5 s, first window",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"5 s, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"5 s, first window",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"5 s, first window",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"5 s, first window",Ottawa,outer,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"5 s, first window",UORED,ball,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,"5 s, first window",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"5 s, first window",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"5 s, first window",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"5 s, first window",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"6 s, all sub-windows (not independent)",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"6 s, all sub-windows (not independent)",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"6 s, all sub-windows (not independent)",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"6 s, all sub-windows (not independent)",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"6 s, all sub-windows (not independent)",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"6 s, all sub-windows (not independent)",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"6 s, all sub-windows (not independent)",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"6 s, all sub-windows (not independent)",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"6 s, all sub-windows (not independent)",Ottawa,outer,4,4,0,0,3,1,0,0,0,0.0,0,49.0
+test,"6 s, all sub-windows (not independent)",UORED,ball,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,"6 s, all sub-windows (not independent)",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"6 s, all sub-windows (not independent)",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"6 s, all sub-windows (not independent)",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"6 s, all sub-windows (not independent)",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"6 s, first window",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"6 s, first window",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"6 s, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"6 s, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"6 s, first window",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"6 s, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"6 s, first window",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"6 s, first window",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"6 s, first window",Ottawa,outer,4,4,0,0,3,1,0,0,0,0.0,0,49.0
+test,"6 s, first window",UORED,ball,4,4,1,0,0,3,0,0,0,25.0,4.6,69.9
+test,"6 s, first window",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"6 s, first window",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"6 s, first window",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"6 s, first window",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"8 s, all sub-windows (not independent)",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"8 s, all sub-windows (not independent)",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"8 s, all sub-windows (not independent)",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"8 s, all sub-windows (not independent)",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"8 s, all sub-windows (not independent)",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"8 s, all sub-windows (not independent)",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"8 s, all sub-windows (not independent)",Ottawa,healthy,4,4,0,0,0,0,1,3,0,25.0,4.6,69.9
+test,"8 s, all sub-windows (not independent)",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"8 s, all sub-windows (not independent)",Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0
+test,"8 s, all sub-windows (not independent)",UORED,ball,4,4,1,0,1,2,0,0,0,25.0,4.6,69.9
+test,"8 s, all sub-windows (not independent)",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"8 s, all sub-windows (not independent)",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"8 s, all sub-windows (not independent)",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"8 s, all sub-windows (not independent)",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"8 s, first window",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"8 s, first window",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"8 s, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"8 s, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"8 s, first window",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"8 s, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"8 s, first window",Ottawa,healthy,4,4,0,0,0,0,1,3,0,25.0,4.6,69.9
+test,"8 s, first window",Ottawa,inner,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"8 s, first window",Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0
+test,"8 s, first window",UORED,ball,4,4,1,0,1,2,0,0,0,25.0,4.6,69.9
+test,"8 s, first window",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"8 s, first window",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"8 s, first window",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"8 s, first window",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"full, all sub-windows (not independent)",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"full, all sub-windows (not independent)",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"full, all sub-windows (not independent)",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"full, all sub-windows (not independent)",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"full, all sub-windows (not independent)",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"full, all sub-windows (not independent)",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"full, all sub-windows (not independent)",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"full, all sub-windows (not independent)",Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100
+test,"full, all sub-windows (not independent)",Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0
+test,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2
+test,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9
+test,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,"full, all sub-windows (not independent)",UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0
+test,"full, all sub-windows (not independent)",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"full, all sub-windows (not independent)",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"full, all sub-windows (not independent)",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"full, all sub-windows (not independent)",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"full, first window",CWRU,ball,2,2,1,0,1,0,0,0,0,50.0,9.5,90.5
+test,"full, first window",CWRU,healthy,1,1,0,0,0,0,1,0,0,100.0,20.7,100
+test,"full, first window",CWRU,inner,2,2,2,0,0,0,0,0,0,100.0,34.2,100
+test,"full, first window",CWRU,outer,3,3,3,0,0,0,0,0,0,100.0,43.8,100
+test,"full, first window",Ottawa,ball,4,4,0,0,2,2,0,0,0,0.0,0,49.0
+test,"full, first window",Ottawa,combined,4,4,4,4,0,0,0,0,0,100.0,51.0,100
+test,"full, first window",Ottawa,healthy,4,4,0,0,0,0,0,4,0,0.0,0,49.0
+test,"full, first window",Ottawa,inner,4,4,4,2,0,0,0,0,0,100.0,51.0,100
+test,"full, first window",Ottawa,outer,4,4,0,0,4,0,0,0,0,0.0,0,49.0
+test,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,18,22,0,45.0,30.7,60.2
+test,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,34,30,1,5,0,0,0,85.0,70.9,92.9
+test,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,39,39,0,1,0,0,0,97.5,87.1,99.6
+test,"full, first window",UORED,ball,4,4,2,1,1,1,0,0,0,50.0,15.0,85.0
+test,"full, first window",UORED,cage,4,4,0,0,1,3,0,0,0,0.0,0,49.0
+test,"full, first window",UORED,healthy,8,8,0,0,0,0,8,0,0,100.0,67.6,100
+test,"full, first window",UORED,inner,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+test,"full, first window",UORED,outer,4,4,4,0,0,0,0,0,0,100.0,51.0,100
+tune,"2 s, all sub-windows (not independent)",Ottawa,ball,40,40,0,0,0,40,0,0,0,0.0,0,8.8
+tune,"2 s, all sub-windows (not independent)",Ottawa,combined,40,40,35,35,0,5,0,0,0,87.5,73.9,94.5
+tune,"2 s, all sub-windows (not independent)",Ottawa,healthy,40,40,0,0,0,0,1,39,0,2.5,0.4,12.9
+tune,"2 s, all sub-windows (not independent)",Ottawa,inner,40,40,40,39,0,0,0,0,0,100.0,91.2,100
+tune,"2 s, all sub-windows (not independent)",Ottawa,outer,40,40,2,2,22,16,0,0,0,5.0,1.4,16.5
+tune,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,80,80,0,0,0,0,8,72,0,10.0,5.2,18.5
+tune,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,80,80,60,60,1,19,0,0,0,75.0,64.5,83.2
+tune,"2 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,80,80,72,72,0,8,0,0,0,90.0,81.5,94.8
+tune,"2 s, all sub-windows (not independent)",UORED,ball,30,30,1,1,7,22,0,0,0,3.3,0.6,16.7
+tune,"2 s, all sub-windows (not independent)",UORED,cage,30,30,0,0,5,25,0,0,0,0.0,0,11.4
+tune,"2 s, all sub-windows (not independent)",UORED,healthy,60,60,0,0,0,0,22,38,0,36.7,25.6,49.3
+tune,"2 s, all sub-windows (not independent)",UORED,inner,30,30,20,14,6,4,0,0,0,66.7,48.8,80.8
+tune,"2 s, all sub-windows (not independent)",UORED,outer,30,30,10,10,0,20,0,0,0,33.3,19.2,51.2
+tune,"2 s, first window",Ottawa,ball,8,8,0,0,0,8,0,0,0,0.0,0,32.4
+tune,"2 s, first window",Ottawa,combined,8,8,7,7,0,1,0,0,0,87.5,52.9,97.8
+tune,"2 s, first window",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,"2 s, first window",Ottawa,inner,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"2 s, first window",Ottawa,outer,8,8,0,0,4,4,0,0,0,0.0,0,32.4
+tune,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,5,35,0,12.5,5.5,26.1
+tune,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,31,31,0,9,0,0,0,77.5,62.5,87.7
+tune,"2 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,37,37,0,3,0,0,0,92.5,80.1,97.4
+tune,"2 s, first window",UORED,ball,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"2 s, first window",UORED,cage,6,6,0,0,1,5,0,0,0,0.0,0,39.0
+tune,"2 s, first window",UORED,healthy,12,12,0,0,0,0,6,6,0,50.0,25.4,74.6
+tune,"2 s, first window",UORED,inner,6,6,5,4,1,0,0,0,0,83.3,43.6,97.0
+tune,"2 s, first window",UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"4 s, all sub-windows (not independent)",Ottawa,ball,16,16,0,0,1,15,0,0,0,0.0,0,19.4
+tune,"4 s, all sub-windows (not independent)",Ottawa,combined,16,16,16,16,0,0,0,0,0,100.0,80.6,100
+tune,"4 s, all sub-windows (not independent)",Ottawa,healthy,16,16,0,0,0,0,0,16,0,0.0,0,19.4
+tune,"4 s, all sub-windows (not independent)",Ottawa,inner,16,16,16,16,0,0,0,0,0,100.0,80.6,100
+tune,"4 s, all sub-windows (not independent)",Ottawa,outer,16,16,2,2,10,4,0,0,0,12.5,3.5,36.0
+tune,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3
+tune,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100
+tune,"4 s, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,"4 s, all sub-windows (not independent)",UORED,ball,12,12,4,1,2,6,0,0,0,33.3,13.8,60.9
+tune,"4 s, all sub-windows (not independent)",UORED,cage,12,12,0,0,3,9,0,0,0,0.0,0,24.3
+tune,"4 s, all sub-windows (not independent)",UORED,healthy,24,24,0,0,0,0,14,10,0,58.3,38.8,75.5
+tune,"4 s, all sub-windows (not independent)",UORED,inner,12,12,10,0,2,0,0,0,0,83.3,55.2,95.3
+tune,"4 s, all sub-windows (not independent)",UORED,outer,12,12,4,4,0,8,0,0,0,33.3,13.8,60.9
+tune,"4 s, first window",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"4 s, first window",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"4 s, first window",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,"4 s, first window",Ottawa,inner,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"4 s, first window",Ottawa,outer,8,8,0,0,4,4,0,0,0,0.0,0,32.4
+tune,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3
+tune,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100
+tune,"4 s, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,"4 s, first window",UORED,ball,6,6,2,1,2,2,0,0,0,33.3,9.7,70.0
+tune,"4 s, first window",UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0
+tune,"4 s, first window",UORED,healthy,12,12,0,0,0,0,7,5,0,58.3,32.0,80.7
+tune,"4 s, first window",UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,"4 s, first window",UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"5 s, all sub-windows (not independent)",Ottawa,ball,16,16,0,0,2,14,0,0,0,0.0,0,19.4
+tune,"5 s, all sub-windows (not independent)",Ottawa,combined,16,16,16,16,0,0,0,0,0,100.0,80.6,100
+tune,"5 s, all sub-windows (not independent)",Ottawa,healthy,16,16,0,0,0,0,1,15,0,6.2,1.1,28.3
+tune,"5 s, all sub-windows (not independent)",Ottawa,inner,16,16,16,13,0,0,0,0,0,100.0,80.6,100
+tune,"5 s, all sub-windows (not independent)",Ottawa,outer,16,16,2,2,9,5,0,0,0,12.5,3.5,36.0
+tune,"5 s, all sub-windows (not independent)",UORED,ball,12,12,6,2,2,4,0,0,0,50.0,25.4,74.6
+tune,"5 s, all sub-windows (not independent)",UORED,cage,12,12,0,0,4,8,0,0,0,0.0,0,24.3
+tune,"5 s, all sub-windows (not independent)",UORED,healthy,24,24,0,0,0,0,16,8,0,66.7,46.7,82.0
+tune,"5 s, all sub-windows (not independent)",UORED,inner,12,12,10,0,2,0,0,0,0,83.3,55.2,95.3
+tune,"5 s, all sub-windows (not independent)",UORED,outer,12,12,4,4,0,8,0,0,0,33.3,13.8,60.9
+tune,"5 s, first window",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"5 s, first window",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"5 s, first window",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,"5 s, first window",Ottawa,inner,8,8,8,7,0,0,0,0,0,100.0,67.6,100
+tune,"5 s, first window",Ottawa,outer,8,8,0,0,5,3,0,0,0,0.0,0,32.4
+tune,"5 s, first window",UORED,ball,6,6,3,1,1,2,0,0,0,50.0,18.8,81.2
+tune,"5 s, first window",UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0
+tune,"5 s, first window",UORED,healthy,12,12,0,0,0,0,8,4,0,66.7,39.1,86.2
+tune,"5 s, first window",UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,"5 s, first window",UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"6 s, all sub-windows (not independent)",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"6 s, all sub-windows (not independent)",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"6 s, all sub-windows (not independent)",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,"6 s, all sub-windows (not independent)",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"6 s, all sub-windows (not independent)",Ottawa,outer,8,8,0,0,7,1,0,0,0,0.0,0,32.4
+tune,"6 s, all sub-windows (not independent)",UORED,ball,6,6,4,1,1,1,0,0,0,66.7,30.0,90.3
+tune,"6 s, all sub-windows (not independent)",UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0
+tune,"6 s, all sub-windows (not independent)",UORED,healthy,12,12,0,0,0,0,9,3,0,75.0,46.8,91.1
+tune,"6 s, all sub-windows (not independent)",UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,"6 s, all sub-windows (not independent)",UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"6 s, first window",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"6 s, first window",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"6 s, first window",Ottawa,healthy,8,8,0,0,0,0,0,8,0,0.0,0,32.4
+tune,"6 s, first window",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"6 s, first window",Ottawa,outer,8,8,0,0,7,1,0,0,0,0.0,0,32.4
+tune,"6 s, first window",UORED,ball,6,6,4,1,1,1,0,0,0,66.7,30.0,90.3
+tune,"6 s, first window",UORED,cage,6,6,0,0,2,4,0,0,0,0.0,0,39.0
+tune,"6 s, first window",UORED,healthy,12,12,0,0,0,0,9,3,0,75.0,46.8,91.1
+tune,"6 s, first window",UORED,inner,6,6,5,0,1,0,0,0,0,83.3,43.6,97.0
+tune,"6 s, first window",UORED,outer,6,6,2,2,0,4,0,0,0,33.3,9.7,70.0
+tune,"8 s, all sub-windows (not independent)",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"8 s, all sub-windows (not independent)",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"8 s, all sub-windows (not independent)",Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+tune,"8 s, all sub-windows (not independent)",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"8 s, all sub-windows (not independent)",Ottawa,outer,8,8,0,0,7,1,0,0,0,0.0,0,32.4
+tune,"8 s, all sub-windows (not independent)",UORED,ball,6,6,4,0,1,1,0,0,0,66.7,30.0,90.3
+tune,"8 s, all sub-windows (not independent)",UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"8 s, all sub-windows (not independent)",UORED,healthy,12,12,0,0,0,0,9,3,0,75.0,46.8,91.1
+tune,"8 s, all sub-windows (not independent)",UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+tune,"8 s, all sub-windows (not independent)",UORED,outer,6,6,2,2,1,3,0,0,0,33.3,9.7,70.0
+tune,"8 s, first window",Ottawa,ball,8,8,0,0,1,7,0,0,0,0.0,0,32.4
+tune,"8 s, first window",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"8 s, first window",Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+tune,"8 s, first window",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"8 s, first window",Ottawa,outer,8,8,0,0,7,1,0,0,0,0.0,0,32.4
+tune,"8 s, first window",UORED,ball,6,6,4,0,1,1,0,0,0,66.7,30.0,90.3
+tune,"8 s, first window",UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"8 s, first window",UORED,healthy,12,12,0,0,0,0,9,3,0,75.0,46.8,91.1
+tune,"8 s, first window",UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+tune,"8 s, first window",UORED,outer,6,6,2,2,1,3,0,0,0,33.3,9.7,70.0
+tune,"full, all sub-windows (not independent)",Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4
+tune,"full, all sub-windows (not independent)",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"full, all sub-windows (not independent)",Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+tune,"full, all sub-windows (not independent)",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"full, all sub-windows (not independent)",Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0
+tune,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3
+tune,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100
+tune,"full, all sub-windows (not independent)",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,"full, all sub-windows (not independent)",UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0
+tune,"full, all sub-windows (not independent)",UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"full, all sub-windows (not independent)",UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5
+tune,"full, all sub-windows (not independent)",UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+tune,"full, all sub-windows (not independent)",UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2
+tune,"full, first window",Ottawa,ball,8,7,0,0,1,6,0,0,1,0.0,0,35.4
+tune,"full, first window",Ottawa,combined,8,8,8,8,0,0,0,0,0,100.0,67.6,100
+tune,"full, first window",Ottawa,healthy,8,8,0,0,0,0,1,7,0,12.5,2.2,47.1
+tune,"full, first window",Ottawa,inner,8,8,8,5,0,0,0,0,0,100.0,67.6,100
+tune,"full, first window",Ottawa,outer,8,6,0,0,6,0,0,0,2,0.0,0,39.0
+tune,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),healthy,40,40,0,0,0,0,22,18,0,55.0,39.8,69.3
+tune,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),inner,40,40,40,31,0,0,0,0,0,100.0,91.2,100
+tune,"full, first window",Paderborn (CC BY-NC; clarify with KAt before product use),outer,40,40,40,40,0,0,0,0,0,100.0,91.2,100
+tune,"full, first window",UORED,ball,6,6,5,1,1,0,0,0,0,83.3,43.6,97.0
+tune,"full, first window",UORED,cage,6,6,0,0,3,3,0,0,0,0.0,0,39.0
+tune,"full, first window",UORED,healthy,12,12,0,0,0,0,11,1,0,91.7,64.6,98.5
+tune,"full, first window",UORED,inner,6,6,6,0,0,0,0,0,0,100.0,61.0,100.0
+tune,"full, first window",UORED,outer,6,6,3,2,0,3,0,0,0,50.0,18.8,81.2

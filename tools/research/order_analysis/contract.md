@@ -31,7 +31,7 @@ Scores are heuristic. They rank evidence and are not probabilities. A reader tha
 
 - **Reference:** `indicators()` in [analysis.py](analysis.py).
 - **Golden test:** [test_contract.py](test_contract.py) holds a second implementation in plain Python, written from this section. It reproduces every example file exactly and agrees with `analysis.py` on cases where each rule decides. A port passes when it gives the same `suspect` for every example and `score_db` and `confidence` within 0.001.
-- **Scope:** the rules were set and tested on the default geometry only. [Known gaps](../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-patterns-the-rules-do-not-cover)
+- **Scope:** the rules were set on the default geometry and revised in package R on eight other geometries, seven of which were used to choose or correct them; the final run had one never-seen geometry. On geometries where a bearing order lies near a whole shaft order they still report wrong components in a part of the windows: check the geometry with `geometry_warnings()` (see [Configuration check](#configuration-check)). [Results per geometry](../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)
 
 ### Numbers
 
@@ -63,7 +63,8 @@ Scores are heuristic. They rank evidence and are not probabilities. A reader tha
 - Components are always visited in the order BPFO, BPFI, BSF, FTF.
 - `c.order` is the `order` field of the component: the 1× order, also for BSF.
 - BPFO, BPFI and FTF: `c.at`, `c.peak` and `c.score` are the contrast of `c.order`.
-- BSF: compute the contrast at `c.order` and at `2·c.order`. Keep both lines as *carriers* `(at, peak)`, the 1× carrier first. BSF takes `at`, `peak` and `score` of the 2× contrast only when its score is strictly larger. On an equal score 1× stays.
+- *Carriers* of a component are `(at, peak)` of the contrast at `m·c.order` for `m = 1 … H`, in rising `m`, with `H` = 2 for BPFO, 2 for BPFI, 4 for BSF and 1 for FTF. They are computed before BSF changes its line. A carrier beyond the end of the spectrum has amplitude 0 and owns nothing.
+- BSF: compute the contrast at `c.order` and at `2·c.order`. BSF takes `at`, `peak` and `score` of the 2× contrast only when its score is strictly larger. On an equal score 1× stays. Its carriers do not change. The *two BSF carriers* are its first two carriers (1× and 2×).
 - These are the *raw* scores. All conditions below use raw scores.
 
 ### Comb spacing of a component `f`
@@ -74,7 +75,7 @@ Scores are heuristic. They rank evidence and are not probabilities. A reader tha
 
 ### Patterns
 
-A component can belong to the pattern of another one, its *owner*. The three rules run in this order and add to one table of owners.
+A component can belong to the pattern of another one, its *owner*. The owner can also be `shaft`, a comb of impacts once or twice per revolution, which is never reported. The four rules run in this order and add to one table of owners.
 
 **1. Comb.** For every component `c` with `c.score >= 10`, try every other component `f` in rising `f.order` (on equal orders in component order) and stop at the first owner:
 
@@ -83,31 +84,39 @@ A component can belong to the pattern of another one, its *owner*. The three rul
 - Skip if the smallest of the three comb lines of `f` is below `ratio·c.peak`.
 - If the amplitudes of `line(c.at − s, w)` and `line(c.at + s, w)` are both `>= ratio·c.peak`, `f` owns `c`.
 
-**2. Sideband.** Heads, in this order:
+**2. Shaft comb.** For each spacing `S` in 1, 2, in this order. The spacing is exact, not searched: impacts locked to the shaft put their lines on whole orders.
 
-| Head | Step | Carriers |
-| --- | --- | --- |
-| BPFI | 1 | `(BPFI.at, BPFI.peak)` |
-| BSF | the comb spacing `s` of FTF | the two BSF carriers |
+- The comb lines are the amplitudes of `line(S, w)`, `line(2·S, w)` and `line(3·S, w)`.
+- For every component `c` in component order: `k = round(c.at / S)`. Skip `c` if it has an owner by now, if `c.score < 10`, if `k < 1`, if `|c.at − k·S| > w`, or if the smallest comb line is below `ratio·c.peak`.
+- `shaft` owns `c` if the amplitude of `line((k+1)·S, w)` and, for `k >= 2`, of `line((k−1)·S, w)` are both `>= ratio·c.peak`.
 
-For every component `c` with `c.score >= 16`, and for each head in turn:
+**3. Sideband.** Heads with their rank:
 
-- Skip the head if `c` has an owner by now, if the head is `c`, if the head has an owner by now, or if `head.score < 10`.
-- For each carrier `(at, peak)` and each `n` in −4, −3, −2, −1, 1, 2, 3, 4: the head owns `c` if all three hold:
-  - `peak >= ratio·c.peak`
-  - `|c.at − (at + n·step)| <= w`
-  - the amplitude of `line(at − n·step, w)` is `>= ratio·c.peak`
+| Rank | Head | Step |
+| ---: | --- | --- |
+| 0 | BPFO | 1 |
+| 1 | BPFI | 1 |
+| 2 | BSF | the comb spacing `s` of FTF |
 
-**3. Modulation.** BSF owns FTF if all of these hold:
+1. Collect candidates. For each head that has no owner after rules 1 and 2 and has `head.score >= 10`, and for every component `c` other than the head with `c.score >= 16` and no owner: `best` is the largest carrier `peak` of the head for which some `n` in −4, −3, −2, −1, 1, 2, 3, 4 fulfils all three:
+   - `peak >= ratio·c.peak`
+   - `|c.at − (at + n·step)| <= w`
+   - the amplitude of `line(at − n·step, w)` is `>= ratio·c.peak`
+
+   If such a carrier exists, `(best, head rank, component order index of c, c, head)` is a candidate.
+2. Sort the candidates by `best` falling, then by head rank and by the index of `c` rising.
+3. Walk the sorted list. The head owns `c` if `c` has no owner by now and the head has no owner by now.
+
+**4. Modulation.** BSF owns FTF if all of these hold:
 
 - `FTF.score >= 16`, `BSF.score >= 10`, and neither has an owner.
-- For at least one BSF carrier `(at, peak)` with `peak >= ratio·BSF.peak`, the amplitudes of `line(at − s, w)` and `line(at + s, w)` are both `>= ratio/2·peak`. `s` is the comb spacing of FTF.
+- For at least one of the two BSF carriers (1× and 2×, not the harmonic carriers) `(at, peak)` with `peak >= ratio·BSF.peak`, the amplitudes of `line(at − s, w)` and `line(at + s, w)` are both `>= ratio/2·peak`. `s` is the comb spacing of FTF.
 - The smaller of the second and third comb line of FTF is below `0.7 ×` the first.
 
 ### Result
 
-- **Chains.** An owner can have an owner. The *top* of a component is found by following owners until a component without owner is reached. The rules cannot form a loop.
-- **Final score.** A component without owner takes the largest raw score among itself and all components whose top it is. A component with an owner keeps its raw score.
+- **Chains.** An owner can have an owner. The *top* of a component is found by following owners until a component without owner, or `shaft`, is reached. The rules cannot form a loop.
+- **Final score.** A component without owner takes the largest raw score among itself and all components whose top it is. A component with an owner keeps its raw score. `shaft` takes no score.
 - `suspect` is true when the component has no owner and its final score, not rounded, is `>= 16`.
 - `confidence = min(1, max(0, (final − 10) / 16))`, times 0.75 when `quality.repaired > 0`, and 0 with an owner.
 - `score_db` and `confidence` are written with 3 decimals, rounded to the nearest value.
@@ -118,14 +127,25 @@ For every component `c` with `c.score >= 16`, and for each head in turn:
 - The cage has a wider tolerance than the other components: its spacing is searched within ±10 %, and a cage comb found through another component's line raises the cage score even when the cage line itself is outside ±2.5 %.
 - A rolling element fault inside a narrow load zone can look like a cage comb and is then reported as cage.
 - Two real faults whose lines fit one pattern are reported as one.
-- Not covered: harmonics of fault lines and their sidebands, an outer race fault modulated at the shaft order, and combs at whole shaft orders. On geometries where such a line falls on a bearing order the result is wrong. A rule revision is planned before this section is final.
+- A bearing fault whose order lies on a whole shaft order can be taken by the shaft comb and is then missed: when a load zone fills the comb around it, or when a rolling element fault with a strong line at the spin order lands exactly on order 2.
+- Two races whose orders differ by about a whole number lie on each other's shaft sidebands. A race fault in a narrow load zone can then be reported as the other race: the strongest carrier wins, and in a narrow zone a sideband can be as high as the carrier.
+- Not covered: the low lines that a shaft-modulated race fault itself puts on whole orders 1, 2 and 3. When a bearing order lies there, as the rolling element order of some deep groove bearings near 2.0, that component is reported too.
+
+### Configuration check
+
+`geometry_warnings(geometry)` in [analysis.py](analysis.py) lists the coincidences the rules must resolve, before any measurement. A setup tool should show them with the geometry:
+
+- `whole`: BPFO, BPFI, BSF or twice BSF lies within 2.5 % of its own order of a whole shaft order (FTF is not checked).
+- `races`: BPFI − BPFO lies within 2.5 % of BPFO of a whole number. The rules reach further (both tolerance windows together, about 2.5 % of BPFO + BPFI), so a geometry just outside this check can still confuse the races.
+
+On geometries without a `whole` warning, the package R study found at most 2 windows with a wrong component per geometry in its final run. With such a warning it found up to 71 of 702.
 
 ## Notes for readers of the format
 
 - **Order of the keys** in `components` is BPFO, BPFI, BSF, FTF: outer race, inner race, rolling element, cage.
 - **Orders** are rounded to six decimals.
 - **Spectra in the examples** are rounded to nine decimals, and their indicators are computed from the rounded envelope spectrum. Results from `analyse()` use the full precision.
-- **Examples.** [healthy](examples/healthy.json), [BPFO](examples/BPFO.json), [BPFI](examples/BPFI.json), [BSF](examples/BSF.json), [FTF](examples/FTF.json), [degraded](examples/degraded.json) (outer race fault with one repaired pulse), [load_zone](examples/load_zone.json) (outer race fault with a load zone) and [invalid](examples/invalid.json). `python study.py --only examples` writes them. `test_analysis.py` checks their structure and that they are current. `test_contract.py` recomputes their indicators from `envelope_g` and `step`.
-- **Proposal for a later `bearing/2`:** an optional `comb_of` or `owner` field per component, so a display can say "part of the cage comb" instead of only clearing the suspect. Not part of `bearing/1`.
+- **Examples.** [healthy](examples/healthy.json), [BPFO](examples/BPFO.json), [BPFI](examples/BPFI.json), [BSF](examples/BSF.json), [FTF](examples/FTF.json), [degraded](examples/degraded.json) (outer race fault with one repaired pulse), [load_zone](examples/load_zone.json) (outer race fault with a load zone) and [invalid](examples/invalid.json). `python study.py --only examples` writes them. `test_analysis.py` checks their structure and that they are current. `test_contract.py` recomputes their indicators from `envelope_g` and `step`. [rule_cases.json](rule_cases.json) (`--only rule_cases`) holds one envelope spectrum per package R rule on other geometries, with scores and owners, for the JavaScript mirror.
+- **Proposal for a later `bearing/2`:** an optional `comb_of` or `owner` field per component, so a display can say "part of the cage comb" or "part of a shaft comb" instead of only clearing the suspect, and the warnings of the configuration check. Not part of `bearing/1`.
 
 [Design note](../../../docs/firmware/order-analysis-design.md) · [Inputs and synthetic model](inputs.md)

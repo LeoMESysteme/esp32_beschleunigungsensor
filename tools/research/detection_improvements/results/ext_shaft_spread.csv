@@ -1,0 +1,21 @@
+dataset,group,n,x1_median,x1_p5_p95_db,x1_beyond_6db,x2_median,x2_p5_p95_db,x2_beyond_6db,x3_median,x3_p5_p95_db,x3_beyond_6db,ratio_median_db,ratio_p5_p95_db,ratio_beyond_6db
+CWRU,8 files,8,0.0006829,17.4,5,0.0005654,12.9,3,0.0004067,14.5,3,-2.4,20.0,4
+Ottawa,B all profiles (varying speed),11,0.001445,4.2,0,0.0009668,6.4,1,0.0002511,4.7,0,-3.5,10.0,2
+Ottawa,C all profiles (varying speed),12,0.0006663,9.0,2,0.001099,9.4,2,0.0004684,9.2,1,3.2,14.4,4
+Ottawa,H all profiles (varying speed),12,0.001355,5.0,1,0.0005043,7.6,0,0.0007493,9.9,3,-8.7,12.4,1
+Ottawa,I all profiles (varying speed),12,0.001029,3.9,0,0.0009359,5.2,0,0.0005213,6.7,0,-0.4,7.4,1
+Ottawa,O all profiles (varying speed),10,0.001401,3.8,0,0.001415,3.1,0,0.0002618,4.0,0,0.6,5.9,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"K001 N09_M07_F10, 20 repeats",20,0.002595,7.6,1,0.001951,11.3,3,0.002988,5.9,1,-1.9,13.1,6
+Paderborn (CC BY-NC; clarify with KAt before product use),"K001 N15_M01_F10, 20 repeats",20,0.002555,6.9,0,0.002581,3.1,0,0.002235,7.5,0,0.2,8.5,1
+Paderborn (CC BY-NC; clarify with KAt before product use),"K001 N15_M07_F04, 20 repeats",20,0.00313,8.7,1,0.002356,6.0,1,0.002738,7.4,1,-2.0,8.4,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"K001 N15_M07_F10, 20 repeats",20,0.002871,6.1,0,0.002285,7.3,0,0.002587,8.5,1,-1.6,7.7,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"KA04 N09_M07_F10, 20 repeats",20,0.0006145,8.2,0,0.0003646,7.9,0,0.0009018,7.1,0,-3.0,11.0,4
+Paderborn (CC BY-NC; clarify with KAt before product use),"KA04 N15_M01_F10, 20 repeats",20,0.001739,4.1,0,0.0004371,7.4,0,0.0004269,10.4,1,-12.1,8.4,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"KA04 N15_M07_F04, 20 repeats",20,0.002394,2.1,0,0.0004787,6.1,0,0.0004579,9.7,1,-13.7,6.3,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"KA04 N15_M07_F10, 20 repeats",20,0.001694,3.1,0,0.0003962,10.8,2,0.0004314,11.2,2,-12.7,11.4,2
+Paderborn (CC BY-NC; clarify with KAt before product use),"KI18 N09_M07_F10, 20 repeats",20,0.000953,8.9,0,0.0006414,6.9,2,0.0006608,8.8,1,-2.6,11.2,3
+Paderborn (CC BY-NC; clarify with KAt before product use),"KI18 N15_M01_F10, 20 repeats",20,0.002553,3.6,0,0.001352,7.8,3,0.000854,9.2,1,-5.7,10.1,2
+Paderborn (CC BY-NC; clarify with KAt before product use),"KI18 N15_M07_F04, 20 repeats",20,0.00321,3.3,0,0.001741,4.1,0,0.0009696,8.3,1,-5.5,5.4,0
+Paderborn (CC BY-NC; clarify with KAt before product use),"KI18 N15_M07_F10, 20 repeats",20,0.002049,4.5,0,0.001168,9.2,1,0.0006314,6.8,0,-5.5,9.1,0
+UORED,20 healthy bearings (different speeds),20,0.001161,52.6,15,0.002067,34.1,15,0.0009081,46.8,16,-0.4,45.4,13
+UORED,"same bearing, developing or faulty against its healthy record",40,,40.7,25,,,,,,,,45.8,24
