@@ -1,6 +1,6 @@
 # Interval energy and compute budget
 
-[Explained with figures](interval-energy-explained.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Source values](interval-energy-sources.md) · [Model](../../tools/research/interval_energy/budget.py) · [PC benchmark](../../tools/research/interval_energy/bench.md)
+[Explained with figures](interval-energy-explained.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Power consumption and sleep](energiesparmodus-und-sleep.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Source values](interval-energy-sources.md) · [Model](../../tools/research/interval_energy/budget.py) · [PC benchmark](../../tools/research/interval_energy/bench.md) · [Battery runtime calculator](../../tools/energy-calculator.html)
 
 > **Status, 2026-12-18, updated 2026-12-20: estimate.** No board was measured for this page. The 2026-12-20 update takes the measurement duration (10.65 s) and the computing time (0.91 s per axis) from the [order analysis study](order-analysis-design.md#7-esp32-s3-estimate). Currents come from manufacturer documents ([source values](interval-energy-sources.md), each marked verified or assumption) and the firmware's measured CPU times. Every number below comes from `budget.py` and changes when its constants change. The [measurement protocol](#6-measurement-protocol) replaces the assumptions with a current trace.
 
@@ -26,7 +26,7 @@ python -B tools/research/interval_energy/bench.py --test
 python -B tools/research/interval_energy/bench.py
 ```
 
-[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio, interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`.
+[`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv) holds all combinations of radio, interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of `Scenario` in [`budget.py`](../../tools/research/interval_energy/budget.py), for example `Scenario(interval_s=1800, measure_s=5, radio="lora")`. The [battery runtime calculator](../../tools/energy-calculator.html) does the same in the browser: an offline page with every `Scenario` field as an input, the named scenarios as presets, the phase table, the charge per phase group and the runtime against the interval for the normal and the cold case. It implements the same equations; `tests/test_energy_calculator.mjs` compares it with `budget.py` (run `node --test tests/test_energy_calculator.mjs` with `PYTHON` set to the project's interpreter).
 
 ## 2. The cycle
 

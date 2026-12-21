@@ -1,6 +1,6 @@
 # Interval energy, explained
 
-[Energy and compute budget](interval-energy-budget.md) · [Source values](interval-energy-sources.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Model](../../tools/research/interval_energy/budget.py) · [Figure generator](../../tools/research/interval_energy/figures.py)
+[Energy and compute budget](interval-energy-budget.md) · [Source values](interval-energy-sources.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Model](../../tools/research/interval_energy/budget.py) · [Figure generator](../../tools/research/interval_energy/figures.py) · [Battery runtime calculator](../../tools/energy-calculator.html)
 
 > **Status, 2026-12-18, updated 2026-12-20: estimate, nothing measured.** The update uses the order analysis study's 10.65 s measurement and 0.91 s of computing per axis. This page explains the [energy and compute budget](interval-energy-budget.md) with figures. Every number comes from the model `budget.py` and its datasheet inputs. No current of the node has been measured yet. The [measurement protocol](interval-energy-budget.md#6-measurement-protocol) will replace the assumptions.
 
@@ -57,7 +57,7 @@ How to read it:
 | Tuned, LoRa SF7 | 434 d | 955 d | 1,384 d |
 | Tuned, LoRa SF7, conservative self-discharge | 362 d | – | 822 d |
 
-The values for 2.6 Ah and 3.5 Ah and for SF12 are in the [budget tables](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio) and in [`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv).
+The values for 2.6 Ah and 3.5 Ah and for SF12 are in the [budget tables](interval-energy-budget.md#3-runtime-per-battery-interval-and-radio) and in [`scenarios.csv`](../../tools/research/interval_energy/scenarios.csv). To try other inputs, open the [battery runtime calculator](../../tools/energy-calculator.html): it computes the same model in the browser, shows where the charge of a cycle goes and draws this curve for any setting, next to the cold case.
 
 What the curves show:
 
