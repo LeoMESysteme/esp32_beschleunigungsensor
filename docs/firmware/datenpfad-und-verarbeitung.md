@@ -86,6 +86,7 @@ The IIS3DWB runs its ADC at a fixed **26.667 kHz** for all three axes. It does n
 | Register | Value | Meaning |
 | --- | --- | --- |
 | `WHO_AM_I` (`0x0F`) | read `0x7B` | Checked at 1 MHz and again at the capture clock before anything else |
+| `CTRL4_C` (`0x13`) | `0x04` | I²C interface off, read back. Otherwise the deselected sensor watches SCK and MOSI as an I²C bus and could answer traffic for another device on the shared SPI bus. This also turns off the sensor's internal CS pull-up, so CS needs an external pull-up while the ESP is in reset ([wiring review, S1](../../hardware/v1/verification/wiring.md#should-fix); [datasheet, page 34](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=34)) |
 | `CTRL3_C` (`0x12`) | `0x44` | Block data update and address auto-increment |
 | `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries |
 | `FIFO_CTRL3` (`0x09`) | `0x0A` | Store accelerometer data in the FIFO at the full rate |

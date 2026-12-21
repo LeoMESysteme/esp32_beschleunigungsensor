@@ -28,6 +28,7 @@ constexpr uint8_t REG_INT1_CTRL = 0x0D;
 constexpr uint8_t REG_WHO_AM_I = 0x0F;
 constexpr uint8_t REG_CTRL1_XL = 0x10;
 constexpr uint8_t REG_CTRL3_C = 0x12;
+constexpr uint8_t REG_CTRL4_C = 0x13;
 constexpr uint8_t REG_CTRL6_C = 0x15;
 constexpr uint8_t REG_FIFO_STATUS1 = 0x3A;
 constexpr uint8_t REG_INTERNAL_FREQ_FINE = 0x63;
@@ -36,6 +37,11 @@ constexpr uint8_t REG_FIFO_DATA_OUT_TAG = 0x78;
 // CTRL1_XL: accelerometer on at 26.667 kHz (XL_EN = 101) and FS[1:0]_XL in bits 3 and 2:
 // 00 = 2 g, 01 = 16 g, 10 = 4 g, 11 = 8 g (datasheet, table 30 on page 32).
 constexpr uint8_t CTRL1_XL_ON = 0xA0;
+
+// CTRL4_C: I2C_disable (bit 2) set. Bits 7, 6, 4 and 1 must be 0, and INT2_on_INT1 (bit 5),
+// DRDY_MASK (bit 3) and 1AX_TO_3REGOUT (bit 0) keep their reset value 0 (datasheet, tables 33
+// and 34 on page 34; reset value 0x00 in table 8 on page 26). The firmware uses none of them.
+constexpr uint8_t CTRL4_C_I2C_DISABLE = 0x04;
 
 constexpr uint8_t ctrl1_xl(uint8_t range_g)
 {
@@ -110,11 +116,11 @@ esp_err_t check_registers(uint32_t &mismatches)
         uint8_t reg;
         uint8_t value;
     };
-    const Expected EXPECTED[] = {{REG_WHO_AM_I, 0x7B},
-                                 {REG_CTRL1_XL, ctrl1_xl(current_range_g)},
-                                 {REG_CTRL3_C, 0x44},
-                                 {REG_FIFO_CTRL3, 0x0A},
-                                 {REG_INT1_CTRL, 0x00}};
+    const Expected EXPECTED[] = {
+        {REG_WHO_AM_I, 0x7B},   {REG_CTRL1_XL, ctrl1_xl(current_range_g)},
+        {REG_CTRL3_C, 0x44},    {REG_CTRL4_C, CTRL4_C_I2C_DISABLE},
+        {REG_FIFO_CTRL3, 0x0A}, {REG_INT1_CTRL, 0x00},
+    };
     mismatches = 0;
     spi_transaction_t response{};
     for (uint32_t round = 0; round < CLOCK_CHECK_ROUNDS; ++round) {
@@ -156,6 +162,16 @@ esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
     ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at capture clock");
     ESP_RETURN_ON_FALSE(response.rx_data[0] == 0x7B, ESP_ERR_INVALID_RESPONSE, TAG,
                         "sensor ID at capture clock");
+    // Turn the sensor's I2C interface off. With CS high it otherwise watches SCK and MOSI as SCL
+    // and SDA and could acknowledge traffic meant for another device on the shared bus. This also
+    // disables the sensor's internal pull-up on CS: the ESP32 drives CS while the firmware runs,
+    // and the V1 carrier pulls it up externally (R1, R10). The bit is lost when the sensor loses
+    // power, so it is set at every boot before another device uses the bus. See
+    // hardware/v1/verification/wiring.md, finding S1.
+    ESP_RETURN_ON_ERROR(write_reg(REG_CTRL4_C, CTRL4_C_I2C_DISABLE), TAG, "I2C interface off");
+    ESP_RETURN_ON_ERROR(read_inline(REG_CTRL4_C, 1, response), TAG, "read CTRL4_C back");
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == CTRL4_C_I2C_DISABLE, ESP_ERR_INVALID_RESPONSE, TAG,
+                        "CTRL4_C read back as 0x%02X", response.rx_data[0]);
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0), TAG, "power down before configuration");
     ESP_RETURN_ON_ERROR(set_fifo(false), TAG, "FIFO bypass");
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL3_C, 0x44), TAG, "BDU and address increment");
@@ -278,13 +294,14 @@ const Burst &buffer(int slot)
 void read_diagnostics(char *output, size_t capacity)
 {
     spi_transaction_t response{};
-    uint8_t values[4];
+    uint8_t values[5];
     size_t i = 0;
-    for (const uint8_t reg : {REG_WHO_AM_I, REG_CTRL1_XL, REG_FIFO_CTRL3, REG_FIFO_CTRL4}) {
+    for (const uint8_t reg :
+         {REG_WHO_AM_I, REG_CTRL1_XL, REG_CTRL4_C, REG_FIFO_CTRL3, REG_FIFO_CTRL4}) {
         values[i++] = read_inline(reg, 1, response) == ESP_OK ? response.rx_data[0] : 0xFF;
     }
-    std::snprintf(output, capacity, "id=%02X xl=%02X bdr=%02X fifo=%02X", values[0], values[1],
-                  values[2], values[3]);
+    std::snprintf(output, capacity, "id=%02X xl=%02X c4=%02X bdr=%02X fifo=%02X", values[0],
+                  values[1], values[2], values[3], values[4]);
 }
 
 }  // namespace iis3dwb
