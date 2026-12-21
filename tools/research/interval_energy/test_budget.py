@@ -4,15 +4,18 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from budget import (BATTERIES, DSP_S_PER_S, TUNED, Scenario, compute_s, cycle, cycle_mah,
-                    lever_rows, lora_airtime_s, mean_ma, order_compute_factor, phase_table,
-                    runtime_days, scenarios_csv, self_discharge_ma, tables)
+from budget import (BATTERIES, DSP_S_PER_S, RADIO_SPLIT, RADIOS, TUNED, WIFI_BYTES_PER_S,
+                    XIAO_WIFI_MA, Scenario, board, compute_s, cycle, cycle_mah, lever_rows,
+                    lora_airtime_s, mean_ma, order_compute_factor, phase_table, runtime_days,
+                    scenarios_csv, self_discharge_ma, tables)
 
 
 class Accounting(unittest.TestCase):
     def test_phases_fill_the_interval(self):
         for s in (Scenario(), Scenario(radio="lora", interval_s=3600),
-                  Scenario(radio="none", sleep="light"), Scenario(clips_per_day=4)):
+                  Scenario(radio="none", sleep="light"), Scenario(clips_per_day=4),
+                  Scenario(radio="lora_wifi", wifi_config_per_day=1),
+                  Scenario(send_every=6, alarms_per_day=3)):
             self.assertAlmostEqual(sum(t for t, _ in cycle(s).values()), s.interval_s)
 
     def test_runtime_formula(self):
@@ -42,7 +45,9 @@ class Accounting(unittest.TestCase):
 
     def test_invalid_scenarios(self):
         for bad in (dict(interval_s=5), dict(radio="ble"), dict(sleep="hibernate"),
-                    dict(send_every=0), dict(lora_dbm=17), dict(record_awake=0)):
+                    dict(send_every=0), dict(lora_dbm=17), dict(record_awake=0),
+                    dict(alarms_per_day=-1), dict(radio="lora_wifi", wifi_raw_per_day=-1),
+                    dict(wifi_suspicion_per_day=-1), dict(wifi_raw_bytes=-1)):
             with self.assertRaises(ValueError):
                 runtime_days(Scenario(**bad), 7000)
         with self.assertRaises(ValueError):
@@ -92,6 +97,34 @@ class LoRaAirtime(unittest.TestCase):
         self.assertAlmostEqual(lora_airtime_s(222, 7), 0.35, delta=0.03)
 
 
+class RadioSplit(unittest.TestCase):
+    def test_wifi_sessions_are_averaged_over_the_cycles(self):
+        # 1.1 sessions a day (raw plus suspicion), each connect, send and a 1.6 MB upload.
+        s = Scenario(radio="lora_wifi")
+        wifi = sum(t * i for k, (t, i) in cycle(s).items() if k.startswith("wifi")) / 3600
+        session = board(XIAO_WIFI_MA) * (3.0 + 0.2 + 1.6e6 / WIFI_BYTES_PER_S) / 3600
+        self.assertAlmostEqual(wifi * 86400 / s.interval_s, 1.1 * session)
+
+    def test_limiting_cases(self):
+        lora = Scenario(radio="lora", **TUNED)
+        quiet = replace(lora, radio="lora_wifi", wifi_raw_per_day=0, wifi_suspicion_per_day=0)
+        self.assertAlmostEqual(runtime_days(quiet, 7000), runtime_days(lora, 7000))
+        split = replace(lora, radio="lora_wifi")
+        self.assertLess(runtime_days(split, 7000), runtime_days(lora, 7000))
+        self.assertGreater(runtime_days(split, 7000),
+                           runtime_days(Scenario(radio="wifi", **TUNED), 7000))
+
+    def test_alarms_with_batching(self):
+        wifi = Scenario()
+        # Without batching an alarm cycle sends anyway; an alarm in every cycle undoes it.
+        self.assertEqual(cycle(replace(wifi, alarms_per_day=5)), cycle(wifi))
+        every = replace(wifi, send_every=6, alarms_per_day=86400 / wifi.interval_s)
+        self.assertAlmostEqual(runtime_days(every, 7000), runtime_days(wifi, 7000))
+        batched = replace(wifi, send_every=6)
+        self.assertLess(runtime_days(replace(batched, alarms_per_day=1), 7000),
+                        runtime_days(batched, 7000))
+
+
 class Levers(unittest.TestCase):
     def test_directions(self):
         base = Scenario()
@@ -127,7 +160,7 @@ class Outputs(unittest.TestCase):
         out = io.StringIO()
         scenarios_csv(out)
         rows = out.getvalue().splitlines()
-        self.assertEqual(len(rows), 1 + 4 * 2 * 4 * 3)
+        self.assertEqual(len(rows), 1 + (len(RADIOS) + len(RADIO_SPLIT)) * 2 * 4 * 3)
         self.assertEqual(rows[0].count(","), 5 + len(BATTERIES))
 
 
