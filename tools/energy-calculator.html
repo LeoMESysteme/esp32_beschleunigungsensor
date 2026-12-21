@@ -48,7 +48,7 @@ body {
 ::-webkit-scrollbar-thumb { background: #b9bdb6; border: 3px solid var(--desk); border-radius: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 code { font: 12.5px var(--mono); }
-a { color: var(--focus); }
+a { color: #1d64b5; }
 [hidden] { display: none !important; }
 
 .sheet {
@@ -114,8 +114,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px)
 .result { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ink); }
 .case { padding: 12px 14px 12px; min-width: 0; }
 .case + .case { border-left: 1px solid var(--rule-soft); }
-.case h3 { margin: 0; font-size: 13px; font-weight: 650; color: var(--ink-2); }
-.case h3 small { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.case h2 { margin: 0; font-size: 13px; font-weight: 650; color: var(--ink-2); }
+.case h2 small { font-weight: 400; color: var(--ink-3); font-size: 12px; }
 .big { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
 .big b { font-size: 44px; line-height: 1.05; font-weight: 650; letter-spacing: -0.02em; }
 .big span { font-size: 17px; font-weight: 600; color: var(--ink-2); }
@@ -125,7 +125,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px)
 .err { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; background: #fdf1f1; color: #a81616; font-size: 14px; border-bottom: 1px solid var(--rule-soft); }
 .err svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
 .err b { font-weight: 650; }
-.note { grid-column: 1 / -1; padding: 7px 14px 8px; border-top: 1px solid var(--rule-soft); font-size: 12px; line-height: 1.45; color: var(--ink-2); background: #fbfaf7; }
+.note { grid-column: 1 / -1; padding: 10px 14px; border-top: 1px solid var(--rule-soft); font-size: 12px; line-height: 1.45; color: var(--ink-2); background: #fbfaf7; }
 .note b { color: var(--ink); font-weight: 600; }
 
 .cells { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-bottom: 1px solid var(--ink); }
@@ -292,12 +292,12 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
           <span id="errText"></span>
         </div>
         <div class="case" id="caseNormal">
-          <h3>Predicted runtime <small id="normalSub"></small></h3>
+          <h2>Predicted runtime <small id="normalSub"></small></h2>
           <div class="big"><b id="normalDays">–</b><span>days</span></div>
           <p id="normalMore">–</p>
         </div>
         <div class="case cold" id="caseCold">
-          <h3>Cold case <small id="coldSub"></small></h3>
+          <h2>Cold case <small id="coldSub"></small></h2>
           <div class="big"><b id="coldDays">–</b><span>days</span></div>
           <p id="coldMore">–</p>
         </div>
