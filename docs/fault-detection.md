@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Event detection](firmware/ereigniserkennung.md) · [Bearing diagnosis at a glance](bearing-diagnosis.md) · [Impact rule, explained](firmware/impact-threshold-explained.md) · [Interval mode](firmware/intervallbetrieb-und-betriebsarten.md)
 
-> **Status, 2026-12-21.** This page is an overview for readers who are new to the project and takes 5 to 10 minutes. Every layer below is marked **in firmware**, **on a branch** or **research only**; a prototype on a branch has code there that is not yet used for detection. Most accuracy numbers come from simulations or from replays of recordings in Python, and the [quality table](#how-good-is-it) says which. **No damaged bearing and no real machine has been measured yet.**
+> **Status, 2026-12-21.** This page is an overview for readers who are new to the project and takes 5 to 10 minutes. Every layer below is marked **in firmware**, **on a branch** or **research only**; a prototype on a branch has code there that is not yet used for detection. Most accuracy numbers come from simulations or from replays of recordings in Python, and the [quality table](#how-good-is-it) says which. **Our own sensor has not measured a damaged bearing or a real machine yet;** the bearing diagnosis has been tested on public recordings of damaged bearings from lab test rigs.
 
 ## In short
 
@@ -10,7 +10,7 @@
 - **Now** the sensor node judges the vibration itself. It computes nine values per second, **learns what normal looks like for this machine**, starts an **event** when a value leaves its learned band and keeps the **raw signal around the event** as evidence.
 - **Three more layers are on the way.** A rule for machines that knock anyway (**rule B**) is on a branch. Naming the **damaged bearing part** and spotting **slow wear** against a fixed healthy reference are research prototypes in Python, with first C++ building blocks on a branch.
 - **The goal is a compact result with a reason**: not "the RMS is high", but "outer race suspect, here is the clip". Today the node sends its values, events and raw clips. In the planned interval mode it sends one result per measurement cycle instead of a stream.
-- **How good is it?** On the bench a quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. In simulation the bearing diagnosis finds weak faults. The real test is still open: a test rig with damaged bearings, or the historical data of Herr Kabelitz.
+- **How good is it?** On the bench a quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. The bearing diagnosis finds weak faults in simulation and most inner and outer race faults on public lab recordings of damaged bearings, but it also raises suspects on many healthy bearings there. The test on real machines is still open: the historical data of Herr Kabelitz, or a prototype on a machine.
 
 ## Before and now
 
@@ -129,7 +129,7 @@ Numbers with 1 h of learning, from the [decision table](firmware/impact-threshol
 
 ### 4. Which bearing part is damaged?
 
-**Status: research only.** A Python prototype and its study are on `main` ([bearing diagnosis at a glance](bearing-diagnosis.md)); the bearing verdict is not in the firmware. Revised rules for other bearing types (package R) are on branch `research/order-analysis-r`, not merged. One building block, a C++ envelope module (D4), is on branch `feature/xyz-setup`; it is compiled but not wired into monitoring. The firmware port is estimated at about 34 days of work including package R, which is done on its branch, and needs a speed sensor on the node.
+**Status: research only.** A Python prototype and its study are on `main` ([bearing diagnosis at a glance](bearing-diagnosis.md)); the bearing verdict is not in the firmware. Revised rules for other bearing types (package R), the [test on real damaged bearings](research/real-bearing-data.md) and the [follow-up improvements](research/bearing-detection-improvements.md) were merged on 2026-12-21. One building block, a C++ envelope module (D4), is on branch `feature/xyz-setup`; it is compiled but not wired into monitoring. The firmware port is estimated at about 34 days of work including package R, which is done, and needs a speed sensor on the node.
 
 ![Three panels with a synthetic outer race fault: the raw acceleration, in which the impacts hide; the envelope of the 2–4 kHz band with one pulse per impact; the envelope order spectrum with lines at 3.6, 7.2 and 10.8.](assets/bearing/envelope-chain.svg)
 
@@ -143,13 +143,14 @@ Numbers with 1 h of learning, from the [decision table](firmware/impact-threshol
 
 One measurement window lasts 10.65 s. The method is explained step by step in [bearing diagnosis, section 1](bearing-diagnosis.md#1-from-vibration-to-a-damaged-part-in-four-steps).
 
-**What it catches:** in simulation, weak faults that layers 1 to 3 do not see. On the study's default bearing, an even train of **0.02 g** impacts (about 0.2 m/s²) on the outer race, inner race or rolling elements was found in every valid 10.65 s window, and the part was named correctly. 3 of 20 windows were rejected as invalid for missing speed pulses, and a rolling element fault inside a narrow load zone needs 0.08 g.
+**What it catches:** in simulation, weak faults that layers 1 to 3 do not see. On the study's default bearing, an even train of **0.02 g** impacts (about 0.2 m/s²) on the outer race, inner race or rolling elements was found in every valid 10.65 s window, and the part was named correctly. 3 of 20 windows were rejected as invalid for missing speed pulses, and a rolling element fault inside a narrow load zone needs 0.08 g. On public recordings of real damaged bearings, with a measured speed, it found most inner and outer race faults (Paderborn, CC BY-NC: 79 and 74 of 80), but few ball and no cage faults, and healthy bearings raised false calls in every data set ([real-data results](bearing-diagnosis.md#34-real-damaged-bearings-four-public-data-sets)).
 
 **What it can't:**
 
 - **Work without setup.** It needs the speed pulse and the bearing geometry of the measuring point.
 - **Say where or how large.** It names a part, not the place on the race, which ball, or the size of the damage.
-- **Every bearing type equally well.** If a bearing's rate lies close to a whole multiple of the shaft speed, looseness can look like a bearing fault. Package R cut wrong names on nine simulated geometries from 1,127 to 166 of 5,670 windows and flags the risky types ([other geometries](bearing-diagnosis.md#33-other-bearing-geometries-package-r-pending-merge)).
+- **Every bearing type equally well.** If a bearing's rate lies close to a whole multiple of the shaft speed, looseness can look like a bearing fault. Package R cut wrong names on nine simulated geometries from 1,127 to 166 of 5,670 windows and flags the risky types ([other geometries](bearing-diagnosis.md#33-other-bearing-geometries-in-simulation-package-r)).
+- **Stay quiet on every healthy bearing yet.** On the public lab data healthy bearings raised suspects (up to 19 of 20 on one data set). An alarm on a rise over a healthy level learned on the machine is the planned fix, to be tried on machine data ([improvements](bearing-diagnosis.md#35-what-the-improvements-change)).
 - **Hear very early faults.** The sensor is useful up to about 6 kHz, so faults that ring at 10–30 kHz are out of reach.
 
 A simpler step in the same direction: **frequency band energies**, the vibration energy in a few fixed bands per axis. On a public bearing rig one such band flagged 56 of 56 fault windows where stage A with the time features of layer 1 flagged 6 ([research](firmware/fehlererkennung-verbessern.md#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis)). Band values exist as an opt-in on branch `feature/xyz-setup`; they are not yet used for detection.
@@ -188,7 +189,7 @@ Today only layers 1 and 2 run on the node. With them alone, the fault would be r
 
 ## How good is it
 
-"Bench" means a measurement on the real node; "replay" means a Python model fed with recordings or public data; "simulation" means synthetic data. There are no results from a real machine yet.
+"Bench" means a measurement on the real node; "replay" means a Python model fed with recordings or public data; "simulation" means synthetic data; "public lab data" means recordings of real damaged bearings on test rigs, not our sensor. There are no results from a real machine yet.
 
 | Question | Result | Kind and conditions |
 | --- | --- | --- |
@@ -201,13 +202,15 @@ Today only layers 1 and 2 run on the node. With them alone, the fault would be r
 | Slow growth (layer 2 versus 5) | Learning band absorbs **83–100 %**, no RMS alarm at the default floor. Fixed reference + EWMA warns after **39–89 s** | Replay of a short quiet recording with drifts of +10 to +100 % per hour ([research](firmware/fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)). The stage C row below is closer to a field node |
 | Stage C prototype (layer 5) | +30 % step: notice after **56–60 s**. Doubling in 24 h: after **2.9–4.8 h**. Quiet: **0 notices in 51 h** | Replay of quiet recordings including a 24 h run, with injected drift; branch `research/stage-c-prototype` |
 | Weak bearing fault on a public rig | One frequency band **56 of 56** fault windows, time features **6 of 56** | Replay of public rig data, not our sensor |
-| Bearing fault of 0.02 g (layer 4) | Outer race, inner race, rolling element: **17 of 17** valid windows each (3 of 20 invalid). Cage needs **0.08 g** | Simulation over bench noise, default bearing, even impact train, 10.65 s window, speed ramp ([accuracy](bearing-diagnosis.md#32-bearing-diagnosis-found-wrong-part-healthy)) |
-| Wrong part named (layer 4) | **0 of 1,064** held-out windows on the default bearing, 3 of 9,300 in the other tables; 166 of 5,670 on nine geometries with package R | Simulation; package R on an unmerged branch |
-| Alarm on a healthy bearing (layer 4) | **0 of 464** windows, highest score 12.3 dB against the 16 dB threshold | Simulation, bench noise only |
+| Bearing fault of 0.02 g (layer 4) | Outer race, inner race, rolling element: **17 of 17** valid windows each (3 of 20 invalid). Cage needs **0.08 g** | Simulation over bench noise, default bearing, even impact train, 10.65 s window, speed ramp ([accuracy](bearing-diagnosis.md#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy)) |
+| Wrong part named (layer 4) | **0 of 1,064** held-out windows on the default bearing, 3 of 9,300 in the other tables; 166 of 5,670 on nine geometries with package R | Simulation; package R merged on 2026-12-21 |
+| Alarm on a healthy bearing (layer 4) | **0 of 464** windows, highest score 12.3 dB against the 16 dB threshold | Simulation, bench noise only; did not hold on real bearings (next row) |
+| Real damaged bearings (layer 4) | Inner race 2 of 2, 12 of 12, 10 of 10; outer race 3 of 3, 0 of 12, 7 of 10 (CWRU, Ottawa, UORED); Paderborn (CC BY-NC) 74 and 79 of 80. Ball and cage mostly missed. Healthy false calls 1 of 1, 1 of 12, 19 of 20 and 40 of 80 | Public lab data, speed measured or from the file ([real-bearing test](research/real-bearing-data.md), [results](bearing-diagnosis.md#34-real-damaged-bearings-four-public-data-sets)) |
+| Adopted improvements (layer 4) | Paderborn (CC BY-NC) healthy false calls 18 → **0 of 40**, inner ring named alone 30 → 35 of 40; UORED and CWRU false calls unchanged | Public lab data, held-out records; the Paderborn gain is one 100 Hz line on one bearing ([improvements](research/bearing-detection-improvements.md)) |
 
-**In plain words:** the node learns its machine, starts events with evidence and, on paper, can tell which bearing part is failing and notice slow wear. Who is notified of an event is still open. The parts that matter most for early warning (layers 4 and 5) are still prototypes, and every positive result so far comes from a simulation or a replay. [How sure can we be](bearing-diagnosis.md#35-how-sure-can-we-be) lists the confidence of each statement.
+**In plain words:** the node learns its machine, starts events with evidence and, on paper, can tell which bearing part is failing and notice slow wear. Who is notified of an event is still open. The parts that matter most for early warning (layers 4 and 5) are still prototypes, and every positive result so far comes from a simulation, a replay or public lab data, where healthy bearings often raised a suspect. [How sure can we be](bearing-diagnosis.md#37-how-sure-can-we-be) lists the confidence of each statement.
 
-**What would confirm it:** a test rig with a shaft and seeded bearing faults, and the about ten years of historical acceleration data from Herr Kabelitz as the first real test. That data comes from other sensors, and its format and usage rights are still being clarified.
+**What would confirm it:** the about ten years of historical acceleration data from Herr Kabelitz as the first test on target machines, and a test rig with a shaft and seeded bearing faults. That data comes from other sensors, and its format and usage rights are still being clarified.
 
 ## Where to read more
 
