@@ -1,6 +1,6 @@
 # Competitor comparison: what makes the node different
 
-[Project overview](../README.md) · [Detailed competitor analysis](research/competitor-analysis-sensor-node.md) · [Fault detection](fault-detection.md) · [Bearing diagnosis](bearing-diagnosis.md) · [Interval energy budget](firmware/interval-energy-budget.md) · [V1 CAD draft](../hardware/v1/README.md)
+[Project overview](../README.md) · [Detailed competitor analysis](research/competitor-analysis-sensor-node.md) · [Setup panel survey](research/setup-panel-survey.md) · [Fault detection](fault-detection.md) · [Bearing diagnosis](bearing-diagnosis.md) · [Interval energy budget](firmware/interval-energy-budget.md) · [V1 CAD draft](../hardware/v1/README.md)
 
 > **Status, 2026-12-21.** Survey of public product pages and datasheets, built on the [competitor analysis of 2026-12-18](research/competitor-analysis-sensor-node.md) and updated where new facts change the picture. Our node is a **bench prototype** on ST evaluation boards. Its PCB is a CAD draft, and bearing diagnosis, interval mode and battery operation are research or plans. The page takes about 10 minutes.
 
