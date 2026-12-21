@@ -1,5 +1,7 @@
 # Competitor analysis: vibration sensor node
 
+> **Update, 2026-12-21:** the plain-language [competitor comparison](../competitor-comparison.md) supersedes parts of this page. Known corrections: SKF Axios distributor prices are now €1,757 including a 5-year cloud subscription and €1,825 excluding VAT, not ≈US$1,250 per 5-pack; ifm also sells the 3-axis VVB30x with bearing analysis on the sensor, which weakens the claim that on-node diagnosis is rare; SKF IMx-1 records a waveform weekly and measures more often on alarm; partial data for Siemens SIMOTICS CONNECT 400 is now available (see the comparison's sources).
+
 **Status:** research report of 2026-12-18. [V1.1 rework plan, product goals](../todo/modular-sensor-pcb-v1.1.md#6-product-goals-user-2026-12-18) · [V1 CAD draft](../../hardware/v1/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Sensor node concept](../firmware/sensorknoten-konzept.md)
 
 ## Question and short answer
@@ -30,7 +32,7 @@ The research was split across three research subagents and reviewed here. Values
 | Speed / load inputs | J3: two pulse tracks (A/B) for a remote speed sensor, 5–24 V in V1.1, switched sensor supply. J2: internal digital load port (I²C, switched supply) for a strain-gauge front end | [V1 README](../../hardware/v1/README.md#configuration-options) |
 | On-node processing | 1 s statistics (RMS, peak, kurtosis), Welch spectrum (4096 points), baseline v2 band with events and pre/post-trigger raw clips. Envelope spectrum planned (stage 6) | [Concept](../firmware/sensorknoten-konzept.md), [baseline v2](../firmware/baseline-v2-design.md) |
 | Interfaces | USB-C (two CDC ports: data and shell), Wi-Fi TCP with the GSV-32 frame format to CAN Edge, LoRa SX1262 hardware (firmware path open), BLE in hardware (unused). No CAN bus on the node | [USB interfaces](../usb-schnittstellen.md), [Wi-Fi TCP](../wifi-tcp.md) |
-| Power | V1: USB 5 V only. Today about 100–130 mA continuous (est.). Interval mode est. 2 mA at 10 min, 0.35 mA at 1 h, i.e. about 5 months or over 2 years on the planned separate 7 Ah battery | [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md), [Power saving](../firmware/energiesparmodus-und-sleep.md) |
+| Power | V1: USB 5 V only. Today about 100–130 mA continuous (est.). Interval mode, model estimate of the [energy budget](../firmware/interval-energy-budget.md): about 4 months at 10 min and 15–19 months at 1 h for a direct port of today's firmware, 2.2–3.6 years at 1 h with tuned firmware and LoRa, on the planned separate 7 Ah battery | [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md), [Power saving](../firmware/energiesparmodus-und-sleep.md) |
 | IP, temperature | IP rating not established (gasketed GSV case, open 13 × 7 mm USB-C opening). ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating | [Fit](../../hardware/v1/fit.md#usb-c-access), [checklist](../todo/modular-sensor-pcb.md#review-checklist) |
 | Price | Not set. Key parts: XIAO ESP32S3 + Wio-SX1262 kit US$9.90 at launch [N1] (DigiKey NL €15.21 [N2]), IIS3DWB budgetary US$10.78 at 1k [N3] (about US$20 at qty 1 [D35]) | |
 
@@ -156,7 +158,7 @@ Housed products by volume, smallest first (body volume for our node):
 | 16 | Schaeffler OPTIME | ≈86 | 3-axis vibration, mesh, battery |
 | 17 | MicroStrain G-Link-200 | 88.2 | 3-axis vibration, 1 kHz, radio, battery |
 
-Board level: ME's GSV-6CPU (266 mm²), GSV-6L, GSV-5L, GSV-15L, Mantracourt ICA1H and T24-SAf, MicroStrain G-Link-200-OEM (1105 mm²) and SG-Link-200-OEM (1198 mm²) are all smaller than our carrier (1608 mm²).
+Board level: ME's GSV-6CPU (266 mm²), GSV-6L, GSV-5L, GSV-15L, Mantracourt ICA1H and T24-SAf, MicroStrain G-Link-200-OEM (1105 mm²) and SG-Link-200-OEM (1198 mm²) are all smaller than our carrier (about 1552 mm² since the USB-C rework, 1608 mm² before).
 
 ### 3.3 Verdict
 
@@ -176,7 +178,7 @@ Claims of being the smallest must be provable under German unfair-competition la
 1. **Speed and load on the node.** A real encoder input and a load port allow order tracking, bearing defect frequencies at the actual speed and baselines per load state. Competitors estimate speed from a magnetometer at best and never measure load. Our detection work already needs this: the [load-cycle notes](../../TODO.md) and the [detection architecture](../firmware/detection-architecture.md) call for operating states.
 2. **Open data path without subscription.** Raw data over USB and TCP, a documented frame format, the shell, GSVmulti and CAN Edge. A customer can use the node without a vendor cloud.
 3. **On-node baselines with raw clips.** Baseline v2 learns the normal band on the device and sends events with pre- and post-trigger raw data at 10 kHz ([concept, section 5.4](../firmware/sensorknoten-konzept.md#54-event-recording-and-smart-compression)). Only a few premium products do similar work on the device.
-4. **Continuous full-rate streaming.** Battery nodes send snapshots; we can stream all three axes continuously over USB or Wi-Fi for bench setups and training runs.
+4. **Continuous full-rate streaming.** Battery nodes send snapshots; we can stream all three axes continuously over USB for bench setups and training runs. Full rate over Wi-Fi TCP is not yet stable for an hour ([runs](../wifi-tcp.md#stability-at-full-rate)).
 5. **Three links in one node.** USB-C, Wi-Fi and LoRa. LoRa is rare in this survey (only Banner offers sub-GHz).
 6. **Modularity.** The vibration daughterboard can be swapped for a different sensor without a new carrier.
 7. **ME measuring-amplifier heritage and portfolio.** ME already builds bridge amplifiers with encoder inputs (GSV-6BT) and 19 × 14 mm amplifier boards (GSV-6CPU). That is a credible basis for the load channel.

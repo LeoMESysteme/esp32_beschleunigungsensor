@@ -2,7 +2,15 @@
 
 [Project overview](../README.md) · **Next:** [Quickstart](quickstart.md) · [USB interfaces](usb-schnittstellen.md) · [Troubleshooting](glossar-fehlersuche.md)
 
-This page takes you from a fresh Windows PC to a working build environment. Do it once per computer. It takes about 30 minutes, most of it download time.
+This page takes you from a fresh Windows PC to a working build environment.
+
+> [!NOTE]
+> **In short**
+>
+> - Do it once per computer. It takes about 30 minutes, most of it download time.
+> - Install Git for Windows and ESP-IDF **6.0.2** with the Espressif Installation Manager (EIM), including the `esp-clang` tool.
+> - Clone the repository and run `scripts\setup.ps1` once. It ends with `setup: done`.
+> - Activate ESP-IDF in every new PowerShell window before you use `idf.py`.
 
 ## What you need
 
@@ -85,3 +93,10 @@ The expected output is `ESP-IDF v6.0.2`. EIM also creates an "ESP-IDF 6.0.2 Powe
 | Script is blocked from running | PowerShell execution policy | Use the full command with `-ExecutionPolicy Bypass` as shown |
 
 More help: [Troubleshooting](glossar-fehlersuche.md). Continue with the [Quickstart](quickstart.md).
+
+## Related pages
+
+- [Quickstart](quickstart.md): wire, flash and record the first 10 seconds
+- [Development on several machines](../README.md#development-on-several-machines): the push check that `setup.ps1` enables
+- [USB interfaces](usb-schnittstellen.md): the flash port, the data port and the shell port
+- [Troubleshooting and glossary](glossar-fehlersuche.md): symptoms, causes and terms
