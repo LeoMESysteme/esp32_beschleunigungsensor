@@ -662,12 +662,18 @@ The band settings can be changed at any time, with the same ranges as on the she
 | --- | --- | --- |
 | `K <x>` | `trigger k` | Yes, up to 6 characters for the number |
 | `RESET` | `baseline reset` | Yes |
-| `LEARN <seconds>` | `trigger learn`, starts learning anew | Only `LEARN 30` to `LEARN 99` |
+| `LEARN <seconds>` | `trigger learn`, starts learning anew | Only `LEARN 30` to `LEARN 99`, ended by LF without CR |
 | `MODE FIXED`, `MODE CONTINUOUS` | `trigger mode` | **No** |
 | `HORIZON <seconds>` | `trigger horizon` | **No** |
 
-> [!WARNING] Lines longer than 8 characters are lost
-> The firmware keeps at most 8 characters of a line, including a CR, and drops longer lines without an answer (`line_` in [data_stream.cpp](../main/data_stream.cpp)). Use the shell commands instead. A correction exists on a branch and is not in `main` (state of 2026-12-22).
+> [!WARNING] Known limit: lines longer than 8 characters are lost
+> The data port keeps at most 8 characters of a line, and a CR counts. It drops a longer line without any answer. So `LEARN 3600`, `MODE FIXED`, `MODE CONTINUOUS` and every valid `HORIZON` have no effect. This was read in the code (`line_` in [data_stream.cpp](../main/data_stream.cpp)), not tested on the board. A correction exists on a branch and is not in `main` (state of 2026-12-22).
+>
+> **Use the shell port instead**, also while a recording runs. Its lines may have 224 characters:
+>
+> - `trigger learn 3600` or `trigger learn 1h`
+> - `trigger mode fixed` or `trigger mode continuous`
+> - `trigger horizon 7200` or `trigger horizon 2h`
 
 ### 4.3 GSVmulti mode: the text format
 
