@@ -1,0 +1,21 @@
+case,machine,file,side,bearing,run,part,rule,labelled,named,named_pct,voted,found,other_part,lasting,lead_to_label_d,lead_to_change_d,label_to_change_d,first_vote_to_label_d,start_to_label_d,learning_span,before,before_named,before_any
+4,4,test,FS,SKF7328 BCBM,primary,BPFI,package_r,18,15,83.3,13,1,0,2022-01-11T22:00:07,-4.8,11.5,16.3,-4.8,103.5,11 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,primary,BPFI,planned,18,13,72.2,11,1,0,2022-01-13T20:00:00,-6.7,9.6,16.3,-6.7,103.5,11 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,primary,BPFI,two_step,18,5,27.8,3,0,0,2022-01-21T12:00:16,-14.4,1.9,16.3,-14.4,103.5,11 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,primary,BPFI,level,18,0,0.0,0,0,0,,,,16.3,,103.5,11 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,primary,BPFI,hint,18,0,0.0,0,0,0,,,,16.3,,103.5,11 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,later bearing,BPFI,package_r,18,15,83.3,13,1,0,2022-01-11T22:00:07,-4.8,11.5,16.3,-4.8,103.5,1 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,later bearing,BPFI,planned,18,13,72.2,11,1,0,2022-01-13T20:00:00,-6.7,9.6,16.3,-6.7,103.5,1 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,later bearing,BPFI,two_step,18,13,72.2,11,1,0,2022-01-13T20:00:00,-6.7,9.6,16.3,-6.7,103.5,1 records,86,0,0
+4,4,test,FS,SKF7328 BCBM,later bearing,BPFI,level,18,0,0.0,0,0,0,,,,16.3,,103.5,1 records,86,5,5
+4,4,test,FS,SKF7328 BCBM,later bearing,BPFI,hint,18,0,0.0,0,0,0,,,,16.3,,103.5,1 records,86,0,0
+5,5,test,DS,SKF7312BEAP,primary,BSF,package_r,23,1,4.3,0,0,2,,,,8.6,,110.2,21 records,124,0,0
+5,5,test,DS,SKF7312BEAP,primary,BSF,planned,23,0,0.0,0,0,2,,,,8.6,,110.2,21 records,124,0,0
+5,5,test,DS,SKF7312BEAP,primary,BSF,two_step,23,0,0.0,0,0,2,,,,8.6,,110.2,21 records,124,0,0
+5,5,test,DS,SKF7312BEAP,primary,BSF,level,23,3,13.0,0,0,0,,,,8.6,,110.2,21 records,124,0,0
+5,5,test,DS,SKF7312BEAP,primary,BSF,hint,23,6,26.1,5,0,0,,,,8.6,-1.8,110.2,21 records,124,0,0
+5,5,test,DS,SKF7312BEAP,later bearing,BSF,package_r,23,1,4.3,0,0,2,,,,8.6,,110.2,47 records,124,0,0
+5,5,test,DS,SKF7312BEAP,later bearing,BSF,planned,23,0,0.0,0,0,2,,,,8.6,,110.2,47 records,124,0,0
+5,5,test,DS,SKF7312BEAP,later bearing,BSF,two_step,23,0,0.0,0,0,2,,,,8.6,,110.2,47 records,124,0,0
+5,5,test,DS,SKF7312BEAP,later bearing,BSF,level,23,23,100.0,23,1,0,2021-02-14T08:01:41,106.4,115.0,8.6,106.4,110.2,47 records,124,77,77
+5,5,test,DS,SKF7312BEAP,later bearing,BSF,hint,23,6,26.1,5,0,0,,,,8.6,-1.8,110.2,47 records,124,0,0

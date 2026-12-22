@@ -117,3 +117,7 @@ The main evaluation (questions 1 to 3) scores the unchanged rules on all records
 ## Log
 
 - 2026-12-22: protocol written.
+- 2026-12-22, after the first run of part A, HUST and Madrid (rules unchanged):
+  - **Madrid orders set from F4**, as foreseen above. With the stand-in orders no race fault was found at any depth. The F4 records have combs of 26 and 30 dB (mean of three harmonics; healthy at most 9) at 6.143 and 8.843, 8.8 % and 5.9 % above the stand-in. They add up to 14.99, so the bearing has 15 rollers and not 14. Orders now: 6.143, 8.843, cage 6.143/15 = 0.410, spin 2.63 by the kinematic formula. F4 is left out of the race counts. The rolling element records were not used. The first run stays in `records_upm_standin.csv`.
+  - **Added check, not foreseen: record length.** Part A gave no race alarm in 421 healthy records, but they last 1.28 to 2 s (37 to 53 revolutions). The healthy laboratory records and the race faults of HUST are therefore also scored cut to 53 revolutions, to see how much of the silence comes from the short record.
+- 2026-12-22, **part B, band frozen:** C (`fmax/4 … fmax`). Mean score on the tuning machines A 0.663, B 0.521, C 0.665 (`band_choice.csv`). A and C are equal for practical purposes; the rule asks for the largest value, so C. No record of the test machines 6, 8/11, 10, 1, 3 was scored in any of these bands before this entry.
