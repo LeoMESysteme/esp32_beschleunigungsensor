@@ -333,6 +333,16 @@ export function settingGroups({ describe, read, status }, draft = {}) {
   })).filter((group) => group.rows.length);
 }
 
+// What each preset is meant for, by its name in the firmware. A preset without an entry shows only
+// the summary of the node.
+const PRESET_USE = {
+  "machine": "Machines that stay in one place, such as motors, pumps, fans and gearboxes",
+  "rail-carbody": "Car body and cabinets of rail vehicles: equipment vibration up to a few hundred Hz",
+  "rail-bogie": "Bogie frames of rail vehicles: excitation by wheel and track",
+  "rail-axlebox": "Trials on axle boxes only. For regular use take a sensor for larger shocks",
+};
+export const SPEED_NOTE = "No preset is tied to a speed. The node learns the normal level at the speed the machine runs, so let it learn again after a lasting change of speed or load.";
+
 // { now, detail, changed: rows that differ from the preset, list: [{ name, summary, warning, mark }] }
 export function presetView(node) {
   const { matches, lastApplied } = node.read.preset;
@@ -342,13 +352,16 @@ export function presetView(node) {
     detail: matches ? (lastApplied === matches ? "As applied" : "Same values as this preset") : lastApplied ? `Changed after ${lastApplied}` : "No preset applied",
     lastApplied, changed,
     list: Object.entries(node.describe.presets ?? {}).map(([name, { summary: text, warning }]) => ({
-      name, summary: text.replaceAll("+/-", "±"), warning: warning?.replaceAll("+/-", "±") ?? "",
+      name, use: PRESET_USE[name] ?? "", summary: text.replaceAll("+/-", "±"), warning: warning?.replaceAll("+/-", "±") ?? "",
       mark: name === matches ? "In use" : name === lastApplied ? "Applied, then changed" : "",
     })),
   };
 }
 
-/* The line under the header: what a person checks first. level: ok, warn, bad or "". */
+/* The line under the header: what a person checks first. level: ok, warn, bad or "".
+   group: the node itself, or the machine it watches. A fault of the data must not look like one
+   of the machine. */
+export const NODE = "Node", MACHINE = "Machine";
 const SENSOR_STATES = {
   ok: ["Ready", "ok"], initialising: ["Starting", "warn"], notDetected: ["Not detected", "bad"],
   unknown: ["Unsupported sensor", "bad"], failed: ["Failed, restart the node", "bad"],
@@ -356,49 +369,102 @@ const SENSOR_STATES = {
 const PHASES = { off: ["Triggers off", "warn"], learning: ["Learning", "warn"], armed: ["Armed", "ok"], event: ["Event active", "bad"] };
 const hex = (id) => `0x${id.toString(16).toUpperCase().padStart(2, "0")}`;
 
-export function summary({ describe, status }) {
+export function summary({ describe, read, status }) {
   const { sensor, learning, acquisition, trigger, events } = status;
   const [sensorText, sensorLevel] = SENSOR_STATES[sensor.state] ?? [sensor.state, "warn"];
   const problems = quality(status);
   const [phase, phaseLevel] = PHASES[learning.phase] ?? [learning.phase, "warn"];
   const band = learning.bandSource === "restored" ? "Band restored after restart" : learning.bandSource ? "Band learned since start" : "";
-  const progress = `${n(learning.learnedWindows)} of ${n(learning.learnWindows)} windows`;
+  const progress = `${n(learning.learnedWindows)} of ${n(learning.learnWindows)} windows`, limit = clipping({ read, status });
   const running = acquisition.state === "recording";
   // Before the first capture "off" is only the start value. monitor.enabled tells whether triggers are on.
   const measured = learning.phase !== null && (running || learning.phase !== "off");
   return [
     {
-      label: "Sensor", value: sensorText, level: sensorLevel,
+      group: NODE, label: "Sensor", value: sensorText, level: sensorLevel,
       detail: sensor.type ? `${sensor.type}, ID ${hex(sensor.id)}` : sensor.id === null ? "No answer on SPI" : `ID ${hex(sensor.id)}`,
     },
     {
-      label: "Capture", value: CAPTURE_STATES[acquisition.state] ?? acquisition.state,
+      group: NODE, label: "Capture", value: CAPTURE_STATES[acquisition.state] ?? acquisition.state,
       level: running ? "ok" : describe.measurement.available ? "" : "bad",
       detail: !describe.measurement.available ? reason(describe.measurement.reason)
         : running ? PROFILES[acquisition.profile] ?? acquisition.profile ?? "" : "No measurement runs",
     },
     {
-      label: "Data quality", level: problems.length ? "bad" : acquisition.samples ? "ok" : "",
-      value: problems.length ? problems.join(", ") : acquisition.samples ? "No errors" : "No capture yet",
+      group: NODE, label: "Data quality", level: problems.length ? "bad" : limit ? "warn" : acquisition.samples ? "ok" : "",
+      value: problems.length ? problems.join(", ") : limit ? `${limit.axes} at the range limit` : acquisition.samples ? "No errors" : "No capture yet",
       detail: acquisition.samples ? (running ? "Current capture" : "Last capture") : "Counted during a capture",
     },
     // Without a capture the phase is the one of the last capture, and nothing is monitored.
-    !measured ? { label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
+    !measured ? { group: MACHINE, label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
       : !running ? {
-        label: "Monitoring", value: "Paused", level: "", detail: learning.phase === "learning" ? `Learned ${progress}` : `Last state: ${phase.toLowerCase()}`,
+        group: MACHINE, label: "Monitoring", value: "Paused", level: "", detail: learning.phase === "learning" ? `Learned ${progress}` : `Last state: ${phase.toLowerCase()}`,
       } : {
-        label: "Monitoring", value: phase, level: phaseLevel,
-        detail: learning.phase === "learning" ? progress : `${band}${learning.thresholdsHeld ? ", thresholds held" : ""}`,
+        group: MACHINE, label: "Monitoring", value: phase, level: phaseLevel,
+        detail: learning.phase === "learning" ? `${leftText({ read, status })}, ${progress}` : `${band}${learning.thresholdsHeld ? ", thresholds held" : ""}`,
         progress: learning.phase === "learning" ? learned(learning) : null,
       },
     {
-      label: "Last event", value: trigger ? triggerText(trigger) : events ? UNKNOWN : "None", level: "",
+      group: MACHINE, label: "Last event", value: trigger ? triggerText(trigger) : events ? UNKNOWN : "None", level: "",
       detail: trigger ? `${since(status, trigger)}, ${n(events)} since start` : `${n(events)} since start`,
     },
   ];
 }
 
 export const learned = ({ learnedWindows, learnWindows }) => (learnWindows ? Math.min(1, learnedWindows / learnWindows) : 0);
+
+const inUse = (read, key) => read.fields[key]?.active ?? read.fields[key]?.set ?? null;
+const windowSeconds = (read) => (inUse(read, "processing.window_samples") / inUse(read, "processing.rate_hz")) || 1;
+// Time in round figures. The node counts only windows it can use, so the rest may take longer.
+const rough = (seconds) => (seconds < 90 ? `${n(Math.max(10, Math.ceil(seconds / 10) * 10))} s`
+  : seconds < 5400 ? `${n(Math.ceil(seconds / 60))} min` : seconds < 172800 ? `${n(Math.ceil(seconds / 1800) / 2)} h` : `${n(Math.ceil(seconds / 43200) / 2)} d`);
+export function learningLeft({ read, status: { learning } }) {
+  return Math.max(0, learning.learnWindows - learning.learnedWindows) * windowSeconds(read);
+}
+function leftText(node) {
+  const left = learningLeft(node);
+  return left ? `About ${rough(left)} left` : "Almost ready";
+}
+
+// Directions whose deflection reached the measuring range in the last window, or null.
+const GRAVITY = 9.80665;
+function clipping({ read, status: { window, acquisition } }) {
+  const range = inUse(read, "range_g");
+  if (!window || !range || acquisition.state !== "recording") return null;
+  const axes = ["X", "Y", "Z"].filter((_, i) => window.peak[i] >= 0.95 * range * GRAVITY);
+  return axes.length ? { axes: axes.join(", "), range } : null;
+}
+
+/* An event in words: what was unusual, by how much, and against which normal range. null without
+   an event since the start. */
+const UNUSUAL = {
+  rms: { above: ["The vibration", "is stronger than normal"], below: ["The vibration", "is weaker than normal. The machine may have stopped or run without load"] },
+  peak: { above: ["The strongest deflection", "is larger than normal, as from a knock"], below: ["The strongest deflection", "is smaller than normal"] },
+  kurtosis: { above: ["The vibration", "is more spiky than normal, as with impacts"], below: ["The vibration", "is less spiky than normal"] },
+};
+const RHYTHM = {
+  rhythmMissing: "An impact of the learned rhythm did not come.", rhythmExtra: "An additional impact came between those of the learned rhythm.",
+  rhythmStrength: "The regular impacts have changed their strength.",
+};
+export function explainTrigger({ read, status: { trigger, learning } }) {
+  if (!trigger) return null;
+  const { axis, feature, value, threshold, reason: why } = trigger;
+  if (!axis) return RHYTHM[why] ?? triggerText(trigger);
+  const [what, how] = UNUSUAL[feature]?.[why === "below" ? "below" : "above"] ?? ["A value", "is unusual"];
+  const unit = feature === "kurtosis" ? "" : " m/s²", name = FEATURES[feature] ?? feature;
+  const lines = [why === "sustained"
+    ? `The level between the usual impacts in direction ${axis.toUpperCase()} stayed high for longer than while learning.`
+    : `${what} in direction ${axis.toUpperCase()} ${how}.`];
+  lines.push(`${name.replace(/^./, (c) => c.toUpperCase())} ${n(value)}${unit}, the trigger is at ${n(threshold)}${unit}.`);
+  const floor = inUse(read, `monitor.floor_${feature}`);
+  if (why === "above" && floor > 0 && Math.abs(threshold - floor) <= 1e-4 * floor) {
+    lines.push("This is the lowest trigger from the settings, the learned range lies below it.");
+  } else if (learning.bandSource) {
+    const basis = learning.bandWindows ? `, from ${rough(learning.bandWindows * windowSeconds(read))} of operation` : "";
+    lines.push(learning.bandSource === "restored" ? `The normal range was learned before the last restart${basis}.` : `The normal range was learned since the start${basis}.`);
+  }
+  return lines.join(" ");
+}
 
 /* What a person should look at, most important first: [{ level, title, text, topic }]. topic: the
    group of settings that belongs to it. */
@@ -411,9 +477,15 @@ export function findings(node) {
     failed: "Restart the node. If it fails again, check the wiring.",
   }[sensor.state];
   if (problem) add("bad", sensor.state === "unknown" ? `Unsupported sensor, ID ${hex(sensor.id)}` : `Sensor ${sensor.state === "failed" ? "failed" : "not detected"}`, problem);
-  if (trigger?.active && acquisition.state === "recording") add("bad", "Event active", `${triggerText(trigger)}. It started ${since(status, trigger)}.`, "Trigger");
-  const problems = quality(status);
-  if (problems.length) add("bad", problems.join(", "), `Data of the ${acquisition.state === "recording" ? "current" : "last"} capture is missing or damaged.`);
+  const problems = quality(status), limit = clipping(node);
+  if (trigger?.active && acquisition.state === "recording") {
+    add("bad", "Event active", `${explainTrigger(node)} It started ${since(status, trigger)}.${problems.length ? " Data is missing in this capture, so check the node before the machine." : ""}`, "Trigger");
+  }
+  if (problems.length) add("bad", problems.join(", "), `Data of the ${acquisition.state === "recording" ? "current" : "last"} capture is missing or damaged. This is a fault of the node or its connection, not of the machine.`);
+  if (limit) add("warn", `${limit.axes} at the range limit`, `The last second reached ±${n(limit.range)} g. Stronger shocks are cut off. Choose a larger measuring range.`, "Measurement");
+  if (learning.phase === "learning" && acquisition.state === "recording") {
+    add("", "Learning what is normal", `${leftText(node)}. The node reports no events yet. Keep the machine in normal operation. A fault that is present now would be learned as normal.`, "Learning");
+  }
   if (read.stored.errors) add("bad", "Saving failed", `${n(read.stored.errors)} write error${read.stored.errors === 1 ? "" : "s"}. Settings may be lost after a restart.`);
   const groups = settingGroups(node);
   for (const { name, rows } of groups) {
@@ -511,7 +583,9 @@ export function pruneDraft({ describe, read }, draft) {
   return Object.fromEntries(Object.entries(draft).filter(([key, value]) => describe.fields[key]?.writable && read.fields[key]?.set !== value));
 }
 
-// What the changes mean: { changes: [{ key, label, from, to, when, command }], notes: [{ level, text, key }], commands }
+// These settings start the learning anew.
+const RELEARN = ["monitor.learn_s", "monitor.mode", "monitor.impact_z"];
+// What the changes mean: { changes: [{ key, label, from, to, when, command }], notes: [{ level, text, key }], commands, relearns }
 export function reviewDraft(node, draft) {
   const { describe, read, status } = node, has = (key) => Object.hasOwn(draft, key);
   const want = (key) => (has(key) ? draft[key] : read.fields[key]?.set);
@@ -527,7 +601,8 @@ export function reviewDraft(node, draft) {
     note("monitor.post_s", "warn", "The quiet time is longer than the longest event, so the time limit ends every event first.");
   }
   if (has("sensor.spi_clock_hz") && want("sensor.spi_clock_hz") >= 1e7) note("sensor.spi_clock_hz", "warn", "10 MHz has no timing margin. Watch the data quality.");
-  if (has("monitor.learn_s") || has("monitor.mode")) note("monitor.learn_s", "warn", `The node learns anew. It reports no events for ${duration(want("monitor.learn_s"))}. Let the machine run normally during this time.`);
+  const relearns = RELEARN.some(has);
+  if (relearns) note(RELEARN.find(has), "warn", `The node learns anew. It reports no events for ${duration(want("monitor.learn_s"))}. Let the machine run normally during this time.`);
   if (has("range_g")) note("range_g", "", "The learned band stays in use. After a restart the node does not load a band that was saved with another range.");
   if (want("monitor.rhythm_threshold") > 0 && has("monitor.rhythm_threshold")) {
     note("monitor.rhythm_threshold", "", "The impact rhythm replaces the peak and kurtosis triggers. RMS stays active. Confirm the normal rhythm with trigger accept.");
@@ -539,7 +614,7 @@ export function reviewDraft(node, draft) {
   const first = want("data.output") === "usb" ? "data.output" : "data.mode", last = first === "data.mode" ? "data.output" : "data.mode";
   const order = (key) => (key === first ? -2 : key === last ? -1 : 0);
   const commands = [...changes].sort((a, b) => order(a.key) - order(b.key)).map((c) => c.command).filter(Boolean);
-  return { changes, notes, commands, available: describe.operations?.validate === true };
+  return { changes, notes, commands, relearns, available: describe.operations?.validate === true };
 }
 
 // One request line holds 224 characters. Data format and output depend on each other and stay together.
@@ -572,3 +647,89 @@ export async function checkDraft(request, node, draft) {
     return { level: "ok", text: "The node accepts these values.", key: "" };
   } catch (error) { return { level: "warn", text: `Not checked. ${error.message}`, key: "" }; }
 }
+
+/* First start: the way from a connected node to one that watches its machine. The page writes
+   nothing, so a step that needs a change shows the shell commands for it.
+   choices: { preset, healthy, bootId, events }, what the person chose or confirmed and the event
+   count when the knock test began.
+   [{ id, title, done, text, commands, note }]. The first step that is not done is the current one. */
+export const GUIDE_START = { preset: null, healthy: false, bootId: null, events: null };
+export function guideSteps(node, choices) {
+  const { describe, read, status } = node, { sensor, acquisition, learning, window, events, trigger } = status;
+  const running = acquisition.state === "recording", problems = quality(status), limit = clipping(node);
+  const sensorProblem = findings(node).find(({ title }) => /^(Unsupported sensor|Sensor )/.test(title));
+  // Only a capture of the node itself can be restarted from the shell.
+  const foreign = running && acquisition.owner !== "autonomous", restart = foreign ? [] : ["acquisition stop", "acquisition start"];
+  const close = foreign ? " Another program runs this capture. Close it first, then the node can start its own." : "";
+  const gsv = read.fields["data.mode"]?.set === "gsvmulti" ? ["mode monitor"] : [];
+
+  const signal = { id: "signal", title: "Check the signal", done: false, commands: [] };
+  if (sensorProblem) signal.text = `${sensorProblem.title}. ${sensorProblem.text}`;
+  else if (!running || !window) {
+    signal.text = running ? "The capture has started. The first values arrive within a few seconds." : "Start a measurement in the node, so that values arrive.";
+    if (!running) signal.commands = [...gsv, "acquisition start"];
+  } else if (problems.length) signal.text = `${problems.join(", ")} in this capture. Check cable, wiring and power, then start a new capture.${close}`;
+  else if (limit) signal.text = `${limit.axes} reached ±${n(limit.range)} g in the last second. Choose a larger measuring range or a preset for stronger vibration.`;
+  else {
+    signal.done = true;
+    signal.text = `Values arrive without errors. RMS X ${window.rms[0].toFixed(3)}, Y ${window.rms[1].toFixed(3)}, Z ${window.rms[2].toFixed(3)} m/s².`;
+  }
+  if (problems.length && running && !sensorProblem) signal.commands = restart;
+
+  const applied = read.preset.matches, waits = read.pending.includes("range_g");
+  const preset = { id: "preset", title: "Choose a preset", done: false, commands: [], choose: true };
+  if (!choices.preset) preset.text = "Choose what the node is mounted on. The preset sets measuring range, learning and triggers.";
+  else if (applied !== choices.preset) {
+    preset.text = `${choices.preset} is not in the node yet.${close}`;
+    preset.commands = foreign ? [`preset ${choices.preset}`] : [...(running ? ["acquisition stop"] : []), `preset ${choices.preset}`, "acquisition start"];
+  } else if (running && waits) {
+    preset.text = `The preset is set. Its measuring range applies from the next capture.${close}`;
+    preset.commands = restart;
+  } else { preset.done = true; preset.text = `${applied} is in the node.`; }
+
+  const triggersOff = read.fields["monitor.enabled"]?.set === false;
+  const ready = running && (learning.phase === "armed" || learning.phase === "event");
+  const learn = { id: "learn", title: "Learn normal operation", done: ready && choices.healthy, commands: [], confirm: true };
+  if (learn.done) learn.text = "The node knows the normal range and watches for unusual windows.";
+  else if (triggersOff) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; }
+  else if (!running) { learn.text = "No capture runs. The node learns only while it measures."; learn.commands = [...gsv, "acquisition start"]; }
+  else if (ready) learn.text = `The node already has a normal range${learning.bandSource === "restored" ? " from before the last restart" : ""}. Confirm it, or let the node learn again.`;
+  else {
+    learn.text = `${leftText(node)}. ${foreign ? "Another program runs this capture. Keep it open until the node is ready." : "You can close this page meanwhile. Unplug the computer only if the node has its own supply."}`;
+    learn.progress = learned(learning);
+  }
+  if (running && !triggersOff && !learn.done) learn.again = "baseline reset";
+
+  const tested = choices.bootId === describe.bootId && choices.events !== null && events > choices.events;
+  const knock = {
+    id: "knock", title: "Test with a knock", done: tested, commands: [],
+    text: tested ? `The node reported an event. ${trigger ? explainTrigger(node) : ""}`.trim()
+      : "Knock once, firmly, on the machine near the sensor. An event should appear here within about 10 s. If nothing comes, knock harder: usual impacts of the machine stay below the trigger.",
+  };
+
+  const autostart = read.fields["acquisition.autostart"]?.set, unsaved = !read.stored.settings || read.stored.unsavedChanges;
+  const hand = {
+    id: "hand", title: "Hand over", done: false, commands: autostart === false ? ["acquisition autostart on"] : [],
+    text: autostart === false ? "The node does not start by itself after a power cut. Turn that on before you leave." : "The node is ready. Copy the summary for your records.",
+    summary: [
+      ["Node", describe.deviceId], ["Firmware", describe.firmware.version], ["Preset", applied ?? "Own settings"],
+      ["Sensor", sensor.type ?? UNKNOWN], ["Normal range", learning.bandWindows ? `Learned from ${rough(learning.bandWindows * windowSeconds(read))} of operation` : "Not learned"],
+      ["Healthy run confirmed", choices.healthy ? "Yes" : "No"], ["Knock test", tested ? "Event reported" : "Not done"],
+      ["Starts by itself", autostart === undefined ? UNKNOWN : autostart ? "Yes" : "No"], ["Settings", unsaved ? "Not saved yet" : "Saved"],
+    ],
+  };
+  // A step counts only after the ones before it.
+  const steps = [signal, preset, learn, knock, hand];
+  for (let i = 1; i < steps.length; ++i) steps[i].done &&= steps[i - 1].done;
+  return steps;
+}
+
+// The knock test counts events from the moment the node is ready, and again after a restart.
+export function armKnockTest(node, choices) {
+  const [, , learn] = guideSteps(node, choices), { bootId } = node.describe;
+  if (!learn.done || (choices.bootId === bootId && choices.events !== null)) return choices;
+  return { ...choices, bootId, events: node.status.events };
+}
+
+// A node that has never measured and has nothing saved.
+export const isFirstStart = ({ read, status }) => status.learning.phase === null && !status.acquisition.samples && !read.stored.settings;

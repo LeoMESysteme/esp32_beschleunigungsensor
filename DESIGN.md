@@ -287,12 +287,13 @@ Each field has a header strip (min 38px, 6px 12px padding, soft rule below) hold
 Below 1040px wide or 660px tall the sheet grows to content height and stacks to one column with fixed plot heights (320 / 240 / 340px). Below 560px the desk margin and side frame drop away and the cell grid becomes two columns.
 
 ### Setup page
-The [setup page](tools/xyz-setup.template.html) is the same sheet for settings. It grows with its content. The rows are header, five state cells (value 17px), a plain-language list of findings, the stations, the lower row and the bar for changes. Text uses the darker secondary tokens of the live view's left column.
+The [setup page](tools/xyz-setup.template.html) is the same sheet for settings. It grows with its content. The rows are header, five state cells (value 17px) under the headings Node and Machine, a plain-language list of findings, the guide for the first start when it is open, the stations, the lower row and the bar for changes. Text uses the darker secondary tokens of the live view's left column.
 
 - **Stations:** five fields side by side in the order of the signal, with a small chevron on each dividing line. Title 15px, a picture of fixed height (278px), a hairline, then the controls. Trigger is wider because it has eight settings.
 - **Picture:** ink lines on sepia grid, drawn for the width in pixels so text stays 12px. It always shows the wanted value and glides there in about 300 ms, without motion under reduced motion. A picture without measured data says in its info card that it is a sketch.
 - **Control:** name 12px with info button, value 15px 600 in an underlined field, slider with a 3px track. Up to four short options are a segmented control, longer ones a select. The line for a note is always reserved, so nothing moves when a plan begins.
 - **Planned:** blue `#1459a8` on a 10 % wash of the focus blue, with the value now in the node and **Undo**. Blue means "not in the node yet" and nothing else. Amber stays for a change that the node already knows and that waits.
+- **Guide:** steps with their number on the left (264px), the open step beside them. The number carries the order. A done step has a green disc with a check, the open one the desk tint. Commands stand in a mono field with one button below.
 - **Bar:** sticks to the lower edge, counts the changes and opens the review above itself. On a narrow screen it sticks only while something is planned.
 - **Lost connection:** values and lamps turn gray, tints disappear, the pictures fade to 55 %.
 

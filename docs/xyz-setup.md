@@ -22,7 +22,21 @@ The browser shows two XIAO ports with similar names. The page needs the [shell p
 | The node did not answer | The page tries again every 5 s. If it stays, disconnect and connect again |
 | The USB connection was lost | Check the cable. The page keeps the last values and shows them in gray |
 
-**Simulate** shows the examples of the protocol without a node. They are labelled as simulated.
+**Simulate** shows the examples of the protocol without a node. The example *Learning* is one of them with a changed state. They are labelled as simulated.
+
+## First start
+
+The guide opens by itself on a node that has never measured and has nothing saved. **First start** in the header opens it at any time. The full view stays below it.
+
+| Step | Done when |
+| --- | --- |
+| Check the signal | A capture runs, values arrive, and there are no errors, losses or deflections at the measuring range |
+| Choose a preset | The chosen preset is in the node and its measuring range is in use |
+| Learn normal operation | The node is armed, and you confirmed that the machine ran normally and without a known fault |
+| Test with a knock | The node reported an event after it became ready. The page cannot tell your knock from another event |
+| Hand over | Copy the summary: node, preset, learned range, knock test, start after a power cut |
+
+The page writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. After a restart of the node the knock test starts over.
 
 ## Preview over USB
 
@@ -39,8 +53,8 @@ The page follows the signal through the node: **Measure**, **Learn**, **Trigger*
 
 | Part | Content |
 | --- | --- |
-| State | Sensor, capture, data quality, monitoring and last event. *Paused* means that no capture runs, so the node monitors nothing. The last event stays after it has ended |
-| What to look at | Every problem in one sentence, the most important first. **Go to ...** leads to the station. Also names changes that wait, switched-off triggers and the limits of the preset |
+| State | **Node:** sensor, capture and data quality. **Machine:** monitoring and last event. Lost data is a fault of the node, not of the machine. While the node learns, the page shows the time that is left. *Paused* means that no capture runs, so the node monitors nothing. The last event stays after it has ended |
+| What to look at | Every problem in one sentence, the most important first. **Go to ...** leads to the station. An active event is explained: which value of which direction, its trigger, and the normal range it was compared with. Also names changes that wait, switched-off triggers, deflections at the measuring range and the limits of the preset |
 | Stations | Picture and controls. A control shows the value that is set. The line below it names a different value in use |
 | Lower row | Preset, last 1 s window, capture and memory. The settings for experts are closed at first |
 
@@ -62,7 +76,7 @@ The page reads the values again every 5 s. Names and units of the settings are e
 
 1. Move a slider, select a value or type one, for example `2 h`, `99.5 %` or `3,5`. The picture follows, a dotted blue line marks the trigger now in the node. Planned values are blue.
 2. Select **Review changes** at the lower edge. It lists every change, when it applies and what follows from it, such as a new learning time. A connected node also [checks the values](xyz-setup-protocol.md#validate). The simulated node cannot do that.
-3. Select **Copy commands**, then **Disconnect**. Only one program can use the shell port.
+3. A change of learning time, learning mode or recurring impacts starts the learning anew. Confirm that the machine runs normally first. Then select **Copy commands** and **Disconnect**. Only one program can use the shell port.
 4. Paste the commands into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)). Each one answers with `ok` or the reason why not. They work one by one: if one is refused, the others still apply.
 5. Close the terminal and connect again. Values that arrived are no longer marked as planned. What is still blue did not reach the node.
 

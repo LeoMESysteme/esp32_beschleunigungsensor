@@ -133,8 +133,8 @@ The order keeps each step useful on its own and puts page-only work before firmw
 | Step | Content | Needs | Check |
 | --- | --- | --- | --- |
 | 0 | Finish the open checks first: browser check of the preview with a person at the port chooser, F4 event during Wi-Fi link loss | Person at the board | `docs/validation/xyz-setup.md` on `feature/xyz-setup` |
-| 1 | **Page only (no firmware):** A1 node health badges, A4 alert explained in words, A6 learning progress with remaining time, A5 "healthy run" confirmation before learning, S2 preset descriptions by machine and speed | Status fields that exist today | Node tests with the simulated node; browser check |
-| 2 | **Guided first-time flow (S1)** over the stations, ending with a hand-over summary | Step 1 | Simulated node, then one board run |
+| 1 | **Done on 2026-12-22, checked with the simulated node.** Page only (no firmware): A1 node health badges, A4 alert explained in words, A6 learning progress with remaining time, A5 "healthy run" confirmation before learning, S2 preset descriptions by machine and speed | Status fields that exist today | Node tests with the simulated node; browser check |
+| 2 | **Page part done on 2026-12-22, board run open.** Guided first-time flow (S1) over the stations, ending with a hand-over summary | Step 1 | Simulated node, then one board run |
 | 3 | **P3 apply from the page** with A2 write colour, confirmation and modified indicator; A3 profile export and import and the support archive (no device ID, no Wi-Fi data) | P3 as planned | P3 tests and verification as planned |
 | 4 | **P4 on-site test** with the test knock (section 4.4) and the troubleshooting steps | P3 | Board run with a person and a knock source |
 | 5 | **Firmware proposals, only with the owner's decision:** S3 ISO limit (velocity RMS), S4 run gate, S6 identify LED, S5 battery and data volume at the setting once interval mode exists | Owner decision | Host tests, board run |

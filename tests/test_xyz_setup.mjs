@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  captureRows, checkDraft, checkRequests, duration, findings, NodeSession, parseValue, presetView, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
+  armKnockTest, captureRows, checkDraft, checkRequests, duration, explainTrigger, findings, GUIDE_START, guideSteps, isFirstStart, learningLeft, NodeSession, parseValue, presetView, pruneDraft, reviewDraft, settingGroups, storedRows, summary,
   UNKNOWN, valueError, windowRows,
 } from "../tools/xyz-setup-model.js";
 import { SimulatedTransport, UsbTransport } from "../tools/xyz-setup-transport.js";
@@ -11,8 +11,14 @@ import { EXAMPLES, FakePort, firmware, MONITORING, NO_SENSOR, scenario } from ".
 
 const FIRST_START = scenario("describe", "read-first-start", "status-first-start");
 const IDLE = { intervalMs: 1e6 };
+function copy(node, change) { const next = structuredClone(node); change(next); return next; }
+const LEARNING = copy(scenario("describe", "read-first-start", "status-event"), ({ status }) => {
+  Object.assign(status, { events: 0, trigger: null });
+  status.losses.blocks = 0;
+  Object.assign(status.learning, { phase: "learning", learnedWindows: 2100, learnWindows: 3600, bandSource: null, bandWindows: 0, thresholdsHeld: false });
+});
+const QUIET = copy(MONITORING, ({ read, status }) => { read.pending = []; status.losses.blocks = 0; status.trigger.active = false; });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const copy = (node, change) => { const next = structuredClone(node); change(next); return next; };
 const rowsOf = (node) => Object.fromEntries(settingGroups(node).flatMap((g) => g.rows).map((row) => [row.key, row]));
 const cellsOf = (node) => Object.fromEntries(summary(node).map((cell) => [cell.label, cell]));
 
@@ -220,6 +226,114 @@ test("without a capture the page does not claim to monitor", () => {
   assert.deepEqual([fresh.value, fresh.level], ["Not started", ""]);
   const learning = cellsOf(copy(MONITORING, (next) => { next.status.learning.phase = "learning"; })).Monitoring;
   assert.deepEqual([learning.value, learning.progress], ["Learning", 71 / 7200]);
+});
+
+test("the state of the node is apart from the one of the machine", () => {
+  for (const node of [MONITORING, FIRST_START, NO_SENSOR, LEARNING]) {
+    assert.deepEqual(summary(node).map((cell) => cell.group), ["Node", "Node", "Node", "Machine", "Machine"]);
+  }
+  const text = (node, title) => findings(node).find((f) => f.title === title).text;
+  assert.match(text(MONITORING, "3 lost blocks"), /not of the machine/);
+  assert.match(text(MONITORING, "Event active"), /check the node before the machine/);
+  assert.doesNotMatch(text(copy(MONITORING, (next) => { next.status.losses.blocks = 0; }), "Event active"), /check the node/);
+});
+
+test("a deflection at the measuring range is a finding of the node", () => {
+  // The range in use counts (8 g), not the one that waits (4 g).
+  const peak = (g) => copy(QUIET, (next) => { next.status.window.peak[1] = g * 9.80665; });
+  assert.deepEqual(titles(peak(7.5)), []);
+  assert.deepEqual(titles(peak(7.7)), [["warn", "Y at the range limit", "Measurement"]]);
+  assert.deepEqual([cellsOf(peak(7.7))["Data quality"].value, cellsOf(peak(7.7))["Data quality"].level], ["Y at the range limit", "warn"]);
+  assert.deepEqual(titles(copy(peak(7.7), (next) => { next.status.acquisition.state = "idle"; })).filter(([level]) => level), []);
+});
+
+test("learning shows the time that is left", () => {
+  assert.equal(learningLeft(LEARNING), 1500);
+  assert.equal(cellsOf(LEARNING).Monitoring.detail, "About 25 min left, 2,100 of 3,600 windows");
+  assert.deepEqual(titles(LEARNING), [["", "Learning what is normal", "Learning"]]);
+  const left = (learnedWindows, learnWindows) => cellsOf(copy(LEARNING, (next) => { Object.assign(next.status.learning, { learnedWindows, learnWindows }); })).Monitoring.detail.split(",")[0];
+  assert.deepEqual([left(0, 604800), left(0, 86400), left(3555, 3600), left(3599, 3600), left(3600, 3600), left(3700, 3600)],
+    ["About 7 d left", "About 24 h left", "About 50 s left", "About 10 s left", "Almost ready", "Almost ready"]);
+});
+
+test("an event is explained with its cause, its limit and the range it was compared with", () => {
+  const words = (change) => explainTrigger(copy(MONITORING, ({ read, status }) => change(status.trigger, status, read)));
+  assert.equal(words(() => {}), "The strongest deflection in direction Z is larger than normal, as from a knock. Peak 5.25 m/s\u00b2, the trigger is at 3.5 m/s\u00b2. "
+    + "The normal range was learned before the last restart, from 2 h of operation.");
+  assert.match(words((trigger) => { trigger.threshold = 2; }), /lowest trigger from the settings/);
+  assert.match(words((trigger) => { Object.assign(trigger, { feature: "rms", reason: "below", threshold: 0.3 }); }), /^The vibration in direction Z is weaker.*0\.3 m\/s\u00b2\. The normal range/);
+  assert.match(words((trigger) => { trigger.reason = "sustained"; }), /between the usual impacts in direction Z stayed high/);
+  assert.match(words((trigger) => { trigger.feature = "kurtosis"; }), /Kurtosis 5\.25, the trigger is at 3\.5\./);
+  assert.match(words((trigger, status) => { status.learning.bandSource = "learned"; }), /learned since the start, from 2 h/);
+  assert.equal(words((trigger) => { Object.assign(trigger, { axis: null, reason: "rhythmMissing" }); }), "An impact of the learned rhythm did not come.");
+  assert.equal(explainTrigger(FIRST_START), null);
+});
+
+test("every preset of the firmware names its use", () => {
+  assert.ok(presetView(MONITORING).list.every((preset) => preset.use));
+  const other = copy(MONITORING, (next) => { next.describe.presets.press = { summary: "press", warning: null }; });
+  assert.equal(presetView(other).list.at(-1).use, "");
+});
+
+/* First start */
+const doneOf = (node, choices) => guideSteps(node, choices).filter((step) => step.done).map((step) => step.id);
+const stepOf = (node, choices, id) => guideSteps(node, choices).find((step) => step.id === id);
+
+test("the guide opens by itself only on a node that never measured", () => {
+  assert.deepEqual([FIRST_START, MONITORING, LEARNING].map(isFirstStart), [true, false, false]);
+});
+
+test("the guide leads from the first capture to the hand-over", () => {
+  let choices = GUIDE_START;
+  assert.deepEqual(doneOf(FIRST_START, choices), []);
+  assert.deepEqual(stepOf(FIRST_START, choices, "signal").commands, ["acquisition start"]);
+  assert.deepEqual(doneOf(LEARNING, choices), ["signal"]);
+  // The default values equal a preset. The step still waits for a choice.
+  choices = { ...choices, preset: "rail-bogie" };
+  assert.deepEqual(stepOf(LEARNING, choices, "preset").commands, ["acquisition stop", "preset rail-bogie", "acquisition start"]);
+  choices = { ...choices, preset: "machine" };
+  assert.deepEqual(doneOf(LEARNING, choices), ["signal", "preset"]);
+  assert.equal(stepOf(LEARNING, choices, "learn").progress, 2100 / 3600);
+  // Ready without the confirmed healthy run is not done, and neither is the opposite.
+  const armed = copy(LEARNING, (next) => { Object.assign(next.status.learning, { phase: "armed", learnedWindows: 3600, bandSource: "learned", bandWindows: 3600 }); next.status.events = 4; });
+  assert.deepEqual(doneOf(armed, choices), ["signal", "preset"]);
+  choices = { ...choices, healthy: true };
+  assert.deepEqual(doneOf(LEARNING, choices), ["signal", "preset"]);
+  assert.equal(armKnockTest(LEARNING, choices), choices);
+  assert.deepEqual(doneOf(armed, choices), ["signal", "preset", "learn"]);
+  // Earlier events do not count as the test.
+  choices = armKnockTest(armed, choices);
+  assert.deepEqual([choices.events, doneOf(armed, choices).includes("knock"), armKnockTest(armed, choices) === choices], [4, false, true]);
+  const knocked = copy(armed, (next) => { next.status.events = 5; });
+  assert.deepEqual(doneOf(knocked, choices), ["signal", "preset", "learn", "knock"]);
+  const hand = stepOf(knocked, choices, "hand");
+  assert.deepEqual(hand.commands, ["acquisition autostart on"]);
+  assert.deepEqual(Object.fromEntries(hand.summary)["Knock test"], "Event reported");
+  // After a restart the count starts at zero, so the test begins again.
+  const restarted = copy(knocked, (next) => { next.describe.bootId = "11111111"; next.status.events = 0; });
+  assert.ok(!doneOf(restarted, choices).includes("knock"));
+  assert.deepEqual(armKnockTest(restarted, choices).events, 0);
+});
+
+test("the guide names what stops it", () => {
+  const signal = (node) => stepOf(node, GUIDE_START, "signal");
+  assert.match(signal(NO_SENSOR).text, /^Sensor not detected|^Unsupported sensor/);
+  assert.deepEqual(signal(NO_SENSOR).commands, []);
+  assert.match(signal(MONITORING).text, /3 lost blocks/);
+  assert.deepEqual(signal(MONITORING).commands, ["acquisition stop", "acquisition start"]);
+  // The shell cannot restart the capture of another program.
+  const foreign = copy(MONITORING, (next) => { next.status.acquisition.owner = "classic"; });
+  assert.deepEqual([signal(foreign).commands, /Another program/.test(signal(foreign).text)], [[], true]);
+  const off = copy(LEARNING, (next) => { next.read.fields["monitor.enabled"].set = false; });
+  assert.deepEqual(stepOf(off, GUIDE_START, "learn").commands, ["trigger on"]);
+  const text = copy(FIRST_START, (next) => { next.read.fields["data.mode"].set = "gsvmulti"; });
+  assert.deepEqual(signal(text).commands, ["mode monitor", "acquisition start"]);
+});
+
+test("every change that starts the learning anew asks for a healthy run", () => {
+  const relearns = (draft) => reviewDraft(MONITORING, draft).relearns;
+  assert.deepEqual([{ "monitor.learn_s": 60 }, { "monitor.mode": "fixed" }, { "monitor.impact_z": 4 }, { "monitor.k": 5 }, {}].map(relearns), [true, true, true, false, false]);
+  assert.ok(reviewDraft(MONITORING, { "monitor.impact_z": 4 }).notes.some(({ text }) => text.includes("learns anew")));
 });
 
 test("durations are exact", () => {

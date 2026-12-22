@@ -19,13 +19,14 @@
    plots, as in the left column of XYZ Live. */
 [hidden] { display: none !important; }
 .sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8; }
-.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
+.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .sheet > header { grid-row: 1; }
 #notice { grid-row: 2; }
 #summary { grid-row: 3; }
 #findings { grid-row: 4; }
-#welcome, #node { grid-row: 5; }
-#changes { grid-row: 6; }
+#guide { grid-row: 5; }
+#welcome, #node { grid-row: 6; }
+#changes { grid-row: 7; }
 
 .notice {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
@@ -37,11 +38,15 @@
 .notice[data-kind="warn"] { background: #fff6e6; color: #7d4600; }
 .notice[data-kind="info"] { background: var(--hover); color: var(--ink-2); }
 
-/* State of the node: five answers in one line. */
-.summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--ink); }
-.summary > div { padding: 10px 14px 12px; min-width: 0; transition: background-color 200ms ease-out; }
-.summary > div + div { border-left: 1px solid var(--rule-soft); }
-.summary > [data-level="bad"] { background: #fdf1f1; }
+/* State of the node and of its machine: five answers in one line, under the name of what they are about. */
+.summary { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-bottom: 1px solid var(--ink); }
+.summary > div + div { border-left: 1px solid var(--ink); }
+.summary h2 { margin: 0; padding: 8px 14px 0; font-size: 13px; font-weight: 650; }
+.summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.summary > div + div dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.summary dl > div { padding: 4px 14px 12px; min-width: 0; transition: background-color 200ms ease-out; }
+.summary dl > div + div { border-left: 1px solid var(--rule-soft); }
+.summary dl > [data-level="bad"] { background: #fdf1f1; }
 .summary dt { font-size: 13px; color: var(--ink-2); }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
 .summary .v { margin-top: 2px; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
@@ -70,6 +75,37 @@
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; transition: color 150ms ease-out;
 }
 .link:hover { color: var(--focus); }
+
+/* First start: the steps on the left, the current one beside them. */
+.guide { border-bottom: 1.5px solid var(--ink); }
+.guide-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 14px 0; }
+.guide-top h2, .guide h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.guide-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+.steps { margin: 0; padding: 6px 0 12px; list-style: none; }
+.steps button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 14px; border: 0; background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms ease-out; }
+.steps button:hover { background: var(--hover); }
+.steps button[aria-current] { background: var(--desk); color: var(--ink); font-weight: 650; }
+.steps i { flex: none; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; font: 600 12px/18px var(--font); font-variant-numeric: tabular-nums; text-align: center; }
+.steps .done i { border-color: var(--good); background: var(--good); color: #fff; }
+.steps .done svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.step { min-width: 0; padding: 8px 20px 16px; border-left: 1px solid var(--rule-soft); }
+.step p { margin: 4px 0 10px; max-width: 72ch; color: var(--ink-2); }
+.step .progress { max-width: 420px; margin: 0 0 12px; }
+.step pre { margin: 0 0 8px; padding: 8px 10px; max-width: 420px; overflow-x: auto; background: var(--hover); border: 1px solid var(--rule-soft); border-radius: 3px; font: 13px/1.55 var(--mono); color: var(--ink); }
+.step .hint { margin: 8px 0 0; font-size: 13px; }
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0 0 12px; padding: 0; border: 0; }
+.picks label { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 9px; padding: 7px 0; border-top: 1px solid var(--rule-soft); font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.picks label:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.picks b { display: block; font-size: 14px; font-weight: 650; color: var(--ink); }
+.picks input, .confirm input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--ink); }
+.picks .limit { display: block; color: #7d4600; }
+.confirm { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 9px; max-width: 72ch; margin: 0 0 12px; font-size: 14px; cursor: pointer; }
+.confirm span { font-size: 13px; color: var(--ink-2); }
+.confirm b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.record { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 24px; margin: 0 0 12px; }
+.record dt { font-size: 12px; color: var(--ink-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.record dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 /* The way of the signal through the node, station by station: a picture and its settings. */
 .flow { display: grid; grid-template-columns: 1fr 1fr 1.36fr 1fr 0.96fr; border-bottom: 1.5px solid var(--ink); }
@@ -164,6 +200,7 @@
 .plist { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
 .plist li { padding: 4px 0; }
 .plist b { display: block; color: var(--ink); font-weight: 600; }
+.plist .use { display: block; color: var(--ink); }
 .plist .limit { display: block; color: #7d4600; }
 .tag { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .tag.good { color: var(--good); }
@@ -202,7 +239,7 @@
 .review p { margin: 0; font-size: 13px; color: var(--ink-2); }
 
 /* After a lost connection the last values stay, but do not look current. */
-.stale .summary > div, .stale .mini td { background: none !important; }
+.stale .summary dl > div, .stale .mini td { background: none !important; }
 .stale .summary .v, .stale .num, .stale .cv .vv, .stale .mini td { color: #646c76 !important; }
 .stale .lamp { background: #a5aaa2 !important; }
 .stale .findings b, .stale .findings .ico { color: #646c76 !important; }
@@ -228,10 +265,8 @@
   .rest > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule-soft); }
 }
 @media (max-width: 1000px) {
-  .summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .summary > div { grid-column: span 2; }
-  .summary > div:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--rule-soft); }
-  .summary > div:nth-child(4) { border-left: 0; }
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .summary > div + div { border-left: 0; border-top: 1px solid var(--ink); }
   .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .station, .station:nth-child(n+4) { grid-column: auto; }
   .station:nth-child(n+3) { border-top: 1px solid var(--ink); }
@@ -244,7 +279,8 @@
   .review > div + div { border-left: 0; border-top: 1px solid var(--rule-soft); }
 }
 @media (max-width: 680px) {
-  .flow, .rest { grid-template-columns: minmax(0, 1fr); }
+  .flow, .rest, .guide-body, .picks { grid-template-columns: minmax(0, 1fr); }
+  .step { padding: 12px 14px 16px; border-left: 0; border-top: 1px solid var(--rule-soft); }
   .station, .station:nth-child(n+4), .rest > div { grid-column: auto; border-left: 0 !important; }
   .station + .station, .rest > div + div { border-top: 1px solid var(--ink); }
   .changes:not([data-on]) { position: static; }
@@ -257,19 +293,19 @@
 @media (max-width: 560px) {
   body { padding: 0; }
   .sheet { min-height: 100vh; border-width: 0 0 1.5px; }
-  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary > div, .summary > div:nth-child(n+4) { grid-column: auto; border-left: 0; border-top: 1px solid var(--rule-soft); }
-  .summary > div:nth-child(-n+2) { border-top: 0; }
-  .summary > div:nth-child(even) { border-left: 1px solid var(--rule-soft); }
-  .summary > div:last-child { grid-column: 1 / -1; }
+  .summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary dl > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule-soft); padding-top: 8px; }
   .notice p { flex: 1; min-width: 220px; }
 }
 @media (pointer: coarse) {
   .slide { height: 32px; }
   .num, .cv .seg button, .cv select { height: 36px; }
+  .steps button, .picks label, .confirm { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
-.preview-panel { display: grid; gap: .75rem; margin-block: .75rem 1rem; }
+.preview-panel { display: grid; gap: 8px; padding: 11px 14px 14px; border-bottom: 1px solid var(--ink); }
+.preview-panel h2 { font-size: 15px; font-weight: 650; }
+.preview-panel p:empty { display: none; }
 .preview-panel[hidden] { display: none; }
 .preview-panel h2, .preview-panel p { margin: 0; }
 .preview-panel .controls { justify-content: flex-start; flex-wrap: wrap; }
@@ -286,6 +322,7 @@
     <div class="status" id="status" data-kind="" role="status"><span class="lamp"></span><span id="statusText">Not connected</span></div>
     <span class="badge" id="simBadge">Simulated</span>
     <div class="controls">
+      <button class="btn quiet" id="btnGuide" type="button" aria-controls="guide" hidden>First start</button>
       <button class="btn quiet" id="btnRefresh" type="button" hidden>Read again</button>
       <button class="btn quiet" id="btnSim" type="button">Simulate</button>
       <button class="btn primary" id="btnConnect" type="button">
@@ -301,8 +338,10 @@
     <div class="seg" id="scenarios" role="group" aria-label="Simulated node" hidden></div>
   </div>
 
-  <dl class="summary" id="summary" aria-label="State of the node" hidden></dl>
+  <section class="summary" id="summary" aria-label="State of the node and the machine" hidden></section>
   <section class="findings" id="findings" aria-label="What to look at" hidden></section>
+
+  <section class="guide" id="guide" aria-label="First start" hidden></section>
 
   <section class="welcome" id="welcome" aria-labelledby="h-welcome">
     <div>
@@ -369,6 +408,12 @@ const examples = Object.fromEntries(JSON.parse($("examples").textContent).exampl
 const SCENARIOS = {
   "Monitoring": ["describe", "read-monitoring", "status-event"],
   "First start": ["describe", "read-first-start", "status-first-start"],
+  "Learning": ["describe", "read-first-start", "status-event", (status) => {
+    Object.assign(status, { events: 0, trigger: null });
+    Object.assign(status.losses, { blocks: 0 });
+    Object.assign(status.learning, { phase: "learning", learnedWindows: 2100, learnWindows: 3600, bandSource: null, bandWindows: 0, thresholdsHeld: false });
+    Object.assign(status.window, { peak: [1.125, 1.5, 2.25], kurtosis: [3, 3.5, 3.2] });
+  }],
   "Unknown sensor": ["describe-unknown-sensor", "read-unknown-sensor", "status-no-sensor"],
 };
 
@@ -521,7 +566,9 @@ $("previewStop").addEventListener("click", () => { if (preview) void stopPreview
 function simulate(name) {
   simulated = name;
   dropDraft();
-  const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
+  guide = newGuide(); // the examples share one node name
+  const [describe, read, status] = SCENARIOS[name].slice(0, 3).map((key) => structuredClone(examples[key]));
+  SCENARIOS[name][3]?.(status);
   // The examples show different sensor states. One node reports the same state in both replies.
   session.connect(async () => new SimulatedTransport(
     { describe, read, status: { ...status, sensor: describe.sensor } }, { previewFrames: demoPreviewFrames }));
@@ -590,9 +637,12 @@ function render() {
   $("sheet").classList.toggle("stale", state === "lost");
   $("welcome").hidden = !!node;
   $("node").hidden = $("summary").hidden = $("findings").hidden = $("changes").hidden = !node;
+  $("btnGuide").hidden = !node;
   if (!node) { closeCard(); glide.clear(); drawPorts(); }
   if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
+  if (node && guide.node !== node.describe.deviceId) guide = { ...newGuide(), node: node.describe.deviceId, open: isFirstStart(node) };
   if (node && node !== shown) renderNode(node);
+  if (!node) $("guide").hidden = true;
   shown = node;
 }
 
@@ -610,7 +660,7 @@ const TERMS = {
   "Capture": "A capture is a running measurement. It starts when a program opens the data port or a receiver connects by Wi-Fi. Without one, nothing is monitored.",
   "Data quality": "Whether every sample arrived. Lost blocks and errors leave gaps, so values and events of that time are not reliable. Close other programs, check cable and wiring.",
   "Monitoring": "<b>Learning</b>: the node finds out what is normal. <b>Armed</b>: it watches for unusual windows. <b>Event active</b>: an unusual window has started an event that has not ended yet.",
-  "Last event": "The last time a value left its normal range: direction, kind of value, and the threshold it crossed.",
+  "Last event": "The last time a value left its normal range: direction, kind of value, and the threshold it crossed. It tells about the machine. Look at the data quality first: missing data can look like a fault.",
   "Measure": "The sensor measures about 26,667 times per second. The node sums up every second as three numbers for each direction: RMS, peak and kurtosis. The bars show the strongest deflection of the last second.",
   "Learn": "The node listens to normal operation and remembers the range in which its values move. The sketch shows a level that slowly rises. Try both modes to see the difference.",
   "Trigger": "A value outside the normal range plus the margin starts an event, marked by a red ring. Each direction has its own range for RMS, peak and kurtosis. The curve is a sketch. The dots below it are the values of the last second.",
@@ -638,15 +688,18 @@ const heading = (name, ico, unit = "") => `<h2 class="vh">${icon(ico)}${esc(name
 
 // Text of the node goes through esc(). morph() keeps elements, so focus and transitions survive a reading.
 function renderNode(node) {
-  morph($("summary"), summary(node).map(({ label, value, detail, level, progress }) => `<div data-key="${label}" data-level="${level}"><dt>${label}${infoButton(label, label)}</dt>`
+  const cell = ({ label, value, detail, level, progress }) => `<div data-key="${label}" data-level="${level}"><dt>${label}${infoButton(label, label)}</dt>`
     + `<dd class="v">${level ? '<span class="lamp"></span>' : ""}${esc(value)}</dd><dd class="d">${esc(detail)}`
-    + `${progress == null ? "" : `<span class="progress"><i style="transform: scaleX(${progress})"></i></span>`}</dd></div>`).join(""));
+    + `${progress == null ? "" : `<span class="progress"><i style="transform: scaleX(${progress})"></i></span>`}</dd></div>`;
+  const state = summary(node);
+  morph($("summary"), [NODE, MACHINE].map((group) => `<div data-key="${group}"><h2>${group}</h2><dl>${state.filter((c) => c.group === group).map(cell).join("")}</dl></div>`).join(""));
 
   const list = findings(node);
   if (!list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
   morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
     + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
 
+  renderGuide(node);
   const own = pruneDraft(node, draft);
   if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
   renderSettings(node);
@@ -667,7 +720,7 @@ function renderSettings(node) {
   morph($("rest"), `<div data-key="preset" data-topic="Preset">${heading("Preset", "flag")}<div class="cv"><span class="vv">${esc(preset.now)}</span>`
     + `<span class="nt">${esc(preset.detail)}${preset.changed.length ? `: ${esc(preset.changed.map((r) => r.label.toLowerCase()).join(", "))}` : ""}</span></div>`
     + `${details("presets", `${preset.list.length} presets in this firmware`, `<ul class="plist">${preset.list.map((p) => `<li data-key="${esc(p.name)}"><b>${esc(p.name)}${p.mark ? `<span class="tag${p.mark === "In use" ? " good" : ""}">${p.mark}</span>` : ""}</b>`
-      + `${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul>`)}</div>`
+      + `${p.use ? `<span class="use">${esc(p.use)}.</span>` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul><p class="quiet-note">${SPEED_NOTE}</p>`)}</div>`
     + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
       + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
       : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
@@ -676,7 +729,7 @@ function renderSettings(node) {
     + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
 
   // Attributes do not reach a field that was used. A field with the cursor keeps its text.
-  for (const el of $("node").querySelectorAll(".num, .slide, select")) {
+  for (const el of $("node").querySelectorAll("[data-set]:is(.num, .slide, select)")) {
     const value = el.dataset.value;
     if (el.value !== value && !(el === document.activeElement && el.matches(".num") && !settled)) el.value = value;
   }
@@ -745,7 +798,7 @@ function plan(key, value) {
   renderSettings(node);
   if (reviewing) askNode();
 }
-function dropDraft() { draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+function dropDraft() { healthyRun = false; draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
 
 const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
 function typed(input) {
@@ -787,6 +840,10 @@ document.addEventListener("click", (e) => {
   if (act === "discard") { dropDraft(); renderSettings(session.node); $("flow").querySelector("button, input").focus({ preventScroll: true }); }
   if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
+  if (act === "copyGuide") copyCommands(button, $("guideCommands"));
+  if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n"));
+  if (act === "closeGuide") { guide.open = false; renderGuide(session.node); $("btnGuide").focus({ preventScroll: true }); }
+  if (button.dataset.step) { guide.view = button.dataset.step; renderGuide(session.node); }
 });
 function showStation(name) {
   const station = [...$("node").querySelectorAll("[data-topic]")].find((el) => el.dataset.topic === name);
@@ -798,6 +855,10 @@ function showStation(name) {
 
 /* Bar at the lower edge: what is planned, what it means, how it gets into the node. */
 let reviewing = false, check = null, checkTimer = 0;
+let healthyRun = false; // confirmed for the planned change that starts the learning anew
+const HEALTHY = "The machine runs normally and has no known fault.";
+const HEALTHY_WHY = "Whatever the machine does while the node learns becomes normal. A fault that is present then is not reported later.";
+const confirmHtml = (id, on) => `<label class="confirm" data-key="${id}"><input type="checkbox" data-confirm="${id}"${on ? " checked" : ""}><span><b>${HEALTHY}</b>${HEALTHY_WHY}</span></label>`;
 function askNode() {
   clearTimeout(checkTimer);
   if (!Object.keys(draft).length) return;
@@ -812,8 +873,9 @@ function askNode() {
   }, 250);
 }
 function renderChanges(node) {
-  const { changes, notes, commands } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
+  const { changes, notes, commands, relearns } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
   if (!count) reviewing = false;
+  if (!relearns) healthyRun = false;
   bar.toggleAttribute("data-on", count > 0);
   const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
   const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
@@ -822,20 +884,72 @@ function renderChanges(node) {
     + `<td>${esc(c.when)}</td><td><button type="button" class="undo" data-undo="${esc(c.key)}" aria-label="Undo ${esc(c.label)}">Undo</button></td></tr>`).join("")}</tbody></table>`
     + `<ul>${[...notes, check ?? { level: "", text: "Asking the node." }].map(item).join("")}</ul></div>`
     + `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
-    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked ? " disabled" : ""}>Copy commands</button></div></div>`;
+    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre>${relearns ? confirmHtml("plan", healthyRun) : ""}<button type="button" class="btn" data-act="copy"${blocked || (relearns && !healthyRun) ? " disabled" : ""}>Copy commands</button></div></div>`;
   morph(bar, `${review}<div class="line" data-key="line">${count
     ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
       + `<button type="button" class="btn primary" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>`
     : '<p role="status"><b>Try it out</b>Move a control and watch its picture. Nothing reaches the node this way. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>'}</div>`);
 }
-async function copyCommands(button) {
-  const text = $("commands").textContent;
+async function copyCommands(button, source = $("commands"), text = source.textContent) {
+  const label = button.dataset.label ??= button.textContent;
   try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch {
-    getSelection().selectAllChildren($("commands"));
+    getSelection().selectAllChildren(source);
     button.textContent = "Selected, press Ctrl+C";
   }
-  setTimeout(() => { if (button.isConnected) button.textContent = "Copy commands"; }, 2500);
+  setTimeout(() => { if (button.isConnected) button.textContent = label; }, 2500);
 }
+
+/* First start: one step at a time beside the full view. It outlives a disconnect, because the
+   shell commands of a step need the port. */
+const newGuide = () => ({ node: "", open: false, view: null, choices: GUIDE_START });
+let guide = newGuide();
+const CHECK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.8 9.4l2.7 2.7 5.6-6"/></svg>';
+function renderGuide(node) {
+  const el = $("guide");
+  el.hidden = !guide.open;
+  $("btnGuide").setAttribute("aria-expanded", String(guide.open));
+  if (!guide.open) return;
+  guide.choices = armKnockTest(node, guide.choices);
+  const steps = guideSteps(node, guide.choices), now = steps.find((s) => !s.done) ?? steps.at(-1);
+  const step = steps.find((s) => s.id === guide.view) ?? now, count = steps.filter((s) => s.done).length;
+  const list = steps.map((s, i) => `<li data-key="${s.id}"${s.done ? ' class="done"' : ""}><button type="button" data-step="${s.id}"${s === step ? ' aria-current="step"' : ""}>`
+    + `<i>${s.done ? CHECK : i + 1}</i>${s.title}${s.done ? '<span class="sr">, done</span>' : ""}</button></li>`).join("");
+  const picks = !step.choose ? "" : `<fieldset class="picks" data-key="picks" aria-label="Preset">${presetView(node).list.map((p) => `<label data-key="${esc(p.name)}"><input type="radio" name="guidePreset" data-pick="${esc(p.name)}"${guide.choices.preset === p.name ? " checked" : ""}>`
+    + `<span><b>${esc(p.name)}</b>${p.use ? `${esc(p.use)}. ` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</span></label>`).join("")}</fieldset><p data-key="speed">${SPEED_NOTE}</p>`;
+  const waits = step.confirm && !guide.choices.healthy;
+  const commands = step.commands.length ? step.commands : step.again && !step.done ? [step.again] : [];
+  const lead = "Copy, select <b>Disconnect</b>, paste into a terminal on the shell port, then connect again. The guide continues where you were.";
+  const again = step.commands.length ? "" : '<p data-key="again">Did the machine stand still or run with a fault since the learning began? Then let the node learn again:</p>';
+  morph(el, `<div class="guide-top" data-key="top"><h2>First start: ${count} of ${steps.length} steps done</h2><button type="button" class="link" data-act="closeGuide">Close guide</button></div>`
+    + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3>${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
+    + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
+    + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
+    + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
+    + `${commands.length ? `${again}<pre id="guideCommands" data-key="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-key="copy" data-act="copyGuide"${waits ? " disabled" : ""}>Copy commands</button><p class="hint" data-key="hint">${waits ? "Confirm the healthy run first." : lead}</p>` : ""}`
+    + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);
+  // Attributes do not reach a box that was used.
+  for (const box of el.querySelectorAll("input")) box.checked = box.dataset.pick ? guide.choices.preset === box.dataset.pick : guide.choices.healthy;
+}
+$("btnGuide").addEventListener("click", () => {
+  guide.open = !guide.open;
+  renderGuide(session.node);
+  if (guide.open) $("guide").scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+});
+$("guide").addEventListener("change", (e) => {
+  const { pick, confirm } = e.target.dataset;
+  if (pick) guide.choices = { ...guide.choices, preset: pick };
+  // A new learning run needs a new confirmation, and the knock test starts over.
+  if (confirm) guide.choices = { ...guide.choices, healthy: e.target.checked, events: null };
+  // The guide goes on when this finished its step, and stays otherwise.
+  const id = pick ? "preset" : "learn";
+  guide.view = guideSteps(session.node, guide.choices).find((s) => s.id === id).done ? null : id;
+  renderGuide(session.node);
+});
+$("changes").addEventListener("change", (e) => {
+  if (e.target.dataset.confirm !== "plan") return;
+  healthyRun = e.target.checked;
+  renderChanges(session.node);
+});
 
 /* Info card, as in XYZ Live: hover or keyboard focus shows it, a click keeps it. */
 const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6.1"/><path d="M7 6.3v3.6M7 3.9v.05"/></svg>';
@@ -848,7 +962,8 @@ function infoButton(key, label) {
 }
 function cardHtml(key) {
   const row = rowOf(key);
-  if (!row) return `<h4>${esc(key)}</h4><p>${TERMS[key]}</p>`;
+  const words = key === "Last event" ? explainTrigger(session.node) : null;
+  if (!row) return `<h4>${esc(key)}</h4>${words ? `<p><b>${esc(words)}</b></p>` : ""}<p>${TERMS[key]}</p>`;
   const facts = [["In the node", row.pending ? `${row.active}, then ${row.set}` : row.set || row.active], row.planned && ["Planned", row.shown], row.allowed && ["Allowed", row.allowed],
     ["Source", row.origin], ["A change applies", row.effect], ["Name in the node", row.key]].filter(Boolean);
   return `<h4>${esc(row.label)}</h4>${row.help ? `<p>${row.help}</p>` : ""}${row.more ? `<p>${row.more}</p>` : ""}`
