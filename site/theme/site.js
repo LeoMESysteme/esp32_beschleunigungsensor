@@ -100,7 +100,13 @@
     document.body.append(d);
     d.showModal();
     room.focus({ preventScroll: true });
-    const cam = window.Camera && Camera(room, sheet, { max: 12 });
+    // A photo is shown no larger than it has pixels for, and can be brought up to one and a half times that.
+    let cam;
+    const start = () => {
+      const w = /\.svg$/.test(what.src || ".svg") ? 0 : what.naturalWidth;
+      if (w) what.style.maxWidth = Math.min(1700, w / devicePixelRatio) + "px";
+      cam = window.Camera && Camera(room, sheet, { max: w ? () => Math.max(1.5, 1.5 * w / (what.offsetWidth * devicePixelRatio)) : 12 });
+    };
     const grow = (back) => {
       const a = from && from.isConnected && from.getBoundingClientRect(), b = room.getBoundingClientRect();
       if (calm.matches || !a || !a.width || a.bottom < 0 || a.top > innerHeight) return null;
@@ -117,7 +123,7 @@
       if (z > 1.25) cam.to(12 - (b.x + (b.width - wide) / 2) * z, room.clientHeight / 2 - (b.y + b.height / 2) * z, z, 0);
     };
     room.style.opacity = 0;
-    ready.then(() => { closer(); room.style.opacity = ""; grow(); });
+    ready.then(() => { start(); closer(); room.style.opacity = ""; grow(); });
     const close = () => { d.classList.add("off"); const a = grow(true); if (a) a.finished.then(() => d.close()); else d.close(); };
     d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
     form.onsubmit = (e) => { e.preventDefault(); close(); };
@@ -130,7 +136,7 @@
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !(link || img || wide) || (img && img.closest("a:not([data-zoom])"))) return;
     e.preventDefault();
     if (wide) return enlarge(wide.parentNode.querySelector("svg").cloneNode(true), "Diagram", wide.parentNode);
-    const big = new Image(), best = img && img.srcset && img.srcset.split(",").pop().trim().split(" ")[0];
+    const big = new Image(), from = img && (img.closest("picture")?.querySelector("source") || img), best = from && from.srcset && from.srcset.split(",").pop().trim().split(" ")[0];
     big.src = img ? img.dataset.full || best || img.currentSrc || img.src : isDark() ? link.href.replace(/(?<!\.dark)\.svg$/, ".dark.svg") : link.href;
     if (img) big.alt = img.alt;
     enlarge(big, img ? img.alt : link.textContent, img || link);
