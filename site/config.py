@@ -14,33 +14,33 @@ NAV = [
         ("README.md", "Project overview"),
         ("docs/setup.md", "Set up the PC"),
         ("docs/hardware/anschlussbilder.md", "Wiring diagrams"),
-        ("docs/hardware/verdrahtung.md", "Electrical checks"),
+        ("docs/hardware/verdrahtung.md", "Pin table, electrical checks"),
         ("docs/hardware/xiao-esp32s3-pinout.md", "XIAO pinout"),
-        ("docs/quickstart.md", "Quickstart"),
+        ("docs/quickstart.md", "Quickstart: flash, record"),
         ("docs/live-view.md", "About the live view"),
         ("docs/glossar-fehlersuche.md", "Troubleshooting, glossary"),
     ]),
     ("Hardware", [
         ("hardware/v1/README.md", "Carrier Rev A"),
         ("hardware/v1/fit.md", "Enclosure fit"),
-        ("hardware/v1/verification/README.md", "Verification"),
-        ("hardware/v1/verification/wiring.md", "Wiring check"),
+        ("docs/hardware/traegerplatine-anforderungen.md", "Carrier requirements"),
+        ("hardware/v1/verification/README.md", "Verification overview"),
+        ("hardware/v1/verification/wiring.md", "Net and wiring check"),
         ("hardware/v1/verification/signal-integrity.md", "Signal integrity"),
         ("hardware/v1/verification/spice.md", "SPICE simulation"),
         ("hardware/v1/verification/p4-sensoranschluss.md", "Sensor port P4 (German)"),
-        ("docs/hardware/traegerplatine-anforderungen.md", "Requirements"),
         ("hardware/v1/verification/layout-study-esp32s3/layout-study.md", "Layout study"),
         ("hardware/v1/verification/outline-study/outline-study.md", "Outline study"),
         ("docs/referenz/quellen.md", "Manufacturer references"),
     ]),
     ("Firmware", [
-        ("docs/firmware-tour.md", "About the firmware tour"),
-        ("docs/firmware/erste-inbetriebnahme.md", "Firmware bring-up"),
-        ("docs/firmware/datenpfad-und-verarbeitung.md", "Data path"),
-        ("docs/config.md", "Configuration"),
-        ("docs/usb-schnittstellen.md", "USB, shell and formats"),
+        ("docs/firmware/erste-inbetriebnahme.md", "First sensor checks"),
+        ("docs/usb-schnittstellen.md", "USB, shell commands, formats"),
         ("docs/wifi-tcp.md", "Wi-Fi and TCP"),
+        ("docs/config.md", "Pins and settings"),
         ("docs/firmware/einsatzprofile.md", "Deployment profiles"),
+        ("docs/firmware/datenpfad-und-verarbeitung.md", "Data path"),
+        ("docs/firmware-tour.md", "About the firmware tour"),
         ("docs/firmware/modularitaet.md", "Module structure"),
         ("docs/firmware/ressourcen-und-optimierung.md", "Resources and latency"),
         ("docs/firmware/optimierungen.md", "Optimisation catalogue"),
@@ -70,11 +70,11 @@ NAV = [
         ("docs/diagnosis-demo.md", "About the 3D demonstration"),
     ]),
     ("Battery operation", [
+        ("docs/firmware/interval-energy-explained.md", "Battery life, explained"),
         ("docs/firmware/intervallbetrieb-und-betriebsarten.md", "Interval mode"),
-        ("docs/firmware/interval-energy-explained.md", "Interval energy, explained"),
         ("docs/firmware/interval-energy-budget.md", "Energy and compute budget"),
-        ("docs/firmware/interval-energy-sources.md", "Interval energy inputs"),
         ("docs/firmware/energiesparmodus-und-sleep.md", "Power saving and sleep"),
+        ("docs/firmware/interval-energy-sources.md", "Sources of the energy model"),
     ]),
     ("Product and planning", [
         ("docs/competitor-comparison.md", "Competitor comparison"),
@@ -82,7 +82,6 @@ NAV = [
         ("docs/firmware/sensorknoten-konzept.md", "Sensor node concept"),
         ("TODO.md", "Backlog"),
         ("CHANGELOG.md", "Changelog"),
-        ("docs/research/2026-12-18-changes.md", "Changes of 2026-12-18"),
         ("docs/website.md", "About this website"),
     ]),
     ("Plans and reviews", [
@@ -97,6 +96,7 @@ NAV = [
         ("docs/research/fault-detection-visualization-brief.md", "Visualisation brief"),
         ("docs/diagnostics/spi-fifo-debugging.md", "SPI and FIFO debugging"),
         ("docs/diagnostics/usb-rohdaten-int1-hypothese.md", "INT1 hypothesis"),
+        ("docs/research/2026-12-18-changes.md", "Changes of 2026-12-18"),
     ]),
     ("Study files", [
         ("tools/research/order_analysis/contract.md", "Bearing projection v1"),
@@ -119,6 +119,105 @@ NAV = [
 # Groups that are kept for reference. They stand together under "Archive" at the end of the navigation, and in the search their
 # pages come after the documentation.
 ARCHIVE = ("Plans and reviews", "Study files")
+# Lists of work and history that name everything once: in the search they come after the pages that explain it.
+BELOW = ("CHANGELOG.md", "TODO.md")
+
+# Tables whose first column is one of these explain what stands in it. Every row gets an address (#term-...) and the search finds
+# it by its name, for example a counter, a shell command or an error text. Only in the groups that describe the node.
+TERM_TABLES = ("Term", "Symptom", "Command", "Counter", "Setting", "Signal", "XIAO pad", "Register", "Field", "Parameter", "Preset", "Reply", "Error",
+               "Message", "Control", "Buffer", "Port")
+TERM_GROUPS = ("Get started", "Hardware", "Firmware", "Fault detection", "Bearing diagnosis", "Battery operation")
+
+# Words of the docs, and what colleagues type for them: German, short forms, other names. The search looks up both. Up to six
+# words, umlauts as they are or as ae, oe, ue. site/check.mjs tests that every word of the docs on the left finds something.
+SYNONYMS = """
+battery life = akkulaufzeit, batterielaufzeit, batterielebensdauer, lebensdauer batterie, how long battery, how long does battery last, how long does the battery last, wie lange haelt die batterie, wie lange haelt der akku, laufzeit, autonomy
+battery = batterie, akku
+power consumption = stromverbrauch, energieverbrauch, stromaufnahme, verbrauch, current draw, current consumption
+energy = energie
+bearing diagnosis = lagerdiagnose, waelzlagerdiagnose, lagerueberwachung
+damaged bearing = lagerschaden, lagerschaeden, waelzlagerschaden, bearing fault detection
+bearing = lager, waelzlager, kugellager
+outer race = aussenring, bpfo
+inner race = innenring, bpfi
+rolling element = waelzkoerper, bsf
+cage = kaefig, ftf
+envelope = huellkurve
+order analysis = ordnungsanalyse
+accuracy = genauigkeit, trefferquote, how good, how accurate, how reliable, wie gut, wie genau
+false alarms = fehlalarm, fehlalarme, false positives
+fault detection = fehlererkennung, schadenserkennung, anomaly detection, anomalieerkennung
+event detection = ereigniserkennung
+event = ereignis, ereignisse
+threshold = schwelle, schwellen, schwellwert, grenzwert
+learning = lernen, anlernen, einlernen
+impact = stoss, stoesse, schlag, schlaege
+vibration = schwingung, schwingungen, erschuetterung
+spectrum = spektrum
+sample rate = abtastrate, abtastfrequenz, sampling rate, sampling frequency
+range = messbereich
+measure = messen, messung
+record = aufzeichnen, aufnehmen, aufnahme, aufzeichnung
+sensor head = sensorkopf
+speed = drehzahl
+rail = schiene, bahn
+flash = flashen, flashe, aufspielen, upload firmware, flash board, flash the board, flash firmware, flash the firmware, board flashen, firmware flashen, flashe ich das board
+reflashing = download mode, bootloader, boot mode, neu flashen
+build = bauen, kompilieren, compile
+setup = einrichten, einrichtung, installieren, installation
+first sensor checks = inbetriebnahme, erste inbetriebnahme, bring up
+wiring = verdrahtung, verkabelung, anschluss, anschliessen, anschlussplan, hookup
+pinout = pinbelegung, anschlussbelegung, pin layout, pinmap
+connector = stecker, steckverbinder, buchse
+cable = kabel, leitung
+enclosure = gehaeuse, housing
+circuit board = leiterplatte, platine, pcb layout
+carrier = traegerplatine
+schematic = schaltplan, circuit diagram
+copper layers = kupferlagen, layout viewer, gerber
+parts = bauteile, bauteil
+antenna = antenne
+troubleshooting = fehlersuche, stoerung, problem, problems, fehlerbehebung
+error = fehler, fehlermeldung
+shell commands = befehle, befehl, kommandos, kommandozeile, command line, cli
+configuration = konfiguration, konfigurieren
+settings = einstellungen, einstellung, parameters
+deployment profiles = einsatzprofile, einsatzprofil
+wifi = wlan, wireless
+usb interface = schnittstelle, schnittstellen
+radio range = reichweite, funkreichweite
+price = kosten, preis, cost
+frame format = protokoll, datenformat, protocol
+data volume = datenmenge, datenvolumen
+live view = liveansicht, live ansicht, live anzeige
+memory = speicher, speicherbedarf
+latency = latenz, verzoegerung
+interval mode = intervallbetrieb
+sleep = schlafmodus, ruhezustand, tiefschlaf
+operating modes = betriebsarten, betriebsart
+learned set = lernset
+competitor comparison = wettbewerb, wettbewerber, konkurrenz, wettbewerbsvergleich, alternatives
+backlog = aufgaben, offene punkte, roadmap
+changelog = aenderungen, release notes
+requirements = anforderungen
+temperature = temperatur
+simulation = simulieren
+gateway = can edge gateway
+website = webseite, wiki
+"""
+
+
+def synonyms():
+    """{typed words: words of the docs} for the search."""
+    out = {}
+    for line in SYNONYMS.strip().splitlines():
+        word, _, typed = line.partition(" = ")
+        for text in typed.split(", "):
+            if text in out or text == word:
+                raise SystemExit(f"SYNONYMS: {text} stands twice")
+            out[text] = word
+    return out
+
 
 # Pages whose own heading does not say what they are called on the site, or says the same as another page. The site shows
 # this name as their title; the Markdown file keeps its heading.
@@ -167,12 +266,15 @@ INTERACTIVE = {
 # Figures that are interactive on the site: picture: (file in site/theme/widgets, height in pixels on a wide page, on a phone).
 # Each widget says so itself in its first line: "/* figure: docs/assets/x.svg, height 470, phone 760". The picture stays the version
 # for the Markdown view, for print and without scripts. See "Interactive figures" in docs/website.md.
-WIDGETS = {}
+# WIDGET_TITLES has the title each one shows, for the list on the page "Tools", the side of the page and the search.
+WIDGETS, WIDGET_TITLES = {}, {}
 for _file in sorted((Path(__file__).parent / "theme/widgets").glob("*.js")):
-    _head = re.match(r"/\* figure: (\S+\.svg), height (\d+), phone (\d+)\n", _file.read_text("utf8").replace("\r\n", "\n"))
+    _text = _file.read_text("utf8").replace("\r\n", "\n")
+    _head, _title = re.match(r"/\* figure: (\S+\.svg), height (\d+), phone (\d+)\n", _text), re.search(r"layout\(.*?\btitle:\s*([\"'`])(.+?)\1", _text, re.S)
     if not _head or _head[1] in WIDGETS:
         raise SystemExit(f"{_file.name}: the first line has to name one figure of its own and two heights, see config.WIDGETS")
     WIDGETS[_head[1]] = (_file.stem, int(_head[2]), int(_head[3]))
+    WIDGET_TITLES[_file.stem] = _title[2] if _title else _file.stem.replace("-", " ").capitalize()
 
 # Offline pages of the repository and the files they load. site/tool_pages.py gives them the header and the themes of the site
 # or, for the copper layers and the learned set, builds a new page at the same address.

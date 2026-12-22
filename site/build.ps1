@@ -9,8 +9,8 @@
     -Publish  puts the checked site on the local branch "pages".
     -Push     does the same and replaces the branch "pages" on that remote.
 
-    Uses the Python environment of ESP-IDF, which has markdown-it-py, Pygments and
-    PyYAML, and the Pillow of KiCad 10 for the pictures. Set SITE_PYTHON to use
+    Uses the Python environment of ESP-IDF, which has markdown-it-py,
+    mdit-py-plugins and Pygments, and the Pillow of KiCad 10 for the pictures. Set SITE_PYTHON to use
     another Python with these packages. Nothing is installed or downloaded.
     This file is ASCII-only: Windows PowerShell 5.1 reads BOM-less files as ANSI.
 #>
