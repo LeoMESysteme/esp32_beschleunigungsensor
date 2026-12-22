@@ -42,9 +42,10 @@ Nothing has to be installed on a PC with the project tools. The generator uses `
 ```powershell
 node site/look.mjs docs/config.html --out page.png
 node site/look.mjs docs/firmware/datenpfad-und-verarbeitung.html --at ".widget" --dark --width 390 --height 844 --out phone.png
+node site/look.mjs docs/usb-schnittstellen.html --fit
 ```
 
-`--at` takes only one element. `--do "javascript"` runs something first, for example a click. `--print` shows the page as it goes to paper. Every run uses its own browser, so several can run at once.
+`--fit` measures the heights that the interactive figures of the page need in all their settings and writes them into the first lines of their files. Build again afterwards. `--at` takes only one element. `--do "javascript"` runs something first, for example a click. `--print` shows the page as it goes to paper. Every run uses its own browser, so several can run at once.
 
 ## Change something
 
@@ -74,8 +75,8 @@ The body font is a subset of [Inter](https://rsms.me/inter/) under the SIL Open 
 The button in the header, `/` or Ctrl+K opens the search. It looks for names first, then for titles, headings and text. Archive, changelog and backlog come last.
 
 - **Terms, commands, counters, error texts.** A table whose first column is called "Term", "Symptom", "Command", "Counter" or another word of `TERM_TABLES` explains what stands in that column. Each row can be found by its name and has its own address, for example `#term-tag_errors`. To make something findable, give it a row in such a table.
-- **Questions.** Small words are ignored, so "what does tag_errors mean" finds the same as "tag_errors". When no section has all words, the search shows those with the most of them.
-- **German and other words.** `SYNONYMS` lists what colleagues type and the word of the docs, for example "Akku" for "battery". The search looks up both and says so above the results. The check fails when a word of the docs in this list finds nothing.
+- **Questions.** Small words are ignored, so "what does tag_errors mean" finds the same as "tag_errors" or "tag errors". When no section has all words, the search shows those with the most of them.
+- **German and other words.** `SYNONYMS` lists what colleagues type and the word of the docs, for example "Akku" for "battery". The search looks up both, keeps room for up to 12 results of the second word and says so above the results. The check fails when a word of the docs in this list finds nothing.
 - **Board.** Connectors, parts and nets lead to their place in the board overview.
 
 ## Interactive figures
@@ -87,18 +88,24 @@ The first one is on the page [Data path](firmware/datenpfad-und-verarbeitung.md#
 ### Add one
 
 1. Put the SVG figure into the Markdown page as usual, in a paragraph of its own.
-2. Write `site/theme/widgets/<name>.js`. `capture-ring.js` there is the pattern. The first line names the figure and the height in pixels of the finished box, on a wide page and on a phone:
+2. Write `site/theme/widgets/<name>.js`. `capture-ring.js` there is the pattern. The first line names the figure and the heights in pixels that the page keeps free for the finished box, so that nothing moves when it appears. There is one height for each arrangement, see step 6:
 
    ```js
-   /* figure: docs/assets/chain-capture-ring.svg, height 450, phone 745
+   /* figure: docs/assets/chain-capture-ring.svg, height 443, middle 615, phone 784
    ```
 
 3. Keep the model apart from the page. Without a page the file only sets `globalThis.WidgetModel`, so that a test can calculate with it. With a page it calls `Widget("<name>", (host, kit) => { … })`.
 4. Write `site/widget-tests/<name>.mjs`. Compare the model with the **source** of its numbers, that is the firmware, a CSV file or a table of the docs, not with copies of the numbers. `load.mjs` has `model(name)` and `source(path)` for this.
 5. Build and check. The check fails when no page shows the figure, the test is missing or a test fails.
-6. Look at it in both themes, wide and at 390 px, with the command from [Look at a page](#look-at-a-page). When the reserved height is wrong, `look.mjs` prints the height it needs; correct the first line.
+6. Measure the heights with `node site/look.mjs <page> --fit`, build again and look at it in both themes at 1440, 1280 and 390 px ([Look at a page](#look-at-a-page)). The room that the page gives to the figure decides the arrangement, not the window:
 
-The figure then appears by itself on the page "Tools", beside its docs page under "Interactive" and in the search, under the title given to `kit.layout()`.
+   | Width of the figure | Arrangement | Height |
+   | --- | --- | --- |
+   | More than 740 px | Controls beside the picture | `height` |
+   | 441 to 740 px | Controls in two columns above the picture | `middle` |
+   | Up to 440 px | Everything in one column | `phone` |
+
+The figure then appears by itself on the page "Tools", beside its docs page under "Interactive" and in the search, under the title given to `kit.layout()`. When a figure stands on several pages, "Tools" lists it once with links to all of them. `WIDGET_HOME` in `site/config.py` names the page that comes first if it is not the first in the navigation.
 
 ### What the kit offers
 
@@ -136,7 +143,7 @@ These pages are built from the data of the repository. The page "Tools" lists th
 
 - **Loading.** The first paint waits for the scripts and the main picture of a page, so nothing jumps or fades in piece by piece, also after a reload. The bearing turns on from where it was, and an open 3D demonstration stays open.
 - **Both themes.** Renders have a transparent background with a shadow and lie directly on the page. Every SVG figure is brought into the design of the site at build time, in a light and a dark version; the source files stay as they are. `site/figure_style.py` holds the rules for lettering, boxes, colours and titles and a short list of exceptions. New figures need no entry. Only the visible version is loaded. A few older photos and KiCad pictures have a light background of their own; they are dimmed in the dark theme.
-- **Live charts.** Figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys: 43 of the 111 figures on 2026-12-22, the check prints the present number. Pointing at a legend entry fades the other series, a click keeps it. `python site/charts.py [part of a path]` prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.
+- **Live charts.** Figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys: 45 of the 134 figures on 2026-12-22, the check prints the present number. Pointing at a legend entry fades the other series, a click keeps it. `python site/charts.py [part of a path]` prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.
 - **Interactive figures.** Some figures can be operated instead: change a value and see what follows. See [Interactive figures](#interactive-figures).
 - **Zoom.** The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys `+`, `-`, `0` and the arrows. The wheel scrolls the page when everything is already in view.
 - **Sharp pictures.** Every picture is stored in several widths, up to what its source has, and the browser loads the one that fits the screen. Zooming ends where a picture has no more detail. `node site/sharp.mjs` opens all pages on four screens up to 4K and names each picture that has fewer pixels than are shown.
@@ -196,17 +203,18 @@ Two other ways were considered:
 
 ## Speed
 
-`node site/measure.mjs` measures page weight, load time, frame times and console errors in a headless Edge. The table shows the run of 2026-12-22 on the development PC without other work, from the local preview at 1440 × 900 with an empty cache. The weights were measured again after the new landing page and the search changes of the same day.
+`node site/measure.mjs` measures page weight, load time, frame times and console errors in a headless Edge. The table shows the run of 2026-12-22 on the development PC, from the local preview at 1440 × 900 with an empty cache.
 
 | Measured | Result |
 | --- | --- |
-| Data sent per page, compressed | 140 to 260 kB for most pages, 559 kB (landing page), 659 kB (tools), 899 kB (board with all contact and outline data) |
-| First paint, finished page | 0.1 to 0.4 s, nothing moves afterwards (layout shift 0) |
-| Scrolling the landing page, processor slowed down 4 times | 60 frames per second |
-| Scrolling a docs page with many figures, slowed down 4 times | 56 frames per second |
-| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 58 to 60 frames per second |
+| Data sent per page, compressed | 150 to 280 kB for most pages, 614 kB (landing page), 855 kB (tools, with the pictures of all interactive figures), 903 kB (board with all contact and outline data) |
+| First paint, finished page | 0.1 to 0.3 s, nothing moves afterwards (layout shift 0) |
+| Scrolling the landing page, processor slowed down 4 times | 57 frames per second |
+| Scrolling a docs page with many figures, slowed down 4 times | 53 frames per second |
+| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 57 to 59 frames per second |
 | Wheel zoom on the copper layers, slowed down 4 times | 60 frames per second |
-| Turning bearing and dragging the interval, slowed down 4 times | 60 frames per second |
+| Turning bearing, slowed down 4 times | 60 frames per second |
+| Dragging the interval in the energy calculator, slowed down 4 times | 55 frames per second |
 | Console errors, also when opened from disk | 0 |
 | Requests to other hosts | 0 |
 

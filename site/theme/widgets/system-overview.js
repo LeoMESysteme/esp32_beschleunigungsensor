@@ -1,4 +1,4 @@
-/* figure: docs/assets/system-overview.svg, height 784, middle 1009, phone 1198
+/* figure: docs/assets/system-overview.svg, height 854, middle 875, phone 1216
    What each part of the node does and how much data leaves it. Constants: main/*.hpp. Rates: frame sizes of docs/usb-schnittstellen.md, section 4.1. */
 (() => {
   "use strict";

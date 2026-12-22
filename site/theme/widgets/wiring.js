@@ -1,4 +1,4 @@
-/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 748, middle 889, phone 1082
+/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 748, middle 837, phone 1082
    One signal at a time: both ends of the wire, its level, what the firmware does with it and how to check it.
    Pins: scripts/generate_wiring_diagrams.py, main/iis3dwb.cpp, docs/hardware/verdrahtung.md. Levels: IIS3DWB datasheet, tables 2, 4 and 7. */
 (() => {

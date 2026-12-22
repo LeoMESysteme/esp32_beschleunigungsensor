@@ -375,7 +375,7 @@ The type numbers are provisional: they have not been agreed with the owners of t
 
 ![One INFO frame with the offset, bytes, type and value of every field](assets/interfaces/frame-info.svg)
 
-*An INFO frame of the simulated example session. On the website you can choose any frame type and point at its bytes.*
+*An INFO frame of the simulated example session. The figure on the website starts with a STATS frame; choose any frame type there and point at its bytes.*
 
 The offsets in the following tables count from the prefix `0xAA`. The examples are the [example frames](#46-write-a-decoder) of a simulated session, in which a machine vibrates at 120 Hz and something knocks on it after 40 s.
 

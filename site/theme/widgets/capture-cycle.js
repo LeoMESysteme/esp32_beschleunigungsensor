@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-cycle.svg, height 741, middle 901, phone 1134
+/* figure: docs/assets/chain-cycle.svg, height 751, middle 1003, phone 1236
    The capture loop of main/xyz_capture.cpp over time. The same model as scripts/capture_cycle.py; the test compares both. */
 (() => {
   "use strict";

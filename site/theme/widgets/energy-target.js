@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/interval-energy/path-to-target.svg, height 622, middle 940, phone 1177
+/* figure: docs/firmware/figures/interval-energy/path-to-target.svg, height 622, middle 920, phone 1177
    Which steps bring the node to a year of battery life. The numbers come from the model of tools/energy-calculator.html, which the
    site serves as theme/energy-model.js; the steps and the supply of carrier Rev A are those of tools/research/interval_energy/target.py. */
 (() => {

@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/interval-energy/cycle-strip.svg, height 549, middle 783, phone 1042
+/* figure: docs/firmware/figures/interval-energy/cycle-strip.svg, height 567, middle 780, phone 1060
    One measuring cycle as battery current over time. All numbers come from the model of tools/energy-calculator.html, which the site
    serves as theme/energy-model.js and tests/test_energy_calculator.mjs compares with tools/research/interval_energy/budget.py. */
 (() => {
@@ -50,9 +50,15 @@
         series: [{ name: "Battery", colour: "ink", points }],
         under: (g, X, Y) => {
           for (const [name, at, s, ma] of phases) {
-            const [label, colour] = GROUPS.find((x) => x[2].includes(name)), a = X(at), w = Math.max(X(at + s) - a, 1);
+            const [, colour] = GROUPS.find((x) => x[2].includes(name)), a = X(at), w = Math.max(X(at + s) - a, 1);
             g.append(kit.svg("rect", { x: a, y: Y(ma), width: w, height: Y(0) - Y(ma), fill: `var(--${colour})`, "fill-opacity": .85, stroke: "none" }));
-            if (w > 64 && s > 1) g.append(kit.svg("text", { x: a + w / 2, y: Y(ma) - 8, "text-anchor": "middle", style: "fill:var(--ink);stroke:var(--paper);stroke-width:5px;paint-order:stroke" }, `${label} ${kit.number(s, 1)} s`));
+          }
+        },
+        /* Names above the grid lines, where the step is wide enough for the words. The legend below names all. */
+        over: (g, X, Y) => {
+          for (const [name, at, s, ma] of phases) {
+            const text = `${GROUPS.find((x) => x[2].includes(name))[0]} ${kit.number(s, 1)} s`, a = X(at), w = X(at + s) - a;
+            if (w > 5.9 * text.length + 2) g.append(kit.svg("text", { x: a + w / 2, y: Y(ma) - 8, "text-anchor": "middle", style: "fill:var(--ink);stroke:var(--paper);stroke-width:5px;paint-order:stroke" }, text));
           }
         },
       };

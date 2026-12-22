@@ -203,6 +203,7 @@ requirements = anforderungen
 temperature = temperatur
 simulation = simulieren
 gateway = can edge gateway
+trigger learn = learn a baseline, learn baseline, start learning, learn again
 store forget = factory reset, factory settings, reset to factory settings, reset settings, default settings, werkseinstellungen
 licence = license, lizenz
 website = webseite, wiki
@@ -269,6 +270,8 @@ INTERACTIVE = {
 # measures the heights: "/* figure: docs/assets/x.svg, height 470, middle 640, phone 760". The picture stays the version
 # for the Markdown view, for print and without scripts. See "Interactive figures" in docs/website.md.
 # WIDGET_TITLES has the title each one shows, for the list on the page "Tools", the side of the page and the search.
+# WIDGET_HOME: the page an interactive figure belongs to when it stands on several and the first in the navigation is not it.
+WIDGET_HOME = {"bearing-chain": "docs/bearing-diagnosis.md", "learned-band": "docs/firmware/ereigniserkennung.md"}
 WIDGETS, WIDGET_TITLES = {}, {}
 for _file in sorted((Path(__file__).parent / "theme/widgets").glob("*.js")):
     _text = _file.read_text("utf8").replace("\r\n", "\n")

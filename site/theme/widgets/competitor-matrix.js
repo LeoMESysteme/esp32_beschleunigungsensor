@@ -1,4 +1,4 @@
-/* figure: docs/assets/competitors/matrix.svg, height 960, middle 1153, phone 1446
+/* figure: docs/assets/competitors/matrix.svg, height 1050, middle 1243, phone 1558
    Which products offer the criteria the reader picks. The widget holds no data: it reads the two tables of the page that begin with
    "Capability", so the marks, the words and their sources are always those of docs/competitor-comparison.md. */
 (() => {
@@ -45,7 +45,7 @@
       return { pick, cells, line: el("div", { role: "row", style: `display:grid;${COLUMNS};align-items:center;min-height:27px;padding:2px 0;border-top:1px solid var(--hair)` }, el("span", { role: "rowheader", style: "display:grid;height:100%;min-width:0" }, pick), cells.map((c) => el("span", { role: "cell", style: "display:block;height:100%" }, c))) };
     });
     const read = (i, p) => said.replaceChildren(el("b", {}, `${products[p] === "Us" ? "Our node" : products[p]}, ${rows[i].name.toLowerCase()}: `), rows[i].cells[p]);
-    const clear = el("button", { type: "button", style: "margin:2px 0 14px", click: () => { needs.clear(); draw(); } }, "Clear the choice");
+    const clear = el("button", { type: "button", class: "plain", style: "margin:2px 0 14px;justify-self:start", click: () => { needs.clear(); draw(); } }, "Clear the choice");
     function draw() {
       const fit = products.map((_, p) => model.offers(rows, needs, p, state)), names = products.filter((_, p) => p && fit[p]);
       lines.forEach(({ pick, cells }, i) => {

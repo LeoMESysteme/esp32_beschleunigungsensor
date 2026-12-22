@@ -21,15 +21,18 @@ ABOUT = "Interactive pages that run in the browser without a connection to the i
 
 
 def widgets(site):
-    """The interactive figures of the docs pages: name, title, page, its name in the navigation, address and picture."""
-    found, labels = [], [(p, label) for _, pages in config.NAV for p, label in pages]
+    """The interactive figures of the docs pages, each once: name, title, picture, and its pages as (file, name in the navigation,
+    address). The page it belongs to comes first (WIDGET_HOME in site/config.py), then the order of the navigation."""
+    found, labels = {}, [(p, label) for _, pages in config.NAV for p, label in pages]
     labels += [(p, site.data[p]["title"]) for p in site.pages if p not in dict(labels)]
     for source, label in labels:
         for name in dict.fromkeys(re.findall(r'data-widget="([\w-]+)"', site.data.get(source, {}).get("body", ""))):
             figure = next(path for path, widget in config.WIDGETS.items() if widget[0] == name)
-            found.append({"name": name, "title": config.WIDGET_TITLES[name], "source": source, "label": label, "figure": figure,
-                          "url": f"{source[:-3]}.html#figure-{name}", "text": f"Interactive figure on the page {label}"})
-    return found
+            found.setdefault(name, {"name": name, "title": config.WIDGET_TITLES[name], "figure": figure, "pages": []})["pages"].append((source, label, f"{source[:-3]}.html#figure-{name}"))
+    for name, w in found.items():
+        home = config.WIDGET_HOME.get(name)
+        w["pages"].sort(key=lambda page: page[0] != home)      # stable: the rest stays in order
+    return list(found.values())
 
 
 def charts(site):
@@ -49,7 +52,8 @@ def render(site, doc):
     for w in widgets(site):
         day, night = w["figure"], posixpath.splitext(w["figure"])[0] + ".dark.svg"
         pictures = "".join(f'<img class="{cls}" src="{file}" alt="" loading="lazy" decoding="async">' for cls, file in (("day", day), ("night", night)))
-        figures.append(f'<li><a href="{w["url"]}"><span class="duo thumb">{pictures}</span><b>{html.escape(w["title"])}</b><span>{html.escape(w["label"])}</span></a></li>')
+        pages = " · ".join(f'<a href="{url}">{html.escape(label)}</a>' for _, label, url in w["pages"])
+        figures.append(f'<li><a href="{w["pages"][0][2]}"><span class="duo thumb">{pictures}</span><b>{html.escape(w["title"])}</b></a><p>{pages}</p></li>')
     live = "".join(f'<li><a href="{doc(source)}">{html.escape(label)}</a> <span>{count} chart{"s" if count > 1 else ""}</span></li>' for source, label, count in charts(site))
     return (f'<main id="main" class="tools"><header class="page-head"><div><h1>Tools</h1><p>{ABOUT} Below them: <a href="#figures">interactive figures</a> and <a href="#charts">pages with live charts</a>.</p></div></header><ul class="tool-list">' + "".join(rows) + "</ul>"
             + (f'<section><h2 id="figures">Interactive figures</h2><p>Change a value on the page that explains it and see what follows.</p><ul class="figure-list">{"".join(figures)}</ul></section>' if figures else "")

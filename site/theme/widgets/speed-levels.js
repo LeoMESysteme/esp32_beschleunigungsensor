@@ -1,4 +1,4 @@
-/* figure: hardware/v1/verification/speed-levels.svg, height 514, phone 877
+/* figure: hardware/v1/verification/speed-levels.svg, height 515, middle 676, phone 878
    Encoder levels against the thresholds of the speed input. Same computation as hardware/v1/verification/speed_levels.py. */
 (() => {
   "use strict";
