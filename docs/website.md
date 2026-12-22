@@ -14,7 +14,22 @@ This builds `site/dist`, checks it and shows it on <http://127.0.0.1:8321>. With
 
 Nothing has to be installed on a PC with the project tools. The generator uses `markdown-it-py`, `Pygments` and `PyYAML` from the ESP-IDF 6.0.2 Python environment, Pillow from KiCad 10 and Node.js for the checks.
 
-`site/dist` is a folder of static files with relative links. It runs from any web server and also from a double click on `index.html`. It loads nothing from other hosts. **Where the site is hosted is not decided.** The pages contain planning and research for internal use, and results from the Paderborn bearing data are for non-commercial use only, so decide what may be public before publishing it.
+`site/dist` is a folder of static files with relative links. It runs from any web server and also from a double click on `index.html`. It loads nothing from other hosts.
+
+## Publish
+
+```powershell
+powershell -ExecutionPolicy Bypass -File site\build.ps1 -Publish
+```
+
+This builds, checks and puts the site on the local branch `pages`. `-Push <remote>` also replaces that branch on the remote. The branch holds one commit without history, so the 30 MB do not pile up. Both hosts below serve this branch, also below a sub path.
+
+| Host | Needs | Who can read it |
+| --- | --- | --- |
+| Forgejo on the internal server | Forgejo serves no pages itself. The administrator installs [git-pages](https://codeberg.org/git-pages/git-pages) (Docker image or program) with a DNS name, and the repository gets a webhook to it. Forgejo 18 has a [ready-made webhook](https://codeberg.org/forgejo/docs/src/branch/next/docs/user/repository/git-pages-webhook.md); the server runs 15.0.6 (2026-12-22) and needs an ordinary one. Its documentation does not say how it reads a private repository, but it accepts an uploaded archive | Everyone who reaches the server |
+| GitHub Pages | A GitHub repository with the branch `pages` as [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) | Everyone on the internet, unless the organisation has [Enterprise Cloud](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site) |
+
+**Do not put the full site on a public host.** It contains planning, the competitor analysis and research for internal use, and results from the Paderborn bearing data are for non-commercial use only. A public version needs a list of the pages that may be shown.
 
 ## Interactive pages
 
