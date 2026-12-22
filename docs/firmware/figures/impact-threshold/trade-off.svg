@@ -110,7 +110,7 @@
     <text class="ink" x="746.0" y="112.0" font-size="12" font-weight="600" text-anchor="start">A  stage A today</text>
     <text class="ink2" x="746.0" y="128.0" font-size="11" font-weight="400" text-anchor="start">about 62 per hour, 1 h learning</text>
     <circle class="f-s1 s-card" stroke-width="1.5" cx="732.0" cy="150.0" r="5.0"/>
-    <text class="ink" x="746.0" y="154.0" font-size="12" font-weight="600" text-anchor="start">B  v2, z = 4 (chosen)</text>
+    <text class="ink" x="746.0" y="154.0" font-size="12" font-weight="600" text-anchor="start">B  v2, z = 4 (recommended)</text>
     <text class="ink2" x="746.0" y="170.0" font-size="11" font-weight="400" text-anchor="start">0 to 0.06 per hour, 1 h learning</text>
     <polygon class="f-s3 s-card" stroke-width="1.5" points="732.0,186.2 726.5,196.0 737.5,196.0"/>
     <text class="ink" x="746.0" y="196.0" font-size="12" font-weight="600" text-anchor="start">C  z = 3, v3 form (files)</text>

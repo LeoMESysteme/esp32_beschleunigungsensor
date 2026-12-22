@@ -2,9 +2,17 @@
 
 [Detection architecture](../firmware/detection-architecture.md) · [Event detection](../firmware/ereigniserkennung.md) · [Research report](detection-improvements.md) · [Project TODO](../../TODO.md)
 
-This is a self-contained work brief for a deeper analysis, research and solution search. It describes the goal, the context, the constraints, the questions and what to deliver. The problem page is [detection architecture](../firmware/detection-architecture.md); read it first.
+**Status: historical brief of 2026-12-11, completed.** The report was written on a branch, [reviewed on 2026-12-18](detection-architecture-review.md), and the [architecture was decided on 2026-12-21](../firmware/detection-architecture.md#the-decision-of-2026-12-21).
 
-**Hand over the draft concept alongside this brief.** It is not in the repository: `C:\Users\PaulBrand\Downloads\langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
+This work brief asked for the analysis behind that decision: goal, context, constraints, questions and what to deliver. Read it to see what the report was asked to answer.
+
+> [!NOTE] Facts that changed since
+>
+> - The hybrid learned set is in the firmware, and 5,074 KiB of PSRAM are free (2026-12-16).
+> - The 14.1 KiB/s of section 3 is explained: monitoring without events sends about 1 KiB/s ([measurement](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp)).
+> - The target is [interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) since 2026-12-18, not continuous monitoring.
+
+**Hand over the draft concept alongside this brief.** It is not in the repository; ask the project owner for `langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
 
 ## 1. Goal
 

@@ -1,5 +1,9 @@
 # Inputs for the Stage A threshold study
 
+[The study, explained](../../../docs/firmware/impact-threshold-explained.md) · [Study note](../../../docs/firmware/impact-threshold-study.md) · [Generator](datasets.py) · [Rules](rules.py)
+
+This page describes the data behind the impact threshold study of 2026-12-18: how the synthetic windows are generated, which options the study used and what is only assumed. Read it before you rerun the study or judge its numbers.
+
 [The design](../../../docs/firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) reports the standard deviation of knock peaks divided by their mean. The generator uses that same definition for the injected amplitudes. Keep scenario selection separate from confirmation on recordings.
 
 Each row holds one second of AC RMS and peak (both in m/s²), followed by Pearson kurtosis (dimensionless, about 3 for Gaussian noise). Each column takes its own maximum across X, Y and Z. Maxima may come from different axes. This reduction loses directional information and can hide a change on a quiet axis.

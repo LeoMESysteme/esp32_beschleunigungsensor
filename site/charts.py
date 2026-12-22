@@ -26,6 +26,8 @@ PICTURES = {
     "docs/firmware/figures/order-analysis/detection-matrix.svg": "table, every value is printed",
     "docs/firmware/figures/order-analysis/speed-range.svg": "limits are printed",
     "docs/assets/band-thresholds.svg": "example, every limit is printed",
+    "docs/assets/signal-features.svg": "synthetic signals, shown as an interactive figure",
+    "docs/firmware/figures/impact-threshold/trade-off-learning-time.svg": "shown as an interactive figure",
     "docs/assets/hybrid-vergleich.svg": "every value is printed",
     "docs/assets/hybrid-histogramm.svg": "every value is printed",
     "docs/assets/perf-static-ram.svg": "every value is printed in the table below the bars",

@@ -28,7 +28,7 @@ This page is the reference for what the node does today: which values it compute
 
 The node cuts the 10 kHz signal of every axis into windows of one second, 10,000 samples each. From each window it computes three values that the detection judges:
 
-| Feature | Formula | Unit |
+| Term | Formula | Unit |
 | --- | --- | --- |
 | **RMS** | √(Σ(y − μ)² / N) | m/s² |
 | **Peak** | max(y<sub>max</sub> − μ, μ − y<sub>min</sub>) | m/s² |
@@ -50,7 +50,7 @@ These causes are typical, not certain. The same value can have several causes, a
 
 **Other values the node computes:**
 
-| Value | Definition | Unit | Used for |
+| Term | Definition | Unit | Used for |
 | --- | --- | --- | --- |
 | Mean | μ, the static part: gravity, tilt and sensor offset | m/s² | Sent in STATS, reference for the 100 ms peak |
 | Minimum, maximum | Smallest and largest sample of the window | m/s² | Sent in STATS |
@@ -92,7 +92,7 @@ The shell command `events` shows the phase, the learning progress and the active
 
 From the learned values of a channel the firmware computes four numbers:
 
-| Value | Definition | Meaning |
+| Term | Definition | Meaning |
 | --- | --- | --- |
 | `center` | Median | The usual level |
 | `lo` | Quantile `1 − q`, by default 1 % | Lower edge of the normal range |
@@ -103,7 +103,7 @@ The **MAD** (median absolute deviation) is the median distance of the values fro
 
 The four lines follow from these numbers and three settings:
 
-| Line | Formula | Meaning |
+| Term | Formula | Meaning |
 | --- | --- | --- |
 | Trigger | `max(hi + k × spread, floor)` | A value above it starts an event |
 | End | `max(hi + k/2 × spread, 0.8 × floor)` | Values below it are quiet again |

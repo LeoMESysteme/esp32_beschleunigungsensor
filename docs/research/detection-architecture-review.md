@@ -2,7 +2,9 @@
 
 [Detection architecture](../firmware/detection-architecture.md) · [Research brief](detection-architecture-brief.md) · [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) · [Baseline v2 design](../firmware/baseline-v2-design.md) · [Competitor analysis](competitor-analysis-sensor-node.md) · [Project TODO](../../TODO.md)
 
-**Status:** review of 2026-12-18, separate from the author of the report, read-only.
+**Status: review of 2026-12-18. Its recommendation was adopted on 2026-12-21** as option A with remote maintenance ([decision](../firmware/detection-architecture.md#the-decision-of-2026-12-21)). The text below is unchanged since the review.
+
+An earlier report proposed how node, gateway and server should share fault detection. This page checks its numbers, names what the move to interval mode made outdated, and recommends what to decide. It was written separately from the author of the report.
 
 **Subject:** commit `82de94a` on the detection architecture branch (2026-12-11), read in its own worktree. The branch:
 

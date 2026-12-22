@@ -70,7 +70,7 @@ RULE_STYLE = {  # rule: (label, colour slot, marker)
     "q999_k10": ("Q99.9, k = 10", "s7", "diamond"),
     "tail2": ("tail2", "s4", "triangle"),
     "cluster_z4_run_v1": ("v1 (first frozen)", "s5", "triangle_down"),
-    "cluster_z4_run_v2": ("v2, z = 4 (chosen)", "s1", "circle"),
+    "cluster_z4_run_v2": ("v2, z = 4 (recommended)", "s1", "circle"),
     "cluster_z4_run": ("v3 (rejected)", "s8", "cross"),
     "cluster_z3_run": ("v3 form, z = 3", "s3", "circle_open"),
 }
@@ -453,7 +453,7 @@ OPTION_C_V2 = {
                 {"0.33": [3, 5, 5, 3, 3, 5], "0.5": [5, 8, 8, 5, 8, 8],
                  "0.65": [8, 8, 12, 8, 12, 8]}),
 }
-OPTION_LABELS = {"A": "A  stage A today", "B": "B  v2, z = 4 (chosen)",
+OPTION_LABELS = {"A": "A  stage A today", "B": "B  v2, z = 4 (recommended)",
                  "C": "C  z = 3, v3 form (files)",
                  "C'": "C'  z = 3, v2 form (check run)", "D": "D  Q99.9, k = 10"}
 OPTION_SLOTS = {"A": ("s2", "square"), "B": ("s1", "circle"), "C": ("s3", "triangle"),
@@ -593,6 +593,49 @@ def fig_tradeoff():
     svg.text(732, y + 76, "as the learned ones looks like a", 11)
     svg.text(732, y + 92, "learned window.", 11)
     svg.save("trade-off.svg")
+    return printed
+
+
+def fig_learning_time():
+    """The same options with both learning times, the drawn version of the interactive figure."""
+    w, h = 980, 500
+    data = {mode: option_data(mode) for mode in ("cont3600", "cont120")}
+    said = "; ".join(
+        f"{name}: " + ", ".join(f"{opt} {fmt(round(events / hours, 2))} per hour"
+                                for opt, (_, events, hours, _) in data[mode].items())
+        for mode, name in (("cont3600", "1 h of learning"), ("cont120", "2 min of learning")))
+    svg = Svg(w, h, "Options A to D after 1 h and after 2 min of learning",
+              "Two panels with false events per hour against the smallest single impact that is "
+              f"found, both log. {said}.")
+    svg.heading("Short learning costs options A and D the most quiet, option B the most sensitivity",
+                "Simulated machine that knocks with 1 m/s² on average. Point: median of 18 cases. "
+                "Bar: all cases.")
+    printed = []
+    for p, (mode, title) in enumerate((("cont3600", "1 h of learning (default)"),
+                                       ("cont120", "2 min of learning"))):
+        x0 = 90 + p * 450
+        xa = Axis(0.01, 400, x0, x0 + 390, log=True)
+        ya = Axis(1, 40, 390, 110, log=True)
+        frame(svg, xa, ya, [0.01, 0.1, 1, 10, 100], [1, 2, 5, 10, 20, 40],
+              "false events per hour", "smallest impact found, m/s²" if p == 0 else None, grid_x=True)
+        svg.text(x0, 96, title, 13, "ink", weight=600)
+        for opt, (_, events, hours, cells) in data[mode].items():
+            slot, kind = OPTION_SLOTS[opt]
+            vals = sorted(v for cell in cells.values() for v in cell)
+            x, y = xa(max(events / hours, 0.01)), ya((vals[8] + vals[9]) / 2)
+            svg.line(x, ya(vals[0]), x, ya(vals[-1]), f"t-{slot}", 2.5)
+            svg.marker(x, y, kind, slot, 12)
+            left = opt in ("A", "C")
+            svg.text(x + (-11 if left else 11), y + 4, opt, 13, "ink", "end" if left else "start",
+                     600, halo=True)
+            printed.append((mode, opt, round(events / hours, 3), vals[0], vals[-1]))
+    lx = 90
+    for opt in ("A", "B", "C", "C'", "D"):
+        slot, kind = OPTION_SLOTS[opt]
+        svg.marker(lx + 6, 466, kind, slot, 9)
+        svg.text(lx + 18, 470, OPTION_LABELS[opt], 12, "ink")
+        lx += {"A": 150, "B": 200, "C": 180, "C'": 215}.get(opt, 0)
+    svg.save("trade-off-learning-time.svg")
     return printed
 
 
@@ -931,6 +974,8 @@ if __name__ == "__main__":
         print("min95", *row)
     for row in fig_tradeoff():
         print("tradeoff", *row)
+    for row in fig_learning_time():
+        print("learning time", *row)
     if not args.csv_only:
         np, datasets, rules = study_code()
         events, lines = fig_knock(np, datasets, rules)

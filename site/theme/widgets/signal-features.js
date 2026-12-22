@@ -1,4 +1,4 @@
-/* figure: docs/assets/signal-features.svg, height 560, phone 960
+/* figure: docs/assets/signal-features.svg, height 570, phone 1062
    RMS, peak and kurtosis of a synthetic window that the reader changes. Signals: scripts/generate_signal_feature_diagram.py, formulas: main/processing.cpp. */
 (() => {
   "use strict";
@@ -51,6 +51,8 @@
           g.append(kit.svg("rect", { x: box.left, y: Y(rms), width: box.right - box.left, height: Y(-rms) - Y(rms), fill: "var(--ochre)", "fill-opacity": .28 }));
         },
         over: (g, X, Y, box) => {
+          for (const at of [rms, -rms]) g.append(kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--paper)", "stroke-width": 5 }),
+            kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--ochre)", "stroke-width": 2.5 }));
           let d = "";
           const w = Math.floor(box.right - box.left);
           for (let x = 0; x < w; x++) {
@@ -78,7 +80,7 @@
     kit.layout(host, {
       title: "Change the signal and watch the three features",
       controls: [examples, slide("sine", "Tone, 50 Hz", 3, .01, ms2), slide("noise", "Noise, RMS", 2, .01, ms2), slide("impact", "Height of the impacts", 10, .1, ms2), slide("rate", "Impacts per second", 500, 1, String)],
-      picture: [plot.element, kit.legend([["blue", "signal"], ["ochre", "± RMS", "box"], ["vermilion", "± peak", "dash"]])], results: [facts.element],
+      picture: [plot.element, kit.legend([["blue", "signal"], ["ochre", "± RMS"], ["vermilion", "± peak", "dash"]])], results: [facts.element],
       note: "Synthetic signal, computed in your browser with the formulas of the firmware. An impact rings at 2.7 kHz and fades within a few milliseconds. Raise the impacts from 10 to 50 and then to 500 per second: the RMS keeps rising, the kurtosis first rises and then falls back towards that of noise.",
     });
     draw();

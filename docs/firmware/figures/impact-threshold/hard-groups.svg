@@ -148,7 +148,7 @@
     <rect class="f-s2 s-card" stroke-width="1.5" x="331.5" y="543.5" width="9.0" height="9.0" rx="1.5"/>
     <text class="ink" x="348.0" y="552.0" font-size="12" font-weight="400" text-anchor="start">Stage A today</text>
     <circle class="f-s1 s-card" stroke-width="1.5" cx="526.0" cy="548.0" r="4.5"/>
-    <text class="ink" x="538.0" y="552.0" font-size="12" font-weight="400" text-anchor="start">v2, z = 4 (chosen)</text>
+    <text class="ink" x="538.0" y="552.0" font-size="12" font-weight="400" text-anchor="start">v2, z = 4 (recommended)</text>
     <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M711.5,543.5L720.5,552.5M711.5,552.5L720.5,543.5"/>
     <text class="ink" x="728.0" y="552.0" font-size="12" font-weight="400" text-anchor="start">v3 (rejected)</text>
   </g>
