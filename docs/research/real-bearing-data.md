@@ -1,14 +1,40 @@
 # Bearing diagnosis on real damaged bearings
 
-> **In short**
+[Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Order analysis, explained](../firmware/order-analysis-explained.md) · [Improvements](bearing-detection-improvements.md) · [Artificial damage](../diagnostics/artificial-damage.md) · [Shaker results](../diagnostics/shaker-results.md)
+
+> **Status, 2026-12-22.** Study of 2026-12-21 with public recordings from four lab test rigs, evaluated on the PC. None was made with our sensor or on a target machine. Two questions it left open were answered later: the Ottawa outer race and the speeds of UORED ([section 9](#9-limits-and-open-points)).
+
+Does the diagnosis find real damage, and does it leave healthy bearings alone? This page answers that with 368 recordings of bearings whose condition is known. The rules were set on simulated signals before and were not changed for this test.
+
+| Data set | Outer race | Inner race | Ball | Cage | Healthy, accused | Trust in the result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| CWRU | 3 of 3 | 2 of 2 | 1 of 2 | – | 1 of 1 | good, but only 8 files with strong damage |
+| Ottawa | 0 of 12 | 12 of 12 | 0 of 12 | – | 1 of 12 | good: the only set with real speed pulses |
+| UORED | 7 of 10 | 10 of 10 | 7 of 10 | 0 of 10 | 19 of 20 | **low: many file speeds are wrong** |
+| Paderborn (CC BY-NC) | 79 of 80 | 74 of 80 | – | – | 40 of 80 | good for repetition, but only one bearing per condition |
+
+The 12 Ottawa records with all three faults together are found in 12 of 12.
+
+![Every recording as a dot on a scale from 0 to 60 dB, in lanes by data set and damaged part, with the limit at 16 dB. Damaged races of CWRU, UORED and Paderborn and the Ottawa inner race lie right of the limit. Ottawa outer race and ball faults and the UORED cage faults lie left of it. Most healthy UORED bearings and half of the healthy Paderborn recordings lie right of the limit.](figures/real-bearings/scores-per-record.svg)
+
+*Overview. Score of every recording; data in [explorer.csv](../../tools/research/order_analysis/real_data/explorer.csv). On the website you can move the limit, leave out the speed pulses, take the shaft lines out and read each recording.*
+
+**What it shows:**
+
+- **No limit separates healthy from damaged on all rigs.** At 20 dB all 80 healthy Paderborn recordings are quiet, but only 124 of 160 damaged ones are still named, and 15 of 20 healthy UORED bearings are still accused.
+- **Without speed pulses nothing is found when the speed varies:** 0 of 48 on Ottawa.
+- **The false calls of Paderborn have one cause,** a line at twice the mains frequency that falls into the window of the rolling element. Taking the shaft lines out of the envelope removes all 40.
+
+> **In detail**
 >
 > - **Damaged races are found on real bearings when the speed is known.** CWRU 6205: the damaged part was among the suspects in 6 of 7 faulty files and the strongest suspect in 6 of 7, but never the only one. Ottawa (varying speed, encoder): inner race 12 of 12 and the combined fault 12 of 12. UORED (faults developed in operation): inner race 10 of 10, outer race 7 of 10, mostly next to other suspects. Paderborn (real pitting; CC BY-NC, non-commercial): outer ring 79 of 80, inner ring 74 of 80.
-> - **Healthy bearings are not quiet.** False calls: CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80. On the 6203 every Paderborn false call is the shaft line at exactly 4.000 inside the window of twice the rolling element order (3.993). The 0 of 464 from bench noise does not carry over to machines.
-> - **The modulation lines at orders 1 to 3 matter on the 6203, through the whole-order collisions.** Shaft harmonics at 2, 3, 4 and 5 lie inside the rolling element, outer race, twice-rolling-element and inner race windows. A prototype notch around whole orders for components with a `whole` warning removed all 40 Paderborn false calls and all 13 extra outer race suspects on the inner ring fault, and lost no real fault. It needs an exact speed: on UORED, where the file speed is off, it changed nothing.
-> - **Not found:** Ottawa outer race (0 of 12: the record shows the inner race order, not the outer race order), ball faults (CWRU 1 of 2 with another part, Ottawa 0 of 12, UORED 7 of 10 with others), cage faults (UORED 0 of 10).
+> - **The UORED inner race count does not hold.** With the shaft speed read from the signal instead of the file, 1 of 10 is left; the hits were shaft lines ([section 5](#5-results-uored-faults-developed-in-operation-constant-speed)).
+> - **Healthy bearings are not quiet.** False calls: CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80. On the 6203 every Paderborn false call is a line at exactly 4.000 inside the window of twice the rolling element order (3.993). The 0 of 464 from bench noise does not carry over to machines.
+> - **Whole shaft orders cause the trouble on the 6203.** Shaft harmonics at 2, 3, 4 and 5 lie inside the rolling element, outer race, twice-rolling-element and inner race windows. A prototype notch around whole orders for components with a `whole` warning removed all 40 Paderborn false calls and all 13 extra outer race suspects on the inner ring fault, and lost no real fault. It needs an exact speed: on UORED, where the file speed is off, it changed nothing.
+> - **Not found:** Ottawa outer race (0 of 12), ball faults (CWRU 1 of 2 with another part, Ottawa 0 of 12, UORED 7 of 10 with others), cage faults (UORED 0 of 10).
 > - **Band:** the fixed 2–4 kHz band is the best choice without labels. Picking the band per record by kurtosis made Paderborn (CC BY-NC) worse (60 of 80 false calls). A narrower 2.5–3.5 kHz band chosen on half of the Paderborn records cut false calls on the other half from 18 to 1 of 40, but lost inner ring detections; the notch did better without changing the band.
-> - **Speed:** a 1 pulse per revolution encoder is enough at varying speed; 2 to 16 pulses changed nothing. The mean speed instead of the pulses found nothing (0 of 48). The tacholess estimate was invalid in most real records and is no substitute for the speed input.
-> - **Consequences:** add the whole-order notch, handle the shaft-plus-cage line family seen on CWRU, keep the fixed band, keep the speed input mandatory, and alarm on a rise over a learned healthy level instead of on any suspect over 16 dB. Nothing was tuned on scored records except the band grid, which is reported on held-out records.
+> - **Speed:** a 1 pulse per revolution encoder is enough at varying speed; 2 to 16 pulses changed nothing of note. The mean speed instead of the pulses found nothing (0 of 48). The tacholess estimate was invalid in most real records and is no substitute for the speed input.
+> - **Consequences:** take shaft lines out of the spectrum, keep the fixed band, keep the speed input mandatory, and alarm on a rise over a learned healthy level instead of on any suspect over 16 dB. The [follow-up study](bearing-detection-improvements.md) tested these ideas.
 
 The [order analysis](../firmware/order-analysis-design.md) names the damaged part of a rolling bearing from the envelope order spectrum. Its rules were built and tested on simulated impacts ([section 3.9](../firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). This page runs the same chain, with the package R rules of commit `8bfdc70`, on public recordings of real bearings with known damage. Nothing was tuned on these records unless a table says so.
 
@@ -119,7 +145,7 @@ Speed from the encoder, 1 pulse per revolution, 2–4 kHz band, package R. Per p
 | combined (any of the three counts) | 3 / 0 / 0 / 0 [3] | 3 / 0 / 0 / 0 [3] | 3 / 0 / 0 / 0 [3] | 3 / 0 / 0 / 0 [3] |
 
 - **Inner race and the combined fault are found under every profile**, including the falling profile B and the falling-rising profile D. The combined fault is reported as outer race plus inner race in 10 of 12 records.
-- **Outer race: wrong in every valid record.** The envelope order spectrum has its strongest family at 5.41 to 5.44, the inner race order, with lines two orders apart, and no line at the outer race order 3.57 (outer race scores 4 to 12 dB, inner race 16 to 21 dB). The original-rate kurtogram puts the most impulsive band at 2.5–4.5 kHz (kurtosis 26), so the impacts are inside the node's band; it is their repetition rate that does not match. Shifting the band to 2.5–4.5 kHz changes nothing. This is not explained here: either the outer race records or the bearing orders do not match the labels as used. Check against the data paper [5] before using these records for rules.
+- **Outer race: wrong in every valid record.** The envelope order spectrum has its strongest family at 5.41 to 5.44, the inner race order, with lines two orders apart, and no line at the outer race order 3.57 (outer race scores 4 to 12 dB, inner race 16 to 21 dB). The original-rate kurtogram puts the most impulsive band at 2.5–4.5 kHz (kurtosis 26), so the impacts are inside the node's band; it is their repetition rate that does not match. Shifting the band to 2.5–4.5 kHz changes nothing. *Explained later:* the strongest line of these records lies at 3.33 to 3.45 orders, below the window, probably because of cage slip; the reported inner race line is that line plus two shaft orders ([improvements, section 2.6](bearing-detection-improvements.md#26-the-ottawa-outer-race-explained-try-on-machine-data)).
 - **Ball faults are not found** (3 wrong, 8 without a suspect).
 - **Pulses per revolution:** 2, 4, 8 and 16 pulses per revolution gave the same outcomes as 1, except: one more invalid outer race record (profile B, the speed ratio over shorter intervals is higher), one outer race record of profile C without a suspect instead of wrong, one invalid inner race record with 16 pulses, and one more false call on a healthy profile A record with 8 and 16. One pulse per revolution is enough.
 - **Without the encoder nothing is found.** With a constant speed at the mean of the encoder speed, all 48 faulty records end without a suspect. The tacholess tracked estimate was invalid in 31 of 60 records (profile B always, it exceeds the method's factor of 2); where valid its median speed error was 0.11 % and it found the inner race in all 4 valid inner race records but the combined fault in only 1 of 4. The constant estimate cannot follow a varying speed (median error 13 %) and found nothing.
@@ -139,7 +165,8 @@ Speed from the file, 2–4 kHz band, package R. Per stage 5 bearings: right only
 | cage | | 0 / 0 / 3 / 2 [0] | 0 / 0 / 1 / 4 [0] |
 
 - **19 of 20 healthy records raise a suspect**, with scores up to 36 dB (median 22 dB). With the notch: 19 of 20; with the refined speed: 20 of 20 (18 with the notch). The kurtosis band: 17 of 20.
-- **Why:** the healthy records carry strong non-bearing lines. The file speeds spread from 1700 to 2190 rpm, but the three healthy records checked in Hz all have a line at 29.70 Hz (1782 rpm) whatever their file speed, a strong 120 Hz line (twice the 60 Hz mains) and a line near 91.8 Hz. The refined speed settles at 1783 to 1786 rpm in 32 of 60 records. At 29.7 Hz the 120 Hz line is order 4.04, inside the window of twice the rolling element (3.99), and 91.8 Hz is order 3.09, inside the outer race window (3.054 ± 0.076). With the file speed, 20 of the 41 healthy suspects lie 0.01 to 0.06 orders off a whole order, outside the notch. On the other hand, the outer race fault of bearing 6 has its line at 92.53 Hz, exactly 3.054 times its file speed of 30.30 Hz. The speed reference of UORED is therefore unclear, and its false call rate says more about the data than about the rules.
+- **Why:** the healthy records carry strong non-bearing lines. The file speeds spread from 1700 to 2190 rpm, but the three healthy records checked in Hz all have a line at 29.70 Hz (1782 rpm) whatever their file speed, a strong 120 Hz line (twice the 60 Hz mains) and a line near 91.8 Hz. The refined speed settles at 1783 to 1786 rpm in 32 of 60 records. At 29.7 Hz the 120 Hz line is order 4.04, inside the window of twice the rolling element (3.99), and 91.8 Hz is order 3.09, inside the outer race window (3.054 ± 0.076). With the file speed, 20 of the 41 healthy suspects lie 0.01 to 0.06 orders off a whole order, outside the notch. On the other hand, the outer race fault of bearing 6 has its line at 92.53 Hz, exactly 3.054 times its file speed of 30.30 Hz. The speed reference of UORED is therefore unclear.
+- **With the speed read from the signal** (added after this study, [speed findings, section 3](../../tools/research/detection_improvements/results/speed_findings.md)): the inner race is found in 1 of 10, the outer race in 8 of 10, ball faults in 7 of 10, cage faults in 0 of 10, and 20 of 20 healthy bearings are accused. So the inner race hits below are an artefact of the wrong speed, while the false calls are not: their sources are lines tied to the mains and a line near 3.09 orders that the healthy recordings already contain.
 - **Inner race: found in 10 of 10, never alone**, and the strongest suspect in only 1 of 10. **Outer race:** 7 of 10, strongest in 6. **Ball:** 7 of 10 (2 alone). **Cage:** never. Developing and faulty stages look alike.
 - **Paired comparison (exploratory, not part of the rules, chosen after seeing the results):** subtracting each bearing's own healthy score from its faulty score, a rise of at least 6 dB on the right part alone or with others appears for the outer race in 7 of 10 records (largest rise on the outer race in 6 of 10), inner race 5 of 10, ball 2 of 10 and cage 3 of 10. This points towards alarming on a rise over a learned healthy level, but it is in-sample.
 - **Tacholess:** the tracked estimate was invalid in 50 of 60 records. The constant estimate deviates from the file speed by a median of 3.3 %, which again reflects the unclear reference.
@@ -242,9 +269,9 @@ The scan picked low bands (0.5–2.5 kHz) where the healthy machine content is i
 
 ## 9. Limits and open points
 
-- **Ottawa outer race** is unexplained (section 4). Check the outer race records and the ER16K orders against the data paper [5].
+- **Ottawa outer race:** the line lies 3.4 to 6.7 % below the computed order, probably because of cage slip ([improvements, section 2.6](bearing-detection-improvements.md#26-the-ottawa-outer-race-explained-try-on-machine-data)). Another bearing size cannot be excluded without the data paper [5].
 - **ER16K geometry** is from catalogue dimensions that reproduce the paper's orders; it was not checked against the paper itself.
-- **UORED bearing type** is assumed to be a 6203 (supported only by the outer race line of bearing 6), and its speed reference is unclear. Check both against the data paper [6].
+- **UORED bearing type** is assumed to be a 6203 (supported only by the outer race line of bearing 6), and half of its file speeds are more than 3 % off (section 5). Check both against the data paper [6].
 - **Record length:** Paderborn records give 3.9 s (58 to 97 revolutions), not the node's 10.65 s.
 - **Sample rate:** all records were resampled to 10 kHz; the IIS3DWB's own response above 6 kHz is not modelled.
 - **No real record of the target machine.** All four sets are test rigs. The historical data from Herr Kabelitz remains the test on the target machines.
@@ -260,6 +287,8 @@ cd tools\research\order_analysis
 & $py -I real_data.py --cwru <cwru folder> --paderborn <paderborn\extracted> --ottawa <ottawa-v2> --uored <uored-v5>
 & $py -I real_data_report.py --paderborn <paderborn\extracted>   # tables to stdout, figures to docs/research/figures/real-bearings
 & $py -m unittest test_real_data                                # REAL_BEARING_DATA=<datasets folder> adds two checks on real files
+& $py -I real_data_scores.py <docs\lokal\datasets>               # explorer.csv of the overview, 1 to 2 minutes; compares its verdicts with both studies
+& $py score_figures.py                                          # overview figure and the data of its interactive version
 ```
 
 A full run takes several hours on one core; `--bearings`, `--condition` and `--merge` split it into parallel parts. The loaders check the MAT header and refuse anything but MAT v5.

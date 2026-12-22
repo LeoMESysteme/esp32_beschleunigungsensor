@@ -2,6 +2,10 @@
 
 [Shaker replay guide](shaker-replay.md) · [Bearing diagnosis](../bearing-diagnosis.md) · [Real bearing data](../research/real-bearing-data.md)
 
+> **Status, 2026-12-22.** Measured on one afternoon with our own sensor on a shaker. No real bearing was involved.
+
+A shaker is a loudspeaker for vibration: it moves a table exactly as a file tells it. We played recordings of damaged bearings into our sensor and asked whether the diagnosis still says the same as on the original file. This page gives the result, what the set-up changed, and what the test cannot show.
+
 > **In short**
 >
 > - **The measuring chain works.** Sensor, node, USB and the diagnosis on the PC gave the same verdict as the original file for **34 of 36 recordings of real bearings**. The other two tipped at the 16 dB limit. The median of the largest score change was 0.66 dB.
@@ -9,7 +13,9 @@
 > - **7 of 8 pass criteria met.** The frequency response missed its limit: the set-up plays 2 to 4 kHz 3 to 7 dB too quietly, and no correction was applied.
 > - **This does not show that the node finds damage on a machine.** The real recordings only repeat what the diagnosis already says about their files, right or wrong.
 
-![Three charts. Left: the outer race score over a file with growing damage follows the model and crosses 16 dB in window 7 by hand and window 8 in the quieter automatic run. Middle: 144 scores of 36 real recordings lie on the line of no change, three tipped at the limit. Right: the table moves 0 dB at 160 Hz and about 5 dB less between 2 and 3.5 kHz.](shaker-results.svg)
+![Three charts. Top: the outer race score over a file with growing damage follows the model and crosses 16 dB in window 7 by hand and window 8 in the quieter automatic run. Bottom left: 144 scores of 36 real recordings lie on the line of no change, three tipped at the limit. Bottom right: the table moves about 0 dB at 160 Hz and 3 to 7 dB less between 2 and 4 kHz.](shaker-results.svg)
+
+*How to read it. Top: each dot is one window of 10.65 s; above the dashed line the outer race is named. Bottom left: a dot on the dashed diagonal means the shaker changed nothing. Bottom right: below 0 dB the table moves less than the file asks for.*
 
 ## 1. Set-up
 
@@ -39,7 +45,7 @@ The criteria are those of the [guide, section 7](shaker-replay.md#7-pass-criteri
 | `growth-outer` | none in the first three, outer race in the last four windows | none in 1 to 7, outer race in 8 to 11 | pass |
 | Real recordings | only borderline changes, median 1.5 dB | 34 same, 2 borderline, median 0.66 dB | pass |
 
-At 0.02 g the outer race stayed below the limit (13 and 15 dB), while the model finds it at 20 dB. The lower level in 2 to 4 kHz and the background explain that direction. This level was never part of the criteria.
+At 0.02 g the outer race stayed below the limit (13 and 15 dB), while the model finds it at 20 dB. In one window of `inner-0.25g` the model also names the rolling element, the measurement does not. The lower level in 2 to 4 kHz and the background explain that direction. This level was never part of the criteria.
 
 ## 3. Real recordings
 
@@ -89,7 +95,7 @@ python tools/research/shaker/evaluate_series.py <out> --files <folder of the ori
 python tools/research/shaker/results_figure.py tools/research/shaker/results/2026-12-22 docs/diagnostics/shaker-results.svg
 ```
 
-`run_series.py` stops when Z passes 3.5 g, when the stream stalls, when the output level changed between two files, or when a file is louder than allowed. It needs pyserial, all three need NumPy and SciPy.
+`run_series.py` stops when Z passes 3.5 g, when the stream stalls, when the output level changed between two files, or when a file is louder than allowed. It needs pyserial, the first two need NumPy and SciPy. The figure needs plain Python only.
 
 ## 8. Next
 
