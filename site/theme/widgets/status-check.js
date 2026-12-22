@@ -1,4 +1,4 @@
-/* figure: docs/assets/fault-places.svg, height 640, phone 1010
+/* figure: docs/assets/fault-places.svg, height 544, phone 928
    Set the lines of the status reply as on your screen and read where the fault sits. States and counters: main/shell_commands.cpp, main/xyz_capture.cpp. */
 (() => {
   "use strict";

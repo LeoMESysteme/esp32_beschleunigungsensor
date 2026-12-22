@@ -29,7 +29,7 @@ Hold the XIAO with the **component side toward you and the USB-C port at the top
 
 ESP-IDF takes the **chip GPIO number**. For example, XIAO pad `D8` is GPIO7, so set `spi_bus_config_t.sclk_io_num` to `7`. This project uses `D3` for chip select. [ESP-IDF · GPIO Matrix](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/spi_master.html#gpio-matrix-and-io-mux)
 
-**Other pads with a fixed use:** `D6` and `D7` carry the [firmware log](../usb-schnittstellen.md#5-reading-the-firmware-logs) (UART0). GPIO19 and GPIO20 are the USB port and are not on a pad. Carrier Rev A uses more pads, see its [pin map](../../hardware/v1/README.md#mcu-pin-map).
+**Other pads with a fixed use:** `D6` and `D7` carry the [firmware log](../usb-schnittstellen.md#5-reading-the-firmware-logs) (UART0). GPIO19 and GPIO20 are the USB port and are not on an edge pad. Carrier Rev A uses more pads, see its [pin map](../../hardware/v1/README.md#mcu-pin-map).
 
 ## Related pages
 

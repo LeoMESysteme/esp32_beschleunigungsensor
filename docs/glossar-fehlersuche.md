@@ -271,7 +271,7 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **CS** | Chip select. Low while the XIAO talks to the sensor | [Follow a wire](hardware/anschlussbilder.md) |
 | **SCK, MOSI, MISO** | Clock, data to the sensor, data from the sensor | [Follow a wire](hardware/anschlussbilder.md) |
 | **SPI mode 0** | The clock rests low and data are read at its rising edge | [Bring-up](firmware/erste-inbetriebnahme.md#2-verify-sensor-identity-and-acquisition) |
-| **I²C, SDA, SCL** | Serial bus with two wires. The bench uses it only for tests, board Rev A for its port expander | [I²C test](hardware/verdrahtung.md#ic-register-diagnostics) |
+| **I²C, SDA, SCL** | Serial bus with two wires. The bench uses it only for tests, board Rev A for its port expander | [I²C test](hardware/verdrahtung.md#i2c-test) |
 | **INT1, INT2** | Outputs of the sensor that can signal an event. The firmware keeps INT1 off and does not use INT2 | [Why INT1 is off](firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off) |
 | **Register** | Numbered memory cell in the sensor that holds a setting or a value | [Sensor setup](firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own) |
 | **WHO_AM_I** | Register with a fixed ID. `0x7B` proves that the wiring works | [Bring-up](firmware/erste-inbetriebnahme.md#2-verify-sensor-identity-and-acquisition) |
@@ -462,7 +462,7 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **P1, P2, P4, P5** | Its connections for speed, battery, sensor and service UART. The battery must never go into P1 | [Connectors](../hardware/v1/README.md#connectors) |
 | **M8, PicoBlade** | Round screw connector for the sensor cable, and the small plugs of P1 and P2 | [Connectors](../hardware/v1/README.md#connectors) |
 | **DMS, strain gauge, bridge** | Resistor that changes with strain, and four of them in one circuit. Rev A can be built for it instead of the vibration sensor | [Sensor port](../hardware/v1/README.md#shared-sensor-port-p4) |
-| **ADS1234** | 24-bit converter for the strain-gauge build | [Power and control](../hardware/v1/README.md#power-and-control) |
+| **Bridge converter** | The ADS1234, a 24-bit converter for the strain-gauge build | [Power and control](../hardware/v1/README.md#power-and-control) |
 | **Excitation, ratiometric** | Supply of the bridge, and measuring relative to it | [Bridge checks](../hardware/v1/verification/README.md#dms-configuration-and-bench-checks) |
 | **SD NAND** | Soldered memory chip that behaves like an SD card. The firmware does not use it yet | [Power and control](../hardware/v1/README.md#power-and-control) |
 | **DF40** | Board-to-board connector of the earlier design with two boards | [J1 contacts](../hardware/v1/README.md#j1-contacts) |

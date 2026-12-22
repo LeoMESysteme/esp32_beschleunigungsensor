@@ -1,4 +1,4 @@
-/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 600, phone 900
+/* figure: docs/assets/iis3dwb-xiao-wiring.svg, height 704, phone 1036
    One signal at a time: both ends of the wire, its level, what the firmware does with it and how to check it.
    Pins: scripts/generate_wiring_diagrams.py, main/iis3dwb.cpp, docs/hardware/verdrahtung.md. Levels: IIS3DWB datasheet, tables 2, 4 and 7. */
 (() => {
@@ -43,7 +43,7 @@
     function draw() {
       const w = stage.clientWidth;
       if (!w) return;
-      const wide = w > 430, sensor = wide ? 92 : 0, a0 = wide ? sensor + 66 : 12, aw = wide ? 128 : 112, xw = wide ? 104 : 92, x0 = w - xw - 26, gap = x0 - a0 - aw;
+      const wide = w > 430, sensor = wide ? 92 : 0, a0 = wide ? sensor + 66 : 12, aw = wide ? 128 : 106, xw = wide ? 104 : 102, x0 = w - xw - 26, gap = x0 - a0 - aw;
       const dil = (pin) => pin <= 12 ? [a0 + 12, 60 + 20 * (pin - 1)] : [a0 + aw - 12, 60 + 20 * (24 - pin)];
       const pad = (name) => LEFT.includes(name) ? [x0 + 12, 78 + 30 * LEFT.indexOf(name)] : [x0 + xw - 12, 78 + 30 * RIGHT.indexOf(name)];
       const lane = { CS: .14, MOSI: .28, MISO: .44, SCK: .6, GND: .76, "3V3": .9, INT1: .05 };

@@ -54,6 +54,8 @@ Measure against GND with USB plugged in while no recording runs. The levels foll
 | MOSI, MISO | `JP2/21`, `JP2/22` | No fixed level | A multimeter cannot judge them. Check continuity without USB |
 | INT1 | `JP2/14` | Low or open | Must not touch `3V3` |
 
+<a id="i2c-test"></a>
+
 ## I²C register diagnostics
 
 ST documents I²C for single-axis operation. For a register check, start the ESP32-S3 I²C controller at 100 kHz. Its master limit is 400 kHz. Disable the SPI outputs while using I²C. [IIS3DWB datasheet, pages 11 and 24](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=11) · [ESP-IDF I²C](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/i2c.html)
