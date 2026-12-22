@@ -607,7 +607,7 @@ def fig_learning_time():
     svg = Svg(w, h, "Options A to D after 1 h and after 2 min of learning",
               "Two panels with false events per hour against the smallest single impact that is "
               f"found, both log. {said}.")
-    svg.heading("Short learning costs options A and D the most quiet, option B the most sensitivity",
+    svg.heading("Short learning: more false events with A and D, less sensitivity with B",
                 "Simulated machine that knocks with 1 m/s² on average. Point: median of 18 cases. "
                 "Bar: all cases.")
     printed = []

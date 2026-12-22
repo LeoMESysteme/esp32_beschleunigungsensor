@@ -46,6 +46,8 @@ This page explains in 5 to 10 minutes how the node decides that something is wro
 | 2026-12-14 | Python prototype of a fixed health reference with trend detectors (branch `research/stage-c-prototype`) |
 | 2026-12-18 | Impact threshold study: **rule B decided** as the default. Bearing diagnosis study. **Interval mode** agreed as the target application ([changes of that day](research/2026-12-18-changes.md)) |
 | 2026-12-19 | Rule B ported to the firmware on branch `feature/impact-rule-b` |
+| 2026-12-21 | Decision: the node evaluates everything locally, the gateway monitors remotely ([detection architecture](firmware/detection-architecture.md#the-decision-of-2026-12-21)) |
+| 2026-12-22 | First test of the bearing diagnosis with our own sensor, on a shaker ([results](diagnostics/shaker-results.md)) |
 
 ## The detection layers
 

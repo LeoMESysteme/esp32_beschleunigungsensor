@@ -40,7 +40,7 @@
 
   Widget("impact-trade-off", (host, kit) => {
     const state = { learn: 3600, spread: "all", limit: -1 }, set = (key) => (v) => { state[key] = v; draw(); };
-    const COLOURS = { A: "vermilion", B: "blue", C: "stone", "C'": "teal", D: "violet" }, LEFT = .01;
+    const COLOURS = { A: "vermilion", B: "blue", C: "mid", "C'": "teal", D: "violet" }, LEFT = .01;
     const often = (rate) => rate === 0 ? "none" : rate >= 1 ? `${kit.number(rate, rate < 10 ? 1 : 0)} per hour` : rate * 24 >= 1 ? `${kit.number(rate * 24, rate * 24 < 10 ? 1 : 0)} per day` : `${kit.number(rate * 168, 1)} per week`;
     const ms2 = (v) => `${v} m/s²`, limit = () => 10 ** state.limit;
     const plot = kit.plot({ label: "False events per hour against the smallest impact found", height: 340, options: () => ({
@@ -52,7 +52,7 @@
         const best = model.best(state.learn, state.spread, limit());
         for (const o of Object.keys(COLOURS)) {
           const r = model.result(state.learn, o, state.spread), x = Math.max(box.left + 9, X(Math.max(r.rate, LEFT))), y = Y(r.mid), inside = r.rate <= limit(), left = o === "C" || x > box.right - 40;
-          const mark = kit.svg("g", { opacity: inside ? 1 : .55 }, kit.svg("path", { d: `M${x} ${Y(r.low)}V${Y(r.high)}`, stroke: `var(--${COLOURS[o]})`, "stroke-width": 3 }),
+          const mark = kit.svg("g", { opacity: inside ? 1 : .7 }, kit.svg("path", { d: `M${x} ${Y(r.low)}V${Y(r.high)}`, stroke: `var(--${COLOURS[o]})`, "stroke-width": 3 }),
             kit.svg("circle", { cx: x, cy: y, r: o === best ? 9 : 6, fill: `var(--${COLOURS[o]})`, stroke: o === best ? "var(--ink)" : "var(--paper)", "stroke-width": 2 }));
           g.append(mark, kit.svg("text", { x: x + (left ? -13 : 13), y: y + 5, "text-anchor": left ? "end" : "start", style: "fill:var(--ink);font-weight:600" }, o));
         }

@@ -1,4 +1,4 @@
-/* figure: docs/assets/band-thresholds.svg, height 615, phone 1152
+/* figure: docs/assets/band-thresholds.svg, height 630, phone 1152
    The learned band of one channel over ten minutes, with the rule of main/monitor.cpp. tests/test_learned_band_widget.py compares it with scripts/events.py. */
 (() => {
   "use strict";

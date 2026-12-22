@@ -51,8 +51,6 @@
           g.append(kit.svg("rect", { x: box.left, y: Y(rms), width: box.right - box.left, height: Y(-rms) - Y(rms), fill: "var(--ochre)", "fill-opacity": .28 }));
         },
         over: (g, X, Y, box) => {
-          for (const at of [rms, -rms]) g.append(kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--paper)", "stroke-width": 5 }),
-            kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--ochre)", "stroke-width": 2.5 }));
           let d = "";
           const w = Math.floor(box.right - box.left);
           for (let x = 0; x < w; x++) {
@@ -61,6 +59,8 @@
             d += `M${box.left + x + .5} ${Y(high).toFixed(1)}V${(Y(low) + .5).toFixed(1)}`;
           }
           g.append(kit.svg("path", { d, stroke: "var(--blue)", "stroke-width": 1, fill: "none" }));
+          for (const at of [rms, -rms]) g.append(kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--paper)", "stroke-width": 5 }),
+            kit.svg("path", { d: `M${box.left} ${Y(at)}H${box.right}`, stroke: "var(--ochre)", "stroke-width": 2.5 }));
           for (const s of [1, -1]) g.append(kit.svg("path", { d: `M${box.left} ${Y(s * peak)}H${box.right}`, stroke: "var(--vermilion)", "stroke-width": 1.5, "stroke-dasharray": "6 5" }));
         },
       };

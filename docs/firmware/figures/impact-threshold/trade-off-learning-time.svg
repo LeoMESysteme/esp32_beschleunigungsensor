@@ -49,7 +49,7 @@
   <rect class="bg" width="980" height="500"/>
   <rect class="card" x="8" y="8" width="964" height="484" rx="10"/>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start">Short learning costs options A and D the most quiet, option B the most sensitivity</text>
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start">Short learning: more false events with A and D, less sensitivity with B</text>
     <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start">Simulated machine that knocks with 1 m/s² on average. Point: median of 18 cases. Bar: all cases.</text>
     <line class="t-grid" x1="90.0" y1="390.0" x2="480.0" y2="390.0" stroke-width="1.0"/>
     <text class="ink2" x="82.0" y="394.0" font-size="11" font-weight="400" text-anchor="end">1</text>
