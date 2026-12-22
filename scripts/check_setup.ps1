@@ -13,11 +13,10 @@
     The golden replays feed the clips in tests\fixtures\cycle through tools\xyz_replay.cpp:
     every 1 s window and spectrum must match the frames the device recorded, and the cycle
     results must match the expected CSV. -UpdateFixtures writes the expected CSVs again after
-    a wanted change of the cycle computation. Review the diff before committing it.
+    a wanted change of the cycle computation, and tests\fixtures\xyz_setup_v1.json after a
+    wanted change of the setup protocol. Review the diff before committing it.
 
     -Keep leaves the built programs in build-host\ (for example build-host\xyz_replay.exe).
-
-    The same script name and test table exist on feature/xyz-setup; merge the tables.
 
     The file is ASCII-only on purpose: Windows PowerShell 5.1 reads BOM-less
     files with the ANSI code page.
@@ -26,19 +25,35 @@ param([switch]$UpdateFixtures, [switch]$Keep)
 
 $root = Split-Path $PSScriptRoot -Parent
 
-# Test file and the firmware sources it links.
+# Test file and the firmware sources it links. tests\stubs replaces ESP-IDF headers.
 $tests = [ordered]@{
-    'bearing_test.cpp'        = @('bearing.cpp', 'bearing_rules.cpp')
-    'cycle_test.cpp'          = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'signal_check.cpp')
-    'echo_test.cpp'           = @()
-    'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
-    'signal_check_test.cpp'   = @('signal_check.cpp')
-    'wifi_arguments_test.cpp' = @()
+    'band_values_test.cpp'       = @('band_values.cpp')
+    'bearing_test.cpp'           = @('bearing.cpp', 'bearing_rules.cpp')
+    'cycle_test.cpp'             = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'signal_check.cpp')
+    'echo_test.cpp'              = @()
+    'envelope_test.cpp'          = @('envelope.cpp')
+    'health_trend_test.cpp'      = @('health_trend.cpp')
+    'impact_rhythm_test.cpp'     = @('impact_rhythm.cpp')
+    'machine_frame_test.cpp'     = @('settings_slots.cpp')
+    'preview_session_test.cpp'   = @('acquisition.cpp')
+    'raw_stream_test.cpp'        = @('raw_stream.cpp', 'acquisition.cpp', 'frame_builder.cpp')
+    'setup_apply_test.cpp'       = @('acquisition.cpp', 'setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp', 'stored_settings.cpp')
+    'setup_service_test.cpp'     = @('acquisition.cpp', 'setup_service.cpp', 'setup_validation.cpp', 'setup_changes.cpp', 'presets.cpp', 'settings_slots.cpp')
+    'setup_transaction_test.cpp' = @('settings_slots.cpp', 'stored_settings.cpp', 'setup_validation.cpp', 'presets.cpp')
+    'setup_validation_test.cpp'  = @('setup_validation.cpp', 'setup_changes.cpp', 'setting_commands.cpp', 'presets.cpp')
+    'signal_check_test.cpp'      = @('signal_check.cpp')
+    'stream_start_test.cpp'      = @('frame_builder.cpp')
+    'wifi_arguments_test.cpp'    = @()
 }
 $arguments = @{
-    'bearing_test.cpp'      = @(Join-Path $root 'tests\fixtures\bearing')
-    'signal_check_test.cpp' = @(Join-Path $root 'tests\fixtures\signal')
+    'band_values_test.cpp'   = @(Join-Path $root 'tests\fixtures\band_values.txt')
+    'bearing_test.cpp'       = @(Join-Path $root 'tests\fixtures\bearing')
+    'envelope_test.cpp'      = @(Join-Path $root 'tests\fixtures\envelope.txt')
+    'health_trend_test.cpp'  = @(Join-Path $root 'tests\fixtures\health_trend.txt')
+    'setup_service_test.cpp' = @(Join-Path $root 'tests\fixtures\xyz_setup_v1.json')
+    'signal_check_test.cpp'  = @(Join-Path $root 'tests\fixtures\signal')
 }
+if ($UpdateFixtures) { $arguments['setup_service_test.cpp'] += '--update' }
 
 # Golden replays: clip, replay options, expected cycle results.
 $goldens = @(
@@ -74,7 +89,7 @@ if ($unlisted) {
 }
 
 # No NDEBUG: the tests use assert. No FMA contraction, so results do not depend on the CPU.
-$flags = @('-std=c++20', '-O2', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off', '-D_CRT_SECURE_NO_WARNINGS', "-I$root\main")
+$flags = @('-std=c++20', '-O2', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off', '-D_CRT_SECURE_NO_WARNINGS', "-I$root\main", "-I$root\tests\stubs")
 
 if ($Keep) {
     $out = Join-Path $root 'build-host'

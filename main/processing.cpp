@@ -12,6 +12,7 @@
 #include "freertos/FreeRTOS.h"
 #include "monitor.hpp"
 #include "sdkconfig.h"
+#include "setup_changes.hpp"
 #include "spectrum.hpp"
 
 namespace processing {
@@ -110,6 +111,8 @@ void push_input(const std::array<float, 3> &xyz)
     if (complete) {
         finish_window(outputs - window_samples, axes);
         count(Part::statistics, start);
+        // A waiting candidate of window settings reaches the spectrum and the monitor together.
+        setup::window_boundary();
         welch::window_end(outputs, latest_done_us);
         count(Part::spectrum, start);
         monitor::window(latest_window, outputs);
@@ -142,6 +145,7 @@ float m_s2_per_count()
 
 void finish_session()
 {
+    welch::finish_session();
     monitor::session_end(resampler.outputs(), static_cast<uint64_t>(esp_timer_get_time()));
 }
 

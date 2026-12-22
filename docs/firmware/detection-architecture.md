@@ -45,7 +45,7 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 | Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB | Being merged | [Compact learned set](../research/compact-learned-set.md#recommendation) |
 | Adoption of lasting changes and notices | Stage B, planned | [Learning rules](baseline-v2-design.md#5-learning-rules) |
 | Fixed health reference and health ratio | Stage C, planned | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
-| Frequency-band energies in shadow mode | Recommended, not started | [Our assessment](fehlererkennung-verbessern.md#our-assessment) |
+| Frequency-band energies in shadow mode | Python prototype, not in the firmware | [Band energies in shadow mode](../research/band-energy-shadow.md) |
 | Operating-state context from the gateway, one band per state | Planned, no protocol yet | [Operating states and context](einsatzprofile.md#4-planned-operating-states-and-context) |
 | Wi-Fi station and TCP port 5001, live only, no replay | Implemented | [Wi-Fi and TCP](../wifi-tcp.md#select-tcp) |
 | Send buffer, replay and gap reporting | Planned | [Transport and loss protection](sensorknoten-konzept.md#7-transport-and-loss-protection), [plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay) |
@@ -204,7 +204,7 @@ The calculation is reproducible: the [brief](../research/detection-architecture-
 5. **Classification of normal rail events:** on the node (simple rules) or only on the gateway (position, recurrence across passes)?
 6. **Budget:** how many raw seconds per sensor and day are acceptable, and who sets it? What happens when the budget is spent?
 7. **Health reference:** where it lives, how it is approved, and which statistic (ratio, EWMA, CUSUM) raises a notice.
-8. **Band energies:** which bands per mount, and when do they leave shadow mode?
+8. **Band energies:** which bands per mount, and when do they leave shadow mode? The [prototype](../research/band-energy-shadow.md#recommendation) proposes edges and conditions; both need field recordings.
 9. **Compact monitoring protocol:** send STATS and bands only on change plus a periodic checkpoint, to cut the 1,013 B/s on the link?
 10. **Retention:** how long are seconds, minutes, spectra, control clips and event clips kept on the gateway and the server?
 11. **Validation:** which recordings from a car body and a bogie settle k, floors and states? The rail presets are starting points only ([open points](einsatzprofile.md#5-open-points)).

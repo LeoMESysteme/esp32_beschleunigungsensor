@@ -149,12 +149,12 @@ esp_err_t init(int8_t &frequency_trim, uint8_t &sensor_id)
     ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at 1 MHz");
     sensor_id = response.rx_data[0];
     ESP_LOGI(TAG, "WHO_AM_I = 0x%02X", sensor_id);
-    ESP_RETURN_ON_FALSE(response.rx_data[0] == 0x7B, ESP_ERR_NOT_FOUND, TAG,
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == who_am_i, ESP_ERR_NOT_FOUND, TAG,
                         "unexpected sensor ID");
     ESP_RETURN_ON_ERROR(spi_bus_remove_device(spi), TAG, "remove probe device");
     ESP_RETURN_ON_ERROR(add_device(default_clock_hz), TAG, "capture device");
     ESP_RETURN_ON_ERROR(read_inline(REG_WHO_AM_I, 1, response), TAG, "WHO_AM_I at capture clock");
-    ESP_RETURN_ON_FALSE(response.rx_data[0] == 0x7B, ESP_ERR_INVALID_RESPONSE, TAG,
+    ESP_RETURN_ON_FALSE(response.rx_data[0] == who_am_i, ESP_ERR_INVALID_RESPONSE, TAG,
                         "sensor ID at capture clock");
     ESP_RETURN_ON_ERROR(write_reg(REG_CTRL1_XL, 0), TAG, "power down before configuration");
     ESP_RETURN_ON_ERROR(set_fifo(false), TAG, "FIFO bypass");

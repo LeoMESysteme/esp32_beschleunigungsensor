@@ -881,7 +881,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "app-main",
     "title": "app_main opens the settings store",
-    "body": "After reset, ESP-IDF starts FreeRTOS on both cores and calls `app_main`. It only wires the modules together. First it opens [[NVS]], which keeps settings across restarts. If that fails, the node still runs on its defaults, but it saves nothing.",
+    "body": "After reset, ESP-IDF starts FreeRTOS on both cores and calls `app_main`. It only wires the modules together. First it opens [[NVS]], which keeps settings across restarts. If that fails, the node still runs on its defaults, but it saves nothing and reports why. It never erases NVS on its own.",
     "code": [
      {
       "file": "main.cpp",
@@ -890,8 +890,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "node_store.cpp",
-      "anchor": "esp_err_t init()",
-      "until": "opened = true;"
+      "anchor": "    const esp_err_t error = nvs_flash_init();",
+      "until": "opened = open == ESP_OK;"
      }
     ],
     "active": [
@@ -1357,7 +1357,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "apply-saved",
     "title": "Saved settings take effect",
-    "body": "`app_main` was waiting for this moment. `apply_saved` reads the settings from NVS and passes each value to its module: range, SPI clock, trigger settings, mode and output. A band learned before the restart is queued for the detector. On this first boot NVS is empty, so the defaults stay. The `store` task starts last, and `app_main` returns.",
+    "body": "`app_main` was waiting for this moment. `apply_saved` reads the settings from the two NVS slots, or copies those of older firmware into them once, and passes each value to its module: range, SPI clock, trigger settings, mode and output. A band learned before the restart is queued for the detector if it fits the range and the learning settings. On this first boot NVS is empty, so the defaults stay. Until here every change was refused as busy and no capture could start. The `store` task starts last, and `app_main` returns.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
      "Saved settings"
@@ -1370,13 +1370,13 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "node_store.cpp",
-      "anchor": "Record settings;\n",
-      "until": "queue_band(band);"
+      "anchor": "        boot = stored_settings::boot(slots, old);",
+      "until": "apply(boot.settings);"
      },
      {
       "file": "node_store.cpp",
-      "anchor": "// Each setter checks its own range.",
-      "until": "processing::set_resampler_dsp(dsp != 0);"
+      "anchor": "void apply(const stored_settings::Settings &stored)",
+      "until": "data_stream::Command::gsvmulti);"
      }
     ],
     "active": [
@@ -1412,16 +1412,16 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "open",
     "title": "The PC opens the data port",
-    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough.",
+    "body": "A host program such as `tools/xyz-live.html` or `scripts/capture_xyz.py` opens the data COM port. `data_stream` checks the port every millisecond. Once it is connected, the task waits 350 ms so the host can choose a profile, then starts a session by itself. Opening the port is enough. A connection that sends `PREVIEW <token>` from `preview.start` of the setup page carries the preview instead and starts nothing by itself; it sends from the claim on.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "// Give the host time to select a profile",
-      "until": "begin(default_profile());"
+      "until": "esp_timer_get_time() - connected_us_ >= profile_grace_us) {"
      },
      {
-      "file": "data_stream.cpp",
-      "anchor": "constexpr int64_t PROFILE_GRACE_US"
+      "file": "raw_stream.hpp",
+      "anchor": "inline constexpr int64_t profile_grace_us"
      }
     ],
     "active": [
@@ -1452,9 +1452,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     ],
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "const auto profile = text == \"FULL\"",
-      "until": ": default_profile();"
+      "until": ": default_profile_();"
      },
      {
       "file": "data_stream.cpp",
@@ -1518,7 +1518,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      {
       "file": "xyz_capture.cpp",
       "anchor": "esp_err_t clock = iis3dwb::set_range(range);",
-      "until": "iis3dwb::set_clock(requested_clock_hz"
+      "until": "clock = iis3dwb::set_clock(clock_hz"
      },
      {
       "file": "iis3dwb.cpp",
@@ -1833,24 +1833,29 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "pick",
     "title": "Pick the next frame",
-    "body": "`data_stream` sends one frame at a time in a fixed order. INFO describes the settings and comes first. Then come statistics, events, the band of the last window and spectra, then raw blocks, then raw data around an event. Small, important frames overtake bulk data. The final STATUS comes once capture has finished.",
+    "body": "`data_stream` sends one frame at a time in a fixed order. INFO describes the settings and comes first. A preview, or a program that joined a running capture, gets a versioned start next. Then come statistics, events, the band of the last window, optional shadow frequency-band values and spectra, then raw blocks, then raw data around an event. Small, important frames overtake bulk data. The final STATUS comes once capture has finished.",
     "doc": [
      "../docs/usb-schnittstellen.md#41-raw-mode-frame-format-v1",
      "Frame format"
     ],
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "// INFO first and after every configuration change",
-      "until": "// whole groups are skipped"
+      "until": "// behind, whole groups are skipped"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "if (!info_sent_ || config.number != info_config_) {",
+      "until": "output_.next().stream_start(start_);"
+     },
+     {
+      "file": "raw_stream.cpp",
+      "anchor": "} else if (const processing::WindowStats *window = processing::front()) {",
       "until": "processing::pop();"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "} else if (const capture::Block *block =",
       "until": "output_.next().final_status(capture::result());"
      }
@@ -1880,7 +1885,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "finish();"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "output_.next().raw(*block, next_index_, capture::front_us());",
       "until": "capture::pop();"
      }
@@ -1926,7 +1931,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "body": "`Output::send` hands the bytes to the port, which queues them in TinyUSB and flushes. If the USB buffer is full, the rest goes out on the next pass. About 417 RAW frames per second, roughly 175 kB/s, reach the PC.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.hpp",
       "anchor": "bool send(transport::Port &port)",
       "until": "return count != 0;"
      },
@@ -2212,7 +2217,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "flag_max_length);"
      },
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "} else if (monitor::raw_next(event_chunk_)) {",
       "until": "output_.next().event_raw(event_chunk_);"
      }
@@ -2342,7 +2347,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "preset",
     "title": "One command sets up a deployment",
-    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. Trigger settings apply at the next window, the range at the next capture.",
+    "body": "A pump and a train bogie need different settings. A preset bundles the sensor range, the trigger settings and the spectrum interval. `preset machine` holds the defaults: ±2 g and one hour of learning. The three rail presets use ±8 g or ±16 g and a 24-hour memory. The node checks the whole preset before it writes anything. It becomes active as a whole: without a capture the next capture takes all of it, during a capture it waits for the next one, because the range needs one.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#1-presets",
      "Preset table"
@@ -2354,14 +2359,14 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
       "until": "1},"
      },
      {
-      "file": "presets.cpp",
-      "anchor": "bool apply(const Preset &preset)",
-      "until": "return range && spectrum && monitor;"
+      "file": "setup_changes.cpp",
+      "anchor": "if (check(proposal, candidate, capturing, {&problem, 1}) != 0) {",
+      "until": "return {};  // nothing changes"
      },
      {
       "file": "shell_commands.cpp",
-      "anchor": "if (!presets::apply(*preset)) {",
-      "until": "node_store::set_preset(preset->name);"
+      "anchor": "if (const setup::Problem problem = setup::change({preset, {}})) {",
+      "until": "return result(text_.data());"
      }
     ],
     "active": [
@@ -2397,7 +2402,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "save-settings",
     "title": "Settings save themselves",
-    "body": "There is no save command. Once a second the `store` task compares the running settings with the saved record. After 2 s without another change it writes them to NVS. The code runs from PSRAM, so a flash write does not stop the capture task. It does not matter whether the shell, the data port or a preset made the change.",
+    "body": "There is no save command. Every change that alters a value is a new revision, whether the shell, the data port or a preset made it, and wakes the `store` task. It writes the inactive one of two slots, reads it back and only then switches the selection record, so a power cut leaves the complete old or new settings. The shell waits for the result, the data port never waits for flash. The code runs from PSRAM, so a flash write does not stop the capture task.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
      "What is saved"
@@ -2405,8 +2410,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "node_store.cpp",
-      "anchor": "// Settings: save once they have been stable",
-      "until": "saved_settings = current;"
+      "anchor": "        if (may_save) {",
+      "until": "result = slots.save(record);"
      }
     ],
     "active": [
@@ -2428,7 +2433,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
    {
     "id": "save-band",
     "title": "The learned band is saved too",
-    "body": "An hour of learning should survive a power cut. When the detector is armed for the first time after a boot, the task writes the band of all nine channels to NVS, about 170 bytes. After that it saves changes at most every 10 minutes. The learned values themselves stay in PSRAM and are lost at a restart.",
+    "body": "An hour of learning should survive a power cut. When the detector is armed for the first time after a boot, the task writes the band of all nine channels to NVS, about 170 bytes. After that it saves changes at most every 10 minutes, together with the range the band was learned with. A band that went on over a change of the range is not saved any more. The learned values themselves stay in PSRAM and are lost at a restart.",
     "doc": [
      "../docs/firmware/einsatzprofile.md#3-saved-settings-and-band",
      "When a saved band is used"
@@ -2436,8 +2441,8 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "node_store.cpp",
-      "anchor": "if (armed && status.set_size > 0) {",
-      "until": "last_band_save = now;"
+      "anchor": "    const size_t size = stored_settings::encode_band(status, band_range, band);",
+      "until": "const bool ok = write_band(band.data(), size);"
      }
     ],
     "active": [
@@ -2474,7 +2479,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "body": "The host writes `STOP` and a newline on the data port. `read_commands` collects the line, and `command()` calls `capture::stop`. That sets an atomic flag and notifies the capture task. Closing the port has the same effect.",
     "code": [
      {
-      "file": "data_stream.cpp",
+      "file": "raw_stream.cpp",
       "anchor": "if (text == \"STOP\" && session_) {",
       "until": "capture::stop();"
      },
@@ -2649,13 +2654,13 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
     "code": [
      {
       "file": "data_stream.cpp",
-      "anchor": "if (raw.active() || gsvmulti::active() || port.connected()) {",
+      "anchor": "if (capture_busy(raw) || port.connected()) {",
       "until": "transport::tcp::poll(next_tcp);"
      },
      {
       "file": "data_stream.cpp",
       "anchor": "transport::tcp::poll(tcp);",
-      "until": ": stream.service(port);"
+      "until": "progress = stream.step(port);"
      },
      {
       "file": "tcp_port.cpp",
@@ -2865,7 +2870,7 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
      },
      {
       "file": "node_store.cpp",
-      "anchor": "range == capture::requested_range();",
+      "anchor": "    if (fit != stored_settings::BandFit::ok) {",
       "until": "monitor::restore_band(band);"
      }
     ],

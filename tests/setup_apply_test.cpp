@@ -1,0 +1,392 @@
+// Host test of `apply` with a simulated node and simulated flash. The settings go through the
+// real setup service, setup_changes, the slot records and the boot code of the firmware:
+// parallel requests on the same revision, a lost reply, a restart between saving and replying, a
+// request for another node and a refused package.
+#include <barrier>
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "settings_slots.hpp"
+#include "setup_changes.hpp"
+#include "setup_service.hpp"
+#include "simulated_node.hpp"
+#include "stored_settings.hpp"
+
+// ---- Simulated flash and store task -------------------------------------------------------
+
+namespace {
+
+using settings_slots::Key;
+
+struct Flash final : settings_slots::Backend {
+    std::map<Key, std::vector<uint8_t>> data;
+    bool failing = false;  // every write fails, as with a full partition
+    int writes = 0;
+
+    settings_slots::Read read(Key key, std::span<uint8_t> out, size_t &size) override
+    {
+        const auto found = data.find(key);
+        if (found == data.end()) {
+            return settings_slots::Read::missing;
+        }
+        std::copy(found->second.begin(), found->second.end(), out.begin());
+        size = found->second.size();
+        return settings_slots::Read::found;
+    }
+
+    bool write(Key key, std::span<const uint8_t> bytes) override
+    {
+        if (failing) {
+            return false;
+        }
+        ++writes;
+        data[key] = {bytes.begin(), bytes.end()};
+        return true;
+    }
+} flash;
+
+std::mutex store_lock;  // the store task: one save at a time
+settings_slots::Store slots(flash);
+node_store::Info stored{};
+
+}  // namespace
+
+namespace node_store {
+Info info()
+{
+    const std::lock_guard guard(store_lock);
+    return stored;
+}
+bool unsaved_changes()
+{
+    const std::lock_guard guard(store_lock);
+    return !stored.settings_saved || stored.saved_revision != setup::revision();
+}
+void set_preset(const char *) {}
+void request_save()
+{
+    ++mutations;
+}
+// As the store task: saves the set point that is current now, then reports on `revision`.
+const char *wait_saved(uint32_t revision, uint32_t)
+{
+    const std::lock_guard guard(store_lock);
+    if (!(stored.settings_saved && stored.saved_revision >= revision)) {
+        const setup::SetPoint point = setup::set_point();
+        static settings_slots::Record record;
+        stored_settings::record({point.values, point.preset}, point.revision, point.request.data(),
+                                point.request_crc, record);
+        const settings_slots::Saved result = slots.save(record);
+        if (result != settings_slots::Saved::written &&
+            result != settings_slots::Saved::unchanged) {
+            return settings_slots::name(result);
+        }
+        stored.settings_saved = true;
+        stored.saved_revision = point.revision;
+        stored.settings_writes += result == settings_slots::Saved::written;
+    }
+    return nullptr;
+}
+}  // namespace node_store
+
+namespace {
+
+// A restart: the hardware starts with its defaults, then node_store restores what flash holds.
+void restart()
+{
+    node = fresh();
+    const std::lock_guard guard(store_lock);
+    const stored_settings::Boot boot = stored_settings::boot(slots, std::nullopt);
+    setup::Values values = setup::requested();
+    if (boot.source == stored_settings::Source::slots) {
+        values = boot.settings.values;
+        setup::restore(values);
+    }
+    stored = {};
+    stored.settings_saved = boot.source == stored_settings::Source::slots;
+    stored.saved_revision = boot.revision;
+    stored.boot = stored_settings::name(boot.source);
+    setup::finish_restore(boot.revision, boot.settings.preset.data(), values,
+                          boot.record.request_id.data(), boot.record.request_crc);
+}
+
+// A node with nothing in flash.
+void new_node()
+{
+    flash = {};
+    restart();
+}
+
+setup::Service service;
+
+std::string ask(setup::Service &on, const std::string &json)
+{
+    return std::string(on.request(json));
+}
+
+std::string ask(const std::string &json)
+{
+    return ask(service, json);
+}
+
+std::string apply(const std::string &id, uint32_t base, const std::string &changes,
+                  const char *device = "esp-0123456789ab")
+{
+    return ask(R"({"op":"apply","requestId":")" + id + R"(","deviceId":")" + device +
+               R"(","baseRev":)" + std::to_string(base) + R"(,"changes":)" + changes + "}");
+}
+
+bool has(const std::string &text, const std::string &part)
+{
+    if (text.find(part) != std::string::npos) {
+        return true;
+    }
+    std::cerr << "missing: " << part << "\nin: " << text << '\n';
+    return false;
+}
+
+uint32_t saved_revision()
+{
+    stored_settings::Boot boot;
+    {
+        Flash copy = flash;
+        settings_slots::Store store(copy);
+        boot = stored_settings::boot(store, std::nullopt);
+    }
+    return boot.revision;
+}
+
+// ---- Tests --------------------------------------------------------------------------------
+
+void an_apply_is_one_saved_revision()
+{
+    new_node();
+    assert(setup::revision() == 0 && flash.writes == 0);
+    const std::string reply = apply("q1", 0, R"({"range_g":8,"monitor.k":4})");
+    assert(has(reply, R"("ok":true)"));
+    assert(has(reply, R"("configRev":1,"activeRev":null,"effect":"nextCapture")"));
+    assert(node.range_g == 8 && node.settings.k == 4.0f);
+    assert(flash.writes == 2 && saved_revision() == 1);  // the slot and its selection
+
+    // Equal values: the same answer kind, no revision, nothing written.
+    assert(
+        has(apply("q2", 1, R"({"range_g":8})"), R"("configRev":1,"activeRev":null,"effect":null)"));
+    assert(setup::revision() == 1 && flash.writes == 2);
+}
+
+// The reply got lost: the same request gets the same answer and changes nothing more.
+void a_lost_reply_gets_the_same_answer()
+{
+    new_node();
+    const std::string request =
+        R"({"op":"apply","requestId":"q7","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"monitor.k":4,"range_g":16}})";
+    const std::string first = ask(request);
+    const int writes = flash.writes;
+    const int changed = mutations;
+    for (int i = 0; i < 5; ++i) {
+        assert(ask(request) == first);
+    }
+    // The same content, written another way, is the same request.
+    assert(
+        ask(R"({ "baseRev" : 0.0, "changes" : {"monitor.k":4.00,"range_g":16},"deviceId":"esp-0123456789ab", "op":"apply","requestId":"q7"})") ==
+        first);
+    assert(flash.writes == writes && mutations == changed && setup::revision() == 1);
+
+    // Also after another change: the request still has its revision.
+    assert(!setup::change({nullptr, std::array{setup::Change{"monitor.pre_s", 4.0}}}));
+    assert(setup::revision() == 2);
+    assert(has(ask(request),
+               R"("ok":true,"deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","configRev":1,)"));
+
+    // Other content under the same id is a conflict, and changes nothing.
+    assert(has(apply("q7", 2, R"({"monitor.k":5})"), R"("ok":false,"error":"requestIdReused")"));
+    assert(setup::revision() == 2 && node.settings.k == 4.0f);
+}
+
+// Saved, then the node restarts before the reply leaves: the repetition finds the request in
+// flash and gets the same revision.
+void a_restart_between_saving_and_replying()
+{
+    new_node();
+    const std::string request =
+        R"({"op":"apply","requestId":"q9","deviceId":"esp-0123456789ab","baseRev":0,"preset":"rail-bogie","changes":{"monitor.k":5}})";
+    const std::string lost = ask(request);
+    assert(has(lost, R"("configRev":1,"activeRev":null,"effect":"nextCapture")"));
+    const int writes = flash.writes;
+    restart();
+    assert(setup::revision() == 1 && node.range_g == 16 && node.settings.k == 5.0f);
+    const std::string again = ask(request);
+    assert(again == lost);  // the range still waits for a capture: the same effect
+    assert(flash.writes == writes);
+    // Other content under the same id is still a conflict after the restart.
+    assert(has(apply("q9", 1, R"({"monitor.k":6})"), R"("error":"requestIdReused")"));
+
+    // A later revision from another path replaces the request in flash.
+    assert(!setup::change({nullptr, std::array{setup::Change{"monitor.pre_s", 4.0}}}));
+    assert(node_store::wait_saved(2, 0) == nullptr);
+    restart();
+    assert(has(ask(request), R"("ok":false,"error":"staleRevision")"));
+    assert(has(ask(request), R"("configRev":2})"));
+}
+
+// Two programs prepared their change on the same revision. Exactly one of them wins, the other
+// one is told to read again. Each round runs both requests at the same time.
+void parallel_changes_on_one_revision()
+{
+    for (int round = 0; round < 200; ++round) {
+        new_node();
+        assert(!setup::change({nullptr, std::array{setup::Change{"monitor.pre_s", 3.0}}}));
+        const uint32_t base = setup::revision();
+        setup::Service other;
+        std::string replies[2];
+        std::barrier start(2);
+        const auto run = [&](int which) {
+            setup::Service &on = which == 0 ? service : other;
+            start.arrive_and_wait();
+            replies[which] =
+                ask(on, R"({"op":"apply","requestId":"p)" + std::to_string(which) +
+                            R"(","deviceId":"esp-0123456789ab","baseRev":)" + std::to_string(base) +
+                            R"(,"changes":{"monitor.k":)" + std::to_string(4 + which) + "}}");
+        };
+        std::thread a(run, 0);
+        std::thread b(run, 1);
+        a.join();
+        b.join();
+        const bool first = replies[0].find(R"("ok":true)") != std::string::npos;
+        const bool second = replies[1].find(R"("ok":true)") != std::string::npos;
+        assert(first != second);
+        assert(has(replies[first ? 1 : 0], R"("error":"staleRevision")"));
+        assert(setup::revision() == base + 1 && saved_revision() == base + 1);
+        assert(node.settings.k == (first ? 4.0f : 5.0f));
+    }
+
+    // The same request sent twice at once: one applies it, the other gets the same answer.
+    for (int round = 0; round < 50; ++round) {
+        new_node();
+        setup::Service other;
+        std::string replies[2];
+        std::barrier start(2);
+        const auto run = [&](int which) {
+            start.arrive_and_wait();
+            replies[which] = ask(
+                which == 0 ? service : other,
+                R"({"op":"apply","requestId":"same","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"monitor.k":7}})");
+        };
+        std::thread a(run, 0);
+        std::thread b(run, 1);
+        a.join();
+        b.join();
+        assert(replies[0] == replies[1] && has(replies[0], R"("configRev":1)"));
+        assert(setup::revision() == 1);
+    }
+}
+
+// Requests for another node, incomplete requests and refused packages change nothing at all.
+void refused_requests_have_no_side_effect()
+{
+    new_node();
+    assert(!setup::change({nullptr, std::array{setup::Change{"monitor.pre_s", 3.0}}}));
+    node_store::wait_saved(1, 0);
+    const Node before = node;
+    const int writes = flash.writes;
+    const int changed = mutations;
+    const auto unchanged = [&] {
+        return flash.writes == writes && mutations == changed && setup::revision() == 1 &&
+               node.settings == before.settings && node.range_g == before.range_g;
+    };
+    assert(
+        has(apply("w1", 1, R"({"monitor.k":4})", "esp-ffffffffffff"), R"("error":"wrongDevice")"));
+    for (
+        const char *incomplete :
+        {R"({"op":"apply","requestId":"w2","baseRev":1,"changes":{"monitor.k":4}})",
+         R"({"op":"apply","requestId":"w3","deviceId":"esp-0123456789ab","changes":{"monitor.k":4}})",
+         R"({"op":"apply","requestId":"w4","deviceId":"esp-0123456789ab","baseRev":null,"changes":{"monitor.k":4}})",
+         R"({"op":"apply","requestId":"w5","deviceId":"esp-0123456789ab","baseRev":1.5,"changes":{"monitor.k":4}})",
+         R"({"op":"apply","requestId":"w6","deviceId":"esp-0123456789ab","baseRev":4294967296,"changes":{"monitor.k":4}})",
+         R"({"op":"apply","requestId":"w7","deviceId":"esp-0123456789ab","baseRev":1})"}) {
+        assert(has(ask(incomplete), R"("error":"badRequest")"));
+    }
+    assert(unchanged());
+
+    // One bad value refuses the whole package, and every problem is listed.
+    std::string reply = apply("w8", 1, R"({"monitor.k":4,"monitor.pre_s":11,"range_g":3})");
+    assert(has(reply, R"("error":"outOfRange")"));
+    assert(has(reply, R"("problems":[{"field":"monitor.pre_s","error":"outOfRange")"));
+    assert(has(reply, R"({"field":"range_g","error":"notAllowed")"));
+    reply = apply("w9", 1, R"({"monitor.k":4,"data.mode":"monitor"})");
+    assert(has(
+        reply,
+        R"("error":"readOnly","deviceId":"esp-0123456789ab","bootId":"0a1b2c3d","field":"data.mode")"));
+    reply = ask(
+        R"({"op":"apply","requestId":"w10","deviceId":"esp-0123456789ab","baseRev":1,"preset":"rail","changes":{"monitor.k":0}})");
+    assert(has(reply, R"("problems":[{"field":"preset","error":"notAllowed")"));
+    assert(has(reply, R"({"field":"monitor.k","error":"outOfRange")"));
+    assert(has(apply("w11", 0, R"({"monitor.k":4})"), R"("error":"staleRevision")"));
+    assert(unchanged());
+
+    // A refused request is not remembered: its id can carry a corrected package.
+    assert(has(apply("w8", 1, R"({"monitor.k":4})"), R"("ok":true)"));
+    assert(setup::revision() == 2 && node.settings.k == 4.0f);
+}
+
+// A change that is active but not in flash says so, with its revision.
+void a_failed_save_is_reported()
+{
+    new_node();
+    flash.failing = true;
+    const std::string request =
+        R"({"op":"apply","requestId":"f1","deviceId":"esp-0123456789ab","baseRev":0,"changes":{"monitor.k":4}})";
+    const std::string reply = ask(request);
+    assert(has(reply, R"("ok":false,"error":"notSaved")"));
+    assert(has(reply, R"("configRev":1,"reason":"writeFailed"})"));
+    assert(ask(request) == reply && setup::revision() == 1);
+    flash.failing = false;
+    restart();
+    assert(setup::revision() == 0 && node.settings.k != 4.0f);
+}
+
+void autonomous_boot_is_opt_in_and_takes_effect_only_after_restore()
+{
+    new_node();
+    assert(!setup::boot_autonomous());
+    assert(has(ask(R"({"op":"describe","requestId":"boot-describe"})"), R"("settingsFormat":4)"));
+    assert(has(ask(R"({"op":"read","requestId":"boot-read"})"),
+               R"("acquisition.autostart":{"set":false)"));
+    assert(has(apply("boot-bad", 0, R"({"acquisition.autostart":1})"), "wrongType"));
+
+    // Saving the preference while monitoring takes effect immediately in read, without
+    // touching the running capture or changing this boot's decision.
+    node.state = capture::State::recording;
+    assert(has(apply("boot-on", 0, R"({"acquisition.autostart":true})"), R"("configRev":1)"));
+    assert(has(ask(R"({"op":"read","requestId":"boot-after"})"),
+               R"("acquisition.autostart":{"set":true)"));
+    assert(!setup::boot_autonomous() && setup::waiting() == setup::Effect::fixed);
+    restart();
+    assert(setup::boot_autonomous() && setup::revision() == 1);
+
+    assert(has(apply("boot-off", 1, R"({"acquisition.autostart":false})"), R"("configRev":2)"));
+    assert(setup::boot_autonomous());
+    restart();
+    assert(!setup::boot_autonomous() && setup::revision() == 2);
+}
+
+}  // namespace
+
+int main()
+{
+    an_apply_is_one_saved_revision();
+    a_lost_reply_gets_the_same_answer();
+    a_restart_between_saving_and_replying();
+    parallel_changes_on_one_revision();
+    refused_requests_have_no_side_effect();
+    a_failed_save_is_reported();
+    autonomous_boot_is_opt_in_and_takes_effect_only_after_restore();
+    std::cout << "apply tests passed\n";
+    return 0;
+}

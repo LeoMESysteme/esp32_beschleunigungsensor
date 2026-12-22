@@ -12,7 +12,8 @@
 
 extern "C" void app_main()
 {
-    // Without NVS the node runs on its defaults and saves nothing.
+    // Without NVS the node runs on its defaults, saves nothing and reports why. It never erases
+    // NVS on its own.
     const esp_err_t store = node_store::init();
     if (store != ESP_OK) {
         ESP_LOGE("main", "settings store unavailable: %s", esp_err_to_name(store));
@@ -32,7 +33,9 @@ extern "C" void app_main()
     ESP_ERROR_CHECK(capture_task == pdPASS && data_task == pdPASS && shell_task == pdPASS
                         ? ESP_OK
                         : ESP_ERR_NO_MEM);
-    // Saved settings apply once the sensor is set up, before the first capture can start.
+    // Saved settings apply once the sensor is set up. Until apply_saved() has finished, every
+    // change is refused as busy and the data port starts no capture (setup::ready()). The store
+    // task starts afterwards, so it never saves before the restore.
     for (int i = 0; i < 100 && capture::state() == capture::State::initialising; ++i) {
         vTaskDelay(pdMS_TO_TICKS(10));
     }

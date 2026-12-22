@@ -16,10 +16,16 @@ constexpr uint8_t STATUS_FINAL = 1;
 constexpr uint8_t STATUS_BAND_HEADER = 4;   // never combined with STATUS_FINAL
 constexpr uint8_t STATUS_BAND_CHANNEL = 8;  // never combined with STATUS_FINAL
 constexpr uint8_t BAND_LAYOUT = 1;
+constexpr uint8_t STATUS_SHADOW_VALUES = 16;
+constexpr uint8_t SHADOW_LAYOUT = 1;
+constexpr uint8_t MACHINE_BAND_SET = 1;
+constexpr uint8_t STATUS_STREAM_START = 32;  // never combined with STATUS_FINAL
+constexpr uint8_t STREAM_START_LAYOUT = 1;
+constexpr size_t STREAM_START_RESERVED = 14;  // pads the body to 48 bytes
 // Band header state bits.
 constexpr uint8_t BAND_HOLDING = 1;
 constexpr uint8_t BAND_FIXED = 2;
-constexpr uint8_t BAND_REFERENCE = 4;  // stage C
+[[maybe_unused]] constexpr uint8_t BAND_REFERENCE = 4;  // stage C
 constexpr uint8_t BAND_DROP = 8;
 constexpr uint8_t BAND_RHYTHM = 16;
 constexpr uint8_t BAND_RESTORED = 32;  // the band was restored after a restart
@@ -137,6 +143,30 @@ void Builder::spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint1
     finish();
 }
 
+// 80-byte non-final STATUS body. Older readers skip it by flags.
+void Builder::shadow_band_values(const processing::bands::Values &values)
+{
+    begin(Type::status, values.first_index, values.done_us);
+    writer_.put(STATUS_SHADOW_VALUES);
+    writer_.put(SHADOW_LAYOUT);
+    writer_.put(MACHINE_BAND_SET);
+    writer_.put(uint8_t{0});  // Shadow detector state, reserved for learning.
+    writer_.put(values.segments);
+    for (size_t i = 0; i < 4; ++i) {
+        writer_.put(uint16_t{0});  // Above, outside, learned and drift masks.
+    }
+    for (const auto &axis : values.rms) {
+        for (const float value : axis) {
+            writer_.put(value);
+        }
+    }
+    for (size_t axis = 0; axis < values.peak_bin.size(); ++axis) {
+        writer_.put(values.peak_bin[axis]);
+        writer_.put(values.peak_amplitude[axis]);
+    }
+    finish();
+}
+
 void Builder::final_status(const capture::Result &result)
 {
     const std::string_view diagnostic(result.diagnostic.data());
@@ -153,6 +183,27 @@ void Builder::final_status(const capture::Result &result)
     writer_.bytes(diagnostic.data(), diagnostic.size());
     finish();
     final_ = true;
+}
+
+// 48 bytes, inside the STATUS body limits of older parsers like the band frames below.
+void Builder::stream_start(const StreamStart &start)
+{
+    begin(Type::status, start.window_index, now());
+    writer_.put(STATUS_STREAM_START);
+    writer_.put(STREAM_START_LAYOUT);
+    writer_.put(start.owner);
+    writer_.put(static_cast<uint8_t>(start.joined));
+    for (const uint8_t byte : start.device) {
+        writer_.put(byte);
+    }
+    writer_.put(start.boot_id);
+    writer_.put(start.epoch);
+    writer_.put(start.window_index);
+    writer_.put(start.samples);
+    for (size_t i = 0; i < STREAM_START_RESERVED; ++i) {
+        writer_.put(uint8_t{0});
+    }
+    finish();
 }
 
 // Both band frames fit the STATUS body limit of older parsers: at least 41 bytes

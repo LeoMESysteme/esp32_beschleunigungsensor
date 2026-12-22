@@ -13,6 +13,7 @@
 #include "freertos/task.h"
 #include "iis3dwb.hpp"
 #include "processing.hpp"
+#include "setup_changes.hpp"
 
 namespace capture {
 namespace {
@@ -121,6 +122,8 @@ void publish(const Block *block)
         current_status.has_sample = false;
     }
     current_status.samples = run_result.samples;
+    current_status.first_block_us = run_result.first_block_us;
+    current_status.fifo_wakeups = run_result.fifo_wakeups;
     current_status.fifo_overruns = run_result.fifo_overruns;
     current_status.spi_errors = run_result.spi_errors;
     current_status.tag_errors = run_result.tag_errors;
@@ -304,24 +307,37 @@ void run(void *)
         }
         run_result = {};
         const bool full = session_profile == Profile::full;
-        const auto range = static_cast<uint8_t>(requested_range_g.load(std::memory_order_relaxed));
-        processing::reset(full, iis3dwb::m_s2_per_count(range));
+        uint8_t range;
+        bool dma;
+        int clock_hz;
+        {
+            // One complete revision of the settings: a waiting candidate becomes active now,
+            // and nothing changes until every value of this session is taken.
+            const auto settings = setup::start_capture();
+            range = static_cast<uint8_t>(requested_range_g.load(std::memory_order_relaxed));
+            dma = requested_dma.load(std::memory_order_relaxed);
+            clock_hz = requested_clock_hz.load(std::memory_order_relaxed);
+            processing::reset(full, iis3dwb::m_s2_per_count(range));
+        }
         portENTER_CRITICAL(&snapshot_lock);
         current_status.has_load = false;
         current_status.range_g = range;
+        current_status.has_session = true;
+        current_status.profile = session_profile;
+        current_status.configured = false;
         portEXIT_CRITICAL(&snapshot_lock);
         publish(nullptr);
-        const bool dma = requested_dma.load(std::memory_order_relaxed);
         uint32_t mismatches = 0;
         esp_err_t clock = iis3dwb::set_range(range);
         if (clock == ESP_OK) {
-            clock =
-                iis3dwb::set_clock(requested_clock_hz.load(std::memory_order_relaxed), mismatches);
+            clock = iis3dwb::set_clock(clock_hz, mismatches);
         }
         portENTER_CRITICAL(&snapshot_lock);
         current_status.spi_clock_khz = iis3dwb::actual_clock_khz();
         current_status.spi_dma = dma;
         current_status.clock_check_mismatches = mismatches;
+        // Only now are the values of this revision in the sensor. read reports them as active.
+        current_status.configured = clock == ESP_OK;
         portEXIT_CRITICAL(&snapshot_lock);
         if (clock != ESP_OK) {
             std::snprintf(run_result.diagnostic.data(), run_result.diagnostic.size(),
@@ -384,7 +400,8 @@ bool start(Profile profile)
 
 bool set_spi(int clock_hz, bool dma)
 {
-    if (clock_hz < 1'000'000 || clock_hz > iis3dwb::max_clock_hz || state() != State::idle) {
+    if (clock_hz < iis3dwb::min_clock_hz || clock_hz > iis3dwb::max_clock_hz ||
+        session_active(state())) {
         return false;
     }
     requested_clock_hz.store(clock_hz, std::memory_order_relaxed);

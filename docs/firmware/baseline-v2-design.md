@@ -308,7 +308,7 @@ A replay of the same recording with other settings, window checks only:
 | 99.9 % | 3 | off | 3 |
 | 99.9 % | 10 | off | 0 |
 
-These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode).
+These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged. For a regular impact process, use the [impact rhythm mode](ereigniserkennung.md#8-optional-impact-rhythm-mode). The follow-up replay and proposed bench pilot are in the [Stage A threshold study](../research/stage-a-threshold.md).
 
 ## 10. Bandwidth and memory
 

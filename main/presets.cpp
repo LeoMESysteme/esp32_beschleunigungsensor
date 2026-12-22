@@ -43,14 +43,6 @@ constexpr std::array<Preset, 4> PRESETS{{
      1},
 }};
 
-bool same(const monitor::Settings &a, const monitor::Settings &b)
-{
-    return a.enabled == b.enabled && a.k == b.k && a.floor == b.floor && a.learn_s == b.learn_s &&
-           a.pre_s == b.pre_s && a.post_s == b.post_s && a.max_s == b.max_s &&
-           a.rhythm_threshold == b.rhythm_threshold && a.drop == b.drop && a.fixed == b.fixed &&
-           a.horizon_s == b.horizon_s && a.quantile == b.quantile;
-}
-
 }  // namespace
 
 std::span<const Preset> all()
@@ -70,17 +62,15 @@ const Preset *find(const char *name, size_t length)
 
 bool matches(const Preset &preset)
 {
-    return capture::requested_range() == preset.range_g &&
-           processing::requested_spectrum_interval() == preset.spectrum_interval_s &&
-           same(monitor::settings(), preset.monitor);
+    return matches(preset, capture::requested_range(), processing::requested_spectrum_interval(),
+                   monitor::settings());
 }
 
-bool apply(const Preset &preset)
+bool matches(const Preset &preset, uint8_t range_g, uint32_t spectrum_interval_s,
+             const monitor::Settings &settings)
 {
-    const bool range = capture::set_range(preset.range_g);
-    const bool spectrum = processing::set_spectrum_interval(preset.spectrum_interval_s);
-    const bool monitor = monitor::set_settings(preset.monitor);
-    return range && spectrum && monitor;
+    return range_g == preset.range_g && spectrum_interval_s == preset.spectrum_interval_s &&
+           settings == preset.monitor;
 }
 
 }  // namespace presets

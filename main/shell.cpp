@@ -1,16 +1,23 @@
 #include "shell.hpp"
 
+#include <algorithm>
 #include <array>
 #include <string_view>
 
 #include "echo.hpp"
+#include "esp_attr.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "machine_frame.hpp"
+#include "setup_service.hpp"
 #include "shell_commands.hpp"
 #include "transport.hpp"
 
 namespace shell {
 namespace {
+
+// The request of a frame in the machine mode. One shell uses it, in PSRAM.
+EXT_RAM_BSS_ATTR std::array<char, setup::frame_bytes> frame_buffer;
 
 // Line input and reply output of the shell on one port. The commands are in Session.
 class Connection {
@@ -20,6 +27,9 @@ public:
     bool service()
     {
         if (!port_.connected()) {
+            if (frame_.active()) {
+                frame_.abort();  // nobody waits for its reply
+            }
             output_ = {};
             if (line_size_ != 0) {
                 line_.fill('\0');
@@ -49,7 +59,9 @@ public:
         if (flush_echo()) {
             return true;
         }
-        if (offset_ == output_.size()) {
+        if (offset_ == output_.size() && frame_.active()) {
+            read_frame();
+        } else if (offset_ == output_.size()) {
             read_command();
             if (flush_echo()) {
                 return true;
@@ -95,6 +107,52 @@ private:
         }
     }
 
+    // Machine mode: the bytes of a frame, without echo, until it is complete or dropped.
+    void read_frame()
+    {
+        for (size_t read = 0; read < FRAME_BYTES_PER_CALL; ++read) {
+            uint8_t byte = 0;
+            if (port_.read(&byte, 1) == 0) {
+                if (xTaskGetTickCount() - frame_at_ > FRAME_GAP) {
+                    finish_frame(frame_.abort());
+                }
+                return;
+            }
+            frame_at_ = xTaskGetTickCount();
+            // A LF right after the header's CR ends the header line.
+            const bool crlf = frame_.received() == 0 && byte == '\n' && previous_ == '\r';
+            previous_ = byte;
+            if (crlf) {
+                continue;
+            }
+            const Frame::Result result = frame_.take(byte);
+            if (result != Frame::Result::more) {
+                finish_frame(result);
+                return;
+            }
+        }
+    }
+
+    void finish_frame(Frame::Result result)
+    {
+        previous_ = 0;
+        switch (result) {
+            case Frame::Result::complete:
+                send(session_.frame(frame_.payload()));
+                return;
+            case Frame::Result::too_long:
+                send(session_.frame_refused("tooLong"));
+                return;
+            case Frame::Result::bad_checksum:
+                send(session_.frame_refused("badChecksum"));
+                return;
+            case Frame::Result::broken:
+            case Frame::Result::more:
+                send(session_.frame_refused("incomplete"));
+                return;
+        }
+    }
+
     void append_echo(std::string_view text)
     {
         for (const char ch : text) {
@@ -132,13 +190,20 @@ private:
             }
             if (byte == '\n' || byte == '\r') {
                 append_echo(LINE_END);
-                if (line_size_ > line_.size()) {
+                const std::string_view line(line_.data(), std::min(line_size_, line_.size()));
+                const bool frame = line_size_ <= line_.size() && frame_.begin(line);
+                if (frame) {
+                    frame_at_ = xTaskGetTickCount();  // the request follows, no reply yet
+                } else if (line_size_ > line_.size()) {
                     send(session_.too_long());
                 } else {
-                    send(session_.execute(std::string_view(line_.data(), line_size_)));
+                    send(session_.execute(line));
                 }
                 line_.fill('\0');
                 line_size_ = 0;
+                if (frame) {
+                    return;
+                }
                 if (offset_ != output_.size()) {
                     return;
                 }
@@ -191,6 +256,9 @@ private:
     enum class Escape : uint8_t { none, start, sequence };
 
     static constexpr TickType_t GREETING_DELAY = pdMS_TO_TICKS(50);
+    // A frame whose bytes stop for this long is dropped.
+    static constexpr TickType_t FRAME_GAP = pdMS_TO_TICKS(1000);
+    static constexpr size_t FRAME_BYTES_PER_CALL = 512;
     static constexpr uint8_t CTRL_U = 0x15;
     static constexpr std::string_view ERASE = "\b \b";
     static constexpr std::string_view LINE_END = "\r\n";
@@ -209,6 +277,8 @@ private:
     // Characters still to erase on the screen, sent in pieces that fit echo_.
     size_t erase_ = 0;
     TickType_t connected_at_ = 0;
+    Frame frame_{frame_buffer};
+    TickType_t frame_at_ = 0;
     Escape escape_ = Escape::none;
     uint8_t previous_ = 0;
     bool connected_ = false;

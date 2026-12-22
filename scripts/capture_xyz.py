@@ -57,6 +57,14 @@ BAND_RESTORED, BAND_HYBRID = 32, 64
 VERDICT_ABOVE, VERDICT_BELOW, VERDICT_OUTSIDE, VERDICT_LEARNED, VERDICT_PENDING, VERDICT_IGNORED = (
     1, 2, 4, 8, 16, 32)
 BAND_CHANNELS = 9
+# Optional telemetry from the Welch transform. See docs/usb-schnittstellen.md.
+STATUS_SHADOW_VALUES, SHADOW_LAYOUT = 16, 1
+SHADOW_VALUES_BODY = struct.Struct(">4B5H12f" + "Hf" * 3)
+# Stream start of a preview or of a program that joined a running capture: flags 32, layout 1,
+# owner, joined, base MAC address (not kept), boot ID, capture epoch, first window index the
+# stream can carry, samples acquired before the stream began, 14 reserved bytes.
+STATUS_STREAM_START, STREAM_START_LAYOUT = 32, 1
+STREAM_START_BODY = struct.Struct(">4B6xIIQQ14x")
 PHASES = ("off", "learning", "armed", "event")
 SIGMA_PER_MAD = 1.4826
 # kind (1 start, 2 end), flags, axis, feature, event id, value, median, MAD, threshold,
@@ -129,6 +137,7 @@ class Session:
         self.baselines = []  # decoded baseline STATUS frames, see _baseline()
         self.bands = []  # complete v2 band groups, see _band_header() and _band_channel()
         self.band_group = None  # group being received
+        self.shadow_bands = []  # optional one-second frequency bands, see _shadow_values()
         self.incomplete_bands = 0
         self.event_raw = []  # (first 10 kHz index, big-endian int16 x, y, z) per RAW stream 1
         self.event_raw_end = 0
@@ -147,6 +156,7 @@ class Session:
         self.frame_types = {}  # type name -> [frames, bytes including the envelope]
         self.first_stats_us = None
         self.last_stats_us = None
+        self.stream_start = None  # decoded stream start, see _stream_start()
 
     @property
     def info(self):
@@ -301,6 +311,12 @@ class Session:
         if frame.body[:1] == bytes([STATUS_BAND_CHANNEL]):
             self._band_channel(frame)
             return
+        if frame.body[:2] == bytes([STATUS_SHADOW_VALUES, SHADOW_LAYOUT]):
+            self._shadow_values(frame)
+            return
+        if frame.body[:2] == bytes([STATUS_STREAM_START, STREAM_START_LAYOUT]):
+            self._stream_start(frame)
+            return
         flags, *trailer = STATUS_BODY.unpack_from(frame.body)
         if not flags & STATUS_FINAL:
             return
@@ -309,6 +325,39 @@ class Session:
         self.acquired_samples = frame.index
         self.trailer = trailer
         self.diagnostic = frame.body[STATUS_BODY.size:].decode("ascii", errors="replace")
+
+    def _stream_start(self, frame):
+        """A joined stream counts from the running capture: its final STATUS has the totals."""
+        if len(frame.body) != STREAM_START_BODY.size:
+            raise CaptureError(f"Stream start length {len(frame.body)}, expected 48")
+        _, _, owner, joined, boot_id, epoch, window, before = STREAM_START_BODY.unpack(frame.body)
+        if self.stream_start is None:
+            self.stream_start = {"owner": owner, "joined": bool(joined), "boot_id": boot_id,
+                                 "epoch": epoch, "window_index": window,
+                                 "acquired_before": before}
+
+    def joined(self):
+        return self.stream_start is not None and self.stream_start["joined"]
+
+    def _ended_after_join(self):
+        """True when a joined stream begins with the end of an event that began before it."""
+        return (self.joined() and bool(self.events) and self.events[0]["kind"] == EVENT_END
+                and self.events[0]["raw_first"] < self.stream_start["window_index"])
+
+    def _shadow_values(self, frame):
+        if len(frame.body) != SHADOW_VALUES_BODY.size:
+            raise CaptureError(
+                f"Shadow band length {len(frame.body)}, expected {SHADOW_VALUES_BODY.size}")
+        previous = self.shadow_bands[-1]["index"] if self.shadow_bands else -1
+        if frame.index % self.info["window_samples"] or frame.index <= previous:
+            raise CaptureError(f"Shadow band index {frame.index} is not a new window start")
+        fields = SHADOW_VALUES_BODY.unpack(frame.body)
+        self.shadow_bands.append({
+            "index": frame.index, "timestamp_us": frame.timestamp_us,
+            "band_set": fields[2], "state": fields[3], "segments": fields[4],
+            "above": fields[5], "outside": fields[6], "learned": fields[7], "drift": fields[8],
+            "values": fields[9:21], "peak_bin": fields[21::2], "peak_amplitude": fields[22::2],
+        })
 
     def _baseline(self, frame):
         if len(frame.body) != BASELINE_BODY.size:
@@ -404,7 +453,12 @@ class Session:
         start = None
         previous_end = 0
         raw_cut = 0  # events whose raw data the end of a truncated capture cut off
-        for event in self.events:
+        events = self.events
+        if self._ended_after_join():
+            # A joined stream gets the end of an event that began before it, without raw data.
+            events = events[1:]
+            previous_end = self.events[0]["raw_end"]
+        for event in events:
             event_id = event["id"]
             first, end = event["raw_first"], event["raw_end"]
             if event["kind"] == EVENT_START:
@@ -565,8 +619,15 @@ class Session:
             "events": sum(e["kind"] == EVENT_START for e in self.events),
             "baseline_frames": len(self.baselines),
             "band_groups": len(self.bands),
+            "shadow_band_windows": len(self.shadow_bands),
             "incomplete_band_groups": self.incomplete_bands + (self.band_group is not None),
             "event_raw_samples": self.event_raw_samples,
+            # A stream that joined a running capture: its final STATUS and the rate check cover
+            # the whole capture, acquired_before_samples of it before the stream began.
+            "joined": self.joined(),
+            "acquired_before_samples": (self.stream_start["acquired_before"]
+                                        if self.joined() else None),
+            "events_open_at_join": int(self._ended_after_join()),
             **self._frame_type_report(duration),
         }
 

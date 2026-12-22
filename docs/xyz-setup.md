@@ -1,0 +1,91 @@
+# XYZ Setup page
+
+[Project overview](../README.md) · [Setup protocol](xyz-setup-protocol.md) · [USB interfaces](usb-schnittstellen.md) · [Live view](live-view.md) · [Validation](validation/xyz-setup.md)
+
+`tools/xyz-setup.html` shows how a node is set, what it is doing and what another value would change. Open the file in a current Chrome, Edge or Firefox on a computer. It works offline.
+
+Connecting only reads the node. Select **Start preview** to request measuring data. You can plan settings on the page and apply them with [shell commands](#plan-a-change).
+
+## Connect
+
+1. Plug the XIAO into the computer.
+2. Close terminals and pages that use the shell port.
+3. Select **Connect USB** and choose a XIAO port.
+
+The browser shows two XIAO ports with similar names. The page needs the [shell port](usb-schnittstellen.md#2-recognise-the-ports) (`MI_02`). If you pick the data port, the page closes it before the node starts a recording, and you choose the other one.
+
+| Message | What to do |
+| --- | --- |
+| The port could not be opened | Another program or page uses the shell port. Close it |
+| This is not the shell port | Choose the other XIAO port |
+| This firmware has no setup command | Update the firmware |
+| The node did not answer | The page tries again every 5 s. If it stays, disconnect and connect again |
+| The USB connection was lost | Check the cable. The page keeps the last values and shows them in gray |
+
+**Simulate** shows the examples of the protocol without a node. They are labelled as simulated.
+
+## Preview over USB
+
+1. On a connected node, choose **Monitoring** or **Full rate** under **USB preview**.
+2. Select **Start preview**, then choose the other XIAO port, the data port (`MI_00`).
+3. The page shows the confirmed profile and capture epoch once it has verified INFO and the stream start. The latest one-second RMS values, learning phase, event and raw sample counts, and frame gaps appear as data arrives.
+4. Select **Stop preview** to release the port. An autonomous capture joined by the preview stays active.
+
+The page reserves the preview only after the data port is selected. It opens the port and sends `PREVIEW <token>` with the token from the reservation. The simulator sends example frames through the same parser. The [live view](live-view.md) provides the time plots, spectra and event clips.
+
+## Read the page
+
+The page follows the signal through the node: **Measure**, **Learn**, **Trigger**, **Record** and **Send**. Each station has a picture and its settings.
+
+| Part | Content |
+| --- | --- |
+| State | Sensor, capture, data quality, monitoring and last event. *Paused* means that no capture runs, so the node monitors nothing. The last event stays after it has ended |
+| What to look at | Every problem in one sentence, the most important first. **Go to ...** leads to the station. Also names changes that wait, switched-off triggers and the limits of the preset |
+| Stations | Picture and controls. A control shows the value that is set. The line below it names a different value in use |
+| Lower row | Preset, last 1 s window, capture and memory. The settings for experts are closed at first |
+
+Every **info icon** explains a term or a setting in plain words: what it is, what a higher and a lower value does, the allowed values and its name in the node. Hover or keyboard focus shows the card. A click keeps it open until you click elsewhere, press Esc or use the small x.
+
+| Picture | What it shows |
+| --- | --- |
+| Measure | Measuring range and the largest deviation of the last second, to scale. Below it, how often a spectrum is computed |
+| Learn | A level that rises slowly. The band follows it or stays, depending on the mode. A sketch |
+| Trigger | Margin, normal range and drop triggers on a fixed example curve, a sketch. Below it, the lowest triggers against the values of the last second, on logarithmic scales |
+| Record | Raw data of one knock and of the longest event, to scale |
+| Send | Both ways out of the node and the form of the data |
+
+Learn and Trigger are sketches because the node does not report the learned band to this page.
+
+The page reads the values again every 5 s. Names and units of the settings are explained in the [USB interfaces](usb-schnittstellen.md#shell-commands).
+
+## Plan a change
+
+1. Move a slider, select a value or type one, for example `2 h`, `99.5 %` or `3,5`. The picture follows, a dotted blue line marks the trigger now in the node. Planned values are blue.
+2. Select **Review changes** at the lower edge. It lists every change, when it applies and what follows from it, such as a new learning time. A connected node also [checks the values](xyz-setup-protocol.md#validate). The simulated node cannot do that.
+3. Select **Copy commands**, then **Disconnect**. Only one program can use the shell port.
+4. Paste the commands into a terminal on the shell port ([shell commands](usb-schnittstellen.md#shell-commands)). Each one answers with `ok` or the reason why not. They work one by one: if one is refused, the others still apply.
+5. Close the terminal and connect again. Values that arrived are no longer marked as planned. What is still blue did not reach the node.
+
+The plan stays on the page until you discard it, close the page or connect another node. Data format, data output and SPI settings change only while no capture runs.
+
+The page cannot show a preset before it is applied, because the node does not report the values of its presets.
+
+## Change the page
+
+`tools/xyz-setup.html` is a built file. Edit its sources, then build and test:
+
+| File | Content |
+| --- | --- |
+| `tools/xyz-setup.template.html` | Layout and page code |
+| `tools/xyz-setup-model.js` | Session, settings with help texts, slider steps and shell commands, findings, plan and number formats |
+| `tools/xyz-setup-drawings.js` | Picture of each station |
+| `tools/xyz-setup-transport.js` | USB connection and simulated node |
+| `tools/xyz-live.html` | Shared styles, icons and the update function between `@shared` and `@end` markers |
+
+```powershell
+python scripts/build_xyz_setup.py
+node --test tests/test_xyz_setup.mjs tests/test_xyz_setup_transport.mjs
+python -B -m unittest discover -s tests -p test_build_xyz_setup.py
+```
+
+Build the page again after a change of the shared styles or of `tests/fixtures/xyz_setup_v1.json`. A new setting of the firmware appears without a change of the page, under **Other settings** with its key as the name and without a shell command.

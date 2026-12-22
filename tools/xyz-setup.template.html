@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ Setup</title>
+<link rel="icon" href="data:,">
+<style>
+/* Shared with XYZ Live: change these sections in xyz-live.html. */
+/* @include xyz-live.html#base */
+/* @include xyz-live.html#field-head */
+/* @include xyz-live.html#segments */
+/* @include xyz-live.html#axes-table */
+/* @include xyz-live.html#groups */
+/* @include xyz-live.html#info-card */
+/* @include xyz-live.html#topic-icons */
+
+/* Setup page. The sheet grows with its content, the window scrolls. Text is darker than in the
+   plots, as in the left column of XYZ Live. */
+[hidden] { display: none !important; }
+.sheet, .pop { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #c6cac4; --plan: #1459a8; }
+.sheet { height: auto; min-height: calc(100vh - 24px); grid-template-rows: auto auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
+.sheet > header { grid-row: 1; }
+#notice { grid-row: 2; }
+#summary { grid-row: 3; }
+#findings { grid-row: 4; }
+#welcome, #node { grid-row: 5; }
+#changes { grid-row: 6; }
+
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 8px 14px; border-bottom: 1px solid var(--ink); font-size: 13px;
+}
+.notice p { margin: 0; max-width: 90ch; }
+.notice svg { width: 16px; height: 16px; flex: none; }
+.notice[data-kind="bad"] { background: #fdf1f1; color: #a81616; }
+.notice[data-kind="warn"] { background: #fff6e6; color: #7d4600; }
+.notice[data-kind="info"] { background: var(--hover); color: var(--ink-2); }
+
+/* State of the node: five answers in one line. */
+.summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--ink); }
+.summary > div { padding: 10px 14px 12px; min-width: 0; transition: background-color 200ms ease-out; }
+.summary > div + div { border-left: 1px solid var(--rule-soft); }
+.summary > [data-level="bad"] { background: #fdf1f1; }
+.summary dt { font-size: 13px; color: var(--ink-2); }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+.summary .v { margin-top: 2px; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.summary .d { margin-top: 1px; font-size: 13px; color: var(--ink-2); }
+.summary .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: #a5aaa2; transition: background-color 200ms ease-out; }
+.summary [data-level="ok"] .lamp { background: var(--good); }
+.summary [data-level="warn"] .lamp { background: var(--warn); }
+.summary [data-level="bad"] .lamp { background: var(--bad); }
+.summary [data-level="bad"] .v { color: #a81616; }
+.summary [data-level="warn"] .v { color: #7d4600; }
+.progress { display: block; height: 4px; margin-top: 6px; max-width: 220px; background: var(--rule-soft); }
+.progress i { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* What to look at, in plain words. */
+.findings { border-bottom: 1.5px solid var(--ink); }
+.findings ul { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 0; padding: 6px 14px; list-style: none; }
+.findings li { display: flex; align-items: baseline; gap: 0 9px; padding: 3px 0; font-size: 14px; }
+.findings .ico { position: relative; top: 3px; margin: 0; vertical-align: 0; }
+.findings p { margin: 0; max-width: 100ch; color: var(--ink-2); }
+.findings p b { margin-right: 7px; font-weight: 650; color: var(--ink); }
+.findings [data-level="bad"] b, .findings [data-level="bad"] .ico { color: #a81616; }
+.findings [data-level="warn"] b, .findings [data-level="warn"] .ico { color: #7d4600; }
+.findings [data-level="ok"] .ico { color: var(--good); }
+.link {
+  padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; transition: color 150ms ease-out;
+}
+.link:hover { color: var(--focus); }
+
+/* The way of the signal through the node, station by station: a picture and its settings. */
+.flow { display: grid; grid-template-columns: 1fr 1fr 1.36fr 1fr 0.96fr; border-bottom: 1.5px solid var(--ink); }
+.station { position: relative; min-width: 0; padding: 11px 14px 14px; scroll-margin: 12px; }
+.station + .station { border-left: 1px solid var(--ink); }
+.station + .station::before { content: ""; position: absolute; left: -7px; top: 15px; width: 12px; height: 12px; background: var(--sheet); border: solid var(--ink); border-width: 1.25px 1.25px 0 0; rotate: 45deg; }
+.station.found { animation: found 1.8s ease-out; }
+@keyframes found { 0%, 45% { background-color: rgba(37, 125, 224, 0.14); } }
+.vh { display: flex; align-items: center; margin: 0; font-size: 15px; font-weight: 650; }
+.vh .ico { color: var(--ink); }
+.vh .unit { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.draw { height: 278px; margin: 8px 0 0; }
+.draw svg { display: block; overflow: visible; }
+.draw rect, .draw line { shape-rendering: crispEdges; }
+.draw text { font: 12px var(--font); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.draw text.v { font-weight: 600; fill: var(--ink); }
+.draw text.tick { font-size: 11px; }
+.draw text.warn { fill: #7d4600; }
+.draw text.bad { fill: #a81616; }
+.draw text.plan { fill: var(--plan); }
+.draw text.halo { stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+.draw .rule { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.draw .rule.warn { stroke: #b06a00; stroke-dasharray: 5 3; }
+.draw .rule.plan { stroke: var(--focus); stroke-width: 2; }
+.draw .grid { stroke: rgba(150, 124, 84, 0.3); }
+.draw .zero { stroke: rgba(150, 124, 84, 0.7); }
+.draw .field { fill: var(--sheet); stroke: var(--ink); }
+.draw .wash { fill: #eee5d6; }
+.draw .band { fill: rgba(150, 124, 84, 0.2); }
+.draw .event { fill: #cfe2f8; }
+.draw .late { fill: #d9ddd5; }
+.draw .now { stroke: var(--ink); stroke-width: 1.5; }
+.draw .was { stroke: var(--focus); stroke-width: 1.25; stroke-dasharray: 2 4; }
+.draw .dot { fill: var(--ink); }
+.draw .normal { fill: none; stroke: var(--ink-3); stroke-dasharray: 2 3; }
+.draw .trigger { stroke: var(--bad); stroke-width: 1.5; }
+.draw .end { stroke: #9a5b00; stroke-width: 1.25; stroke-dasharray: 6 3; }
+.draw .trace { fill: none; stroke: #8a929b; }
+.draw .signal { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
+.draw .signal.hot { stroke: var(--bad); }
+.draw .spectrum { fill: #7d868f; }
+.draw .pt { fill: var(--ink-3); }
+.draw .hit { fill: #fff; stroke: var(--bad); stroke-width: 2; }
+.draw .axis-x { fill: var(--x); } .draw .axis-y { fill: var(--y); } .draw .axis-z { fill: var(--z); }
+
+/* Moving lines need even edges, or they change their weight on the way. */
+.draw .trigger, .draw .end, .draw .normal, .draw .was { shape-rendering: auto; }
+
+/* One setting: name, value and the control that changes the plan. */
+.vals { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 2px 16px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--rule-soft); }
+/* The note has its line at any time, so nothing moves when a plan begins. */
+.cv { position: relative; min-width: 0; padding: 3px 0 19px; }
+.cv .k { display: flex; align-items: center; font-size: 12px; line-height: 18px; color: var(--ink-2); white-space: nowrap; }
+.cv .vv { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cv .nt { display: block; margin-bottom: -17px; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.cv.warn .nt { color: #7d4600; font-weight: 600; }
+.cv.err .nt { color: #a81616; font-weight: 600; }
+.cv.plan::before { content: ""; position: absolute; z-index: 0; inset: 0 -6px; border-radius: 3px; background: rgba(37, 125, 224, 0.1); }
+.cv > * { position: relative; }
+.cv.plan .nt, .cv.plan .num { color: var(--plan); }
+.num { width: 100%; height: 25px; padding: 0 2px; border: 0; border-bottom: 1px solid #8a929b; border-radius: 0; background: none; color: var(--ink); font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; transition: border-color 150ms ease-out; }
+.num:hover { border-color: var(--ink); }
+.num:focus { outline: 0; border-color: var(--focus); box-shadow: 0 1px 0 var(--focus); }
+.cv.err .num { border-color: var(--bad); box-shadow: 0 1px 0 var(--bad); }
+.slide { display: block; appearance: none; width: 100%; height: 18px; margin: 1px 0 0; background: none; cursor: pointer; }
+.slide::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--mark, var(--ink)) var(--at), #c6cac4 var(--at)); }
+.slide::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--mark, var(--ink)) var(--at), #c6cac4 var(--at)); }
+.slide::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--mark, var(--ink)); box-shadow: 0 0 0 1px var(--mark, var(--ink)); transition: scale 150ms ease-out; }
+.slide::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--mark, var(--ink)); box-shadow: 0 0 0 1px var(--mark, var(--ink)); }
+.slide:hover::-webkit-slider-thumb { scale: 1.15; }
+.cv.plan { --mark: var(--focus); }
+.cv .seg { display: flex; margin-top: 3px; }
+.cv .seg button { flex: 1 1 auto; min-width: 0; height: 27px; padding: 0 2px; font-size: 13px; white-space: nowrap; border-color: #a9afa8; }
+.cv .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.cv.plan .seg button[aria-pressed="true"] { background: var(--plan); border-color: var(--plan); }
+.cv select { width: 100%; height: 27px; margin-top: 3px; padding: 0 4px; border: 1px solid #a9afa8; border-radius: 3px; background: var(--sheet); color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
+.cv select:hover { border-color: var(--ink); }
+.undo { margin-left: 8px; padding: 0 2px; border: 0; background: none; color: var(--plan); font: 500 12px/16px var(--font); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.undo:hover { color: var(--ink); }
+
+/* Below the stations: what is set as a whole and what the node measures. */
+.rest { display: grid; grid-template-columns: 1fr 1.2fr 1.3fr; }
+.rest > div { min-width: 0; padding: 11px 14px 14px; scroll-margin: 12px; }
+.rest > div + div { border-left: 1px solid var(--rule-soft); }
+.rest > .wide { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--ink); }
+.rest .wide .vals { margin: 0; border: 0; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 28px; }
+.rest .cv:not(:has(button:not(.info), input)) { padding: 3px 0; }
+.rest .cv:not(:has(button:not(.info), input)) .nt { margin: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-top: 2px; }
+.more > summary { padding: 5px 0; font-size: 13px; font-weight: 500; cursor: pointer; }
+.more > summary:hover { color: var(--focus); }
+.plist { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
+.plist li { padding: 4px 0; }
+.plist b { display: block; color: var(--ink); font-weight: 600; }
+.plist .limit { display: block; color: #7d4600; }
+.tag { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.tag.good { color: var(--good); }
+.quiet-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.mini { width: 100%; margin-top: 4px; border-collapse: collapse; font-size: 14px; }
+.mini th, .mini td { padding: 4px 6px 4px 8px; text-align: right; font-weight: 600; }
+.mini th:first-child { padding-left: 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.mini thead th { font-size: 13px; font-weight: 650; border-bottom: 1px solid var(--ink); }
+.mini .sw { width: 9px; height: 9px; margin-right: 5px; }
+.mini td { transition: background-color 200ms ease-out, color 200ms ease-out; }
+.mini td.bad { color: #a81616; background: #fddcdc; }
+
+/* Planned changes stay in view at the lower edge of the window. */
+.changes { position: sticky; bottom: 0; z-index: 5; background: var(--desk); border-top: 1.5px solid var(--ink); }
+.changes .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px; padding: 7px 14px; font-size: 13px; }
+.changes .line p { flex: 1 1 300px; margin: 0; color: var(--ink-2); }
+.changes .line b { margin-right: 8px; font-size: 14px; font-weight: 650; color: var(--ink); }
+.changes .line a { color: var(--ink); text-underline-offset: 3px; }
+.changes[data-on] .line b { color: var(--plan); }
+.review { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); max-height: min(56vh, 460px); overflow: auto; background: var(--sheet); border-bottom: 1px solid var(--ink); }
+.review > div { min-width: 0; padding: 12px 14px 14px; }
+.review > div + div { border-left: 1px solid var(--rule-soft); }
+.review h3 { margin: 0 0 4px; font-size: 14px; font-weight: 650; }
+.review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.review td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; color: var(--ink-2); }
+.review td:nth-child(2) { font-weight: 600; color: var(--ink); }
+.review td:nth-child(2) i { margin-right: 6px; font-style: normal; font-weight: 400; color: var(--ink-2); }
+.review td:last-child { padding-right: 0; text-align: right; }
+.review ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.review li { display: flex; gap: 0; padding: 3px 0; color: var(--ink-2); }
+.review li .ico { margin-top: 1px; }
+.review li[data-level="warn"], .review li[data-level="warn"] .ico { color: #7d4600; }
+.review li[data-level="bad"], .review li[data-level="bad"] .ico { color: #a81616; }
+.review li[data-level="ok"] .ico { color: var(--good); }
+.review pre { margin: 6px 0 8px; padding: 8px 10px; overflow-x: auto; background: var(--hover); border: 1px solid var(--rule-soft); border-radius: 3px; font: 13px/1.55 var(--mono); color: var(--ink); }
+.review p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+/* After a lost connection the last values stay, but do not look current. */
+.stale .summary > div, .stale .mini td { background: none !important; }
+.stale .summary .v, .stale .num, .stale .cv .vv, .stale .mini td { color: #646c76 !important; }
+.stale .lamp { background: #a5aaa2 !important; }
+.stale .findings b, .stale .findings .ico { color: #646c76 !important; }
+.stale .draw { opacity: 0.55; }
+
+.welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.welcome > div { padding: 30px 32px 36px; }
+.welcome > div + div { border-left: 1px solid var(--rule-soft); }
+.welcome h2 { margin: 0 0 8px; font-size: 21px; font-weight: 650; letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; }
+.welcome p { margin: 0 0 14px; max-width: 62ch; color: var(--ink-2); }
+.welcome ol { margin: 0 0 18px; padding-left: 22px; }
+.welcome li { padding: 4px 0 4px 4px; }
+.welcome li::marker { font-weight: 650; }
+.welcome .draw { height: auto; margin: 0; padding: 0 0 14px; }
+
+@media (max-width: 1240px) {
+  .flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .station { grid-column: span 2; }
+  .station:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--ink); }
+  .station:nth-child(4) { border-left: 0; }
+  .station:nth-child(4)::before { display: none; }
+  .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rest > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rule-soft); }
+}
+@media (max-width: 1000px) {
+  .summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .summary > div { grid-column: span 2; }
+  .summary > div:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--rule-soft); }
+  .summary > div:nth-child(4) { border-left: 0; }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .station, .station:nth-child(n+4) { grid-column: auto; }
+  .station:nth-child(n+3) { border-top: 1px solid var(--ink); }
+  .station:nth-child(3) { grid-column: 1 / -1; border-left: 0; }
+  .station:nth-child(3)::before { display: none; }
+  .welcome { grid-template-columns: minmax(0, 1fr); }
+  .welcome > div { padding: 24px 20px 20px; }
+  .welcome > div + div { padding-top: 0; border-left: 0; }
+  .review { grid-template-columns: minmax(0, 1fr); }
+  .review > div + div { border-left: 0; border-top: 1px solid var(--rule-soft); }
+}
+@media (max-width: 680px) {
+  .flow, .rest { grid-template-columns: minmax(0, 1fr); }
+  .station, .station:nth-child(n+4), .rest > div { grid-column: auto; border-left: 0 !important; }
+  .station + .station, .rest > div + div { border-top: 1px solid var(--ink); }
+  .changes:not([data-on]) { position: static; }
+  .station::before { display: none !important; }
+  .draw { height: auto; }
+  .findings li { flex-wrap: wrap; }
+  .findings p { flex: 1 1 calc(100% - 25px); max-width: calc(100% - 25px); }
+  .findings .link { margin-left: 25px; }
+}
+@media (max-width: 560px) {
+  body { padding: 0; }
+  .sheet { min-height: 100vh; border-width: 0 0 1.5px; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > div, .summary > div:nth-child(n+4) { grid-column: auto; border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .summary > div:nth-child(-n+2) { border-top: 0; }
+  .summary > div:nth-child(even) { border-left: 1px solid var(--rule-soft); }
+  .summary > div:last-child { grid-column: 1 / -1; }
+  .notice p { flex: 1; min-width: 220px; }
+}
+@media (pointer: coarse) {
+  .slide { height: 32px; }
+  .num, .cv .seg button, .cv select { height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+.preview-panel { display: grid; gap: .75rem; margin-block: .75rem 1rem; }
+.preview-panel[hidden] { display: none; }
+.preview-panel h2, .preview-panel p { margin: 0; }
+.preview-panel .controls { justify-content: flex-start; flex-wrap: wrap; }
+.preview-panel select { font: inherit; }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <header>
+    <div class="ident">
+      <h1>XYZ Setup</h1>
+      <p id="identText">Settings and state of a sensor node</p>
+    </div>
+    <div class="status" id="status" data-kind="" role="status"><span class="lamp"></span><span id="statusText">Not connected</span></div>
+    <span class="badge" id="simBadge">Simulated</span>
+    <div class="controls">
+      <button class="btn quiet" id="btnRefresh" type="button" hidden>Read again</button>
+      <button class="btn quiet" id="btnSim" type="button">Simulate</button>
+      <button class="btn primary" id="btnConnect" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0v-3zM8 11.5v3"/></svg>
+        <span id="connectText">Connect USB</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v4M8 11.2v.05"/></svg>
+    <p id="noticeText" role="alert"></p>
+    <div class="seg" id="scenarios" role="group" aria-label="Simulated node" hidden></div>
+  </div>
+
+  <dl class="summary" id="summary" aria-label="State of the node" hidden></dl>
+  <section class="findings" id="findings" aria-label="What to look at" hidden></section>
+
+  <section class="welcome" id="welcome" aria-labelledby="h-welcome">
+    <div>
+      <h2 id="h-welcome">Connect a node by USB</h2>
+      <p>This page shows how a node is set, what it is doing and what another value would change. Connecting starts no measurement and changes no setting.</p>
+      <ol>
+        <li>Plug the XIAO into this computer.</li>
+        <li>Close terminals and pages that use its shell port.</li>
+        <li>Select <b>Connect USB</b> and choose a XIAO port.</li>
+      </ol>
+      <p>No node at hand? <b>Simulate</b> shows example values. You can try every setting there.</p>
+    </div>
+    <div>
+      <figure class="draw" id="portsDraw"></figure>
+      <p>The browser lists two XIAO ports with similar names. If you pick the data port, the page closes it at once and you choose the other one.</p>
+    </div>
+  </section>
+
+  <main id="node" hidden>
+    <section class="preview-panel" aria-labelledby="previewHeading">
+      <h2 id="previewHeading">USB preview</h2>
+      <div class="controls">
+        <label for="previewProfile">Profile</label>
+        <select id="previewProfile">
+          <option value="monitoring">Monitoring</option>
+          <option value="full">Full rate</option>
+        </select>
+        <button id="previewStart" class="btn" type="button">Start preview</button>
+        <button id="previewStop" class="btn quiet" type="button" disabled>Stop preview</button>
+      </div>
+      <p id="previewState" role="status"></p>
+      <p id="previewValues"></p>
+    </section>
+    <div class="flow" id="flow"></div>
+    <div class="rest" id="rest"></div>
+  </main>
+
+  <section class="changes" id="changes" aria-label="Planned changes" hidden></section>
+</div>
+
+<div class="pop" id="pop" role="tooltip">
+  <div id="popBody"></div>
+  <button type="button" class="pop-x" id="popClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+</div>
+
+<script type="application/json" id="examples">
+/* @include ../tests/fixtures/xyz_setup_v1.json */
+</script>
+<script type="module">
+/* @include xyz-setup-transport.js */
+/* @include xyz-live.html#frame-types */
+/* @include xyz-live.html#frame-parser */
+/* @include xyz-live.html#frame-fields */
+/* @include xyz-setup-preview.js */
+/* @include xyz-setup-model.js */
+/* @include xyz-setup-drawings.js */
+/* @include xyz-live.html#icons */
+/* @include xyz-live.html#morph */
+
+/* Page */
+const $ = (id) => document.getElementById(id);
+
+const examples = Object.fromEntries(JSON.parse($("examples").textContent).examples.map((e) => [e.name, e.reply]));
+const SCENARIOS = {
+  "Monitoring": ["describe", "read-monitoring", "status-event"],
+  "First start": ["describe", "read-first-start", "status-first-start"],
+  "Unknown sensor": ["describe-unknown-sensor", "read-unknown-sensor", "status-no-sensor"],
+};
+
+let simulated = null; // name of the scenario
+let draft = {}, draftNode = ""; // planned values and the node they belong to. They outlive a disconnect.
+const session = new NodeSession(render);
+let preview = null;
+let previewPaint = 0;
+
+function previewAvailable() {
+  const { node, transport, state } = session;
+  return state === "connected" && transport?.supportsPreview &&
+    node.describe.operations?.["preview.start"] === true &&
+    node.describe.operations?.["preview.stop"] === true &&
+    node.status.sensor.state === "ok" && node.status.data.output === "usb" &&
+    node.status.data.mode !== "gsvmulti";
+}
+
+function paintPreview() {
+  if (preview && preview.transport !== session.transport) {
+    clearTimeout(preview.timer);
+    if (session.node?.describe.deviceId === preview.frames.deviceId && session.state === "lost") {
+      preview.state = "stale";
+      preview.message = "Connection lost. The last preview values are stale.";
+    } else {
+      preview = null;
+    }
+  }
+  const busy = preview && ["starting", "confirming", "live", "stopping"].includes(preview.state);
+  $("previewStart").disabled = !!busy || !previewAvailable();
+  $("previewStop").disabled = !["confirming", "live"].includes(preview?.state);
+  $("previewProfile").disabled = !!busy;
+  if (!preview) {
+    $("previewState").textContent = previewAvailable() ? "" : "Preview is unavailable in the current node configuration.";
+    $("previewValues").textContent = "";
+    return;
+  }
+  const f = preview.frames;
+  $("previewState").textContent = preview.message ??
+    (preview.state === "live"
+      ? `${f.profile === "full" ? "Full rate" : "Monitoring"} · ${f.joined ? "Shared capture" : "Own capture"} · Epoch ${f.epoch}`
+      : "Waiting for INFO and stream start…");
+  const values = [];
+  if (f.axes) values.push(`Last RMS X/Y/Z ${f.axes.map((axis) => axis[3].toFixed(3)).join(" / ")} m/s²`);
+  if (f.phase) values.push(f.phase);
+  if (f.raw) values.push(`${f.raw.toLocaleString()} RAW samples`);
+  if (f.events || f.eventSamples) values.push(`${f.events} events · ${f.eventSamples} event samples`);
+  if (f.gaps) values.push(`${f.gaps} frame gaps or CRC errors`);
+  $("previewValues").textContent = values.join(" · ");
+}
+
+function schedulePreviewPaint() {
+  if (previewPaint) return;
+  previewPaint = requestAnimationFrame(() => { previewPaint = 0; paintPreview(); });
+}
+
+async function stopPreview(active, message = "Preview stopped. The last values are stale.") {
+  if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+  active.state = "stopping";
+  active.message = "Closing preview…";
+  clearTimeout(active.timer);
+  paintPreview();
+  try {
+    const reply = await active.transport.stopPreview();
+    if (reply && !reply.ok) message = `The node could not stop the preview: ${reply.error}.`;
+  } catch (error) {
+    message = error.message;
+  }
+  if (active !== preview) return;
+  active.state = "stale";
+  active.message = message;
+  active.transport.onFrame = active.transport.onPreviewLost = null;
+  paintPreview();
+}
+
+function watchPreview(active) {
+  const sequence = active.frames.sequence;
+  active.timer = setTimeout(() => {
+    if (active !== preview || active.state !== "live") return;
+    if (active.frames.sequence === sequence) {
+      void stopPreview(active, "Preview data stopped arriving. The last values are stale.");
+    } else {
+      watchPreview(active);
+    }
+  }, 7000);
+}
+
+async function confirmPreview(active) {
+  active.state = "confirming";
+  clearTimeout(active.timer);
+  try {
+    const status = await active.transport.request({ op: "status", deviceId: active.frames.deviceId });
+    if (active !== preview || active.state !== "confirming") return;
+    if (!active.frames.isClaimed(status)) {
+      await stopPreview(active, "The node did not confirm the preview claim. Check the selected data port.");
+      return;
+    }
+    active.state = "live";
+    if (!simulated) watchPreview(active);
+    paintPreview();
+  } catch (error) {
+    await stopPreview(active, error.message);
+  }
+}
+
+async function startPreview() {
+  if (!previewAvailable()) return;
+  const { transport, node } = session;
+  const profile = $("previewProfile").value;
+  const { deviceId, bootId } = node.describe;
+  const active = { transport, frames: new PreviewFrames({ deviceId, bootId, profile }), state: "starting" };
+  preview = active;
+  transport.onFrame = (bytes) => {
+    if (active !== preview || active.state === "stopping" || active.state === "stale") return;
+    try {
+      active.frames.feed(bytes);
+      if (active.frames.epoch !== null && active.state === "starting") void confirmPreview(active);
+      if (active.frames.ended) {
+        void stopPreview(active, "The node ended the preview. The last values are stale.");
+      } else {
+        schedulePreviewPaint();
+      }
+    } catch (error) {
+      void stopPreview(active, error.message);
+    }
+  };
+  transport.onPreviewLost = (error) => { void stopPreview(active, error.message); };
+  paintPreview();
+  try {
+    const choosePort = simulated ? undefined :
+      () => navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    const reply = await transport.startPreview({ deviceId, profile }, choosePort);
+    if (active !== preview || active.state !== "starting") return;
+    if (!reply.ok) {
+      await stopPreview(active, `Preview refused: ${reply.reason ?? reply.error}.`);
+    } else {
+      active.timer = setTimeout(() => {
+        void stopPreview(active, "No preview stream start arrived. Check the selected data port.");
+      }, 3000);
+    }
+  } catch (error) {
+    const message = ["AbortError", "NotFoundError"].includes(error.name) ? "No data port selected." : error.message;
+    await stopPreview(active, message);
+  }
+}
+
+$("previewStart").addEventListener("click", startPreview);
+$("previewStop").addEventListener("click", () => { if (preview) void stopPreview(preview); });
+
+function simulate(name) {
+  simulated = name;
+  dropDraft();
+  const [describe, read, status] = SCENARIOS[name].map((key) => examples[key]);
+  // The examples show different sensor states. One node reports the same state in both replies.
+  session.connect(async () => new SimulatedTransport(
+    { describe, read, status: { ...status, sensor: describe.sensor } }, { previewFrames: demoPreviewFrames }));
+}
+
+function connectUsb() {
+  if (simulated) dropDraft();
+  simulated = null;
+  session.connect(async () => {
+    if (!("serial" in navigator)) {
+      throw new Error("This browser cannot use USB ports. Open the page in a current Chrome, Edge or Firefox on a computer.");
+    }
+    return UsbTransport.open(await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] }));
+  });
+}
+
+$("btnConnect").addEventListener("click", () => {
+  if (session.transport || session.state === "connecting") { session.disconnect(); } else connectUsb();
+});
+$("btnSim").addEventListener("click", () => simulate("Monitoring"));
+$("btnRefresh").addEventListener("click", () => session.refresh());
+for (const name of Object.keys(SCENARIOS)) {
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: name });
+  button.addEventListener("click", () => simulate(name));
+  $("scenarios").append(button);
+}
+addEventListener("pagehide", () => session.disconnect());
+
+function notice() {
+  if (session.error) {
+    const last = session.state === "lost" ? ` The values below are from ${clock(session.node.at)}.` : "";
+    return [session.node ? "warn" : "bad", `${session.error.message}${last}`];
+  }
+  if (simulated && session.node) return ["info", "Example values from the protocol. No node is connected."];
+  return null;
+}
+
+const clock = (time) => new Date(time).toLocaleTimeString("en-GB");
+const capital = (value) => value.replace(/^./, (c) => c.toUpperCase());
+
+let shown = null;
+
+function render() {
+  paintPreview();
+  const { state, node } = session;
+  const [kind, text] = {
+    idle: ["", "Not connected"], connecting: ["warn", "Connecting"], lost: ["bad", "Connection lost"],
+    connected: [session.error ? "warn" : "ok", node && `${simulated ? "Simulated node" : "Connected by USB"}, read at ${clock(node.at)}`],
+  }[state];
+  $("status").dataset.kind = kind;
+  setText($("statusText"), text);
+  setText($("identText"), node ? `Node ${node.describe.deviceId}, firmware ${node.describe.firmware.version}` : "Settings and state of a sensor node");
+  $("simBadge").classList.toggle("on", !!simulated && !!node);
+  setText($("connectText"), state === "connecting" ? "Cancel" : state === "connected" ? "Disconnect" : "Connect USB");
+  $("btnConnect").classList.toggle("primary", state === "idle" || state === "lost");
+  $("btnSim").hidden = state === "connected" || state === "connecting";
+  $("btnRefresh").hidden = state !== "connected";
+
+  const message = notice();
+  $("notice").hidden = !message;
+  $("notice").dataset.kind = message?.[0] ?? "";
+  setText($("noticeText"), message?.[1] ?? "");
+  $("scenarios").hidden = !simulated || !node;
+  for (const button of $("scenarios").children) button.setAttribute("aria-pressed", String(button.textContent === simulated));
+
+  $("sheet").classList.toggle("stale", state === "lost");
+  $("welcome").hidden = !!node;
+  $("node").hidden = $("summary").hidden = $("findings").hidden = $("changes").hidden = !node;
+  if (!node) { closeCard(); glide.clear(); drawPorts(); }
+  if (node && draftNode && draftNode !== node.describe.deviceId) dropDraft();
+  if (node && node !== shown) renderNode(node);
+  shown = node;
+}
+
+const STATIONS = { // group of settings: icon, title, one line beside it
+  "Measurement": ["meter", "Measure", ""],
+  "Learning": ["learn", "Learn", "what is normal"],
+  "Trigger": ["rule", "Trigger", "when it is unusual"],
+  "Event recording": ["clip", "Record", "raw data of an event"],
+  "Connection": ["plug", "Send", ""],
+};
+const WINDOW_ICONS = { RMS: "rms", Peak: "peak", Kurtosis: "kurt" };
+// Cards for everything that is not a setting. Terms of the trade in plain words.
+const TERMS = {
+  "Sensor": "The IIS3DWB measures vibration in three directions, X, Y and Z. <b>Ready</b> means that it answers and has the expected ID.",
+  "Capture": "A capture is a running measurement. It starts when a program opens the data port or a receiver connects by Wi-Fi. Without one, nothing is monitored.",
+  "Data quality": "Whether every sample arrived. Lost blocks and errors leave gaps, so values and events of that time are not reliable. Close other programs, check cable and wiring.",
+  "Monitoring": "<b>Learning</b>: the node finds out what is normal. <b>Armed</b>: it watches for unusual windows. <b>Event active</b>: an unusual window has started an event that has not ended yet.",
+  "Last event": "The last time a value left its normal range: direction, kind of value, and the threshold it crossed.",
+  "Measure": "The sensor measures about 26,667 times per second. The node sums up every second as three numbers for each direction: RMS, peak and kurtosis. The bars show the strongest deflection of the last second.",
+  "Learn": "The node listens to normal operation and remembers the range in which its values move. The sketch shows a level that slowly rises. Try both modes to see the difference.",
+  "Trigger": "A value outside the normal range plus the margin starts an event, marked by a red ring. Each direction has its own range for RMS, peak and kurtosis. The curve is a sketch. The dots below it are the values of the last second.",
+  "Record": "For each event the node sends the raw vibration, so you can see later what happened. It includes a short time before the trigger. The bars are to scale.",
+  "Send": "The node has two ways out. This page uses the shell port. The measurement leaves through the data port or by Wi-Fi.",
+  "Preset": "A complete set of values for one kind of machine. The node does not remember whether a preset was changed, so the page compares the values.",
+  "For experts": "How the node reads and processes the sensor data. The defaults suit almost every case.",
+  "Last 1 s window": "The summary of the last complete second, for each direction.",
+  "RMS": "Average strength of the vibration. It rises with imbalance, loose parts or more load.",
+  "Peak": "Strongest deflection within the second. It shows single knocks.",
+  "Kurtosis": "How spiky the vibration is. About 1.5 for a pure sine, 3 for random noise, much higher with impacts.",
+  "Capture and memory": "What the running or last capture has delivered, and what the node keeps after it is switched off.",
+  "Samples": "Number of measured points since the start of the capture.",
+  "Estimated rate": "Measured samples per second. It should be close to 26,667 Hz.",
+  "Saving": "The node saves a change about 2 s after you made it. Then it survives a restart.",
+  "Learned band": "The learned normal range. When it is saved, the node is armed again soon after a restart.",
+  "Write errors": "Failed attempts to save. Anything above 0 means that settings may be lost after a restart.",
+  "Node running for": "Time since the last restart of the node.",
+};
+
+const openDetails = new Set();
+document.addEventListener("toggle", (e) => { const id = e.target.dataset?.more; if (id) openDetails[e.target.open ? "add" : "delete"](id); }, true);
+const details = (id, title, body) => `<details class="more" data-more="${id}" data-key="more ${id}"${openDetails.has(id) ? " open" : ""}><summary>${title}</summary>${body}</details>`;
+const heading = (name, ico, unit = "") => `<h2 class="vh">${icon(ico)}${esc(name)}${TERMS[name] ? infoButton(name, name) : ""}${unit ? `<span class="unit">${unit}</span>` : ""}</h2>`;
+
+// Text of the node goes through esc(). morph() keeps elements, so focus and transitions survive a reading.
+function renderNode(node) {
+  morph($("summary"), summary(node).map(({ label, value, detail, level, progress }) => `<div data-key="${label}" data-level="${level}"><dt>${label}${infoButton(label, label)}</dt>`
+    + `<dd class="v">${level ? '<span class="lamp"></span>' : ""}${esc(value)}</dd><dd class="d">${esc(detail)}`
+    + `${progress == null ? "" : `<span class="progress"><i style="transform: scaleX(${progress})"></i></span>`}</dd></div>`).join(""));
+
+  const list = findings(node);
+  if (!list.some(({ level }) => level)) list.unshift({ level: "ok", title: "No problem found", text: "", topic: "" });
+  morph($("findings"), `<ul>${list.map(({ level, title, text, topic }) => `<li data-key="${esc(title)}" data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}`
+    + `<p><b>${esc(title)}</b>${esc(text)}</p>${topic ? `<button type="button" class="link" data-open="${esc(topic)}">Go to ${esc(STATIONS[topic]?.[1] ?? topic)}</button>` : ""}</li>`).join("")}</ul>`);
+
+  const own = pruneDraft(node, draft);
+  if (Object.keys(own).length !== Object.keys(draft).length) { draft = own; check = null; }
+  renderSettings(node);
+}
+
+/* Stations and the cells below them */
+function renderSettings(node) {
+  const groups = settingGroups(node, draft), group = (name) => groups.find((g) => g.name === name);
+  const cells = (name) => group(name)?.rows.map(settingHtml).join("") ?? "";
+  aim(groups);
+  morph($("flow"), Object.entries(STATIONS).filter(([name]) => group(name)).map(([name, [ico, title, unit]]) => `<section class="station" data-key="${name}" data-topic="${name}" aria-label="${title}">`
+    + `${heading(title, ico, unit)}<figure class="draw"></figure><div class="vals">${cells(name)}</div></section>`).join(""));
+
+  const preset = presetView(node), rows = windowRows(node), { trigger, acquisition } = node.status;
+  const cause = trigger?.active && acquisition.state === "recording" ? `${trigger.feature} ${trigger.axis}` : "";
+  const fact = ([name, value]) => `<div class="cv" data-key="${name}"><span class="k">${name}${TERMS[name] ? infoButton(name, name) : ""}</span><span class="vv">${esc(value)}</span></div>`;
+  const other = group("Other settings");
+  morph($("rest"), `<div data-key="preset" data-topic="Preset">${heading("Preset", "flag")}<div class="cv"><span class="vv">${esc(preset.now)}</span>`
+    + `<span class="nt">${esc(preset.detail)}${preset.changed.length ? `: ${esc(preset.changed.map((r) => r.label.toLowerCase()).join(", "))}` : ""}</span></div>`
+    + `${details("presets", `${preset.list.length} presets in this firmware`, `<ul class="plist">${preset.list.map((p) => `<li data-key="${esc(p.name)}"><b>${esc(p.name)}${p.mark ? `<span class="tag${p.mark === "In use" ? " good" : ""}">${p.mark}</span>` : ""}</b>`
+      + `${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</li>`).join("")}</ul>`)}</div>`
+    + `<div data-key="window">${heading("Last 1 s window", "wave", "m/s², kurtosis has no unit")}${rows ? `<table class="mini"><thead><tr><th></th>${["x", "y", "z"].map((a) => `<th scope="col"><span class="sw ${a}"></span>${a.toUpperCase()}</th>`).join("")}</tr></thead>`
+      + `<tbody>${rows.map(([label, ...values]) => `<tr data-key="${label}"><th scope="row">${icon(WINDOW_ICONS[label])}${label}${infoButton(label, label)}</th>${values.map((value, i) => `<td class="${cause === `${label.toLowerCase()} ${"xyz"[i]}` ? "bad" : ""}">${value}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      : '<p class="quiet-note">No complete window since the node started.</p>'}</div>`
+    + `<div data-key="facts">${heading("Capture and memory", "store")}<div class="pair">${[...captureRows(node), ...storedRows(node).map(([name, value]) => [name === "Settings" ? "Saving" : name, value])].map(fact).join("")}</div></div>`
+    + `<div class="wide" data-key="expert" data-topic="Sensor bus and processing">${heading("For experts", "chip", "rarely changed")}${details("expert", "Sensor bus and processing", `<div class="vals">${cells("Sensor bus and processing")}</div>`)}`
+    + `${other ? details("other", "Other settings", `<div class="vals">${cells("Other settings")}</div>`) : ""}</div>`);
+
+  // Attributes do not reach a field that was used. A field with the cursor keeps its text.
+  for (const el of $("node").querySelectorAll(".num, .slide, select")) {
+    const value = el.dataset.value;
+    if (el.value !== value && !(el === document.activeElement && el.matches(".num") && !settled)) el.value = value;
+  }
+  settled = false;
+  drawAll(node);
+  renderChanges(node);
+  if (card) refreshCard();
+}
+
+const wrong = new Map(); // key: { text, message } of a typed value that is not possible
+let settled = false;     // the field with the cursor was just taken over
+function settingHtml(row) {
+  const { key, label, shown: text, editable, options, stops: steps, value, planned } = row, bad = wrong.get(key), name = esc(label);
+  let control = `<span class="vv">${esc(text)}</span>`;
+  if (editable && options) {
+    control = options.reduce((sum, o) => sum + o.text.length, 0) <= 18
+      ? `<div class="seg" role="group" aria-label="${name}">${options.map((o, i) => `<button type="button" data-set="${esc(key)}" data-i="${i}" aria-pressed="${o.value === value}">${esc(o.text)}</button>`).join("")}</div>`
+      : `<select data-set="${esc(key)}" aria-label="${name}" data-value="${options.findIndex((o) => o.value === value)}">${options.map((o, i) => `<option value="${i}">${esc(o.text)}</option>`).join("")}</select>`;
+  } else if (editable) {
+    control = `<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-set="${esc(key)}" aria-label="${name}" data-value="${esc(bad?.text ?? text)}"${bad ? ' aria-invalid="true"' : ""}>`;
+    if (steps) {
+      const at = nearest(steps, value);
+      control += `<input class="slide" type="range" min="0" max="${steps.length - 1}" step="1" data-set="${esc(key)}" data-value="${at}" aria-label="${name}" aria-valuetext="${esc(text)}" style="--at: ${(100 * at) / Math.max(1, steps.length - 1)}%">`;
+    }
+  }
+  const note = bad?.message ?? row.note;
+  return `<div class="cv${bad ? " err" : planned ? " plan" : row.pending ? " warn" : ""}" data-key="${esc(key)}"><span class="k">${name}${infoButton(key, label)}</span>${control}`
+    + `${note ? `<span class="nt"${bad ? ' role="alert"' : ""}>${esc(note)}${planned && !bad ? `<button type="button" class="undo" data-undo="${esc(key)}" aria-label="Undo ${name}">Undo</button>` : ""}</span>` : ""}</div>`;
+}
+const nearest = (steps, value) => steps.reduce((best, v, i) => (Math.abs(Math.log1p(v) - Math.log1p(value)) < Math.abs(Math.log1p(steps[best]) - Math.log1p(value)) ? i : best), 0);
+
+/* Pictures. Numbers glide to a new value, so you see which line belongs to a control. */
+const glide = new Map(); // key: number on its way
+let goal = new Map(), frame = 0;
+function aim(groups) {
+  goal = new Map(groups.flatMap((g) => g.rows).filter((row) => typeof row.value === "number").map((row) => [row.key, row.value]));
+  for (const [key, value] of goal) if (!glide.has(key) || calm.matches) glide.set(key, value);
+  if (!frame && moving()) frame = requestAnimationFrame(step);
+}
+const moving = () => [...goal].some(([key, value]) => glide.get(key) !== value);
+function step() {
+  frame = 0;
+  for (const [key, value] of goal) {
+    const from = Math.log1p(glide.get(key)), to = Math.log1p(value), next = from + (to - from) * 0.26;
+    glide.set(key, Math.abs(to - next) < 0.002 * Math.max(Math.abs(to), 0.02) ? value : Math.expm1(next));
+  }
+  if (!session.node) return;
+  drawAll(session.node);
+  if (moving()) frame = requestAnimationFrame(step);
+}
+function drawAll(node) {
+  const scene = sceneOf(node, draft, glide);
+  for (const station of $("flow").children) {
+    const figure = station.querySelector(".draw");
+    morph(figure, drawing(station.dataset.topic, scene, figure.clientWidth) ?? "");
+  }
+}
+
+/* Plan: values of the page that the node does not have yet. */
+function plan(key, value) {
+  wrong.delete(key);
+  const { node } = session;
+  draft = pruneDraft(node, { ...draft, [key]: value });
+  draftNode = node.describe.deviceId;
+  check = null;
+  renderSettings(node);
+  if (reviewing) askNode();
+}
+function dropDraft() { draft = {}; draftNode = ""; check = null; reviewing = false; wrong.clear(); }
+
+const rowOf = (key) => settingGroups(session.node, draft).flatMap((g) => g.rows).find((row) => row.key === key);
+function typed(input) {
+  const key = input.dataset.set, field = session.node.describe.fields[key], text = input.value;
+  if (text === rowOf(key).shown) { wrong.delete(key); renderSettings(session.node); return; }
+  const value = parseValue(key, field, text), message = valueError(key, field, value);
+  settled = true;
+  if (!message) { plan(key, value); return; }
+  wrong.set(key, { text, message });
+  renderSettings(session.node);
+}
+$("node").addEventListener("input", (e) => {
+  const key = e.target.dataset.set;
+  if (key && e.target.matches(".slide")) plan(key, rowOf(key).stops[Number(e.target.value)]);
+});
+$("node").addEventListener("change", (e) => {
+  const key = e.target.dataset.set;
+  if (key && e.target.matches("select")) plan(key, rowOf(key).options[Number(e.target.value)].value);
+  if (key && e.target.matches(".num")) typed(e.target);
+});
+$("node").addEventListener("keydown", (e) => {
+  if (!e.target.matches(".num")) return;
+  if (e.key === "Enter") typed(e.target);
+  if (e.key === "Escape") { wrong.delete(e.target.dataset.set); settled = true; renderSettings(session.node); }
+});
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button || !session.node) return;
+  const { set: key, undo, open, act } = button.dataset;
+  if (key) plan(key, rowOf(key).options[Number(button.dataset.i)].value);
+  if (undo) {
+    const { [undo]: gone, ...rest } = draft;
+    draft = rest; check = null;
+    renderSettings(session.node);
+    if (reviewing) askNode();
+    if (!button.isConnected) infoOf(undo)?.focus({ preventScroll: true });
+  }
+  if (open) showStation(open);
+  if (act === "discard") { dropDraft(); renderSettings(session.node); $("flow").querySelector("button, input").focus({ preventScroll: true }); }
+  if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
+  if (act === "copy") copyCommands(button);
+});
+function showStation(name) {
+  const station = [...$("node").querySelectorAll("[data-topic]")].find((el) => el.dataset.topic === name);
+  if (!station) return;
+  station.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  station.classList.remove("found"); void station.offsetWidth; station.classList.add("found");
+  station.querySelector(".info").focus({ preventScroll: true });
+}
+
+/* Bar at the lower edge: what is planned, what it means, how it gets into the node. */
+let reviewing = false, check = null, checkTimer = 0;
+function askNode() {
+  clearTimeout(checkTimer);
+  if (!Object.keys(draft).length) return;
+  checkTimer = setTimeout(async () => {
+    const { transport, node } = session, asked = draft;
+    const result = !transport ? { level: "warn", text: "Not checked. The node is not connected.", key: "" }
+      : simulated || node.describe.operations?.validate !== true ? { level: "", text: `${simulated ? "The simulated node" : "This firmware"} cannot check changes. The page checked the limits only.`, key: "" }
+        : await checkDraft((message) => transport.request(message), node, asked);
+    if (asked !== draft || !session.node) return;
+    check = result;
+    renderChanges(session.node);
+  }, 250);
+}
+function renderChanges(node) {
+  const { changes, notes, commands } = reviewDraft(node, draft), count = changes.length, bar = $("changes");
+  if (!count) reviewing = false;
+  bar.toggleAttribute("data-on", count > 0);
+  const first = notes.find((n) => n.level === "bad") ?? notes.find((n) => n.level === "warn");
+  const blocked = notes.some((n) => n.level === "bad") || check?.level === "bad";
+  const item = ({ level, text }) => `<li data-level="${level}">${icon(level === "ok" ? "check" : level ? "alert" : "state")}<span>${esc(text)}</span></li>`;
+  const review = !reviewing ? "" : `<div class="review" data-key="review" id="review"><div><h3>What changes</h3><table><tbody>${changes.map((c) => `<tr data-key="${esc(c.key)}"><td>${esc(c.label)}</td><td><i>${esc(c.from)} to</i>${esc(c.to)}</td>`
+    + `<td>${esc(c.when)}</td><td><button type="button" class="undo" data-undo="${esc(c.key)}" aria-label="Undo ${esc(c.label)}">Undo</button></td></tr>`).join("")}</tbody></table>`
+    + `<ul>${[...notes, check ?? { level: "", text: "Asking the node." }].map(item).join("")}</ul></div>`
+    + `<div><h3>Bring it into the node</h3><p>This firmware takes changes as shell commands. Copy them, select <b>Disconnect</b>, then paste them into a terminal on the shell port. Connect again to see the result: values that arrived are no longer blue. Each command works on its own, so a refused one does not stop the others.</p>`
+    + `<pre id="commands" tabindex="0" aria-label="Shell commands">${esc(commands.join("\n"))}</pre><button type="button" class="btn" data-act="copy"${blocked ? " disabled" : ""}>Copy commands</button></div></div>`;
+  morph(bar, `${review}<div class="line" data-key="line">${count
+    ? `<p role="status"><b>${count} change${count === 1 ? "" : "s"} planned</b>${esc(first && !reviewing ? first.text : "Not in the node yet.")}</p><button type="button" class="btn quiet" data-act="discard">Discard</button>`
+      + `<button type="button" class="btn primary" data-act="review" aria-expanded="${reviewing}">${reviewing ? "Close" : "Review changes"}</button>`
+    : '<p role="status"><b>Try it out</b>Move a control and watch its picture. Nothing reaches the node this way. <a href="xyz-live.html">XYZ Live</a> shows the signal, connecting there starts a measurement.</p>'}</div>`);
+}
+async function copyCommands(button) {
+  const text = $("commands").textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch {
+    getSelection().selectAllChildren($("commands"));
+    button.textContent = "Selected, press Ctrl+C";
+  }
+  setTimeout(() => { if (button.isConnected) button.textContent = "Copy commands"; }, 2500);
+}
+
+/* Info card, as in XYZ Live: hover or keyboard focus shows it, a click keeps it. */
+const INFO_SVG = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6.1"/><path d="M7 6.3v3.6M7 3.9v.05"/></svg>';
+const pop = $("pop"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+let card = null, cardTimer = 0, quietFocus = false; // card: { key, pinned }
+const infoOf = (key) => [...$("sheet").querySelectorAll(".info")].find((button) => button.dataset.info === key);
+
+function infoButton(key, label) {
+  return `<button type="button" class="info" data-info="${esc(key)}" aria-label="About ${esc(label)}" aria-expanded="${!!card?.pinned && card.key === key}">${INFO_SVG}</button>`;
+}
+function cardHtml(key) {
+  const row = rowOf(key);
+  if (!row) return `<h4>${esc(key)}</h4><p>${TERMS[key]}</p>`;
+  const facts = [["In the node", row.pending ? `${row.active}, then ${row.set}` : row.set || row.active], row.planned && ["Planned", row.shown], row.allowed && ["Allowed", row.allowed],
+    ["Source", row.origin], ["A change applies", row.effect], ["Name in the node", row.key]].filter(Boolean);
+  return `<h4>${esc(row.label)}</h4>${row.help ? `<p>${row.help}</p>` : ""}${row.more ? `<p>${row.more}</p>` : ""}`
+    + `${row.up ? `<p><b>Higher:</b> ${row.up}<br><b>Lower:</b> ${row.down}</p>` : ""}`
+    + `<div class="norm">${facts.map(([name, value]) => `<div class="r"><span>${name}</span><span>${esc(value)}</span></div>`).join("")}</div>`;
+}
+function refreshCard() {
+  if (!infoOf(card.key)) { closeCard(); return; }
+  morph($("popBody"), cardHtml(card.key));
+  placeCard();
+}
+function placeCard() {
+  const r = infoOf(card.key).getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+  const x = Math.max(8, Math.min(r.left - 12, vw - 8 - w)), y = r.bottom + 8 + h > innerHeight - 8 ? r.top - 8 - h : r.bottom + 8;
+  pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(8, y))}px)`;
+  pop.classList.toggle("away", r.bottom < 0 || r.top > innerHeight);
+}
+function showCard(key, pinned) {
+  clearTimeout(cardTimer);
+  const same = card?.key === key;
+  if (card && !same) infoOf(card.key)?.setAttribute("aria-expanded", "false");
+  card = { key, pinned };
+  pop.classList.toggle("pinned", pinned);
+  pop.setAttribute("role", pinned ? "dialog" : "tooltip");
+  infoOf(key).setAttribute("aria-expanded", String(pinned));
+  if (same) return;
+  pop.classList.remove("on");
+  pop.style.transition = "none";
+  $("popBody").innerHTML = cardHtml(key);
+  pop.setAttribute("aria-label", $("popBody").firstChild.textContent);
+  placeCard();
+  void pop.offsetWidth;
+  pop.style.transition = "";
+  pop.classList.add("on");
+}
+function closeCard(refocus) {
+  clearTimeout(cardTimer);
+  if (!card) return;
+  const button = infoOf(card.key);
+  card = null;
+  pop.classList.remove("on", "pinned");
+  button?.setAttribute("aria-expanded", "false");
+  if (refocus) { quietFocus = true; button?.focus({ preventScroll: true }); quietFocus = false; }
+}
+function hoverCard(key) {
+  if (card?.pinned) return;
+  clearTimeout(cardTimer);
+  if (key && card?.key === key) return;
+  cardTimer = setTimeout(() => { if (key && infoOf(key)) showCard(key, false); else closeCard(); }, 90);
+}
+document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") hoverCard(e.target.closest(".info")?.dataset.info); });
+document.documentElement.addEventListener("pointerleave", () => hoverCard());
+document.addEventListener("focusin", (e) => { if (!quietFocus && e.target.matches(".info:focus-visible")) hoverCard(e.target.dataset.info); });
+document.addEventListener("focusout", (e) => { if (e.target.matches(".info")) hoverCard(); });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#popClose")) { closeCard(true); return; }
+  if (e.target.closest("#pop")) return;
+  const key = e.target.closest(".info")?.dataset.info;
+  if (!key || (card?.pinned && card.key === key)) { if (card?.pinned) closeCard(); return; }
+  showCard(key, true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(card?.pinned); });
+addEventListener("scroll", () => { if (card?.pinned) placeCard(); else closeCard(); }, { capture: true, passive: true });
+
+// Drawings are made for a width in pixels, so their text keeps its size.
+function drawPorts() { $("portsDraw").innerHTML = ports(Math.max(280, $("portsDraw").clientWidth)); }
+let drawnWidth = 0;
+new ResizeObserver(() => {
+  const width = $("sheet").clientWidth;
+  if (width === drawnWidth) return;
+  drawnWidth = width;
+  if (session.node) drawAll(session.node); else drawPorts();
+}).observe($("sheet"));
+
+// Screen readers announce a live region again when its text is set, even to the same text.
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+render();
+</script>
+</body>
+</html>

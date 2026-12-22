@@ -6,6 +6,7 @@
 <title>IIS3DWB Live</title>
 <link rel="icon" href="data:,">
 <style>
+/* @shared base */
 :root {
   color-scheme: light;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -104,6 +105,7 @@ header {
 .btn.quiet:hover { border-color: var(--ink-3); }
 .btn:disabled { opacity: 0.38; cursor: not-allowed; background: var(--sheet); }
 .btn.primary:disabled { background: var(--ink); }
+/* @end base */
 .btn.rec[aria-pressed="true"] { border-color: var(--bad); color: var(--bad); background: #fff5f5; }
 .btn.rec .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
 .btn.rec[aria-pressed="true"] .dot { background: var(--bad); border-color: var(--bad); }
@@ -123,6 +125,7 @@ main[data-profile="monitoring"] .right { grid-template-rows: 1.5fr 0.95fr 0.85fr
 main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; position: relative; }
 .panel + .panel { border-top: 1px solid var(--ink); }
+/* @shared field-head */
 .phead {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
   min-height: 38px; padding: 6px 12px;
@@ -135,6 +138,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
 .sw.x { background: var(--x); } .sw.y { background: var(--y); } .sw.z { background: var(--z); }
+/* @end field-head */
 .sw.trig { background: var(--bad); height: 2px; border-radius: 0; }
 .sw.end { height: 0; border-top: 1.5px dashed var(--warn); border-radius: 0; }
 .sw.med { background: var(--ink-3); height: 1px; border-radius: 0; }
@@ -168,6 +172,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .explain p + p { margin-top: 2px; }
 .explain b { color: var(--ink); font-weight: 600; }
 
+/* @shared segments */
 .seg { display: inline-flex; }
 .seg button {
   height: 24px; padding: 0 9px;
@@ -181,6 +186,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .seg button:hover { background: var(--hover); color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; position: relative; }
 .seg button:focus-visible { position: relative; z-index: 1; }
+/* @end segments */
 
 .plot { position: relative; min-height: 0; overflow: hidden; }
 .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -205,6 +211,7 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .tip .r, .pop .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
 .tip .r span:first-child, .pop .r span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
 
+/* @shared info-card */
 /* Info button: explains the label or heading beside it. Hover shows the card, a click pins it. */
 .info {
   position: relative; display: inline-grid; place-content: center; width: 14px; height: 14px; margin: 0 0 0 5px; padding: 0;
@@ -249,11 +256,14 @@ main[data-profile="monitoring"] .titleblock { border-top: 0; }
 .pop-x:hover { background: var(--hover); color: var(--ink); }
 .pop-x svg { display: block; width: 12px; height: 12px; }
 
+/* @end info-card */
+/* @shared topic-icons */
 /* Topic icons: one stroke style, decorative, in the colour of their label. */
 .ico { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 7px; color: var(--ink-3); fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: color 200ms ease-out; }
 .phead .ico { margin-right: -7px; color: var(--ink); }
 caption .ico, .grp h3 .ico { color: var(--ink); }
 
+/* @end topic-icons */
 /* Orientation */
 .left { grid-template-rows: minmax(0, 1fr) auto; }
 .orient { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -279,6 +289,7 @@ caption .ico, .grp h3 .ico { color: var(--ink); }
 .left { --ink-2: #333b44; --ink-3: #3f4852; --rule-soft: #b9beb8; }
 .titleblock .phead, table.axes caption { background: var(--desk); border-bottom: 1px solid var(--ink); }
 .titleblock .phead h2, table.axes caption { font-size: 14px; font-weight: 650; }
+/* @shared axes-table */
 table.axes { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.axes caption { padding: 8px 12px; text-align: left; }
 table.axes caption span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
@@ -293,6 +304,7 @@ table.axes td { font-size: 15px; font-weight: 600; }
 table.axes tr > :first-child { border-right: 1px solid var(--ink); }
 table.axes td + td, table.axes thead th + th + th { border-left: 1px solid var(--rule-soft); }
 table.axes .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+/* @end axes-table */
 .stats-view + .block, table.axes + .stats-view { border-top: 1px solid var(--ink); }
 .cells { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--ink); }
 .cell.wide { border-top: 1px solid var(--ink); }
@@ -356,6 +368,7 @@ select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
 /* Definition groups of the left column: label, value and, for a load, a meter. */
 .block { border-top: 1px solid var(--ink); }
 .block .phead { min-height: 34px; }
+/* @shared groups */
 .grp { padding: 6px 0 6px; }
 .grp + .grp { border-top: 1px solid var(--rule-soft); }
 .grp h3 { display: flex; align-items: center; gap: 0; margin: 0 12px 2px; font-size: 13px; font-weight: 650; }
@@ -374,6 +387,7 @@ select.pick:disabled { opacity: 0.38; cursor: not-allowed; }
 .grp dd.v.metered { grid-column: 2; }
 .grp dd:has(> .meter) { align-self: center; }
 .grp .sub { font-weight: 400; color: var(--ink-2); }
+/* @end groups */
 .grp .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp, #a5aaa2); margin-right: 7px; }
 .grp .lamp[data-phase="learning"] { --lamp: var(--warn); }
 .grp .lamp[data-phase="armed"], .grp .lamp[data-phase="ok"] { --lamp: var(--good); }
@@ -831,15 +845,17 @@ function deviceState(interval) {
 /* Big-endian. Every payload starts with configuration number (u32),   */
 /* sequence (u32), sample index (u64) and uptime in us (u64).          */
 /* ------------------------------------------------------------------ */
+/* @shared frame-types */
 const PREFIX = 0xaa, SUFFIX = 0x85, COMMON = 24;
 const T_INFO = 0xe0, T_RAW = 0xe1, T_STATS = 0xe2, T_SPECTRUM = 0xe3, T_STATUS = 0xe4, T_ERROR = 0xe5;
 const T_EVENT = 0xe6;
+const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
+/* @end frame-types */
 const EVENT_HZ = 10000;
 const EVENT_START = 1, EVENT_END = 2;
 const EVENT_FAST = 1, EVENT_MAX_LENGTH = 2, EVENT_SESSION_END = 4;
 const EVENT_EXTRA = 8, EVENT_MISSING = 16, EVENT_STRENGTH = 32, EVENT_DROP = 64;
 const EVENT_RHYTHM = EVENT_EXTRA | EVENT_MISSING | EVENT_STRENGTH;
-const MAX_EVENT_RAW = 682;  // 4096-byte payload limit, including both headers
 const EVENT_HISTORY_LIMIT = 100;  // event log rows; raw samples are limited by EVENT_SAMPLE_BUDGET
 const EVENT_SAMPLE_BUDGET = 612 * EVENT_HZ;  // 600 s clip, pre-trigger and framing slack
 const FEATURE_NAMES = ["RMS", "peak", "kurtosis"];
@@ -854,6 +870,7 @@ const SIGMA_PER_MAD = 1.4826, OFF_FLOOR_RATIO = 0.8, MIN_MINUTES = 2;
 const DROP_ON_RATIO = 0.5, DROP_OFF_RATIO = 0.75;
 // Windows of statistics and baseline frames kept for the trend: one hour plus slack.
 const TREND_HISTORY = 3605;
+/* @shared frame-parser */
 const CRC_TABLE = (() => {
   const t = new Uint16Array(256);
   for (let n = 0; n < 256; n++) {
@@ -877,7 +894,9 @@ const be64 = (b, o) => be32(b, o) * 4294967296 + be32(b, o + 4);
 /* Stream parser                                                       */
 /* ------------------------------------------------------------------ */
 class Parser {
-  constructor(onFrame) {
+  constructor(onFrame, onCrcError = () => {}, onWrongPort = null) {
+    this.onCrcError = onCrcError;
+    this.onWrongPort = onWrongPort;
     this.buf = new Uint8Array(1 << 16);
     this.len = 0;
     this.onFrame = onFrame;
@@ -917,7 +936,7 @@ class Parser {
       const total = size + 7;
       if (this.len - p < total) break;
       if (b[p + total - 1] !== SUFFIX) { p++; continue; }
-      if (crc16(b, p + 1, size + 3) !== be16(b, p + 4 + size)) { S.crc++; p++; continue; }
+      if (crc16(b, p + 1, size + 3) !== be16(b, p + 4 + size)) { this.onCrcError(); p++; continue; }
       this.onFrame(type, b, p + 4, size, p, total);
       p += total;
     }
@@ -927,17 +946,20 @@ class Parser {
   }
   skip(byte) {
     // Keep a little printable text so a reply from the status port can be recognized.
-    if (byte >= 32 && byte < 127) {
+    if (this.onWrongPort && byte >= 32 && byte < 127) {
       this.text = (this.text + String.fromCharCode(byte)).slice(-48);
       if (/error unknown command|type help|iis3dwb>|mode raw/.test(this.text)) {
-        if (!S.wrongPort && S.source && S.source.kind === "serial") setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
-        S.wrongPort = true;
+        this.onWrongPort();
       }
     }
   }
 }
+/* @end frame-parser */
 
-const parser = new Parser(onFrame);
+const parser = new Parser(onFrame, () => S.crc++, () => {
+  if (!S.wrongPort && S.source && S.source.kind === "serial") setStatus("bad", "This is the XIAO's status port. Disconnect and choose the other XIAO port.");
+  S.wrongPort = true;
+});
 let recorder = null;
 
 function onFrame(type, b, o, size, fo, flen) {
@@ -1034,10 +1056,7 @@ function onFrame(type, b, o, size, fo, flen) {
     S.dev.load = be32(b, p + 4) / (S.dev.windowS * 1e4);
     S.dev.dropped = be32(b, p + 8);
     // Kept in both profiles: full rate sends the same 1 s statistics and band groups.
-    const d = S.dev, view = new DataView(b.buffer, b.byteOffset + p, 84);
-    const axes = Array.from({ length: 3 }, (_, axis) => Array.from(
-      { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
-    ));
+    const d = S.dev, axes = statsAxes(b, p);
     const entry = { index, samples: be32(b, p), axes };
     d.stats.push(entry);
     d.statsByIndex.set(index, entry);
@@ -1157,11 +1176,20 @@ function storeBand(band) {
   if (d.bands.length > TREND_HISTORY) d.bandByIndex.delete(d.bands.shift().index);
 }
 
+/* @shared frame-fields */
 function decodeProfile(b, p, length) {
   if (length === 28 && b[p] === 1) return "full";
   if (length === 29 && b[p] === 2 && b[p + 28] === 1) return "monitoring";
   return null;
 }
+
+function statsAxes(b, p) {
+  const view = new DataView(b.buffer, b.byteOffset + p, 84);
+  return Array.from({ length: 3 }, (_, axis) => Array.from(
+    { length: 6 }, (_, feature) => view.getFloat32(12 + axis * 24 + feature * 4)
+  ));
+}
+/* @end frame-fields */
 
 function onEvent(b, p, index) {
   const view = new DataView(b.buffer, b.byteOffset + p, 40);
@@ -4284,6 +4312,7 @@ function renderNode(force) {
 /* Topic icons, info cards and the window that all plots point at      */
 /* ------------------------------------------------------------------ */
 // 16 x 16, one stroke. Decorative: the label beside the icon carries the meaning.
+/* @shared icons */
 const ICON_PATHS = {
   wave: "M1.5 8c1.2-5 2.5-5 3.7 0s2.5 5 3.7 0 2.5-5 3.7 0c.6 2.2 1.2 3 1.9 3",
   meter: "M2 12a6 6 0 1 1 12 0M8 12l3-4.5M2 12h1.5M12.5 12H14",
@@ -4313,9 +4342,11 @@ const ICON_PATHS = {
   ram: "M1.5 4.5h13v6h-13zM4.5 6.5v2M8 6.5v2M11.5 6.5v2M3.5 10.5v2M6.5 10.5v2M9.5 10.5v2M12.5 10.5v2",
   ring: "M13.7 6A6 6 0 1 0 14 8M14.2 2.8 13.7 6l-3.2-.5",
   alert: "M8 2.2l6.5 11.3h-13zM8 6.5v3.2M8 11.6v.1",
+  check: "M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM5.3 8.2l1.9 1.9 3.6-4",
   clip: "M2.5 2.5v11M13.5 2.5v11M4.5 8H6l1-3.5 2 7L10 8h1.5",
 };
 const icon = (name) => (ICON_PATHS[name] ? `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>` : "");
+/* @end icons */
 const TOPIC_ICONS = {
   State: "state", Learning: "learn", "Trigger rule": "rule", Operation: "tune", Health: "heart", "Recording and storage": "store",
   Sensor: "axes", Profile: "layers", Preset: "flag", Output: "plug", "Wi-Fi": "wifi", Events: "bolt",
@@ -4419,6 +4450,7 @@ const infoButton = (key) => (HELP[key] ? `<button type="button" class="info" dat
   for (const dt of document.querySelectorAll(".cell dt")) add(dt, `c:${dt.textContent}`, "beforeend");
 }
 
+/* @shared morph */
 // Updates an element in place from HTML. Elements that stay keep their focus, a running click and
 // their CSS transitions, so bars glide and colours fade instead of jumping. Rows match by data-key.
 function morph(el, html) {
@@ -4445,6 +4477,7 @@ function syncNodes(a, b) {
   while (x) { const gone = x; x = x.nextSibling; gone.remove(); }
 }
 
+/* @end morph */
 // One card for everything. `pin` is what a click keeps: an info text ({ info }) or a window of the
 // plots ({ index, channel, card }). `peek` is the window under the pointer or behind a hovered table
 // mark. The plots highlight spot(): the pinned window, else the hovered one.

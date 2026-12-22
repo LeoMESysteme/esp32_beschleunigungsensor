@@ -83,6 +83,23 @@ test("monitoring accepts device measurements without a continuous RAW stream", (
   assert.equal(view.S.dev.eventRaw, 1);
 });
 
+test("skips the versioned start of a preview or a joined stream", () => {
+  const { view, feed } = openSession("monitoring");
+  // main/frame_builder.cpp: a STATUS that is not final, flags 32, layout 1, 48 bytes.
+  const start = Buffer.alloc(48);
+  start.set([32, 1, 2, 1, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab]);
+  start.writeUInt32BE(0x0a1b2c3d, 10);
+  start.writeUInt32BE(3, 14);
+  feed(0xe4, 0, start);
+  const stats = Buffer.alloc(84);
+  stats.writeUInt32BE(10000);
+  feed(0xe2, 0, stats);
+  assert.equal(view.S.session, "streaming");
+  assert.equal(view.S.report, null);
+  assert.equal(view.S.dev.stats.length, 1);
+  assert.equal(view.S.gaps, 0);
+});
+
 test("labels the three rhythm reasons and keeps the ordinary trigger threshold", () => {
   const { event, view } = openSession();
   for (const [id, flag, reason] of [
@@ -282,7 +299,7 @@ test("holds the learned model through outliers and detects a shift within the ol
   assert.ok(event.value > 0.205 && event.value < 0.235);
 });
 
-test("publishes only complete v2 bands linked to a statistics window", () => {
+test("publishes only complete v2 band groups linked to a STATS window and abandons a group at the next STATS", () => {
   const { view, feed } = openSession("monitoring");
   const stats = Buffer.alloc(84), header = Buffer.alloc(48);
   stats.writeUInt32BE(10000);
@@ -293,22 +310,33 @@ test("publishes only complete v2 bands linked to a statistics window", () => {
     body.writeFloatBE(0.125, 16);
     feed(0xe4, index, body);
   }
+  // The firmware sends the STATS frame of a window before its band group. A complete group
+  // without it, for example after joining a stream in the middle, is a gap and not drawn.
   feed(0xe4, 0, header);
   for (let c = 0; c < 9; c++) channel(0, c);
   assert.equal(view.S.dev.band, null);
+  assert.equal(view.S.dev.bands.length, 0);
+
+  feed(0xe2, 0, stats);
+  feed(0xe4, 0, header);
+  for (let c = 0; c < 8; c++) channel(0, c);
+  assert.equal(view.S.dev.band, null);
+  channel(0, 8);
+  assert.equal(view.S.dev.band.index, 0);
 
   feed(0xe2, 10000, stats);
   feed(0xe4, 10000, header);
   for (let c = 0; c < 8; c++) channel(10000, c);
-  channel(10000, 7);
-  assert.equal(view.S.dev.band, null);
+  channel(10000, 7); // a repeated channel does not complete the group
+  assert.equal(view.S.dev.band.index, 0);
   feed(0xe2, 20000, stats);
   channel(10000, 8);
-  assert.equal(view.S.dev.band, null);
+  assert.equal(view.S.dev.band.index, 0);
+  assert.equal(view.S.dev.groupsAbandoned, 1);
 
   feed(0xe4, 20000, header);
   for (let c = 0; c < 9; c++) channel(20000, c);
-  assert.equal(view.S.dev.bands.length, 1);
+  assert.equal(view.S.dev.bands.length, 2);
   assert.equal(view.S.dev.band.index, 20000);
   assert.equal(view.S.dev.band.channels[0].dropOn, 0.125);
 });

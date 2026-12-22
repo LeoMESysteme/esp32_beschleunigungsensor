@@ -64,9 +64,24 @@ struct Settings {
     bool fixed;              // fixed mode: learn once, then freeze the band
     uint32_t horizon_s;      // memory of the continuous band in windows
     float quantile;          // upper quantile q of the normal range, 0.9 to 0.999
+
+    bool operator==(const Settings &) const = default;
 };
 
 Settings default_settings();
+
+// setup_validation.cpp checks every change against these limits and reports them.
+namespace limits {
+inline constexpr float k_min = 0.5f, k_max = 20.0f;
+inline constexpr float floor_min = 0.0f;
+inline constexpr uint32_t learn_min_s = 30, learn_max_s = 7 * 86400;
+inline constexpr uint32_t horizon_min_s = 60, horizon_max_s = ring_windows;
+inline constexpr float quantile_min = 0.9f, quantile_max = 0.999f;
+inline constexpr uint32_t pre_max_s = 10;
+inline constexpr uint32_t post_min_s = 1, post_max_s = 60;
+inline constexpr uint32_t event_min_s = 1, event_max_s = 600;
+inline constexpr float rhythm_max = 100.0f;
+}  // namespace limits
 
 enum class Phase : uint8_t { off, learning, armed, event };
 
@@ -159,6 +174,11 @@ void request_rhythm_accept();              // freeze the approved training data 
 Status status();
 // Windows processed since boot. Changes once per window, after status() covers that window.
 uint32_t window_count();
+// The last event start since boot, also after the event has ended. False when there was none.
+bool last_trigger(Event &out);
+
+// Event frames lost because the queue was full, since boot.
+uint32_t dropped_frames();
 
 // Data port task.
 const Event *event_front();

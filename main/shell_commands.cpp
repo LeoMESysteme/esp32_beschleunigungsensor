@@ -6,6 +6,7 @@
 #include <cstdlib>
 
 #include "data_stream.hpp"
+#include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -17,6 +18,9 @@
 #include "node_store.hpp"
 #include "presets.hpp"
 #include "processing.hpp"
+#include "setting_commands.hpp"
+#include "setup_changes.hpp"
+#include "setup_service.hpp"
 #include "soc/rtc_cntl_reg.h"
 #include "soc/rtc_cntl_struct.h"
 #include "tcp_port.hpp"
@@ -37,7 +41,11 @@ namespace {
 #define YELLOW "\x1b[33m"
 #define CYAN "\x1b[36m"
 
+#define PLAIN_PROMPT "iis3dwb> "
 constexpr char PROMPT[] = CYAN "iis3dwb>" RESET " ";
+
+// One shell task uses it. In PSRAM, because a reply can be 8 KB.
+EXT_RAM_BSS_ATTR constinit setup::Service setup_service;
 
 // Restarts into the ROM download mode, so idf.py can flash without BOOT and RESET. The ROM
 // flash port is the USB-Serial/JTAG controller, so the internal USB PHY goes back to it from
@@ -168,41 +176,6 @@ std::string_view Session::greeting()
                  "Type " BOLD "help" RESET " for commands.\r\n");
 }
 
-// Duration with an optional s, m, h or d suffix. A plain number is seconds.
-static bool duration(std::string_view text, uint32_t &seconds)
-{
-    uint32_t unit = 1;
-    if (!text.empty()) {
-        switch (text.back()) {
-            case 's':
-                unit = 1;
-                break;
-            case 'm':
-                unit = 60;
-                break;
-            case 'h':
-                unit = 3600;
-                break;
-            case 'd':
-                unit = 86400;
-                break;
-            default:
-                unit = 0;
-        }
-        if (unit != 0) {
-            text.remove_suffix(1);
-        } else {
-            unit = 1;
-        }
-    }
-    float value = 0.0f;
-    if (!number(text, value) || value < 0.0f || value * unit > 30.0f * 86400.0f) {
-        return false;
-    }
-    seconds = static_cast<uint32_t>(value * unit);
-    return true;
-}
-
 std::string_view Session::too_long()
 {
     return result("error command too long");
@@ -234,6 +207,10 @@ std::string_view Session::execute(std::string_view line)
                  "  resampler plain|dsp  Resampler loop or ESP-DSP, next capture\r\n"
                  "  range [2|4|8|16] Sensor full scale in g, next capture\r\n"
                  "  preset [name]    List presets or apply one (machine, rail-...)\r\n"
+                 "  setup describe|read|status  Abilities, settings or state of the node\r\n"
+                 "  acquisition      Who owns the capture, epoch and preview\r\n"
+                 "  acquisition start|stop  Autonomous detection without a program\r\n"
+                 "  acquisition autostart on|off  Save the startup preference\r\n"
                  "  store            Saved settings and band in flash\r\n"
                  "  store forget     Erase them; defaults after the next restart\r\n"
                  "  spi              SPI clock and burst mode, next and last capture\r\n"
@@ -264,13 +241,13 @@ std::string_view Session::execute(std::string_view line)
         return reply("mode " BOLD "%s" RESET "\r\n", data_stream::mode_name());
     }
     if (input == "mode raw") {
-        return result(data_stream::control(data_stream::Command::raw));
+        return connection(data_stream::Command::raw);
     }
     if (input == "mode monitor") {
-        return result(data_stream::control(data_stream::Command::monitor));
+        return connection(data_stream::Command::monitor);
     }
     if (input == "mode gsvmulti") {
-        return result(data_stream::control(data_stream::Command::gsvmulti));
+        return connection(data_stream::Command::gsvmulti);
     }
     if (input == "stream on") {
         return result(data_stream::control(data_stream::Command::stream_on));
@@ -287,14 +264,25 @@ std::string_view Session::execute(std::string_view line)
         return reply("output %s\r\n", data_stream::output_name());
     }
     if (input == "output usb" || input == "output tcp") {
-        return result(data_stream::control(input == "output tcp" ? data_stream::Command::tcp
-                                                                 : data_stream::Command::usb));
+        return connection(input == "output tcp" ? data_stream::Command::tcp
+                                                : data_stream::Command::usb);
     }
     if (input == "wifi" || input.starts_with("wifi ") || input.starts_with("wifi\t")) {
         return wifi(trim(input.substr(4)));
     }
     if (input == "status") {
         return status();
+    }
+    if (input == "acquisition") {
+        return acquisition_status();
+    }
+    if (input == "acquisition start" || input == "acquisition stop") {
+        return autonomous(input == "acquisition start");
+    }
+    if (input == "acquisition autostart on" || input == "acquisition autostart off") {
+        const bool enabled = input == "acquisition autostart on";
+        return change({"acquisition.autostart", setup::Value(enabled)},
+                      enabled ? "ok acquisition autostart on" : "ok acquisition autostart off");
     }
     if (input == "stats") {
         return window_stats();
@@ -318,23 +306,22 @@ std::string_view Session::execute(std::string_view line)
     if (input.starts_with("spectrum ")) {
         return set_spectrum(trim(input.substr(9)));
     }
-    if (input == "resampler plain" || input == "resampler dsp") {
-        processing::set_resampler_dsp(input == "resampler dsp");
-        return result("ok resampler, takes effect at the next capture");
+    if (input.starts_with("resampler ")) {
+        setup::Change wanted;
+        return setting_commands::resampler(trim(input.substr(10)), wanted)
+                   ? change(wanted, "ok resampler, takes effect at the next capture")
+                   : result("error use resampler plain|dsp");
     }
     if (input == "range") {
         return reply("  next +/-%u g, last capture +/-%u g\r\n",
-                     static_cast<unsigned>(capture::requested_range()),
+                     static_cast<unsigned>(setup::set_point().values.range_g),
                      static_cast<unsigned>(capture::snapshot().range_g));
     }
     if (input.starts_with("range ")) {
-        float value = 0.0f;
-        if (!number(trim(input.substr(6)), value) || value != static_cast<int>(value) ||
-            !iis3dwb::valid_range(static_cast<uint32_t>(value))) {
-            return result("error use range 2|4|8|16 (g)");
-        }
-        capture::set_range(static_cast<uint8_t>(value));
-        return result("ok range, takes effect at the next capture");
+        setup::Change wanted;
+        return setting_commands::range(trim(input.substr(6)), wanted)
+                   ? change(wanted, "ok range, takes effect at the next capture")
+                   : result("error use range 2|4|8|16 (g)");
     }
     if (input == "preset") {
         return preset_list();
@@ -345,16 +332,24 @@ std::string_view Session::execute(std::string_view line)
         if (preset == nullptr) {
             return result("error unknown preset, type preset for the list");
         }
-        if (!presets::apply(*preset)) {
-            return result("error the preset was refused");
+        if (const setup::Problem problem = setup::change({preset, {}})) {
+            setup::explain(problem, text_);
+            return result(text_.data());
         }
-        node_store::set_preset(preset->name);
+        if (const char *problem = node_store::wait_saved(setup::revision())) {
+            return reply("%serror preset %s active until the next restart, not saved: %s" RESET
+                         "\r\n",
+                         result_colour("error"), preset->name, problem);
+        }
         if (preset->warning != nullptr) {
             return reply("%sok preset %s; warning: %s" RESET "\r\n", result_colour("busy"),
                          preset->name, preset->warning);
         }
         return reply("%sok preset %s, range and spectrum at the next capture" RESET "\r\n",
                      result_colour("ok"), preset->name);
+    }
+    if (input == "setup" || input.starts_with("setup ")) {
+        return setup_command(trim(input.substr(5)));
     }
     if (input == "store") {
         return store_status();
@@ -499,30 +494,101 @@ std::string_view Session::status()
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), load);
 }
 
+std::string_view Session::acquisition_status()
+{
+    const acquisition::Snapshot state = data_stream::acquisition_state();
+    const char *owner = acquisition::name(state.owner);
+    const char *preview = acquisition::name(state.preview);
+    return reply(DIM "  Owner  " RESET "  %s%s%s\r\n"                                 //
+                 DIM "  Epoch  " RESET "  %" PRIu32 " capture starts since boot\r\n"  //
+                 DIM "  Preview" RESET "  %s%s%s, %" PRIu32 " frames lost, %" PRIu32 " stalled\r\n",
+                 owner ? owner : "none", owner ? ", " : "",
+                 owner ? acquisition::name(state.profile) : "", state.epoch,
+                 preview ? preview : "none",
+                 preview ? (state.preview_shared ? ", shared " : ", own ") : "",
+                 preview ? acquisition::name(state.preview_profile) : "", state.preview_losses,
+                 state.previews_stalled);
+}
+
+// The autonomous detection measures without a program on the data port. Only an explicit stop
+// ends it; a program or preview that joined it then keeps the capture.
+std::string_view Session::autonomous(bool on)
+{
+    const acquisition::Reply answer = data_stream::autonomous(on);
+    switch (answer.result) {
+        case acquisition::Result::ok:
+            break;
+        case acquisition::Result::unavailable:
+            return reply("%serror unavailable %s" RESET "\r\n", result_colour("error"),
+                         answer.reason);
+        default: {
+            const char *owner = acquisition::name(answer.owner);
+            if (owner == nullptr) {
+                // Not a capture owner: the data task had no free request slot.
+                return reply("%sbusy too many requests, try again" RESET "\r\n",
+                             result_colour("busy"));
+            }
+            return reply("%sbusy capture of %s, %s" RESET "\r\n", result_colour("busy"), owner,
+                         answer.next ? answer.next : "wait");
+        }
+    }
+    if (on) {
+        return result("ok acquisition autonomous, monitoring profile");
+    }
+    const acquisition::Owner owner = data_stream::acquisition_state().owner;
+    return owner == acquisition::Owner::none || owner == acquisition::Owner::autonomous
+               ? result("ok acquisition stopped")
+               : result("ok acquisition handed to the program that joined it");
+}
+
+// Every setting changes here, so the shell follows the same rules as a setup request. `scale` and
+// `unit` state the limits in the unit of the command.
+std::string_view Session::change(const setup::Change &wanted, const char *done, double scale,
+                                 const char *unit)
+{
+    if (const setup::Problem problem = setup::change({nullptr, {&wanted, 1}})) {
+        setup::explain(problem, text_, scale, unit);
+        return result(text_.data());
+    }
+    return saved(done);
+}
+
+// Success only once the change is in flash. A change that is active but not saved says so.
+std::string_view Session::saved(const char *done)
+{
+    if (const char *problem = node_store::wait_saved(setup::revision())) {
+        return reply("%serror active until the next restart, not saved: %s" RESET "\r\n",
+                     result_colour("error"), problem);
+    }
+    return result(done);
+}
+
+// data.mode and data.output: the data stream task switches, setup_changes counts the revision.
+std::string_view Session::connection(data_stream::Command command)
+{
+    const char *answer = setup::change_connection(command);
+    return std::string_view(answer).starts_with("ok") ? saved(answer) : result(answer);
+}
+
 std::string_view Session::spi(std::string_view arguments)
 {
-    auto settings = capture::spi_settings();
-    float value = 0.0f;
-    if (arguments == "poll" || arguments == "dma") {
-        settings.dma = arguments == "dma";
-    } else if (arguments.starts_with("clock ") && number(trim(arguments.substr(6)), value) &&
-               value >= 1.0f && value <= 10.0f) {
-        settings.clock_hz = static_cast<int>(value * 1e6f + 0.5f);
-    } else {
+    setup::Change wanted;
+    if (!setting_commands::spi(arguments, wanted)) {
         return result("error use spi clock 1..10 (MHz) or spi poll|dma");
     }
-    if (!capture::set_spi(settings.clock_hz, settings.dma)) {
-        return result("busy stop the capture first");
-    }
-    return result("ok spi, takes effect at the next capture");
+    const bool clock = wanted.key == "sensor.spi_clock_hz";
+    return change(wanted, "ok spi, takes effect at the next capture", clock ? 1e-6 : 1,
+                  clock ? "MHz" : nullptr);
 }
 
 std::string_view Session::preset_list()
 {
     const auto info = node_store::info();
+    const setup::Values set = setup::set_point().values;
     size_t used = 0;
     for (const presets::Preset &preset : presets::all()) {
-        const bool current = presets::matches(preset);
+        const bool current =
+            presets::matches(preset, set.range_g, set.spectrum_interval_s, set.monitor);
         const int length = std::snprintf(text_.data() + used, text_.size() - used,
                                          "  %s%-13s" RESET " %s%s\r\n", current ? GREEN : "",
                                          preset.name, preset.summary, current ? " (active)" : "");
@@ -536,22 +602,55 @@ std::string_view Session::store_status()
 {
     const auto info = node_store::info();
     const auto status = monitor::status();
+    char saved_revision[16] = "-";
+    if (info.settings_saved) {
+        std::snprintf(saved_revision, sizeof(saved_revision), "%" PRIu32, info.saved_revision);
+    }
     return reply(
-        DIM "  Settings" RESET " %s, %" PRIu32 " writes%s\r\n"                              //
-        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime\r\n"  //
-        DIM "  In use  " RESET " %s\r\n"                                                    //
+        DIM "  Settings" RESET " %s, revision %" PRIu32 ", saved %s, %" PRIu32 " writes%s\r\n"  //
+        DIM "  At boot " RESET " %s%s\r\n"                                                      //
+        DIM "  Band    " RESET " %s, %" PRIu32 " writes, last at %" PRIu32 " s uptime%s%s\r\n"  //
+        DIM "  In use  " RESET " %s\r\n"                                                        //
         DIM "  NVS     " RESET " %" PRIu32 " of %" PRIu32 " entries used, %s%" PRIu32
-            " errors" RESET "\r\n",
-        info.settings_saved ? "saved" : "not saved", info.settings_writes,
-        info.restored ? ", loaded at boot" : "", info.band_saved ? "saved" : "not saved",
-        info.band_writes, info.last_band_save_s,
+            " errors%s%s" RESET "\r\n",
+        node_store::unsaved_changes() ? "not saved" : "saved", setup::revision(), saved_revision,
+        info.settings_writes, info.restored ? ", loaded at boot" : "",
+        info.boot != nullptr ? info.boot : "-",
+        info.legacy_changed ? ", " RED
+                              "older firmware changed its settings since, not taken over" RESET
+                            : "",
+        info.band_saved ? "saved" : "not saved", info.band_writes, info.last_band_save_s,
+        info.band_problem ? ", not used: " : "", info.band_problem ? info.band_problem : "",
         status.restored ? "band restored after the restart" : "band learned since boot",
-        info.nvs_used_entries, info.nvs_total_entries, info.errors ? RED : GREEN, info.errors);
+        info.nvs_used_entries, info.nvs_total_entries, info.errors || info.problem ? RED : GREEN,
+        info.errors, info.problem ? ", last: " : "", info.problem ? info.problem : "");
+}
+
+// Programs send one JSON object and read the reply line that starts with "{". Every other
+// argument is the name of an operation and gives the same content as text.
+std::string_view Session::setup_command(std::string_view argument)
+{
+    if (argument.starts_with('{')) {
+        return setup_service.request(argument, "\r\n" PLAIN_PROMPT);
+    }
+    const std::string_view text = setup_service.text(argument, colour_ ? PROMPT : PLAIN_PROMPT);
+    return text.empty() ? result("error use setup describe, read or status") : text;
+}
+
+std::string_view Session::frame(std::string_view request)
+{
+    return setup_service.request(request, "\r\n" PLAIN_PROMPT);
+}
+
+std::string_view Session::frame_refused(const char *error)
+{
+    return setup_service.refusal(error, "\r\n" PLAIN_PROMPT);
 }
 
 std::string_view Session::spi_status()
 {
-    const auto settings = capture::spi_settings();
+    const setup::Values set = setup::set_point().values;
+    const capture::SpiSettings settings{set.spi_clock_hz, set.spi_dma};
     const auto stats = capture::snapshot();
     return reply(DIM "  Next   " RESET "  %.1f MHz, %s\r\n"  //
                  DIM "  Last   " RESET "  %d kHz actual, %s, register check %s%" PRIu32
@@ -596,7 +695,7 @@ std::string_view Session::window_stats()
 std::string_view Session::spectrum()
 {
     const processing::Config config = processing::active_config();
-    const uint32_t wanted = processing::requested_spectrum_interval();
+    const uint32_t wanted = setup::set_point().values.spectrum_interval_s;
     int length = std::snprintf(text_.data(), text_.size(),
                                DIM "  Interval" RESET " %" PRIu32 " s%s, config %" PRIu32 "\r\n",
                                config.spectrum_interval_s,
@@ -626,28 +725,22 @@ std::string_view Session::spectrum()
 
 std::string_view Session::set_spectrum(std::string_view argument)
 {
-    uint32_t seconds = 0;
-    if (argument.empty() || argument.size() > 4) {
+    setup::Change wanted;
+    if (!setting_commands::spectrum(argument, wanted)) {
         return result("error use spectrum 0..3600");
     }
-    for (const char ch : argument) {
-        if (ch < '0' || ch > '9') {
-            return result("error use spectrum 0..3600");
-        }
-        seconds = seconds * 10 + static_cast<uint32_t>(ch - '0');
-    }
-    if (!processing::set_spectrum_interval(seconds)) {
-        return result("error use spectrum 0..3600");
-    }
-    std::snprintf(text_.data(), text_.size(), "ok spectrum %" PRIu32 " s%s", seconds,
-                  seconds == 0 ? " (off)" : "");
-    return result(text_.data());
+    char done[40];
+    const bool off = wanted.value.number == 0;
+    std::snprintf(done, sizeof(done), "ok spectrum %.0f s%s", wanted.value.number,
+                  off ? " (off)" : "");
+    return change(wanted, done);
 }
 
 std::string_view Session::events()
 {
     const monitor::Status state = monitor::status();
-    const monitor::Settings settings = monitor::settings();
+    // The set values, which may still wait for the next window or capture.
+    const monitor::Settings settings = setup::set_point().values.monitor;
     return reply(
         DIM "  Phase   " RESET " %s%s" RESET "\r\n"  //
         DIM "  Baseline" RESET " %s, %" PRIu32 " windows learned of %" PRIu32 " s, set %" PRIu32
@@ -705,14 +798,8 @@ std::string_view Session::baseline()
 
 std::string_view Session::trigger(std::string_view arguments)
 {
-    monitor::Settings settings = monitor::settings();
-    const size_t space = arguments.find(' ');
-    const std::string_view name = arguments.substr(0, space);
-    const std::string_view rest =
-        space == std::string_view::npos ? std::string_view{} : trim(arguments.substr(space));
-    float value = 0.0f;
-    bool parsed = true;
-    if (name == "accept" && rest.empty()) {
+    if (arguments == "accept") {
+        const monitor::Settings settings = monitor::settings();
         if (!settings.enabled || settings.rhythm_threshold == 0) {
             return result("error enable trigger rhythm first");
         }
@@ -726,59 +813,16 @@ std::string_view Session::trigger(std::string_view arguments)
         monitor::request_rhythm_accept();
         return result("ok rhythm acceptance queued. Check events for armed");
     }
-    if (name == "on" || name == "off") {
-        settings.enabled = name == "on";
-    } else if (name == "drop" && (rest == "on" || rest == "off")) {
-        settings.drop = rest == "on";
-    } else if (name == "floor") {
-        const size_t gap = rest.find(' ');
-        const std::string_view feature = rest.substr(0, gap);
-        const size_t index = feature == "rms"    ? 0
-                             : feature == "peak" ? 1
-                             : feature == "kurt" ? 2
-                                                 : 3;
-        parsed =
-            index < 3 && gap != std::string_view::npos && number(trim(rest.substr(gap)), value);
-        if (parsed) {
-            settings.floor[index] = value;
-        }
-    } else if (name == "mode" && (rest == "fixed" || rest == "continuous")) {
-        settings.fixed = rest == "fixed";
-    } else if (name == "learn" || name == "horizon") {
-        uint32_t seconds = 0;
-        parsed = duration(rest, seconds);
-        (name == "learn" ? settings.learn_s : settings.horizon_s) = seconds;
-    } else if (name == "quantile") {
-        parsed = number(rest, value);
-        settings.quantile = value / 100.0f;
-    } else if (name == "rhythm") {
-        parsed = number(rest, value);
-        if (parsed) {
-            settings.rhythm_threshold = value;
-        }
-    } else if (number(rest, value)) {
-        const auto seconds = static_cast<uint32_t>(value);
-        if (name == "k") {
-            settings.k = value;
-        } else if (name == "pre") {
-            settings.pre_s = seconds;
-        } else if (name == "post") {
-            settings.post_s = seconds;
-        } else if (name == "max") {
-            settings.max_s = seconds;
-        } else {
-            parsed = false;
-        }
-    } else {
-        parsed = false;
-    }
-    if (!parsed || !monitor::set_settings(settings)) {
+    setup::Change wanted;
+    if (!setting_commands::trigger(arguments, wanted)) {
         return result(
             "error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt <v>, "
             "mode fixed|continuous, learn 30s..7d, horizon 1m..24h, quantile 90..99.9, "
             "pre, post, max <s>, rhythm <0..100>, accept");
     }
-    return result("ok trigger, takes effect at the next window");
+    const bool percent = wanted.key == "monitor.quantile";
+    return change(wanted, "ok trigger, takes effect at the next window", percent ? 100 : 1,
+                  percent ? "%" : nullptr);
 }
 
 }  // namespace shell

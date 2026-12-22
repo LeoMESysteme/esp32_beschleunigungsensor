@@ -73,6 +73,43 @@ class FragmentedFile(io.BytesIO):
 
 
 class CaptureTest(unittest.TestCase):
+    def test_shadow_values_are_separate_from_the_stage_a_band_group(self):
+        from tests.test_band_v2 import band_group
+
+        stream = Stream()
+        values = tuple(i / 16 for i in range(12))
+        body = struct.pack(">4B5H12fHfHfHf", 16, 1, 1, 0, 3, 0, 0, 0, 0,
+                           *values, 41, 0.125, 246, 0.25, 2048, 0.5)
+        shadow = stream.monitor_info() + stream.stats() + band_group(stream)
+        shadow += stream.frame(cx.STATUS, 0, body, timestamp=900_000)
+        shadow += stream.stats(10000) + band_group(stream, 10000)
+        # A dropped optional frame leaves an index gap without invalidating the capture.
+        shadow += stream.stats(20000) + stream.frame(cx.STATUS, 20000, body, timestamp=2_900_000)
+        shadow += stream.status(index=80000, wakeups=1250, last_us=3_000_000)
+        session = cx.Session()
+        session.feed(shadow)
+        report = session.report()
+        self.assertEqual(report["band_groups"], 2)
+        self.assertEqual(report["shadow_band_windows"], 2)
+        first = session.shadow_bands[0]
+        self.assertEqual((first["index"], first["timestamp_us"], first["segments"]), (0, 900_000, 3))
+        self.assertEqual(first["values"], values)
+        self.assertEqual(first["peak_bin"], (41, 246, 2048))
+        self.assertEqual(first["peak_amplitude"], (0.125, 0.25, 0.5))
+        self.assertEqual(session.shadow_bands[1]["index"], 20000)
+
+    def test_rejects_truncated_or_duplicate_shadow_values(self):
+        body = struct.pack(">4B5H12fHfHfHf", 16, 1, 1, 0, 3, 0, 0, 0, 0,
+                           *([0] * 12), 2, 0, 2, 0, 2, 0)
+        stream = Stream()
+        session = cx.Session()
+        session.feed(stream.info(interval=0))
+        with self.assertRaisesRegex(cx.CaptureError, "Shadow band length"):
+            session.feed(stream.frame(cx.STATUS, 0, body[:-1]))
+        session.feed(stream.frame(cx.STATUS, 0, body))
+        with self.assertRaisesRegex(cx.CaptureError, "Shadow band index"):
+            session.feed(stream.frame(cx.STATUS, 0, body))
+
     def test_crc_matches_the_modbus_check_value(self):
         self.assertEqual(cx.crc16(b"123456789"), 0x4B37)
 
@@ -227,6 +264,62 @@ class CaptureTest(unittest.TestCase):
         self.assertAlmostEqual(report["measured_hz"], 53312 / 1.9999)
         with self.assertRaisesRegex(cx.CaptureError, "duration"):
             session.report(min_seconds=2.1)
+
+    def test_the_versioned_stream_start_is_skipped(self):
+        # main/frame_builder.cpp: a STATUS that is not final, flags 32, layout 1, 48 bytes.
+        stream = Stream()
+        body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+        body += struct.pack(">IIQQ", 0x0A1B2C3D, 3, 0, 0) + bytes(14)
+        self.assertEqual(len(body), 48)
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, 0, body) + stream.stats()
+        recording += stream.stats(10000) + stream.monitor_status()
+        session = cx.Session(keep_samples=True)
+        session.feed(recording)
+        report = session.report(min_seconds=1.99)
+        self.assertEqual((report["profile"], report["stats_windows"]), ("monitoring", 2))
+        self.assertEqual(report["acquired_samples"], 53376)
+
+    def joined_recording(self, end_before_join=True, wakeups=900):
+        """A program that joined the autonomous capture (board check F4/9), then sent STOP."""
+        stream = Stream()
+        before, window = 888_576, 330_000
+        body = bytes([32, 1, 2, 1]) + bytes.fromhex("0123456789ab")
+        body += struct.pack(">IIQQ", 0x0A1B2C3D, 8, window, before) + bytes(14)
+        recording = stream.monitor_info() + stream.frame(cx.STATUS, window, body)
+        recording += stream.stats(window)
+        if end_before_join:
+            # The end of an event that began before the join; its raw data is not sent.
+            recording += stream.event(cx.EVENT_END, 3, window + 1000, 300_000, window + 1000)
+        recording += stream.stats(window + 10000)
+        # The final STATUS carries the totals of the capture since its start.
+        acquired = before + 53_376
+        last_us = 100 + round((acquired - 64) / 26587.0 * 1e6)
+        final = cx.STATUS_BODY.pack(1, 100, last_us, 0, 0, 0, 0, 0, wakeups)
+        return recording + stream.frame(cx.STATUS, acquired, final)
+
+    def test_a_joined_recording_checks_the_totals_of_the_capture(self):
+        report = cx.verify(io.BytesIO(self.joined_recording()), min_seconds=20)
+        self.assertTrue(report["joined"])
+        self.assertEqual(report["acquired_before_samples"], 888_576)
+        self.assertEqual(report["acquired_samples"], 888_576 + 53_376)
+        self.assertEqual((report["stats_windows"], report["events"]), (2, 0))
+        self.assertEqual(report["events_open_at_join"], 1)
+        self.assertAlmostEqual(report["measured_hz"], 26587.0, delta=1)
+        # A capture of its own has no stream start.
+        own = cx.verify(io.BytesIO(Stream().session()))
+        self.assertFalse(own["joined"])
+        self.assertIsNone(own["acquired_before_samples"])
+        # The board defect D1: a final STATUS without FIFO wake-ups is still refused.
+        with self.assertRaisesRegex(cx.CaptureError, "No FIFO reads"):
+            cx.verify(io.BytesIO(self.joined_recording(wakeups=0)))
+
+    def test_only_a_joined_stream_may_begin_with_an_event_end(self):
+        stream = Stream()
+        recording = (stream.monitor_info() + stream.stats()
+                     + stream.event(cx.EVENT_END, 3, 1000, 0, 1000) + stream.stats(10000)
+                     + stream.monitor_status())
+        with self.assertRaisesRegex(cx.CaptureError, "Invalid monitoring EVENT end"):
+            cx.verify(io.BytesIO(recording))
 
     def test_baseline_status_is_decoded_once_per_window(self):
         stream = Stream()

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string_view>
 
+#include "band_values.hpp"
 #include "frames.hpp"
 #include "monitor.hpp"
 #include "processing.hpp"
@@ -18,6 +19,18 @@ inline constexpr size_t spectrum_chunk_bins = 1000;
 inline constexpr size_t max_frame_bytes =
     envelope_bytes + header_bytes + 22 + 4 * spectrum_chunk_bins;
 static_assert(max_frame_bytes - envelope_bytes < 4096);
+
+// The versioned start of a stream that joins a running capture or carries a preview: a
+// non-final STATUS with flags 32 after INFO. Older parsers skip it.
+struct StreamStart {
+    uint8_t owner;                  // of the capture: 1 classic, 2 autonomous, 3 preview
+    bool joined;                    // the stream joined a running capture instead of starting it
+    std::array<uint8_t, 6> device;  // base MAC address, as in the deviceId of the setup protocol
+    uint32_t boot_id;
+    uint32_t epoch;         // capture starts since boot
+    uint64_t window_index;  // first 10 kHz sample of the first window the stream can carry
+    uint64_t samples;       // sensor samples the capture acquired before the stream began
+};
 
 // Builds one frame at a time from capture and processing results. It numbers the
 // frames of a session and does no I/O: the caller sends data() and size() on any transport.
@@ -37,7 +50,9 @@ public:
     void stats(const processing::WindowStats &window);
     void spectrum(const processing::Spectrum &spectrum, uint8_t axis, uint16_t first_bin,
                   uint16_t bins);
+    void shadow_band_values(const processing::bands::Values &values);
     void final_status(const capture::Result &result);
+    void stream_start(const StreamStart &start);
     // Band group of a window: one header, then one frame per channel, all non-final STATUS
     // frames with the window's first sample as index (baseline v2, design section 8.1).
     void band_header(const monitor::Status &status);
