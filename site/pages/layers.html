@@ -1,0 +1,30 @@
+<main id="main" class="layers">
+  <header class="page-head">
+    <div><h1>Copper layers</h1><p>Tracks, pads, vias and planes of the circuit boards. Point at copper to follow its net through all layers.</p></div>
+    <div class="tabs" role="tablist" aria-label="Board">
+      <button type="button" role="tab" id="tab-carrier" aria-controls="view" aria-selected="true">Carrier</button>
+      <button type="button" role="tab" id="tab-vibration" aria-controls="view" aria-selected="false" tabindex="-1">Legacy vibration card</button>
+    </div>
+  </header>
+  <div class="bench">
+    <div class="view" id="view" role="tabpanel" aria-labelledby="tab-carrier">
+      <div class="stage" id="stage" tabindex="0" role="group" aria-label="Drawing of the board. Plus and minus zoom, arrow keys move, 0 shows the whole board.">
+        <div class="scene" id="scene"></div>
+        <p class="tip" id="tip" hidden></p>
+        <div class="rule" id="rule" aria-hidden="true"><span></span></div>
+        <div class="stage-tools"><button type="button" class="plain" id="whole">Whole board</button><button type="button" class="plain" id="zoom-in" aria-label="Zoom in">+</button><button type="button" class="plain" id="zoom-out" aria-label="Zoom out">−</button></div>
+      </div>
+      <div class="view-foot"><p id="info"></p><p class="papers" id="papers"></p></div>
+    </div>
+    <div class="panel">
+      <section aria-label="Layers">
+        <div class="seg" id="presets" role="group" aria-label="Show"><button type="button" value="top">Top side</button><button type="button" value="bottom">Underside</button><button type="button" value="inner">Inner</button><button type="button" value="all">All copper</button></div>
+        <ul class="layer-list" id="layer-list"></ul>
+      </section>
+      <section class="net-box" id="nets" aria-label="Nets"></section>
+    </div>
+  </div>
+  <aside class="callout"><p><b>Review only.</b> Engineering draft V1.0. P4 is wired for either SPI or a strain gauge, according to assembly variant. The legacy vibration card does not mate with this carrier.</p></aside>
+  <p class="fine">Top view: all layers share the same orientation, so letters on the underside read mirrored. Copper and nets are read from the KiCad boards when this site is built, letters and outlines from the layer plots. The STEP models of both boards are <span class="repo" title="Only in the repository: hardware/v1">only in the repository</span>. More about the board: <a href="README.html">hardware page</a> and <a href="verification/README.html">verification</a>.</p>
+  <noscript><p class="fine">This drawing needs JavaScript. The <a href="carrier/carrier.pdf">schematic</a> and the <a href="README.html">hardware page</a> work without it.</p></noscript>
+</main>

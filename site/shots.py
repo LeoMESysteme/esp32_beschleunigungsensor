@@ -3,7 +3,7 @@
 
     python site/build.py && python site/shots.py [name ...]
 
-Draws the pages of site/dist in a headless Edge and stores site/pages/shots/<name>.webp. Run it again when one of the pages
+Draws the pages of site/dist in a headless Edge and stores site/pages/shots/<name>.webp and <name>.dark.webp. Run it again when one of the pages
 looks different; the build only copies the pictures. The WebP encoder is the Pillow of KiCad, as in build.py.
 """
 import os
@@ -19,15 +19,15 @@ EDGE = Path(os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Appli
 KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
 # name: page, window, crop (left, top, width) in CSS pixels, stored width. All pictures are 16:10.
 SHOTS = {
-    "board": ("board.html", (1440, 1200), (25, 137, 1012), 1200),
+    "board": ("board.html", (1440, 1200), (25, 166, 1002), 1200),
     "energy": ("energy.html", (1440, 1200), (24, 194, 1016), 800),
     "bearing": ("bearing.html", (1440, 1200), (24, 226, 1010), 800),
     "demo": ("tools/diagnosis-demo.html?embed=1&lang=en", (1280, 800), (0, 0, 1280), 1200),
     "energy-full": ("tools/energy-calculator.html", (1280, 800), (0, 0, 1280), 800),
     "tour": ("tools/firmware-tour.html", (1280, 800), (0, 0, 1280), 800),
     "live": ("tools/xyz-live.html", (1280, 800), (0, 0, 1280), 800),
-    "layers": ("hardware/v1/layout.html", (1280, 800), (0, 0, 1280), 800),
-    "learned": ("tools/hybrid-lernset.html", (1280, 800), (0, 0, 1280), 800),
+    "layers": ("hardware/v1/layout.html", (1440, 1000), (26, 194, 996), 800),
+    "learned": ("tools/hybrid-lernset.html", (1440, 1000), (26, 194, 996), 800),
 }
 PRESS = "for (const [i, name] of %s.entries()) setTimeout(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(name)).click(), 300 + 400 * i)"
 STEPS = {"live": PRESS % "['Simulate', 'Start']"}
@@ -41,17 +41,19 @@ im.resize((width, width * 5 // 8), Image.LANCZOS).save(target, quality=84, metho
 """
 
 
-def shoot(name):
+def shoot(job):
+    name, dark = job
     page, (w, h), (x, y, width), stored = SHOTS[name]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         picture = Path(tmp, "page.png")
         address, _, query = page.partition("?")
-        file = HERE / "dist" / address
-        if name in STEPS:                                   # a copy of the page that also clicks something
-            copy = Path(tmp, "page.html")
-            text = file.read_text(encoding="utf-8").replace("<head>", f'<head><base href="{file.parent.as_uri()}/">', 1)
-            copy.write_text(text.replace("</body>", f"<script>{STEPS[name]}</script></body>"), encoding="utf-8")
-            file = copy
+        file = Path(os.environ.get("SITE_DIST", HERE / "dist")).resolve() / address
+        # A copy of the page with a fixed theme; some also click something.
+        copy = Path(tmp, "page.html")
+        text = file.read_text(encoding="utf-8").replace("<head>", f'<head><base href="{file.parent.as_uri()}/">', 1)
+        text = text.replace("<html", f'<html data-theme="{"dark" if dark else "light"}"', 1)
+        copy.write_text(text.replace("</body>", f"<script>{STEPS.get(name, '')}</script></body>"), encoding="utf-8")
+        file = copy
         subprocess.run([str(EDGE), "--headless=new", "--no-first-run", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                         f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=1.5", f"--window-size={w},{h}", f"--virtual-time-budget={30000 if name in STEPS else 6000}",
                         f"--screenshot={picture}", file.as_uri() + (f"?{query}" if query else "")],
@@ -62,7 +64,7 @@ def shoot(name):
             time.sleep(.5)
         if not picture.exists():
             return f"{name}: no picture"
-        target = HERE / "pages" / "shots" / f"{name}.webp"
+        target = HERE / "pages" / "shots" / f"{name}{'.dark' if dark else ''}.webp"
         target.parent.mkdir(exist_ok=True)
         subprocess.run([str(KICAD), "-c", CONVERT, str(picture), str(target), *map(str, (x, y, width, stored))], check=True, stdin=subprocess.DEVNULL)
     return f"{name}: {target.stat().st_size / 1000:.0f} kB"
@@ -70,5 +72,5 @@ def shoot(name):
 
 if __name__ == "__main__":
     with ThreadPoolExecutor(3) as pool:
-        for line in pool.map(shoot, sys.argv[1:] or SHOTS):
+        for line in pool.map(shoot, [(name, dark) for name in sys.argv[1:] or SHOTS for dark in (False, True)]):
             print(line)

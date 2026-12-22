@@ -145,8 +145,10 @@
     if (name === "radio" && b.value !== "wifi") state.bytes = Math.min(state.bytes, 222);
     draw();
   });
-  $("interval").oninput = (e) => { state.minutes = MINUTES[+e.target.value]; draw(); };
-  $("measure").oninput = (e) => { state.seconds = +e.target.value; draw(); };
+  // A slider sends many events between two steps.
+  const step = (name, value) => { if (state[name] !== value) { state[name] = value; draw(); } };
+  $("interval").oninput = (e) => step("minutes", MINUTES[+e.target.value]);
+  $("measure").oninput = (e) => step("seconds", +e.target.value);
   for (const id of NUMBERS) {
     $(id).oninput = (e) => { if (e.target.value !== "" && e.target.checkValidity()) { state[id] = +e.target.value; draw(); } };
     $(id).onblur = draw;

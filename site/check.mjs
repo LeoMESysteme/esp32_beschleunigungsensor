@@ -5,9 +5,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { createContext, runInContext } from "node:vm";
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const DIST = process.env.SITE_DIST ? pathToFileURL(`${process.env.SITE_DIST}/`) : new URL("dist/", import.meta.url);
+const read = (path) => readFileSync(path.startsWith("site/dist/") ? new URL(path.slice(10), DIST) : new URL(`../${path}`, import.meta.url), "utf8");
 function load(...files) {
     const context = createContext({});
     context.window = context.globalThis = context;
