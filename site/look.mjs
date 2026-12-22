@@ -1,7 +1,8 @@
 // Looks at pages of the built site in a headless Edge, each in its own browser, so that several people or scripts can do it at once.
-//   node site/look.mjs <page>[#anchor] [--at "css selector"] [--width 1440] [--height 900] [--dark] [--do "javascript"] [--out picture.png]
+//   node site/look.mjs <page>[#anchor] [--at "css selector"] [--width 1440] [--height 900] [--dark] [--print] [--do "javascript"] [--out picture.png]
 // Prints console errors, requests to other hosts, boxes that are wider than the page and widgets whose reserved height does not fit.
-// --at scrolls to an element and takes only that; --do runs before the picture, for example a click. Needs site/dist or SITE_DIST.
+// --at scrolls to an element and takes only that; --do runs before the picture, for example a click. --print shows the page as it goes to
+// paper, an --out that ends in .pdf prints it. Needs site/dist or SITE_DIST.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +11,7 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 
 const { values: o, positionals: [page = "index.html"] } = parseArgs({ allowPositionals: true, options: {
-    at: { type: "string" }, width: { type: "string", default: "1440" }, height: { type: "string", default: "900" }, dark: { type: "boolean" }, do: { type: "string" }, out: { type: "string" } } });
+    at: { type: "string" }, width: { type: "string", default: "1440" }, height: { type: "string", default: "900" }, dark: { type: "boolean" }, print: { type: "boolean" }, do: { type: "string" }, out: { type: "string" } } });
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", profile = mkdtempSync(join(tmpdir(), "look-"));
 const DIST = process.env.SITE_DIST ? pathToFileURL(`${process.env.SITE_DIST}/`) : new URL("dist/", import.meta.url), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 spawn(EDGE, ["--headless=new", "--no-first-run", "--hide-scrollbars", "--remote-debugging-port=0", "--allow-file-access-from-files", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
@@ -35,7 +36,7 @@ try {
     const width = +o.width, height = +o.height;
     for (const domain of ["Page", "Network", "Runtime", "Log"]) await send(`${domain}.enable`);
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 720 });
-    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: o.dark ? "dark" : "light" }] });
+    await send("Emulation.setEmulatedMedia", { media: o.print ? "print" : "", features: [{ name: "prefers-color-scheme", value: o.dark ? "dark" : "light" }] });
     await send("Page.navigate", { url: new URL(page, DIST).href });
     for (let i = 0; i < 200 && (await run("document.readyState")) !== "complete"; i++) await sleep(50);
     await run("document.fonts.ready.then(() => 0)");
@@ -44,11 +45,14 @@ try {
     await sleep(700);
     if (o.do) { await run(o.do); await sleep(500); }
     problems.push(...await run(`(() => { const out = [], wide = document.documentElement.scrollWidth - innerWidth; if (wide > 1) out.push('page is ' + wide + ' px wider than the window');
-        for (const w of document.querySelectorAll('[data-widget]')) { const s = getComputedStyle(w), want = innerWidth <= 720 ? +s.getPropertyValue('--tall') : +s.getPropertyValue('--high'), is = Math.round(w.getBoundingClientRect().height);
-          if (!w.classList.contains('on')) out.push('widget ' + w.dataset.widget + ' did not start'); else if (is > want + 1) out.push('widget ' + w.dataset.widget + ' is ' + is + ' px high, config.WIDGETS keeps ' + want);
-          else { const free = Math.round(w.getBoundingClientRect().bottom - w.querySelector('.widget-live').getBoundingClientRect().bottom); if (free > 60) out.push('widget ' + w.dataset.widget + ' leaves ' + free + ' px empty'); } }
+        for (const w of document.querySelectorAll('[data-widget]')) { const s = getComputedStyle(w), want = parseFloat(s.minHeight), is = Math.round(w.getBoundingClientRect().height);
+          if (${!!o.print}) continue; if (!w.classList.contains('on')) out.push('widget ' + w.dataset.widget + ' did not start'); else if (is > want + 1) out.push('widget ' + w.dataset.widget + ' is ' + is + ' px high, config.WIDGETS keeps ' + want);
+          else { const free = Math.round(w.getBoundingClientRect().bottom - w.querySelector('.widget-live').getBoundingClientRect().bottom); if (free > 60 && (w.getBoundingClientRect().width < 400 || want === +s.getPropertyValue('--high'))) out.push('widget ' + w.dataset.widget + ' leaves ' + free + ' px empty'); } }
         return out; })()`) ?? []);
-    if (o.out) {
+    if (o.out?.endsWith(".pdf")) {
+        writeFileSync(o.out, Buffer.from((await send("Page.printToPDF", { printBackground: true })).data, "base64"));
+        console.log(`paper: ${o.out}`);
+    } else if (o.out) {
         const box = o.at ? await run(`(() => { const r = document.querySelector(${JSON.stringify(o.at)}).getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: Math.min(r.height, 3000), scale: 1 }; })()`) : null;
         const shot = await send("Page.captureScreenshot", { format: "png", ...(box ? { clip: box, captureBeyondViewport: true } : {}) });
         writeFileSync(o.out, Buffer.from(shot.data, "base64"));

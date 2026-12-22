@@ -10,6 +10,15 @@
   const SVG = "http://www.w3.org/2000/svg", clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   let count = 0;
 
+  /* A widget that cannot go on gives its place back to the picture. guard() runs what a control or a resize sets off. */
+  const fail = (box, e) => {
+    if (!box || box.classList.contains("failed")) return;
+    box.querySelector(".widget-live")?.remove();
+    box.classList.remove("on"); box.classList.add("failed");
+    console.error(`widget ${box.dataset.widget}`, e);
+  };
+  const guard = (node, action) => { try { action(); } catch (e) { fail(node.closest("[data-widget]"), e); } };
+
   /* Element with attributes and children; functions become listeners. svg() does the same for drawings. */
   const fill = (node, attributes, children) => {
     for (const [k, v] of Object.entries(attributes || {})) {
@@ -27,9 +36,9 @@
 
   /* Slider: {label, min, max, step, value, format(value), input(value)}. Returns the element; .value reads and sets. */
   function slider({ label, min, max, step = 1, value, format = String, input }) {
-    const id = `w${++count}`, out = el("output", { for: id }), field = el("input", { type: "range", id, min, max, step, value });
+    const id = `w${++count}`, out = el("output", { for: id, "aria-live": "off" }), field = el("input", { type: "range", id, min, max, step, value, autocomplete: "off" });
     const show = () => { out.textContent = format(+field.value); field.setAttribute("aria-valuetext", out.textContent); };
-    field.addEventListener("input", () => { show(); input(+field.value); });
+    field.addEventListener("input", () => guard(field, () => { show(); input(+field.value); }));
     show();
     const box = el("div", { class: "slide" }, el("label", { for: id }, label), out, field);
     Object.defineProperty(box, "value", { get: () => +field.value, set: (v) => { field.value = v; show(); } });
@@ -38,7 +47,7 @@
 
   /* One of a few: {label, options: [[value, text], ...], value, input(value)}. */
   function choice({ label, options, value, input }) {
-    const buttons = options.map(([v, text]) => el("button", { type: "button", "aria-pressed": String(v === value), click: () => { box.value = v; input(v); } }, text));
+    const buttons = options.map(([v, text]) => el("button", { type: "button", "aria-pressed": String(v === value), click: () => guard(box, () => { box.value = v; input(v); }) }, text));
     const box = el("fieldset", { class: "pick" }, el("legend", {}, label), el("div", { class: "seg" }, buttons));
     Object.defineProperty(box, "value", { get: () => value, set: (v) => { value = v; buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === v))); } });
     return box;
@@ -46,20 +55,23 @@
 
   /* On or off: {label, value, input(checked)}. */
   function toggle({ label, value = false, input }) {
-    const field = el("input", { type: "checkbox", checked: value, change: () => input(field.checked) });
+    const field = el("input", { type: "checkbox", checked: value, autocomplete: "off", change: () => guard(field, () => input(field.checked)) });
     const box = el("label", { class: "tick" }, field, el("span", {}, label));
     Object.defineProperty(box, "value", { get: () => field.checked, set: (v) => { field.checked = v; } });
     return box;
   }
 
-  /* Results: rows of [name, value, note]; set() renews them. Screen readers hear a change once it rests. */
+  /* Results: rows of [name, value, note, tone]; set() renews them. Screen readers hear what changed once it rests, and nothing
+     when the figure appears. */
   function facts() {
     const box = el("dl", { class: "facts" }), voice = el("p", { class: "sr", "aria-live": "polite" });
-    let timer = 0;
+    let timer = 0, told = null;
     const set = (rows) => {
+      const now = rows.map(([n, v]) => `${n}: ${v}`);
+      told ??= now;
       box.replaceChildren(...rows.map(([name, value, note, tone]) => el("div", { class: tone || null }, el("dt", {}, name), el("dd", {}, value, note ? el("small", {}, note) : null))));
       clearTimeout(timer);
-      timer = setTimeout(() => { voice.textContent = rows.map(([n, v]) => `${n}: ${v}`).join(", "); }, 700);
+      timer = setTimeout(() => { const news = now.filter((t) => !told.includes(t)); told = now; if (news.length) voice.textContent = news.join(", "); }, 700);
     };
     return { element: el("div", {}, box, voice), set };
   }
@@ -82,13 +94,14 @@
      colour is a token such as "blue"; under and over add own drawing in pixels below and above the lines.
      A y value of null breaks a line. */
   function plot({ label, height = 260, options }) {
-    const drawing = svg("svg", { role: "img", "aria-label": label }), read = el("div", { class: "read", hidden: true });
-    const host = el("div", { class: "plot", tabindex: "0", role: "group", "aria-label": `${label}. Arrow keys read the values.`, style: `height:${height}px` }, drawing, read);
-    let now = null, at = null;
+    const drawing = svg("svg", { "aria-hidden": "true" }), read = el("div", { class: "read", hidden: true, "aria-hidden": "true" }), voice = el("p", { class: "sr", "aria-live": "polite" });
+    const host = el("div", { class: "plot", tabindex: "0", role: "group", "aria-roledescription": "chart", "aria-label": `${label}. Arrow keys read the values.`, style: `height:${height}px` }, drawing, read, voice);
+    let now = null, at = null, size = "";
     const show = (axis, v) => axis.format ? axis.format(v) : `${number(v, axis.digits ?? 0)}${axis.unit ? " " + axis.unit : ""}`;
     function draw() {
       const w = host.clientWidth, h = host.clientHeight;
       if (!w) return;
+      size = `${w} ${h}`;
       const o = options(), narrow = w < 480, box = { l: 54, r: 14, t: 12, b: 44 };
       const scale = (axis, from, to) => { const f = axis.log ? Math.log : Number, a = f(axis.min), b = f(axis.max); return (v) => from + (f(axis.log ? Math.max(v, axis.min / 1e3) : v) - a) / (b - a) * (to - from); };
       const X = scale(o.x, box.l, w - box.r), Y = scale(o.y, h - box.b, box.t), clip = `c${++count}`;
@@ -140,24 +153,28 @@
       read.style.left = `${clamp(right ? X(at) - 14 - read.offsetWidth : X(at) + 14, 0, Math.max(0, inner.width - read.offsetWidth))}px`;
       read.style.top = `${inner.top + 2}px`;
     }
-    const clear = () => { at = null; read.hidden = true; if (now) now.hair.replaceChildren(); };
+    const clear = () => { at = null; read.hidden = true; voice.textContent = ""; if (now) now.hair.replaceChildren(); };
     const back = (e) => {
       const { o, inner } = now, q = (e.clientX - host.getBoundingClientRect().left - inner.left) / (inner.right - inner.left);
       return o.x.log ? o.x.min * (o.x.max / o.x.min) ** q : o.x.min + q * (o.x.max - o.x.min);
     };
-    host.addEventListener("pointermove", (e) => now && point(back(e)));
-    host.addEventListener("pointerdown", (e) => now && point(back(e)));
-    host.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") clear(); });
+    host.addEventListener("pointermove", (e) => now && guard(host, () => point(back(e))));
+    host.addEventListener("pointerdown", (e) => now && guard(host, () => point(back(e))));
+    host.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") clear(); });      // after a finger the values stay until the next tap elsewhere
+    document.addEventListener("pointerdown", (e) => { if (at !== null && !host.contains(e.target)) clear(); });
     host.addEventListener("blur", clear);
     host.addEventListener("keydown", (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      const step = { ArrowRight: 1, ArrowLeft: -1, PageUp: 10, PageDown: -10, Home: -1e3, End: 1e3 }[e.key];
       if (e.key === "Escape") return clear();
       if (!step || !now || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
       const { x } = now.o, n = (e.shiftKey ? 10 : 1) / 100;
-      point(at === null ? x.min : x.log ? at * (x.max / x.min) ** (step * n) : at + step * n * (x.max - x.min));
+      guard(host, () => {
+        point(Math.abs(step) === 1e3 ? (step > 0 ? x.max : x.min) : at === null ? x.min : x.log ? at * (x.max / x.min) ** (step * n) : at + step * n * (x.max - x.min));
+        voice.textContent = [...read.children].map((c) => c.textContent).join(", ");
+      });
     });
-    new ResizeObserver(draw).observe(host);
+    new ResizeObserver(() => { if (size !== `${host.clientWidth} ${host.clientHeight}`) guard(host, draw); }).observe(host);
     return { element: host, draw };
   }
 
@@ -173,9 +190,10 @@
   window.Widget = (name, mount) => known.set(name, mount);
 
   const start = (box) => {
-    const { widget, src } = box.dataset, body = el("div", { class: "widget-live" });
-    const failed = (e) => { body.remove(); box.classList.add("failed"); console.error(`widget ${widget}`, e); };       // the picture comes back
-    const mount = () => { try { box.append(body); known.get(widget)(body, kit); box.classList.add("on"); } catch (e) { failed(e); } };
+    const { widget, src } = box.dataset, alt = box.querySelector("img")?.alt;
+    const body = el("div", { class: "widget-live", role: "group", "aria-label": "Interactive figure" }, alt ? el("p", { class: "sr" }, alt) : null);      // what the hidden picture says
+    const failed = (e) => fail(box, e), name = () => { const title = body.querySelector(".widget-title"); if (title) { title.id = `w${++count}`; body.removeAttribute("aria-label"); body.setAttribute("aria-labelledby", title.id); } };
+    const mount = () => { try { box.append(body); known.get(widget)(body, kit); name(); box.classList.add("on"); } catch (e) { failed(e); } };
     if (known.has(widget)) return mount();
     const script = el("script", { src, load: mount, error: failed });
     document.head.append(script);

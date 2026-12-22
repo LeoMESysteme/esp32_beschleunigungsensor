@@ -104,7 +104,7 @@ def check_pages():
 def search_targets():
     text = (DIST / "search-index.js").read_text("utf8")
     data = json.loads(text.partition("=")[2])
-    return [(data["pages"][row[0]][1], row[1]) for row in data["rows"]]
+    return [(data["pages"][row[0]][1], row[1]) for row in data["rows"]] + [tuple(p[4].split("#")) for p in data["places"] if p[0] == "term"]
 
 
 def check_content():
