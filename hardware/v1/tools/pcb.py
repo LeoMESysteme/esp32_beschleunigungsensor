@@ -15,10 +15,33 @@ REV='V1.1' if V11 else 'V1'
 # Finish (D6): black mask, white silkscreen, ENIG. The ME logo is bare gold-plated copper.
 # Rectangles in pixels of the official 1000 px logo image (x1, x2, y1, y2); colour #00B5AF.
 LOGO=[(160,237,284,599),(258,335,284,451),(356,433,284,599),(479,556,284,599),(578,836,284,357),(578,836,405,478),(578,836,526,599)]
-# Left, top and width in mm. Carrier: the free corner right of the FE label, outside the daughterboard.
-LOGO_AT={'vibration':(10.6,20.3,5.0),'carrier':(21.6,25.9,5.0)}
+# Side, left, top and width in mm. The carrier has it on both sides: beside P1 and below P2 on the underside.
+LOGO_AT={'vibration':[('F',10.6,20.3,5.0)],'carrier':[('F',33.95,.45,4.8),('B',22.5,2.2,6.4)]}
+# Carrier silkscreen as (side, x, y, rotation, height, text), placed clear of pads, parts and holes.
+# P1: 3V, G, A, B. P4: hole number = M8 pin, with the wire colour. R1 must stay open with USB in use.
+SILK=[
+ ('F',17.2,3.1,0,0.8,'BAT'),('F',19.3,3.1,0,0.8,'+'),('F',20.55,3.1,0,0.8,'P2'),('F',21.8,3.1,0,0.8,'-'),
+ ('F',26.7,9.3,0,0.8,'3V'),('F',27.4,7.85,0,0.8,'G'),('F',27.4,6.6,0,0.8,'A'),('F',27.4,5.35,0,0.8,'B'),
+ ('F',21.73,9.6,0,0.8,'T'),('F',23.0,9.6,0,0.8,'R'),('F',24.27,9.6,0,0.8,'G'),('F',27.0,10.6,0,0.8,'P1'),
+ ('F',23.3,13.4,0,0.8,'P5'),('F',29.8,21.0,90,0.8,'ADS1234'),('F',30.0,25.2,0,0.8,'DMS'),
+ ('F',13.5,27.8,0,0.8,'REV A 2026-12'),('F',12.95,21.9,0,0.8,'ANT'),('F',17.9,13.3,0,0.8,'U8'),
+ ('F',9.25,18.4,0,0.8,'D2'),('F',14.0,3.2,0,0.8,'F1'),('F',47.1,26.4,90,0.8,'L1'),('F',43.6,3.1,0,0.8,'VBUS'),
+ ('F',9.6,21.1,0,0.8,'GND'),('B',30.0,27.7,0,1.0,'ESP32-S3 SENSOR CARRIER'),
+ ('B',28.4,26.4,0,1.0,'REV A  2026-12'),('B',39.8,3.1,0,0.8,'BUILD:  [ ] SPI  [ ] DMS'),
+ ('B',40.0,5.4,0,0.8,'S/N'),('B',29.9,25.2,0,0.8,'U7 SD NAND'),('B',21.6,9.4,0,0.8,'TX'),
+ ('B',23.4,9.4,0,0.8,'RX'),('B',25.8,9.4,0,0.8,'GND'),('B',47.3,18.2,0,0.8,'R1 BAT ONLY: NO USB'),
+ ('B',15.0,1.9,0,0.8,'U4 SENSOR'),('B',36.0,8.8,0,0.8,'U9 SD'),('B',30.5,7.2,0,0.8,'P1 RPM'),
+ ('B',20.5,6.5,0,0.8,'P2 BAT'),('B',7.8,12.5,90,0.8,'U5 PULSE A'),('B',12.8,9.5,0,0.8,'D4'),
+ ('B',15.95,6.8,0,0.8,'D5'),('B',12.9,17.0,0,0.8,'D6'),('F',9.4,8.4,0,0.8,'P4 M8'),('F',12.3,19.6,0,0.8,'1 BN'),
+ ('F',12.3,17.6,0,0.8,'2 WH'),('F',12.3,15.4,0,0.8,'3 BU'),('F',12.3,13.3,0,0.8,'4 BK'),
+ ('F',12.3,11.7,0,0.8,'5 GY'),('F',11.6,9.5,0,0.8,'6 PK'),('F',15.0,24.6,90,0.8,'U13'),
+ ('B',12.7,21.0,0,0.8,'P4 M8'),('B',14.9,8.2,0,0.8,'6'),('B',20.05,16.3,0,0.8,'D7'),
+ ('B',19.75,11.2,0,0.8,'U6'),
+]
+# Pin 1 dots of the ICs: side, x, y.
+DOTS=[('F',28.04,13.55),('F',43.21,28.15),('F',17.95,15.75),('F',27.14,17.62),('F',16.05,24.9),('F',8.87,14.4),('B',15.95,3.25),('B',11.35,11.45),('B',18.3,11.45),('B',37.72,24.29),('B',36.95,9.75)]
 def logo_keepout():
- x,y,w=LOGO_AT[board];obs.append(('-',x+w/2,y+w*316/676/2,w+.4,w*316/676+.4,0))
+ for side,x,y,w in LOGO_AT[board]:obs.append(('-',x+w/2,y+w*316/676/2,w+.4,w*316/676+.4,0))
 def setup():
  global seg,obs,nets
  seg=[];obs=[];nets={s:i+1 for i,s in enumerate(sorted(set(n for p in parts.values() for n in p[4] if n!='-')))}
@@ -37,6 +60,11 @@ def setup():
               ('-', 51.65, 29.15, 7.0, 2.55, 1), ('-', 54, 26.7, 2, 7.15, 1),
               ('-', 53, 1.5, 9.7, 9.7, 5), ('-', 53, 28, 9.7, 9.7, 5),
               ('-', 44.75, 4.75, 5.5, 5.5, 9), ('-', 44.75, 24.75, 5.5, 5.5, 9)])
+  x,y,w,h=carrier_rev_a.SLOT;a,r=(w-h)/2,h/2
+  for s in (-1,1):
+   seg.append(f'(gr_line (start {coord(x-a,y+s*r)}) (end {coord(x+a,y+s*r)}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))')
+   seg.append(f'(gr_arc (start {coord(x+s*a,y-s*r)}) (mid {coord(x+s*(a+r),y)}) (end {coord(x+s*a,y+s*r)}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))')
+  obs.append(('-',x,y,w+.24,h+.24,1))
  else:
   obs.extend(([('-',10.4,10.5,3.0,2.5,8),('-',10.4,10.5,1.0,.6,0)] if V11 else [('-',10.4,10.5,3.0,2.5,7)])+[('-',7.1,14.75,.4,27,1),('-',17,14.75,.4,27,1),('-',12,1.6,10,.4,1),('-',12,27.9,10,.4,1)])
  for ref,(v,f,x,y,ns,ps,ang,dn) in parts.items():
@@ -85,19 +113,23 @@ def setup():
  def silk(x,y,s,z=.8,l='F.SilkS'):
   seg.append(f'(gr_text "{s}" (at {coord(x,y)} 0) (layer "{l}") (effects (font (size {z} {z}) (thickness 0.12))))')
  if board=='carrier':
-  for x,y,label in [(27.1,9.75,'P1'),(20.6,3.05,'P2 BAT'),
-                    (9.15,11.1,'P4'),(23,12.05,'P5 UART'),(13.45,26.55,'REV A')]:
-   silk(x,y,label,.8)
+  for side,x,y,rot,h,text in SILK:
+   # Underside text is mirrored and turned, so that it reads upright like the logo.
+   mirror=' (justify mirror)' if side=='B' else ''
+   seg.append(f'(gr_text "{text}" (at {coord(x,y)} {(rot+180)%360 if mirror else rot}) (layer "{side}.SilkS") (effects (font (size {h} {h}) (thickness {.12 if h<.95 else .15})){mirror}))')
+  for side,x,y in DOTS:seg.append(f'(gr_circle (center {coord(x,y)}) (end {coord(x+.1,y)}) (stroke (width 0.12) (type default)) (fill yes) (layer "{side}.SilkS"))')
   silk(41,14.7,'XIAO  /  USB >',.9)
  else:
   silk(8.7,20.85,'VIB');silk(8.7,22.05,REV)
+ for side,x0,y0,w in LOGO_AT[board]:
+  k=w/676
+  for a,b,c,d in LOGO:
+   if side=='B':c,d=883-d,883-c  # upright when the board is turned over about its long axis
+   for l in ['Cu','Mask']:
+    seg.append(f'(gr_rect (start {coord(x0+(a-160)*k,y0+(c-284)*k)}) (end {coord(x0+(b+1-160)*k,y0+(d+1-284)*k)}) (stroke (width 0) (type solid)) (fill solid) (layer "{side}.{l}"))')
  if board=='carrier':return
- x0,y0,w=LOGO_AT[board];k=w/676
- for a,b,c,d in LOGO:
-  for l in ['F.Cu','F.Mask']:
-   seg.append(f'(gr_rect (start {coord(x0+(a-160)*k,y0+(c-284)*k)}) (end {coord(x0+(b+1-160)*k,y0+(d+1-284)*k)}) (stroke (width 0) (type solid)) (fill solid) (layer "{l}"))')
- # Pin 1 dots; the daughterboard J1 plug sits on the bottom side, so its dot is on B.SilkS.
- for x,y,l in ([(12.5,15.8,'F'),(18.45,11.83,'F'),(.75,10.75,'F'),(28,27,'F')] if board=='carrier' else [(12.65,15.8,'B'),(8.45,9.15,'F')]):
+ # Pin 1 dots of the daughterboard; its J1 plug sits on the bottom side, so that dot is on B.SilkS.
+ for x,y,l in [(12.65,15.8,'B'),(8.45,9.15,'F')]:
   seg.append(f'(gr_circle (center {coord(x,y)}) (end {coord(x+.16,y)}) (stroke (width 0.12) (type default)) (fill yes) (layer "{l}.SilkS"))')
 def route(args):
  data='\n'.join(' '.join(map(str,p)) for p in obs)

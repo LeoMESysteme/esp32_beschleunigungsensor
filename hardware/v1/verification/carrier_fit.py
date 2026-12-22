@@ -1,23 +1,31 @@
-"""Carrier Rev A installation envelopes in the actual enclosure STEP models.
+"""Carrier Rev A with its cables, antenna and fasteners in the actual enclosure STEP models.
 
-Run under FreeCAD 26.3 console with PCB_V1_BUILD and PCB_V1_REPO set.
-The enclosure openings and harness are envelope models. Dimensions are in mm.
+Checks the shapes that the renders show: 3d/make_accessories.py builds them from the manufacturer drawings and
+3d/wire_shapes.py relaxes the wires as elastic strands. The populated board is carrier/carrier.step.
+Exports accessories/case.step, the enclosure with this board's openings.
+
+Run under FreeCAD 26.3 console with PCB_V1_REPO set to hardware/v1. Dimensions are in mm.
 """
 import csv
 import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 
 import FreeCAD as App
+import numpy as np
 import Part
 
 ROOT = Path(os.environ['PCB_V1_REPO'])
-BUILD = Path(os.environ['PCB_V1_BUILD'])
 PROJ = Path(os.environ.get('PCB_V1_OUTPUT', ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
-from carrier_rev_a import BOTTOM, CABLE_BORE, CABLE_ENTRIES, EDGE
+sys.path.insert(0, str(ROOT / '3d'))
+App._accessories_ran = True
+import make_accessories as acc
+from carrier_rev_a import BOTTOM, CABLE_BORE, CABLE_ENTRIES, EDGE, SLOT
+from wire_shapes import ANT_Z
 
 
 def vector(x, y, z):
@@ -34,26 +42,61 @@ def board_solid():
         start, end = vector(*a[-2:], 0), vector(*b[-2:], 0)
         edges.append(Part.Arc(start, vector(*b[:2], 0), end).toShape()
                      if len(b) == 4 else Part.makeLine(start, end))
-    return Part.Face(Part.Wire(edges)).extrude(vector(0, 0, 1.6))
+    x, y, w, h = SLOT
+    slot = box(x - (w-h)/2, y - h/2, -1, w - h, h, 4).fuse(
+        [Part.makeCylinder(h/2, 4, vector(x + s*(w-h)/2, y, -1)) for s in (-1, 1)])
+    return Part.Face(Part.Wire(edges)).extrude(vector(0, 0, 1.6)).cut(slot)
+
+
+FACES = {}
+FAR = 3.0
+
+
+def faces(shape):
+    """Faces of a shape with their bounding boxes, cached because every body is compared several times."""
+    key = shape.hashCode()
+    if key not in FACES:
+        list_ = shape.Faces
+        boxes = np.array([(b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax) for b in (f.BoundBox for f in list_)])
+        FACES[key] = list_, boxes
+    return FACES[key]
 
 
 def gap(a, b):
-    distance = a.distToShape(b)[0]
-    overlap = a.common(b).Volume if distance < 1e-5 else 0
-    return {'gap_mm': round(distance, 3), 'overlap_mm3': round(overlap, 4)}
+    """Exact smallest distance, face by face in the order of the box distance, and the overlap volume.
+
+    Bodies more than FAR apart are reported as FAR."""
+    best = nearest(faces(a), faces(b))
+    nested = any(s.isInside(v.Point, 1e-6, False) for x, y in ((a, b), (b, a)) for s in y.Solids
+                 for v in (t.Vertexes[0] for t in x.Solids) if s.BoundBox.isInside(v.Point))
+    overlap = a.common(b).Volume if best < 1e-5 or nested else 0
+    return {'gap_mm': round(best, 3), 'overlap_mm3': round(overlap, 4)}
+
+
+def nearest(a, b, limit=FAR):
+    """Exact smallest distance of two (elements, boxes) lists, searched in the order of the box distance."""
+    (fa, ba), (fb, bb) = a, b
+    apart = np.maximum(np.maximum(ba[:, None, :3] - bb[None, :, 3:], bb[None, :, :3] - ba[:, None, 3:]), 0)
+    apart = np.linalg.norm(apart, axis=2)
+    best = limit
+    for k in np.argsort(apart, axis=None):
+        i, j = divmod(int(k), len(fb))
+        if apart[i, j] >= best or best < 1e-5:
+            break
+        best = min(best, fa[i].distToShape(fb[j])[0])
+    return best
+
+
+def centre_line(nodes):
+    """Wire centre line as short straight edges with their boxes."""
+    points = [App.Vector(*p) for p in nodes]
+    edges = [Part.makeLine(p, q) for p, q in zip(points, points[1:])]
+    n = np.array(nodes)
+    return edges, np.hstack([np.minimum(n[:-1], n[1:]), np.maximum(n[:-1], n[1:])])
 
 
 def load(name):
     return Part.read(str(ROOT / '3d' / 'enclosure' / (name + '.step')))
-
-
-def pipe(points, radius):
-    pieces = []
-    for p, q in zip(points, points[1:]):
-        a, b = vector(*p), vector(*q)
-        pieces.append(Part.makeCylinder(radius, (b-a).Length, a, b-a))
-    pieces.extend(Part.makeSphere(radius, vector(*p)) for p in points[1:-1])
-    return Part.makeCompound(pieces)
 
 
 def straight_wall(section, y, old_holes):
@@ -77,132 +120,99 @@ def connector_envelope(x, y, angle, length, depth, z, height):
     return box(x-width/2, y-length_y/2, z, width, length_y, height)
 
 
-def vertical_bend(x, y, start_height, radius, axis):
-    """Quarter turn from roughly horizontal toward the vertical PicoBlade housing."""
-    points = []
-    for i in range(13):
-        angle = math.pi*i/24
-        delta = radius*(math.sin(angle)-1)
-        z = start_height+radius*math.cos(angle)
-        points.append((x+delta, y, z) if axis=='x' else (x, y+delta, z))
-    return points
+def machined_case():
+    """Hammond bottom with the openings of this board; the legacy holes of the source model are closed."""
+    base = load('case_bottom')          # already carries the close-fitting USB cut (3d/make_parts.py)
+    front, front_windows = straight_wall(base, -3.4, [(10.45, 14.05), (25.45, 29.05), (40.45, 44.05)])
+    back, back_windows = straight_wall(base, 29.0, [(13.55, 18.95), (41.55, 46.95)])
+    openings = [Part.makeCylinder(8.1/2, 4.5, vector(-3, 14.75, 2.9), App.Vector(1, 0, 0))]
+    for hole_x, hole_z in CABLE_ENTRIES.values():
+        openings.append(Part.makeCylinder(CABLE_BORE/2, 4.3, vector(hole_x, -3.6, hole_z), vector(0, 1, 0)))
+    bottom = base.cut(Part.makeCompound([*front_windows, *back_windows])).fuse([*front, *back])
+    return bottom.removeSplitter().cut(Part.makeCompound(openings))
 
 
 def main():
+    start = time.time()
     with (PROJ / 'carrier' / 'bom.csv').open(encoding='utf8') as file:
         bom = {row['Reference']: row for row in csv.DictReader(file)}
-    def at(ref):
-        row = bom[ref]
-        return float(row['X mm']), float(row['Y mm'])
-
-    upper = load('case_lid')
-    gasket = load('case_gasket_screws')
-    # Model the 9 x 3.4 mm USB opening from the physical test and an M8 round pilot.
-    # The Binder D-flat and chamfer remain part of the production machining drawing.
-    base = load('case_bottom')
-    # The mechanical reference comes from the earlier GSV assembly. Reconstruct the
-    # straight sections at its five legacy holes before applying this drilling pattern.
-    front, front_windows = straight_wall(base, -3.4, [(10.45,14.05),(25.45,29.05),(40.45,44.05)])
-    back, back_windows = straight_wall(base, 29.0, [(13.55,18.95),(41.55,46.95)])
-    openings = [*front_windows, *back_windows, box(54.65, 10.25, 2.75, 4, 9.0, 3.4),
-                Part.makeCylinder(8.1/2, 4.5, vector(-3, 14.75, 2.9), vector(1, 0, 0))]
-    for hole_x, hole_z in CABLE_ENTRIES.values():
-        openings.append(Part.makeCylinder(CABLE_BORE/2, 4.3, vector(hole_x, -3.6, hole_z), vector(0, 1, 0)))
-    case = Part.makeCompound([base.cut(Part.makeCompound(openings)), *front, *back])
-    drill_areas = base.cut(Part.makeCompound(openings[len(front_windows)+len(back_windows):]))
-    print('Case variants prepared', flush=True)
+    lid, gasket, case = load('case_lid'), load('case_gasket_screws'), machined_case()
+    case.exportStep(str(ROOT / '3d' / 'accessories' / 'case.step'))
+    print('case.step', len(case.Solids), 'solid(s)', f'{time.time() - start:.0f} s', flush=True)
     carrier = board_solid()
-    x, y = at('U1')
-    xiao = Part.read(str(ROOT / '3d' / 'XIAO-ESP32S3.step'))
-    matrix = App.Matrix(1, 0, 0, x-1.804, 0, 0, -1, -y-6.112, 0, 1, 0, 1.85, 0, 0, 0, 1)
-    xiao = xiao.transformGeometry(matrix)
-    metal = Part.makeCylinder(4.0, 7.5, vector(-2.51, 14.75, 2.9), vector(1, 0, 0))
-    # AF7 on the rear barrel per Binder. A larger AF10 (Ø11.55 across corners)
-    # nut/washer envelope is used next to the wall on the inside.
-    nut = Part.makeCylinder(5.78, 2.8, vector(-.29, 14.75, 2.9), vector(1, 0, 0))
-    spaced_nut = nut.copy()
-    spaced_nut.translate(vector(.5, 0, 0))
-    x4, y4 = at('P4')
-    a4 = float(bom['P4']['Angle deg'])
-    mated = connector_envelope(x4, y4, a4, 10.0, 4.0, 1.6, 5.7)
-    mates = {}
-    cable_routes = {}
-    jackets = {}
-    for ref, (hole_x, hole_z) in CABLE_ENTRIES.items():
-        px, py = at(ref)
-        angle = float(bom[ref]['Angle deg'])
-        mates[ref] = connector_envelope(px, py, angle, 8.8, 4.0, 1.6, 5.7)
-        # The jacket ends inside the wall. The individual wires turn into the housing.
-        jackets[ref] = Part.makeCylinder(1.5, 5.0, vector(hole_x, -4.7, hole_z), vector(0, 1, 0))
-        bend = vertical_bend(px, py, 7.3, 2, 'y')
-        cable_routes[ref] = pipe([(hole_x, -.05, hole_z), (hole_x, .8, hole_z+.6), *bend], .65)
-    guide_wires = []
-    for i in range(6):
-        # At 90 degrees, contact 1 is at the +y end of the P4 row.
-        pin_y = y4 + (2.5-i)*1.25
-        points = [(5.05, 14.75+(2.5-i)*.49, 2.9),
-                  (7.4, 14.9+(2.5-i)*.90, 7.0),
-                  *vertical_bend(x4, pin_y, 7.3, 3, 'x')]
-        guide_wires.append(pipe(points, .43))
-    lead = Part.makeCompound(guide_wires)
-    splices = box(8.15, 12.0, 7.0, 4.5, 7.4, 2.7)
-    withdrawal = connector_envelope(x4, y4, a4, 10.0, 4.0, 7.3, 3.5)
-    # KiCad review models omit the lid so the mated plug and wire envelope are visible.
-    case.exportStep(str(BUILD / 'case-machining-preview.step'))
-    flange = Part.makeCylinder(5.75, 1.8, vector(-4.31, 14.75, 2.9), vector(1, 0, 0))
-    socket = Part.makeCylinder(4.0, 4.5, vector(-8.81, 14.75, 2.9), vector(1, 0, 0))
-    Part.makeCompound([flange, socket, metal, spaced_nut]).exportStep(str(BUILD / 'm8-preview.step'))
-    connector_envelope(x4, y4, a4, 9.2, 3.2, 4.8, 2.5).exportStep(str(BUILD / 'p4-mate-preview.step'))
-    colors = ['brown', 'white', 'blue', 'black', 'grey', 'pink']
-    for color, wire in zip(colors, guide_wires):
-        wire.exportStep(str(BUILD / f'wire-{color}.step'))
-    for ref in CABLE_ENTRIES:
-        px, py = at(ref)
-        angle = float(bom[ref]['Angle deg'])
-        connector = connector_envelope(px, py, angle, 8.0, 3.2, 4.8, 2.5)
-        Part.makeCompound([connector, cable_routes[ref], jackets[ref]]).exportStep(
-            str(BUILD / f'{ref.lower()}-cable-preview.step'))
-    box(-4, -3, 0, 8, 6, .8).exportStep(str(ROOT / '3d' / 'sd_nand_envelope.step'))
-    print('KiCad review models exported', flush=True)
+    x, y = (float(bom['U1'][k]) for k in ('X mm', 'Y mm'))
+    xiao = Part.read(str(ROOT / '3d' / 'XIAO-ESP32S3.step')).transformGeometry(
+        App.Matrix(1, 0, 0, x-1.804, 0, 0, -1, -y-6.112, 0, 1, 0, 1.85, 0, 0, 0, 1))
+    receptacle = max(xiao.Solids, key=lambda s: s.BoundBox.XMax)
+    groups = {name: {k: shape for k, (shape, _) in parts.items()} for name, parts in acc.build().items()}
 
-    checks = {
-        'carrier_case': gap(carrier, drill_areas), 'carrier_lid': gap(carrier, upper),
-        'XIAO_case': gap(xiao, drill_areas), 'XIAO_lid': gap(xiao, upper),
-        'M8_barrel_carrier': gap(metal, carrier), 'M8_nut_carrier': gap(nut, carrier),
-        'M8_nut_case': gap(nut, drill_areas), 'M8_nut_with_0p5mm_spacing_case': gap(spaced_nut, drill_areas),
-        'M8_nut_with_0p5mm_spacing_carrier': gap(spaced_nut, carrier), 'P4_lid': gap(mated, upper),
-        'P4_gasket': gap(mated, gasket), 'P4_case': gap(mated, drill_areas),
-        'P4_P1': gap(mated, mates['P1']), 'P4_P2': gap(mated, mates['P2']),
-        'P4_withdrawal_lid': gap(withdrawal, upper), 'P4_wire_lid': gap(lead, upper),
-        'P4_wire_case': gap(lead, drill_areas), 'P4_wire_P1': gap(lead, mates['P1']),
-        'P4_wire_P2': gap(lead, mates['P2']),
-        'splice_lid': gap(splices, upper), 'splice_P2': gap(splices, mates['P2']),
+    print('models built', f'{time.time() - start:.0f} s', flush=True)
+    socket, ant = groups['m8-socket'], groups['antenna']
+    inside = {
+        'M8_nut': socket['nut'], 'M8_thread': socket['body'],
+        'antenna': ant['radiator'], 'UFL_plug': ant['plug'],
+        'P1_plug': groups['p1-harness']['housing'], 'P2_plug': groups['p2-harness']['housing'],
+        'P4_joints': Part.makeCompound([groups['p4-harness'][f'joint {i}'] for i in range(1, 7)]),
     }
-    print('M8 and PCB checked', flush=True)
-    for ref, mate in mates.items():
-        checks[f'{ref}_mate_case'] = gap(mate, drill_areas)
-        checks[f'{ref}_mate_lid'] = gap(mate, upper)
-        checks[f'{ref}_harness_lid'] = gap(cable_routes[ref], upper)
-        checks[f'{ref}_harness_case'] = gap(cable_routes[ref], drill_areas)
-        checks[f'{ref}_harness_XIAO'] = gap(cable_routes[ref], xiao)
-        checks[f'{ref}_jacket_bore'] = gap(jackets[ref], drill_areas)
-    checks['P1_P2'] = gap(mates['P1'], mates['P2'])
-    print('P1 and P2 checked', flush=True)
+    checks = {'carrier_case': gap(carrier, case), 'carrier_lid': gap(carrier, lid),
+              'XIAO_case': gap(xiao, case), 'XIAO_lid': gap(xiao, lid), 'USB_receptacle_case': gap(receptacle, case),
+              'M8_washer_case': gap(socket['washer'], case)}
+    for name, shape in inside.items():
+        for other, solid in (('case', case), ('lid', lid), ('gasket', gasket), ('carrier', carrier), ('XIAO', xiao)):
+            if (name, other) not in (('UFL_plug', 'XIAO'), ('P4_joints', 'carrier')):      # joined by design
+                checks[f'{name}_{other}'] = gap(shape, solid)
+    names = list(inside)
+    for i, a in enumerate(names):
+        for b in names[i+1:]:
+            if {a, b} != {'M8_nut', 'M8_thread'}:
+                checks[f'{a}_{b}'] = gap(inside[a], inside[b])
+    # The antenna is glued to the floor over its 0.15 mm raised marking; the side gap counts bosses and walls only.
+    checks['antenna_bosses'] = gap(ant['radiator'], case.common(box(-5, -5, ANT_Z + .05, 70, 40, 3)))
+    print('connectors and antenna checked', f'{time.time() - start:.0f} s', flush=True)
+    # Wires: distance of the centre line minus the radius. A negative gap is a collision.
+    wires = json.loads((ROOT / '3d' / 'accessories' / 'wires.json').read_text(encoding='utf8'))
+    lines = {}
+    for name, w in wires.items():
+        nodes = np.array(w['nodes'])[3:-3] * [1, -1, 1]     # the clamped ends sit in the plug or the wall by design
+        lines.setdefault(name.split()[0], []).append((centre_line(nodes), w['diameter'] / 2))
+    solids = {'case': case, 'lid': lid, 'gasket': gasket, 'carrier': carrier, 'XIAO': xiao, 'M8_nut': socket['nut'],
+              'antenna': ant['radiator'], 'P1_plug': inside['P1_plug'], 'P2_plug': inside['P2_plug'],
+              'P4_joints': inside['P4_joints']}
+    # Everything the board carries, from the exported assembly (pads and the bare board are in 'carrier')
+    populated = Part.read(str(PROJ / 'carrier' / 'carrier.step'))
+    parts = [s for s in populated.Solids if max(s.BoundBox.XLength, s.BoundBox.YLength) < 40]
+    print('parts', len(parts), 'of', len(populated.Solids), 'z', round(populated.BoundBox.ZMin, 2), round(populated.BoundBox.ZMax, 2))
+    solids['parts'] = Part.makeCompound(parts)
+    under = Part.makeCompound([s for s in parts if s.BoundBox.ZMin < -.2 and s.BoundBox.XMin < 55])
+    checks['underside_parts_case'] = gap(under, case)
+    checks['underside_parts_antenna'] = gap(under, ant['radiator'])
+    for other, solid in solids.items():
+        for group, strands in lines.items():
+            if other not in (f'{group}_plug', f'{group}_joints') and (group, other) not in (('coax', 'antenna'), ('P1', 'parts'), ('P2', 'parts')):
+                checks[f'{group}_wires_{other}'] = {'gap_mm': round(min(nearest(c, faces(solid)) - r for c, r in strands), 2)}
+    names = list(lines)
+    for i, a in enumerate(names):
+        for b in names[i+1:]:
+            checks[f'{a}_wires_{b}_wires'] = {
+                'gap_mm': round(min(nearest(p, q) - r - s for p, r in lines[a] for q, s in lines[b]), 2)}
+    print('cables and antenna checked', f'{time.time() - start:.0f} s', flush=True)
     for ref, row in bom.items():
-        if ref not in BOTTOM:
-            continue
-        x, y = at(ref)
-        if ref == 'U7':
-            width, depth, z = 6.1, 8.1, .85
-        else:
-            width, depth, z = 2.95, 2.45, 1.35
-        envelope = box(x-width/2, y-depth/2, -z, width, depth, z)
-        checks[f'{ref}_bottom_case'] = gap(envelope, base)
-    print(json.dumps(checks, indent=2), flush=True)
-    (BUILD / 'fit.json').write_text(json.dumps(checks, indent=2)+'\n', encoding='utf8')
-
+        if ref in BOTTOM:
+            width, depth, z = (6.1, 8.1, .85) if ref == 'U7' else (2.95, 2.45, 1.35)
+            checks[f'{ref}_bottom_case'] = gap(box(float(row['X mm'])-width/2, float(row['Y mm'])-depth/2, -z, width, depth, z), case)
+    result = {'gaps': checks, 'wires': {k: {n: w[n] for n in ('diameter', 'length', 'bend_radius')} for k, w in wires.items()}}
+    (ROOT / 'verification' / 'fit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf8', newline='\n')
+    for name, value in checks.items():
+        if value.get('overlap_mm3', 0) > 0 or value['gap_mm'] < .3:
+            print('CHECK', name, value, flush=True)
+    print(len(checks), 'pairs checked', flush=True)
 
 
 if not getattr(App, '_carrier_rev_a_fit', False):
     App._carrier_rev_a_fit = True
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        print('FAILED', flush=True)

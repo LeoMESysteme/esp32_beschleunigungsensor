@@ -8,7 +8,7 @@ The four-layer carrier takes a **Seeed XIAO ESP32S3 Standard** and an external s
 
 ## Verification status
 
-The [Rev A build](verification/README.md#carrier-rev-a) passed ERC, DRC and the 292-pad wiring check. In1 is the continuous ground plane. In2 also carries 62 track segments. Review the [SPI return paths](verification/README.md#routing-and-return-paths) and trial the [M8 nut and USB opening](fit.md) before release.
+The [Rev A build](verification/README.md#carrier-rev-a) passed ERC, DRC and the 290-pad wiring check. In1 is the continuous ground plane. In2 also carries 61 track segments. Review the [SPI return paths](verification/README.md#routing-and-return-paths) and trial the [M8 socket and USB opening](fit.md) before release. The [circuit review](verification/README.md#circuit-review-of-2026-12-22) lists open points, among them the battery plug and the speed divider.
 
 ## Connectors
 
@@ -16,16 +16,25 @@ The [Rev A build](verification/README.md#carrier-rev-a) passed ERC, DRC and the 
 | --- | --- | --- |
 | P1 | Speed, Molex 53398-0571 | 1 switched 3.3 V, 2 GND, 3 A, 4 B, 5 unused |
 | P2 | External battery, Molex 53398-0571 | 1 unused, 2 BAT+, 3 unused, 4 GND, 5 unused |
-| P4 | Binder M8 pigtail, Molex 53398-0671 | Six contacts, see below |
+| P4 | Binder M8 pigtail, six solder holes | Six contacts, see below |
 | P5 | 3.3 V UART service header | 1 XIAO TX, 2 XIAO RX, 3 GND |
 
-**Label P1 and P2 at both ends.** Their five-position PicoBlade housings can be swapped, and P2 battery positive would land on P1 ground. Check polarity and guard against cross-connection before applying power.
+The silkscreen names the connectors, their contacts, the ICs' pin 1, the revision, the M8 wire colour at each solder hole and, on the underside, the build variant to tick.
+
+> [!WARNING]
+> **Never plug the battery into P1.** P1 (speed) and P2 (battery) take the same five-position plug. In P1 the battery is reversed and **bypasses the fuse F1 and the reverse-polarity diode D1**: BAT+ meets GND, BAT− meets PULSE_B. The board can be destroyed and the battery overheat.
+>
+> - Label both cables at both ends, **P2 BATTERY** and **P1 SPEED**, before the first assembly.
+> - Connect the battery last. Check that its plug sits in P2, next to the printed "BAT", with + on contact 2 and − on contact 4.
+> - Use a battery or battery cable with its own fuse or protection circuit, because F1 does not help in this case.
+
+Rev A keeps the equal connectors and relies on this warning (user, 2026-12-22).
 
 ![Connector locations on the top side](overview.svg)
 
 ### Shared sensor port P4
 
-The harness connects each Binder contact to the same contact number on P4. Component population selects the sensor. Changing the cable alone cannot switch modes. The separate P3 and the digital GSV-pico interface have been removed from the design.
+Each Binder lead is soldered into the hole with its contact number ([order of work](fit.md#cable-entries)). Component population selects the sensor. Changing the cable alone cannot switch modes. The separate P3 and the digital GSV-pico interface have been removed from the design.
 
 | M8 / P4 | Binder wire | SPI build (default) | DMS build |
 | --- | --- | --- | --- |
@@ -75,15 +84,19 @@ The [earlier vibration board](vibration/) and its [schematic](vibration/vibratio
 
 ## Renders
 
-The assembly views show the SPI build and simplified harnesses. U2 uses a generic 3 × 3 mm QFN-16 body. The bare copper views show the carrier only. The [layer viewer](layout.html) also includes the earlier vibration board as a separate project.
+The assembly views show the SPI build with the M8 socket, harnesses, antenna and screws modelled from the manufacturer drawings. **The empty TSSOP-28 pads belong to U12 (ADS1234), which only the DMS build fits.** The gold ME logo is on both sides. U2 uses a generic 3 × 3 mm QFN-16 body. The bare copper views show the carrier only. The [layer viewer](layout.html) also includes the earlier vibration board as a separate project.
 
 | Carrier | Assembly |
 | --- | --- |
 | ![Front](renders/photo-carrier-front.jpg) | ![Harness](renders/photo-assembly-front.jpg) |
 | ![Bottom](renders/photo-carrier-bottom.jpg) | ![Top](renders/photo-assembly-top.jpg) |
-| ![P4 sensor connector](renders/photo-p4-detail.jpg) | ![Rear](renders/photo-assembly-rear.jpg) |
+| ![M8 leads at P4](renders/photo-p4-detail.jpg) | ![Rear](renders/photo-assembly-rear.jpg) |
 | ![Top routing](renders/photo-layout-top.jpg) | ![Bottom routing](renders/photo-layout-bottom.jpg) |
-| ![Open enclosure](renders/photo-enclosure-open.jpg) | ![Closed enclosure](renders/photo-enclosure-closed.jpg) |
+| ![SPI build, top](renders/photo-carrier-top.jpg) | ![DMS build, top](renders/photo-carrier-dms-top.jpg) |
+| ![Open enclosure](renders/photo-enclosure-open.jpg) | ![Open enclosure from above](renders/photo-enclosure-top.jpg) |
+| ![Antenna on the case floor](renders/photo-enclosure-floor.jpg) | ![Antenna cut line](renders/antenna-cut.jpg) |
+| ![M8 socket](renders/photo-m8-socket.jpg) | ![Closed enclosure with M8 cable](renders/photo-enclosure-closed.jpg) |
+| ![USB-C opening](renders/photo-enclosure-usb.jpg) | ![USB-C opening with cap](renders/photo-enclosure-usb-cap.jpg) |
 
 KiCad views · [Front](renders/carrier-front.jpg) · [Rear](renders/carrier-rear.jpg) · [SPI top](renders/carrier-top.jpg) · [DMS top](renders/carrier-dms-top.jpg) · [Bottom](renders/carrier-bottom.jpg) · [Open enclosure](renders/enclosure-open.jpg) · [All images](renders/)
 
@@ -95,6 +108,8 @@ Run from the repository root with KiCad 8.0.9 and Visual Studio 2022 C++ tools i
 powershell -ExecutionPolicy Bypass -File hardware/v1/tools/build.ps1
 ```
 
-[build.ps1](tools/build.ps1) runs ERC, DRC with schematic parity, netlist checks and layer export. Reports default to `%TEMP%\pcb-v1-build`. Keep the design in KiCad 8 format for the company Altium import. The default build reads [the reviewed carrier routes](tools/carrier_rev_a.routes). Coordinates are in 0.1 mm grid units and widths in mm. Recheck these routes after moving pads. An explicit `-Order` runs the experimental router instead and replaces manual edits. Use a separate working copy for routing experiments.
+[build.ps1](tools/build.ps1) runs ERC, DRC with schematic parity, netlist checks and layer export. Reports default to `%TEMP%\pcb-v1-build`. Keep the design in KiCad 8 format for the company Altium import. The default build reads [the reviewed carrier routes](tools/carrier_rev_a.routes). Coordinates are in 0.1 mm grid units and widths in mm. After moving pads, [reroute.py](tools/reroute.py) replaces only the nets that no longer fit and keeps the rest. An explicit `-Order` runs the experimental router instead and replaces manual edits. Use a separate working copy for routing experiments.
 
-The [KiCad](tools/render.py) and [Blender](tools/render_blender.py) render scripts run separately using KiCad 10. Run `python hardware/v1/tools/render.py --assembly-step` for the open enclosure assembly export. Blender Cycles defaults to 128 samples at 2400 × 1500 px. The Rev A previews use `RENDER_SAMPLES=8` with denoising and `RENDER_PERCENT=60` (1440 × 900 px).
+The [KiCad](tools/render.py) and [Blender](tools/render_blender.py) render scripts run separately using KiCad 10. Run `python hardware/v1/tools/render.py --assembly-step` for the open enclosure assembly export. Blender Cycles defaults to 128 samples at 2400 × 1500 px. The published images use `RENDER_SAMPLES=24` with denoising and `RENDER_PERCENT=75` (1800 × 1125 px).
+
+After a change to connectors, cable entries or the enclosure, rebuild the accessory models in this order: `3d/make_parts.py`, `3d/wire_shapes.py`, `3d/make_accessories.py`, `verification/carrier_fit.py`. `wire_shapes.py` runs with FreeCAD's `python.exe`, the others with `freecadcmd`. `carrier_fit.py` needs `PCB_V1_REPO` set to `hardware/v1`.

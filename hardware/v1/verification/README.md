@@ -4,19 +4,19 @@
 
 The [current design](../README.md) has one external M8 sensor port. The SPI and bridge builds share the board and use different component populations. The speed inputs use Schmitt triggers. Apply the following checks to this revision.
 
-**Build checked on 2026-12-22 with KiCad 8.0.9.** The carrier has 782 copper segments and 153 vias. ERC and DRC reported zero errors and warnings, zero open connections and zero schematic parity issues. The build checked 22 pin maps and both populations. The separate historical vibration board also passed ERC and DRC. It has no connector on Rev A.
+**Build checked on 2026-12-22 with KiCad 8.0.9.** The carrier has 810 copper segments and 159 vias. ERC and DRC reported zero errors and warnings, zero open connections and zero schematic parity issues. The build checked 22 pin maps and both populations. The separate historical vibration board also passed ERC and DRC. It has no connector on Rev A.
 
 | Evidence | What it checks | Limits |
 | --- | --- | --- |
 | [Build](../tools/build.ps1) and [pin assertions](../tools/check.py) | KiCad electrical and layout rules, schematic parity, BOM and selected net assignments | Cannot detect an incorrect assumption shared by the schematic and the PCB |
-| [Wiring](wiring.md) and [P4 harness](p4-sensoranschluss.md) | 91 carrier parts, 292 numbered pads and zero net mismatches. Shared M8 contact map and variant links documented | Verify the physical harness and connector orientation with a continuity test |
-| [Enclosure fit](../fit.md) and [FreeCAD measurements](fit.json) | Carrier and selected component envelopes, M8, cable entries and wire paths | Trial the nut, USB cut, grommets, cable bends and lid on the populated assembly |
+| [Wiring](wiring.md) and [P4 leads](p4-sensoranschluss.md) | 91 carrier parts, 290 numbered pads and zero net mismatches. Shared M8 contact map and variant links documented | Verify the physical harness and connector orientation with a continuity test |
+| [Enclosure fit](../fit.md) and [FreeCAD measurements](fit.json) | Carrier, M8 socket, plugs, wires as elastic strands, antenna with coax and USB opening in 138 pairs | Trial the socket seal, USB cut, grommets, lead soldering, antenna and lid on the populated assembly |
 
 ### Routing and return paths
 
-The default build uses [reviewed carrier copper](../tools/carrier_rev_a.routes) with manual changes around U3, U12 and PULSE_B. The XIAO lands at pins 2 and 13 are 0.24 mm shorter at the outer edges to maintain the 0.25 mm rule by the column cutouts. Both switching nodes run on the front between U3 and L1. The SD package is on the back under the XIAO.
+The default build uses [reviewed carrier copper](../tools/carrier_rev_a.routes) with manual changes around U3, U12 and PULSE_B. When P4 became solder holes and the coax slot was added, [reroute.py](../tools/reroute.py) renewed 14 nets and kept the others. The XIAO lands at pins 2 and 13 are 0.24 mm shorter at the outer edges to maintain the 0.25 mm rule by the column cutouts. Both switching nodes run on the front between U3 and L1. The SD package is on the back under the XIAO.
 
-[Plane and coupling check](../tools/coupling.py) · In1 has one filled GND polygon. **In2 has four GND polygons and 62 routed segments.** The optional strict two-plane target remains open. The speed-input screen found no pair over 2 mm at less than 0.5 mm edge separation. This screen tests same-layer tracks. Inspect return paths at SPI layer changes and check encoder false counts during SPI activity. The largest distance to a ground via on the extracted SPI paths is 2.41 mm. On the DMS build, hold EXC_EN stable during conversions because AINN and EXC_EN run close for about 6 mm.
+[Plane and coupling check](../tools/coupling.py) · In1 has one filled GND polygon. **In2 has two GND polygons and 61 routed segments.** The optional strict two-plane target remains open. The speed-input screen found no pair over 2 mm at less than 0.5 mm edge separation. This screen tests same-layer tracks. Inspect return paths at SPI layer changes and check encoder false counts during SPI activity. The largest distance to a ground via on the extracted SPI paths is 2.41 mm. On the DMS build, hold EXC_EN stable during conversions because AINN and EXC_EN run close for about 6 mm.
 
 ### SPI and power estimates
 
@@ -26,12 +26,12 @@ Run `.venv\Scripts\python.exe hardware/v1/verification/si/run.py` from the repos
 
 | Clock | Read margin at the slow end of the model |
 | --- | ---: |
-| 1 MHz | +407.88 ns |
-| 5 MHz | +7.88 ns |
-| 8 MHz | −29.62 ns |
-| 10 MHz | −42.12 ns |
+| 1 MHz | +407.80 ns |
+| 5 MHz | +7.80 ns |
+| 8 MHz | −29.70 ns |
+| 10 MHz | −42.20 ns |
 
-The conservative read budget uses 50 ns sensor output delay, 35 ns combined controller delays and setup, 3.24 ns clock flight and 3.88 ns data flight. Start at 1 MHz, then test 5 MHz with the actual cable, sensor and SD traffic. Capture SCK and data at both ends. The maximum simulated overshoot at the head across SCK, MOSI and CS with a fast driver was 1.342 V at 33 Ω, 0.448 V at 68 Ω and 0.198 V at **82 Ω**. R15, R29 and R30 use 82 Ω as a starting value. The SD resistors stay at 33 Ω.
+The conservative read budget uses 50 ns sensor output delay, 35 ns combined controller delays and setup, 3.29 ns clock flight and 3.91 ns data flight. Start at 1 MHz, then test 5 MHz with the actual cable, sensor and SD traffic. Capture SCK and data at both ends. The maximum simulated overshoot at the head across SCK, MOSI and CS with a fast driver was 1.348 V at 33 Ω, 0.455 V at 68 Ω and 0.205 V at **82 Ω**. R15, R29 and R30 use 82 Ω as a starting value. The SD resistors stay at 33 Ω.
 
 At 25 °C the estimated positive copper path from P2 through the BAT_IN, BAT_RECT and BAT_PROT nets to U3 totals about 101 mΩ. VBUCK and V3 add about 30 mΩ between U3 and U1. These estimates exclude the return path, connector, diode, PTC, links and cable. Measure startup sag and regulator ripple on the assembled board.
 
@@ -40,6 +40,19 @@ At 25 °C the estimated positive copper path from P2 through the BAT_IN, BAT_REC
 U12 uses channel 1, gain 128 and 10 samples/s. GAIN1 and GAIN0 are tied high, SPEED low. Check the bridge span including offset against the [ADS1234 input range](https://www.ti.com/lit/ds/symlink/ads1234.pdf). R44 senses SENSOR_6, and R45 returns to the shared ground plane. This four-wire bridge connection cannot compensate cable drops independently. Calibrate with the actual harness.
 
 Before release, verify power isolation around R1, battery back-feed and GPIO3 boot levels. Check SD_CS on GPIO41 at startup and when U7 is off. Measure encoder thresholds, switching noise and SPI timing with the intended cable and SD activity. Check bridge noise, excitation, reference return and ESD on a separately populated DMS assembly. The older DF40 timing results cannot qualify the M8 cable.
+
+### Circuit review of 2026-12-22
+
+A second review compared the schematic and board with the datasheets. Pin maps, pad order on both sides and the TPS63031 circuit agree. These points are open. Currents marked "estimated" are calculated, not measured.
+
+| # | Finding | Proposed fix |
+| --- | --- | --- |
+| 1 | **A battery plug in P1 is a reverse connection without a fuse.** BAT+ meets GND and BAT− meets PULSE_B, and D5 conducts. F1 and D1 are not in that path. | Rev A keeps the connectors and [warns](../README.md#connectors) (user, 2026-12-22). A later revision can use a different contact count or connector family for the battery |
+| 2 | **The 22 k/33 k speed divider suits 5 V encoders only.** A 3.3 V encoder reaches 1.98 V at the Schmitt trigger, which may need about 1.84 V (interpolated). With 24 V HTL, a low level above about 1.6 V may not register. | Divider per variant: 22 k/100 k (3.3 V), 22 k/33 k (5 V), 39 k/10 k (24 V) |
+| 3 | **Switching off only the sensor or only the SD NAND back-feeds it** through SCK, MOSI and MISO (about 30 mA, estimated). | Switch both together with the bus low or high-impedance, or add a bus switch |
+| 4 | **0.5 A Wi-Fi peaks at a 3.0 V cell are at the limit** of U3 after the drops in D1, F1 and copper. | Ideal diode, lower-resistance fuse or a higher cut-off voltage. Measure first |
+| 5 | **USB with R1 fitted** lets U3 and the XIAO regulator drive the same rail. | Never connect USB with R1 fitted, or add a power mux |
+| 6 | Unused ADS1234 inputs float. SD NAND has 1.1 µF, its datasheet recommends 2.2 µF. | Ground the inputs, raise the capacitor |
 
 ---
 

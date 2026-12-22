@@ -4,6 +4,7 @@ Run by render_blender.py as: blender -b --factory-startup -P blender_scene.py --
 """
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -19,24 +20,53 @@ RELIEF, RELIEF_PX, RELIEF_BLUR = 25e-6, 60, 2.5  # m, pixels per mm, pixels
 MASK, MASK_CU = (0.012, 0.013, 0.014, 1), (0.055, 0.05, 0.042, 1)  # mask colour, mask over copper
 
 # name: (parts shown, azimuth, elevation, zoom, flip, size, f-stop, extra)
-# parts: c carrier, v daughterboard, s harness, e enclosure base, l enclosure lid,
+# parts: c carrier (SPI build), d carrier (DMS build), v daughterboard, s M8 socket, harnesses, antenna and screws,
+# a antenna with coax only, m M8 socket only, p mated M8 cable plug, u USB cap, e enclosure base, l enclosure lid,
 # C and V the bare carrier and daughterboard without solder mask and parts (routing views)
-# extra: target (board coordinates to aim at), bare (darkened laminate)
+# extra: target (board coordinates to aim at, optional height in mm), bare (darkened laminate)
 W, H = 2400, 1500  # 16:10 at 2400 px; the daughterboard views use 1950 x 1500
 VIEWS = {
-    "assembly-front": ("cs", -38, 32, 1.44, False, (W, H), 40, {}),
+    "assembly-front": ("cs", 48, 38, 1.4, False, (W, H), 40, {"target": (24, 9, 4)}),
     "carrier-front": ("c", -38, 32, 1.5, False, (W, H), 40, {}),
-    "assembly-rear": ("cs", 142, 32, 1.44, False, (W, H), 40, {}),
-    "assembly-top": ("cs", -90, 89, 1.3, False, (W, H), 64, {}),
+    "assembly-rear": ("cs", 142, 32, 1.62, False, (W, H), 40, {}),
+    "assembly-top": ("cs", -90, 89, 1.35, False, (W, H), 64, {}),
+    "carrier-top": ("c", -90, 89, 1.3, False, (W, H), 64, {}),
+    "carrier-dms-top": ("d", -90, 89, 1.3, False, (W, H), 64, {}),
     "carrier-bottom": ("c", -90, 89, 1.3, True, (W, H), 64, {}),
-    "enclosure-open": ("cse", 140, 50, 1.35, False, (W, H), 40, {}),
-    "enclosure-closed": ("csel", 122, 30, 1.39, False, (W, H), 40, {}),
+    "enclosure-open": ("cse", 140, 50, 1.45, False, (W, H), 40, {}),
+    "enclosure-top": ("cse", -90, 89, 1.45, False, (W, H), 64, {}),
+    "enclosure-floor": ("ame", -90, 89, 1.45, False, (W, H), 64, {}),
+    "enclosure-closed": ("cselp", 128, 30, 1.75, False, (W, H), 40, {"target": (14, 12, 4)}),
+    "enclosure-usb": ("csel", 28, 24, 2.3, False, (W, H), 40, {"target": (52, 12, 5)}),
+    "enclosure-usb-cap": ("cselu", 28, 24, 2.3, False, (W, H), 40, {"target": (52, 12, 5)}),
+    "m8-socket": ("cse", 203, 24, 5.0, False, (W, H), 60, {"target": (-6, 14.75, 4)}),
     "vibration": ("v", -20, 40, 1.3, False, (1950, H), 32, {}),
     "vibration-bottom": ("v", -20, 40, 1.3, True, (1950, H), 32, {}),
-    "p4-detail": ("c", -35, 51, 3.05, False, (W, H), 55, {"target": (14.1, 15.7)}),
+    "p4-detail": ("cs", 118, 42, 2.9, False, (W, H), 55, {"target": (10.5, 14.0, 6)}),
     "logo": ("v", -25, 30, 2.9, False, (W, H), 22, {"target": (13.0, 21.0)}),
     "layout-top": ("C", -90, 89, 1.3, False, (W, H), 64, {"bare": True}),
     "layout-bottom": ("C", -90, 89, 1.3, True, (W, H), 64, {"bare": True}),
+}
+# Finish of the accessory colours in 3d/make_accessories.py (COLOUR, sRGB): colour, metallic, roughness, texture
+ACCESSORY = {
+    (0.72, 0.72, 0.70): ((0.80, 0.78, 0.74), 1.0, 0.24),   # nickel plating
+    (0.90, 0.70, 0.25): ((1.00, 0.76, 0.34), 1.0, 0.25),   # gold plating
+    (0.55, 0.56, 0.58): ((0.62, 0.62, 0.64), 1.0, 0.32),   # steel
+    (0.05, 0.05, 0.05): ((0.012, 0.012, 0.013), 0.0, 0.38),
+    (0.09, 0.09, 0.10): ((0.016, 0.016, 0.018), 0.0, 0.62),
+    (0.88, 0.84, 0.72): ((0.80, 0.74, 0.58), 0.0, 0.42),   # PicoBlade housing
+    (0.20, 0.21, 0.23): ((0.045, 0.048, 0.055), 0.0, 0.70),
+    (0.10, 0.08, 0.06): ((0.018, 0.015, 0.012), 0.0, 0.35),   # antenna film
+    (0.70, 0.40, 0.20): ((0.95, 0.55, 0.36), 1.0, 0.35),
+    (0.36, 0.18, 0.08): ((0.13, 0.045, 0.016), 0.0, 0.40),
+    (0.93, 0.93, 0.93): ((0.82, 0.82, 0.80), 0.0, 0.40),
+    (0.08, 0.25, 0.75): ((0.012, 0.075, 0.50), 0.0, 0.40),
+    (0.48, 0.49, 0.50): ((0.24, 0.25, 0.26), 0.0, 0.40),
+    (0.92, 0.42, 0.62): ((0.78, 0.18, 0.36), 0.0, 0.40),
+    (0.75, 0.07, 0.06): ((0.50, 0.010, 0.008), 0.0, 0.40),
+    (0.92, 0.76, 0.08): ((0.80, 0.50, 0.012), 0.0, 0.40),
+    (0.10, 0.45, 0.16): ((0.015, 0.17, 0.03), 0.0, 0.40),
+    (0.14, 0.14, 0.16): ((0.024, 0.024, 0.027), 0.0, 0.55),   # heat shrink
 }
 KIND = {}  # material name: copper, silk, mask, fr4 or part
 
@@ -109,6 +139,36 @@ def restyle(mat, seen):
             setp(p, "Metallic", 0.9); setp(p, "Roughness", 0.3)
         else:  # plastic and ceramic bodies
             setp(p, "Roughness", 0.45); setp(p, "Specular IOR Level", 0.4)
+
+
+def accessory_colours():
+    """COLOUR of 3d/make_accessories.py, read as text because that module needs FreeCAD."""
+    text = (Path(__file__).resolve().parents[1] / "3d" / "make_accessories.py").read_text("utf8")
+    return eval(re.search(r"^COLOUR = (\{.*?^\})", text, re.M | re.S).group(1))
+
+
+COLOUR = accessory_colours()
+
+
+def finish(mat, seen):
+    """Physical material of an accessory part, found by its STEP colour."""
+    if mat is None or mat.name in seen:
+        return
+    seen.add(mat.name)
+    p = principled(mat)
+    rgb = [12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in p.inputs["Base Color"].default_value[:3]]
+    key = min(ACCESSORY, key=lambda k: sum((a - b) ** 2 for a, b in zip(k, rgb)))
+    assert max(abs(a - b) for a, b in zip(key, rgb)) < 0.03, (mat.name, rgb)
+    colour, metallic, roughness = ACCESSORY[key]
+    setp(p, "Base Color", (*colour, 1)); setp(p, "Metallic", metallic); setp(p, "Roughness", roughness)
+    setp(p, "Alpha", 1.0); setp(p, "Specular IOR Level", 0.45)
+
+
+def smooth(objs):
+    """Round parts look round: smooth shading except at edges sharper than 35 degrees."""
+    for o in objs:
+        o.data.shade_smooth()
+        o.data.set_sharp_from_angle(angle=math.radians(35))
 
 
 def plastic(name, colour):
@@ -266,40 +326,70 @@ def main():
     world(hdri)
     seen = set()
     roots, meshes = {}, {}
-    for name in ("carrier", "vibration", "accessories"):
+    for name in ("carrier", "dms", "vibration", "accessories"):
         roots[name], meshes[name] = load(name)
         for o in meshes[name]:
             for slot in o.material_slots:
-                restyle(slot.material, seen)
+                (finish if name == "accessories" else restyle)(slot.material, seen)
+        if name == "accessories":
+            smooth(meshes[name])
     bpy.context.view_layer.update()
 
     # Board layers (copper, mask, silkscreen, body) are the meshes directly under the GLB root;
     # parts sit under one empty per reference.
-    layers = {n: [o for o in meshes[n] if o.parent and o.parent.parent == roots[n]] for n in ("carrier", "vibration")}
-    for n in ("carrier", "vibration"):
+    layers = {n: [o for o in meshes[n] if o.parent and o.parent.parent == roots[n]] for n in ("carrier", "dms", "vibration")}
+    for n in ("carrier", "dms", "vibration"):
         if any(n[0] in VIEWS[view][0] for view in WANTED or VIEWS):
             copper_relief(roots[n], layers[n], GLB)
-    # KiCad exports one A1 mesh per harness model, in assign_models.HARNESS order.
     def by_ref(ref):
+        """Accessory meshes of one assembly footprint: A1 inside, A2 enclosure, A3 M8 plug, A4 USB cap."""
         return sorted([o for o in meshes["accessories"] if o.parent.name.split(".")[0] == ref],
                       key=lambda o: o.parent.name)
-    harness = by_ref("A1")
+    harness, plug, cap = by_ref("A1"), by_ref("A3"), by_ref("A4")
+    # The socket and the screws come from finer OBJ meshes, placed on their coarse GLB version.
+    antenna, socket = [harness[4]], []
+    coarse = {"m8-socket": [harness[0]], "screws": [harness[5]]}
+    for name, old in coarse.items():
+        before = set(bpy.data.objects)
+        bpy.ops.wm.obj_import(filepath=str(GLB / f"{name}.obj"), forward_axis="Y", up_axis="Z")
+        new = [o for o in bpy.data.objects if o not in before]
+        bpy.context.view_layer.update()
+        shift = (bbox(old)[0] + bbox(old)[1] - bbox(new)[0] - bbox(new)[1]) / 2
+        for o in new:
+            o.location += shift
+            colour, metallic, roughness = ACCESSORY[COLOUR[o.name.split("|")[1].split(".")[0]]]
+            m = plastic(o.name, (*colour, 1))
+            setp(principled(m), "Metallic", metallic); setp(principled(m), "Roughness", roughness)
+            o.data.materials.clear()
+            o.data.materials.append(m)
+            o.parent = roots["accessories"]
+        smooth(new)
+        harness = [o for o in harness if o not in old] + new
+        if name == "m8-socket":
+            socket = new
+        for o in old:
+            o.hide_render = True
     case, lid, gasket = by_ref("A2")
-    ivory = (0.86, 0.81, 0.68)
-    rubber = (0.021, 0.025, 0.03)
-    colours = [(0.25, 0.26, 0.27), ivory, rubber, rubber, (0.19, 0.065, 0.019),
-               (0.9, 0.9, 0.9), (0.016, 0.09, 0.62), rubber, (0.32, 0.33, 0.34), (0.83, 0.16, 0.39)]
-    assert len(harness) == len(colours)
-    for i, (o, col) in enumerate(zip(harness, colours)):
-        m = plastic("harness", (*col, 1))
-        if i == 0:
-            setp(principled(m), "Metallic", 0.85)
-        o.data.materials.clear()
-        o.data.materials.append(m)
     grey = plastic("case", (0.23, 0.24, 0.26, 1))
-    for o in [case, lid, gasket]:
+    for o in (case, lid):
         o.data.materials.clear()
         o.data.materials.append(grey)
+    # One mesh holds the gasket and the four lid screws: the gasket is the part that spans the enclosure.
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = gasket
+    gasket.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=1e-6)
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    sealing = list(bpy.context.selected_objects)
+    rubber = plastic("gasket", (0.02, 0.02, 0.022, 1))
+    steel = plastic("steel", (0.62, 0.62, 0.64, 1))
+    setp(principled(steel), "Metallic", 1.0); setp(principled(steel), "Roughness", 0.3)
+    for o in sealing:
+        o.data.materials.clear()
+        o.data.materials.append(rubber if max(o.dimensions) > 0.03 else steel)
     # The Hirose DF40 models carry no colour; the DF40 housing is black (Hirose product photos).
     lcp = plastic("df40", (0.015, 0.015, 0.016, 1))
     def ancestors(o):
@@ -309,8 +399,8 @@ def main():
     for o in meshes["vibration"]:
         if any(a.name.split(".")[0] == "J1" for a in ancestors(o)):
             o.data.materials.clear(); o.data.materials.append(lcp)
-    groups = {"c": meshes["carrier"], "v": meshes["vibration"], "s": harness,
-              "e": [case], "l": [lid, gasket],
+    groups = {"c": meshes["carrier"], "d": meshes["dms"], "p": plug, "u": cap, "v": meshes["vibration"], "s": harness,
+              "a": antenna, "m": socket, "e": [case], "l": [lid, *sealing],
               "C": [o for o in layers["carrier"] if kind(o) != "mask"],
               "V": [o for o in layers["vibration"] if kind(o) != "mask"]}
     # Routing views show the laminate dark, so that the gold copper stands out without the mask.
@@ -347,8 +437,8 @@ def main():
         floor.location = (0, 0, lo.z - 0.0002)
         centre = (lo + hi) / 2
         if "target" in extra:  # board coordinates in mm from the board origin (100, 80)
-            tx, ty = extra["target"]
-            centre = Vector((tx / 1000, -ty / 1000, hi.z - 0.002 if name == "p4-detail" else lo.z + 0.0017))
+            tx, ty, *height = extra["target"]
+            centre = Vector((tx / 1000, -ty / 1000, height[0] / 1000 if height else lo.z + 0.0017))
         radius = (hi - lo).length / 2 / zoom
         setup_render(w, h)
         d = Vector((math.cos(math.radians(el)) * math.cos(math.radians(az)),

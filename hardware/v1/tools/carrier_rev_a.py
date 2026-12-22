@@ -10,6 +10,10 @@ EDGE = [(7, 0), (48.28, 0), (48.28, 1.5), (49.66246, 4.83754, 53, 6.22),
 CABLE_ENTRIES = {'P2': (21.40, 6.20), 'P1': (33.10, 6.20)}
 CABLE_BORE = 4.9
 
+# Coax slot (centre x, centre y, length along x, width): the antenna lies on the case floor and its plug passes
+# here from below, cable last. The plug is 3.0 x 1.93 mm (Hirose U.FL catalogue, page 9, U.FL-LP-068HF).
+SLOT = (16.7, 21.95, 4.6, 2.6)
+
 BOTTOM = {'R1', 'U4', 'U5', 'U6', 'U7', 'U9', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9',
           'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26',
           'R27', 'R28', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16'}
@@ -28,6 +32,8 @@ def footprints(fp, rows, two):
         fp[f'PicoBlade{n}'] = (11.6 + (n-5)*1.25, 5.6,
             [((i-(n-1)/2)*1.25, -1.25, .8, 1.3) for i in range(n)] +
             [(s*(5.05 + (n-5)*.625), 1.5, 2.1, 3) for s in (-1, 1)])
+    # Six plated holes for the AWG26 leads of the M8 socket (7 x 0.16 mm strands, insulation 1.3 mm).
+    fp['Leads6'] = (11.8, 1.9, [((i-2.5)*2.0, 0, 1.5, 1.5, .8) for i in range(6)])
     fp['R0402'] = (1.85, 1.0, two(.48, .56, .62))
     fp['C0402'] = (1.9, 1.05, two(.50, .58, .62))
     fp['R1206'] = (4.6, 2.25, two(1.40, 1.40, 1.65))
@@ -105,9 +111,9 @@ def design(g):
             'VIN GND ON NC QOD VOUT', angle, dnp)
 
     section('M8 sensor port / SPI option')
-    add('P4', '53398-0671 M8 SENSOR', 'PicoBlade6', 13.9, 16.4,
-        'SENSOR_1 SENSOR_2 SENSOR_3 GND SENSOR_5 SENSOR_6 - -',
-        'MOSI_OR_SIGP CS_OR_SIGN SCK GND MISO SUPPLY TAB_L TAB_R')
+    add('P4', 'M8 LEADS 6x AWG26 SOLDER', 'Leads6', 14.9, 14.45,
+        'SENSOR_1 SENSOR_2 SENSOR_3 GND SENSOR_5 SENSOR_6',
+        'MOSI_OR_SIGP CS_OR_SIGN SCK GND MISO SUPPLY', 90)
     switch('U8', 17.3, 21.2, 'V3', 'EN_HEAD', 'HEAD_3V3')
     c(8, '1u', 13.55, 21.2, 'HEAD_3V3')
     c(9, '100n', 20.5, 21.2, 'V3')
@@ -191,7 +197,7 @@ PLACEMENT = {
     'C10': (12.95, 15.2, 0),
     'C11': (19.9, 15.2, 0),
     'C13': (19.9, 12.7, 90),
-    'C14': (14.0, 7.45, 90),
+    'C14': (13.2, 7.45, 90),
     'C22': (23.1, 20.4, 0),
     'C24': (32.2, 28.1, 0),
     'C25': (25.8, 26.0, 90),
@@ -202,7 +208,8 @@ PLACEMENT = {
     'D4': (10.4, 8.6, 0),
     'L1': (45.4, 26.4, 90),
     'P1': (30.55, 6.6, 90),
-    'P4': (14.1, 15.7, 90),
+    'P4': (14.9, 14.6, 90),
+    'R20': (13.35, 19.1, 90),
     'P5': (23.0, 11.0, 0),
     'R10': (19.4, 11.4, 0),
     'R12': (32.3, 16.25, 90),
@@ -228,6 +235,7 @@ PLACEMENT = {
     'TP5': (8.0, 22.2, 0),
     'U7': (35.5, 20.0, 90),
     'U9': (36, 11, 0),
+    'C26': (17.3, 24.05, 0),
     'C15': (34.85, 14.4, 180),
     'C16': (38.1, 14.4, 0),
     'R23': (34.8, 25.25, 0),

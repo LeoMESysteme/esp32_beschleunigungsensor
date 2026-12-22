@@ -6,7 +6,7 @@
 
 | Board | Schematic parts | Numbered pads |
 | --- | ---: | ---: |
-| carrier | 91 | 292 |
+| carrier | 91 | 290 |
 | vibration | 11 | 42 |
 
 The archived DF40 vibration card is checked independently. The Rev A carrier uses an external sensor head. Select either the SPI or DMS population before assembly. Match M8 and P4 by contact number and check the actual cable before power-up. Keep P1 and P2 clearly labeled because their housings are interchangeable.
@@ -38,8 +38,8 @@ The archived DF40 vibration card is checked independently. The Rev A carrier use
 | C12 | 100n | C0402 | 2 | 2 | `GND` | `GND` | B, 12.950, 12.200 |
 | C13 | 100n | C0402 | 1 | 1 | `V3` | `V3` | B, 19.900, 13.200 |
 | C13 | 100n | C0402 | 2 | 2 | `GND` | `GND` | B, 19.900, 12.200 |
-| C14 | 1u | C0603 | 1 | 1 | `ENC_3V3` | `ENC_3V3` | B, 14.000, 8.225 |
-| C14 | 1u | C0603 | 2 | 2 | `GND` | `GND` | B, 14.000, 6.675 |
+| C14 | 1u | C0603 | 1 | 1 | `ENC_3V3` | `ENC_3V3` | B, 13.200, 8.225 |
+| C14 | 1u | C0603 | 2 | 2 | `GND` | `GND` | B, 13.200, 6.675 |
 | C15 | 1u | C0603 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 34.075, 14.400 |
 | C15 | 1u | C0603 | 2 | 2 | `GND` | `GND` | B, 35.625, 14.400 |
 | C16 | 100n | C0603 | 1 | 1 | `SD_3V3` | `SD_3V3` | B, 38.875, 14.400 |
@@ -56,8 +56,8 @@ The archived DF40 vibration card is checked independently. The Rev A carrier use
 | C24 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 32.700, 28.100 |
 | C25 | 100n | C0402 | 1 | 1 | `V3` | `V3` | F, 25.800, 26.500 |
 | C25 | 100n | C0402 | 2 | 2 | `GND` | `GND` | F, 25.800, 25.500 |
-| C26 | 1u | C0402 | 1 | 1 | `EXC_3V3` | `EXC_3V3` | F, 16.800, 23.650 |
-| C26 | 1u | C0402 | 2 | 2 | `GND` | `GND` | F, 17.800, 23.650 |
+| C26 | 1u | C0402 | 1 | 1 | `EXC_3V3` | `EXC_3V3` | F, 16.800, 24.050 |
+| C26 | 1u | C0402 | 2 | 2 | `GND` | `GND` | F, 17.800, 24.050 |
 | C3 | 10u | C0603 | 1 | 1 | `VBUCK` | `VBUCK` | F, 39.375, 28.000 |
 | C3 | 10u | C0603 | 2 | 2 | `GND` | `GND` | F, 37.825, 28.000 |
 | C4 | 10u | C0603 | 1 | 1 | `VBUCK` | `VBUCK` | F, 34.250, 26.925 |
@@ -114,14 +114,12 @@ The archived DF40 vibration card is checked independently. The Rev A carrier use
 | P2 | 53398-0571 BAT | PicoBlade5 | 5 | NC5 | `unconnected-(P2-NC5-Pad5)` | `unconnected-(P2-NC5-Pad5)` | F, 23.050, 4.400 |
 | P2 | 53398-0571 BAT | PicoBlade5 | 6 | TAB_L | `unconnected-(P2-TAB_L-Pad6)` | `unconnected-(P2-TAB_L-Pad6)` | F, 15.500, 7.150 |
 | P2 | 53398-0571 BAT | PicoBlade5 | 7 | TAB_R | `unconnected-(P2-TAB_R-Pad7)` | `unconnected-(P2-TAB_R-Pad7)` | F, 25.600, 7.150 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 1 | MOSI_OR_SIGP | `SENSOR_1` | `SENSOR_1` | F, 12.850, 18.825 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 2 | CS_OR_SIGN | `SENSOR_2` | `SENSOR_2` | F, 12.850, 17.575 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 3 | SCK | `SENSOR_3` | `SENSOR_3` | F, 12.850, 16.325 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 4 | GND | `GND` | `GND` | F, 12.850, 15.075 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 5 | MISO | `SENSOR_5` | `SENSOR_5` | F, 12.850, 13.825 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 6 | SUPPLY | `SENSOR_6` | `SENSOR_6` | F, 12.850, 12.575 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 7 | TAB_L | `unconnected-(P4-TAB_L-Pad7)` | `unconnected-(P4-TAB_L-Pad7)` | F, 15.600, 21.375 |
-| P4 | 53398-0671 M8 SENSOR | PicoBlade6 | 8 | TAB_R | `unconnected-(P4-TAB_R-Pad8)` | `unconnected-(P4-TAB_R-Pad8)` | F, 15.600, 10.025 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 1 | MOSI_OR_SIGP | `SENSOR_1` | `SENSOR_1` | F, 14.900, 19.600 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 2 | CS_OR_SIGN | `SENSOR_2` | `SENSOR_2` | F, 14.900, 17.600 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 3 | SCK | `SENSOR_3` | `SENSOR_3` | F, 14.900, 15.600 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 4 | GND | `GND` | `GND` | F, 14.900, 13.600 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 5 | MISO | `SENSOR_5` | `SENSOR_5` | F, 14.900, 11.600 |
+| P4 | M8 LEADS 6x AWG26 SOLDER | Leads6 | 6 | SUPPLY | `SENSOR_6` | `SENSOR_6` | F, 14.900, 9.600 |
 | P5 | UART 3V3 | UART_3 | 1 | TX | `TX` | `TX` | F, 21.730, 11.000 |
 | P5 | UART 3V3 | UART_3 | 2 | RX | `RX` | `RX` | F, 23.000, 11.000 |
 | P5 | UART 3V3 | UART_3 | 3 | GND | `GND` | `GND` | F, 24.270, 11.000 |
@@ -147,8 +145,8 @@ The archived DF40 vibration card is checked independently. The Rev A carrier use
 | R19 | 33k 1% | R0603 | 2 | 2 | `GND` | `GND` | B, 16.525, 15.100 |
 | R2 | 100R | R0402 | 1 | 1 | `BAT_PROT` | `BAT_PROT` | F, 36.450, 26.130 |
 | R2 | 100R | R0402 | 2 | 2 | `VINA` | `VINA` | F, 36.450, 25.170 |
-| R20 | 2k2 OC only | R0402 | 1 | 1 | `OC_5V` | `OC_5V` | B, 13.980, 19.150 |
-| R20 | 2k2 OC only | R0402 | 2 | 2 | `PU_A` | `PU_A` | B, 13.020, 19.150 |
+| R20 | 2k2 OC only | R0402 | 1 | 1 | `OC_5V` | `OC_5V` | B, 13.350, 19.580 |
+| R20 | 2k2 OC only | R0402 | 2 | 2 | `PU_A` | `PU_A` | B, 13.350, 18.620 |
 | R21 | 2k2 OC only | R0402 | 1 | 1 | `OC_5V` | `OC_5V` | B, 19.850, 19.630 |
 | R21 | 2k2 OC only | R0402 | 2 | 2 | `PU_B` | `PU_B` | B, 19.850, 18.670 |
 | R22 | 0R USB 5V OC only | R0402 | 1 | 1 | `VBUS` | `VBUS` | B, 21.000, 18.230 |

@@ -60,12 +60,13 @@ if SOURCE.exists():
 else:
     print("enclosure source not found, kept the committed files")
 
-# USB-C access in the end wall in front of the XIAO receptacle: 13 x 7 mm with 3 mm corner
-# radius, centred on the receptacle (y = -14.75, z = 4.5 above the boss seat). The XIAO sits in
-# front of the corner columns, so its receptacle ends about 4.4 mm behind the outer wall face and
-# the plug overmold passes through the wall to latch (hardware/v1/fit.md#usb-c-access).
-# Cutting is idempotent, so the opening is applied to the committed file every run.
-USB_W, USB_H, USB_R, USB_Y, USB_Z = 13.0, 7.0, 3.0, -14.75, 4.5
+# USB-C access in the end wall in front of the XIAO receptacle: a close-fitting shell cut. The XIAO
+# sits against the inner wall (layout study, section 12), so its receptacle enters the wall by 1.43 mm
+# and the cut only has to pass the receptacle shell: 8.94 x 3.21 mm with R1.25 corners, centred at
+# y = -14.743, z = 4.455 (Seeed STEP on the carrier). The cut leaves 0.13 mm at the sides and 0.145 mm
+# above and below. The plug latches through it (physical test with a 9 x 3.4 mm cut, same section).
+# The enclosure must be exported from SOURCE before a smaller cut: material is only removed here.
+USB_W, USB_H, USB_R, USB_Y, USB_Z = 9.2, 3.5, 1.38, -14.743, 4.455
 bottom_path = HERE / "enclosure" / "case_bottom.step"
 cutter = Part.makeBox(6.0, USB_W, USB_H, App.Vector(53.0, USB_Y - USB_W / 2, USB_Z - USB_H / 2))
 cutter = cutter.makeFillet(USB_R, [e for e in cutter.Edges if e.BoundBox.XLength > 5.9])
@@ -73,7 +74,7 @@ bottom = Part.read(str(bottom_path))
 before = bottom.Volume
 bottom = Part.makeCompound([s.cut(cutter) for s in bottom.Solids])
 bottom.exportStep(str(bottom_path))
-print("case_bottom USB-C opening %.0f x %.0f mm, removed %.1f mm3" % (USB_W, USB_H, before - bottom.Volume))
+print("case_bottom USB-C opening %.1f x %.1f mm, removed %.1f mm3" % (USB_W, USB_H, before - bottom.Volume))
 
 r = 2.5 / math.cos(math.pi / 6)
 hexagon = Part.makePolygon([App.Vector(r * math.cos(i * math.pi / 3), r * math.sin(i * math.pi / 3), 0) for i in range(7)])

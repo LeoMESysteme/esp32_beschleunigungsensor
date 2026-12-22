@@ -395,7 +395,7 @@ int main(int argc, char **argv)
         if (p.n != "-" && !(p.n == "GND" && p.type == 1))
             pads[p.n].push_back(pos(p.x, p.y) + (p.type == 10 ? N : 0));
     }
-    rev_a = pads.count("BAT_PROT") != 0;
+    rev_a = pads.count("BAT_PROT") != 0 || getenv("PCB_REV_A") != nullptr;  // set by reroute.py
     vector<string> rest;
     for (auto &it : pads)
         rest.push_back(it.first);

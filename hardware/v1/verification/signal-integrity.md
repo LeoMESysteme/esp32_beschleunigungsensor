@@ -1,6 +1,6 @@
 # V1 signal and power integrity from the routed layout
 
-> **Archived DF40 design.** The calculations below describe the internal daughterboard. For the external M8 connection, use the [Rev A SPI and power estimates](README.md#spi-and-power-estimates). The conservative read margin at 5 MHz is +7.88 ns in the 30 cm cable model.
+> **Archived DF40 design.** The calculations below describe the internal daughterboard. For the external M8 connection, use the [Rev A SPI and power estimates](README.md#spi-and-power-estimates). The conservative read margin at 5 MHz is +7.80 ns in the 30 cm cable model.
 
 **Scope:** area C of the V1 verification, signal and power integrity of the committed V1 boards: the earlier F2 carrier and the [vibration board](../vibration/vibration.kicad_pcb) on `main` (19d1b95), rerun on the same day after the carrier got the F2 outline and was routed again (working tree, not committed). Only MOSI, SCK and IRQ on the carrier changed, by at most 5 mm of track; no conclusion changed. The pinout review and the SPICE simulation of the circuits are separate parts. **Status:** calculation, 2026-12-21. Nothing was built or measured.
 

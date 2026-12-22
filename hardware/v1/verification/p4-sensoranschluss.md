@@ -1,6 +1,6 @@
 # Gemeinsamer Sensoranschluss P4
 
-Der Binder M8 ist im Gehäuse der Anschluss für den IIS3DWB oder eine analoge DMS-Vollbrücke. P4 bleibt an der geprüften Einbauposition. P1 dient der Drehzahlmessung, P2 der Batterie und P4 dem Sensor.
+Der Binder M8 ist im Gehäuse der Anschluss für den IIS3DWB oder eine analoge DMS-Vollbrücke. P4 besteht aus sechs durchkontaktierten Lötlöchern. P1 dient der Drehzahlmessung, P2 der Batterie und P4 dem Sensor.
 
 | M8 / P4 | Binder-Litze | IIS3DWB | DMS |
 | --- | --- | --- | --- |
@@ -15,11 +15,14 @@ Die Bestückung legt den Modus fest. Die [Stückliste](../carrier/bom.csv) enth�
 
 Bei SPI sind R15, R29 und R30 mit 82 Ω vorgesehen. R14 ist eine 0-Ω-Brücke. Der 33-Ω-Serienwiderstand für MISO gehört an den Ausgang des externen Sensors. Mit 1 MHz beginnen und 5 MHz am realen Kabel bei aktivem SD-Speicher prüfen.
 
-Der [Prüfbericht](README.md) beschreibt den Prüfstand der Trägerplatine. Die Einbauprüfung nutzt vereinfachte Modelle für Steckverbinder und Kabel. Die Freigabe der 2,22-mm-Wand für die Binder-Buchse sowie die Montageprobe mit den realen Litzen bleiben offen.
+Der [Prüfbericht](README.md) beschreibt den Prüfstand der Trägerplatine. Die [Einbauprüfung](../fit.md) nutzt Modelle nach den Herstellerzeichnungen und berechnete Litzenverläufe. Nummer und Litzenfarbe stehen auf der Oberseite neben jedem Loch. Die Freigabe der 2,22-mm-Wand für die Binder-Buchse sowie die Montageprobe mit den realen Litzen bleiben offen.
+
+> [!WARNING]
+> **Den Akku nie in P1 stecken.** P1 (Drehzahl) und P2 (Akku) haben den gleichen fünfpoligen Stecker. In P1 ist der Akku verpolt, und die Sicherung F1 und die Verpolschutzdiode D1 sind umgangen. Beide Kabel an beiden Enden mit „P2 AKKU“ und „P1 DREHZAHL“ beschriften, den Akku zuletzt anschließen und nur einen Akku mit eigener Sicherung oder Schutzschaltung verwenden.
 
 ## Mechanik mit quer gedrehtem P4
 
-P4 sitzt mit 90° Drehung quer zur M8-Achse. Die Litzen fächern zwischen Buchse und Stecker auf. Die Litzenfarben und die Zuordnung M8 zu P4 bleiben kontaktgleich. Die PicoBlade-Hülsen benötigen passende vorkonfektionierte Litzen und versetzte, isolierte Verbindungen zum Binder-Kabelsatz.
+Die Lochreihe (Ø 0,80 mm, Raster 2,00 mm) sitzt quer zur M8-Achse, die Litzen fächern dazwischen auf. Die Nummern von M8 und P4 bleiben gleich. Die Litzen werden auf 24 mm Isolierung gekürzt und über dem offenen Gehäuse gelötet: Buchse in die Wand schrauben, Platine hochkant an den Rand stellen, von unten löten, alle sechs Kontakte durchmessen, Litzen mit einem Klebertropfen entlasten, Platine mit dem USB-Ende voran einsetzen. Die [Reihenfolge und die Maße](../fit.md#cable-entries) sind berechnet und noch nicht ausprobiert.
 
 Die beiden mittleren Positionen der Bearbeitungsskizze sind für P2 und P1 vorgesehen. Die Werte beziehen sich auf das Koordinatensystem der Layout-Studie. Die neue linke Platinenkante liegt bei x = 7,00 mm. Die Höhe z beginnt an der Auflage der Leiterplatte. Die Modellseite ist die Längswand y = 0. Die Wandseite ist vor der Bearbeitung auf der Zeichnung zu bestätigen.
 

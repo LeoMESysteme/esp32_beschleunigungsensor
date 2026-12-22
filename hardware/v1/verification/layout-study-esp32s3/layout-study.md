@@ -25,7 +25,7 @@
 | Item | Recommendation | Key numbers |
 | --- | --- | --- |
 | Module | **A: XIAO ESP32S3** with its PCB end **0.10 mm from the inner USB end wall** (dx = +3.512 mm from V1) | PCB x 33.73–54.69. Confirmed by the physical test. The model shows 0.02 mm overlap per side with the columns, so the STEP case is at least 0.02 mm per side too narrow. [Section 12](#12-xiao-at-the-wall-confirmed-by-the-physical-test) |
-| USB-C | **Option A**: the 9 × 3.4 mm shell-only cut of Herr Kabelitz's drawing (size to be measured), silicone dust cap | Receptacle front 56.22: 1.43 mm in the wall, 0.79 mm behind the outer face. Carrier goes in tilted, USB end first. |
+| USB-C | **Option A**: a shell-only cut, 9.2 × 3.5 mm in Rev A and about 1.05 mm higher than on Herr Kabelitz's drawing ([fit](../../fit.md#usb-c-access)), silicone dust cap | Receptacle front 56.22: 1.43 mm in the wall, 0.79 mm behind the outer face. Carrier goes in tilted, USB end first. |
 | Outline | **F2W** (USB tab to x 54.5), left tab removed for the M8 socket (x < 7), lower long edge cut back 0.6 mm over x 8–46.4 for the antenna | 1310 mm² (F2W 1455) |
 | Antenna | **Supplied A-02 as a long-wall L** on the y = 29.79 wall: vertical leg 0.3 mm off the wall, R3 bend, 2.76 mm flap under the lid lip | Fits in FreeCAD (case 0.19, lid 1.28, gasket 2.45 mm). 6.1 mm from the steel at the flap, 0.5 mm from the carrier edge (edge-on). Cable about 36 of 63 mm. RF is a compromise; measure RSSI. [Section 14](#14-antenna-a-02-systematic-fit) |
 | Vibration sensor | **External IIS3DWB head** on the machine; **M8 6-pin** flange socket (GSV-pico part) in the end wall opposite USB-C; 4-wire SPI at 4–5 MHz over ≤ 30 cm of 6 × 0.25 mm² shielded cable | Read margin +26 ns at 5 MHz with 33 Ω, use 4 MHz with the 100 Ω of the GSV-6pico. Wall 2.22 mm is below Binder's 2.5 mm minimum: ask Binder. [Section 15](#15-external-iis3dwb-head) |
@@ -698,4 +698,4 @@ The GSV-6pico has no reverse-polarity, TVS or ESD parts; its README says to char
 - **I/O expander:** TCA6408A replaces the TCA9536.
 - **Reverse polarity:** PMEG1020EH; PTC footprint with 0 Ω option.
 - **3V3 back-feed of the XIAO:** stays an open question with a planned bench test; keep room for the fallback.
-- **Antenna:** the A-02 radiator may be trimmed outside its copper traces (owner); the trace margins are to be measured, then the flat floor placement is to be rechecked. Long-wall L remains the fallback.
+- **Antenna:** the A-02 radiator may be trimmed outside its copper traces (owner); Rev A uses the flat floor placement since 2026-12-22 with one corner of 7.8 × 3.1 mm cut off ([fit](../../fit.md#antenna)). Trimming the long sides would cut traces. The long-wall L remains the fallback.

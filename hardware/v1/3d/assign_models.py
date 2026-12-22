@@ -4,7 +4,7 @@ Writes a (model ...) entry into every matching footprint of both boards and of
 both project footprint libraries. Existing model entries are replaced, so the
 script can run again after the boards are regenerated.
 
-A1 (harness) and A2 (enclosure) are board-only DNP models. Disable models
+A1 (M8 socket, harnesses, antenna, screws) and A2 (enclosure) are board-only DNP models. Disable models
 excluded from POS in the viewer for a board-only view.
 
 Usage: python hardware/v1/3d/assign_models.py
@@ -61,7 +61,7 @@ BOARD = {
                 "TSSOP28": "Package_SO.3dshapes/TSSOP-28_4.4x9.7mm_P0.65mm",
             }.items()
         },
-        "SD_NAND": ("${KIPRJMOD}/../3d/sd_nand_envelope.step", (0, 0, 0), (0, 0, 0)),
+        "SD_NAND": ("${KIPRJMOD}/../3d/sd_nand.step", (0, 0, 0), (0, 0, 0)),
     },
     "vibration": {
         **COMMON,
@@ -127,16 +127,16 @@ def patch_library(folder, models):
     return count
 
 
-LOCAL = "${KIPRJMOD}/../3d/"
-HARNESS = ["m8-preview", "p4-mate-preview", "p1-cable-preview", "p2-cable-preview",
-           "wire-brown", "wire-white", "wire-blue", "wire-black", "wire-grey", "wire-pink"]
+ACCESSORIES = "${KIPRJMOD}/../3d/accessories/"      # written by make_accessories.py and carrier_fit.py
+HARNESS = ["m8-socket", "p4-harness", "p1-harness", "p2-harness", "antenna", "screws"]
+OUTSIDE = ["m8-plug", "usb-cap"]                    # only in renders, see render_blender.py
 ENCLOSURE = "${KIPRJMOD}/../3d/enclosure/"
 ASSEMBLY = {
     # All accessories share the original case datum at the carrier underside.
-    "Assembly_Harness": ("A1", "P1 P2 and M8 harness study", "board_only exclude_from_pos_files exclude_from_bom dnp",
-                         [(LOCAL + name + ".step", None, (0, 0, -1.6), (1, 1, 1)) for name in HARNESS]),
+    "Assembly_Harness": ("A1", "M8 socket, harnesses, antenna and screws", "board_only exclude_from_pos_files exclude_from_bom dnp",
+                         [(ACCESSORIES + name + ".step", None, (0, 0, -1.6), (1, 1, 1)) for name in HARNESS]),
     "Assembly_Enclosure": ("A2", "GSV-32L4 enclosure", "board_only exclude_from_pos_files exclude_from_bom dnp",
-                           [(LOCAL + "case-machining-preview.step", 0.35, (0, 0, -1.6), (1, 1, 1)),
+                           [(ACCESSORIES + "case.step", 0.35, (0, 0, -1.6), (1, 1, 1)),
                             (ENCLOSURE + "case_lid.step", 0.3, (0, 0, -1.6), (1, 1, 1)),
                             (ENCLOSURE + "case_gasket_screws.step", 0.6, (0, 0, -1.6), (1, 1, 1))]),
 }

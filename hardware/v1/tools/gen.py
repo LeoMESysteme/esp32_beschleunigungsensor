@@ -177,7 +177,7 @@ def schematic():
   row(95,'R30 R15')
   row(113,'R29 R14')
   note(131,'R14 is a link. Fit 33R at the external MISO source.')
-  note(142,'Connect M8 to P4 by pin number. See the table in H.')
+  note(142,'Solder the M8 leads to P4 by number. See the table in H.')
   note(153,'For DMS retain P4 and TP5 in this section.')
   panel(4,'Speed   /   Schmitt inputs A and B')
   row(25,'P1 U4')

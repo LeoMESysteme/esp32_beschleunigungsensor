@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="644" viewBox="0 0 1200 644" role="img" aria-labelledby="title description">
   <title id="title">Rev A carrier · top-side connector guide</title>
-  <desc id="description">P2 battery and P1 speed connect at the upper edge. The M8 at the left reaches P4. P5 is the service UART. USB-C faces right. Only one sensor variant may be fitted.</desc>
+  <desc id="description">P2 battery and P1 speed connect at the upper edge. The leads of the M8 at the left are soldered into P4. The antenna cable passes a slot below P4. P5 is the service UART. USB-C faces right. Only one sensor variant may be fitted.</desc>
   <defs>
     <g id="hole"><circle r="28" fill="#455767"/><circle r="17" fill="#f3f6f7"/></g>
     <g id="plug">
@@ -43,11 +43,10 @@
   <text x="42" y="279">IIS3DWB or DMS</text>
   <rect x="189" y="308" width="110" height="72" rx="9" fill="#879ca5"/>
   <rect x="246" y="292" width="22" height="104" rx="3" fill="#486371"/>
-  <path d="M299 344H375L454 358" stroke="#55bca4" class="cable"/>
-  <g transform="translate(456 358) rotate(90)">
-    <rect x="-65" y="-25" width="130" height="50" rx="6" fill="#fffdf3"/>
-    <path d="M-39 0H39" stroke="#9b7c42" stroke-width="12" stroke-dasharray="7 7"/>
-  </g>
-  <text x="500" y="391" class="light">P4 · 6 contacts</text>
-  <text x="42" y="606" class="sub">Match M8 and P4 by contact number. Label the P1 and P2 cables before assembly. Shapes are simplified.</text>
+  <path d="M299 344H375L440 344" stroke="#55bca4" class="cable"/>
+  <g fill="#e1ae55"><circle cx="468" cy="272" r="8"/><circle cx="468" cy="300" r="8"/><circle cx="468" cy="328" r="8"/><circle cx="468" cy="356" r="8"/><circle cx="468" cy="384" r="8"/><circle cx="468" cy="412" r="8"/></g>
+  <text x="490" y="381" class="light">P4 · 6 solder holes</text>
+  <rect x="461" y="427" width="64" height="36" rx="18" fill="#f3f6f7"/>
+  <text x="534" y="452" class="light">Antenna cable slot</text>
+  <text x="42" y="606" class="sub">Solder the M8 leads to P4 by contact number. Label the P1 and P2 cables before assembly. Shapes are simplified.</text>
 </svg>
