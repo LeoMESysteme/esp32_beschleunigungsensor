@@ -90,7 +90,7 @@ NAV = [
         ("docs/todo/modular-sensor-pcb-v1.1.md", "PCB V1.1 rework"),
         ("docs/todo/modular-sensor-pcb-v1.1-parts.md", "PCB V1.1 parts"),
         ("docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md", "Latency and CAN Edge"),
-        ("docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md", "XYZ setup (German)"),
+        ("docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md", "XYZ setup and detection"),
         ("docs/research/detection-architecture-review.md", "Architecture review"),
         ("docs/research/detection-architecture-brief.md", "Architecture brief"),
         ("docs/research/fault-detection-visualization-brief.md", "Visualisation brief"),
@@ -234,8 +234,7 @@ TITLES = {
     "docs/research/fault-detection-visualization-brief.md": "Visualisation brief",
 }
 
-GERMAN = ("docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md",
-          "hardware/v1/verification/p4-sensoranschluss.md")
+GERMAN = ("hardware/v1/verification/p4-sensoranschluss.md",)
 
 # Interactive pages that belong to a docs page. They appear beside its table of contents.
 BOARD, ENERGY, BEARING = ("board.html", "Board overview"), ("energy.html", "Energy calculator"), ("bearing.html", "Bearing diagnosis")
