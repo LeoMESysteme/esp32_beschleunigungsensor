@@ -139,3 +139,6 @@ The main evaluation (questions 1 to 3) scores the unchanged rules on all records
   - **Table fault:** the column `alone` is empty for double faults. **Reproduction:** `check_upm.py` uses the stand-in orders again, `run_records.py --standin` writes the first Madrid run.
   - **Added:** part B with band A on the test machines, and the speed of machine 2/9 raised by 0.2 % (`posthoc.py`).
   - **Record lengths:** the limits above leave out case 7, whose first records last 4.0 s.
+- 2026-12-22, **HUST counting rule completed**, with all results known. The section on outcomes says "found when 2 of 3 loads find it" and so covers only damaged bearings. The evaluation used the same rule, at least 2 of 3 records, for false alarms on healthy bearings and for wrong parts, which was not written down. Rejected records count as no.
+  - `hust_summary.csv` now also has `bearings_any` (at least one record) and `bearings_every`. Healthy bearings with a false race alarm: 3 of 5 by the rule, **4 of 5 with at least one record**, 3 of 5 with every record, 10 of 15 records.
+  - Single race faults stay at 10 of 10 under all three. Single ball faults: 3, 3 and 2 of 4. P5 fails under each of them.

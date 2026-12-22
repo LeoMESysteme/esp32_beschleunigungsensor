@@ -120,15 +120,21 @@ Six more machines were sampled at 0.5 to 6.4 kHz. For them the envelope used the
 
 **HUST**
 
-| Question | Planned rules, bearings | 95 % interval |
-| --- | --- | --- |
-| Single race fault found | **10 of 10** | 72 to 100 % |
-| Outer race in a double fault | 6 of 10 | 31 to 83 % |
-| Inner race in a double fault | 7 of 9; the other two were rejected because the signal is clipped | 45 to 94 % |
-| Single ball fault, hint | 3 of 4 | 30 to 95 % |
-| Ball in a double fault, hint | 2 of 9 | 6 to 55 % |
-| Wrong race named on a damaged bearing | 8 of 28 | 15 to 47 % |
-| **Healthy, false race alarm** | **3 of 5** | 23 to 88 % |
+**Counting rule:** each bearing has three records, one per load. A bearing counts when **at least 2 of its 3 records** say so. This holds for damaged and healthy bearings alike. A rejected record counts as no. The other columns show how the numbers change with a looser or stricter rule.
+
+| Planned rules | Bearings, 2 of 3 records | 95 % interval | At least one record | Every record | Records |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single race fault found | **10 of 10** | 72 to 100 % | 10 | 10 | 30 of 30 |
+| Outer race in a double fault | 6 of 10 | 31 to 83 % | 8 | 6 | 20 of 30 |
+| Inner race in a double fault | 7 of 9 | 45 to 94 % | 7 | 6 | 20 of 27 |
+| Single ball fault, hint | 3 of 4 | 30 to 95 % | 3 | **2** | 8 of 12 |
+| Ball in a double fault, hint | 2 of 9 | 6 to 55 % | 4 | 2 | 8 of 27 |
+| Wrong race named on a damaged bearing | 8 of 28 | 15 to 47 % | 13 | 3 | 24 of 84 |
+| **Healthy, false race alarm** | **3 of 5** | 23 to 88 % | **4** | 3 | 10 of 15 |
+
+- **Single race faults do not depend on the rule.** Single ball faults drop to 2 of 4 under "every record", because one record of the 6207 was rejected.
+- **Healthy bearings look worse under "at least one record":** 4 of 5 (interval 38 to 96 %). Only the 6204 stays quiet.
+- **Two inner races in double faults were missed** because their records were rejected for clipping.
 
 The false alarms of the healthy bearings lie at the inner race order of each type, not at foreign lines. New bearings on this rig show their own race. This is a case for a learned level, which cannot be tested here because there is no earlier healthy record.
 
@@ -175,7 +181,7 @@ None could reach the goal of three more bearings, because the hint already finds
 | P2 | the learned level halves the false alarms and loses nothing | **failed:** nothing to halve, case 4 no longer found |
 | P3 | ball fault of the pump hinted in half of the labelled measurements | **failed:** 6 of 23, healthy 0 of 79 |
 | P4 | alarm before the fault label, 2 to 4 kHz | **failed:** 7 days after it in case 4 |
-| P5 | HUST: races in 80 %, at most 1 of 5 healthy with an alarm | **failed:** 10 of 10 races, but 3 of 5 healthy |
+| P5 | HUST: races in 80 %, at most 1 of 5 healthy with an alarm | **failed:** 10 of 10 races, but false race alarms on 3 of 5 healthy bearings (2 of 3 records), 4 of 5 with at least one record |
 | P6 | Madrid: races from the second depth on, healthy quiet | **passed** after the orders were corrected |
 | P7 | lower band: 3 of 5 machines, at most 1 false alarm per month | **passed:** 3 of 5 and 0 |
 

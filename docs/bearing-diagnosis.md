@@ -193,7 +193,7 @@ Public recordings from a pulp mill (nine machines, ten bearing changes) and from
 | The same in a lower band (exploratory), five machines | 9 of 1,736, none after a vote of 3 of 5 |
 | Damaged race reported before the bearing change | 1 of 1 at 2 to 4 kHz (10 days before), 3 of 5 test machines in the lower band |
 | Pump with a real ball fault | hint in 6 of 23 measurements, no lasting report |
-| HUST, five ball bearing types | single race faults 10 of 10, single ball faults 3 of 4 as a hint, **healthy bearings 3 of 5 with a false race alarm** |
+| HUST, five ball bearing types | single race faults 10 of 10, single ball faults 3 of 4 as a hint, **healthy bearings with a false race alarm 3 of 5**, counted when at least 2 of 3 records agree. With at least one record 4 of 5; 10 of 15 records |
 | Madrid, spherical roller bearing 22205 | races 6 of 6 with corrected orders, **0 of 6 with the orders of another maker** |
 
 - **The input decides.** Use the maker's orders of the exact bearing and a measured speed.
@@ -224,7 +224,7 @@ Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-
 | **Medium** | A damaged race on a factory machine is reported before the bearing is changed | 7 of 9 damaged races, 4 to 116 days before; 6 of the 7 in a lower band, 3 of them on the machines used to choose that band. Fault labels come from envelope spectra, so only the time to the change counts |
 | **Medium** | A fault of about 0.02 g is found on a real machine | Assumes a resonance in the 2–4 kHz band and a bench-like background; at low speed impacts are weaker. The lab rigs found their race faults in that band, at unknown impact sizes |
 | **Medium** | Rule B ignores a knocking process but still reports a growing fault | Synthetic and one 4 min recording; single impacts must then be 5 to 20 times the learned ones |
-| **Low to medium** | A healthy machine stays quiet | For: 0 of 421 race alarms on three factory machines, with short records. Against: false calls on nearly every lab set, CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80 with package R; HUST 3 of 5 bearings with the adopted rules. Not measured with 10.65 s records on a factory machine |
+| **Low to medium** | A healthy machine stays quiet | For: 0 of 421 race alarms on three factory machines, with short records. Against: false calls on nearly every lab set, CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80 with package R; HUST with the adopted rules 3 of 5 bearings in at least 2 of 3 records, 4 of 5 in at least one, 10 of 15 records. Not measured with 10.65 s records on a factory machine |
 | **Low** | Rolling element and cage faults are found, or told apart | Real: ball 1 of 2, 0 of 12 and 7 of 10 (mostly beside another suspect), HUST 3 of 4 bearings, the pump 6 of 23 measurements; cage 0 of 10. Reported at low confidence only, never as an alarm on their own ([explainer, section 7.2](firmware/order-analysis-explained.md#72-cage-or-rolling-element)) |
 | **Low** | Which part on a bearing with a `whole` warning | Up to 71 of 702 wrong in simulation; on the real 6203 (Paderborn) whole-order lines caused the false calls, which the adopted change removes. The setup must show the warning |
 | **Not possible** | Diagnosis without a speed signal | Mean speed instead of pulses: 0 of 48 faulty records found; the tacholess estimate was invalid in most real records |

@@ -1,6 +1,11 @@
 """Outcomes of the laboratory sets HUST and Madrid from the measured records.
 
     python -I evaluate_lab.py       reads results/records_hust.csv, records_upm.csv
+
+HUST has three records per bearing, one per load. bearings_hit counts a bearing
+when at least 2 of its 3 records say so, for faults found, wrong parts and
+false alarms alike. bearings_any and bearings_every count at least one record
+and every record. A rejected record says nothing and counts as no.
 """
 from collections import defaultdict
 import csv
@@ -62,6 +67,7 @@ def main():
                 k, n = sum(sum(v) for v in per.values()), len(sel)
                 b = sum(sum(v) >= 2 for v in per.values())
                 summary.append(dict(rule=rule, what=f"{part} in {scope} faults", bearings=len(per), bearings_hit=b,
+                                    bearings_any=sum(any(v) for v in per.values()), bearings_every=sum(all(v) for v in per.values()),
                                     ci_low=round(wilson(b, len(per))[0], 1), ci_high=round(wilson(b, len(per))[1], 1),
                                     records=n, records_hit=k,
                                     alone=sum(r["outcome"] == "found_alone" for r in sel) if scope == "single" else "",
@@ -74,6 +80,7 @@ def main():
                 per[r["bearing"], r["kind"]].append(bool(pick(r)))
             b = sum(sum(v) >= 2 for v in per.values())
             summary.append(dict(rule=rule, what=what, bearings=len(per), bearings_hit=b,
+                                bearings_any=sum(any(v) for v in per.values()), bearings_every=sum(all(v) for v in per.values()),
                                 ci_low=round(wilson(b, len(per))[0], 1), ci_high=round(wilson(b, len(per))[1], 1),
                                 records=len(sel), records_hit=sum(sum(v) for v in per.values()), alone="",
                                 detail=" ".join(f"{a}{t}:{sum(v)}/{len(v)}" for (a, t), v in sorted(per.items()) if sum(v))))
