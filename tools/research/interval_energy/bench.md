@@ -2,6 +2,10 @@
 
 [Energy budget](../../../docs/firmware/interval-energy-budget.md) · [Firmware measurements](../../../docs/firmware/ressourcen-und-optimierung.md#2-cpu-time-on-core-1) · [Benchmark](bench.py)
 
+> **Status: a measurement on a PC, 2026-12-18.** It does not say how fast the ESP32-S3 is and does not enter the energy model as a time.
+
+The energy budget looks for faster computing. This probe compares two ideas on a PC before anyone ports them: a filter with 16-bit coefficients, and a spectrum with a real instead of a complex FFT. Result: **the real FFT halves the time of the spectrum here and loses no accuracy that matters**, so it is worth a test on the ESP. The 16-bit filter gives no answer on a PC, and it needs a wide accumulator.
+
 Run from the repository root in an environment with NumPy and SciPy.
 
 ```powershell

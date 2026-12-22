@@ -2,7 +2,15 @@
 
 [Cycle budget](interval-energy-budget.md) · [Operating modes](intervallbetrieb-und-betriebsarten.md) · [PC benchmark](../../tools/research/interval_energy/bench.md) · [Model](../../tools/research/interval_energy/budget.py)
 
-Checked on 2026-12-18 against the manufacturer documents named in each row. Status: **verified** means the value and its conditions were read in the cited document and page; **assumption** means no manufacturer or bench figure was found. These are inputs to a design estimate. The assembled battery node still needs a current trace ([measurement protocol](interval-energy-budget.md#6-measurement-protocol)).
+> **Status, 2026-12-22.** Values checked on 2026-12-18 against the manufacturer documents named in each row; the supply of carrier Rev A was added on 2026-12-22. They are inputs to an estimate for an interval mode that is planned, not implemented. **None of them was measured on our node** ([measurement protocol](interval-energy-budget.md#6-measurement-protocol)).
+
+This page is the evidence behind the [energy model](interval-energy-budget.md): for each part the current it draws, where the number stands and under which conditions it holds. Look here before you quote or change a constant of `budget.py`.
+
+| Mark | Meaning |
+| --- | --- |
+| **verified** | the value and its conditions were read in the cited document and page |
+| **assumption** | no manufacturer or bench figure was found |
+| **not verified** | a figure exists, but its document could not be read |
 
 ## Where the current is measured
 
@@ -72,7 +80,7 @@ Status: verified. Footnote 3: flash access can add current (10 mA for 80 Mbit/s,
 | 3 | 38.7 mA | 19.9 mA | 1.33 mA |
 | 10 | 38.2 mA | 19.5 mA | 0.93 mA |
 
-The model uses 2.45 mA on the 3.3 V rail for a connected node that waits for CAN Edge. **No Espressif figure for the Wi-Fi connect time was found.** The 3 s connect and 32 s CAN Edge wait come from the project's [plan](intervallbetrieb-und-betriebsarten.md#7-energy-low-battery-and-remaining-time) and [power page](energiesparmodus-und-sleep.md#6-effect-on-can-edge) (*estimates*). The [sleep modes page](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/sleep_modes.html) gives no deep-sleep wake latency either. The model's 0.35 s boot (0.15 s tuned) is an *assumption* to be measured.
+The model uses 2.45 mA on the 3.3 V rail for a connected node that waits for CAN Edge. **No Espressif figure for the Wi-Fi connect time was found.** The 3 s connect and 32 s CAN Edge wait come from the project's [plan](intervallbetrieb-und-betriebsarten.md#7-energy-low-battery-and-remaining-time) and the [power page](energiesparmodus-und-sleep.md#6-effect-on-can-edge) (*estimates*). The [sleep modes page](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/sleep_modes.html) gives no deep-sleep wake latency either. The model's 0.35 s boot (0.15 s tuned) is an *assumption* to be measured.
 
 [ESP-DSP benchmarks](https://docs.espressif.com/projects/esp-dsp/en/latest/esp-dsp-benchmarks.html), ESP32-S3 column, optimised assembly, `-O2`, in CPU cycles. Verified (documentation "latest"):
 
@@ -101,6 +109,8 @@ After power-up the sensor loads its trimming in **10 ms maximum** and enters pow
 
 ## LoRa: Wio-SX1262 and SX1262
 
+Carrier Rev A has no LoRa module. The values stay for the LoRa rows of the model.
+
 **Module.** [SenseCAP Wio-SX1262 module datasheet V1.1, §3.3, p. 6](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf#page=6), 3.3 V. Verified: sleep **1.62 µA**, "Maximum operation current (Transmitter)" **125 mA** "@22dBm in 862-930MHz typical", and the same label for the receiver, **7.6 mA** at 125 kHz. The model uses these maximum-labelled typical values as the TX and RX currents. Supply 1.8–3.6 V, DC-DC mode, TCXO powered from DIO3, RF switch driven by DIO2 (p. 5). Whether the kit feeds the module from the XIAO 3V3 rail is **not verified**; the model assumes it does.
 
 **Chip.** Semtech SX1261/2 datasheet; only **rev. 1.2, June 2019** was accessible (PartsPlan `644b55f3…`). Rev. 2.1 was not checked, so page numbers may shift. Conditions p. 15: VBAT = 3.3 V, 25 °C, TCXO and RF switch excluded. Verified:
@@ -120,7 +130,7 @@ Lowering the output power with the +22 dBm match still costs 90 mA at +14 dBm. T
 
 ## Battery
 
-No cell is selected. The interval plan names about 7 Ah (uncommitted edit of [section 1](intervallbetrieb-und-betriebsarten.md#1-requirements) on 2026-12-18), possibly solar-charged, so the model assumes Li-ion 18650 cells: 2.6 Ah (one small cell), 3.5 Ah (one cell) and 7 Ah (two cells in parallel).
+No cell is selected. The interval plan names about 7 Ah ([requirements](intervallbetrieb-und-betriebsarten.md#1-requirements)). The model assumes Li-ion 18650 cells: 2.6 Ah (one small cell), 3.5 Ah (one cell) and 7 Ah (two cells in parallel).
 
 | Cell | Values | Status |
 | --- | --- | --- |
@@ -133,4 +143,17 @@ No cell is selected. The interval plan names about 7 Ah (uncommitted edit of [se
 
 ## Carrier and battery hardware
 
-No battery converter, fuel gauge or speed-sensor boost converter is selected. The [board review](../todo/modular-sensor-pcb-review.md) leaves the battery variant open, and the V1.1 rework plan (`docs/todo/modular-sensor-pcb-v1.1.md`, not yet committed on 2026-12-18) excludes battery and boost from V1.1. The model therefore uses *assumptions*: 5 µA for the carrier logic on 3V3 (TCA9536, TCA9517, 74LVC1G17, pull-ups) and 5 µA for battery hardware in sleep (fuel gauge, boost in shutdown; the cell's protection circuit is part of the self-discharge assumption). The IIS3DWB on the V1 daughterboard (`hardware/v1/README.md`, not yet committed) sits on 3V3 without a switch, so it stays in power-down at 5 µA during sleep. A 10–30 V speed sensor is not chosen; the model takes its supply power as a parameter (`encoder_w`).
+**The model** still uses the *assumptions* of 2026-12-18, when no battery hardware existed: 5 µA for the carrier logic on 3V3 and 5 µA for battery hardware in sleep (fuel gauge, boost in shutdown; the cell's protection circuit is part of the self-discharge assumption). The sensor is assumed to stay supplied, in power-down at 5 µA. The supply power of a speed sensor is a parameter (`encoder_w`).
+
+**Carrier Rev A** has selected parts, and they differ from the model ([hardware](../../hardware/v1/README.md#power-and-control), [power path](../../hardware/v1/verification/layout-study-esp32s3/layout-study.md#16-power-path)):
+
+| Part of Rev A | Value | Status | Effect against the model |
+| --- | --- | --- | --- |
+| Buck-boost TPS63031 | quiescent 25 µA typ. (35 max.) at the input and 4 µA (6 max.) at the output, 3.6 V in, 3.3 V out | verified, SLVS696D p. 5 | about 29 µA all the time. The model has only the 2.3 µA of the XIAO's own regulator, inside the 14 µA board figure |
+| Its efficiency with power save | about 90 % at 10 mA and 92 % at 100 mA, 3.6 V in | read from the curve, figure 9 on p. 14 | fits the 90 % of the model |
+| Diode PMEG1020EH in the battery line | 0.17 V typ. at 0.1 A | from the layout study (Nexperia, rev. 04), not read again | loses about 5 % of the charge while awake |
+| Battery divider R3 + R4 | 2 MΩ | [BOM](../../hardware/v1/carrier/bom.csv) | about 1.9 µA at 3.7 V |
+| Switched sensor, SD NAND and encoder supplies | TPS22919 load switches | BOM | sensor and SD NAND must be switched **together**, otherwise the open one is back-fed through SPI ([review, finding 3](../../hardware/v1/verification/README.md#circuit-review-of-2026-12-22)) |
+| Feeding the XIAO at its 3.3 V pin | – | **not verified**: neither Seeed nor the regulator's datasheet describes it | sleep current unknown until the bench test |
+
+Together this adds about 30 µA and the diode loss. [`target.py`](../../tools/research/interval_energy/target.py) turns it into days; the result stands in [interval energy, explained](interval-energy-explained.md#4-what-a-year-of-battery-life-needs). The battery is external and is not charged by the node.
