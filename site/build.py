@@ -28,6 +28,7 @@ CACHE = HERE / "cache"
 sys.path.insert(0, str(HERE))
 import config
 import figures
+from store import stored
 from mermaid import key as mermaid_key
 
 IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
@@ -455,7 +456,7 @@ def stamp(path):
 def stylesheet():
     """One file for the browser from the parts in site/theme."""
     font = "fonts/inter-latin.woff2"
-    return "".join((HERE / "theme" / f"{part}.css").read_text("utf8") for part in ("site", "tools", "figures")).replace(font, stamp("theme/" + font)[6:])
+    return "".join((HERE / "theme" / f"{part}.css").read_text("utf8") for part in ("site", "tools", "figures", "widgets")).replace(font, stamp("theme/" + font)[6:])
 
 
 STAMPS = {}
@@ -546,10 +547,12 @@ def build_pages(site, groups, dates):
                 f'<main id="main"{lang}><p class="where">{"Archive · " if group_of[source] in config.ARCHIVE else ""}{esc(group_of[source])}</p><article>{page["body"]}</article>'
                 f'<footer class="page-end"><p>{date}Source <code>{esc(source)}</code></p><nav class="steps" aria-label="Neighbouring pages">{steps}</nav></footer></main>'
                 f'<div class="aside">{side}</div></div>')
-        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", ("theme/figures.js",) if "data-live=" in page["body"] else (), nav))
+        scripts = [s for s, mark in (("theme/figures.js", "data-live="), ("theme/widgets.js", "data-widget=")) if mark in page["body"]]
+        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", scripts, nav))
 
 
 def build_sources(site):
+    import pygments
     from pygments import highlight
     from pygments.formatters import HtmlFormatter
     from pygments.lexers import TextLexer, get_lexer_for_filename
@@ -561,7 +564,7 @@ def build_sources(site):
             lexer = get_lexer_for_filename(path, stripnl=False)
         except ClassNotFound:
             lexer = TextLexer(stripnl=False)
-        code = highlight(text, lexer, form).replace('id="L-', 'id="L')
+        code = stored("sources", (posixpath.basename(path), text, pygments.__version__), (__file__,), lambda: highlight(text, lexer, form)).replace('id="L-', 'id="L')
         main = (f'<main id="main" class="listing"><h1>{esc(posixpath.basename(path))}</h1>'
                 f'<p class="related">{esc(path)} · {len(text.splitlines())} lines · copy of the file at build time</p>{code}</main>')
         write(here, frame(site, here, posixpath.basename(path), main, "documentation"))

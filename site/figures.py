@@ -28,7 +28,9 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import charts
+import config
 import figure_style
+from store import stored
 
 NS = "{http://www.w3.org/2000/svg}"
 ET.register_namespace("", NS[1:-1])
@@ -528,6 +530,7 @@ class Themed:
 
 # --- Files and page -------------------------------------------------------------------
 
+figures_file = __file__
 BESIDE = {}                                             # figure: headings and captions of the pages that show it
 
 
@@ -553,8 +556,7 @@ def themed(path, source):
     return Themed(source, path)
 
 
-@lru_cache(None)
-def files(path, source):
+def drawn(path, source):
     figure = themed(path, source)
     out = {path: figure.text(0), night(path): figure.text(1)}
     chart = None if figure.photo else charts.read(path, figure.figure)
@@ -569,15 +571,30 @@ def files(path, source):
             root.attrib.pop(key, None)
         data["svg"] = re.sub(r">\s+<", "><", figure.text(2))
         out[live(path)] = f"(window.FIGURES??={{}})[{json.dumps(path)}]=" + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    return out
+    return {"files": out, "size": [round(v) for v in figure.look.figure.view[2:]] if figure.look else None}
+
+
+@lru_cache(None)
+def result(path, source):
+    """drawn(), kept in site/cache until the figure, the words beside it or one of the modules here change."""
+    photo = PHOTOS[path].read_bytes() if path in PHOTOS else b""
+    return stored("figures", (path, source, BESIDE.get(path, []), photo), (figures_file, figure_style.__file__, charts.__file__), lambda: drawn(path, source))
+
+
+def files(path, source):
+    return result(path, source)["files"]
 
 
 def html(path, source, alt, size, url, eager=False):
     """url: function from a file of the site to its address in the page. size: of the source, which the restyled figure cuts."""
-    look = themed(path, source).look
-    w, h = map(round, look.figure.view[2:]) if look else size
-    chart = f' data-figure="{markup.escape(path)}" data-live="{url(live(path))}"' if live(path) in files(path, source) else ""
+    w, h = result(path, source)["size"] or size
+    widget = config.WIDGETS.get(path)
+    chart = f' data-figure="{markup.escape(path)}" data-live="{url(live(path))}"' if live(path) in files(path, source) and not widget else ""
     both = f'width="{w}" height="{h}" alt="{markup.escape(alt)}" decoding="async"'
     first = ' fetchpriority="high"' if eager else ""    # lazy also for the first one: a hidden picture must not be loaded
-    return (f'<span class="fig" style="--w:{w};--h:{h}"{chart}><img class="day" src="{url(path)}" {both} loading="lazy"{first}>'
-            f'<img class="night" src="{url(night(path))}" {both} loading="lazy"{first}></span>')
+    before, after = "", ""
+    if widget:
+        name, high, tall = widget
+        before, after = f'<span class="widget" data-widget="{name}" data-src="{url(f"theme/widgets/{name}.js")}" style="--high:{high};--tall:{tall}">', "</span>"
+    return (f'{before}<span class="fig" style="--w:{w};--h:{h}"{chart}><img class="day" src="{url(path)}" {both} loading="lazy"{first}>'
+            f'<img class="night" src="{url(night(path))}" {both} loading="lazy"{first}></span>{after}')

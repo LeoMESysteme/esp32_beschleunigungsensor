@@ -1,4 +1,6 @@
 """What the website contains and how it is ordered. The texts themselves stay in the Markdown pages."""
+import re
+from pathlib import Path
 
 TITLE = "Vibration sensor node"
 
@@ -161,6 +163,16 @@ INTERACTIVE = {
     "docs/live-view.md": [("tools/xyz-live.html", "Live view")],
     "docs/research/hybrid-lernset.md": [("tools/hybrid-lernset.html", "Learned set")],
 }
+
+# Figures that are interactive on the site: picture: (file in site/theme/widgets, height in pixels on a wide page, on a phone).
+# Each widget says so itself in its first line: "/* figure: docs/assets/x.svg, height 470, phone 760". The picture stays the version
+# for the Markdown view, for print and without scripts. See "Interactive figures" in docs/website.md.
+WIDGETS = {}
+for _file in sorted((Path(__file__).parent / "theme/widgets").glob("*.js")):
+    _head = re.match(r"/\* figure: (\S+\.svg), height (\d+), phone (\d+)\n", _file.read_text("utf8").replace("\r\n", "\n"))
+    if not _head or _head[1] in WIDGETS:
+        raise SystemExit(f"{_file.name}: the first line has to name one figure of its own and two heights, see config.WIDGETS")
+    WIDGETS[_head[1]] = (_file.stem, int(_head[2]), int(_head[3]))
 
 # Offline pages of the repository and the files they load. site/tool_pages.py gives them the header and the themes of the site
 # or, for the copper layers and the learned set, builds a new page at the same address.

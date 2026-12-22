@@ -13,7 +13,7 @@ import posixpath
 import re
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -227,8 +227,16 @@ def check_views():
 
 
 def check_scripts():
+    pages = "".join(p.read_text("utf8") for p in (DIST / "docs").rglob("*.html")) + "".join(p.read_text("utf8") for p in [*DIST.glob("*.html"), *(DIST / "hardware").rglob("*.html")])
+    for figure, (name, *_) in config.WIDGETS.items():
+        if f'data-widget="{name}"' not in pages:
+            errors.append(f"interactive figure {name}: no page shows {figure}")
+        for file in (f"theme/widgets/{name}.js", f"widget-tests/{name}.mjs"):
+            if not (HERE / file).exists():
+                errors.append(f"interactive figure {name}: site/{file} is missing")
     environment = {**os.environ, "PYTHON": sys.executable}
-    done = subprocess.run(["node", "--test", "site/check.mjs", "site/check_tools.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs"], cwd=ROOT, env=environment,
+    done = subprocess.run(["node", "--test", "site/check.mjs", "site/check_tools.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs",
+                           *(f"site/widget-tests/{name}.mjs" for name in sorted({w[0] for w in config.WIDGETS.values()}))], cwd=ROOT, env=environment,
                           capture_output=True, text=True, encoding="utf8", stdin=subprocess.DEVNULL)
     if done.returncode:
         errors.append("node tests failed:\n" + done.stdout[-3000:])
@@ -236,11 +244,21 @@ def check_scripts():
     return f"{passed[1] if passed else 0} tests passed"
 
 
+CHECKS = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Assistants": check_assistants, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
+
+
+def run(name):
+    """One check in a process of its own: (what it covered, its errors)."""
+    errors.clear()
+    return CHECKS[name](), list(errors)
+
+
 if __name__ == "__main__":
-    checks = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Assistants": check_assistants, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
-    with ThreadPoolExecutor() as pool:
-        for name, result in zip(checks, [pool.submit(f) for f in checks.values()]):
-            print(f"{name}: {result.result()}")
-    for error in errors:
+    found = []
+    with ProcessPoolExecutor(len(CHECKS)) as pool:
+        for name, (covered, wrong) in zip(CHECKS, pool.map(run, CHECKS)):
+            print(f"{name}: {covered}")
+            found += wrong
+    for error in found:
         print("ERROR", error)
-    sys.exit(bool(errors))
+    sys.exit(bool(found))
