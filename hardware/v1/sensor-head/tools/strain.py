@@ -20,7 +20,8 @@ sys.path.insert(0, str(HEAD / 'tools'))
 import params as P  # noqa: E402
 
 CCX = os.environ.get('CCX', str(Path(os.environ['LOCALAPPDATA']) / 'Programs/FreeCAD 26.3/bin/ccx.exe'))
-PRELOAD = 1554.0      # N at 1.5 N m, friction 0.2
+PRELOAD = 1554.0      # N at 1.5 N m, friction 0.2. A real torque gives about 0.5 to 2 times this force
+WEDGE = math.tan(math.radians(30))    # radial share of the flank force, without friction
 E = {'HEAD': (70000, .33), 'GLUE': (3000, .35), 'PCB': (22000, .15)}      # MPa, Poisson; stiff glue passes most strain on
 
 
@@ -70,7 +71,10 @@ def solve(web, stud=P.STUD, size=.1):
     # Thread: the first engaged turns carry most, taken as falling linearly to 20 % at the last one
     wall = sorted((zz(b), n) for (a, b), n in nid.items() if rr(a) == rh and .4 <= zz(b) <= stud - .4)
     w = np.array([1 - .8 * (q - wall[0][0]) / (wall[-1][0] - wall[0][0]) for q, _ in wall])
-    o += ['*STEP', '*STATIC', '*CLOAD'] + [f'{n},2,{-PRELOAD * f:.5f}' for (_, n), f in zip(wall, w / w.sum())]
+    # The 60 degree flanks push the wall outwards as well: tan(30 degrees) of the axial force
+    o += ['*STEP', '*STATIC', '*CLOAD']
+    for (_, n), f in zip(wall, w / w.sum()):
+        o += [f'{n},2,{-PRELOAD * f:.5f}', f'{n},1,{PRELOAD * f * WEDGE:.5f}']
     line = sorted((rr(a), n) for (a, b), n in nid.items() if abs(zz(b) - t) < 1e-9 and rr(a) <= rb)
     o += ['*NSET,NSET=TOP'] + [str(n) for _, n in line] + ['*NODE PRINT,NSET=TOP', 'U', '*END STEP']
     with tempfile.TemporaryDirectory() as d:
@@ -87,7 +91,7 @@ def solve(web, stud=P.STUD, size=.1):
 
 
 def main():
-    out = {'preload_N': PRELOAD, 'cases': []}
+    out = {'preload_N': PRELOAD, 'wedge': round(WEDGE, 3), 'limit_TN0018_3.4_microstrain': 500, 'cases': []}
     for web in (.8, 1.2, 1.6, 2.4, 3.2):
         R, er, et, uz, floor = solve(web)
         land = R <= 1.55                       # half the long side of the package

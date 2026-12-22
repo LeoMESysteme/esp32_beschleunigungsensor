@@ -54,7 +54,7 @@ def tube(points, r):
 CORE_ANGLE = {6: 330, 2: 30, 3: 90, 1: 270, 5: 150, 4: 210}     # assumed order in the cable, seen from the board
 # Free bend between jacket and pad: (x, y, height above the board) of two support points per core
 LANES = {6: ((2.3, 2.5, 2.35), (.6, 4.2, 1.6)), 2: ((1.6, 1.75, 3.55), (-1.4, 3.05, 2.6)), 3: ((1.6, .35, 4.25), (-1.6, 1.35, 3.3)),
-         1: ((1.6, -.35, 2.45), (-1.6, -1.3, 2.75)), 5: ((1.6, -1.75, 3.55), (-1.4, -3.05, 2.6)), 4: ((2.3, -2.5, 2.35), (.6, -4.2, 1.6))}
+         1: ((1.6, -.35, 2.45), (-1.6, -1.3, 2.75)), 5: ((1.6, -1.75, 3.55), (-1.4, -3.05, 2.6)), 4: ((2.3, -2.5, 2.4), (.2, -3.9, 2.05))}
 
 
 def core_path(i, h):
@@ -63,7 +63,7 @@ def core_path(i, h):
     ys, zs = ring * math.cos(a), h['axis'] + ring * math.sin(a)
     side = .15 if i == 4 else 0      # soldered off centre, away from D3
     xe, ze = px + P.PAD_L / 2 + .25, h['pcb_top'] + P.CORE_D / 2 + .08
-    return [(7.5, ys, zs), (6.0, ys, zs), (P.JACKET_END - .1, ys, zs)] + [(x, y, h['pcb_top'] + z) for x, y, z in LANES[i]] + [(xe + (.7 if i == 4 else .9), -py + side, ze + {4: .8, 6: .7}.get(i, .1)), (xe, -py + side, ze)]
+    return [(7.5, ys, zs), (6.0, ys, zs), (P.JACKET_END - .1, ys, zs)] + [(x, y, h['pcb_top'] + z) for x, y, z in LANES[i]] + [(xe + (.75 if i == 4 else .9), -py + side, ze + {4: .85, 6: .7}.get(i, .1)), (xe, -py + side, ze)]
 
 
 def press_tool(top):
@@ -167,10 +167,14 @@ def fit(s, h):
             elif d < .6:
                 near[both] = round(d, 2)
     copper = Part.makeCompound(list(s['copper'].values()))
+    # The tool may sit off centre against the board and its parts, not against the pocket wall
+    moved = [s['tool'].translated(V(P.TOOL_PLAY * math.cos(k * math.pi / 4), P.TOOL_PLAY * math.sin(k * math.pi / 4), 0)) for k in range(8)]
+    loose = {k: hard[k] for k in ('parts', 'cap', 'jacket', *(f'core {i}' for i in s['cores']))} | {'soldered strands': copper}
+    worst = {k: round(min(m.distToShape(q)[0] for m in moved), 2) for k, q in loose.items()}
     tool = {k: round(s['tool'].distToShape(q)[0], 2) for k, q in {**hard, 'soldered strands': copper}.items() if k not in ('board', 'clip')}
     clash = {k: round(s['tool'].common(q).Volume, 3) for k, q in {**hard, 'soldered strands': copper}.items() if k != 'clip'}
     foot = s['tool'].common(cyl(P.PCB_D / 2, h['pcb_top'], h['pcb_top'] + .1)).Volume / .1
-    return {'press_tool': {'overlap_mm3': {k: v for k, v in clash.items() if v > .001}, 'distance_mm': tool, 'contact_area_mm2': round(foot, 1)}, 'overlap_mm3': bad, 'closest_mm': dict(sorted(near.items(), key=lambda q: q[1])),
+    return {'press_tool': {'overlap_mm3': {k: v for k, v in clash.items() if v > .001}, 'distance_mm': tool, f'distance_with_play_{P.TOOL_PLAY}_mm': worst, 'contact_area_mm2': round(foot, 1)}, 'overlap_mm3': bad, 'closest_mm': dict(sorted(near.items(), key=lambda q: q[1])),
             'stud_to_hole_bottom_mm': round(h['hole'] - h['stud'], 2), 'web_mm': round(h['floor'] - h['hole'], 2),
             'board_to_pocket_wall_mm': (P.POCKET - P.PCB_D) / 2, 'wall_at_flats_mm': (P.AF - P.POCKET) / 2,
             'jacket_below_rim_mm': round(h['height'] - h['axis'] - P.CABLE_D / 2, 2), 'clip_below_rim_mm': round(h['height'] - s['clip'].BoundBox.ZMax, 2),

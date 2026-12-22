@@ -68,20 +68,32 @@
   "press_tool": {
    "overlap_mm3": {},
    "distance_mm": {
-    "head": 0.15,
-    "parts": 0.24,
-    "jacket": 0.4,
-    "cap": 3.7,
-    "pins": 0.15,
-    "core 6": 0.38,
-    "core 2": 1.54,
-    "core 3": 1.94,
-    "core 1": 1.95,
-    "core 5": 1.54,
-    "core 4": 0.99,
-    "soldered strands": 0.58
+    "head": 0.05,
+    "parts": 0.44,
+    "jacket": 0.5,
+    "cap": 3.85,
+    "pins": 0.54,
+    "core 6": 0.53,
+    "core 2": 1.64,
+    "core 3": 2.08,
+    "core 1": 2.09,
+    "core 5": 1.64,
+    "core 4": 1.19,
+    "soldered strands": 0.61
    },
-   "contact_area_mm2": 12.0
+   "distance_with_play_0.26_mm": {
+    "parts": 0.18,
+    "cap": 3.59,
+    "jacket": 0.24,
+    "core 6": 0.28,
+    "core 2": 1.38,
+    "core 3": 1.83,
+    "core 1": 1.83,
+    "core 5": 1.38,
+    "core 4": 1.0,
+    "soldered strands": 0.36
+   },
+   "contact_area_mm2": 9.1
   },
   "overlap_mm3": {
    "clip / jacket": 3.008
@@ -98,18 +110,18 @@
    "board / core 2": 0.08,
    "board / core 5": 0.08,
    "board / core 1": 0.09,
-   "parts / core 4": 0.09,
    "head / board": 0.1,
    "head / jacket": 0.1,
    "board / core 3": 0.1,
-   "parts / core 6": 0.19,
    "board / jacket": 0.2,
    "core 1 / core 5": 0.21,
    "cap / core 1": 0.22,
+   "parts / core 6": 0.24,
    "parts / cap": 0.25,
    "cap / core 3": 0.28,
    "board / clip": 0.3,
    "board / core 6": 0.33,
+   "board / core 4": 0.36,
    "jacket / core 6": 0.36,
    "jacket / core 4": 0.36,
    "jacket / core 1": 0.37,
@@ -119,7 +131,7 @@
    "parts / core 3": 0.41,
    "parts / core 1": 0.42,
    "clip / pins": 0.45,
-   "board / core 4": 0.47
+   "pins / core 4": 0.51
   },
   "stud_to_hole_bottom_mm": 0.7,
   "web_mm": 0.8,
@@ -132,18 +144,18 @@
  "physics": {
   "mass_g": {
    "head, aluminium": 10.34,
-   "potting": 1.41,
-   "board and parts": 0.32,
+   "potting": 1.4,
+   "board and parts": 0.33,
    "clip": 0.26
   },
   "head_complete_g": 12.3,
   "head_in_stainless_g": 32.4,
   "magnet_base_g_if_solid_steel": 16.4,
-  "lift_off_g": 192,
+  "lift_off_g": 191,
   "slip_g_at_mu_0.15": 29,
-  "contact_stiffness_for_6_kHz_N_per_um": 40.8,
+  "contact_stiffness_for_6_kHz_N_per_um": 40.9,
   "board_on_glue_kHz": {
-   "soft epoxy 1 GPa, along Z": 248,
+   "soft epoxy 1 GPa, along Z": 247,
    "soft epoxy 1 GPa, along X and Y": 119
   },
   "board_bending_kHz": {

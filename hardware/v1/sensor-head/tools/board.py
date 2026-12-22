@@ -45,7 +45,10 @@ fp['RArray4x0402'] = (1.8, 2.4, [(-.5, y, .5, .4 if abs(y) > .5 else .3) for y i
 fp['WirePads6'] = (0, 0, [(*P.WIRE_PADS[i], P.PAD_L, P.PAD_W) for i in range(1, 7)])
 fp['PinContact'] = (1.5, 1.5, [(0, 0, 1.5, 1.5)])      # plated hole: 0.2 mm ring around the contact pin
 fp['PinHole'] = (1.7, 1.7, [])
-MODEL = {'LGA14': 'Package_LGA.3dshapes/LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y.step',
+# Diodes DS43394, page 6: suggested pad layout DO-219AA
+fp['DO219AA'] = (4.4, 2.1, [(-1.43, 0, 1.34, 1.8), (1.43, 0, 1.34, 1.8)])
+MODEL = {'DO219AA': 'Diode_SMD.3dshapes/D_SMF.step',
+         'LGA14': 'Package_LGA.3dshapes/LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y.step',
          'USON10_DQA': 'Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.step',
          'SOD523_DYA': 'Diode_SMD.3dshapes/D_SOD-523.step',
          'RArray4x0402': 'Resistor_SMD.3dshapes/R_Array_Convex_4x0402.step',
@@ -61,17 +64,17 @@ PARTS = {
     'D1': ('TPD4E05U06DQAR', 'USON10_DQA', -4.9, 0, 0,
            'CS SCK GND MOSI MISO MISO MOSI GND SCK CS'.split(), 'D1+ D1- GND D2+ D2- NC6 NC7 GND8 NC9 NC10'.split(),
            'Texas Instruments', 'TPD4E05U06DQAR', 'ESD clamp of the four signals, flow-through'),
-    'D2': ('TPD1E05U06DYAR', 'SOD523_DYA', -.3, -4.36, 270, ['3V3', 'GND'], ['IO', 'GND'],
+    'D2': ('TPD1E05U06DYAR', 'SOD523_DYA', -.05, -4.36, 270, ['3V3', 'GND'], ['IO', 'GND'],
            'Texas Instruments', 'TPD1E05U06DYAR', 'ESD clamp of the supply contact'),
     'RN1': ('4x33R', 'RArray4x0402', -2.85, 0, 0, 'CS SCK MOSI MISO SDO SDI SPC CS_U'.split(), [str(i) for i in range(1, 9)],
             'Panasonic', 'EXB-28V330JX', 'MISO source resistor; limits the ESD current into the three inputs'),
-    'R1': ('4R7', 'R0603', 1.7, -5.1, 0, ['3V3', 'VS'], ['1', '2'],
+    'R1': ('4R7', 'R0603', 1.95, -4.9, 0, ['3V3', 'VS'], ['1', '2'],
            'Yageo', 'RC0603FR-074R7L', 'Damps cable inductance and capacitors'),
     'C1': ('100n', 'C0402', .9, -2.6, 0, ['VS', 'GND'], ['1', '2'], 'Murata', 'GRM155R71C104KA88D', 'VDD, pin 8'),
     'C2': ('100n', 'C0402', 2.35, .5, 90, ['VS', 'GND'], ['1', '2'], 'Murata', 'GRM155R71C104KA88D', 'VDD_IO, pin 5'),
-    'C3': ('1u', 'C0603', 3.4, -3.65, 0, ['VS', 'GND'], ['1', '2'], 'Murata', 'GRM188R71C105KE15D', 'Reservoir behind R1'),
-    'D3': ('PGB1010603MR', 'R0603', -.47, 5.7, 0, ['GND', 'HEAD'], ['1', '2'],
-           'Littelfuse', 'PGB1010603MR', 'ESD path from GND to the metal head, open in normal use'),
+    'C3': ('1u', 'C0603', 3.4, -3.45, 0, ['VS', 'GND'], ['1', '2'], 'Murata', 'GRM188R71C105KE15D', 'Reservoir behind R1'),
+    'D3': ('SMF4L200CA', 'DO219AA', 2.27, 4.455, 207, ['GND', 'HEAD'], ['1', '2'],
+           'Diodes Incorporated', 'SMF4L200CA-7', 'ESD path from GND to the metal head, open up to 200 V'),
     'H1': ('PIN 1x4', 'PinContact', *P.PINS['H1'], 0, ['HEAD'], ['1'], 'any', 'ISO 2338 1 m6 x 4', 'Dowel pin in the head: alignment and ESD contact'),
     'U1': ('IIS3DWBTR', 'LGA14', 0, 0, 90, 'SDO GND GND - VS GND GND VS - - - CS_U SPC SDI'.split(),
            'SDO RES RES INT1 VDD_IO GND GND VDD INT2 RES RES CS SPC SDI'.split(),
@@ -199,8 +202,8 @@ def schematic():
         g[0] += 1
         place(f'#PWR{g[0]:02d}', 'GND', x, y, p_g, x, y + 6, x, y + 4.2, 'GND', just='', bom=False, hide_ref=True)
 
-    p_sg = sym('ESD_2', 'D', rect(-2.54, 1.27, 2.54, -1.27, 'none') + poly([(-2.54, 0), (-.5, 0)]) + poly([(.5, 0), (2.54, 0)]) +
-               poly([(-.5, .7), (-.5, -.7)]) + poly([(.5, .7), (.5, -.7)]),
+    p_sg = sym('TVS_2', 'D', poly([(-2.54, 0), (2.54, 0)]) + poly([(-2.54, 1.27), (-2.54, -1.27), (0, 0), (-2.54, 1.27)], fill='outline') +
+               poly([(2.54, 1.27), (2.54, -1.27), (0, 0), (2.54, 1.27)], fill='outline') + poly([(-.5, 1.7), (0, 1.27), (0, -1.27), (.5, -1.7)]),
                [('1', '1', 'passive', -6.35, 0, 0, 3.81), ('2', '2', 'passive', 6.35, 0, 180, 3.81)], False, True)
     p_h = sym('Contact_pin', 'H', '(circle (center 0 0) (radius 1.27) (stroke (width 0.254) (type default)) (fill (type background)))',
               [('1', 'PIN', 'passive', -5.08, 0, 0, 3.81)], True, True)
@@ -262,7 +265,7 @@ def schematic():
     text(181, yp + 9.4, 'at pin 5', 1.27)
     # ESD path to the head
     ye = 154.94
-    place('D3', 'ESD_2', 45.72, ye, p_sg, 43, ye - 3.2, 48.5, ye - 3.2, foot=fpn('D3'))
+    place('D3', 'TVS_2', 45.72, ye, p_sg, 43, ye - 3.2, 48.5, ye - 3.2, foot=fpn('D3'))
     place('H1', 'Contact_pin', 76.2, ye, p_h, 78.5, ye - 1.2, 78.5, ye + 1.4, foot=fpn('H1'))
     wire((30.48, ye + 2.54), (30.48, ye), where['D3', '1'])
     ground(30.48, ye + 2.54)
@@ -270,7 +273,7 @@ def schematic():
     label('HEAD', 58.42, ye)
     # Frames and notes
     box(14, 142, 212, 24, 'E   ESD path to the metal head')
-    text(98, 146.5, 'D3 is open up to its trigger voltage: the head stays insulated from GND in normal use.\\nA discharge into the unmated plug then reaches the head and the machine through\\nD3 and the dowel pin, and not through the 0.1 mm glue under the board.', 1.27)
+    text(98, 146.5, 'D3 blocks up to 200 V: the head stays insulated from GND, also with an ungrounded USB adapter.\\nA discharge into the unmated plug then reaches the head and the machine through\\nD3 and the dowel pin, and not through the 0.1 mm glue under the board.', 1.27)
     box(14, 26, 46, 112, 'A   M8 cable')
     box(63, 26, 163, 46.5, 'B   Supply filter')
     box(63, 75, 82, 63, 'C   ESD clamps and 33R series resistors')
@@ -316,29 +319,30 @@ TRACKS = [  # net, width, points
     ('SDO', SIGNAL, [(-2.35, .75), (-2.15, .75), (-1.9, 1), (-1.9, 1.35), (-1.55, 1.7), (-.95, 1.7), (-.75, 1.5), (-.75, 1.1625)]),
     ('GND', .5, [(-6.2, 0), (D1L, 0)]),
     ('GND', .3, [(D1L, 0), (-4.035, 0)]),
-    ('GND', .5, [(-2.8, 5.35), (-1.295, 5.45)]),
-    ('HEAD', .5, [(.355, 5.65), P.PINS['H1']]),
+    ('GND', .5, [(3.54, 3.81), (2.75, 2.45)]),
+    ('GND', .5, [(3.54, 3.81), (3.5, 2.1)]),
+    ('HEAD', .8, [(1.0, 5.1), P.PINS['H1']]),
     ('GND', SIGNAL, [(-.25, 1.1625), (-.25, 1.9), (0, 2.15), (0, 2.6)]),
     ('GND', SIGNAL, [(.25, 1.1625), (.25, 1.9), (0, 2.15)]),
     ('GND', SIGNAL, [(.9125, 0), (2.35, 0), (2.35, -.85)]),
     ('GND', SIGNAL, [(.9125, -.5), (1.5, -.5), (1.7, -.3), (1.7, 0)]),
-    ('GND', POWER, [(1.4, -2.6), (2.25, -2.6)]),
-    ('GND', POWER, [(4.175, -3.65), (3.95, -2.5)]),
-    ('GND', .3, [(-.3, -3.62), (-.4, -2.95)]),
+    ('GND', POWER, [(1.4, -2.6), (2.15, -2.4)]),
+    ('GND', POWER, [(4.175, -3.45), (3.85, -2.55)]),
+    ('GND', .3, [(-.05, -3.62), (-.4, -2.95)]),
     ('GND', .4, [(-3.2, 5.1), (-3.2, 4.2)]),
     ('GND', .4, [(-2.35, 5.1), (-2.35, 4.2)]),
-    ('3V3', .4, [(-2.8, -5.1), (.875, -5.1)]),
-    ('VS', POWER, [(2.525, -5.1), (2.625, -5), (2.625, -3.65)]),
-    ('VS', POWER, [(2.625, -3.65), (2.3, -3.3), (.8, -3.3), (.4, -2.9), (.4, -2.6), (.4, -2.1), (.75, -1.75), (.75, -1.1625)]),
+    ('3V3', .4, [(-2.8, -5.1), (1.125, -5.1)]),
+    ('VS', POWER, [(2.775, -4.9), (2.625, -4.75), (2.625, -3.45)]),
+    ('VS', POWER, [(2.625, -3.45), (2.475, -3.3), (.8, -3.3), (.4, -2.9), (.4, -2.6), (.4, -2.1), (.75, -1.75), (.75, -1.1625)]),
     ('VS', POWER, [(.75, -1.75), (2.95, -1.75), (3.15, -1.55), (3.15, .8), (2.95, 1), (2.35, 1), (1.9, 1), (1.4, .5), (.9125, .5)]),
 ]
-VIAS = [(-6.2, 0), (0, 2.6), (2.35, -.85), (2.25, -2.6), (3.95, -2.5), (-.4, -2.95), (-3.2, 4.2), (-2.35, 4.2)]
+VIAS = [(-6.2, 0), (0, 2.6), (2.35, -.85), (2.15, -2.4), (3.85, -2.55), (2.75, 2.45), (3.5, 2.1), (-.4, -2.95), (-3.2, 4.2), (-2.35, 4.2)]
 VIA_D, VIA_H = .6, .3
 SMALL_VIAS = [(-4.035, 0, .45, .2)]      # between pad 8 of D1 and RN1 only a 0.2 mm drill keeps the clearance
 SILK = [(*xy, t) for t, xy in (('6', (-1.55, -5.1)), ('2', (-3.3, -3.6)), ('3', (-4.15, -2.2)), ('1', (-4.15, 2.42)), ('5', (-3.35, 3.6)), ('4', (-4.05, 4.84)))]
-SILK += [(4.7, -1.44 + .98 * k, f'{i}{P.CONTACTS[i][2]}') for k, i in enumerate(range(1, 7))]
-SILK += [(1.3, -4.02, 'R1'), (-1.5, -3.75, 'D2'), (3.75, -4.85, 'C3'), (-1.2, -2.75, 'C1'), (2.68, 2.58, 'C2'), (-3.05, 1.48, 'RN1'), (-1.15, 2.76, 'REV A'), (-.6, 4.72, 'D3')]
-AXIS = (1.75, 4.3)     # sensor X points up (-y in KiCad), Y to the left, Z out of the board
+SILK += [(4.75, -1.12 + .98 * k, ' '.join(f'{i}{P.CONTACTS[i][2]}' for i in (k + 1, k + 4))) for k in range(3)]
+SILK += [(1.35, -3.8, 'R1'), (-1.3, -3.85, 'D2'), (4.0, -4.62, 'C3'), (-1.2, -2.75, 'C1'), (-3.05, 1.48, 'RN1'), (4.75, 1.95, 'REV A')]
+AXIS = (-.3, 4.05)     # sensor X points up (-y in KiCad), Y to the left, Z out of the board
 
 
 def rot(dx, dy, a):
@@ -374,7 +378,9 @@ def board():
         def props(r, v, a):
             return (f'(property "Reference" "{r}" (at 0 0 {a}) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08)))) '
                     f'(property "Value" "{v}" (at 0 {h / 2 + 1} {a}) (layer "F.Fab") (hide yes) (effects (font (size 0.5 0.5) (thickness 0.08)))) ')
-        mod = f'(footprint "V1:{f}" (layer "F.Cu") (uuid "{uid("pcb" + ref)}") (at {c(x, y)} {ang}) ' + props(ref, val, ang) + \
+        fields = ''.join(f'(property "{k}" "{v}" (at 0 0 {ang}) (layer "F.Fab") (hide yes) (effects (font (size 0.5 0.5) (thickness 0.08)))) '
+                         for k, v in zip(('Manufacturer', 'MPN', 'Purpose'), PARTS[ref][7:]))
+        mod = f'(footprint "V1:{f}" (layer "F.Cu") (uuid "{uid("pcb" + ref)}") (at {c(x, y)} {ang}) ' + props(ref, val, ang) + fields + \
             f'(path "/{uid(ref)}") (sheetname "/") (sheetfile "{NAME}.kicad_sch") {margin} {attr} ' + graphics
         libt = f'(footprint "{f}" (version 20240108) (generator "pcbnew") (layer "F.Cu") ' + props('REF**', f, 0) + f'{margin} {attr} ' + graphics
         for i, (dx, dy, pw, ph) in enumerate(pads):
@@ -401,21 +407,29 @@ def board():
             libt += one(0, '')
         seg.append(mod + model + ')')
         (OUT / 'V1.pretty' / (f + '.kicad_mod')).write_text(libt + model + ')\n', encoding='utf8', newline='\n')
-    # Second pin hole, not plated: position only, no symbol
-    hole = f'(pad "" np_thru_hole circle (at 0 0) (size {P.PIN_HOLE} {P.PIN_HOLE}) (drill {P.PIN_HOLE}) (layers "*.Cu" "*.Mask"))'
+    # Second pin hole, not plated: a slot that points at H1, so that the board drops over both pins. No symbol
+    (x1, y1), (x2, y2) = P.PINS['H1'], P.PINS['H2']
+    turn = round(math.degrees(math.atan2(y1 - y2, x2 - x1)), 2)
+    hole = lambda a: f'(pad "" np_thru_hole oval (at 0 0 {a}) (size {P.PIN_SLOT} {P.PIN_HOLE}) (drill oval {P.PIN_SLOT} {P.PIN_HOLE}) (layers "*.Cu" "*.Mask"))'  # noqa: E731
     attr = '(attr board_only exclude_from_pos_files exclude_from_bom)'
     texts = lambda ref: (f'(property "Reference" "{ref}" (at 0 0 0) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08)))) '  # noqa: E731
                          '(property "Value" "PIN 1x4" (at 0 1.5 0) (layer "F.Fab") (hide yes) (effects (font (size 0.5 0.5) (thickness 0.08)))) ')
-    seg.append(f'(footprint "V1:PinHole" (layer "F.Cu") (uuid "{uid("pcbH2")}") (at {c(*P.PINS["H2"])}) {texts("H2")}{attr} {hole})')
-    (OUT / 'V1.pretty/PinHole.kicad_mod').write_text(f'(footprint "PinHole" (version 20240108) (generator "pcbnew") (layer "F.Cu") {texts("REF**")}{attr} {hole})\n', encoding='utf8', newline='\n')
+    seg.append(f'(footprint "V1:PinHole" (layer "F.Cu") (uuid "{uid("pcbH2")}") (at {c(*P.PINS["H2"])} {turn}) {texts("H2")}{attr} {hole(turn)})')
+    (OUT / 'V1.pretty/PinHole.kicad_mod').write_text(f'(footprint "PinHole" (version 20240108) (generator "pcbnew") (layer "F.Cu") {texts("REF**")}{attr} {hole(0)})\n', encoding='utf8', newline='\n')
     for n, w, pts in TRACKS:
         for a, b in zip(pts, pts[1:]):
             seg.append(f'(segment (start {c(*a)}) (end {c(*b)}) (width {w}) (layer "F.Cu") (net {code[n]}))')
     for x, y, vd, vh in [(*v, VIA_D, VIA_H) for v in VIAS] + SMALL_VIAS:
         seg.append(f'(via (at {c(x, y)}) (size {vd}) (drill {vh}) (layers "F.Cu" "B.Cu") (net {code["GND"]}))')
+    # Notes for the board maker, beside the outline
+    for k, t in enumerate(('Fabrication notes', '1. Fill the via 0.45/0.2 beside pad 8 of D1 with resin and cover it (IPC-4761 type VI): it touches a solder pad.',
+                           '2. Finished holes H1 (plated) 1.10 and slot H2 (not plated) 1.10 x 1.40, both +-0.08.', '3. Keep the solder mask webs of 0.10 between the sensor lands.',
+                           '4. FR4 1.0 thick, ENIG, vias covered with solder mask on both sides.')):
+        seg.append(f'(gr_text "{t}" (at {c(-7, 10 + 1.8 * k)} 0) (layer "Cmts.User") (effects (font (size 1 1) (thickness 0.15)) (justify left)))')
     # Silkscreen
     for x, y, t in SILK:
-        seg.append(f'(gr_text "{t}" (at {c(x, y)} 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.13))))')
+        wide = .56 if ' ' in t else .8
+        seg.append(f'(gr_text "{t}" (at {c(x, y)} 0) (layer "F.SilkS") (effects (font (size 0.8 {wide}) (thickness 0.13))))')
     for x, y in ((-1.2, 2.05), (-5.95, -1.2)):
         seg.append(f'(gr_circle (center {c(x, y)}) (end {c(x + .1, y)}) (stroke (width 0.1) (type default)) (fill yes) (layer "F.SilkS"))')
     # Corners of the cap over the sensor
@@ -425,7 +439,7 @@ def board():
             line((x - .4 * sx, y), (x, y), .12, 'F.SilkS')
             line((x, y), (x, y - .4 * sy), .12, 'F.SilkS')
     ax, ay = AXIS
-    for (dx, dy), t, tx, ty in (((0, -1.5), 'X', -.62, -1.15), ((-1.5, 0), 'Y', -1.85, -.58)):
+    for (dx, dy), t, tx, ty in (((0, -1.5), 'X', -.62, -1.0), ((-1.5, 0), 'Y', -1.85, -.58)):
         tip = (ax + dx, ay + dy)
         line((ax + dx * .17, ay + dy * .17), tip, .15, 'F.SilkS')
         for s in (-1, 1):
@@ -433,7 +447,7 @@ def board():
         seg.append(f'(gr_text "{t}" (at {c(ax + tx, ay + ty)} 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.13))))')
     seg.append(f'(gr_circle (center {c(ax, ay)}) (end {c(ax + .25, ay)}) (stroke (width 0.12) (type default)) (fill none) (layer "F.SilkS"))')
     seg.append(f'(gr_circle (center {c(ax, ay)}) (end {c(ax + .05, ay)}) (stroke (width 0.05) (type default)) (fill yes) (layer "F.SilkS"))')
-    seg.append(f'(gr_text "Z" (at {c(ax + .75, ay + .2)} 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.13))))')
+    seg.append(f'(gr_text "Z" (at {c(ax + .68, ay - .5)} 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.13))))')
 
     def zone(name, layer, pts, rules, net=0):
         body = ' '.join(f'(xy {c(*p)})' for p in pts)
@@ -446,7 +460,7 @@ def board():
                        f'(fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts {body})))')
     zone('GND plane', 'B.Cu', [(6.5 * math.cos(k * math.pi / 36), 6.5 * math.sin(k * math.pi / 36)) for k in range(72)], None, code['GND'])
     # 0.5 mm between GND and everything at the potential of the head
-    for (x, y), rk in ((P.PINS['H1'], 1.25), (P.PINS['H2'], P.PIN_HOLE / 2 + .5)):
+    for (x, y), rk in ((P.PINS['H1'], 1.25), (P.PINS['H2'], P.PIN_SLOT / 2 + .5)):
         zone('Distance to the head', 'B.Cu', [(x + rk * math.cos(k * math.pi / 18), y + rk * math.sin(k * math.pi / 18)) for k in range(36)], ('copperpour',))
     # TN0018 sections 3.2 and 3.9: nothing on the top layer under the sensor.
     zone('No copper under the sensor', 'F.Cu', [(-.6, -.84), (.6, -.84), (.6, .84), (-.6, .84)], ('tracks', 'vias', 'copperpour'))

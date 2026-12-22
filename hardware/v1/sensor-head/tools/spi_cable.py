@@ -298,8 +298,7 @@ def main():
         for case, (o, i, su) in {'ideal controller': (0, 0, 0), 'slow controller': (5, 25, 5)}.items():
             used = o + edges['SCK nom']['t_vih_ns'] + a.DS['iis_tv_so'] + edges['MISO']['t_vih_ns'] + i + su
             timing.append({'MHz': f, 'case': case, 'half_period_ns': 500 / f, 'used_ns': round(used, 1), 'read_margin_ns': round(500 / f - used, 1)})
-    # The S3 has no usable input delay in IDF 6.0.2. A longer low phase works: duty_cycle_pos 96 of 256 at 80 MHz / 16
-    out['read_margin_5_MHz_low_phase_125_ns'] = {q['case']: round(125 - q['used_ns'], 1) for q in timing if q['MHz'] == 5}
+    # The S3 has no usable input delay in IDF 6.0.2, so only the clock sets the reserve
     burst = (1 + 64 * 7) * 8                 # address and 64 FIFO words, every 2.4 ms at 26,667 samples per second
     out['bus_load_percent'] = {f'{f} MHz': round(100 * burst / (f * 1e6) / (64 / 26667)) for f in (4, 5, 10)}
     skew = edges['MOSI nom']['t50_ns'] - edges['SCK nom']['t50_ns']
@@ -354,11 +353,16 @@ def main():
     for name, nh in (('one via and 0.2 mm track', one), ('two vias, as drawn', 1 / sum(1 / q for q in paths))):
         kick = nh * 30 / .8
         esd[f'rising edge, {name}'] = {'inductance_nH': round(nh, 2), 'added_V': round(kick), 'sensor pin, A, upper bound for about 1 ns': round((10 + .8 * 29 + kick - 4) / 33, 1)}
-    # Ground plane to head: solder mask 20 um and glue in series, 126 mm2 of copper (check.json)
-    e0, mm2 = 8.854e-12, 126e-6
+    # Ground plane to head: solder mask 20 um and glue in series, 124 mm2 of copper (check.json)
+    e0, mm2 = 8.854e-12, 124e-6
     cap = e0 * mm2 / (.02e-3 / 3.5 + P.GLUE * 1e-3 / 4)
     esd['board to head'] = {'capacitance_pF': round(cap * 1e12), 'voltage without D3 at 8 kV, V': round(8000 * 150e-12 / (150e-12 + cap), -2),
-                            'glue and mask at 20 kV/mm, V': round(20000 * (P.GLUE + .02)), 'D3 typical peak / clamp, V': [500, 150]}
+                            'glue and mask at 20 kV/mm, V': round(20000 * (P.GLUE + .02)), 'D3 SMF4L200CA, clamp at 1.2 A, V': 324,
+                            'D3 at 30 A, upper bound, V': round(248 + 30 * (324 - 248) / 1.2)}    # slope of the 10/1000 us pulse, heating included
+    # Ungrounded USB adapter: board GND floats at half the mains voltage
+    ctotal = cap + 33e-12                    # DS43394 figure 5: about 33 pF for the bidirectional 200 V type
+    esd['floating USB supply'] = {'GND to head, 230 V mains, V peak': round(115 * math.sqrt(2)), 'at 253 V mains, V peak': round(126.5 * math.sqrt(2)),
+                                  'D3 stand-off, V': 200, 'current through glue and D3 at 115 V 50 Hz, uA': round(2 * math.pi * 50 * ctotal * 115 * 1e6, 1), 'D3 leakage at 200 V, max uA': 1.0}
     out['esd'] = esd
     (HEAD / 'verification/spi-cable.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf8', newline='\n')
     print(json.dumps(out, indent=1))

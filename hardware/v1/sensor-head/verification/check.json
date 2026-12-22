@@ -48,12 +48,12 @@
   {
    "check": "bottom side: GND only, no parts",
    "ok": true,
-   "detail": "89 track pieces on top, 9 GND vias"
+   "detail": "90 track pieces on top, 11 GND vias"
   },
   {
    "check": "bottom GND plane",
    "ok": true,
-   "detail": "126 mm2 filled of 154 mm2 board"
+   "detail": "124 mm2 filled of 154 mm2 board"
   },
   {
    "check": "track width",
@@ -83,7 +83,7 @@
   {
    "check": "hole to hole",
    "ok": true,
-   "detail": "0.550 mm, limit 0.5 mm"
+   "detail": "0.508 mm, limit 0.5 mm"
   },
   {
    "check": "copper to board edge",
@@ -96,14 +96,29 @@
    "detail": "0.80 mm, limit 0.8 mm"
   },
   {
+   "check": "slot H2 points at H1",
+   "ok": true,
+   "detail": "off by 0.00 degrees"
+  },
+  {
+   "check": "board drops over both pins",
+   "ok": true,
+   "detail": "smallest play 0.012 mm in H1 and across the slot, +-0.16 mm along the slot against 0.12 mm of position error"
+  },
+  {
    "check": "rotation of the board on its two pins",
    "ok": true,
-   "detail": "pins 8.89 mm apart, worst case 2.0 degrees = 3.4 % cross-axis error"
+   "detail": "pins 10.01 mm apart, worst case 1.8 degrees = 3.2 % cross-axis error"
+  },
+  {
+   "check": "press tool clear of all pads",
+   "ok": true,
+   "detail": "0.03 mm left with 0.26 mm of play"
   },
   {
    "check": "GND copper to the head pins",
    "ok": true,
-   "detail": "via 0.50 mm, C3 0.37 mm, plane 0.5 mm"
+   "detail": "via 0.36 mm, C3 0.26 mm, solder pad 4 0.35 mm, plane 0.5 mm"
   },
   {
    "check": "ESD path",
@@ -173,17 +188,17 @@
   }
  ],
  "copper_mm": {
-  "3V3": 3.67,
+  "3V3": 3.92,
   "CS": 6.36,
   "CS_U": 1.54,
-  "GND": 14.26,
-  "HEAD": 1.4,
+  "GND": 15.83,
+  "HEAD": 1.99,
   "MISO": 6.36,
   "MOSI": 4.46,
   "SCK": 4.46,
   "SDI": 1.54,
   "SDO": 2.62,
   "SPC": 1.54,
-  "VS": 13.28
+  "VS": 13.21
  }
 }
