@@ -1,4 +1,4 @@
-/* figure: docs/assets/fault-places.svg, height 544, phone 928
+/* figure: docs/assets/fault-places.svg, height 544, phone 932
    Set the lines of the status reply as on your screen and read where the fault sits. States and counters: main/shell_commands.cpp, main/xyz_capture.cpp. */
 (() => {
   "use strict";
@@ -50,6 +50,9 @@
       picture: [chain, reply], results: [verdict],
       note: "Type status on the shell port and set the three lines as on your screen. The counters belong to the last recording and stay until the next one starts. The causes follow from the firmware, the remedies from the bench tests of this project.",
     });
+    /* Between a phone and a wide page the box needs less than the height kept for a phone. */
+    const box = host.closest("[data-widget]"), fit = () => { const w = box.clientWidth; box.style.minHeight = w > 440 && w <= 678 ? "760px" : ""; };
+    new ResizeObserver(fit).observe(chain);
     draw();
   });
 })();

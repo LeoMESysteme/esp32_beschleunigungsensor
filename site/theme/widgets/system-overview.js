@@ -18,7 +18,7 @@
         text: "128 blocks (48 KiB) wait here for the data task. That bridges a pause of the PC or the Wi-Fi of about 307 ms. A longer pause fills the ring and ends the recording with dropped 1. Monitoring sends no raw blocks and does not use it." },
       processing: { name: "Processing", line: "10 kHz, 1 s", state: "main", page: "docs/firmware/datenpfad-und-verarbeitung.md#6-window-statistics", read: "Window statistics",
         text: "The samples are resampled to exactly 10 kHz. Every 1 s window gives mean, minimum, maximum, RMS, peak and kurtosis per axis. In full rate a spectrum with 4096 points is computed as well." },
-      monitor: { name: "Monitor", line: "learned band", state: "main", page: "docs/firmware/ereigniserkennung.md", read: "Event detection",
+      monitor: { name: "Monitor", line: "band", state: "main", page: "docs/firmware/ereigniserkennung.md", read: "Event detection",
         text: "It learns what is normal for nine values (RMS, peak and kurtosis of each axis) and judges every window against this band. A value far outside starts an event. Learning runs only while a recording runs." },
       flash: { name: "Flash", line: "settings, band", state: "main", page: "docs/firmware/einsatzprofile.md#3-saved-settings-and-band", read: "Saved settings and band",
         text: "Settings, the last preset and the learned band are stored in the NVS partition. They survive a restart and a reflash. Measurements are never stored on the node." },
@@ -26,7 +26,7 @@
         text: "The last 26 s of the 10 kHz signal stay in PSRAM. An event can therefore carry the raw signal from before its trigger: 2 s by default, 10 s at most." },
       data: { name: "Data task", line: "core 0", state: "main", page: "docs/usb-schnittstellen.md#4-the-data-port", read: "The data port",
         text: "A task on core 0 packs everything into numbered frames with a checksum and sends them on the USB data port or on TCP port 5001. The shell on the second USB port keeps working meanwhile." },
-      receiver: { name: "Receiver", line: "PC program", state: "main", page: "docs/quickstart.md", read: "Quickstart",
+      receiver: { name: "Receiver", line: "PC", state: "main", page: "docs/quickstart.md", read: "Quickstart",
         text: "The recorder capture_xyz.py, the live view and GSVmulti run on the PC. The node measures only while such a program is connected. The input of the CAN Edge gateway for this node is still on a branch." },
       branch: { name: "On a branch", line: "not in main", state: "branch", page: "docs/fault-detection.md", read: "Every detection layer and its status",
         text: "Written, but not in the firmware of main: rule B for machines with recurring impacts, the bearing diagnosis core in C++, the start without a PC with its setup page, and the protocol with the CAN Edge gateway." },
@@ -105,6 +105,8 @@
     controls.append(kit.choice({ label: "Data port sends", options: [["full", "Full rate"], ["monitoring", "Monitoring"], ["gsvmulti", "GSVmulti"]], value: state.output, input: set("output") }), kit.toggle({ label: "An event is running", input: set("event") }),
       kit.legend([["blue", "raw samples"], ["teal", "computed values, event data"]]));
     count(); tell();
-    new ResizeObserver(draw).observe(stage);
+    /* Between a phone and a wide page the box needs less than the height kept for a phone. */
+    const fit = () => { const w = box.clientWidth; box.style.minHeight = w > 440 && w <= 678 ? "800px" : ""; };
+    new ResizeObserver(() => { fit(); draw(); }).observe(stage);
   });
 })();
