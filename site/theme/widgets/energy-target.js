@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/interval-energy/path-to-target.svg, height 700, phone 1190
+/* figure: docs/firmware/figures/interval-energy/path-to-target.svg, height 615, phone 1180
    Which steps bring the node to a year of battery life. The numbers come from the model of tools/energy-calculator.html, which the
    site serves as theme/energy-model.js; the steps and the supply of carrier Rev A are those of tools/research/interval_energy/target.py. */
 (() => {
@@ -64,7 +64,7 @@
       drawing.setAttribute("viewBox", `0 0 ${w} ${h}`);
       drawing.replaceChildren(g);
       const [, , s, revA] = rows.at(-1), days = model.days(energy, s, revA, state.mah), spare = 1 - charge.at(-1) / limit;
-      facts.set([["Runtime", `${kit.number(days)} days`, days > TARGET_DAYS ? "reaches the target of more than 365" : `${kit.number(Math.ceil(TARGET_DAYS - days))} days short of the target`, days > TARGET_DAYS ? null : "bad"],
+      facts.set([["Runtime", `${kit.number(days)} days`, days > TARGET_DAYS ? "target: more than 365" : `${kit.number(Math.ceil(TARGET_DAYS - days))} days short`, days > TARGET_DAYS ? null : "bad"],
         ["Charge per interval", `${kit.number(charge.at(-1), 3)} mAh`, `${kit.number(limit, 3)} mAh allowed`],
         [spare >= 0 ? "Reserve" : "Still to save", `${kit.number(Math.abs(spare) * 100)} %`, "of the allowed charge"]]);
     }
