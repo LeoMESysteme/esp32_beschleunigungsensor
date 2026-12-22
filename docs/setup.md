@@ -100,7 +100,7 @@ python -m venv .venv
 .venv\Scripts\python -B -m unittest discover -s tests
 ```
 
-**Expected result:** `Ran 108 tests` and `OK` (2026-12-22). Later test runs need only the last line. You need this environment only to change the recorder or to work with the reference models.
+**Expected result:** `OK` at the end, after more than 100 tests. Later test runs need only the last line. You need this environment only to change the recorder or to work with the reference models.
 
 ## Common problems
 

@@ -124,7 +124,7 @@ The simulator estimates a cycle period from the RMS learning data. Each channel 
 2. Start the raw session in the browser. Keep the sensor still, and use `events` on the shell to check for `armed`.
 3. Tap the sensor mount lightly. Watch **Trigger lines per channel** and **Events** for the trigger, compare its peak with the threshold, and wait for the duration and 10 kHz sample count.
 
-The firmware defaults to one hour of learning. The node saves the bench setting in flash, so enter `trigger learn 1h` after the test, or `preset machine` for all defaults.
+The firmware defaults to one hour of learning. The node saves the bench setting in flash, so enter `trigger learn 1h` after the test, or `preset machine` for the default range, trigger, learning and spectrum settings.
 
 ## Record from the browser
 

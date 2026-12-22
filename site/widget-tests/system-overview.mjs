@@ -18,7 +18,8 @@ test("system overview: data rates against the frame sizes of the recorder and th
     const wifi = source("docs/wifi-tcp.md");                           // measured on 2026-12-13 and 2026-12-16
     near(rate("monitoring", false), +wifi.match(/\*\*([\d,]+) B\/s\*\*/)[1].replace(",", ""), .01);
     near(rate("full", false), +wifi.match(/12 min \| before \| 0 \| ([\d.]+) KiB/)[1] * 1024, .01);
-    near(rate("monitoring", true) - rate("monitoring", false), 60700, .001);
+    near(rate("monitoring", true) - rate("monitoring", false), 1e4 / 24 * (frame + bytes("RAW_HEAD") + 6 * 24), .001);
+    assert.match(main("monitor.cpp"), /std::min<uint64_t>\(end - send_pos, raw_chunk_samples\)/);                 // a live frame carries what has arrived: 64 × 3 / 8 samples
     assert.match(main("gsvmulti_stream.cpp"), /TICK_US = 100'000/);
     assert.equal(rate("gsvmulti", false), 10 * +source("docs/usb-schnittstellen.md").match(/fixed length of (\d+) characters/)[1]);
     assert.equal(SPI, 26667 * 7);

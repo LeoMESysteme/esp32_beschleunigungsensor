@@ -58,7 +58,7 @@ Measure against GND with USB plugged in while no recording runs. The levels foll
 
 ## I²C register diagnostics
 
-ST documents I²C for single-axis operation. For a register check, start the ESP32-S3 I²C controller at 100 kHz. Its master limit is 400 kHz. Disable the SPI outputs while using I²C. [IIS3DWB datasheet, pages 11 and 24](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=11) · [ESP-IDF I²C](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/i2c.html)
+ST allows I²C only for single-axis operation and does not recommend it. Use it only to check registers: start the ESP32-S3 I²C controller at 100 kHz. Its master limit is 400 kHz. Disable the SPI outputs while using I²C. [IIS3DWB datasheet, pages 11 and 24](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=11) · [ESP-IDF I²C](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/peripherals/i2c.html)
 
 | Adapter contact | I²C connection |
 | --- | --- |
