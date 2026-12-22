@@ -78,6 +78,7 @@ NAV = [
     ("Product and planning", [
         ("docs/competitor-comparison.md", "Competitor comparison"),
         ("docs/research/competitor-analysis-sensor-node.md", "Competitor analysis"),
+        ("docs/research/setup-panel-survey.md", "Setup panel survey"),
         ("docs/firmware/sensorknoten-konzept.md", "Sensor node concept"),
         ("TODO.md", "Backlog"),
         ("CHANGELOG.md", "Changelog"),
