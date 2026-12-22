@@ -613,7 +613,7 @@ def build_pages(site, groups, dates):
         steps = "".join(f'<a rel="{rel}" href="{relative(page_url(order[k]), here)}"><span>{word}</span>{esc(labels[order[k]])}</a>'
                         for rel, word, k in (("prev", "Previous", at - 1), ("next", "Next", at + 1)) if 0 <= k < len(order))
         live = "".join(f'<li><a href="{relative(url, here)}">{esc(label)}</a></li>' for url, label in config.INTERACTIVE.get(source, []))
-        live += "".join(f'<li><a href="#figure-{esc(w["name"])}">{esc(w["title"])}</a></li>' for w in tools_page.widgets(site) if w["source"] == source)
+        live += "".join(f'<li><a href="#figure-{esc(w["name"])}">{esc(w["title"])}</a></li>' for w in tools_page.widgets(site) if source in [page for page, _, _ in w["pages"]])
         side = (f'<nav class="live" aria-label="Interactive"><p>Interactive</p><ul>{live}</ul></nav>' if live else "") + toc_html(page["headings"])
         date = f"Changed {dates[source]} · " if source in dates else ""
         lang = ' lang="de"' if source in config.GERMAN else ""
@@ -682,7 +682,7 @@ def search_places(site, data):
     found += [["page", "", "Tools", "Interactive", "tools.html", tools_page.ABOUT],
               ["page", "", "Data volume", "Energy calculator", "energy.html#volume", "Payload that reaches CAN Edge and the data a year."],
               ["page", "", "3D demonstration", "Bearing diagnosis", "bearing.html#demo", "A healthy bearing, a growing fault on the outer race and the verdict."]]
-    found += [["page", "", w["title"], f"Interactive figure in {w['label']}", w["url"], w["text"]] for w in tools_page.widgets(site)]
+    found += [["page", "", w["title"], f"Interactive figure in {w['pages'][0][1]}", w["pages"][0][2], "Interactive figure on " + ", ".join(label for _, label, _ in w["pages"])] for w in tools_page.widgets(site)]
     shown = set()
     for item in data["items"]:
         own = [r for r in dict.fromkeys((item["id"], *item["with"])) if r in parts]

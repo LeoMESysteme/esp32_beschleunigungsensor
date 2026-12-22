@@ -1,4 +1,4 @@
-/* figure: docs/assets/interfaces/frame-info.svg, height 650, phone 996
+/* figure: docs/assets/interfaces/frame-info.svg, height 620, middle 692, phone 926
    Example frames of the data port, byte by byte. DATA is written by scripts/generate_interface_diagrams.py. */
 (() => {
   "use strict";
@@ -48,20 +48,19 @@
   const hex = (v, n) => v.toString(16).toUpperCase().padStart(n, "0");
 
   Widget("frame-explorer", (host, kit) => {
-    const { el } = kit, state = { kind: "info", id: "info", field: 13, damaged: false };
+    const { el } = kit, state = { kind: "stats", id: "stats", field: 0, damaged: false };
     const frame = () => model.frames.find((f) => f.id === state.id);
     const small = (v) => typeof v !== "number" ? String(v) : Number.isNaN(v) ? "NaN" : !Number.isFinite(v) ? (v < 0 ? "−∞" : "∞")
       : (Number.isInteger(v) ? kit.number(v) : String(+v.toPrecision(6)).replace("-", "−"));
     const style = el("style", {}, `
-      .fx { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px 8px; min-height: 262px; padding: 4px 0; }
+      .fx { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 8px; padding: 4px 0; }
       .fx:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
       .fx > span { display: inline-flex; flex-wrap: wrap; padding: 2px 3px 1px; border-bottom: 3px solid var(--c); cursor: pointer; font: 15px/1.5 var(--din); font-variant-numeric: tabular-nums; }
       .fx > span:hover { background: var(--fill); }
       .fx > .now { background: var(--ink); color: var(--paper); }
       .fx b { min-width: 23px; font-weight: 400; text-align: center; }
       .fx .hit { color: var(--alert); font-weight: 600; }
-      .fx > .now .hit { color: inherit; text-decoration: underline 2px; }
-      .fx-facts { min-height: 172px; }`);
+      .fx > .now .hit { color: inherit; text-decoration: underline 2px; }`);
     const grid = el("div", { class: "fx", tabindex: "0", role: "group", "aria-label": "Bytes of the frame. Arrow keys move from field to field.", keydown: (e) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!step || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -106,13 +105,12 @@
         ["CRC", good ? "correct" : "wrong", good ? `sent and computed 0x${hex(sum.sent, 4)}` : `sent 0x${hex(sum.sent, 4)}, computed 0x${hex(sum.computed, 4)}: drop the frame`, good ? null : "bad"],
         swapped !== null && swapped !== value ? ["Read lowest byte first", small(typeof swapped === "number" && Math.abs(swapped) > 1e9 ? +swapped.toPrecision(3) : swapped), "wrong: all numbers are big-endian"] : null].filter(Boolean));
     }
-    facts.element.classList.add("fx-facts");
     kit.layout(host, {
       title: "Read a frame byte by byte",
-      controls: [kit.choice({ label: "Frame", options: KINDS, value: "info", input: kind }), variants, damage],
+      controls: [kit.choice({ label: "Frame", options: KINDS, value: "stats", input: kind }), variants, damage],
       picture: [style, note, kit.legend([["mid", "Envelope"], ["blue", "Common header"], ["vermilion", "Body"]]), grid], results: [facts.element],
       note: "The frames come from a simulated session, encoded like the firmware does it and accepted by capture_xyz.py. They are not a measurement. The value and the CRC are computed here from the bytes you see.",
     });
-    kind("info");
+    kind("stats");                                                            // the longest one, so the box is filled from the start
   });
 })();

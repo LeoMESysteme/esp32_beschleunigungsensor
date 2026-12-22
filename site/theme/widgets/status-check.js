@@ -1,4 +1,4 @@
-/* figure: docs/assets/fault-places.svg, height 544, phone 932
+/* figure: docs/assets/fault-places.svg, height 602, middle 752, phone 1000
    Set the lines of the status reply as on your screen and read where the fault sits. States and counters: main/shell_commands.cpp, main/xyz_capture.cpp. */
 (() => {
   "use strict";
@@ -39,7 +39,7 @@
       if (!model.possible(seen)) { const [other, value] = key === "state" ? ["counter", "none"] : ["state", "idle"]; seen[other] = value; picks[other].value = value; }
       draw();
     };
-    const chain = el("ol", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin:0;padding:0;list-style:none" }), reply = el("div", { style: "margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);font:min(13.5px, 3vw)/1.6 var(--mono);white-space:pre;overflow-x:auto" });
+    const chain = el("ol", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin:0;padding:0;list-style:none" }), reply = el("div", { style: "margin:14px 0 0;padding:10px;border:1px solid var(--line);font:min(13.5px, 3.1vw)/1.6 var(--mono);white-space:pre;overflow-x:auto" });
     const verdict = el("div", { "aria-live": "polite", style: "margin-top:14px" });
     function draw() {
       const key = model.diagnose(seen), f = FINDINGS[key], bad = !f.ok;
@@ -56,9 +56,6 @@
       picture: [chain, reply], results: [verdict],
       note: "Type status on the shell port and set the three lines as on your screen. The counters belong to the last recording and stay until the next one starts. The causes follow from the firmware, the remedies from the bench tests of this project.",
     });
-    /* Between a phone and a wide page the box needs less than the height kept for a phone. */
-    const box = host.closest("[data-widget]"), fit = () => { const w = box.clientWidth; box.style.minHeight = w > 440 && w <= 678 ? "760px" : ""; };
-    new ResizeObserver(fit).observe(chain);
     draw();
   });
 })();

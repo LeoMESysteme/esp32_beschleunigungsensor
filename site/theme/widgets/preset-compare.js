@@ -1,4 +1,4 @@
-/* figure: docs/assets/interfaces/preset-triggers.svg, height 644, phone 973
+/* figure: docs/assets/interfaces/preset-triggers.svg, height 644, middle 796, phone 973
    Trigger level of every preset for the same vibration. DATA is written by scripts/generate_interface_diagrams.py from main/presets.cpp. */
 (() => {
   "use strict";

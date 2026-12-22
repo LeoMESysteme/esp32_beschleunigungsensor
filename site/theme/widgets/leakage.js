@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-leakage.svg, height 585, phone 1021
+/* figure: docs/assets/chain-leakage.svg, height 583, middle 753, phone 1019
    Window and averaging of the Welch spectrum on a synthetic signal. Sizes and scaling as in main/spectrum.cpp. */
 (() => {
   "use strict";

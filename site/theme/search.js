@@ -5,12 +5,13 @@
    site/check.mjs can run it. */
 window.SiteSearch = (index) => {
   "use strict";
-  const { pages, rows, places, words: lines, also = {} } = index, LIMIT = 40, SMALL = 5, TERMS = 3;      // results in all, parts and nets before the pages, terms before the pages
+  const { pages, rows, places, words: lines, also = {} } = index, LIMIT = 40, SMALL = 5, TERMS = 3, OTHER = 12;      // results in all, parts and nets before the pages, terms before the pages
   const split = (text) => text.toLowerCase().replaceAll("wi-fi", "wifi").match(/[\p{L}\p{N}]+/gu) || [];
   const plain = (word) => word.replace(/[äöüß]/g, (c) => ({ ä: "ae", ö: "oe", ü: "ue", ß: "ss" })[c]);
-  const SMALL_WORDS = new Set(("a an and are be can do does for from how i in is it its mean means my of on or the there this to we what when where which who why with you your "
+  const SMALL_WORDS = new Set(("a an and are be do does for from how i in is it its mean means my of on or the there this to we what when where which who why with you your "
     + "auf aus bei das dem den der des die ein eine einen fuer ich im ist mein mit oder sind und von was welche welcher welches wie wird wo wofuer zu zum zur").split(" "));
   const tidy = (text) => text.toLowerCase().trim().replace(/\s+/g, " ");
+  const flat = (text) => split(text).join(" ");                       // "tag_errors" and "tag errors" are the same name
   const begins = (list, term) => list.some((w) => w.startsWith(term));
   const list = lines.split("\n"), words = list.map((l) => l.slice(0, l.indexOf(" "))), posts = list.map((l) => l.slice(l.indexOf(" ") + 1));
   const titles = pages.map((p) => ({ all: [p[0], p[3]].filter(Boolean).map(tidy), words: split(p[0] + " " + p[3]) }));
@@ -18,7 +19,7 @@ window.SiteSearch = (index) => {
   rows.forEach((r, i) => { first[r[0]] ??= i; });
   const named = places.map(([kind, ref, name, , , text, more = []]) => {
     const all = (kind === "term" ? [...more, name] : kind === "net" ? [ref] : [ref, name, `${ref} ${name}`, ...more]).filter(Boolean).map(tidy);
-    return { all, words: all.flatMap(split), text: kind === "page" ? split(`${name} ${text}`) : [] };
+    return { all, flats: all.map(flat), words: all.flatMap(split), text: kind === "page" ? split(`${name} ${text}`) : [] };
   });
 
   function rowsOf(term) {
@@ -44,10 +45,12 @@ window.SiteSearch = (index) => {
       if (!rest.length) return 0;
       if (rest.length < terms.length) { query = query.replace(/\bnet\b/, "").trim(); terms = rest; }
     }
-    const { all, words: own } = named[i];
+    const { all, flats, words: own } = named[i];
     if (all.includes(query)) return all[0] === query ? 100 : 95;
     if (query.length < 2) return 0;
-    return all.some((n) => n.startsWith(query)) ? 80 : terms.every((t) => begins(own, t)) ? 60 : 0;
+    const same = flat(query);
+    if (same && flats.includes(same)) return flats[0] === same ? 100 : 95;
+    return all.some((n) => n.startsWith(query)) || same && flats.some((n) => n.startsWith(same)) ? 80 : terms.every((t) => begins(own, t)) ? 60 : 0;
   }
 
   function terms(query) {
@@ -65,7 +68,7 @@ window.SiteSearch = (index) => {
       while (n && !(to = also[words.slice(i, i + n).join(" ")])) n--;
       const w = words[i];
       if (!to && w.length > 4 && !rowsOf(typed[i]).size) to = also[keys.find((k) => k.length > 4 && w.startsWith(k) && w.length - k.length < 3 || i === words.length - 1 && k.startsWith(w))];
-      if (to) { out.push(to); translated = true; } else if (SMALL_WORDS.has(w)) dropped = true; else out.push(typed[i]);
+      if (to) { out.push(to); translated = true; } else if (SMALL_WORDS.has(w) || w === "can" && words[i + 1] !== "edge") dropped = true; else out.push(typed[i]);
       i += n || 1;
     }
     return out.length && (translated || dropped) ? { text: [...new Set(out.join(" ").split(" "))].join(" "), translated, dropped } : null;
@@ -76,9 +79,14 @@ window.SiteSearch = (index) => {
     const other = reword(text), best = new Map();
     for (const h of matches(text, !other)) if (!other?.dropped || h.score >= 12) best.set(h.url + h.name, h);
     if (other) for (const h of matches(other.text, true)) if (!(best.get(h.url + h.name)?.score >= h.score)) best.set(h.url + h.name, h);
-    const hits = [...best.values()].map((h, i) => [h, i]).sort((a, b) => b[0].score - a[0].score || a[1] - b[1]).slice(0, LIMIT).map(([h]) => h);
-    if (other?.translated && hits.some((h) => h.query === other.text)) hits.also = other.text;
-    return hits;
+    const hits = [...best.values()].map((h, i) => [h, i]).sort((a, b) => b[0].score - a[0].score || a[1] - b[1]).map(([h]) => h);
+    const shown = hits.slice(0, LIMIT);
+    if (other?.translated) {                          // a typed word that is frequent leaves room for the word of the docs
+      const late = hits.slice(LIMIT).filter((h) => h.query === other.text).slice(0, Math.max(0, OTHER - shown.filter((h) => h.query === other.text).length));
+      if (late.length) shown.splice(LIMIT - late.length, late.length, ...late);
+      if (shown.some((h) => h.query === other.text)) shown.also = other.text;
+    }
+    return shown;
   }
 
   function matches(text, loose) {

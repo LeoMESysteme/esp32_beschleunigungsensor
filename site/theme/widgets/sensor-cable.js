@@ -1,4 +1,4 @@
-/* figure: hardware/v1/verification/si/figures/cable-margin.svg, height 670, phone 1085
+/* figure: hardware/v1/verification/si/figures/cable-margin.svg, height 663, middle 765, phone 1073
    SPI read margin and overshoot over the external sensor cable. Values: hardware/v1/verification/si/out/cable-sweep.json. */
 (() => {
   "use strict";
@@ -43,7 +43,7 @@
       x: { min: 20, max: 120, label: "Series resistor, Ω", unit: "Ω" }, y: { min: 0, max: 1.8, label: "Overshoot, V", unit: "V", digits: 2 },
       series: [{ name: "Fast driver", colour: "vermilion", points: OHMS.map((r) => [r, model.over(state.mm, r, true)]) }, { name: "Default driver", colour: "blue", points: OHMS.map((r) => [r, model.over(state.mm, r, false)]) }],
       over: (g, X, Y, box) => g.append(kit.svg("path", { d: `M${box.left} ${Y(LIMIT)}H${box.right}`, stroke: "var(--alert)", "stroke-width": 1.5, "stroke-dasharray": "6 5" }),
-        kit.svg("text", { x: box.left + 6, y: Y(LIMIT) + 15, style: "fill:var(--alert)" }, "Limit of the sensor, 0.3 V"),
+        kit.svg("text", box.width < 480 ? { x: box.right - 4, y: Y(LIMIT) - 7, "text-anchor": "end", style: "fill:var(--alert)" } : { x: box.left + 6, y: Y(LIMIT) + 15, style: "fill:var(--alert)" }, box.width < 480 ? "limit 0.3 V" : "Limit of the sensor, 0.3 V"),
         kit.svg("path", { d: `M${X(state.ohm)} ${box.top}V${box.bottom}`, stroke: "var(--soft)", "stroke-dasharray": "5 4" })),
     }) });
     const facts = kit.facts();

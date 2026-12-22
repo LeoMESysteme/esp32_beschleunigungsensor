@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/impact-threshold/trade-off-learning-time.svg, height 661, phone 1074
+/* figure: docs/firmware/figures/impact-threshold/trade-off-learning-time.svg, height 671, middle 851, phone 1085
    False events against the smallest single impact that is found, options A to D. Numbers: tools/research/impact_threshold/validation_detail.csv and OPTION_C_V2 of figures.py. */
 (() => {
   "use strict";

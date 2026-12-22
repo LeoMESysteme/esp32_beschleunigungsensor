@@ -1,4 +1,4 @@
-/* figure: docs/assets/system-overview.svg, height 785, phone 1198
+/* figure: docs/assets/system-overview.svg, height 854, middle 875, phone 1216
    What each part of the node does and how much data leaves it. Constants: main/*.hpp. Rates: frame sizes of docs/usb-schnittstellen.md, section 4.1. */
 (() => {
   "use strict";
@@ -105,8 +105,6 @@
     controls.append(kit.choice({ label: "Data port sends", options: [["full", "Full rate"], ["monitoring", "Monitoring"], ["gsvmulti", "GSVmulti"]], value: state.output, input: set("output") }), kit.toggle({ label: "An event is running", input: set("event") }),
       kit.legend([["blue", "raw samples"], ["teal", "computed values, event data"]]));
     count(); tell();
-    /* Between a phone and a wide page the box needs less than the height kept for a phone. */
-    const fit = () => { const w = box.clientWidth; box.style.minHeight = w > 440 && w <= 678 ? "800px" : ""; };
-    new ResizeObserver(() => { fit(); draw(); }).observe(stage);
+    new ResizeObserver(draw).observe(stage);
   });
 })();
