@@ -53,7 +53,7 @@ The values are X, Y and Z in mg. At ±2 g they range from −1998.848 to +1998.7
 | `error select gsvmulti first` | Run `mode gsvmulti` first |
 | No values in GSVmulti | Check that the COM number in the session matches the data port |
 | `error select USB for GSVmulti` | The node sends over TCP. Run `output usb`, then repeat |
-| `error sensor unavailable or not ready` | The sensor did not answer at start-up. Check the [wiring](../hardware/verdrahtung.md) and restart the node |
+| `error sensor unavailable or not ready` | The sensor did not answer or its setup failed. If `status` shows an ID other than `0x7B`, check the [wiring](../hardware/verdrahtung.md). Then restart the node |
 | Values stop now and then | `status` counts skipped lines as `missed ticks`: no fresh sample was ready or the PC did not collect the last line |
 
 ## Related pages

@@ -127,13 +127,13 @@ iis3dwb> status
   Errors   fifo 0, spi 0, tag 0, dropped 0
   Output   mode raw, stream off, missed ticks 0
   Memory   166 KB free, largest block 124 KB, PSRAM 5074 KB free
-  Core 1   22.8 % busy, SPI 4.5 % (108 us per block)
+  Core 1   22.8 % busy, SPI 3.0 % (72 us per block)
 ```
 
 | Line of `status` | Healthy | Otherwise |
 | --- | --- | --- |
 | `Sensor` | `id 0x7B` | Check the [wiring](hardware/verdrahtung.md) |
-| `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable`: the sensor did not answer at start-up, or the FIFO could not be stopped. Restart the node |
+| `State` | `idle` without a capture, `recording` during one. `initialising`, `starting` and `finished` pass within moments | `finished` stays: a program holds the port but no longer reads. `unavailable` with an ID other than `0x7B`: check the [wiring](hardware/verdrahtung.md). `unavailable` with `0x7B`: a later setup step failed, or the FIFO could not be stopped after a recording. Restart the node, and shorten the wires if it returns |
 | `Buffer` | A peak far below 128 | At 128 the capture ends: the receiver is too slow |
 | `Errors` | All 0 | The capture ended with this error, see [SPI and FIFO debugging](diagnostics/spi-fifo-debugging.md) |
 | `Core 1` | Well below 100 % | `no figures, start a capture` before the first capture |
@@ -271,17 +271,19 @@ Replies to commands that change something start with `ok`, `busy` or `error`.
 | `busy close data connection and wait for capture to stop` | `output …` while a client is connected or a capture runs | Close the port or socket, then repeat |
 | `busy capture active` | `mode …` while a recording or stream runs | `stream off`, or close the recorder |
 | `busy stream active` | `stream on` twice | Nothing |
-| `busy stop the capture first` | `spi …` while a capture runs | Close the data port, then repeat |
+| `busy stop the capture first` | `spi …` while the state is not `idle` | Close the data port, then repeat. With `State unavailable` restart the node |
 | `error select gsvmulti first` | `stream …` outside GSVmulti mode | Run `mode gsvmulti` |
 | `error data port closed` | `stream on` without an open data port | Open the data port in GSVmulti first |
 | `error select USB for GSVmulti` | `mode gsvmulti` or `stream …` while the output is TCP | Run `output usb` |
 | `error select raw or monitor for TCP` | `output tcp` in GSVmulti mode | Run `mode raw` or `mode monitor` |
-| `error sensor unavailable or not ready` | `stream on`, but the sensor did not answer at start-up | Check the [wiring](hardware/verdrahtung.md) |
+| `error sensor unavailable or not ready` | `stream on`, but the sensor did not answer or its setup failed | Read the lines `Sensor` and `State` of [`status`](#look-at-the-node) |
 | `error no sample yet`, `error no complete window yet, start a capture` | No capture since the start | Open the data port with a recorder |
 | `error use …` | An argument is missing or out of range. The text names the valid ones | Check the tables above |
 | `error unknown preset, type preset for the list` | Misspelt preset name | Run `preset` |
 | `error wifi set: ESP_ERR_INVALID_ARG` | Network name or password has an invalid length or character | See [Join a network](wifi-tcp.md#join-a-network) |
 | `error unknown command, type help` | Misspelt or upper-case command | Run `help` |
+
+These are the common ones. [Troubleshooting](glossar-fehlersuche.md#replies-of-the-shell) lists every reply with cause and fix.
 
 ## 4. The data port
 
@@ -341,7 +343,7 @@ sequenceDiagram
 | 4 | 4 | Configuration number | `u32` | Announced by the last INFO frame. It goes up by one when the active spectrum interval changes, which includes a change between the two profiles. All frames up to the next INFO carry the same number |
 | 8 | 4 | Sequence | `u32` | 0 for the first frame of a session, then +1 per frame of any type. A gap means a lost frame |
 | 12 | 8 | Sample index | `u64` | Position in the signal. **Two clocks:** RAW stream 0 and the final STATUS count sensor samples at 26.7 kHz, everything else counts 10 kHz samples |
-| 20 | 8 | Timestamp | `u64` | Uptime of the node in µs. For RAW stream 0 the time the block was read from the sensor |
+| 20 | 8 | Timestamp | `u64` | Uptime of the node in µs, not clock time. What it marks depends on the [type](#frame-timestamps) |
 
 **Types.** The body starts at offset 28. The size is that of the whole frame:
 
@@ -354,6 +356,20 @@ sequenceDiagram
 | `0xE4` | [STATUS](#status-frame) | 72 + text, 79 or 91 | Band group of ten frames every 1 s, final STATUS at the end | Band: first 10 kHz sample of the window. Final: sensor samples of the session |
 | `0xE5` | [ERROR](#error-frame) | 31 + text | When a session cannot start or a setting is refused | 0 |
 | `0xE6` | [EVENT](#event-frame) | 71 | Start and end of an event | See the frame |
+
+<a id="frame-timestamps"></a>
+
+**What the timestamp marks:**
+
+| Frame | Time |
+| --- | --- |
+| RAW stream 0 | The block was read from the sensor |
+| STATS, band group | The window was complete |
+| SPECTRUM | The last window of the averaging period was complete |
+| EVENT | The node decided. For the start this is up to about 0.1 s (100 ms path) or 1 s after the sample index of the frame |
+| INFO, RAW stream 1, final STATUS, ERROR | The frame was built |
+
+The node has no clock. A receiver that needs the time of day maps the uptime to its own clock when a frame arrives. The uptime starts at 0 after every restart.
 
 The type numbers are provisional: they have not been agreed with the owners of the GSV-32 protocol yet ([plan](superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#b-first-gateway-slice-from-a-recording)).
 
@@ -578,9 +594,9 @@ The unit of the channel is m/s² for RMS and peak; kurtosis has none.
 
 | Message | Cause |
 | --- | --- |
-| `sensor unavailable` | The sensor did not answer at start-up. There is no session |
+| `sensor unavailable` | The sensor did not answer or its setup failed. There is no session |
 | `sensor not ready` | A start command came before the sensor was set up |
-| `error setting out of range, see the shell trigger command` | A [setting command](#42-control-commands-on-the-data-port) with an invalid value. The session goes on |
+| `error setting out of range, see the shell trigger command` | A [setting command](#42-control-commands-on-the-data-port) with an invalid value. The session goes on. The frame is left out while another one is still being sent |
 
 An ERROR can be the first frame on a connection, without an INFO before it.
 
@@ -656,11 +672,11 @@ In `raw` and `monitor` mode the PC can send ASCII lines to the USB data port. A 
 - Unknown lines are ignored without an answer.
 - Programs that must also work with older firmware send `FULL` followed by `START`. Newer firmware starts full rate and ignores the `START`; older firmware ignores the unknown first line. The version in INFO reveals which profile runs.
 
-The band settings can be changed at any time, with the same ranges as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). There is no confirmation: the next band header shows the new values.
+The band settings can be changed at any time, with the same ranges as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). There is no confirmation, and a refused value does not always give an ERROR frame. Check the next band header: it shows the values in use.
 
 | Command | Same as on the shell | Works in the present firmware |
 | --- | --- | --- |
-| `K <x>` | `trigger k` | Yes, up to 6 characters for the number |
+| `K <x>` | `trigger k` | Yes, up to 6 characters for the number, 5 with CR LF |
 | `RESET` | `baseline reset` | Yes |
 | `LEARN <seconds>` | `trigger learn`, starts learning anew | Only `LEARN 30` to `LEARN 99`, ended by LF without CR |
 | `MODE FIXED`, `MODE CONTINUOUS` | `trigger mode` | **No** |
@@ -704,11 +720,9 @@ While a capture runs, the firmware resamples the stream to 10 kHz, computes stat
 - **Spectrum:** Welch method. Segments of 4096 samples (0.41 s) with a periodic Hann window advance by 2048 samples. The power is averaged over all segments that end inside the averaging period, then converted to peak amplitude: `sqrt(mean |X|²) / sum(hann)`, doubled except at DC and 5 kHz. A sine of amplitude a shows as a. The bin width is 10,000 / 4096 = 2.44 Hz. A 1 s period averages 4 to 5 segments, 3 in the first second. The DC bin holds gravity and leaks into bin 1.
 - **Slow receivers:** if the PC does not collect a spectrum before the next one is ready, the newer one is dropped and counted in the next SPECTRUM frame.
 
-**Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window and every spectrum from the raw samples and compares them with the frames. It needs numpy. Use the project `.venv`:
+**Check a recording against the reference model.** [`scripts/window_stats.py`](../scripts/window_stats.py) recomputes every window and every spectrum from the raw samples and compares them with the frames. It needs numpy. Create the project environment `.venv` once as described under [Setup](setup.md#check-that-it-works), then:
 
 ```powershell
-py -3.13 -m venv .venv
-.venv\Scripts\python -m pip install numpy pyserial
 .venv\Scripts\python scripts\capture_xyz.py record COM12 test.xyz --seconds 60
 .venv\Scripts\python scripts\window_stats.py check test.xyz
 ```
@@ -721,7 +735,7 @@ If the filter design changes, run `window_stats.py taps`. It regenerates [`main/
 
 - **Order on the wire.** When several frames wait, the node sends in this order: INFO, the rest of a started band group, STATS, EVENT, the next band group, SPECTRUM, RAW stream 0, RAW stream 1. The final STATUS comes last.
 - **EVENT frames** follow the STATS frame of the window that caused them. An event found by the 100 ms path arrives before that STATS frame.
-- **RAW stream 1** uses the bandwidth that is left. It reaches from `pre` seconds before the trigger to the end of the event.
+- **RAW stream 1** uses the bandwidth that is left. It reaches from `pre` seconds before the trigger to the end of the event, or less when the previous event or the start of the session is closer.
 - **Check a recording** with `events.py check`. It replays the STATS frames through the reference model and compares every event and band ([how](firmware/ereigniserkennung.md#7-check-a-recording-against-the-reference-model)).
 
 ### 4.6 Write a decoder

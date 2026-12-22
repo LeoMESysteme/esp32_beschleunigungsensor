@@ -92,7 +92,7 @@ stateDiagram-v2
 
 ## Record over TCP
 
-`capture_xyz.py record` accepts `tcp://host:port` in place of the data COM port. The host can be the mDNS name or the IPv4 address from `wifi status`:
+`capture_xyz.py record` accepts `tcp://host:port` in place of the data COM port. The host can be the mDNS name or the IPv4 address from `wifi status`. The commands use the project environment `.venv`, which you create once ([setup](setup.md#check-that-it-works)):
 
 ```powershell
 .venv\Scripts\python scripts\capture_xyz.py record tcp://iis3dwb-d98a98.local:5001 tcp.xyz --seconds 60 --shell COM15

@@ -2,7 +2,7 @@
 
 [USB interfaces](../../usb-schnittstellen.md) · [Wi-Fi and TCP](../../wifi-tcp.md) · [Resources and latency](../../firmware/ressourcen-und-optimierung.md) · [Setup and detection plan of 2026-12-16](2026-12-16-xyz-setup-und-fehlererkennung.md) · [Backlog](../../../TODO.md)
 
-**Status 2026-12-22:** package A is done, D is half done (live data over Wi-Fi works, buffering across an outage does not), B and C are on branches, E is open and F has only its first step. The text below the status table is the plan of 2026-12-04 with the upstream review of 2026-12-16.
+**Status 2026-12-22:** package A is done except for unexplained events in the quiet test, D is half done (live data over Wi-Fi works, buffering across an outage does not), B and C are on branches, E is open and F has only its first step. The text below the status table is the plan of 2026-12-04 with the upstream review of 2026-12-16.
 
 **Goal.** Capture a tap, report it promptly on the Raspberry Pi, and store it exactly once at its original measurement time, including when the network drops during the event.
 
@@ -16,7 +16,7 @@
 
 | Package | State | In `main` | Still open |
 | --- | --- | --- | --- |
-| [A. Firmware baseline](#a-integrate-the-firmware-baseline) | Done, one result missing | Transport interface (`9bcaf2e`), FIFO burst by DMA (`72c7738`). The one-hour run at 5 MHz with DMA on 2026-12-04 had no FIFO, SPI, tag or dropped-block error ([concept, section 9.3](../../firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)) | Evaluation of the 24-hour quiet test of 2026-12-11 |
+| [A. Firmware baseline](#a-integrate-the-firmware-baseline) | Done, quiet test missed its target | Transport interface (`9bcaf2e`), FIFO burst by DMA (`72c7738`). The one-hour run at 5 MHz with DMA on 2026-12-04 had no FIFO, SPI, tag or dropped-block error ([concept, section 9.3](../../firmware/sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)) | The 24-hour quiet test of 2026-12-11 ran without gaps or errors, but gave 12 peak events of unknown cause instead of zero ([result](../../fault-detection.md#how-good-is-it)) |
 | [B. Gateway slice from a recording](#b-first-gateway-slice-from-a-recording) | On branches | Nothing | The read-only input for CAN Edge is in a pull request there ([review](#upstream-review-2026-12-16)). A protocol specification with a reader and shared test files is on `feature/can-edge-protocol` (`6821020`). The frame type numbers are still provisional |
 | [C. Alarm delay](#c-reduce-the-alarm-delay-and-bound-output-backlog) | On a branch | Nothing | Reference for the first threshold crossing (`08bdbe8`) and a provisional EVENT (`19f9d97`) are on `feature/fast-path-provisional`. Fair scheduling of the waiting frames is open |
 | [D. Autonomous acquisition, Wi-Fi, replay](#d-autonomous-acquisition-wi-fi-and-replay) | Half done | Wi-Fi station and live TCP output (`8e4ea7a`), settings and band saved in flash (`ee85897`), measured memory and throughput ([Wi-Fi and TCP](../../wifi-tcp.md#memory)) | Capture without a client, fault reports during a session, device and session ID in INFO, buffering and replay, the 30-second outage test. The one-hour run at full rate [did not pass](../../wifi-tcp.md#stability-at-full-rate) |

@@ -211,4 +211,4 @@ Update these together, then run `scripts\check.ps1`:
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 
-This checks the formatting and builds the firmware, exactly like the push hook. **Expected result:** the script ends without an error. Add a line under `## [Unreleased]` in the [changelog](../CHANGELOG.md).
+This checks the formatting and builds the firmware, exactly like the push hook. **Expected result:** the last line is `check: OK`. Add a line under `## [Unreleased]` in the [changelog](../CHANGELOG.md).
