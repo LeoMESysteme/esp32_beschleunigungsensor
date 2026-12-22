@@ -22,7 +22,7 @@ import cycle_reader as cr  # noqa: E402
 FOLDER = ROOT / "tests/fixtures/cycle_frames"
 NAMES = ("normal", "bearing", "bearing-hint", "rejected", "no-speed", "not-measured", "future",
          "damaged-crc", "split-reads")
-NOW = datetime(2026, 12, 22, 18, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 22, 20, tzinfo=timezone.utc)
 
 
 def data(name):
@@ -144,25 +144,41 @@ class Storage(unittest.TestCase):
         self.assertEqual(tracker.missing(first["node"], first["boot"]), [43, 44, 45, 46])
         restored = cr.CycleTracker(json.loads(json.dumps(tracker.state)))
         self.assertFalse(restored.add(second))
-        self.assertTrue(restored.add({**first, "boot": "00000002", "cycle": 1}))
-        self.assertEqual(restored.missing(first["node"], "00000002"), [])
+        # A later boot starts at 1, so its first numbers can be missing too.
+        self.assertTrue(restored.add({**first, "boot": "00000002", "cycle": 3}))
+        self.assertEqual(restored.missing(first["node"], "00000002"), [1, 2])
+        self.assertEqual(restored.missing(first["node"], first["boot"]), [43, 44, 45, 46])
 
     def test_time(self):
         record = records("normal")[0]
         expected = datetime(2026, 12, 22, 10, tzinfo=timezone.utc) + timedelta(
             seconds=42 * 600 + 10.6495)
-        self.assertEqual(cr.measured_at(record, NOW), (expected, "node"))
+        self.assertEqual(cr.delivery_times([record], NOW), [(expected, "node")])
+        # A node clock that is ahead of the gateway is wrong.
+        early = expected - timedelta(seconds=61)
+        self.assertEqual(cr.delivery_times([record], early), [(early, "receipt")])
+        # Without a measurement the start of the cycle counts.
+        skipped = records("not-measured")[0]
+        self.assertEqual(cr.delivery_times([skipped], NOW)[0][0],
+                         datetime.fromtimestamp(skipped["time"]["utc_s"], timezone.utc))
+
         new = records("no-speed")[0]
         old = {**new, "time": {**new["time"], "clock_s": new["time"]["clock_s"] - 1200}}
-        self.assertEqual(cr.measured_at(new, NOW, new), (NOW, "clock"))
-        self.assertEqual(cr.measured_at(old, NOW, new), (NOW - timedelta(seconds=1200), "clock"))
-        self.assertEqual(cr.measured_at({**old, "boot": "0"}, NOW, new)[1], "receipt")
+        other = {**old, "boot": "0"}
+        blank = {**new, "time": {"utc_s": None, "clock_s": None, "sync_age_s": None}}
+        ms = timedelta(milliseconds=1)
+        self.assertEqual(cr.delivery_times([other, blank, old, new], NOW), [
+            (NOW - 3 * ms, "receipt"), (NOW - 2 * ms, "receipt"),
+            (NOW - timedelta(seconds=1200), "clock"), (NOW, "clock")])
+        # The clock of the node and UTC are never compared.
+        self.assertEqual(cr.delivery_times([old, record], NOW),
+                         [(NOW - ms, "receipt"), (expected, "node")])
 
     def test_points(self):
         counts = {}
         for name in NAMES:
             for record in records(name):
-                made = cr.points(record, {"device": "21"}, NOW, payload=b"\0")
+                made = cr.points(record, {"device": "21"}, NOW, "node", payload=b"\0")
                 keys = {(p["measurement"], tuple(sorted(p["tags"].items())), p["ts"]) for p in made}
                 self.assertEqual(len(keys), len(made), "points would overwrite each other")
                 for point in made:
@@ -176,7 +192,7 @@ class Storage(unittest.TestCase):
         types = {}
         for name in NAMES:
             for record in records(name):
-                for point in cr.points(record, {}, NOW):
+                for point in cr.points(record, {}, NOW, "node"):
                     for key, value in point["fields"].items():
                         types.setdefault((point["measurement"], key), set()).add(type(value))
         self.assertEqual({key: kinds for key, kinds in types.items() if len(kinds) > 1}, {})

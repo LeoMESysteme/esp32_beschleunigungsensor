@@ -85,7 +85,7 @@
     <text class="ink2" x="800.0" y="105.0" font-size="12" font-weight="400" text-anchor="middle">then InfluxDB</text>
     <line class="axis" x1="800.0" y1="114.0" x2="800.0" y2="986.0" stroke-width="1"/>
     <line class="grid" x1="24.0" y1="124.0" x2="866.0" y2="124.0" stroke-width="1"/>
-    <text class="ink" x="24.0" y="144.0" font-size="13" font-weight="600" text-anchor="start">Cycle 43</text>
+    <text class="ink" x="24.0" y="144.0" font-size="13" font-weight="600" text-anchor="start">Cycle 7</text>
     <text class="ink2" x="24.0" y="160.0" font-size="12" font-weight="400" text-anchor="start">normal, one result still waiting</text>
     <rect class="s1" x="264.0" y="142.0" width="12.0" height="34.0"/>
     <text class="ink2" x="286.0" y="163.0" font-size="12" font-weight="400" text-anchor="start">measure 10.65 s, compute</text>
@@ -97,22 +97,22 @@
     <text class="ink" x="435.0" y="235.0" font-size="12" font-weight="400" text-anchor="middle">hello: configuration 17, reference 3, 2 results</text>
     <line class="t-s1" x1="276.0" y1="268.0" x2="588.0" y2="268.0" stroke-width="1.6"/>
     <path class="s1" d="M594.0,268.0 l-8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="262.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 42, 327 B</text>
+    <text class="ink" x="435.0" y="262.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 6, 327 B</text>
     <text class="ink2" x="700.0" y="264.0" font-size="11" font-weight="400" text-anchor="middle">17 points</text>
     <line class="t-s1" x1="606.0" y1="268.0" x2="788.0" y2="268.0" stroke-width="1.6"/>
     <path class="s1" d="M794,268 l-8,-4.5 l0,9 z"/>
     <line class="t-s1" x1="276.0" y1="301.0" x2="588.0" y2="301.0" stroke-width="1.6"/>
     <path class="s1" d="M594.0,301.0 l-8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="295.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 43, 419 B</text>
+    <text class="ink" x="435.0" y="295.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 7, 419 B</text>
     <text class="ink2" x="700.0" y="297.0" font-size="11" font-weight="400" text-anchor="middle">22 points</text>
     <line class="t-s1" x1="606.0" y1="301.0" x2="788.0" y2="301.0" stroke-width="1.6"/>
     <path class="s1" d="M794,301 l-8,-4.5 l0,9 z"/>
     <line class="t-s1" x1="594.0" y1="334.0" x2="282.0" y2="334.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <path class="s1" d="M276.0,334.0 l8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="328.0" font-size="12" font-weight="400" text-anchor="middle">ack 42, 43 and UTC</text>
+    <text class="ink" x="435.0" y="328.0" font-size="12" font-weight="400" text-anchor="middle">ack for 6 and 7, UTC</text>
     <line class="t-s1" x1="594.0" y1="361.0" x2="282.0" y2="361.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <path class="s1" d="M276.0,361.0 l8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="355.0" font-size="12" font-weight="400" text-anchor="middle">apply: profile version 3, trial of 3 cycles</text>
+    <text class="ink" x="435.0" y="355.0" font-size="12" font-weight="400" text-anchor="middle">apply: profile version 3, trial of 3 contacts</text>
     <line class="t-s1" x1="276.0" y1="388.0" x2="588.0" y2="388.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <path class="s1" d="M594.0,388.0 l-8,-4.5 l0,9 z"/>
     <text class="ink" x="435.0" y="382.0" font-size="12" font-weight="400" text-anchor="middle">reply: accepted as configuration 18</text>
@@ -122,52 +122,52 @@
     <text class="ink2" x="256.0" y="438.0" font-size="12" font-weight="400" text-anchor="end">deep sleep until the next cycle</text>
     <rect class="track" x="266.0" y="428.0" width="8.0" height="18.0"/>
     <line class="grid" x1="24.0" y1="472.0" x2="866.0" y2="472.0" stroke-width="1"/>
-    <text class="ink" x="24.0" y="492.0" font-size="13" font-weight="600" text-anchor="start">Cycle 44</text>
+    <text class="ink" x="24.0" y="492.0" font-size="13" font-weight="600" text-anchor="start">Cycle 8</text>
     <text class="ink2" x="24.0" y="508.0" font-size="12" font-weight="400" text-anchor="start">no connection</text>
     <rect class="s1" x="264.0" y="490.0" width="12.0" height="24.0"/>
     <text class="ink2" x="286.0" y="506.0" font-size="12" font-weight="400" text-anchor="start">measure, compute</text>
     <line class="t-other" x1="276.0" y1="552.0" x2="468.6" y2="552.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <line class="t-s2" x1="469.6" y1="547.0" x2="479.6" y2="557.0" stroke-width="2"/>
     <line class="t-s2" x1="469.6" y1="557.0" x2="479.6" y2="547.0" stroke-width="2"/>
-    <text class="ink" x="435.0" y="546.0" font-size="12" font-weight="400" text-anchor="middle">connect fails</text>
-    <text class="ink2" x="256.0" y="575.0" font-size="12" font-weight="400" text-anchor="end">keeps 44, sleeps on time</text>
+    <text class="ink" x="362.3" y="546.0" font-size="12" font-weight="400" text-anchor="middle">connect fails</text>
+    <text class="ink2" x="256.0" y="575.0" font-size="12" font-weight="400" text-anchor="end">keeps 8, sleeps on time</text>
     <rect class="track" x="266.0" y="565.0" width="8.0" height="18.0"/>
     <line class="grid" x1="24.0" y1="609.0" x2="866.0" y2="609.0" stroke-width="1"/>
-    <text class="ink" x="24.0" y="629.0" font-size="13" font-weight="600" text-anchor="start">Cycle 45</text>
+    <text class="ink" x="24.0" y="629.0" font-size="13" font-weight="600" text-anchor="start">Cycle 9</text>
     <text class="ink2" x="24.0" y="645.0" font-size="12" font-weight="400" text-anchor="start">the link breaks before the ack</text>
     <rect class="s1" x="264.0" y="627.0" width="12.0" height="24.0"/>
     <text class="ink2" x="286.0" y="643.0" font-size="12" font-weight="400" text-anchor="start">measure, compute</text>
     <line class="t-s1" x1="276.0" y1="689.0" x2="588.0" y2="689.0" stroke-width="1.6"/>
     <path class="s1" d="M594.0,689.0 l-8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="683.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 44, 0xE7 cycle 45</text>
-    <text class="ink2" x="700.0" y="685.0" font-size="11" font-weight="400" text-anchor="middle">44, 45 stored</text>
+    <text class="ink" x="435.0" y="683.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 8, 0xE7 cycle 9</text>
+    <text class="ink2" x="700.0" y="685.0" font-size="11" font-weight="400" text-anchor="middle">8, 9 stored</text>
     <line class="t-s1" x1="606.0" y1="689.0" x2="788.0" y2="689.0" stroke-width="1.6"/>
     <path class="s1" d="M794,689 l-8,-4.5 l0,9 z"/>
     <line class="t-other" x1="594.0" y1="722.0" x2="401.4" y2="722.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <line class="t-s2" x1="390.4" y1="717.0" x2="400.4" y2="727.0" stroke-width="2"/>
     <line class="t-s2" x1="390.4" y1="727.0" x2="400.4" y2="717.0" stroke-width="2"/>
-    <text class="ink" x="435.0" y="716.0" font-size="12" font-weight="400" text-anchor="middle">ack 44, 45</text>
-    <text class="ink2" x="256.0" y="745.0" font-size="12" font-weight="400" text-anchor="end">keeps 44 and 45</text>
+    <text class="ink" x="507.7" y="716.0" font-size="12" font-weight="400" text-anchor="middle">ack for 8 and 9</text>
+    <text class="ink2" x="256.0" y="745.0" font-size="12" font-weight="400" text-anchor="end">keeps 8 and 9</text>
     <rect class="track" x="266.0" y="735.0" width="8.0" height="18.0"/>
     <line class="grid" x1="24.0" y1="779.0" x2="866.0" y2="779.0" stroke-width="1"/>
-    <text class="ink" x="24.0" y="799.0" font-size="13" font-weight="600" text-anchor="start">Cycle 46</text>
+    <text class="ink" x="24.0" y="799.0" font-size="13" font-weight="600" text-anchor="start">Cycle 10</text>
     <text class="ink2" x="24.0" y="815.0" font-size="12" font-weight="400" text-anchor="start">repeated results</text>
     <rect class="s1" x="264.0" y="797.0" width="12.0" height="24.0"/>
     <text class="ink2" x="286.0" y="813.0" font-size="12" font-weight="400" text-anchor="start">measure, compute</text>
     <line class="t-s1" x1="276.0" y1="859.0" x2="588.0" y2="859.0" stroke-width="1.6"/>
     <path class="s1" d="M594.0,859.0 l-8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="853.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 44, 45 and 46</text>
-    <text class="ink2" x="700.0" y="855.0" font-size="11" font-weight="400" text-anchor="middle">44, 45 known, 46 stored</text>
+    <text class="ink" x="435.0" y="853.0" font-size="12" font-weight="400" text-anchor="middle">0xE7 cycle 8, 9 and 10</text>
+    <text class="ink2" x="700.0" y="855.0" font-size="11" font-weight="400" text-anchor="middle">8, 9 known, 10 stored</text>
     <line class="t-s1" x1="606.0" y1="859.0" x2="788.0" y2="859.0" stroke-width="1.6"/>
     <path class="s1" d="M794,859 l-8,-4.5 l0,9 z"/>
     <line class="t-s1" x1="594.0" y1="892.0" x2="282.0" y2="892.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <path class="s1" d="M276.0,892.0 l8,-4.5 l0,9 z"/>
-    <text class="ink" x="435.0" y="886.0" font-size="12" font-weight="400" text-anchor="middle">ack 44, 45, 46</text>
+    <text class="ink" x="435.0" y="886.0" font-size="12" font-weight="400" text-anchor="middle">ack for 8, 9 and 10</text>
     <line class="t-s1" x1="594.0" y1="919.0" x2="282.0" y2="919.0" stroke-width="1.6" stroke-dasharray="5 4"/>
     <path class="s1" d="M276.0,919.0 l8,-4.5 l0,9 z"/>
     <text class="ink" x="435.0" y="913.0" font-size="12" font-weight="400" text-anchor="middle">confirm configuration 18</text>
     <text class="ink2" x="256.0" y="942.0" font-size="12" font-weight="400" text-anchor="end">keeps the new settings</text>
     <rect class="track" x="266.0" y="932.0" width="8.0" height="18.0"/>
-    <text class="ink2" x="24.0" y="1010.0" font-size="12" font-weight="400" text-anchor="start">One result has 327 B, with the diagnosis of one axis 419 B. Frames, cycle numbers and points are those of the test files.</text>
+    <text class="ink2" x="24.0" y="1010.0" font-size="12" font-weight="400" text-anchor="start">One result has 327 B, with the diagnosis of one axis 419 B. Sizes and points are those of normal.bin and bearing.bin.</text>
   </g>
 </svg>

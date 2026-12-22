@@ -175,37 +175,37 @@ def message_flow():
     count = {}
     for name in size:
         payload = (FRAMES / f"{name}.bin").read_bytes()[4:-3]
-        count[name] = len(cr.points(cr.decode_payload(payload), TAGS, NOW, payload=payload))
+        count[name] = len(cr.points(cr.decode_payload(payload), TAGS, NOW, "node", payload=payload))
     xn, xg, xs = 270, 600, 800
     steps = [
-        ("phase", "Cycle 43", "normal, one result still waiting"),
+        ("phase", "Cycle 7", "normal, one result still waiting"),
         ("work", "measure 10.65 s, compute", 34),
         ("up", "connect, TLS with both certificates", True),
         ("up", "hello: configuration 17, reference 3, 2 results", True),
-        ("up", f"0xE7 cycle 42, {size['normal']} B", False),
+        ("up", f"0xE7 cycle 6, {size['normal']} B", False),
         ("store", f"{count['normal']} points"),
-        ("up", f"0xE7 cycle 43, {size['bearing']} B", False),
+        ("up", f"0xE7 cycle 7, {size['bearing']} B", False),
         ("store", f"{count['bearing']} points"),
-        ("down", "ack 42, 43 and UTC", True),
-        ("down", "apply: profile version 3, trial of 3 cycles", True),
+        ("down", "ack for 6 and 7, UTC", True),
+        ("down", "apply: profile version 3, trial of 3 contacts", True),
         ("up", "reply: accepted as configuration 18", True),
         ("down", "done", True),
         ("sleep", "deep sleep until the next cycle"),
-        ("phase", "Cycle 44", "no connection"),
+        ("phase", "Cycle 8", "no connection"),
         ("work", "measure, compute", 24),
         ("lost_up", "connect fails", True),
-        ("sleep", "keeps 44, sleeps on time"),
-        ("phase", "Cycle 45", "the link breaks before the ack"),
+        ("sleep", "keeps 8, sleeps on time"),
+        ("phase", "Cycle 9", "the link breaks before the ack"),
         ("work", "measure, compute", 24),
-        ("up", "0xE7 cycle 44, 0xE7 cycle 45", False),
-        ("store", "44, 45 stored"),
-        ("lost_down", "ack 44, 45", True),
-        ("sleep", "keeps 44 and 45"),
-        ("phase", "Cycle 46", "repeated results"),
+        ("up", "0xE7 cycle 8, 0xE7 cycle 9", False),
+        ("store", "8, 9 stored"),
+        ("lost_down", "ack for 8 and 9", True),
+        ("sleep", "keeps 8 and 9"),
+        ("phase", "Cycle 10", "repeated results"),
         ("work", "measure, compute", 24),
-        ("up", "0xE7 cycle 44, 45 and 46", False),
-        ("store", "44, 45 known, 46 stored"),
-        ("down", "ack 44, 45, 46", True),
+        ("up", "0xE7 cycle 8, 9 and 10", False),
+        ("store", "8, 9 known, 10 stored"),
+        ("down", "ack for 8, 9 and 10", True),
         ("down", "confirm configuration 18", True),
         ("sleep", "keeps the new settings"),
     ]
@@ -241,7 +241,8 @@ def message_flow():
                 chart.line(end - 5, y - 5 * sign, end + 5, y + 5 * sign, "t-s2", 2)
         else:
             chart.add(f'<path class="s1" d="M{end:.1f},{y:.1f} l{-8 * direction},-4.5 l0,9 z"/>')
-        chart.text((x1 + x2) / 2, y - 6, label, size=12, anchor="middle")
+        chart.text((x1 + (x2 if not lost else end - 20 * direction)) / 2, y - 6, label, size=12,
+                   anchor="middle")
 
     for y, step in placed:
         kind = step[0]
@@ -264,7 +265,7 @@ def message_flow():
         else:
             arrow(xg, xn, y, step[1], step[2], kind == "lost_down")
     chart.text(24, height - 28, "One result has 327 B, with the diagnosis of one axis 419 B. "
-               "Frames, cycle numbers and points are those of the test files.", size=12, cls="ink2")
+               "Sizes and points are those of normal.bin and bearing.bin.", size=12, cls="ink2")
     save(chart, "flow")
 
 
@@ -272,7 +273,8 @@ def volume_table():
     print("| Frame | Bytes | per day, 10 min | per year | per day, 60 min | per year | Points | Spool |")
     for name in ("normal", "bearing", "bearing-hint"):
         data = (FRAMES / f"{name}.bin").read_bytes()
-        made = cr.points(cr.decode_payload(data[4:-3]), TAGS, NOW, payload=data[4:-3])
+        made = cr.points(cr.decode_payload(data[4:-3]), TAGS, NOW, "node",
+                         payload=data[4:-3])
         spool = sum(len(p["measurement"]) + len(p["ts"].isoformat())
                     + len(json.dumps({**p["tags"], "instance": "edge-01"}))
                     + len(json.dumps(p["fields"])) for p in made)

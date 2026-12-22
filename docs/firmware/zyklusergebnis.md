@@ -39,7 +39,7 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 
 ## 3. Frame layout
 
-Envelope and common header as in [frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1): `0xAA`, type `0xE7`, length, payload, CRC, `0x85`. Common header: configuration number, sequence, **sample index = first 10 kHz sample of the window** in its acquisition session, **timestamp = uptime in µs when the window was complete**. Uptime restarts after deep sleep, so order cycles by boot ID and cycle number, or by UTC.
+Envelope and common header as in [frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1): `0xAA`, type `0xE7`, length, payload, CRC, `0x85`. Common header: configuration number, sequence, **sample index = first 10 kHz sample of the window** in its acquisition session, **timestamp = uptime in µs when the window was complete**. Uptime restarts after deep sleep, so order the cycles of one boot by cycle number, or by UTC.
 
 The body has a fixed part of 236 bytes, then the bands, then optional sections. Offsets count from the start of the body. NaN means "not available". Floats are not aligned to 4 bytes: decode field by field, not with a struct overlay.
 
@@ -55,8 +55,8 @@ The body has a fixed part of 236 bytes, then the bands, then optional sections. 
 | 8 | u32 | Node ID | Low 32 bits of the factory MAC, 0 unknown |
 | 12 | u32 | Firmware version | major · 65536 + minor · 256 + patch |
 | 16 | u32 | Boot ID | Random after every start except waking from deep sleep |
-| 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep. A new boot may start anywhere. Node ID, boot ID and cycle number together are unique |
-| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): a hash or the settings revision `configRev` of `feature/xyz-setup`, still open. 0 until then |
+| 20 | u32 | Cycle number | +1 per cycle, kept across deep sleep. A new boot starts at 1. Node ID, boot ID and cycle number together are unique |
+| 24 | u32 | Configuration ID | Identifies the settings ([section 8](intervallbetrieb-und-betriebsarten.md#8-configuration)): the settings revision `configRev` of `feature/xyz-setup` ([proposal](can-edge-protocol.md#113-profiles-trial-and-rollback)). 0 until the firmware has it |
 | 28 | u32 | UTC or clock | Window start in seconds. With flag bit 0 since 1970 (UTC), without it since power-on on the node's own clock, which runs on in deep sleep. 0 without either |
 | 32 | u32 | UTC age | Seconds since the last time synchronisation, `0xFFFFFFFF` never |
 | 36 | u32 | Window samples | 10 kHz samples in the window. 0: no measurement in this cycle, all measured values are NaN ([cases](can-edge-protocol.md#5-rejected-and-missing-measurements)) |

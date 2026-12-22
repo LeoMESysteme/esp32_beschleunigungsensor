@@ -14,7 +14,8 @@ As a module:
     records = reader.feed(data) + reader.finish()
     record = decode_payload(payload)              # after another parser of the same envelope
     tracker = CycleTracker()                      # duplicates and missing cycles
-    if tracker.add(record): store(points(record, tags, received_at))
+    for record, (ts, source) in zip(records, delivery_times(records, received_at)):
+        if tracker.add(record): store(points(record, tags, ts, source))
 """
 
 import argparse
@@ -262,8 +263,9 @@ class CycleReader:
         return self._scan(final=False)
 
     def finish(self):
-        """At the end of a file or connection. An unfinished frame can hide complete ones, when a
-        damaged length field or a stray 0xAA announced more bytes than came."""
+        """At the end of a file or connection, or after 10 s without a byte. An unfinished frame
+        can hide complete ones, when a damaged length field or a stray 0xAA announced more bytes
+        than came."""
         return self._scan(final=True)
 
     def _drop_prefix(self):
@@ -327,34 +329,51 @@ class CycleTracker:
         return True
 
     def missing(self, node, boot):
-        """Cycle numbers between the first and the last one seen that never came."""
-        seen = self.state.get(f"{node}-{boot}", [])
-        return sorted(set(range(seen[0], seen[-1])) - set(seen)) if seen else []
+        """Cycle numbers up to the last one seen that never came. A boot starts at 1; for the
+        first boot seen of a node, and after KEEP numbers, counting starts at the first one kept."""
+        key = f"{node}-{boot}"
+        seen = self.state.get(key, [])
+        if not seen:
+            return []
+        boots = [name for name in self.state if name.startswith(f"{node}-")]
+        first = 1 if boots[0] != key and len(seen) < self.KEEP else seen[0]
+        return sorted(set(range(first, seen[-1])) - set(seen))
 
 
-def measured_at(record, received_at, newest=None):
-    """UTC time of the last sample of the window, and where it comes from.
+AHEAD_S = 60  # a node clock further ahead of the gateway than this is wrong
+
+
+def delivery_times(records, received_at):
+    """[(UTC time of the last sample of the window, source)] for the records of one delivery, in
+    the order they came: everything a node sends at one contact, or one live frame.
 
     node      the node knew UTC: the same result however often and late the frame arrives
-    clock     the node only had its own clock: distance to `newest`, the cycle it measured just
-              before it sent (the last record of the delivery)
-    receipt   no clock at all
+    clock     the node only had its own clock: distance to the last record, measured just before
+    receipt   neither: receive time, 1 ms apart so that no point overwrites another
     """
-    time, samples = record["time"], record["window"]["samples"]
-    if time["utc_s"] is not None:
-        start = datetime.fromtimestamp(time["utc_s"], timezone.utc)
-        return start + timedelta(microseconds=max(samples - 1, 0) * 1_000_000 // OUTPUT_HZ), "node"
-    if (time["clock_s"] is not None and newest is not None
-            and newest["time"]["clock_s"] is not None and newest["boot"] == record["boot"]):
-        age = newest["time"]["clock_s"] - time["clock_s"]
-        return received_at - timedelta(seconds=age), "clock"
-    return received_at, "receipt"
+    result = []
+    for behind, record in zip(range(len(records) - 1, -1, -1), records):
+        time, last = record["time"], records[-1]
+        if time["utc_s"] is not None:
+            samples = max(record["window"]["samples"] - 1, 0)  # 0: the start itself
+            ts = (datetime.fromtimestamp(time["utc_s"], timezone.utc)
+                  + timedelta(microseconds=samples * 1_000_000 // OUTPUT_HZ))
+            if ts <= received_at + timedelta(seconds=AHEAD_S):
+                result.append((ts, "node"))
+                continue
+        elif (time["clock_s"] is not None and last["time"]["clock_s"] is not None
+              and (last["node"], last["boot"]) == (record["node"], record["boot"])
+              and last["time"]["clock_s"] >= time["clock_s"]):
+            age = last["time"]["clock_s"] - time["clock_s"]
+            result.append((received_at - timedelta(seconds=age), "clock"))
+            continue
+        result.append((received_at - timedelta(milliseconds=behind), "receipt"))
+    return result
 
 
-def points(record, tags, received_at, newest=None, payload=None):
+def points(record, tags, ts, source, payload=None):
     """The record as storage points {measurement, tags, ts, fields}, the form of the gateway's
     point spool. Values that are not available are left out, so a field keeps one type."""
-    ts, source = measured_at(record, received_at, newest)
     tags = {**tags, "node": record["node"]}
     result = []
 
@@ -390,11 +409,17 @@ def points(record, tags, received_at, newest=None, payload=None):
         return result
     for axis in AXES:
         values = record["axes"][axis]
+        diagnosed = [bearing["axes"][axis] for bearing in record["bearings"]
+                     if axis in bearing["axes"]]
+        problems = [name for entry in diagnosed for name in entry["signal_problems"]]
         add("esp_cycle_axis", {
             **{key: values[key] for key in ("mean", "rms", "peak", "crest", "kurtosis",
                                             "velocity_rms_mm_s", "strongest_amplitude")},
+            "quality": ",".join(window["quality"]),
+            "signal_problems": ",".join(dict.fromkeys(problems)) if diagnosed else None,
             "strongest_hz": (values["strongest_bin"] * OUTPUT_HZ / window["fft_size"]
-                             if window["fft_size"] and values["strongest_bin"] else None),
+                             if window["fft_size"] and values["strongest_amplitude"] is not None
+                             else None),
             **{f"deviation_{feature}": health["deviation"][f"{axis}_{feature}"]
                for feature in ("rms", "peak", "kurtosis")},
         }, channel=axis)
@@ -454,9 +479,11 @@ def main(argv=None):
         print(f"rejected frames: {result['stream']['rejected_frames']}, last: {last_error}",
               file=sys.stderr)
     if args.points:
-        now, tracker, frames = datetime.now(timezone.utc), CycleTracker(), result["frames"]
-        result = [{**point, "ts": point["ts"].isoformat()} for record in frames
-                  if tracker.add(record) for point in points(record, {}, now, frames[-1])]
+        tracker, frames = CycleTracker(), result["frames"]
+        times = delivery_times(frames, datetime.now(timezone.utc))
+        result = [{**point, "ts": point["ts"].isoformat()}
+                  for record, (ts, source) in zip(frames, times) if tracker.add(record)
+                  for point in points(record, {}, ts, source)]
     print(json.dumps(result, indent=2, allow_nan=False))
     return 0
 
