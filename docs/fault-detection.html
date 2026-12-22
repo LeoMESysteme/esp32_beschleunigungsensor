@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fault detection works · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script><script src="../theme/figures.js?6002d134" defer blocking="render"></script><script src="../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="fault-detection.html" aria-current=page>How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="how-the-sensor-node-detects-faults">How fault detection works</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="firmware/ereigniserkennung.html">Event detection</a> · <a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a> · <a href="firmware/impact-threshold-explained.html">Impact rule, explained</a> · <a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a> · <a href="#glossary">Glossary</a></p>
+<p><strong>Status, 2026-12-22: layers 1 and 2 of 5 are in the firmware. Layers 3 to 5 are on a branch or research. No real machine has been measured yet.</strong></p>
+<p>This page explains in 5 to 10 minutes how the node decides that something is wrong, what it can do today, what is only planned, and how good each part is. It needs no signal processing background. Exact rules, settings and formulas are on the linked pages.</p>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>The node judges the vibration itself.</strong> It computes nine values per second, learns what is normal for this machine and starts an <strong>event</strong> when a value leaves the learned range. It keeps the raw signal around the event as evidence.</li>
+<li><strong>An event says &quot;unusual&quot;, not &quot;broken&quot;.</strong> The node does not name a cause today.</li>
+<li><strong>Three more layers are planned.</strong> One is for machines that knock anyway (rule B, on a branch). One names the damaged bearing part and one spots slow wear (both research).</li>
+<li><strong>The biggest gap today is slow wear.</strong> The learned range follows a fault that grows slowly, so nothing is reported (<a href="#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse">layer 5</a>).</li>
+<li><strong>The evidence comes from the bench, simulations and public lab recordings.</strong> A quiet sensor gave no event in 70 min, but 12 peak events of unknown cause in 24 h. The bearing diagnosis finds many race faults on public recordings, but also suspects many healthy bearings (<a href="#how-good-is-it">all results</a>).</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Question it answers</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-signal-features-how-strong-how-spiky">1. Signal features</a></td>
+<td>How strong and how spiky is the vibration?</td>
+<td><strong>In the firmware</strong></td>
+</tr>
+<tr>
+<td><a href="#2-learned-band-and-events-is-this-unusual-for-this-machine">2. Learned band and events</a></td>
+<td>Is this unusual for this machine?</td>
+<td><strong>In the firmware</strong></td>
+</tr>
+<tr>
+<td><a href="#3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse">3. Rule B for recurring impacts</a></td>
+<td>It knocks anyway, but is it getting worse?</td>
+<td>On a branch</td>
+</tr>
+<tr>
+<td><a href="#4-which-bearing-part-is-damaged">4. Bearing diagnosis</a></td>
+<td>Which bearing part is damaged?</td>
+<td>Research, Python</td>
+</tr>
+<tr>
+<td><a href="#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse">5. Health reference</a></td>
+<td>Is it slowly getting worse?</td>
+<td>Prototype on a branch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-and-now">Before and now</h2>
+<figure><span class="fig" style="--w:1065;--h:564"><img class="day" src="assets/fault-detection/before-and-now.svg" width="1065" height="564" alt="Two panels. Before: a sensor on a DAQ board sends raw samples to CAN Edge on the Pi, which computes RMS, kurtosis and min/max every second for a database and dashboard with fixed limits; a person reads the curves and decides. Now: the node computes features, learns its normal and records events with raw clips in the firmware; rule B, bearing diagnosis and slow wear are on a branch or research. Today the node sends events and raw clips; a compact result is planned, and the CAN Edge input is in progress. A person gets a reason and the raw clip." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="assets/fault-detection/before-and-now.dark.svg" width="1065" height="564" alt="Two panels. Before: a sensor on a DAQ board sends raw samples to CAN Edge on the Pi, which computes RMS, kurtosis and min/max every second for a database and dashboard with fixed limits; a person reads the curves and decides. Now: the node computes features, learns its normal and records events with raw clips in the firmware; rule B, bearing diagnosis and slow wear are on a branch or research. Today the node sends events and raw clips; a compact result is planned, and the CAN Edge input is in progress. A person gets a reason and the raw clip." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p><em>Figure 1. Solid boxes are in the firmware on <code>main</code>. Dashed boxes are on a branch or research only.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Before</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Where the computing happens</strong></td>
+<td>On the Pi. The DAQ board (an MCC 172 for IEPE sensors) delivers raw samples only (<a href="firmware/sensorknoten-konzept.html#2-reference-systems">reference systems</a>)</td>
+<td>On the node, an ESP32-S3 with an IIS3DWB acceleration sensor (<a href="firmware/datenpfad-und-verarbeitung.html">data path</a>)</td>
+</tr>
+<tr>
+<td><strong>What is computed</strong></td>
+<td>Per 1 s window: mean, min, max, RMS and kurtosis, plus an amplitude and an envelope spectrum at a set interval</td>
+<td>Per 1 s window and axis: RMS, peak and kurtosis, nine values in all (<a href="firmware/ereigniserkennung.html#1-the-nine-channels">nine channels</a>)</td>
+</tr>
+<tr>
+<td><strong>What &quot;normal&quot; means</strong></td>
+<td>A fixed limit that a person sets on the dashboard</td>
+<td>A band the node <strong>learns</strong> from this machine, per value (<a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">band</a>)</td>
+</tr>
+<tr>
+<td><strong>What happens at a crossing</strong></td>
+<td>Nothing is kept: CAN Edge captures raw data on a threshold for some inputs, but not for this DAQ input</td>
+<td>An <strong>event</strong> with the value, the band and <strong>10 kHz raw data</strong> from up to 10 s before the trigger (<a href="firmware/ereigniserkennung.html#5-events">events</a>)</td>
+</tr>
+<tr>
+<td><strong>Who is told</strong></td>
+<td>Nobody automatically. CAN Edge has no notification channel (<a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#b-first-gateway-slice-from-a-recording">plan, package B</a>)</td>
+<td>Still open. The node sends events; the CAN Edge input for them is in progress, and what happens next is to be decided with the CAN Edge owners</td>
+</tr>
+<tr>
+<td><strong>Which part is damaged</strong></td>
+<td>Not answered</td>
+<td>Planned: the node names the suspect bearing part (research, <a href="#4-which-bearing-part-is-damaged">layer 4</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How we got here:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-02</td>
+<td>The node computes RMS, peak and kurtosis itself (<a href="firmware/sensorknoten-konzept.html#11-stages">concept, stages</a>) and gets a first learned baseline with events and raw clips (stage 3). Its trigger sat <code>k</code> = 6 spreads above a 24 h median of minute medians (<a href="firmware/sensorknoten-konzept.html#53-baseline-and-trigger">stage 3 baseline</a>)</td>
+</tr>
+<tr>
+<td>2026-12-11</td>
+<td><strong>Stage A</strong> replaces it: a band learned from single windows, adjustable learning time, saved in flash (<a href="firmware/baseline-v2-design.html#9-stages-and-acceptance">baseline v2</a>)</td>
+</tr>
+<tr>
+<td>2026-12-14</td>
+<td>Python prototype of a fixed health reference with trend detectors (branch <code>research/stage-c-prototype</code>)</td>
+</tr>
+<tr>
+<td>2026-12-18</td>
+<td>Impact threshold study: <strong>rule B decided</strong> as the default. Bearing diagnosis study. <strong>Interval mode</strong> agreed as the target application (<a href="research/2026-12-18-changes.html">changes of that day</a>)</td>
+</tr>
+<tr>
+<td>2026-12-19</td>
+<td>Rule B ported to the firmware on branch <code>feature/impact-rule-b</code></td>
+</tr>
+<tr>
+<td>2026-12-21</td>
+<td>Decision: the node evaluates everything locally, the gateway monitors remotely (<a href="firmware/detection-architecture.html#the-decision-of-2026-12-21">detection architecture</a>)</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>First test of the bearing diagnosis with our own sensor, on a shaker (<a href="diagnostics/shaker-results.html">results</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-detection-layers">The detection layers</h2>
+<figure><span class="fig" style="--w:1053;--h:545"><img class="day" src="assets/fault-detection/detection-ladder.svg" width="1053" height="545" alt="A staircase of five cards: 1 features (how strong, how spiky; in firmware), 2 learned band (unusual for this machine; in firmware), 3 rule B (knocking anyway, but worse; on a branch), 4 bearing parts (which part is damaged; research only), 5 health trend (slowly getting worse; prototype on a branch)." decoding="async" loading="lazy"><img class="night" src="assets/fault-detection/detection-ladder.dark.svg" width="1053" height="545" alt="A staircase of five cards: 1 features (how strong, how spiky; in firmware), 2 learned band (unusual for this machine; in firmware), 3 rule B (knocking anyway, but worse; on a branch), 4 bearing parts (which part is damaged; research only), 5 health trend (slowly getting worse; prototype on a branch)." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 2. Each layer builds on the one below and answers a question that the lower layer cannot.</em></p>
+<h3 id="1-signal-features-how-strong-how-spiky">1. Signal features: how strong, how spiky?</h3>
+<p><strong>In the firmware since 2026-12-02.</strong></p>
+<figure><span class="fig" style="--w:739;--h:262"><img class="day" src="assets/hybrid-merkmale.svg" width="739" height="262" alt="A schematic acceleration signal and the three features computed from it: RMS for the vibration strength, peak for the largest value and kurtosis for impulsiveness. Three features per axis and three axes give nine values per one-second window." decoding="async" loading="lazy"><img class="night" src="assets/hybrid-merkmale.dark.svg" width="739" height="262" alt="A schematic acceleration signal and the three features computed from it: RMS for the vibration strength, peak for the largest value and kurtosis for impulsiveness. Three features per axis and three axes give nine values per one-second window." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 3. Schematic.</em></p>
+<p>The sensor measures acceleration on three axes, 26,667 times per second. The node converts the signal to 10,000 samples per second and cuts it into <strong>windows</strong> of one second. For each window and axis it computes three numbers:</p>
+<ul>
+<li><strong>RMS:</strong> the strength of the vibration over the whole second.</li>
+<li><strong>Peak:</strong> the largest single deflection. A short knock shows here, even if it hardly moves the RMS.</li>
+<li><strong>Kurtosis:</strong> how spiky the signal is, whatever its strength. Even noise has about 3, separate short impacts give much more.</li>
+</ul>
+<p>Three numbers on three axes make nine values per second. By themselves they catch nothing; they are the raw material for the layers above. Formulas, units, typical causes and a figure to try out are in <a href="firmware/ereigniserkennung.html#1-the-nine-channels">event detection, section 1</a>.</p>
+<p><strong>What they miss:</strong> a second is a coarse summary. A weak bearing fault that rings in one narrow frequency band hardly changes any of the three (<a href="firmware/fehlererkennung-verbessern.html#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis">research, question 1</a>).</p>
+<h3 id="2-learned-band-and-events-is-this-unusual-for-this-machine">2. Learned band and events: is this unusual for this machine?</h3>
+<p><strong>In the firmware since 2026-12-11 (called stage A).</strong> Accepted on the bench with a still sensor. The knock check failed and the stop check is still open (<a href="firmware/baseline-v2-design.html#9-stages-and-acceptance">acceptance</a>).</p>
+<figure><span class="widget" id="figure-learned-band" data-widget="learned-band" data-src="../theme/widgets/learned-band.js?a65b9c50" style="--high:641;--middle:918;--tall:1162"><span class="fig" style="--w:878;--h:482"><img class="day" src="assets/band-thresholds.svg" width="878" height="482" alt="One channel over 60 windows. A slow load cycle stays inside the normal range between lo and hi and is learned. Two windows above the trigger start an event, which ends after two quiet windows." decoding="async" loading="lazy"><img class="night" src="assets/band-thresholds.dark.svg" width="878" height="482" alt="One channel over 60 windows. A slow load cycle stays inside the normal range between lo and hi and is learned. Two windows above the trigger start an event, which ends after two quiet windows." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Figure 4. One value, its learned range and its limits. Example levels, not a measurement.</em></p>
+<p>During a <strong>learning time</strong> (1 h by default) the node collects each of the nine values. From them it takes the normal range, <code>lo</code> to <code>hi</code>, which holds 98 % of the learned values, and a <strong>trigger</strong> line a little above it. The exact rule is in <a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">event detection, section 3</a>.</p>
+<p><strong>What it catches:</strong></p>
+<ul>
+<li><strong>Sudden changes.</strong> A value above the trigger starts an event. A value far below the range starts a <strong>drop event</strong>, for example when the machine stops.</li>
+<li><strong>Short knocks.</strong> The node also checks the peak every 100 ms.</li>
+<li><strong>The moment before.</strong> An event sends the raw signal from 2 s before the trigger, up to 10 s if set.</li>
+</ul>
+<p><strong>What it misses:</strong></p>
+<ul>
+<li><strong>A machine that knocks anyway.</strong> Every knock a little harder than the learned ones starts an event: 14 events in 135 s on the bench (<a href="firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">known limit</a>). Layer 3 is meant to fix this.</li>
+<li><strong>Slow wear.</strong> The band keeps learning, so it follows a fault that grows slowly. Layer 5 is meant to fix this.</li>
+<li><strong>The cause.</strong> An event does not say what is damaged. That is layer 4.</li>
+</ul>
+<h3 id="3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse">3. Recurring impacts and sustained rise: knocking anyway, but worse?</h3>
+<p><strong>On a branch.</strong> Decided on 2026-12-18: <strong>option B becomes the default</strong>, configurable per preset (<a href="firmware/impact-threshold-study.html#decision-needed">decision</a>). The firmware port is on branch <code>feature/impact-rule-b</code> (2026-12-19), not merged. On the board it was only checked on a quiet bench (30 min armed, 0 events); the impact lines themselves still need a vibration source at the sensor. The rail presets keep stage A until a vehicle recording exists.</p>
+<figure><span class="fig" style="--w:907;--h:517" data-figure="docs/firmware/figures/impact-threshold/knock-timeline.svg" data-live="firmware/figures/impact-threshold/knock-timeline.live.js"><img class="day" src="firmware/figures/impact-threshold/knock-timeline.svg" width="907" height="517" alt="Peak of every window of a synthetic knock-like run over 420 s. In the 5 armed minutes the stage A line sits just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event." decoding="async" loading="lazy"><img class="night" src="firmware/figures/impact-threshold/knock-timeline.dark.svg" width="907" height="517" alt="Peak of every window of a synthetic knock-like run over 420 s. In the 5 armed minutes the stage A line sits just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 5. A simulated machine that knocks every 3.1 s. Today's rule (stage A) reports every harder knock, rule B does not (<a href="firmware/impact-threshold-explained.html#2-why-recurring-impacts-of-varying-strength-break-it">explained</a>).</em></p>
+<p><strong>What it looks at:</strong> the learned values of each channel, split into two groups. Values far above the usual level (more than 6 spreads above the center) form the <strong>impact cluster</strong>, the knocks. The rest is the <strong>body</strong>, the quiet windows between them. Rule B describes how much the knocks vary and puts the impact trigger <strong>4 standard deviations above the typical knock</strong>. A second test, the <strong>sustained rise</strong>, watches the body: if the level stays above the body trigger for at least 2 windows longer in a row than the longest run seen while learning, an event starts (<a href="firmware/impact-threshold-explained.html#3-how-the-new-rule-works">how the rule works</a>).</p>
+<p><strong>What it catches:</strong></p>
+<ul>
+<li><strong>Real changes on a knocking machine.</strong> The usual knocks no longer cause events: 0.015 false events per hour in simulation, against 40 to 143 per hour for stage A. The simulation judged three channels; a node judges nine, so its rates can be up to three times higher.</li>
+<li><strong>A level that rises underneath the knocks:</strong> found in 24 of 24 simulated runs.</li>
+<li><strong>A fault that grows in steps.</strong> It keeps reporting impacts above the learned ones. In a study case, impacts that grew from 1 to 10 m/s² started events from 4.5 m/s² on (<a href="firmware/impact-threshold-explained.html#6-the-rejected-third-version">rejected third version</a>).</li>
+<li><strong>On a quiet machine nothing changes.</strong> Without a group of knocks, the rule keeps the stage A lines.</li>
+</ul>
+<p><strong>What it misses:</strong></p>
+<ul>
+<li><strong>Small single impacts on a knocking machine.</strong> Once knocks are learned, a single new impact must be 5 to 20 times the typical knock to be noticed, where stage A needs 1.5 to 3 times (<a href="firmware/impact-threshold-explained.html#7-the-trade-off-false-events-against-sensitivity">trade-off</a>).</li>
+<li><strong>A rare new group of harder knocks</strong> (1 to 5 % of them) gives 0 to 38 events per hour without end. This is a documented limit: rule B fails visibly rather than silently.</li>
+</ul>
+<details>
+<summary>The four options of the decision</summary>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>In one line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Stage A as before</td>
+<td>Most sensitive, but 61–62 false events per hour on a knocking machine</td>
+</tr>
+<tr>
+<td><strong>B. Rule B, <code>z</code> = 4 (default)</strong></td>
+<td>0–0.06 false events per hour; single impacts from 5 to 20 times the typical knock</td>
+</tr>
+<tr>
+<td>C'. Same rule, <code>z</code> = 3</td>
+<td>More sensitive, about one false event per hour</td>
+</tr>
+<tr>
+<td>D. Settings only (<code>quantile 99.9</code>, <code>k</code> 10)</td>
+<td>No new code, about seven false events per hour</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numbers with 1 h of learning, from the <a href="firmware/impact-threshold-explained.html#8-the-decision-options-a-to-d">decision table</a>.</p>
+</details>
+<h3 id="4-which-bearing-part-is-damaged">4. Which bearing part is damaged?</h3>
+<p><strong>Research only.</strong> The method runs in Python on a PC, not on the node (<a href="bearing-diagnosis.html">bearing diagnosis at a glance</a>). It has been tested in simulation, on <a href="research/real-bearing-data.html">public recordings of real damaged bearings</a> and, on 2026-12-22, with our own sensor on a <a href="diagnostics/shaker-results.html">shaker that replayed such recordings</a>. One building block, a C++ envelope module, exists on branch <code>feature/xyz-setup</code> but is not used there yet. The port to the firmware is estimated at about 34 days of work and needs a speed sensor on the node.</p>
+<figure><span class="widget" id="figure-bearing-chain" data-widget="bearing-chain" data-src="../theme/widgets/bearing-chain.js?34b6d862" style="--high:908;--middle:1113;--tall:1386"><span class="fig" style="--w:730;--h:613"><img class="day" src="assets/bearing/envelope-chain.svg" width="730" height="613" alt="Three panels with a synthetic outer race fault: the raw acceleration, in which the impacts hide; the envelope of the 2–4 kHz band with one pulse per impact; the envelope order spectrum with lines at 3.6, 7.2 and 10.8." decoding="async" loading="lazy"><img class="night" src="assets/bearing/envelope-chain.dark.svg" width="730" height="613" alt="Three panels with a synthetic outer race fault: the raw acceleration, in which the impacts hide; the envelope of the 2–4 kHz band with one pulse per impact; the envelope order spectrum with lines at 3.6, 7.2 and 10.8." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Figure 6. Synthetic signal. From the raw vibration to the fingerprint of an outer race fault (<a href="bearing-diagnosis.html#c-envelope-and-order-spectrum-make-the-rate-visible">explained step by step</a>).</em></p>
+<p><strong>What it looks at:</strong> a damaged spot makes the bearing <strong>tick</strong>. Every time a ball rolls over it there is a short impact, and each bearing part has its <strong>own rate per shaft revolution</strong>: on the study's default bearing 3.6 impacts per revolution for the outer race, 5.4 for the inner race, 4.8 for a rolling element and 0.4 for the cage. The node:</p>
+<ol>
+<li>filters one axis around a structural resonance (2–4 kHz assumed) and takes the <strong>envelope</strong>, the height of the ringing, which rises once per impact,</li>
+<li>uses a <strong>speed pulse</strong> (one per revolution is enough) to measure the envelope per shaft angle instead of per second, so that a changing speed does not blur the result,</li>
+<li>looks for lines at each part's rate in this <strong>order spectrum</strong> and names the part whose pattern of lines is present as the <strong>suspect</strong>.</li>
+</ol>
+<p>One measurement window lasts 10.65 s. The method is explained step by step in <a href="bearing-diagnosis.html#1-from-vibration-to-a-damaged-part-in-four-steps">bearing diagnosis, section 1</a>.</p>
+<p><strong>What it catches:</strong></p>
+<ul>
+<li><strong>In simulation, weak faults that layers 1 to 3 do not see.</strong> Impacts of only <strong>0.02 g</strong> (about 0.2 m/s²) on the outer race, the inner race or a ball were found in every valid window of 10.65 s, with the right part named. A ball fault inside a narrow load zone needs 0.08 g.</li>
+<li><strong>On public recordings, many race faults.</strong> With the speed known it found 79 of 80 outer race and 74 of 80 inner race faults of the Paderborn data set (CC BY-NC). It missed all 12 outer race faults of the Ottawa set, many ball faults and every cage fault (<a href="bearing-diagnosis.html#34-real-damaged-bearings-four-public-data-sets">real-data results</a>).</li>
+</ul>
+<p><strong>What it cannot do:</strong></p>
+<ul>
+<li><strong>Work without setup.</strong> It needs the speed pulse and the bearing geometry of the measuring point.</li>
+<li><strong>Say where or how large.</strong> It names a part, not the place on the race, which ball, or the size of the damage.</li>
+<li><strong>Every bearing type equally well.</strong> If a bearing's rate lies close to a whole multiple of the shaft speed, looseness can look like a bearing fault. Package R cut wrong names on nine simulated geometries from 1,127 to 166 of 5,670 windows and flags the risky types (<a href="bearing-diagnosis.html#33-other-bearing-geometries-in-simulation-package-r">other geometries</a>).</li>
+<li><strong>Stay quiet on every healthy bearing yet.</strong> On the public lab data healthy bearings raised suspects (up to 19 of 20 on one data set). An alarm on a rise over a healthy level learned on the machine is the planned fix, to be tried on machine data (<a href="bearing-diagnosis.html#35-what-the-improvements-change">improvements</a>).</li>
+<li><strong>Hear very early faults.</strong> The sensor is useful up to about 6 kHz, so faults that ring at 10–30 kHz are out of reach.</li>
+</ul>
+<p>A simpler step in the same direction: <strong>frequency band energies</strong>, the vibration energy in a few fixed bands per axis. On a public bearing rig one such band flagged 56 of 56 fault windows where stage A with the time features of layer 1 flagged 6 (<a href="firmware/fehlererkennung-verbessern.html#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis">research</a>). Band values exist as an opt-in on branch <code>feature/xyz-setup</code>; they are not yet used for detection.</p>
+<h3 id="5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse">5. Slow trends against a fixed health reference: slowly getting worse?</h3>
+<p><strong>Prototype on a branch.</strong> The design calls it stage C (<a href="firmware/baseline-v2-design.html#6-reference-and-health">reference and health</a>). A Python prototype is on branch <code>research/stage-c-prototype</code> (2026-12-14). A C++ module with a fixed health reference and EWMA and CUSUM detectors (D2) was merged into branch <code>feature/xyz-setup</code> but is not wired into live monitoring.</p>
+<figure><span class="fig" style="--w:1059;--h:601"><img class="day" src="research/figures/drift-warning.svg" width="1059" height="601" alt="Warning delay after drift onset for three drift rates: EWMA against a frozen reference warns after 39 to 89 seconds, while the adaptive band center absorbs 83 to 100 percent of the drift." decoding="async" loading="lazy"><img class="night" src="research/figures/drift-warning.dark.svg" width="1059" height="601" alt="Warning delay after drift onset for three drift rates: EWMA against a frozen reference warns after 39 to 89 seconds, while the adaptive band center absorbs 83 to 100 percent of the drift." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 7. Replay: a rise of +10 to +100 % per hour was added to a short quiet recording. The learning band follows it, a frozen reference does not. On a 24 h recording the warning came later, see below.</em></p>
+<p><strong>What it looks at:</strong> the same nine values, but against a <strong>reference that never learns by itself</strong>. It is frozen at the end of the first learning, or when an operator confirms a healthy state, for example after maintenance. Two slow detectors compare every window with it: an <strong>EWMA</strong>, a slowly forgetting average, and a <strong>CUSUM</strong>, which adds up small lasting deviations. Think of a walker on a gentle slope: comparing each step with the previous one, they never notice the climb; comparing with the starting point, they do.</p>
+<p><strong>What it catches:</strong> slow wear that layer 2 learns as normal. In the prototype's replays a step of +30 % gave a notice after 56–60 s, and a linear doubling within 24 h after 2.9–4.8 h. Quiet recordings gave 0 notices in 51 h.</p>
+<p><strong>What it cannot do:</strong></p>
+<ul>
+<li><strong>Tell wear from a normal change of the machine.</strong> A new load or speed also moves the values. One reference per operating state is the planned answer, and it needs the speed and load inputs.</li>
+<li><strong>React to small changes.</strong> The quiet sensor itself drifted by about +9 % (X) and +12 % (Y) RMS in 24 h on the bench, so the prototype reports only from +20 %. That limit must be set again from field recordings.</li>
+</ul>
+<h2 id="one-example-walked-through">One example walked through</h2>
+<p>Imagine a fan whose outer race gets a small spot that grows over weeks. The figure shows how each layer is expected to react. It is an illustration built from the simulations and replays above, not a measurement.</p>
+<figure><span class="fig" style="--w:1057;--h:594"><img class="day" src="assets/fault-detection/growing-fault-example.svg" width="1057" height="594" alt="Schematic timeline in four phases: learn, tiny impacts, growing slowly, strong impacts. Features look normal, creep up, then peak and kurtosis jump. The learned band stays silent while the fault is tiny and while it follows the slow rise, then raises events with raw clips. Rule B raises events once fault impacts stand out. Bearing diagnosis reports an outer race suspect from the first tiny impacts. The health trend stays below its limit, then gives a drift notice that stays." decoding="async" loading="lazy"><img class="night" src="assets/fault-detection/growing-fault-example.dark.svg" width="1057" height="594" alt="Schematic timeline in four phases: learn, tiny impacts, growing slowly, strong impacts. Features look normal, creep up, then peak and kurtosis jump. The learned band stays silent while the fault is tiny and while it follows the slow rise, then raises events with raw clips. Rule B raises events once fault impacts stand out. Bearing diagnosis reports an outer race suspect from the first tiny impacts. The health trend stays below its limit, then gives a drift notice that stays." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 8. Schematic. The legend shows which layer reports the fault.</em></p>
+<ol>
+<li><strong>Commissioning.</strong> The node learns for an hour (default). Layer 2 learns its band, layer 5 freezes its reference, and for layer 4 the bearing geometry and the speed pulse are configured.</li>
+<li><strong>Tiny impacts.</strong> The spot makes impacts of a few hundredths of a g, 3.6 per shaft revolution. RMS, peak and kurtosis barely move, so layers 2, 3 and 5 stay silent. <strong>Layer 4 already names the outer race</strong>: in simulation it found 0.02 g impacts in every valid 10.65 s window on its default bearing, provided a speed pulse is present and the housing rings in the analysed band.</li>
+<li><strong>Growing slowly.</strong> The values creep up. Layer 2 learns the slow rise as the new normal and stays silent. <strong>Layer 5 raises a drift notice</strong> once the rise passes its limit (+20 % in the prototype). Layer 4 keeps naming the outer race. Its score is a contrast, not a size, so it does not say how large the damage is.</li>
+<li><strong>Strong impacts.</strong> Peak and kurtosis jump. <strong>Layer 2 starts events</strong> with raw clips. On a machine that knocks anyway, layer 3 ignores the usual knocks and <strong>reports the fault impacts once they stand out</strong>, a few times above the typical knock.</li>
+</ol>
+<p>Today only layers 1 and 2 run on the node. With them alone, the fault would be reported in phase 4, and only if it grows fast enough not to be learned. That is why layers 4 and 5 are the next big steps. The <a href="diagnosis-demo.html">diagnosis demo</a> plays 24 simulated cycles of exactly this case on a 3D bearing.</p>
+<h2 id="how-good-is-it">How good is it</h2>
+<p>There are no results from a real machine yet. Each table says how its numbers were obtained:</p>
+<ul>
+<li><strong>Bench:</strong> measured with the real node.</li>
+<li><strong>Replay:</strong> a Python model fed with a recording.</li>
+<li><strong>Simulation:</strong> synthetic data.</li>
+<li><strong>Public data:</strong> recordings of damaged bearings from other people's test rigs, not from our sensor.</li>
+</ul>
+<p><strong>Learned band, in the firmware (layer 2)</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>Obtained by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does a quiet sensor stay quiet?</td>
+<td><strong>0 events</strong> in 70 min</td>
+<td>Bench</td>
+</tr>
+<tr>
+<td>And for a whole day?</td>
+<td><strong>12 peak events</strong> in 24 h, and 10 events in a second run of 20 h, causes unknown. In the first run device and reference model agreed in all 86,741 windows (<a href="research/fault-detection-visualization-brief.html#3-current-limits-and-bench-results">log</a>)</td>
+<td>Bench</td>
+</tr>
+<tr>
+<td>What is the smallest impact it finds on a quiet machine?</td>
+<td><strong>0.4 m/s²</strong></td>
+<td>Replay with added impacts (<a href="firmware/impact-threshold-explained.html#56-the-bench-recordings">explained</a>)</td>
+</tr>
+<tr>
+<td>Does it stay quiet when someone knocks every 3 s?</td>
+<td><strong>No: 14 events</strong> in 135 s</td>
+<td>Bench, 2026-12-16</td>
+</tr>
+<tr>
+<td>Does it notice slow growth?</td>
+<td><strong>No.</strong> The band takes in 83 to 100 % of the rise</td>
+<td>Replay with an added rise (<a href="firmware/fehlererkennung-verbessern.html#2-does-a-slowly-worsening-machine-look-normal">research</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rule B, on a branch (layer 3)</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Today's rule</th>
+<th>Rule B</th>
+<th>Obtained by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events in the knock recording above</td>
+<td>14</td>
+<td><strong>0</strong></td>
+<td>Replay</td>
+</tr>
+<tr>
+<td>False events on a machine that knocks</td>
+<td>40 to 143 per hour</td>
+<td><strong>0.015 per hour</strong> (10 in 666 h)</td>
+<td>Simulation, 3 of 9 channels (<a href="firmware/impact-threshold-study.html#in-short">study</a>)</td>
+</tr>
+<tr>
+<td>Smallest single impact found after knocks of 1 m/s² were learned</td>
+<td>1.5 to 3 m/s²</td>
+<td><strong>5 to 20 m/s²</strong></td>
+<td>Simulation</td>
+</tr>
+<tr>
+<td>A doubled level underneath the knocks</td>
+<td>found</td>
+<td>found in 24 of 24 runs</td>
+<td>Simulation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bearing diagnosis, research (layer 4)</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>Obtained by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is a fault of 0.02 g found?</td>
+<td>Outer race, inner race and ball in 17 of 17 valid windows each. The cage needs 0.08 g</td>
+<td>Simulation (<a href="bearing-diagnosis.html#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy">accuracy</a>)</td>
+</tr>
+<tr>
+<td>Is the wrong part named?</td>
+<td>Default bearing 0 of 1,064 windows. Nine other geometries 166 of 5,670</td>
+<td>Simulation</td>
+</tr>
+<tr>
+<td>Are real inner race faults found?</td>
+<td>CWRU 2 of 2, Ottawa 12 of 12, Paderborn 74 of 80. <strong>UORED only 1 of 10</strong>: the 10 of 10 reported first came from wrong speeds in its files</td>
+<td>Public data, Paderborn is CC BY-NC (<a href="research/real-bearing-data.html">test</a>)</td>
+</tr>
+<tr>
+<td>Are real outer race faults found?</td>
+<td>CWRU 3 of 3, <strong>Ottawa 0 of 12</strong>, Paderborn 79 of 80, UORED 8 of 10</td>
+<td>The same data</td>
+</tr>
+<tr>
+<td>Are healthy bearings left alone?</td>
+<td><strong>Not yet.</strong> False calls on CWRU 1 of 1, Ottawa 1 of 12, Paderborn 40 of 80, UORED 20 of 20</td>
+<td>The same data. UORED with the speed read from the signal</td>
+</tr>
+<tr>
+<td>Do the adopted improvements help?</td>
+<td>Paderborn false calls 18 → 0 of 40, all from one 100 Hz line on one bearing. UORED and CWRU unchanged</td>
+<td>Held-out public data (<a href="research/bearing-detection-improvements.html">improvements</a>)</td>
+</tr>
+<tr>
+<td>Does our sensor pass the signal on unchanged?</td>
+<td>Same verdict as the original file for <strong>34 of 36</strong> recordings of real bearings</td>
+<td>Bench: shaker with replayed public data (<a href="diagnostics/shaker-results.html">results</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Health reference, prototype (layer 5)</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>Obtained by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How fast does it report a fast rise (+10 to +100 % per hour)?</td>
+<td>39 to 89 s</td>
+<td>Replay, 70 min recording with an added rise</td>
+</tr>
+<tr>
+<td>How fast does it report a doubling within 24 h?</td>
+<td>2.9 to 4.8 h</td>
+<td>Replay, prototype on its branch</td>
+</tr>
+<tr>
+<td>Does it stay quiet?</td>
+<td>0 notices in 51 h</td>
+<td>Replay of quiet recordings</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>In plain words:</strong> the node learns its machine and reports sudden changes with evidence. The parts that matter most for an early warning, layers 4 and 5, are prototypes. Who is notified of an event is still open. <a href="bearing-diagnosis.html#37-how-sure-can-we-be">How sure can we be</a> rates each statement about the bearing diagnosis.</p>
+<p><strong>What would confirm it:</strong> about ten years of historical acceleration data, once format and usage rights are settled, a test rig with seeded bearing faults, and a prototype on a machine (<a href="../TODO.html">backlog</a>).</p>
+<h2 id="where-to-read-more">Where to read more</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>To learn …</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exactly how the firmware detects events today</td>
+<td><a href="firmware/ereigniserkennung.html">Event detection</a></td>
+</tr>
+<tr>
+<td>How the learned values fit into memory</td>
+<td><a href="research/hybrid-lernset.html">The learned set, explained</a></td>
+</tr>
+<tr>
+<td>Why recurring impacts needed a new rule, and the options</td>
+<td><a href="firmware/impact-threshold-explained.html">Impact rule, explained</a> and the <a href="firmware/impact-threshold-study.html">study</a></td>
+</tr>
+<tr>
+<td>How a damaged bearing part is named</td>
+<td><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a> and <a href="firmware/order-analysis-explained.html">order analysis, explained</a></td>
+</tr>
+<tr>
+<td>Which faults the band can miss and what the research found</td>
+<td><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a> and the <a href="research/detection-improvements.html">full report</a></td>
+</tr>
+<tr>
+<td>How detection fits into measuring in intervals with sleep</td>
+<td><a href="firmware/intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">Interval mode and operating modes</a></td>
+</tr>
+<tr>
+<td>How node, gateway and server share the work</td>
+<td><a href="firmware/detection-architecture.html">Detection architecture</a></td>
+</tr>
+<tr>
+<td>All detection figures of 2026-12-18 in one table</td>
+<td><a href="research/2026-12-18-changes.html#10-how-good-is-fault-detection-now">What changed on 2026-12-18</a></td>
+</tr>
+<tr>
+<td>How other products detect faults</td>
+<td><a href="competitor-comparison.html">Competitor comparison</a> and the <a href="research/competitor-analysis-sensor-node.html">competitor analysis</a></td>
+</tr>
+<tr>
+<td>What it looks like</td>
+<td><a href="live-view.html">Live view</a> (events on real data) and the <a href="diagnosis-demo.html">diagnosis demo</a> (bearing results on a 3D model)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="glossary">Glossary</h2>
+<ul>
+<li><strong>Window:</strong> one second of the 10 kHz signal. The node computes its features per window.</li>
+<li><strong>RMS, peak, kurtosis:</strong> strength, largest deviation and spikiness of the vibration in one window (<a href="#1-signal-features-how-strong-how-spiky">layer 1</a>).</li>
+<li><strong>Channel:</strong> one feature on one axis, for example X RMS. The node judges nine.</li>
+<li><strong>Band:</strong> the learned normal range of a channel, with a trigger line above it (<a href="#2-learned-band-and-events-is-this-unusual-for-this-machine">layer 2</a>).</li>
+<li><strong>Spread:</strong> a robust measure of how much the learned values scatter: 1.4826 times the median absolute deviation.</li>
+<li><strong>Quantile:</strong> the value below which a given share of the learned values lies. <code>hi</code> is the 99 % quantile.</li>
+<li><strong>Event:</strong> the node's report that a channel left its band, with the raw signal around it.</li>
+<li><strong>Raw clip:</strong> the 10 kHz signal of an event, including the seconds before the trigger.</li>
+<li><strong>Rule B:</strong> the rule for recurring impacts of varying strength, an impact cluster line 4 standard deviations above the typical knock plus a sustained-rise test (<a href="#3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse">layer 3</a>).</li>
+<li><strong>Envelope:</strong> the height of the ringing after filtering around a resonance. It rises once per bearing impact.</li>
+<li><strong>Order:</strong> events per shaft revolution. Bearing parts are told apart by their order.</li>
+<li><strong>Health reference:</strong> a frozen picture of the healthy machine that never learns by itself (<a href="#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse">layer 5</a>).</li>
+<li><strong>EWMA, CUSUM:</strong> two cheap detectors for slow, lasting changes against the reference.</li>
+<li><strong>Cycle result:</strong> the planned record the node sends after each measurement in interval mode.</li>
+<li><strong>CAN Edge:</strong> the gateway application on a Raspberry Pi that receives, stores and shows the data.</li>
+<li><strong>Preset:</strong> a set of detection settings for one mounting position, such as <code>machine</code> or <code>rail-bogie</code>.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/fault-detection.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="firmware/gsvmulti.html"><span>Previous</span>GSVmulti</a><a rel="next" href="firmware/ereigniserkennung.html"><span>Next</span>Event detection</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-learned-band">What does the node learn, and when does it report?</a></li><li><a href="#figure-bearing-chain">From the raw signal to the damaged part</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#before-and-now">Before and now</a></li><li class="l2"><a href="#the-detection-layers">The detection layers</a></li><li class="l3"><a href="#1-signal-features-how-strong-how-spiky">1. Signal features: how strong, how spiky?</a></li><li class="l3"><a href="#2-learned-band-and-events-is-this-unusual-for-this-machine">2. Learned band and events: is this unusual for this machine?</a></li><li class="l3"><a href="#3-recurring-impacts-and-sustained-rise-knocking-anyway-but-worse">3. Recurring impacts and sustained rise: knocking anyway, but worse?</a></li><li class="l3"><a href="#4-which-bearing-part-is-damaged">4. Which bearing part is damaged?</a></li><li class="l3"><a href="#5-slow-trends-against-a-fixed-health-reference-slowly-getting-worse">5. Slow trends against a fixed health reference: slowly getting worse?</a></li><li class="l2"><a href="#one-example-walked-through">One example walked through</a></li><li class="l2"><a href="#how-good-is-it">How good is it</a></li><li class="l2"><a href="#where-to-read-more">Where to read more</a></li><li class="l2"><a href="#glossary">Glossary</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="fault-detection.html" aria-current=page>How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

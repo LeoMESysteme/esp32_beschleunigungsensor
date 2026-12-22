@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="931" height="451" viewBox="23 42 931 451" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">Trade-off between false events and the weakest detected single impact</title>
+  <desc id="description">Options as points: false events per hour on the x axis (log) and the smallest single impact detected in the learned impact state on the y axis (log), 1 h of learning. A sits at about 62 per hour and 1.5 to 3 m/s², D at 7 per hour and 3 to 5, C at 0.5 per hour and 3 to 12, C' at 1.2 per hour and 3 to 8, B at 0.03 per hour and 5 to 20. Fewer false events cost sensitivity.</desc>
+  <style>
+      .bg{fill:#15181b} .card{fill:#15181b}
+      .ink{fill:#e6e9eb} .ink2{fill:#a7b0b7}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .f-bg{fill:#15181b} .t-bg{stroke:#15181b} .s-bg{stroke:#15181b}
+      .f-card{fill:#15181b} .t-card{stroke:#15181b} .s-card{stroke:#15181b}
+      .f-ink{fill:#e6e9eb} .t-ink{stroke:#e6e9eb} .s-ink{stroke:#e6e9eb}
+      .f-ink2{fill:#a7b0b7} .t-ink2{stroke:#a7b0b7} .s-ink2{stroke:#a7b0b7}
+      .f-grid{fill:#30373c} .t-grid{stroke:#30373c} .s-grid{stroke:#30373c}
+      .f-axis{fill:#5a646c} .t-axis{stroke:#5a646c} .s-axis{stroke:#5a646c}
+      .f-other{fill:#5a646c} .t-other{stroke:#5a646c} .s-other{stroke:#5a646c}
+      .f-track{fill:#30373c} .t-track{stroke:#30373c} .s-track{stroke:#30373c}
+      .f-s1{fill:#5293cc} .t-s1{stroke:#5293cc} .s-s1{stroke:#5293cc}
+      .f-s2{fill:#d26e4e} .t-s2{stroke:#d26e4e} .s-s2{stroke:#d26e4e}
+      .f-s3{fill:#58c69b} .t-s3{stroke:#58c69b} .s-s3{stroke:#58c69b}
+      .f-s4{fill:#dcb125} .t-s4{stroke:#dcb125} .s-s4{stroke:#dcb125}
+      .f-s5{fill:#fea9fc} .t-s5{stroke:#fea9fc} .s-s5{stroke:#fea9fc}
+      .f-s7{fill:#8a4fbb} .t-s7{stroke:#8a4fbb} .s-s7{stroke:#8a4fbb}
+      .f-s8{fill:#ff8f84} .t-s8{stroke:#ff8f84} .s-s8{stroke:#ff8f84}
+      .f-good{fill:#58c69b} .t-good{stroke:#58c69b} .s-good{stroke:#58c69b}
+      .f-bad{fill:#ff8f84} .t-bad{stroke:#ff8f84} .s-bad{stroke:#ff8f84}
+      
+  </style>
+  <rect class="bg" width="980" height="540" style="fill:#15181b;stroke:none" />
+  <rect class="card" x="8" y="8" width="964" height="524" style="fill:#15181b;stroke:none" />
+  <g>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.95px">Round 3, 1 h learning, cases regular and jitter (C' from a check run). Point: pooled rate and median min95. Bars: ranges.</text>
+    <line class="t-grid" x1="110.0" y1="450.0" x2="700.0" y2="450.0" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="454.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1</text>
+    <line class="t-grid" x1="110.0" y1="390.7" x2="700.0" y2="390.7" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="394.7" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2</text>
+    <line class="t-grid" x1="110.0" y1="356.1" x2="700.0" y2="356.1" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="360.1" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">3</text>
+    <line class="t-grid" x1="110.0" y1="312.4" x2="700.0" y2="312.4" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="316.4" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">5</text>
+    <line class="t-grid" x1="110.0" y1="253.2" x2="700.0" y2="253.2" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="257.2" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10</text>
+    <line class="t-grid" x1="110.0" y1="193.9" x2="700.0" y2="193.9" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="197.9" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">20</text>
+    <line class="t-grid" x1="110.0" y1="115.6" x2="700.0" y2="115.6" stroke-width="1.0" />
+    <text class="ink2" x="102.0" y="119.6" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">50</text>
+    <line class="t-grid" x1="110.0" y1="450.0" x2="110.0" y2="100.0" stroke-width="1.0" />
+    <line class="t-axis" x1="110.0" y1="450.0" x2="110.0" y2="454.0" stroke-width="1.0" />
+    <text class="ink2" x="110.0" y="468.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">0.01</text>
+    <line class="t-grid" x1="241.8" y1="450.0" x2="241.8" y2="100.0" stroke-width="1.0" />
+    <line class="t-axis" x1="241.8" y1="450.0" x2="241.8" y2="454.0" stroke-width="1.0" />
+    <text class="ink2" x="241.8" y="468.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">0.1</text>
+    <line class="t-grid" x1="373.6" y1="450.0" x2="373.6" y2="100.0" stroke-width="1.0" />
+    <line class="t-axis" x1="373.6" y1="450.0" x2="373.6" y2="454.0" stroke-width="1.0" />
+    <text class="ink2" x="373.6" y="468.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">1</text>
+    <line class="t-grid" x1="505.3" y1="450.0" x2="505.3" y2="100.0" stroke-width="1.0" />
+    <line class="t-axis" x1="505.3" y1="450.0" x2="505.3" y2="454.0" stroke-width="1.0" />
+    <text class="ink2" x="505.3" y="468.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">10</text>
+    <line class="t-grid" x1="637.1" y1="450.0" x2="637.1" y2="100.0" stroke-width="1.0" />
+    <line class="t-axis" x1="637.1" y1="450.0" x2="637.1" y2="454.0" stroke-width="1.0" />
+    <text class="ink2" x="637.1" y="468.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">100</text>
+    <line class="t-axis" x1="110.0" y1="450.0" x2="700.0" y2="450.0" stroke-width="1.0" />
+    <line class="t-axis" x1="110.0" y1="450.0" x2="110.0" y2="100.0" stroke-width="1.0" />
+    <text class="ink2" x="405.0" y="488.0" font-size="12" font-weight="400" text-anchor="middle" style="font-size:13.8px">false events per hour of armed time (log)</text>
+    <text class="ink2" x="64.0" y="275.0" font-size="12" font-weight="400" text-anchor="middle" transform="rotate(-90 64.0 275.0)" style="font-size:13.8px">smallest detected impact, m/s² (log)</text>
+    <line class="t-ink" x1="241.8" y1="450.0" x2="241.8" y2="100.0" stroke-width="1.2" stroke-dasharray="6 4" />
+    <text class="ink halo" x="247.8" y="114.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">target 0.1 per hour</text>
+    <line class="t-s2" x1="609.0" y1="390.7" x2="610.2" y2="390.7" stroke-width="2.5" />
+    <line class="t-s2" x1="609.6" y1="415.3" x2="609.6" y2="356.1" stroke-width="2.5" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="603.6" y="384.7" width="12.0" height="12.0" />
+    <text class="ink halo" x="599.6" y="382.7" font-size="13" font-weight="600" text-anchor="end" style="font-size:14.95px">A</text>
+    <line class="t-s1" x1="110.0" y1="272.2" x2="212.5" y2="272.2" stroke-width="2.5" />
+    <line class="t-s1" x1="168.5" y1="312.4" x2="168.5" y2="193.9" stroke-width="2.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="168.5" cy="272.2" r="6.0" />
+    <text class="ink halo" x="178.5" y="264.2" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.95px">B</text>
+    <line class="t-s3" x1="326.6" y1="290.0" x2="340.4" y2="290.0" stroke-width="2.5" />
+    <line class="t-s3" x1="333.9" y1="356.1" x2="333.9" y2="237.6" stroke-width="2.5" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="333.9,283.1 327.3,294.8 340.5,294.8" />
+    <text class="ink halo" x="323.9" y="282.0" font-size="13" font-weight="600" text-anchor="end" style="font-size:14.95px">C</text>
+    <line class="t-s3" x1="383.5" y1="312.4" x2="385.9" y2="312.4" stroke-width="2.5" />
+    <line class="t-s3" x1="384.6" y1="356.1" x2="384.6" y2="272.2" stroke-width="2.5" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="384.6,319.3 378.0,307.6 391.2,307.6" />
+    <text class="ink halo" x="394.6" y="304.4" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.95px">C'</text>
+    <line class="t-s7" x1="483.9" y1="312.4" x2="487.3" y2="312.4" stroke-width="2.5" />
+    <line class="t-s7" x1="485.6" y1="356.1" x2="485.6" y2="312.4" stroke-width="2.5" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="485.6,305.2 492.8,312.4 485.6,319.6 478.4,312.4" />
+    <text class="ink halo" x="495.6" y="304.4" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.95px">D</text>
+    <rect class="f-s2 s-card" stroke-width="1.5" x="727.0" y="103.0" width="10.0" height="10.0" />
+    <text class="ink" x="746.0" y="112.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">A  stage A today</text>
+    <text class="ink2" x="746.0" y="128.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">about 62 per hour, 1 h learning</text>
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="732.0" cy="150.0" r="5.0" />
+    <text class="ink" x="746.0" y="154.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">B  v2, z = 4 (recommended)</text>
+    <text class="ink2" x="746.0" y="170.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">0 to 0.06 per hour, 1 h learning</text>
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="732.0,186.2 726.5,196.0 737.5,196.0" />
+    <text class="ink" x="746.0" y="196.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">C  z = 3, v3 form (files)</text>
+    <text class="ink2" x="746.0" y="212.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">0.44 to 0.56 per hour, 1 h learning</text>
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="732.0,239.8 726.5,230.0 737.5,230.0" />
+    <text class="ink" x="746.0" y="238.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">C'  z = 3, v2 form (check run)</text>
+    <text class="ink2" x="746.0" y="254.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">1.19 to 1.24 per hour, 1 h learning</text>
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="732.0,270.0 738.0,276.0 732.0,282.0 726.0,276.0" />
+    <text class="ink" x="746.0" y="280.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">D  Q99.9, k = 10</text>
+    <text class="ink2" x="746.0" y="296.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">6.9 to 7.3 per hour, 1 h learning</text>
+    <text class="ink2" x="732.0" y="326.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">B: 0 per hour in regular, 0.06 in</text>
+    <text class="ink2" x="732.0" y="342.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">jitter; 0 is drawn at the left edge.</text>
+    <text class="ink" x="732.0" y="366.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">Lower left would be better. No option</text>
+    <text class="ink2" x="732.0" y="382.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">gets there: a single impact as large</text>
+    <text class="ink2" x="732.0" y="398.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">as the learned ones looks like a</text>
+    <text class="ink2" x="732.0" y="414.0" font-size="11" font-weight="400" text-anchor="start" style="font-size:13.2px">learned window.</text>
+  </g>
+</svg>

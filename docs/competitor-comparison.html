@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor comparison: what makes the node different · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script><script src="../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html" aria-current=page>Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Product and planning</p><article><h1 id="competitor-comparison-what-makes-the-node-different">Competitor comparison: what makes the node different</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="research/competitor-analysis-sensor-node.html">Detailed competitor analysis</a> · <a href="fault-detection.html">Fault detection</a> · <a href="bearing-diagnosis.html">Bearing diagnosis</a> · <a href="firmware/interval-energy-explained.html">Interval energy, explained</a> · <a href="../hardware/v1/README.html">Carrier Rev A</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> The products come from a survey of public product pages and datasheets on 2026-12-21, which updates the <a href="research/competitor-analysis-sensor-node.html">analysis of 2026-12-18</a>. The column about our node was checked against <code>main</code> and carrier Rev A on 2026-12-22. Our node is a <strong>bench prototype</strong> on ST evaluation boards. The carrier is an engineering draft, and bearing diagnosis, interval mode and battery operation are research or plans.</p>
+</blockquote>
+<p>This page compares the node with eight groups of products for condition monitoring: what we can do today, what is only planned, and where others are ahead. Values of competitors are <strong>what the vendors state</strong>. Nobody here has measured a competitor's product.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>No single feature is unique.</strong> Several competitors publish the figures of the same sensor chip. Banner learns a baseline on the sensor, ifm and Emerson compute bearing indicators on the device, and wired DIN-rail units track bearing damage frequencies with a speed input.</li>
+<li><strong>One combination was found nowhere else:</strong> a compact node with a physical speed input that names the damaged bearing part on the device, with an open data path and no subscription. <strong>We do not have it yet either.</strong> The speed input exists on the Rev A draft, the diagnosis in a Python study. It was tested in simulation and on public lab recordings, not on a field machine.</li>
+<li><strong>Built and already rare:</strong> a band learned per channel on the device, raw data around every event, continuous full-rate streaming over USB, and a documented data path without a vendor cloud. All of it runs on the bench only.</li>
+<li><strong>The competitors are far ahead on everything that makes a product:</strong> field proof, sealed housings, Ex approvals, published battery life, temperature measurement, commissioning by phone, fleet analytics and service.</li>
+</ul>
+<figure><span class="widget" id="figure-competitor-matrix" data-widget="competitor-matrix" data-src="../theme/widgets/competitor-matrix.js?89850ca7" style="--high:1050;--middle:1243;--tall:1558"><span class="fig" style="--w:1019;--h:599"><img class="day" src="assets/competitors/matrix.svg" width="1019" height="599" alt="Matrix of criteria against our node and eight product groups. Our node today: built are bandwidth, range, three axes, learned baseline, raw data at events, wireless link, data access without vendor cloud and settings per application. Planned or research are naming the bearing part, the speed input, the load input and battery operation. Missing are temperature, a sealed housing, an Ex approval and field proof." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="assets/competitors/matrix.dark.svg" width="1019" height="599" alt="Matrix of criteria against our node and eight product groups. Our node today: built are bandwidth, range, three axes, learned baseline, raw data at events, wireless link, data access without vendor cloud and settings per application. Planned or research are naming the bearing part, the speed input, the load input and battery operation. Missing are temperature, a sealed housing, an Ex approval and field proof." decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<p><em>Figure 1. The two tables of section 2 at a glance, drawn from their first words by <a href="../source/scripts/generate_competitor_figures.py.html">generate_competitor_figures.py</a>. On the website you can pick the criteria you need and see which products remain.</em></p>
+<h2 id="1-how-to-read-this-page">1. How to read this page</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning for us</th>
+<th>Meaning for a competitor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✓ <strong>built</strong></td>
+<td>In the firmware on <code>main</code>, checked on the bench</td>
+<td>Stated in the vendor's datasheet or product page</td>
+</tr>
+<tr>
+<td><strong>branch</strong></td>
+<td>Firmware on a branch, not merged</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>research</strong></td>
+<td>Python study or simulation, nothing in the firmware</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>planned</strong></td>
+<td>Concept or board draft, not built</td>
+<td>–</td>
+</tr>
+<tr>
+<td>partly</td>
+<td>Only some of the capability, or only in some variants or products of the group</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>✗</td>
+<td>Not available</td>
+<td>Not available, or not published although the datasheet lists comparable features</td>
+</tr>
+<tr>
+<td>unknown</td>
+<td>–</td>
+<td>Not found in the public sources</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Codes such as [S4] point to the <a href="#9-sources">sources</a>, all accessed on 2026-12-21. <strong>(s)</strong> marks a value from a search-engine excerpt of the cited document, because the document itself could not be read. Confirm it before quoting it externally.</li>
+<li>Battery life figures of competitors are <strong>vendor claims</strong> at the vendor's stated interval.</li>
+<li>Prices are distributor list prices at the date of the survey and include different bundles.</li>
+</ul>
+<p><strong>Terms used below:</strong></p>
+<ul>
+<li><strong>Band:</strong> the range of normal values the node learns per channel (RMS, peak and kurtosis of each axis). <strong>Stage A</strong> is the current version of this detection; <strong>rule B</strong> is its decided fix for recurring impacts of varying strength.</li>
+<li><strong>Envelope</strong> and <strong>order analysis:</strong> methods that make the repeating impacts of a damaged bearing visible. Order analysis uses a speed pulse so that the result does not blur when the speed changes (<a href="bearing-diagnosis.html">bearing diagnosis</a>).</li>
+<li><strong>PeakVue Plus</strong> (Emerson) and <strong>BearingScout</strong> (ifm): the vendors' names for their bearing analysis on the device.</li>
+<li><strong>DIN-rail unit:</strong> condition-monitoring electronics in a control cabinet with wired sensors.</li>
+</ul>
+<h2 id="2-comparison-table">2. Comparison table</h2>
+<h3 id="21-measurement-and-analysis">2.1 Measurement and analysis</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th><strong>Us</strong></th>
+<th>SKF Axios, IMx-1</th>
+<th>Schaeffler OPTIME</th>
+<th>ABB, Siemens</th>
+<th>Emerson AMS Wireless</th>
+<th>Banner QM30VT3</th>
+<th>ifm VVB30x</th>
+<th>Augury, Petasense</th>
+<th>Wired: ifm VSE, SKF IMx-8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bandwidth of 5 kHz or more</td>
+<td>✓ <strong>built</strong>: 26.667 kHz, about 6.3 kHz sensor bandwidth; analysed up to 4.5 kHz after resampling to 10 kHz [L1]. The response of a mounted node is not measured</td>
+<td>✓ Axios 26.7 kHz, 6 kHz [S1]; IMx-1 to 10 kHz [S4]</td>
+<td>partly: 3 kHz (OPTIME 3) or 5 kHz (OPTIME 5) [S5]</td>
+<td>partly: ABB 1.5 kHz, high-performance variant 20 kHz on one axis [S7]; MS200 3.3 kHz [S9]</td>
+<td>✓ 20 kHz on Z at 51.2 kHz sampling, 1 kHz on X/Y [S11]</td>
+<td>✓ 5.3 kHz at 26.8 kHz [S15]</td>
+<td>✓ 2–5600 Hz [S16]</td>
+<td>✓ Augury 8 kHz [S20]; Petasense 6 kHz [S22]</td>
+<td>✓ VSE100 to 12 kHz [S18]; IMx-8 to 40 kHz [S24]</td>
+</tr>
+<tr>
+<td>Range of 16 g or more</td>
+<td>✓ <strong>built</strong>: ±2 to ±16 g, set by preset [L7]</td>
+<td>✓ Axios 16 g [S1]; IMx-1 50 g [S4]</td>
+<td>✓ ±2–16 g [S5]</td>
+<td>✓ ABB 16 g, 50 g on one axis of the high-performance variant [S7]; MS200 ±4/16 g [S9]</td>
+<td>✓ 80 g on Z [S11]</td>
+<td>✓ ±16 g [S15]</td>
+<td>✓ 16 g [S16]</td>
+<td>✓ Augury ±60 g [S20]; Petasense ±2–16 g [S22]</td>
+<td>partly: depends on the connected sensors</td>
+</tr>
+<tr>
+<td>Three axes</td>
+<td>✓ <strong>built</strong></td>
+<td>✓ Axios [S1]; IMx-1 not published</td>
+<td>✓ [S5]</td>
+<td>✓ [S7][S9]</td>
+<td>✓ [S11]</td>
+<td>✓ [S14]</td>
+<td>✓ [S16]</td>
+<td>✓ [S20][S22]</td>
+<td>partly: 4 or 8 channels for separate sensors [S18][S24]</td>
+</tr>
+<tr>
+<td>Learns normal behaviour on the device</td>
+<td>✓ <strong>built</strong>, with a known limit: band per channel from 1 s windows, saved in flash [L2]. Accepted with a still sensor; the knock check failed. The fix (rule B, machine preset only) is on a branch [L3]</td>
+<td>✗ on the sensor; machine-learning baseline in the cloud (Axios) [S1]</td>
+<td>✗ on the sensor; machine learning in the cloud [S6]</td>
+<td>✗ on the sensor; analysis on the vendor platform [S7][S9]</td>
+<td>unknown</td>
+<td>✓ VIBE-IQ sets baseline and thresholds on the sensor [S14]</td>
+<td>partly: limits by ISO 20816-3 machine category, not learned [S16]</td>
+<td>partly: Augury auto-baseline within 48 h, split across sensor, gateway and cloud (s) [S21]</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td>Raw data around an event</td>
+<td>✓ <strong>built</strong>: raw clip at 10 kHz around each event, 2–5 s before the trigger by preset, configurable up to 10 s [L2][L7]</td>
+<td>partly: IMx-1 measures more often on alarm; waveform weekly [S4]</td>
+<td>partly: scheduled waveform once a day [S5]</td>
+<td>unknown</td>
+<td>partly: scheduled waveforms, 4 per day in the battery figure [S11]</td>
+<td>unknown</td>
+<td>✓ up to 12 s of raw data when a limit is exceeded, 9-day value history [S16]</td>
+<td>partly: Petasense triggered sequences [S22]; Augury adaptive sampling [S20]</td>
+<td>partly: IMx-8 event captures [S24]</td>
+</tr>
+<tr>
+<td>Names the damaged bearing part</td>
+<td><strong>research</strong>: order analysis with a speed pulse names outer race, inner race, rolling element or cage; tested in simulation, on public lab recordings and with recordings replayed on a shaker; nothing in the firmware [L4]</td>
+<td>partly: in the cloud (Axios: ISO zones and machine learning) [S1]</td>
+<td>partly: in the cloud; demodulation values on the sensor [S5][S6]</td>
+<td>partly: in the cloud: ABB bearing health index [S7]</td>
+<td>partly: identifies the shaft speed and correlates measurements to defect types inside the device [S11]; PeakVue Plus separates bearing damage from lubrication (s) [S12]; naming of the bearing part not confirmed</td>
+<td>partly: enveloping on the sensor [S14]; naming of the part not found</td>
+<td>partly: BearingScout demodulation on the sensor in the DataScience variants VVB302/VVB306 [S16]; naming of the part not found</td>
+<td>partly: in the cloud with edge AI (Augury) [S20]</td>
+<td>✓ VSE: amplitudes of configured damage frequencies for inner race, outer race and rolling elements (s) [S19]</td>
+</tr>
+<tr>
+<td>Physical speed input</td>
+<td><strong>planned</strong>: two-channel pulse input P1 on the Rev A draft, for 5 V encoders with their own supply as drawn; no firmware [L6]</td>
+<td>✗ on the sensor; IMx-1 speed/phase input on the gateway listed as planned [S4]</td>
+<td>✗ [S5]</td>
+<td>✗ no input: ABB derives speed from internal sensors [S8]; MS200 detects on/off only [S9]</td>
+<td>✗ no input: speed from vibration and nameplate data [S11]</td>
+<td>✗ not published</td>
+<td>unknown: the speed source of BearingScout is not published</td>
+<td>✗ no input: magnetometer instead (Augury; Petasense VM4 Pro for variable speed) [S20][S22]</td>
+<td>✓ VSE100 two pulse inputs [S18]; IMx-8 two tacho inputs [S24]</td>
+</tr>
+<tr>
+<td>Load input</td>
+<td><strong>planned</strong>: strain-gauge bridge on the Rev A draft, but as a <strong>second build that replaces the vibration sensor</strong>, not beside it [L6]</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗ (ABB estimates power from internal sensors) [S8]</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+<td>partly: VSE100 takes 4–20 mA or 0–10 V instead of a pulse [S18]</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>✗ (none on Rev A)</td>
+<td>✓ [S1]</td>
+<td>✓ [S5]</td>
+<td>partly: ✓ MS200 [S9]; ABB unknown</td>
+<td>✓ [S11]</td>
+<td>✓ [S15]</td>
+<td>✓ surface temperature [S16]</td>
+<td>✓ [S20][S22]</td>
+<td>unknown</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wired DIN-rail systems</strong> (last column) already have what no compact node has: pulse inputs for speed and, on the ifm VSE, bearing damage frequencies for inner race, outer race and rolling elements (s) [S19]. The VSE100 costs about €1,100 before sensors and measures 114 × 50 × 105 mm [S18]. These units sit in a control cabinet and need 24 V or PoE and separate sensors.</p>
+<p><a id="22-power-radio-openness-and-product"></a></p>
+<h3 id="22-power-radio-data-access-and-price">2.2 Power, radio, data access and price</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th><strong>Us</strong></th>
+<th>SKF Axios, IMx-1</th>
+<th>Schaeffler OPTIME</th>
+<th>ABB, Siemens</th>
+<th>Emerson AMS Wireless</th>
+<th>Banner QM30VT3</th>
+<th>ifm VVB30x</th>
+<th>Augury, Petasense</th>
+<th>Wired: ifm VSE, SKF IMx-8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs on a battery</td>
+<td><strong>planned</strong>: battery input on the Rev A draft, interval mode not implemented, nothing measured. Our own figures are in <a href="#23-battery-life-claims-against-our-model">section 2.3</a> [L9]</td>
+<td>✓ Axios 5 years at one measurement per hour [S1]; IMx-1 4–8 years at overall values every 8 h and a weekly waveform [S4]</td>
+<td>✓ up to 5 years [S5]</td>
+<td>✓ ABB up to 5 years (AA), up to 15 years (high performance, C cell) [S7]; MS200 2–5 years [S9]; SC400 up to 2 years at a 5 min interval and one upload per day (s) [S10]</td>
+<td>✓ 3–5 years at 13 values per hour and 4 waveforms per day [S11]</td>
+<td>partly: the sensor is wired; Q45 battery radio node more than 24 months [S13]</td>
+<td>✗ wired</td>
+<td>✓ Augury 3–5 years [S20]; Petasense 1–2 years at 8 measurements per day (pre-release sheet) [S22]</td>
+<td>✗ 24 V or PoE [S18][S24]</td>
+</tr>
+<tr>
+<td>Wireless link</td>
+<td>✓ <strong>built</strong>: Wi-Fi with TCP, beside USB-C; full rate over TCP is not yet stable for an hour [L10]. No LoRa module on Rev A; BLE in hardware, unused</td>
+<td>✓ BLE 5 to gateway (Axios) [S1]; 2.4 GHz mesh (IMx-1) [S4]</td>
+<td>✓ Wirepas mesh [S5]</td>
+<td>✓ BLE (ABB, MS200) [S7][S9]; Wi-Fi (SC400) (s) [S10]</td>
+<td>✓ WirelessHART [S11]</td>
+<td>partly: the sensor has Modbus RS-485 and IO-Link; Q45 radio 900 MHz or 2.4 GHz [S13][S14]</td>
+<td>✗ IO-Link, wired [S16]</td>
+<td>✓ BLE and NFC to gateway (Augury) [S20]; Wi-Fi (Petasense) [S22]</td>
+<td>✗ Ethernet [S18][S24]</td>
+</tr>
+<tr>
+<td>Data access without vendor cloud</td>
+<td>✓ <strong>built</strong>: documented binary frames over USB and TCP, shell, Python recorder and verifier, browser live view; no cloud, no subscription [L10]. But it is our own format, not a fieldbus standard, and TCP has no encryption or authentication</td>
+<td>✗ Axios is sold with a 5-year cloud subscription [S2]</td>
+<td>✗ vendor app and cloud [S6]</td>
+<td>✗ vendor platforms; SC400 works only with SIDRIVE IQ Fleet (s) [S10]</td>
+<td>✓ WirelessHART is an open standard [S11]</td>
+<td>✓ Modbus and IO-Link [S14]</td>
+<td>✓ IO-Link to PLC and IT at the same time; ifm's moneo software optional [S16]</td>
+<td>✗ service platforms [S20][S22]</td>
+<td>✓ Ethernet with TCP/IP (VSE100) [S18]; Modbus (IMx-8) [S24]</td>
+</tr>
+<tr>
+<td>Settings per application</td>
+<td>✓ <strong>built</strong>: presets for machines and three rail positions, every trigger setting through the shell [L7]. Rail thresholds are not yet based on vehicle recordings</td>
+<td>unknown</td>
+<td>unknown</td>
+<td>unknown</td>
+<td>unknown</td>
+<td>unknown</td>
+<td>partly: ISO 20816-3 machine category [S16]</td>
+<td>unknown</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td>Sealed housing, IP65 or better</td>
+<td>✗ no IP rating: case with a USB opening and cable grommets, not tested; ambient limit 65 °C from the ESP32-S3 module with PSRAM [L12]</td>
+<td>✓ Axios IP69 [S1]; IMx-1 IP69K [S4]</td>
+<td>✓ IP69K [S5]</td>
+<td>✓ ABB IP66/67 [S7]; MS200 IP69 [S9]; SC400 IP65 from version FS03 (s) [S10]</td>
+<td>✓ IP66 [S11]</td>
+<td>partly: Q45 radio node IP67 [S13]; the sensor's rating is not in our sources, −40 to 105 °C [S15]</td>
+<td>✓ IP67/68/69K [S16]</td>
+<td>✓ Augury IP66/68/69K [S20]; Petasense IP67 [S22]</td>
+<td>✗ cabinet unit, VSE100 IP20 [S18]</td>
+</tr>
+<tr>
+<td>Approval for explosive areas</td>
+<td>✗</td>
+<td>partly: IMx-1 zone approval listed as applied for [S4]</td>
+<td>unknown</td>
+<td>partly: ABB Ex ia [S7]; Siemens unknown</td>
+<td>✓ Ex ia [S11]</td>
+<td>unknown</td>
+<td>unknown</td>
+<td>partly: Petasense Class I Div 2 [S22]; Augury unknown</td>
+<td>unknown</td>
+</tr>
+<tr>
+<td>Product on sale</td>
+<td>✗ bench prototype on ST evaluation boards; the carrier is not manufactured; no machine measured</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>not set; key parts of the V1 draft (XIAO with LoRa kit, IIS3DWB) about US$20–35 [L11]; the parts of Rev A are not priced</td>
+<td>Axios 5-pack €1,757 with a 5-year cloud subscription (VAT not stated) [S2] or €1,825 excl. VAT [S3]; gateway €325–415 extra [S3]</td>
+<td>not published</td>
+<td>not published</td>
+<td>not published</td>
+<td>US$325 (wired QM30VT3-MQP) [S15]</td>
+<td>VVB30x not found; VVB001 (1 axis) €464 net [S17]</td>
+<td>not published</td>
+<td>VSE100 about €1,100 before sensors [S18]; IMx-8 not published</td>
+</tr>
+</tbody>
+</table></div>
+<p>Further products in the <a href="research/competitor-analysis-sensor-node.html#2-competitor-survey">detailed analysis</a> fill the same pattern: the Erbessd Phantom Gen 3 is the smallest wireless node found (about 40 cm³, from US$399.95 [S23]), KCF sells a wireless sensor with up to 5 years at 10 min [S25], and the wired SICK MPB10 keeps a teach-in reference and raw data on an IO-Link sensor, the same idea as ifm's. Treon, Fluke and Balluff add nothing that changes the comparison.</p>
+<h3 id="23-battery-life-claims-against-our-model">2.3 Battery life: claims against our model</h3>
+<p>A battery life means little without its interval. The figure puts each claim next to its interval, where our survey has one, and adds the values of our model.</p>
+<figure><span class="fig" style="--w:917;--h:575"><img class="day" src="assets/competitors/battery-claims.svg" width="917" height="575" alt="Battery life in years. Vendor claims: SKF Axios 5 at one measurement per hour, SKF IMx-1 4 to 8 at overall values every 8 h, Schaeffler OPTIME up to 5, ABB up to 5 and up to 15, Siemens MS200 2 to 5, SC400 up to 2 at 5 min, Emerson 3 to 5 at 13 values per hour, Banner Q45 more than 2, Augury 3 to 5, Petasense 1 to 2 at 8 per day, KCF up to 5 at 10 min. Our model on 7 Ah: today&#x27;s firmware 0.3 at 10 min, tuned Wi-Fi every 6th cycle 0.9 to 1.1 at 10 min, tuned Wi-Fi 1.7 to 2.5 at 1 h." decoding="async" loading="lazy"><img class="night" src="assets/competitors/battery-claims.dark.svg" width="917" height="575" alt="Battery life in years. Vendor claims: SKF Axios 5 at one measurement per hour, SKF IMx-1 4 to 8 at overall values every 8 h, Schaeffler OPTIME up to 5, ABB up to 5 and up to 15, Siemens MS200 2 to 5, SC400 up to 2 at 5 min, Emerson 3 to 5 at 13 values per hour, Banner Q45 more than 2, Augury 3 to 5, Petasense 1 to 2 at 8 per day, KCF up to 5 at 10 min. Our model on 7 Ah: today&#x27;s firmware 0.3 at 10 min, tuned Wi-Fi every 6th cycle 0.9 to 1.1 at 10 min, tuned Wi-Fi 1.7 to 2.5 at 1 h." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 2. Blue: vendor claims, not verified. Orange: our <a href="firmware/interval-energy-budget.html">energy model</a>, not measured, for a node that does not exist yet. The orange ranges span the two self-discharge assumptions; the supply of Rev A would take another 8 % at 10 min and 13 % at 1 h from the upper ends.</em></p>
+<ul>
+<li><strong>At 10 min we would be behind most vendors</strong>, even after all planned firmware work: about a year against 2 to 5 years. KCF claims up to 5 years at 10 min [S25].</li>
+<li><strong>At 1 h the model reaches the lower end of the field</strong>, 1.7 to 2.5 years with a Wi-Fi connection in every cycle.</li>
+<li><strong>The comparison is not like for like.</strong> Our cycle records 10.65 s on three axes at the full rate and evaluates it on the node. Most vendors send a few values per measurement and a waveform once a day or less. Several use primary lithium cells; our model has a rechargeable 7 Ah cell.</li>
+</ul>
+<p><a id="23-new-since-the-analysis-of-2026-12-18"></a></p>
+<h3 id="24-new-since-the-analysis-of-2026-12-18">2.4 New since the analysis of 2026-12-18</h3>
+<ul>
+<li><strong>ifm VVB30x</strong> (VVB301/302/305/306): a 3-axis IO-Link sensor with ISO 20816-3 limits, an unbalance detector, BearingScout demodulation in the DataScience variants, a 12 s raw-data buffer on limit violations and a 9-day history [S16]. The earlier analysis listed only the 1-axis VVB001. This is the closest wired competitor to our on-device approach.</li>
+<li><strong>Siemens SIMOTICS CONNECT 400</strong>: battery and Wi-Fi, up to 2 years at a 5 min interval, IP65 from version FS03, and it works only with SIDRIVE IQ Fleet (all (s)) [S10].</li>
+<li><strong>SKF Axios price</strong>: distributors list the 5-pack at €1,757 including a 5-year cloud subscription [S2] and at €1,825 excluding VAT [S3], about €350–365 per sensor and higher than the ≈US$1,250 per 5-pack in the earlier analysis.</li>
+<li><strong>ifm VSE</strong>: its manual describes per-part bearing damage frequencies (s) [S19], so speed-referenced bearing diagnosis exists today in wired DIN-rail electronics.</li>
+</ul>
+<h2 id="3-where-we-sit">3. Where we sit</h2>
+<figure><span class="fig" style="--w:917;--h:581"><img class="day" src="assets/competitors/positioning.svg" width="917" height="581" alt="Grid of analysis on the device against data access. Names the bearing part from a speed input: only the wired ifm VSE and our unbuilt target. Learned baseline or bearing indicators on the device: Augury with a cloud; our node today, Banner, Emerson and ifm VVB30x without one. Diagnosis elsewhere: SKF Axios, Schaeffler, ABB, Siemens and Petasense, all with a cloud." decoding="async" loading="lazy"><img class="night" src="assets/competitors/positioning.dark.svg" width="917" height="581" alt="Grid of analysis on the device against data access. Names the bearing part from a speed input: only the wired ifm VSE and our unbuilt target. Learned baseline or bearing indicators on the device: Augury with a cloud; our node today, Banner, Emerson and ifm VVB30x without one. Diagnosis elsewhere: SKF Axios, Schaeffler, ABB, Siemens and Petasense, all with a cloud." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 3. Positioning by the author, a judgement derived from the rows &quot;Learns normal behaviour&quot;, &quot;Names the damaged bearing part&quot;, &quot;Physical speed input&quot; and &quot;Data access without vendor cloud&quot;. The top-right cell holds only a wired DIN-rail unit and our unbuilt target. The figure says nothing about robustness, battery or field proof, where we are behind.</em></p>
+<p><a id="4-where-we-are-better"></a></p>
+<h2 id="4-where-we-are-better-or-could-be">4. Where we are better, or could be</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Strength</th>
+<th>State</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Open data path, no subscription</strong></td>
+<td>✓ built</td>
+<td>Raw data, statistics, spectra and events reach any PC over USB or TCP without a vendor cloud. The CAN Edge input for the node is still an open pull request. Most wireless competitors are sold with their cloud.</td>
+</tr>
+<tr>
+<td><strong>Learned band plus raw clips around every event</strong></td>
+<td>✓ built (bench)</td>
+<td>The node learns what is normal for this machine and sends the 10 kHz raw data before and after each event (<a href="firmware/ereigniserkennung.html">event detection</a>). Recurring knocks of varying strength are a known limit until rule B is merged. Among the products surveyed, Banner (VIBE-IQ) and the wired SICK MPB10 (teach-in) learn on the sensor, Augury partly with its gateway and cloud; ifm keeps 12 s of raw data but uses fixed ISO limits.</td>
+</tr>
+<tr>
+<td><strong>Continuous full-rate streaming</strong></td>
+<td>✓ built over USB</td>
+<td>All three axes continuously for bench setups and training runs. Over Wi-Fi TCP the one-hour full-rate run did not pass yet (<a href="wifi-tcp.html#stability-at-full-rate">Wi-Fi and TCP</a>). Battery nodes send snapshots.</td>
+</tr>
+<tr>
+<td><strong>Transparent figures</strong></td>
+<td>✓ built</td>
+<td>Reference models replay every device decision from a recording (<code>events.py</code>), and the studies publish their failures and limits, for example the <a href="firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">knock check that failed</a>. We found no false-alarm figures published by the vendors.</td>
+</tr>
+<tr>
+<td><strong>Settings per application</strong></td>
+<td>✓ built, rule B on a branch</td>
+<td>Presets for machines and rail positions. The impact rule is to be configurable per preset (<a href="firmware/impact-threshold-study.html#decision-needed">decision</a>).</td>
+</tr>
+<tr>
+<td><strong>Speed input on a compact node</strong></td>
+<td><strong>planned</strong> (Rev A draft, no firmware)</td>
+<td>Bearing lines at the measured speed. Compact competitors estimate speed from a magnetometer or nameplate at best; physical speed inputs exist only in DIN-rail units of 600–716 cm³ (<a href="research/competitor-analysis-sensor-node.html#24-what-the-survey-shows">analysis, section 2.4</a>).</td>
+</tr>
+<tr>
+<td><strong>Names the bearing part on the node</strong></td>
+<td><strong>research</strong></td>
+<td>We found no compact node that names the part from a speed pulse. On public lab recordings the result depends on the data set. Paderborn (CC BY-NC): outer race 79 of 80, inner race 74 of 80. Ottawa: inner race 12 of 12, outer race 0 of 12. UORED: its inner race count is no evidence, because only 1 of 10 remains once the wrong file speeds are repaired. <strong>Healthy bearings raised false calls in every data set</strong> (up to 19 of 20), and ball and cage faults were mostly missed (<a href="bearing-diagnosis.html#34-real-damaged-bearings-four-public-data-sets">results</a>).</td>
+</tr>
+<tr>
+<td><strong>Load on the node</strong></td>
+<td><strong>planned, not beside vibration</strong></td>
+<td>Rev A takes a strain-gauge bridge <em>instead of</em> the vibration sensor. A baseline per load state, which needs both at once, is not possible with this board.</td>
+</tr>
+<tr>
+<td><strong>Parts cost</strong></td>
+<td>estimate</td>
+<td>Key parts of the V1 draft (XIAO with LoRa kit, IIS3DWB) about US$20–35, against about €330–470 per sensor for the cheapest competitors with published prices (SICK, Banner, SKF Axios, Erbessd, ifm, Balluff); KCF offers a US$199 trial program [S25]. This compares <strong>parts with a selling price</strong>: the converter, memory, switches and M8 cable of Rev A, board, enclosure, cable, battery, assembly, certification and margin are missing on our side.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-where-others-are-better">5. Where others are better</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Competitor standard</th>
+<th>Our state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Field proof and installed base</strong></td>
+<td>Products on sale for years, with case studies and service</td>
+<td>Bench only. The diagnosis is tested on public lab recordings (races found in some data sets, healthy bearings often flagged) and with recordings <a href="diagnostics/shaker-results.html">replayed on a shaker</a>, not on a machine (<a href="bearing-diagnosis.html#37-how-sure-can-we-be">how sure</a>)</td>
+</tr>
+<tr>
+<td><strong>Battery life, published</strong></td>
+<td>2–5 years typical, up to 8 or 15 years, most with their interval</td>
+<td>No battery operation yet. A model gives about a year at 10 min after all planned work (<a href="firmware/interval-energy-explained.html#4-what-a-year-of-battery-life-needs">what it needs</a>)</td>
+</tr>
+<tr>
+<td><strong>Ruggedness and approvals</strong></td>
+<td>IP67–IP69K, −40 to 85 °C, Ex ia at ABB, Emerson and Treon; stud mounting on a metal base</td>
+<td>No IP rating, USB opening in the case, 65 °C ambient limit, plastic case, mounted response not measured. An external sensor head is <a href="../hardware/v1/verification/p4-sensoranschluss.html">proposed</a>, not built (<a href="research/competitor-analysis-sensor-node.html#42-gaps-against-the-competition">analysis, section 4.2</a>)</td>
+</tr>
+<tr>
+<td><strong>Temperature</strong></td>
+<td>Almost every node</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Range and high-frequency channel</strong></td>
+<td>Emerson 80 g and 20 kHz, SKF IMx-1 50 g and 10 kHz, ABB 50 g and 20 kHz on one axis</td>
+<td>±16 g and about 6 kHz; early bearing faults that ring at 10–30 kHz are out of reach; axle box shocks exceed the range (<a href="firmware/einsatzprofile.html">deployment profiles</a>)</td>
+</tr>
+<tr>
+<td><strong>Commissioning</strong></td>
+<td>Phone app with NFC or BLE, self-organising mesh</td>
+<td>USB shell; Wi-Fi credentials typed in a terminal</td>
+</tr>
+<tr>
+<td><strong>Cloud analytics, fleet view and expert service</strong></td>
+<td>Dashboards, fleet comparison, analyst reports (SKF, Augury, Schaeffler)</td>
+<td>The CAN Edge gateway stores and shows data in InfluxDB and Grafana, but its input for our node is still an open pull request (<a href="../TODO.html">backlog</a>); no fleet analytics, no analysts</td>
+</tr>
+<tr>
+<td><strong>Industrial interfaces</strong></td>
+<td>IO-Link, Modbus, WirelessHART</td>
+<td>Own frame format; no fieldbus, no encryption on TCP</td>
+</tr>
+<tr>
+<td><strong>Support and supply</strong></td>
+<td>Global sales and service organisations</td>
+<td>Project team</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-what-we-should-learn-from-them">6. What we should learn from them</h2>
+<ol>
+<li><strong>Publish battery life with its interval</strong>, as every vendor does (&quot;5 years at one measurement per hour&quot;), and only after the <a href="firmware/interval-energy-budget.html#6-measurement-protocol">measurement protocol</a> has replaced the model with a current trace.</li>
+<li><strong>Start from a standard band before learning</strong> (ifm): ISO 20816-3 machine categories give a sensible alarm on day one, while the learned band needs an hour or more.</li>
+<li><strong>Keep a short history on the node</strong> (ifm's 9-day value history): a technician can see the last days without a gateway.</li>
+<li><strong>Separate lubrication from bearing damage</strong> (Emerson PeakVue Plus): a lubrication warning is cheap to act on and should not wait for the order analysis.</li>
+<li><strong>Say when the first verdict comes</strong> (Augury: within 48 h): our learning time per preset should be stated the same way.</li>
+<li><strong>Add temperature and a magnetometer</strong> for speed when no encoder is fitted (ABB, Augury, Petasense); the analysis already proposes both (<a href="research/competitor-analysis-sensor-node.html#5-priorities-for-v11-and-v2">priorities</a>).</li>
+<li><strong>Commission from a phone</strong> over BLE, and seal the housing to at least IP67 before field tests.</li>
+<li><strong>Offer an open standard next to our format,</strong> for example Modbus or MQTT on the gateway, so customers without CAN Edge can connect.</li>
+</ol>
+<h2 id="7-open-questions">7. Open questions</h2>
+<ul>
+<li><strong>Is SKF Axios being discontinued?</strong> Several RS Components listings were reported as discontinued in a search excerpt; the RS page itself refused access.</li>
+<li><strong>How does ifm BearingScout get the speed, and does it name the part?</strong> Check the VVB302 operating instructions and IO-Link description.</li>
+<li><strong>Siemens SIMOTICS CONNECT 400 vibration specification</strong> (bandwidth, range, sampling): the datasheet was too large to read here.</li>
+<li><strong>Banner QM30VT3 raw data</strong>: whether the sensor can send waveforms on an event.</li>
+<li><strong>Does any compact wireless node have a physical speed input?</strong> Not found among the products surveyed. Wilcoxon, Waites, Hansford wireless and Asian OEM nodes were not covered (<a href="research/competitor-analysis-sensor-node.html#7-limits-of-this-survey">analysis, section 7</a>).</li>
+<li><strong>Our claims that need a measurement:</strong> detection rates on a test rig with seeded faults, the historical data from the hardware lead, the battery current, and the frequency response of the mounted node.</li>
+<li><strong>Price:</strong> our product price, including enclosure, battery variant, certification and support, is not set, so the parts cost comparison is not a price comparison.</li>
+</ul>
+<h2 id="8-related-pages">8. Related pages</h2>
+<ul>
+<li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a>: about 50 products with dimensions, the size claim and the V1.1/V2 priorities</li>
+<li><a href="fault-detection.html">Fault detection</a>: how the node detects faults</li>
+<li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a> and <a href="firmware/intervallbetrieb-und-betriebsarten.html">interval mode</a>: the target application</li>
+<li><a href="firmware/detection-architecture.html">Detection architecture</a>: what runs on the node, the gateway and the server</li>
+</ul>
+<h2 id="9-sources">9. Sources</h2>
+<p>All web sources were accessed on 2026-12-21; the links were not opened again on 2026-12-22. <strong>(s)</strong> = value from a search-engine excerpt of the cited document.</p>
+<h3 id="our-node-l">Our node (L)</h3>
+<ul>
+<li>L1. <a href="firmware/sensorknoten-konzept.html#4-signal-chain-26667-khz-to-10-khz">Smart sensor node concept, signal chain</a> and <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet</span></li>
+<li>L2. <a href="firmware/ereigniserkennung.html">Event detection</a> and <a href="firmware/baseline-v2-design.html#9-stages-and-acceptance">baseline v2 stages</a></li>
+<li>L3. <a href="firmware/impact-threshold-study.html#decision-needed">Impact threshold study, decision</a>. The firmware port is on branch <code>feature/impact-rule-b</code> (<code>docs/firmware/impact-rule-firmware.md</code> there, board check of 2026-12-19 without a vibration source)</li>
+<li>L4. <a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a>, <a href="firmware/order-analysis-design.html">order analysis design note</a> and <a href="diagnostics/shaker-results.html">shaker results</a></li>
+<li>L6. <a href="../hardware/v1/README.html#connectors">Carrier Rev A, connectors</a> and <a href="../hardware/v1/verification/README.html#circuit-review-of-2026-12-22">circuit review</a> (speed divider), <a href="firmware/intervallbetrieb-und-betriebsarten.html#1-requirements">interval mode, requirements</a></li>
+<li>L7. <a href="firmware/einsatzprofile.html#1-presets">Deployment profiles, presets</a></li>
+<li>L9. <a href="firmware/interval-energy-budget.html">Interval energy budget</a> and <a href="firmware/interval-energy-explained.html">explanation</a>, a model without measurements</li>
+<li>L10. <a href="usb-schnittstellen.html">USB interfaces</a> and <a href="wifi-tcp.html">Wi-Fi and TCP</a></li>
+<li>L11. <a href="research/competitor-analysis-sensor-node.html#41-differentiators-to-build-on">Analysis, differentiators</a></li>
+<li>L12. <a href="research/competitor-analysis-sensor-node.html#1-our-node">Analysis, our node</a> and <a href="../hardware/v1/fit.html#usb-c-access">enclosure fit</a></li>
+</ul>
+<h3 id="competitors-s">Competitors (S)</h3>
+<ul>
+<li>S1. SKF Axios data sheet (RS): <a href="https://assets.rs-online.com/v1681208578/Datasheets/226c670890448d714bb8172f363f5ddd.pdf" class="out" rel="noopener">https://assets.rs-online.com/v1681208578/Datasheets/226c670890448d714bb8172f363f5ddd.pdf</a></li>
+<li>S2. Acorn Industrial, SKF CMWA 6400-5, 5-pack including 5-year cloud subscription, €1,756.65: <a href="https://acorn-ind.co.uk/p/cmwa6400-5-skf" class="out" rel="noopener">https://acorn-ind.co.uk/p/cmwa6400-5-skf</a></li>
+<li>S3. ERIKS NL, Axios Wireless Sensor 5 Pack, €1,825.00 excl. VAT; Wi-Fi gateway €325, Ethernet gateway €415: <a href="https://shop.eriks.nl/en/axios-wireless-sensor-cmwa-pr1579278074600255/0" class="out" rel="noopener">https://shop.eriks.nl/en/axios-wireless-sensor-cmwa-pr1579278074600255/0</a></li>
+<li>S4. SKF Enlight Collect IMx-1 data sheet: <a href="https://cdn.skfmediahub.skf.com/api/public/0901d19680c211b7/pdf_preview_medium/0901d19680c211b7_pdf_preview_medium.pdf" class="out" rel="noopener">https://cdn.skfmediahub.skf.com/api/public/0901d19680c211b7/pdf_preview_medium/0901d19680c211b7_pdf_preview_medium.pdf</a></li>
+<li>S5. Schaeffler OPTIME product information: <a href="https://www.shopibt.com/UserFiles/brands/featured_brands/schaeffler/OPTIME_Condensed.pdf" class="out" rel="noopener">https://www.shopibt.com/UserFiles/brands/featured_brands/schaeffler/OPTIME_Condensed.pdf</a> and <a href="https://medias-at.schaeffler.com/en/product/condition-monitoring-solutions/optime/optime-set-aw5a-glb4/p/2442774" class="out" rel="noopener">https://medias-at.schaeffler.com/en/product/condition-monitoring-solutions/optime/optime-set-aw5a-glb4/p/2442774</a></li>
+<li>S6. Schaeffler OPTIME brochure: <a href="https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/brochure/downloads_1/opt_de_en.pdf" class="out" rel="noopener">https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/brochure/downloads_1/opt_de_en.pdf</a></li>
+<li>S7. ABB Ability Smart Sensor brochure: <a href="https://www.madesmarter.uk/media/fq1lar31/br268-smart-sensor-brochure.pdf" class="out" rel="noopener">https://www.madesmarter.uk/media/fq1lar31/br268-smart-sensor-brochure.pdf</a></li>
+<li>S8. ABB Smart Sensor for motors data sheet Rev D: <a href="https://library.e.abb.com/public/118675d58b714af7b625711ac289cf53/9AKK10693A9867%20Data%20sheet_ABB%20AbilityTM%20Smart%20Sensor%20for%20motors_EN_RevD_lowres.pdf" class="out" rel="noopener">https://library.e.abb.com/public/118675d58b714af7b625711ac289cf53/9AKK10693A9867 Data sheet_ABB AbilityTM Smart Sensor for motors_EN_RevD_lowres.pdf</a></li>
+<li>S9. Siemens SITRANS MS200 / CC220 / SCM IQ: <a href="https://cache.industry.siemens.com/dl/files/158/109804158/att_1159413/v1/sitrans_ms200_cc220_scmiq_fi01_en.pdf" class="out" rel="noopener">https://cache.industry.siemens.com/dl/files/158/109804158/att_1159413/v1/sitrans_ms200_cc220_scmiq_fi01_en.pdf</a></li>
+<li>S10. Siemens SIMOTICS CONNECT 400 data sheet (s): <a href="https://assets.new.siemens.com/siemens/assets/api/uuid:36e91c37-de7a-4af1-8997-54d07ce8b748/dimc-b10048-00-7600dbsimoticsconnect400-en-300.pdf" class="out" rel="noopener">https://assets.new.siemens.com/siemens/assets/api/uuid:36e91c37-de7a-4af1-8997-54d07ce8b748/dimc-b10048-00-7600dbsimoticsconnect400-en-300.pdf</a></li>
+<li>S11. Emerson AMS Wireless Vibration Monitor data sheet: <a href="https://www.emerson.com/documents/automation/product-data-sheet-ams-wireless-vibration-monitor-ams-en-7030352.pdf" class="out" rel="noopener">https://www.emerson.com/documents/automation/product-data-sheet-ams-wireless-vibration-monitor-ams-en-7030352.pdf</a></li>
+<li>S12. Emerson, Using PeakVue Plus technology for detecting anti-friction bearing faults (s): <a href="https://www.emersonautomationexperts.com/wp-content/uploads/2021/04/Using-PeakVue-Plus-Technology-for-Detecting-Anti-Friction-Bearing-Faults.pdf" class="out" rel="noopener">https://www.emersonautomationexperts.com/wp-content/uploads/2021/04/Using-PeakVue-Plus-Technology-for-Detecting-Anti-Friction-Bearing-Faults.pdf</a></li>
+<li>S13. Banner Q45VTP/VTPD data sheet: <a href="https://info.bannerengineering.com/cs/groups/public/documents/literature/208637.pdf" class="out" rel="noopener">https://info.bannerengineering.com/cs/groups/public/documents/literature/208637.pdf</a></li>
+<li>S14. Banner QM30VT3 product page: <a href="https://www.bannerengineering.com/us/en/products/wireless-sensor-networks/vibration-sensors/qm30vt3.html" class="out" rel="noopener">https://www.bannerengineering.com/us/en/products/wireless-sensor-networks/vibration-sensors/qm30vt3.html</a></li>
+<li>S15. Banner QM30VT3 data sheet (s): <a href="https://www.mouser.lt/datasheet/3/5945/1/244688.pdf" class="out" rel="noopener">https://www.mouser.lt/datasheet/3/5945/1/244688.pdf</a> and DigiKey QM30VT3-MQP: <a href="https://www.digikey.com/en/products/detail/banner-engineering-corporation/QM30VT3-MQP/26766347" class="out" rel="noopener">https://www.digikey.com/en/products/detail/banner-engineering-corporation/QM30VT3-MQP/26766347</a></li>
+<li>S16. ifm VVB30x factsheet, 11.2024: <a href="https://media.ifm.com/CIP/mediadelivery/asset/4ca636328f70fc47a989f012c029c89f/Factsheet_VVB301_ENGB_112024_low.pdf" class="out" rel="noopener">https://media.ifm.com/CIP/mediadelivery/asset/4ca636328f70fc47a989f012c029c89f/Factsheet_VVB301_ENGB_112024_low.pdf</a></li>
+<li>S17. DigiKey ifm VVB001: <a href="https://www.digikey.de/en/products/detail/ifm-efector-inc/VVB001/17867043" class="out" rel="noopener">https://www.digikey.de/en/products/detail/ifm-efector-inc/VVB001/17867043</a></li>
+<li>S18. ifm VSE100 datasheet: <a href="https://media.ifm.com/dam/c61f59ef-2381-4b44-8f4c-2cf46dcc999b/Original/VSE100-07_EN-GB.pdf" class="out" rel="noopener">https://media.ifm.com/dam/c61f59ef-2381-4b44-8f4c-2cf46dcc999b/Original/VSE100-07_EN-GB.pdf</a> and DigiKey VSE100: <a href="https://www.digikey.de/en/products/detail/ifm-efector-inc/VSE100/17866910" class="out" rel="noopener">https://www.digikey.de/en/products/detail/ifm-efector-inc/VSE100/17866910</a></li>
+<li>S19. ifm efector800 VSE001 manual, function section (s): <a href="https://manualslib.fr/manual/322348/Ifm-Efector800-Vse001.html?page=18" class="out" rel="noopener">https://manualslib.fr/manual/322348/Ifm-Efector800-Vse001.html?page=18</a></li>
+<li>S20. Augury Halo R4010 data sheet: <a href="https://www.augury.com/wp-content/uploads/2026/11/PB00042-Halo-R4010-Technical-Datasheet.pdf" class="out" rel="noopener">https://www.augury.com/wp-content/uploads/2026/11/PB00042-Halo-R4010-Technical-Datasheet.pdf</a></li>
+<li>S21. Augury press release, Halo R4000 edge AI platform (s): <a href="https://www.businesswire.com/news/home/20241112051493/en" class="out" rel="noopener">https://www.businesswire.com/news/home/20241112051493/en</a></li>
+<li>S22. Petasense Vibration Mote Model 4 data sheet: <a href="https://manuals.plus/petasense/vibration-mote-wireless-condition-monitoring-sensor-manual.pdf" class="out" rel="noopener">https://manuals.plus/petasense/vibration-mote-wireless-condition-monitoring-sensor-manual.pdf</a></li>
+<li>S23. Erbessd Phantom Gen 3 data sheet: <a href="https://erbessd-instruments.com/wp-content/uploads/2024/07/phantom_g3_datasheet-2.pdf" class="out" rel="noopener">https://erbessd-instruments.com/wp-content/uploads/2024/07/phantom_g3_datasheet-2.pdf</a> and Instrumart: <a href="https://www.instrumart.com/products/49700/erbessd-instruments-phantom-gen-3-vibration-sensor" class="out" rel="noopener">https://www.instrumart.com/products/49700/erbessd-instruments-phantom-gen-3-vibration-sensor</a></li>
+<li>S24. SKF IMx-8/IMx-8Plus data sheet: <a href="https://cdn.skfmediahub.skf.com/api/public/094952887ee5c656/pdf_preview_medium/094952887ee5c656_pdf_preview_medium.pdf" class="out" rel="noopener">https://cdn.skfmediahub.skf.com/api/public/094952887ee5c656/pdf_preview_medium/094952887ee5c656_pdf_preview_medium.pdf</a></li>
+<li>S25. KCF wireless vibration sensor: <a href="http://kcftech.com/solutions/smartsensing-suite/wireless-vibration-sensor/" class="out" rel="noopener">http://kcftech.com/solutions/smartsensing-suite/wireless-vibration-sensor/</a></li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/competitor-comparison.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="firmware/interval-energy-sources.html"><span>Previous</span>Sources of the energy model</a><a rel="next" href="research/competitor-analysis-sensor-node.html"><span>Next</span>Competitor analysis</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-competitor-matrix">Which product offers what you need?</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-how-to-read-this-page">1. How to read this page</a></li><li class="l2"><a href="#2-comparison-table">2. Comparison table</a></li><li class="l3"><a href="#21-measurement-and-analysis">2.1 Measurement and analysis</a></li><li class="l3"><a href="#22-power-radio-data-access-and-price">2.2 Power, radio, data access and price</a></li><li class="l3"><a href="#23-battery-life-claims-against-our-model">2.3 Battery life: claims against our model</a></li><li class="l3"><a href="#24-new-since-the-analysis-of-2026-12-18">2.4 New since the analysis of 2026-12-18</a></li><li class="l2"><a href="#3-where-we-sit">3. Where we sit</a></li><li class="l2"><a href="#4-where-we-are-better-or-could-be">4. Where we are better, or could be</a></li><li class="l2"><a href="#5-where-others-are-better">5. Where others are better</a></li><li class="l2"><a href="#6-what-we-should-learn-from-them">6. What we should learn from them</a></li><li class="l2"><a href="#7-open-questions">7. Open questions</a></li><li class="l2"><a href="#8-related-pages">8. Related pages</a></li><li class="l2"><a href="#9-sources">9. Sources</a></li><li class="l3"><a href="#our-node-l">Our node (L)</a></li><li class="l3"><a href="#competitors-s">Competitors (S)</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html" aria-current=page>Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

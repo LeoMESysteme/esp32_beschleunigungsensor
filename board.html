@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board overview · Vibration sensor node</title>
+<link rel="icon" href="theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="theme/camera.js?a4530fc9" defer blocking="render"></script><script src="theme/site.js?6752620e" defer blocking="render"></script><script src="theme/labels.js?2b92f8dc" defer blocking="render"></script><script src="theme/board-data.js?3725df6c" defer blocking="render"></script><script src="theme/stage.js?bd528b3f" defer blocking="render"></script><script src="theme/board.js?c3af7956" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-wide" data-root="">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html" aria-current=true>Board</a><a href="energy.html">Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="board">
+  <header class="page-head">
+    <div><h1>Board overview</h1><p>Carrier Rev A. <span class="by-mouse">Point at a part to see what it is, scroll to look closer.</span><span class="by-hand">Tap a part to see what it is, spread two fingers to look closer.</span></p></div>
+  </header>
+  <div class="bench">
+    <div class="view">
+      <div class="stage" id="stage" tabindex="0" role="group" aria-label="Picture of the carrier. Plus and minus zoom, the arrow keys move, 0 shows everything. All parts are in the list beside it.">
+        <div class="scene" id="scene"><div class="layer on" id="first"><picture><source type="image/avif" srcset="renders/overview-900.avif 900w, renders/overview-1800.avif 1800w, renders/overview-2700.avif 2700w, renders/overview-3600.avif 3600w" sizes="(min-width: 1100px) 70vw, 100vw"><img src="renders/overview-1800.webp" srcset="renders/overview-900.webp 900w, renders/overview-1800.webp 1800w" sizes="(min-width: 1100px) 70vw, 100vw" width="2400" height="1500" alt="Render of the open enclosure from above with battery, speed and sensor cables at the carrier" fetchpriority="high" decoding="sync" data-full="renders/overview.avif"></picture><svg class="leaders" viewBox="0 0 1600 1000" aria-hidden="true"></svg><div id="pins"><button type="button" class="pin pin-P2" style="left:45.59%;top:39.25%" data-id="P2"><b>P2</b><span>Battery</span></button><button type="button" class="pin pin-P1" style="left:55.69%;top:39.12%" data-id="P1"><b>P1</b><span>Speed</span></button><button type="button" class="pin pin-P4" style="left:17.62%;top:52.03%" data-id="P4"><b>P4</b><span>Sensor on M8</span></button><button type="button" class="pin pin-USB" style="left:75.15%;top:50.34%" data-id="USB"><b>USB-C</b></button><button type="button" class="pin pin-P5" style="left:47.79%;top:46.47%" data-id="P5"><b>P5</b><span>Service UART</span></button><button type="button" class="pin pin-ANT" style="left:43.27%;top:62.33%" data-id="ANT"><b>ANT</b><span>Antenna slot</span></button><button type="button" class="pin pin-XIAO" style="left:65.57%;top:47.18%" data-id="XIAO"><b>XIAO</b><span>Seeed XIAO ESP32S3</span></button><button type="button" class="pin pin-U12" style="left:54.01%;top:69.31%" data-id="U12"><b>U12</b><span>Bridge converter</span></button><button type="button" class="pin pin-U2" style="left:53.52%;top:52.26%" data-id="U2"><b>U2</b><span>Port expander</span></button><button type="button" class="pin pin-U3" style="left:64.76%;top:68.55%" data-id="U3"><b>U3</b><span>Battery converter</span></button></div></div></div>
+        <div class="name-tag" id="tag" aria-hidden="true"></div>
+        <div class="stage-tools" id="tools"><button type="button" class="plain" id="whole">Whole view</button><button type="button" class="plain" id="closer" aria-label="Closer">+</button><button type="button" class="plain" id="wider" aria-label="Wider">−</button></div>
+      </div>
+      <div class="view-foot" id="foot">
+        <div class="seg" role="group" aria-label="View"><button type="button" data-view="case">In the case</button><button type="button" data-view="top">Top</button><button type="button" data-view="bottom">Underside</button></div>
+        <div class="seg" role="group" aria-label="Build" id="builds"><button type="button" data-build="spi">SPI build</button><button type="button" data-build="dms">DMS build</button><button type="button" data-build="bare">Bare board</button></div>
+        <a class="more" href="hardware/v1/layout.html">Copper layers</a>
+      </div>
+    </div>
+    <aside class="panel" id="panel">
+      <label class="field"><span class="vh">Part, value or net</span><input type="search" id="q" placeholder="Part, value or net" autocomplete="off" spellcheck="false"></label>
+      <div id="detail"></div>
+    </aside>
+  </div>
+  <section class="film" aria-labelledby="film-head">
+    <h2 id="film-head">The case from other sides</h2>
+    <ul id="film"><li><button type="button" data-shot="shot-0"><img src="renders/enclosure-closed-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>Closed</span></button></li><li><button type="button" data-shot="shot-1"><img src="renders/enclosure-top-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>Straight from above</span></button></li><li><button type="button" data-shot="shot-2"><img src="renders/enclosure-floor-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>Antenna on the floor</span></button></li><li><button type="button" data-shot="shot-3"><img src="renders/enclosure-usb-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>USB-C opening</span></button></li><li><button type="button" data-shot="shot-4"><img src="renders/m8-socket-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>M8 socket</span></button></li><li><button type="button" data-shot="shot-5"><img src="renders/p4-detail-900.webp" width="900" height="562" alt="" loading="lazy" decoding="async"><span>Leads at P4</span></button></li></ul>
+  </section>
+  <div class="board-warning"><aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Warning</p>
+<p><strong>Never plug the battery into P1.</strong> P1 (speed) and P2 (battery) take the same five-position plug. In P1 the battery is reversed and <strong>bypasses the fuse F1 and the reverse-polarity diode D1</strong>: BAT+ meets GND, BAT− meets PULSE_B. The board can be destroyed and the battery overheat.</p>
+<ul>
+<li>Label both cables at both ends, <strong>P2 BATTERY</strong> and <strong>P1 SPEED</strong>, before the first assembly.</li>
+<li>Connect the battery last. Check that its plug sits in P2, next to the printed &quot;BAT&quot;, with + on contact 2 and − on contact 4.</li>
+<li>Use a battery or battery cable with its own fuse or protection circuit, because F1 does not help in this case.</li>
+</ul>
+</aside></div>
+  <p class="fine">Contacts, nets, values and positions are read from the <a href="hardware/v1/README.html">hardware page</a>, the KiCad board and the parts list when this site is built. The pictures and outlines are CAD renders of the engineering draft; manufacturing release is pending.</p>
+  <noscript><p class="fine">This view needs JavaScript. The <a href="hardware/v1/README.html#connectors">hardware page</a> has the same tables.</p></noscript>
+</main>
+
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html" aria-current=true>Board</a><a href="energy.html">Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="715" height="268" viewBox="19 32 715 268" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Rolling element score before and after the 2× fix</title>
+<desc id="desc">For each held-out window, the score at 1×BSF alone (before the fix) and the score that takes the larger of 1× and 2× (after).</desc>
+<rect width="760" height="300" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="44" font-size="12" fill="#4f585f">Two equal hits per spin, seeds 500–519 as in signatures.csv, bench noise background. One dot per valid window.</text>
+<line x1="200" y1="70" x2="200" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="200" y="257" font-size="12" fill="#4f585f" text-anchor="middle">0</text>
+<line x1="272" y1="70" x2="272" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="272" y="257" font-size="12" fill="#4f585f" text-anchor="middle">10</text>
+<line x1="344" y1="70" x2="344" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="344" y="257" font-size="12" fill="#4f585f" text-anchor="middle">20</text>
+<line x1="416" y1="70" x2="416" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="416" y="257" font-size="12" fill="#4f585f" text-anchor="middle">30</text>
+<line x1="488" y1="70" x2="488" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="488" y="257" font-size="12" fill="#4f585f" text-anchor="middle">40</text>
+<line x1="560" y1="70" x2="560" y2="240" stroke="#d9dde0" stroke-width="1" />
+<text x="560" y="257" font-size="12" fill="#4f585f" text-anchor="middle">50</text>
+<line x1="200" y1="240" x2="560" y2="240" stroke="#9aa2a8" stroke-width="1" />
+<text x="380" y="276" font-size="12" fill="#4f585f" text-anchor="middle">Rolling element score (dB)</text>
+<line x1="315.2" y1="66" x2="315.2" y2="240" stroke="#15191d" stroke-width="1.2" stroke-dasharray="5 4" />
+<text x="319.2" y="64" font-size="11" fill="#15191d">suspect from 16 dB</text>
+<text x="20" y="104" font-size="12" fill="#15191d">0.04 g, before: 1× only</text>
+<circle cx="252.3" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="265" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="254.7" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="233.2" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253.8" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="242.4" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253.9" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253.9" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="247.2" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="247.9" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="245.5" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="264.6" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="238.9" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="259.2" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="259.6" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="264.7" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="252.4" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253.3" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="240.4" cy="100" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<text x="576" y="104" font-size="11" fill="#15191d">0 of 19 suspect, median 7.4 dB</text>
+<text x="20" y="144" font-size="12" fill="#15191d">0.04 g, after: max(1×, 2×)</text>
+<circle cx="443.5" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="446" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="446.7" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="438.7" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="444.6" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="440.6" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="446.3" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="447" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="444.3" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="442.3" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="446.4" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="437.8" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="441" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="444.3" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="441.4" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="447.7" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="437" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="446.4" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="438.1" cy="140" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<text x="576" y="144" font-size="11" fill="#15191d">19 of 19 suspect, median 33.9 dB</text>
+<text x="20" y="184" font-size="12" fill="#15191d">0.08 g, before: 1× only</text>
+<circle cx="257.5" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="256.8" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="258.9" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="229.5" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="257.4" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="238.4" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="264.2" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="251.2" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="254.5" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="242.4" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="245" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="259" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="241.5" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253.7" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="251.2" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="260.7" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="253" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="263.9" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="237.8" cy="180" r="4" fill="#8a9298" stroke="#fcfcfd" stroke-width="1" />
+<text x="576" y="184" font-size="11" fill="#15191d">0 of 19 suspect, median 7.5 dB</text>
+<text x="20" y="224" font-size="12" fill="#15191d">0.08 g, after: max(1×, 2×)</text>
+<circle cx="495.8" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="496.2" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="496.4" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="489.9" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="495" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="492.7" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="494.8" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="499" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="495.9" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="494.4" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="495.9" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="491.1" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="491.7" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="495" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="493" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="497.9" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="494.4" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="497.4" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<circle cx="490.7" cy="220" r="4" fill="#15191d" stroke="#fcfcfd" stroke-width="1" />
+<text x="576" y="224" font-size="11" fill="#15191d">19 of 19 suspect, median 41.0 dB</text>
+<text x="20" y="295" font-size="11" fill="#4f585f">Before the fix the rolling element was scored at 1×BSF only. The score function is today's (analysis.contrast).</text>
+</svg>

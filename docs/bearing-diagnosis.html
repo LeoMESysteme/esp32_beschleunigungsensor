@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bearing diagnosis at a glance · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script><script src="../theme/figures.js?6002d134" defer blocking="render"></script><script src="../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html" aria-current=page>Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="bearing-damage-detection-at-a-glance">Bearing diagnosis at a glance</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="firmware/order-analysis-explained.html">Illustrated explanation</a> · <a href="firmware/order-analysis-design.html">Design note</a> · <a href="research/real-bearing-data.html">Test on real bearings</a> · <a href="diagnosis-demo.html">Diagnosis demo</a> · <a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22: research.</strong> The firmware on <code>main</code> contains no bearing diagnosis. The method runs in Python on the PC; a C++ version is on a branch. It was tested on simulations, on public recordings from lab test rigs and on a shaker, never on a machine of our own.</p>
+</blockquote>
+<p>A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm tells which part is damaged. This page explains how that works, starting from zero, and how far the diagnosis can be trusted today. It takes about 10 minutes and needs no prior knowledge of bearings.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>Each bearing part has its own rhythm.</strong> Whenever a ball rolls over a damaged spot there is a short impact. The number of impacts per shaft turn follows from the geometry of the bearing. It differs for the outer race, the inner race, the balls and the cage.</li>
+<li><strong>The node will search for these rhythms.</strong> It needs one vibration axis and one pulse per shaft turn from a speed sensor. A part whose rhythm stands out is reported as a <strong>suspect</strong>.</li>
+<li><strong>Damaged races are mostly found.</strong> On the three public data sets with a trustworthy speed, the diagnosis named 170 of 189 damaged races. Of the 19 misses, 12 are the outer race records of one data set, whose rhythm lies outside the searched range.</li>
+<li><strong>Ball and cage damage is not found reliably:</strong> 1 of 14 ball faults on the data sets with a trustworthy speed. On UORED, where many speeds are wrong, 7 of 10 ball faults, mostly beside another part, and 0 of 10 cage faults.</li>
+<li><strong>Healthy bearings are accused too often:</strong> 42 of 93 healthy recordings had a suspect (80 of the 93 come from one bearing), and 19 of 20 on UORED. The node therefore has to learn the healthy level on its own machine before it may raise an alarm.</li>
+<li><strong>The result names a part, not a place or a size.</strong> It cannot say where on the race the spot is, which ball is damaged or how large the damage is.</li>
+</ul>
+<h2 id="what-has-been-tested-and-what-has-not">What has been tested, and what has not</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Material</th>
+<th>Result</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Simulation</strong> (<a href="#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy">3.2</a>, <a href="#33-other-bearing-geometries-in-simulation-package-r">3.3</a>)</td>
+<td>Computed impacts on top of the noise of a still sensor</td>
+<td>Impacts of 0.02 g on races and balls found in every valid window; no wrong part in 1,064 windows; no alarm in 464 healthy windows</td>
+<td>The method works as designed. Its assumptions are not tested</td>
+</tr>
+<tr>
+<td><strong>Public recordings</strong> (<a href="#34-real-damaged-bearings-four-public-data-sets">3.4</a>, <a href="#35-what-the-improvements-change">3.5</a>)</td>
+<td>368 recordings of real bearings from four lab test rigs, other sensors</td>
+<td>Most race faults found, few ball faults, no cage faults, many healthy bearings accused</td>
+<td>The method finds real race damage. The fixed limit is not enough</td>
+</tr>
+<tr>
+<td><strong>Added damage</strong> (<a href="diagnostics/artificial-damage.html">study</a>)</td>
+<td>Computed impacts added to 73 healthy public recordings</td>
+<td>Outer race damage named in 59 of 60 recordings at 8 dB below the machine's own level between 2 and 4 kHz</td>
+<td>How weak the damage may be</td>
+</tr>
+<tr>
+<td><strong>Shaker</strong> (<a href="diagnostics/shaker-results.html">results</a>)</td>
+<td>36 public recordings and simulated damage, played into <strong>our sensor</strong></td>
+<td>Same verdict as on the original file for 34 of 36</td>
+<td>Sensor, node and recording pass the signal on correctly</td>
+</tr>
+<tr>
+<td><strong>Damaged bearing on our own sensor</strong></td>
+<td>none</td>
+<td><strong>never tested</strong></td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Machine of the target application</strong></td>
+<td>none</td>
+<td><strong>never tested</strong>, not even healthy</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="words-used-on-these-pages">Words used on these pages</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Order</strong></td>
+<td>Events per shaft turn. Order 3.6 at 1500 rpm (25 turns per second) means 90 events per second</td>
+</tr>
+<tr>
+<td><strong>Envelope</strong></td>
+<td>The height of a fast oscillation over time. It turns each ringing impact into one pulse</td>
+</tr>
+<tr>
+<td><strong>Window</strong></td>
+<td>The stretch of signal evaluated at once, 10.65 s in the planned measuring cycle</td>
+</tr>
+<tr>
+<td><strong>Score</strong></td>
+<td>How far a line stands above the lines beside it, in dB. 20 dB is a factor of 10</td>
+</tr>
+<tr>
+<td><strong>Suspect</strong></td>
+<td>A part with a score of 16 dB or more whose line belongs to no other part</td>
+</tr>
+<tr>
+<td><strong>False call</strong></td>
+<td>A suspect on a healthy bearing</td>
+</tr>
+<tr>
+<td><strong>Seeded fault</strong></td>
+<td>Damage made on purpose, for example by spark erosion</td>
+</tr>
+<tr>
+<td><strong>Held out</strong></td>
+<td>Recordings that were not looked at while the rules were chosen</td>
+</tr>
+<tr>
+<td><strong>Package R</strong></td>
+<td>The present set of rules, in <code>main</code> as Python code since 2026-12-21</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-from-vibration-to-a-damaged-part-in-four-steps">1. From vibration to a damaged part, in four steps</h2>
+<h3 id="a-a-spot-on-a-part-produces-an-impact-train">(a) A spot on a part produces an impact train</h3>
+<figure><span class="fig" style="--w:730;--h:346"><img class="day" src="assets/bearing/impact-train.svg" width="730" height="346" alt="A ball bearing with a red spot on the outer race next to a synthetic acceleration signal: short ringing impacts every 11.1 ms, with the envelope drawn over them." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="assets/bearing/impact-train.dark.svg" width="730" height="346" alt="A ball bearing with a red spot on the outer race next to a synthetic acceleration signal: short ringing impacts every 11.1 ms, with the envelope drawn over them." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p><em>Figure 1. Schematic. A spot on the outer race of the default bearing at 1500 rpm: 3.6 impacts per revolution × 25 revolutions per second = 90 impacts per second, one every 11.1 ms. Synthetic signal from <a href="../source/tools/research/order_analysis/bearing_figures.py.html">bearing_figures.py</a>.</em></p>
+<p>Each impact is too short to show up as a line in a normal spectrum. It makes the housing ring at a structural resonance of a few kHz, and the ringing dies away within about a millisecond. What carries the information is <strong>how often</strong> the ringing starts.</p>
+<h3 id="b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">(b) The geometry fixes how often per revolution each part is hit</h3>
+<figure><span class="fig" style="--w:724;--h:357"><img class="day" src="assets/bearing/fault-orders.svg" width="724" height="357" alt="Impact ticks during five shaft revolutions for a spot on each part of the default bearing: outer race 18, inner race 27, rolling element 24 (two hits per spin), cage 2." decoding="async" loading="lazy"><img class="night" src="assets/bearing/fault-orders.dark.svg" width="724" height="357" alt="Impact ticks during five shaft revolutions for a spot on each part of the default bearing: outer race 18, inner race 27, rolling element 24 (two hits per spin), cage 2." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 2. Schematic. Impacts during five shaft revolutions, default bearing of the study (9 balls, 8 mm balls, 40 mm pitch diameter, 0° contact angle).</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Short name</th>
+<th>Why it is hit</th>
+<th>Formula, <code>a = d/D · cos α</code></th>
+<th style="text-align:right">Default bearing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outer race</td>
+<td>BPFO</td>
+<td>the fixed ring: every ball rolls over the spot</td>
+<td><code>n/2 · (1 − a)</code></td>
+<td style="text-align:right">3.6</td>
+</tr>
+<tr>
+<td>Inner race</td>
+<td>BPFI</td>
+<td>the turning ring: the balls meet the spot more often</td>
+<td><code>n/2 · (1 + a)</code></td>
+<td style="text-align:right">5.4</td>
+</tr>
+<tr>
+<td>Rolling element</td>
+<td>BSF</td>
+<td>a spot on a ball turns once per ball spin and hits both races, so the impacts come at 2 × 2.4 = 4.8</td>
+<td><code>D/(2d) · (1 − a²)</code></td>
+<td style="text-align:right">2.4</td>
+</tr>
+<tr>
+<td>Cage</td>
+<td>FTF</td>
+<td>the ball set turns once around the shaft</td>
+<td><code>(1 − a)/2</code></td>
+<td style="text-align:right">0.4</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>n</code> is the number of balls, <code>d</code> the ball diameter, <code>D</code> the pitch diameter and <code>α</code> the contact angle. The values are <strong>orders</strong>, events per shaft revolution. At 1500 rpm they are 90, 135, 60 and 10 Hz. For the rolling element 2.4 is the spin rate; its impacts come at 4.8, which is 120 Hz. The website computes them for any geometry on its page &quot;Bearing&quot;, with a turning bearing. Source: <a href="firmware/order-analysis-explained.html#1-the-problem">explainer, section 1</a>.</p>
+<h3 id="c-envelope-and-order-spectrum-make-the-rate-visible">(c) Envelope and order spectrum make the rate visible</h3>
+<figure><span class="widget" id="figure-bearing-chain" data-widget="bearing-chain" data-src="../theme/widgets/bearing-chain.js?34b6d862" style="--high:908;--middle:1113;--tall:1386"><span class="fig" style="--w:730;--h:613"><img class="day" src="assets/bearing/envelope-chain.svg" width="730" height="613" alt="Three panels with a simulated outer race fault: raw acceleration in which the impacts hide under the shaft line and noise; the envelope of the 2–4 kHz band with one pulse per impact, 11.1 ms apart; the envelope order spectrum with lines at 3.6, 7.2 and 10.8." decoding="async" loading="lazy"><img class="night" src="assets/bearing/envelope-chain.dark.svg" width="730" height="613" alt="Three panels with a simulated outer race fault: raw acceleration in which the impacts hide under the shaft line and noise; the envelope of the 2–4 kHz band with one pulse per impact, 11.1 ms apart; the envelope order spectrum with lines at 3.6, 7.2 and 10.8." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Figure 3. Simulated outer race fault with impacts of 0.05 g at a constant 1500 rpm, processed with the filters and rules of the study. Coloured stripes show where each part would put its line. On the website the figure has controls: choose the damaged part, the impact size and the speed, and switch the speed pulses off.</em></p>
+<p><strong>What to notice.</strong> In the raw signal the impacts are hardly higher than the noise. The line at 3.6 orders still stands clearly above everything beside it, because about 960 impacts in 10.65 s add up in one place.</p>
+<ul>
+<li><strong>Why the envelope.</strong> A band-pass around the resonance removes the shaft line and the low-frequency noise. The envelope, the height of the ringing, then rises once per impact. Its spectrum has a line at the impact rate and its harmonics. The study assumes a resonance at 3 kHz inside a fixed band of 2–4 kHz. On a machine the band must be chosen from a measurement (<a href="firmware/order-analysis-design.html#5-limits">design note, section 5</a>).</li>
+<li><strong>Why orders instead of Hz.</strong> On a real machine the speed drifts. With a fixed frequency axis a speed change of 2 % within a 10.65 s window halves the line height. The node therefore time-stamps a speed pulse, one per revolution is enough, and resamples the envelope at equal shaft angles. The line then stays 1.6 spectrum steps wide at any speed ramp:</li>
+</ul>
+<figure><span class="fig" style="--w:708;--h:300" data-figure="docs/firmware/figures/order-analysis/resolution.svg" data-live="firmware/figures/order-analysis/resolution.live.js"><img class="day" src="firmware/figures/order-analysis/resolution.svg" width="708" height="300" alt="Left: line height at a fixed assumed speed falls to 10 to 32 percent at a 60 percent speed change. Right: line width stays at 1.6 spectrum steps with speed pulses and grows to 152 steps without." decoding="async" loading="lazy"><img class="night" src="firmware/figures/order-analysis/resolution.dark.svg" width="708" height="300" alt="Left: line height at a fixed assumed speed falls to 10 to 32 percent at a 60 percent speed change. Right: line width stays at 1.6 spectrum steps with speed pulses and grows to 152 steps without." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 4. Reused from the <a href="firmware/order-analysis-explained.html#3-why-the-speed-pulses-matter">explainer, section 3</a>. Simulated clean outer race line, with and without speed pulses.</em></p>
+<h3 id="d-matching-whose-pattern-of-lines-is-present">(d) Matching: whose pattern of lines is present?</h3>
+<p>One fault puts lines at several orders, and some of them land on another part's order. The cage comb (every 0.4) hits the rolling element order (6 × 0.4) and the outer race order (9 × 0.4). A load zone puts sidebands one shaft order beside the inner race line:</p>
+<figure><span class="fig" style="--w:729;--h:358"><img class="day" src="firmware/figures/order-analysis/order-map.svg" width="729" height="358" alt="Fault orders of the default bearing between order 0 and 12: outer race at 3.6 with harmonics, inner race at 5.4 with sidebands, rolling element at 2.4 and 4.8, cage comb every 0.4." decoding="async" loading="lazy"><img class="night" src="firmware/figures/order-analysis/order-map.dark.svg" width="729" height="358" alt="Fault orders of the default bearing between order 0 and 12: outer race at 3.6 with harmonics, inner race at 5.4 with sidebands, rolling element at 2.4 and 4.8, cage comb every 0.4." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 5. The fingerprint of each part. Reused from the <a href="firmware/order-analysis-explained.html#1-the-problem">explainer, section 1</a>.</em></p>
+<p>The node decides in three steps (<a href="../tools/research/order_analysis/contract.html#scoring-rules">contract</a>):</p>
+<ol>
+<li><strong>Score each part.</strong> Take the highest envelope line within ±2.5 % of its order and compare it in dB with the median of the lines up to 1.5 orders around it. The rolling element is scored at 1× and 2× its order.</li>
+<li><strong>Apply the pattern rules.</strong> If a line belongs to another part's comb or sidebands, that part <em>owns</em> it. An owned part is not reported. The rules are comb, sideband and modulation; package R adds a shaft comb (section 2).</li>
+<li><strong>Verdict.</strong> A part with a score of <strong>16 dB</strong> or more and no owner is a <strong>suspect</strong>. The confidence <code>(score − 10) / 16</code>, limited to 0 … 1, is a heuristic, not a probability. A window with bad speed pulses is rejected as <code>invalid</code> instead of giving a wrong answer.</li>
+</ol>
+<figure><span class="fig" style="--w:731;--h:676" data-figure="docs/firmware/figures/order-analysis/spectrum-examples.svg" data-live="firmware/figures/order-analysis/spectrum-examples.live.js"><img class="day" src="firmware/figures/order-analysis/spectrum-examples.svg" width="731" height="676" alt="Three envelope order spectra: healthy with flat noise, an outer race fault with lines at 3.6, 7.2 and 10.8, and a cage fault with a comb every 0.4 whose lines at the rolling element and outer race orders are owned by the cage." decoding="async" loading="lazy"><img class="night" src="firmware/figures/order-analysis/spectrum-examples.dark.svg" width="731" height="676" alt="Three envelope order spectra: healthy with flat noise, an outer race fault with lines at 3.6, 7.2 and 10.8, and a cage fault with a comb every 0.4 whose lines at the rolling element and outer race orders are owned by the cage." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 6. Three verdicts from the example files (2 s window, 1200 to 1800 rpm, impacts of 0.12 g, white noise only). Healthy: no suspect. Outer race: suspect at 36.6 dB. Cage: the rolling element (20.6 dB) and outer race (19.8 dB) lines pass 16 dB, but they belong to the cage comb, so only the cage is reported. Reused from the <a href="firmware/order-analysis-explained.html#21-what-the-spectrum-looks-like">explainer, section 2.1</a>.</em></p>
+<h2 id="2-what-can-mimic-a-bearing-fault">2. What can mimic a bearing fault</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it does in the envelope spectrum</th>
+<th>How the rules handle it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Looseness, rubbing, a coupling</strong></td>
+<td>One or two impacts per revolution: a comb of lines at whole orders 1, 2, 3 …</td>
+<td>Package R: a complete comb at exactly whole orders belongs to the shaft and is never reported</td>
+</tr>
+<tr>
+<td><strong>Unbalance, a load that turns with the shaft</strong></td>
+<td>Modulates an outer race fault at the shaft order. Its upper sideband can sit on the inner race order</td>
+<td>Package R: the outer race became a sideband head like the inner race</td>
+</tr>
+<tr>
+<td><strong>Load zone</strong></td>
+<td>A fault only hits hard in the loaded part of the bearing. The inner race line gets sidebands at ±1, ±2 shaft orders, the rolling element line gets cage sidebands (<a href="firmware/order-analysis-explained.html#23-the-pattern-rules">Figure 4 of the explainer</a>)</td>
+<td>Sideband and modulation rules since the first review</td>
+</tr>
+<tr>
+<td><strong>Smooth shaft lines</strong> (orders 1 to 6, no impacts)</td>
+<td>Lie far below the 2–4 kHz band</td>
+<td>The band-pass removes them: no suspect in 18 valid windows on each of the five geometries of the second review</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="fig" style="--w:727;--h:389"><img class="day" src="assets/bearing/shaft-vs-bearing-comb.svg" width="727" height="389" alt="Top row: a shaft comb at whole orders 1 to 7. Second row: an outer race comb at 3.6 and 7.2. Third row: score windows of the default bearing fall between whole orders. Bottom row: every score window of a 6203-like bearing contains a whole order." decoding="async" loading="lazy"><img class="night" src="assets/bearing/shaft-vs-bearing-comb.dark.svg" width="727" height="389" alt="Top row: a shaft comb at whole orders 1 to 7. Second row: an outer race comb at 3.6 and 7.2. Third row: score windows of the default bearing fall between whole orders. Bottom row: every score window of a 6203-like bearing contains a whole order." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 7. Schematic. Orders from <code>orders()</code> in <a href="../source/tools/research/order_analysis/analysis.py.html">analysis.py</a>. On the default bearing no score window contains a whole order. On a 6203-like bearing (BSF 1.994, BPFO 3.053, BPFI 4.947) every window contains one, so a shaft comb can pose as a bearing fault.</em></p>
+<p><strong>The warning sign:</strong> a bearing order, or twice the rolling element order, within 2.5 % of a whole shaft order. Package R's configuration check (<code>geometry_warnings()</code>) names such geometries (<code>whole</code>). It also names race orders that differ by about a whole number (<code>races</code>).</p>
+<h2 id="3-how-accurate-is-it">3. How accurate is it?</h2>
+<p>There are two levels. <strong>Event detection</strong> says &quot;something changed&quot; without knowing what. <strong>Bearing diagnosis</strong> names the part. The event detection numbers are from simulations; its only real impact data is a 4 min knock recording, replayed in Python as a regression case. The bearing diagnosis has simulation figures (sections 3.2 and 3.3) and a test on public recordings of real damaged bearings (sections 3.4 and 3.5). The limits in section 3.6 are prototype rules, calculations and the sensor's bandwidth.</p>
+<h3 id="31-event-detection-stage-a-with-rule-b">3.1 Event detection: stage A with rule B</h3>
+<p>Stage A learns a band per channel (RMS, peak and kurtosis on X, Y and Z) and raises an event when a 1 s window leaves it (<a href="firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">baseline v2</a>). On a machine that knocks with varying strength, every knock a little harder than the learned ones started an event: 14 in 135 armed windows on the bench. Rule B, an impact cluster line at <code>z</code> = 4 with a sustained-rise test, fixes that. <strong>Owner decision of 2026-12-18:</strong> option B is the default, because the target application is slowly developing damage. Rule and parameters stay configurable per preset (<a href="firmware/impact-threshold-study.html#decision-needed">decision</a>). The rule is not in the firmware yet.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Stage A today</th>
+<th>Rule B</th>
+<th>Test conditions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>False events with recurring impacts</td>
+<td>40 to 143 per hour</td>
+<td><strong>0.015 per hour</strong> (10 in 666 run-hours, at most 0.025 per hour at 95 %)</td>
+<td>synthetic, three channels; a node has nine, so up to three times as many</td>
+</tr>
+<tr>
+<td>Knock recording, 2026-12-16</td>
+<td>14 events</td>
+<td><strong>0</strong> in 135 armed windows</td>
+<td>the only real impact data, 4 min of hand knocks</td>
+</tr>
+<tr>
+<td>Smallest single impact, quiet machine</td>
+<td>0.4 m/s²</td>
+<td><strong>0.4 m/s²</strong>, unchanged</td>
+<td>synthetic bench level and quiet recordings</td>
+</tr>
+<tr>
+<td>Smallest single impact while knocks are learned</td>
+<td>1.5 to 3 m/s²</td>
+<td><strong>5 to 20 m/s²</strong></td>
+<td>learned impacts of 1 m/s² mean peak, 1 h learning, spreads 33 to 65 %</td>
+</tr>
+<tr>
+<td>Rare new group of harder impacts</td>
+<td>—</td>
+<td><strong>0 to 38 events per hour</strong>, without end</td>
+<td>1 to 5 % of the impacts; a documented limit</td>
+</tr>
+<tr>
+<td>Load change under impacts</td>
+<td>step test 28 of 30</td>
+<td><strong>24 of 24</strong> runs with a level rise of ×1.3 to ×2; step test 30 of 30</td>
+<td>sustained-rise test</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: <a href="firmware/impact-threshold-study.html#in-short">impact threshold study</a>, <a href="firmware/impact-threshold-explained.html#7-the-trade-off-false-events-against-sensitivity">explained, section 7</a>.</p>
+<h3 id="32-bearing-diagnosis-in-simulation-found-wrong-part-healthy">3.2 Bearing diagnosis in simulation: found, wrong part, healthy</h3>
+<p><strong>Simulation.</strong> Default bearing, 10.65 s window, speed ramp 1050 to 1950 rpm, noise about 0.011 g RMS (bench recording plus white noise), 3 kHz resonance assumed. The healthy result did not hold on real bearings (section 3.4).</p>
+<figure><span class="fig" style="--w:824;--h:241"><img class="day" src="firmware/figures/order-analysis/detection-matrix.svg" width="824" height="241" alt="Detection matrix: for window lengths of 1, 2, 5 and 10.65 s and impact peaks of 0.01 to 0.08 g, the number of valid windows with the right suspect. At 10.65 s outer race, inner race and rolling element are found in 17 of 17 windows from 0.02 g, the cage from 0.08 g." decoding="async" loading="lazy"><img class="night" src="firmware/figures/order-analysis/detection-matrix.dark.svg" width="824" height="241" alt="Detection matrix: for window lengths of 1, 2, 5 and 10.65 s and impact peaks of 0.01 to 0.08 g, the number of valid windows with the right suspect. At 10.65 s outer race, inner race and rolling element are found in 17 of 17 windows from 0.02 g, the cage from 0.08 g." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 8. Found faults against impact size and window length. Reused from the <a href="firmware/order-analysis-explained.html#51-detection-against-impact-size">explainer, section 5.1</a>.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>Test conditions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smallest fault found in every valid window</td>
+<td><strong>0.02 g</strong> peak (about 0.2 m/s²): outer race, inner race and rolling element, 17 of 17 each</td>
+<td>even impact train; 3 of 20 windows rejected for missing pulses</td>
+</tr>
+<tr>
+<td>Cage</td>
+<td>needs <strong>0.08 g</strong>; 0.04 g found in 0 to 3 of 17</td>
+<td>its impacts are nine times rarer than the outer race impacts</td>
+</tr>
+<tr>
+<td>Rolling element in a 120° load zone</td>
+<td>needs <strong>0.08 g</strong>; 0.04 g found in 1 of 19</td>
+<td>one hit per spin</td>
+</tr>
+<tr>
+<td>Shorter window, 5 s</td>
+<td>races 20 of 20; rolling element at 0.02 g only 15 (steady) and 11 (ramp) of 20</td>
+<td>same seeds</td>
+</tr>
+<tr>
+<td>Wrong part named</td>
+<td><strong>0 of 1,064</strong> held-out windows; 3 of 9,300 in the other tables</td>
+<td>load zones, double hits, two faults, random slip. Not included: an outer race fault modulated by the shaft, which also raised the inner race in 9 of 144 windows with the first rules (0 of 144 with package R)</td>
+</tr>
+<tr>
+<td>Two faults at once</td>
+<td>both found in 19 of 19</td>
+<td>outer + inner, outer + rolling element, inner + rolling element at 0.02 and 0.04 g; a cage fault of 0.04 g beside a 0.02 g fault is missed (57 of 57 windows); at 0.08 g beside 0.04 g it is found</td>
+</tr>
+<tr>
+<td>Alarm on a healthy machine</td>
+<td><strong>0 of 464</strong> windows; highest score 12.3 dB against 16 dB</td>
+<td>bench noise only, no shaft content; windows not independent, so no rate can be given. Real healthy bearings raised false calls (section 3.4)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: <a href="firmware/order-analysis-explained.html#5-how-good-it-is-now">explainer, section 5</a>, <a href="firmware/order-analysis-design.html#33-load-zones-double-impacts-two-faults-and-random-slip">design note, section 3.3</a>.</p>
+<h3 id="33-other-bearing-geometries-in-simulation-package-r">3.3 Other bearing geometries in simulation (package R)</h3>
+<p>The rules were built on the default bearing. A second review on four other geometries found wrong parts and bearing suspects on healthy shafts (<a href="firmware/order-analysis-explained.html#71-other-geometries">explainer, section 7.1</a>). Package R (merged into <code>main</code> on 2026-12-21) revised the rules and tested them on nine simulated geometries. Each geometry ran single faults (288 windows), shaft-modulated outer race faults (144), two faults (180) and healthy shafts with shaft impacts (90). The default bearing skipped the single faults, which section 3.2 covers, and the two &quot;inner = outer&quot; geometries have no two-fault cases:</p>
+<figure><span class="fig" style="--w:664;--h:447" data-figure="docs/assets/bearing/geometries-wrong.svg" data-live="assets/bearing/geometries-wrong.live.js"><img class="day" src="assets/bearing/geometries-wrong.svg" width="664" height="447" alt="Bars per geometry: windows with a wrong component with the first rules and with the package R rules. Package R: default 0 of 414, 6205-like 2 of 702, 13 balls at 40° 1 of 702, 13 balls at 25° 1 of 702, inner = outer + 2 2 of 522, inner = outer + 1 11 of 522, 6203-like 29 of 702, 6309-like 49 of 702, 12 balls at 15° 71 of 702." decoding="async" loading="lazy"><img class="night" src="assets/bearing/geometries-wrong.dark.svg" width="664" height="447" alt="Bars per geometry: windows with a wrong component with the first rules and with the package R rules. Package R: default 0 of 414, 6205-like 2 of 702, 13 balls at 40° 1 of 702, 13 balls at 25° 1 of 702, inner = outer + 2 2 of 522, inner = outer + 1 11 of 522, 6203-like 29 of 702, 6309-like 49 of 702, 12 balls at 15° 71 of 702." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 9. Simulation. Final package R run, seeds 5000 to 5019, slip drawn at random within ±2.5 %. Data from <a href="../source/tools/research/order_analysis/geometries_confirm.csv.html">geometries_confirm.csv</a>; the first-rule counts from the <a href="firmware/order-analysis-design.html#39-other-geometries-and-the-package-r-rules">design note, section 3.9</a>.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Support</th>
+<th>Geometries</th>
+<th style="text-align:right">Wrong part, package R</th>
+<th>What to expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Few wrong parts, no <code>whole</code> warning</strong></td>
+<td>default, 6205-like (9 balls, 0°), 13 balls at 40° (<code>races</code> warning)</td>
+<td style="text-align:right">0 of 414, 2 of 702, 1 of 702</td>
+<td>Wrong parts are rare. The 6205-like errors are a rolling element fault in a 120° zone named as cage. Missed faults still occur: 43 windows each on 6205-like and 13 balls at 40°, mostly a weak fault beside a strong one</td>
+</tr>
+<tr>
+<td><strong><code>whole</code> warning, few errors in this run</strong></td>
+<td>13 balls at 25°, inner = outer + 2</td>
+<td style="text-align:right">1 of 702, 2 of 522</td>
+<td>Mostly clean, but they carry a <code>whole</code> warning</td>
+</tr>
+<tr>
+<td><strong>Partly supported, <code>whole</code> warning</strong></td>
+<td>inner = outer + 1 (11 of 522), 6203-like (29 of 702), 6309-like (49 of 702), 12 balls at 15° (71 of 702)</td>
+<td style="text-align:right">11 to 71 per geometry</td>
+<td>A rolling element suspect next to a race suspect means &quot;check this race&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Healthy shafts with looseness:</strong> <strong>0 of 810</strong> windows with a suspect, against 396 with the first rules.</li>
+<li><strong>Missed faults</strong> rose from 385 to 428 windows, all on geometries with an order or a race gap near a whole number. Most misses (321 of 428) are a weak fault next to a strong one.</li>
+<li><strong>Only the 6203-like bearing is fully independent evidence</strong>, because all other geometries were seen while the rules were chosen or changed: 29 of 702 windows with a wrong part, 0 of 90 healthy windows with shaft impacts raised a suspect.</li>
+</ul>
+<h3 id="34-real-damaged-bearings-four-public-data-sets">3.4 Real damaged bearings: four public data sets</h3>
+<p><strong>Public lab recordings, not field machines.</strong> The package R chain, unchanged, on recordings of real bearings with known damage: seeded faults (CWRU, Ottawa), faults that developed in operation (UORED) and real pitting from life tests (Paderborn). Speed from the file, or on Ottawa from an encoder reduced to 1 pulse per revolution; 2–4 kHz band; 3.9 to 10 s per record. <strong>Found</strong> means the damaged part is among the suspects; a <strong>false call</strong> is any suspect on a healthy bearing. Method, per-record tables and caveats: <a href="research/real-bearing-data.html">real-bearing test</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th style="text-align:right">Outer race</th>
+<th style="text-align:right">Inner race</th>
+<th style="text-align:right">Rolling element</th>
+<th style="text-align:right">Cage</th>
+<th style="text-align:right">Healthy: false calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU 6205, seeded, constant speed</td>
+<td style="text-align:right">3 of 3</td>
+<td style="text-align:right">2 of 2</td>
+<td style="text-align:right">1 of 2</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">1 of 1</td>
+</tr>
+<tr>
+<td>Ottawa ER16K, seeded, varying speed, encoder</td>
+<td style="text-align:right">0 of 12</td>
+<td style="text-align:right">12 of 12</td>
+<td style="text-align:right">0 of 12</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">1 of 12</td>
+</tr>
+<tr>
+<td>UORED (6203 assumed), developed in operation, <strong>speed read from the signal</strong></td>
+<td style="text-align:right">8 of 10</td>
+<td style="text-align:right"><strong>1 of 10</strong></td>
+<td style="text-align:right">7 of 10</td>
+<td style="text-align:right">0 of 10</td>
+<td style="text-align:right">20 of 20</td>
+</tr>
+<tr>
+<td>UORED, speed from the file (half are wrong)</td>
+<td style="text-align:right">7 of 10</td>
+<td style="text-align:right">10 of 10, not valid</td>
+<td style="text-align:right">7 of 10</td>
+<td style="text-align:right">0 of 10</td>
+<td style="text-align:right">19 of 20</td>
+</tr>
+<tr>
+<td>Paderborn 6203, real pitting (<strong>CC BY-NC</strong>)</td>
+<td style="text-align:right">79 of 80</td>
+<td style="text-align:right">74 of 80</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">40 of 80</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Ottawa combined fault was found in 12 of 12. On CWRU and UORED the damaged race was rarely the only suspect (CWRU never, UORED with the file speed: outer race 2 of 10, inner race never); on Paderborn it was alone in 79 (outer) and 61 (inner) of 80. <strong>Paderborn is under a non-commercial licence (CC BY-NC 4.0)</strong>: its numbers may inform research, not a product, until the licence is clarified with KAt (Paderborn University).</p>
+<ul>
+<li><strong>Inner and outer race work with a speed signal.</strong> One pulse per revolution was enough under four varying speed profiles (Ottawa); 2 to 16 pulses changed nothing. The exception, the Ottawa outer race, is explained: its line lies at 3.33 to 3.45 orders, below the window around the kinematic 3.572, probably cage slip in a lightly loaded bearing (<a href="research/bearing-detection-improvements.html#26-the-ottawa-outer-race-explained-try-on-machine-data">improvements, section 2.6</a>).</li>
+<li><strong>Rolling element and cage are weak.</strong> Ball faults were found mostly beside another suspect or not at all, cage faults never.</li>
+<li><strong>The UORED inner race count is not evidence.</strong> Half of the file speeds of this set are more than 3 % off. With the shaft speed read from the signal instead, the inner race is found in only <strong>1 of 10</strong> records and the outer race in 8 of 10; the healthy bearings are accused in 20 of 20. Most inner race hits were lines of the shaft (<a href="../tools/research/detection_improvements/results/speed_findings.html">speed findings, section 3</a>).</li>
+<li><strong>Healthy false calls are the open problem.</strong> Every data set raised suspects on healthy bearings, against 0 of 464 in the bench simulation. Causes: shaft and mains lines that land in a bearing window, and on UORED also a line near 3.09 orders that the healthy bearings already have. Repairing the wrong speeds of UORED does not remove them. A fixed 16 dB threshold is not enough; the node needs a <strong>healthy reference learned on the target machine</strong>.</li>
+<li><strong>The speed must be measured.</strong> With the mean speed instead of the encoder pulses, Ottawa found nothing (0 of 48 faulty records). The tacholess estimate from the vibration signal was invalid in most real records and is no substitute for the speed input.</li>
+</ul>
+<h3 id="35-what-the-improvements-change">3.5 What the improvements change</h3>
+<p>A follow-up study tested fixes on <strong>held-out</strong> records (repeat measurements of the same bearings on Paderborn and Ottawa, other bearings on UORED, CWRU never tuned on), always against unchanged package R (<a href="research/bearing-detection-improvements.html">improvements report</a>). <strong>Adopted:</strong> remove the shaft-locked part of the envelope (lines at whole shaft orders) before its spectrum, reject unusable cycles (clipping, dropout, a detached sensor, a single knock), and report rolling element and cage only at low confidence, never as an alarm on their own.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Held-out records</th>
+<th style="text-align:right">Package R</th>
+<th style="text-align:right">With the adopted changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC) healthy: false calls</td>
+<td style="text-align:right">18 of 40</td>
+<td style="text-align:right"><strong>0 of 40</strong></td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC) inner ring: named alone</td>
+<td style="text-align:right">30 of 40</td>
+<td style="text-align:right"><strong>35 of 40</strong></td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC) outer ring: named alone</td>
+<td style="text-align:right">39 of 40</td>
+<td style="text-align:right">39 of 40</td>
+</tr>
+<tr>
+<td>CWRU race faults: named alone</td>
+<td style="text-align:right">0 of 5</td>
+<td style="text-align:right">3 of 5</td>
+</tr>
+<tr>
+<td>Ottawa inner race: named alone</td>
+<td style="text-align:right">2 of 4</td>
+<td style="text-align:right">4 of 4</td>
+</tr>
+<tr>
+<td>Ottawa outer race: found</td>
+<td style="text-align:right">0 of 4</td>
+<td style="text-align:right">0 of 4</td>
+</tr>
+<tr>
+<td>UORED races: named alone</td>
+<td style="text-align:right">0 of 8</td>
+<td style="text-align:right">2 of 8</td>
+</tr>
+<tr>
+<td>Healthy false calls: UORED, CWRU</td>
+<td style="text-align:right">8 of 8, 1 of 1</td>
+<td style="text-align:right">7 of 8, 1 of 1</td>
+</tr>
+<tr>
+<td>Clean records rejected as unusable</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0 of 172</td>
+</tr>
+<tr>
+<td>Simulation, 11,340 windows, shaft-locked part removed: windows with a wrong part, missed</td>
+<td style="text-align:right">339, 871</td>
+<td style="text-align:right">75, 828</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The Paderborn gain is one line:</strong> 100 Hz, twice the 50 Hz mains, which sits on order 4.000 at 1500 rpm on one healthy bearing and was known before the split. The CWRU, Ottawa and UORED &quot;alone&quot; gains and the UORED healthy change follow from the low-confidence rule, not from a measured gain in detection.</li>
+<li><strong>Not solved:</strong> the UORED and CWRU healthy false calls, ball and cage faults.</li>
+<li><strong>Try on machine data:</strong> an alarm only on a rise over the learned healthy level of the same machine and speed band (<a href="research/bearing-detection-improvements.html#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data">section 2.4</a>), the right design but not provable on the public data, and a mask for mains harmonics.</li>
+<li><strong>Speed requirement:</strong> removing the shaft-locked part needs the speed to <strong>±0.5 %</strong> (mean, and under 0.5 % drift within the cycle), or pulses. This was tested with about 100 revolutions per window. The need grows with the number of revolutions, to about ±0.2 % at the 266 revolutions of 10.65 s at 1500 rpm (<em>computed</em>). A pulse per turn meets it by itself (<a href="research/bearing-detection-improvements.html#27-speed-handling">section 2.7</a>).</li>
+<li><strong>Cost:</strong> about 25 ms more per axis and cycle; about 0.5 % less battery life (432 instead of 434 days in the energy model: tuned firmware, LoRa, 10 min, 7 Ah).</li>
+</ul>
+<h3 id="36-limits-of-speed-input-and-setup">3.6 Limits of speed, input and setup</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed range, 10.65 s window</td>
+<td><strong>96 rpm</strong> (17 revolutions per window) to <strong>2000 rpm</strong> with today's envelope module. 5682 rpm with a 2.5 kHz envelope; not tested above 3000 rpm</td>
+</tr>
+<tr>
+<td>At 96 rpm</td>
+<td>inner race in every valid window, outer race in part of them, rolling element rarely, cage never</td>
+</tr>
+<tr>
+<td>Speed change within the window</td>
+<td>up to a factor of 2.4 (tested up to 1.86)</td>
+</tr>
+<tr>
+<td>Slip and geometry error</td>
+<td>within ±2.5 % of the order</td>
+</tr>
+<tr>
+<td>Speed accuracy</td>
+<td>±2 % with package R: the line stays in its window, but the part is then often named beside another one; <strong>±0.5 %</strong> with the shaft-locked part removed at about 100 revolutions, about ±0.2 % at 266 (section 3.5)</td>
+</tr>
+<tr>
+<td>Speed sensor</td>
+<td>1 pulse per revolution is enough, also on real data; edge jitter up to 1.5 % of the interval; at most 0.3 % missing pulses. No diagnosis without it (section 3.4)</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>the diagnosis uses 2–4 kHz of a signal that ends at 4.5 kHz; the sensor itself reaches about 6 kHz. Early faults that ring at 10–30 kHz are out of reach</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: <a href="firmware/order-analysis-explained.html#55-speed-range-and-pulses-per-revolution">explainer, section 5.5</a>, <a href="firmware/order-analysis-design.html#5-limits">design note, section 5</a>.</p>
+<h3 id="37-how-sure-can-we-be">3.7 How sure can we be?</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Confidence</th>
+<th>Statement</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>High</strong></td>
+<td>Speed changes do not blur the result as long as the speed pulse works</td>
+<td>Line width 1.6 steps at every simulated ramp; this follows from the method. On real data the Ottawa inner race was found under four speed profiles with 1 pulse per revolution</td>
+</tr>
+<tr>
+<td><strong>High</strong></td>
+<td>Bad input is rejected, not misread</td>
+<td>Windows with bad pulses are <code>invalid</code>; the result never mixes them in. The adopted unusable-cycle check rejected 0 of 172 clean held-out records</td>
+</tr>
+<tr>
+<td><strong>High</strong> (lab rigs)</td>
+<td>A damaged inner or outer race is found when the speed is known</td>
+<td>Simulation: 0 wrong of 1,064 on the default bearing. Real: CWRU 5 of 5, Ottawa inner race 12 of 12, Paderborn (CC BY-NC) 153 of 160. Often beside another suspect. The Ottawa outer race was missed because its order was shifted, and UORED (17 of 20) does not count because of its wrong speeds (section 3.4)</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>A fault of about 0.02 g is found on a real machine</td>
+<td>Assumes a resonance in the 2–4 kHz band and a bench-like background; at low speed impacts are weaker. The lab rigs found their race faults in that band, at unknown impact sizes</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>Rule B ignores a knocking process but still reports a growing fault</td>
+<td>Synthetic and one 4 min recording; single impacts must then be 5 to 20 times the learned ones</td>
+</tr>
+<tr>
+<td><strong>Low</strong></td>
+<td>A healthy machine stays quiet</td>
+<td>0 of 464 on bench noise, but false calls on every real data set: CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80. Needs a healthy reference learned on the target machine (section 3.5)</td>
+</tr>
+<tr>
+<td><strong>Low</strong></td>
+<td>Rolling element and cage faults are found, or told apart</td>
+<td>Real: ball 1 of 2, 0 of 12 and 7 of 10 (mostly beside another suspect), cage 0 of 10. Reported at low confidence only, never as an alarm on their own (<a href="firmware/order-analysis-explained.html#72-cage-or-rolling-element">explainer, section 7.2</a>)</td>
+</tr>
+<tr>
+<td><strong>Low</strong></td>
+<td>Which part on a bearing with a <code>whole</code> warning</td>
+<td>Up to 71 of 702 wrong in simulation; on the real 6203 (Paderborn) whole-order lines caused the false calls, which the adopted change removes. The setup must show the warning</td>
+</tr>
+<tr>
+<td><strong>Not possible today</strong></td>
+<td>Diagnosis without a speed signal</td>
+<td>At varying speed with the mean speed instead of pulses: 0 of 48 faulty records found; the tacholess estimate was invalid in most real records</td>
+</tr>
+<tr>
+<td><strong>Not possible</strong></td>
+<td>Where on the race the spot is, which ball is damaged, how large the damage is</td>
+<td>The method names a part. The inner race turns with the shaft; an outer race position is only known from a configured load zone. The score is a contrast, not a size</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What would raise the confidence:</strong> the public lab recordings were the first real test. The next is the about ten years of historical acceleration data from the hardware lead, the <strong>first test on target machines</strong>: healthy score distributions, the false call rate of an alarm on a rise over the learned healthy level, and detection rates where damages or bearing changes are documented. The import is ready (<a href="firmware/order-analysis-design.html#9-historical-data">design note, section 9</a>). After that, a test rig or prototype with seeded outer race, inner race and rolling element faults; the target is the right part in at least 90 % of valid cycles and never a wrong one (<a href="firmware/order-analysis-design.html#102-test-rig-with-a-shaft-and-bearings">test rig protocol</a>).</p>
+<h2 id="4-try-it-and-read-on">4. Try it and read on</h2>
+<ul>
+<li><strong>Page &quot;Bearing&quot; of the website:</strong> a turning bearing with its impacts, and the orders of any geometry you enter, with a warning for risky ones.</li>
+<li><strong><a href="diagnosis-demo.html">Diagnosis demo</a>:</strong> open <code>tools/diagnosis-demo.html</code> (<a href="../tools/diagnosis-demo.html">file</a>) in Chrome, Edge or Firefox, offline. It shows a cycle result on a 3D bearing model, tints the suspect part and draws the order spectrum. <strong>Demo</strong> plays a growing outer race defect. It displays results; it computes no diagnosis of its own, and its examples are synthetic.</li>
+<li><strong><a href="firmware/order-analysis-explained.html">Order analysis explained</a>:</strong> the full illustrated story with the source of every number.</li>
+<li><strong><a href="diagnostics/shaker-replay.html">Shaker replay</a>:</strong> simulated damage and public recordings played into our own sensor, with a drawing of the set-up. The <a href="diagnostics/shaker-results.html">first series</a> kept the diagnosis of 34 of 36 recordings.</li>
+<li><strong><a href="diagnostics/artificial-damage.html">Artificial damage in real recordings</a>:</strong> how weak damage may be before it is missed, and why a physical bearing model was rejected.</li>
+<li><strong><a href="research/real-bearing-data.html">Real damaged bearings</a>:</strong> the test on CWRU, Ottawa, UORED and Paderborn (CC BY-NC) recordings. On the website every recording is a dot, and the limit can be moved.</li>
+<li><strong><a href="research/bearing-detection-improvements.html">Detection improvements</a>:</strong> fixes tested on held-out records, what was adopted, dropped and left for machine data.</li>
+<li><strong><a href="firmware/order-analysis-design.html">Design note</a>:</strong> method, limits, speed sensor requirements, ESP32-S3 estimate (about 0.9 s and 0.6 MiB per axis and window) and work packages.</li>
+<li><strong><span class="repo" title="Only in the repository: tools/research/order_analysis">Prototype and result format</span>:</strong> Python code, CSV results and the <code>bearing/1</code> <a href="../tools/research/order_analysis/contract.html">contract</a>.</li>
+<li><strong><a href="firmware/impact-threshold-explained.html">Impact threshold, explained</a>:</strong> event detection with recurring impacts and the options A to D.</li>
+<li><strong><a href="firmware/intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">Interval mode</a>:</strong> where the diagnosis runs in the measurement cycle.</li>
+<li><strong><a href="research/2026-12-18-changes.html#10-how-good-is-fault-detection-now">What changed on 2026-12-18</a>:</strong> one table with all detection figures of that day.</li>
+</ul>
+<p>Figures 1 to 3, 7 and 9 are drawn by <a href="../source/tools/research/order_analysis/bearing_figures.py.html">bearing_figures.py</a> (<code>python bearing_figures.py</code>; Figure 3 needs NumPy and SciPy). The others are reused from the explainer and drawn by <a href="../source/tools/research/order_analysis/figures.py.html">figures.py</a>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/bearing-diagnosis.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="research/detection-improvements.html"><span>Previous</span>Detection research report</a><a rel="next" href="firmware/order-analysis-explained.html"><span>Next</span>Order analysis, explained</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../bearing.html">Bearing diagnosis</a></li><li><a href="#figure-bearing-chain">From the raw signal to the damaged part</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#what-has-been-tested-and-what-has-not">What has been tested, and what has not</a></li><li class="l2"><a href="#words-used-on-these-pages">Words used on these pages</a></li><li class="l2"><a href="#1-from-vibration-to-a-damaged-part-in-four-steps">1. From vibration to a damaged part, in four steps</a></li><li class="l3"><a href="#a-a-spot-on-a-part-produces-an-impact-train">(a) A spot on a part produces an impact train</a></li><li class="l3"><a href="#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">(b) The geometry fixes how often per revolution each part is hit</a></li><li class="l3"><a href="#c-envelope-and-order-spectrum-make-the-rate-visible">(c) Envelope and order spectrum make the rate visible</a></li><li class="l3"><a href="#d-matching-whose-pattern-of-lines-is-present">(d) Matching: whose pattern of lines is present?</a></li><li class="l2"><a href="#2-what-can-mimic-a-bearing-fault">2. What can mimic a bearing fault</a></li><li class="l2"><a href="#3-how-accurate-is-it">3. How accurate is it?</a></li><li class="l3"><a href="#31-event-detection-stage-a-with-rule-b">3.1 Event detection: stage A with rule B</a></li><li class="l3"><a href="#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy">3.2 Bearing diagnosis in simulation: found, wrong part, healthy</a></li><li class="l3"><a href="#33-other-bearing-geometries-in-simulation-package-r">3.3 Other bearing geometries in simulation (package R)</a></li><li class="l3"><a href="#34-real-damaged-bearings-four-public-data-sets">3.4 Real damaged bearings: four public data sets</a></li><li class="l3"><a href="#35-what-the-improvements-change">3.5 What the improvements change</a></li><li class="l3"><a href="#36-limits-of-speed-input-and-setup">3.6 Limits of speed, input and setup</a></li><li class="l3"><a href="#37-how-sure-can-we-be">3.7 How sure can we be?</a></li><li class="l2"><a href="#4-try-it-and-read-on">4. Try it and read on</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html" aria-current=page>Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

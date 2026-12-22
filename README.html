@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project overview · Vibration sensor node</title>
+<link rel="icon" href="theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="theme/camera.js?a4530fc9" defer blocking="render"></script><script src="theme/site.js?6752620e" defer blocking="render"></script><script src="theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="README.html" aria-current=true>Documentation</a><a href="board.html">Board</a><a href="energy.html">Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="README.html" aria-current=page>Project overview</a></li><li><a href="docs/setup.html">Set up the PC</a></li><li><a href="docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="docs/live-view.html">About the live view</a></li><li><a href="docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="hardware/v1/README.html">Carrier Rev A</a></li><li><a href="hardware/v1/fit.html">Enclosure fit</a></li><li><a href="docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="hardware/v1/verification/README.html">Verification overview</a></li><li><a href="hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="docs/config.html">Pins and settings</a></li><li><a href="docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="docs/firmware-tour.html">About the firmware tour</a></li><li><a href="docs/firmware/modularitaet.html">Module structure</a></li><li><a href="docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="docs/fault-detection.html">How fault detection works</a></li><li><a href="docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="TODO.html">Backlog</a></li><li><a href="CHANGELOG.html">Changelog</a></li><li><a href="docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Get started</p><article><h1 id="esp32-s3-with-iis3dwb">Project overview</h1>
+<p>A vibration sensor node for machine and rail monitoring. A <strong>Seeed XIAO ESP32S3</strong> reads the <strong>IIS3DWB</strong> three-axis vibration sensor at 26.667 kHz, computes statistics and spectra, learns the normal behaviour of the machine and reports unusual events with their raw data over USB or Wi-Fi. This works today on a bench setup with ST evaluation boards. A dedicated circuit board, battery operation and bearing diagnosis on the node are in design.</p>
+<figure><picture><source type="image/avif" srcset="renders/enclosure-open-900.avif 900w, renders/enclosure-open-1800.avif 1800w, renders/enclosure-open-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="renders/enclosure-open-1800.webp" srcset="renders/enclosure-open-900.webp 900w, renders/enclosure-open-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier Rev A in the open enclosure with an external M8 sensor connection" fetchpriority="high" decoding="sync" data-full="renders/enclosure-open.avif"></picture></figure>
+<p><em>Computer rendering of the planned sensor node in its enclosure. The board has not been manufactured. See <a href="#hardware-v1-sensor-node-pcb">Hardware</a>.</em></p>
+<h2 id="find-your-way">Find your way</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>I want to …</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Use the bench node</strong></td>
+<td><a href="docs/setup.html">Set up the PC</a> → <a href="docs/hardware/anschlussbilder.html">Connect the boards</a> → <a href="docs/quickstart.html">Quickstart</a> → <a href="docs/live-view.html">Live view</a></td>
+</tr>
+<tr>
+<td><strong>Put the node on a machine</strong></td>
+<td><a href="docs/firmware/einsatzprofile.html#first-day-on-a-machine">First day on a machine</a> → <a href="docs/firmware/ereigniserkennung.html#read-an-event">Read an event</a></td>
+</tr>
+<tr>
+<td><strong>Fix a problem or look up a term</strong></td>
+<td><a href="docs/glossar-fehlersuche.html#troubleshooting">Troubleshooting</a> · <a href="docs/glossar-fehlersuche.html#glossary">Glossary</a></td>
+</tr>
+<tr>
+<td><strong>Understand the detection</strong></td>
+<td><a href="docs/fault-detection.html">How fault detection works</a> → <a href="docs/firmware/ereigniserkennung.html">Event detection</a> → <a href="docs/bearing-diagnosis.html">Bearing diagnosis</a></td>
+</tr>
+<tr>
+<td><strong>Work on the firmware</strong></td>
+<td><a href="docs/firmware-tour.html">Firmware tour</a> → <a href="docs/firmware/datenpfad-und-verarbeitung.html">Data path</a> → <a href="docs/firmware/modularitaet.html">Module structure</a> → <a href="#development-on-several-machines">Development on several machines</a></td>
+</tr>
+<tr>
+<td><strong>Read the data in my own program</strong></td>
+<td><a href="docs/usb-schnittstellen.html#47-turn-a-recording-into-a-table">Recording to Excel, MATLAB or Python</a> · <a href="docs/usb-schnittstellen.html">USB interfaces and frame format</a> · <a href="docs/wifi-tcp.html">Wi-Fi and TCP</a></td>
+</tr>
+<tr>
+<td><strong>Work on the circuit board</strong></td>
+<td><a href="hardware/v1/README.html">Carrier Rev A</a> → <a href="hardware/v1/verification/README.html">Verification</a> → <a href="hardware/v1/fit.html">Enclosure fit</a></td>
+</tr>
+<tr>
+<td><strong>Judge the product</strong></td>
+<td><a href="docs/competitor-comparison.html">Competitor comparison</a> · <a href="docs/firmware/interval-energy-explained.html">Battery life explained</a> · <a href="docs/firmware/intervallbetrieb-und-betriebsarten.html">Operating modes</a></td>
+</tr>
+<tr>
+<td><strong>Catch up on the latest work</strong></td>
+<td><a href="CHANGELOG.html">Changelog</a> · <a href="TODO.html">Backlog</a> · <a href="docs/research/2026-12-18-changes.html">What changed on 2026-12-18</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="system-overview">System overview</h2>
+<figure><span class="widget" id="figure-system-overview" data-widget="system-overview" data-src="theme/widgets/system-overview.js?f919a14a" style="--high:854;--middle:875;--tall:1216"><span class="fig" style="--w:997;--h:581"><img class="day" src="docs/assets/system-overview.svg" width="997" height="581" alt="Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 128 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned." decoding="async" loading="lazy"><img class="night" src="docs/assets/system-overview.dark.svg" width="997" height="581" alt="Block diagram of the node. The IIS3DWB sends 26,667 samples per second and axis over SPI to the XIAO ESP32S3. Core 1 captures blocks of 64 samples into a ring of 128 blocks, resamples to 10 kHz, computes 1 s statistics and spectra, and a monitor compares every window with a learned band. The data task on core 0 sends frames over USB or Wi-Fi TCP to a program on the PC. Flash keeps settings and the band. Dashed boxes name what is on a branch or planned." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Data rates computed from the frame sizes. Solid boxes are in the firmware on <code>main</code>, dashed boxes are not.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firmware</td>
+<td>C++ on ESP-IDF 6.0.2, 8 MB flash with two firmware slots</td>
+</tr>
+<tr>
+<td>Sensor bus</td>
+<td>Four-wire SPI at 3.3 V, mode 0, 1 MHz for the first check and 5 MHz for the capture</td>
+</tr>
+<tr>
+<td>Sensor check</td>
+<td>Register <code>WHO_AM_I</code> (<code>0x0F</code>) must return <code>0x7B</code></td>
+</tr>
+<tr>
+<td>Acquisition</td>
+<td>X, Y and Z at 26,667 Hz, 16 bits, ±2 to ±16 g. The firmware reads the sensor's FIFO every 4 ms, INT1 is not used</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>Resampling to 10 kHz, statistics per 1 s window, spectra by the Welch method, learned band (baseline v2 stage A)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Binary frames v1 over USB or TCP, or text lines for GSVmulti. A second USB port carries the shell</td>
+</tr>
+<tr>
+<td>Saved in flash</td>
+<td>Settings, last preset, learned band, Wi-Fi credentials. No measurements</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-works-today">What works today</h2>
+<p>Status of <code>main</code> on 2026-12-22.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Status</th>
+<th>Evidence and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gap-free recording over USB, all raw data</td>
+<td><strong>Works</strong></td>
+<td>1 h with 96 million samples per axis without an error, on the bench (<a href="docs/firmware/ressourcen-und-optimierung.html#3-latency">latency</a>)</td>
+</tr>
+<tr>
+<td>Values and events over Wi-Fi (monitoring)</td>
+<td><strong>Works</strong></td>
+<td>1 h at 1,017 B/s on the bench (<a href="docs/wifi-tcp.html#hardware-acceptance">Wi-Fi and TCP</a>)</td>
+</tr>
+<tr>
+<td>All raw data over Wi-Fi (full rate)</td>
+<td><strong>Limited</strong></td>
+<td>The 1 h test broke off 87 times (<a href="docs/wifi-tcp.html#stability-at-full-rate">stability</a>). Use USB</td>
+</tr>
+<tr>
+<td>Learned band and events</td>
+<td><strong>Works, acceptance open</strong></td>
+<td>False events on machines that knock regularly (<a href="docs/firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">known limit</a>). Not yet tested on a real machine</td>
+</tr>
+<tr>
+<td>Settings and band survive a restart</td>
+<td><strong>Works</strong></td>
+<td><a href="docs/firmware/einsatzprofile.html#3-saved-settings-and-band">Saved settings and band</a></td>
+</tr>
+<tr>
+<td>Live view in the browser, recorder, GSVmulti</td>
+<td><strong>Works</strong></td>
+<td><a href="docs/live-view.html">Live view</a> · <a href="docs/quickstart.html">Quickstart</a> · <a href="docs/firmware/gsvmulti.html">GSVmulti</a></td>
+</tr>
+<tr>
+<td>Measuring without a connected program</td>
+<td><strong>On a branch</strong></td>
+<td>On <code>main</code> the node measures and learns only while a program has the data port or the TCP connection open</td>
+</tr>
+<tr>
+<td>Rule for machines with recurring impacts</td>
+<td><strong>On a branch</strong></td>
+<td>Decided on 2026-12-18 (<a href="docs/firmware/impact-threshold-explained.html">explained</a>)</td>
+</tr>
+<tr>
+<td>Input in the CAN Edge gateway</td>
+<td><strong>On a branch</strong></td>
+<td><a href="docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Integration plan</a></td>
+</tr>
+<tr>
+<td>Naming the damaged bearing part</td>
+<td><strong>Research</strong></td>
+<td>Tested in Python on simulated data and public recordings. First C++ parts are on a branch (<a href="docs/bearing-diagnosis.html">overview</a>)</td>
+</tr>
+<tr>
+<td>Interval mode with sleep, battery operation, updates over Wi-Fi</td>
+<td><strong>Planned</strong></td>
+<td>Battery life is computed, not measured (<a href="docs/firmware/interval-energy-budget.html">energy budget</a>)</td>
+</tr>
+<tr>
+<td>Circuit board Carrier Rev A</td>
+<td><strong>Draft</strong></td>
+<td>Passed the design checks, not manufactured (<a href="hardware/v1/README.html">carrier</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="get-started">Get started</h2>
+<p>You need a Windows PC, the XIAO, the ST sensor board <strong>STEVAL-MKI208V1</strong> with its ribbon cable, the adapter <strong>STEVAL-MKIGIBV2</strong> and jumper wires.</p>
+<ol>
+<li><a href="docs/setup.html">Set up the PC</a> with ESP-IDF 6.0.2. Once per computer, about 30 minutes.</li>
+<li><a href="docs/hardware/anschlussbilder.html">Connect the boards</a>: six signals at 3.3 V. The figure there shows every wire with both ends.</li>
+<li>Follow the <a href="docs/quickstart.html">Quickstart</a>. It ends with a verified recording of 10 seconds.</li>
+</ol>
+<p>For experienced users, in an <a href="docs/setup.html#open-an-esp-idf-shell">ESP-IDF shell</a> with your own port numbers:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">idf</span><span class="p">.</span><span class="n">py</span> <span class="n">build</span>
+<span class="n">idf</span><span class="p">.</span><span class="n">py</span> <span class="n">-p</span> <span class="n">COM5</span> <span class="n">flash</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COM12</span> <span class="n">smoke</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">10</span>
+</code></pre></div>
+<p>A board that already runs the firmware needs the shell command <code>download</code> first (<a href="docs/quickstart.html#3b-reflashing-after-the-first-flash">reflashing</a>).</p>
+<h2 id="firmware-and-fault-detection">Firmware and fault detection</h2>
+<p>The firmware judges every 1 s window of nine channels (RMS, peak and kurtosis of each axis) against a band it learned from the machine. A value beyond the band starts an event, and the node sends the raw data around it. <a href="docs/fault-detection.html">How fault detection works</a> explains all layers in plain words.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Guides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connect and record</td>
+<td><a href="docs/usb-schnittstellen.html">USB and shell</a> · <a href="docs/wifi-tcp.html">Wi-Fi and TCP</a> · <a href="docs/firmware/gsvmulti.html">GSVmulti</a></td>
+</tr>
+<tr>
+<td>Configure the node</td>
+<td><a href="docs/config.html">Pins and settings</a> · <a href="docs/firmware/einsatzprofile.html">Deployment profiles</a></td>
+</tr>
+<tr>
+<td>Follow a sample</td>
+<td><a href="docs/firmware-tour.html">Firmware tour</a> · <a href="docs/firmware/datenpfad-und-verarbeitung.html">Data path</a> · <a href="docs/firmware/modularitaet.html">Module structure</a></td>
+</tr>
+<tr>
+<td>Understand fault detection</td>
+<td><a href="docs/firmware/ereigniserkennung.html">Event detection</a> · <a href="docs/firmware/baseline-v2-design.html">Baseline v2 design</a> · <a href="docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></td>
+</tr>
+<tr>
+<td>Check performance</td>
+<td><a href="docs/firmware/ressourcen-und-optimierung.html">Firmware size and bench results</a> · <a href="docs/firmware/optimierungen.html">Optimisations</a> · <a href="docs/firmware/energiesparmodus-und-sleep.html">Power estimates</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="reading-the-firmware-code">Reading the firmware code</h3>
+<p>Follow one block of 64 XYZ samples from the sensor to the PC.</p>
+<ol>
+<li><code>app_main()</code> starts the tasks that run independently. The capture task reads the sensor, the data task sends measurements, the shell task answers commands, and the store task saves settings in flash. <a href="source/main/main.cpp.html">main.cpp</a></li>
+<li><code>capture::acquire()</code> reads a block from the sensor's FIFO (its built-in queue) into a ring buffer on the ESP. The ring buffer reuses its slots in order as the data task finishes reading them. <a href="source/main/xyz_capture.cpp.html">xyz_capture.cpp</a></li>
+<li>Before handing the raw block to the data task, the capture task calls <code>processing::feed()</code> on it. This feeds the 10 kHz resampler, the statistics for each second, and the frequency spectrum. <a href="source/main/processing.cpp.html">processing.cpp</a></li>
+<li>The monitor judges every 1 s window against its learned band and starts events. <a href="source/main/monitor.cpp.html">monitor.cpp</a> · <a href="docs/firmware/ereigniserkennung.html">Event detection</a></li>
+<li><code>RawStream::next_frame()</code> picks the next packet for USB or TCP. For raw data, it reads the oldest ready block with <code>capture::front()</code>, copies it into an outgoing packet, and marks the slot reusable with <code>capture::pop()</code>. <a href="source/main/data_stream.cpp.html">data_stream.cpp</a></li>
+</ol>
+<p>The <a href="docs/firmware/datenpfad-und-verarbeitung.html#1-overview">data path overview</a> shows which task runs on which core and how the buffers connect them. To see the same path on the hardware, open the <a href="docs/firmware-tour.html">firmware tour</a>. It steps through boot, sensor setup, one block and the USB frame, and pins each source line to the wire it drives.</p>
+<h2 id="bearing-diagnosis">Bearing diagnosis</h2>
+<p>The target application measures every 10 min to 1 h, sleeps in between, takes shaft speed and load as inputs and names the suspected bearing part: outer race, inner race, rolling element or cage. This is <strong>research; nothing of it is in the firmware on <code>main</code>.</strong></p>
+<figure><span class="fig" style="--w:759;--h:274"><img class="day" src="docs/firmware/figures/order-analysis/pipeline.svg" width="759" height="274" alt="Processing steps of one window: speed pulses become a shaft angle, the acceleration becomes an envelope, is resampled at equal angle steps and turned into an order spectrum, which is scored at the four bearing orders and checked against pattern rules" decoding="async" loading="lazy"><img class="night" src="docs/firmware/figures/order-analysis/pipeline.dark.svg" width="759" height="274" alt="Processing steps of one window: speed pulses become a shaft angle, the acceleration becomes an envelope, is resampled at equal angle steps and turned into an order spectrum, which is scored at the four bearing orders and checked against pattern rules" decoding="async" loading="lazy"></span></figure>
+<p>The method samples the envelope of the vibration at equal shaft angles, so the lines of a damaged part stay sharp while the speed varies. In simulation it finds weak impacts on the races and rolling elements. On public recordings of real damaged bearings it finds most race faults, misses most ball and cage faults and also suspects many healthy bearings. Our own sensor has not measured a damaged bearing in a machine yet.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Pages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start here</td>
+<td><a href="docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a> · <a href="docs/firmware/order-analysis-explained.html">Explained with pictures</a> · <a href="docs/diagnosis-demo.html">Demo with a 3D bearing</a></td>
+</tr>
+<tr>
+<td>Method and results</td>
+<td><a href="docs/firmware/order-analysis-design.html">Design note</a> · <a href="docs/research/real-bearing-data.html">Real bearing data</a> · <a href="docs/research/bearing-detection-improvements.html">Improvements</a> · <a href="docs/diagnostics/artificial-damage.html">Artificial damage in real recordings</a></td>
+</tr>
+<tr>
+<td>Bench tests with a shaker</td>
+<td><a href="docs/diagnostics/shaker-replay.html">Guide</a> · <a href="docs/diagnostics/shaker-results.html">Results</a></td>
+</tr>
+<tr>
+<td>Operating modes</td>
+<td><a href="docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="docs/firmware/energiesparmodus-und-sleep.html">Power consumption and sleep</a></td>
+</tr>
+<tr>
+<td>Battery life</td>
+<td><a href="docs/firmware/interval-energy-explained.html">Explained with figures</a> · <a href="docs/firmware/interval-energy-budget.html">Energy budget</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="hardware-v1-sensor-node-pcb">Hardware: V1 sensor node PCB</h2>
+<p>The <strong>Carrier Rev A</strong> connects a XIAO ESP32S3 to a speed sensor and one external sensor head. Its M8 port serves either an IIS3DWB over SPI or a strain-gauge bridge, depending on assembly. It also has SD NAND, a battery input and a service UART. It is a draft and has not been manufactured. The board changes again after the decisions of 2026-12-21 (<a href="TODO.html">backlog</a>).</p>
+<figure><picture><source type="image/avif" srcset="renders/assembly-front-900.avif 900w, renders/assembly-front-1800.avif 1800w, renders/assembly-front-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="renders/assembly-front-1800.webp" srcset="renders/assembly-front-900.webp 900w, renders/assembly-front-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier with M8 harness and separate speed and battery leads" loading="lazy" decoding="async" data-full="renders/assembly-front.avif"></picture></figure>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="hardware/v1/README.html">Carrier Rev A</a></td>
+<td>Variants, connectors, design files, renders, pin map</td>
+</tr>
+<tr>
+<td><a href="hardware/v1/fit.html">Enclosure fit</a></td>
+<td>M8, USB-C and two cable entries in the reference enclosure</td>
+</tr>
+<tr>
+<td><a href="hardware/v1/verification/README.html">Verification</a></td>
+<td>Checks of Rev A and earlier results</td>
+</tr>
+<tr>
+<td><a href="docs/todo/modular-sensor-pcb-v1.1.html">V1.1 rework plan</a></td>
+<td>Decisions and findings of the earlier design with two boards</td>
+</tr>
+<tr>
+<td><a href="docs/todo/modular-sensor-pcb.html">Implementation plan</a> · <a href="docs/todo/modular-sensor-pcb-review.html">Plan review</a></td>
+<td>Requirements, working assumptions and the review checklist</td>
+</tr>
+<tr>
+<td><a href="docs/hardware/anschlussbilder.html">Bench wiring</a> · <a href="docs/hardware/verdrahtung.html">Electrical checks</a></td>
+<td>The setup with ST evaluation boards that is used today</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="research-and-design">Research and design</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Pages</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node concept</td>
+<td><a href="docs/firmware/sensorknoten-konzept.html">Smart sensor node concept</a> · <a href="docs/firmware/modularitaet.html">Module structure</a></td>
+<td>Stages 1 to 3 built, the rest proposed</td>
+</tr>
+<tr>
+<td>Detection baseline</td>
+<td><a href="docs/firmware/baseline-v2-design.html">Baseline v2 design</a> · <a href="docs/research/compact-learned-set.html">Compact learned set</a></td>
+<td>Stage A built, B and C planned</td>
+</tr>
+<tr>
+<td>Recurring impacts</td>
+<td><a href="docs/firmware/impact-threshold-study.html">Impact threshold study</a> · <a href="docs/firmware/impact-threshold-explained.html">Explained</a></td>
+<td>Rule B decided, port on a branch</td>
+</tr>
+<tr>
+<td>Fault detection research</td>
+<td><a href="docs/firmware/fehlererkennung-verbessern.html">Recommendations</a> · <a href="docs/research/detection-improvements.html">Research report</a></td>
+<td>Research</td>
+</tr>
+<tr>
+<td>Node, gateway and server</td>
+<td><a href="docs/firmware/detection-architecture.html">Detection architecture</a> · <a href="docs/research/detection-architecture-review.html">Review</a> · <a href="docs/research/detection-architecture-brief.html">Research brief</a></td>
+<td>Direction decided on 2026-12-21, details open</td>
+</tr>
+<tr>
+<td>Product</td>
+<td><a href="docs/competitor-comparison.html">Competitor comparison</a> · <a href="docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></td>
+<td>Research</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="development-on-several-machines">Development on several machines</h2>
+<p>Every <code>git push</code> checks formatting and builds exactly the pushed commits on the pushing machine. This replaces the Forgejo CI until a runner exists. A failed check stops the push.</p>
+<p><strong>Requirements per machine:</strong> Git for Windows and ESP-IDF <strong>6.0.2</strong> installed with the <a href="https://docs.espressif.com/projects/idf-im-ui/en/latest/" class="out" rel="noopener">Espressif Installation Manager (EIM)</a> including the <code>esp-clang</code> tool. Default install paths are found automatically.</p>
+<p><strong>One-time setup per clone:</strong></p>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">scripts</span><span class="p">\</span><span class="n">setup</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p>The script enables the hook with <code>core.hooksPath</code> and runs the check once. Git does not enable hooks from a clone on its own, so each clone needs this step.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check the working tree manually</td>
+<td><code>powershell -ExecutionPolicy Bypass -File scripts\check.ps1</code></td>
+</tr>
+<tr>
+<td>Skip the check for one push</td>
+<td><code>git push --no-verify</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first push on a machine builds everything once in <code>.git/prepush-worktree</code> (about 2–3 minutes). Later pushes build incrementally in a few seconds. Parallel pushes wait for each other. The required ESP-IDF version comes from the image tag in <a href="source/.forgejo/workflows/build.yml.html"><code>.forgejo/workflows/build.yml</code></a>, so hook and CI stay on the same version.</p>
+<h2 id="project-layout">Project layout</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main/</code></td>
+<td>C++ sensor driver, capture, processing, monitor, NVS store, presets and USB transport. See <a href="docs/firmware/modularitaet.html">modularity</a></td>
+</tr>
+<tr>
+<td><code>partitions.csv</code></td>
+<td>8 MB flash layout: NVS, two OTA app slots, factory NVS and storage</td>
+</tr>
+<tr>
+<td><code>scripts/capture_xyz.py</code></td>
+<td>Windows recorder and offline verifier</td>
+</tr>
+<tr>
+<td><code>scripts/window_stats.py</code>, <code>scripts/events.py</code></td>
+<td>Reference models: statistics, spectra, band and events replayed from a recording</td>
+</tr>
+<tr>
+<td><code>scripts/check_usb_shell.py</code></td>
+<td>Simultaneous capture and shell test on Windows</td>
+</tr>
+<tr>
+<td><code>scripts/generate_*.py</code></td>
+<td>Generators for the SVG figures in <code>docs/assets/</code> and the firmware tour. <code>generate_system_overview.py</code> and <code>generate_fault_places.py</code> take their numbers from the firmware sources, <code>generate_wiring_diagrams.py</code> holds the pin data (<a href="docs/hardware/anschlussbilder.html#regenerate-the-diagrams">instructions</a>)</td>
+</tr>
+<tr>
+<td><code>tools/xyz-live.html</code></td>
+<td>Live view for the browser. See <a href="docs/live-view.html">Live view</a></td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td>Generator of the documentation website. See <a href="docs/website.html">About this website</a></td>
+</tr>
+<tr>
+<td><code>tools/firmware-tour.html</code></td>
+<td>Interactive firmware tour. See <a href="docs/firmware-tour.html">Firmware tour</a></td>
+</tr>
+<tr>
+<td><code>tools/diagnosis-demo.html</code></td>
+<td>Bearing diagnosis demo with a 3D bearing for <code>bearing/1</code> cycle results. See <a href="docs/diagnosis-demo.html">Diagnosis demo</a></td>
+</tr>
+<tr>
+<td><code>tools/research/</code></td>
+<td>Python prototypes behind the order analysis, impact threshold and interval energy studies</td>
+</tr>
+<tr>
+<td><a href="hardware/v1/README.html"><code>hardware/v1/</code></a></td>
+<td>Rev A carrier and earlier vibration daughterboard, KiCad projects, renders, enclosure fit and generator scripts</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Unit tests for the recorder and the reference models (<a href="docs/setup.html#check-that-it-works">how to run them</a>). Browser tools: <code>node --test &quot;tests/*.mjs&quot;</code> (Node 21 or newer)</td>
+</tr>
+<tr>
+<td><code>tools/energy-calculator.html</code></td>
+<td>Battery life for your own settings. See <a href="docs/firmware/interval-energy-explained.html">Battery life explained</a></td>
+</tr>
+<tr>
+<td><code>PRODUCT.md</code>, <code>DESIGN.md</code></td>
+<td>Design context for the live view</td>
+</tr>
+<tr>
+<td><code>sdkconfig.defaults</code></td>
+<td>Shared target, FreeRTOS and USB settings</td>
+</tr>
+<tr>
+<td><code>.clang-format</code></td>
+<td>C/C++ formatting rules checked by CI</td>
+</tr>
+<tr>
+<td><code>.forgejo/workflows/</code></td>
+<td>Forgejo Actions workflow for formatting and the firmware build</td>
+</tr>
+<tr>
+<td><code>.githooks/pre-push</code></td>
+<td>Runs <code>scripts/check.ps1</code> for the pushed commits</td>
+</tr>
+<tr>
+<td><code>scripts/check.ps1</code>, <code>scripts/setup.ps1</code></td>
+<td>Local formatting and build check, one-time setup per clone</td>
+</tr>
+<tr>
+<td><a href="CHANGELOG.html"><code>CHANGELOG.md</code></a></td>
+<td>Changes to the firmware and documentation</td>
+</tr>
+<tr>
+<td><a href="docs/hardware/anschlussbilder.html"><code>docs/hardware/</code></a></td>
+<td>Complete wiring diagram, pad diagrams and electrical checks</td>
+</tr>
+<tr>
+<td><a href="docs/setup.html"><code>docs/</code></a></td>
+<td>Setup, quickstart, USB interfaces, configuration, live view and troubleshooting</td>
+</tr>
+<tr>
+<td><a href="docs/firmware/erste-inbetriebnahme.html"><code>docs/firmware/</code></a></td>
+<td>Sensor bring-up, <a href="docs/firmware/datenpfad-und-verarbeitung.html">data path</a>, <a href="docs/firmware/ereigniserkennung.html">event detection</a>, <a href="docs/firmware/fehlererkennung-verbessern.html">improving fault detection</a>, <a href="docs/firmware/detection-architecture.html">detection architecture</a>, <a href="docs/firmware/ressourcen-und-optimierung.html">resources</a>, <a href="docs/firmware/optimierungen.html">optimisation catalogue</a>, <a href="docs/firmware/einsatzprofile.html">deployment profiles</a>, <a href="docs/firmware/modularitaet.html">modularity</a>, <a href="docs/firmware/gsvmulti.html">GSVmulti</a>, <a href="docs/firmware/sensorknoten-konzept.html">smart sensor node concept</a> (draft) and <a href="docs/firmware/baseline-v2-design.html">baseline v2 design</a></td>
+</tr>
+<tr>
+<td><a href="docs/research/detection-improvements.html"><code>docs/research/</code></a>, <code>scripts/research/</code></td>
+<td>Detection research report with figures, and the offline replays behind it</td>
+</tr>
+<tr>
+<td><a href="docs/todo/modular-sensor-pcb-v1.1.html"><code>docs/todo/</code></a></td>
+<td>Board plans, the plan review and the V1.1 rework plan</td>
+</tr>
+<tr>
+<td><a href="docs/referenz/quellen.html"><code>docs/referenz/</code></a></td>
+<td>Manufacturer schematics, datasheets and checksums</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Obsidian</strong> · Open the project directory as a vault and start with this README.</p>
+<p>Git excludes build output, the local <code>sdkconfig</code>, the Obsidian workspace and board notes under <code>docs/lokal/</code>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>README.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="next" href="docs/setup.html"><span>Next</span>Set up the PC</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-system-overview">What the node does with the signal</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#find-your-way">Find your way</a></li><li class="l2"><a href="#system-overview">System overview</a></li><li class="l2"><a href="#what-works-today">What works today</a></li><li class="l2"><a href="#get-started">Get started</a></li><li class="l2"><a href="#firmware-and-fault-detection">Firmware and fault detection</a></li><li class="l3"><a href="#reading-the-firmware-code">Reading the firmware code</a></li><li class="l2"><a href="#bearing-diagnosis">Bearing diagnosis</a></li><li class="l2"><a href="#hardware-v1-sensor-node-pcb">Hardware: V1 sensor node PCB</a></li><li class="l2"><a href="#research-and-design">Research and design</a></li><li class="l2"><a href="#development-on-several-machines">Development on several machines</a></li><li class="l2"><a href="#project-layout">Project layout</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="README.html" aria-current=true>Documentation</a><a href="board.html">Board</a><a href="energy.html">Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="README.html" aria-current=page>Project overview</a></li><li><a href="docs/setup.html">Set up the PC</a></li><li><a href="docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="docs/live-view.html">About the live view</a></li><li><a href="docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="hardware/v1/README.html">Carrier Rev A</a></li><li><a href="hardware/v1/fit.html">Enclosure fit</a></li><li><a href="docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="hardware/v1/verification/README.html">Verification overview</a></li><li><a href="hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="docs/config.html">Pins and settings</a></li><li><a href="docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="docs/firmware-tour.html">About the firmware tour</a></li><li><a href="docs/firmware/modularitaet.html">Module structure</a></li><li><a href="docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="docs/fault-detection.html">How fault detection works</a></li><li><a href="docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="TODO.html">Backlog</a></li><li><a href="CHANGELOG.html">Changelog</a></li><li><a href="docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

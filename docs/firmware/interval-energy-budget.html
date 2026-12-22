@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval energy and compute budget · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html" aria-current=page>Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Battery operation</p><article><h1 id="interval-energy-and-compute-budget">Interval energy and compute budget</h1>
+<p class="related"><a href="interval-energy-explained.html">Explained with figures</a> · <a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="energiesparmodus-und-sleep.html">Power consumption and sleep</a> · <a href="ressourcen-und-optimierung.html">Resources and optimisation</a> · <a href="interval-energy-sources.html">Source values</a> · <a href="../../source/tools/research/interval_energy/budget.py.html">Model</a> · <a href="../../tools/research/interval_energy/bench.html">PC benchmark</a> · <a href="../../tools/energy-calculator.html">Battery runtime calculator</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22: reference tables of a calculation.</strong> Interval mode is a plan; the firmware in <code>main</code> measures continuously and never sleeps. <strong>No current of the node was measured.</strong> Currents come from manufacturer documents (<a href="interval-energy-sources.html">source values</a>, each marked verified or assumption), computing times from the firmware's measured CPU times and the <a href="order-analysis-design.html#7-esp32-s3-estimate">order analysis study</a>. Every number below comes from <code>budget.py</code> and changes when its constants change. The <a href="#6-measurement-protocol">measurement protocol</a> replaces the assumptions with a current trace.</p>
+</blockquote>
+<p>New to the topic? Start with <a href="interval-energy-explained.html">interval energy, explained</a>. This page is for people who want to check, change or replace a number: the phases of the cycle, runtimes for every battery and radio, the levers with their effect, the assumptions, how to measure them and which firmware work follows.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Key number</th>
+<th>Value</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle of today's firmware, Wi-Fi</td>
+<td>0.31 mAh: recording 51 %, connecting and sending 29 %, computing 16 %</td>
+<td><a href="#2-the-cycle">section 2</a></td>
+</tr>
+<tr>
+<td>Runtime of it on 7 Ah</td>
+<td>about 4 months at 10 min, 15–19 months at 1 h</td>
+<td><a href="#3-runtime-per-battery-interval-and-radio">section 3</a></td>
+</tr>
+<tr>
+<td>Tuned firmware, 10 min, 7 Ah</td>
+<td>Wi-Fi 227 days, Wi-Fi every 6th cycle 391, LoRa SF7 434, LoRa with Wi-Fi on demand 421</td>
+<td><a href="#radio-split-and-batched-sending">radio split</a></td>
+</tr>
+<tr>
+<td>Tuned firmware, 1 h, 7 Ah</td>
+<td>Wi-Fi 919 days, LoRa SF7 1,384 (822 with the conservative self-discharge)</td>
+<td><a href="#3-runtime-per-battery-interval-and-radio">section 3</a></td>
+</tr>
+<tr>
+<td>Three axes of order analysis instead of one</td>
+<td>337 instead of 434 days (tuned LoRa, 10 min)</td>
+<td><a href="#compute-levers">compute levers</a></td>
+</tr>
+<tr>
+<td>Largest losses to avoid</td>
+<td>32 s wait with the radio on (cycle × 4), light sleep instead of deep sleep between cycles (0.4–2 mA all the time), user LED left on (0.9 mA)</td>
+<td><a href="#4-levers-ranked-by-effect">section 4</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Three limits of the model</strong> to keep in mind with every number:</p>
+<ul>
+<li><strong>Battery and supply.</strong> The model feeds a XIAO at its battery pad. Carrier Rev A feeds it through a diode and a buck-boost converter instead, which costs another 6–9 % of the runtime at 10 min and 10–16 % at 1 h over Wi-Fi (<a href="interval-energy-explained.html#4-what-a-year-of-battery-life-needs">estimate</a>).</li>
+<li><strong>Self-discharge</strong> is an assumption: 2 % per month of the remaining charge gives the upper end of a range, 2 % of the nominal capacity for the whole life the lower end. Ageing of the cell is not modelled, so multi-year figures are optimistic.</li>
+<li><strong>LoRa</strong> rows describe a node with a Wio-SX1262. Rev A has no LoRa module.</li>
+</ul>
+<h2 id="1-reproduce">1. Reproduce</h2>
+<p>Run from the repository root with the project's virtual environment. <code>--out</code> writes the file with LF line ends; a PowerShell redirect would re-encode it. The model needs only the Python standard library; the benchmark needs NumPy and SciPy.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">budget</span><span class="p">.</span><span class="n">py</span> <span class="n">tables</span>   <span class="c"># sections 3 and 4</span>
+<span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">budget</span><span class="p">.</span><span class="n">py</span> <span class="n">phases</span>   <span class="c"># section 2</span>
+<span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">budget</span><span class="p">.</span><span class="n">py</span> <span class="n">csv</span> <span class="p">-</span><span class="n">-out</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">scenarios</span><span class="p">.</span><span class="n">csv</span>
+<span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">target</span><span class="p">.</span><span class="n">py</span>          <span class="c"># what 365 days need (explained page, section 4)</span>
+<span class="nb">cd </span><span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">;</span> <span class="n">python</span> <span class="n">-B</span> <span class="n">-m</span> <span class="n">unittest</span> <span class="n">test_budget</span> <span class="n">test_target</span><span class="p">;</span> <span class="nb">cd </span><span class="p">../../..</span>
+<span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">bench</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-test</span>
+<span class="n">python</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">interval_energy</span><span class="p">/</span><span class="n">bench</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p><a href="../../source/tools/research/interval_energy/scenarios.csv.html"><code>scenarios.csv</code></a> holds all combinations of radio (including the radio split and batched Wi-Fi of <code>RADIO_SPLIT</code>, appended after the earlier rows), interval, measurement duration (2, 5, 10.65, 30 s) and firmware state for 2.6, 3.5 and 7 Ah. To try another case, change a field of <code>Scenario</code> in <a href="../../source/tools/research/interval_energy/budget.py.html"><code>budget.py</code></a>, for example <code>Scenario(interval_s=1800, measure_s=5, radio=&quot;lora&quot;)</code>. The <a href="../../tools/energy-calculator.html">battery runtime calculator</a> does the same in the browser: an offline page with every <code>Scenario</code> field as an input, the named scenarios as presets, the phase table, the charge per phase group and the runtime against the interval for the normal and the cold case. It implements the same equations; <code>tests/test_energy_calculator.mjs</code> compares it with <code>budget.py</code> (run <code>node --test tests/test_energy_calculator.mjs</code> with <code>PYTHON</code> set to the project's interpreter).</p>
+<h2 id="2-the-cycle">2. The cycle</h2>
+<p>The model splits each interval into phases with a duration and a battery-side current at 3.7 V. Chip currents on the 3.3 V rail are converted with 90 % converter efficiency while awake and 75 % in sleep (<em>assumptions</em>, <a href="interval-energy-sources.html#where-the-current-is-measured">why</a>). Board figures from Seeed are used where they exist, chip figures plus an assumed 5 mA for memory and board parts otherwise.</p>
+<p><strong>Baseline: a direct port of today's firmware plus order analysis on one axis</strong>, Wi-Fi, 10 min interval, 10.65 s measurement. &quot;Baseline&quot; in the tables below always includes the one-axis order analysis:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th style="text-align:right">Time (s)</th>
+<th style="text-align:right">Battery current (mA)</th>
+<th style="text-align:right">Charge (mAh)</th>
+<th style="text-align:right">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>boot</td>
+<td style="text-align:right">0.350</td>
+<td style="text-align:right">70.261</td>
+<td style="text-align:right">0.0068</td>
+<td style="text-align:right">2.2 %</td>
+</tr>
+<tr>
+<td>sensor start</td>
+<td style="text-align:right">0.020</td>
+<td style="text-align:right">53.760</td>
+<td style="text-align:right">0.0003</td>
+<td style="text-align:right">0.1 %</td>
+</tr>
+<tr>
+<td>record</td>
+<td style="text-align:right">10.650</td>
+<td style="text-align:right">53.760</td>
+<td style="text-align:right">0.1590</td>
+<td style="text-align:right">50.6 %</td>
+</tr>
+<tr>
+<td>compute</td>
+<td style="text-align:right">2.579</td>
+<td style="text-align:right">70.261</td>
+<td style="text-align:right">0.0503</td>
+<td style="text-align:right">16.0 %</td>
+</tr>
+<tr>
+<td>save</td>
+<td style="text-align:right">0.050</td>
+<td style="text-align:right">70.261</td>
+<td style="text-align:right">0.0010</td>
+<td style="text-align:right">0.3 %</td>
+</tr>
+<tr>
+<td>wifi connect</td>
+<td style="text-align:right">3.000</td>
+<td style="text-align:right">102.703</td>
+<td style="text-align:right">0.0856</td>
+<td style="text-align:right">27.2 %</td>
+</tr>
+<tr>
+<td>wifi send</td>
+<td style="text-align:right">0.200</td>
+<td style="text-align:right">102.703</td>
+<td style="text-align:right">0.0057</td>
+<td style="text-align:right">1.8 %</td>
+</tr>
+<tr>
+<td>sleep</td>
+<td style="text-align:right">583.151</td>
+<td style="text-align:right">0.033</td>
+<td style="text-align:right">0.0054</td>
+<td style="text-align:right">1.7 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Self-discharge at 7 Ah adds 0.080 mA on average over the runtime to the load of 1.885 mA.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Model</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot</td>
+<td>0.35 s at 240 MHz, one core busy</td>
+<td><em>assumption</em>: ROM, bootloader with image check, test of the 8 MB PSRAM (<code>CONFIG_SPIRAM_MEMTEST</code>, on by IDF default), app init. No Espressif wake latency found</td>
+</tr>
+<tr>
+<td>Sensor start</td>
+<td>20 ms</td>
+<td>IIS3DWB turn-on 10 ms typ. (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569 p. 6</span>) plus configuration (<em>assumption</em>). The sensor stays supplied in power-down, so the 10 ms boot (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444 p. 20</span>) does not recur</td>
+</tr>
+<tr>
+<td>Record</td>
+<td><code>measure_s</code> with the CPU mostly idle, plus IIS3DWB 1.1 mA</td>
+<td>idle and busy currents from the ESP32-S3 datasheet table 5-9; busy share 3 % at 240 MHz from the measured SPI share of core 1</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td><code>measure_s × 0.157 s × 1.55</code>, at 240 MHz one core busy</td>
+<td>156.7 ms per signal second measured (<a href="ressourcen-und-optimierung.html#2-cpu-time-on-core-1">resources, section 2</a>). The factor adds the order analysis <em>estimate</em> of 0.91 s per axis and 10.65 s window (<a href="order-analysis-design.html#7-esp32-s3-estimate">order analysis, section 7</a>): 1 + 0.91 / (10.65 × 0.157) = 1.55 for one axis, 2.64 for three. The 0.91 s include 0.14 s of resampling that today's work already contains; counting it once would give 1.46 and 2.39. The model keeps the larger value. 0.91 s is the study's 1500 rpm row; 120 rpm (0.75 s) and 3000 rpm (1.11 s) give 1.45 and 1.66 for one axis. The 1.3× compute speedup of the tuned firmware is applied to the order analysis too, although it was derived from today's work only (<em>assumption</em>)</td>
+</tr>
+<tr>
+<td>Save</td>
+<td>50 ms</td>
+<td><em>assumption</em>: RTC/NVS state, sleep entry</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>3 s connect, 0.2 s send at the board's 100 mA</td>
+<td>Seeed &quot;Wi-Fi active&quot;; 3 s is the plan's <em>estimate</em></td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>time on air by the Semtech formula, 125 mA at +22 dBm, two RX windows of 50 ms, 2 s wait for RX2</td>
+<td>Wio-SX1262 module datasheet; RX timing is an <em>assumption</em></td>
+</tr>
+<tr>
+<td>Sleep</td>
+<td>rest of the interval: XIAO 14 µA, IIS3DWB 5 µA, Wio-SX1262 1.6 µA, carrier 5 µA, battery hardware 5 µA</td>
+<td>Seeed, ST and Seeed module figures; carrier and battery hardware are <em>assumptions</em></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Measurement duration</strong> is a parameter (<code>measure_s</code>). The model uses <strong>10.65 s</strong>, the cycle window of 106,496 samples that the <a href="order-analysis-design.html#4-required-measurement-time-per-cycle">order analysis study</a> recommends: it detects 0.02 g faults that 5 s finds only in part and allows speeds down to 96 rpm. 5 s is the study's lower limit. The impact threshold study works on 1 s window statistics and sets no duration. Runtime with 7 Ah and Wi-Fi at 10 min falls from 263 days at 2 s to 191 at 5 s, 126 at 10.65 s and 58 at 30 s; the full grid is in <code>scenarios.csv</code>. The compute factor is kept constant over the duration, because the order analysis scales with the window like today's work (the larger FFT of a longer window is ignored).</p>
+<h2 id="3-runtime-per-battery-interval-and-radio">3. Runtime per battery, interval and radio</h2>
+<p>Runtime in days for 2.6, 3.5 and 7 Ah Li-ion, with 85 % usable capacity and a self-discharge of 2 % of the remaining charge per month (both <em>assumptions</em>, <a href="interval-energy-sources.html#battery">battery</a>). The last table shows how much the self-discharge assumption moves the result; &quot;linear&quot; takes 2 % of the nominal capacity for the whole life, the conservative bound. &quot;Cycle charge&quot; excludes sleep. The tuned firmware applies the work packages WP2 and WP4–WP7 of <a href="#7-firmware-work-packages">section 7</a>.</p>
+<h3 id="baseline-direct-port-of-todays-firmware">Baseline: direct port of today's firmware</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Radio</th>
+<th>Interval</th>
+<th style="text-align:right">Cycle charge (mAh)</th>
+<th style="text-align:right">Mean (mA)</th>
+<th style="text-align:right">2.6 Ah (days)</th>
+<th style="text-align:right">3.5 Ah (days)</th>
+<th style="text-align:right">7 Ah (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>10 min</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">1.885</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">126</td>
+</tr>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>30 min</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.650</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">340</td>
+</tr>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>60 min</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.342</td>
+<td style="text-align:right">248</td>
+<td style="text-align:right">325</td>
+<td style="text-align:right">593</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>10 min</td>
+<td style="text-align:right">1.222</td>
+<td style="text-align:right">7.361</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">33</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>30 min</td>
+<td style="text-align:right">1.222</td>
+<td style="text-align:right">2.476</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">97</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>60 min</td>
+<td style="text-align:right">1.222</td>
+<td style="text-align:right">1.254</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">186</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>10 min</td>
+<td style="text-align:right">0.246</td>
+<td style="text-align:right">1.508</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">156</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>30 min</td>
+<td style="text-align:right">0.246</td>
+<td style="text-align:right">0.525</td>
+<td style="text-align:right">166</td>
+<td style="text-align:right">220</td>
+<td style="text-align:right">411</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>60 min</td>
+<td style="text-align:right">0.246</td>
+<td style="text-align:right">0.279</td>
+<td style="text-align:right">299</td>
+<td style="text-align:right">390</td>
+<td style="text-align:right">700</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>10 min</td>
+<td style="text-align:right">0.347</td>
+<td style="text-align:right">2.112</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">113</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>30 min</td>
+<td style="text-align:right">0.347</td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">162</td>
+<td style="text-align:right">308</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>60 min</td>
+<td style="text-align:right">0.347</td>
+<td style="text-align:right">0.380</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">296</td>
+<td style="text-align:right">543</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tuned-firmware-record-at-80-mhz-with-light-sleep-fast-boot-esp-asleep-on-air-compute-30--faster-can-edge-wait-in-power-save">Tuned firmware: record at 80 MHz with light sleep, fast boot, ESP asleep on air, compute 30 % faster, CAN Edge wait in power save</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Radio</th>
+<th>Interval</th>
+<th style="text-align:right">Cycle charge (mAh)</th>
+<th style="text-align:right">Mean (mA)</th>
+<th style="text-align:right">2.6 Ah (days)</th>
+<th style="text-align:right">3.5 Ah (days)</th>
+<th style="text-align:right">7 Ah (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>10 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">1.012</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">118</td>
+<td style="text-align:right">227</td>
+</tr>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>30 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">237</td>
+<td style="text-align:right">311</td>
+<td style="text-align:right">569</td>
+</tr>
+<tr>
+<td>Wi-Fi, 3 s connect</td>
+<td>60 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.196</td>
+<td style="text-align:right">409</td>
+<td style="text-align:right">528</td>
+<td style="text-align:right">919</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>10 min</td>
+<td style="text-align:right">0.185</td>
+<td style="text-align:right">1.140</td>
+<td style="text-align:right">79</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">203</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>30 min</td>
+<td style="text-align:right">0.185</td>
+<td style="text-align:right">0.402</td>
+<td style="text-align:right">213</td>
+<td style="text-align:right">281</td>
+<td style="text-align:right">518</td>
+</tr>
+<tr>
+<td>Wi-Fi, 32 s CAN Edge wait</td>
+<td>60 min</td>
+<td style="text-align:right">0.185</td>
+<td style="text-align:right">0.218</td>
+<td style="text-align:right">373</td>
+<td style="text-align:right">484</td>
+<td style="text-align:right">850</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>10 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.493</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">434</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>30 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.187</td>
+<td style="text-align:right">428</td>
+<td style="text-align:right">551</td>
+<td style="text-align:right">955</td>
+</tr>
+<tr>
+<td>LoRa SF7, +22 dBm</td>
+<td>60 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.110</td>
+<td style="text-align:right">668</td>
+<td style="text-align:right">844</td>
+<td style="text-align:right">1384</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>10 min</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.956</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">124</td>
+<td style="text-align:right">240</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>30 min</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.341</td>
+<td style="text-align:right">249</td>
+<td style="text-align:right">326</td>
+<td style="text-align:right">595</td>
+</tr>
+<tr>
+<td>LoRa SF12, +22 dBm</td>
+<td>60 min</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.187</td>
+<td style="text-align:right">427</td>
+<td style="text-align:right">550</td>
+<td style="text-align:right">954</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="self-discharge-assumption-7-ah-runtime-in-days">Self-discharge assumption, 7 Ah, runtime in days</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Interval</th>
+<th style="text-align:right">None</th>
+<th style="text-align:right">1 %/month</th>
+<th style="text-align:right">2 %/month</th>
+<th style="text-align:right">3 %/month</th>
+<th style="text-align:right">2 %/month linear</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline, Wi-Fi 3 s</td>
+<td>10 min</td>
+<td style="text-align:right">132</td>
+<td style="text-align:right">129</td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">124</td>
+<td style="text-align:right">119</td>
+</tr>
+<tr>
+<td>Baseline, Wi-Fi 3 s</td>
+<td>60 min</td>
+<td style="text-align:right">725</td>
+<td style="text-align:right">651</td>
+<td style="text-align:right">593</td>
+<td style="text-align:right">547</td>
+<td style="text-align:right">465</td>
+</tr>
+<tr>
+<td>Tuned, LoRa SF7</td>
+<td>10 min</td>
+<td style="text-align:right">503</td>
+<td style="text-align:right">465</td>
+<td style="text-align:right">434</td>
+<td style="text-align:right">408</td>
+<td style="text-align:right">362</td>
+</tr>
+<tr>
+<td>Tuned, LoRa SF7</td>
+<td>60 min</td>
+<td style="text-align:right">2256</td>
+<td style="text-align:right">1688</td>
+<td style="text-align:right">1384</td>
+<td style="text-align:right">1188</td>
+<td style="text-align:right">822</td>
+</tr>
+</tbody>
+</table></div>
+<p>How to read the tables:</p>
+<ul>
+<li><strong>LoRa SF7 is ahead of Wi-Fi in both states, by much more after tuning.</strong> In the baseline it needs 20 % less charge per cycle (0.246 against 0.309 mAh), because the ESP stays awake through recording and computing, which dwarfs the radio. Once the ESP sleeps while recording and while the radio is on air, LoRa SF7 needs less than half the charge of Wi-Fi with a 3 s connection (0.077 against 0.163 mAh).</li>
+<li><strong>SF12 costs twice the cycle charge of SF7</strong> with the tuned firmware: 2.3 s instead of 0.1 s on air at 125 mA. In the baseline SF12 is worse than Wi-Fi (0.347 against 0.309 mAh).</li>
+<li><strong>Transmit power.</strong> The LoRa cases use the module's +22 dBm. In the EU868 band most sub-bands allow only +14 dBm ERP (25 mW) with a duty-cycle limit of 1 % or less (<em>to be confirmed</em> against ETSI EN 300 220 and the LoRaWAN regional parameters). The plan's statement &quot;LoRa without a duty-cycle limit&quot; still needs its basis (<a href="intervallbetrieb-und-betriebsarten.html#11-open-points">plan, section 11</a>). At +14 dBm with the optimal PA setting the cycle charge drops slightly (lever table); a duty-cycle limit would restrict clips more than status messages.</li>
+<li><strong>Cold.</strong> With 60 % usable capacity (a rough −10 °C case) the 7 Ah runtimes drop by 21–29 %: 90 instead of 126 days (−29 %) for the baseline at 10 min, 1,090 instead of 1,384 days (−21 %) for tuned LoRa at 1 h. Without self-discharge every case would lose 29.4 %, the ratio 60/85. Self-discharge in proportion to the remaining charge takes less from a smaller charge, so the cases where it dominates, the long runtimes, lose less. The 35E cell keeps only 40 % at −10 °C and 1 C; the node draws far less on average but up to 340 mA in Wi-Fi peaks, so test the chosen cell cold.</li>
+<li><strong>Self-discharge sets a ceiling.</strong> Without it, tuned LoRa at 1 h would last 2,256 days on 7 Ah instead of 1,384 (822 with the linear bound). Doubling the cell from 3.5 to 7 Ah adds only 64 % runtime at 1 h. A primary lithium cell would avoid this but cannot be solar-charged.</li>
+<li><strong>Clips.</strong> One reduced 8 KB clip costs 0.087 mAh over Wi-Fi and 0.46–0.63 mAh over LoRa SF7 (ESP asleep or awake on air); one clip a day costs about 3 % of the tuned LoRa runtime at 10 min. A full 1.6 MB raw clip costs 0.39 mAh over Wi-Fi and 91–123 mAh over LoRa SF7, as much as half a year of daily reduced clips: fetch raw clips over Wi-Fi or USB only, as the plan says.</li>
+<li><strong>Speed sensor.</strong> A 10–30 V speed sensor drawing 0.25 W while measuring (<code>encoder_w=0.25</code>, <em>assumption</em>) would cut tuned LoRa at 10 min from 434 to 125 days. Its supply must be off between measurements, and its choice matters as much as the firmware.</li>
+</ul>
+<h3 id="radio-split-and-batched-sending">Radio split and batched sending</h3>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Status, 2026-12-22</p>
+<p>The radio split was proposed on 2026-12-21 and is not settled. The carrier decisions of the same day gave LoRa a very low priority, and Rev A has no LoRa module. Sending over Wi-Fi less often than measuring needs no extra hardware. Whether LoRa returns as an option is open (<a href="../../TODO.html">backlog</a>).</p>
+</aside>
+<p>In the <strong>radio split</strong>, LoRa carries the monitoring data of every cycle: the cycle result, key values and status, a few dozen bytes. Wi-Fi is used only for periodic reference raw data, on suspicion of a fault, and for configuration and firmware updates. In the model, <code>radio=&quot;lora_wifi&quot;</code> sends the LoRa message every cycle as <code>radio=&quot;lora&quot;</code> does. It adds Wi-Fi sessions with the existing Wi-Fi figures (3 s connect, optional CAN Edge wait, 0.2 s send, the board's 100 mA). Each phase is counted with its average time per cycle, <code>t × sessions per day × interval / 86400</code>. The second mode, batched sending, measures and evaluates every cycle but connects over Wi-Fi only every K-th cycle (<code>send_every=K</code>). Alarms go out at once. The new inputs:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wifi_raw_per_day</code></td>
+<td>1 reference raw upload a day</td>
+<td><em>assumption</em>: one reference block a day. Every H hours is 24 / H per day</td>
+</tr>
+<tr>
+<td><code>wifi_suspicion_per_day</code></td>
+<td>0.1 a day</td>
+<td><em>assumption</em>: one suspicion upload in ten days. Each one is a session with a raw block</td>
+</tr>
+<tr>
+<td><code>wifi_config_per_day</code></td>
+<td>0</td>
+<td><em>assumption</em>: configuration and update checks ride on the daily raw session. 1/7 gives a weekly session of its own without upload (420 instead of 421 days, tuned, 10 min, 7 Ah)</td>
+</tr>
+<tr>
+<td><code>wifi_raw_bytes</code></td>
+<td>1.6 MB</td>
+<td>full 10 s native XYZ clip (<a href="intervallbetrieb-und-betriebsarten.html#6-data-tiers-and-transmission">plan, section 6</a>)</td>
+</tr>
+<tr>
+<td><code>WIFI_BYTES_PER_S</code></td>
+<td>150 kB/s</td>
+<td><em>assumption</em>: the bench sent 193 KiB/s at full rate over TCP (<a href="../wifi-tcp.html#stability-at-full-rate">Wi-Fi TCP</a>), taken lower for a site network. The model already used this rate for clips. A 1.6 MB upload then takes 10.7 s, and a whole session costs 0.40 mAh</td>
+</tr>
+<tr>
+<td><code>alarms_per_day</code></td>
+<td>0.1 a day in the batched presets (default 0)</td>
+<td><em>assumption</em>, the same rate as suspicion uploads. An alarm costs one extra contact unless its cycle sends anyway, so each cycle carries an extra <code>alarms per day × interval / 86400 × (K − 1) / K</code> contacts. The alarm sends the status only. The batch is assumed to fit into the same 0.2 s send</td>
+</tr>
+</tbody>
+</table></div>
+<p>Firmware updates are not modelled as a rate. One update image of about 1.5 MB (<em>assumption</em>) costs about as much as one raw session (0.4 mAh), so a few a year do not show up in the runtime. With the radio split, clips (<code>clips_per_day</code>) go over Wi-Fi.</p>
+<h3 id="radio-split-and-batched-sending-tuned-firmware">Radio split and batched sending, tuned firmware</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Radio</th>
+<th>Interval</th>
+<th style="text-align:right">Cycle charge (mAh)</th>
+<th style="text-align:right">Mean (mA)</th>
+<th style="text-align:right">2.6 Ah (days)</th>
+<th style="text-align:right">3.5 Ah (days)</th>
+<th style="text-align:right">7 Ah (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wi-Fi only, 3 s connect</td>
+<td>10 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">1.012</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">118</td>
+<td style="text-align:right">227</td>
+</tr>
+<tr>
+<td>Wi-Fi only, 3 s connect</td>
+<td>30 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">237</td>
+<td style="text-align:right">311</td>
+<td style="text-align:right">569</td>
+</tr>
+<tr>
+<td>Wi-Fi only, 3 s connect</td>
+<td>60 min</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.196</td>
+<td style="text-align:right">409</td>
+<td style="text-align:right">528</td>
+<td style="text-align:right">919</td>
+</tr>
+<tr>
+<td>LoRa SF7 only</td>
+<td>10 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.493</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">434</td>
+</tr>
+<tr>
+<td>LoRa SF7 only</td>
+<td>30 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.187</td>
+<td style="text-align:right">428</td>
+<td style="text-align:right">551</td>
+<td style="text-align:right">955</td>
+</tr>
+<tr>
+<td>LoRa SF7 only</td>
+<td>60 min</td>
+<td style="text-align:right">0.077</td>
+<td style="text-align:right">0.110</td>
+<td style="text-align:right">668</td>
+<td style="text-align:right">844</td>
+<td style="text-align:right">1384</td>
+</tr>
+<tr>
+<td>LoRa SF7 + Wi-Fi on demand</td>
+<td>10 min</td>
+<td style="text-align:right">0.080</td>
+<td style="text-align:right">0.511</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">421</td>
+</tr>
+<tr>
+<td>LoRa SF7 + Wi-Fi on demand</td>
+<td>30 min</td>
+<td style="text-align:right">0.086</td>
+<td style="text-align:right">0.205</td>
+<td style="text-align:right">394</td>
+<td style="text-align:right">510</td>
+<td style="text-align:right">891</td>
+</tr>
+<tr>
+<td>LoRa SF7 + Wi-Fi on demand</td>
+<td>60 min</td>
+<td style="text-align:right">0.095</td>
+<td style="text-align:right">0.128</td>
+<td style="text-align:right">589</td>
+<td style="text-align:right">749</td>
+<td style="text-align:right">1249</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 6th</td>
+<td>10 min</td>
+<td style="text-align:right">0.087</td>
+<td style="text-align:right">0.556</td>
+<td style="text-align:right">157</td>
+<td style="text-align:right">208</td>
+<td style="text-align:right">391</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 6th</td>
+<td>30 min</td>
+<td style="text-align:right">0.087</td>
+<td style="text-align:right">0.208</td>
+<td style="text-align:right">389</td>
+<td style="text-align:right">504</td>
+<td style="text-align:right">881</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 6th</td>
+<td>60 min</td>
+<td style="text-align:right">0.088</td>
+<td style="text-align:right">0.121</td>
+<td style="text-align:right">619</td>
+<td style="text-align:right">785</td>
+<td style="text-align:right">1301</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 12th</td>
+<td>10 min</td>
+<td style="text-align:right">0.080</td>
+<td style="text-align:right">0.510</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">422</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 12th</td>
+<td>30 min</td>
+<td style="text-align:right">0.080</td>
+<td style="text-align:right">0.193</td>
+<td style="text-align:right">416</td>
+<td style="text-align:right">537</td>
+<td style="text-align:right">933</td>
+</tr>
+<tr>
+<td>Wi-Fi, batched every 12th</td>
+<td>60 min</td>
+<td style="text-align:right">0.080</td>
+<td style="text-align:right">0.113</td>
+<td style="text-align:right">652</td>
+<td style="text-align:right">826</td>
+<td style="text-align:right">1358</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Cycle charge&quot; includes the Wi-Fi sessions averaged over the cycles. For the radio split it therefore grows with the interval: the same daily sessions are spread over fewer cycles.</p>
+<p><strong>What dominates.</strong> With tuned firmware the radio is no longer the main cost of any of these modes. In the radio split at 10 min the charge of a cycle (sleep excluded) goes to computing (48 %), recording (37 %), LoRa (6 %), wake and save (5 %) and the averaged Wi-Fi sessions (4 %).</p>
+<ul>
+<li><strong>The ceiling is near.</strong> Without any radio the node would last 458 days at 10 min on 7 Ah; the split's 421 days are within 8 % of that. Further gains must come from measuring and computing (window length, number of axes, compute speed) or from the interval.</li>
+<li><strong>Raw uploads.</strong> The daily 1.6 MB block costs 3 % of the runtime at 10 min and 9 % at 1 h, where it is a larger share of a smaller load. A weekly upload instead gives 431 and 1,352 days.</li>
+<li><strong>Batching is the lever without LoRa.</strong> K = 6 raises Wi-Fi from 227 to 391 days at 10 min. K = 12 reaches the split (422 days), but normal results arrive up to 2 h late.</li>
+<li><strong>The comparison is not quite fair.</strong> The Wi-Fi rows carry no raw data, while the split includes 1.1 raw blocks a day. Sent as 1.6 MB clips with their own connection, the same raw data cut batched Wi-Fi to 380 days (K = 6) and 409 days (K = 12) at 10 min, and to 1,184 and 1,230 days at 1 h. That leaves the split ahead in every case except K = 12 at 10 min.</li>
+<li><strong>The largest open number is the current during a sustained upload.</strong> The model uses the board's 100 mA &quot;Wi-Fi active&quot; figure, but TX peaks reach 283–340 mA (<a href="interval-energy-sources.html#esp32-s3-chip">source values</a>). At a mean of about 200 mA during the upload, the split drops from 421 to 411 days at 10 min and from 1,249 to 1,163 at 1 h. Protocol step 6 should measure a 1.6 MB upload.</li>
+</ul>
+<h2 id="4-levers-ranked-by-effect">4. Levers ranked by effect</h2>
+<p>Each lever compares two variants of the baseline firmware at 7 Ah, everything else unchanged. The rows are sorted by &quot;Saves&quot;, the difference in charge drawn from the battery per year, including self-discharge averaged over the runtime. &quot;Kind&quot; tells what the lever is compared with: <strong>loss avoided</strong> means the baseline already has the better choice and the row shows what the worse one would cost (the 32 s wait, a 30 s measurement, light sleep between cycles, the LED, slower compute clocks); <strong>gain vs baseline</strong> is an improvement over the baseline; <strong>gain vs variant</strong> compares two variants that differ from the baseline in the same way, such as two LoRa settings or a 32 s wait with and without power save.</p>
+<h3 id="levers-at-10-min-baseline-firmware-7-ah">Levers at 10 min, baseline firmware, 7 Ah</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Kind</th>
+<th style="text-align:right">Saves (mAh/year)</th>
+<th style="text-align:right">Runtime change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No 32 s wait for CAN Edge to connect</td>
+<td>loss avoided</td>
+<td style="text-align:right">48,007</td>
+<td style="text-align:right">+279 %</td>
+</tr>
+<tr>
+<td>32 s CAN Edge wait in Wi-Fi auto light sleep</td>
+<td>gain vs variant</td>
+<td style="text-align:right">46,887</td>
+<td style="text-align:right">+256 %</td>
+</tr>
+<tr>
+<td>Measurement 10.65 s instead of 30 s</td>
+<td>loss avoided</td>
+<td style="text-align:right">20,002</td>
+<td style="text-align:right">+116 %</td>
+</tr>
+<tr>
+<td>Deep instead of light sleep between cycles</td>
+<td>loss avoided</td>
+<td style="text-align:right">17,383</td>
+<td style="text-align:right">+101 %</td>
+</tr>
+<tr>
+<td>User LED off in sleep (GPIO21 not driven low)</td>
+<td>loss avoided</td>
+<td style="text-align:right">7,320</td>
+<td style="text-align:right">+42 %</td>
+</tr>
+<tr>
+<td>Light sleep between FIFO reads while recording</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">6,301</td>
+<td style="text-align:right">+58 %</td>
+</tr>
+<tr>
+<td>Measurement 5 s instead of 10.65 s</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">5,844</td>
+<td style="text-align:right">+51 %</td>
+</tr>
+<tr>
+<td>LoRa SF7 instead of SF12</td>
+<td>gain vs variant</td>
+<td style="text-align:right">5,304</td>
+<td style="text-align:right">+38 %</td>
+</tr>
+<tr>
+<td>Wi-Fi batched: send every 6th cycle</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">4,003</td>
+<td style="text-align:right">+30 %</td>
+</tr>
+<tr>
+<td>LoRa SF7 instead of Wi-Fi</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">3,308</td>
+<td style="text-align:right">+24 %</td>
+</tr>
+<tr>
+<td>Wi-Fi fast connect 1 s (static IP, stored channel)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">3,002</td>
+<td style="text-align:right">+21 %</td>
+</tr>
+<tr>
+<td>Order analysis on one axis instead of three</td>
+<td>loss avoided</td>
+<td style="text-align:right">1,868</td>
+<td style="text-align:right">+11 %</td>
+</tr>
+<tr>
+<td>Record at 80 MHz instead of 240 MHz</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">1,772</td>
+<td style="text-align:right">+11 %</td>
+</tr>
+<tr>
+<td>Compute at 240 MHz instead of 80 MHz</td>
+<td>loss avoided</td>
+<td style="text-align:right">1,617</td>
+<td style="text-align:right">+9 %</td>
+</tr>
+<tr>
+<td>ESP light sleep during LoRa airtime and RX wait</td>
+<td>gain vs variant</td>
+<td style="text-align:right">1,243</td>
+<td style="text-align:right">+10 %</td>
+</tr>
+<tr>
+<td>Compute 30 % faster (real FFT, radix-4, IRAM)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">611</td>
+<td style="text-align:right">+4 %</td>
+</tr>
+<tr>
+<td>Compute at 240 MHz instead of 160 MHz</td>
+<td>loss avoided</td>
+<td style="text-align:right">357</td>
+<td style="text-align:right">+2 %</td>
+</tr>
+<tr>
+<td>Self-discharge 1 %/month instead of 2 %/month</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">350</td>
+<td style="text-align:right">+2 %</td>
+</tr>
+<tr>
+<td>No daily 8 KB clip over LoRa SF7</td>
+<td>gain vs variant</td>
+<td style="text-align:right">229</td>
+<td style="text-align:right">+2 %</td>
+</tr>
+<tr>
+<td>Boot 0.15 s instead of 0.35 s (no PSRAM test)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">205</td>
+<td style="text-align:right">+1 %</td>
+</tr>
+<tr>
+<td>LoRa +14 dBm instead of +22 dBm (SF7)</td>
+<td>gain vs variant</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">+1 %</td>
+</tr>
+<tr>
+<td>IIS3DWB supply switched off in sleep</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">+0 %</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="levers-at-60-min-baseline-firmware-7-ah">Levers at 60 min, baseline firmware, 7 Ah</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Kind</th>
+<th style="text-align:right">Saves (mAh/year)</th>
+<th style="text-align:right">Runtime change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deep instead of light sleep between cycles</td>
+<td>loss avoided</td>
+<td style="text-align:right">17,834</td>
+<td style="text-align:right">+487 %</td>
+</tr>
+<tr>
+<td>No 32 s wait for CAN Edge to connect</td>
+<td>loss avoided</td>
+<td style="text-align:right">8,032</td>
+<td style="text-align:right">+219 %</td>
+</tr>
+<tr>
+<td>32 s CAN Edge wait in Wi-Fi auto light sleep</td>
+<td>gain vs variant</td>
+<td style="text-align:right">7,843</td>
+<td style="text-align:right">+204 %</td>
+</tr>
+<tr>
+<td>User LED off in sleep (GPIO21 not driven low)</td>
+<td>loss avoided</td>
+<td style="text-align:right">7,525</td>
+<td style="text-align:right">+205 %</td>
+</tr>
+<tr>
+<td>Measurement 10.65 s instead of 30 s</td>
+<td>loss avoided</td>
+<td style="text-align:right">3,355</td>
+<td style="text-align:right">+92 %</td>
+</tr>
+<tr>
+<td>Light sleep between FIFO reads while recording</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">1,068</td>
+<td style="text-align:right">+41 %</td>
+</tr>
+<tr>
+<td>Measurement 5 s instead of 10.65 s</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">990</td>
+<td style="text-align:right">+37 %</td>
+</tr>
+<tr>
+<td>LoRa SF7 instead of SF12</td>
+<td>gain vs variant</td>
+<td style="text-align:right">896</td>
+<td style="text-align:right">+29 %</td>
+</tr>
+<tr>
+<td>Wi-Fi batched: send every 6th cycle</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">677</td>
+<td style="text-align:right">+23 %</td>
+</tr>
+<tr>
+<td>LoRa SF7 instead of Wi-Fi</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">559</td>
+<td style="text-align:right">+18 %</td>
+</tr>
+<tr>
+<td>Wi-Fi fast connect 1 s (static IP, stored channel)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">507</td>
+<td style="text-align:right">+16 %</td>
+</tr>
+<tr>
+<td>Self-discharge 1 %/month instead of 2 %/month</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">323</td>
+<td style="text-align:right">+10 %</td>
+</tr>
+<tr>
+<td>Order analysis on one axis instead of three</td>
+<td>loss avoided</td>
+<td style="text-align:right">315</td>
+<td style="text-align:right">+9 %</td>
+</tr>
+<tr>
+<td>Record at 80 MHz instead of 240 MHz</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">299</td>
+<td style="text-align:right">+9 %</td>
+</tr>
+<tr>
+<td>Compute at 240 MHz instead of 80 MHz</td>
+<td>loss avoided</td>
+<td style="text-align:right">273</td>
+<td style="text-align:right">+7 %</td>
+</tr>
+<tr>
+<td>No daily 8 KB clip over LoRa SF7</td>
+<td>gain vs variant</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">+7 %</td>
+</tr>
+<tr>
+<td>ESP light sleep during LoRa airtime and RX wait</td>
+<td>gain vs variant</td>
+<td style="text-align:right">211</td>
+<td style="text-align:right">+7 %</td>
+</tr>
+<tr>
+<td>Compute 30 % faster (real FFT, radix-4, IRAM)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">+3 %</td>
+</tr>
+<tr>
+<td>Compute at 240 MHz instead of 160 MHz</td>
+<td>loss avoided</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">+2 %</td>
+</tr>
+<tr>
+<td>IIS3DWB supply switched off in sleep</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">+1 %</td>
+</tr>
+<tr>
+<td>Boot 0.15 s instead of 0.35 s (no PSRAM test)</td>
+<td>gain vs baseline</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">+1 %</td>
+</tr>
+<tr>
+<td>LoRa +14 dBm instead of +22 dBm (SF7)</td>
+<td>gain vs variant</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">+1 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ranking for decisions,</strong> in the order of the charge saved per year at 10 min (at 1 h, deep sleep and the LED move ahead of the measurement duration):</p>
+<ol>
+<li><strong>Never wait for CAN Edge with the radio fully on</strong> (loss avoided). Either the node connects out by itself in about 3 s, or it waits in Wi-Fi power save with automatic light sleep (2.45 mA at DTIM 1 instead of 100 mA, <a href="interval-energy-sources.html#esp-idf-measurements">ESP-IDF measurements</a>). The firmware sets <code>WIFI_PS_NONE</code> today because of stalls (<a href="energiesparmodus-und-sleep.html#1-where-the-current-goes">power page</a>); a short wait in power save needs its own test.</li>
+<li><strong>Keep the measurement short</strong> (loss avoided against 30 s, gain for 5 s). Every second of recording and computing costs about 20 µAh in the baseline. The order analysis needs 10.65 s for weak faults and accepts 5 s with less sensitivity; do not measure longer without a reason.</li>
+<li><strong>Deep sleep between cycles</strong>, as planned (loss avoided). The model uses Seeed's 2 mA light-sleep figure for the whole board, whose cause is not stated. At chip level light sleep needs 240 µA plus 140 µA for the octal PSRAM (<a href="interval-energy-sources.html#esp32-s3-chip">source values</a>), about 0.47 mA at the battery. Light sleep between cycles would therefore cost 0.4–2 mA, or 19–50 % of the baseline runtime at 10 min and 53–83 % at 1 h. Measure the floor before deciding; keep raw clips in flash, not PSRAM, either way.</li>
+<li><strong>Check the sleep floor for stray loads</strong> (loss avoided): user LED (0.9 mA if GPIO21 is driven low), speed sensor supply, load front end, pull-ups against unpowered parts.</li>
+<li><strong>Sleep while recording</strong> (gain). Light sleep between FIFO reads (assumed 15 % awake) brings recording from 54 to 13 mA at 240 MHz, or 10 mA together with 80 MHz. Recording at 80 MHz without sleep gets only to 42 mA.</li>
+<li><strong>Radio settings</strong> (gain): LoRa SF7 instead of SF12, batched Wi-Fi contacts if the latency is acceptable, LoRa instead of Wi-Fi, fast Wi-Fi reconnect with a stored channel and a static IP.</li>
+<li><strong>Compute at 240 MHz, then sleep</strong> (loss avoided). 80 MHz costs 60 % more charge per computation because the time grows 2.4-fold while the current falls by only a third. The scaling assumes 70 % of compute time scales with the clock (<em>assumption</em>: PSRAM runs at its own 80 MHz).</li>
+<li><strong>Compute optimisations</strong> (below), battery self-discharge and boot trimming: a few percent each with the baseline. Compute optimisations gain more once the rest is tuned, self-discharge matters more at 1 h.</li>
+</ol>
+<h3 id="compute-levers">Compute levers</h3>
+<p>Starting point: 156.7 ms per signal second at 240 MHz, split into resampler 39.1, statistics 10.5, spectrum 58.3, monitor 25.2 and per-block overhead 23.6 ms (<a href="ressourcen-und-optimierung.html#2-cpu-time-on-core-1">resources, section 2</a>). The firmware computes each Welch segment with a 4096-point complex <code>dsps_fft2r_fc32</code> on real data (<a href="../../source/main/spectrum.cpp.html">spectrum.cpp</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Estimated effect on compute time</th>
+<th>Basis</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real FFT: 4096 real points through a 2048-point complex FFT</td>
+<td>FFT part from about 28.7 to 13–15 ms per signal second, <strong>about 9 %</strong> of compute. Also frees 24 KiB internal RAM</td>
+<td>ESP-DSP cycles scaled by N log N (<code>budget.fft_ms</code>); 14.6 segments per signal second. PC: real-FFT Welch 51–59 % faster (<a href="../../tools/research/interval_energy/bench.html">bench</a>)</td>
+<td>first</td>
+</tr>
+<tr>
+<td>Radix-4 FFT (<code>dsps_fft4r_fc32</code>)</td>
+<td>about 4 ms more per signal second (0.66× the radix-2 cycles at 1024 points)</td>
+<td>ESP-DSP benchmark. Support for 2048 points and a real-input helper is <strong>not verified</strong></td>
+<td>with the real FFT, if supported</td>
+</tr>
+<tr>
+<td>Hot loops and their buffers in internal RAM</td>
+<td>5–10 % of compute (<em>assumption</em>)</td>
+<td>moving code from flash to PSRAM cut core 1 by 16 %; internal RAM avoids cache misses entirely. 166 KiB internal RAM free</td>
+<td>after measuring with <code>stats</code></td>
+</tr>
+<tr>
+<td>Q15 resampler (<code>dsps_dotprod_s16</code>)</td>
+<td>up to 11 ms per signal second (<strong>about 7 %</strong>)</td>
+<td>307 instead of 432 cycles per 256-tap dot product. PC: 0.44 counts RMS error, accumulator bound 2.25 × 10⁹ exceeds 32 bits</td>
+<td>no: small gain, overflow and accuracy risk</td>
+</tr>
+<tr>
+<td>Q15 FFT (<code>dsps_fft2r_sc16</code>)</td>
+<td>up to 24 ms per signal second (<strong>about 15 %</strong>)</td>
+<td>6.3× fewer cycles at 1024 points</td>
+<td>no for Welch amplitudes: each stage scales by ½ and buries weak tones. Possibly for the envelope after a study</td>
+</tr>
+<tr>
+<td>Run at 240 MHz</td>
+<td>50 instead of 81 µAh per cycle against 80 MHz</td>
+<td>datasheet table 5-9 currents</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model combines the first three into a 1.3× speedup (<em>assumption</em>). Effect with the baseline: 611 mAh per year at 10 min (+4 % runtime). With tuned LoRa at 10 min, computing is 50 % of the cycle charge (sleep excluded); 1.3× then gives +12 % and 2× +31 % runtime against no optimisation (387 days). The number of order analysis axes matters as much: none gives 508 days, one 434 and three 337.</p>
+<p>The <a href="../../tools/research/interval_energy/bench.html">PC benchmark</a> was repeated on 2026-12-18 with the same host and libraries: float FIR 1.23 ms, Q15 FIR 4.18 ms, complex-FFT Welch 1.25 ms and real-FFT Welch 0.51 ms median per signal second. It checks correctness and relative costs on the PC only; the S3 numbers above come from ESP-DSP cycle counts.</p>
+<h2 id="5-assumptions-that-move-the-result-most">5. Assumptions that move the result most</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>Value</th>
+<th>Effect if wrong</th>
+<th>Settled by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wi-Fi connect time</td>
+<td>3 s</td>
+<td>1 s adds 21 %, a 32 s wait at full power costs 74 % of the runtime at 10 min</td>
+<td>protocol step 6</td>
+</tr>
+<tr>
+<td>Awake share while recording with light sleep</td>
+<td>15 %</td>
+<td>30 % costs 17 % runtime (tuned LoRa, 10 min)</td>
+<td>protocol step 4</td>
+</tr>
+<tr>
+<td>Order analysis compute</td>
+<td>0.91 s per axis, one axis (factor 1.55)</td>
+<td>none → +17 %, three axes (2.64) → −22 % runtime (tuned LoRa, 10 min)</td>
+<td><code>stats</code> on the board with the C++ core (order analysis B1–B7)</td>
+</tr>
+<tr>
+<td>Self-discharge</td>
+<td>2 %/month of the remaining charge</td>
+<td>1 %/month → +22 %, 2 % of nominal (linear) → −41 % runtime at 1 h (tuned LoRa)</td>
+<td>cell datasheet or storage test</td>
+</tr>
+<tr>
+<td>Usable capacity</td>
+<td>85 %</td>
+<td>60 % (cold) → −21 to −29 % runtime, less where self-discharge dominates</td>
+<td>cold test with the chosen cell</td>
+</tr>
+<tr>
+<td>Light-sleep floor</td>
+<td>2 mA (Seeed board)</td>
+<td>0.47 mA (chip and PSRAM figures) halves the penalty of light sleep between cycles</td>
+<td>protocol step 1, light-sleep variant</td>
+</tr>
+<tr>
+<td>Memory and board current while awake</td>
+<td>5 mA</td>
+<td>±5 mA → ±7–10 % of the awake phases</td>
+<td>protocol steps 2–5</td>
+</tr>
+<tr>
+<td>Boot time</td>
+<td>0.35 s</td>
+<td>±0.2 s → ±1 % runtime</td>
+<td>protocol step 2</td>
+</tr>
+<tr>
+<td>Sleep floor beyond the XIAO</td>
+<td>19 µA</td>
+<td>the user LED left on (0.86 mA) cuts the baseline Wi-Fi runtime at 1 h from 593 to 194 days</td>
+<td>protocol step 1</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-measurement-protocol">6. Measurement protocol</h2>
+<p><strong>Goal:</strong> replace the assumptions of section 5 with measured phase durations and charges, then update the constants in <code>budget.py</code> with their source.</p>
+<p><strong>Equipment:</strong> a current analyser that sources the battery voltage (3.0–4.2 V) and measures from below 1 µA to at least 500 mA without auto-range dropouts, at <strong>100 kS/s or more</strong>, with a digital input for phase markers. Wi-Fi TX bursts are shorter than a millisecond, the FIFO reads come every few milliseconds, and the sleep floor needs averaging over minutes.</p>
+<p><strong>Setup:</strong></p>
+<ul>
+<li>Feed the XIAO at its battery pads. On Rev A feed P2 instead, with R1 fitted, and measure the node with its real supply. <strong>Disconnect USB</strong>: VBUS powers the board through its own path and hides the battery current. Without USB the shell is gone, so the measurement build runs its cycles autonomously from settings saved beforehand over USB (or compiled in), and reports over UART0 only if needed; disconnect the UART adapter during floor measurements.</li>
+<li>For the LoRa steps, fit the Wio-SX1262 with its antenna or a 50 Ω load (never transmit without one), and the sensor board as in the target build. Note the XIAO board revision from the silkscreen.</li>
+<li>Phase markers: the measurement build toggles <strong>D0 (GPIO1)</strong> at each phase boundary. D0 is free on the bench; on Rev A it is speed channel A, so measure there without an encoder. Do not use D6/GPIO43: the ROM prints on UART0 TX at every wake (<code>CONFIG_BOOT_ROM_LOG_ALWAYS_ON</code>) and the carrier routes D6/D7 to the UART service header P5; not GPIO3 (strapping pin) and not GPIO21 (user LED, about 0.9 mA). The marker is driven from early app init, so the ROM and bootloader phase before it is identified from the current trace itself (from the rise out of deep sleep to the first marker edge). Record the marker's logic level (3.3 V push-pull) and the analyser input's load, and keep the pin low in deep sleep.</li>
+<li>Wi-Fi: fixed access point, fixed distance, record RSSI and channel. LoRa: record SF, bandwidth, output power and PA setting.</li>
+<li>Main runs at 3.7 V and 25 °C; spot checks at 4.2 V and 3.4 V (converter at 100 % duty).</li>
+<li>For each run record the commit, <code>sdkconfig</code> differences, supply voltage, temperature, number of cycles, and per phase the duration, mean current, charge in µAh and peak current. Keep the analyser's CSV export.</li>
+</ul>
+<p><strong>Steps:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Variants</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Deep-sleep floor, average over ≥ 60 s at ≥ 1 kS/s</td>
+<td>with and without Wio-SX1262 and sensor board; GPIO21 state</td>
+<td>≤ 40 µA for a XIAO fed at its battery pads, ≤ 75 µA for carrier Rev A fed at P2 (computed: 33 and 64 µA)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Wake to first SPI access</td>
+<td><code>CONFIG_SPIRAM_MEMTEST</code> on/off, <code>CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP</code>, log levels</td>
+<td>duration and charge per variant</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sensor start to first valid sample</td>
+<td>sensor kept in power-down / supply switched</td>
+<td>first valid sample against a continuously powered reference</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Recording 10.65 s</td>
+<td>240 MHz without PM; 80 MHz with DFS; light sleep between FIFO reads</td>
+<td>no FIFO overrun, SPI or tag error (<code>capture_xyz.py verify</code> on a recorded clip); mean current</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Computing one cycle</td>
+<td>80, 160, 240 MHz; before and after the compute levers</td>
+<td>duration from the markers matches <code>stats</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Wi-Fi contact, 20 cycles</td>
+<td>stored channel and BSSID, static IP; waiting for CAN Edge with <code>WIFI_PS_NONE</code> and with power save</td>
+<td>connect time distribution, charge per contact, no stalls</td>
+</tr>
+<tr>
+<td>7</td>
+<td>LoRa status message</td>
+<td>SF7 and SF12; +14 dBm optimal PA and +22 dBm; ESP awake and in light sleep on air</td>
+<td>charge per message, airtime against the formula</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Whole cycles, 1 h</td>
+<td>tuned firmware, 10 min interval</td>
+<td>measured mean within ±20 % of <code>budget.py</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Cold run</td>
+<td>chosen cell, not the analyser, at the lowest site temperature</td>
+<td>no brownout at Wi-Fi peaks; capacity to cut-off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run steps 1–2 as soon as WP2 exists; they need no radio code.</p>
+<h2 id="7-firmware-work-packages">7. Firmware work packages</h2>
+<p>The order follows the <a href="intervallbetrieb-und-betriebsarten.html#10-order">plan, section 10</a>: cycle result, processing core, autonomous measurement and interval mode with <code>sleep none</code> come first and are not repeated here. Estimates are working days including tests, without the board time of the protocol.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>WP</th>
+<th>Content</th>
+<th>Effect</th>
+<th>Estimate</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WP1</td>
+<td><strong>Energy instrumentation.</strong> Phase markers on D0 (GPIO1) in a measurement build, set from early app init; phase times and battery voltage in the cycle result; &quot;energy per cycle&quot; field for the remaining-time forecast (<a href="intervallbetrieb-und-betriebsarten.html#7-energy-low-battery-and-remaining-time">plan, section 7</a>)</td>
+<td>makes every later step measurable</td>
+<td>1–2</td>
+<td>cycle result</td>
+</tr>
+<tr>
+<td>WP2</td>
+<td><strong>Deep-sleep cycle.</strong> Timer wake, state in RTC memory, sensor in power-down, GPIO isolation with GPIO21 and the speed-sensor enable defined, boot trimming (PSRAM test off, skip validation on deep-sleep wake, quiet bootloader), discard the first 10 ms of samples</td>
+<td>sleep floor and boot; protects against the 2 mA and 0.9 mA traps</td>
+<td>3–4</td>
+<td>interval mode with <code>sleep none</code></td>
+</tr>
+<tr>
+<td>WP3</td>
+<td><strong>Measurement on step 1–2 of the protocol</strong> and update of <code>budget.py</code></td>
+<td>replaces the largest assumptions</td>
+<td>1 + bench time</td>
+<td>WP1, WP2</td>
+</tr>
+<tr>
+<td>WP4</td>
+<td><strong>Low-power recording.</strong> <code>CONFIG_PM_ENABLE</code> with 80 MHz, FIFO watermark wake and light sleep between reads. The PSRAM keeps its supply in light sleep; <code>CONFIG_ESP_SLEEP_PSRAM_LEAKAGE_WORKAROUND</code> (IDF default on) only pulls its CS pin up to avoid leakage and corruption. Check that the recording in PSRAM survives the sleeps. Timed wake first; INT1 only after the <a href="energiesparmodus-und-sleep.html#5-how-deep-sleep-could-work">SPI fault history</a> is retested</td>
+<td>80 MHz with light sleep: recording 54 → about 10 mA, +66 % runtime at 10 min (light sleep alone at 240 MHz: 13 mA, +58 %)</td>
+<td>4–6, risky</td>
+<td>WP3</td>
+</tr>
+<tr>
+<td>WP5</td>
+<td><strong>Wi-Fi contact.</strong> Fast reconnect (stored channel and BSSID, static IP), hard timeout, power save while waiting for CAN Edge, optional batching of results</td>
+<td>removes the largest risk; up to +21 % with a 1 s connect</td>
+<td>3–5</td>
+<td>WP3, CAN Edge behaviour</td>
+</tr>
+<tr>
+<td>WP6</td>
+<td><strong>Compute.</strong> Run at 240 MHz and sleep afterwards; real FFT for Welch; radix-4 if supported; hot loops in internal RAM. Check with <code>window_stats.py check</code> and <code>stats</code></td>
+<td>+4 % now, +12–31 % once WP4 and LoRa are in</td>
+<td>3–5</td>
+<td>processing core on the PC</td>
+</tr>
+<tr>
+<td>WP7</td>
+<td><strong>LoRa path</strong>, only if LoRa returns to the hardware. SX1262 on the shared SPI bus, PA configuration (+14 dBm optimal or +22 dBm by link budget), SF choice, ESP light sleep until DIO1, fragments for reduced clips</td>
+<td>LoRa SF7 instead of Wi-Fi: +24 % now, the best tuned case</td>
+<td>5–8</td>
+<td>receiving side decided (<a href="intervallbetrieb-und-betriebsarten.html#11-open-points">plan, section 11</a>)</td>
+</tr>
+<tr>
+<td>WP8</td>
+<td><strong>Battery hardware and low-battery behaviour.</strong> Battery voltage (Rev A has a divider on GPIO3 instead of a fuel gauge), thresholds, self-discharge in the forecast</td>
+<td>correct remaining time</td>
+<td>with the battery carrier</td>
+<td>battery variant</td>
+</tr>
+<tr>
+<td>WP9</td>
+<td><strong>Full measurement</strong> (protocol steps 4–9) and final budget</td>
+<td>acceptance</td>
+<td>2 + bench time</td>
+<td>WP4–WP7</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-open-points">8. Open points</h2>
+<ul>
+<li>The compute factor rests on the order analysis <em>estimate</em> (0.91 s per axis, streaming, not measured). Replace it with the time measured by <code>stats</code> once the C++ core runs on the board, and decide between one and three axes.</li>
+<li>The behaviour of CAN Edge decides between connecting out and waiting in power save (<a href="energiesparmodus-und-sleep.html#6-effect-on-can-edge">power page, section 6</a>).</li>
+<li>Battery chemistry, cell and self-discharge. A rechargeable 18650 is meant for prototypes; a lithium thionyl chloride cell is under discussion for a product.</li>
+<li>The supply of carrier Rev A (TPS63031 behind a diode, battery divider) is not in the model. Add it once the back-feed test of the XIAO 3.3 V pin has passed (<a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html#16-power-path">power path</a>).</li>
+<li>Verify the XIAO board revision. If LoRa returns, also the supply path of the module and the SX1262 values against datasheet rev. 2.1.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/interval-energy-budget.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="intervallbetrieb-und-betriebsarten.html"><span>Previous</span>Interval mode</a><a rel="next" href="energiesparmodus-und-sleep.html"><span>Next</span>Power saving and sleep</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../energy.html">Energy calculator</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-reproduce">1. Reproduce</a></li><li class="l2"><a href="#2-the-cycle">2. The cycle</a></li><li class="l2"><a href="#3-runtime-per-battery-interval-and-radio">3. Runtime per battery, interval and radio</a></li><li class="l3"><a href="#baseline-direct-port-of-todays-firmware">Baseline: direct port of today&#x27;s firmware</a></li><li class="l3"><a href="#tuned-firmware-record-at-80-mhz-with-light-sleep-fast-boot-esp-asleep-on-air-compute-30--faster-can-edge-wait-in-power-save">Tuned firmware: record at 80 MHz with light sleep, fast boot, ESP asleep on air, compute 30 % faster, CAN Edge wait in power save</a></li><li class="l3"><a href="#self-discharge-assumption-7-ah-runtime-in-days">Self-discharge assumption, 7 Ah, runtime in days</a></li><li class="l3"><a href="#radio-split-and-batched-sending">Radio split and batched sending</a></li><li class="l3"><a href="#radio-split-and-batched-sending-tuned-firmware">Radio split and batched sending, tuned firmware</a></li><li class="l2"><a href="#4-levers-ranked-by-effect">4. Levers ranked by effect</a></li><li class="l3"><a href="#levers-at-10-min-baseline-firmware-7-ah">Levers at 10 min, baseline firmware, 7 Ah</a></li><li class="l3"><a href="#levers-at-60-min-baseline-firmware-7-ah">Levers at 60 min, baseline firmware, 7 Ah</a></li><li class="l3"><a href="#compute-levers">Compute levers</a></li><li class="l2"><a href="#5-assumptions-that-move-the-result-most">5. Assumptions that move the result most</a></li><li class="l2"><a href="#6-measurement-protocol">6. Measurement protocol</a></li><li class="l2"><a href="#7-firmware-work-packages">7. Firmware work packages</a></li><li class="l2"><a href="#8-open-points">8. Open points</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html" aria-current=page>Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

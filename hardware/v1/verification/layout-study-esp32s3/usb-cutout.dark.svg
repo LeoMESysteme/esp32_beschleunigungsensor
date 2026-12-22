@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 7 1208 450" width="1208" height="450" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+<title>USB-C plug through a 13 x 7 mm cut (first round, superseded)</title>
+<desc>Section and outside view of the end wall. With the XIAO 1.81 mm from the wall the plug overmold enters a 13.0 x 7.0 mm cut by 2.2 mm. The 9 x 3.4 mm cut passes only the plug shell in this estimate.</desc>
+<rect width="100%" height="100%" fill="#15181b" style="fill:#15181b;stroke:none" />
+<text x="10" y="24" font-size="17" font-weight="600" fill="#e6e9eb" style="font-size:18.7px">USB-C through the end wall: XIAO moved +1.80 mm, through-cut 13 x 7 mm</text>
+<text x="10" y="44" font-size="12" fill="#a7b0b7" style="font-size:15.6px">Left: section x-z at y = 14.75 with a plug of the largest allowed overmold (12.35 x 6.5) mated. Right: outer wall face. mm.</text>
+<rect x="391.4" y="297.1" width="48.8" height="157.3" fill="#30373c" fill-opacity="1.00" stroke="#7c868e" stroke-width="1.0" />
+<rect x="391.4" y="82.6" width="48.8" height="60.5" fill="#30373c" fill-opacity="1.00" stroke="#7c868e" stroke-width="1.0" />
+<rect x="110.0" y="406.0" width="281.4" height="48.4" fill="#30373c" fill-opacity="1.00" stroke="#7c868e" stroke-width="1.0" />
+<rect x="110.0" y="282.8" width="233.2" height="35.2" fill="#15181b" fill-opacity="1.00" stroke="#58c69b" stroke-width="1.0" />
+<rect x="343.2" y="282.8" width="41.8" height="35.2" fill="none" fill-opacity="0.00" stroke="#5293cc" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="110.0" y="255.3" width="241.6" height="27.5" fill="#15181b" fill-opacity="1.00" stroke="#5293cc" stroke-width="1.0" />
+<rect x="224.6" y="184.2" width="160.6" height="71.7" fill="#1f2428" fill-opacity="1.00" stroke="#7c868e" stroke-width="1.0" />
+<text x="306.0" y="226.7" font-size="9.5" text-anchor="middle" fill="#e6e9eb">XIAO receptacle</text>
+<rect x="323.2" y="255.3" width="66.0" height="27.5" fill="none" fill-opacity="0.00" stroke="#ff8f84" stroke-width="1.0" stroke-dasharray="4 2" />
+<rect x="367.8" y="184.2" width="55.0" height="71.7" fill="none" fill-opacity="0.00" stroke="#ff8f84" stroke-width="1.0" stroke-dasharray="4 2" />
+<rect x="246.6" y="193.7" width="145.2" height="52.8" fill="#30373c" fill-opacity="0.70" stroke="#a7b0b7" stroke-width="1.0" />
+<rect x="391.8" y="148.6" width="264.0" height="143.0" fill="#7c868e" fill-opacity="0.90" stroke="#a7b0b7" stroke-width="1.0" />
+<text x="545.8" y="226.7" font-size="9.5" text-anchor="middle" fill="#15181b" style="fill:#15181b">plug overmold 12.35 x 6.5</text>
+<path d="M391.8,134.3 H440.2" stroke="#58c69b" stroke-width="1.4" />
+<text x="416.0" y="123.3" font-size="10" text-anchor="middle" fill="#e6e9eb" font-weight="600">overmold 2.2 mm inside the cut</text>
+<path d="M351.6,344.4 H391.4" stroke="#e6e9eb" stroke-width="1.2" />
+<text x="371.5" y="359.8" font-size="9.5" text-anchor="middle" fill="#e6e9eb">XIAO PCB end 1.81 mm from the inner wall</text>
+<text x="362.8" y="302.6" font-size="9" text-anchor="end" fill="#ff8f84">red: XIAO 0.1 mm from the wall (touches the columns)</text>
+<text x="365.2" y="384.0" font-size="9" text-anchor="end" fill="#a7b0b7">blue dashed: tab to x 54.5 (optional for A, needed for B/C)</text>
+<text x="110.0" y="321.3" font-size="9" text-anchor="end" fill="#a7b0b7">boss seat 0</text>
+<text x="110.0" y="286.1" font-size="9" text-anchor="end" fill="#a7b0b7">carrier top 1.6</text>
+<text x="110.0" y="223.4" font-size="9" text-anchor="end" fill="#a7b0b7">USB centre 4.45</text>
+<text x="110.0" y="409.3" font-size="9" text-anchor="end" fill="#a7b0b7">floor -4.0</text>
+<rect x="745.0" y="81.1" width="365.5" height="287.3" fill="#30373c" stroke="#7c868e" />
+<rect x="817.2" y="127.8" width="221.0" height="119.0" rx="8.5" fill="#15181b" fill-opacity="0.90" stroke="#58c69b" stroke-width="1.3" stroke-dasharray="" />
+<rect x="821.5" y="130.4" width="212.5" height="113.9" rx="8.5" fill="#15181b" fill-opacity="0.00" stroke="#e6e9eb" stroke-width="1.3" stroke-dasharray="4 2" />
+<rect x="851.2" y="158.4" width="153.0" height="57.8" rx="8.5" fill="#15181b" fill-opacity="0.00" stroke="#ff8f84" stroke-width="1.3" stroke-dasharray="1.5 1.5" />
+<rect x="822.8" y="132.1" width="209.9" height="110.5" rx="20.4" fill="none" fill-opacity="0.6" stroke="#a7b0b7" stroke-width="0.8" />
+<rect x="851.8" y="159.6" width="152.0" height="55.4" rx="20.4" fill="#1f2428" fill-opacity="0.6" stroke="#a7b0b7" stroke-width="0.8" />
+<rect x="857.6" y="166.9" width="140.2" height="40.8" rx="20.4" fill="#30373c" fill-opacity="0.6" stroke="#a7b0b7" stroke-width="0.8" />
+<text x="745.0" y="386.4" font-size="10.5" fill="#e6e9eb" style="fill:#a7b0b7;font-size:11.55px">solid green: recommended 13.0 x 7.0 (0.33 / 0.25 mm per side around the largest overmold)</text>
+<text x="745.0" y="401.4" font-size="10.5" fill="#e6e9eb" style="font-size:11.55px">dashed: minimum 12.5 x 6.7 (0.08 / 0.10 mm per side), corner radius &lt;= 0.5</text>
+<text x="745.0" y="416.4" font-size="10.5" fill="#ff8f84" style="font-size:11.55px">dotted red: 9 x 3.4 passes the plug shell only, not the overmold</text>
+<text x="745.0" y="431.4" font-size="10.5" fill="#a7b0b7" style="font-size:11.55px">grey: overmold 12.35 x 6.5, receptacle 8.94 x 3.26, plug shell 8.25 x 2.4</text>
+</svg>

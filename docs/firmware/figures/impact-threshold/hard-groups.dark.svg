@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="515" viewBox="23 42 880 515" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">False events per hour with a rare group of harder impacts, round 3</title>
+  <desc id="description">Thirteen rows of round 3. Stage A gives 42 to 102 events per hour. The recommended rule v2 gives 0 to 38: 0 only for a group of 5 % after 1 h of learning, 13 and 22 per hour for groups of 1 and 2 % after 1 h. The rejected v3 gives 0 to 3 per hour, because it learns the group after three events.</desc>
+  <style>
+      .bg{fill:#15181b} .card{fill:#15181b}
+      .ink{fill:#e6e9eb} .ink2{fill:#a7b0b7}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .f-bg{fill:#15181b} .t-bg{stroke:#15181b} .s-bg{stroke:#15181b}
+      .f-card{fill:#15181b} .t-card{stroke:#15181b} .s-card{stroke:#15181b}
+      .f-ink{fill:#e6e9eb} .t-ink{stroke:#e6e9eb} .s-ink{stroke:#e6e9eb}
+      .f-ink2{fill:#a7b0b7} .t-ink2{stroke:#a7b0b7} .s-ink2{stroke:#a7b0b7}
+      .f-grid{fill:#30373c} .t-grid{stroke:#30373c} .s-grid{stroke:#30373c}
+      .f-axis{fill:#5a646c} .t-axis{stroke:#5a646c} .s-axis{stroke:#5a646c}
+      .f-other{fill:#5a646c} .t-other{stroke:#5a646c} .s-other{stroke:#5a646c}
+      .f-track{fill:#30373c} .t-track{stroke:#30373c} .s-track{stroke:#30373c}
+      .f-s1{fill:#5293cc} .t-s1{stroke:#5293cc} .s-s1{stroke:#5293cc}
+      .f-s2{fill:#d26e4e} .t-s2{stroke:#d26e4e} .s-s2{stroke:#d26e4e}
+      .f-s3{fill:#58c69b} .t-s3{stroke:#58c69b} .s-s3{stroke:#58c69b}
+      .f-s4{fill:#dcb125} .t-s4{stroke:#dcb125} .s-s4{stroke:#dcb125}
+      .f-s5{fill:#fea9fc} .t-s5{stroke:#fea9fc} .s-s5{stroke:#fea9fc}
+      .f-s7{fill:#8a4fbb} .t-s7{stroke:#8a4fbb} .s-s7{stroke:#8a4fbb}
+      .f-s8{fill:#ff8f84} .t-s8{stroke:#ff8f84} .s-s8{stroke:#ff8f84}
+      .f-good{fill:#58c69b} .t-good{stroke:#58c69b} .s-good{stroke:#58c69b}
+      .f-bad{fill:#ff8f84} .t-bad{stroke:#ff8f84} .s-bad{stroke:#ff8f84}
+      
+  </style>
+  <rect class="bg" width="980" height="560" style="fill:#15181b;stroke:none" />
+  <rect class="card" x="8" y="8" width="964" height="544" style="fill:#15181b;stroke:none" />
+  <g>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.95px">Round 3 (validation.csv), 6 runs of 1 h armed per row. Impacts every 3.1 s unless stated. Zero is drawn at the left edge.</text>
+    <line class="t-grid" x1="330.0" y1="486.0" x2="330.0" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="330.0" y1="486.0" x2="330.0" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="330.0" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">0 or 0.1</text>
+    <line class="t-grid" x1="412.4" y1="486.0" x2="412.4" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="412.4" y1="486.0" x2="412.4" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="412.4" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">0.3</text>
+    <line class="t-grid" x1="502.7" y1="486.0" x2="502.7" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="502.7" y1="486.0" x2="502.7" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="502.7" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">1</text>
+    <line class="t-grid" x1="585.1" y1="486.0" x2="585.1" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="585.1" y1="486.0" x2="585.1" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="585.1" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">3</text>
+    <line class="t-grid" x1="675.3" y1="486.0" x2="675.3" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="675.3" y1="486.0" x2="675.3" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="675.3" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">10</text>
+    <line class="t-grid" x1="757.7" y1="486.0" x2="757.7" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="757.7" y1="486.0" x2="757.7" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="757.7" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">30</text>
+    <line class="t-grid" x1="848.0" y1="486.0" x2="848.0" y2="96.0" stroke-width="1.0" />
+    <line class="t-axis" x1="848.0" y1="486.0" x2="848.0" y2="490.0" stroke-width="1.0" />
+    <text class="ink2" x="848.0" y="504.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">100</text>
+    <line class="t-axis" x1="330.0" y1="486.0" x2="900.0" y2="486.0" stroke-width="1.0" />
+    <line class="t-axis" x1="330.0" y1="486.0" x2="330.0" y2="96.0" stroke-width="1.0" />
+    <text class="ink2" x="615.0" y="524.0" font-size="12" font-weight="400" text-anchor="middle" style="font-size:13.8px">false events per hour (log); 0 drawn at the left edge</text>
+    <text class="ink" x="24.0" y="115.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">1 % three times as hard</text>
+    <text class="ink2" x="310.0" y="115.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2 min learning</text>
+    <line class="t-track" x1="330.0" y1="111.0" x2="900.0" y2="111.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="809.3" y="98.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="694.0" cy="111.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M580.6,114.5L589.6,123.5M580.6,123.5L589.6,114.5" />
+    <text class="ink2" x="310.0" y="145.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10 min learning</text>
+    <line class="t-track" x1="330.0" y1="141.0" x2="900.0" y2="141.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="797.8" y="128.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="691.1" cy="141.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M580.6,144.5L589.6,153.5M580.6,153.5L589.6,144.5" />
+    <text class="ink2" x="310.0" y="175.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1 h learning</text>
+    <line class="t-track" x1="330.0" y1="171.0" x2="900.0" y2="171.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="777.9" y="158.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="696.9" cy="171.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M325.5,174.5L334.5,183.5M325.5,183.5L334.5,174.5" />
+    <text class="ink" x="24.0" y="205.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">2 % three times as hard</text>
+    <text class="ink2" x="310.0" y="205.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2 min learning</text>
+    <line class="t-track" x1="330.0" y1="201.0" x2="900.0" y2="201.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="845.0" y="188.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="724.1" cy="201.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M566.9,204.5L575.9,213.5M566.9,213.5L575.9,204.5" />
+    <text class="ink2" x="310.0" y="235.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10 min learning</text>
+    <line class="t-track" x1="330.0" y1="231.0" x2="900.0" y2="231.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="798.0" y="218.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="722.2" cy="231.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M528.6,234.5L537.6,243.5M528.6,243.5L537.6,234.5" />
+    <text class="ink2" x="310.0" y="265.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1 h learning</text>
+    <line class="t-track" x1="330.0" y1="261.0" x2="900.0" y2="261.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="786.4" y="248.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="735.6" cy="261.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M325.5,264.5L334.5,273.5M325.5,273.5L334.5,264.5" />
+    <text class="ink" x="24.0" y="295.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">5 % three times as hard</text>
+    <text class="ink2" x="310.0" y="295.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2 min learning</text>
+    <line class="t-track" x1="330.0" y1="291.0" x2="900.0" y2="291.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="843.4" y="278.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="775.5" cy="291.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M528.6,294.5L537.6,303.5M528.6,303.5L537.6,294.5" />
+    <text class="ink2" x="310.0" y="325.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10 min learning</text>
+    <line class="t-track" x1="330.0" y1="321.0" x2="900.0" y2="321.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="821.6" y="308.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="664.6" cy="321.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M325.5,324.5L334.5,333.5M325.5,333.5L334.5,324.5" />
+    <text class="ink2" x="310.0" y="355.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1 h learning</text>
+    <line class="t-track" x1="330.0" y1="351.0" x2="900.0" y2="351.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="804.6" y="338.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="330.0" cy="351.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M325.5,354.5L334.5,363.5M325.5,363.5L334.5,354.5" />
+    <text class="ink" x="24.0" y="385.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">2 % four times, impacts vary</text>
+    <text class="ink2" x="310.0" y="385.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10 min learning</text>
+    <line class="t-track" x1="330.0" y1="381.0" x2="900.0" y2="381.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="831.8" y="368.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="671.5" cy="381.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M556.3,384.5L565.3,393.5M556.3,393.5L565.3,384.5" />
+    <text class="ink2" x="310.0" y="415.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1 h learning</text>
+    <line class="t-track" x1="330.0" y1="411.0" x2="900.0" y2="411.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="806.5" y="398.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="645.0" cy="411.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M484.2,414.5L493.2,423.5M484.2,423.5L493.2,414.5" />
+    <text class="ink" x="24.0" y="445.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.8px">5 % eight times, every 8.4 s</text>
+    <text class="ink2" x="310.0" y="445.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10 min learning</text>
+    <line class="t-track" x1="330.0" y1="441.0" x2="900.0" y2="441.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="825.7" y="428.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="623.4" cy="441.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M484.2,444.5L493.2,453.5M484.2,453.5L493.2,444.5" />
+    <text class="ink2" x="310.0" y="475.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1 h learning</text>
+    <line class="t-track" x1="330.0" y1="471.0" x2="900.0" y2="471.0" stroke-width="1" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="807.9" y="458.5" width="9.0" height="9.0" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="533.1" cy="471.0" r="4.5" />
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M325.5,474.5L334.5,483.5M325.5,483.5L334.5,474.5" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="331.5" y="543.5" width="9.0" height="9.0" />
+    <text class="ink" x="348.0" y="552.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">Stage A today</text>
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="526.0" cy="548.0" r="4.5" />
+    <text class="ink" x="538.0" y="552.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">v2, z = 4 (recommended)</text>
+    <path class="t-s8" stroke-width="2.5" stroke-linecap="round" d="M711.5,543.5L720.5,552.5M711.5,552.5L720.5,543.5" />
+    <text class="ink" x="728.0" y="552.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">v3 (rejected)</text>
+  </g>
+</svg>

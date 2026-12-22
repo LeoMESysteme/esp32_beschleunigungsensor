@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>explorer.csv · Vibration sensor node</title>
+<link rel="icon" href="../../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="" data-root="../../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="listing"><h1>explorer.csv</h1><p class="related">tools/research/order_analysis/real_data/explorer.csv · 857 lines · copy of the file at build time</p><div class="code source"><pre><span></span><a id="L1" name="L-1"></a><span class="linenos">  1</span>dataset,record,id,fault,expected,condition,rpm,evaluation,state,BPFO,BPFI,BSF,FTF,owned,suspects
+<a id="L2" name="L-2"></a><span class="linenos">  2</span>CWRU,98,CWRU__98__1772-rpm__1,healthy,,1772 rpm,1772,study,ok,11.789,20.297,10.61,12.72,,BPFI
+<a id="L3" name="L-3"></a><span class="linenos">  3</span>CWRU,98,CWRU__98__1772-rpm__1,healthy,,1772 rpm,1772,removed,ok,11.83,20.356,10.637,12.812,,BPFI
+<a id="L4" name="L-4"></a><span class="linenos">  4</span>CWRU,106,CWRU__106__1772-rpm__1,inner,BPFI,1772 rpm,1772,study,ok,9.677,47.481,26.656,18.111,FTF,BPFI BSF
+<a id="L5" name="L-5"></a><span class="linenos">  5</span>CWRU,106,CWRU__106__1772-rpm__1,inner,BPFI,1772 rpm,1772,removed,ok,9.768,47.547,26.684,18.111,FTF,BPFI BSF
+<a id="L6" name="L-6"></a><span class="linenos">  6</span>CWRU,131,CWRU__131__1773-rpm__1,outer,BPFO,1773 rpm,1773,study,ok,57.025,21.448,42.04,35.103,BSF,BPFO BPFI FTF
+<a id="L7" name="L-7"></a><span class="linenos">  7</span>CWRU,131,CWRU__131__1773-rpm__1,outer,BPFO,1773 rpm,1773,removed,ok,57.046,21.475,42.055,35.103,BSF,BPFO BPFI FTF
+<a id="L8" name="L-8"></a><span class="linenos">  8</span>CWRU,145,CWRU__145__1774-rpm__1,outer,BPFO,1774 rpm,1774,study,ok,51.529,20.318,26.329,41.459,BSF,BPFO BPFI FTF
+<a id="L9" name="L-9"></a><span class="linenos">  9</span>CWRU,145,CWRU__145__1774-rpm__1,outer,BPFO,1774 rpm,1774,removed,ok,51.529,20.318,26.329,41.459,BSF,BPFO BPFI FTF
+<a id="L10" name="L-10"></a><span class="linenos"> 10</span>CWRU,210,CWRU__210__1774-rpm__1,inner,BPFI,1774 rpm,1774,study,ok,12.028,43.197,34.425,20.033,,BPFI BSF FTF
+<a id="L11" name="L-11"></a><span class="linenos"> 11</span>CWRU,210,CWRU__210__1774-rpm__1,inner,BPFI,1774 rpm,1774,removed,ok,12.041,43.197,34.435,20.033,,BPFI BSF FTF
+<a id="L12" name="L-12"></a><span class="linenos"> 12</span>CWRU,223,CWRU__223__1774-rpm__1,ball,BSF,1774 rpm,1774,study,ok,11.658,23.598,15.848,2.318,,BPFI
+<a id="L13" name="L-13"></a><span class="linenos"> 13</span>CWRU,223,CWRU__223__1774-rpm__1,ball,BSF,1774 rpm,1774,removed,ok,11.669,23.628,15.856,2.344,,BPFI
+<a id="L14" name="L-14"></a><span class="linenos"> 14</span>CWRU,235,CWRU__235__1771-rpm__1,outer,BPFO,1771 rpm,1771,study,ok,39.571,12.252,28.96,23.872,BSF,BPFO FTF
+<a id="L15" name="L-15"></a><span class="linenos"> 15</span>CWRU,235,CWRU__235__1771-rpm__1,outer,BPFO,1771 rpm,1771,removed,ok,39.725,12.353,29.019,23.898,BSF,BPFO FTF
+<a id="L16" name="L-16"></a><span class="linenos"> 16</span>CWRU,3007,CWRU__3007__1750-rpm__1,ball,BSF,1750 rpm,1750,study,ok,21.321,13.382,24.506,10.372,,BPFO BSF
+<a id="L17" name="L-17"></a><span class="linenos"> 17</span>CWRU,3007,CWRU__3007__1750-rpm__1,ball,BSF,1750 rpm,1750,removed,ok,21.272,13.382,24.506,10.384,,BPFO BSF
+<a id="L18" name="L-18"></a><span class="linenos"> 18</span>Ottawa,B-A-1,Ottawa__B__profile-A__1,ball,BSF,profile A,1159,study,ok,15.226,7.967,9.719,6.507,,
+<a id="L19" name="L-19"></a><span class="linenos"> 19</span>Ottawa,B-A-1,Ottawa__B__profile-A__1,ball,BSF,profile A,1159,removed,ok,15.206,7.887,9.698,6.507,,
+<a id="L20" name="L-20"></a><span class="linenos"> 20</span>Ottawa,B-A-1,Ottawa__B__profile-A__1,ball,BSF,profile A,1159,mean,ok,5.048,7.887,7.942,5.973,,
+<a id="L21" name="L-21"></a><span class="linenos"> 21</span>Ottawa,B-A-2,Ottawa__B__profile-A__2,ball,BSF,profile A,1217,study,ok,17.008,6.392,10.141,8.91,,BPFO
+<a id="L22" name="L-22"></a><span class="linenos"> 22</span>Ottawa,B-A-2,Ottawa__B__profile-A__2,ball,BSF,profile A,1217,removed,ok,16.991,6.373,10.11,8.948,,BPFO
+<a id="L23" name="L-23"></a><span class="linenos"> 23</span>Ottawa,B-A-2,Ottawa__B__profile-A__2,ball,BSF,profile A,1216,mean,ok,6.456,7.786,7.237,7.64,,
+<a id="L24" name="L-24"></a><span class="linenos"> 24</span>Ottawa,B-A-3,Ottawa__B__profile-A__3,ball,BSF,profile A,1201,study,ok,15.955,7.256,10.329,1.973,,
+<a id="L25" name="L-25"></a><span class="linenos"> 25</span>Ottawa,B-A-3,Ottawa__B__profile-A__3,ball,BSF,profile A,1201,removed,ok,15.959,7.333,10.356,1.866,,
+<a id="L26" name="L-26"></a><span class="linenos"> 26</span>Ottawa,B-A-3,Ottawa__B__profile-A__3,ball,BSF,profile A,1202,mean,ok,6.71,7.156,9.392,3.902,,
+<a id="L27" name="L-27"></a><span class="linenos"> 27</span>Ottawa,B-B-1,Ottawa__B__profile-B__1,ball,BSF,profile B,1131,study,ok,13.99,9.155,7.044,10.022,,
+<a id="L28" name="L-28"></a><span class="linenos"> 28</span>Ottawa,B-B-1,Ottawa__B__profile-B__1,ball,BSF,profile B,1131,removed,ok,14.036,9.155,7.037,10.022,,
+<a id="L29" name="L-29"></a><span class="linenos"> 29</span>Ottawa,B-B-1,Ottawa__B__profile-B__1,ball,BSF,profile B,1130,mean,ok,7.223,7.906,8.173,7.018,,
+<a id="L30" name="L-30"></a><span class="linenos"> 30</span>Ottawa,B-B-2,Ottawa__B__profile-B__2,ball,BSF,profile B,1036,study,invalid,,,,,,
+<a id="L31" name="L-31"></a><span class="linenos"> 31</span>Ottawa,B-B-2,Ottawa__B__profile-B__2,ball,BSF,profile B,1036,removed,invalid,,,,,,
+<a id="L32" name="L-32"></a><span class="linenos"> 32</span>Ottawa,B-B-2,Ottawa__B__profile-B__2,ball,BSF,profile B,1036,mean,ok,7.756,7.959,9.226,1.59,,
+<a id="L33" name="L-33"></a><span class="linenos"> 33</span>Ottawa,B-B-3,Ottawa__B__profile-B__3,ball,BSF,profile B,1338,study,ok,20.396,7.155,8.748,5.555,,BPFO
+<a id="L34" name="L-34"></a><span class="linenos"> 34</span>Ottawa,B-B-3,Ottawa__B__profile-B__3,ball,BSF,profile B,1338,removed,ok,20.434,7.186,8.801,5.555,,BPFO
+<a id="L35" name="L-35"></a><span class="linenos"> 35</span>Ottawa,B-B-3,Ottawa__B__profile-B__3,ball,BSF,profile B,1338,mean,ok,6.186,7.242,8.353,5.023,,
+<a id="L36" name="L-36"></a><span class="linenos"> 36</span>Ottawa,B-C-1,Ottawa__B__profile-C__1,ball,BSF,profile C,1179,study,ok,12.221,7.684,6.765,3.292,,
+<a id="L37" name="L-37"></a><span class="linenos"> 37</span>Ottawa,B-C-1,Ottawa__B__profile-C__1,ball,BSF,profile C,1179,removed,ok,12.343,7.902,6.765,3.292,,
+<a id="L38" name="L-38"></a><span class="linenos"> 38</span>Ottawa,B-C-1,Ottawa__B__profile-C__1,ball,BSF,profile C,1175,mean,ok,6.57,8.859,9.995,5.273,,
+<a id="L39" name="L-39"></a><span class="linenos"> 39</span>Ottawa,B-C-2,Ottawa__B__profile-C__2,ball,BSF,profile C,1159,study,ok,13.78,6.424,10.88,4.16,,
+<a id="L40" name="L-40"></a><span class="linenos"> 40</span>Ottawa,B-C-2,Ottawa__B__profile-C__2,ball,BSF,profile C,1159,removed,ok,13.825,6.481,10.924,4.16,,
+<a id="L41" name="L-41"></a><span class="linenos"> 41</span>Ottawa,B-C-2,Ottawa__B__profile-C__2,ball,BSF,profile C,1156,mean,ok,7.667,6.501,7.993,0.0,,
+<a id="L42" name="L-42"></a><span class="linenos"> 42</span>Ottawa,B-C-3,Ottawa__B__profile-C__3,ball,BSF,profile C,1097,study,ok,12.971,6.53,6.395,6.504,,
+<a id="L43" name="L-43"></a><span class="linenos"> 43</span>Ottawa,B-C-3,Ottawa__B__profile-C__3,ball,BSF,profile C,1097,removed,ok,13.013,6.592,6.411,6.504,,
+<a id="L44" name="L-44"></a><span class="linenos"> 44</span>Ottawa,B-C-3,Ottawa__B__profile-C__3,ball,BSF,profile C,1094,mean,ok,4.757,6.006,10.053,4.856,,
+<a id="L45" name="L-45"></a><span class="linenos"> 45</span>Ottawa,B-D-1,Ottawa__B__profile-D__1,ball,BSF,profile D,1035,study,ok,5.88,11.247,11.345,10.575,,
+<a id="L46" name="L-46"></a><span class="linenos"> 46</span>Ottawa,B-D-1,Ottawa__B__profile-D__1,ball,BSF,profile D,1035,removed,ok,5.862,11.237,11.329,10.575,,
+<a id="L47" name="L-47"></a><span class="linenos"> 47</span>Ottawa,B-D-1,Ottawa__B__profile-D__1,ball,BSF,profile D,1039,mean,ok,4.434,4.666,9.223,4.209,,
+<a id="L48" name="L-48"></a><span class="linenos"> 48</span>Ottawa,B-D-2,Ottawa__B__profile-D__2,ball,BSF,profile D,1106,study,ok,9.322,10.931,7.527,5.445,,
+<a id="L49" name="L-49"></a><span class="linenos"> 49</span>Ottawa,B-D-2,Ottawa__B__profile-D__2,ball,BSF,profile D,1106,removed,ok,9.404,10.978,7.606,5.445,,
+<a id="L50" name="L-50"></a><span class="linenos"> 50</span>Ottawa,B-D-2,Ottawa__B__profile-D__2,ball,BSF,profile D,1110,mean,ok,9.38,8.028,8.051,9.658,,
+<a id="L51" name="L-51"></a><span class="linenos"> 51</span>Ottawa,B-D-3,Ottawa__B__profile-D__3,ball,BSF,profile D,1223,study,ok,2.688,14.5,13.466,17.242,,FTF
+<a id="L52" name="L-52"></a><span class="linenos"> 52</span>Ottawa,B-D-3,Ottawa__B__profile-D__3,ball,BSF,profile D,1223,removed,ok,2.665,14.537,13.511,17.242,,FTF
+<a id="L53" name="L-53"></a><span class="linenos"> 53</span>Ottawa,B-D-3,Ottawa__B__profile-D__3,ball,BSF,profile D,1226,mean,ok,7.88,9.324,9.237,6.457,,
+<a id="L54" name="L-54"></a><span class="linenos"> 54</span>Ottawa,C-A-1,Ottawa__C__profile-A__1,combined,BPFO BPFI BSF,profile A,1228,study,ok,22.871,28.946,8.794,1.458,,BPFO BPFI
+<a id="L55" name="L-55"></a><span class="linenos"> 55</span>Ottawa,C-A-1,Ottawa__C__profile-A__1,combined,BPFO BPFI BSF,profile A,1228,removed,ok,22.867,28.991,8.797,1.448,,BPFO BPFI
+<a id="L56" name="L-56"></a><span class="linenos"> 56</span>Ottawa,C-A-1,Ottawa__C__profile-A__1,combined,BPFO BPFI BSF,profile A,1227,mean,ok,6.85,7.821,5.037,4.596,,
+<a id="L57" name="L-57"></a><span class="linenos"> 57</span>Ottawa,C-A-2,Ottawa__C__profile-A__2,combined,BPFO BPFI BSF,profile A,1224,study,ok,23.47,28.734,14.602,2.531,,BPFO BPFI
+<a id="L58" name="L-58"></a><span class="linenos"> 58</span>Ottawa,C-A-2,Ottawa__C__profile-A__2,combined,BPFO BPFI BSF,profile A,1224,removed,ok,23.432,28.707,14.557,2.531,,BPFO BPFI
+<a id="L59" name="L-59"></a><span class="linenos"> 59</span>Ottawa,C-A-2,Ottawa__C__profile-A__2,combined,BPFO BPFI BSF,profile A,1224,mean,ok,8.709,8.085,6.782,3.34,,
+<a id="L60" name="L-60"></a><span class="linenos"> 60</span>Ottawa,C-A-3,Ottawa__C__profile-A__3,combined,BPFO BPFI BSF,profile A,1241,study,ok,24.328,28.874,13.087,0.0,,BPFO BPFI
+<a id="L61" name="L-61"></a><span class="linenos"> 61</span>Ottawa,C-A-3,Ottawa__C__profile-A__3,combined,BPFO BPFI BSF,profile A,1241,removed,ok,24.471,28.834,13.087,0.0,,BPFO BPFI
+<a id="L62" name="L-62"></a><span class="linenos"> 62</span>Ottawa,C-A-3,Ottawa__C__profile-A__3,combined,BPFO BPFI BSF,profile A,1240,mean,ok,9.3,5.969,7.557,2.236,,
+<a id="L63" name="L-63"></a><span class="linenos"> 63</span>Ottawa,C-B-1,Ottawa__C__profile-B__1,combined,BPFO BPFI BSF,profile B,1116,study,ok,22.028,27.349,12.69,0.0,,BPFO BPFI
+<a id="L64" name="L-64"></a><span class="linenos"> 64</span>Ottawa,C-B-1,Ottawa__C__profile-B__1,combined,BPFO BPFI BSF,profile B,1116,removed,ok,21.954,27.243,12.658,0.0,,BPFO BPFI
+<a id="L65" name="L-65"></a><span class="linenos"> 65</span>Ottawa,C-B-1,Ottawa__C__profile-B__1,combined,BPFO BPFI BSF,profile B,1116,mean,ok,7.719,7.206,7.567,4.565,,
+<a id="L66" name="L-66"></a><span class="linenos"> 66</span>Ottawa,C-B-2,Ottawa__C__profile-B__2,combined,BPFO BPFI BSF,profile B,1154,study,ok,19.371,28.275,14.499,5.29,,BPFO BPFI
+<a id="L67" name="L-67"></a><span class="linenos"> 67</span>Ottawa,C-B-2,Ottawa__C__profile-B__2,combined,BPFO BPFI BSF,profile B,1154,removed,ok,19.251,28.141,14.392,5.323,,BPFO BPFI
+<a id="L68" name="L-68"></a><span class="linenos"> 68</span>Ottawa,C-B-2,Ottawa__C__profile-B__2,combined,BPFO BPFI BSF,profile B,1153,mean,ok,8.397,7.734,7.653,3.257,,
+<a id="L69" name="L-69"></a><span class="linenos"> 69</span>Ottawa,C-B-3,Ottawa__C__profile-B__3,combined,BPFO BPFI BSF,profile B,1188,study,ok,21.707,27.721,13.447,2.213,,BPFO BPFI
+<a id="L70" name="L-70"></a><span class="linenos"> 70</span>Ottawa,C-B-3,Ottawa__C__profile-B__3,combined,BPFO BPFI BSF,profile B,1188,removed,ok,21.734,27.721,13.464,2.213,,BPFO BPFI
+<a id="L71" name="L-71"></a><span class="linenos"> 71</span>Ottawa,C-B-3,Ottawa__C__profile-B__3,combined,BPFO BPFI BSF,profile B,1185,mean,ok,9.188,5.909,5.521,5.711,,
+<a id="L72" name="L-72"></a><span class="linenos"> 72</span>Ottawa,C-C-1,Ottawa__C__profile-C__1,combined,BPFO BPFI BSF,profile C,1027,study,ok,15.77,19.815,7.602,5.295,,BPFI
+<a id="L73" name="L-73"></a><span class="linenos"> 73</span>Ottawa,C-C-1,Ottawa__C__profile-C__1,combined,BPFO BPFI BSF,profile C,1027,removed,ok,15.786,20.089,7.675,5.295,,BPFI
+<a id="L74" name="L-74"></a><span class="linenos"> 74</span>Ottawa,C-C-1,Ottawa__C__profile-C__1,combined,BPFO BPFI BSF,profile C,1025,mean,ok,7.705,4.715,9.139,0.0,,
+<a id="L75" name="L-75"></a><span class="linenos"> 75</span>Ottawa,C-C-2,Ottawa__C__profile-C__2,combined,BPFO BPFI BSF,profile C,1058,study,ok,16.246,20.41,7.119,1.387,,BPFO BPFI
+<a id="L76" name="L-76"></a><span class="linenos"> 76</span>Ottawa,C-C-2,Ottawa__C__profile-C__2,combined,BPFO BPFI BSF,profile C,1058,removed,ok,16.246,20.412,7.119,1.387,,BPFO BPFI
+<a id="L77" name="L-77"></a><span class="linenos"> 77</span>Ottawa,C-C-2,Ottawa__C__profile-C__2,combined,BPFO BPFI BSF,profile C,1053,mean,ok,8.191,6.08,11.409,0.0,,
+<a id="L78" name="L-78"></a><span class="linenos"> 78</span>Ottawa,C-C-3,Ottawa__C__profile-C__3,combined,BPFO BPFI BSF,profile C,1129,study,ok,17.388,21.435,9.706,1.162,,BPFO BPFI
+<a id="L79" name="L-79"></a><span class="linenos"> 79</span>Ottawa,C-C-3,Ottawa__C__profile-C__3,combined,BPFO BPFI BSF,profile C,1129,removed,ok,17.388,21.459,9.706,1.162,,BPFO BPFI
+<a id="L80" name="L-80"></a><span class="linenos"> 80</span>Ottawa,C-C-3,Ottawa__C__profile-C__3,combined,BPFO BPFI BSF,profile C,1126,mean,ok,6.258,4.411,11.185,0.0,,
+<a id="L81" name="L-81"></a><span class="linenos"> 81</span>Ottawa,C-D-1,Ottawa__C__profile-D__1,combined,BPFO BPFI BSF,profile D,1116,study,ok,18.786,23.648,9.711,3.382,,BPFO BPFI
+<a id="L82" name="L-82"></a><span class="linenos"> 82</span>Ottawa,C-D-1,Ottawa__C__profile-D__1,combined,BPFO BPFI BSF,profile D,1116,removed,ok,18.786,23.769,9.728,3.382,,BPFO BPFI
+<a id="L83" name="L-83"></a><span class="linenos"> 83</span>Ottawa,C-D-1,Ottawa__C__profile-D__1,combined,BPFO BPFI BSF,profile D,1120,mean,ok,8.6,7.538,7.378,6.345,,
+<a id="L84" name="L-84"></a><span class="linenos"> 84</span>Ottawa,C-D-2,Ottawa__C__profile-D__2,combined,BPFO BPFI BSF,profile D,1142,study,ok,17.531,24.249,11.42,3.94,,BPFO BPFI
+<a id="L85" name="L-85"></a><span class="linenos"> 85</span>Ottawa,C-D-2,Ottawa__C__profile-D__2,combined,BPFO BPFI BSF,profile D,1142,removed,ok,17.554,24.257,11.42,3.94,,BPFO BPFI
+<a id="L86" name="L-86"></a><span class="linenos"> 86</span>Ottawa,C-D-2,Ottawa__C__profile-D__2,combined,BPFO BPFI BSF,profile D,1146,mean,ok,7.444,7.213,8.563,13.551,,
+<a id="L87" name="L-87"></a><span class="linenos"> 87</span>Ottawa,C-D-3,Ottawa__C__profile-D__3,combined,BPFO BPFI BSF,profile D,1162,study,ok,15.372,22.662,9.564,4.9,,BPFI
+<a id="L88" name="L-88"></a><span class="linenos"> 88</span>Ottawa,C-D-3,Ottawa__C__profile-D__3,combined,BPFO BPFI BSF,profile D,1162,removed,ok,15.361,22.553,9.531,4.9,,BPFI
+<a id="L89" name="L-89"></a><span class="linenos"> 89</span>Ottawa,C-D-3,Ottawa__C__profile-D__3,combined,BPFO BPFI BSF,profile D,1165,mean,ok,5.949,7.99,7.869,8.601,,
+<a id="L90" name="L-90"></a><span class="linenos"> 90</span>Ottawa,H-A-1,Ottawa__H__profile-A__1,healthy,,profile A,1190,study,ok,12.309,15.163,7.741,4.127,,
+<a id="L91" name="L-91"></a><span class="linenos"> 91</span>Ottawa,H-A-1,Ottawa__H__profile-A__1,healthy,,profile A,1190,removed,ok,12.426,15.242,7.757,4.127,,
+<a id="L92" name="L-92"></a><span class="linenos"> 92</span>Ottawa,H-A-1,Ottawa__H__profile-A__1,healthy,,profile A,1189,mean,ok,4.657,9.576,5.874,0.423,,
+<a id="L93" name="L-93"></a><span class="linenos"> 93</span>Ottawa,H-A-2,Ottawa__H__profile-A__2,healthy,,profile A,1296,study,ok,16.758,16.788,10.048,7.931,,BPFO BPFI
+<a id="L94" name="L-94"></a><span class="linenos"> 94</span>Ottawa,H-A-2,Ottawa__H__profile-A__2,healthy,,profile A,1296,removed,ok,16.771,16.79,10.07,7.931,,BPFO BPFI
+<a id="L95" name="L-95"></a><span class="linenos"> 95</span>Ottawa,H-A-2,Ottawa__H__profile-A__2,healthy,,profile A,1295,mean,ok,7.99,7.6,10.797,2.294,,
+<a id="L96" name="L-96"></a><span class="linenos"> 96</span>Ottawa,H-A-3,Ottawa__H__profile-A__3,healthy,,profile A,1276,study,ok,14.952,15.968,6.729,11.985,,
+<a id="L97" name="L-97"></a><span class="linenos"> 97</span>Ottawa,H-A-3,Ottawa__H__profile-A__3,healthy,,profile A,1276,removed,ok,14.952,15.968,6.729,11.954,,
+<a id="L98" name="L-98"></a><span class="linenos"> 98</span>Ottawa,H-A-3,Ottawa__H__profile-A__3,healthy,,profile A,1275,mean,ok,7.561,8.619,9.196,6.318,,
+<a id="L99" name="L-99"></a><span class="linenos"> 99</span>Ottawa,H-B-1,Ottawa__H__profile-B__1,healthy,,profile B,1284,study,ok,13.478,14.588,7.939,3.663,,
+<a id="L100" name="L-100"></a><span class="linenos">100</span>Ottawa,H-B-1,Ottawa__H__profile-B__1,healthy,,profile B,1284,removed,ok,13.493,14.652,7.944,3.663,,
+<a id="L101" name="L-101"></a><span class="linenos">101</span>Ottawa,H-B-1,Ottawa__H__profile-B__1,healthy,,profile B,1282,mean,ok,5.933,9.49,8.229,0.0,,
+<a id="L102" name="L-102"></a><span class="linenos">102</span>Ottawa,H-B-2,Ottawa__H__profile-B__2,healthy,,profile B,1114,study,ok,12.792,14.639,9.011,2.566,,
+<a id="L103" name="L-103"></a><span class="linenos">103</span>Ottawa,H-B-2,Ottawa__H__profile-B__2,healthy,,profile B,1114,removed,ok,12.793,14.676,9.039,2.566,,
+<a id="L104" name="L-104"></a><span class="linenos">104</span>Ottawa,H-B-2,Ottawa__H__profile-B__2,healthy,,profile B,1115,mean,ok,9.322,7.877,9.821,2.376,,
+<a id="L105" name="L-105"></a><span class="linenos">105</span>Ottawa,H-B-3,Ottawa__H__profile-B__3,healthy,,profile B,1283,study,ok,14.978,15.555,6.963,8.531,,
+<a id="L106" name="L-106"></a><span class="linenos">106</span>Ottawa,H-B-3,Ottawa__H__profile-B__3,healthy,,profile B,1283,removed,ok,14.968,15.593,6.963,8.531,,
+<a id="L107" name="L-107"></a><span class="linenos">107</span>Ottawa,H-B-3,Ottawa__H__profile-B__3,healthy,,profile B,1281,mean,ok,8.198,9.411,9.395,1.335,,
+<a id="L108" name="L-108"></a><span class="linenos">108</span>Ottawa,H-C-1,Ottawa__H__profile-C__1,healthy,,profile C,1258,study,ok,14.303,13.079,8.176,0.204,,
+<a id="L109" name="L-109"></a><span class="linenos">109</span>Ottawa,H-C-1,Ottawa__H__profile-C__1,healthy,,profile C,1258,removed,ok,14.334,13.097,8.204,0.204,,
+<a id="L110" name="L-110"></a><span class="linenos">110</span>Ottawa,H-C-1,Ottawa__H__profile-C__1,healthy,,profile C,1255,mean,ok,7.57,6.952,9.091,2.231,,
+<a id="L111" name="L-111"></a><span class="linenos">111</span>Ottawa,H-C-2,Ottawa__H__profile-C__2,healthy,,profile C,1197,study,ok,12.175,13.3,9.315,6.476,,
+<a id="L112" name="L-112"></a><span class="linenos">112</span>Ottawa,H-C-2,Ottawa__H__profile-C__2,healthy,,profile C,1197,removed,ok,12.287,13.331,9.393,6.476,,
+<a id="L113" name="L-113"></a><span class="linenos">113</span>Ottawa,H-C-2,Ottawa__H__profile-C__2,healthy,,profile C,1194,mean,ok,6.574,7.298,8.457,0.0,,
+<a id="L114" name="L-114"></a><span class="linenos">114</span>Ottawa,H-C-3,Ottawa__H__profile-C__3,healthy,,profile C,1248,study,ok,13.177,13.621,8.123,4.473,,
+<a id="L115" name="L-115"></a><span class="linenos">115</span>Ottawa,H-C-3,Ottawa__H__profile-C__3,healthy,,profile C,1248,removed,ok,13.177,13.621,8.123,4.473,,
+<a id="L116" name="L-116"></a><span class="linenos">116</span>Ottawa,H-C-3,Ottawa__H__profile-C__3,healthy,,profile C,1245,mean,ok,5.851,7.279,10.23,5.838,,
+<a id="L117" name="L-117"></a><span class="linenos">117</span>Ottawa,H-D-1,Ottawa__H__profile-D__1,healthy,,profile D,1127,study,ok,8.396,8.869,8.213,2.985,,
+<a id="L118" name="L-118"></a><span class="linenos">118</span>Ottawa,H-D-1,Ottawa__H__profile-D__1,healthy,,profile D,1127,removed,ok,8.409,8.903,8.213,2.985,,
+<a id="L119" name="L-119"></a><span class="linenos">119</span>Ottawa,H-D-1,Ottawa__H__profile-D__1,healthy,,profile D,1131,mean,ok,7.649,5.581,7.873,0.531,,
+<a id="L120" name="L-120"></a><span class="linenos">120</span>Ottawa,H-D-2,Ottawa__H__profile-D__2,healthy,,profile D,1101,study,ok,10.753,15.758,6.509,7.031,,
+<a id="L121" name="L-121"></a><span class="linenos">121</span>Ottawa,H-D-2,Ottawa__H__profile-D__2,healthy,,profile D,1101,removed,ok,10.765,15.831,6.575,7.02,,
+<a id="L122" name="L-122"></a><span class="linenos">122</span>Ottawa,H-D-2,Ottawa__H__profile-D__2,healthy,,profile D,1104,mean,ok,10.027,8.143,5.841,4.656,,
+<a id="L123" name="L-123"></a><span class="linenos">123</span>Ottawa,H-D-3,Ottawa__H__profile-D__3,healthy,,profile D,1251,study,ok,14.529,9.009,11.93,11.05,,
+<a id="L124" name="L-124"></a><span class="linenos">124</span>Ottawa,H-D-3,Ottawa__H__profile-D__3,healthy,,profile D,1251,removed,ok,14.652,9.09,12.021,11.05,,
+<a id="L125" name="L-125"></a><span class="linenos">125</span>Ottawa,H-D-3,Ottawa__H__profile-D__3,healthy,,profile D,1254,mean,ok,7.65,7.009,7.499,7.305,,
+<a id="L126" name="L-126"></a><span class="linenos">126</span>Ottawa,I-A-1,Ottawa__I__profile-A__1,inner,BPFI,profile A,1199,study,ok,16.56,31.043,18.133,8.01,,BPFO BPFI BSF
+<a id="L127" name="L-127"></a><span class="linenos">127</span>Ottawa,I-A-1,Ottawa__I__profile-A__1,inner,BPFI,profile A,1199,removed,ok,16.56,31.189,18.163,8.01,,BPFO BPFI BSF
+<a id="L128" name="L-128"></a><span class="linenos">128</span>Ottawa,I-A-1,Ottawa__I__profile-A__1,inner,BPFI,profile A,1199,mean,ok,8.683,6.609,6.615,6.672,,
+<a id="L129" name="L-129"></a><span class="linenos">129</span>Ottawa,I-A-2,Ottawa__I__profile-A__2,inner,BPFI,profile A,1200,study,ok,11.12,31.939,16.168,0.0,,BPFI BSF
+<a id="L130" name="L-130"></a><span class="linenos">130</span>Ottawa,I-A-2,Ottawa__I__profile-A__2,inner,BPFI,profile A,1200,removed,ok,11.082,31.939,16.168,0.0,,BPFI BSF
+<a id="L131" name="L-131"></a><span class="linenos">131</span>Ottawa,I-A-2,Ottawa__I__profile-A__2,inner,BPFI,profile A,1199,mean,ok,4.316,8.213,8.105,3.012,,
+<a id="L132" name="L-132"></a><span class="linenos">132</span>Ottawa,I-A-3,Ottawa__I__profile-A__3,inner,BPFI,profile A,1259,study,ok,15.345,30.696,19.793,4.397,,BPFI BSF
+<a id="L133" name="L-133"></a><span class="linenos">133</span>Ottawa,I-A-3,Ottawa__I__profile-A__3,inner,BPFI,profile A,1259,removed,ok,15.297,30.678,19.762,4.424,,BPFI BSF
+<a id="L134" name="L-134"></a><span class="linenos">134</span>Ottawa,I-A-3,Ottawa__I__profile-A__3,inner,BPFI,profile A,1258,mean,ok,6.0,7.874,7.109,5.291,,
+<a id="L135" name="L-135"></a><span class="linenos">135</span>Ottawa,I-B-1,Ottawa__I__profile-B__1,inner,BPFI,profile B,1011,study,ok,7.768,31.05,20.431,9.601,,BPFI BSF
+<a id="L136" name="L-136"></a><span class="linenos">136</span>Ottawa,I-B-1,Ottawa__I__profile-B__1,inner,BPFI,profile B,1011,removed,ok,7.659,31.061,20.442,9.601,,BPFI BSF
+<a id="L137" name="L-137"></a><span class="linenos">137</span>Ottawa,I-B-1,Ottawa__I__profile-B__1,inner,BPFI,profile B,1009,mean,ok,5.494,8.111,6.751,8.166,,
+<a id="L138" name="L-138"></a><span class="linenos">138</span>Ottawa,I-B-2,Ottawa__I__profile-B__2,inner,BPFI,profile B,1125,study,ok,6.316,32.891,10.845,1.237,,BPFI
+<a id="L139" name="L-139"></a><span class="linenos">139</span>Ottawa,I-B-2,Ottawa__I__profile-B__2,inner,BPFI,profile B,1125,removed,ok,6.359,32.925,10.845,1.237,,BPFI
+<a id="L140" name="L-140"></a><span class="linenos">140</span>Ottawa,I-B-2,Ottawa__I__profile-B__2,inner,BPFI,profile B,1126,mean,ok,6.495,8.451,6.361,8.341,,
+<a id="L141" name="L-141"></a><span class="linenos">141</span>Ottawa,I-B-3,Ottawa__I__profile-B__3,inner,BPFI,profile B,1169,study,ok,6.527,33.698,15.249,4.244,,BPFI
+<a id="L142" name="L-142"></a><span class="linenos">142</span>Ottawa,I-B-3,Ottawa__I__profile-B__3,inner,BPFI,profile B,1169,removed,ok,6.54,33.731,15.278,4.244,,BPFI
+<a id="L143" name="L-143"></a><span class="linenos">143</span>Ottawa,I-B-3,Ottawa__I__profile-B__3,inner,BPFI,profile B,1166,mean,ok,5.573,8.221,5.276,5.668,,
+<a id="L144" name="L-144"></a><span class="linenos">144</span>Ottawa,I-C-1,Ottawa__I__profile-C__1,inner,BPFI,profile C,1224,study,ok,0.654,29.37,12.059,6.769,,BPFI
+<a id="L145" name="L-145"></a><span class="linenos">145</span>Ottawa,I-C-1,Ottawa__I__profile-C__1,inner,BPFI,profile C,1224,removed,ok,0.654,29.422,12.059,6.769,,BPFI
+<a id="L146" name="L-146"></a><span class="linenos">146</span>Ottawa,I-C-1,Ottawa__I__profile-C__1,inner,BPFI,profile C,1221,mean,ok,6.898,8.7,8.389,0.647,,
+<a id="L147" name="L-147"></a><span class="linenos">147</span>Ottawa,I-C-2,Ottawa__I__profile-C__2,inner,BPFI,profile C,1173,study,ok,3.555,29.326,8.172,4.043,,BPFI
+<a id="L148" name="L-148"></a><span class="linenos">148</span>Ottawa,I-C-2,Ottawa__I__profile-C__2,inner,BPFI,profile C,1173,removed,ok,3.565,29.428,8.172,4.043,,BPFI
+<a id="L149" name="L-149"></a><span class="linenos">149</span>Ottawa,I-C-2,Ottawa__I__profile-C__2,inner,BPFI,profile C,1171,mean,ok,8.405,9.672,10.016,1.296,,
+<a id="L150" name="L-150"></a><span class="linenos">150</span>Ottawa,I-C-3,Ottawa__I__profile-C__3,inner,BPFI,profile C,1076,study,ok,2.262,26.467,19.812,1.924,,BPFI BSF
+<a id="L151" name="L-151"></a><span class="linenos">151</span>Ottawa,I-C-3,Ottawa__I__profile-C__3,inner,BPFI,profile C,1076,removed,ok,2.298,26.5,19.83,1.924,,BPFI BSF
+<a id="L152" name="L-152"></a><span class="linenos">152</span>Ottawa,I-C-3,Ottawa__I__profile-C__3,inner,BPFI,profile C,1073,mean,ok,7.096,7.188,12.122,0.0,,
+<a id="L153" name="L-153"></a><span class="linenos">153</span>Ottawa,I-D-1,Ottawa__I__profile-D__1,inner,BPFI,profile D,1148,study,ok,5.983,33.85,14.276,0.126,,BPFI
+<a id="L154" name="L-154"></a><span class="linenos">154</span>Ottawa,I-D-1,Ottawa__I__profile-D__1,inner,BPFI,profile D,1148,removed,ok,5.941,33.869,14.276,0.126,,BPFI
+<a id="L155" name="L-155"></a><span class="linenos">155</span>Ottawa,I-D-1,Ottawa__I__profile-D__1,inner,BPFI,profile D,1151,mean,ok,1.934,8.525,8.038,4.203,,
+<a id="L156" name="L-156"></a><span class="linenos">156</span>Ottawa,I-D-2,Ottawa__I__profile-D__2,inner,BPFI,profile D,1156,study,ok,8.489,33.651,14.08,7.851,,BPFI
+<a id="L157" name="L-157"></a><span class="linenos">157</span>Ottawa,I-D-2,Ottawa__I__profile-D__2,inner,BPFI,profile D,1156,removed,ok,8.468,33.62,14.07,7.851,,BPFI
+<a id="L158" name="L-158"></a><span class="linenos">158</span>Ottawa,I-D-2,Ottawa__I__profile-D__2,inner,BPFI,profile D,1159,mean,ok,2.971,7.279,6.893,5.331,,
+<a id="L159" name="L-159"></a><span class="linenos">159</span>Ottawa,I-D-3,Ottawa__I__profile-D__3,inner,BPFI,profile D,1170,study,ok,3.313,29.047,10.412,5.993,,BPFI
+<a id="L160" name="L-160"></a><span class="linenos">160</span>Ottawa,I-D-3,Ottawa__I__profile-D__3,inner,BPFI,profile D,1170,removed,ok,3.268,29.019,10.392,5.993,,BPFI
+<a id="L161" name="L-161"></a><span class="linenos">161</span>Ottawa,I-D-3,Ottawa__I__profile-D__3,inner,BPFI,profile D,1173,mean,ok,2.206,10.412,12.599,11.339,,
+<a id="L162" name="L-162"></a><span class="linenos">162</span>Ottawa,O-A-1,Ottawa__O__profile-A__1,outer,BPFO,profile A,1300,study,ok,8.443,19.28,17.052,3.271,,BPFI BSF
+<a id="L163" name="L-163"></a><span class="linenos">163</span>Ottawa,O-A-1,Ottawa__O__profile-A__1,outer,BPFO,profile A,1300,removed,ok,8.438,19.239,17.025,3.293,,BPFI BSF
+<a id="L164" name="L-164"></a><span class="linenos">164</span>Ottawa,O-A-1,Ottawa__O__profile-A__1,outer,BPFO,profile A,1299,mean,ok,8.095,6.508,7.107,1.892,,
+<a id="L165" name="L-165"></a><span class="linenos">165</span>Ottawa,O-A-2,Ottawa__O__profile-A__2,outer,BPFO,profile A,1115,study,ok,8.613,21.29,12.896,10.105,,BPFI
+<a id="L166" name="L-166"></a><span class="linenos">166</span>Ottawa,O-A-2,Ottawa__O__profile-A__2,outer,BPFO,profile A,1115,removed,ok,8.613,21.284,12.889,10.105,,BPFI
+<a id="L167" name="L-167"></a><span class="linenos">167</span>Ottawa,O-A-2,Ottawa__O__profile-A__2,outer,BPFO,profile A,1115,mean,ok,7.987,8.162,6.444,8.987,,
+<a id="L168" name="L-168"></a><span class="linenos">168</span>Ottawa,O-A-3,Ottawa__O__profile-A__3,outer,BPFO,profile A,1225,study,ok,9.729,17.902,20.014,0.0,,BPFI BSF
+<a id="L169" name="L-169"></a><span class="linenos">169</span>Ottawa,O-A-3,Ottawa__O__profile-A__3,outer,BPFO,profile A,1225,removed,ok,9.723,17.879,20.014,0.0,,BPFI BSF
+<a id="L170" name="L-170"></a><span class="linenos">170</span>Ottawa,O-A-3,Ottawa__O__profile-A__3,outer,BPFO,profile A,1224,mean,ok,10.169,7.383,7.259,0.0,,
+<a id="L171" name="L-171"></a><span class="linenos">171</span>Ottawa,O-B-1,Ottawa__O__profile-B__1,outer,BPFO,profile B,1046,study,invalid,,,,,,
+<a id="L172" name="L-172"></a><span class="linenos">172</span>Ottawa,O-B-1,Ottawa__O__profile-B__1,outer,BPFO,profile B,1046,removed,invalid,,,,,,
+<a id="L173" name="L-173"></a><span class="linenos">173</span>Ottawa,O-B-1,Ottawa__O__profile-B__1,outer,BPFO,profile B,1046,mean,ok,7.47,7.041,5.944,2.272,,
+<a id="L174" name="L-174"></a><span class="linenos">174</span>Ottawa,O-B-2,Ottawa__O__profile-B__2,outer,BPFO,profile B,1036,study,invalid,,,,,,
+<a id="L175" name="L-175"></a><span class="linenos">175</span>Ottawa,O-B-2,Ottawa__O__profile-B__2,outer,BPFO,profile B,1036,removed,invalid,,,,,,
+<a id="L176" name="L-176"></a><span class="linenos">176</span>Ottawa,O-B-2,Ottawa__O__profile-B__2,outer,BPFO,profile B,1036,mean,ok,7.213,6.546,7.324,2.196,,
+<a id="L177" name="L-177"></a><span class="linenos">177</span>Ottawa,O-B-3,Ottawa__O__profile-B__3,outer,BPFO,profile B,1074,study,ok,10.795,19.536,8.424,3.498,,BPFI
+<a id="L178" name="L-178"></a><span class="linenos">178</span>Ottawa,O-B-3,Ottawa__O__profile-B__3,outer,BPFO,profile B,1074,removed,ok,10.837,19.569,8.443,3.542,,BPFI
+<a id="L179" name="L-179"></a><span class="linenos">179</span>Ottawa,O-B-3,Ottawa__O__profile-B__3,outer,BPFO,profile B,1071,mean,ok,8.419,6.165,6.585,2.628,,
+<a id="L180" name="L-180"></a><span class="linenos">180</span>Ottawa,O-C-1,Ottawa__O__profile-C__1,outer,BPFO,profile C,1081,study,ok,7.857,21.515,10.863,10.169,,BPFI
+<a id="L181" name="L-181"></a><span class="linenos">181</span>Ottawa,O-C-1,Ottawa__O__profile-C__1,outer,BPFO,profile C,1081,removed,ok,7.882,21.641,10.878,10.169,,BPFI
+<a id="L182" name="L-182"></a><span class="linenos">182</span>Ottawa,O-C-1,Ottawa__O__profile-C__1,outer,BPFO,profile C,1077,mean,ok,10.567,6.923,8.69,0.0,,
+<a id="L183" name="L-183"></a><span class="linenos">183</span>Ottawa,O-C-2,Ottawa__O__profile-C__2,outer,BPFO,profile C,1213,study,ok,6.265,17.469,15.779,6.49,,BPFI
+<a id="L184" name="L-184"></a><span class="linenos">184</span>Ottawa,O-C-2,Ottawa__O__profile-C__2,outer,BPFO,profile C,1213,removed,ok,6.265,17.551,15.822,6.49,,BPFI
+<a id="L185" name="L-185"></a><span class="linenos">185</span>Ottawa,O-C-2,Ottawa__O__profile-C__2,outer,BPFO,profile C,1210,mean,ok,8.21,7.528,7.026,5.941,,
+<a id="L186" name="L-186"></a><span class="linenos">186</span>Ottawa,O-C-3,Ottawa__O__profile-C__3,outer,BPFO,profile C,1170,study,ok,4.327,16.026,15.006,8.922,,BPFI
+<a id="L187" name="L-187"></a><span class="linenos">187</span>Ottawa,O-C-3,Ottawa__O__profile-C__3,outer,BPFO,profile C,1170,removed,ok,4.338,16.186,15.078,8.922,,BPFI
+<a id="L188" name="L-188"></a><span class="linenos">188</span>Ottawa,O-C-3,Ottawa__O__profile-C__3,outer,BPFO,profile C,1167,mean,ok,10.04,9.644,12.767,1.858,,
+<a id="L189" name="L-189"></a><span class="linenos">189</span>Ottawa,O-D-1,Ottawa__O__profile-D__1,outer,BPFO,profile D,1342,study,ok,9.158,18.014,9.284,1.687,,BPFI
+<a id="L190" name="L-190"></a><span class="linenos">190</span>Ottawa,O-D-1,Ottawa__O__profile-D__1,outer,BPFO,profile D,1342,removed,ok,9.158,18.014,9.284,1.687,,BPFI
+<a id="L191" name="L-191"></a><span class="linenos">191</span>Ottawa,O-D-1,Ottawa__O__profile-D__1,outer,BPFO,profile D,1344,mean,ok,5.931,8.474,7.638,5.432,,
+<a id="L192" name="L-192"></a><span class="linenos">192</span>Ottawa,O-D-2,Ottawa__O__profile-D__2,outer,BPFO,profile D,1147,study,ok,12.52,18.653,6.435,5.15,,BPFI
+<a id="L193" name="L-193"></a><span class="linenos">193</span>Ottawa,O-D-2,Ottawa__O__profile-D__2,outer,BPFO,profile D,1147,removed,ok,12.517,18.66,6.458,5.113,,BPFI
+<a id="L194" name="L-194"></a><span class="linenos">194</span>Ottawa,O-D-2,Ottawa__O__profile-D__2,outer,BPFO,profile D,1150,mean,ok,5.772,7.569,4.874,3.519,,
+<a id="L195" name="L-195"></a><span class="linenos">195</span>Ottawa,O-D-3,Ottawa__O__profile-D__3,outer,BPFO,profile D,1158,study,ok,8.762,19.695,8.902,0.0,,BPFI
+<a id="L196" name="L-196"></a><span class="linenos">196</span>Ottawa,O-D-3,Ottawa__O__profile-D__3,outer,BPFO,profile D,1158,removed,ok,8.744,19.727,8.927,0.0,,BPFI
+<a id="L197" name="L-197"></a><span class="linenos">197</span>Ottawa,O-D-3,Ottawa__O__profile-D__3,outer,BPFO,profile D,1161,mean,ok,4.957,6.932,6.482,5.395,,
+<a id="L198" name="L-198"></a><span class="linenos">198</span>UORED,B_11_1,UORED__B_11__developing__1,ball,BSF,developing,1709,study,ok,21.058,23.786,21.28,10.916,,BPFO BPFI BSF
+<a id="L199" name="L-199"></a><span class="linenos">199</span>UORED,B_11_1,UORED__B_11__developing__1,ball,BSF,developing,1709,removed,ok,21.049,21.691,21.28,10.916,,BPFO BPFI BSF
+<a id="L200" name="L-200"></a><span class="linenos">200</span>UORED,B_11_1,UORED__B_11__developing__1,ball,BSF,developing,1783,corrected,ok,17.342,9.609,33.162,31.98,,BPFO BSF FTF
+<a id="L201" name="L-201"></a><span class="linenos">201</span>UORED,B_11_2,UORED__B_11__faulty__2,ball,BSF,faulty,1709,study,ok,18.961,19.117,16.964,2.898,,BPFO BPFI BSF
+<a id="L202" name="L-202"></a><span class="linenos">202</span>UORED,B_11_2,UORED__B_11__faulty__2,ball,BSF,faulty,1709,removed,ok,18.941,19.107,16.977,2.898,,BPFO BPFI BSF
+<a id="L203" name="L-203"></a><span class="linenos">203</span>UORED,B_11_2,UORED__B_11__faulty__2,ball,BSF,faulty,1781,corrected,ok,19.312,16.942,30.247,30.165,BPFI,BPFO BSF FTF
+<a id="L204" name="L-204"></a><span class="linenos">204</span>UORED,B_12_1,UORED__B_12__developing__1,ball,BSF,developing,1720,study,ok,14.855,18.137,15.19,5.373,,BPFI
+<a id="L205" name="L-205"></a><span class="linenos">205</span>UORED,B_12_1,UORED__B_12__developing__1,ball,BSF,developing,1720,removed,ok,14.862,18.181,15.19,5.373,,BPFI
+<a id="L206" name="L-206"></a><span class="linenos">206</span>UORED,B_12_1,UORED__B_12__developing__1,ball,BSF,developing,1784,corrected,ok,15.492,13.654,23.781,23.781,BPFO FTF,BSF
+<a id="L207" name="L-207"></a><span class="linenos">207</span>UORED,B_12_2,UORED__B_12__faulty__2,ball,BSF,faulty,1720,study,ok,14.337,15.402,17.657,2.475,,BSF
+<a id="L208" name="L-208"></a><span class="linenos">208</span>UORED,B_12_2,UORED__B_12__faulty__2,ball,BSF,faulty,1720,removed,ok,14.337,15.402,17.7,2.505,,BSF
+<a id="L209" name="L-209"></a><span class="linenos">209</span>UORED,B_12_2,UORED__B_12__faulty__2,ball,BSF,faulty,1785,corrected,ok,24.71,22.072,20.862,11.918,,BPFO BPFI BSF
+<a id="L210" name="L-210"></a><span class="linenos">210</span>UORED,B_13_1,UORED__B_13__developing__1,ball,BSF,developing,1725,study,ok,18.588,12.508,19.831,7.862,,BPFO BSF
+<a id="L211" name="L-211"></a><span class="linenos">211</span>UORED,B_13_1,UORED__B_13__developing__1,ball,BSF,developing,1725,removed,ok,18.615,12.555,19.805,7.863,,BPFO BSF
+<a id="L212" name="L-212"></a><span class="linenos">212</span>UORED,B_13_1,UORED__B_13__developing__1,ball,BSF,developing,1785,corrected,ok,19.491,29.057,21.009,5.011,,BPFO BPFI BSF
+<a id="L213" name="L-213"></a><span class="linenos">213</span>UORED,B_13_2,UORED__B_13__faulty__2,ball,BSF,faulty,1725,study,ok,20.469,9.299,20.968,8.01,,BPFO BSF
+<a id="L214" name="L-214"></a><span class="linenos">214</span>UORED,B_13_2,UORED__B_13__faulty__2,ball,BSF,faulty,1725,removed,ok,20.469,9.322,20.978,8.083,,BPFO BSF
+<a id="L215" name="L-215"></a><span class="linenos">215</span>UORED,B_13_2,UORED__B_13__faulty__2,ball,BSF,faulty,1785,corrected,ok,21.416,29.512,21.967,17.167,BPFO FTF,BPFI BSF
+<a id="L216" name="L-216"></a><span class="linenos">216</span>UORED,B_14_1,UORED__B_14__developing__1,ball,BSF,developing,1736,study,ok,13.682,18.513,20.259,0.805,,BPFI BSF
+<a id="L217" name="L-217"></a><span class="linenos">217</span>UORED,B_14_1,UORED__B_14__developing__1,ball,BSF,developing,1736,removed,ok,13.682,18.513,20.272,0.805,,BPFI BSF
+<a id="L218" name="L-218"></a><span class="linenos">218</span>UORED,B_14_1,UORED__B_14__developing__1,ball,BSF,developing,1785,corrected,ok,22.06,18.667,22.934,10.253,,BPFO BPFI BSF
+<a id="L219" name="L-219"></a><span class="linenos">219</span>UORED,B_14_2,UORED__B_14__faulty__2,ball,BSF,faulty,1736,study,ok,14.793,10.166,17.391,17.391,BSF,FTF
+<a id="L220" name="L-220"></a><span class="linenos">220</span>UORED,B_14_2,UORED__B_14__faulty__2,ball,BSF,faulty,1736,removed,ok,14.793,10.145,18.431,18.431,BSF,FTF
+<a id="L221" name="L-221"></a><span class="linenos">221</span>UORED,B_14_2,UORED__B_14__faulty__2,ball,BSF,faulty,1785,corrected,ok,21.003,10.475,17.88,21.015,BSF,BPFO FTF
+<a id="L222" name="L-222"></a><span class="linenos">222</span>UORED,B_15_1,UORED__B_15__developing__1,ball,BSF,developing,1720,study,ok,14.066,13.751,18.21,3.217,,BSF
+<a id="L223" name="L-223"></a><span class="linenos">223</span>UORED,B_15_1,UORED__B_15__developing__1,ball,BSF,developing,1720,removed,ok,14.066,13.751,18.247,3.244,,BSF
+<a id="L224" name="L-224"></a><span class="linenos">224</span>UORED,B_15_1,UORED__B_15__developing__1,ball,BSF,developing,1783,corrected,ok,22.011,17.277,15.108,10.142,,BPFO BPFI
+<a id="L225" name="L-225"></a><span class="linenos">225</span>UORED,B_15_2,UORED__B_15__faulty__2,ball,BSF,faulty,1722,study,ok,12.698,11.492,12.175,12.048,,
+<a id="L226" name="L-226"></a><span class="linenos">226</span>UORED,B_15_2,UORED__B_15__faulty__2,ball,BSF,faulty,1722,removed,ok,12.698,11.492,12.175,12.053,,
+<a id="L227" name="L-227"></a><span class="linenos">227</span>UORED,B_15_2,UORED__B_15__faulty__2,ball,BSF,faulty,1784,corrected,ok,13.687,12.549,15.343,9.609,BPFO BPFI BSF,
+<a id="L228" name="L-228"></a><span class="linenos">228</span>UORED,C_16_1,UORED__C_16__developing__1,cage,FTF,developing,1780,study,ok,8.366,7.231,19.186,9.408,,BSF
+<a id="L229" name="L-229"></a><span class="linenos">229</span>UORED,C_16_1,UORED__C_16__developing__1,cage,FTF,developing,1780,removed,ok,8.366,7.231,17.679,9.424,,BSF
+<a id="L230" name="L-230"></a><span class="linenos">230</span>UORED,C_16_1,UORED__C_16__developing__1,cage,FTF,developing,2359,corrected,ok,8.506,9.225,7.881,15.973,,
+<a id="L231" name="L-231"></a><span class="linenos">231</span>UORED,C_16_2,UORED__C_16__faulty__2,cage,FTF,faulty,1700,study,ok,6.691,7.399,10.762,6.013,,
+<a id="L232" name="L-232"></a><span class="linenos">232</span>UORED,C_16_2,UORED__C_16__faulty__2,cage,FTF,faulty,1700,removed,ok,6.691,7.411,10.815,6.05,,
+<a id="L233" name="L-233"></a><span class="linenos">233</span>UORED,C_16_2,UORED__C_16__faulty__2,cage,FTF,faulty,2359,corrected,ok,9.642,10.865,6.818,5.554,,
+<a id="L234" name="L-234"></a><span class="linenos">234</span>UORED,C_17_1,UORED__C_17__developing__1,cage,FTF,developing,1800,study,ok,7.267,8.782,14.848,6.72,,
+<a id="L235" name="L-235"></a><span class="linenos">235</span>UORED,C_17_1,UORED__C_17__developing__1,cage,FTF,developing,1800,removed,ok,7.267,8.773,14.848,6.759,,
+<a id="L236" name="L-236"></a><span class="linenos">236</span>UORED,C_17_1,UORED__C_17__developing__1,cage,FTF,developing,1126,corrected,ok,12.46,7.259,17.777,3.969,BSF,
+<a id="L237" name="L-237"></a><span class="linenos">237</span>UORED,C_17_2,UORED__C_17__faulty__2,cage,FTF,faulty,1730,study,ok,8.346,7.397,11.726,0.0,,
+<a id="L238" name="L-238"></a><span class="linenos">238</span>UORED,C_17_2,UORED__C_17__faulty__2,cage,FTF,faulty,1730,removed,ok,8.347,7.415,11.726,0.0,,
+<a id="L239" name="L-239"></a><span class="linenos">239</span>UORED,C_17_2,UORED__C_17__faulty__2,cage,FTF,faulty,1168,corrected,ok,8.747,8.264,19.986,5.171,,BSF
+<a id="L240" name="L-240"></a><span class="linenos">240</span>UORED,C_18_1,UORED__C_18__developing__1,cage,FTF,developing,1780,study,ok,7.526,10.155,16.939,0.0,,BSF
+<a id="L241" name="L-241"></a><span class="linenos">241</span>UORED,C_18_1,UORED__C_18__developing__1,cage,FTF,developing,1780,removed,ok,7.535,10.162,16.939,0.0,,BSF
+<a id="L242" name="L-242"></a><span class="linenos">242</span>UORED,C_18_1,UORED__C_18__developing__1,cage,FTF,developing,1158,corrected,ok,15.196,19.308,21.636,6.247,BPFO BSF,BPFI
+<a id="L243" name="L-243"></a><span class="linenos">243</span>UORED,C_18_2,UORED__C_18__faulty__2,cage,FTF,faulty,1780,study,ok,10.029,9.901,25.68,4.545,,BSF
+<a id="L244" name="L-244"></a><span class="linenos">244</span>UORED,C_18_2,UORED__C_18__faulty__2,cage,FTF,faulty,1780,removed,ok,10.085,9.947,25.697,4.545,,BSF
+<a id="L245" name="L-245"></a><span class="linenos">245</span>UORED,C_18_2,UORED__C_18__faulty__2,cage,FTF,faulty,1159,corrected,ok,26.967,29.455,30.703,0.0,BPFO BSF,BPFI
+<a id="L246" name="L-246"></a><span class="linenos">246</span>UORED,C_19_1,UORED__C_19__developing__1,cage,FTF,developing,1785,study,ok,9.002,7.546,14.877,1.499,,
+<a id="L247" name="L-247"></a><span class="linenos">247</span>UORED,C_19_1,UORED__C_19__developing__1,cage,FTF,developing,1785,removed,ok,9.068,7.752,14.891,1.522,,
+<a id="L248" name="L-248"></a><span class="linenos">248</span>UORED,C_19_1,UORED__C_19__developing__1,cage,FTF,developing,1163,corrected,ok,15.224,10.904,16.458,4.587,BSF,
+<a id="L249" name="L-249"></a><span class="linenos">249</span>UORED,C_19_2,UORED__C_19__faulty__2,cage,FTF,faulty,1785,study,ok,10.68,13.889,12.769,6.348,,
+<a id="L250" name="L-250"></a><span class="linenos">250</span>UORED,C_19_2,UORED__C_19__faulty__2,cage,FTF,faulty,1785,removed,ok,10.697,13.91,12.763,6.345,,
+<a id="L251" name="L-251"></a><span class="linenos">251</span>UORED,C_19_2,UORED__C_19__faulty__2,cage,FTF,faulty,1169,corrected,ok,12.709,22.122,16.507,15.578,,BPFI BSF
+<a id="L252" name="L-252"></a><span class="linenos">252</span>UORED,C_20_1,UORED__C_20__developing__1,cage,FTF,developing,1778,study,ok,22.673,12.455,26.407,26.407,FTF,BPFO BSF
+<a id="L253" name="L-253"></a><span class="linenos">253</span>UORED,C_20_1,UORED__C_20__developing__1,cage,FTF,developing,1778,removed,ok,22.646,12.426,26.33,26.33,FTF,BPFO BSF
+<a id="L254" name="L-254"></a><span class="linenos">254</span>UORED,C_20_1,UORED__C_20__developing__1,cage,FTF,developing,1783,corrected,ok,22.673,12.872,26.166,26.166,FTF,BPFO BSF
+<a id="L255" name="L-255"></a><span class="linenos">255</span>UORED,C_20_2,UORED__C_20__faulty__2,cage,FTF,faulty,1767,study,ok,25.058,21.846,25.443,7.473,BPFO BPFI BSF,
+<a id="L256" name="L-256"></a><span class="linenos">256</span>UORED,C_20_2,UORED__C_20__faulty__2,cage,FTF,faulty,1767,removed,ok,23.619,22.268,22.315,7.473,BPFI BSF,BPFO
+<a id="L257" name="L-257"></a><span class="linenos">257</span>UORED,C_20_2,UORED__C_20__faulty__2,cage,FTF,faulty,1768,corrected,ok,25.441,22.179,26.994,8.582,BPFO BPFI BSF,
+<a id="L258" name="L-258"></a><span class="linenos">258</span>UORED,H_10_0,UORED__H_10__healthy__0,healthy,,healthy,1796,study,ok,27.677,25.753,31.115,10.404,,BPFO BPFI BSF
+<a id="L259" name="L-259"></a><span class="linenos">259</span>UORED,H_10_0,UORED__H_10__healthy__0,healthy,,healthy,1796,removed,ok,27.657,25.753,31.139,10.404,,BPFO BPFI BSF
+<a id="L260" name="L-260"></a><span class="linenos">260</span>UORED,H_10_0,UORED__H_10__healthy__0,healthy,,healthy,1784,corrected,ok,27.523,25.679,31.139,10.193,BPFO BSF,BPFI
+<a id="L261" name="L-261"></a><span class="linenos">261</span>UORED,H_11_0,UORED__H_11__healthy__0,healthy,,healthy,1709,study,ok,19.369,12.176,14.553,7.07,,BPFO
+<a id="L262" name="L-262"></a><span class="linenos">262</span>UORED,H_11_0,UORED__H_11__healthy__0,healthy,,healthy,1709,removed,ok,19.398,12.177,14.553,7.07,,BPFO
+<a id="L263" name="L-263"></a><span class="linenos">263</span>UORED,H_11_0,UORED__H_11__healthy__0,healthy,,healthy,1784,corrected,ok,14.51,17.226,14.702,6.481,BPFO,BPFI
+<a id="L264" name="L-264"></a><span class="linenos">264</span>UORED,H_12_0,UORED__H_12__healthy__0,healthy,,healthy,1720,study,ok,20.347,16.475,24.516,2.27,,BPFO BPFI BSF
+<a id="L265" name="L-265"></a><span class="linenos">265</span>UORED,H_12_0,UORED__H_12__healthy__0,healthy,,healthy,1720,removed,ok,20.347,16.454,24.512,2.27,,BPFO BPFI BSF
+<a id="L266" name="L-266"></a><span class="linenos">266</span>UORED,H_12_0,UORED__H_12__healthy__0,healthy,,healthy,1784,corrected,ok,19.338,24.373,24.394,21.768,,BPFO BPFI BSF FTF
+<a id="L267" name="L-267"></a><span class="linenos">267</span>UORED,H_13_0,UORED__H_13__healthy__0,healthy,,healthy,1725,study,ok,14.627,12.875,16.02,6.877,,BSF
+<a id="L268" name="L-268"></a><span class="linenos">268</span>UORED,H_13_0,UORED__H_13__healthy__0,healthy,,healthy,1725,removed,ok,14.653,12.899,16.026,6.852,,BSF
+<a id="L269" name="L-269"></a><span class="linenos">269</span>UORED,H_13_0,UORED__H_13__healthy__0,healthy,,healthy,1782,corrected,ok,17.355,27.093,19.053,13.294,,BPFO BPFI BSF
+<a id="L270" name="L-270"></a><span class="linenos">270</span>UORED,H_14_0,UORED__H_14__healthy__0,healthy,,healthy,1736,study,ok,23.904,11.81,11.689,5.321,,BPFO
+<a id="L271" name="L-271"></a><span class="linenos">271</span>UORED,H_14_0,UORED__H_14__healthy__0,healthy,,healthy,1736,removed,ok,23.892,11.813,12.627,5.327,,BPFO
+<a id="L272" name="L-272"></a><span class="linenos">272</span>UORED,H_14_0,UORED__H_14__healthy__0,healthy,,healthy,1784,corrected,ok,24.385,15.056,22.705,11.498,BPFI BSF,BPFO
+<a id="L273" name="L-273"></a><span class="linenos">273</span>UORED,H_15_0,UORED__H_15__healthy__0,healthy,,healthy,1720,study,ok,25.947,16.331,21.733,0.0,,BPFO BPFI BSF
+<a id="L274" name="L-274"></a><span class="linenos">274</span>UORED,H_15_0,UORED__H_15__healthy__0,healthy,,healthy,1720,removed,ok,25.933,16.331,21.741,0.0,,BPFO BPFI BSF
+<a id="L275" name="L-275"></a><span class="linenos">275</span>UORED,H_15_0,UORED__H_15__healthy__0,healthy,,healthy,1783,corrected,ok,13.969,25.583,19.525,14.847,BSF,BPFI
+<a id="L276" name="L-276"></a><span class="linenos">276</span>UORED,H_16_0,UORED__H_16__healthy__0,healthy,,healthy,1780,study,ok,5.607,5.825,17.589,0.0,,BSF
+<a id="L277" name="L-277"></a><span class="linenos">277</span>UORED,H_16_0,UORED__H_16__healthy__0,healthy,,healthy,1780,removed,ok,5.61,5.861,17.637,0.0,,BSF
+<a id="L278" name="L-278"></a><span class="linenos">278</span>UORED,H_16_0,UORED__H_16__healthy__0,healthy,,healthy,1171,corrected,ok,17.928,17.305,21.338,8.114,BPFO BSF,BPFI
+<a id="L279" name="L-279"></a><span class="linenos">279</span>UORED,H_17_0,UORED__H_17__healthy__0,healthy,,healthy,1800,study,ok,9.16,8.717,31.138,3.61,,BSF
+<a id="L280" name="L-280"></a><span class="linenos">280</span>UORED,H_17_0,UORED__H_17__healthy__0,healthy,,healthy,1800,removed,ok,9.16,8.679,31.191,3.666,,BSF
+<a id="L281" name="L-281"></a><span class="linenos">281</span>UORED,H_17_0,UORED__H_17__healthy__0,healthy,,healthy,1170,corrected,ok,30.362,14.712,20.509,16.931,,BPFO BSF FTF
+<a id="L282" name="L-282"></a><span class="linenos">282</span>UORED,H_18_0,UORED__H_18__healthy__0,healthy,,healthy,1780,study,ok,9.75,12.623,24.655,0.796,,BSF
+<a id="L283" name="L-283"></a><span class="linenos">283</span>UORED,H_18_0,UORED__H_18__healthy__0,healthy,,healthy,1780,removed,ok,9.75,12.67,24.655,0.796,,BSF
+<a id="L284" name="L-284"></a><span class="linenos">284</span>UORED,H_18_0,UORED__H_18__healthy__0,healthy,,healthy,1170,corrected,ok,23.86,23.304,21.802,20.619,,BPFO BPFI BSF FTF
+<a id="L285" name="L-285"></a><span class="linenos">285</span>UORED,H_19_0,UORED__H_19__healthy__0,healthy,,healthy,1785,study,ok,13.306,14.21,27.177,6.887,,BSF
+<a id="L286" name="L-286"></a><span class="linenos">286</span>UORED,H_19_0,UORED__H_19__healthy__0,healthy,,healthy,1785,removed,ok,13.293,14.223,27.177,6.887,,BSF
+<a id="L287" name="L-287"></a><span class="linenos">287</span>UORED,H_19_0,UORED__H_19__healthy__0,healthy,,healthy,1170,corrected,ok,27.305,22.463,28.531,3.495,,BPFO BPFI BSF
+<a id="L288" name="L-288"></a><span class="linenos">288</span>UORED,H_1_0,UORED__H_1__healthy__0,healthy,,healthy,1819,study,ok,25.474,17.283,26.255,14.967,BPFI,BPFO BSF
+<a id="L289" name="L-289"></a><span class="linenos">289</span>UORED,H_1_0,UORED__H_1__healthy__0,healthy,,healthy,1819,removed,ok,25.474,17.283,26.242,14.967,BPFI,BPFO BSF
+<a id="L290" name="L-290"></a><span class="linenos">290</span>UORED,H_1_0,UORED__H_1__healthy__0,healthy,,healthy,1782,corrected,ok,26.593,24.978,26.619,15.643,,BPFO BPFI BSF
+<a id="L291" name="L-291"></a><span class="linenos">291</span>UORED,H_20_0,UORED__H_20__healthy__0,healthy,,healthy,1778,study,ok,19.232,22.914,21.339,19.191,BSF,BPFO BPFI FTF
+<a id="L292" name="L-292"></a><span class="linenos">292</span>UORED,H_20_0,UORED__H_20__healthy__0,healthy,,healthy,1778,removed,ok,19.232,22.914,21.339,19.191,BSF,BPFO BPFI FTF
+<a id="L293" name="L-293"></a><span class="linenos">293</span>UORED,H_20_0,UORED__H_20__healthy__0,healthy,,healthy,1785,corrected,ok,20.42,23.78,17.472,19.17,BSF,BPFO BPFI FTF
+<a id="L294" name="L-294"></a><span class="linenos">294</span>UORED,H_2_0,UORED__H_2__healthy__0,healthy,,healthy,1800,study,ok,27.257,18.81,18.53,9.108,,BPFO BPFI BSF
+<a id="L295" name="L-295"></a><span class="linenos">295</span>UORED,H_2_0,UORED__H_2__healthy__0,healthy,,healthy,1800,removed,ok,27.257,18.81,18.557,9.146,,BPFO BPFI BSF
+<a id="L296" name="L-296"></a><span class="linenos">296</span>UORED,H_2_0,UORED__H_2__healthy__0,healthy,,healthy,1785,corrected,ok,27.379,18.768,18.515,8.779,BSF,BPFO BPFI
+<a id="L297" name="L-297"></a><span class="linenos">297</span>UORED,H_3_0,UORED__H_3__healthy__0,healthy,,healthy,1790,study,ok,16.949,21.642,26.691,14.949,,BPFO BPFI BSF
+<a id="L298" name="L-298"></a><span class="linenos">298</span>UORED,H_3_0,UORED__H_3__healthy__0,healthy,,healthy,1790,removed,ok,17.0,21.735,26.679,14.949,,BPFO BPFI BSF
+<a id="L299" name="L-299"></a><span class="linenos">299</span>UORED,H_3_0,UORED__H_3__healthy__0,healthy,,healthy,1785,corrected,ok,17.818,21.461,27.274,14.929,,BPFO BPFI BSF
+<a id="L300" name="L-300"></a><span class="linenos">300</span>UORED,H_4_0,UORED__H_4__healthy__0,healthy,,healthy,1789,study,ok,28.485,21.186,22.797,17.325,,BPFO BPFI BSF FTF
+<a id="L301" name="L-301"></a><span class="linenos">301</span>UORED,H_4_0,UORED__H_4__healthy__0,healthy,,healthy,1789,removed,ok,28.421,21.186,23.577,17.404,,BPFO BPFI BSF FTF
+<a id="L302" name="L-302"></a><span class="linenos">302</span>UORED,H_4_0,UORED__H_4__healthy__0,healthy,,healthy,1784,corrected,ok,27.328,20.902,24.109,17.735,,BPFO BPFI BSF FTF
+<a id="L303" name="L-303"></a><span class="linenos">303</span>UORED,H_5_0,UORED__H_5__healthy__0,healthy,,healthy,1799,study,ok,24.384,14.222,16.013,16.013,FTF,BPFO BSF
+<a id="L304" name="L-304"></a><span class="linenos">304</span>UORED,H_5_0,UORED__H_5__healthy__0,healthy,,healthy,1799,removed,ok,24.4,14.252,16.013,16.013,FTF,BPFO BSF
+<a id="L305" name="L-305"></a><span class="linenos">305</span>UORED,H_5_0,UORED__H_5__healthy__0,healthy,,healthy,1784,corrected,ok,23.458,13.314,11.742,15.697,,BPFO
+<a id="L306" name="L-306"></a><span class="linenos">306</span>UORED,H_6_0,UORED__H_6__healthy__0,healthy,,healthy,1818,study,ok,22.304,20.515,21.977,22.612,,BPFO BPFI BSF FTF
+<a id="L307" name="L-307"></a><span class="linenos">307</span>UORED,H_6_0,UORED__H_6__healthy__0,healthy,,healthy,1818,removed,ok,22.306,20.52,22.013,22.639,,BPFO BPFI BSF FTF
+<a id="L308" name="L-308"></a><span class="linenos">308</span>UORED,H_6_0,UORED__H_6__healthy__0,healthy,,healthy,1784,corrected,ok,22.56,20.858,23.535,22.798,,BPFO BPFI BSF FTF
+<a id="L309" name="L-309"></a><span class="linenos">309</span>UORED,H_7_0,UORED__H_7__healthy__0,healthy,,healthy,1880,study,ok,8.336,16.472,16.029,8.205,,BPFI BSF
+<a id="L310" name="L-310"></a><span class="linenos">310</span>UORED,H_7_0,UORED__H_7__healthy__0,healthy,,healthy,1880,removed,ok,8.338,16.507,16.049,8.268,,BPFI BSF
+<a id="L311" name="L-311"></a><span class="linenos">311</span>UORED,H_7_0,UORED__H_7__healthy__0,healthy,,healthy,1782,corrected,ok,27.159,20.542,19.615,8.679,,BPFO BPFI BSF
+<a id="L312" name="L-312"></a><span class="linenos">312</span>UORED,H_8_0,UORED__H_8__healthy__0,healthy,,healthy,1948,study,ok,10.436,7.576,10.152,4.971,,
+<a id="L313" name="L-313"></a><span class="linenos">313</span>UORED,H_8_0,UORED__H_8__healthy__0,healthy,,healthy,1948,removed,ok,10.457,7.641,10.177,4.934,,
+<a id="L314" name="L-314"></a><span class="linenos">314</span>UORED,H_8_0,UORED__H_8__healthy__0,healthy,,healthy,1785,corrected,ok,18.176,18.266,30.658,10.719,,BPFO BPFI BSF
+<a id="L315" name="L-315"></a><span class="linenos">315</span>UORED,H_9_0,UORED__H_9__healthy__0,healthy,,healthy,1800,study,ok,12.148,21.422,35.912,4.444,,BPFI BSF
+<a id="L316" name="L-316"></a><span class="linenos">316</span>UORED,H_9_0,UORED__H_9__healthy__0,healthy,,healthy,1800,removed,ok,12.183,21.422,30.517,4.426,,BPFI BSF
+<a id="L317" name="L-317"></a><span class="linenos">317</span>UORED,H_9_0,UORED__H_9__healthy__0,healthy,,healthy,1785,corrected,ok,13.472,21.065,36.683,4.53,,BPFI BSF
+<a id="L318" name="L-318"></a><span class="linenos">318</span>UORED,I_1_1,UORED__I_1__developing__1,inner,BPFI,developing,1819,study,ok,14.964,30.763,32.252,4.06,,BPFI BSF
+<a id="L319" name="L-319"></a><span class="linenos">319</span>UORED,I_1_1,UORED__I_1__developing__1,inner,BPFI,developing,1819,removed,ok,14.995,30.769,32.252,4.073,,BPFI BSF
+<a id="L320" name="L-320"></a><span class="linenos">320</span>UORED,I_1_1,UORED__I_1__developing__1,inner,BPFI,developing,1774,corrected,ok,24.458,30.779,32.852,4.442,BPFO BPFI,BSF
+<a id="L321" name="L-321"></a><span class="linenos">321</span>UORED,I_1_2,UORED__I_1__faulty__2,inner,BPFI,faulty,1819,study,ok,15.254,27.057,27.485,8.143,,BPFI BSF
+<a id="L322" name="L-322"></a><span class="linenos">322</span>UORED,I_1_2,UORED__I_1__faulty__2,inner,BPFI,faulty,1819,removed,ok,15.268,27.101,27.485,8.166,,BPFI BSF
+<a id="L323" name="L-323"></a><span class="linenos">323</span>UORED,I_1_2,UORED__I_1__faulty__2,inner,BPFI,faulty,1783,corrected,ok,23.461,27.864,27.864,8.168,BPFO BSF,BPFI
+<a id="L324" name="L-324"></a><span class="linenos">324</span>UORED,I_2_1,UORED__I_2__developing__1,inner,BPFI,developing,1800,study,ok,18.208,23.837,31.487,4.62,,BPFO BPFI BSF
+<a id="L325" name="L-325"></a><span class="linenos">325</span>UORED,I_2_1,UORED__I_2__developing__1,inner,BPFI,developing,1800,removed,ok,18.208,23.845,31.456,4.534,,BPFO BPFI BSF
+<a id="L326" name="L-326"></a><span class="linenos">326</span>UORED,I_2_1,UORED__I_2__developing__1,inner,BPFI,developing,1778,corrected,ok,33.87,24.403,32.541,4.763,BPFO BPFI BSF,
+<a id="L327" name="L-327"></a><span class="linenos">327</span>UORED,I_2_2,UORED__I_2__faulty__2,inner,BPFI,faulty,1790,study,ok,12.079,17.424,29.406,2.473,,BPFI BSF
+<a id="L328" name="L-328"></a><span class="linenos">328</span>UORED,I_2_2,UORED__I_2__faulty__2,inner,BPFI,faulty,1790,removed,ok,12.079,17.424,29.43,2.497,,BPFI BSF
+<a id="L329" name="L-329"></a><span class="linenos">329</span>UORED,I_2_2,UORED__I_2__faulty__2,inner,BPFI,faulty,1767,corrected,ok,18.014,17.539,30.35,2.123,BPFO BPFI,BSF
+<a id="L330" name="L-330"></a><span class="linenos">330</span>UORED,I_3_1,UORED__I_3__developing__1,inner,BPFI,developing,1790,study,ok,11.199,26.911,33.8,6.131,,BPFI BSF
+<a id="L331" name="L-331"></a><span class="linenos">331</span>UORED,I_3_1,UORED__I_3__developing__1,inner,BPFI,developing,1790,removed,ok,11.21,26.93,33.814,6.131,,BPFI BSF
+<a id="L332" name="L-332"></a><span class="linenos">332</span>UORED,I_3_1,UORED__I_3__developing__1,inner,BPFI,developing,1769,corrected,ok,32.191,27.64,33.76,6.008,BPFO BPFI BSF,
+<a id="L333" name="L-333"></a><span class="linenos">333</span>UORED,I_3_2,UORED__I_3__faulty__2,inner,BPFI,faulty,1790,study,ok,14.99,22.633,28.312,4.488,,BPFI BSF
+<a id="L334" name="L-334"></a><span class="linenos">334</span>UORED,I_3_2,UORED__I_3__faulty__2,inner,BPFI,faulty,1790,removed,ok,14.976,22.649,28.327,4.488,,BPFI BSF
+<a id="L335" name="L-335"></a><span class="linenos">335</span>UORED,I_3_2,UORED__I_3__faulty__2,inner,BPFI,faulty,1770,corrected,ok,22.464,23.014,27.718,4.606,BPFO BPFI BSF,
+<a id="L336" name="L-336"></a><span class="linenos">336</span>UORED,I_4_1,UORED__I_4__developing__1,inner,BPFI,developing,1789,study,ok,18.805,31.492,35.34,0.817,,BPFO BPFI BSF
+<a id="L337" name="L-337"></a><span class="linenos">337</span>UORED,I_4_1,UORED__I_4__developing__1,inner,BPFI,developing,1789,removed,ok,18.805,31.51,35.34,0.836,,BPFO BPFI BSF
+<a id="L338" name="L-338"></a><span class="linenos">338</span>UORED,I_4_1,UORED__I_4__developing__1,inner,BPFI,developing,1768,corrected,ok,34.206,32.413,35.623,1.379,BPFO BPFI BSF,
+<a id="L339" name="L-339"></a><span class="linenos">339</span>UORED,I_4_2,UORED__I_4__faulty__2,inner,BPFI,faulty,1792,study,ok,19.827,27.301,32.494,4.23,,BPFO BPFI BSF
+<a id="L340" name="L-340"></a><span class="linenos">340</span>UORED,I_4_2,UORED__I_4__faulty__2,inner,BPFI,faulty,1792,removed,ok,19.838,27.333,32.477,4.202,,BPFO BPFI BSF
+<a id="L341" name="L-341"></a><span class="linenos">341</span>UORED,I_4_2,UORED__I_4__faulty__2,inner,BPFI,faulty,1777,corrected,ok,33.492,28.746,32.572,4.163,BPFI BSF,BPFO
+<a id="L342" name="L-342"></a><span class="linenos">342</span>UORED,I_5_1,UORED__I_5__developing__1,inner,BPFI,developing,1799,study,ok,12.08,19.699,29.727,4.972,,BPFI BSF
+<a id="L343" name="L-343"></a><span class="linenos">343</span>UORED,I_5_1,UORED__I_5__developing__1,inner,BPFI,developing,1799,removed,ok,12.185,19.737,29.727,4.976,,BPFI BSF
+<a id="L344" name="L-344"></a><span class="linenos">344</span>UORED,I_5_1,UORED__I_5__developing__1,inner,BPFI,developing,1780,corrected,ok,12.945,19.926,29.911,4.914,BPFO BPFI,BSF
+<a id="L345" name="L-345"></a><span class="linenos">345</span>UORED,I_5_2,UORED__I_5__faulty__2,inner,BPFI,faulty,1795,study,ok,19.931,30.279,29.132,4.018,,BPFO BPFI BSF
+<a id="L346" name="L-346"></a><span class="linenos">346</span>UORED,I_5_2,UORED__I_5__faulty__2,inner,BPFI,faulty,1795,removed,ok,19.941,30.32,29.132,3.972,,BPFO BPFI BSF
+<a id="L347" name="L-347"></a><span class="linenos">347</span>UORED,I_5_2,UORED__I_5__faulty__2,inner,BPFI,faulty,1775,corrected,ok,27.097,31.3,29.636,3.284,BPFO BPFI BSF,
+<a id="L348" name="L-348"></a><span class="linenos">348</span>UORED,O_10_1,UORED__O_10__developing__1,outer,BPFO,developing,1796,study,ok,46.08,20.866,22.638,22.638,FTF,BPFO BPFI BSF
+<a id="L349" name="L-349"></a><span class="linenos">349</span>UORED,O_10_1,UORED__O_10__developing__1,outer,BPFO,developing,1796,removed,ok,46.053,20.8,22.642,22.642,FTF,BPFO BPFI BSF
+<a id="L350" name="L-350"></a><span class="linenos">350</span>UORED,O_10_1,UORED__O_10__developing__1,outer,BPFO,developing,1784,corrected,ok,46.23,15.306,19.537,22.656,BSF,BPFO FTF
+<a id="L351" name="L-351"></a><span class="linenos">351</span>UORED,O_10_2,UORED__O_10__faulty__2,outer,BPFO,faulty,1796,study,ok,46.604,15.869,26.027,26.027,FTF,BPFO BSF
+<a id="L352" name="L-352"></a><span class="linenos">352</span>UORED,O_10_2,UORED__O_10__faulty__2,outer,BPFO,faulty,1796,removed,ok,46.591,15.223,15.521,26.027,,BPFO FTF
+<a id="L353" name="L-353"></a><span class="linenos">353</span>UORED,O_10_2,UORED__O_10__faulty__2,outer,BPFO,faulty,1784,corrected,ok,46.718,15.637,15.431,25.963,,BPFO FTF
+<a id="L354" name="L-354"></a><span class="linenos">354</span>UORED,O_6_1,UORED__O_6__developing__1,outer,BPFO,developing,1818,study,ok,35.179,6.97,8.098,8.726,,BPFO
+<a id="L355" name="L-355"></a><span class="linenos">355</span>UORED,O_6_1,UORED__O_6__developing__1,outer,BPFO,developing,1818,removed,ok,35.169,6.963,8.096,8.726,,BPFO
+<a id="L356" name="L-356"></a><span class="linenos">356</span>UORED,O_6_1,UORED__O_6__developing__1,outer,BPFO,developing,1784,corrected,ok,34.594,18.941,8.222,8.724,,BPFO BPFI
+<a id="L357" name="L-357"></a><span class="linenos">357</span>UORED,O_6_2,UORED__O_6__faulty__2,outer,BPFO,faulty,1818,study,ok,36.125,7.331,12.125,12.29,,BPFO
+<a id="L358" name="L-358"></a><span class="linenos">358</span>UORED,O_6_2,UORED__O_6__faulty__2,outer,BPFO,faulty,1818,removed,ok,36.144,7.372,12.148,12.299,,BPFO
+<a id="L359" name="L-359"></a><span class="linenos">359</span>UORED,O_6_2,UORED__O_6__faulty__2,outer,BPFO,faulty,1784,corrected,ok,35.31,16.291,11.779,12.393,BSF,BPFO BPFI
+<a id="L360" name="L-360"></a><span class="linenos">360</span>UORED,O_7_1,UORED__O_7__developing__1,outer,BPFO,developing,1880,study,ok,7.557,8.211,7.702,6.498,,
+<a id="L361" name="L-361"></a><span class="linenos">361</span>UORED,O_7_1,UORED__O_7__developing__1,outer,BPFO,developing,1880,removed,ok,7.529,8.211,7.702,6.496,,
+<a id="L362" name="L-362"></a><span class="linenos">362</span>UORED,O_7_1,UORED__O_7__developing__1,outer,BPFO,developing,1780,corrected,ok,24.572,11.419,13.9,13.486,,BPFO
+<a id="L363" name="L-363"></a><span class="linenos">363</span>UORED,O_7_2,UORED__O_7__faulty__2,outer,BPFO,faulty,2190,study,ok,10.419,15.076,14.587,5.528,,
+<a id="L364" name="L-364"></a><span class="linenos">364</span>UORED,O_7_2,UORED__O_7__faulty__2,outer,BPFO,faulty,2190,removed,ok,10.434,15.086,14.587,5.613,,
+<a id="L365" name="L-365"></a><span class="linenos">365</span>UORED,O_7_2,UORED__O_7__faulty__2,outer,BPFO,faulty,1782,corrected,ok,22.822,14.569,13.347,15.975,BSF,BPFO
+<a id="L366" name="L-366"></a><span class="linenos">366</span>UORED,O_8_1,UORED__O_8__developing__1,outer,BPFO,developing,1948,study,ok,16.775,10.048,16.823,6.56,,BPFO BSF
+<a id="L367" name="L-367"></a><span class="linenos">367</span>UORED,O_8_1,UORED__O_8__developing__1,outer,BPFO,developing,1948,removed,ok,16.804,10.141,16.866,6.56,,BPFO BSF
+<a id="L368" name="L-368"></a><span class="linenos">368</span>UORED,O_8_1,UORED__O_8__developing__1,outer,BPFO,developing,1785,corrected,ok,10.597,13.502,29.694,16.266,,BSF FTF
+<a id="L369" name="L-369"></a><span class="linenos">369</span>UORED,O_8_2,UORED__O_8__faulty__2,outer,BPFO,faulty,1945,study,ok,12.965,6.085,12.215,4.089,,
+<a id="L370" name="L-370"></a><span class="linenos">370</span>UORED,O_8_2,UORED__O_8__faulty__2,outer,BPFO,faulty,1945,removed,ok,12.979,6.097,12.209,4.083,,
+<a id="L371" name="L-371"></a><span class="linenos">371</span>UORED,O_8_2,UORED__O_8__faulty__2,outer,BPFO,faulty,1785,corrected,ok,7.084,8.513,24.717,13.322,,BSF
+<a id="L372" name="L-372"></a><span class="linenos">372</span>UORED,O_9_1,UORED__O_9__developing__1,outer,BPFO,developing,1800,study,ok,35.866,22.622,24.235,22.036,,BPFO BPFI BSF FTF
+<a id="L373" name="L-373"></a><span class="linenos">373</span>UORED,O_9_1,UORED__O_9__developing__1,outer,BPFO,developing,1800,removed,ok,35.887,22.676,24.197,22.036,,BPFO BPFI BSF FTF
+<a id="L374" name="L-374"></a><span class="linenos">374</span>UORED,O_9_1,UORED__O_9__developing__1,outer,BPFO,developing,1785,corrected,ok,36.765,22.239,24.131,21.986,,BPFO BPFI BSF FTF
+<a id="L375" name="L-375"></a><span class="linenos">375</span>UORED,O_9_2,UORED__O_9__faulty__2,outer,BPFO,faulty,1800,study,ok,36.454,19.831,22.501,14.99,,BPFO BPFI BSF
+<a id="L376" name="L-376"></a><span class="linenos">376</span>UORED,O_9_2,UORED__O_9__faulty__2,outer,BPFO,faulty,1800,removed,ok,36.454,19.843,22.448,14.984,,BPFO BPFI BSF
+<a id="L377" name="L-377"></a><span class="linenos">377</span>UORED,O_9_2,UORED__O_9__faulty__2,outer,BPFO,faulty,1785,corrected,ok,37.162,21.235,22.431,15.008,BSF,BPFO BPFI
+<a id="L378" name="L-378"></a><span class="linenos">378</span>Paderborn,N09_M07_F10_K001_1,Paderborn__K001__N09_M07_F10__1,healthy,,N09_M07_F10,900,study,ok,11.985,5.636,6.783,0.0,,
+<a id="L379" name="L-379"></a><span class="linenos">379</span>Paderborn,N09_M07_F10_K001_1,Paderborn__K001__N09_M07_F10__1,healthy,,N09_M07_F10,900,removed,ok,12.038,5.636,6.971,0.0,,
+<a id="L380" name="L-380"></a><span class="linenos">380</span>Paderborn,N09_M07_F10_K001_10,Paderborn__K001__N09_M07_F10__10,healthy,,N09_M07_F10,900,study,ok,7.92,7.631,6.728,0.365,,
+<a id="L381" name="L-381"></a><span class="linenos">381</span>Paderborn,N09_M07_F10_K001_10,Paderborn__K001__N09_M07_F10__10,healthy,,N09_M07_F10,900,removed,ok,8.07,7.743,4.015,0.495,,
+<a id="L382" name="L-382"></a><span class="linenos">382</span>Paderborn,N09_M07_F10_K001_11,Paderborn__K001__N09_M07_F10__11,healthy,,N09_M07_F10,900,study,ok,9.341,5.542,6.903,0.0,,
+<a id="L383" name="L-383"></a><span class="linenos">383</span>Paderborn,N09_M07_F10_K001_11,Paderborn__K001__N09_M07_F10__11,healthy,,N09_M07_F10,900,removed,ok,9.281,5.49,6.903,0.0,,
+<a id="L384" name="L-384"></a><span class="linenos">384</span>Paderborn,N09_M07_F10_K001_12,Paderborn__K001__N09_M07_F10__12,healthy,,N09_M07_F10,900,study,ok,8.811,9.654,4.879,1.231,,
+<a id="L385" name="L-385"></a><span class="linenos">385</span>Paderborn,N09_M07_F10_K001_12,Paderborn__K001__N09_M07_F10__12,healthy,,N09_M07_F10,900,removed,ok,8.811,9.654,4.945,1.231,,
+<a id="L386" name="L-386"></a><span class="linenos">386</span>Paderborn,N09_M07_F10_K001_13,Paderborn__K001__N09_M07_F10__13,healthy,,N09_M07_F10,900,study,ok,12.419,7.843,6.893,2.633,,
+<a id="L387" name="L-387"></a><span class="linenos">387</span>Paderborn,N09_M07_F10_K001_13,Paderborn__K001__N09_M07_F10__13,healthy,,N09_M07_F10,900,removed,ok,12.419,7.759,6.081,2.665,,
+<a id="L388" name="L-388"></a><span class="linenos">388</span>Paderborn,N09_M07_F10_K001_14,Paderborn__K001__N09_M07_F10__14,healthy,,N09_M07_F10,900,study,ok,8.549,1.394,7.337,0.0,,
+<a id="L389" name="L-389"></a><span class="linenos">389</span>Paderborn,N09_M07_F10_K001_14,Paderborn__K001__N09_M07_F10__14,healthy,,N09_M07_F10,900,removed,ok,8.549,1.511,7.337,0.0,,
+<a id="L390" name="L-390"></a><span class="linenos">390</span>Paderborn,N09_M07_F10_K001_15,Paderborn__K001__N09_M07_F10__15,healthy,,N09_M07_F10,900,study,ok,9.686,5.824,7.821,6.501,,
+<a id="L391" name="L-391"></a><span class="linenos">391</span>Paderborn,N09_M07_F10_K001_15,Paderborn__K001__N09_M07_F10__15,healthy,,N09_M07_F10,900,removed,ok,9.686,5.797,7.873,6.596,,
+<a id="L392" name="L-392"></a><span class="linenos">392</span>Paderborn,N09_M07_F10_K001_16,Paderborn__K001__N09_M07_F10__16,healthy,,N09_M07_F10,900,study,ok,11.834,3.694,6.487,0.0,,
+<a id="L393" name="L-393"></a><span class="linenos">393</span>Paderborn,N09_M07_F10_K001_16,Paderborn__K001__N09_M07_F10__16,healthy,,N09_M07_F10,900,removed,ok,11.907,3.702,6.643,0.0,,
+<a id="L394" name="L-394"></a><span class="linenos">394</span>Paderborn,N09_M07_F10_K001_17,Paderborn__K001__N09_M07_F10__17,healthy,,N09_M07_F10,900,study,ok,10.461,6.685,7.637,0.0,,
+<a id="L395" name="L-395"></a><span class="linenos">395</span>Paderborn,N09_M07_F10_K001_17,Paderborn__K001__N09_M07_F10__17,healthy,,N09_M07_F10,900,removed,ok,10.484,6.721,7.842,0.0,,
+<a id="L396" name="L-396"></a><span class="linenos">396</span>Paderborn,N09_M07_F10_K001_18,Paderborn__K001__N09_M07_F10__18,healthy,,N09_M07_F10,900,study,ok,12.429,7.212,5.744,0.0,,
+<a id="L397" name="L-397"></a><span class="linenos">397</span>Paderborn,N09_M07_F10_K001_18,Paderborn__K001__N09_M07_F10__18,healthy,,N09_M07_F10,900,removed,ok,12.429,7.212,5.744,0.0,,
+<a id="L398" name="L-398"></a><span class="linenos">398</span>Paderborn,N09_M07_F10_K001_19,Paderborn__K001__N09_M07_F10__19,healthy,,N09_M07_F10,900,study,ok,9.086,5.28,8.746,0.0,,
+<a id="L399" name="L-399"></a><span class="linenos">399</span>Paderborn,N09_M07_F10_K001_19,Paderborn__K001__N09_M07_F10__19,healthy,,N09_M07_F10,900,removed,ok,9.172,5.208,8.746,0.0,,
+<a id="L400" name="L-400"></a><span class="linenos">400</span>Paderborn,N09_M07_F10_K001_2,Paderborn__K001__N09_M07_F10__2,healthy,,N09_M07_F10,900,study,ok,11.8,8.884,5.072,0.0,,
+<a id="L401" name="L-401"></a><span class="linenos">401</span>Paderborn,N09_M07_F10_K001_2,Paderborn__K001__N09_M07_F10__2,healthy,,N09_M07_F10,900,removed,ok,11.887,7.862,5.321,0.0,,
+<a id="L402" name="L-402"></a><span class="linenos">402</span>Paderborn,N09_M07_F10_K001_20,Paderborn__K001__N09_M07_F10__20,healthy,,N09_M07_F10,900,study,ok,7.861,4.685,3.977,4.805,,
+<a id="L403" name="L-403"></a><span class="linenos">403</span>Paderborn,N09_M07_F10_K001_20,Paderborn__K001__N09_M07_F10__20,healthy,,N09_M07_F10,900,removed,ok,7.861,4.808,4.009,4.805,,
+<a id="L404" name="L-404"></a><span class="linenos">404</span>Paderborn,N09_M07_F10_K001_3,Paderborn__K001__N09_M07_F10__3,healthy,,N09_M07_F10,900,study,ok,5.678,6.485,5.571,0.0,,
+<a id="L405" name="L-405"></a><span class="linenos">405</span>Paderborn,N09_M07_F10_K001_3,Paderborn__K001__N09_M07_F10__3,healthy,,N09_M07_F10,900,removed,ok,5.82,4.234,5.634,0.0,,
+<a id="L406" name="L-406"></a><span class="linenos">406</span>Paderborn,N09_M07_F10_K001_4,Paderborn__K001__N09_M07_F10__4,healthy,,N09_M07_F10,900,study,ok,8.328,3.519,7.725,0.962,,
+<a id="L407" name="L-407"></a><span class="linenos">407</span>Paderborn,N09_M07_F10_K001_4,Paderborn__K001__N09_M07_F10__4,healthy,,N09_M07_F10,900,removed,ok,8.389,3.781,6.435,0.961,,
+<a id="L408" name="L-408"></a><span class="linenos">408</span>Paderborn,N09_M07_F10_K001_5,Paderborn__K001__N09_M07_F10__5,healthy,,N09_M07_F10,900,study,ok,7.584,8.456,4.706,0.0,,
+<a id="L409" name="L-409"></a><span class="linenos">409</span>Paderborn,N09_M07_F10_K001_5,Paderborn__K001__N09_M07_F10__5,healthy,,N09_M07_F10,900,removed,ok,7.846,4.68,4.36,0.0,,
+<a id="L410" name="L-410"></a><span class="linenos">410</span>Paderborn,N09_M07_F10_K001_6,Paderborn__K001__N09_M07_F10__6,healthy,,N09_M07_F10,900,study,ok,10.224,6.874,7.581,0.0,,
+<a id="L411" name="L-411"></a><span class="linenos">411</span>Paderborn,N09_M07_F10_K001_6,Paderborn__K001__N09_M07_F10__6,healthy,,N09_M07_F10,900,removed,ok,10.224,6.874,7.642,0.0,,
+<a id="L412" name="L-412"></a><span class="linenos">412</span>Paderborn,N09_M07_F10_K001_7,Paderborn__K001__N09_M07_F10__7,healthy,,N09_M07_F10,900,study,ok,10.045,2.396,9.383,0.0,,
+<a id="L413" name="L-413"></a><span class="linenos">413</span>Paderborn,N09_M07_F10_K001_7,Paderborn__K001__N09_M07_F10__7,healthy,,N09_M07_F10,900,removed,ok,10.207,2.141,9.438,0.0,,
+<a id="L414" name="L-414"></a><span class="linenos">414</span>Paderborn,N09_M07_F10_K001_8,Paderborn__K001__N09_M07_F10__8,healthy,,N09_M07_F10,900,study,ok,7.946,4.053,5.9,0.787,,
+<a id="L415" name="L-415"></a><span class="linenos">415</span>Paderborn,N09_M07_F10_K001_8,Paderborn__K001__N09_M07_F10__8,healthy,,N09_M07_F10,900,removed,ok,8.132,4.115,3.66,0.787,,
+<a id="L416" name="L-416"></a><span class="linenos">416</span>Paderborn,N09_M07_F10_K001_9,Paderborn__K001__N09_M07_F10__9,healthy,,N09_M07_F10,900,study,ok,13.859,7.214,7.324,1.054,,
+<a id="L417" name="L-417"></a><span class="linenos">417</span>Paderborn,N09_M07_F10_K001_9,Paderborn__K001__N09_M07_F10__9,healthy,,N09_M07_F10,900,removed,ok,13.859,7.488,7.194,1.051,,
+<a id="L418" name="L-418"></a><span class="linenos">418</span>Paderborn,N15_M01_F10_K001_1,Paderborn__K001__N15_M01_F10__1,healthy,,N15_M01_F10,1500,study,ok,0.264,8.226,17.909,0.0,,BSF
+<a id="L419" name="L-419"></a><span class="linenos">419</span>Paderborn,N15_M01_F10_K001_1,Paderborn__K001__N15_M01_F10__1,healthy,,N15_M01_F10,1500,removed,ok,0.356,8.176,7.633,0.0,,
+<a id="L420" name="L-420"></a><span class="linenos">420</span>Paderborn,N15_M01_F10_K001_10,Paderborn__K001__N15_M01_F10__10,healthy,,N15_M01_F10,1500,study,ok,5.494,8.314,15.544,7.939,,
+<a id="L421" name="L-421"></a><span class="linenos">421</span>Paderborn,N15_M01_F10_K001_10,Paderborn__K001__N15_M01_F10__10,healthy,,N15_M01_F10,1500,removed,ok,5.494,8.532,7.91,8.066,,
+<a id="L422" name="L-422"></a><span class="linenos">422</span>Paderborn,N15_M01_F10_K001_11,Paderborn__K001__N15_M01_F10__11,healthy,,N15_M01_F10,1500,study,ok,2.124,6.819,18.1,13.619,,BSF
+<a id="L423" name="L-423"></a><span class="linenos">423</span>Paderborn,N15_M01_F10_K001_11,Paderborn__K001__N15_M01_F10__11,healthy,,N15_M01_F10,1500,removed,ok,2.237,6.986,8.344,13.646,,
+<a id="L424" name="L-424"></a><span class="linenos">424</span>Paderborn,N15_M01_F10_K001_12,Paderborn__K001__N15_M01_F10__12,healthy,,N15_M01_F10,1500,study,ok,5.274,3.288,13.789,5.48,,
+<a id="L425" name="L-425"></a><span class="linenos">425</span>Paderborn,N15_M01_F10_K001_12,Paderborn__K001__N15_M01_F10__12,healthy,,N15_M01_F10,1500,removed,ok,5.274,3.288,7.485,5.653,,
+<a id="L426" name="L-426"></a><span class="linenos">426</span>Paderborn,N15_M01_F10_K001_13,Paderborn__K001__N15_M01_F10__13,healthy,,N15_M01_F10,1500,study,ok,5.358,5.458,15.725,5.268,,
+<a id="L427" name="L-427"></a><span class="linenos">427</span>Paderborn,N15_M01_F10_K001_13,Paderborn__K001__N15_M01_F10__13,healthy,,N15_M01_F10,1500,removed,ok,5.46,5.546,9.643,5.34,,
+<a id="L428" name="L-428"></a><span class="linenos">428</span>Paderborn,N15_M01_F10_K001_14,Paderborn__K001__N15_M01_F10__14,healthy,,N15_M01_F10,1500,study,ok,8.75,7.5,16.216,0.0,,BSF
+<a id="L429" name="L-429"></a><span class="linenos">429</span>Paderborn,N15_M01_F10_K001_14,Paderborn__K001__N15_M01_F10__14,healthy,,N15_M01_F10,1500,removed,ok,7.819,7.604,11.895,0.0,,
+<a id="L430" name="L-430"></a><span class="linenos">430</span>Paderborn,N15_M01_F10_K001_15,Paderborn__K001__N15_M01_F10__15,healthy,,N15_M01_F10,1500,study,ok,4.623,6.909,17.94,8.337,,BSF
+<a id="L431" name="L-431"></a><span class="linenos">431</span>Paderborn,N15_M01_F10_K001_15,Paderborn__K001__N15_M01_F10__15,healthy,,N15_M01_F10,1500,removed,ok,4.8,7.01,11.411,8.392,,
+<a id="L432" name="L-432"></a><span class="linenos">432</span>Paderborn,N15_M01_F10_K001_16,Paderborn__K001__N15_M01_F10__16,healthy,,N15_M01_F10,1500,study,ok,7.235,6.503,12.034,1.214,,
+<a id="L433" name="L-433"></a><span class="linenos">433</span>Paderborn,N15_M01_F10_K001_16,Paderborn__K001__N15_M01_F10__16,healthy,,N15_M01_F10,1500,removed,ok,7.337,6.509,11.242,1.487,,
+<a id="L434" name="L-434"></a><span class="linenos">434</span>Paderborn,N15_M01_F10_K001_17,Paderborn__K001__N15_M01_F10__17,healthy,,N15_M01_F10,1500,study,ok,5.96,6.725,16.398,3.684,,BSF
+<a id="L435" name="L-435"></a><span class="linenos">435</span>Paderborn,N15_M01_F10_K001_17,Paderborn__K001__N15_M01_F10__17,healthy,,N15_M01_F10,1500,removed,ok,6.137,6.811,9.229,3.711,,
+<a id="L436" name="L-436"></a><span class="linenos">436</span>Paderborn,N15_M01_F10_K001_18,Paderborn__K001__N15_M01_F10__18,healthy,,N15_M01_F10,1500,study,ok,5.945,5.575,16.516,8.048,,BSF
+<a id="L437" name="L-437"></a><span class="linenos">437</span>Paderborn,N15_M01_F10_K001_18,Paderborn__K001__N15_M01_F10__18,healthy,,N15_M01_F10,1500,removed,ok,6.06,5.66,6.628,8.141,,
+<a id="L438" name="L-438"></a><span class="linenos">438</span>Paderborn,N15_M01_F10_K001_19,Paderborn__K001__N15_M01_F10__19,healthy,,N15_M01_F10,1500,study,ok,5.723,8.296,16.556,6.324,,BSF
+<a id="L439" name="L-439"></a><span class="linenos">439</span>Paderborn,N15_M01_F10_K001_19,Paderborn__K001__N15_M01_F10__19,healthy,,N15_M01_F10,1500,removed,ok,5.739,8.362,7.797,6.549,,
+<a id="L440" name="L-440"></a><span class="linenos">440</span>Paderborn,N15_M01_F10_K001_2,Paderborn__K001__N15_M01_F10__2,healthy,,N15_M01_F10,1500,study,ok,3.084,8.082,14.833,6.013,,
+<a id="L441" name="L-441"></a><span class="linenos">441</span>Paderborn,N15_M01_F10_K001_2,Paderborn__K001__N15_M01_F10__2,healthy,,N15_M01_F10,1500,removed,ok,3.198,8.128,9.345,6.074,,
+<a id="L442" name="L-442"></a><span class="linenos">442</span>Paderborn,N15_M01_F10_K001_20,Paderborn__K001__N15_M01_F10__20,healthy,,N15_M01_F10,1500,study,ok,5.1,8.904,16.303,8.592,,BSF
+<a id="L443" name="L-443"></a><span class="linenos">443</span>Paderborn,N15_M01_F10_K001_20,Paderborn__K001__N15_M01_F10__20,healthy,,N15_M01_F10,1500,removed,ok,5.288,9.058,7.119,8.592,,
+<a id="L444" name="L-444"></a><span class="linenos">444</span>Paderborn,N15_M01_F10_K001_3,Paderborn__K001__N15_M01_F10__3,healthy,,N15_M01_F10,1500,study,ok,8.468,4.393,16.786,7.31,,BSF
+<a id="L445" name="L-445"></a><span class="linenos">445</span>Paderborn,N15_M01_F10_K001_3,Paderborn__K001__N15_M01_F10__3,healthy,,N15_M01_F10,1500,removed,ok,8.516,4.565,7.68,7.44,,
+<a id="L446" name="L-446"></a><span class="linenos">446</span>Paderborn,N15_M01_F10_K001_4,Paderborn__K001__N15_M01_F10__4,healthy,,N15_M01_F10,1500,study,ok,6.775,4.754,15.024,3.568,,
+<a id="L447" name="L-447"></a><span class="linenos">447</span>Paderborn,N15_M01_F10_K001_4,Paderborn__K001__N15_M01_F10__4,healthy,,N15_M01_F10,1500,removed,ok,6.947,4.863,6.59,3.73,,
+<a id="L448" name="L-448"></a><span class="linenos">448</span>Paderborn,N15_M01_F10_K001_5,Paderborn__K001__N15_M01_F10__5,healthy,,N15_M01_F10,1500,study,ok,2.968,8.423,17.619,8.468,,BSF
+<a id="L449" name="L-449"></a><span class="linenos">449</span>Paderborn,N15_M01_F10_K001_5,Paderborn__K001__N15_M01_F10__5,healthy,,N15_M01_F10,1500,removed,ok,3.174,8.504,8.886,8.653,,
+<a id="L450" name="L-450"></a><span class="linenos">450</span>Paderborn,N15_M01_F10_K001_6,Paderborn__K001__N15_M01_F10__6,healthy,,N15_M01_F10,1500,study,ok,3.536,8.553,16.966,8.956,,BSF
+<a id="L451" name="L-451"></a><span class="linenos">451</span>Paderborn,N15_M01_F10_K001_6,Paderborn__K001__N15_M01_F10__6,healthy,,N15_M01_F10,1500,removed,ok,3.617,8.737,7.652,8.988,,
+<a id="L452" name="L-452"></a><span class="linenos">452</span>Paderborn,N15_M01_F10_K001_7,Paderborn__K001__N15_M01_F10__7,healthy,,N15_M01_F10,1500,study,ok,8.209,8.104,17.756,7.022,,BSF
+<a id="L453" name="L-453"></a><span class="linenos">453</span>Paderborn,N15_M01_F10_K001_7,Paderborn__K001__N15_M01_F10__7,healthy,,N15_M01_F10,1500,removed,ok,8.372,6.795,7.146,7.111,,
+<a id="L454" name="L-454"></a><span class="linenos">454</span>Paderborn,N15_M01_F10_K001_8,Paderborn__K001__N15_M01_F10__8,healthy,,N15_M01_F10,1500,study,ok,5.477,7.147,17.217,4.245,,BSF
+<a id="L455" name="L-455"></a><span class="linenos">455</span>Paderborn,N15_M01_F10_K001_8,Paderborn__K001__N15_M01_F10__8,healthy,,N15_M01_F10,1500,removed,ok,5.504,7.293,7.287,4.331,,
+<a id="L456" name="L-456"></a><span class="linenos">456</span>Paderborn,N15_M01_F10_K001_9,Paderborn__K001__N15_M01_F10__9,healthy,,N15_M01_F10,1500,study,ok,5.544,5.912,18.266,3.86,,BSF
+<a id="L457" name="L-457"></a><span class="linenos">457</span>Paderborn,N15_M01_F10_K001_9,Paderborn__K001__N15_M01_F10__9,healthy,,N15_M01_F10,1500,removed,ok,5.804,6.053,10.528,3.976,,
+<a id="L458" name="L-458"></a><span class="linenos">458</span>Paderborn,N15_M07_F04_K001_1,Paderborn__K001__N15_M07_F04__1,healthy,,N15_M07_F04,1500,study,ok,6.516,9.458,19.772,1.871,,BSF
+<a id="L459" name="L-459"></a><span class="linenos">459</span>Paderborn,N15_M07_F04_K001_1,Paderborn__K001__N15_M07_F04__1,healthy,,N15_M07_F04,1500,removed,ok,6.586,9.578,7.922,2.241,,
+<a id="L460" name="L-460"></a><span class="linenos">460</span>Paderborn,N15_M07_F04_K001_10,Paderborn__K001__N15_M07_F04__10,healthy,,N15_M07_F04,1500,study,ok,4.457,7.438,16.661,8.165,,BSF
+<a id="L461" name="L-461"></a><span class="linenos">461</span>Paderborn,N15_M07_F04_K001_10,Paderborn__K001__N15_M07_F04__10,healthy,,N15_M07_F04,1500,removed,ok,4.52,6.93,7.377,8.168,,
+<a id="L462" name="L-462"></a><span class="linenos">462</span>Paderborn,N15_M07_F04_K001_11,Paderborn__K001__N15_M07_F04__11,healthy,,N15_M07_F04,1500,study,ok,5.74,7.959,12.038,4.992,,
+<a id="L463" name="L-463"></a><span class="linenos">463</span>Paderborn,N15_M07_F04_K001_11,Paderborn__K001__N15_M07_F04__11,healthy,,N15_M07_F04,1500,removed,ok,5.988,8.003,8.191,5.098,,
+<a id="L464" name="L-464"></a><span class="linenos">464</span>Paderborn,N15_M07_F04_K001_12,Paderborn__K001__N15_M07_F04__12,healthy,,N15_M07_F04,1500,study,ok,5.586,4.644,16.521,0.0,,BSF
+<a id="L465" name="L-465"></a><span class="linenos">465</span>Paderborn,N15_M07_F04_K001_12,Paderborn__K001__N15_M07_F04__12,healthy,,N15_M07_F04,1500,removed,ok,4.038,4.841,10.245,0.0,BSF,
+<a id="L466" name="L-466"></a><span class="linenos">466</span>Paderborn,N15_M07_F04_K001_13,Paderborn__K001__N15_M07_F04__13,healthy,,N15_M07_F04,1500,study,ok,8.692,9.121,17.599,0.0,,BSF
+<a id="L467" name="L-467"></a><span class="linenos">467</span>Paderborn,N15_M07_F04_K001_13,Paderborn__K001__N15_M07_F04__13,healthy,,N15_M07_F04,1500,removed,ok,8.86,9.288,9.117,0.0,,
+<a id="L468" name="L-468"></a><span class="linenos">468</span>Paderborn,N15_M07_F04_K001_14,Paderborn__K001__N15_M07_F04__14,healthy,,N15_M07_F04,1500,study,ok,2.935,6.879,14.464,10.308,,
+<a id="L469" name="L-469"></a><span class="linenos">469</span>Paderborn,N15_M07_F04_K001_14,Paderborn__K001__N15_M07_F04__14,healthy,,N15_M07_F04,1500,removed,ok,2.979,6.983,7.564,10.669,,
+<a id="L470" name="L-470"></a><span class="linenos">470</span>Paderborn,N15_M07_F04_K001_15,Paderborn__K001__N15_M07_F04__15,healthy,,N15_M07_F04,1500,study,ok,6.177,5.893,17.296,8.493,,BSF
+<a id="L471" name="L-471"></a><span class="linenos">471</span>Paderborn,N15_M07_F04_K001_15,Paderborn__K001__N15_M07_F04__15,healthy,,N15_M07_F04,1500,removed,ok,6.458,5.722,8.247,8.614,,
+<a id="L472" name="L-472"></a><span class="linenos">472</span>Paderborn,N15_M07_F04_K001_16,Paderborn__K001__N15_M07_F04__16,healthy,,N15_M07_F04,1500,study,ok,2.392,5.389,18.509,8.528,,BSF
+<a id="L473" name="L-473"></a><span class="linenos">473</span>Paderborn,N15_M07_F04_K001_16,Paderborn__K001__N15_M07_F04__16,healthy,,N15_M07_F04,1500,removed,ok,2.563,5.394,6.425,8.528,,
+<a id="L474" name="L-474"></a><span class="linenos">474</span>Paderborn,N15_M07_F04_K001_17,Paderborn__K001__N15_M07_F04__17,healthy,,N15_M07_F04,1500,study,ok,3.942,5.282,15.142,12.474,,
+<a id="L475" name="L-475"></a><span class="linenos">475</span>Paderborn,N15_M07_F04_K001_17,Paderborn__K001__N15_M07_F04__17,healthy,,N15_M07_F04,1500,removed,ok,4.068,5.342,7.368,12.569,,
+<a id="L476" name="L-476"></a><span class="linenos">476</span>Paderborn,N15_M07_F04_K001_18,Paderborn__K001__N15_M07_F04__18,healthy,,N15_M07_F04,1500,study,ok,5.491,7.114,18.204,1.991,,BSF
+<a id="L477" name="L-477"></a><span class="linenos">477</span>Paderborn,N15_M07_F04_K001_18,Paderborn__K001__N15_M07_F04__18,healthy,,N15_M07_F04,1500,removed,ok,4.982,7.148,11.961,2.057,,
+<a id="L478" name="L-478"></a><span class="linenos">478</span>Paderborn,N15_M07_F04_K001_19,Paderborn__K001__N15_M07_F04__19,healthy,,N15_M07_F04,1500,study,ok,4.026,6.642,18.666,5.281,,BSF
+<a id="L479" name="L-479"></a><span class="linenos">479</span>Paderborn,N15_M07_F04_K001_19,Paderborn__K001__N15_M07_F04__19,healthy,,N15_M07_F04,1500,removed,ok,4.079,6.689,8.889,5.602,,
+<a id="L480" name="L-480"></a><span class="linenos">480</span>Paderborn,N15_M07_F04_K001_2,Paderborn__K001__N15_M07_F04__2,healthy,,N15_M07_F04,1500,study,ok,6.197,7.969,13.86,0.0,,
+<a id="L481" name="L-481"></a><span class="linenos">481</span>Paderborn,N15_M07_F04_K001_2,Paderborn__K001__N15_M07_F04__2,healthy,,N15_M07_F04,1500,removed,ok,6.255,6.248,10.067,0.0,,
+<a id="L482" name="L-482"></a><span class="linenos">482</span>Paderborn,N15_M07_F04_K001_20,Paderborn__K001__N15_M07_F04__20,healthy,,N15_M07_F04,1500,study,ok,9.198,6.342,16.466,10.26,,BSF
+<a id="L483" name="L-483"></a><span class="linenos">483</span>Paderborn,N15_M07_F04_K001_20,Paderborn__K001__N15_M07_F04__20,healthy,,N15_M07_F04,1500,removed,ok,9.4,6.375,6.86,10.529,,
+<a id="L484" name="L-484"></a><span class="linenos">484</span>Paderborn,N15_M07_F04_K001_3,Paderborn__K001__N15_M07_F04__3,healthy,,N15_M07_F04,1500,study,ok,5.826,6.624,15.391,7.601,,
+<a id="L485" name="L-485"></a><span class="linenos">485</span>Paderborn,N15_M07_F04_K001_3,Paderborn__K001__N15_M07_F04__3,healthy,,N15_M07_F04,1500,removed,ok,5.834,6.727,9.259,7.601,,
+<a id="L486" name="L-486"></a><span class="linenos">486</span>Paderborn,N15_M07_F04_K001_4,Paderborn__K001__N15_M07_F04__4,healthy,,N15_M07_F04,1500,study,ok,5.21,3.831,18.531,4.945,,BSF
+<a id="L487" name="L-487"></a><span class="linenos">487</span>Paderborn,N15_M07_F04_K001_4,Paderborn__K001__N15_M07_F04__4,healthy,,N15_M07_F04,1500,removed,ok,5.236,3.862,8.057,5.008,,
+<a id="L488" name="L-488"></a><span class="linenos">488</span>Paderborn,N15_M07_F04_K001_5,Paderborn__K001__N15_M07_F04__5,healthy,,N15_M07_F04,1500,study,ok,4.628,8.165,17.672,0.0,,BSF
+<a id="L489" name="L-489"></a><span class="linenos">489</span>Paderborn,N15_M07_F04_K001_5,Paderborn__K001__N15_M07_F04__5,healthy,,N15_M07_F04,1500,removed,ok,4.472,8.303,7.081,0.0,,
+<a id="L490" name="L-490"></a><span class="linenos">490</span>Paderborn,N15_M07_F04_K001_6,Paderborn__K001__N15_M07_F04__6,healthy,,N15_M07_F04,1500,study,ok,3.201,3.564,17.519,3.443,,BSF
+<a id="L491" name="L-491"></a><span class="linenos">491</span>Paderborn,N15_M07_F04_K001_6,Paderborn__K001__N15_M07_F04__6,healthy,,N15_M07_F04,1500,removed,ok,4.543,3.614,7.049,3.585,,
+<a id="L492" name="L-492"></a><span class="linenos">492</span>Paderborn,N15_M07_F04_K001_7,Paderborn__K001__N15_M07_F04__7,healthy,,N15_M07_F04,1500,study,ok,7.198,9.193,18.632,3.575,,BSF
+<a id="L493" name="L-493"></a><span class="linenos">493</span>Paderborn,N15_M07_F04_K001_7,Paderborn__K001__N15_M07_F04__7,healthy,,N15_M07_F04,1500,removed,ok,7.287,7.199,5.145,3.667,,
+<a id="L494" name="L-494"></a><span class="linenos">494</span>Paderborn,N15_M07_F04_K001_8,Paderborn__K001__N15_M07_F04__8,healthy,,N15_M07_F04,1500,study,ok,7.434,7.866,16.019,9.497,,BSF
+<a id="L495" name="L-495"></a><span class="linenos">495</span>Paderborn,N15_M07_F04_K001_8,Paderborn__K001__N15_M07_F04__8,healthy,,N15_M07_F04,1500,removed,ok,7.489,8.051,11.019,9.636,,
+<a id="L496" name="L-496"></a><span class="linenos">496</span>Paderborn,N15_M07_F04_K001_9,Paderborn__K001__N15_M07_F04__9,healthy,,N15_M07_F04,1500,study,ok,8.389,8.328,14.233,3.475,,
+<a id="L497" name="L-497"></a><span class="linenos">497</span>Paderborn,N15_M07_F04_K001_9,Paderborn__K001__N15_M07_F04__9,healthy,,N15_M07_F04,1500,removed,ok,8.48,8.307,8.637,3.552,,
+<a id="L498" name="L-498"></a><span class="linenos">498</span>Paderborn,N15_M07_F10_K001_1,Paderborn__K001__N15_M07_F10__1,healthy,,N15_M07_F10,1500,study,ok,5.844,7.08,16.219,8.083,,BSF
+<a id="L499" name="L-499"></a><span class="linenos">499</span>Paderborn,N15_M07_F10_K001_1,Paderborn__K001__N15_M07_F10__1,healthy,,N15_M07_F10,1500,removed,ok,5.989,7.1,7.489,8.338,,
+<a id="L500" name="L-500"></a><span class="linenos">500</span>Paderborn,N15_M07_F10_K001_10,Paderborn__K001__N15_M07_F10__10,healthy,,N15_M07_F10,1500,study,ok,4.057,5.977,14.914,1.418,,
+<a id="L501" name="L-501"></a><span class="linenos">501</span>Paderborn,N15_M07_F10_K001_10,Paderborn__K001__N15_M07_F10__10,healthy,,N15_M07_F10,1500,removed,ok,4.337,6.068,8.044,1.493,,
+<a id="L502" name="L-502"></a><span class="linenos">502</span>Paderborn,N15_M07_F10_K001_11,Paderborn__K001__N15_M07_F10__11,healthy,,N15_M07_F10,1500,study,ok,6.029,8.907,15.995,7.061,,
+<a id="L503" name="L-503"></a><span class="linenos">503</span>Paderborn,N15_M07_F10_K001_11,Paderborn__K001__N15_M07_F10__11,healthy,,N15_M07_F10,1500,removed,ok,6.029,8.998,9.097,7.085,,
+<a id="L504" name="L-504"></a><span class="linenos">504</span>Paderborn,N15_M07_F10_K001_12,Paderborn__K001__N15_M07_F10__12,healthy,,N15_M07_F10,1500,study,ok,5.308,4.327,17.813,4.284,,BSF
+<a id="L505" name="L-505"></a><span class="linenos">505</span>Paderborn,N15_M07_F10_K001_12,Paderborn__K001__N15_M07_F10__12,healthy,,N15_M07_F10,1500,removed,ok,5.382,4.509,7.286,4.252,,
+<a id="L506" name="L-506"></a><span class="linenos">506</span>Paderborn,N15_M07_F10_K001_13,Paderborn__K001__N15_M07_F10__13,healthy,,N15_M07_F10,1500,study,ok,6.254,8.465,15.267,4.948,,
+<a id="L507" name="L-507"></a><span class="linenos">507</span>Paderborn,N15_M07_F10_K001_13,Paderborn__K001__N15_M07_F10__13,healthy,,N15_M07_F10,1500,removed,ok,6.482,8.594,6.7,5.015,,
+<a id="L508" name="L-508"></a><span class="linenos">508</span>Paderborn,N15_M07_F10_K001_14,Paderborn__K001__N15_M07_F10__14,healthy,,N15_M07_F10,1500,study,ok,2.919,6.383,14.477,0.0,,
+<a id="L509" name="L-509"></a><span class="linenos">509</span>Paderborn,N15_M07_F10_K001_14,Paderborn__K001__N15_M07_F10__14,healthy,,N15_M07_F10,1500,removed,ok,2.842,6.512,8.477,0.0,,
+<a id="L510" name="L-510"></a><span class="linenos">510</span>Paderborn,N15_M07_F10_K001_15,Paderborn__K001__N15_M07_F10__15,healthy,,N15_M07_F10,1500,study,ok,4.997,8.284,15.509,2.739,,
+<a id="L511" name="L-511"></a><span class="linenos">511</span>Paderborn,N15_M07_F10_K001_15,Paderborn__K001__N15_M07_F10__15,healthy,,N15_M07_F10,1500,removed,ok,5.102,8.367,8.824,2.783,,
+<a id="L512" name="L-512"></a><span class="linenos">512</span>Paderborn,N15_M07_F10_K001_16,Paderborn__K001__N15_M07_F10__16,healthy,,N15_M07_F10,1500,study,ok,8.937,7.66,17.741,6.502,,BSF
+<a id="L513" name="L-513"></a><span class="linenos">513</span>Paderborn,N15_M07_F10_K001_16,Paderborn__K001__N15_M07_F10__16,healthy,,N15_M07_F10,1500,removed,ok,6.528,7.714,7.091,6.655,,
+<a id="L514" name="L-514"></a><span class="linenos">514</span>Paderborn,N15_M07_F10_K001_17,Paderborn__K001__N15_M07_F10__17,healthy,,N15_M07_F10,1500,study,ok,7.477,5.479,17.093,10.142,,BSF
+<a id="L515" name="L-515"></a><span class="linenos">515</span>Paderborn,N15_M07_F10_K001_17,Paderborn__K001__N15_M07_F10__17,healthy,,N15_M07_F10,1500,removed,ok,7.637,5.627,7.322,10.155,,
+<a id="L516" name="L-516"></a><span class="linenos">516</span>Paderborn,N15_M07_F10_K001_18,Paderborn__K001__N15_M07_F10__18,healthy,,N15_M07_F10,1500,study,ok,5.284,8.104,16.066,8.585,,BSF
+<a id="L517" name="L-517"></a><span class="linenos">517</span>Paderborn,N15_M07_F10_K001_18,Paderborn__K001__N15_M07_F10__18,healthy,,N15_M07_F10,1500,removed,ok,5.537,8.134,5.595,8.785,,
+<a id="L518" name="L-518"></a><span class="linenos">518</span>Paderborn,N15_M07_F10_K001_19,Paderborn__K001__N15_M07_F10__19,healthy,,N15_M07_F10,1500,study,ok,5.827,6.183,15.159,11.055,,
+<a id="L519" name="L-519"></a><span class="linenos">519</span>Paderborn,N15_M07_F10_K001_19,Paderborn__K001__N15_M07_F10__19,healthy,,N15_M07_F10,1500,removed,ok,5.87,6.28,9.153,10.838,,
+<a id="L520" name="L-520"></a><span class="linenos">520</span>Paderborn,N15_M07_F10_K001_2,Paderborn__K001__N15_M07_F10__2,healthy,,N15_M07_F10,1500,study,ok,11.784,6.342,17.063,9.573,,BSF
+<a id="L521" name="L-521"></a><span class="linenos">521</span>Paderborn,N15_M07_F10_K001_2,Paderborn__K001__N15_M07_F10__2,healthy,,N15_M07_F10,1500,removed,ok,11.788,6.571,7.039,9.623,,
+<a id="L522" name="L-522"></a><span class="linenos">522</span>Paderborn,N15_M07_F10_K001_20,Paderborn__K001__N15_M07_F10__20,healthy,,N15_M07_F10,1500,study,ok,6.865,2.114,15.603,0.0,,
+<a id="L523" name="L-523"></a><span class="linenos">523</span>Paderborn,N15_M07_F10_K001_20,Paderborn__K001__N15_M07_F10__20,healthy,,N15_M07_F10,1500,removed,ok,4.501,2.124,10.76,0.0,,
+<a id="L524" name="L-524"></a><span class="linenos">524</span>Paderborn,N15_M07_F10_K001_3,Paderborn__K001__N15_M07_F10__3,healthy,,N15_M07_F10,1500,study,ok,2.938,5.408,13.403,12.19,,
+<a id="L525" name="L-525"></a><span class="linenos">525</span>Paderborn,N15_M07_F10_K001_3,Paderborn__K001__N15_M07_F10__3,healthy,,N15_M07_F10,1500,removed,ok,2.938,5.408,10.384,12.419,,
+<a id="L526" name="L-526"></a><span class="linenos">526</span>Paderborn,N15_M07_F10_K001_4,Paderborn__K001__N15_M07_F10__4,healthy,,N15_M07_F10,1500,study,ok,5.912,7.143,17.129,13.183,,BSF
+<a id="L527" name="L-527"></a><span class="linenos">527</span>Paderborn,N15_M07_F10_K001_4,Paderborn__K001__N15_M07_F10__4,healthy,,N15_M07_F10,1500,removed,ok,6.008,7.177,12.291,13.19,,
+<a id="L528" name="L-528"></a><span class="linenos">528</span>Paderborn,N15_M07_F10_K001_5,Paderborn__K001__N15_M07_F10__5,healthy,,N15_M07_F10,1500,study,ok,6.796,7.186,18.008,8.781,,BSF
+<a id="L529" name="L-529"></a><span class="linenos">529</span>Paderborn,N15_M07_F10_K001_5,Paderborn__K001__N15_M07_F10__5,healthy,,N15_M07_F10,1500,removed,ok,6.585,7.264,8.43,8.811,,
+<a id="L530" name="L-530"></a><span class="linenos">530</span>Paderborn,N15_M07_F10_K001_6,Paderborn__K001__N15_M07_F10__6,healthy,,N15_M07_F10,1500,study,ok,9.074,9.681,17.43,3.802,,BSF
+<a id="L531" name="L-531"></a><span class="linenos">531</span>Paderborn,N15_M07_F10_K001_6,Paderborn__K001__N15_M07_F10__6,healthy,,N15_M07_F10,1500,removed,ok,9.215,9.892,10.332,3.961,,
+<a id="L532" name="L-532"></a><span class="linenos">532</span>Paderborn,N15_M07_F10_K001_7,Paderborn__K001__N15_M07_F10__7,healthy,,N15_M07_F10,1500,study,ok,4.402,5.415,16.702,9.148,,BSF
+<a id="L533" name="L-533"></a><span class="linenos">533</span>Paderborn,N15_M07_F10_K001_7,Paderborn__K001__N15_M07_F10__7,healthy,,N15_M07_F10,1500,removed,ok,4.502,5.542,8.048,9.299,,
+<a id="L534" name="L-534"></a><span class="linenos">534</span>Paderborn,N15_M07_F10_K001_8,Paderborn__K001__N15_M07_F10__8,healthy,,N15_M07_F10,1500,study,ok,6.537,8.373,16.68,0.536,,BSF
+<a id="L535" name="L-535"></a><span class="linenos">535</span>Paderborn,N15_M07_F10_K001_8,Paderborn__K001__N15_M07_F10__8,healthy,,N15_M07_F10,1500,removed,ok,6.763,8.408,7.777,0.59,,
+<a id="L536" name="L-536"></a><span class="linenos">536</span>Paderborn,N15_M07_F10_K001_9,Paderborn__K001__N15_M07_F10__9,healthy,,N15_M07_F10,1500,study,ok,7.77,8.8,16.427,6.995,,BSF
+<a id="L537" name="L-537"></a><span class="linenos">537</span>Paderborn,N15_M07_F10_K001_9,Paderborn__K001__N15_M07_F10__9,healthy,,N15_M07_F10,1500,removed,ok,4.803,8.893,8.358,7.223,,
+<a id="L538" name="L-538"></a><span class="linenos">538</span>Paderborn,N09_M07_F10_KA04_1,Paderborn__KA04__N09_M07_F10__1,outer,BPFO,N09_M07_F10,900,study,ok,18.993,5.501,7.108,0.589,,BPFO
+<a id="L539" name="L-539"></a><span class="linenos">539</span>Paderborn,N09_M07_F10_KA04_1,Paderborn__KA04__N09_M07_F10__1,outer,BPFO,N09_M07_F10,900,removed,ok,19.318,5.605,7.055,0.589,,BPFO
+<a id="L540" name="L-540"></a><span class="linenos">540</span>Paderborn,N09_M07_F10_KA04_10,Paderborn__KA04__N09_M07_F10__10,outer,BPFO,N09_M07_F10,900,study,ok,20.534,6.675,7.124,0.0,,BPFO
+<a id="L541" name="L-541"></a><span class="linenos">541</span>Paderborn,N09_M07_F10_KA04_10,Paderborn__KA04__N09_M07_F10__10,outer,BPFO,N09_M07_F10,900,removed,ok,20.481,6.692,7.326,0.0,,BPFO
+<a id="L542" name="L-542"></a><span class="linenos">542</span>Paderborn,N09_M07_F10_KA04_11,Paderborn__KA04__N09_M07_F10__11,outer,BPFO,N09_M07_F10,900,study,ok,19.444,7.162,8.117,0.027,,BPFO
+<a id="L543" name="L-543"></a><span class="linenos">543</span>Paderborn,N09_M07_F10_KA04_11,Paderborn__KA04__N09_M07_F10__11,outer,BPFO,N09_M07_F10,900,removed,ok,19.457,5.88,8.355,0.369,,BPFO
+<a id="L544" name="L-544"></a><span class="linenos">544</span>Paderborn,N09_M07_F10_KA04_12,Paderborn__KA04__N09_M07_F10__12,outer,BPFO,N09_M07_F10,900,study,ok,18.08,6.332,8.5,0.0,,BPFO
+<a id="L545" name="L-545"></a><span class="linenos">545</span>Paderborn,N09_M07_F10_KA04_12,Paderborn__KA04__N09_M07_F10__12,outer,BPFO,N09_M07_F10,900,removed,ok,18.182,6.579,8.631,0.0,,BPFO
+<a id="L546" name="L-546"></a><span class="linenos">546</span>Paderborn,N09_M07_F10_KA04_13,Paderborn__KA04__N09_M07_F10__13,outer,BPFO,N09_M07_F10,900,study,ok,8.318,7.573,8.288,0.0,,
+<a id="L547" name="L-547"></a><span class="linenos">547</span>Paderborn,N09_M07_F10_KA04_13,Paderborn__KA04__N09_M07_F10__13,outer,BPFO,N09_M07_F10,900,removed,ok,8.641,7.626,6.236,0.0,,
+<a id="L548" name="L-548"></a><span class="linenos">548</span>Paderborn,N09_M07_F10_KA04_14,Paderborn__KA04__N09_M07_F10__14,outer,BPFO,N09_M07_F10,900,study,ok,20.286,5.728,7.878,0.193,,BPFO
+<a id="L549" name="L-549"></a><span class="linenos">549</span>Paderborn,N09_M07_F10_KA04_14,Paderborn__KA04__N09_M07_F10__14,outer,BPFO,N09_M07_F10,900,removed,ok,20.286,5.116,7.777,0.376,,BPFO
+<a id="L550" name="L-550"></a><span class="linenos">550</span>Paderborn,N09_M07_F10_KA04_15,Paderborn__KA04__N09_M07_F10__15,outer,BPFO,N09_M07_F10,900,study,ok,18.687,8.794,9.742,6.425,,BPFO
+<a id="L551" name="L-551"></a><span class="linenos">551</span>Paderborn,N09_M07_F10_KA04_15,Paderborn__KA04__N09_M07_F10__15,outer,BPFO,N09_M07_F10,900,removed,ok,19.112,8.798,9.742,6.503,,BPFO
+<a id="L552" name="L-552"></a><span class="linenos">552</span>Paderborn,N09_M07_F10_KA04_16,Paderborn__KA04__N09_M07_F10__16,outer,BPFO,N09_M07_F10,900,study,ok,18.631,5.467,7.103,0.0,,BPFO
+<a id="L553" name="L-553"></a><span class="linenos">553</span>Paderborn,N09_M07_F10_KA04_16,Paderborn__KA04__N09_M07_F10__16,outer,BPFO,N09_M07_F10,900,removed,ok,18.718,5.467,6.996,0.0,,BPFO
+<a id="L554" name="L-554"></a><span class="linenos">554</span>Paderborn,N09_M07_F10_KA04_17,Paderborn__KA04__N09_M07_F10__17,outer,BPFO,N09_M07_F10,900,study,ok,20.726,2.591,11.258,3.384,,BPFO
+<a id="L555" name="L-555"></a><span class="linenos">555</span>Paderborn,N09_M07_F10_KA04_17,Paderborn__KA04__N09_M07_F10__17,outer,BPFO,N09_M07_F10,900,removed,ok,20.864,2.665,11.171,3.384,,BPFO
+<a id="L556" name="L-556"></a><span class="linenos">556</span>Paderborn,N09_M07_F10_KA04_18,Paderborn__KA04__N09_M07_F10__18,outer,BPFO,N09_M07_F10,900,study,ok,20.726,2.591,11.258,3.384,,BPFO
+<a id="L557" name="L-557"></a><span class="linenos">557</span>Paderborn,N09_M07_F10_KA04_18,Paderborn__KA04__N09_M07_F10__18,outer,BPFO,N09_M07_F10,900,removed,ok,20.864,2.665,11.171,3.384,,BPFO
+<a id="L558" name="L-558"></a><span class="linenos">558</span>Paderborn,N09_M07_F10_KA04_19,Paderborn__KA04__N09_M07_F10__19,outer,BPFO,N09_M07_F10,900,study,ok,19.5,2.876,9.798,0.0,,BPFO
+<a id="L559" name="L-559"></a><span class="linenos">559</span>Paderborn,N09_M07_F10_KA04_19,Paderborn__KA04__N09_M07_F10__19,outer,BPFO,N09_M07_F10,900,removed,ok,19.5,3.081,10.112,0.0,,BPFO
+<a id="L560" name="L-560"></a><span class="linenos">560</span>Paderborn,N09_M07_F10_KA04_2,Paderborn__KA04__N09_M07_F10__2,outer,BPFO,N09_M07_F10,900,study,ok,19.044,6.243,9.237,0.155,,BPFO
+<a id="L561" name="L-561"></a><span class="linenos">561</span>Paderborn,N09_M07_F10_KA04_2,Paderborn__KA04__N09_M07_F10__2,outer,BPFO,N09_M07_F10,900,removed,ok,19.143,6.33,8.118,0.395,,BPFO
+<a id="L562" name="L-562"></a><span class="linenos">562</span>Paderborn,N09_M07_F10_KA04_20,Paderborn__KA04__N09_M07_F10__20,outer,BPFO,N09_M07_F10,900,study,ok,19.745,3.586,6.768,0.837,,BPFO
+<a id="L563" name="L-563"></a><span class="linenos">563</span>Paderborn,N09_M07_F10_KA04_20,Paderborn__KA04__N09_M07_F10__20,outer,BPFO,N09_M07_F10,900,removed,ok,19.745,3.273,6.79,1.089,,BPFO
+<a id="L564" name="L-564"></a><span class="linenos">564</span>Paderborn,N09_M07_F10_KA04_3,Paderborn__KA04__N09_M07_F10__3,outer,BPFO,N09_M07_F10,900,study,ok,20.627,7.445,6.341,0.0,,BPFO
+<a id="L565" name="L-565"></a><span class="linenos">565</span>Paderborn,N09_M07_F10_KA04_3,Paderborn__KA04__N09_M07_F10__3,outer,BPFO,N09_M07_F10,900,removed,ok,20.627,7.52,6.341,0.0,,BPFO
+<a id="L566" name="L-566"></a><span class="linenos">566</span>Paderborn,N09_M07_F10_KA04_4,Paderborn__KA04__N09_M07_F10__4,outer,BPFO,N09_M07_F10,900,study,ok,18.881,7.165,9.46,5.456,,BPFO
+<a id="L567" name="L-567"></a><span class="linenos">567</span>Paderborn,N09_M07_F10_KA04_4,Paderborn__KA04__N09_M07_F10__4,outer,BPFO,N09_M07_F10,900,removed,ok,19.153,7.164,9.46,5.175,,BPFO
+<a id="L568" name="L-568"></a><span class="linenos">568</span>Paderborn,N09_M07_F10_KA04_5,Paderborn__KA04__N09_M07_F10__5,outer,BPFO,N09_M07_F10,900,study,ok,19.867,3.092,6.657,0.0,,BPFO
+<a id="L569" name="L-569"></a><span class="linenos">569</span>Paderborn,N09_M07_F10_KA04_5,Paderborn__KA04__N09_M07_F10__5,outer,BPFO,N09_M07_F10,900,removed,ok,19.867,3.213,6.665,0.0,,BPFO
+<a id="L570" name="L-570"></a><span class="linenos">570</span>Paderborn,N09_M07_F10_KA04_6,Paderborn__KA04__N09_M07_F10__6,outer,BPFO,N09_M07_F10,900,study,ok,19.106,2.998,8.354,0.0,,BPFO
+<a id="L571" name="L-571"></a><span class="linenos">571</span>Paderborn,N09_M07_F10_KA04_6,Paderborn__KA04__N09_M07_F10__6,outer,BPFO,N09_M07_F10,900,removed,ok,19.849,2.14,6.136,0.26,,BPFO
+<a id="L572" name="L-572"></a><span class="linenos">572</span>Paderborn,N09_M07_F10_KA04_7,Paderborn__KA04__N09_M07_F10__7,outer,BPFO,N09_M07_F10,900,study,ok,18.568,5.9,6.318,0.948,,BPFO
+<a id="L573" name="L-573"></a><span class="linenos">573</span>Paderborn,N09_M07_F10_KA04_7,Paderborn__KA04__N09_M07_F10__7,outer,BPFO,N09_M07_F10,900,removed,ok,18.568,5.951,4.161,1.509,,BPFO
+<a id="L574" name="L-574"></a><span class="linenos">574</span>Paderborn,N09_M07_F10_KA04_8,Paderborn__KA04__N09_M07_F10__8,outer,BPFO,N09_M07_F10,900,study,ok,19.929,5.443,10.7,6.866,BSF,BPFO
+<a id="L575" name="L-575"></a><span class="linenos">575</span>Paderborn,N09_M07_F10_KA04_8,Paderborn__KA04__N09_M07_F10__8,outer,BPFO,N09_M07_F10,900,removed,ok,20.148,5.514,8.91,7.155,,BPFO
+<a id="L576" name="L-576"></a><span class="linenos">576</span>Paderborn,N09_M07_F10_KA04_9,Paderborn__KA04__N09_M07_F10__9,outer,BPFO,N09_M07_F10,900,study,ok,19.285,6.168,7.148,5.763,,BPFO
+<a id="L577" name="L-577"></a><span class="linenos">577</span>Paderborn,N09_M07_F10_KA04_9,Paderborn__KA04__N09_M07_F10__9,outer,BPFO,N09_M07_F10,900,removed,ok,19.634,4.132,7.33,6.05,,BPFO
+<a id="L578" name="L-578"></a><span class="linenos">578</span>Paderborn,N15_M01_F10_KA04_1,Paderborn__KA04__N15_M01_F10__1,outer,BPFO,N15_M01_F10,1500,study,ok,28.456,11.491,10.513,0.0,,BPFO
+<a id="L579" name="L-579"></a><span class="linenos">579</span>Paderborn,N15_M01_F10_KA04_1,Paderborn__KA04__N15_M01_F10__1,outer,BPFO,N15_M01_F10,1500,removed,ok,28.503,11.544,10.589,0.0,,BPFO
+<a id="L580" name="L-580"></a><span class="linenos">580</span>Paderborn,N15_M01_F10_KA04_10,Paderborn__KA04__N15_M01_F10__10,outer,BPFO,N15_M01_F10,1500,study,ok,26.009,9.056,11.032,0.0,,BPFO
+<a id="L581" name="L-581"></a><span class="linenos">581</span>Paderborn,N15_M01_F10_KA04_10,Paderborn__KA04__N15_M01_F10__10,outer,BPFO,N15_M01_F10,1500,removed,ok,26.356,9.095,11.163,0.0,,BPFO
+<a id="L582" name="L-582"></a><span class="linenos">582</span>Paderborn,N15_M01_F10_KA04_11,Paderborn__KA04__N15_M01_F10__11,outer,BPFO,N15_M01_F10,1500,study,ok,25.16,13.2,14.722,5.209,,BPFO
+<a id="L583" name="L-583"></a><span class="linenos">583</span>Paderborn,N15_M01_F10_KA04_11,Paderborn__KA04__N15_M01_F10__11,outer,BPFO,N15_M01_F10,1500,removed,ok,25.304,13.278,14.825,5.29,,BPFO
+<a id="L584" name="L-584"></a><span class="linenos">584</span>Paderborn,N15_M01_F10_KA04_12,Paderborn__KA04__N15_M01_F10__12,outer,BPFO,N15_M01_F10,1500,study,ok,26.286,13.78,12.457,2.074,,BPFO
+<a id="L585" name="L-585"></a><span class="linenos">585</span>Paderborn,N15_M01_F10_KA04_12,Paderborn__KA04__N15_M01_F10__12,outer,BPFO,N15_M01_F10,1500,removed,ok,26.289,13.955,12.457,2.115,,BPFO
+<a id="L586" name="L-586"></a><span class="linenos">586</span>Paderborn,N15_M01_F10_KA04_13,Paderborn__KA04__N15_M01_F10__13,outer,BPFO,N15_M01_F10,1500,study,ok,25.629,12.495,10.249,0.0,,BPFO
+<a id="L587" name="L-587"></a><span class="linenos">587</span>Paderborn,N15_M01_F10_KA04_13,Paderborn__KA04__N15_M01_F10__13,outer,BPFO,N15_M01_F10,1500,removed,ok,26.031,12.648,10.249,0.0,,BPFO
+<a id="L588" name="L-588"></a><span class="linenos">588</span>Paderborn,N15_M01_F10_KA04_14,Paderborn__KA04__N15_M01_F10__14,outer,BPFO,N15_M01_F10,1500,study,ok,26.851,12.039,12.328,5.01,,BPFO
+<a id="L589" name="L-589"></a><span class="linenos">589</span>Paderborn,N15_M01_F10_KA04_14,Paderborn__KA04__N15_M01_F10__14,outer,BPFO,N15_M01_F10,1500,removed,ok,26.878,12.039,12.364,5.06,,BPFO
+<a id="L590" name="L-590"></a><span class="linenos">590</span>Paderborn,N15_M01_F10_KA04_15,Paderborn__KA04__N15_M01_F10__15,outer,BPFO,N15_M01_F10,1500,study,ok,27.083,10.887,11.637,0.0,,BPFO
+<a id="L591" name="L-591"></a><span class="linenos">591</span>Paderborn,N15_M01_F10_KA04_15,Paderborn__KA04__N15_M01_F10__15,outer,BPFO,N15_M01_F10,1500,removed,ok,27.086,10.89,8.834,0.0,,BPFO
+<a id="L592" name="L-592"></a><span class="linenos">592</span>Paderborn,N15_M01_F10_KA04_16,Paderborn__KA04__N15_M01_F10__16,outer,BPFO,N15_M01_F10,1500,study,ok,26.227,9.596,10.561,0.0,,BPFO
+<a id="L593" name="L-593"></a><span class="linenos">593</span>Paderborn,N15_M01_F10_KA04_16,Paderborn__KA04__N15_M01_F10__16,outer,BPFO,N15_M01_F10,1500,removed,ok,26.415,9.693,10.526,0.0,,BPFO
+<a id="L594" name="L-594"></a><span class="linenos">594</span>Paderborn,N15_M01_F10_KA04_17,Paderborn__KA04__N15_M01_F10__17,outer,BPFO,N15_M01_F10,1500,study,ok,25.137,13.1,10.736,4.858,,BPFO
+<a id="L595" name="L-595"></a><span class="linenos">595</span>Paderborn,N15_M01_F10_KA04_17,Paderborn__KA04__N15_M01_F10__17,outer,BPFO,N15_M01_F10,1500,removed,ok,25.195,13.091,10.819,5.064,,BPFO
+<a id="L596" name="L-596"></a><span class="linenos">596</span>Paderborn,N15_M01_F10_KA04_18,Paderborn__KA04__N15_M01_F10__18,outer,BPFO,N15_M01_F10,1500,study,ok,26.212,14.049,10.015,4.372,,BPFO
+<a id="L597" name="L-597"></a><span class="linenos">597</span>Paderborn,N15_M01_F10_KA04_18,Paderborn__KA04__N15_M01_F10__18,outer,BPFO,N15_M01_F10,1500,removed,ok,26.373,14.082,10.06,4.432,,BPFO
+<a id="L598" name="L-598"></a><span class="linenos">598</span>Paderborn,N15_M01_F10_KA04_19,Paderborn__KA04__N15_M01_F10__19,outer,BPFO,N15_M01_F10,1500,study,ok,25.716,14.778,10.332,2.979,,BPFO
+<a id="L599" name="L-599"></a><span class="linenos">599</span>Paderborn,N15_M01_F10_KA04_19,Paderborn__KA04__N15_M01_F10__19,outer,BPFO,N15_M01_F10,1500,removed,ok,25.893,15.061,8.63,3.212,,BPFO
+<a id="L600" name="L-600"></a><span class="linenos">600</span>Paderborn,N15_M01_F10_KA04_2,Paderborn__KA04__N15_M01_F10__2,outer,BPFO,N15_M01_F10,1500,study,ok,25.749,12.623,8.859,0.0,,BPFO
+<a id="L601" name="L-601"></a><span class="linenos">601</span>Paderborn,N15_M01_F10_KA04_2,Paderborn__KA04__N15_M01_F10__2,outer,BPFO,N15_M01_F10,1500,removed,ok,25.774,12.635,9.037,0.0,,BPFO
+<a id="L602" name="L-602"></a><span class="linenos">602</span>Paderborn,N15_M01_F10_KA04_20,Paderborn__KA04__N15_M01_F10__20,outer,BPFO,N15_M01_F10,1500,study,ok,26.071,12.447,10.42,0.0,,BPFO
+<a id="L603" name="L-603"></a><span class="linenos">603</span>Paderborn,N15_M01_F10_KA04_20,Paderborn__KA04__N15_M01_F10__20,outer,BPFO,N15_M01_F10,1500,removed,ok,26.121,12.526,10.544,0.0,,BPFO
+<a id="L604" name="L-604"></a><span class="linenos">604</span>Paderborn,N15_M01_F10_KA04_3,Paderborn__KA04__N15_M01_F10__3,outer,BPFO,N15_M01_F10,1500,study,ok,27.749,10.214,9.808,0.0,,BPFO
+<a id="L605" name="L-605"></a><span class="linenos">605</span>Paderborn,N15_M01_F10_KA04_3,Paderborn__KA04__N15_M01_F10__3,outer,BPFO,N15_M01_F10,1500,removed,ok,27.749,10.214,9.884,0.0,,BPFO
+<a id="L606" name="L-606"></a><span class="linenos">606</span>Paderborn,N15_M01_F10_KA04_4,Paderborn__KA04__N15_M01_F10__4,outer,BPFO,N15_M01_F10,1500,study,ok,26.993,14.437,12.358,3.715,,BPFO
+<a id="L607" name="L-607"></a><span class="linenos">607</span>Paderborn,N15_M01_F10_KA04_4,Paderborn__KA04__N15_M01_F10__4,outer,BPFO,N15_M01_F10,1500,removed,ok,27.119,14.492,10.576,3.837,,BPFO
+<a id="L608" name="L-608"></a><span class="linenos">608</span>Paderborn,N15_M01_F10_KA04_5,Paderborn__KA04__N15_M01_F10__5,outer,BPFO,N15_M01_F10,1500,study,ok,26.733,11.188,11.105,4.68,,BPFO
+<a id="L609" name="L-609"></a><span class="linenos">609</span>Paderborn,N15_M01_F10_KA04_5,Paderborn__KA04__N15_M01_F10__5,outer,BPFO,N15_M01_F10,1500,removed,ok,26.729,11.119,11.197,4.771,,BPFO
+<a id="L610" name="L-610"></a><span class="linenos">610</span>Paderborn,N15_M01_F10_KA04_6,Paderborn__KA04__N15_M01_F10__6,outer,BPFO,N15_M01_F10,1500,study,ok,25.418,14.415,10.005,0.0,,BPFO
+<a id="L611" name="L-611"></a><span class="linenos">611</span>Paderborn,N15_M01_F10_KA04_6,Paderborn__KA04__N15_M01_F10__6,outer,BPFO,N15_M01_F10,1500,removed,ok,25.54,14.415,10.207,0.0,,BPFO
+<a id="L612" name="L-612"></a><span class="linenos">612</span>Paderborn,N15_M01_F10_KA04_7,Paderborn__KA04__N15_M01_F10__7,outer,BPFO,N15_M01_F10,1500,study,ok,27.084,15.185,8.214,0.0,,BPFO
+<a id="L613" name="L-613"></a><span class="linenos">613</span>Paderborn,N15_M01_F10_KA04_7,Paderborn__KA04__N15_M01_F10__7,outer,BPFO,N15_M01_F10,1500,removed,ok,27.106,15.286,8.268,0.0,,BPFO
+<a id="L614" name="L-614"></a><span class="linenos">614</span>Paderborn,N15_M01_F10_KA04_8,Paderborn__KA04__N15_M01_F10__8,outer,BPFO,N15_M01_F10,1500,study,ok,26.274,13.084,11.952,5.579,,BPFO
+<a id="L615" name="L-615"></a><span class="linenos">615</span>Paderborn,N15_M01_F10_KA04_8,Paderborn__KA04__N15_M01_F10__8,outer,BPFO,N15_M01_F10,1500,removed,ok,26.466,13.185,11.274,5.764,,BPFO
+<a id="L616" name="L-616"></a><span class="linenos">616</span>Paderborn,N15_M01_F10_KA04_9,Paderborn__KA04__N15_M01_F10__9,outer,BPFO,N15_M01_F10,1500,study,ok,25.479,11.922,12.027,3.318,,BPFO
+<a id="L617" name="L-617"></a><span class="linenos">617</span>Paderborn,N15_M01_F10_KA04_9,Paderborn__KA04__N15_M01_F10__9,outer,BPFO,N15_M01_F10,1500,removed,ok,25.589,11.925,12.166,3.37,,BPFO
+<a id="L618" name="L-618"></a><span class="linenos">618</span>Paderborn,N15_M07_F04_KA04_1,Paderborn__KA04__N15_M07_F04__1,outer,BPFO,N15_M07_F04,1500,study,ok,25.479,7.505,9.916,4.773,,BPFO
+<a id="L619" name="L-619"></a><span class="linenos">619</span>Paderborn,N15_M07_F04_KA04_1,Paderborn__KA04__N15_M07_F04__1,outer,BPFO,N15_M07_F04,1500,removed,ok,25.615,7.524,8.372,4.93,,BPFO
+<a id="L620" name="L-620"></a><span class="linenos">620</span>Paderborn,N15_M07_F04_KA04_10,Paderborn__KA04__N15_M07_F04__10,outer,BPFO,N15_M07_F04,1500,study,ok,26.289,8.591,9.73,8.125,,BPFO
+<a id="L621" name="L-621"></a><span class="linenos">621</span>Paderborn,N15_M07_F04_KA04_10,Paderborn__KA04__N15_M07_F04__10,outer,BPFO,N15_M07_F04,1500,removed,ok,26.4,8.618,7.427,8.219,,BPFO
+<a id="L622" name="L-622"></a><span class="linenos">622</span>Paderborn,N15_M07_F04_KA04_11,Paderborn__KA04__N15_M07_F04__11,outer,BPFO,N15_M07_F04,1500,study,ok,25.848,11.149,9.627,9.5,,BPFO
+<a id="L623" name="L-623"></a><span class="linenos">623</span>Paderborn,N15_M07_F04_KA04_11,Paderborn__KA04__N15_M07_F04__11,outer,BPFO,N15_M07_F04,1500,removed,ok,26.015,11.211,7.303,9.5,,BPFO
+<a id="L624" name="L-624"></a><span class="linenos">624</span>Paderborn,N15_M07_F04_KA04_12,Paderborn__KA04__N15_M07_F04__12,outer,BPFO,N15_M07_F04,1500,study,ok,27.606,9.909,8.109,6.352,,BPFO
+<a id="L625" name="L-625"></a><span class="linenos">625</span>Paderborn,N15_M07_F04_KA04_12,Paderborn__KA04__N15_M07_F04__12,outer,BPFO,N15_M07_F04,1500,removed,ok,27.806,10.019,8.12,6.527,,BPFO
+<a id="L626" name="L-626"></a><span class="linenos">626</span>Paderborn,N15_M07_F04_KA04_13,Paderborn__KA04__N15_M07_F04__13,outer,BPFO,N15_M07_F04,1500,study,ok,26.032,6.433,11.3,6.21,BSF,BPFO
+<a id="L627" name="L-627"></a><span class="linenos">627</span>Paderborn,N15_M07_F04_KA04_13,Paderborn__KA04__N15_M07_F04__13,outer,BPFO,N15_M07_F04,1500,removed,ok,26.124,6.563,8.439,6.421,,BPFO
+<a id="L628" name="L-628"></a><span class="linenos">628</span>Paderborn,N15_M07_F04_KA04_14,Paderborn__KA04__N15_M07_F04__14,outer,BPFO,N15_M07_F04,1500,study,ok,26.879,9.472,8.319,7.286,,BPFO
+<a id="L629" name="L-629"></a><span class="linenos">629</span>Paderborn,N15_M07_F04_KA04_14,Paderborn__KA04__N15_M07_F04__14,outer,BPFO,N15_M07_F04,1500,removed,ok,26.905,9.624,8.479,7.387,,BPFO
+<a id="L630" name="L-630"></a><span class="linenos">630</span>Paderborn,N15_M07_F04_KA04_15,Paderborn__KA04__N15_M07_F04__15,outer,BPFO,N15_M07_F04,1500,study,ok,25.626,11.656,10.781,7.147,,BPFO
+<a id="L631" name="L-631"></a><span class="linenos">631</span>Paderborn,N15_M07_F04_KA04_15,Paderborn__KA04__N15_M07_F04__15,outer,BPFO,N15_M07_F04,1500,removed,ok,25.695,11.656,10.872,7.353,,BPFO
+<a id="L632" name="L-632"></a><span class="linenos">632</span>Paderborn,N15_M07_F04_KA04_16,Paderborn__KA04__N15_M07_F04__16,outer,BPFO,N15_M07_F04,1500,study,ok,25.532,8.844,7.284,9.472,,BPFO
+<a id="L633" name="L-633"></a><span class="linenos">633</span>Paderborn,N15_M07_F04_KA04_16,Paderborn__KA04__N15_M07_F04__16,outer,BPFO,N15_M07_F04,1500,removed,ok,25.637,8.98,6.349,9.724,,BPFO
+<a id="L634" name="L-634"></a><span class="linenos">634</span>Paderborn,N15_M07_F04_KA04_17,Paderborn__KA04__N15_M07_F04__17,outer,BPFO,N15_M07_F04,1500,study,ok,25.789,6.437,9.519,10.015,,BPFO
+<a id="L635" name="L-635"></a><span class="linenos">635</span>Paderborn,N15_M07_F04_KA04_17,Paderborn__KA04__N15_M07_F04__17,outer,BPFO,N15_M07_F04,1500,removed,ok,26.025,6.517,9.56,10.057,,BPFO
+<a id="L636" name="L-636"></a><span class="linenos">636</span>Paderborn,N15_M07_F04_KA04_18,Paderborn__KA04__N15_M07_F04__18,outer,BPFO,N15_M07_F04,1500,study,ok,25.501,11.002,8.291,10.316,,BPFO
+<a id="L637" name="L-637"></a><span class="linenos">637</span>Paderborn,N15_M07_F04_KA04_18,Paderborn__KA04__N15_M07_F04__18,outer,BPFO,N15_M07_F04,1500,removed,ok,25.534,11.075,8.296,10.382,,BPFO
+<a id="L638" name="L-638"></a><span class="linenos">638</span>Paderborn,N15_M07_F04_KA04_19,Paderborn__KA04__N15_M07_F04__19,outer,BPFO,N15_M07_F04,1500,study,ok,25.442,12.409,10.233,11.726,BSF,BPFO
+<a id="L639" name="L-639"></a><span class="linenos">639</span>Paderborn,N15_M07_F04_KA04_19,Paderborn__KA04__N15_M07_F04__19,outer,BPFO,N15_M07_F04,1500,removed,ok,25.489,12.44,10.001,11.808,,BPFO
+<a id="L640" name="L-640"></a><span class="linenos">640</span>Paderborn,N15_M07_F04_KA04_2,Paderborn__KA04__N15_M07_F04__2,outer,BPFO,N15_M07_F04,1500,study,ok,26.023,11.665,7.28,5.569,,BPFO
+<a id="L641" name="L-641"></a><span class="linenos">641</span>Paderborn,N15_M07_F04_KA04_2,Paderborn__KA04__N15_M07_F04__2,outer,BPFO,N15_M07_F04,1500,removed,ok,26.078,11.653,7.688,5.68,,BPFO
+<a id="L642" name="L-642"></a><span class="linenos">642</span>Paderborn,N15_M07_F04_KA04_20,Paderborn__KA04__N15_M07_F04__20,outer,BPFO,N15_M07_F04,1500,study,ok,25.626,11.656,10.781,7.147,,BPFO
+<a id="L643" name="L-643"></a><span class="linenos">643</span>Paderborn,N15_M07_F04_KA04_20,Paderborn__KA04__N15_M07_F04__20,outer,BPFO,N15_M07_F04,1500,removed,ok,25.695,11.656,10.872,7.353,,BPFO
+<a id="L644" name="L-644"></a><span class="linenos">644</span>Paderborn,N15_M07_F04_KA04_3,Paderborn__KA04__N15_M07_F04__3,outer,BPFO,N15_M07_F04,1500,study,ok,26.126,8.577,8.655,5.846,,BPFO
+<a id="L645" name="L-645"></a><span class="linenos">645</span>Paderborn,N15_M07_F04_KA04_3,Paderborn__KA04__N15_M07_F04__3,outer,BPFO,N15_M07_F04,1500,removed,ok,26.208,8.578,8.807,6.009,,BPFO
+<a id="L646" name="L-646"></a><span class="linenos">646</span>Paderborn,N15_M07_F04_KA04_4,Paderborn__KA04__N15_M07_F04__4,outer,BPFO,N15_M07_F04,1500,study,ok,26.767,9.33,11.21,7.629,,BPFO
+<a id="L647" name="L-647"></a><span class="linenos">647</span>Paderborn,N15_M07_F04_KA04_4,Paderborn__KA04__N15_M07_F04__4,outer,BPFO,N15_M07_F04,1500,removed,ok,27.012,9.508,8.052,7.722,,BPFO
+<a id="L648" name="L-648"></a><span class="linenos">648</span>Paderborn,N15_M07_F04_KA04_5,Paderborn__KA04__N15_M07_F04__5,outer,BPFO,N15_M07_F04,1500,study,ok,25.442,12.409,10.233,11.726,BSF,BPFO
+<a id="L649" name="L-649"></a><span class="linenos">649</span>Paderborn,N15_M07_F04_KA04_5,Paderborn__KA04__N15_M07_F04__5,outer,BPFO,N15_M07_F04,1500,removed,ok,25.489,12.44,10.001,11.808,,BPFO
+<a id="L650" name="L-650"></a><span class="linenos">650</span>Paderborn,N15_M07_F04_KA04_6,Paderborn__KA04__N15_M07_F04__6,outer,BPFO,N15_M07_F04,1500,study,ok,25.626,11.656,10.781,7.147,,BPFO
+<a id="L651" name="L-651"></a><span class="linenos">651</span>Paderborn,N15_M07_F04_KA04_6,Paderborn__KA04__N15_M07_F04__6,outer,BPFO,N15_M07_F04,1500,removed,ok,25.695,11.656,10.872,7.353,,BPFO
+<a id="L652" name="L-652"></a><span class="linenos">652</span>Paderborn,N15_M07_F04_KA04_7,Paderborn__KA04__N15_M07_F04__7,outer,BPFO,N15_M07_F04,1500,study,ok,26.04,5.561,9.368,10.349,,BPFO
+<a id="L653" name="L-653"></a><span class="linenos">653</span>Paderborn,N15_M07_F04_KA04_7,Paderborn__KA04__N15_M07_F04__7,outer,BPFO,N15_M07_F04,1500,removed,ok,26.103,5.593,9.65,10.538,,BPFO
+<a id="L654" name="L-654"></a><span class="linenos">654</span>Paderborn,N15_M07_F04_KA04_8,Paderborn__KA04__N15_M07_F04__8,outer,BPFO,N15_M07_F04,1500,study,ok,25.418,8.554,10.276,7.197,BSF,BPFO
+<a id="L655" name="L-655"></a><span class="linenos">655</span>Paderborn,N15_M07_F04_KA04_8,Paderborn__KA04__N15_M07_F04__8,outer,BPFO,N15_M07_F04,1500,removed,ok,25.733,8.602,5.583,7.414,,BPFO
+<a id="L656" name="L-656"></a><span class="linenos">656</span>Paderborn,N15_M07_F04_KA04_9,Paderborn__KA04__N15_M07_F04__9,outer,BPFO,N15_M07_F04,1500,study,ok,26.952,9.176,9.25,5.588,,BPFO
+<a id="L657" name="L-657"></a><span class="linenos">657</span>Paderborn,N15_M07_F04_KA04_9,Paderborn__KA04__N15_M07_F04__9,outer,BPFO,N15_M07_F04,1500,removed,ok,26.97,10.143,9.25,5.794,,BPFO
+<a id="L658" name="L-658"></a><span class="linenos">658</span>Paderborn,N15_M07_F10_KA04_1,Paderborn__KA04__N15_M07_F10__1,outer,BPFO,N15_M07_F10,1500,study,ok,26.048,11.693,10.392,0.0,,BPFO
+<a id="L659" name="L-659"></a><span class="linenos">659</span>Paderborn,N15_M07_F10_KA04_1,Paderborn__KA04__N15_M07_F10__1,outer,BPFO,N15_M07_F10,1500,removed,ok,26.316,11.791,10.455,0.0,,BPFO
+<a id="L660" name="L-660"></a><span class="linenos">660</span>Paderborn,N15_M07_F10_KA04_10,Paderborn__KA04__N15_M07_F10__10,outer,BPFO,N15_M07_F10,1500,study,ok,25.184,12.965,11.007,0.0,,BPFO
+<a id="L661" name="L-661"></a><span class="linenos">661</span>Paderborn,N15_M07_F10_KA04_10,Paderborn__KA04__N15_M07_F10__10,outer,BPFO,N15_M07_F10,1500,removed,ok,25.45,13.018,8.937,0.0,,BPFO
+<a id="L662" name="L-662"></a><span class="linenos">662</span>Paderborn,N15_M07_F10_KA04_11,Paderborn__KA04__N15_M07_F10__11,outer,BPFO,N15_M07_F10,1500,study,ok,26.838,12.089,11.717,0.0,,BPFO
+<a id="L663" name="L-663"></a><span class="linenos">663</span>Paderborn,N15_M07_F10_KA04_11,Paderborn__KA04__N15_M07_F10__11,outer,BPFO,N15_M07_F10,1500,removed,ok,26.99,12.266,11.788,0.0,,BPFO
+<a id="L664" name="L-664"></a><span class="linenos">664</span>Paderborn,N15_M07_F10_KA04_12,Paderborn__KA04__N15_M07_F10__12,outer,BPFO,N15_M07_F10,1500,study,ok,24.936,13.494,11.237,0.0,,BPFO
+<a id="L665" name="L-665"></a><span class="linenos">665</span>Paderborn,N15_M07_F10_KA04_12,Paderborn__KA04__N15_M07_F10__12,outer,BPFO,N15_M07_F10,1500,removed,ok,25.054,13.499,11.501,0.0,,BPFO
+<a id="L666" name="L-666"></a><span class="linenos">666</span>Paderborn,N15_M07_F10_KA04_13,Paderborn__KA04__N15_M07_F10__13,outer,BPFO,N15_M07_F10,1500,study,ok,26.665,14.946,12.387,0.0,,BPFO
+<a id="L667" name="L-667"></a><span class="linenos">667</span>Paderborn,N15_M07_F10_KA04_13,Paderborn__KA04__N15_M07_F10__13,outer,BPFO,N15_M07_F10,1500,removed,ok,26.777,15.083,12.515,0.0,,BPFO
+<a id="L668" name="L-668"></a><span class="linenos">668</span>Paderborn,N15_M07_F10_KA04_14,Paderborn__KA04__N15_M07_F10__14,outer,BPFO,N15_M07_F10,1500,study,ok,26.453,15.755,11.449,0.961,,BPFO
+<a id="L669" name="L-669"></a><span class="linenos">669</span>Paderborn,N15_M07_F10_KA04_14,Paderborn__KA04__N15_M07_F10__14,outer,BPFO,N15_M07_F10,1500,removed,ok,26.483,15.765,10.741,1.105,,BPFO
+<a id="L670" name="L-670"></a><span class="linenos">670</span>Paderborn,N15_M07_F10_KA04_15,Paderborn__KA04__N15_M07_F10__15,outer,BPFO,N15_M07_F10,1500,study,ok,26.279,12.706,8.389,5.299,,BPFO
+<a id="L671" name="L-671"></a><span class="linenos">671</span>Paderborn,N15_M07_F10_KA04_15,Paderborn__KA04__N15_M07_F10__15,outer,BPFO,N15_M07_F10,1500,removed,ok,26.285,12.713,8.533,5.694,,BPFO
+<a id="L672" name="L-672"></a><span class="linenos">672</span>Paderborn,N15_M07_F10_KA04_16,Paderborn__KA04__N15_M07_F10__16,outer,BPFO,N15_M07_F10,1500,study,ok,26.349,15.27,9.955,2.691,,BPFO
+<a id="L673" name="L-673"></a><span class="linenos">673</span>Paderborn,N15_M07_F10_KA04_16,Paderborn__KA04__N15_M07_F10__16,outer,BPFO,N15_M07_F10,1500,removed,ok,26.349,15.323,10.087,3.024,,BPFO
+<a id="L674" name="L-674"></a><span class="linenos">674</span>Paderborn,N15_M07_F10_KA04_17,Paderborn__KA04__N15_M07_F10__17,outer,BPFO,N15_M07_F10,1500,study,ok,26.677,13.619,8.739,0.0,,BPFO
+<a id="L675" name="L-675"></a><span class="linenos">675</span>Paderborn,N15_M07_F10_KA04_17,Paderborn__KA04__N15_M07_F10__17,outer,BPFO,N15_M07_F10,1500,removed,ok,26.731,13.619,4.732,0.0,,BPFO
+<a id="L676" name="L-676"></a><span class="linenos">676</span>Paderborn,N15_M07_F10_KA04_18,Paderborn__KA04__N15_M07_F10__18,outer,BPFO,N15_M07_F10,1500,study,ok,25.68,10.514,11.311,0.0,,BPFO
+<a id="L677" name="L-677"></a><span class="linenos">677</span>Paderborn,N15_M07_F10_KA04_18,Paderborn__KA04__N15_M07_F10__18,outer,BPFO,N15_M07_F10,1500,removed,ok,25.968,10.633,8.196,0.0,,BPFO
+<a id="L678" name="L-678"></a><span class="linenos">678</span>Paderborn,N15_M07_F10_KA04_19,Paderborn__KA04__N15_M07_F10__19,outer,BPFO,N15_M07_F10,1500,study,ok,26.73,13.16,8.656,0.0,,BPFO
+<a id="L679" name="L-679"></a><span class="linenos">679</span>Paderborn,N15_M07_F10_KA04_19,Paderborn__KA04__N15_M07_F10__19,outer,BPFO,N15_M07_F10,1500,removed,ok,26.816,13.171,8.735,0.0,,BPFO
+<a id="L680" name="L-680"></a><span class="linenos">680</span>Paderborn,N15_M07_F10_KA04_2,Paderborn__KA04__N15_M07_F10__2,outer,BPFO,N15_M07_F10,1500,study,ok,27.049,8.907,10.682,1.95,BSF,BPFO
+<a id="L681" name="L-681"></a><span class="linenos">681</span>Paderborn,N15_M07_F10_KA04_2,Paderborn__KA04__N15_M07_F10__2,outer,BPFO,N15_M07_F10,1500,removed,ok,27.109,8.918,9.181,2.007,,BPFO
+<a id="L682" name="L-682"></a><span class="linenos">682</span>Paderborn,N15_M07_F10_KA04_20,Paderborn__KA04__N15_M07_F10__20,outer,BPFO,N15_M07_F10,1500,study,ok,26.098,10.553,9.928,3.607,,BPFO
+<a id="L683" name="L-683"></a><span class="linenos">683</span>Paderborn,N15_M07_F10_KA04_20,Paderborn__KA04__N15_M07_F10__20,outer,BPFO,N15_M07_F10,1500,removed,ok,26.355,10.588,9.928,3.741,,BPFO
+<a id="L684" name="L-684"></a><span class="linenos">684</span>Paderborn,N15_M07_F10_KA04_3,Paderborn__KA04__N15_M07_F10__3,outer,BPFO,N15_M07_F10,1500,study,ok,25.562,14.43,10.688,5.446,,BPFO
+<a id="L685" name="L-685"></a><span class="linenos">685</span>Paderborn,N15_M07_F10_KA04_3,Paderborn__KA04__N15_M07_F10__3,outer,BPFO,N15_M07_F10,1500,removed,ok,25.648,14.485,10.003,5.584,,BPFO
+<a id="L686" name="L-686"></a><span class="linenos">686</span>Paderborn,N15_M07_F10_KA04_4,Paderborn__KA04__N15_M07_F10__4,outer,BPFO,N15_M07_F10,1500,study,ok,25.129,11.648,11.843,3.23,,BPFO
+<a id="L687" name="L-687"></a><span class="linenos">687</span>Paderborn,N15_M07_F10_KA04_4,Paderborn__KA04__N15_M07_F10__4,outer,BPFO,N15_M07_F10,1500,removed,ok,25.234,11.671,11.847,3.286,,BPFO
+<a id="L688" name="L-688"></a><span class="linenos">688</span>Paderborn,N15_M07_F10_KA04_5,Paderborn__KA04__N15_M07_F10__5,outer,BPFO,N15_M07_F10,1500,study,ok,26.257,12.643,13.139,0.0,,BPFO
+<a id="L689" name="L-689"></a><span class="linenos">689</span>Paderborn,N15_M07_F10_KA04_5,Paderborn__KA04__N15_M07_F10__5,outer,BPFO,N15_M07_F10,1500,removed,ok,26.258,12.599,13.139,0.0,,BPFO
+<a id="L690" name="L-690"></a><span class="linenos">690</span>Paderborn,N15_M07_F10_KA04_6,Paderborn__KA04__N15_M07_F10__6,outer,BPFO,N15_M07_F10,1500,study,ok,26.108,10.294,11.226,2.663,,BPFO
+<a id="L691" name="L-691"></a><span class="linenos">691</span>Paderborn,N15_M07_F10_KA04_6,Paderborn__KA04__N15_M07_F10__6,outer,BPFO,N15_M07_F10,1500,removed,ok,26.219,10.429,11.298,2.796,,BPFO
+<a id="L692" name="L-692"></a><span class="linenos">692</span>Paderborn,N15_M07_F10_KA04_7,Paderborn__KA04__N15_M07_F10__7,outer,BPFO,N15_M07_F10,1500,study,ok,25.957,12.845,13.718,3.295,,BPFO
+<a id="L693" name="L-693"></a><span class="linenos">693</span>Paderborn,N15_M07_F10_KA04_7,Paderborn__KA04__N15_M07_F10__7,outer,BPFO,N15_M07_F10,1500,removed,ok,25.967,12.939,13.797,3.466,,BPFO
+<a id="L694" name="L-694"></a><span class="linenos">694</span>Paderborn,N15_M07_F10_KA04_8,Paderborn__KA04__N15_M07_F10__8,outer,BPFO,N15_M07_F10,1500,study,ok,26.917,13.396,11.936,3.1,,BPFO
+<a id="L695" name="L-695"></a><span class="linenos">695</span>Paderborn,N15_M07_F10_KA04_8,Paderborn__KA04__N15_M07_F10__8,outer,BPFO,N15_M07_F10,1500,removed,ok,26.958,13.396,9.439,3.278,,BPFO
+<a id="L696" name="L-696"></a><span class="linenos">696</span>Paderborn,N15_M07_F10_KA04_9,Paderborn__KA04__N15_M07_F10__9,outer,BPFO,N15_M07_F10,1500,study,ok,25.962,14.907,11.572,1.179,,BPFO
+<a id="L697" name="L-697"></a><span class="linenos">697</span>Paderborn,N15_M07_F10_KA04_9,Paderborn__KA04__N15_M07_F10__9,outer,BPFO,N15_M07_F10,1500,removed,ok,25.962,14.907,11.046,1.253,,BPFO
+<a id="L698" name="L-698"></a><span class="linenos">698</span>Paderborn,N09_M07_F10_KI18_1,Paderborn__KI18__N09_M07_F10__1,inner,BPFI,N09_M07_F10,900,study,ok,11.269,17.093,16.725,0.0,BSF,BPFI
+<a id="L699" name="L-699"></a><span class="linenos">699</span>Paderborn,N09_M07_F10_KI18_1,Paderborn__KI18__N09_M07_F10__1,inner,BPFI,N09_M07_F10,900,removed,ok,6.703,17.221,16.856,0.0,BSF,BPFI
+<a id="L700" name="L-700"></a><span class="linenos">700</span>Paderborn,N09_M07_F10_KI18_10,Paderborn__KI18__N09_M07_F10__10,inner,BPFI,N09_M07_F10,900,study,ok,9.967,16.454,15.77,0.0,,BPFI
+<a id="L701" name="L-701"></a><span class="linenos">701</span>Paderborn,N09_M07_F10_KI18_10,Paderborn__KI18__N09_M07_F10__10,inner,BPFI,N09_M07_F10,900,removed,ok,2.55,16.935,16.052,0.28,BSF,BPFI
+<a id="L702" name="L-702"></a><span class="linenos">702</span>Paderborn,N09_M07_F10_KI18_11,Paderborn__KI18__N09_M07_F10__11,inner,BPFI,N09_M07_F10,900,study,ok,12.613,17.568,17.568,1.207,BSF,BPFI
+<a id="L703" name="L-703"></a><span class="linenos">703</span>Paderborn,N09_M07_F10_KI18_11,Paderborn__KI18__N09_M07_F10__11,inner,BPFI,N09_M07_F10,900,removed,ok,4.114,17.633,17.633,1.524,BSF,BPFI
+<a id="L704" name="L-704"></a><span class="linenos">704</span>Paderborn,N09_M07_F10_KI18_12,Paderborn__KI18__N09_M07_F10__12,inner,BPFI,N09_M07_F10,900,study,ok,9.094,17.087,14.781,0.0,,BPFI
+<a id="L705" name="L-705"></a><span class="linenos">705</span>Paderborn,N09_M07_F10_KI18_12,Paderborn__KI18__N09_M07_F10__12,inner,BPFI,N09_M07_F10,900,removed,ok,5.2,17.182,15.066,0.0,,BPFI
+<a id="L706" name="L-706"></a><span class="linenos">706</span>Paderborn,N09_M07_F10_KI18_13,Paderborn__KI18__N09_M07_F10__13,inner,BPFI,N09_M07_F10,900,study,ok,10.211,17.397,16.644,0.0,BPFO BSF,BPFI
+<a id="L707" name="L-707"></a><span class="linenos">707</span>Paderborn,N09_M07_F10_KI18_13,Paderborn__KI18__N09_M07_F10__13,inner,BPFI,N09_M07_F10,900,removed,ok,6.787,17.51,16.714,0.0,BSF,BPFI
+<a id="L708" name="L-708"></a><span class="linenos">708</span>Paderborn,N09_M07_F10_KI18_14,Paderborn__KI18__N09_M07_F10__14,inner,BPFI,N09_M07_F10,900,study,ok,6.503,14.682,14.973,2.613,,
+<a id="L709" name="L-709"></a><span class="linenos">709</span>Paderborn,N09_M07_F10_KI18_14,Paderborn__KI18__N09_M07_F10__14,inner,BPFI,N09_M07_F10,900,removed,ok,6.605,14.817,14.958,2.75,,
+<a id="L710" name="L-710"></a><span class="linenos">710</span>Paderborn,N09_M07_F10_KI18_15,Paderborn__KI18__N09_M07_F10__15,inner,BPFI,N09_M07_F10,900,study,ok,6.532,15.673,15.094,10.502,,
+<a id="L711" name="L-711"></a><span class="linenos">711</span>Paderborn,N09_M07_F10_KI18_15,Paderborn__KI18__N09_M07_F10__15,inner,BPFI,N09_M07_F10,900,removed,ok,5.946,15.731,15.225,10.611,,
+<a id="L712" name="L-712"></a><span class="linenos">712</span>Paderborn,N09_M07_F10_KI18_16,Paderborn__KI18__N09_M07_F10__16,inner,BPFI,N09_M07_F10,900,study,ok,3.327,17.015,17.015,3.085,BSF,BPFI
+<a id="L713" name="L-713"></a><span class="linenos">713</span>Paderborn,N09_M07_F10_KI18_16,Paderborn__KI18__N09_M07_F10__16,inner,BPFI,N09_M07_F10,900,removed,ok,3.759,17.015,17.015,3.327,BSF,BPFI
+<a id="L714" name="L-714"></a><span class="linenos">714</span>Paderborn,N09_M07_F10_KI18_17,Paderborn__KI18__N09_M07_F10__17,inner,BPFI,N09_M07_F10,900,study,ok,1.523,15.703,15.602,2.746,,
+<a id="L715" name="L-715"></a><span class="linenos">715</span>Paderborn,N09_M07_F10_KI18_17,Paderborn__KI18__N09_M07_F10__17,inner,BPFI,N09_M07_F10,900,removed,ok,2.776,15.906,15.656,2.746,,
+<a id="L716" name="L-716"></a><span class="linenos">716</span>Paderborn,N09_M07_F10_KI18_18,Paderborn__KI18__N09_M07_F10__18,inner,BPFI,N09_M07_F10,900,study,ok,8.254,15.972,14.572,0.0,,
+<a id="L717" name="L-717"></a><span class="linenos">717</span>Paderborn,N09_M07_F10_KI18_18,Paderborn__KI18__N09_M07_F10__18,inner,BPFI,N09_M07_F10,900,removed,ok,4.915,16.287,14.773,0.0,,BPFI
+<a id="L718" name="L-718"></a><span class="linenos">718</span>Paderborn,N09_M07_F10_KI18_19,Paderborn__KI18__N09_M07_F10__19,inner,BPFI,N09_M07_F10,900,study,ok,3.294,16.698,16.698,0.0,BSF,BPFI
+<a id="L719" name="L-719"></a><span class="linenos">719</span>Paderborn,N09_M07_F10_KI18_19,Paderborn__KI18__N09_M07_F10__19,inner,BPFI,N09_M07_F10,900,removed,ok,3.431,16.577,16.577,0.0,BSF,BPFI
+<a id="L720" name="L-720"></a><span class="linenos">720</span>Paderborn,N09_M07_F10_KI18_2,Paderborn__KI18__N09_M07_F10__2,inner,BPFI,N09_M07_F10,900,study,ok,6.564,16.95,16.65,6.252,BSF,BPFI
+<a id="L721" name="L-721"></a><span class="linenos">721</span>Paderborn,N09_M07_F10_KI18_2,Paderborn__KI18__N09_M07_F10__2,inner,BPFI,N09_M07_F10,900,removed,ok,6.82,17.12,16.826,6.47,BSF,BPFI
+<a id="L722" name="L-722"></a><span class="linenos">722</span>Paderborn,N09_M07_F10_KI18_20,Paderborn__KI18__N09_M07_F10__20,inner,BPFI,N09_M07_F10,900,study,ok,6.313,15.274,15.691,0.0,,
+<a id="L723" name="L-723"></a><span class="linenos">723</span>Paderborn,N09_M07_F10_KI18_20,Paderborn__KI18__N09_M07_F10__20,inner,BPFI,N09_M07_F10,900,removed,ok,5.269,15.495,15.274,0.089,,
+<a id="L724" name="L-724"></a><span class="linenos">724</span>Paderborn,N09_M07_F10_KI18_3,Paderborn__KI18__N09_M07_F10__3,inner,BPFI,N09_M07_F10,900,study,ok,6.681,18.429,18.429,0.0,BSF,BPFI
+<a id="L725" name="L-725"></a><span class="linenos">725</span>Paderborn,N09_M07_F10_KI18_3,Paderborn__KI18__N09_M07_F10__3,inner,BPFI,N09_M07_F10,900,removed,ok,1.331,18.637,18.637,0.0,BSF,BPFI
+<a id="L726" name="L-726"></a><span class="linenos">726</span>Paderborn,N09_M07_F10_KI18_4,Paderborn__KI18__N09_M07_F10__4,inner,BPFI,N09_M07_F10,900,study,ok,4.241,16.797,16.216,0.0,BSF,BPFI
+<a id="L727" name="L-727"></a><span class="linenos">727</span>Paderborn,N09_M07_F10_KI18_4,Paderborn__KI18__N09_M07_F10__4,inner,BPFI,N09_M07_F10,900,removed,ok,0.0,16.797,16.318,0.0,BSF,BPFI
+<a id="L728" name="L-728"></a><span class="linenos">728</span>Paderborn,N09_M07_F10_KI18_5,Paderborn__KI18__N09_M07_F10__5,inner,BPFI,N09_M07_F10,900,study,ok,9.416,16.373,16.318,7.596,BSF,BPFI
+<a id="L729" name="L-729"></a><span class="linenos">729</span>Paderborn,N09_M07_F10_KI18_5,Paderborn__KI18__N09_M07_F10__5,inner,BPFI,N09_M07_F10,900,removed,ok,5.346,16.609,16.405,7.781,BSF,BPFI
+<a id="L730" name="L-730"></a><span class="linenos">730</span>Paderborn,N09_M07_F10_KI18_6,Paderborn__KI18__N09_M07_F10__6,inner,BPFI,N09_M07_F10,900,study,ok,4.628,16.537,16.537,5.605,BSF,BPFI
+<a id="L731" name="L-731"></a><span class="linenos">731</span>Paderborn,N09_M07_F10_KI18_6,Paderborn__KI18__N09_M07_F10__6,inner,BPFI,N09_M07_F10,900,removed,ok,4.629,16.816,16.816,6.005,BSF,BPFI
+<a id="L732" name="L-732"></a><span class="linenos">732</span>Paderborn,N09_M07_F10_KI18_7,Paderborn__KI18__N09_M07_F10__7,inner,BPFI,N09_M07_F10,900,study,ok,5.432,18.624,17.663,2.325,BSF,BPFI
+<a id="L733" name="L-733"></a><span class="linenos">733</span>Paderborn,N09_M07_F10_KI18_7,Paderborn__KI18__N09_M07_F10__7,inner,BPFI,N09_M07_F10,900,removed,ok,5.719,18.768,17.981,2.52,BSF,BPFI
+<a id="L734" name="L-734"></a><span class="linenos">734</span>Paderborn,N09_M07_F10_KI18_8,Paderborn__KI18__N09_M07_F10__8,inner,BPFI,N09_M07_F10,900,study,ok,6.448,16.851,16.33,0.0,BSF,BPFI
+<a id="L735" name="L-735"></a><span class="linenos">735</span>Paderborn,N09_M07_F10_KI18_8,Paderborn__KI18__N09_M07_F10__8,inner,BPFI,N09_M07_F10,900,removed,ok,7.116,16.682,16.351,0.0,BSF,BPFI
+<a id="L736" name="L-736"></a><span class="linenos">736</span>Paderborn,N09_M07_F10_KI18_9,Paderborn__KI18__N09_M07_F10__9,inner,BPFI,N09_M07_F10,900,study,ok,8.342,18.057,16.471,3.399,BSF,BPFI
+<a id="L737" name="L-737"></a><span class="linenos">737</span>Paderborn,N09_M07_F10_KI18_9,Paderborn__KI18__N09_M07_F10__9,inner,BPFI,N09_M07_F10,900,removed,ok,8.187,17.937,16.492,3.568,BSF,BPFI
+<a id="L738" name="L-738"></a><span class="linenos">738</span>Paderborn,N15_M01_F10_KI18_1,Paderborn__KI18__N15_M01_F10__1,inner,BPFI,N15_M01_F10,1500,study,ok,15.178,28.262,26.701,0.0,BSF,BPFI
+<a id="L739" name="L-739"></a><span class="linenos">739</span>Paderborn,N15_M01_F10_KI18_1,Paderborn__KI18__N15_M01_F10__1,inner,BPFI,N15_M01_F10,1500,removed,ok,14.299,28.298,26.839,0.0,BSF,BPFI
+<a id="L740" name="L-740"></a><span class="linenos">740</span>Paderborn,N15_M01_F10_KI18_10,Paderborn__KI18__N15_M01_F10__10,inner,BPFI,N15_M01_F10,1500,study,ok,14.986,28.179,27.422,1.73,BSF,BPFI
+<a id="L741" name="L-741"></a><span class="linenos">741</span>Paderborn,N15_M01_F10_KI18_10,Paderborn__KI18__N15_M01_F10__10,inner,BPFI,N15_M01_F10,1500,removed,ok,9.986,28.465,27.609,1.858,BSF,BPFI
+<a id="L742" name="L-742"></a><span class="linenos">742</span>Paderborn,N15_M01_F10_KI18_11,Paderborn__KI18__N15_M01_F10__11,inner,BPFI,N15_M01_F10,1500,study,ok,15.29,28.443,27.646,2.554,BSF,BPFI
+<a id="L743" name="L-743"></a><span class="linenos">743</span>Paderborn,N15_M01_F10_KI18_11,Paderborn__KI18__N15_M01_F10__11,inner,BPFI,N15_M01_F10,1500,removed,ok,13.253,28.428,27.696,2.7,BSF,BPFI
+<a id="L744" name="L-744"></a><span class="linenos">744</span>Paderborn,N15_M01_F10_KI18_12,Paderborn__KI18__N15_M01_F10__12,inner,BPFI,N15_M01_F10,1500,study,ok,14.511,27.676,27.173,0.0,BSF,BPFI
+<a id="L745" name="L-745"></a><span class="linenos">745</span>Paderborn,N15_M01_F10_KI18_12,Paderborn__KI18__N15_M01_F10__12,inner,BPFI,N15_M01_F10,1500,removed,ok,7.946,27.725,27.202,0.0,BSF,BPFI
+<a id="L746" name="L-746"></a><span class="linenos">746</span>Paderborn,N15_M01_F10_KI18_13,Paderborn__KI18__N15_M01_F10__13,inner,BPFI,N15_M01_F10,1500,study,ok,15.205,27.934,27.934,1.99,BSF,BPFI
+<a id="L747" name="L-747"></a><span class="linenos">747</span>Paderborn,N15_M01_F10_KI18_13,Paderborn__KI18__N15_M01_F10__13,inner,BPFI,N15_M01_F10,1500,removed,ok,12.702,28.039,28.039,2.013,BSF,BPFI
+<a id="L748" name="L-748"></a><span class="linenos">748</span>Paderborn,N15_M01_F10_KI18_14,Paderborn__KI18__N15_M01_F10__14,inner,BPFI,N15_M01_F10,1500,study,ok,13.369,27.672,26.656,3.45,BSF,BPFI
+<a id="L749" name="L-749"></a><span class="linenos">749</span>Paderborn,N15_M01_F10_KI18_14,Paderborn__KI18__N15_M01_F10__14,inner,BPFI,N15_M01_F10,1500,removed,ok,11.815,27.701,26.777,3.534,BSF,BPFI
+<a id="L750" name="L-750"></a><span class="linenos">750</span>Paderborn,N15_M01_F10_KI18_15,Paderborn__KI18__N15_M01_F10__15,inner,BPFI,N15_M01_F10,1500,study,ok,15.379,27.726,27.726,3.478,BSF,BPFI
+<a id="L751" name="L-751"></a><span class="linenos">751</span>Paderborn,N15_M01_F10_KI18_15,Paderborn__KI18__N15_M01_F10__15,inner,BPFI,N15_M01_F10,1500,removed,ok,8.453,27.843,27.843,3.651,BSF,BPFI
+<a id="L752" name="L-752"></a><span class="linenos">752</span>Paderborn,N15_M01_F10_KI18_16,Paderborn__KI18__N15_M01_F10__16,inner,BPFI,N15_M01_F10,1500,study,ok,14.358,28.036,27.631,0.0,BSF,BPFI
+<a id="L753" name="L-753"></a><span class="linenos">753</span>Paderborn,N15_M01_F10_KI18_16,Paderborn__KI18__N15_M01_F10__16,inner,BPFI,N15_M01_F10,1500,removed,ok,9.688,28.075,27.892,0.0,BSF,BPFI
+<a id="L754" name="L-754"></a><span class="linenos">754</span>Paderborn,N15_M01_F10_KI18_17,Paderborn__KI18__N15_M01_F10__17,inner,BPFI,N15_M01_F10,1500,study,ok,16.505,29.189,28.153,0.0,BSF,BPFO BPFI
+<a id="L755" name="L-755"></a><span class="linenos">755</span>Paderborn,N15_M01_F10_KI18_17,Paderborn__KI18__N15_M01_F10__17,inner,BPFI,N15_M01_F10,1500,removed,ok,10.602,29.262,28.153,0.0,BSF,BPFI
+<a id="L756" name="L-756"></a><span class="linenos">756</span>Paderborn,N15_M01_F10_KI18_18,Paderborn__KI18__N15_M01_F10__18,inner,BPFI,N15_M01_F10,1500,study,ok,15.121,28.586,28.024,8.435,BSF,BPFI
+<a id="L757" name="L-757"></a><span class="linenos">757</span>Paderborn,N15_M01_F10_KI18_18,Paderborn__KI18__N15_M01_F10__18,inner,BPFI,N15_M01_F10,1500,removed,ok,9.962,28.645,28.04,8.579,BSF,BPFI
+<a id="L758" name="L-758"></a><span class="linenos">758</span>Paderborn,N15_M01_F10_KI18_19,Paderborn__KI18__N15_M01_F10__19,inner,BPFI,N15_M01_F10,1500,study,ok,16.214,28.222,28.222,0.0,BPFO BPFI,BSF
+<a id="L759" name="L-759"></a><span class="linenos">759</span>Paderborn,N15_M01_F10_KI18_19,Paderborn__KI18__N15_M01_F10__19,inner,BPFI,N15_M01_F10,1500,removed,ok,9.936,28.306,28.306,0.0,BPFI,BSF
+<a id="L760" name="L-760"></a><span class="linenos">760</span>Paderborn,N15_M01_F10_KI18_2,Paderborn__KI18__N15_M01_F10__2,inner,BPFI,N15_M01_F10,1500,study,ok,12.948,28.082,27.443,0.0,BSF,BPFI
+<a id="L761" name="L-761"></a><span class="linenos">761</span>Paderborn,N15_M01_F10_KI18_2,Paderborn__KI18__N15_M01_F10__2,inner,BPFI,N15_M01_F10,1500,removed,ok,9.591,28.221,27.581,0.0,BSF,BPFI
+<a id="L762" name="L-762"></a><span class="linenos">762</span>Paderborn,N15_M01_F10_KI18_20,Paderborn__KI18__N15_M01_F10__20,inner,BPFI,N15_M01_F10,1500,study,ok,13.52,28.654,28.654,2.816,BSF,BPFI
+<a id="L763" name="L-763"></a><span class="linenos">763</span>Paderborn,N15_M01_F10_KI18_20,Paderborn__KI18__N15_M01_F10__20,inner,BPFI,N15_M01_F10,1500,removed,ok,9.527,28.655,28.655,3.332,BSF,BPFI
+<a id="L764" name="L-764"></a><span class="linenos">764</span>Paderborn,N15_M01_F10_KI18_3,Paderborn__KI18__N15_M01_F10__3,inner,BPFI,N15_M01_F10,1500,study,ok,16.123,27.806,27.444,0.01,BSF,BPFO BPFI
+<a id="L765" name="L-765"></a><span class="linenos">765</span>Paderborn,N15_M01_F10_KI18_3,Paderborn__KI18__N15_M01_F10__3,inner,BPFI,N15_M01_F10,1500,removed,ok,11.876,27.872,27.473,0.182,BSF,BPFI
+<a id="L766" name="L-766"></a><span class="linenos">766</span>Paderborn,N15_M01_F10_KI18_4,Paderborn__KI18__N15_M01_F10__4,inner,BPFI,N15_M01_F10,1500,study,ok,15.855,26.981,26.981,6.6,BSF,BPFI
+<a id="L767" name="L-767"></a><span class="linenos">767</span>Paderborn,N15_M01_F10_KI18_4,Paderborn__KI18__N15_M01_F10__4,inner,BPFI,N15_M01_F10,1500,removed,ok,12.434,27.098,27.098,6.72,BSF,BPFI
+<a id="L768" name="L-768"></a><span class="linenos">768</span>Paderborn,N15_M01_F10_KI18_5,Paderborn__KI18__N15_M01_F10__5,inner,BPFI,N15_M01_F10,1500,study,ok,14.885,28.131,27.117,0.0,BSF,BPFI
+<a id="L769" name="L-769"></a><span class="linenos">769</span>Paderborn,N15_M01_F10_KI18_5,Paderborn__KI18__N15_M01_F10__5,inner,BPFI,N15_M01_F10,1500,removed,ok,9.508,28.256,27.185,0.0,BSF,BPFI
+<a id="L770" name="L-770"></a><span class="linenos">770</span>Paderborn,N15_M01_F10_KI18_6,Paderborn__KI18__N15_M01_F10__6,inner,BPFI,N15_M01_F10,1500,study,ok,16.195,28.119,27.28,6.859,BSF,BPFO BPFI
+<a id="L771" name="L-771"></a><span class="linenos">771</span>Paderborn,N15_M01_F10_KI18_6,Paderborn__KI18__N15_M01_F10__6,inner,BPFI,N15_M01_F10,1500,removed,ok,10.687,28.31,27.371,7.016,BSF,BPFI
+<a id="L772" name="L-772"></a><span class="linenos">772</span>Paderborn,N15_M01_F10_KI18_7,Paderborn__KI18__N15_M01_F10__7,inner,BPFI,N15_M01_F10,1500,study,ok,14.328,27.205,26.609,0.0,BSF,BPFI
+<a id="L773" name="L-773"></a><span class="linenos">773</span>Paderborn,N15_M01_F10_KI18_7,Paderborn__KI18__N15_M01_F10__7,inner,BPFI,N15_M01_F10,1500,removed,ok,9.684,27.303,26.456,0.0,BSF,BPFI
+<a id="L774" name="L-774"></a><span class="linenos">774</span>Paderborn,N15_M01_F10_KI18_8,Paderborn__KI18__N15_M01_F10__8,inner,BPFI,N15_M01_F10,1500,study,ok,16.379,28.38,27.254,4.221,BSF,BPFO BPFI
+<a id="L775" name="L-775"></a><span class="linenos">775</span>Paderborn,N15_M01_F10_KI18_8,Paderborn__KI18__N15_M01_F10__8,inner,BPFI,N15_M01_F10,1500,removed,ok,8.018,28.448,27.459,4.549,BSF,BPFI
+<a id="L776" name="L-776"></a><span class="linenos">776</span>Paderborn,N15_M01_F10_KI18_9,Paderborn__KI18__N15_M01_F10__9,inner,BPFI,N15_M01_F10,1500,study,ok,16.099,28.602,26.604,3.164,BSF,BPFO BPFI
+<a id="L777" name="L-777"></a><span class="linenos">777</span>Paderborn,N15_M01_F10_KI18_9,Paderborn__KI18__N15_M01_F10__9,inner,BPFI,N15_M01_F10,1500,removed,ok,7.882,28.705,26.703,3.282,BSF,BPFI
+<a id="L778" name="L-778"></a><span class="linenos">778</span>Paderborn,N15_M07_F04_KI18_1,Paderborn__KI18__N15_M07_F04__1,inner,BPFI,N15_M07_F04,1500,study,ok,10.387,26.411,26.411,0.0,BPFO BSF,BPFI
+<a id="L779" name="L-779"></a><span class="linenos">779</span>Paderborn,N15_M07_F04_KI18_1,Paderborn__KI18__N15_M07_F04__1,inner,BPFI,N15_M07_F04,1500,removed,ok,9.563,26.419,26.419,0.0,BSF,BPFI
+<a id="L780" name="L-780"></a><span class="linenos">780</span>Paderborn,N15_M07_F04_KI18_10,Paderborn__KI18__N15_M07_F04__10,inner,BPFI,N15_M07_F04,1500,study,ok,10.139,26.106,26.028,0.0,BSF,BPFI
+<a id="L781" name="L-781"></a><span class="linenos">781</span>Paderborn,N15_M07_F04_KI18_10,Paderborn__KI18__N15_M07_F04__10,inner,BPFI,N15_M07_F04,1500,removed,ok,10.342,26.128,26.086,0.0,BSF,BPFI
+<a id="L782" name="L-782"></a><span class="linenos">782</span>Paderborn,N15_M07_F04_KI18_11,Paderborn__KI18__N15_M07_F04__11,inner,BPFI,N15_M07_F04,1500,study,ok,11.214,26.057,25.781,0.0,BSF,BPFI
+<a id="L783" name="L-783"></a><span class="linenos">783</span>Paderborn,N15_M07_F04_KI18_11,Paderborn__KI18__N15_M07_F04__11,inner,BPFI,N15_M07_F04,1500,removed,ok,11.271,26.302,25.8,0.0,BSF,BPFI
+<a id="L784" name="L-784"></a><span class="linenos">784</span>Paderborn,N15_M07_F04_KI18_12,Paderborn__KI18__N15_M07_F04__12,inner,BPFI,N15_M07_F04,1500,study,ok,9.967,27.53,27.53,8.103,BSF,BPFI
+<a id="L785" name="L-785"></a><span class="linenos">785</span>Paderborn,N15_M07_F04_KI18_12,Paderborn__KI18__N15_M07_F04__12,inner,BPFI,N15_M07_F04,1500,removed,ok,10.104,27.419,27.419,8.355,BSF,BPFI
+<a id="L786" name="L-786"></a><span class="linenos">786</span>Paderborn,N15_M07_F04_KI18_13,Paderborn__KI18__N15_M07_F04__13,inner,BPFI,N15_M07_F04,1500,study,ok,5.935,25.93,25.415,3.357,BSF,BPFI
+<a id="L787" name="L-787"></a><span class="linenos">787</span>Paderborn,N15_M07_F04_KI18_13,Paderborn__KI18__N15_M07_F04__13,inner,BPFI,N15_M07_F04,1500,removed,ok,6.024,26.056,25.473,3.357,BSF,BPFI
+<a id="L788" name="L-788"></a><span class="linenos">788</span>Paderborn,N15_M07_F04_KI18_14,Paderborn__KI18__N15_M07_F04__14,inner,BPFI,N15_M07_F04,1500,study,ok,10.773,27.148,25.534,0.0,BSF,BPFI
+<a id="L789" name="L-789"></a><span class="linenos">789</span>Paderborn,N15_M07_F04_KI18_14,Paderborn__KI18__N15_M07_F04__14,inner,BPFI,N15_M07_F04,1500,removed,ok,9.263,27.207,25.707,0.0,BSF,BPFI
+<a id="L790" name="L-790"></a><span class="linenos">790</span>Paderborn,N15_M07_F04_KI18_15,Paderborn__KI18__N15_M07_F04__15,inner,BPFI,N15_M07_F04,1500,study,ok,12.014,26.165,25.222,4.367,BSF,BPFI
+<a id="L791" name="L-791"></a><span class="linenos">791</span>Paderborn,N15_M07_F04_KI18_15,Paderborn__KI18__N15_M07_F04__15,inner,BPFI,N15_M07_F04,1500,removed,ok,12.107,26.181,25.241,4.393,BSF,BPFI
+<a id="L792" name="L-792"></a><span class="linenos">792</span>Paderborn,N15_M07_F04_KI18_16,Paderborn__KI18__N15_M07_F04__16,inner,BPFI,N15_M07_F04,1500,study,ok,8.45,27.33,25.776,0.0,BSF,BPFI
+<a id="L793" name="L-793"></a><span class="linenos">793</span>Paderborn,N15_M07_F04_KI18_16,Paderborn__KI18__N15_M07_F04__16,inner,BPFI,N15_M07_F04,1500,removed,ok,8.472,27.362,25.855,0.0,BSF,BPFI
+<a id="L794" name="L-794"></a><span class="linenos">794</span>Paderborn,N15_M07_F04_KI18_17,Paderborn__KI18__N15_M07_F04__17,inner,BPFI,N15_M07_F04,1500,study,ok,10.307,26.565,25.294,0.0,BPFO BSF,BPFI
+<a id="L795" name="L-795"></a><span class="linenos">795</span>Paderborn,N15_M07_F04_KI18_17,Paderborn__KI18__N15_M07_F04__17,inner,BPFI,N15_M07_F04,1500,removed,ok,5.247,26.708,25.358,0.0,BSF,BPFI
+<a id="L796" name="L-796"></a><span class="linenos">796</span>Paderborn,N15_M07_F04_KI18_18,Paderborn__KI18__N15_M07_F04__18,inner,BPFI,N15_M07_F04,1500,study,ok,10.898,26.516,26.516,3.378,BSF,BPFI
+<a id="L797" name="L-797"></a><span class="linenos">797</span>Paderborn,N15_M07_F04_KI18_18,Paderborn__KI18__N15_M07_F04__18,inner,BPFI,N15_M07_F04,1500,removed,ok,11.058,26.571,26.571,3.378,BSF,BPFI
+<a id="L798" name="L-798"></a><span class="linenos">798</span>Paderborn,N15_M07_F04_KI18_19,Paderborn__KI18__N15_M07_F04__19,inner,BPFI,N15_M07_F04,1500,study,ok,9.779,28.09,26.19,5.409,BSF,BPFI
+<a id="L799" name="L-799"></a><span class="linenos">799</span>Paderborn,N15_M07_F04_KI18_19,Paderborn__KI18__N15_M07_F04__19,inner,BPFI,N15_M07_F04,1500,removed,ok,9.34,28.09,26.19,5.537,BSF,BPFI
+<a id="L800" name="L-800"></a><span class="linenos">800</span>Paderborn,N15_M07_F04_KI18_2,Paderborn__KI18__N15_M07_F04__2,inner,BPFI,N15_M07_F04,1500,study,ok,6.961,26.015,24.906,5.247,BSF,BPFI
+<a id="L801" name="L-801"></a><span class="linenos">801</span>Paderborn,N15_M07_F04_KI18_2,Paderborn__KI18__N15_M07_F04__2,inner,BPFI,N15_M07_F04,1500,removed,ok,6.99,26.162,24.906,5.347,BSF,BPFI
+<a id="L802" name="L-802"></a><span class="linenos">802</span>Paderborn,N15_M07_F04_KI18_20,Paderborn__KI18__N15_M07_F04__20,inner,BPFI,N15_M07_F04,1500,study,ok,10.056,27.08,25.424,0.0,BSF,BPFI
+<a id="L803" name="L-803"></a><span class="linenos">803</span>Paderborn,N15_M07_F04_KI18_20,Paderborn__KI18__N15_M07_F04__20,inner,BPFI,N15_M07_F04,1500,removed,ok,10.089,27.141,25.707,0.0,BSF,BPFI
+<a id="L804" name="L-804"></a><span class="linenos">804</span>Paderborn,N15_M07_F04_KI18_3,Paderborn__KI18__N15_M07_F04__3,inner,BPFI,N15_M07_F04,1500,study,ok,8.152,26.743,25.659,0.0,BSF,BPFI
+<a id="L805" name="L-805"></a><span class="linenos">805</span>Paderborn,N15_M07_F04_KI18_3,Paderborn__KI18__N15_M07_F04__3,inner,BPFI,N15_M07_F04,1500,removed,ok,8.189,27.103,25.806,0.0,BSF,BPFI
+<a id="L806" name="L-806"></a><span class="linenos">806</span>Paderborn,N15_M07_F04_KI18_4,Paderborn__KI18__N15_M07_F04__4,inner,BPFI,N15_M07_F04,1500,study,ok,11.376,25.359,25.359,1.043,BSF,BPFI
+<a id="L807" name="L-807"></a><span class="linenos">807</span>Paderborn,N15_M07_F04_KI18_4,Paderborn__KI18__N15_M07_F04__4,inner,BPFI,N15_M07_F04,1500,removed,ok,11.391,25.359,25.359,1.299,BSF,BPFI
+<a id="L808" name="L-808"></a><span class="linenos">808</span>Paderborn,N15_M07_F04_KI18_5,Paderborn__KI18__N15_M07_F04__5,inner,BPFI,N15_M07_F04,1500,study,ok,8.175,26.298,25.71,4.95,BSF,BPFI
+<a id="L809" name="L-809"></a><span class="linenos">809</span>Paderborn,N15_M07_F04_KI18_5,Paderborn__KI18__N15_M07_F04__5,inner,BPFI,N15_M07_F04,1500,removed,ok,8.363,26.641,25.71,4.978,BSF,BPFI
+<a id="L810" name="L-810"></a><span class="linenos">810</span>Paderborn,N15_M07_F04_KI18_6,Paderborn__KI18__N15_M07_F04__6,inner,BPFI,N15_M07_F04,1500,study,ok,9.339,27.122,24.915,0.203,BSF,BPFI
+<a id="L811" name="L-811"></a><span class="linenos">811</span>Paderborn,N15_M07_F04_KI18_6,Paderborn__KI18__N15_M07_F04__6,inner,BPFI,N15_M07_F04,1500,removed,ok,9.465,27.183,25.086,0.298,BSF,BPFI
+<a id="L812" name="L-812"></a><span class="linenos">812</span>Paderborn,N15_M07_F04_KI18_7,Paderborn__KI18__N15_M07_F04__7,inner,BPFI,N15_M07_F04,1500,study,ok,6.874,27.204,25.68,1.76,BSF,BPFI
+<a id="L813" name="L-813"></a><span class="linenos">813</span>Paderborn,N15_M07_F04_KI18_7,Paderborn__KI18__N15_M07_F04__7,inner,BPFI,N15_M07_F04,1500,removed,ok,3.327,27.448,25.717,2.07,BSF,BPFI
+<a id="L814" name="L-814"></a><span class="linenos">814</span>Paderborn,N15_M07_F04_KI18_8,Paderborn__KI18__N15_M07_F04__8,inner,BPFI,N15_M07_F04,1500,study,ok,11.096,26.452,25.862,0.0,BPFO BSF,BPFI
+<a id="L815" name="L-815"></a><span class="linenos">815</span>Paderborn,N15_M07_F04_KI18_8,Paderborn__KI18__N15_M07_F04__8,inner,BPFI,N15_M07_F04,1500,removed,ok,8.961,26.639,26.102,0.0,BSF,BPFI
+<a id="L816" name="L-816"></a><span class="linenos">816</span>Paderborn,N15_M07_F04_KI18_9,Paderborn__KI18__N15_M07_F04__9,inner,BPFI,N15_M07_F04,1500,study,ok,8.806,27.229,25.415,0.0,BSF,BPFI
+<a id="L817" name="L-817"></a><span class="linenos">817</span>Paderborn,N15_M07_F04_KI18_9,Paderborn__KI18__N15_M07_F04__9,inner,BPFI,N15_M07_F04,1500,removed,ok,8.245,27.346,25.415,0.0,BSF,BPFI
+<a id="L818" name="L-818"></a><span class="linenos">818</span>Paderborn,N15_M07_F10_KI18_1,Paderborn__KI18__N15_M07_F10__1,inner,BPFI,N15_M07_F10,1500,study,ok,15.578,28.229,27.551,3.639,BSF,BPFI
+<a id="L819" name="L-819"></a><span class="linenos">819</span>Paderborn,N15_M07_F10_KI18_1,Paderborn__KI18__N15_M07_F10__1,inner,BPFI,N15_M07_F10,1500,removed,ok,10.829,28.332,27.659,3.703,BSF,BPFI
+<a id="L820" name="L-820"></a><span class="linenos">820</span>Paderborn,N15_M07_F10_KI18_10,Paderborn__KI18__N15_M07_F10__10,inner,BPFI,N15_M07_F10,1500,study,ok,16.283,28.3,27.452,6.613,BSF,BPFO BPFI
+<a id="L821" name="L-821"></a><span class="linenos">821</span>Paderborn,N15_M07_F10_KI18_10,Paderborn__KI18__N15_M07_F10__10,inner,BPFI,N15_M07_F10,1500,removed,ok,10.812,28.315,27.46,6.822,BSF,BPFI
+<a id="L822" name="L-822"></a><span class="linenos">822</span>Paderborn,N15_M07_F10_KI18_11,Paderborn__KI18__N15_M07_F10__11,inner,BPFI,N15_M07_F10,1500,study,ok,13.584,28.689,28.689,0.0,BSF,BPFI
+<a id="L823" name="L-823"></a><span class="linenos">823</span>Paderborn,N15_M07_F10_KI18_11,Paderborn__KI18__N15_M07_F10__11,inner,BPFI,N15_M07_F10,1500,removed,ok,8.953,28.769,28.725,0.0,BSF,BPFI
+<a id="L824" name="L-824"></a><span class="linenos">824</span>Paderborn,N15_M07_F10_KI18_12,Paderborn__KI18__N15_M07_F10__12,inner,BPFI,N15_M07_F10,1500,study,ok,15.65,28.052,27.032,4.106,BSF,BPFI
+<a id="L825" name="L-825"></a><span class="linenos">825</span>Paderborn,N15_M07_F10_KI18_12,Paderborn__KI18__N15_M07_F10__12,inner,BPFI,N15_M07_F10,1500,removed,ok,5.93,28.13,27.233,4.169,BSF,BPFI
+<a id="L826" name="L-826"></a><span class="linenos">826</span>Paderborn,N15_M07_F10_KI18_13,Paderborn__KI18__N15_M07_F10__13,inner,BPFI,N15_M07_F10,1500,study,ok,14.316,29.068,28.2,8.038,BSF,BPFI
+<a id="L827" name="L-827"></a><span class="linenos">827</span>Paderborn,N15_M07_F10_KI18_13,Paderborn__KI18__N15_M07_F10__13,inner,BPFI,N15_M07_F10,1500,removed,ok,7.303,29.007,28.335,8.121,BSF,BPFI
+<a id="L828" name="L-828"></a><span class="linenos">828</span>Paderborn,N15_M07_F10_KI18_14,Paderborn__KI18__N15_M07_F10__14,inner,BPFI,N15_M07_F10,1500,study,ok,15.283,29.051,28.358,1.074,BSF,BPFI
+<a id="L829" name="L-829"></a><span class="linenos">829</span>Paderborn,N15_M07_F10_KI18_14,Paderborn__KI18__N15_M07_F10__14,inner,BPFI,N15_M07_F10,1500,removed,ok,10.534,29.118,28.457,1.352,BSF,BPFI
+<a id="L830" name="L-830"></a><span class="linenos">830</span>Paderborn,N15_M07_F10_KI18_15,Paderborn__KI18__N15_M07_F10__15,inner,BPFI,N15_M07_F10,1500,study,ok,12.326,29.221,27.319,0.0,BPFO BSF,BPFI
+<a id="L831" name="L-831"></a><span class="linenos">831</span>Paderborn,N15_M07_F10_KI18_15,Paderborn__KI18__N15_M07_F10__15,inner,BPFI,N15_M07_F10,1500,removed,ok,8.768,29.334,27.383,0.0,BSF,BPFI
+<a id="L832" name="L-832"></a><span class="linenos">832</span>Paderborn,N15_M07_F10_KI18_16,Paderborn__KI18__N15_M07_F10__16,inner,BPFI,N15_M07_F10,1500,study,ok,16.403,28.492,27.73,6.881,BSF,BPFO BPFI
+<a id="L833" name="L-833"></a><span class="linenos">833</span>Paderborn,N15_M07_F10_KI18_16,Paderborn__KI18__N15_M07_F10__16,inner,BPFI,N15_M07_F10,1500,removed,ok,8.724,28.492,27.93,7.045,BSF,BPFI
+<a id="L834" name="L-834"></a><span class="linenos">834</span>Paderborn,N15_M07_F10_KI18_17,Paderborn__KI18__N15_M07_F10__17,inner,BPFI,N15_M07_F10,1500,study,ok,16.398,28.544,27.367,0.0,BSF,BPFO BPFI
+<a id="L835" name="L-835"></a><span class="linenos">835</span>Paderborn,N15_M07_F10_KI18_17,Paderborn__KI18__N15_M07_F10__17,inner,BPFI,N15_M07_F10,1500,removed,ok,10.028,28.625,27.367,0.005,BSF,BPFI
+<a id="L836" name="L-836"></a><span class="linenos">836</span>Paderborn,N15_M07_F10_KI18_18,Paderborn__KI18__N15_M07_F10__18,inner,BPFI,N15_M07_F10,1500,study,ok,17.021,27.526,27.297,0.0,BSF,BPFO BPFI
+<a id="L837" name="L-837"></a><span class="linenos">837</span>Paderborn,N15_M07_F10_KI18_18,Paderborn__KI18__N15_M07_F10__18,inner,BPFI,N15_M07_F10,1500,removed,ok,9.53,27.526,27.297,0.0,BSF,BPFI
+<a id="L838" name="L-838"></a><span class="linenos">838</span>Paderborn,N15_M07_F10_KI18_19,Paderborn__KI18__N15_M07_F10__19,inner,BPFI,N15_M07_F10,1500,study,ok,15.383,29.535,28.219,11.136,BSF,BPFI
+<a id="L839" name="L-839"></a><span class="linenos">839</span>Paderborn,N15_M07_F10_KI18_19,Paderborn__KI18__N15_M07_F10__19,inner,BPFI,N15_M07_F10,1500,removed,ok,10.21,29.583,28.219,11.166,BSF,BPFI
+<a id="L840" name="L-840"></a><span class="linenos">840</span>Paderborn,N15_M07_F10_KI18_2,Paderborn__KI18__N15_M07_F10__2,inner,BPFI,N15_M07_F10,1500,study,ok,17.317,28.024,27.825,3.162,BSF,BPFO BPFI
+<a id="L841" name="L-841"></a><span class="linenos">841</span>Paderborn,N15_M07_F10_KI18_2,Paderborn__KI18__N15_M07_F10__2,inner,BPFI,N15_M07_F10,1500,removed,ok,12.57,28.097,27.839,3.197,BSF,BPFI
+<a id="L842" name="L-842"></a><span class="linenos">842</span>Paderborn,N15_M07_F10_KI18_20,Paderborn__KI18__N15_M07_F10__20,inner,BPFI,N15_M07_F10,1500,study,ok,12.988,29.242,27.914,0.059,BSF,BPFI
+<a id="L843" name="L-843"></a><span class="linenos">843</span>Paderborn,N15_M07_F10_KI18_20,Paderborn__KI18__N15_M07_F10__20,inner,BPFI,N15_M07_F10,1500,removed,ok,10.853,29.242,28.002,0.147,BSF,BPFI
+<a id="L844" name="L-844"></a><span class="linenos">844</span>Paderborn,N15_M07_F10_KI18_3,Paderborn__KI18__N15_M07_F10__3,inner,BPFI,N15_M07_F10,1500,study,ok,12.507,29.528,27.779,4.795,BSF,BPFI
+<a id="L845" name="L-845"></a><span class="linenos">845</span>Paderborn,N15_M07_F10_KI18_3,Paderborn__KI18__N15_M07_F10__3,inner,BPFI,N15_M07_F10,1500,removed,ok,8.399,29.606,28.008,5.175,BSF,BPFI
+<a id="L846" name="L-846"></a><span class="linenos">846</span>Paderborn,N15_M07_F10_KI18_4,Paderborn__KI18__N15_M07_F10__4,inner,BPFI,N15_M07_F10,1500,study,ok,17.84,28.616,27.645,9.13,BSF,BPFO BPFI
+<a id="L847" name="L-847"></a><span class="linenos">847</span>Paderborn,N15_M07_F10_KI18_4,Paderborn__KI18__N15_M07_F10__4,inner,BPFI,N15_M07_F10,1500,removed,ok,9.98,28.631,27.687,9.402,BSF,BPFI
+<a id="L848" name="L-848"></a><span class="linenos">848</span>Paderborn,N15_M07_F10_KI18_5,Paderborn__KI18__N15_M07_F10__5,inner,BPFI,N15_M07_F10,1500,study,ok,15.817,29.12,27.658,0.0,BSF,BPFI
+<a id="L849" name="L-849"></a><span class="linenos">849</span>Paderborn,N15_M07_F10_KI18_5,Paderborn__KI18__N15_M07_F10__5,inner,BPFI,N15_M07_F10,1500,removed,ok,11.668,29.12,27.699,0.0,BSF,BPFI
+<a id="L850" name="L-850"></a><span class="linenos">850</span>Paderborn,N15_M07_F10_KI18_6,Paderborn__KI18__N15_M07_F10__6,inner,BPFI,N15_M07_F10,1500,study,ok,14.476,29.024,28.359,2.181,BSF,BPFI
+<a id="L851" name="L-851"></a><span class="linenos">851</span>Paderborn,N15_M07_F10_KI18_6,Paderborn__KI18__N15_M07_F10__6,inner,BPFI,N15_M07_F10,1500,removed,ok,12.804,29.266,28.397,2.588,BSF,BPFI
+<a id="L852" name="L-852"></a><span class="linenos">852</span>Paderborn,N15_M07_F10_KI18_7,Paderborn__KI18__N15_M07_F10__7,inner,BPFI,N15_M07_F10,1500,study,ok,18.036,28.63,27.812,3.52,BSF,BPFO BPFI
+<a id="L853" name="L-853"></a><span class="linenos">853</span>Paderborn,N15_M07_F10_KI18_7,Paderborn__KI18__N15_M07_F10__7,inner,BPFI,N15_M07_F10,1500,removed,ok,8.279,28.63,27.812,3.762,BSF,BPFI
+<a id="L854" name="L-854"></a><span class="linenos">854</span>Paderborn,N15_M07_F10_KI18_8,Paderborn__KI18__N15_M07_F10__8,inner,BPFI,N15_M07_F10,1500,study,ok,16.203,28.211,28.211,0.0,BSF,BPFO BPFI
+<a id="L855" name="L-855"></a><span class="linenos">855</span>Paderborn,N15_M07_F10_KI18_8,Paderborn__KI18__N15_M07_F10__8,inner,BPFI,N15_M07_F10,1500,removed,ok,10.214,28.257,28.257,0.0,BSF,BPFI
+<a id="L856" name="L-856"></a><span class="linenos">856</span>Paderborn,N15_M07_F10_KI18_9,Paderborn__KI18__N15_M07_F10__9,inner,BPFI,N15_M07_F10,1500,study,ok,14.838,28.706,26.806,2.326,BSF,BPFI
+<a id="L857" name="L-857"></a><span class="linenos">857</span>Paderborn,N15_M07_F10_KI18_9,Paderborn__KI18__N15_M07_F10__9,inner,BPFI,N15_M07_F10,1500,removed,ok,9.395,28.842,26.865,2.596,BSF,BPFI
+</pre></div>
+</main>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modular sensor PCB: plan review · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="modular-sensor-pcb.html">PCB plan</a></li><li><a href="modular-sensor-pcb-review.html" aria-current=page>PCB plan review</a></li><li><a href="modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="modular-sensor-pcb-plan-review">Modular sensor PCB: plan review</h1>
+<p class="related"><a href="modular-sensor-pcb.html">Plan under review</a> · <a href="../hardware/traegerplatine-anforderungen.html">Earlier Rev A requirements</a> · <a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic</span> · <a href="../hardware/verdrahtung.html">Current wiring</a></p>
+<p>This page records the independent review of the plan for the first board, V1, on 2026-12-18. It explains why the speed input, the pin budget and the grounding look the way they do.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Review record, not the current design</p>
+<p><a href="../../hardware/v1/README.html">Carrier Rev A</a> replaced V1 on 2026-12-22. The table shows what became of the findings.</p>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Outcome in Rev A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#f1-the-speed-input-is-missing">F1</a> Speed input missing</td>
+<td>Two inputs with Schmitt triggers. The <a href="../../hardware/v1/verification/README.html#which-encoder-fits-the-speed-input">encoder is still unknown</a></td>
+</tr>
+<tr>
+<td><a href="#f2-mechanical-coupling-of-the-sensor">F2</a> Sensor on a bending board</td>
+<td>Solved differently: the sensor moves out of the case onto the machine</td>
+</tr>
+<tr>
+<td><a href="#f3-pin-budget">F3</a> No free pin</td>
+<td>Three pads on the underside of the XIAO are used in addition (GPIO39 to 41)</td>
+</tr>
+<tr>
+<td><a href="#f4-lora-kit-and-shared-spi-bus">F4</a> LoRa on the shared bus</td>
+<td>No LoRa module. The SD NAND shares the bus instead, both chip selects have pull-ups</td>
+</tr>
+<tr>
+<td><a href="#f5-measurement-input-and-front-ends">F5</a> Front end for torque and load</td>
+<td>Strain-gauge bridge with an ADS1234 as the DMS build. It replaces the vibration sensor, both at once are not possible</td>
+</tr>
+<tr>
+<td><a href="#f6-grounding-and-emc-of-the-external-harness">F6</a> EMC of external cables</td>
+<td>TVS diodes at the speed inputs and at the SPI contacts. Shielding and ground loops are open</td>
+</tr>
+<tr>
+<td><a href="#f7-sensor-supply">F7</a> Sensor supply</td>
+<td>Own load switch with capacitors, no filter or separate regulator on the carrier</td>
+</tr>
+<tr>
+<td><a href="#f8-spi-and-test-access">F8</a> Resistors and test points</td>
+<td>Series resistors are there. Test points only for the supplies</td>
+</tr>
+<tr>
+<td><a href="#f9-keep-firmware-and-documents-aligned">F9</a> One board definition in the firmware</td>
+<td>Open</td>
+</tr>
+<tr>
+<td><a href="#f10-later-battery-variant-not-v1">F10</a> Battery variant</td>
+<td>Battery input with converter behind the open link R1. No charger, no fuel gauge</td>
+</tr>
+</tbody>
+</table></div>
+<p>The review concluded that V1 can start with the working assumptions in <a href="#2-working-assumptions-for-v1">section 2</a>. The torque and load front end stays generic until the sensors are known. The agreed outcome is in the plan's <a href="modular-sensor-pcb.html#v1-draft-decisions-after-the-review">V1 draft decisions</a> and <a href="modular-sensor-pcb.html#review-checklist">review checklist</a>; later decisions are in the <a href="modular-sensor-pcb-v1.1.html">V1.1 rework plan</a>.</p>
+<h2 id="1-context-from-2026-12-18">1. Context from 2026-12-18</h2>
+<ul>
+<li><strong>Application.</strong> The node measures in intervals (10 min to 1 h), evaluates on the ESP32-S3, sends and sleeps. A speed, load and torque input lets the node diagnose bearing faults itself. Continuous measurement stays available for bench setups and training runs. <a href="../firmware/intervallbetrieb-und-betriebsarten.html">Concept</a></li>
+<li><strong>V1 has no battery.</strong> The battery and solar build gets another enclosure. V1 is powered from the XIAO's USB-C only. Keep the pin map usable for the later battery variant.</li>
+<li><strong>Target build (answers of 2026-12-18).</strong> The node sits on the stationary bearing housing of a machine shaft, with a battery of about 7 Ah. Vibration, speed and load run on the same node at the same time. The speed sensor sits elsewhere and connects by cable through a <strong>5-pin connector</strong>. The sensor itself is not available yet, so its pinout, levels and number of channels are unknown.</li>
+<li><strong>Division of work.</strong> The ESP computes features and diagnosis. CAN Edge stores, displays, alarms and keeps long-term trends.</li>
+<li><strong>LoRa.</strong> According to the project, the LoRa link is not limited by a duty cycle. The basis for this is still to be documented.</li>
+</ul>
+<h2 id="2-working-assumptions-for-v1">2. Working assumptions for V1</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>XIAO USB-C only, 5 V <code>VBUS</code> and the XIAO's 3.3 V. No battery, no charger, no fuel gauge</td>
+</tr>
+<tr>
+<td>Switched rails</td>
+<td>Load switch for the measurement input's 3.3 V, controlled by firmware. Optional switched encoder supply (3.3 V or 5 V from <code>VBUS</code>) on the external connector only, never on sensor supply or IIS3DWB signal pins</td>
+</tr>
+<tr>
+<td>Current measurement</td>
+<td>Jumper or shunt footprint in the <code>VBUS</code> input and in the switched rail, for the energy model of interval mode</td>
+</tr>
+<tr>
+<td>Vibration sensor</td>
+<td>Bare IIS3DWB on a rigidly fixed sensor board. CS on D3, SPI on D8/D9/D10 as today. INT1 to D1 through a solder jumper</td>
+</tr>
+<tr>
+<td>Speed input</td>
+<td>A 5-pin connector for the speed sensor. Two protected pulse inputs for 5–24 V signals (open collector or push-pull): channel A to D0/GPIO1, channel B to D1/GPIO2 through a solder jumper. Many speed sensors with five pins carry supply, ground, two channels and shield, but this one is not known yet, so route every connector pin through a population option. Switched sensor supply on the connector</td>
+</tr>
+<tr>
+<td>Torque and load</td>
+<td>Generic measurement input, see <a href="#f5-measurement-input-and-front-ends">F5</a>. The front end is a plug-in assembly added once the sensor is known</td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>Seeed XIAO ESP32S3 and Wio-SX1262 kit on the XIAO's board-to-board connector</td>
+</tr>
+<tr>
+<td>Debug</td>
+<td>UART0 on D6/D7 to a debug header, as today</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pin map for V1:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>XIAO pad</th>
+<th>GPIO</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-d0">
+<td>D0</td>
+<td>1</td>
+<td>Speed channel A (MCPWM capture, RTC GPIO)</td>
+</tr>
+<tr id="term-d1">
+<td>D1</td>
+<td>2</td>
+<td>Speed channel B, IIS3DWB INT1 for wake on vibration, or a front-end DRDY, selected by solder jumper. Interval mode wakes by timer, so channel B has priority</td>
+</tr>
+<tr id="term-d2">
+<td>D2</td>
+<td>3</td>
+<td>CS2 of a front-end ADC on the shared SPI bus. <strong>Verify</strong> the strapping behaviour of GPIO3 and that the Wio-SX1262 board does not use D2, which is also on the B2B connector</td>
+</tr>
+<tr id="term-d3">
+<td>D3</td>
+<td>4</td>
+<td>IIS3DWB CS</td>
+</tr>
+<tr id="term-d4--d5">
+<td>D4 / D5</td>
+<td>5 / 6</td>
+<td>I²C to the measurement input: ID EEPROM per assembly, I²C ADC or I/O expander for enables</td>
+</tr>
+<tr id="term-d6--d7">
+<td>D6 / D7</td>
+<td>43 / 44</td>
+<td>UART0 debug</td>
+</tr>
+<tr id="term-d8--d9--d10">
+<td>D8 / D9 / D10</td>
+<td>7 / 8 / 9</td>
+<td>Shared SPI: IIS3DWB, SX1262, front-end ADC</td>
+</tr>
+<tr id="term-b2b">
+<td>B2B</td>
+<td>38–42</td>
+<td>SX1262 through the kit: RXEN 38, DIO1 39, BUSY 40, CS 41, RESET 42</td>
+</tr>
+</tbody>
+</table></div>
+<p>No castellated pad is left. Slow functions therefore go on I²C.</p>
+<h2 id="3-verified-facts">3. Verified facts</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The XIAO's B2B connector <code>J3</code> is a Hirose DF40C-30DP-0.4V. It carries D2, D8–D10, IO10–IO18, IO21, IO38–IO42, IO47, IO48, <code>VIN</code> and 3.3 V</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic</span></td>
+</tr>
+<tr>
+<td>The 3.3 V rail comes from an SGM6029 DC-DC converter rated 600 mA</td>
+<td>same, page 3 and 4</td>
+</tr>
+<tr>
+<td>The battery charger SGM40567 charges at 110 mA and has no temperature input. The XIAO has no battery voltage divider and no 32 kHz crystal</td>
+<td>same, page 4. Relevant for the battery variant</td>
+</tr>
+<tr>
+<td>The kit uses SCK 7, MISO 8, MOSI 9, CS 41, RESET 42, BUSY 40, DIO1 39, RXEN 38. DIO2 switches the antenna, DIO3 powers the TCXO at 1.8 V</td>
+<td><a href="https://github.com/meshtastic/firmware/blob/develop/variants/esp32s3/seeed_xiao_s3/variant.h" class="out" rel="noopener">Meshtastic <code>variant.h</code></a>, firmware source, not a schematic</td>
+</tr>
+<tr>
+<td>The Wio-SX1262 connects through the B2B interface and is sold only within the kit</td>
+<td><a href="https://wiki.seeedstudio.com/get_started_with_esp32s3_meshcore/#connected-to-sx-1262" class="out" rel="noopener">Seeed wiki</a></td>
+</tr>
+<tr>
+<td>The IIS3DWB driver adds its own SPI device and uses polling and queued DMA transactions without <code>spi_device_acquire_bus</code>. ESP-IDF therefore arbitrates a second device on <code>SPI2_HOST</code></td>
+<td><a href="../../source/main/iis3dwb.cpp.html"><code>main/iis3dwb.cpp</code></a>, <a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html" class="out" rel="noopener">ESP-IDF SPI master, bus acquiring</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Not verified: the Wio-SX1262 schematic, the SX1262 transmit current and whether the enclosure has card guides. The enclosure material was settled later the same day: plastic (<a href="modular-sensor-pcb-v1.1.html#1-starting-point">V1.1 plan</a>).</p>
+<h2 id="4-findings">4. Findings</h2>
+<h3 id="f1-the-speed-input-is-missing">F1. The speed input is missing</h3>
+<p>The plan names torque, load and other measurements, but not speed. Bearing diagnosis needs the shaft speed: fault frequencies scale with it, and order analysis needs it when the speed varies. Load and torque mainly classify the operating state. Add protected pulse inputs with a switched sensor supply. One pulse per revolution is enough at steady speed; more pulses improve order analysis. A second channel gives the direction and a plausibility check.</p>
+<p>The speed sensor connects through a 5-pin connector and is not available yet. Until its datasheet exists, keep the input stage flexible: population options for pull-up or push-pull, the threshold and the supply voltage, and a footprint for a TVS on every pin. Many industrial speed sensors need 10–30 V. In the battery build that means a boost converter that is off between measurements.</p>
+<h3 id="f2-mechanical-coupling-of-the-sensor">F2. Mechanical coupling of the sensor</h3>
+<p>Both mounting holes sit at x = 9.75 mm, on the same short edge. If only these hold the board, it behaves like a cantilever. Estimate for bare 1.6 mm FR4 over 54.5 mm: first bending mode about 300 Hz, lower with the XIAO and the LoRa module on it. That is inside the measuring band.</p>
+<ul>
+<li>Place the IIS3DWB next to the fixing point, add fixing points around it, or screw the sensor board directly to the enclosure base.</li>
+<li>Check in the FreeCAD fit whether the enclosure has guides that hold the other edges.</li>
+<li>Decide how the enclosure is fixed to the machine. A soft fixing damps the kHz range in which bearing faults show.</li>
+<li>Add a tap or shaker test against a reference accelerometer up to 6 kHz to the bring-up.</li>
+</ul>
+<h3 id="f3-pin-budget">F3. Pin budget</h3>
+<p>The pin map in section 2 fits, but leaves no castellated pad. Anything slow (ID, enables, a slow ADC) belongs on I²C.</p>
+<p><strong>Alternative for a later revision:</strong> the carrier mates with the XIAO's B2B connector itself and carries its own SX1262 module. This frees about 12 GPIOs (IO10–IO18, IO21, IO47, IO48), including the 32 kHz crystal pins for a more accurate clock during deep sleep. It costs a harder mechanical stack (DF40 stack height against the XIAO mounting) and RF layout on the carrier.</p>
+<h3 id="f4-lora-kit-and-shared-spi-bus">F4. LoRa kit and shared SPI bus</h3>
+<ul>
+<li><strong>DIO1 (GPIO39) is not an RTC GPIO.</strong> A LoRa reception cannot wake the ESP from deep sleep. LoRaWAN class A does not need that.</li>
+<li><strong>GPIO39–42 are the JTAG pins.</strong> The project does not use JTAG.</li>
+<li><strong>Sourcing:</strong> the module is sold only in the kit, which is a risk for a series.</li>
+<li><strong>Boot state:</strong> pull-ups on both chip selects, so no device drives MISO before the firmware configures the bus.</li>
+<li><strong>Library:</strong> the LoRa library must use the ESP-IDF SPI master driver as a second device on <code>SPI2_HOST</code>, not direct register access.</li>
+<li><strong>Timing:</strong> in interval mode, measurement and transmission run one after the other. In continuous mode, measure the longest SX1262 transaction against the FIFO budget of about 12 ms (<a href="../firmware/ressourcen-und-optimierung.html">blocking budget</a>).</li>
+<li><strong>Supply:</strong> Wi-Fi and LoRa must never transmit at the same time. Wi-Fi peaks reach 340 mA on a 600 mA rail.</li>
+</ul>
+<h3 id="f5-measurement-input-and-front-ends">F5. Measurement input and front ends</h3>
+<p>The carrier provides one generic measurement input. The front end sits on a plug-in assembly:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Front end</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-raw-strain-gauge-bridge-mvv">
+<td>Raw strain-gauge bridge (mV/V)</td>
+<td>Ratiometric ADC close to the input, switched excitation</td>
+<td>350 Ω at 3.3 V draws about 9.4 mA. Reuse proven in-house bridge front-end know-how</td>
+</tr>
+<tr id="term-10-v-or-010-v">
+<td>±10 V or 0–10 V</td>
+<td>Divider and level shift, then the ADC</td>
+<td></td>
+</tr>
+<tr id="term-420-ma">
+<td>4–20 mA</td>
+<td>Shunt and ADC</td>
+<td>Needs a loop supply, unsuited to a later battery build</td>
+</tr>
+<tr id="term-digital-gsv-can-rs-485">
+<td>Digital (GSV, CAN, RS-485)</td>
+<td>Transceiver and UART</td>
+<td>No pin left in V1. Needs the B2B alternative of F3</td>
+</tr>
+<tr id="term-pulse-speed">
+<td>Pulse (speed)</td>
+<td>Comparator or optocoupler with protection</td>
+<td>On D0</td>
+</tr>
+</tbody>
+</table></div>
+<p>For operating-state classification, 10–100 samples per second are enough. A dynamic torque analysis would need a fast ADC and is out of scope until requested. Vibration, speed and load run at the same time (answered 2026-12-18, <a href="#6-open-questions-that-affect-the-board">section 6</a>). The pin map allows it.</p>
+<h3 id="f6-grounding-and-emc-of-the-external-harness">F6. Grounding and EMC of the external harness</h3>
+<p>TVS and series resistors on every external line, and the shield to the enclosure. A laptop on USB together with an externally powered torque sensor can form a ground loop. Decide before the schematic whether the measurement input needs galvanic isolation.</p>
+<h3 id="f7-sensor-supply">F7. Sensor supply</h3>
+<p>Filter the IIS3DWB supply locally or give it its own LDO. Wi-Fi and LoRa transmit bursts on the shared 3.3 V rail must not reach the measurement in continuous mode.</p>
+<h3 id="f8-spi-and-test-access">F8. SPI and test access</h3>
+<p>Footprints for 22–33 Ω series resistors at the master end of SCK, MOSI and the chip selects, and test points for SPI, I²C, the pulse input and the rails.</p>
+<h3 id="f9-keep-firmware-and-documents-aligned">F9. Keep firmware and documents aligned</h3>
+<p>The firmware should get one board definition that lists every pin, used by the drivers and by the diagram generator. When the carrier's pin map is fixed, update the <a href="../hardware/verdrahtung.html">wiring table</a>, the <a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a> and <code>CONNECTIONS</code> in the diagram generator together, see <a href="../config.html#change-the-sensor-pins">configuration</a>.</p>
+<h3 id="f10-later-battery-variant-not-v1">F10. Later battery variant (not V1)</h3>
+<p>Keep these in mind so the V1 pin map survives: a solar charger with a temperature sensor instead of the XIAO's charger, a fuel gauge on I²C, switched front ends, and access to the battery connection, since the XIAO's battery pads sit under the LoRa module.</p>
+<h3 id="f11-cad-workflow">F11. CAD workflow</h3>
+<p>No objection. The KiCad-to-Altium import test before the design is the right order.</p>
+<h2 id="5-additions-to-the-bring-up">5. Additions to the bring-up</h2>
+<ol>
+<li>Current at the <code>VBUS</code> input: idle, capture, Wi-Fi connected, LoRa transmitting, deep sleep.</li>
+<li>Wake by timer and by INT1.</li>
+<li>Speed capture with a function generator at 5 V and 24 V levels, over the expected pulse frequency range.</li>
+<li>Full-rate capture while the SX1262 transmits: FIFO, SPI and tag counters stay at zero.</li>
+<li>Mechanical transfer against a reference accelerometer up to 6 kHz, in the enclosure and with the intended fixing.</li>
+</ol>
+<h2 id="6-open-questions-that-affect-the-board">6. Open questions that affect the board</h2>
+<p>The project owner keeps the full question list. These answers change the board:</p>
+<ol>
+<li>Speed sensor: datasheet, pinout of the 5-pin connector, level, channels, pulses per revolution, supply voltage. Known: own sensor, 5-pin connector, connected by cable.</li>
+<li>Torque and load sensor: type, output (bridge, voltage, current, digital), supply.</li>
+<li>Cable length, connector and shielding at the enclosure.</li>
+<li>How the enclosure is fixed to the bearing housing, its material and protection class.</li>
+<li>Expected vibration and shock levels at the bearing housing. The IIS3DWB measures up to ±16 g and about 6 kHz.</li>
+<li>Hazardous areas (Ex). A yes would change the whole design.</li>
+</ol>
+<p>Answered on 2026-12-18: vibration, speed and load run at the same time on one node; the node sits on the stationary bearing housing of a machine shaft, not on a rail axle box; the battery build uses about 7 Ah.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/todo/modular-sensor-pcb-review.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="modular-sensor-pcb.html"><span>Previous</span>PCB plan</a><a rel="next" href="modular-sensor-pcb-v1.1.html"><span>Next</span>PCB V1.1 rework</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-context-from-2026-12-18">1. Context from 2026-12-18</a></li><li class="l2"><a href="#2-working-assumptions-for-v1">2. Working assumptions for V1</a></li><li class="l2"><a href="#3-verified-facts">3. Verified facts</a></li><li class="l2"><a href="#4-findings">4. Findings</a></li><li class="l3"><a href="#f1-the-speed-input-is-missing">F1. The speed input is missing</a></li><li class="l3"><a href="#f2-mechanical-coupling-of-the-sensor">F2. Mechanical coupling of the sensor</a></li><li class="l3"><a href="#f3-pin-budget">F3. Pin budget</a></li><li class="l3"><a href="#f4-lora-kit-and-shared-spi-bus">F4. LoRa kit and shared SPI bus</a></li><li class="l3"><a href="#f5-measurement-input-and-front-ends">F5. Measurement input and front ends</a></li><li class="l3"><a href="#f6-grounding-and-emc-of-the-external-harness">F6. Grounding and EMC of the external harness</a></li><li class="l3"><a href="#f7-sensor-supply">F7. Sensor supply</a></li><li class="l3"><a href="#f8-spi-and-test-access">F8. SPI and test access</a></li><li class="l3"><a href="#f9-keep-firmware-and-documents-aligned">F9. Keep firmware and documents aligned</a></li><li class="l3"><a href="#f10-later-battery-variant-not-v1">F10. Later battery variant (not V1)</a></li><li class="l3"><a href="#f11-cad-workflow">F11. CAD workflow</a></li><li class="l2"><a href="#5-additions-to-the-bring-up">5. Additions to the bring-up</a></li><li class="l2"><a href="#6-open-questions-that-affect-the-board">6. Open questions that affect the board</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="modular-sensor-pcb.html">PCB plan</a></li><li><a href="modular-sensor-pcb-review.html" aria-current=page>PCB plan review</a></li><li><a href="modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

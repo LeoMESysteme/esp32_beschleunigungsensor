@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="749" height="453" viewBox="21 26 749 453" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  
+  <title id="title">Seeed Studio XIAO ESP32S3 pinout</title>
+  <desc id="description">Component side with USB-C up. All 14 edge pads. 3V3: XIAO 3V3 to MKIGIBV2 JP1/1 + 2. GND: XIAO GND to MKIGIBV2 JP2/13. CS: XIAO D3 / GPIO4 to MKIGIBV2 JP2/19. SCK: XIAO D8 / GPIO7 to MKIGIBV2 JP2/20. MOSI: XIAO D10 / GPIO9 to MKIGIBV2 JP2/21. MISO: XIAO D9 / GPIO8 to MKIGIBV2 JP2/22. INT1: XIAO D1 / GPIO2 to MKIGIBV2 JP2/14 (not used, may stay open)</desc>
+  <g>
+    <rect x="1" y="1" width="788" height="497" fill="#fcfcfd" stroke="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+    <text x="29" y="42" font-size="26" font-weight="600" fill="#15191d" text-anchor="start" style="font-size:17.95px">Seeed Studio XIAO ESP32S3</text>
+    <text x="29" y="70" font-size="15" font-weight="400" fill="#4f585f" text-anchor="start" style="font-size:14.65px">Component side · USB-C up · 14 edge pads</text>
+    <rect x="298" y="124" width="194" height="319" fill="#fcfcfd" stroke="#9aa2a8" />
+    <rect x="363" y="109" width="64" height="31" fill="#9aa2a8" stroke="#8a9298" />
+    <text x="395" y="129" font-size="13" font-weight="600" fill="#15191d" text-anchor="middle">USB-C</text>
+    <text x="395" y="276" font-size="20" font-weight="600" fill="#15191d" text-anchor="middle" style="font-size:16.15px">XIAO</text>
+    <text x="395" y="300" font-size="15" font-weight="400" fill="#4f585f" text-anchor="middle" style="font-size:14.65px">ESP32S3</text>
+    <polyline points="309,162 288,162" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="162" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="277" y="167" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D0 / GPIO1</text>
+    <rect x="23" y="189" width="265" height="30" fill="#fcfcfd" stroke="#8a9298" />
+    <polyline points="309,204 288,204" fill="none" stroke="#8a9298" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="204" r="5" fill="#fcfcfd" stroke="#8a9298" stroke-width="2" />
+    <text x="277" y="209" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D1 / GPIO2</text>
+    <text x="33" y="209" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">INT1 · JP2/14</text>
+    <polyline points="309,246 288,246" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="246" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="277" y="251" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D2 / GPIO3</text>
+    <rect x="23" y="273" width="265" height="30" fill="#fcfcfd" stroke="#9c7ed3" />
+    <polyline points="309,288 288,288" fill="none" stroke="#9c7ed3" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="288" r="5" fill="#fcfcfd" stroke="#9c7ed3" stroke-width="2" />
+    <text x="277" y="293" font-size="14" font-weight="600" fill="#8163b5" text-anchor="end">D3 / GPIO4</text>
+    <text x="33" y="293" font-size="13" font-weight="400" fill="#8163b5" text-anchor="start">CS · JP2/19</text>
+    <polyline points="309,330 288,330" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="330" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="277" y="335" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D4 / GPIO5</text>
+    <polyline points="309,372 288,372" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="372" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="277" y="377" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D5 / GPIO6</text>
+    <polyline points="309,414 288,414" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="309" cy="414" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="277" y="419" font-size="14" font-weight="600" fill="#4f585f" text-anchor="end">D6 / GPIO43</text>
+    <rect x="502" y="147" width="265" height="30" fill="#fcfcfd" stroke="#b3261e" />
+    <polyline points="481,162 502,162" fill="none" stroke="#b3261e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="162" r="5" fill="#fcfcfd" stroke="#b3261e" stroke-width="2" />
+    <text x="513" y="167" font-size="14" font-weight="600" fill="#b3261e" text-anchor="start">VBUS</text>
+    <text x="634" y="167" font-size="13" font-weight="400" fill="#b3261e" text-anchor="start">5 V · leave open</text>
+    <rect x="502" y="189" width="265" height="30" fill="#fcfcfd" stroke="#15191d" />
+    <polyline points="481,204 502,204" fill="none" stroke="#15191d" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="204" r="5" fill="#fcfcfd" stroke="#15191d" stroke-width="2" />
+    <text x="513" y="209" font-size="14" font-weight="600" fill="#15191d" text-anchor="start">GND</text>
+    <text x="634" y="209" font-size="13" font-weight="400" fill="#15191d" text-anchor="start">GND · JP2/13</text>
+    <rect x="502" y="231" width="265" height="30" fill="#fcfcfd" stroke="#009c8a" />
+    <polyline points="481,246 502,246" fill="none" stroke="#009c8a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="246" r="5" fill="#fcfcfd" stroke="#009c8a" stroke-width="2" />
+    <text x="513" y="251" font-size="14" font-weight="600" fill="#088172" text-anchor="start">3V3</text>
+    <text x="634" y="251" font-size="13" font-weight="400" fill="#088172" text-anchor="start">3V3 · JP1/1 + 2</text>
+    <rect x="502" y="273" width="265" height="30" fill="#fcfcfd" stroke="#2a67b0" />
+    <polyline points="481,288 502,288" fill="none" stroke="#2a67b0" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="288" r="5" fill="#fcfcfd" stroke="#2a67b0" stroke-width="2" />
+    <text x="513" y="293" font-size="14" font-weight="600" fill="#2a67b0" text-anchor="start">D10 / GPIO9</text>
+    <text x="634" y="293" font-size="13" font-weight="400" fill="#2a67b0" text-anchor="start">MOSI · JP2/21</text>
+    <rect x="502" y="315" width="265" height="30" fill="#fcfcfd" stroke="#840a4a" />
+    <polyline points="481,330 502,330" fill="none" stroke="#840a4a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="330" r="5" fill="#fcfcfd" stroke="#840a4a" stroke-width="2" />
+    <text x="513" y="335" font-size="14" font-weight="600" fill="#840a4a" text-anchor="start">D9 / GPIO8</text>
+    <text x="634" y="335" font-size="13" font-weight="400" fill="#840a4a" text-anchor="start">MISO · JP2/22</text>
+    <rect x="502" y="357" width="265" height="30" fill="#fcfcfd" stroke="#b04a28" />
+    <polyline points="481,372 502,372" fill="none" stroke="#b04a28" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="372" r="5" fill="#fcfcfd" stroke="#b04a28" stroke-width="2" />
+    <text x="513" y="377" font-size="14" font-weight="600" fill="#b04a28" text-anchor="start">D8 / GPIO7</text>
+    <text x="634" y="377" font-size="13" font-weight="400" fill="#b04a28" text-anchor="start">SCK · JP2/20</text>
+    <polyline points="481,414 502,414" fill="none" stroke="#4f585f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="481" cy="414" r="5" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" />
+    <text x="513" y="419" font-size="14" font-weight="600" fill="#4f585f" text-anchor="start">D7 / GPIO44</text>
+    <text x="29" y="474" font-size="15" font-weight="400" fill="#4f585f" text-anchor="start" style="font-size:14.65px">D1 may carry INT1. The firmware does not use it, so it may stay open.</text>
+  </g>
+</svg>

@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 SPICE verification: analog and interface circuits · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../../theme/figures.js?6002d134" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html" aria-current=page>SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="v1-spice-verification-analog-and-interface-circuits">V1 SPICE verification: analog and interface circuits</h1>
+<p class="related"><a href="README.html">Verification overview</a> · <a href="signal-integrity.html">Signal integrity of the same boards</a> · <a href="../../../source/hardware/v1/verification/spice/results.json.html">Results as JSON</a> · <span class="repo" title="Only in the repository: hardware/v1/verification/spice/netlists">Netlists</span> · <span class="repo" title="Only in the repository: hardware/v1/verification/spice/figures">Figures</span></p>
+<p>This page answers one question: do the analog circuits of the V1 boards work with real tolerances, temperatures and faults at the connector? SPICE is a program that simulates circuits from models of their parts. It was run on the two speed inputs, the I²C bus to the load card, the switched supplies and the supply filter of the vibration sensor. The circuits work with 3.3 V and 5 V speed sensors. They are not safe with 24 V sensors.</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Archived design</p>
+<p>These circuits belong to the F2 carrier with transistor speed inputs and a load card connector. <a href="../README.html#power-and-control">Carrier Rev A</a> uses Schmitt triggers and has no load card. Its circuits were not simulated here. The <a href="README.html#carrier-rev-a">Rev A report</a> lists its open checks. <a href="#what-still-applies-to-rev-a">What still applies to Rev A</a> is summarised below.</p>
+</aside>
+<p><strong>Status:</strong> simulated on 2026-12-21. A rerun on 2026-12-22 gave the same numbers. Nothing on this page was measured. The speed sensor type is unknown, so every speed result rests on <a href="#assumptions">assumed sensor types</a>.</p>
+<h2 id="summary">Summary</h2>
+<h3 id="simulations-run">Simulations run</h3>
+<p>Speed input levels are guaranteed only outside the band from 1.355 to 2.445 V, see <a href="#1-speed-inputs-a-and-b-thresholds">section 1</a>. The margins for sensor levels refer to these two values.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Result</th>
+<th>Limit</th>
+<th>Margin</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Transistor model against its <a href="#models-and-sources">data sheet</a></td>
+<td>Gain, saturation voltages and storage time</td>
+<td>Data sheet limits</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>1a</td>
+<td><a href="#1-speed-inputs-a-and-b-thresholds">Speed input threshold</a>, 3 temperatures, 302 part samples each</td>
+<td>1.355 to 2.445 V</td>
+<td>None set</td>
+<td>–</td>
+<td>Information</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>3.3 V push-pull sensor</td>
+<td>High 2.9 V, low 0.4 V</td>
+<td>≥ 2.445 V, ≤ 1.355 V</td>
+<td>0.46 V, 0.96 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>RS-422 driver used single-ended</td>
+<td>High 2.5 V, low 0.5 V</td>
+<td>Same</td>
+<td>0.055 V, 0.86 V</td>
+<td>Pass, barely</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>5 V push-pull sensor</td>
+<td>High 4.0 V, low 0.5 V</td>
+<td>Same</td>
+<td>1.56 V, 0.86 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>24 V HTL sensor</td>
+<td>High 20 V, low up to 2.0 V</td>
+<td>Same</td>
+<td>17.6 V, −0.65 V</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td>1b</td>
+<td>Open collector, pull-up to 5 V (4.4 to 5.25 V)</td>
+<td>High 3.17 V, low 0.5 V</td>
+<td>Same</td>
+<td>0.72 V, 0.86 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>Open collector, pull-up to 3.3 V (R32)</td>
+<td>High 2.16 V, low 0.5 V</td>
+<td>Same</td>
+<td>−0.29 V, 0.86 V</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#2-speed-inputs-transient">Pulses</a> at 10 and 20 kHz, 5 sources, 9 corners</td>
+<td>All edges detected, GPIO rising edge within 0.92 µs</td>
+<td>Every edge detected</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2b</td>
+<td>Ground noise up to 400 mV at 100 kHz and 1 MHz</td>
+<td>1 GPIO change per edge</td>
+<td>1</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3a</td>
+<td><a href="#dc-overvoltage-and-reverse-polarity">Overvoltage</a>, 24 to 35 V</td>
+<td>TVS conducts from about 26.4 V, 4.5 W at 30 V</td>
+<td>No conduction in normal use</td>
+<td>2.4 V above 24 V</td>
+<td><strong>Fail</strong> above about 26.4 V</td>
+</tr>
+<tr>
+<td>3a</td>
+<td>Reverse polarity −24 and −30 V, stiff source</td>
+<td>2.2 and 2.8 A through the TVS</td>
+<td>TVS survives</td>
+<td>–</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td>3a</td>
+<td>Reverse polarity −24 V, source limited to 50 mA</td>
+<td>39 mW in the TVS</td>
+<td>TVS survives</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3b</td>
+<td><a href="#surge-and-esd">Surge</a> 8/20 µs, 1 and 3 A</td>
+<td>Base at 0.73 V, R17 at 2.7 mA</td>
+<td>Base and GPIO unharmed</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3c</td>
+<td>ESD 8 kV contact</td>
+<td>Base at 0.71 V</td>
+<td>Base and GPIO unharmed</td>
+<td>–</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3d</td>
+<td><a href="#open-input-and-back-powering">Open input</a></td>
+<td>GPIO at 3.27 V or more</td>
+<td>≥ 2.48 V</td>
+<td>0.79 V</td>
+<td>Pass, reads high</td>
+</tr>
+<tr>
+<td>3e</td>
+<td>Node unpowered, 24 V on J3</td>
+<td>2.2 µA into V3</td>
+<td>10 µA</td>
+<td>7.8 µA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4a</td>
+<td><a href="#4-i²c-to-the-load-card">I²C rise time</a>, 4.7 kΩ pull-ups</td>
+<td>400 kHz up to 75 pF, 100 kHz up to 251 pF</td>
+<td>300 ns, 1000 ns</td>
+<td>About 55 pF for a load card at 400 kHz</td>
+<td>Pass, card limited</td>
+</tr>
+<tr>
+<td>4b</td>
+<td>Unpowered load card supplied from <code>VMEAS</code></td>
+<td>SDA stuck at 0.69 V</td>
+<td>Above 0.83 V</td>
+<td>−0.14 V</td>
+<td><strong>Fail</strong>, conditional</td>
+</tr>
+<tr>
+<td>5a</td>
+<td><a href="#turn-on-and-inrush">Supply switches</a> turning on</td>
+<td>V3 dip 5 mV, inrush 50 and 36 mA</td>
+<td>50 mV, 100 mA</td>
+<td>45 mV, 50 mA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5b</td>
+<td><a href="#tps22919-on-pins">Enable pins</a> of the switches</td>
+<td>Off ≤ 0.273 V, on 2.55 V</td>
+<td>≤ 0.35 V, ≥ 1 V</td>
+<td>0.077 V, 1.55 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5c</td>
+<td><a href="#vibration-board-supply-filter">Supply filter</a> of the sensor</td>
+<td>6.1 mV drop, corner 38 kHz, no peaking</td>
+<td>V_DD ≥ 2.1 V</td>
+<td>1.2 V</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="findings">Findings</h3>
+<p><strong>Blocking:</strong> none for the default V1 population with a sensor of at most 5 V.</p>
+<p><strong>Should fix</strong></p>
+<ol>
+<li><strong>The TVS diodes D5 and D6 (PESD24VS1UA) conduct in normal 24 V operation, and nothing limits the current.</strong> A TVS diode protects an input by conducting above its breakdown voltage. This type starts at 26.5 V (minimum), and R23 and R24 are only 0 Ω links.
+<ul>
+<li>
+<p>With a 10 Ω source (sensor driver plus cable):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>TVS current</th>
+<th>TVS power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>26.4 V (24 V + 10 %)</td>
+<td>1.6 mA</td>
+<td>43 mW</td>
+</tr>
+<tr>
+<td>28.8 V</td>
+<td>100 mA</td>
+<td>2.8 W</td>
+</tr>
+<tr>
+<td>30 V</td>
+<td>160 mA</td>
+<td>4.5 W</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>A 30 V source limited to 50 mA still puts 49 mA and 1.3 W into the TVS.</p>
+</li>
+<li>
+<p>The data sheet rates this SOD-323 diode only for short pulses. Continuous power of this size is outside its rating and likely destroys it. That can happen with any sensor on a 24 V supply with a tolerance up to 30 V.</p>
+</li>
+<li>
+<p>A reversed, stiff 24 V source drives 2.2 A through the TVS. If D5 is missing or has failed open, the base of Q1 sees −8.0 V, but it is rated for 6 V.</p>
+</li>
+<li>
+<p>This confirmed V1.1 finding R2. The planned remedy was a TSD36 diode (36 V standoff) and a series resistor in front of the divider.</p>
+</li>
+</ul>
+</li>
+<li><strong>The threshold of the speed inputs moves with temperature and has no hysteresis.</strong> Hysteresis means separate switching points for rising and falling inputs, which keeps noise from switching the output repeatedly. The threshold lies between 1.355 and 2.445 V over −40 to 85 °C and all part tolerances.
+<ul>
+<li>Ruled out: the open-collector option on 3.3 V (R32 with R21 and D2). Its high level is only 2.16 V in the worst case.</li>
+<li>Ruled out: 24 V HTL sensors (industrial encoders whose output swings to the 24 V supply) with a low level above 1.35 V.</li>
+<li>Still fine: 5 V push-pull, 3.3 V push-pull and the open-collector option on 5 V (R31).</li>
+<li>This confirmed V1.1 finding R1. On V1, fit R31 for open-collector sensors, never R32.</li>
+</ul>
+</li>
+<li><strong>I²C with 4.7 kΩ pull-ups (R12, R13) meets 400 kHz only up to 75 pF of bus capacitance.</strong> The board alone has about 20 pF. A load card with a short cable can bring the bus to 100 pF. The rise time is then 398 ns against a limit of 300 ns. At 100 kHz the limit is 251 pF.
+<ul>
+<li>Run the load card at 100 kHz, or fit 2.2 kΩ (400 kHz up to 161 pF).</li>
+<li>The V1.1 buffer TCA9517 would have split the bus into segments.</li>
+</ul>
+</li>
+<li><strong>An unpowered load card can hold the I²C bus low.</strong> This happens if the card supplies its I²C chip from <code>VMEAS</code> (J2 pin 12) instead of <code>VLOG</code> (pin 1).
+<ul>
+<li>With U3 off, the discharge circuit of the switch (24 Ω) holds <code>VMEAS</code> at 13 mV. The protection diode of the card then clamps SDA to 0.69 V. The ESP32-S3 reads everything below 0.83 V as low.</li>
+<li>U2, which switches <code>VMEAS</code> on, sits on the same bus and can no longer be reached.</li>
+<li>This confirmed V1.1 finding R3.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Notes</strong></p>
+<ol>
+<li>
+<p><strong>Timestamp the rising GPIO edge.</strong> The input stage inverts, so this edge belongs to the falling sensor edge. It follows within 0.17 to 0.92 µs for every sensor type and corner. The falling GPIO edge depends on the sensor:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Delay of the falling GPIO edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 V HTL</td>
+<td>0.09 to 0.12 µs</td>
+</tr>
+<tr>
+<td>5 V push-pull</td>
+<td>0.34 to 0.54 µs</td>
+</tr>
+<tr>
+<td>3.3 V push-pull</td>
+<td>0.55 to 1.04 µs</td>
+</tr>
+<tr>
+<td>Open collector</td>
+<td>1.9 to 4.0 µs, set by 4.7 kΩ and the cable capacitance</td>
+</tr>
+</tbody>
+</table></div>
+<p>With open collectors the duty cycle shifts by up to −7.6 % of the period at 20 kHz. With the 2 µs glitch filter proposed for V1.1, their input pulses must be at least about 6 µs long.</p>
+</li>
+<li>
+<p><strong>An open input reads high</strong> and gives no edges, 3.27 V at 85 °C with pessimistic leakage. An unpowered node is not back-powered: 24 V on J3 pushes 2.2 µA into V3.</p>
+</li>
+<li>
+<p><strong>Surge and ESD stay within the ratings of the TVS.</strong></p>
+<ul>
+<li>Surge 8/20 µs with 3 A, the rated peak: the model clamps at 54 V. At the data sheet maximum of 70 V, R17 would carry 3.5 mA.</li>
+<li>ESD, 8 kV contact discharge: at most 28 mA reaches R17, for less than 1 ns.</li>
+<li>A surge test on an unshielded line (0.5 kV through 42 Ω, about 12 A) exceeds the 3 A rating. This depends on cable and shield.</li>
+</ul>
+</li>
+<li>
+<p><strong>Do not raise R1 or R2 above 2.7 kΩ.</strong> The enable pins of U3 and U4 stay at 0.27 V or less while U2 leaves them as inputs. The limit is 0.35 V.</p>
+</li>
+<li>
+<p><strong>Not on the board:</strong> a switch input with debounce, LEDs and a <code>VMEAS</code> divider. There was nothing to simulate. <code>SW_M</code> and <code>SW_E</code> are the outputs of the supply switches.</p>
+</li>
+<li>
+<p><strong>Track B equals track A.</strong> The extra copper on <code>RPM_B</code> (R33, <code>IRQ</code> net, open bridges, assumed 6 pF instead of 3 pF) adds 0.03 µs.</p>
+</li>
+</ol>
+<h2 id="what-still-applies-to-rev-a">What still applies to Rev A</h2>
+<p>Rev A reuses many designators for other parts. D5 there is the TSD36 diode of speed channel B, U3 the buck-boost converter. Compare circuits by function. The Rev A values below come from <a href="../../../source/hardware/v1/tools/carrier_rev_a.py.html">carrier_rev_a.py</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Circuit</th>
+<th>V1, simulated here</th>
+<th>Rev A</th>
+<th>Use of these results</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed input</td>
+<td>10 kΩ/10 kΩ/10 kΩ divider and MMBT3904 transistor, inverting</td>
+<td>22 kΩ/33 kΩ divider, 5.1 V Zener and 74LVC1G17 Schmitt trigger, not inverting</td>
+<td>Thresholds, delays and edge polarity do not apply. The divider suits 5 V encoders only, see <a href="README.html#circuit-review-of-2026-12-22">circuit review, point 2</a></td>
+</tr>
+<tr>
+<td>Speed input protection</td>
+<td>PESD24VS1UA, no series resistor</td>
+<td>TSD36DYFR, no series resistor</td>
+<td>The 26.5 V limit does not apply. Nothing limits the current of a reversed, stiff source on Rev A either. Not simulated</td>
+</tr>
+<tr>
+<td>Encoder supply</td>
+<td>5 V or 3.3 V</td>
+<td>Switched 3.3 V. Open-collector pull-ups (2.2 kΩ, not fitted) from USB 5 V</td>
+<td>The sensor types under <a href="#assumptions">Assumptions</a> remain a useful checklist</td>
+</tr>
+<tr>
+<td>I²C</td>
+<td>4.7 kΩ, load card on J2</td>
+<td>4.7 kΩ, no external connector</td>
+<td>The rise-time table holds for any bus with 4.7 kΩ. Findings 3 and 4 do not apply</td>
+</tr>
+<tr>
+<td>Supply switches</td>
+<td>TPS22919 with 2.7 kΩ pull-downs and TCA9536 expander</td>
+<td>TPS22919 with 100 kΩ pull-downs and TCA6408A expander</td>
+<td>The slew rate of the switch holds. Inrush and enable levels depend on the new parts and were not simulated</td>
+</tr>
+<tr>
+<td>Sensor supply filter</td>
+<td>4.7 Ω and 1.2 µF on the vibration board</td>
+<td>The sensor sits at the end of the M8 cable</td>
+<td>Does not apply</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rerun">Rerun</h2>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">/</span><span class="n">Scripts</span><span class="p">/</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">spice</span><span class="p">/</span><span class="n">run_all</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p>The script takes about 15 s on an idle PC and about a minute on a busy one. It drives the ngspice library of KiCad 8.0.9 (<code>%LOCALAPPDATA%\Programs\KiCad 8.0.9\bin\ngspice.dll</code>) through <a href="../../../source/hardware/v1/verification/spice/ngspice.py.html">ngspice.py</a>. It overwrites:</p>
+<ul>
+<li>the representative netlists in <span class="repo" title="Only in the repository: hardware/v1/verification/spice/netlists">spice/netlists/</span></li>
+<li>the figures in <span class="repo" title="Only in the repository: hardware/v1/verification/spice/figures">spice/figures/</span>, drawn by <a href="../../../source/hardware/v1/verification/spice/svgplot.py.html">svgplot.py</a></li>
+<li>the numbers in <a href="../../../source/hardware/v1/verification/spice/results.json.html">spice/results.json</a></li>
+</ul>
+<p>The netlists are written in the script and do not follow the current board. The modelled circuit is <code>hardware/v1/tools/gen.py</code> at commit <code>6eedee6</code>. The device models are in <a href="../../../source/hardware/v1/verification/spice/models.lib.html">spice/models.lib</a>. The random part samples use a fixed seed, so a rerun gives the same numbers.</p>
+<h2 id="assumptions">Assumptions</h2>
+<p>The output type, levels, supply, cable and pulse rate of the speed sensor are not known (<a href="../../../docs/todo/modular-sensor-pcb.html#review-checklist">review checklist</a>). The simulations use these types. Repeat them with the data sheet of the real sensor.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Assumed levels</th>
+<th>Source model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3 V push-pull (Hall sensor or encoder on 3.3 V)</td>
+<td>High ≥ 2.9 V, low ≤ 0.4 V</td>
+<td>50 Ω, 100 ns edges</td>
+</tr>
+<tr>
+<td>5 V push-pull</td>
+<td>High ≥ 4.0 V, low ≤ 0.5 V</td>
+<td>50 Ω, 100 ns edges</td>
+</tr>
+<tr>
+<td>RS-422 line driver, one of its two lines used</td>
+<td>High ≥ 2.5 V, low ≤ 0.5 V</td>
+<td>DC only</td>
+</tr>
+<tr>
+<td>24 V HTL push-pull</td>
+<td>High ≥ 20 V, low ≤ 2.0 V</td>
+<td>50 Ω (overvoltage: 10 Ω)</td>
+</tr>
+<tr>
+<td>Open collector with the R21/D2 option</td>
+<td>Low ≤ 0.5 V</td>
+<td>20 Ω switch</td>
+</tr>
+</tbody>
+</table></div>
+<p>An open-collector output only pulls low. A pull-up resistor creates the high level. A push-pull output drives both levels.</p>
+<ul>
+<li><strong>Cable:</strong> 5 m, modelled as 500 pF at J3. The noise check also uses 3 nF (about 30 m).</li>
+<li><strong>Pulse rate:</strong> 10 kHz, the value of the <a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">V1.1 part selection</a>, and 20 kHz as reserve. The order analysis needs less: 3000 rpm at 12 pulses per revolution is 600 Hz, and 5600 rpm at 60 pulses is 5.6 kHz (<a href="../../../docs/firmware/order-analysis-design.html">order analysis design</a>).</li>
+<li><strong>Supplies:</strong> V3 = 3.3 V ±5 %. The tolerance of the XIAO regulator was not looked up. <code>ENC_RAW</code> (USB 5 V through U4) = 4.4 to 5.25 V.</li>
+</ul>
+<h2 id="models-and-sources">Models and sources</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Model</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1, Q2 MMBT3904</td>
+<td>Gummel-Poon parameters of the Fairchild/onsemi Q2N3904 model from the vendor PSpice libraries (same die), reproduced from that public library. Spread: BF × 0.30–1.0, IS × 0.5–2 (±18 mV VBE)</td>
+<td>Checked against the <a href="https://partsplanai.com/d/4b6e35033d04749744557f94dc6c5201952c1400d4e768c613c3441cd76ac592?page=2" class="out" rel="noopener">onsemi MMBT3904L data sheet, Rev. 15, page 2</a> (see the table below); VEBO 6 V on <a href="https://partsplanai.com/d/4b6e35033d04749744557f94dc6c5201952c1400d4e768c613c3441cd76ac592?page=1" class="out" rel="noopener">page 1</a></td>
+</tr>
+<tr>
+<td>D5, D6 PESD24VS1UA</td>
+<td>Breakdown diode with BV = 26.5 V (minimum VBR) at 5 mA. RS = 9 Ω, fitted to VCL ≤ 36 V at 1 A. CJO 23 pF; generic forward branch. For ESD, a variant uses RS = 1.53 Ω (TLP Rdyn)</td>
+<td><a href="https://partsplanai.com/d/05ce3dd07244d25673e8a64eaa49ab5252fb5014442d8b77a8be781d98bb7383?page=4" class="out" rel="noopener">Nexperia data sheet, 17 April 2023, page 4</a>: VRWM 24 V, VBR 26.5/27/27.5 V, IRM ≤ 50 nA, Cd 23 pF typ, VCL ≤ 36 V at 1 A and ≤ 70 V at 3 A, Rdyn 1.53 Ω. <a href="https://partsplanai.com/d/05ce3dd07244d25673e8a64eaa49ab5252fb5014442d8b77a8be781d98bb7383?page=3" class="out" rel="noopener">Page 3</a>: PPPM 160 W, IPPM 3 A (8/20 µs), 23 kV contact ESD. Unidirectional</td>
+</tr>
+<tr>
+<td>D2, D8 1N4148W</td>
+<td>PSpice D1N4148 model of the vendor libraries</td>
+<td>Generic, not checked against a data sheet</td>
+</tr>
+<tr>
+<td>ESP32-S3 GPIO</td>
+<td>2 pF + 50 nA to GND. VIH = 0.75 VDD, VIL = 0.25 VDD, no hysteresis assumed (none specified)</td>
+<td><a href="https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=65" class="out" rel="noopener">ESP32-S3 Series Datasheet v2.2, Table 5-4, page 65</a></td>
+</tr>
+<tr>
+<td>U3, U4 TPS22919</td>
+<td>Behavioural: output ramp at 2.7 mV/µs (VIN 3.6 V) or 3.2 mV/µs (5 V). RON 0.2 Ω or 0.15 Ω (maximum, −40 to 85 °C). Input current equals output current. Quick output discharge (QOD) 24 Ω typical. ON pin VIL ≤ 0.35 V, VIH ≥ 1 V</td>
+<td><a href="https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=5" class="out" rel="noopener">TI data sheet, Rev. B, page 5</a> and <a href="https://partsplanai.com/d/743c59b01fb0891d2d0f1faba779161cd2d2b6c18edf68e6d5b3279016240c84?page=4" class="out" rel="noopener">page 4</a></td>
+</tr>
+<tr>
+<td>U2 TCA9536</td>
+<td>P port in input mode: 100 kΩ ±20 % pull-up (<a href="https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=15" class="out" rel="noopener">page 15</a>). Input current with pull-up up to −100 µA. VOH ≥ 2.6 V at −8 mA (VCC 3 V). SDA CIO ≤ 10 pF, SCL CI ≤ 5 pF (<a href="https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=5" class="out" rel="noopener">page 5</a>, <a href="https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=6" class="out" rel="noopener">page 6</a>). I²C input rise time ≤ 1000 ns (Standard-mode) and ≤ 300 ns (Fast-mode), Cb ≤ 400 pF (<a href="https://partsplanai.com/d/96e8633ff5d8b9a43dcbf5062e0f9db3058027a4ce8bf8aa8442e304792afe87?page=7" class="out" rel="noopener">page 7</a>)</td>
+<td>TI SCPS275A</td>
+</tr>
+<tr>
+<td>IIS3DWB</td>
+<td>Load of 1.3 mA (Idd max at 26.7 kHz ODR); VDD 2.1–3.6 V; VDD_IO ≤ VDD + 0.1 V</td>
+<td><a href="https://partsplanai.com/d/c73d5e0c9b9ec498955e4d409d2f1009e7a7949f36194001e1bd0fadc12f44df?page=6" class="out" rel="noopener">ST DS12569 Rev 8, page 6</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Check of the transistor model (<a href="../../../source/hardware/v1/verification/spice/run_all.py.html">run_all.py</a>, <code>model_check</code>):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Model</th>
+<th>Data sheet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gain hFE at VCE 1 V, 0.1 / 1 / 10 mA</td>
+<td>96 / 133 / 160</td>
+<td>≥ 40 / ≥ 70 / 100–300</td>
+</tr>
+<tr>
+<td>hFE at the low spread corner, 1 / 10 mA</td>
+<td>76 / 79</td>
+<td>≥ 70 / ≥ 100 (the corner is pessimistic at 10 mA)</td>
+</tr>
+<tr>
+<td>VCE(sat) at 10 mA / 1 mA</td>
+<td>0.087 V</td>
+<td>≤ 0.2 V</td>
+</tr>
+<tr>
+<td>VBE(sat) at 10 mA / 1 mA</td>
+<td>0.743 V</td>
+<td>0.65–0.85 V</td>
+</tr>
+<tr>
+<td>Storage time ts, data sheet test circuit (Figure 2)</td>
+<td>116 ns</td>
+<td>≤ 200 ns</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-speed-inputs-a-and-b-thresholds">1. Speed inputs A and B: thresholds</h2>
+<p><strong>Circuit, track A.</strong> The sensor signal enters at J3 contact 3 and leaves inverted at the XIAO:</p>
+<ol>
+<li>J3 contact 3, protected by the TVS diode D5 to GND</li>
+<li>R23 (0 Ω) to <code>PULSE_A</code></li>
+<li>R17 (10 kΩ) to <code>MID_A</code>, R18 (10 kΩ) to <code>BASE_A</code></li>
+<li>R19 (10 kΩ) and C6 (100 pF) from <code>BASE_A</code> to GND</li>
+<li>Q1 (MMBT3904), emitter on GND, collector on <code>RPM_A</code></li>
+<li>R20 (10 kΩ) pulls <code>RPM_A</code> up to V3. <code>RPM_A</code> goes to XIAO D0 (GPIO1)</li>
+</ol>
+<p>The open-collector option (not fitted) adds R21 (4.7 kΩ) from <code>ENC_RAW</code> to <code>PU_A</code> and the diode D2 (1N4148W) from <code>PU_A</code> to <code>PULSE_A</code>. Track B is the same with R26 to R30, C8, Q2, D6 and D8. <code>RPM_B</code> also reaches D1 (GPIO2) through R33 (0 Ω).</p>
+<p><strong>Stimulus.</strong> A DC voltage on J3 rises from 0 to 6 V at −40, 25 and 85 °C. Each temperature uses 300 random part samples (Monte Carlo) and the 2 extreme combinations: resistors ±1 %, transistor gain and base voltage, V3 ±5 %. The assumed sensor levels are then checked with 62 of these samples at all temperatures. Netlist: <a href="../../../source/hardware/v1/verification/spice/netlists/speed_dc.cir.html">speed_dc.cir</a></p>
+<p><strong>Result.</strong> The table gives the input voltages at J3 for which the ESP32-S3 surely reads the right level. &quot;Lowest to highest&quot; is the spread over the part samples:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Temperature</th>
+<th>Input counts as low up to (lowest to highest)</th>
+<th>Input counts as high from (lowest to highest)</th>
+<th>Nominal midpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−40 °C</td>
+<td>2.12 to 2.29 V</td>
+<td>2.22 to 2.45 V</td>
+<td>2.26 V</td>
+</tr>
+<tr>
+<td>25 °C</td>
+<td>1.73 to 1.90 V</td>
+<td>1.84 to 2.05 V</td>
+<td>1.87 V</td>
+</tr>
+<tr>
+<td>85 °C</td>
+<td>1.36 to 1.53 V</td>
+<td>1.48 to 1.69 V</td>
+<td>1.52 V</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Worst case:</strong> a sensor's low level must stay at or below 1.355 V, and its high level must reach 2.445 V.</li>
+<li><strong>Between the two levels</strong> lies a band of about 0.1 to 0.2 V in each part, without hysteresis. The nominal midpoint drifts by −5.9 mV/K, about three times the drift of the base voltage, because the divider multiplies it.</li>
+</ul>
+<figure><span class="fig" style="--w:735;--h:321" data-figure="hardware/v1/verification/spice/figures/speed_dc_transfer.svg" data-live="spice/figures/speed_dc_transfer.live.js"><img class="day" src="spice/figures/speed_dc_transfer.svg" width="735" height="321" alt="Simulated GPIO voltage over the input voltage at three temperatures. The switching point falls from 2.26 V at −40 °C to 1.52 V at 85 °C" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="spice/figures/speed_dc_transfer.dark.svg" width="735" height="321" alt="Simulated GPIO voltage over the input voltage at three temperatures. The switching point falls from 2.26 V at −40 °C to 1.52 V at 85 °C" decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p>The assumed sensors against these thresholds, worst value over all samples and temperatures. The ESP32-S3 needs at most 0.25 VDD for a low and at least 0.75 VDD for a high GPIO:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>GPIO with a high input</th>
+<th>GPIO with a low input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3 V push-pull</td>
+<td>0.023 VDD</td>
+<td>1.00 VDD</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>RS-422 driver, single-ended</td>
+<td>0.088 VDD</td>
+<td>1.00 VDD</td>
+<td>Pass, high level only 55 mV above the threshold</td>
+</tr>
+<tr>
+<td>5 V push-pull</td>
+<td>0.016 VDD</td>
+<td>1.00 VDD</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>24 V HTL, low ≤ 2.0 V</td>
+<td>0.009 VDD</td>
+<td><strong>0.026 VDD</strong></td>
+<td><strong>Fail:</strong> a low of 2.0 V reads as high at 85 °C</td>
+</tr>
+<tr>
+<td>Open collector, 4.7 kΩ and D2 to 5 V</td>
+<td>0.020 VDD</td>
+<td>1.00 VDD</td>
+<td>Pass, high level at <code>PULSE_A</code> ≥ 3.17 V</td>
+</tr>
+<tr>
+<td>Open collector, 4.7 kΩ and D2 to 3.3 V (R32)</td>
+<td><strong>0.956 VDD</strong></td>
+<td>1.00 VDD</td>
+<td><strong>Fail at −40 °C</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The last case fails because the high level at <code>PULSE_A</code> reaches only 2.16 to 2.43 V at −40 °C, depending on V3. The threshold there goes up to 2.45 V. The same slow part combination passes at 25 °C (2.27 V) and 85 °C (2.36 V).</p>
+<p><strong>Limits.</strong> The temperature drift of the resistors and of the ESP32-S3 thresholds and the leakage of the board are not modelled. The transistor spread is a chosen parameter range, not statistics from the maker.</p>
+<h2 id="2-speed-inputs-transient">2. Speed inputs: transient</h2>
+<p><strong>Stimulus.</strong> Push-pull sources with 3.3, 5 and 24 V and an open collector on 5.0 and 4.4 V, each with 500 pF of cable. The pulses run at 10 and 20 kHz with 50 % duty cycle, and at 10 kHz with 10 % (10 µs pulses). Nine corners cover 25 °C nominal, and −40 and 85 °C with low and high transistor gain and base voltage.</p>
+<p>The delay runs from the source edge to the GPIO crossing its guaranteed level. Netlists: <a href="../../../source/hardware/v1/verification/spice/netlists/speed_tran_pp5_20k.cir.html">speed_tran_pp5_20k.cir</a>, <a href="../../../source/hardware/v1/verification/spice/netlists/speed_tran_oc5_20k.cir.html">speed_tran_oc5_20k.cir</a> and the other <code>speed_tran_*</code> files.</p>
+<p><strong>Result.</strong> Delays in µs, lowest to highest over the corners. They are the same at 10 and 20 kHz. Duty distortion is positive if the GPIO stays low longer than the input is high:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Sensor rising → GPIO low</th>
+<th>Sensor falling → GPIO high</th>
+<th>Duty distortion at 20 kHz (% of period)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3 V push-pull</td>
+<td>0.55 to 1.04</td>
+<td>0.23 to 0.45</td>
+<td>−1.6 to −0.2</td>
+</tr>
+<tr>
+<td>5 V push-pull</td>
+<td>0.34 to 0.54</td>
+<td>0.28 to 0.55</td>
+<td>−0.5 to +0.4</td>
+</tr>
+<tr>
+<td>24 V HTL</td>
+<td>0.09 to 0.12</td>
+<td>0.47 to 0.92</td>
+<td>+0.7 to +1.7</td>
+</tr>
+<tr>
+<td>Open collector, 5.0 V</td>
+<td>1.87 to 3.14</td>
+<td>0.18 to 0.44</td>
+<td>−5.9 to −2.9</td>
+</tr>
+<tr>
+<td>Open collector, 4.4 V</td>
+<td>2.13 to 3.97</td>
+<td>0.17 to 0.41</td>
+<td>−7.6 to −3.5</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Pass:</strong> every edge was detected, including the 10 µs pulses. The delays vary little compared with the 20 µs of edge timing noise that the order analysis assumes.</li>
+<li><strong>Open collector:</strong> the slow rise is the charging of 500 pF cable and 23 pF TVS through 4.7 kΩ.</li>
+<li><strong>Track B</strong> with 5 V push-pull: 0.43 and 0.42 µs, against 0.43 and 0.39 µs on track A (nominal parts).</li>
+</ul>
+<figure><span class="fig" style="--w:752;--h:669" data-figure="hardware/v1/verification/spice/figures/speed_transient_20k.svg" data-live="spice/figures/speed_transient_20k.live.js"><img class="day" src="spice/figures/speed_transient_20k.svg" width="752" height="669" alt="Simulated input, base and GPIO signals at 20 kHz for 5 V push-pull, open collector and 24 V HTL. Only the open collector delays the falling GPIO edge visibly" decoding="async" loading="lazy"><img class="night" src="spice/figures/speed_transient_20k.dark.svg" width="752" height="669" alt="Simulated input, base and GPIO signals at 20 kHz for 5 V push-pull, open collector and 24 V HTL. Only the open collector delays the falling GPIO edge visibly" decoding="async" loading="lazy"></span></figure>
+<p><strong>Noise check.</strong> The slow edge of the open collector is the critical case without hysteresis. A sine of 0 to 400 mV at 100 kHz and 1 MHz was added between sensor ground and node ground, with 500 pF and with 3 nF of cable. Every case gives exactly one GPIO change per input edge. C6 and the divider (6.7 kΩ source resistance) form a low-pass at 240 kHz, and the edges are steep enough.</p>
+<p>Slower edges were not covered, for example from sine-shaped variable-reluctance sensors or several 10 nF of cable. Netlist: <a href="../../../source/hardware/v1/verification/spice/netlists/speed_noise.cir.html">speed_noise.cir</a></p>
+<figure><span class="fig" style="--w:737;--h:311" data-figure="hardware/v1/verification/spice/figures/speed_noise.svg" data-live="spice/figures/speed_noise.live.js"><img class="day" src="spice/figures/speed_noise.svg" width="737" height="311" alt="Simulated slow open-collector edge with 200 mV ripple at 100 kHz. The GPIO changes only once per edge" decoding="async" loading="lazy"><img class="night" src="spice/figures/speed_noise.dark.svg" width="737" height="311" alt="Simulated slow open-collector edge with 200 mV ripple at 100 kHz. The GPIO changes only once per edge" decoding="async" loading="lazy"></span></figure>
+<h2 id="3-speed-inputs-abuse-cases">3. Speed inputs: abuse cases</h2>
+<h3 id="dc-overvoltage-and-reverse-polarity">DC overvoltage and reverse polarity</h3>
+<p><strong>Stimulus.</strong> A source with 10 Ω in series rises from −30 to 35 V on track A (<a href="../../../source/hardware/v1/verification/spice/netlists/speed_abuse_dc.cir.html">speed_abuse_dc.cir</a>). Two more runs use 30 V and −24 V sources limited to 50 mA.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>I(D5)</th>
+<th>P(D5)</th>
+<th>V(J3)</th>
+<th>I(R17)</th>
+<th>P(R17)</th>
+<th>I(base)</th>
+<th>V(base)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 V</td>
+<td>0</td>
+<td>0</td>
+<td>5.0 V</td>
+<td>0.22 mA</td>
+<td>0.5 mW</td>
+<td>0.15 mA</td>
+<td>0.65 V</td>
+</tr>
+<tr>
+<td>24 V</td>
+<td>0</td>
+<td>0</td>
+<td>24.0 V</td>
+<td>1.17 mA</td>
+<td>13.6 mW</td>
+<td>1.10 mA</td>
+<td>0.70 V</td>
+</tr>
+<tr>
+<td>26.4 V</td>
+<td>1.6 mA</td>
+<td>43 mW</td>
+<td>26.4 V</td>
+<td>1.28 mA</td>
+<td>16.5 mW</td>
+<td>1.21 mA</td>
+<td>0.70 V</td>
+</tr>
+<tr>
+<td>28.8 V</td>
+<td>100 mA</td>
+<td>2.8 W</td>
+<td>27.8 V</td>
+<td>1.35 mA</td>
+<td>18.3 mW</td>
+<td>1.28 mA</td>
+<td>0.70 V</td>
+</tr>
+<tr>
+<td>30 V</td>
+<td>160 mA</td>
+<td>4.5 W</td>
+<td>28.4 V</td>
+<td>1.38 mA</td>
+<td>19.2 mW</td>
+<td>1.31 mA</td>
+<td>0.70 V</td>
+</tr>
+<tr>
+<td>−24 V</td>
+<td>−2.25 A</td>
+<td>3.5 W</td>
+<td>−1.5 V</td>
+<td>−0.05 mA</td>
+<td>0</td>
+<td>0</td>
+<td>−0.51 V</td>
+</tr>
+<tr>
+<td>30 V, 50 mA limit</td>
+<td>49 mA</td>
+<td>1.3 W</td>
+<td>27.2 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>−24 V, 50 mA limit</td>
+<td>−50 mA</td>
+<td>39 mW</td>
+<td>−0.8 V</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>−24 V, D5 absent</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>−8.0 V</strong> (VEBO 6 V)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Results:</strong></p>
+<ul>
+<li><strong>TVS:</strong> fails from about 26.4 V and with a stiff reversed source. The data sheet gives no continuous rating, only pulse ratings.</li>
+<li><strong>Q1, R17, R18:</strong> pass. Up to 35 V the base current stays at 1.44 mA or less, R17 at 23 mW and 15 V.</li>
+<li><strong>Base without D5:</strong> fails with reversed polarity. The transistor model has no reverse breakdown, so −8 V is the value of the divider. The real junction breaks down near its rating of 6 V and loses gain.</li>
+</ul>
+<figure><span class="fig" style="--w:715;--h:491" data-figure="hardware/v1/verification/spice/figures/speed_abuse_dc.svg" data-live="spice/figures/speed_abuse_dc.live.js"><img class="day" src="spice/figures/speed_abuse_dc.svg" width="715" height="491" alt="Simulated TVS and base currents over the source voltage. The TVS carries nothing at 24 V, 160 mA at 30 V and −2.2 A at −24 V" decoding="async" loading="lazy"><img class="night" src="spice/figures/speed_abuse_dc.dark.svg" width="715" height="491" alt="Simulated TVS and base currents over the source voltage. The TVS carries nothing at 24 V, 160 mA at 30 V and −2.2 A at −24 V" decoding="async" loading="lazy"></span></figure>
+<h3 id="surge-and-esd">Surge and ESD</h3>
+<p><strong>Surge.</strong> A surge is a pulse from lightning or switching on long cables. The simulation injects the standard current shape of IEC 61000-4-5 (8 µs rise, 20 µs to half) at J3 (<a href="../../../source/hardware/v1/verification/spice/netlists/speed_surge_8_20.cir.html">speed_surge_8_20.cir</a>):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Peak current</th>
+<th>V(J3) peak</th>
+<th>Data sheet VCL max</th>
+<th>I(R17) peak</th>
+<th>V(base) peak</th>
+<th>Energy in R17</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 A</td>
+<td>36.2 V</td>
+<td>36 V</td>
+<td>1.77 mA</td>
+<td>0.71 V</td>
+<td>1.2 µJ</td>
+</tr>
+<tr>
+<td>3 A (IPPM)</td>
+<td>54.3 V</td>
+<td>70 V</td>
+<td>2.68 mA</td>
+<td>0.73 V</td>
+<td>1.9 µJ</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Pass:</strong> the base, Q1 and the GPIO are not stressed.</li>
+<li><strong>Model limit:</strong> the series resistance of the TVS model was fitted at 1 A. At 3 A it clamps lower than the data sheet maximum. At 70 V, R17 would carry 3.5 mA.</li>
+<li><strong>Not covered:</strong> surges above 3 A, for example 0.5 kV through 42 Ω on an unshielded line (about 12 A).</li>
+</ul>
+<figure><span class="fig" style="--w:724;--h:418" data-figure="hardware/v1/verification/spice/figures/speed_surge_8_20.svg" data-live="spice/figures/speed_surge_8_20.live.js"><img class="day" src="spice/figures/speed_surge_8_20.svg" width="724" height="418" alt="Simulated 8/20 µs surge. J3 stays below the data sheet clamping limits of 36 V at 1 A and 70 V at 3 A" decoding="async" loading="lazy"><img class="night" src="spice/figures/speed_surge_8_20.dark.svg" width="724" height="418" alt="Simulated 8/20 µs surge. J3 stays below the data sheet clamping limits of 36 V at 1 A and 70 V at 3 A" decoding="async" loading="lazy"></span></figure>
+<p><strong>ESD, 8 kV contact.</strong> ESD is the discharge of a charged person or tool. The model uses 150 pF through 330 Ω, a 0.8 ns switch, 5 nH of lead, 1 nH in the TVS and 3 nH of track to R23 and R17. The TVS uses its resistance from short-pulse measurements (TLP) (<a href="../../../source/hardware/v1/verification/spice/netlists/speed_esd_8kV.cir.html">speed_esd_8kV.cir</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Peak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TVS current</td>
+<td>38.6 A</td>
+</tr>
+<tr>
+<td>Voltage at the TVS die</td>
+<td>87 V</td>
+</tr>
+<tr>
+<td>Voltage at the pin and <code>PULSE_A</code></td>
+<td>0.54 and 0.57 kV for less than 1 ns, inductive ringing, partly an artefact of the model</td>
+</tr>
+<tr>
+<td>Current in R17</td>
+<td>28 mA</td>
+</tr>
+<tr>
+<td>Voltage at the base</td>
+<td>0.71 V. The GPIO only switches briefly</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pass:</strong> base and GPIO are safe, and the TVS is rated for 23 kV contact discharge.</p>
+<figure><span class="fig" style="--w:724;--h:579" data-figure="hardware/v1/verification/spice/figures/speed_esd_8kV.svg" data-live="spice/figures/speed_esd_8kV.live.js"><img class="day" src="spice/figures/speed_esd_8kV.svg" width="724" height="579" alt="Simulated 8 kV discharge. The TVS takes up to 39 A, R17 passes at most 28 mA for nanoseconds" decoding="async" loading="lazy"><img class="night" src="spice/figures/speed_esd_8kV.dark.svg" width="724" height="579" alt="Simulated 8 kV discharge. The TVS takes up to 39 A, R17 passes at most 28 mA for nanoseconds" decoding="async" loading="lazy"></span></figure>
+<h3 id="open-input-and-back-powering">Open input and back-powering</h3>
+<ul>
+<li><strong>Open input.</strong> <code>RPM_A</code> stays at 3.30 V at −40 °C and 3.27 V at 85 °C. The 85 °C value includes a pessimistic transistor leakage of 3.2 µA (50 nA at 25 °C, doubled every 10 K) and 50 nA of GPIO leakage. Pass: the level is defined as high.</li>
+<li><strong>Unpowered node, sensor still on.</strong> The unpowered XIAO is modelled as 100 Ω from V3 to GND. With 5 or 24 V on J3, 2.2 µA flows into V3, and <code>RPM_A</code> sits at 22 mV. Pass: the transistor isolates the sensor from the rail.</li>
+</ul>
+<h2 id="4-i²c-to-the-load-card">4. I²C to the load card</h2>
+<p>I²C lines are only pulled low by the chips. The pull-up resistors R12 and R13 (4.7 kΩ to V3) bring them high again, against the capacitance of everything connected. The bus joins the XIAO D4/D5, U2 (TCA9536), J1 contacts 4 and 6 (open on the vibration board) and J2 contacts 3 and 4 to the load card.</p>
+<p><strong>Bus capacitance.</strong> This estimate was made before the layout was analysed:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Capacitance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32-S3 pin</td>
+<td>2 pF</td>
+</tr>
+<tr>
+<td>TCA9536 SDA / SCL</td>
+<td>≤ 10 / ≤ 5 pF</td>
+</tr>
+<tr>
+<td>XIAO and carrier traces</td>
+<td>about 10–15 pF</td>
+</tr>
+<tr>
+<td>J1 and J2 stubs</td>
+<td>about 4 pF</td>
+</tr>
+<tr>
+<td>Board total</td>
+<td>about 25–40 pF</td>
+</tr>
+<tr>
+<td>Plug-in load card</td>
+<td>+10–20 pF</td>
+</tr>
+<tr>
+<td>1 m cable</td>
+<td>+50–100 pF</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="signal-integrity.html#6-power-and-ground">layout calculation</a> gives 18.4 pF for SDA and 20.8 pF for SCL without a load card. Use those values. The estimate above is on the safe side.</p>
+<p><strong>Stimulus.</strong> A 25 Ω switch releases and pulls the line with 4.7 kΩ or 2.2 kΩ and 25 to 400 pF. The rise time t_r runs from 30 to 70 % (<a href="../../../source/hardware/v1/verification/spice/netlists/i2c_rise.cir.html">i2c_rise.cir</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Capacitance</th>
+<th>t_r, 4.7 kΩ</th>
+<th>Time to ESP32-S3 high (75 %), 4.7 kΩ</th>
+<th>t_r, 2.2 kΩ</th>
+<th>100 kHz / 400 kHz with 4.7 kΩ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25 pF</td>
+<td>100 ns</td>
+<td>163 ns</td>
+<td>47 ns</td>
+<td>pass / pass</td>
+</tr>
+<tr>
+<td>50 pF</td>
+<td>199 ns</td>
+<td>325 ns</td>
+<td>93 ns</td>
+<td>pass / pass</td>
+</tr>
+<tr>
+<td>100 pF</td>
+<td>398 ns</td>
+<td>650 ns</td>
+<td>186 ns</td>
+<td>pass / <strong>fail</strong></td>
+</tr>
+<tr>
+<td>200 pF</td>
+<td>797 ns</td>
+<td>1299 ns</td>
+<td>373 ns</td>
+<td>pass / <strong>fail</strong></td>
+</tr>
+<tr>
+<td>400 pF</td>
+<td>1593 ns</td>
+<td>2597 ns</td>
+<td>746 ns</td>
+<td><strong>fail</strong> / <strong>fail</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Limits with 4.7 kΩ:</strong> 75 pF for 400 kHz (Fast-mode, 300 ns) and 251 pF for 100 kHz (Standard-mode, 1000 ns), computed from t_r = 0.8473 RC.</li>
+<li><strong>2.2 kΩ:</strong> 161 pF for 400 kHz. The chips then sink 1.5 mA, half of the 3 mA every I²C output must handle.</li>
+<li><strong>Fall time:</strong> not judged. The ideal switch pulls faster than a real chip.</li>
+</ul>
+<figure><span class="fig" style="--w:695;--h:321" data-figure="hardware/v1/verification/spice/figures/i2c_rise.svg" data-live="spice/figures/i2c_rise.live.js"><img class="day" src="spice/figures/i2c_rise.svg" width="695" height="321" alt="Simulated rise of the I²C lines with 4.7 kΩ for 25 to 400 pF. The more capacitance, the slower the rise" decoding="async" loading="lazy"><img class="night" src="spice/figures/i2c_rise.dark.svg" width="695" height="321" alt="Simulated rise of the I²C lines with 4.7 kΩ for 25 to 400 pF. The more capacitance, the slower the rise" decoding="async" loading="lazy"></span></figure>
+<p><strong>Unpowered load card (V1.1 finding R3).</strong> The case assumes that the card supplies its I²C chip from <code>VMEAS</code>. The model puts a protection diode from SDA to <code>VMEAS</code>, which the switched-off TPS22919 holds down with 24 Ω. SDA then sits at 0.69 V and <code>VMEAS</code> at 13 mV. The bus stays low until <code>VMEAS</code> is on, and <code>VMEAS</code> can only be switched on over this bus. A card supplied from <code>VLOG</code> (J2 pin 1) does not have this problem.</p>
+<h2 id="5-supplies">5. Supplies</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Path</th>
+<th>Capacitors</th>
+<th>Enable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3 (TPS22919)</td>
+<td>V3 → <code>SW_M</code> → R3 (0 Ω) → <code>VMEAS</code> on J2 pin 12</td>
+<td>C2 and C3, 1 µF each</td>
+<td>U2 port P0, R1 2.7 kΩ to GND</td>
+</tr>
+<tr>
+<td>U4 (TPS22919)</td>
+<td>V5 (USB) → R31 → <code>VIN_E</code> → <code>SW_E</code> → R4 (0 Ω) → <code>ENC_RAW</code></td>
+<td>C4 and C5, 1 µF each</td>
+<td>U2 port P1, R2 2.7 kΩ to GND</td>
+</tr>
+</tbody>
+</table></div>
+<p>V3 also carries C7 (4.7 µF) and C1 (100 nF). The board has no regulator, no reverse-polarity protection and no <code>VMEAS</code> divider. V3 and USB 5 V come from the XIAO.</p>
+<h3 id="turn-on-and-inrush">Turn-on and inrush</h3>
+<p>Inrush is the current that charges the capacitors behind a switch when it turns on. A high inrush would pull the supply down. The simulation (<a href="../../../source/hardware/v1/verification/spice/netlists/supply_turnon.cir.html">supply_turnon.cir</a>) assumes:</p>
+<ul>
+<li>the XIAO 3V3 and 5V outputs as ideal sources with 0.1 Ω</li>
+<li>a load card with 10 µF and 20 mA, and a sensor on <code>ENC_RAW</code> with 1 µF and 30 mA</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Inrush peak</th>
+<th>Supply dip</th>
+<th>Output rise, 10–90 %</th>
+<th>Final voltage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3 <code>VMEAS</code></td>
+<td>50 mA</td>
+<td>V3 −5.0 mV</td>
+<td>0.98 ms</td>
+<td>3.294 V</td>
+</tr>
+<tr>
+<td>U4 <code>ENC_RAW</code></td>
+<td>36 mA</td>
+<td>V5 −3.7 mV</td>
+<td>1.25 ms</td>
+<td>4.992 V</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Pass:</strong> the criteria were a V3 dip below 50 mV and an inrush below 100 mA.</li>
+<li><strong>Turn-off:</strong> the switch discharges <code>VMEAS</code> through 24 Ω (11 µF assumed) from 90 to 10 % in 0.51 ms.</li>
+<li><strong>Limit:</strong> the dip depends on the output impedance of the XIAO regulator, which is not modelled.</li>
+</ul>
+<figure><span class="fig" style="--w:711;--h:465" data-figure="hardware/v1/verification/spice/figures/supply_turnon.svg" data-live="spice/figures/supply_turnon.live.js"><img class="day" src="spice/figures/supply_turnon.svg" width="711" height="465" alt="Simulated turn-on of both switched supplies. The outputs rise within 1.6 ms, the switch currents peak at 50 and 36 mA" decoding="async" loading="lazy"><img class="night" src="spice/figures/supply_turnon.dark.svg" width="711" height="465" alt="Simulated turn-on of both switched supplies. The outputs rise within 1.6 ms, the switch currents peak at 50 and 36 mA" decoding="async" loading="lazy"></span></figure>
+<h3 id="tps22919-on-pins">TPS22919 ON pins</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>U2 P0/P1 state</th>
+<th>ON pin voltage</th>
+<th>Limit</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input, 100 kΩ pull-up −20 % (80 kΩ), R1/R2 +1 %</td>
+<td>0.109 V</td>
+<td>≤ 0.35 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Input, worst-case pull-up current 100 µA</td>
+<td>0.273 V</td>
+<td>≤ 0.35 V</td>
+<td>Pass, 77 mV margin</td>
+</tr>
+<tr>
+<td>Output high, VOH 2.6 V minimum</td>
+<td>2.55 V</td>
+<td>≥ 1.0 V</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Worst-case current:</strong> 100 µA is the data sheet maximum for supplies from 1.65 to 5.5 V. At 3.3 V it is lower, so the real margin is larger.</li>
+<li><strong>Start-up:</strong> the switches stay off until the firmware drives P0 and P1. Clear both output latches before setting the ports as outputs.</li>
+</ul>
+<h3 id="vibration-board-supply-filter">Vibration board supply filter</h3>
+<p>R2 (4.7 Ω) runs from V3 to VS. C1 and C2 (100 nF) and C3 (1 µF) decouple VS, which supplies V_DD and V_DD_IO of the IIS3DWB. The model reduces C3 to 0.7 µF because a ceramic capacitor loses capacitance under DC voltage (assumed). Each capacitor has 10 to 20 mΩ and 0.6 nH in series. The load is 1.3 mA. Netlist: <a href="../../../source/hardware/v1/verification/spice/netlists/vibration_vs_filter.cir.html">vibration_vs_filter.cir</a></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Frequency</th>
+<th>1 kHz</th>
+<th>10 kHz</th>
+<th>100 kHz</th>
+<th>1 MHz</th>
+<th>10 MHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS/V3</td>
+<td>0.0 dB</td>
+<td>−0.3 dB</td>
+<td>−9.1 dB</td>
+<td>−28.6 dB</td>
+<td>−46.6 dB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Corner:</strong> 38 kHz at −3 dB, without peaking.</li>
+<li><strong>DC drop:</strong> 6.1 mV in R2 at 1.3 mA. With tracks and contacts it is <a href="signal-integrity.html#6-power-and-ground">6.5 mV</a>.</li>
+<li><strong>Supply range:</strong> VS stays above the minimum of 2.1 V while V3 is at least 2.11 V. Both supply pins sit on the same net, so V_DD_IO never exceeds V_DD + 0.1 V.</li>
+</ul>
+<figure><span class="fig" style="--w:697;--h:307" data-figure="hardware/v1/verification/spice/figures/vibration_vs_filter.svg" data-live="spice/figures/vibration_vs_filter.live.js"><img class="day" src="spice/figures/vibration_vs_filter.svg" width="697" height="307" alt="Simulated gain of the supply filter over frequency. It falls to −28.6 dB at 1 MHz" decoding="async" loading="lazy"><img class="night" src="spice/figures/vibration_vs_filter.dark.svg" width="697" height="307" alt="Simulated gain of the supply filter over frequency. It falls to −28.6 dB at 1 MHz" decoding="async" loading="lazy"></span></figure>
+<h2 id="what-remains-unverified">What remains unverified</h2>
+<ul>
+<li><strong>The speed sensor:</strong> output type, levels, supply, cable length and capacitance, pulses per revolution and maximum rate.</li>
+<li><strong>The load card:</strong> its I²C capacitance, pull-ups, supply pin (<code>VLOG</code> or <code>VMEAS</code>), input capacitance and current.</li>
+<li><strong>The XIAO:</strong> the tolerance and output impedance of its 3.3 V regulator, and the current bursts while it transmits.</li>
+<li><strong>The models:</strong>
+<ul>
+<li>MMBT3904: the vendor's Q2N3904 model, reproduced from the public library. Only the data sheet points in the table above were checked.</li>
+<li>1N4148W: not checked against a data sheet.</li>
+<li>PESD24VS1UA: a fit to three data sheet points. The reverse breakdown of the transistor's base is not modelled.</li>
+<li>TPS22919: a behavioural model with typical slew rates.</li>
+</ul>
+</li>
+<li><strong>ESP32-S3 inputs:</strong> the data sheet gives no hysteresis and no temperature dependence of the thresholds, so neither is modelled.</li>
+<li><strong>Layout effects:</strong> coupling into <code>MID_A</code> and <code>MID_B</code> and the ground return. See <a href="signal-integrity.html#5-crosstalk">signal integrity</a>.</li>
+<li><strong>Thermal limits:</strong> &quot;fails&quot; for the TVS means outside its rating. Its destruction was not simulated.</li>
+<li><strong>Bench confirmation</strong> of the thresholds at −40 and 85 °C and of the edge timing with a real sensor and cable. It did not happen before the design was archived.</li>
+</ul>
+<p><strong>Related pages:</strong> <a href="README.html">Verification overview</a> · <a href="signal-integrity.html">Signal integrity</a> · <a href="../README.html">Carrier Rev A</a> · <a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">V1.1 part selection</a></p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/spice.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="signal-integrity.html"><span>Previous</span>Signal integrity</a><a rel="next" href="p4-sensoranschluss.html"><span>Next</span>Sensor port P4</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#summary">Summary</a></li><li class="l3"><a href="#simulations-run">Simulations run</a></li><li class="l3"><a href="#findings">Findings</a></li><li class="l2"><a href="#what-still-applies-to-rev-a">What still applies to Rev A</a></li><li class="l2"><a href="#rerun">Rerun</a></li><li class="l2"><a href="#assumptions">Assumptions</a></li><li class="l2"><a href="#models-and-sources">Models and sources</a></li><li class="l2"><a href="#1-speed-inputs-a-and-b-thresholds">1. Speed inputs A and B: thresholds</a></li><li class="l2"><a href="#2-speed-inputs-transient">2. Speed inputs: transient</a></li><li class="l2"><a href="#3-speed-inputs-abuse-cases">3. Speed inputs: abuse cases</a></li><li class="l3"><a href="#dc-overvoltage-and-reverse-polarity">DC overvoltage and reverse polarity</a></li><li class="l3"><a href="#surge-and-esd">Surge and ESD</a></li><li class="l3"><a href="#open-input-and-back-powering">Open input and back-powering</a></li><li class="l2"><a href="#4-i²c-to-the-load-card">4. I²C to the load card</a></li><li class="l2"><a href="#5-supplies">5. Supplies</a></li><li class="l3"><a href="#turn-on-and-inrush">Turn-on and inrush</a></li><li class="l3"><a href="#tps22919-on-pins">TPS22919 ON pins</a></li><li class="l3"><a href="#vibration-board-supply-filter">Vibration board supply filter</a></li><li class="l2"><a href="#what-remains-unverified">What remains unverified</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html" aria-current=page>SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

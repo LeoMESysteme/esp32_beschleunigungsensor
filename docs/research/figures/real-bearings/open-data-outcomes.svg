@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="718" height="535" viewBox="19 32 718 535" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Outcome per record on CWRU, Ottawa and UORED</title>
+<desc id="desc">Stacked bars in per cent of the records per row, record counts on the bars. Band 2-4 kHz, package R rules.</desc>
+<rect width="760" height="576" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="44" font-size="12" fill="#4f585f">Share of the records in each row; the numbers on the bars are record counts. Healthy rows: green is quiet, red a false call.</text>
+<line x1="200" y1="92" x2="200" y2="492" stroke="#d9dde0" stroke-width="1" />
+<text x="200" y="506" font-size="12" fill="#4f585f" text-anchor="middle">0 %</text>
+<line x1="330" y1="92" x2="330" y2="492" stroke="#d9dde0" stroke-width="1" />
+<text x="330" y="506" font-size="12" fill="#4f585f" text-anchor="middle">25 %</text>
+<line x1="460" y1="92" x2="460" y2="492" stroke="#d9dde0" stroke-width="1" />
+<text x="460" y="506" font-size="12" fill="#4f585f" text-anchor="middle">50 %</text>
+<line x1="590" y1="92" x2="590" y2="492" stroke="#d9dde0" stroke-width="1" />
+<text x="590" y="506" font-size="12" fill="#4f585f" text-anchor="middle">75 %</text>
+<line x1="720" y1="92" x2="720" y2="492" stroke="#d9dde0" stroke-width="1" />
+<text x="720" y="506" font-size="12" fill="#4f585f" text-anchor="middle">100 %</text>
+<text x="20" y="88" font-size="13" fill="#15191d" font-weight="600">CWRU 6205, seeded faults, constant speed, file speed</text>
+<text x="192" y="110" font-size="12" fill="#4f585f" text-anchor="end">faulty files (7)</text>
+<rect x="200" y="98" width="445.7" height="16" fill="#009c8a" />
+<text x="422.9" y="110" font-size="11" fill="#15191d" text-anchor="middle" style="fill:#15191d">6</text>
+<rect x="645.7" y="98" width="74.3" height="16" fill="#b3261e" />
+<text x="682.9" y="110" font-size="11" fill="#fcfcfd" text-anchor="middle">1</text>
+<text x="192" y="132" font-size="12" fill="#4f585f" text-anchor="end">normal file (1)</text>
+<rect x="200" y="120" width="520" height="16" fill="#b3261e" />
+<text x="460" y="132" font-size="11" fill="#fcfcfd" text-anchor="middle">1</text>
+<text x="20" y="166" font-size="13" fill="#15191d" font-weight="600">Ottawa ER16K, seeded faults, varying speed, encoder 1 pulse/rev</text>
+<text x="192" y="188" font-size="12" fill="#4f585f" text-anchor="end">inner race (12)</text>
+<rect x="200" y="176" width="303.3" height="16" fill="#077267" />
+<text x="351.7" y="188" font-size="11" fill="#fcfcfd" text-anchor="middle">7</text>
+<rect x="503.3" y="176" width="216.7" height="16" fill="#009c8a" />
+<text x="611.7" y="188" font-size="11" fill="#15191d" text-anchor="middle" style="fill:#15191d">5</text>
+<text x="192" y="210" font-size="12" fill="#4f585f" text-anchor="end">outer race (12)</text>
+<rect x="200" y="198" width="433.3" height="16" fill="#b3261e" />
+<text x="416.7" y="210" font-size="11" fill="#fcfcfd" text-anchor="middle">10</text>
+<rect x="633.3" y="198" width="86.7" height="16" fill="#eff1f2" />
+<text x="676.7" y="210" font-size="11" fill="#15191d" text-anchor="middle">2</text>
+<text x="192" y="232" font-size="12" fill="#4f585f" text-anchor="end">ball (12)</text>
+<rect x="200" y="220" width="130" height="16" fill="#b3261e" />
+<text x="265" y="232" font-size="11" fill="#fcfcfd" text-anchor="middle">3</text>
+<rect x="330" y="220" width="346.7" height="16" fill="#9aa2a8" />
+<text x="503.3" y="232" font-size="11" fill="#15191d" text-anchor="middle">8</text>
+<rect x="676.7" y="220" width="43.3" height="16" fill="#eff1f2" />
+<text x="698.3" y="232" font-size="11" fill="#15191d" text-anchor="middle">1</text>
+<text x="192" y="254" font-size="12" fill="#4f585f" text-anchor="end">combined (12)</text>
+<rect x="200" y="242" width="520" height="16" fill="#077267" />
+<text x="460" y="254" font-size="11" fill="#fcfcfd" text-anchor="middle">12</text>
+<text x="192" y="276" font-size="12" fill="#4f585f" text-anchor="end">healthy (12)</text>
+<rect x="200" y="264" width="43.3" height="16" fill="#b3261e" />
+<text x="221.7" y="276" font-size="11" fill="#fcfcfd" text-anchor="middle">1</text>
+<rect x="243.3" y="264" width="476.7" height="16" fill="#077267" />
+<text x="481.7" y="276" font-size="11" fill="#fcfcfd" text-anchor="middle">11</text>
+<text x="20" y="310" font-size="13" fill="#15191d" font-weight="600">Ottawa, same records, mean speed instead of the encoder</text>
+<text x="192" y="332" font-size="12" fill="#4f585f" text-anchor="end">all faulty (48)</text>
+<rect x="200" y="320" width="520" height="16" fill="#9aa2a8" />
+<text x="460" y="332" font-size="11" fill="#15191d" text-anchor="middle">48</text>
+<text x="20" y="366" font-size="13" fill="#15191d" font-weight="600">UORED 6203 (assumed), faults developed in operation, file speed</text>
+<text x="192" y="388" font-size="12" fill="#4f585f" text-anchor="end">inner race (10)</text>
+<rect x="200" y="376" width="520" height="16" fill="#009c8a" />
+<text x="460" y="388" font-size="11" fill="#15191d" text-anchor="middle" style="fill:#15191d">10</text>
+<text x="192" y="410" font-size="12" fill="#4f585f" text-anchor="end">outer race (10)</text>
+<rect x="200" y="398" width="104" height="16" fill="#077267" />
+<text x="252" y="410" font-size="11" fill="#fcfcfd" text-anchor="middle">2</text>
+<rect x="304" y="398" width="260" height="16" fill="#009c8a" />
+<text x="434" y="410" font-size="11" fill="#15191d" text-anchor="middle" style="fill:#15191d">5</text>
+<rect x="564" y="398" width="156" height="16" fill="#9aa2a8" />
+<text x="642" y="410" font-size="11" fill="#15191d" text-anchor="middle">3</text>
+<text x="192" y="432" font-size="12" fill="#4f585f" text-anchor="end">ball (10)</text>
+<rect x="200" y="420" width="104" height="16" fill="#077267" />
+<text x="252" y="432" font-size="11" fill="#fcfcfd" text-anchor="middle">2</text>
+<rect x="304" y="420" width="260" height="16" fill="#009c8a" />
+<text x="434" y="432" font-size="11" fill="#15191d" text-anchor="middle" style="fill:#15191d">5</text>
+<rect x="564" y="420" width="104" height="16" fill="#b3261e" />
+<text x="616" y="432" font-size="11" fill="#fcfcfd" text-anchor="middle">2</text>
+<rect x="668" y="420" width="52" height="16" fill="#9aa2a8" />
+<text x="694" y="432" font-size="11" fill="#15191d" text-anchor="middle">1</text>
+<text x="192" y="454" font-size="12" fill="#4f585f" text-anchor="end">cage (10)</text>
+<rect x="200" y="442" width="208" height="16" fill="#b3261e" />
+<text x="304" y="454" font-size="11" fill="#fcfcfd" text-anchor="middle">4</text>
+<rect x="408" y="442" width="312" height="16" fill="#9aa2a8" />
+<text x="564" y="454" font-size="11" fill="#15191d" text-anchor="middle">6</text>
+<text x="192" y="476" font-size="12" fill="#4f585f" text-anchor="end">healthy (20)</text>
+<rect x="200" y="464" width="494" height="16" fill="#b3261e" />
+<text x="447" y="476" font-size="11" fill="#fcfcfd" text-anchor="middle">19</text>
+<rect x="694" y="464" width="26" height="16" fill="#077267" />
+<rect x="20" y="552" width="12" height="12" fill="#077267" />
+<text x="38" y="562" font-size="12" fill="#15191d">right part only</text>
+<rect x="152" y="552" width="12" height="12" fill="#009c8a" />
+<text x="170" y="562" font-size="12" fill="#15191d">right part and another</text>
+<rect x="328.8" y="552" width="12" height="12" fill="#b3261e" />
+<text x="346.8" y="562" font-size="12" fill="#15191d">wrong part only, or false call</text>
+<rect x="556.8" y="552" width="12" height="12" fill="#9aa2a8" />
+<text x="574.8" y="562" font-size="12" fill="#15191d">no suspect</text>
+<rect x="656.8" y="552" width="12" height="12" fill="#eff1f2" />
+<text x="674.8" y="562" font-size="12" fill="#15191d">invalid</text>
+</svg>

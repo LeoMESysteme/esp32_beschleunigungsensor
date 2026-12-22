@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modular sensor PCB: V1.1 rework plan · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="modular-sensor-pcb.html">PCB plan</a></li><li><a href="modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="modular-sensor-pcb-v1.1.html" aria-current=page>PCB V1.1 rework</a></li><li><a href="modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="modular-sensor-pcb-v11-rework-plan">Modular sensor PCB: V1.1 rework plan</h1>
+<p class="related"><a href="../../hardware/v1/README.html">Carrier Rev A, the current design</a> · <a href="../../hardware/v1/verification/README.html">Verification</a> · <a href="modular-sensor-pcb.html">V1 plan</a> · <a href="modular-sensor-pcb-review.html">Plan review</a> · <a href="modular-sensor-pcb-v1.1-parts.html">Part selection</a></p>
+<p>V1.1 was the plan of 2026-12-18 to rework the two-board design V1 into something that can be ordered. It lists the weaknesses of V1, the decisions taken and the work packages. Two parts are still in use: the findings, because Rev A answers them, and <a href="#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">section 7</a> on the BOPLA enclosure for rail vehicles.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Historical plan, V1.1 was not built</p>
+<p><a href="../../hardware/v1/README.html">Carrier Rev A</a> replaced this plan on 2026-12-22: one M8 connection for either an external IIS3DWB or a strain-gauge bridge instead of the internal DF40 stack and the load port. Use the <a href="../../hardware/v1/fit.html">current fit report</a> for machining.</p>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Finding or decision</th>
+<th>Outcome in Rev A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1, R2, D4: speed inputs</td>
+<td>Done: Schmitt triggers and 36 V TVS. The fitted divider suits <a href="../../hardware/v1/verification/README.html#which-encoder-fits-the-speed-input">5 V push-pull encoders</a></td>
+</tr>
+<tr>
+<td>R3, D5: bus to the load card</td>
+<td>Not needed, the card port is gone</td>
+</tr>
+<tr>
+<td>R4, R5: ground planes and speed tracks</td>
+<td>In1 is one plane. In2 has <a href="../../hardware/v1/verification/README.html#routing-and-return-paths">two areas and 61 track segments</a>. No critical neighbour of the speed tracks found</td>
+</tr>
+<tr>
+<td>R6, R8, D3: daughterboard and DF40</td>
+<td>Gone, the sensor moves outside</td>
+</tr>
+<tr>
+<td>R7: XIAO pads at the module edge</td>
+<td>The XIAO sits at another place, its <a href="../../hardware/v1/fit.html#usb-c-access">fit</a> was checked anew</td>
+</tr>
+<tr>
+<td>R9, D2: support on the right side</td>
+<td>Open. <a href="../../hardware/v1/fit.html#nominal-clearances">Only H1 and H2 hold the carrier</a></td>
+</tr>
+<tr>
+<td>R11, D6: silkscreen and production data</td>
+<td>Silkscreen done. Production files are released only after the review</td>
+</tr>
+<tr>
+<td>R12, D7: temperature at the bearing housing</td>
+<td>Open, still to be measured</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Status on 2026-12-21, the last day of this plan:</strong> D2, D3, D4 and D6 answered, D1 assumed as recommended, D5 and D7 open.</p>
+<p><strong>Goal:</strong> Turn the V1 draft into a board that can be ordered as a small prototype batch: correct speed inputs, intact ground planes, a defined mechanical stack, fabrication data and a readable silkscreen.</p>
+<p><strong>Not in V1.1:</strong> battery, boost converter for 10–30 V speed sensors, IEPE accelerometers, and a carrier with its own ESP32-S3 module instead of the XIAO (candidate for V2, <a href="modular-sensor-pcb-review.html#f3-pin-budget">review F3</a>).</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Note</p>
+<p><strong>In short</strong></p>
+<ul>
+<li><strong>Answered:</strong> D2 (the lid presses the carrier onto the right bosses), D3 (Hirose DF40 at 1.5 mm stack height, converted on both boards) and D6 (black mask, white silkscreen, ENIG, ME logo). D1 is assumed as recommended.</li>
+<li><strong>D4 answered (2026-12-21):</strong> Schmitt-trigger speed inputs with the 74LVC1G17 as proposed in the <a href="modular-sensor-pcb-v1.1-parts.html#1-speed-input-per-channel-d4">part selection</a>; the transistor stage (MMBT3904, or the NSBC114ED that was also considered) is dropped because it has no hysteresis and a drifting threshold. The TCA6408A (8 ports, VQFN-16) replaces the TCA9536 I/O expander, so its spare ports can serve the optional strain-gauge ADC.</li>
+<li><strong>Open:</strong> D5 (J2 bus protection) and D7 (temperature at the bearing housing). Parts for D5 are proposed.</li>
+<li><strong>Done or prepared:</strong> package 1 (generator in the repository), R10, and the V1.1 layout rules behind <code>PCB_V11_LAYOUT=1</code>.</li>
+<li><strong>Next:</strong> the layout (package 4) and the fit with the populated stack (package 5), then fabrication data, review and a prototype batch.</li>
+</ul>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-starting-point">1. Starting point</a></td>
+<td>Review findings R1–R12 and their status</td>
+</tr>
+<tr>
+<td><a href="#2-decisions-before-the-rework">2. Decisions</a></td>
+<td>D1–D7 with recommendation and answer</td>
+</tr>
+<tr>
+<td><a href="#3-work-packages">3. Work packages</a> and <a href="#4-order">4. Order</a></td>
+<td>Eight packages, each with its check, and how they depend on each other</td>
+</tr>
+<tr>
+<td><a href="#5-progress">5. Progress</a></td>
+<td>What is done, with the decision material</td>
+</tr>
+<tr>
+<td><a href="#6-product-goals-2026-12-18">6. Product goals</a> and <a href="#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">7. Rail enclosure</a></td>
+<td>Look, competitors and the BOPLA enclosure</td>
+</tr>
+</tbody>
+</table></div>
+<figure><picture><source type="image/avif" srcset="../../renders/assembly-front-900.avif 900w, ../../renders/assembly-front-1800.avif 1800w, ../../renders/assembly-front-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/assembly-front-1800.webp" srcset="../../renders/assembly-front-900.webp 900w, ../../renders/assembly-front-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Blender render of the V1 assembly: carrier with XIAO footprint and USB-C socket, vibration daughterboard on the left" fetchpriority="high" decoding="sync" data-full="../../renders/assembly-front.avif"></picture></figure>
+<h2 id="1-starting-point">1. Starting point</h2>
+<p>Facts settled on 2026-12-18:</p>
+<ul>
+<li>The node mounts to the stationary bearing housing of a machine shaft. V1 is powered from the XIAO's USB-C only.</li>
+<li>The enclosure is plastic. Copper near the bosses cannot short to the case.</li>
+<li>The GSV enclosure has four bosses. The Rev01 board had Ø2.6 mm holes at all four, at (9.75, 4.75), (9.75, 24.75), (44.75, 4.75) and (44.75, 24.75) mm. V1 uses only the left two, because a screw head at the right bosses would overlap the XIAO by about 1.2 mm. <a href="../../hardware/v1/fit.html">Enclosure fit</a></li>
+</ul>
+<p>The schematic, netlist and the pinouts of the IIS3DWB, TPS22919, TCA9536, PESD24VS1UA and XIAO are verified. ERC and DRC report no violations. The review of the V1 draft found:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>The speed input stages switch at about 1.8 V, drifting from 1.5 V (hot) to 2.3 V (cold), with no hysteresis. With a 3.3 V pull-up, the open-collector option does not switch reliably in the cold</td>
+<td>Divider 20 kΩ / 10 kΩ into the MMBT3904 base, R17–R19 and R26–R28</td>
+<td>Parts proposed (package 2)</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>D5/D6 conduct in normal operation with signals above about 24 V</td>
+<td><a href="modular-sensor-pcb.html#review-checklist">Checklist item</a></td>
+<td>Parts proposed (package 2)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>An unpowered front end on J2 can hold SDA/SCL low. U2 then cannot switch <code>VMEAS</code> on</td>
+<td>U2 and J2 share SDA/SCL</td>
+<td>Parts proposed (package 3)</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>The router uses In2 for signals. The In2 ground zone falls into three pieces, and the SPI lines on B.Cu (SCK 30 mm, MOSI 37 mm, MISO 27 mm) run over it</td>
+<td><code>hardware/v1/carrier/carrier.kicad_pcb</code> before the DF40 change</td>
+<td>Open, rules prepared (package 4). Current figures in <a href="#5-progress">progress</a></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>High-impedance speed nodes run next to digital lines: INT1 beside MID_A for 13 mm at 0.24 mm, CS1 beside MID_B for 5 mm, MISO beside SCK for 11 mm</td>
+<td>Coupling check of 2026-12-18, before the DF40 change</td>
+<td>Open, rules prepared (package 4)</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>GND tracks cross under the IIS3DWB body</td>
+<td>Vibration board F.Cu</td>
+<td>Open, rules prepared (package 4)</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>XIAO pads 1 (D0) and 14 (5 V) end inside the module edge, so they cannot be side-soldered. The XIAO corner overhangs the outline at the USB tab (courtyard 1.4 mm with the F2 outline)</td>
+<td><code>V1.pretty/XIAO.kicad_mod</code></td>
+<td>Open (package 4). With F2, the pad extension needs a 5.1 mm inside radius at the right cutouts (<a href="../../hardware/v1/verification/outline-study/outline-study.html#f-every-corner-at-most-90">outline study</a>)</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>The 1.27 mm header and socket at J1 are taller than the 3 mm spacer gap</td>
+<td>3D model of 2026-12-18</td>
+<td>Resolved by D3 (DF40 at 1.5 mm)</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>The carrier rests on the right bosses without fixing. XIAO and Wio-SX1262 can move with the vibration</td>
+<td><a href="../../hardware/v1/fit.html">Enclosure fit</a></td>
+<td>Partly, see <a href="#5-progress">progress</a></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>The R33 bridge has no paste, so the default-closed jumper is a manual soldering step</td>
+<td><code>V1.pretty/Bridge.kicad_mod</code></td>
+<td>Done: R33 is a 0 Ω 0603 resistor</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Fabrication data are missing: no stackup, no reference designators or polarity marks on the silkscreen, no Gerber, drill or placement files</td>
+<td>Both boards</td>
+<td>Open (package 6); stackup defined (D6)</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>The ESP32-S3R8 is rated to 65 °C ambient. The bearing housing temperature is unknown</td>
+<td><a href="modular-sensor-pcb.html#review-checklist">Checklist item</a></td>
+<td>Open (D7)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-decisions-before-the-rework">2. Decisions before the rework</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommendation</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Which source is the master for V1.1?</td>
+<td>Keep the existing generator: move <code>gen.py</code>, <code>pcb.py</code>, <code>route.cpp</code>, <code>check.py</code> and <code>view.py</code> from the temporary folder of the V1 draft to <code>hardware/v1/tools/</code>, so that both boards can be regenerated and checked. The KiCad files become the master once the layout is frozen for company review</td>
+<td>Open. Package 1 is done assuming this recommendation</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>How is the right side of the carrier held?</td>
+<td>Press the carrier onto the right bosses from the lid with two spacers or a foam pad, and check it in the FreeCAD fit. Bonding is the fallback. Screws are only possible after the XIAO moves, which is a V2 topic</td>
+<td><strong>Answered:</strong> the lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Which board-to-board connector at J1, and which stack height?</td>
+<td>Select the connector pair first, then set the spacer height to its mated height. Check a low-profile SMD pair such as Hirose DF40 against a 1.27 mm header and socket with a taller spacer. The lid clearance and the sensor coupling decide. Use metal spacers so that the screw stack couples the sensor rigidly</td>
+<td><strong>Done:</strong> Hirose DF40, 12 contacts, 1.5 mm stack height. Converted on both boards, see <a href="#5-progress">progress</a></td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Which speed input topology?</td>
+<td>A Schmitt-trigger buffer (single gate, 5.5 V tolerant input, 3.3 V supply) after a series resistor and a divider set by population: about 1:1 for 5 V signals and about 1:5 for 24 V signals, which puts the threshold near 8 V. TVS with at least 33 V standoff. Open-collector pull-up from 5 V only. Alternatives: a comparator with hysteresis and an adjustable threshold, or an optocoupler if the cable needs galvanic isolation</td>
+<td><strong>Answered (2026-12-21):</strong> Schmitt trigger 74LVC1G17 as proposed in the <a href="modular-sensor-pcb-v1.1-parts.html">part selection</a></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>How is the J2 bus protected?</td>
+<td>An I²C buffer with enable between the MCU bus and J2, enabled by <code>VMEAS</code>. It disconnects an unpowered card and needs no extra pin. Fallback: require every J2 bus device to run from <code>VLOG</code> (J2 pin 1) and document that rule</td>
+<td>Open. Parts proposed; the review moves EN to U2 P2 (<a href="modular-sensor-pcb-v1.1-parts.html#4-review-corrections">part selection, section 4</a>)</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Silkscreen content</td>
+<td>Board name, version and date, the ME-Meßsysteme logo and reference designators. The official logo file is provided separately, preferably as SVG</td>
+<td><strong>Answered:</strong> black solder mask, white silkscreen, ENIG, ME logo in bare gold-plated copper. Implemented, see <a href="#5-progress">progress</a></td>
+</tr>
+<tr>
+<td>D7</td>
+<td>What if the enclosure exceeds 65 °C?</td>
+<td>Measure first. Until then V1.1 keeps the XIAO. If needed, enable PSRAM ECC in firmware and size the capture buffer for the smaller usable PSRAM</td>
+<td>Open: needs the temperature measurement (R12)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-work-packages">3. Work packages</h2>
+<p>Each package ends with its check. Run <code>hardware/v1/3d/assign_models.py</code>, ERC, DRC with schematic parity and the netlist check after every regeneration; <code>hardware/v1/tools/build.ps1</code> runs them all.</p>
+<ol>
+<li><strong>Tooling (D1).</strong> Move the generator into <code>hardware/v1/tools/</code> and replace the temporary paths with repository paths. Document the commands in the <a href="../../hardware/v1/README.html#regenerate">V1 README</a>. <em>Check:</em> regenerating V1 from the repository reproduces the current netlists and a DRC with 0 violations.</li>
+<li><strong>Speed inputs (R1, R2, D4).</strong> Redraw both channels as decided. Select parts with PartsPlan and cite the datasheet pages for thresholds, hysteresis, input tolerance and TVS ratings. Keep test points on the input and output of each channel. <em>Check:</em> a calculation table for 5 V push-pull, 24 V push-pull and open collector at 5 V over −40 to 85 °C, plus the netlist check.</li>
+<li><strong>J2 bus (R3, D5).</strong> Add the buffer or document the supply rule in the README and on the silkscreen. <em>Check:</em> with <code>VMEAS</code> off and J2 unpowered, U2 must still be reachable (bench test on the prototype).</li>
+<li><strong>Layout (R4–R7).</strong>
+<ul>
+<li>Make In1 and In2 solid GND planes. Restrict the router to F.Cu and B.Cu and add ground vias next to signal vias.</li>
+<li>Keep speed input nodes at least 0.5 mm away from digital lines, or separate them with a ground track.</li>
+<li>Keep the area under the IIS3DWB free of tracks and route its GND pads outward to vias.</li>
+<li>Add copper keepouts of about Ø5.5 mm on all layers at the four bosses.</li>
+<li>Extend XIAO pads 1 and 14 to the module edge and resolve the outline overhang together with the USB-C access (<a href="../../hardware/v1/fit.html#usb-c-access">fit.md</a>: the XIAO now sits 2.3 mm back from the corner columns and the tab is 1.9 mm shorter). The carrier has the F2 outline (owner, 2026-12-21). Its R4 inside corners leave only 0.08 mm from extended pads to the edge; widen them to a 5.1 mm inside radius (0.51 mm), so the arc runs straight into the 90° tab tip (<a href="../../hardware/v1/verification/outline-study/outline-study.html#f-every-corner-at-most-90">outline study, section F</a>).</li>
+<li><em>Check:</em> DRC with 0 violations, In1 and In2 each one filled polygon, and the coupling check with no sensitive pair under 0.5 mm over more than 2 mm.</li>
+</ul>
+</li>
+<li><strong>Mechanics (R9, D2).</strong> J1 is placed (D3). Add the spacers and the lid support for the right bosses. Repeat the FreeCAD fit with the populated STEP files, including the Wio-SX1262, antenna cable, connectors and the 1.5 mm stack. <em>Check:</em> the fit report in <a href="../../hardware/v1/fit.html">fit.md</a> shows no collision and states the support at the right bosses.</li>
+<li><strong>Silkscreen and fabrication data (R11, D6).</strong> Add reference designators, polarity marks, the board name, version, date and logo. Define the 4-layer 1.6 mm stackup. Export Gerber, drill, placement and BOM files. Run the Altium import test from the <a href="modular-sensor-pcb.html#v1-draft-decisions-after-the-review">V1 plan</a>. <em>Check:</em> the Gerber viewer shows all layers and the import opens the schematic and PCB together.</li>
+<li><strong>Independent review.</strong> Review the reworked boards with a separate reviewer and <code>partsplan:circuit-review</code>. Record the outcome in the <a href="modular-sensor-pcb.html#review-checklist">review checklist</a>.</li>
+<li><strong>Prototype.</strong> After company review, order a small batch, for example three to five boards. Bring them up following step 5 of the V1 plan, and measure the temperature at the bearing housing (R12).</li>
+</ol>
+<h2 id="4-order">4. Order</h2>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:965px"><svg style="font-size-adjust:.507" id="md1e9e2929b96" width="964.7449340820312" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="450" viewBox="4 4 964.7449340820312 450" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#md1e9e2929b96{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#md1e9e2929b96 .error-icon{fill:var(--fill);}#md1e9e2929b96 .error-text{fill:var(--ink);stroke:var(--ink);}#md1e9e2929b96 .edge-thickness-normal{stroke-width:1px;}#md1e9e2929b96 .edge-thickness-thick{stroke-width:3.5px;}#md1e9e2929b96 .edge-pattern-solid{stroke-dasharray:0;}#md1e9e2929b96 .edge-thickness-invisible{stroke-width:0;fill:none;}#md1e9e2929b96 .edge-pattern-dashed{stroke-dasharray:3;}#md1e9e2929b96 .edge-pattern-dotted{stroke-dasharray:2;}#md1e9e2929b96 .marker{fill:var(--soft);stroke:var(--soft);}#md1e9e2929b96 .marker.cross{stroke:var(--soft);}#md1e9e2929b96 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#md1e9e2929b96 p{margin:0;}#md1e9e2929b96 .label{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);}#md1e9e2929b96 .cluster-label text{fill:var(--ink);}#md1e9e2929b96 .cluster-label span{color:var(--ink);}#md1e9e2929b96 .cluster-label span p{background-color:transparent;}#md1e9e2929b96 .label text,#md1e9e2929b96 span{fill:var(--ink);color:var(--ink);}#md1e9e2929b96 .node rect,#md1e9e2929b96 .node circle,#md1e9e2929b96 .node ellipse,#md1e9e2929b96 .node polygon,#md1e9e2929b96 .node path{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#md1e9e2929b96 .rough-node .label text,#md1e9e2929b96 .node .label text,#md1e9e2929b96 .image-shape .label,#md1e9e2929b96 .icon-shape .label{text-anchor:middle;}#md1e9e2929b96 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#md1e9e2929b96 .rough-node .label,#md1e9e2929b96 .node .label,#md1e9e2929b96 .image-shape .label,#md1e9e2929b96 .icon-shape .label{text-align:center;}#md1e9e2929b96 .node.clickable{cursor:pointer;}#md1e9e2929b96 .root .anchor path{fill:var(--soft)!important;stroke-width:0;stroke:var(--soft);}#md1e9e2929b96 .edgePaths .path{stroke:var(--soft);stroke-width:1px;}#md1e9e2929b96 .flowchart-link{stroke:var(--soft);fill:none;}#md1e9e2929b96 .edgeLabel{background-color:var(--paper);text-align:center;}#md1e9e2929b96 .edgeLabel p{background-color:var(--paper);}#md1e9e2929b96 .edgeLabel rect{background-color:var(--paper);fill:var(--paper);}#md1e9e2929b96 .labelBkg{background-color:rgba(250, 251, 1, 0.5);}#md1e9e2929b96 .cluster rect{fill:var(--paper);stroke:var(--line);stroke-width:1px;}#md1e9e2929b96 .cluster text{fill:var(--ink);}#md1e9e2929b96 .cluster span{color:var(--ink);}#md1e9e2929b96 .node .collapsed-indicator{fill:var(--line);stroke:none;opacity:0.6;}#md1e9e2929b96 .node .collapsed-separator{stroke:var(--line);stroke-width:0.75px;}#md1e9e2929b96 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--ink);}#md1e9e2929b96 rect.text{fill:none;stroke-width:0;}#md1e9e2929b96 .icon-shape,#md1e9e2929b96 .image-shape{background-color:var(--paper);text-align:center;}#md1e9e2929b96 .icon-shape p,#md1e9e2929b96 .image-shape p{background-color:var(--paper);padding:2px;}#md1e9e2929b96 .icon-shape .label rect,#md1e9e2929b96 .image-shape .label rect{background-color:var(--paper);fill:var(--paper);}#md1e9e2929b96 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#md1e9e2929b96 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#md1e9e2929b96 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}#md1e9e2929b96 .done rect{fill:rgb(209, 250, 229)!important;stroke:rgb(4, 120, 87)!important;}#md1e9e2929b96 .done polygon{fill:rgb(209, 250, 229)!important;stroke:rgb(4, 120, 87)!important;}#md1e9e2929b96 .done ellipse{fill:rgb(209, 250, 229)!important;stroke:rgb(4, 120, 87)!important;}#md1e9e2929b96 .done circle{fill:rgb(209, 250, 229)!important;stroke:rgb(4, 120, 87)!important;}#md1e9e2929b96 .done path{fill:rgb(209, 250, 229)!important;stroke:rgb(4, 120, 87)!important;}#md1e9e2929b96 .open rect{fill:rgb(255, 247, 237)!important;stroke:rgb(194, 65, 12)!important;}#md1e9e2929b96 .open polygon{fill:rgb(255, 247, 237)!important;stroke:rgb(194, 65, 12)!important;}#md1e9e2929b96 .open ellipse{fill:rgb(255, 247, 237)!important;stroke:rgb(194, 65, 12)!important;}#md1e9e2929b96 .open circle{fill:rgb(255, 247, 237)!important;stroke:rgb(194, 65, 12)!important;}#md1e9e2929b96 .open path{fill:rgb(255, 247, 237)!important;stroke:rgb(194, 65, 12)!important;}</style><g><marker id="md1e9e2929b96_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="md1e9e2929b96_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="md1e9e2929b96_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="md1e9e2929b96_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="md1e9e2929b96_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="md1e9e2929b96_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="md1e9e2929b96_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M114.82470703125,51L114.82470703125,87" id="md1e9e2929b96-L_D1_P1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D1_P1_0" data-points="W3sieCI6MTE0LjgyNDcwNzAzMTI1LCJ5Ijo1MX0seyJ4IjoxMTQuODI0NzA3MDMxMjUsInkiOjkxfV0=" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M341.6494140625,51L341.6494140625,87" id="md1e9e2929b96-L_D4_P2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D4_P2_0" data-points="W3sieCI6MzQxLjY0OTQxNDA2MjUsInkiOjUxfSx7IngiOjM0MS42NDk0MTQwNjI1LCJ5Ijo5MX1d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M549.6494140625,51L549.6494140625,87" id="md1e9e2929b96-L_D5_P3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D5_P3_0" data-points="W3sieCI6NTQ5LjY0OTQxNDA2MjUsInkiOjUxfSx7IngiOjU0OS42NDk0MTQwNjI1LCJ5Ijo5MX1d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M341.6494140625,130L341.6494140625,142.92893218813452Q341.6494140625,150 348.7204818743655,150L413.9116795839679,150Q420.98274739583337,150 420.98274739583337,157.07106781186548L420.98274739583337,166" id="md1e9e2929b96-L_P2_P4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P2_P4_0" data-points="W3sieCI6MzQxLjY0OTQxNDA2MjUsInkiOjEzMH0seyJ4IjozNDEuNjQ5NDE0MDYyNSwieSI6MTUwfSx7IngiOjQyMC45ODI3NDczOTU4MzMzNywieSI6MTUwfSx7IngiOjQyMC45ODI3NDczOTU4MzMzNywieSI6MTcwfV0=" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M549.6494140625,130L549.6494140625,142.92893218813452Q549.6494140625,150 542.5783462506345,150L477.38714854103216,150Q470.3160807291667,150 470.3160807291667,157.07106781186548L470.3160807291667,166" id="md1e9e2929b96-L_P3_P4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P3_P4_0" data-points="W3sieCI6NTQ5LjY0OTQxNDA2MjUsInkiOjEzMH0seyJ4Ijo1NDkuNjQ5NDE0MDYyNSwieSI6MTUwfSx7IngiOjQ3MC4zMTYwODA3MjkxNjY3LCJ5IjoxNTB9LHsieCI6NDcwLjMxNjA4MDcyOTE2NjcsInkiOjE3MH1d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M766.4775390625,130L766.4775390625,166" id="md1e9e2929b96-L_D23_P5_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D23_P5_0" data-points="W3sieCI6NzY2LjQ3NzUzOTA2MjUsInkiOjEzMH0seyJ4Ijo3NjYuNDc3NTM5MDYyNSwieSI6MTcwfV0=" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M445.6494140625,209L445.6494140625,221.92893218813452Q445.6494140625,229 452.7204818743655,229L518.004453021468,229Q525.0755208333334,229 525.0755208333334,236.07106781186548L525.0755208333334,245" id="md1e9e2929b96-L_P4_P6_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P4_P6_0" data-points="W3sieCI6NDQ1LjY0OTQxNDA2MjUsInkiOjIwOX0seyJ4Ijo0NDUuNjQ5NDE0MDYyNSwieSI6MjI5fSx7IngiOjUyNS4wNzU1MjA4MzMzMzM0LCJ5IjoyMjl9LHsieCI6NTI1LjA3NTUyMDgzMzMzMzQsInkiOjI0OX1d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M766.4775390625,209L766.4775390625,221.92893218813452Q766.4775390625,229 759.4064712506345,229L614.7891667701988,229Q607.7180989583334,229 607.7180989583334,236.07106781186548L607.7180989583334,245" id="md1e9e2929b96-L_P5_P6_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P5_P6_0" data-points="W3sieCI6NzY2LjQ3NzUzOTA2MjUsInkiOjIwOX0seyJ4Ijo3NjYuNDc3NTM5MDYyNSwieSI6MjI5fSx7IngiOjYwNy43MTgwOTg5NTgzMzM0LCJ5IjoyMjl9LHsieCI6NjA3LjcxODA5ODk1ODMzMzQsInkiOjI0OX1d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M566.3968098958334,288L566.3968098958334,324" id="md1e9e2929b96-L_P6_P7_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P6_P7_0" data-points="W3sieCI6NTY2LjM5NjgwOTg5NTgzMzQsInkiOjI4OH0seyJ4Ijo1NjYuMzk2ODA5ODk1ODMzNCwieSI6MzI4fV0=" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M566.3968098958334,367L566.3968098958334,379.9289321881345Q566.3968098958334,387 573.4678777076988,387L667.1541926048012,387Q674.2252604166667,387 674.2252604166667,394.0710678118655L674.2252604166667,403" id="md1e9e2929b96-L_P7_P8_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P7_P8_0" data-points="W3sieCI6NTY2LjM5NjgwOTg5NTgzMzQsInkiOjM2N30seyJ4Ijo1NjYuMzk2ODA5ODk1ODMzNCwieSI6Mzg3fSx7IngiOjY3NC4yMjUyNjA0MTY2NjY3LCJ5IjozODd9LHsieCI6Njc0LjIyNTI2MDQxNjY2NjcsInkiOjQwN31d" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path><path d="M831.3870442708334,367L831.3870442708334,379.9289321881345Q831.3870442708334,387 824.315976458968,387L730.6296615618655,387Q723.55859375,387 723.55859375,394.0710678118655L723.55859375,403" id="md1e9e2929b96-L_R12_P8_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_R12_P8_0" data-points="W3sieCI6ODMxLjM4NzA0NDI3MDgzMzQsInkiOjM2N30seyJ4Ijo4MzEuMzg3MDQ0MjcwODMzNCwieSI6Mzg3fSx7IngiOjcyMy41NTg1OTM3NSwieSI6Mzg3fSx7IngiOjcyMy41NTg1OTM3NSwieSI6NDA3fV0=" data-look="classic" marker-end="url(#md1e9e2929b96_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="md1e9e2929b96-flowchart-D1-0" data-look="classic" transform="translate(114.82470703125, 31.5)"><rect class="basic label-container" style="" x="-102.82470703125" y="-19.5" width="205.6494140625" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">D1</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> generator</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> as</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> master</tspan></tspan></text></g></g></g><g class="node default done" id="md1e9e2929b96-flowchart-P1-1" data-look="classic" transform="translate(114.82470703125, 110.5)"><rect class="basic label-container" style="fill:var(--paper) !important;stroke:light-dark(#009c8a, #58c69b) !important" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">1</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Tooling</tspan></tspan></text></g></g></g><g class="node default done" id="md1e9e2929b96-flowchart-D4-2" data-look="classic" transform="translate(341.6494140625, 31.5)"><rect class="basic label-container" style="fill:var(--paper) !important;stroke:light-dark(#009c8a, #58c69b) !important" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">D4</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> speed</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> input</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P2-3" data-look="classic" transform="translate(341.6494140625, 110.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">2</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Speed</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> inputs</tspan></tspan></text></g></g></g><g class="node default open" id="md1e9e2929b96-flowchart-D5-4" data-look="classic" transform="translate(549.6494140625, 31.5)"><rect class="basic label-container" style="fill:var(--paper) !important;stroke:light-dark(#b04a28, #d26e4e) !important" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">D5</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> J2</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> bus</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P3-5" data-look="classic" transform="translate(549.6494140625, 110.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">3</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> J2</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> bus</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P4-7" data-look="classic" transform="translate(445.6494140625, 189.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">4</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Layout</tspan></tspan></text></g></g></g><g class="node default done" id="md1e9e2929b96-flowchart-D23-10" data-look="classic" transform="translate(766.4775390625, 110.5)"><rect class="basic label-container" style="fill:var(--paper) !important;stroke:light-dark(#009c8a, #58c69b) !important" x="-92.828125" y="-19.5" width="185.65625" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">D2</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> D3</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> answered</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P5-11" data-look="classic" transform="translate(766.4775390625, 189.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">5</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Mechanics</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P6-13" data-look="classic" transform="translate(566.3968098958334, 268.5)"><rect class="basic label-container" style="" x="-133.9638671875" y="-19.5" width="267.927734375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">6</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Silkscreen</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> fabrication</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> data</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P7-17" data-look="classic" transform="translate(566.3968098958334, 347.5)"><rect class="basic label-container" style="" x="-95.63232421875" y="-19.5" width="191.2646484375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">7</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Independent</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> review</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-P8-18" data-look="classic" transform="translate(698.8919270833334, 426.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">8</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Prototype</tspan></tspan></text></g></g></g><g class="node default" id="md1e9e2929b96-flowchart-R12-19" data-look="classic" transform="translate(831.3870442708334, 347.5)"><rect class="basic label-container" style="" x="-129.35791015625" y="-19.5" width="258.7158203125" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Temperature</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> measurement</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> R12</tspan></tspan></text></g></g></g></g></g></g></svg>
+</figure>
+<p><em>Green: done or answered. Orange: open decisions. The dashed arrow marks the temperature measurement, which does not depend on the board.</em></p>
+<p>D1 enables package 1. Packages 2 and 3 can run in parallel once D4 and D5 are answered. Package 4 follows them, because the new parts change the placement. Package 5 needs D2 and D3, which are answered, and can run in parallel with package 2. Packages 6 to 8 run in sequence after packages 4 and 5. The temperature measurement (R12) does not depend on the board and can start as soon as the target machine is accessible.</p>
+<h2 id="5-progress">5. Progress</h2>
+<p>State of 2026-12-18, evening, with later additions that carry their own date. The V1 CAD draft is commit <code>bb59130</code>, the USB-C access rework and the negotiated router are commit <code>68e6cdc</code>. ERC and DRC with schematic parity report 0 violations on both boards after all changes below.</p>
+<h3 id="decisions">Decisions</h3>
+<ul>
+<li>
+<p><strong>Carrier outline F2</strong> (owner, 2026-12-21). Every corner of the carrier outline is exactly 90°: R5.5 quarter-arc cutouts about the left case columns with straight legs, R4 inside corners and a 16.7 mm USB tab with sharp tips on the right. Implemented in the generator and rerouted: ERC and DRC 0, coupling unchanged, 0.50 mm from the tab tips to the columns in the case model (about 0.40 mm physical). <a href="../../hardware/v1/verification/outline-study/outline-study.html#f-every-corner-at-most-90">Outline study</a> · <a href="../../hardware/v1/fit.html#outline-f2">Fit</a>. R7 then needs a 5.1 mm inside radius, see package 4.</p>
+</li>
+<li>
+<p><strong>D2.</strong> The lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later.</p>
+</li>
+<li>
+<p><strong>D3, Hirose DF40 at 1.5 mm stack height, 12 contacts</strong> (decided on 2026-12-18).</p>
+<ul>
+<li>It leaves about 4.2 mm between the IIS3DWB and the lid.</li>
+<li>Constraints from the <a href="https://partsplanai.com/d/431bf5260053f4fc60a099ed5d9f2bb60816155eb9184b8625264c6a887ddf0d?page=5" class="out" rel="noopener">DF40 datasheet, page 5</a>: 0.3 A and 30 V per contact, operating temperature −35 to +85 °C, 30 mating cycles, vibration rating only 10–55 Hz at 0.75 mm. The screws and spacers must carry the daughterboard; the connector only carries signals. Only flat parts (0603 and smaller) may sit under the daughterboard, and its underside carries nothing but the connector.</li>
+<li>The four extra contacts carry <code>SDA</code>, <code>SCL</code> (temperature sensor for D7, ID EEPROM) and <code>INT2</code>, <code>CS2</code>.</li>
+<li><strong>Converted on both boards:</strong> receptacle DF40B-12DS-0.4V on the carrier, plug DF40C-12DP-0.4V on the daughterboard underside, stack gap 1.5 mm. The pads match the KiCad 10 footprints <code>Hirose_DF40B-12DS-0.4V_2x06-1MP_P0.4mm</code> and <code>Hirose_DF40C-12DP-0.4V_2x06-1MP_P0.4mm</code>. <code>INT2</code> and <code>CS2</code> reach the XIAO through the open bridges R34 and R35 onto shared nets. Contact table, bridges and the Hirose model terms: <a href="../../hardware/v1/README.html#mcu-pin-map">V1 README</a>.</li>
+<li>Still open: −35 °C against the rail profile, and the mated-height tolerance against the spacer.</li>
+</ul>
+</li>
+<li>
+<p><strong>D6.</strong> Black solder mask, white silkscreen, ENIG finish, ME logo as bare gold-plated copper. The generator writes this stackup into both boards. The logo sits on the daughterboard with <code>VIB</code> and the revision, and on the carrier top right of the <code>FE</code> label. The carrier underside carries <code>SENSOR NODE</code> with the revision and <code>ME-Meßsysteme 2026</code> in silkscreen. The V1.1 placement may move the carrier logo to a larger free area. The logo is rebuilt from rectangles of the official image (teal #00B5AF).</p>
+</li>
+</ul>
+<h3 id="packages">Packages</h3>
+<ul>
+<li>
+<p><strong>Package 1 done, assuming D1 as recommended.</strong> The generator is in <span class="repo" title="Only in the repository: hardware/v1/tools">hardware/v1/tools/</span> with repository paths. <code>build.ps1</code> regenerates both boards, assigns the 3D models, runs ERC, DRC with schematic parity, the netlist check and the plane and coupling check, and exports PDF and STEP. A routing failure now stops the build before the board file is rewritten. Before the changes below, the regenerated boards matched the V1 files: identical schematics, BOMs and footprint libraries, and the same 503 tracks and 79 vias.</p>
+</li>
+<li>
+<p><strong>Packages 2 and 3, part selection proposed.</strong> <a href="modular-sensor-pcb-v1.1-parts.html">Part selection</a>: 74LVC1G17 Schmitt buffer with TSD36 TVS, divider by population and a 5.1 V Zener clamp for the speed inputs; TCA9517 for J2. The review added SPI isolation on J2, series resistors on the shared <code>IRQ</code> net and a separate enable for the TCA9517. The output polarity changes from inverting to non-inverting.</p>
+</li>
+<li>
+<p><strong>Package 4 prepared, not done.</strong> The V1.1 layout rules are in the generator behind <code>PCB_V11_LAYOUT=1</code> (<a href="../../hardware/v1/README.html#regenerate">V1 README</a>). With them, the old grid router failed to connect four to nine nets on the V1 carrier placement and the GND pads under the IIS3DWB. The negotiated router (2026-12-18) connects every net under these rules in a router-only test, but 14 of 64 carrier signal vias got no GND via next to them. A full test build on 2026-12-21, recorded in commit <code>5377438</code> on a branch that was not merged, passed DRC and the strict coupling check with 56 of 59 vias stitched. If the router still falls short with the new parts from packages 2 and 3, route by hand in KiCad or Altium.</p>
+</li>
+<li>
+<p><strong>Coupling check on the current boards (after the DF40 change, the XIAO shift for USB-C access and the negotiated router).</strong> Carrier In2 is two GND pieces and carries 38 track segments (33 before the DF40 change). Speed nodes under 0.5 mm from other nets: MID_B beside SDA for 3.7 mm on In2 and MID_B beside V5 for 2.4 mm on B.Cu. The daughterboard's In2 carries 2 track segments. Package 4 tidies the layout.</p>
+</li>
+<li>
+<p><strong>Freerouting 2.6.0 tested</strong> (installed under <code>C:\Users\&lt;user&gt;\Tools\freerouting-2.6.0</code>). With In2 declared a plane layer it routes the unchanged V1 carrier on F.Cu and B.Cu in 36 s with 48 vias and no unrouted nets, and both inner layers stay single GND planes. With a <code>Speed</code> net class at 0.5 mm clearance three connections stay open on the V1 placement; the coupling check then shows no speed node closer than 0.5 mm to another net. The generator does not call Freerouting yet.</p>
+</li>
+<li>
+<p><strong>R9, partly.</strong> B.Cu tracks and vias keep 2.75 mm away from the right bosses. F.Cu was left for D2, because XIAO pads sit inside that circle. D2 is answered now; settle the F.Cu keepout in package 4.</p>
+</li>
+<li>
+<p><strong>R10 done.</strong> R33 is a fitted 0 Ω 0603 resistor. R14 and R15 stay open solder bridges.</p>
+</li>
+<li>
+<p><strong>Soldered SD NAND, decided</strong> (2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.</p>
+</li>
+</ul>
+<h3 id="decision-material">Decision material</h3>
+<ul>
+<li><strong>D3:</strong> renders of four J1 options (1.27 mm header and socket, Hirose DF40 at 3.0 and 1.5 mm stack height, soldered header) in the enclosure; the lid sits 8.2 mm above the carrier top. <a href="../../hardware/v1/renders/j1-options-1800.webp" data-zoom="">J1 options</a></li>
+<li><strong>D6:</strong> <a href="../../hardware/v1/renders/colour-variants-1800.webp" data-zoom="">colour variants</a>.</li>
+<li>Current KiCad and Blender renders: <a href="../../hardware/v1/README.html#renders">V1 README</a>.</li>
+</ul>
+<h2 id="6-product-goals-2026-12-18">6. Product goals (2026-12-18)</h2>
+<ul>
+<li><strong>Professional, high-quality look.</strong> The boards should look tidy and deliberate: clear functional blocks, ordered connections, aligned parts and labels, consistent silkscreen. Check in package 4 how far this goes together with a small, efficient layout and the required functions and compatibility, and record the trade-offs. The KiCad renders (<code>render.py</code>) and the Blender renders (<code>render_blender.py</code>) show each layout round without opening KiCad or Altium.</li>
+<li><strong>Competitor analysis.</strong> Survey competing vibration sensor nodes and measuring amplifiers (wireless and wired condition monitoring nodes, compact strain gauge and IEPE amplifiers) and work out how this node can be the better product. The current unique selling point is that it would be the smallest measuring amplifier on the market; verify that claim with dimensions and add further differentiators (price, sampling rate and bandwidth, on-node diagnosis, interfaces, modularity, battery life, robustness). Report: <a href="../research/competitor-analysis-sensor-node.html">competitor analysis</a>.</li>
+<li><strong>Rail enclosure.</strong> The node must later also fit the BOPLA enclosure used for the rail measurements, see <a href="#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">section 7</a>.</li>
+</ul>
+<h2 id="7-rail-enclosure-bopla-euromas-x-xt-090604-wl">7. Rail enclosure: BOPLA Euromas X XT 090604 WL</h2>
+<p>The larger boxes used for the rail measurements are the BOPLA Euromas X XT 090604 WL in RAL 7035 (noted on 2026-12-18). The node must later be fitted to this enclosure as well: board mounting on its domes or a mounting plate, the battery connection and battery holder, cable entries and sealing. This is a separate work package after the GSV-32L4 enclosure fit.</p>
+<p><strong>Sources:</strong> <a href="https://www.bopla.de/en/enclosure-technology/euromas-x/abs-single-colour-with-wall-brackets/enclosure-abs-with-wall-brackets/xt-090604-wl-7035" class="out" rel="noopener">product page</a> (web research 2026-12-18), <span class="repo" title="Only in the repository: docs/referenz/pdf/BOPLA_EuromasX_XT090604WL_Zeichnung.pdf">article drawing 2K 5475.003.01</span> (catalogue drawing, 2022-03-11) and the <span class="repo" title="Only in the repository: docs/referenz/pdf/BOPLA_EuromasX_WL_Basiszeichnung.pdf">series base drawing</span> for the a/b/c legend. <strong>The STEP model will be provided later</strong>; BOPLA offers it only after a free registration with a confidentiality declaration (<a href="https://www.bopla.de/en/technical-data/3d-data-login" class="out" rel="noopener">3D data login</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Article</td>
+<td>Order no. 07809064, ABS (STAREX HF-0660I, probably UL94 HB), light grey similar to RAL 7035, moulded wall brackets</td>
+</tr>
+<tr>
+<td>Lid</td>
+<td>4 captive lid screws at 76.5 × 46.5 mm, foamed PU gasket</td>
+</tr>
+<tr>
+<td>Protection</td>
+<td>IP66/IP68 and IK07 on the product page; the series page says IP65 for ABS: confirm. EN 45545 is not stated for this article</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>−25 to +70 °C</td>
+</tr>
+<tr>
+<td>Outer size</td>
+<td>90 × 60 × 39.9 mm: base 24.9 mm and lid 15 mm high</td>
+</tr>
+<tr>
+<td>Inner opening of the base</td>
+<td>About 80.1 × 52.9 mm; it narrows towards the floor (draft)</td>
+</tr>
+<tr>
+<td>PCB domes</td>
+<td>Four, with Ø3.2 mm holes 6 mm deep for self-tapping screws, at about 54 × 43 mm spacing (read from the bottom view). Confirm the assignment of these two dimensions on the STEP model</td>
+</tr>
+<tr>
+<td>Wall mounting</td>
+<td>Holes Ø5 mm at 106.3 mm, keyholes 22 mm long; 121.3 mm over the brackets</td>
+</tr>
+<tr>
+<td>Catalogue table</td>
+<td>a1/a2/a3/a4 = 68.9/82.9/63.6/121.3, b1/b2/b3 = 38.9/52.9/33.6 and c1/c2 = 15/32.8 mm, without a legend. Probably dome spacing, interior, mounting plate and length over the brackets; check against the drawings</td>
+</tr>
+<tr>
+<td>Accessories</td>
+<td>Pressure compensation element DAE M12 (52041000) or DAE M6 7035 (52041060)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Open: board mounting.</strong> The 29.5 mm wide carrier cannot reach domes 43 mm apart. Options:</p>
+<ul>
+<li>a mounting plate or adapter on the domes, for example BOPLA panel 07909060 (<a href="https://www.bopla.de/fileadmin/product_data/Alle_Euromas_X/07909060_XM-XT-0906..WL-M.pdf" class="out" rel="noopener">drawing</a>), or</li>
+<li>a wider carrier variant for this box that also takes the battery connector.</li>
+</ul>
+<p>About 80 × 50 mm of floor leaves room for a battery beside the node; check the height against the lid.</p>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="../../hardware/v1/README.html">V1 CAD draft</a>: the boards, pin map, renders and how to regenerate them</li>
+<li><a href="../../hardware/v1/verification/README.html">V1 PCB verification</a>: the checks on the V1 design and which findings this rework fixes</li>
+<li><a href="modular-sensor-pcb-v1.1-parts.html">Part selection</a>: parts proposed for D4 and D5</li>
+<li><a href="modular-sensor-pcb.html#review-checklist">Implementation plan and review checklist</a> · <a href="modular-sensor-pcb-review.html">Plan review</a></li>
+<li><a href="../../hardware/v1/fit.html">Enclosure fit</a> · <a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/todo/modular-sensor-pcb-v1.1.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="modular-sensor-pcb-review.html"><span>Previous</span>PCB plan review</a><a rel="next" href="modular-sensor-pcb-v1.1-parts.html"><span>Next</span>PCB V1.1 parts</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-starting-point">1. Starting point</a></li><li class="l2"><a href="#2-decisions-before-the-rework">2. Decisions before the rework</a></li><li class="l2"><a href="#3-work-packages">3. Work packages</a></li><li class="l2"><a href="#4-order">4. Order</a></li><li class="l2"><a href="#5-progress">5. Progress</a></li><li class="l3"><a href="#decisions">Decisions</a></li><li class="l3"><a href="#packages">Packages</a></li><li class="l3"><a href="#decision-material">Decision material</a></li><li class="l2"><a href="#6-product-goals-2026-12-18">6. Product goals (2026-12-18)</a></li><li class="l2"><a href="#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">7. Rail enclosure: BOPLA Euromas X XT 090604 WL</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="modular-sensor-pcb.html">PCB plan</a></li><li><a href="modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="modular-sensor-pcb-v1.1.html" aria-current=page>PCB V1.1 rework</a></li><li><a href="modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

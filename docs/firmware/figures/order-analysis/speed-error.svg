@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="685" viewBox="17 11 732 685" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">What a wrong speed, slip or a wrong geometry does to the diagnosis</title>
+<desc id="desc">Top: deviation of the fault line from its expected order. A speed set 2 percent too high moves every line by -2 percent, inside the window of 2.5 percent. Ten Ottawa outer race recordings have their line 3.4 to 6.7 percent too low, outside the window. Bottom: 120 held-out Paderborn recordings with a constant speed error. Without the notch the results hardly change within 2 percent; with whole orders masked they hold only within 0.5 percent.</desc>
+<rect width="760" height="706" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="24" font-size="14" fill="#15191d" font-weight="600">The line must fall into a window of ±2.5 % around the expected order</text>
+<text x="20" y="44" font-size="12" fill="#4f585f">Computed shifts, and lines of real recordings. A speed set too high makes every order look too low.</text>
+<circle cx="25" cy="62" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="34" y="66" font-size="12" fill="#15191d">inside the window</text>
+<circle cx="165" cy="62" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="174" y="66" font-size="12" fill="#15191d">outside: the fault is not seen</text>
+<rect x="517.9" y="88" width="170.8" height="274" fill="#eff1f2" />
+<line x1="330" y1="88" x2="330" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="330" y="379" font-size="12" fill="#4f585f" text-anchor="middle">−8</text>
+<line x1="398.3" y1="88" x2="398.3" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="398.3" y="379" font-size="12" fill="#4f585f" text-anchor="middle">−6</text>
+<line x1="466.7" y1="88" x2="466.7" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="466.7" y="379" font-size="12" fill="#4f585f" text-anchor="middle">−4</text>
+<line x1="535" y1="88" x2="535" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="535" y="379" font-size="12" fill="#4f585f" text-anchor="middle">−2</text>
+<line x1="603.3" y1="88" x2="603.3" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="603.3" y="379" font-size="12" fill="#4f585f" text-anchor="middle">0</text>
+<line x1="671.7" y1="88" x2="671.7" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="671.7" y="379" font-size="12" fill="#4f585f" text-anchor="middle">+2</text>
+<line x1="740" y1="88" x2="740" y2="362" stroke="#d9dde0" stroke-width="1" />
+<text x="740" y="379" font-size="12" fill="#4f585f" text-anchor="middle">+4</text>
+<text x="682.8" y="102" font-size="11" fill="#4f585f" text-anchor="end">searched</text>
+<text x="535" y="398" font-size="12" fill="#4f585f" text-anchor="middle">Deviation from the expected order (%)</text>
+<text x="20" y="109.5" font-size="12" fill="#15191d" font-weight="600">Computed</text>
+<text x="318" y="136.5" font-size="12" fill="#15191d" text-anchor="end">speed set 1 % too high, all parts</text>
+<circle cx="569.5" cy="132.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="163.5" font-size="12" fill="#15191d" text-anchor="end">speed set 2 % too high, all parts</text>
+<circle cx="536.3" cy="159.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="190.5" font-size="12" fill="#15191d" text-anchor="end">speed set 5 % too high, all parts</text>
+<circle cx="440.6" cy="186.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="217.5" font-size="12" fill="#15191d" text-anchor="end">contact angle 25° instead of 0°, outer race</text>
+<circle cx="683.4" cy="213.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="244.5" font-size="12" fill="#15191d" text-anchor="end">contact angle 25° instead of 0°, inner race</text>
+<circle cx="550" cy="240.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="20" y="271.5" font-size="12" fill="#15191d" font-weight="600">Found in recordings</text>
+<text x="318" y="298.5" font-size="12" fill="#15191d" text-anchor="end">CWRU, 3 outer race files</text>
+<circle cx="615.2" cy="291.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="617.2" cy="294.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="610.8" cy="297.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="325.5" font-size="12" fill="#15191d" text-anchor="end">Ottawa, 12 inner race records</text>
+<circle cx="612.2" cy="318.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="609" cy="321.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="610.9" cy="324.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="589.8" cy="318.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="589.4" cy="321.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="591.3" cy="324.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="612.9" cy="318.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="611.4" cy="321.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="590.3" cy="324.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="588.7" cy="318.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="589.3" cy="321.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="612.9" cy="324.5" r="4" fill="#009c8a" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="318" y="352.5" font-size="12" fill="#15191d" text-anchor="end">Ottawa, 10 outer race records</text>
+<circle cx="373.4" cy="345.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="426.9" cy="348.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="379.1" cy="351.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="487.2" cy="345.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="449.9" cy="348.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="411.6" cy="351.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="454.7" cy="345.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="486.2" cy="348.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="483.4" cy="351.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<circle cx="489.1" cy="345.5" r="4" fill="#9c7ed3" stroke="#fcfcfd" stroke-width="1.5" />
+<text x="20" y="436" font-size="14" fill="#15191d" font-weight="600">What it did to 120 held-out Paderborn recordings (CC BY-NC 4.0)</text>
+<text x="20" y="456" font-size="12" fill="#4f585f">The same recordings, evaluated again with a speed that is wrong by a constant share.</text>
+<line x1="74" y1="656" x2="500" y2="656" stroke="#d9dde0" stroke-width="1" />
+<text x="68" y="660" font-size="12" fill="#4f585f" text-anchor="end">0</text>
+<line x1="74" y1="612" x2="500" y2="612" stroke="#d9dde0" stroke-width="1" />
+<text x="68" y="616" font-size="12" fill="#4f585f" text-anchor="end">25</text>
+<line x1="74" y1="568" x2="500" y2="568" stroke="#d9dde0" stroke-width="1" />
+<text x="68" y="572" font-size="12" fill="#4f585f" text-anchor="end">50</text>
+<line x1="74" y1="524" x2="500" y2="524" stroke="#d9dde0" stroke-width="1" />
+<text x="68" y="528" font-size="12" fill="#4f585f" text-anchor="end">75</text>
+<line x1="74" y1="480" x2="500" y2="480" stroke="#d9dde0" stroke-width="1" />
+<text x="68" y="484" font-size="12" fill="#4f585f" text-anchor="end">100</text>
+<line x1="74" y1="656" x2="74" y2="660" stroke="#9aa2a8" stroke-width="1" />
+<text x="74" y="673" font-size="12" fill="#4f585f" text-anchor="middle">−2</text>
+<line x1="180.5" y1="656" x2="180.5" y2="660" stroke="#9aa2a8" stroke-width="1" />
+<text x="180.5" y="673" font-size="12" fill="#4f585f" text-anchor="middle">−1</text>
+<line x1="287" y1="656" x2="287" y2="660" stroke="#9aa2a8" stroke-width="1" />
+<text x="287" y="673" font-size="12" fill="#4f585f" text-anchor="middle">0</text>
+<line x1="393.5" y1="656" x2="393.5" y2="660" stroke="#9aa2a8" stroke-width="1" />
+<text x="393.5" y="673" font-size="12" fill="#4f585f" text-anchor="middle">+1</text>
+<line x1="500" y1="656" x2="500" y2="660" stroke="#9aa2a8" stroke-width="1" />
+<text x="500" y="673" font-size="12" fill="#4f585f" text-anchor="middle">+2</text>
+<line x1="74" y1="656" x2="500" y2="656" stroke="#9aa2a8" stroke-width="1" />
+<text x="287" y="691" font-size="12" fill="#4f585f" text-anchor="middle">Error of the speed (%)</text>
+<text x="28" y="568" font-size="12" fill="#4f585f" text-anchor="middle" transform="rotate(-90 28 568)">Share of the recordings (%)</text>
+<polyline points="74,488.8 180.5,484.4 233.8,484.4 265.7,486.6 276.4,491 281.7,491 287,495.4 292.3,488.8 297.6,486.6 308.3,486.6 340.2,484.4 393.5,493.2 500,488.8" fill="none" stroke="#2a67b0" stroke-width="2" stroke-linejoin="round" />
+<line x1="524" y1="502" x2="548" y2="502" stroke="#2a67b0" stroke-width="2.5" />
+<text x="556" y="506" font-size="12" fill="#15191d">damaged race named</text>
+<polyline points="74,502 180.5,510.8 233.8,484.4 265.7,486.6 276.4,491 281.7,491 287,495.4 292.3,488.8 297.6,486.6 308.3,486.6 340.2,484.4 393.5,513 500,543.8" fill="none" stroke="#2a67b0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" />
+<line x1="524" y1="526" x2="548" y2="526" stroke="#2a67b0" stroke-width="2.5" stroke-dasharray="6 4" />
+<text x="556" y="530" font-size="12" fill="#15191d">the same, whole orders masked</text>
+<polyline points="74,598.8 180.5,590 233.8,581.2 265.7,598.8 276.4,568 281.7,563.6 287,576.8 292.3,598.8 297.6,576.8 308.3,563.6 340.2,568 393.5,572.4 500,541.6" fill="none" stroke="#b04a28" stroke-width="2" stroke-linejoin="round" />
+<line x1="524" y1="550" x2="548" y2="550" stroke="#b04a28" stroke-width="2.5" />
+<text x="556" y="554" font-size="12" fill="#15191d">healthy bearing accused</text>
+<polyline points="74,598.8 180.5,590 233.8,656 265.7,656 276.4,656 281.7,656 287,656 292.3,656 297.6,656 308.3,656 340.2,647.2 393.5,572.4 500,541.6" fill="none" stroke="#b04a28" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4" />
+<line x1="524" y1="574" x2="548" y2="574" stroke="#b04a28" stroke-width="2.5" stroke-dasharray="6 4" />
+<text x="556" y="578" font-size="12" fill="#15191d">the same, whole orders masked</text>
+</svg>

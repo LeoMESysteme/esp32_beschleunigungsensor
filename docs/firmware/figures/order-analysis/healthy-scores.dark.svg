@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="685" height="247" viewBox="19 32 685 247" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+<title id="title">Largest score of healthy windows against the threshold</title>
+<desc id="desc">Median, 99th percentile and maximum of the largest component score per healthy window for 1 s, 5 s and 10.65 s windows. All stay below the threshold of 16 dB.</desc>
+<rect width="760" height="300" fill="#15181b" style="fill:#15181b;stroke:none" />
+<text x="20" y="44" font-size="12" fill="#a7b0b7">500 windows per length, fresh seeds, ramp 1050 to 1950 rpm, bench noise. Only these quantiles are stored. Source: healthy.csv.</text>
+<line x1="120" y1="70" x2="120" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="120" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">0</text>
+<line x1="168" y1="70" x2="168" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="168" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">2</text>
+<line x1="216" y1="70" x2="216" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="216" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">4</text>
+<line x1="264" y1="70" x2="264" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="264" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">6</text>
+<line x1="312" y1="70" x2="312" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="312" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">8</text>
+<line x1="360" y1="70" x2="360" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="360" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">10</text>
+<line x1="408" y1="70" x2="408" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="408" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">12</text>
+<line x1="456" y1="70" x2="456" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="456" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">14</text>
+<line x1="504" y1="70" x2="504" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="504" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">16</text>
+<line x1="552" y1="70" x2="552" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="552" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">18</text>
+<line x1="600" y1="70" x2="600" y2="216" stroke="#30373c" stroke-width="1" />
+<text x="600" y="233" font-size="12" fill="#a7b0b7" text-anchor="middle">20</text>
+<line x1="120" y1="216" x2="600" y2="216" stroke="#5a646c" stroke-width="1" />
+<text x="360" y="252" font-size="12" fill="#a7b0b7" text-anchor="middle">Largest component score in the window (dB)</text>
+<line x1="504" y1="64" x2="504" y2="216" stroke="#e6e9eb" stroke-width="1.2" stroke-dasharray="5 4" />
+<text x="508" y="62" font-size="11" fill="#e6e9eb">suspect from 16 dB</text>
+<line x1="360" y1="64" x2="360" y2="216" stroke="#7c868e" stroke-width="1" stroke-dasharray="2 3" />
+<text x="356" y="62" font-size="11" fill="#a7b0b7" text-anchor="end">confidence starts at 10 dB</text>
+<text x="20" y="105" font-size="12" fill="#e6e9eb">1 s window</text>
+<line x1="288" y1="101" x2="393.6" y2="101" stroke="#7c868e" stroke-width="2" />
+<circle cx="288" cy="101" r="5" fill="#15181b" stroke="#7c868e" stroke-width="2" />
+<circle cx="386.4" cy="101" r="3.5" fill="#7c868e" stroke="#15181b" stroke-width="1.5" />
+<circle cx="393.6" cy="101" r="5" fill="#e6e9eb" stroke="#15181b" stroke-width="1.5" />
+<text x="402.6" y="105" font-size="11" fill="#e6e9eb">max 11.4</text>
+<text x="610" y="105" font-size="11" fill="#e6e9eb">≥ 16 dB: 0 of 492</text>
+<text x="610" y="119" font-size="11" fill="#a7b0b7">≥ 12 dB: 0</text>
+<text x="20" y="151" font-size="12" fill="#e6e9eb">5 s window</text>
+<line x1="324" y1="147" x2="410.4" y2="147" stroke="#7c868e" stroke-width="2" />
+<circle cx="324" cy="147" r="5" fill="#15181b" stroke="#7c868e" stroke-width="2" />
+<circle cx="393.6" cy="147" r="3.5" fill="#7c868e" stroke="#15181b" stroke-width="1.5" />
+<circle cx="410.4" cy="147" r="5" fill="#e6e9eb" stroke="#15181b" stroke-width="1.5" />
+<text x="419.4" y="151" font-size="11" fill="#e6e9eb">max 12.1</text>
+<text x="610" y="151" font-size="11" fill="#e6e9eb">≥ 16 dB: 0 of 480</text>
+<text x="610" y="165" font-size="11" fill="#a7b0b7">≥ 12 dB: 1</text>
+<text x="20" y="197" font-size="12" fill="#e6e9eb">10.65 s window</text>
+<line x1="338.4" y1="193" x2="415.2" y2="193" stroke="#7c868e" stroke-width="2" />
+<circle cx="338.4" cy="193" r="5" fill="#15181b" stroke="#7c868e" stroke-width="2" />
+<circle cx="405.6" cy="193" r="3.5" fill="#7c868e" stroke="#15181b" stroke-width="1.5" />
+<circle cx="415.2" cy="193" r="5" fill="#e6e9eb" stroke="#15181b" stroke-width="1.5" />
+<text x="424.2" y="197" font-size="11" fill="#e6e9eb">max 12.3</text>
+<text x="610" y="197" font-size="11" fill="#e6e9eb">≥ 16 dB: 0 of 464</text>
+<text x="610" y="211" font-size="11" fill="#a7b0b7">≥ 12 dB: 4</text>
+<line x1="415.2" y1="205" x2="504" y2="205" stroke="#e6e9eb" stroke-width="1" />
+<line x1="415.2" y1="202" x2="415.2" y2="208" stroke="#e6e9eb" stroke-width="1" />
+<line x1="504" y1="202" x2="504" y2="208" stroke="#e6e9eb" stroke-width="1" />
+<text x="509" y="209" font-size="11" fill="#e6e9eb">margin 3.7 dB</text>
+<circle cx="126" cy="270" r="5" fill="#15181b" stroke="#7c868e" stroke-width="2" />
+<text x="136" y="274" font-size="11" fill="#a7b0b7">median</text>
+<circle cx="196" cy="270" r="3.5" fill="#7c868e" stroke="#15181b" stroke-width="1.5" />
+<text x="204" y="274" font-size="11" fill="#a7b0b7">99 %</text>
+<circle cx="250" cy="270" r="5" fill="#e6e9eb" stroke="#15181b" stroke-width="1.5" />
+<text x="260" y="274" font-size="11" fill="#a7b0b7">maximum. The windows reuse one 60 s recording and are not independent.</text>
+</svg>

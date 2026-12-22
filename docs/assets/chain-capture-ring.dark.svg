@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="802" height="392" viewBox="23 19 802 392" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">From FIFO entry to ring block</title>
+  <desc id="description">A FIFO burst of 64 entries of 7 bytes is checked and unpacked into a ring block of 64 samples of 6 bytes. The ring holds 128 blocks. The capture task writes at write_block, the USB data task reads at read_block, and the blocks in between are queued.</desc>
+  <style>
+      .bg{fill:#15181b}
+      .card{fill:#15181b;stroke:#15181b}
+      .ink{fill:#e6e9eb}
+      .ink2{fill:#a7b0b7}
+      .grid{stroke:#15181b}
+      .axis{stroke:#5a646c}
+      .rule{stroke:#e6e9eb}
+      .gap{stroke:#15181b}
+      .hatchline{stroke:#15181b}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#1f2428}
+      .other{fill:#7c868e}
+      .deep{fill:#5293cc}
+      .s1{fill:#5293cc}
+      .s2{fill:#d26e4e}
+      .s3{fill:#58c69b}
+      .s4{fill:#dcb125}
+      .s5{fill:#fea9fc}
+      .s6{fill:#58c69b}
+      .s7{fill:#8a4fbb}
+      .t-track{stroke:#1f2428}
+      .t-other{stroke:#7c868e}
+      .t-deep{stroke:#5293cc}
+      .t-s1{stroke:#5293cc}
+      .t-s2{stroke:#d26e4e}
+      .t-s3{stroke:#58c69b}
+      .t-s4{stroke:#dcb125}
+      .t-s5{stroke:#fea9fc}
+      .t-s6{stroke:#58c69b}
+      .t-s7{stroke:#8a4fbb}
+      
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5" />
+    </pattern>
+  </defs>
+  <g>
+    <rect class="card" x="0.5" y="0.5" width="879" height="429" style="fill:#15181b;stroke:none" />
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.27px">From FIFO entry to ring block</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">One SPI burst = 64 FIFO entries. The tag byte is checked and dropped.</text>
+    <text class="ink2" x="24.0" y="82.0" font-size="12" font-weight="400" text-anchor="start">FIFO entry, 7 bytes</text>
+    <rect class="s4" x="24.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s4" x="30.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">TAG</text>
+    <rect class="s1" x="70.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s1" x="76.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">X L</text>
+    <rect class="s1" x="116.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s1" x="122.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">X H</text>
+    <rect class="s3" x="162.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s3" x="168.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round" style="fill:#15181b">Y L</text>
+    <rect class="s3" x="208.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s3" x="214.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round" style="fill:#15181b">Y H</text>
+    <rect class="s2" x="254.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s2" x="260.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Z L</text>
+    <rect class="s2" x="300.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s2" x="306.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Z H</text>
+    <text class="ink2" x="24.0" y="144.0" font-size="12" font-weight="400" text-anchor="start">tag bits 7..3 = 0x02 (accelerometer), bits 2..1 = slot 0,1,2,3,0, ..., bit 0 = parity</text>
+    <line class="axis" x1="362.0" y1="107.0" x2="422.0" y2="107.0" stroke-width="2" />
+    <path class="other" d="M422,101 l10,6 l-10,6 z" />
+    <text class="ink2" x="364.0" y="97.0" font-size="11" font-weight="400" text-anchor="start">check+unpack</text>
+    <text class="ink2" x="446.0" y="82.0" font-size="12" font-weight="400" text-anchor="start">block sample, 6 bytes</text>
+    <rect class="s1" x="446.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s1" x="452.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">X L</text>
+    <rect class="s1" x="492.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s1" x="498.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">X H</text>
+    <rect class="s3" x="538.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s3" x="544.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round" style="fill:#15181b">Y L</text>
+    <rect class="s3" x="584.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s3" x="590.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round" style="fill:#15181b">Y H</text>
+    <rect class="s2" x="630.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s2" x="636.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Z L</text>
+    <rect class="s2" x="676.0" y="92.0" width="43.0" height="30.0" />
+    <text class="t-s2" x="682.0" y="111.0" font-size="12" font-weight="600" fill="#15181b" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Z H</text>
+    <text class="ink2" x="446.0" y="144.0" font-size="12" font-weight="400" text-anchor="start">64 samples = 384 bytes = one block</text>
+    <text class="ink" x="24.0" y="182.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:13.65px">Capture ring, 128 blocks = 48 KiB, about 307 ms of data</text>
+    <rect class="s1" x="24.0" y="196.0" width="11.0" height="34.0" />
+    <text class="ink2" x="24.0" y="245.0" font-size="11" font-weight="400" text-anchor="start">0</text>
+    <rect class="s1" x="36.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="49.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="61.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="74.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="86.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="99.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="111.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="124.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="136.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="149.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="161.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="174.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="186.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="199.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="211.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="s1" x="224.0" y="196.0" width="11.0" height="34.0" />
+    <text class="ink2" x="224.0" y="245.0" font-size="11" font-weight="400" text-anchor="start">16</text>
+    <rect class="s1" x="236.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="249.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="261.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="274.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="286.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="299.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="311.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="324.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="336.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="349.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="361.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="374.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="386.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="399.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="411.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="424.0" y="196.0" width="11.0" height="34.0" />
+    <text class="ink2" x="424.0" y="245.0" font-size="11" font-weight="400" text-anchor="start">32</text>
+    <rect class="track" x="436.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="449.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="461.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="474.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="486.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="499.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="511.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="524.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="536.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="549.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="561.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="574.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="586.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="599.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="611.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="624.0" y="196.0" width="11.0" height="34.0" />
+    <text class="ink2" x="624.0" y="245.0" font-size="11" font-weight="400" text-anchor="start">48</text>
+    <rect class="track" x="636.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="649.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="661.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="674.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="686.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="699.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="711.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="724.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="736.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="749.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="761.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="774.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="786.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="799.0" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="811.5" y="196.0" width="11.0" height="34.0" />
+    <rect class="track" x="24.0" y="260.0" width="11.0" height="34.0" />
+    <text class="ink2" x="24.0" y="309.0" font-size="11" font-weight="400" text-anchor="start">64</text>
+    <rect class="track" x="36.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="49.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="61.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="74.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="86.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="99.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="111.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="124.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="136.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="149.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="161.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="174.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="186.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="199.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="211.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="224.0" y="260.0" width="11.0" height="34.0" />
+    <text class="ink2" x="224.0" y="309.0" font-size="11" font-weight="400" text-anchor="start">80</text>
+    <rect class="track" x="236.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="249.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="261.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="274.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="286.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="299.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="311.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="324.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="336.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="349.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="361.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="374.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="386.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="399.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="411.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="424.0" y="260.0" width="11.0" height="34.0" />
+    <text class="ink2" x="424.0" y="309.0" font-size="11" font-weight="400" text-anchor="start">96</text>
+    <rect class="track" x="436.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="449.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="461.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="474.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="486.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="499.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="511.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="524.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="536.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="549.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="561.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="574.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="586.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="599.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="611.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="624.0" y="260.0" width="11.0" height="34.0" />
+    <text class="ink2" x="624.0" y="309.0" font-size="11" font-weight="400" text-anchor="start">112</text>
+    <rect class="track" x="636.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="649.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="661.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="674.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="track" x="686.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="699.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="711.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="724.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="736.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="749.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="761.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="774.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="786.5" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="799.0" y="260.0" width="11.0" height="34.0" />
+    <rect class="s1" x="811.5" y="260.0" width="11.0" height="34.0" />
+    <line class="rule" x1="704.5" y1="296.0" x2="704.5" y2="320.0" stroke-width="2" />
+    <line class="rule" x1="254.5" y1="232.0" x2="254.5" y2="256.0" stroke-width="2" />
+    <text class="ink" x="704.5" y="336.0" font-size="12" font-weight="600" text-anchor="middle">read_block % 128</text>
+    <text class="ink" x="254.5" y="270.0" font-size="12" font-weight="600" text-anchor="middle">write_block % 128</text>
+    <rect class="s1" x="24.0" y="370.0" width="12.0" height="12.0" />
+    <text class="ink2" x="42.0" y="380.0" font-size="12" font-weight="400" text-anchor="start">queued: written by the capture task, not yet sent</text>
+    <rect class="track" x="440.0" y="370.0" width="12.0" height="12.0" />
+    <text class="ink2" x="458.0" y="380.0" font-size="12" font-weight="400" text-anchor="start">free</text>
+    <text class="ink2" x="24.0" y="406.0" font-size="12" font-weight="400" text-anchor="start">queued = write_block − read_block. Both counters only grow, the slot is counter % 128. Full ring (queued = 128): recording stops with dropped_blocks.</text>
+  </g>
+</svg>

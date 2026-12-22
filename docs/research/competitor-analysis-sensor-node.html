@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor analysis: vibration sensor node · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html" aria-current=page>Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Product and planning</p><article><h1 id="competitor-analysis-vibration-sensor-node">Competitor analysis: vibration sensor node</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../competitor-comparison.html">Competitor comparison</a> · <a href="../../hardware/v1/README.html">Carrier Rev A</a> · <a href="../../hardware/v1/fit.html">Enclosure fit</a> · <a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a> · <a href="../todo/modular-sensor-pcb-v1.1.html#6-product-goals-2026-12-18">V1.1 rework plan</a></p>
+<blockquote>
+<p><strong>Status.</strong> Survey of 2026-12-18, checked against carrier Rev A and the comparison on 2026-12-22. The product data in sections 2 and 6 are as found on 2026-12-18 and were not looked up again. Values of competitors are <strong>what the vendors state</strong>, not our measurements.</p>
+</blockquote>
+<p>This report collects about 50 products with their dimensions, ranges, battery life and prices, and tests the claim that our node is &quot;the smallest measuring amplifier on the market&quot;. Read it for the data behind a statement. For what we can and cannot do next to the others, read the shorter <a href="../competitor-comparison.html">competitor comparison</a>.</p>
+<p><strong>Question:</strong> which products compete with the ME-Meßsysteme vibration sensor node, is it the smallest measuring amplifier, and what should the next versions add?</p>
+<ul>
+<li><strong>The claim does not hold.</strong> ME's own GSV-6BT (50 × 20 × 17 mm, 17 cm³), FUTEK's USB225 (12.6 cm³) and several IO-Link vibration sensors (6–8 cm³) are much smaller housed products. ME's GSV-6CPU board (19 × 14 mm) and MicroStrain's SG-Link-200-OEM (41.3 × 29 mm, bridge plus RPM input plus radio) are smaller than our 47.5 × 29.5 mm carrier.</li>
+<li><strong>A narrower claim is not ready either.</strong> No compact product in this survey combines wideband 3-axis vibration, speed <strong>and</strong> load. Carrier Rev A does not do it either: it takes the vibration sensor <strong>or</strong> a strain-gauge bridge. Vibration plus a physical speed input remains as a possible claim, once that input is built and has firmware (<a href="#33-verdict">section 3.3</a>).</li>
+<li><strong>What sets us apart:</strong> an open data path without subscription, a learned baseline with raw data on the device, and the planned speed input. <strong>The largest gaps</strong> are robustness (IP rating, mounting, temperature), battery operation, measuring range and commissioning.</li>
+</ul>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>What changed after the survey</p>
+<p></p>
+<ul>
+<li><strong>SKF Axios</strong> costs €1,757 per 5-pack including a 5-year cloud subscription, or €1,825 excluding VAT, not about US$1,250.</li>
+<li><strong>ifm VVB30x</strong>, a 3-axis sensor with bearing analysis on the device, was missing here. It weakens the statement that diagnosis on the node is rare.</li>
+<li><strong>SKF IMx-1</strong> records a waveform weekly and measures more often on alarm.</li>
+<li><strong>Siemens SIMOTICS CONNECT 400:</strong> partial data are now available.</li>
+<li><strong>Our node:</strong> the V1 draft described on 2026-12-18 (LoRa kit, plug-in vibration board, J2 and J3) was replaced by carrier Rev A. <a href="#1-our-node">Section 1</a> shows both.</li>
+</ul>
+<p>Sources and details are in the <a href="../competitor-comparison.html#24-new-since-the-analysis-of-2026-12-18">comparison, section 2.4</a>.</p>
+</aside>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li><strong>n/p</strong> = not published.</li>
+<li><strong>(s)</strong> = value from a search-engine excerpt of the cited page, because the page itself could not be fetched. Confirm (s) values before quoting them externally.</li>
+<li><strong>≈</strong> = volume computed from published outer dimensions (box or cylinder, connectors excluded unless stated).</li>
+<li>Prices are list or distributor prices at quantity 1, net where stated.</li>
+<li>Temperature ranges with a negative lower limit are written &quot;−40 to 85 °C&quot;; other ranges use an en dash.</li>
+</ul>
+<p>The research was split into three parts and reviewed here. Values were not independently re-measured.</p>
+<h2 id="1-our-node">1. Our node</h2>
+<p>None of these nodes exists as a product. The bench prototype consists of ST evaluation boards and a XIAO ESP32S3.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>V1 draft, 2026-12-18</th>
+<th>Carrier Rev A (draft), 2026-12-22</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dimensions</td>
+<td>Enclosure body <strong>60.0 × 35.0 × 22.0 mm (46.2 cm³)</strong>, <strong>80.1 mm</strong> over the lid's mounting ears (envelope 62.2 cm³). Carrier 52.6 × 29.5 mm (54.5 mm before the USB-C rework), vibration PCB 9.9 × 26.3 mm</td>
+<td>Same enclosure, carrier <strong>47.5 × 29.5 mm</strong>. The vibration sensor is in an external head, the battery is external. Neither is in these dimensions, nor are cables and connectors</td>
+<td><a href="#3-size-check-is-it-the-smallest-measuring-amplifier">Section 3</a>, <a href="../../hardware/v1/fit.html">fit</a></td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>ST IIS3DWB MEMS, 3 axes, ±2/4/8/16 g, about 6.3 kHz bandwidth, fixed 26.667 kHz ODR, resampled to 10 kHz on the node</td>
+<td>Same, on an M8 cable of up to 30 cm. A second build measures a strain-gauge bridge <strong>instead</strong></td>
+<td><a href="../firmware/sensorknoten-konzept.html#4-signal-chain-26667-khz-to-10-khz">Concept</a></td>
+</tr>
+<tr>
+<td>Speed and load</td>
+<td>J3: two pulse tracks for a remote speed sensor. J2: digital load port</td>
+<td>P1: two pulse tracks, for 5 V encoders as drawn. No load input beside the vibration sensor. No firmware for either</td>
+<td><a href="../../hardware/v1/README.html#connectors">Connectors</a></td>
+</tr>
+<tr>
+<td>On-node processing</td>
+<td>1 s statistics, Welch spectrum, learned band with events and raw clips</td>
+<td>Same firmware. Envelope spectrum on a branch, order analysis as a study</td>
+<td><a href="../firmware/ereigniserkennung.html">Event detection</a>, <a href="../bearing-diagnosis.html">bearing diagnosis</a></td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td>USB-C (data and shell), Wi-Fi TCP, LoRa SX1262 hardware without firmware, BLE unused</td>
+<td>USB-C and Wi-Fi TCP. <strong>No LoRa module.</strong> BLE unused, no CAN bus</td>
+<td><a href="../usb-schnittstellen.html">USB interfaces</a>, <a href="../wifi-tcp.html">Wi-Fi TCP</a></td>
+</tr>
+<tr>
+<td>Power</td>
+<td>USB 5 V only</td>
+<td>USB, or an external battery through a buck-boost converter; battery operation is not tested. <em>Model</em> for 7 Ah over Wi-Fi: about 4 months at 10 min with today's firmware, about a year with all planned savings, 1.7–2.5 years at 1 h</td>
+<td><a href="../firmware/interval-energy-explained.html">Interval energy</a></td>
+</tr>
+<tr>
+<td>IP, temperature</td>
+<td>IP rating not established, open 13 × 7 mm USB-C opening. ESP32-S3R8 limits the ambient to 65 °C (85 °C with PSRAM ECC). IIS3DWB to 105 °C. No Ex rating</td>
+<td>Not rated: 9.2 × 3.5 mm USB-C opening with an optional silicone cap, two cable grommets. Same 65 °C limit</td>
+<td><a href="../../hardware/v1/fit.html#usb-c-access">Fit</a></td>
+</tr>
+<tr>
+<td>Price</td>
+<td>Not set. Key parts: XIAO ESP32S3 + Wio-SX1262 kit US$9.90 at launch [N1] (DigiKey NL €15.21 [N2]), IIS3DWB budgetary US$10.78 at 1k [N3] (about US$20 at qty 1 [D35])</td>
+<td>Not set</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-competitor-survey">2. Competitor survey</h2>
+<h3 id="21-wireless-condition-monitoring-nodes">2.1 Wireless condition-monitoring nodes</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Dimensions (mm)</th>
+<th>Volume (cm³)</th>
+<th>Sensor, range, bandwidth, sampling</th>
+<th>Axes</th>
+<th>Speed / load / other inputs</th>
+<th>On-node processing</th>
+<th>Interfaces</th>
+<th>Power, battery life</th>
+<th>IP, temperature</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SKF Enlight Collect IMx-1 [W1]</td>
+<td>Ø33.7 × 78.2; 142 g</td>
+<td>≈70</td>
+<td>Type n/p; acc. 10 Hz–10 kHz, 50 g; Fmax 50 Hz–10 kHz, up to 6400 lines (fw v1.1: 10 kHz, 1600 lines)</td>
+<td>n/p</td>
+<td>Temperature. Speed/phase only on the gateway, &quot;planned&quot;</td>
+<td>Overall values, alarms, waveform on anomaly</td>
+<td>2.4 GHz mesh, NFC/BLE commissioning, gateway Wi-Fi/LAN/LTE</td>
+<td>Li-SOCl₂, 4–8 years (overall every 8 h, weekly waveform)</td>
+<td>IP69K, −40 to 85 °C, Zone 1 applied for</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>SKF Axios [W2]</td>
+<td>52.8 × 43.0 × 24.9; 54 g</td>
+<td>≈57</td>
+<td>3-axis MEMS, 16 g, 6 kHz, 26.7 kHz</td>
+<td>3</td>
+<td>Temperature</td>
+<td>Hourly measurement; ML baseline and ISO 20816-1 zones in the cloud</td>
+<td>BLE 5 to gateway (50 sensors), NFC</td>
+<td>Lithium primary, 5 years at 1/h</td>
+<td>IP69, −20 to 80 °C</td>
+<td>≈US$1,250 per 5-pack incl. subscription (s) [W3]; corrected on 2026-12-21, see the note above</td>
+</tr>
+<tr>
+<td>Schaeffler OPTIME 3/5 [W4][W5]</td>
+<td>86.0 (incl. bolt) × 32.6 × 30.6; 100 g</td>
+<td>≈86</td>
+<td>±2–16 g; 10 Hz–3 kHz (OPTIME 3) / 10 Hz–5 kHz (OPTIME 5); sampling n/p</td>
+<td>3</td>
+<td>Temperature</td>
+<td>KPIs (RMS, kurtosis, ISO velocity, demodulation) every 4 h, waveform daily; diagnosis in the cloud</td>
+<td>Wirepas mesh 2.4 GHz, NFC; gateway 2G/LTE-M/Wi-Fi/Ethernet</td>
+<td>Li-SOCl₂, up to 5 years</td>
+<td>IP69K, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ABB Ability Smart Sensor, standard [W7]</td>
+<td>75 × 58 × 33; 130 g</td>
+<td>≈144</td>
+<td>Acc. 16 g, 0.1 Hz–1.5 kHz; magnetometer to 250 Hz; microphone 100 Hz–80 kHz</td>
+<td>3</td>
+<td>Speed, supply frequency, power, starts derived from internal sensors [W6]</td>
+<td>Health indices (bearing, misalignment), cloud subscription</td>
+<td>BLE 5.0, gateway</td>
+<td>AA, up to 5 years</td>
+<td>IP66/67, −40 to 85 °C, Ex ia</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ABB Ability Smart Sensor, high performance [W7]</td>
+<td>82 × 69 × 45; 185 g</td>
+<td>≈255</td>
+<td>As standard plus Z channel 50 g, 100 Hz–20 kHz</td>
+<td>3 (+HF)</td>
+<td>As standard</td>
+<td>As standard</td>
+<td>BLE 5.0</td>
+<td>C cell, up to 15 years</td>
+<td>IP66/67, −40 to 85 °C, Ex ia</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Siemens SITRANS MS200 [W8]</td>
+<td>Ø46 × 82</td>
+<td>≈136</td>
+<td>3-axis, ±4/16 g, 15 Hz–3.3 kHz, 6.6 kHz sampling</td>
+<td>3</td>
+<td>Temperature, on/off detection</td>
+<td>Anomaly detection in the cloud (SCM IQ)</td>
+<td>BLE 5.0 to CC220 gateway (8 sensors)</td>
+<td>Replaceable 2.6 Ah, 2–5 years</td>
+<td>IP69, −30 to 80 °C</td>
+<td>≈US$418 surplus reseller (s) [W10]</td>
+</tr>
+<tr>
+<td>Emerson AMS Wireless Vibration Monitor [W21]</td>
+<td>54.3 base × 97.5 high</td>
+<td>≈225</td>
+<td>Z: 80 g, Fmax 20 kHz, 51.2 kHz sampling; X/Y: 16 g, 1 kHz; PeakVue</td>
+<td>3</td>
+<td>Temperature; speed from vibration plus nameplate</td>
+<td>13 trend values with alarms, PeakVue Plus severity, spectra to 1600 lines</td>
+<td>WirelessHART</td>
+<td>3–5 years (13 values/h, 4 waveforms/day)</td>
+<td>IP66, −40 to 85 °C, Ex ia</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Banner QM30VT3 + Q45 node [W17][W18]</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>±16 g, 6 Hz–5.3 kHz (s) [W20], 26.8 kHz</td>
+<td>3</td>
+<td>Temperature</td>
+<td>Enveloping, VIBE-IQ baseline learning and thresholds on the sensor</td>
+<td>Modbus RS-485, IO-Link; Q45 radio 900 MHz/2.4 GHz</td>
+<td>Q45 battery radio &gt; 24 months</td>
+<td>QM30VT3 −40 to 105 °C; Q45 IP67</td>
+<td>QM30VT3-MQP (wired) US$325 [W18]</td>
+</tr>
+<tr>
+<td>Fluke 3563 (discontinued) [W22]</td>
+<td>Ø68 × 53.4; 200 g</td>
+<td>≈194</td>
+<td>Z piezo 50 g, 2 Hz–10 kHz; X/Y MEMS 16 g, 1 kHz; 24 bit</td>
+<td>3</td>
+<td>Temperature</td>
+<td>Overall values and waveforms; analysis in the cloud</td>
+<td>2.4 GHz to 3503 gateway</td>
+<td>≥ 1 year (10 min overall, hourly waveform)</td>
+<td>IP67, −20 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Petasense VM4 / VM4 Pro [W12][W13]</td>
+<td>90 high × Ø38.7</td>
+<td>≈106</td>
+<td>3-axis MEMS, ±2–16 g, 2–6000 Hz, 26.7 kHz</td>
+<td>3</td>
+<td>Magnetometer (Pro: variable speed), temperature</td>
+<td>Spectrum averaging, triggered sequences</td>
+<td>Wi-Fi 2.4 GHz (802.1X); BLE on Pro</td>
+<td>2 × CR123A, 1–2 years at 8/day (pre-release sheet); 5 years in marketing</td>
+<td>IP67, −40 to 80 °C, Class I Div 2</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>KCF Wireless HD Vibration Sensor [W14]</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>&quot;Full spectrum&quot;, values n/p</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>Data up to every minute</td>
+<td>Proprietary link to base station</td>
+<td>Up to 5 years at 10 min</td>
+<td>Class I Div 2</td>
+<td>US$199 trial program</td>
+</tr>
+<tr>
+<td>Treon Industrial Node X Ex [W23][W24]</td>
+<td>79.6 × 43.6; 206 g</td>
+<td>≈119</td>
+<td>±2–16 g, 6.3 kHz (mounting dependent), 26.667 kHz, wake-up accelerometer</td>
+<td>3</td>
+<td>Magnetometer (RPM from synchronous speed), temperature</td>
+<td>RMS, peak, crest, kurtosis, FFT 800–6400 lines; envelope planned</td>
+<td>Wirepas mesh, NFC</td>
+<td>Replaceable Li-SOCl₂, up to 5 years</td>
+<td>IP69K, −40 to 85 °C, Ex ia</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Augury Halo R4010 [W26]</td>
+<td>60 × 52; 176 g</td>
+<td>≈127–147</td>
+<td>Triaxial ±60 g, 8 kHz</td>
+<td>3</td>
+<td>Magnetometer, surface and ambient temperature</td>
+<td>Edge AI, adaptive sampling, sensor fusion</td>
+<td>BLE + NFC to gateway</td>
+<td>3–5 years, replaceable</td>
+<td>IP66/68/69K, −40 to 85 °C</td>
+<td>n/p (service)</td>
+</tr>
+<tr>
+<td>Erbessd Phantom Gen 3 [W28][W29]</td>
+<td>47 × 33; 185 g</td>
+<td>≈40</td>
+<td>MEMS ±8/16/32 g, X/Y 10 kHz, Z 5.1 kHz, 25.6 kHz, up to 12,800 lines</td>
+<td>3</td>
+<td>n/p</td>
+<td>Data up to every minute</td>
+<td>BLE 5.0, 100 m</td>
+<td>CR2477, &quot;65,000 measurements&quot;</td>
+<td>IP69, −40 to 80 °C</td>
+<td>from US$399.95 [W29]</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-wired-sensors-diagnostic-electronics-reference-designs-and-daq-front-ends">2.2 Wired sensors, diagnostic electronics, reference designs and DAQ front ends</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Dimensions (mm)</th>
+<th>Volume (cm³)</th>
+<th>Sensor, range, bandwidth, sampling</th>
+<th>Axes / channels</th>
+<th>Speed / load / other inputs</th>
+<th>On-node processing</th>
+<th>Interfaces</th>
+<th>Power, battery life</th>
+<th>IP, temperature</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ifm VVB001 [D1]</td>
+<td>Ø22 × 63.6 (incl. M12); 116 g</td>
+<td>≈24</td>
+<td>MEMS 0–50 g, 2 Hz–10 kHz</td>
+<td>1 + temperature</td>
+<td>none</td>
+<td>v-RMS, a-RMS, a-peak, crest; switch points</td>
+<td>IO-Link, 2 switching outputs</td>
+<td>18–30 V, &lt; 50 mA</td>
+<td>IP67/68/69K, −30 to 80 °C</td>
+<td>€464.04 net [D8]</td>
+</tr>
+<tr>
+<td>ifm VSE100 + VSA001 [D3][D4]</td>
+<td>114.2 × 50 × 105.3 (DIN rail)</td>
+<td>≈601</td>
+<td>4 dynamic inputs (VSA/IEPE/4–20 mA), 0.1 Hz–12 kHz, 100 kS, 16 bit</td>
+<td>4</td>
+<td><strong>2 HTL pulse inputs 0.1 Hz–100 kHz (speed) or 4–20 mA / 0–10 V</strong>; 8 DIO</td>
+<td>Up to 104 diagnostic values (unbalance, bearing, gear), history memory [D5]</td>
+<td>Ethernet TCP/IP, analog/digital out</td>
+<td>24 V, 200 mA</td>
+<td>IP20, 0–70 °C</td>
+<td>€1,123.85 net [D9] + VSA001 £224.59 [D10]</td>
+</tr>
+<tr>
+<td>ifm VSE151 [D2]</td>
+<td>as VSE100</td>
+<td>≈601</td>
+<td>as VSE100</td>
+<td>4</td>
+<td>2 HTL pulse or 4–20 mA</td>
+<td>as VSE100</td>
+<td>Ethernet, EtherNet/IP</td>
+<td>24 V</td>
+<td>IP20, 0–60 °C</td>
+<td>n/p; discontinued 2027-03-31</td>
+</tr>
+<tr>
+<td>Balluff BCM0001 [D11]</td>
+<td>20 × 10 × 32; 30 g</td>
+<td>≈6.4</td>
+<td>MEMS 16 g, 2 Hz–3.2 kHz, 6.4 kHz</td>
+<td>3 + temperature</td>
+<td>none</td>
+<td>RMS, p-p, crest, skew, kurtosis, ISO 10816-3 zones, alarms</td>
+<td>IO-Link</td>
+<td>18–30 V, 10 mA</td>
+<td>IP67/68/69K, 0–70 °C</td>
+<td>€464.95 net (s) [D12]</td>
+</tr>
+<tr>
+<td>SICK MPB10 [D13]</td>
+<td>10 × 28 × 28</td>
+<td>≈7.8</td>
+<td>±8 g, 0.78 Hz–3.2 kHz; shock 200 g</td>
+<td>3 + 3 shock + temperature</td>
+<td>external trigger</td>
+<td>Statistics, frequency analysis, band-pass, ISO 10816-3, teach-in reference, raw data</td>
+<td>IO-Link, switching output</td>
+<td>10–30 V, &lt; 350 mW</td>
+<td>IP68, −40 to 80 °C</td>
+<td>€330.97 net (s) [D14]</td>
+</tr>
+<tr>
+<td>Hansford HS-420 [D15]</td>
+<td>hex 22.9 A/F × 55.9</td>
+<td>≈25</td>
+<td>Piezo 50 g, 10 Hz–1 kHz</td>
+<td>1</td>
+<td>none</td>
+<td>RMS velocity to 4–20 mA</td>
+<td>4–20 mA loop</td>
+<td>15–30 V loop</td>
+<td>IP67, ≈ −25 to 120 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>SKF Multilog IMx-8 / IMx-16Plus [D16][D18]</td>
+<td>104 × 172 × 40</td>
+<td>≈716</td>
+<td>DC–40 kHz, 102.4 kHz sampling</td>
+<td>8 / 16</td>
+<td><strong>2 / 4 tacho inputs, 0.1 Hz–20 kHz</strong></td>
+<td>Synchronous sampling, alarms, event captures, 4 GB</td>
+<td>Ethernet, Modbus, RS-485, USB, BLE; LTE/Wi-Fi (16Plus)</td>
+<td>PoE or 22–50 V</td>
+<td>DIN rail, −40 to 70 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ADI ADcmXL3021 module [D19][D20]</td>
+<td>23.7 × 27.0 × 12.4 (s)</td>
+<td>≈7.9</td>
+<td>MEMS ±50 g, DC–10 kHz, 220 kSPS (s)</td>
+<td>3</td>
+<td>none</td>
+<td>2048-bin FFT per axis, averaging, 6 spectral alarms per axis</td>
+<td>SPI</td>
+<td>3.3 V, 31.6 mA</td>
+<td>−40 to 105 °C</td>
+<td>€321.52 net [D20]</td>
+</tr>
+<tr>
+<td>ADI Voyager4 kit [D21][D24]</td>
+<td>Ø46 × 77, M6 stud</td>
+<td>≈128</td>
+<td>ADXL382 ±15/30/60 g, 8 kHz; ADXL367 wake-up</td>
+<td>3</td>
+<td>none</td>
+<td>Edge AI on MAX78000</td>
+<td>BLE, USB</td>
+<td>1500 mAh, ≈2 years at hourly AI</td>
+<td>n/p</td>
+<td>€476.35 net [D24]</td>
+</tr>
+<tr>
+<td>ST STWIN.box (STEVAL-STWINBX1) [D29][D31]</td>
+<td>n/p</td>
+<td>n/p</td>
+<td><strong>IIS3DWB</strong> + ISM330DHCX (ML core), microphones to 80 kHz, more sensors</td>
+<td>3 (+)</td>
+<td>34-pin expansion</td>
+<td>STM32U585, ML core, data logging</td>
+<td>BLE, Wi-Fi, NFC, RS485, USB-C, microSD</td>
+<td>480 mAh LiPo</td>
+<td>n/p</td>
+<td>US$143.89 [D31]</td>
+</tr>
+<tr>
+<td>TI TIDA-01469 [D36]</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>Analog accelerometer, 20 ksps</td>
+<td>1 + temperature</td>
+<td>none</td>
+<td>2k FFT on node, wake-up</td>
+<td>BLE or Sub-1 GHz</td>
+<td>CR2032, 10-year claim</td>
+<td>n/p</td>
+<td>free design</td>
+</tr>
+<tr>
+<td>MCC 172 HAT [D38][D39]</td>
+<td>65 × 56.5 × 12 (board)</td>
+<td>≈44 + Pi</td>
+<td>2 × IEPE, 24 bit, 51.2 kS/s, ≈23 kHz</td>
+<td>2</td>
+<td>trigger input only</td>
+<td>none (raw samples)</td>
+<td>SPI to Raspberry Pi</td>
+<td>5 V, 100 mA</td>
+<td>0–55 °C</td>
+<td>US$409 [D39]</td>
+</tr>
+<tr>
+<td>Digiducer 333D01 [D40][D41]</td>
+<td>hex 25.4 A/F × 66; 131 g</td>
+<td>≈37</td>
+<td>Piezo ±20 g, 2 Hz–8 kHz, 24 bit, up to 48 kHz</td>
+<td>1</td>
+<td>none</td>
+<td>none (USB audio class)</td>
+<td>USB</td>
+<td>USB, 45 mA</td>
+<td>−10 to 70 °C</td>
+<td>US$1,233.67 [D41]</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-compact-measuring-amplifiers">2.3 Compact measuring amplifiers</h3>
+<p>ME's own GSV products are the internal reference. Only the smallest or most relevant product per maker is listed.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Maker</th>
+<th>Product</th>
+<th>Dimensions (mm)</th>
+<th>Volume (cm³)</th>
+<th>Input, channels</th>
+<th>ADC, sampling, bandwidth</th>
+<th>Extra inputs</th>
+<th>On-device processing</th>
+<th>Interfaces</th>
+<th>Power, battery</th>
+<th>IP, temperature</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ME</td>
+<td>GSV-6CPU [A5]</td>
+<td>19 × 14 × 4, board</td>
+<td>≈1.1</td>
+<td>1 full bridge + 5 × 0–3 V</td>
+<td>16 bit, 16.7 kHz (6 ch), data to 25 kHz</td>
+<td>tare/scale inputs, 3 threshold outputs</td>
+<td>TEDS, tare, scaling</td>
+<td>UART, SPI, CAN (no transceiver), analog out</td>
+<td>3.6–5.5 V, 33 mA</td>
+<td>IP00, −40 to 125 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>GSV-5L [A1]</td>
+<td>23 × 20 × 6, board</td>
+<td>≈2.8</td>
+<td>bridge, 1 ch</td>
+<td>analog, 250 Hz (options to 10 kHz)</td>
+<td>tare</td>
+<td>tare</td>
+<td>±10 V</td>
+<td>10–28 V</td>
+<td>−40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ME</td>
+<td><strong>GSV-6BT</strong> [A6]</td>
+<td><strong>50 × 20 × 17, potted</strong></td>
+<td><strong>≈17</strong></td>
+<td>6 bridge or 0–10 V</td>
+<td>16 bit, 50 kHz sampling, data 1–500/s</td>
+<td><strong>ch 7 incremental encoder / pulse</strong></td>
+<td>TEDS, thresholds, microSD logger with RTC</td>
+<td>Bluetooth 4.0 (SPP + LE)</td>
+<td>Li-ion, 0.7–130 mA</td>
+<td>IP20/IP44, −20 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>GSV-6K [A7]</td>
+<td>Ø20 × 70</td>
+<td>≈22</td>
+<td>bridge, 1 ch</td>
+<td>16 bit, 50 kHz, data to 25 kHz</td>
+<td>tare/scale lines</td>
+<td>TEDS, IIR filter</td>
+<td>±10 V / 4–20 mA (M12)</td>
+<td>12–24 V</td>
+<td>IP66, −25 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>GSV-1M [A3]</td>
+<td>55 × 36 × 17, potted</td>
+<td>≈34</td>
+<td>bridge, 1 ch</td>
+<td>analog, 250 Hz</td>
+<td>tare</td>
+<td>tare</td>
+<td>±10 V (M8)</td>
+<td>11–26 V</td>
+<td>IP67, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>GSV-1A [A4]</td>
+<td>58 × 64 × 35, aluminium</td>
+<td>≈130</td>
+<td>bridge, 1 ch</td>
+<td>analog, 250 Hz</td>
+<td>tare</td>
+<td>tare</td>
+<td>±10 V</td>
+<td>11–29 V</td>
+<td>IP66, −40 to 85 °C</td>
+<td>on request [A16]</td>
+</tr>
+<tr>
+<td>ME</td>
+<td>GSV-4BT M12 [A8]</td>
+<td>120 × 80 × 55</td>
+<td>≈528</td>
+<td>4 × SG / 0–5 V / PT1000</td>
+<td>16 bit, 500 Hz data</td>
+<td>4 DIO</td>
+<td>tare</td>
+<td>Bluetooth 2.0</td>
+<td>battery</td>
+<td>IP65, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>HBK</td>
+<td>ClipX BM40 [A17]</td>
+<td>100 × 25 × 118</td>
+<td>≈295</td>
+<td>SG and others, 1 ch</td>
+<td>32 bit, 19.2 kS/s, 3.8 kHz</td>
+<td>4 DIO</td>
+<td>calculated channels, limits, TEDS</td>
+<td>Ethernet and fieldbuses</td>
+<td>24 V</td>
+<td>IP20, −20 to 60 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>HBK MicroStrain</td>
+<td>G-Link-200 [A19]</td>
+<td>46.6 × 43 × 44; 122 g</td>
+<td>≈88</td>
+<td>triaxial MEMS ±2–40 g</td>
+<td>20 bit, to 4096 S/s, DC–1 kHz</td>
+<td>temperature</td>
+<td>velocity, RMS, crest, event triggers</td>
+<td>2.4 GHz LXRS</td>
+<td>3 × ½AA or 3.3–5.5 V</td>
+<td>IP67, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>HBK MicroStrain</td>
+<td>SG-Link-200-OEM [A21] (s)</td>
+<td>41.3 × 29.0 × 5.9, board</td>
+<td>≈7.1</td>
+<td>1 bridge + 1 single-ended</td>
+<td>24 bit, to 1024 Hz</td>
+<td><strong>digital RPM / pulse input</strong></td>
+<td>n/p</td>
+<td>2.4 GHz LXRS</td>
+<td>3.3–30 V</td>
+<td>−40 to 105 °C; <strong>discontinued</strong></td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Mantracourt</td>
+<td>DSCUSB [A23]</td>
+<td>70.5 × 51 × 20</td>
+<td>≈72</td>
+<td>bridge, 1 ch</td>
+<td>200 S/s</td>
+<td>–</td>
+<td>linearisation</td>
+<td>USB</td>
+<td>USB, 68 mA</td>
+<td>IP50, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Mantracourt</td>
+<td>ICA1H [A24]</td>
+<td>Ø19.5 × 7.6, board</td>
+<td>≈2.3</td>
+<td>bridge, 1 ch</td>
+<td>analog, DC–1 kHz</td>
+<td>–</td>
+<td>–</td>
+<td>0.1–10.1 V</td>
+<td>13–30 V</td>
+<td>−40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Mantracourt</td>
+<td>T24-ACMi [A25]</td>
+<td>80 × 62 × 34</td>
+<td>≈169</td>
+<td>bridge, 1 ch</td>
+<td>16 M counts</td>
+<td>–</td>
+<td>low-power mode</td>
+<td>2.4 GHz T24, 800 m</td>
+<td>2 × AA: 2 years at 12 sessions/day</td>
+<td>IP67, −20 to 55 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>FUTEK</td>
+<td><strong>USB225</strong> [A28][A29]</td>
+<td>60.9 × 26.6 × 7.8; 20 g</td>
+<td><strong>≈12.6</strong></td>
+<td>bridge, 1 ch</td>
+<td>32 bit, to 4.8/38.4 kSPS, to 7.74 kHz</td>
+<td>PT1000 (Elite)</td>
+<td>TEDS, shunt cal</td>
+<td>USB 2.0</td>
+<td>USB, 32 mA</td>
+<td>IP50, −20 to 80 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>FUTEK</td>
+<td>USB520 [A30] (s)</td>
+<td>96.5 × 60.2 × 26.7</td>
+<td>≈155</td>
+<td>mV/V, ±10 V, 0–20 mA</td>
+<td>24 bit, 4.8 kSPS</td>
+<td><strong>TTL encoder input</strong></td>
+<td>n/p</td>
+<td>USB 2.0</td>
+<td>USB</td>
+<td>n/p</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>burster</td>
+<td>9206 [A31] (s)</td>
+<td>115 × Ø25</td>
+<td>≈57</td>
+<td>bridge</td>
+<td>24 bit, 1200/s</td>
+<td>–</td>
+<td>n/p</td>
+<td>USB</td>
+<td>USB</td>
+<td>IP67</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>burster</td>
+<td>9235 [A32] (s)</td>
+<td>62 × 55 × 16</td>
+<td>≈55</td>
+<td>bridge</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>n/p</td>
+<td>analog</td>
+<td>n/p</td>
+<td>IP40</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Kistler</td>
+<td>5073B111 ICAM-B [A34]</td>
+<td>n/p</td>
+<td>–</td>
+<td>charge, 1 ch</td>
+<td>to 20 kHz</td>
+<td>–</td>
+<td>n/p</td>
+<td>±10 V, Ethernet</td>
+<td>n/p</td>
+<td>IP50</td>
+<td>on request</td>
+</tr>
+<tr>
+<td>PCB Piezotronics</td>
+<td>480C02 [A36] (s)</td>
+<td>100 × 74 × 56</td>
+<td>≈414</td>
+<td>ICP/IEPE, 1 ch</td>
+<td>n/p</td>
+<td>–</td>
+<td>–</td>
+<td>BNC</td>
+<td>3 × 9 V, ≈100 h</td>
+<td>0.3 kg</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>KMT</td>
+<td>T1-PCM-STG [A37]</td>
+<td>35 × 24 × 14</td>
+<td>≈11.8</td>
+<td>bridge, 1 ch</td>
+<td>16 bit, 0–1.2 kHz</td>
+<td>–</td>
+<td>auto-zero</td>
+<td>inductive rotor telemetry</td>
+<td>inductive</td>
+<td>IP65, −40 to 85 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>BeanAir</td>
+<td>BeanDevice AX-3D [A39]</td>
+<td>100 × 55 × 21</td>
+<td>≈116</td>
+<td>triaxial accelerometer ±2/10 g</td>
+<td>to 3 kSPS, 0–800 Hz (s)</td>
+<td>–</td>
+<td>logger, thresholds, optional FFT</td>
+<td>IEEE 802.15.4</td>
+<td>Li-ion 1.25 Ah</td>
+<td>IP67, −20 to 65 °C</td>
+<td>n/p</td>
+</tr>
+<tr>
+<td>Phidgets</td>
+<td>DAQ1500 [A40]</td>
+<td>n/p</td>
+<td>–</td>
+<td>bridge, 2 ch</td>
+<td>24 bit, 50 S/s</td>
+<td>–</td>
+<td>–</td>
+<td>VINT</td>
+<td>from hub</td>
+<td>−40 to 85 °C</td>
+<td>US$35.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Further products (GSV-1L, GSV-15L, GSV-6L, GSV-11H, GSV-1H, GSV-1A4, GSV-2MSD-DI, GSV-8DS, QuantumX MX1615B, G-Link-200-OEM, SG-Link-200, T24-SAf, Interface WTS-AM-1F, burster 9250, Kistler LabAmp 5165A, KMT TEL1-PCM Flex, PhidgetBridge 1046, Loadstar DI-1000U) were checked. They are either larger than the entries above or duplicate them; their sources are listed in <a href="#6-sources">section 6</a>.</p>
+<h3 id="24-what-the-survey-shows">2.4 What the survey shows</h3>
+<ul>
+<li><strong>The sensor is not a differentiator.</strong> Petasense VM4, Treon Node X, SKF Axios and Banner QM30VT3 publish the IIS3DWB's figures (26.7 kHz, ±2–16 g, 0.061 mg/LSB, 75 µg/√Hz). That they use the same chip is an inference from matching figures, not a vendor statement. ST itself ships the IIS3DWB in the US$144 STWIN.box kit.</li>
+<li><strong>Nobody compact measures speed or load.</strong> Speed comes from a magnetometer (ABB, Treon, Petasense, Augury) or from vibration plus nameplate speed (Emerson). SKF lists a speed input on the IMx-1 gateway as &quot;planned&quot;. Physical tacho inputs exist only in DIN-rail electronics (ifm VSE, SKF IMx) of 600–716 cm³ costing over €1,100 before sensors. ME's GSV-6BT and the discontinued SG-Link-200-OEM combine a bridge and a pulse input, but neither measures wideband vibration.</li>
+<li><strong>Bandwidth and range: we are mid-field.</strong> Premium nodes add a high-frequency channel (Emerson 20 kHz at 80 g, ABB HP 20 kHz at 50 g, SKF IMx-1 10 kHz at 50 g, Augury 8 kHz at 60 g, ADcmXL3021 10 kHz at 50 g). Low-cost nodes stop at 1.5–5 kHz. The IIS3DWB's ±16 g clips on impacts earlier than most.</li>
+<li><strong>On-node diagnosis is not common.</strong> Most vendors compute KPIs on the node and do baselines or ML in their cloud (Axios, MS200, OPTIME, Augury). Baselines on the device: Banner VIBE-IQ, SICK MPB10 teach-in, Emerson PeakVue Plus, Augury edge AI. Our baseline v2 with raw clips is in this group. The ifm VVB30x, found later, computes bearing indicators on the sensor too.</li>
+<li><strong>Ecosystems are closed.</strong> Most nodes need the vendor's gateway, cloud and subscription. Open exceptions are Banner (Modbus, IO-Link), Emerson (WirelessHART), the IO-Link sensors and the DAQ front ends.</li>
+<li><strong>Robustness is the entry ticket.</strong> Nearly every competitor is IP67–IP69K, −40 to 85 °C, stud-mounted on a metal base. Several have Ex ia (ABB, Emerson, Treon X Ex).</li>
+<li><strong>Battery life claims are 3–5 years</strong> (SKF IMx-1 4–8 years, ABB HP up to 15 years) at hourly or slower intervals. Wi-Fi nodes do worse (Petasense 1–2 years in the pre-release sheet, Fluke ≥ 1 year).</li>
+<li><strong>Commissioning is a phone tap.</strong> NFC plus an app (SKF, Schaeffler, ABB, Treon, Augury), self-organising meshes, or Petasense's optical Wi-Fi provisioning.</li>
+<li><strong>Published prices</strong> cluster at US$250–465 per sensor: Axios ≈US$250 in a 5-pack with subscription (s, corrected to about €350–365 on 2026-12-21), Banner QM30VT3 US$325, SICK MPB10 €331, Erbessd US$400, ifm VVB001 €464, Balluff BCM0001 €465. The big vendors publish no prices.</li>
+</ul>
+<h2 id="3-size-check-is-it-the-smallest-measuring-amplifier">3. Size check: is it the smallest measuring amplifier?</h2>
+<h3 id="31-our-dimensions-measured">3.1 Our dimensions, measured</h3>
+<p>Measured on 2026-12-18 with the V1 draft. Rev A uses the same enclosure, so the volumes still apply, but the sensor now sits in a separate head outside.</p>
+<p>The brief gave the GSV-32L4 enclosure as about 82 × 52 × 25 mm. The committed enclosure STEP files do not confirm that. FreeCAD 26.3 tight bounding boxes (<code>optimalBoundingBox</code>) of <span class="repo" title="Only in the repository: hardware/v1/3d/enclosure">case_bottom.step, case_lid.step and case_gasket_screws.step</span>, which <a href="../../source/hardware/v1/3d/make_parts.py.html">make_parts.py</a> cut from the company assembly model, give:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>x × y × z (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Case bottom</td>
+<td>60.00 × 35.00 × 16.90</td>
+</tr>
+<tr>
+<td>Lid with mounting ears</td>
+<td>80.12 × 35.32 × 6.00</td>
+</tr>
+<tr>
+<td>Gasket and lid screws</td>
+<td>58.20 × 33.20 × 11.25</td>
+</tr>
+<tr>
+<td><strong>Closed enclosure</strong></td>
+<td><strong>80.1 × 35.3 × 22.0</strong> (62.2 cm³ envelope), body without ears <strong>60.0 × 35.0 × 22.0</strong> (46.2 cm³)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The carrier (54.5 × 29.5 mm at the time, 52.6 mm long since the USB-C rework) matches <a href="../../hardware/v1/fit.html">fit.md</a>, and the V1 assembly STEP measures 55.0 × 29.5 × 10.7 mm. The 82 mm figure is probably the lid length over the ears. The 52 and 25 mm figures could not be traced to these files. Cable glands, the J3 speed connector, the antenna and the separate battery enclosure are not part of these dimensions; a sold product would add at least the connector and antenna.</p>
+<h3 id="32-ranking">3.2 Ranking</h3>
+<p>Housed products by volume, smallest first (body volume for our node):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Product</th>
+<th>Volume (cm³)</th>
+<th>What it measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Balluff BCM0001</td>
+<td>6.4</td>
+<td>3-axis vibration, 3.2 kHz, IO-Link</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SICK MPB10</td>
+<td>7.8</td>
+<td>3-axis vibration and shock, IO-Link</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ADI ADcmXL3021</td>
+<td>7.9</td>
+<td>3-axis vibration module, SPI</td>
+</tr>
+<tr>
+<td>4</td>
+<td>KMT T1-PCM-STG</td>
+<td>11.8</td>
+<td>1 bridge, rotor telemetry</td>
+</tr>
+<tr>
+<td>5</td>
+<td>FUTEK USB225</td>
+<td>12.6</td>
+<td>1 bridge, USB</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>ME GSV-6BT</strong></td>
+<td><strong>17.0</strong></td>
+<td>6 bridge + encoder, Bluetooth, logger, battery</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ME GSV-6K</td>
+<td>22.0</td>
+<td>1 bridge, analog</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ifm VVB001</td>
+<td>24.2</td>
+<td>1-axis vibration, IO-Link</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ME GSV-1M</td>
+<td>33.7</td>
+<td>1 bridge, analog</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Erbessd Phantom Gen 3</td>
+<td>≈40</td>
+<td>3-axis vibration, BLE, battery</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>ME sensor node (body)</strong></td>
+<td><strong>46.2</strong></td>
+<td>3-axis vibration, USB, Wi-Fi; speed input planned. Battery and sensor head are outside</td>
+</tr>
+<tr>
+<td>12</td>
+<td>burster 9235 / 9206</td>
+<td>55–57</td>
+<td>1 bridge</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SKF Axios</td>
+<td>≈57</td>
+<td>3-axis vibration, BLE, battery</td>
+</tr>
+<tr>
+<td>–</td>
+<td>ME sensor node (with ears)</td>
+<td>62.2</td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>SKF IMx-1</td>
+<td>≈70</td>
+<td>vibration, mesh, battery</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Mantracourt DSCUSB</td>
+<td>71.9</td>
+<td>1 bridge, USB</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Schaeffler OPTIME</td>
+<td>≈86</td>
+<td>3-axis vibration, mesh, battery</td>
+</tr>
+<tr>
+<td>17</td>
+<td>MicroStrain G-Link-200</td>
+<td>88.2</td>
+<td>3-axis vibration, 1 kHz, radio, battery</td>
+</tr>
+</tbody>
+</table></div>
+<p>Board level: ME's GSV-6CPU (266 mm²), GSV-6L, GSV-5L, GSV-15L, Mantracourt ICA1H and T24-SAf, MicroStrain G-Link-200-OEM (1105 mm²) and SG-Link-200-OEM (1198 mm²) are all smaller than our carrier. That was 1552 mm² on 2026-12-18 and is about 1400 mm² (47.5 × 29.5 mm) in Rev A, so the order has not changed.</p>
+<h3 id="33-verdict">3.3 Verdict</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Holds?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Smallest measuring amplifier on the market&quot;</td>
+<td><strong>No</strong></td>
+<td>At least ten housed amplifiers and sensors are smaller, three of them ME's own (GSV-6BT, GSV-6K, GSV-1M). Our node is about 2.7 times the volume of the GSV-6BT.</td>
+</tr>
+<tr>
+<td>&quot;Smallest amplifier board&quot;</td>
+<td><strong>No</strong></td>
+<td>The GSV-6CPU has about a fifth of the carrier's area. The SG-Link-200-OEM combines bridge, RPM input and radio on 41.3 × 29 mm.</td>
+</tr>
+<tr>
+<td>&quot;Smallest wireless vibration node&quot;</td>
+<td><strong>No</strong></td>
+<td>Erbessd Phantom Gen 3 (≈40 cm³) is smaller. SKF Axios is about the same as our envelope with ears but includes its battery.</td>
+</tr>
+<tr>
+<td>&quot;Smallest node that measures 3-axis vibration to 6 kHz together with shaft speed and load&quot;</td>
+<td><strong>Not with Rev A</strong></td>
+<td>No product in this survey combines the three, and neither does Rev A: a node measures vibration or a strain-gauge bridge. On 2026-12-18 this row said &quot;probably yes&quot;, because the V1 draft had both ports.</td>
+</tr>
+<tr>
+<td>&quot;Smallest node that measures 3-axis vibration to 6 kHz together with shaft speed&quot;</td>
+<td><strong>Possible, not yet</strong></td>
+<td>No compact product with a physical speed input was found; comparable functions need DIN-rail electronics of 600–716 cm³ plus separate sensors. Our speed input is a board draft without firmware, and the 6 kHz of the mounted sensor are not measured. The volume excludes battery, sensor head and connectors, so state what is included.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Claims of being the smallest must be provable under German unfair-competition law (UWG §5), so a qualified claim with a stated survey date and scope is safer than a superlative. Before external use, extend the search to further condition-monitoring makers not covered here (for example Wilcoxon, Waites, Hansford wireless and Asian OEMs). This is a general caution, not legal advice.</p>
+<h2 id="4-differentiators-and-gaps">4. Differentiators and gaps</h2>
+<h3 id="41-differentiators-to-build-on">4.1 Differentiators to build on</h3>
+<ol>
+<li><strong>Speed on the node (planned).</strong> A real encoder input allows order tracking and bearing defect frequencies at the actual speed. Compact competitors estimate speed from a magnetometer at best. A load input beside it would allow baselines per load state, but Rev A cannot measure load and vibration on one node. Our detection work already needs this: the <a href="../../TODO.html">load-cycle notes</a> and the <a href="../firmware/detection-architecture.html">detection architecture</a> call for operating states.</li>
+<li><strong>Open data path without subscription.</strong> Raw data over USB and TCP, a documented frame format, the shell, GSVmulti and CAN Edge. A customer can use the node without a vendor cloud.</li>
+<li><strong>On-node baselines with raw clips.</strong> Baseline v2 learns the normal band on the device and sends events with pre- and post-trigger raw data at 10 kHz (<a href="../firmware/sensorknoten-konzept.html#54-event-recording-and-smart-compression">concept, section 5.4</a>). Only a few premium products do similar work on the device.</li>
+<li><strong>Continuous full-rate streaming.</strong> Battery nodes send snapshots; we can stream all three axes continuously over USB for bench setups and training runs. Full rate over Wi-Fi TCP is not yet stable for an hour (<a href="../wifi-tcp.html#stability-at-full-rate">runs</a>).</li>
+<li><strong>USB and Wi-Fi in one node.</strong> LoRa was a third link in the V1 draft. It has a very low priority since 2026-12-21, and Rev A has no module.</li>
+<li><strong>Modularity.</strong> The sensor head sits on a cable, and the same carrier can be built for vibration or for a strain-gauge bridge.</li>
+<li><strong>ME measuring-amplifier heritage and portfolio.</strong> ME already builds bridge amplifiers with encoder inputs (GSV-6BT) and 19 × 14 mm amplifier boards (GSV-6CPU). That is a credible basis for the load channel.</li>
+<li><strong>Low parts cost.</strong> The key parts of the V1 draft cost about US$20–35 (XIAO + LoRa kit and IIS3DWB; the parts of Rev A are not priced), against about €330–470 per sensor for the cheapest published competitors. This compares parts with a selling price: enclosure, assembly, certification and margin are missing on our side.</li>
+</ol>
+<h3 id="42-gaps-against-the-competition">4.2 Gaps against the competition</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Competitor standard</th>
+<th>Our state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingress protection</td>
+<td>IP67–IP69K</td>
+<td>Not rated, USB-C opening in the wall</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>−40 to 85 °C, some to 105–125 °C</td>
+<td>65 °C ambient limit (ESP32-S3R8 with octal PSRAM)</td>
+</tr>
+<tr>
+<td>Mounting and coupling</td>
+<td>Stud on a stainless or aluminium base</td>
+<td>External sensor head proposed (metal hex with magnet), not built; mounted frequency response not measured</td>
+</tr>
+<tr>
+<td>Range and HF channel</td>
+<td>50–80 g, up to 10–20 kHz on one axis</td>
+<td>±16 g, 6 kHz</td>
+</tr>
+<tr>
+<td>Temperature measurement</td>
+<td>Nearly every node</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Battery operation</td>
+<td>Integrated, 3–5 years claimed</td>
+<td>Rev A has an input for an external battery; not built, life from a model only</td>
+</tr>
+<tr>
+<td>Commissioning</td>
+<td>NFC + app, self-organising mesh</td>
+<td>USB shell</td>
+</tr>
+<tr>
+<td>Certification</td>
+<td>CE/RED, often Ex ia</td>
+<td>None yet</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-priorities-for-v11-and-v2">5. Priorities for V1.1 and V2</h2>
+<p>Proposals of 2026-12-18. What became of them by 2026-12-22:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Proposal</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Temperature sensor</td>
+<td>not on Rev A</td>
+</tr>
+<tr>
+<td>2 Speed input</td>
+<td>on the Rev A draft for 5 V encoders; 24 V sensors would need another divider; no firmware</td>
+</tr>
+<tr>
+<td>3 Load channel</td>
+<td>strain-gauge front end on Rev A, as an alternative build to vibration</td>
+</tr>
+<tr>
+<td>4 Mechanical coupling</td>
+<td>external sensor head <a href="../../hardware/v1/verification/p4-sensoranschluss.html#externer-sensorkopf-vorschlag-vom-2026-12-22-noch-nicht-entschieden">proposed</a>, not decided</td>
+</tr>
+<tr>
+<td>5 Sealing</td>
+<td>smaller USB opening with a cap, no IP target chosen</td>
+</tr>
+<tr>
+<td>6 Battery and interval mode</td>
+<td>battery input on Rev A, interval mode <a href="../firmware/intervallbetrieb-und-betriebsarten.html">planned</a></td>
+</tr>
+<tr>
+<td>7 to 11</td>
+<td>open</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="51-v11-fits-the-current-rework">5.1 V1.1 (fits the current rework)</h3>
+<ol>
+<li><strong>Temperature sensor on the vibration board.</strong> Use the spare DF40 contacts for I²C (<a href="../todo/modular-sensor-pcb-v1.1.html#5-progress">D3, D7</a>). Nearly every competitor reports temperature, and it answers the open 65 °C question (R12).</li>
+<li><strong>Make the speed input a headline feature.</strong> Finish D4 for 5–24 V push-pull and open collector. In firmware, add speed-referenced output: order spectrum or bearing defect frequencies at the measured speed. No compact competitor can show this.</li>
+<li><strong>Define the load channel.</strong> Choose the J2 front end and check whether an ME amplifier board such as the GSV-6CPU (UART/SPI, 19 × 14 mm) fits the J2 port instead of a new design. This links the node to the GSV portfolio.</li>
+<li><strong>Mechanical coupling.</strong> Metal spacers and a stud or bonded metal base at the bearing housing. Measure the frequency response against a reference accelerometer up to 6 kHz (<a href="../todo/modular-sensor-pcb.html#draft-release-and-hardware-verification">bring-up step 5</a>). Only then publish 6 kHz.</li>
+<li><strong>Sealing concept.</strong> Choose a target (IP65 or IP67) and solve the USB-C opening with a sealed connector or a cover.</li>
+</ol>
+<h3 id="52-v2">5.2 V2</h3>
+<ol start="6">
+<li><strong>Integrated battery and interval mode</strong> with a published battery life and its interval assumptions, KPIs over LoRa or BLE and spectra over Wi-Fi only on demand. Target the 3–5 year class at hourly measurements.</li>
+<li><strong>Own ESP32-S3 module design</strong> instead of the XIAO, with a part rated to 85 °C or 105 °C. This also frees pins and lets the board shrink.</li>
+<li><strong>Optional high-range daughterboard,</strong> for example ±60 g / 8 kHz (ADXL382 class) or an IEPE input for piezo accelerometers, offered through the modular daughterboard.</li>
+<li><strong>Commissioning without USB:</strong> BLE provisioning from a phone app, possibly NFC.</li>
+<li><strong>Speed fallback:</strong> a magnetometer for motors without an encoder, as ABB, Treon and Augury do.</li>
+<li><strong>Certification:</strong> CE/RED first; an Ex variant only if customers ask.</li>
+</ol>
+<h3 id="53-marketing-message">5.3 Marketing message</h3>
+<p>Do not use &quot;smallest measuring amplifier&quot;. The replacement proposed on 2026-12-18, &quot;the smallest node we know of that measures 3-axis vibration up to 6 kHz together with shaft speed and load&quot;, cannot be used with Rev A either (<a href="#33-verdict">section 3.3</a>).</p>
+<p>What can be said today: an <strong>open data path without a cloud or subscription</strong>, and a <strong>normal band learned on the device with raw data around every event</strong>, shown on the bench. Once the speed input runs, &quot;vibration up to 6 kHz together with a physical speed input in a compact node&quot; can follow, with the survey date and a statement of what the dimensions include.</p>
+<h2 id="6-sources">6. Sources</h2>
+<p>All web sources were accessed on 2026-12-18; the links were not opened again on 2026-12-22.</p>
+<h3 id="local">Local</h3>
+<ul>
+<li><a href="../../hardware/v1/fit.html">Enclosure fit</a>, <span class="repo" title="Only in the repository: hardware/v1/3d/enclosure">enclosure STEP files</span>, <a href="../../source/hardware/v1/3d/make_parts.py.html">make_parts.py</a>, <a href="../../hardware/v1/README.html">V1 README</a></li>
+<li><a href="../todo/modular-sensor-pcb-v1.1.html">V1.1 rework plan</a>, <a href="../todo/modular-sensor-pcb.html">V1 plan and checklist</a></li>
+<li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a>, <a href="../firmware/intervallbetrieb-und-betriebsarten.html">interval mode</a>, <a href="../firmware/energiesparmodus-und-sleep.html">power saving</a></li>
+<li><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet</span></li>
+</ul>
+<h3 id="our-parts-n">Our parts (N)</h3>
+<ul>
+<li>N1. CNX Software, XIAO ESP32S3 for Meshtastic &amp; LoRa kit, US$9.90: <a href="https://www.cnx-software.com/2024/10/17/xiao-esp32s3-for-meshtastic-lora-devkit-features-wio-sx1262-lora-module/" class="out" rel="noopener">https://www.cnx-software.com/2024/10/17/xiao-esp32s3-for-meshtastic-lora-devkit-features-wio-sx1262-lora-module/</a></li>
+<li>N2. DigiKey NL, Seeed 113110064 (s): <a href="https://www.digikey.nl/en/products/detail/seeed-technology-co-ltd/113110064/26553901" class="out" rel="noopener">https://www.digikey.nl/en/products/detail/seeed-technology-co-ltd/113110064/26553901</a></li>
+<li>N3. ST IIS3DWB product page, budgetary price (s): <a href="https://www.st.com/en/mems-and-sensors/iis3dwb.html" class="out" rel="noopener">https://www.st.com/en/mems-and-sensors/iis3dwb.html</a></li>
+</ul>
+<h3 id="wireless-condition-monitoring-nodes-w">Wireless condition-monitoring nodes (W)</h3>
+<ul>
+<li>W1. SKF Enlight Collect IMx-1 data sheet: <a href="https://cdn.skfmediahub.skf.com/api/public/0901d19680c211b7/pdf_preview_medium/0901d19680c211b7_pdf_preview_medium.pdf" class="out" rel="noopener">https://cdn.skfmediahub.skf.com/api/public/0901d19680c211b7/pdf_preview_medium/0901d19680c211b7_pdf_preview_medium.pdf</a></li>
+<li>W2. SKF Axios data sheet (RS): <a href="https://assets.rs-online.com/v1681208578/Datasheets/226c670890448d714bb8172f363f5ddd.pdf" class="out" rel="noopener">https://assets.rs-online.com/v1681208578/Datasheets/226c670890448d714bb8172f363f5ddd.pdf</a></li>
+<li>W3. Octopart, SKF CMWA 6400-5 (s): <a href="https://octopart.com/part/skf/CMWA%206400-5" class="out" rel="noopener">https://octopart.com/part/skf/CMWA 6400-5</a></li>
+<li>W4. Schaeffler OPTIME-SET-AW5A-GLB4: <a href="https://medias-at.schaeffler.com/en/product/condition-monitoring-solutions/optime/optime-set-aw5a-glb4/p/2442774" class="out" rel="noopener">https://medias-at.schaeffler.com/en/product/condition-monitoring-solutions/optime/optime-set-aw5a-glb4/p/2442774</a></li>
+<li>W5. Schaeffler OPTIME product information: <a href="https://www.shopibt.com/UserFiles/brands/featured_brands/schaeffler/OPTIME_Condensed.pdf" class="out" rel="noopener">https://www.shopibt.com/UserFiles/brands/featured_brands/schaeffler/OPTIME_Condensed.pdf</a></li>
+<li>W6. ABB Smart Sensor for motors data sheet Rev D: <a href="https://library.e.abb.com/public/118675d58b714af7b625711ac289cf53/9AKK10693A9867%20Data%20sheet_ABB%20AbilityTM%20Smart%20Sensor%20for%20motors_EN_RevD_lowres.pdf" class="out" rel="noopener">https://library.e.abb.com/public/118675d58b714af7b625711ac289cf53/9AKK10693A9867 Data sheet_ABB AbilityTM Smart Sensor for motors_EN_RevD_lowres.pdf</a></li>
+<li>W7. ABB Ability Smart Sensor brochure: <a href="https://www.madesmarter.uk/media/fq1lar31/br268-smart-sensor-brochure.pdf" class="out" rel="noopener">https://www.madesmarter.uk/media/fq1lar31/br268-smart-sensor-brochure.pdf</a></li>
+<li>W8. Siemens SITRANS MS200 / CC220 / SCM IQ: <a href="https://cache.industry.siemens.com/dl/files/158/109804158/att_1159413/v1/sitrans_ms200_cc220_scmiq_fi01_en.pdf" class="out" rel="noopener">https://cache.industry.siemens.com/dl/files/158/109804158/att_1159413/v1/sitrans_ms200_cc220_scmiq_fi01_en.pdf</a></li>
+<li>W9. Siemens Industry Mall, 7MP2210-2AB21-2AB1: <a href="https://mall.industry.siemens.com/mall/en/WW/Catalog/Product/7MP2210-2AB21-2AB1" class="out" rel="noopener">https://mall.industry.siemens.com/mall/en/WW/Catalog/Product/7MP2210-2AB21-2AB1</a></li>
+<li>W10. Automation Warehouse, 7MP2210-2AB21-2AB1 (s): <a href="https://automation-warehouse.com/products/7mp2210-2ab21-2ab1" class="out" rel="noopener">https://automation-warehouse.com/products/7mp2210-2ab21-2ab1</a></li>
+<li>W12. Petasense Vibration Mote Model 4 data sheet: <a href="https://manuals.plus/petasense/vibration-mote-wireless-condition-monitoring-sensor-manual.pdf" class="out" rel="noopener">https://manuals.plus/petasense/vibration-mote-wireless-condition-monitoring-sensor-manual.pdf</a></li>
+<li>W13. Petasense VM4 press release: <a href="https://prnewswire.com/news-releases/petasense-unveils-next-generation-vibration-mote-model-4-vm4-revolutionizing-predictive-maintenance-for-critical-machinery-302265817.html" class="out" rel="noopener">https://prnewswire.com/news-releases/petasense-unveils-next-generation-vibration-mote-model-4-vm4-revolutionizing-predictive-maintenance-for-critical-machinery-302265817.html</a></li>
+<li>W14. KCF wireless vibration sensor: <a href="http://kcftech.com/solutions/smartsensing-suite/wireless-vibration-sensor/" class="out" rel="noopener">http://kcftech.com/solutions/smartsensing-suite/wireless-vibration-sensor/</a></li>
+<li>W15. Banner Q45VTP/VTPD data sheet: <a href="https://info.bannerengineering.com/cs/groups/public/documents/literature/208637.pdf" class="out" rel="noopener">https://info.bannerengineering.com/cs/groups/public/documents/literature/208637.pdf</a></li>
+<li>W17. Banner QM30VT3: <a href="https://www.bannerengineering.com/us/en/products/wireless-sensor-networks/vibration-sensors/qm30vt3.html" class="out" rel="noopener">https://www.bannerengineering.com/us/en/products/wireless-sensor-networks/vibration-sensors/qm30vt3.html</a></li>
+<li>W18. DigiKey QM30VT3-MQP: <a href="https://www.digikey.com/en/products/detail/banner-engineering-corporation/QM30VT3-MQP/26766347" class="out" rel="noopener">https://www.digikey.com/en/products/detail/banner-engineering-corporation/QM30VT3-MQP/26766347</a></li>
+<li>W20. Banner QM30VT3 data sheet (s): <a href="https://www.mouser.lt/datasheet/3/5945/1/244688.pdf" class="out" rel="noopener">https://www.mouser.lt/datasheet/3/5945/1/244688.pdf</a></li>
+<li>W21. Emerson AMS Wireless Vibration Monitor data sheet: <a href="https://www.emerson.com/documents/automation/product-data-sheet-ams-wireless-vibration-monitor-ams-en-7030352.pdf" class="out" rel="noopener">https://www.emerson.com/documents/automation/product-data-sheet-ams-wireless-vibration-monitor-ams-en-7030352.pdf</a></li>
+<li>W22. Fluke 3563: <a href="https://www.fluke.com/en-us/product/condition-monitoring/vibration/3563" class="out" rel="noopener">https://www.fluke.com/en-us/product/condition-monitoring/vibration/3563</a></li>
+<li>W23. Treon Industrial Node X Ex data sheet: <a href="https://treon.fi/wp-content/uploads/2026/05/Datasheet-node-XEx-V1.1-1.pdf" class="out" rel="noopener">https://treon.fi/wp-content/uploads/2026/05/Datasheet-node-XEx-V1.1-1.pdf</a></li>
+<li>W24. Treon Industrial Node X: <a href="https://kb.treon.fi/products/treon-industrial-node-x/" class="out" rel="noopener">https://kb.treon.fi/products/treon-industrial-node-x/</a></li>
+<li>W26. Augury Halo R4010 data sheet: <a href="https://www.augury.com/wp-content/uploads/2026/11/PB00042-Halo-R4010-Technical-Datasheet.pdf" class="out" rel="noopener">https://www.augury.com/wp-content/uploads/2026/11/PB00042-Halo-R4010-Technical-Datasheet.pdf</a></li>
+<li>W28. Erbessd Phantom Gen 3 data sheet: <a href="https://erbessd-instruments.com/wp-content/uploads/2024/07/phantom_g3_datasheet-2.pdf" class="out" rel="noopener">https://erbessd-instruments.com/wp-content/uploads/2024/07/phantom_g3_datasheet-2.pdf</a></li>
+<li>W29. Instrumart, Phantom Gen 3: <a href="https://www.instrumart.com/products/49700/erbessd-instruments-phantom-gen-3-vibration-sensor" class="out" rel="noopener">https://www.instrumart.com/products/49700/erbessd-instruments-phantom-gen-3-vibration-sensor</a></li>
+</ul>
+<h3 id="wired-sensors-reference-designs-and-daq-d">Wired sensors, reference designs and DAQ (D)</h3>
+<ul>
+<li>D1. ifm VVB001 datasheet: <a href="https://www.instrumart.com/assets/VVB-1-AXIS-DATASHEET.pdf" class="out" rel="noopener">https://www.instrumart.com/assets/VVB-1-AXIS-DATASHEET.pdf</a></li>
+<li>D2. ifm VSE151 datasheet: <a href="https://selectumllc.com/attachments/ifm/VSE151-datasheet.pdf" class="out" rel="noopener">https://selectumllc.com/attachments/ifm/VSE151-datasheet.pdf</a></li>
+<li>D3. ifm VSE100 datasheet: <a href="https://media.ifm.com/dam/c61f59ef-2381-4b44-8f4c-2cf46dcc999b/Original/VSE100-07_EN-GB.pdf" class="out" rel="noopener">https://media.ifm.com/dam/c61f59ef-2381-4b44-8f4c-2cf46dcc999b/Original/VSE100-07_EN-GB.pdf</a></li>
+<li>D4. ifm VSA001 datasheet: <a href="https://media.ifm.com/dam/f4b5f5e9-7e99-460e-8933-bd050953ea7b/Original/VSA001-03_EN-GB.pdf" class="out" rel="noopener">https://media.ifm.com/dam/f4b5f5e9-7e99-460e-8933-bd050953ea7b/Original/VSA001-03_EN-GB.pdf</a></li>
+<li>D5. ifm edge controller: <a href="https://www.ifm.com/gb/en/gb/landingpages/real-time-maintenance/vibration/product-platforms/programmable-edge-controller" class="out" rel="noopener">https://www.ifm.com/gb/en/gb/landingpages/real-time-maintenance/vibration/product-platforms/programmable-edge-controller</a></li>
+<li>D8. DigiKey VVB001: <a href="https://www.digikey.de/en/products/detail/ifm-efector-inc/VVB001/17867043" class="out" rel="noopener">https://www.digikey.de/en/products/detail/ifm-efector-inc/VVB001/17867043</a></li>
+<li>D9. DigiKey VSE100: <a href="https://www.digikey.de/en/products/detail/ifm-efector-inc/VSE100/17866910" class="out" rel="noopener">https://www.digikey.de/en/products/detail/ifm-efector-inc/VSE100/17866910</a></li>
+<li>D10. DigiKey VSA001: <a href="https://www.digikey.co.uk/en/products/detail/ifm-efector-inc/VSA001/17866757" class="out" rel="noopener">https://www.digikey.co.uk/en/products/detail/ifm-efector-inc/VSA001/17866757</a></li>
+<li>D11. Balluff BCM0001: <a href="https://sigma.octopart.com/176346910/instruction_sheet/Balluff-BCM0001.pdf" class="out" rel="noopener">https://sigma.octopart.com/176346910/instruction_sheet/Balluff-BCM0001.pdf</a></li>
+<li>D12. RS Ireland BCM0001 (s): <a href="https://ie.rs-online.com/web/p/condition-monitoring/2072207" class="out" rel="noopener">https://ie.rs-online.com/web/p/condition-monitoring/2072207</a></li>
+<li>D13. SICK MPB10 datasheet: <a href="https://motionworld.com/assets/SICK-MPB10_VS00VSIQ00-Datasheet.pdf" class="out" rel="noopener">https://motionworld.com/assets/SICK-MPB10_VS00VSIQ00-Datasheet.pdf</a></li>
+<li>D14. RS Austria MPB10 (s): <a href="https://at.rs-online.com/web/p/zustandsuberwachung/2754079" class="out" rel="noopener">https://at.rs-online.com/web/p/zustandsuberwachung/2754079</a></li>
+<li>D15. Hansford HS-420: <a href="https://hansfordsensors.com/wp-content/uploads/2023/02/HS-420_M12_TS029U.8.pdf" class="out" rel="noopener">https://hansfordsensors.com/wp-content/uploads/2023/02/HS-420_M12_TS029U.8.pdf</a></li>
+<li>D16. SKF IMx-8/IMx-16Plus brochure: <a href="https://albeco.com.pl/pl/katalog/preview/SKF_Systemy_online_SKF_Multilog_IMx8_IMx16Plus.pdf" class="out" rel="noopener">https://albeco.com.pl/pl/katalog/preview/SKF_Systemy_online_SKF_Multilog_IMx8_IMx16Plus.pdf</a></li>
+<li>D18. SKF IMx-8/8Plus datasheet: <a href="https://cdn.skfmediahub.skf.com/api/public/094952887ee5c656/pdf_preview_medium/094952887ee5c656_pdf_preview_medium.pdf" class="out" rel="noopener">https://cdn.skfmediahub.skf.com/api/public/094952887ee5c656/pdf_preview_medium/094952887ee5c656_pdf_preview_medium.pdf</a></li>
+<li>D19. ADI ADcmXL3021 (s): <a href="https://www.analog.com/en/products/adcmxl3021.html" class="out" rel="noopener">https://www.analog.com/en/products/adcmxl3021.html</a></li>
+<li>D20. DigiKey ADCMXL3021BMLZ: <a href="https://www.digikey.de/en/products/detail/analog-devices-inc/ADCMXL3021BMLZ/10124791" class="out" rel="noopener">https://www.digikey.de/en/products/detail/analog-devices-inc/ADCMXL3021BMLZ/10124791</a></li>
+<li>D21. DigiKey article on Voyager4: <a href="https://www.digikey.com/en/articles/uncovering-vibration-monitoring-voyager4-essentials-for-practicing-engineers" class="out" rel="noopener">https://www.digikey.com/en/articles/uncovering-vibration-monitoring-voyager4-essentials-for-practicing-engineers</a></li>
+<li>D24. DigiKey EV-CBM-VOYAGER4-1Z: <a href="https://www.digikey.de/en/products/detail/analog-devices-inc/EV-CBM-VOYAGER4-1Z/25902739" class="out" rel="noopener">https://www.digikey.de/en/products/detail/analog-devices-inc/EV-CBM-VOYAGER4-1Z/25902739</a></li>
+<li>D29. ST STWIN.box data brief: <a href="https://www.st.com/resource/en/data_brief/steval-stwinbx1.pdf" class="out" rel="noopener">https://www.st.com/resource/en/data_brief/steval-stwinbx1.pdf</a></li>
+<li>D31. DigiKey STEVAL-STWINBX1: <a href="https://www.digikey.com/en/products/detail/stmicroelectronics/STEVAL-STWINBX1/17879068" class="out" rel="noopener">https://www.digikey.com/en/products/detail/stmicroelectronics/STEVAL-STWINBX1/17879068</a></li>
+<li>D35. DigiKey IIS3DWBTR (s): <a href="https://www.digikey.com/en/products/detail/stmicroelectronics/IIS3DWBTR/11610895" class="out" rel="noopener">https://www.digikey.com/en/products/detail/stmicroelectronics/IIS3DWBTR/11610895</a></li>
+<li>D36. TI TIDA-01469: <a href="https://www.ti.com/tool/TIDA-01469" class="out" rel="noopener">https://www.ti.com/tool/TIDA-01469</a></li>
+<li>D38. MCC 172 electrical specifications: <a href="https://assets.testequity.com/te1/Documents/pdf/digilent/Digilent_MCC-172_Electrical-Specifications.pdf" class="out" rel="noopener">https://assets.testequity.com/te1/Documents/pdf/digilent/Digilent_MCC-172_Electrical-Specifications.pdf</a></li>
+<li>D39. DigiKey MCC 172: <a href="https://www.digikey.com/en/product-highlight/d/digilent/mcc172-iepe-measurement-daq-hat" class="out" rel="noopener">https://www.digikey.com/en/product-highlight/d/digilent/mcc172-iepe-measurement-daq-hat</a></li>
+<li>D40. Modal Shop 333D01 datasheet: <a href="https://www.modalshop.com/docs/themodalshoplibraries/datasheets/333d01-digiducer-industrial-datasheet-ds-0180.pdf" class="out" rel="noopener">https://www.modalshop.com/docs/themodalshoplibraries/datasheets/333d01-digiducer-industrial-datasheet-ds-0180.pdf</a></li>
+<li>D41. DigiKey 333D01: <a href="https://www.digikey.com/en/products/detail/amphenol-the-modal-shop/333D01/16377480" class="out" rel="noopener">https://www.digikey.com/en/products/detail/amphenol-the-modal-shop/333D01/16377480</a></li>
+</ul>
+<h3 id="compact-measuring-amplifiers-a">Compact measuring amplifiers (A)</h3>
+<ul>
+<li>A1. ME GSV-5L: <a href="https://www.me-systeme.de/en/pdf/3880/GSV-5L_010-250-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/3880/GSV-5L_010-250-2</a></li>
+<li>A2. ME GSV-1L: <a href="https://www.me-systeme.de/en/pdf/2106/GSV-1L_-5+5-250-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2106/GSV-1L_-5+5-250-2</a></li>
+<li>A3. ME GSV-1M: <a href="https://www.me-systeme.de/en/pdf/2112/GSV-1M_010-250-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2112/GSV-1M_010-250-2</a></li>
+<li>A4. ME GSV-1A: <a href="https://www.me-systeme.de/en/pdf/2068/GSV-1A_010-250-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2068/GSV-1A_010-250-2</a></li>
+<li>A5. ME GSV-6CPU: <a href="https://www.me-systeme.de/en/pdf/1628/GSV-6CPU" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/1628/GSV-6CPU</a></li>
+<li>A6. ME GSV-6BT: <a href="https://me-systeme.de/en/pdf/2884/GSV-6BT" class="out" rel="noopener">https://me-systeme.de/en/pdf/2884/GSV-6BT</a></li>
+<li>A7. ME GSV-6K: <a href="https://www.me-systeme.de/en/pdf/2121/GSV-6K" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2121/GSV-6K</a></li>
+<li>A8. ME GSV-4BT M12: <a href="https://me-systeme.de/en/pdf/1170/GSV-4BT_M12" class="out" rel="noopener">https://me-systeme.de/en/pdf/1170/GSV-4BT_M12</a></li>
+<li>A9. ME GSV-11H: <a href="https://www.me-systeme.de/en/pdf/2128/GSV-11H_010-20-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2128/GSV-11H_010-20-2</a></li>
+<li>A10. ME GSV-8DS: <a href="https://www.me-systeme.de/en/pdf/2513/GSV-8DS_SubD15HD" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2513/GSV-8DS_SubD15HD</a></li>
+<li>A11. ME GSV-2MSD-DI IP65: <a href="https://www.me-systeme.de/en/pdf/35144/GSV-2MSD-DI_IP65" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/35144/GSV-2MSD-DI_IP65</a></li>
+<li>A12. ME GSV-1A4: <a href="https://www.me-systeme.de/en/pdf/1100/GSV-1A4_M12-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/1100/GSV-1A4_M12-2</a></li>
+<li>A13. ME GSV-15L (s): <a href="https://me-systeme.de/en/pdf/2410/GSV-15L_010-105-3,5" class="out" rel="noopener">https://me-systeme.de/en/pdf/2410/GSV-15L_010-105-3,5</a></li>
+<li>A14. ME GSV-6L (s): <a href="https://me-systeme.de/en/pdf/1629/GSV-6L" class="out" rel="noopener">https://me-systeme.de/en/pdf/1629/GSV-6L</a></li>
+<li>A15. ME GSV-1H (s): <a href="https://www.me-systeme.de/en/pdf/2097/GSV-1H_010-250-2" class="out" rel="noopener">https://www.me-systeme.de/en/pdf/2097/GSV-1H_010-250-2</a></li>
+<li>A16. ME shop, GSV-1A: <a href="https://www.me-systeme.de/shop/en/electronics/gsv-1/gsv-1a/gsv-1a" class="out" rel="noopener">https://www.me-systeme.de/shop/en/electronics/gsv-1/gsv-1a/gsv-1a</a></li>
+<li>A17. HBK ClipX: <a href="https://www.hbm.com/fileadmin/mediapool/hbmdoc/technical/B04641.pdf" class="out" rel="noopener">https://www.hbm.com/fileadmin/mediapool/hbmdoc/technical/B04641.pdf</a></li>
+<li>A18. HBK QuantumX MX1615B: <a href="https://www.hbm.com/fileadmin/mediapool/hbmdoc/technical/B03899.pdf" class="out" rel="noopener">https://www.hbm.com/fileadmin/mediapool/hbmdoc/technical/B03899.pdf</a></li>
+<li>A19. LORD G-Link-200 user manual: <a href="https://physique.ens-lyon.fr/sites/default/files/materiel-physique-notices/N096-091.pdf" class="out" rel="noopener">https://physique.ens-lyon.fr/sites/default/files/materiel-physique-notices/N096-091.pdf</a></li>
+<li>A20. G-Link-200-OEM (s): <a href="https://www.microstrain.com/sites/default/files/g-link-200_oem_datasheet_8400-0107_0.pdf" class="out" rel="noopener">https://www.microstrain.com/sites/default/files/g-link-200_oem_datasheet_8400-0107_0.pdf</a></li>
+<li>A21. SG-Link-200-OEM (s): <a href="https://www.microstrain.com/sites/default/files/sg-link-200-oem_datasheet_8400-0124_rev_d.pdf" class="out" rel="noopener">https://www.microstrain.com/sites/default/files/sg-link-200-oem_datasheet_8400-0124_rev_d.pdf</a></li>
+<li>A22. SG-Link-200 (s): <a href="https://www.microstrain.com/sites/default/files/sg-link-200_datasheet_8400-0130.pdf" class="out" rel="noopener">https://www.microstrain.com/sites/default/files/sg-link-200_datasheet_8400-0130.pdf</a></li>
+<li>A23. Mantracourt DSCUSB: <a href="https://scigate.com.sg/images/stories/scigate/products/lcm/dscusbproductsheet.pdf" class="out" rel="noopener">https://scigate.com.sg/images/stories/scigate/products/lcm/dscusbproductsheet.pdf</a></li>
+<li>A24. Mantracourt ICA: <a href="https://www.800loadcel.com/assets/files/electronics/ICA.pdf" class="out" rel="noopener">https://www.800loadcel.com/assets/files/electronics/ICA.pdf</a></li>
+<li>A25. T24 wireless load cell system: <a href="https://cdn.shopify.com/s/files/1/0586/3394/5270/files/T24-Wireless-Load-Cell-System-Datasheet.pdf" class="out" rel="noopener">https://cdn.shopify.com/s/files/1/0586/3394/5270/files/T24-Wireless-Load-Cell-System-Datasheet.pdf</a></li>
+<li>A26. Mantracourt T24-SAf (s): <a href="https://directindustry.com/prod/mantracourt-electronics-ltd/product-21469-1698510.html" class="out" rel="noopener">https://directindustry.com/prod/mantracourt-electronics-ltd/product-21469-1698510.html</a></li>
+<li>A27. Interface WTS-AM-1F (s): <a href="https://www.interfaceforce.com/products/wireless/transmitters/wts-am-1f-wireless-fast-strain-bridge-transmitter-module/" class="out" rel="noopener">https://www.interfaceforce.com/products/wireless/transmitters/wts-am-1f-wireless-fast-strain-bridge-transmitter-module/</a></li>
+<li>A28. FUTEK USB225 datasheet: <a href="https://media.futek.com/content/futek/files/pdf/productdrawings/usb225.pdf" class="out" rel="noopener">https://media.futek.com/content/futek/files/pdf/productdrawings/usb225.pdf</a></li>
+<li>A29. FUTEK USB225 store: <a href="https://www.futek.com/store/instruments/usb/high-resolution-load-cell-usb-output-USB225" class="out" rel="noopener">https://www.futek.com/store/instruments/usb/high-resolution-load-cell-usb-output-USB225</a></li>
+<li>A30. FUTEK USB520 (s): <a href="https://www.futek.com/store/instruments/usb/mv-v-amplified-and-encoder-input-usb-solution-USB520/FSH03944" class="out" rel="noopener">https://www.futek.com/store/instruments/usb/mv-v-amplified-and-encoder-input-usb-solution-USB520/FSH03944</a></li>
+<li>A31. burster 9206 (s): <a href="https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-portable-precision-usb-sensor-interface-series-9206/13615-1066356.html" class="out" rel="noopener">https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-portable-precision-usb-sensor-interface-series-9206/13615-1066356.html</a></li>
+<li>A32. burster 9235 (s): <a href="https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-model-9235/13615-1068722.html" class="out" rel="noopener">https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-model-9235/13615-1068722.html</a></li>
+<li>A33. burster 9250 (s): <a href="https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-model-9250/13615-1111966.html" class="out" rel="noopener">https://pdf.directindustry.com/pdf/burster-measurement-solutions-gmbh/data-sheet-model-9250/13615-1111966.html</a></li>
+<li>A34. Kistler 5073B111: <a href="https://www.kistler.com/US/en/p/industrial-charge-amplifier-for-multi-purpose-icam-b-5073b111/000000000018047948" class="out" rel="noopener">https://www.kistler.com/US/en/p/industrial-charge-amplifier-for-multi-purpose-icam-b-5073b111/000000000018047948</a></li>
+<li>A35. Kistler 5165A (s): <a href="https://dmc.dsl.kistler.com/5165A.pdf" class="out" rel="noopener">https://dmc.dsl.kistler.com/5165A.pdf</a></li>
+<li>A36. PCB 480C02 (s): <a href="https://www.pcb.com/products?m=480c02" class="out" rel="noopener">https://www.pcb.com/products?m=480c02</a></li>
+<li>A37. KMT T1-PCM-IND: <a href="https://cdn.bestech.com.au/wp-content/uploads/2020/07/T1-PCM-IND-DS.pdf" class="out" rel="noopener">https://cdn.bestech.com.au/wp-content/uploads/2020/07/T1-PCM-IND-DS.pdf</a></li>
+<li>A38. KMT TEL1-PCM Flex: <a href="https://cdn.bestech.com.au/wp-content/uploads/2020/07/TEL1-PCM-Flex-DS.pdf" class="out" rel="noopener">https://cdn.bestech.com.au/wp-content/uploads/2020/07/TEL1-PCM-Flex-DS.pdf</a></li>
+<li>A39. BeanAir AX-3D: <a href="https://scigate.com.sg/images/stories/scigate/products/BeanAir/Datasheet-Wireless-Accelerometer-BeanDevice-AX-3D.pdf" class="out" rel="noopener">https://scigate.com.sg/images/stories/scigate/products/BeanAir/Datasheet-Wireless-Accelerometer-BeanDevice-AX-3D.pdf</a></li>
+<li>A40. Phidgets DAQ1500: <a href="https://www.phidgets.com/?prodid=957" class="out" rel="noopener">https://www.phidgets.com/?prodid=957</a></li>
+<li>A41. Loadstar DI-1000: <a href="https://loadstarsensors.com/assets/specsheets/di1000.pdf" class="out" rel="noopener">https://loadstarsensors.com/assets/specsheets/di1000.pdf</a></li>
+<li>A42. PhidgetBridge 1046 (s): <a href="https://robotshop.com/products/phidgetbridge-4-input" class="out" rel="noopener">https://robotshop.com/products/phidgetbridge-4-input</a></li>
+</ul>
+<h2 id="7-limits-of-this-survey">7. Limits of this survey</h2>
+<ul>
+<li>Values of competitors come from data sheets, product pages and distributors. No product was tested.</li>
+<li>KCF, Siemens SIMOTICS CONNECT 400, the Banner Q45 dimensions, the STWIN.box dimensions and the Voyager4 IP rating were not published or not reachable.</li>
+<li>Wilcoxon, Waites and Asian OEM nodes were not covered.</li>
+<li>Some volumes rest on an assumed shape (Erbessd, Treon, Augury).</li>
+<li>Prices are snapshots and mostly quantity 1. The big vendors sell hardware with subscriptions, so their per-sensor prices are not comparable with a bare device.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/research/competitor-analysis-sensor-node.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../competitor-comparison.html"><span>Previous</span>Competitor comparison</a><a rel="next" href="../firmware/sensorknoten-konzept.html"><span>Next</span>Sensor node concept</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#conventions">Conventions</a></li><li class="l2"><a href="#1-our-node">1. Our node</a></li><li class="l2"><a href="#2-competitor-survey">2. Competitor survey</a></li><li class="l3"><a href="#21-wireless-condition-monitoring-nodes">2.1 Wireless condition-monitoring nodes</a></li><li class="l3"><a href="#22-wired-sensors-diagnostic-electronics-reference-designs-and-daq-front-ends">2.2 Wired sensors, diagnostic electronics, reference designs and DAQ front ends</a></li><li class="l3"><a href="#23-compact-measuring-amplifiers">2.3 Compact measuring amplifiers</a></li><li class="l3"><a href="#24-what-the-survey-shows">2.4 What the survey shows</a></li><li class="l2"><a href="#3-size-check-is-it-the-smallest-measuring-amplifier">3. Size check: is it the smallest measuring amplifier?</a></li><li class="l3"><a href="#31-our-dimensions-measured">3.1 Our dimensions, measured</a></li><li class="l3"><a href="#32-ranking">3.2 Ranking</a></li><li class="l3"><a href="#33-verdict">3.3 Verdict</a></li><li class="l2"><a href="#4-differentiators-and-gaps">4. Differentiators and gaps</a></li><li class="l3"><a href="#41-differentiators-to-build-on">4.1 Differentiators to build on</a></li><li class="l3"><a href="#42-gaps-against-the-competition">4.2 Gaps against the competition</a></li><li class="l2"><a href="#5-priorities-for-v11-and-v2">5. Priorities for V1.1 and V2</a></li><li class="l3"><a href="#51-v11-fits-the-current-rework">5.1 V1.1 (fits the current rework)</a></li><li class="l3"><a href="#52-v2">5.2 V2</a></li><li class="l3"><a href="#53-marketing-message">5.3 Marketing message</a></li><li class="l2"><a href="#6-sources">6. Sources</a></li><li class="l3"><a href="#local">Local</a></li><li class="l3"><a href="#our-parts-n">Our parts (N)</a></li><li class="l3"><a href="#wireless-condition-monitoring-nodes-w">Wireless condition-monitoring nodes (W)</a></li><li class="l3"><a href="#wired-sensors-reference-designs-and-daq-d">Wired sensors, reference designs and DAQ (D)</a></li><li class="l3"><a href="#compact-measuring-amplifiers-a">Compact measuring amplifiers (A)</a></li><li class="l2"><a href="#7-limits-of-this-survey">7. Limits of this survey</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html" aria-current=page>Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

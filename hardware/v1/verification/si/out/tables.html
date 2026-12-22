@@ -1,0 +1,3052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables · Vibration sensor node</title>
+<link rel="icon" href="../../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../../README.html">Project overview</a></li><li><a href="../../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../README.html">Carrier Rev A</a></li><li><a href="../../../fit.html">Enclosure fit</a></li><li><a href="../../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../README.html">Verification overview</a></li><li><a href="../../wiring.html">Net and wiring check</a></li><li><a href="../../signal-integrity.html">Signal integrity</a></li><li><a href="../../spice.html">SPICE simulation</a></li><li><a href="../../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../../TODO.html">Backlog</a></li><li><a href="../../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="tables.html" aria-current=page>Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Study files</p><article><h1>Tables</h1>
+<h2 id="line-parameters-field-solver-vs-closed-form">Line parameters (field solver vs closed form)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Z0 FD (Ohm)</th>
+<th>eps_eff</th>
+<th>tpd (ps/mm)</th>
+<th>C' (pF/mm)</th>
+<th>L' (nH/mm)</th>
+<th>Hammerstad-Jensen Z0</th>
+<th>IPC-2141 Z0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>outer_0.16</td>
+<td>69.3</td>
+<td>3.13</td>
+<td>5.90</td>
+<td>0.085</td>
+<td>0.409</td>
+<td>72.2</td>
+<td>71.3</td>
+</tr>
+<tr>
+<td>outer_0.2</td>
+<td>63.3</td>
+<td>3.18</td>
+<td>5.94</td>
+<td>0.094</td>
+<td>0.376</td>
+<td>65.7</td>
+<td>64.9</td>
+</tr>
+<tr>
+<td>outer_0.24</td>
+<td>58.3</td>
+<td>3.22</td>
+<td>5.98</td>
+<td>0.103</td>
+<td>0.349</td>
+<td>60.4</td>
+<td>59.5</td>
+</tr>
+<tr>
+<td>in2_0.16</td>
+<td>107.7</td>
+<td>3.68</td>
+<td>6.40</td>
+<td>0.059</td>
+<td>0.689</td>
+<td></td>
+<td>111.7</td>
+</tr>
+<tr>
+<td>in2_0.2</td>
+<td>102.8</td>
+<td>3.65</td>
+<td>6.37</td>
+<td>0.062</td>
+<td>0.655</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>bcu_far_0.16</td>
+<td>127.3</td>
+<td>2.80</td>
+<td>5.59</td>
+<td>0.044</td>
+<td>0.711</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="coupled-line-coefficients">Coupled-line coefficients</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Geometry</th>
+<th>mm</th>
+<th>Cm/C</th>
+<th>Lm/L</th>
+<th>Kb (NEXT)</th>
+<th>Kf/2 (FEXT per tpd/tr)</th>
+<th>Cm' (pF/mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>outer, edge gap</td>
+<td>0.1</td>
+<td>0.271</td>
+<td>0.363</td>
+<td>0.159</td>
+<td>-0.0459</td>
+<td>0.0259</td>
+</tr>
+<tr>
+<td>outer, edge gap</td>
+<td>0.16</td>
+<td>0.180</td>
+<td>0.270</td>
+<td>0.113</td>
+<td>-0.0448</td>
+<td>0.0162</td>
+</tr>
+<tr>
+<td>outer, edge gap</td>
+<td>0.25</td>
+<td>0.109</td>
+<td>0.189</td>
+<td>0.075</td>
+<td>-0.0401</td>
+<td>0.0096</td>
+</tr>
+<tr>
+<td>outer, edge gap</td>
+<td>0.4</td>
+<td>0.047</td>
+<td>0.108</td>
+<td>0.039</td>
+<td>-0.0304</td>
+<td>0.0040</td>
+</tr>
+<tr>
+<td>outer, edge gap</td>
+<td>0.6</td>
+<td>0.019</td>
+<td>0.058</td>
+<td>0.019</td>
+<td>-0.0197</td>
+<td>0.0016</td>
+</tr>
+<tr>
+<td>In2, edge gap</td>
+<td>0.16</td>
+<td>0.591</td>
+<td>0.529</td>
+<td>0.280</td>
+<td>0.0311</td>
+<td>0.0553</td>
+</tr>
+<tr>
+<td>In2, edge gap</td>
+<td>0.25</td>
+<td>0.518</td>
+<td>0.456</td>
+<td>0.244</td>
+<td>0.0312</td>
+<td>0.0429</td>
+</tr>
+<tr>
+<td>In2, edge gap</td>
+<td>0.4</td>
+<td>0.412</td>
+<td>0.356</td>
+<td>0.192</td>
+<td>0.0278</td>
+<td>0.0298</td>
+</tr>
+<tr>
+<td>In2, edge gap</td>
+<td>0.6</td>
+<td>0.316</td>
+<td>0.272</td>
+<td>0.147</td>
+<td>0.0218</td>
+<td>0.0211</td>
+</tr>
+<tr>
+<td>In2/B.Cu, centre offset</td>
+<td>0.0</td>
+<td>0.764</td>
+<td>0.565</td>
+<td>0.332</td>
+<td>0.0997</td>
+<td>0.0567</td>
+</tr>
+<tr>
+<td>In2/B.Cu, centre offset</td>
+<td>0.25</td>
+<td>0.647</td>
+<td>0.483</td>
+<td>0.282</td>
+<td>0.0819</td>
+<td>0.0403</td>
+</tr>
+<tr>
+<td>In2/B.Cu, centre offset</td>
+<td>0.5</td>
+<td>0.461</td>
+<td>0.351</td>
+<td>0.203</td>
+<td>0.0552</td>
+<td>0.0238</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="paths">Paths</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Length (mm)</th>
+<th>F / In2 / B (mm)</th>
+<th>Vias</th>
+<th>Via (x, y): nearest GND stitch, detour L, cavity noise</th>
+<th>Solid ref.</th>
+<th>Edge (mm)</th>
+<th>Gap (mm)</th>
+<th>Antipad (mm)</th>
+<th>On In2 (mm)</th>
+<th>Delay (ps)</th>
+<th>Z0 range (Ohm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK: XIAO D8 to R6</td>
+<td>8.52</td>
+<td>8.5 / 0.0 / 0.0</td>
+<td>0</td>
+<td>-</td>
+<td>100 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>50.3</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>SCK: R6 to J1.7</td>
+<td>32.52</td>
+<td>9.3 / 0.0 / 23.2</td>
+<td>2</td>
+<td>(15.0, 14.2) 2.31 mm, 1.14 nH, 30.3 mV; (31.3, 25.4) 1.6 mm, 0.98 nH, 26.2 mV</td>
+<td>59 %</td>
+<td>6.4</td>
+<td>3.6</td>
+<td>3.3</td>
+<td>0.0</td>
+<td>190.9</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>SCK: R6 to J2.9 (stub to front end)</td>
+<td>25.0</td>
+<td>7.4 / 0.0 / 17.6</td>
+<td>1</td>
+<td>(31.3, 25.4) 1.6 mm, 0.98 nH, 26.2 mV</td>
+<td>67 %</td>
+<td>5.2</td>
+<td>1.4</td>
+<td>1.6</td>
+<td>0.0</td>
+<td>147.1</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>SCK: J1.7 to IIS3DWB SPC</td>
+<td>12.02</td>
+<td>2.2 / 0.0 / 9.9</td>
+<td>1</td>
+<td>(11.5, 7.9) 1.8 mm, 1.03 nH, 27.5 mV</td>
+<td>62 %</td>
+<td>2.9</td>
+<td>0.8</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>70.7</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>MOSI: XIAO D10 to R7</td>
+<td>3.39</td>
+<td>3.4 / 0.0 / 0.0</td>
+<td>0</td>
+<td>-</td>
+<td>100 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>20.0</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J1.3</td>
+<td>37.41</td>
+<td>9.0 / 5.6 / 22.9</td>
+<td>2</td>
+<td>(39.4, 26.7) 6.53 mm, 1.57 nH, 41.8 mV; (18.0, 18.9) 3.4 mm, 1.3 nH, 34.5 mV</td>
+<td>58 %</td>
+<td>6.9</td>
+<td>1.1</td>
+<td>3.4</td>
+<td>4.4</td>
+<td>223.3</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J2.10 (stub)</td>
+<td>25.69</td>
+<td>2.8 / 0.0 / 22.9</td>
+<td>1</td>
+<td>(39.4, 26.7) 6.53 mm, 1.57 nH, 41.8 mV</td>
+<td>65 %</td>
+<td>6.2</td>
+<td>1.1</td>
+<td>1.7</td>
+<td>0.0</td>
+<td>151.3</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>MOSI: J1.3 to IIS3DWB SDI</td>
+<td>9.34</td>
+<td>0.9 / 0.0 / 8.4</td>
+<td>1</td>
+<td>(9.9, 8.7) 1.98 mm, 1.07 nH, 28.6 mV</td>
+<td>80 %</td>
+<td>0.9</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>55.2</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>MISO: IIS3DWB SDO to J1.5</td>
+<td>10.97</td>
+<td>2.2 / 0.0 / 8.8</td>
+<td>1</td>
+<td>(9.9, 7.9) 2.5 mm, 1.17 nH, 31.1 mV</td>
+<td>62 %</td>
+<td>3.2</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>64.8</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>MISO: J1.5 to XIAO D9</td>
+<td>29.76</td>
+<td>7.2 / 4.9 / 17.7</td>
+<td>2</td>
+<td>(15.5, 15.6) 0.82 mm, 0.71 nH, 18.9 mV; (34.1, 24.7) 2.86 mm, 1.23 nH, 32.7 mV</td>
+<td>60 %</td>
+<td>4.0</td>
+<td>1.1</td>
+<td>3.1</td>
+<td>3.7</td>
+<td>177.8</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>MISO: XIAO D9 to J2.11 (stub)</td>
+<td>22.44</td>
+<td>4.8 / 0.0 / 17.7</td>
+<td>1</td>
+<td>(34.1, 24.7) 2.86 mm, 1.23 nH, 32.7 mV</td>
+<td>74 %</td>
+<td>3.2</td>
+<td>1.1</td>
+<td>1.4</td>
+<td>0.0</td>
+<td>132.1</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>CS1: XIAO D3 to R8</td>
+<td>5.24</td>
+<td>5.2 / 0.0 / 0.0</td>
+<td>0</td>
+<td>-</td>
+<td>100 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>30.9</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>CS1: R8 to J1.9</td>
+<td>35.73</td>
+<td>8.1 / 0.0 / 27.7</td>
+<td>2</td>
+<td>(14.9, 13.4) 2.73 mm, 1.21 nH, 32.1 mV; (37.3, 3.2) 8.1 mm, 1.66 nH, 44.2 mV</td>
+<td>70 %</td>
+<td>3.4</td>
+<td>5.2</td>
+<td>2.0</td>
+<td>0.0</td>
+<td>209.3</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>CS1: J1.9 to IIS3DWB CS</td>
+<td>8.01</td>
+<td>0.8 / 0.0 / 7.2</td>
+<td>1</td>
+<td>(11.5, 8.7) 1.71 mm, 1.01 nH, 27.0 mV</td>
+<td>44 %</td>
+<td>1.9</td>
+<td>1.6</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>46.8</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>INT1: IIS3DWB to J1.11</td>
+<td>7.23</td>
+<td>6.4 / 0.0 / 0.8</td>
+<td>1</td>
+<td>(12.6, 13.8) 1.0 mm, 0.79 nH, 21.0 mV</td>
+<td>86 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>42.7</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>INT1: J1.11 to R14 (open bridge)</td>
+<td>28.55</td>
+<td>3.3 / 0.0 / 25.2</td>
+<td>2</td>
+<td>(36.0, 2.0) 6.91 mm, 1.59 nH, 42.4 mV; (15.0, 12.1) 3.11 mm, 1.26 nH, 33.6 mV</td>
+<td>76 %</td>
+<td>1.6</td>
+<td>3.2</td>
+<td>2.1</td>
+<td>0.0</td>
+<td>167.5</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>INT2: IIS3DWB to J1.8</td>
+<td>10.61</td>
+<td>2.6 / 7.1 / 0.9</td>
+<td>2</td>
+<td>(15.3, 14.6) 0.8 mm, 0.7 nH, 18.5 mV; (12.3, 8.7) 0.92 mm, 0.76 nH, 20.1 mV</td>
+<td>23 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>2.0</td>
+<td>6.1</td>
+<td>66.2</td>
+<td>[69.3, 107.7]</td>
+</tr>
+<tr>
+<td>INT2: J1.8 to R34 (open bridge)</td>
+<td>23.61</td>
+<td>2.9 / 0.0 / 20.7</td>
+<td>2</td>
+<td>(32.7, 3.9) 3.57 mm, 1.32 nH, 35.1 mV; (18.2, 14.3) 0.78 mm, 0.69 nH, 18.3 mV</td>
+<td>61 %</td>
+<td>2.6</td>
+<td>4.7</td>
+<td>2.0</td>
+<td>0.0</td>
+<td>137.9</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>IRQ: XIAO D1 to R33 (track B)</td>
+<td>20.04</td>
+<td>20.0 / 0.0 / 0.0</td>
+<td>0</td>
+<td>-</td>
+<td>77 %</td>
+<td>4.7</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>118.3</td>
+<td>[69.3, 69.3]</td>
+</tr>
+<tr>
+<td>DRDY: J2.5 to R15 (open bridge)</td>
+<td>28.6</td>
+<td>0.9 / 0.0 / 27.7</td>
+<td>1</td>
+<td>(39.1, 2.2) 9.95 mm, 1.75 nH, 46.4 mV</td>
+<td>66 %</td>
+<td>3.3</td>
+<td>4.7</td>
+<td>1.7</td>
+<td>0.0</td>
+<td>167.3</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>SDA: XIAO D4 to J2.3</td>
+<td>28.95</td>
+<td>2.3 / 26.7 / 0.0</td>
+<td>1</td>
+<td>(36.6, 8.6) 8.2 mm, 1.66 nH, 44.3 mV</td>
+<td>6 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>2.7</td>
+<td>24.5</td>
+<td>184.1</td>
+<td>[69.3, 107.7]</td>
+</tr>
+<tr>
+<td>SDA: XIAO D4 to U2</td>
+<td>16.83</td>
+<td>3.1 / 13.7 / 0.0</td>
+<td>2</td>
+<td>(26.9, 14.3) 3.05 mm, 1.25 nH, 33.4 mV; (36.6, 8.6) 8.2 mm, 1.66 nH, 44.3 mV</td>
+<td>11 %</td>
+<td>0.3</td>
+<td>0.0</td>
+<td>2.0</td>
+<td>12.7</td>
+<td>106.1</td>
+<td>[69.3, 107.7]</td>
+</tr>
+<tr>
+<td>SDA: XIAO D4 to J1.4</td>
+<td>32.34</td>
+<td>3.0 / 29.4 / 0.0</td>
+<td>2</td>
+<td>(17.2, 15.2) 1.46 mm, 0.95 nH, 25.2 mV; (36.6, 8.6) 8.2 mm, 1.66 nH, 44.3 mV</td>
+<td>7 %</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>2.8</td>
+<td>27.4</td>
+<td>205.4</td>
+<td>[69.3, 107.7]</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to J2.4</td>
+<td>19.04</td>
+<td>2.4 / 0.0 / 16.6</td>
+<td>1</td>
+<td>(33.9, 8.6) 5.88 mm, 1.53 nH, 40.6 mV</td>
+<td>70 %</td>
+<td>3.5</td>
+<td>0.6</td>
+<td>1.6</td>
+<td>0.0</td>
+<td>112.2</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to U2</td>
+<td>15.26</td>
+<td>4.0 / 0.0 / 11.3</td>
+<td>2</td>
+<td>(33.9, 8.6) 5.88 mm, 1.53 nH, 40.6 mV; (26.9, 15.1) 3.41 mm, 1.3 nH, 34.6 mV</td>
+<td>76 %</td>
+<td>1.1</td>
+<td>0.6</td>
+<td>2.0</td>
+<td>0.0</td>
+<td>89.9</td>
+<td>[69.3, 127.3]</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to J1.6</td>
+<td>27.38</td>
+<td>6.1 / 3.4 / 17.9</td>
+<td>4</td>
+<td>(33.9, 8.6) 5.88 mm, 1.53 nH, 40.6 mV; (20.1, 10.9) 1.07 mm, 0.82 nH, 21.7 mV; (15.5, 14.8) 1.61 mm, 0.99 nH, 26.3 mV; (17.6, 12.3) 1.5 mm, 0.96 nH, 25.5 mV</td>
+<td>55 %</td>
+<td>5.9</td>
+<td>0.6</td>
+<td>3.5</td>
+<td>2.4</td>
+<td>163.2</td>
+<td>[69.3, 127.3]</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="gap-stretches-adjacent-plane-missing-under-the-track-centre">Gap stretches (adjacent plane missing under the track centre)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Layer</th>
+<th>From to (board mm)</th>
+<th>Length (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK: R6 to J1.7</td>
+<td>B.Cu</td>
+<td>(19.08, 19.18) to (18.6, 18.63)</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>SCK: R6 to J1.7</td>
+<td>B.Cu</td>
+<td>(18.6, 17.86) to (18.83, 17.37)</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>SCK: R6 to J1.7</td>
+<td>B.Cu</td>
+<td>(17.47, 14.67) to (15.58, 14.2)</td>
+<td>2.15</td>
+</tr>
+<tr>
+<td>SCK: R6 to J2.9 (stub to front end)</td>
+<td>B.Cu</td>
+<td>(19.08, 19.18) to (18.6, 18.63)</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>SCK: R6 to J2.9 (stub to front end)</td>
+<td>B.Cu</td>
+<td>(18.6, 17.86) to (18.83, 17.37)</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>SCK: J1.7 to IIS3DWB SPC</td>
+<td>B.Cu</td>
+<td>(14.48, 14.12) to (14.48, 14.12)</td>
+<td>0.05</td>
+</tr>
+<tr>
+<td>SCK: J1.7 to IIS3DWB SPC</td>
+<td>B.Cu</td>
+<td>(14.5, 13.42) to (14.5, 14.07)</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J1.3</td>
+<td>B.Cu</td>
+<td>(32.36, 24.1) to (31.86, 24.1)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J1.3</td>
+<td>B.Cu</td>
+<td>(22.24, 16.9) to (21.75, 16.9)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J2.10 (stub)</td>
+<td>B.Cu</td>
+<td>(32.36, 24.1) to (31.86, 24.1)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>MOSI: R7 to J2.10 (stub)</td>
+<td>B.Cu</td>
+<td>(22.24, 16.9) to (21.75, 16.9)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>MISO: J1.5 to XIAO D9</td>
+<td>B.Cu</td>
+<td>(19.88, 18.68) to (19.88, 18.68)</td>
+<td>0.05</td>
+</tr>
+<tr>
+<td>MISO: J1.5 to XIAO D9</td>
+<td>B.Cu</td>
+<td>(19.9, 19.17) to (19.9, 18.73)</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>MISO: J1.5 to XIAO D9</td>
+<td>B.Cu</td>
+<td>(32.38, 24.7) to (31.82, 24.7)</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>MISO: XIAO D9 to J2.11 (stub)</td>
+<td>B.Cu</td>
+<td>(32.38, 24.7) to (31.82, 24.7)</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>MISO: XIAO D9 to J2.11 (stub)</td>
+<td>B.Cu</td>
+<td>(19.9, 19.17) to (19.88, 18.68)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>CS1: R8 to J1.9</td>
+<td>B.Cu</td>
+<td>(18.16, 9.44) to (15.47, 13.4)</td>
+<td>5.30</td>
+</tr>
+<tr>
+<td>CS1: J1.9 to IIS3DWB CS</td>
+<td>B.Cu</td>
+<td>(14.1, 13.04) to (14.1, 13.78)</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>CS1: J1.9 to IIS3DWB CS</td>
+<td>B.Cu</td>
+<td>(12.04, 9.24) to (12.57, 9.77)</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>INT1: J1.11 to R14 (open bridge)</td>
+<td>B.Cu</td>
+<td>(17.67, 9.43) to (15.41, 11.69)</td>
+<td>3.25</td>
+</tr>
+<tr>
+<td>INT2: J1.8 to R34 (open bridge)</td>
+<td>B.Cu</td>
+<td>(18.2, 11.12) to (18.2, 13.34)</td>
+<td>2.30</td>
+</tr>
+<tr>
+<td>INT2: J1.8 to R34 (open bridge)</td>
+<td>B.Cu</td>
+<td>(19.87, 9.43) to (18.22, 11.08)</td>
+<td>2.40</td>
+</tr>
+<tr>
+<td>DRDY: J2.5 to R15 (open bridge)</td>
+<td>B.Cu</td>
+<td>(18.6, 11.33) to (18.6, 13.38)</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>DRDY: J2.5 to R15 (open bridge)</td>
+<td>B.Cu</td>
+<td>(20.45, 9.45) to (18.62, 11.28)</td>
+<td>2.65</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to J2.4</td>
+<td>B.Cu</td>
+<td>(26.68, 13.72) to (26.33, 14.07)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to U2</td>
+<td>B.Cu</td>
+<td>(26.68, 13.72) to (26.33, 14.07)</td>
+<td>0.55</td>
+</tr>
+<tr>
+<td>SCL: XIAO D5 to J1.6</td>
+<td>B.Cu</td>
+<td>(26.68, 13.72) to (26.33, 14.07)</td>
+<td>0.55</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="net-totals">Net totals</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Net</th>
+<th>Total (mm)</th>
+<th>F / In2 / B (mm)</th>
+<th>Vias</th>
+<th>Solid / edge / gap / antipad / In2 (mm)</th>
+<th>Trace C (pF)</th>
+<th>Pads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carrier</td>
+<td>SCK_IO</td>
+<td>8.95</td>
+<td>8.9 / 0.0 / 0.0</td>
+<td>0</td>
+<td>8.9 / 0.0 / 0.0 / 0.0 / 0.0</td>
+<td>0.76</td>
+<td>U1.9 R6.2</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SCK</td>
+<td>33.02</td>
+<td>9.7 / 0.0 / 23.3</td>
+<td>2</td>
+<td>19.6 / 6.4 / 3.6 / 3.4 / 0.0</td>
+<td>2.81</td>
+<td>TP1.1 J1.7 J2.9 R6.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MOSI_IO</td>
+<td>3.69</td>
+<td>3.7 / 0.0 / 0.0</td>
+<td>0</td>
+<td>3.7 / 0.0 / 0.0 / 0.0 / 0.0</td>
+<td>0.31</td>
+<td>R7.2 U1.11</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MOSI</td>
+<td>38.46</td>
+<td>9.9 / 5.7 / 22.9</td>
+<td>2</td>
+<td>22.6 / 6.9 / 1.1 / 3.5 / 4.4</td>
+<td>3.13</td>
+<td>R7.1 J1.3 J2.10 TP3.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MISO</td>
+<td>30.93</td>
+<td>8.3 / 5.0 / 17.7</td>
+<td>2</td>
+<td>18.6 / 4.0 / 1.1 / 3.5 / 3.7</td>
+<td>2.51</td>
+<td>J1.5 J2.11 TP2.1 U1.10</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>CS1_IO</td>
+<td>5.24</td>
+<td>5.2 / 0.0 / 0.0</td>
+<td>0</td>
+<td>5.2 / 0.0 / 0.0 / 0.0 / 0.0</td>
+<td>0.45</td>
+<td>R8.2 U1.4</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>CS1</td>
+<td>42.0</td>
+<td>9.1 / 0.0 / 32.9</td>
+<td>3</td>
+<td>28.1 / 5.2 / 5.2 / 3.5 / 0.0</td>
+<td>3.58</td>
+<td>J1.9 R8.1 TP4.1 R10.2</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>INT1</td>
+<td>39.51</td>
+<td>5.7 / 0.0 / 33.9</td>
+<td>4</td>
+<td>23.2 / 8.2 / 4.1 / 4.1 / 0.0</td>
+<td>3.37</td>
+<td>TP12.1 R14.1 J1.11</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>INT2</td>
+<td>23.61</td>
+<td>2.9 / 0.0 / 20.7</td>
+<td>2</td>
+<td>14.3 / 2.6 / 4.7 / 2.0 / 0.0</td>
+<td>2.01</td>
+<td>J1.8 R34.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>IRQ</td>
+<td>22.77</td>
+<td>22.8 / 0.0 / 0.0</td>
+<td>0</td>
+<td>17.9 / 4.9 / 0.0 / 0.0 / 0.0</td>
+<td>1.94</td>
+<td>R14.2 U1.2 R34.2 R15.2 R33.2</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>DRDY</td>
+<td>28.6</td>
+<td>0.9 / 0.0 / 27.7</td>
+<td>1</td>
+<td>18.8 / 3.3 / 4.7 / 1.7 / 0.0</td>
+<td>2.44</td>
+<td>J2.5 R15.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SDA</td>
+<td>50.41</td>
+<td>9.9 / 40.5 / 0.0</td>
+<td>4</td>
+<td>7.5 / 0.3 / 0.0 / 5.3 / 37.3</td>
+<td>3.25</td>
+<td>R12.2 J1.4 J2.3 U1.5 U2.7 TP5.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SCL</td>
+<td>45.3</td>
+<td>16.8 / 3.4 / 25.1</td>
+<td>7</td>
+<td>27.4 / 6.7 / 0.6 / 8.3 / 2.4</td>
+<td>3.77</td>
+<td>R13.2 J1.6 J2.4 U1.6 U2.6 TP6.1</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>V3</td>
+<td>99.82</td>
+<td>70.7 / 18.4 / 10.7</td>
+<td>8</td>
+<td>64.1 / 10.4 / 0.1 / 9.3 / 15.9</td>
+<td>8.79</td>
+<td>U3.1 R11.2 R12.1 R13.1 C1.1 J1.1 J2.1 R32.1 U1.12 U2.8 R29.1 R10.1 R20.1 C7.1 TP10.1 C2.1</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>SCK</td>
+<td>12.02</td>
+<td>2.2 / 0.0 / 9.9</td>
+<td>1</td>
+<td>7.4 / 2.9 / 0.8 / 1.0 / 0.0</td>
+<td>1.02</td>
+<td>U1.13 J1.7</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>MOSI</td>
+<td>9.34</td>
+<td>0.9 / 0.0 / 8.4</td>
+<td>1</td>
+<td>7.5 / 0.9 / 0.0 / 1.0 / 0.0</td>
+<td>0.8</td>
+<td>U1.14 J1.3</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>MISO</td>
+<td>10.97</td>
+<td>2.2 / 0.0 / 8.8</td>
+<td>1</td>
+<td>6.8 / 3.2 / 0.0 / 1.0 / 0.0</td>
+<td>0.93</td>
+<td>U1.1 J1.5</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>CS1</td>
+<td>9.96</td>
+<td>2.8 / 0.0 / 7.2</td>
+<td>1</td>
+<td>4.4 / 2.3 / 1.7 / 1.5 / 0.0</td>
+<td>0.85</td>
+<td>U1.12 R1.1 J1.9</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>INT1</td>
+<td>7.23</td>
+<td>6.4 / 0.0 / 0.8</td>
+<td>1</td>
+<td>6.2 / 0.0 / 0.0 / 1.0 / 0.0</td>
+<td>0.62</td>
+<td>U1.4 J1.11</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>INT2</td>
+<td>10.61</td>
+<td>2.6 / 7.1 / 0.9</td>
+<td>2</td>
+<td>2.5 / 0.0 / 0.0 / 2.0 / 6.1</td>
+<td>0.72</td>
+<td>U1.9 J1.8</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>V3</td>
+<td>4.58</td>
+<td>1.1 / 0.0 / 3.5</td>
+<td>1</td>
+<td>3.6 / 0.0 / 0.0 / 1.0 / 0.0</td>
+<td>0.43</td>
+<td>R2.2 J1.1</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>VS</td>
+<td>25.16</td>
+<td>25.2 / 0.0 / 0.0</td>
+<td>0</td>
+<td>22.4 / 2.8 / 0.0 / 0.0 / 0.0</td>
+<td>2.58</td>
+<td>C3.1 C1.1 U1.5 U1.8 TP2.1 C2.1 R1.2 R2.1</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="crosstalk-aggressor-edge-1-ns-pairs-over-1-mm-under-05-mm">Crosstalk (aggressor edge 1 ns, pairs over 1 mm under 0.5 mm)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Layer</th>
+<th>Pair</th>
+<th>Coupled (mm)</th>
+<th>Min gap</th>
+<th>Median gap</th>
+<th>Kb</th>
+<th>Td (ps)</th>
+<th>NEXT (% of swing)</th>
+<th>FEXT (%)</th>
+<th>Cm (pF)</th>
+<th>Roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>DRDY / INT2</td>
+<td>22.27</td>
+<td>0.24</td>
+<td>0.264</td>
+<td>0.071</td>
+<td>132.1</td>
+<td>1.88</td>
+<td>0.52</td>
+<td>0.202</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>CS1 / INT1</td>
+<td>18.73</td>
+<td>0.194</td>
+<td>0.219</td>
+<td>0.088</td>
+<td>111.4</td>
+<td>1.95</td>
+<td>0.47</td>
+<td>0.222</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MISO / SCK</td>
+<td>8.9</td>
+<td>0.406</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>52.5</td>
+<td>0.4</td>
+<td>0.16</td>
+<td>0.035</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>V3 / V5</td>
+<td>8.83</td>
+<td>0.005</td>
+<td>0.103</td>
+<td>0.312</td>
+<td>62.6</td>
+<td>3.91</td>
+<td>0.58</td>
+<td>0.441</td>
+<td>supply/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>CS2_S / V5</td>
+<td>7.18</td>
+<td>0.071</td>
+<td>0.071</td>
+<td>0.318</td>
+<td>51.5</td>
+<td>3.28</td>
+<td>0.49</td>
+<td>0.374</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>SCK / V5</td>
+<td>6.77</td>
+<td>0.4</td>
+<td>0.4</td>
+<td>0.039</td>
+<td>39.9</td>
+<td>0.31</td>
+<td>0.12</td>
+<td>0.027</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>DRDY / SDA</td>
+<td>6.68</td>
+<td>0.0</td>
+<td>0.025</td>
+<td>0.327</td>
+<td>48.7</td>
+<td>3.19</td>
+<td>0.48</td>
+<td>0.368</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>IRQ / STRAP</td>
+<td>5.86</td>
+<td>0.24</td>
+<td>0.325</td>
+<td>0.057</td>
+<td>34.7</td>
+<td>0.39</td>
+<td>0.12</td>
+<td>0.04</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>INT2 / SDA</td>
+<td>5.53</td>
+<td>0.025</td>
+<td>0.407</td>
+<td>0.232</td>
+<td>35.2</td>
+<td>1.63</td>
+<td>0.23</td>
+<td>0.165</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>SCK_IO / V3</td>
+<td>5.19</td>
+<td>0.22</td>
+<td>0.232</td>
+<td>0.082</td>
+<td>30.8</td>
+<td>0.51</td>
+<td>0.13</td>
+<td>0.057</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>SDA / V3</td>
+<td>5.04</td>
+<td>0.315</td>
+<td>0.42</td>
+<td>0.037</td>
+<td>29.7</td>
+<td>0.22</td>
+<td>0.09</td>
+<td>0.019</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>CS2_S / V3</td>
+<td>4.86</td>
+<td>0.22</td>
+<td>0.22</td>
+<td>0.256</td>
+<td>37.1</td>
+<td>1.9</td>
+<td>0.12</td>
+<td>0.229</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MISO / MOSI</td>
+<td>4.25</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.035</td>
+<td>25.1</td>
+<td>0.17</td>
+<td>0.07</td>
+<td>0.015</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>MID_B / SDA</td>
+<td>4.15</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.183</td>
+<td>28.9</td>
+<td>1.06</td>
+<td>0.08</td>
+<td>0.116</td>
+<td>analog/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>SCL / SDA</td>
+<td>3.69</td>
+<td>0.24</td>
+<td>0.337</td>
+<td>0.214</td>
+<td>26.7</td>
+<td>1.14</td>
+<td>0.08</td>
+<td>0.13</td>
+<td>slow/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>RX / TX</td>
+<td>3.64</td>
+<td>0.194</td>
+<td>0.277</td>
+<td>0.068</td>
+<td>21.6</td>
+<td>0.29</td>
+<td>0.08</td>
+<td>0.031</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>ENC_RAW / SW_E</td>
+<td>3.39</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.035</td>
+<td>20.0</td>
+<td>0.14</td>
+<td>0.06</td>
+<td>0.012</td>
+<td>supply/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>CS1 / INT2</td>
+<td>3.01</td>
+<td>0.24</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>17.7</td>
+<td>0.13</td>
+<td>0.05</td>
+<td>0.012</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>CS2 / V3</td>
+<td>3.01</td>
+<td>0.244</td>
+<td>0.303</td>
+<td>0.062</td>
+<td>17.8</td>
+<td>0.22</td>
+<td>0.07</td>
+<td>0.023</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>SCL / SDA</td>
+<td>2.97</td>
+<td>0.241</td>
+<td>0.44</td>
+<td>0.035</td>
+<td>17.5</td>
+<td>0.12</td>
+<td>0.05</td>
+<td>0.011</td>
+<td>slow/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>CS2 / SCL</td>
+<td>2.95</td>
+<td>0.406</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>17.4</td>
+<td>0.13</td>
+<td>0.05</td>
+<td>0.012</td>
+<td>slow/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>SCK / SDA</td>
+<td>2.84</td>
+<td>0.004</td>
+<td>0.262</td>
+<td>0.279</td>
+<td>19.0</td>
+<td>1.06</td>
+<td>0.15</td>
+<td>0.112</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MID_B / V5</td>
+<td>2.77</td>
+<td>0.4</td>
+<td>0.4</td>
+<td>0.039</td>
+<td>16.3</td>
+<td>0.13</td>
+<td>0.05</td>
+<td>0.011</td>
+<td>analog/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>CS1 / DRDY</td>
+<td>2.7</td>
+<td>0.406</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>15.9</td>
+<td>0.12</td>
+<td>0.05</td>
+<td>0.011</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>TX / V3</td>
+<td>2.69</td>
+<td>0.22</td>
+<td>0.263</td>
+<td>0.071</td>
+<td>16.0</td>
+<td>0.23</td>
+<td>0.06</td>
+<td>0.024</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MISO / VMEAS</td>
+<td>2.56</td>
+<td>0.406</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>15.1</td>
+<td>0.11</td>
+<td>0.05</td>
+<td>0.01</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>MISO / SCK</td>
+<td>2.46</td>
+<td>0.24</td>
+<td>0.24</td>
+<td>0.079</td>
+<td>14.6</td>
+<td>0.23</td>
+<td>0.06</td>
+<td>0.025</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>CS1 / SCK</td>
+<td>2.45</td>
+<td>0.24</td>
+<td>0.312</td>
+<td>0.06</td>
+<td>14.5</td>
+<td>0.17</td>
+<td>0.05</td>
+<td>0.018</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>PULSE_A / V3</td>
+<td>2.4</td>
+<td>0.32</td>
+<td>0.405</td>
+<td>0.038</td>
+<td>14.1</td>
+<td>0.11</td>
+<td>0.04</td>
+<td>0.01</td>
+<td>analog/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>SCL / VMEAS</td>
+<td>2.28</td>
+<td>0.194</td>
+<td>0.282</td>
+<td>0.067</td>
+<td>13.5</td>
+<td>0.18</td>
+<td>0.05</td>
+<td>0.019</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>INT1 / V5</td>
+<td>2.05</td>
+<td>0.2</td>
+<td>0.289</td>
+<td>0.065</td>
+<td>12.1</td>
+<td>0.16</td>
+<td>0.05</td>
+<td>0.017</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MISO / MOSI</td>
+<td>1.98</td>
+<td>0.025</td>
+<td>0.318</td>
+<td>0.261</td>
+<td>13.0</td>
+<td>0.68</td>
+<td>0.1</td>
+<td>0.071</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>MOSI / RPM_A</td>
+<td>1.95</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.183</td>
+<td>13.6</td>
+<td>0.5</td>
+<td>0.04</td>
+<td>0.055</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>BASE_B / RPM_B</td>
+<td>1.85</td>
+<td>0.206</td>
+<td>0.333</td>
+<td>0.055</td>
+<td>10.9</td>
+<td>0.12</td>
+<td>0.04</td>
+<td>0.012</td>
+<td>analog/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>CS1 / MID_B</td>
+<td>1.78</td>
+<td>0.011</td>
+<td>0.246</td>
+<td>0.283</td>
+<td>12.0</td>
+<td>0.68</td>
+<td>0.1</td>
+<td>0.072</td>
+<td>fast/analog</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MOSI / SCK</td>
+<td>1.77</td>
+<td>0.006</td>
+<td>0.265</td>
+<td>0.278</td>
+<td>11.9</td>
+<td>0.66</td>
+<td>0.1</td>
+<td>0.07</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>CS2 / SDA</td>
+<td>1.75</td>
+<td>0.003</td>
+<td>0.288</td>
+<td>0.27</td>
+<td>11.6</td>
+<td>0.63</td>
+<td>0.09</td>
+<td>0.066</td>
+<td>slow/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>EN_M / SW_M</td>
+<td>1.73</td>
+<td>0.335</td>
+<td>0.382</td>
+<td>0.043</td>
+<td>10.2</td>
+<td>0.09</td>
+<td>0.03</td>
+<td>0.008</td>
+<td>slow/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B / V5</td>
+<td>1.7</td>
+<td>0.018</td>
+<td>0.247</td>
+<td>0.283</td>
+<td>11.5</td>
+<td>0.65</td>
+<td>0.09</td>
+<td>0.069</td>
+<td>analog/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MISO / SCK</td>
+<td>1.67</td>
+<td>0.0</td>
+<td>0.258</td>
+<td>0.28</td>
+<td>11.2</td>
+<td>0.63</td>
+<td>0.09</td>
+<td>0.066</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>MOSI / V3</td>
+<td>1.62</td>
+<td>0.221</td>
+<td>0.456</td>
+<td>0.033</td>
+<td>9.5</td>
+<td>0.06</td>
+<td>0.03</td>
+<td>0.005</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MOSI / VMEAS</td>
+<td>1.55</td>
+<td>0.025</td>
+<td>0.275</td>
+<td>0.274</td>
+<td>10.3</td>
+<td>0.57</td>
+<td>0.08</td>
+<td>0.06</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>MISO / MOSI</td>
+<td>1.45</td>
+<td>0.24</td>
+<td>0.259</td>
+<td>0.072</td>
+<td>8.6</td>
+<td>0.12</td>
+<td>0.03</td>
+<td>0.013</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>INT2 / MID_B</td>
+<td>1.43</td>
+<td>0.002</td>
+<td>0.25</td>
+<td>0.282</td>
+<td>9.6</td>
+<td>0.54</td>
+<td>0.08</td>
+<td>0.058</td>
+<td>fast/analog</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B / V3</td>
+<td>1.43</td>
+<td>0.004</td>
+<td>0.252</td>
+<td>0.282</td>
+<td>9.6</td>
+<td>0.54</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>analog/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>SDA / TX</td>
+<td>1.43</td>
+<td>0.003</td>
+<td>0.251</td>
+<td>0.282</td>
+<td>9.6</td>
+<td>0.54</td>
+<td>0.08</td>
+<td>0.058</td>
+<td>slow/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>DRDY / MID_B</td>
+<td>1.42</td>
+<td>0.004</td>
+<td>0.251</td>
+<td>0.282</td>
+<td>9.6</td>
+<td>0.54</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>fast/analog</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>CS2 / RPM_A</td>
+<td>1.4</td>
+<td>0.005</td>
+<td>0.248</td>
+<td>0.283</td>
+<td>9.4</td>
+<td>0.53</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>slow/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>INT1 / V3</td>
+<td>1.4</td>
+<td>0.013</td>
+<td>0.248</td>
+<td>0.283</td>
+<td>9.4</td>
+<td>0.53</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>INT1 / MID_B</td>
+<td>1.4</td>
+<td>0.014</td>
+<td>0.247</td>
+<td>0.283</td>
+<td>9.4</td>
+<td>0.53</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>fast/analog</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>SCK / SCL</td>
+<td>1.4</td>
+<td>0.015</td>
+<td>0.248</td>
+<td>0.283</td>
+<td>9.4</td>
+<td>0.53</td>
+<td>0.08</td>
+<td>0.057</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>CS2 / INT1</td>
+<td>1.25</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.035</td>
+<td>7.4</td>
+<td>0.05</td>
+<td>0.02</td>
+<td>0.004</td>
+<td>slow/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>CS2_S / MOSI</td>
+<td>1.25</td>
+<td>0.44</td>
+<td>0.44</td>
+<td>0.035</td>
+<td>7.4</td>
+<td>0.05</td>
+<td>0.02</td>
+<td>0.004</td>
+<td>slow/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>INT1 / MID_B</td>
+<td>1.23</td>
+<td>0.406</td>
+<td>0.442</td>
+<td>0.035</td>
+<td>7.3</td>
+<td>0.05</td>
+<td>0.02</td>
+<td>0.004</td>
+<td>fast/analog</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>CS2_S / MOSI</td>
+<td>1.2</td>
+<td>0.406</td>
+<td>0.44</td>
+<td>0.183</td>
+<td>8.4</td>
+<td>0.31</td>
+<td>0.02</td>
+<td>0.034</td>
+<td>slow/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>CS1 / INT1</td>
+<td>1.0</td>
+<td>0.241</td>
+<td>0.327</td>
+<td>0.056</td>
+<td>5.9</td>
+<td>0.07</td>
+<td>0.02</td>
+<td>0.007</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MISO / SDA</td>
+<td>1.0</td>
+<td>0.025</td>
+<td>0.25</td>
+<td>0.282</td>
+<td>6.7</td>
+<td>0.38</td>
+<td>0.06</td>
+<td>0.04</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MOSI / RPM_A</td>
+<td>1.0</td>
+<td>0.025</td>
+<td>0.25</td>
+<td>0.282</td>
+<td>6.7</td>
+<td>0.38</td>
+<td>0.06</td>
+<td>0.04</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MOSI / SDA</td>
+<td>1.0</td>
+<td>0.025</td>
+<td>0.25</td>
+<td>0.282</td>
+<td>6.7</td>
+<td>0.38</td>
+<td>0.06</td>
+<td>0.04</td>
+<td>fast/slow</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>SCL / SDA</td>
+<td>1.0</td>
+<td>0.01</td>
+<td>0.25</td>
+<td>0.282</td>
+<td>6.7</td>
+<td>0.38</td>
+<td>0.06</td>
+<td>0.04</td>
+<td>slow/slow</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>B.Cu</td>
+<td>MISO / MOSI</td>
+<td>10.41</td>
+<td>0.194</td>
+<td>0.317</td>
+<td>0.058</td>
+<td>61.6</td>
+<td>0.72</td>
+<td>0.22</td>
+<td>0.074</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>B.Cu</td>
+<td>CS1 / SCK</td>
+<td>6.93</td>
+<td>0.194</td>
+<td>0.24</td>
+<td>0.079</td>
+<td>41.2</td>
+<td>0.65</td>
+<td>0.17</td>
+<td>0.071</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>F.Cu</td>
+<td>INT1 / VS</td>
+<td>5.56</td>
+<td>0.2</td>
+<td>0.348</td>
+<td>0.051</td>
+<td>32.9</td>
+<td>0.34</td>
+<td>0.11</td>
+<td>0.033</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>F.Cu</td>
+<td>CS1 / SCK</td>
+<td>3.21</td>
+<td>0.34</td>
+<td>0.406</td>
+<td>0.038</td>
+<td>18.9</td>
+<td>0.14</td>
+<td>0.06</td>
+<td>0.013</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>In2/B broadside</td>
+<td>CS1 / INT2</td>
+<td>3.07</td>
+<td>0.009</td>
+<td>0.265</td>
+<td>0.278</td>
+<td>20.6</td>
+<td>1.14</td>
+<td>0.17</td>
+<td>0.121</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>In2/B broadside</td>
+<td>INT2 / SCK</td>
+<td>1.8</td>
+<td>0.006</td>
+<td>0.264</td>
+<td>0.278</td>
+<td>12.1</td>
+<td>0.67</td>
+<td>0.1</td>
+<td>0.071</td>
+<td>fast/fast</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>F.Cu</td>
+<td>INT2 / VS</td>
+<td>1.45</td>
+<td>0.3</td>
+<td>0.33</td>
+<td>0.055</td>
+<td>8.6</td>
+<td>0.09</td>
+<td>0.03</td>
+<td>0.01</td>
+<td>fast/supply</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>F.Cu</td>
+<td>MOSI / SCK</td>
+<td>1.25</td>
+<td>0.34</td>
+<td>0.341</td>
+<td>0.053</td>
+<td>7.4</td>
+<td>0.08</td>
+<td>0.03</td>
+<td>0.008</td>
+<td>fast/fast</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="speed-input-victims-capacitive-divider-into-the-mid-node">Speed-input victims (capacitive divider into the MID node)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Layer</th>
+<th>Victim</th>
+<th>Aggressor</th>
+<th>Coupled (mm)</th>
+<th>Median gap</th>
+<th>Cm (pF)</th>
+<th>Peak at MID (V)</th>
+<th>tau (ns)</th>
+<th>Step at BASE (mV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>MID_B</td>
+<td>SDA</td>
+<td>4.15</td>
+<td>0.44</td>
+<td>0.116</td>
+<td>0.237</td>
+<td>8.1</td>
+<td>1.91</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MID_B</td>
+<td>V5</td>
+<td>2.77</td>
+<td>0.4</td>
+<td>0.011</td>
+<td>0.0</td>
+<td>7.6</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>PULSE_A</td>
+<td>V3</td>
+<td>2.4</td>
+<td>0.405</td>
+<td>0.01</td>
+<td>0.0</td>
+<td>7.6</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>BASE_B</td>
+<td>RPM_B</td>
+<td>1.85</td>
+<td>0.333</td>
+<td>0.012</td>
+<td>0.026</td>
+<td>7.6</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>CS1</td>
+<td>1.78</td>
+<td>0.246</td>
+<td>0.072</td>
+<td>0.151</td>
+<td>7.9</td>
+<td>1.19</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>V5</td>
+<td>1.7</td>
+<td>0.247</td>
+<td>0.069</td>
+<td>0.0</td>
+<td>7.8</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>INT2</td>
+<td>1.43</td>
+<td>0.25</td>
+<td>0.058</td>
+<td>0.123</td>
+<td>7.8</td>
+<td>0.96</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>V3</td>
+<td>1.43</td>
+<td>0.252</td>
+<td>0.057</td>
+<td>0.0</td>
+<td>7.8</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>DRDY</td>
+<td>1.42</td>
+<td>0.251</td>
+<td>0.057</td>
+<td>0.121</td>
+<td>7.8</td>
+<td>0.94</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B broadside</td>
+<td>MID_B</td>
+<td>INT1</td>
+<td>1.4</td>
+<td>0.247</td>
+<td>0.057</td>
+<td>0.121</td>
+<td>7.8</td>
+<td>0.94</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>MID_B</td>
+<td>INT1</td>
+<td>1.23</td>
+<td>0.442</td>
+<td>0.004</td>
+<td>0.009</td>
+<td>7.5</td>
+<td>0.07</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>F.Cu</td>
+<td>MID_B</td>
+<td>RPM_A</td>
+<td>0.28</td>
+<td>0.458</td>
+<td>0.001</td>
+<td>0.002</td>
+<td>7.5</td>
+<td>0.02</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2.Cu</td>
+<td>MID_B</td>
+<td>V3</td>
+<td>0.25</td>
+<td>0.469</td>
+<td>0.007</td>
+<td>0.0</td>
+<td>7.5</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="transient-simulation">Transient simulation</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Rsrc (Ohm)</th>
+<th>tr (ns)</th>
+<th>Probe</th>
+<th>Overshoot (V)</th>
+<th>Ring-down after peak (V)</th>
+<th>Ring-back margin above VIH (V)</th>
+<th>t50 (ns)</th>
+<th>t at VIH (ns)</th>
+<th>10-90 % (ns)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>ESP32-S3 pin</td>
+<td>0.01</td>
+<td>0.009</td>
+<td>0.816</td>
+<td>0.459</td>
+<td>1.237</td>
+<td>2.29</td>
+</tr>
+<tr>
+<td>SCK_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>XIAO pad</td>
+<td>0.024</td>
+<td>0.027</td>
+<td>0.963</td>
+<td>0.519</td>
+<td>1.015</td>
+<td>2.174</td>
+</tr>
+<tr>
+<td>SCK_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>J2.9 (stub end)</td>
+<td>0.036</td>
+<td>0.024</td>
+<td>0.966</td>
+<td>0.857</td>
+<td>1.237</td>
+<td>1.458</td>
+</tr>
+<tr>
+<td>SCK_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>IIS3DWB pin</td>
+<td>0.031</td>
+<td>0.025</td>
+<td>0.965</td>
+<td>0.885</td>
+<td>1.117</td>
+<td>1.242</td>
+</tr>
+<tr>
+<td>SCK_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>ESP32-S3 pin</td>
+<td>0.163</td>
+<td>0.042</td>
+<td>0.783</td>
+<td>0.205</td>
+<td>0.524</td>
+<td>1.738</td>
+</tr>
+<tr>
+<td>SCK_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>XIAO pad</td>
+<td>0.299</td>
+<td>0.113</td>
+<td>0.877</td>
+<td>0.258</td>
+<td>0.445</td>
+<td>1.062</td>
+</tr>
+<tr>
+<td>SCK_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>J2.9 (stub end)</td>
+<td>0.529</td>
+<td>0.225</td>
+<td>0.765</td>
+<td>0.695</td>
+<td>0.966</td>
+<td>0.958</td>
+</tr>
+<tr>
+<td>SCK_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>IIS3DWB pin</td>
+<td>0.813</td>
+<td>0.229</td>
+<td>0.761</td>
+<td>0.735</td>
+<td>0.871</td>
+<td>0.652</td>
+</tr>
+<tr>
+<td>MOSI_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>ESP32-S3 pin</td>
+<td>0.007</td>
+<td>0.009</td>
+<td>0.816</td>
+<td>0.455</td>
+<td>1.223</td>
+<td>2.268</td>
+</tr>
+<tr>
+<td>MOSI_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>XIAO pad</td>
+<td>0.021</td>
+<td>0.02</td>
+<td>0.97</td>
+<td>0.515</td>
+<td>1.015</td>
+<td>2.188</td>
+</tr>
+<tr>
+<td>MOSI_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>J2.10 (stub end)</td>
+<td>0.025</td>
+<td>0.024</td>
+<td>0.966</td>
+<td>0.847</td>
+<td>1.243</td>
+<td>1.552</td>
+</tr>
+<tr>
+<td>MOSI_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>IIS3DWB pin</td>
+<td>0.029</td>
+<td>0.017</td>
+<td>0.973</td>
+<td>0.873</td>
+<td>1.107</td>
+<td>1.232</td>
+</tr>
+<tr>
+<td>MOSI_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>ESP32-S3 pin</td>
+<td>0.17</td>
+<td>0.052</td>
+<td>0.773</td>
+<td>0.203</td>
+<td>0.518</td>
+<td>1.736</td>
+</tr>
+<tr>
+<td>MOSI_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>XIAO pad</td>
+<td>0.312</td>
+<td>0.097</td>
+<td>0.893</td>
+<td>0.255</td>
+<td>0.437</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td>MOSI_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>J2.10 (stub end)</td>
+<td>0.509</td>
+<td>0.171</td>
+<td>0.819</td>
+<td>0.688</td>
+<td>0.951</td>
+<td>1.006</td>
+</tr>
+<tr>
+<td>MOSI_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>IIS3DWB pin</td>
+<td>0.822</td>
+<td>0.194</td>
+<td>0.796</td>
+<td>0.73</td>
+<td>0.869</td>
+<td>0.648</td>
+</tr>
+<tr>
+<td>CS1_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>ESP32-S3 pin</td>
+<td>-0.02</td>
+<td>0.023</td>
+<td>0.802</td>
+<td>0.341</td>
+<td>1.105</td>
+<td>2.118</td>
+</tr>
+<tr>
+<td>CS1_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>XIAO pad</td>
+<td>-0.018</td>
+<td>0.025</td>
+<td>0.965</td>
+<td>0.423</td>
+<td>0.765</td>
+<td>1.914</td>
+</tr>
+<tr>
+<td>CS1_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>R10.2 (stub end)</td>
+<td>-0.029</td>
+<td>0.042</td>
+<td>0.948</td>
+<td>0.749</td>
+<td>1.239</td>
+<td>1.87</td>
+</tr>
+<tr>
+<td>CS1_nom</td>
+<td>33.0</td>
+<td>1.0</td>
+<td>IIS3DWB pin</td>
+<td>-0.032</td>
+<td>0.04</td>
+<td>0.95</td>
+<td>0.767</td>
+<td>1.021</td>
+<td>1.118</td>
+</tr>
+<tr>
+<td>CS1_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>ESP32-S3 pin</td>
+<td>0.102</td>
+<td>0.035</td>
+<td>0.79</td>
+<td>0.115</td>
+<td>0.308</td>
+<td>1.586</td>
+</tr>
+<tr>
+<td>CS1_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>XIAO pad</td>
+<td>0.153</td>
+<td>0.057</td>
+<td>0.933</td>
+<td>0.177</td>
+<td>0.312</td>
+<td>1.316</td>
+</tr>
+<tr>
+<td>CS1_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>R10.2 (stub end)</td>
+<td>0.286</td>
+<td>0.093</td>
+<td>0.897</td>
+<td>0.358</td>
+<td>1.128</td>
+<td>1.334</td>
+</tr>
+<tr>
+<td>CS1_fast</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>IIS3DWB pin</td>
+<td>0.541</td>
+<td>0.137</td>
+<td>0.853</td>
+<td>0.68</td>
+<td>0.793</td>
+<td>0.54</td>
+</tr>
+<tr>
+<td>SCK_fast_nowio</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>ESP32-S3 pin</td>
+<td>0.161</td>
+<td>0.05</td>
+<td>0.775</td>
+<td>0.111</td>
+<td>0.297</td>
+<td>1.552</td>
+</tr>
+<tr>
+<td>SCK_fast_nowio</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>XIAO pad</td>
+<td>0.184</td>
+<td>0.072</td>
+<td>0.918</td>
+<td>0.164</td>
+<td>0.313</td>
+<td>1.22</td>
+</tr>
+<tr>
+<td>SCK_fast_nowio</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>J2.9 (stub end)</td>
+<td>0.542</td>
+<td>0.17</td>
+<td>0.82</td>
+<td>0.611</td>
+<td>0.921</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>SCK_fast_nowio</td>
+<td>16.5</td>
+<td>0.5</td>
+<td>IIS3DWB pin</td>
+<td>0.731</td>
+<td>0.183</td>
+<td>0.807</td>
+<td>0.657</td>
+<td>0.78</td>
+<td>0.528</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>50.0</td>
+<td>2.0</td>
+<td>IIS3DWB SDO pin</td>
+<td>0.004</td>
+<td>0.005</td>
+<td>0.985</td>
+<td>0.882</td>
+<td>1.422</td>
+<td>3.178</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>50.0</td>
+<td>2.0</td>
+<td>ESP32-S3 pin</td>
+<td>0.007</td>
+<td>0.01</td>
+<td>0.815</td>
+<td>0.864</td>
+<td>1.522</td>
+<td>2.202</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>50.0</td>
+<td>2.0</td>
+<td>J2.11 (stub end)</td>
+<td>0.008</td>
+<td>0.008</td>
+<td>0.982</td>
+<td>0.876</td>
+<td>1.374</td>
+<td>2.766</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>50.0</td>
+<td>2.0</td>
+<td>Wio-SX1262 pin</td>
+<td>0.006</td>
+<td>0.01</td>
+<td>0.98</td>
+<td>0.838</td>
+<td>1.386</td>
+<td>2.1</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="spi-read-timing-master-samples-miso-half-a-period-after-the-launching-sck-edge">SPI read timing (master samples MISO half a period after the launching SCK edge)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>f (MHz)</th>
+<th>Case</th>
+<th>T/2 (ns)</th>
+<th>SCK out</th>
+<th>SCK flight</th>
+<th>tv(SO)</th>
+<th>MISO flight</th>
+<th>ESP in</th>
+<th>ESP setup</th>
+<th>Used (ns)</th>
+<th>Margin (ns)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>best</td>
+<td>500.0</td>
+<td>0</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>0</td>
+<td>0</td>
+<td>52.64</td>
+<td>447.36</td>
+</tr>
+<tr>
+<td>1</td>
+<td>worst</td>
+<td>500.0</td>
+<td>5</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>25</td>
+<td>5</td>
+<td>87.64</td>
+<td>412.36</td>
+</tr>
+<tr>
+<td>5</td>
+<td>best</td>
+<td>100.0</td>
+<td>0</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>0</td>
+<td>0</td>
+<td>52.64</td>
+<td>47.36</td>
+</tr>
+<tr>
+<td>5</td>
+<td>worst</td>
+<td>100.0</td>
+<td>5</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>25</td>
+<td>5</td>
+<td>87.64</td>
+<td>12.36</td>
+</tr>
+<tr>
+<td>8</td>
+<td>best</td>
+<td>62.5</td>
+<td>0</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>0</td>
+<td>0</td>
+<td>52.64</td>
+<td>9.86</td>
+</tr>
+<tr>
+<td>8</td>
+<td>worst</td>
+<td>62.5</td>
+<td>5</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>25</td>
+<td>5</td>
+<td>87.64</td>
+<td>-25.14</td>
+</tr>
+<tr>
+<td>10</td>
+<td>best</td>
+<td>50.0</td>
+<td>0</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>0</td>
+<td>0</td>
+<td>52.64</td>
+<td>-2.64</td>
+</tr>
+<tr>
+<td>10</td>
+<td>worst</td>
+<td>50.0</td>
+<td>5</td>
+<td>1.12</td>
+<td>50</td>
+<td>1.52</td>
+<td>25</td>
+<td>5</td>
+<td>87.64</td>
+<td>-37.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>fmax from the budget: best 9.5 MHz, worst 5.71 MHz</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>f (MHz)</th>
+<th>SDI setup margin (ns)</th>
+<th>SDI hold margin (ns)</th>
+<th>MOSI-SCK skew (ns)</th>
+<th>CS-SCK skew (ns)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>95.0</td>
+<td>85.0</td>
+<td>-0.01</td>
+<td>-0.12</td>
+</tr>
+<tr>
+<td>10</td>
+<td>45.0</td>
+<td>35.0</td>
+<td>-0.01</td>
+<td>-0.12</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="power">Power</h2>
+<div class="code"><pre tabindex="0"><code>{
+ &quot;25C&quot;: {
+  &quot;carrier_V3&quot;: {
+   &quot;length&quot;: 38.25,
+   &quot;r_trace_mohm&quot;: 95.8,
+   &quot;vias&quot;: 4,
+   &quot;r_via_mohm&quot;: 4.76,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;vibration_V3&quot;: {
+   &quot;length&quot;: 4.58,
+   &quot;r_trace_mohm&quot;: 11.5,
+   &quot;vias&quot;: 1,
+   &quot;r_via_mohm&quot;: 1.19,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;VS_to_pin5&quot;: {
+   &quot;length&quot;: 12.61,
+   &quot;r_trace_mohm&quot;: 26.3,
+   &quot;vias&quot;: 0,
+   &quot;r_via_mohm&quot;: 0.0,
+   &quot;widths&quot;: [
+    0.24
+   ]
+  },
+  &quot;VS_to_pin8&quot;: {
+   &quot;length&quot;: 9.88,
+   &quot;r_trace_mohm&quot;: 20.6,
+   &quot;vias&quot;: 0,
+   &quot;r_via_mohm&quot;: 0.0,
+   &quot;widths&quot;: [
+    0.24
+   ]
+  },
+  &quot;r_df40_ohm&quot;: 0.09,
+  &quot;r_gnd_return_ohm&quot;: 0.047,
+  &quot;r_total_ohm&quot;: 4.977,
+  &quot;drop_typ_mV&quot;: 5.47,
+  &quot;drop_max_mV&quot;: 6.47,
+  &quot;drop_without_R2_max_mV&quot;: 0.36
+ },
+ &quot;85C&quot;: {
+  &quot;carrier_V3&quot;: {
+   &quot;length&quot;: 38.25,
+   &quot;r_trace_mohm&quot;: 118.0,
+   &quot;vias&quot;: 4,
+   &quot;r_via_mohm&quot;: 5.87,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;vibration_V3&quot;: {
+   &quot;length&quot;: 4.58,
+   &quot;r_trace_mohm&quot;: 14.1,
+   &quot;vias&quot;: 1,
+   &quot;r_via_mohm&quot;: 1.47,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;VS_to_pin5&quot;: {
+   &quot;length&quot;: 12.61,
+   &quot;r_trace_mohm&quot;: 32.4,
+   &quot;vias&quot;: 0,
+   &quot;r_via_mohm&quot;: 0.0,
+   &quot;widths&quot;: [
+    0.24
+   ]
+  },
+  &quot;VS_to_pin8&quot;: {
+   &quot;length&quot;: 9.88,
+   &quot;r_trace_mohm&quot;: 25.4,
+   &quot;vias&quot;: 0,
+   &quot;r_via_mohm&quot;: 0.0,
+   &quot;widths&quot;: [
+    0.24
+   ]
+  },
+  &quot;r_df40_ohm&quot;: 0.09,
+  &quot;r_gnd_return_ohm&quot;: 0.0475,
+  &quot;r_total_ohm&quot;: 5.009,
+  &quot;drop_typ_mV&quot;: 5.51,
+  &quot;drop_max_mV&quot;: 6.51,
+  &quot;drop_without_R2_max_mV&quot;: 0.402
+ }
+}
+</code></pre></div>
+<div class="code"><pre tabindex="0"><code>{
+ &quot;carrier_V3_branches&quot;: {
+  &quot;J2.1 VLOG&quot;: {
+   &quot;length&quot;: 48.57,
+   &quot;r_trace_mohm&quot;: 121.7,
+   &quot;vias&quot;: 4,
+   &quot;r_via_mohm&quot;: 4.76,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;U3.1 VMEAS switch&quot;: {
+   &quot;length&quot;: 22.47,
+   &quot;r_trace_mohm&quot;: 56.3,
+   &quot;vias&quot;: 2,
+   &quot;r_via_mohm&quot;: 2.38,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;U2.8 expander&quot;: {
+   &quot;length&quot;: 21.98,
+   &quot;r_trace_mohm&quot;: 55.1,
+   &quot;vias&quot;: 0,
+   &quot;r_via_mohm&quot;: 0.0,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  },
+  &quot;R32 (V3 to speed sensor, DNP)&quot;: {
+   &quot;length&quot;: 46.45,
+   &quot;r_trace_mohm&quot;: 116.4,
+   &quot;vias&quot;: 4,
+   &quot;r_via_mohm&quot;: 4.76,
+   &quot;widths&quot;: [
+    0.2
+   ]
+  }
+ },
+ &quot;decoupling&quot;: {
+  &quot;C1-&gt;pin5&quot;: {
+   &quot;vs_track_mm&quot;: 1.81,
+   &quot;centre_distance_mm&quot;: 1.6,
+   &quot;cap_gnd_track_to_via_mm&quot;: 1.0,
+   &quot;ic_gnd_pin&quot;: &quot;3&quot;,
+   &quot;ic_gnd_track_to_via_mm&quot;: 0.5,
+   &quot;via_to_via_over_plane_mm&quot;: 4.22,
+   &quot;cap_gnd_pad_to_gnd_via_mm&quot;: 0.98,
+   &quot;L_vs_track_nH&quot;: 0.63,
+   &quot;L_gnd_tracks_vias_nH&quot;: 0.81,
+   &quot;L_loop_nH&quot;: 2.05,
+   &quot;f_srf_100n_MHz&quot;: 11.1
+  },
+  &quot;C2-&gt;pin8&quot;: {
+   &quot;vs_track_mm&quot;: 1.3,
+   &quot;centre_distance_mm&quot;: 1.6,
+   &quot;cap_gnd_track_to_via_mm&quot;: 1.0,
+   &quot;ic_gnd_pin&quot;: &quot;3&quot;,
+   &quot;ic_gnd_track_to_via_mm&quot;: 0.5,
+   &quot;via_to_via_over_plane_mm&quot;: 5.32,
+   &quot;cap_gnd_pad_to_gnd_via_mm&quot;: 0.98,
+   &quot;L_vs_track_nH&quot;: 0.45,
+   &quot;L_gnd_tracks_vias_nH&quot;: 0.81,
+   &quot;L_loop_nH&quot;: 1.87,
+   &quot;f_srf_100n_MHz&quot;: 11.6
+  },
+  &quot;C3-&gt;pin5&quot;: {
+   &quot;vs_track_mm&quot;: 11.29,
+   &quot;centre_distance_mm&quot;: 3.62,
+   &quot;cap_gnd_track_to_via_mm&quot;: 1.0,
+   &quot;ic_gnd_pin&quot;: &quot;3&quot;,
+   &quot;ic_gnd_track_to_via_mm&quot;: 0.5,
+   &quot;via_to_via_over_plane_mm&quot;: 5.81,
+   &quot;cap_gnd_pad_to_gnd_via_mm&quot;: 1.0,
+   &quot;L_vs_track_nH&quot;: 3.94,
+   &quot;L_gnd_tracks_vias_nH&quot;: 0.81,
+   &quot;L_loop_nH&quot;: 5.35,
+   &quot;f_srf_100n_MHz&quot;: 6.9
+  }
+ },
+ &quot;df40&quot;: {
+  &quot;gnd_contacts&quot;: [
+   &quot;2&quot;,
+   &quot;12&quot;
+  ],
+  &quot;signal_to_nearest_gnd_mm&quot;: {
+   &quot;1 V3/V3&quot;: 3.08,
+   &quot;3 MOSI/MOSI&quot;: 3.11,
+   &quot;4 SDA/open&quot;: 0.4,
+   &quot;5 MISO/MISO&quot;: 3.18,
+   &quot;6 SCL/open&quot;: 0.8,
+   &quot;7 SCK/SCK&quot;: 3.18,
+   &quot;8 INT2/INT2&quot;: 0.8,
+   &quot;9 CS1/CS1&quot;: 3.11,
+   &quot;10 CS2_S/open&quot;: 0.4,
+   &quot;11 INT1/INT1&quot;: 3.08
+  },
+  &quot;gnd_pad_to_gnd_via_mm&quot;: {
+   &quot;carrier J1.2&quot;: 0.88,
+   &quot;carrier J1.12&quot;: 1.26,
+   &quot;vibration J1.2&quot;: 0.86,
+   &quot;vibration J1.12&quot;: 0.86
+  },
+  &quot;loop_L_est_nH&quot;: {
+   &quot;L_self_nH&quot;: 1.38,
+   &quot;M SCK-GND12 (0.8 mm row offset)&quot;: 0.328,
+   &quot;L_loop SCK-GND12 (0.8 mm row offset)&quot;: 2.1,
+   &quot;M adjacent 0.4 mm&quot;: 0.601,
+   &quot;L_loop adjacent 0.4 mm&quot;: 1.56,
+   &quot;M V3-GND2 across rows&quot;: 0.321,
+   &quot;L_loop V3-GND2 across rows&quot;: 2.12
+  },
+  &quot;L_gnd_pair_nH&quot;: 0.99,
+  &quot;bounce_per_input_line_mV&quot;: 21.3,
+  &quot;bounce_3_lines_mV&quot;: 63.8,
+  &quot;bounce_miso_mV&quot;: 13.5
+ },
+ &quot;i2c&quot;: {
+  &quot;SDA&quot;: {
+   &quot;C_trace_pF&quot;: 3.25,
+   &quot;C_vias_pF&quot;: 2.4,
+   &quot;C_pins_pF&quot;: 12.8,
+   &quot;C_total_pF&quot;: 18.4,
+   &quot;tr_30_70_ns&quot;: 73.5,
+   &quot;room_for_J2_card_pF_at_400kHz&quot;: 57.0
+  },
+  &quot;SCL&quot;: {
+   &quot;C_trace_pF&quot;: 3.77,
+   &quot;C_vias_pF&quot;: 4.2,
+   &quot;C_pins_pF&quot;: 12.8,
+   &quot;C_total_pF&quot;: 20.8,
+   &quot;tr_30_70_ns&quot;: 82.7,
+   &quot;room_for_J2_card_pF_at_400kHz&quot;: 55.0
+  }
+ }
+}
+</code></pre></div>
+<h2 id="assumptions">Assumptions</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>esp_rout_drv2_ohm</td>
+<td>32.999999999999986</td>
+</tr>
+<tr>
+<td>esp_rout_drv3_ohm</td>
+<td>16.499999999999993</td>
+</tr>
+<tr>
+<td>esp_tr_fast_ns</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>esp_tr_nom_ns</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>iis_rout_ohm</td>
+<td>50.0</td>
+</tr>
+<tr>
+<td>iis_tr_ns</td>
+<td>2.0</td>
+</tr>
+<tr>
+<td>iis_cin_pF</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>sx1262_cin_pF</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td>xiao_internal_mm</td>
+<td>12.0</td>
+</tr>
+<tr>
+<td>xiao_z0</td>
+<td>55.0</td>
+</tr>
+<tr>
+<td>wio_stub_mm</td>
+<td>20.0</td>
+</tr>
+<tr>
+<td>df40_L_nH</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>df40_C_pF</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>tht_pad_pF</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>smd_pad_pF</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>tp_pF</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>mask_er</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>esp_out_delay_ns</td>
+<td>(0, 5)</td>
+</tr>
+<tr>
+<td>esp_in_delay_ns</td>
+<td>(0, 25)</td>
+</tr>
+<tr>
+<td>esp_setup_ns</td>
+<td>(0, 5)</td>
+</tr>
+<tr>
+<td>mid_node_pF</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table></div>
+</article><footer class="page-end"><p>Changed 2026-12-21 · Source <code>hardware/v1/verification/si/out/tables.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../../../../../tools/research/detection_improvements/results/ext_findings.html"><span>Previous</span>Extension findings</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#line-parameters-field-solver-vs-closed-form">Line parameters (field solver vs closed form)</a></li><li class="l2"><a href="#coupled-line-coefficients">Coupled-line coefficients</a></li><li class="l2"><a href="#paths">Paths</a></li><li class="l3"><a href="#gap-stretches-adjacent-plane-missing-under-the-track-centre">Gap stretches (adjacent plane missing under the track centre)</a></li><li class="l2"><a href="#net-totals">Net totals</a></li><li class="l2"><a href="#crosstalk-aggressor-edge-1-ns-pairs-over-1-mm-under-05-mm">Crosstalk (aggressor edge 1 ns, pairs over 1 mm under 0.5 mm)</a></li><li class="l2"><a href="#speed-input-victims-capacitive-divider-into-the-mid-node">Speed-input victims (capacitive divider into the MID node)</a></li><li class="l2"><a href="#transient-simulation">Transient simulation</a></li><li class="l2"><a href="#spi-read-timing-master-samples-miso-half-a-period-after-the-launching-sck-edge">SPI read timing (master samples MISO half a period after the launching SCK edge)</a></li><li class="l2"><a href="#power">Power</a></li><li class="l2"><a href="#assumptions">Assumptions</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../../README.html">Project overview</a></li><li><a href="../../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../README.html">Carrier Rev A</a></li><li><a href="../../../fit.html">Enclosure fit</a></li><li><a href="../../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../README.html">Verification overview</a></li><li><a href="../../wiring.html">Net and wiring check</a></li><li><a href="../../signal-integrity.html">Signal integrity</a></li><li><a href="../../spice.html">SPICE simulation</a></li><li><a href="../../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../../TODO.html">Backlog</a></li><li><a href="../../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="tables.html" aria-current=page>Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

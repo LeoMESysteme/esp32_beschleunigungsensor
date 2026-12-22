@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scenarios.csv · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="listing"><h1>scenarios.csv</h1><p class="related">tools/research/interval_energy/scenarios.csv · 169 lines · copy of the file at build time</p><div class="code source"><pre><span></span><a id="L1" name="L-1"></a><span class="linenos">  1</span>radio,interval_s,measure_s,firmware,cycle_mAh,mean_mA,days_2600,days_3500,days_7000
+<a id="L2" name="L-2"></a><span class="linenos">  2</span>&quot;Wi-Fi, 3 s connect&quot;,600,2,baseline,0.1387,0.8652,102.9,136.9,262.6
+<a id="L3" name="L-3"></a><span class="linenos">  3</span>&quot;Wi-Fi, 3 s connect&quot;,1800,2,baseline,0.1387,0.3105,270.9,354.5,641.8
+<a id="L4" name="L-4"></a><span class="linenos">  4</span>&quot;Wi-Fi, 3 s connect&quot;,3600,2,baseline,0.1387,0.1719,459.1,590.4,1014.7
+<a id="L5" name="L-5"></a><span class="linenos">  5</span>&quot;Wi-Fi, 3 s connect&quot;,600,5,baseline,0.1977,1.2188,73.7,98.4,190.9
+<a id="L6" name="L-6"></a><span class="linenos">  6</span>&quot;Wi-Fi, 3 s connect&quot;,1800,5,baseline,0.1977,0.4284,201.1,264.9,490.5
+<a id="L7" name="L-7"></a><span class="linenos">  7</span>&quot;Wi-Fi, 3 s connect&quot;,3600,5,baseline,0.1977,0.2308,354.3,460.0,812.7
+<a id="L8" name="L-8"></a><span class="linenos">  8</span>&quot;Wi-Fi, 3 s connect&quot;,600,10.65,baseline,0.3088,1.8849,48.1,64.4,126.2
+<a id="L9" name="L-9"></a><span class="linenos">  9</span>&quot;Wi-Fi, 3 s connect&quot;,1800,10.65,baseline,0.3088,0.6504,135.4,179.6,340.2
+<a id="L10" name="L-10"></a><span class="linenos"> 10</span>&quot;Wi-Fi, 3 s connect&quot;,3600,10.65,baseline,0.3088,0.3418,248.0,325.3,593.1
+<a id="L11" name="L-11"></a><span class="linenos"> 11</span>&quot;Wi-Fi, 3 s connect&quot;,600,30,baseline,0.6892,4.166,21.9,29.5,58.4
+<a id="L12" name="L-12"></a><span class="linenos"> 12</span>&quot;Wi-Fi, 3 s connect&quot;,1800,30,baseline,0.6892,1.4108,63.9,85.4,166.3
+<a id="L13" name="L-13"></a><span class="linenos"> 13</span>&quot;Wi-Fi, 3 s connect&quot;,3600,30,baseline,0.6892,0.722,122.5,162.7,309.6
+<a id="L14" name="L-14"></a><span class="linenos"> 14</span>&quot;Wi-Fi, 3 s connect&quot;,600,2,tuned,0.108,0.681,129.5,171.9,326.4
+<a id="L15" name="L-15"></a><span class="linenos"> 15</span>&quot;Wi-Fi, 3 s connect&quot;,1800,2,tuned,0.108,0.2491,330.9,430.5,765.7
+<a id="L16" name="L-16"></a><span class="linenos"> 16</span>&quot;Wi-Fi, 3 s connect&quot;,3600,2,tuned,0.108,0.1412,542.9,693.2,1167.7
+<a id="L17" name="L-17"></a><span class="linenos"> 17</span>&quot;Wi-Fi, 3 s connect&quot;,600,5,tuned,0.1272,0.7958,111.5,148.3,283.4
+<a id="L18" name="L-18"></a><span class="linenos"> 18</span>&quot;Wi-Fi, 3 s connect&quot;,1800,5,tuned,0.1272,0.2874,290.8,379.7,683.4
+<a id="L19" name="L-19"></a><span class="linenos"> 19</span>&quot;Wi-Fi, 3 s connect&quot;,3600,5,tuned,0.1272,0.1603,487.4,625.3,1067.2
+<a id="L20" name="L-20"></a><span class="linenos"> 20</span>&quot;Wi-Fi, 3 s connect&quot;,600,10.65,tuned,0.1633,1.012,88.4,117.8,227.1
+<a id="L21" name="L-21"></a><span class="linenos"> 21</span>&quot;Wi-Fi, 3 s connect&quot;,1800,10.65,tuned,0.1633,0.3595,236.8,310.8,568.8
+<a id="L22" name="L-22"></a><span class="linenos"> 22</span>&quot;Wi-Fi, 3 s connect&quot;,3600,10.65,tuned,0.1633,0.1963,408.8,528.1,919.4
+<a id="L23" name="L-23"></a><span class="linenos"> 23</span>&quot;Wi-Fi, 3 s connect&quot;,600,30,tuned,0.2869,1.7525,51.7,69.1,135.3
+<a id="L24" name="L-24"></a><span class="linenos"> 24</span>&quot;Wi-Fi, 3 s connect&quot;,1800,30,tuned,0.2869,0.6063,144.8,191.8,362.2
+<a id="L25" name="L-25"></a><span class="linenos"> 25</span>&quot;Wi-Fi, 3 s connect&quot;,3600,30,tuned,0.2869,0.3197,263.8,345.4,626.6
+<a id="L26" name="L-26"></a><span class="linenos"> 26</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,2,baseline,1.0516,6.3409,14.5,19.4,38.6
+<a id="L27" name="L-27"></a><span class="linenos"> 27</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,2,baseline,1.0516,2.1358,42.5,57.0,111.9
+<a id="L28" name="L-28"></a><span class="linenos"> 28</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,2,baseline,1.0516,1.0845,82.6,110.2,213.0
+<a id="L29" name="L-29"></a><span class="linenos"> 29</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,5,baseline,1.1106,6.6945,13.7,18.4,36.6
+<a id="L30" name="L-30"></a><span class="linenos"> 30</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,5,baseline,1.1106,2.2536,40.3,54.0,106.2
+<a id="L31" name="L-31"></a><span class="linenos"> 31</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,5,baseline,1.1106,1.1434,78.5,104.7,202.7
+<a id="L32" name="L-32"></a><span class="linenos"> 32</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,10.65,baseline,1.2217,7.3606,12.5,16.7,33.3
+<a id="L33" name="L-33"></a><span class="linenos"> 33</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,10.65,baseline,1.2217,2.4757,36.7,49.3,97.0
+<a id="L34" name="L-34"></a><span class="linenos"> 34</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,10.65,baseline,1.2217,1.2544,71.7,95.7,185.8
+<a id="L35" name="L-35"></a><span class="linenos"> 35</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,30,baseline,1.6021,9.6417,9.5,12.8,25.5
+<a id="L36" name="L-36"></a><span class="linenos"> 36</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,30,baseline,1.6021,3.236,28.2,37.8,74.7
+<a id="L37" name="L-37"></a><span class="linenos"> 37</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,30,baseline,1.6021,1.6346,55.3,74.0,144.6
+<a id="L38" name="L-38"></a><span class="linenos"> 38</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,2,tuned,0.1296,0.8088,109.8,146.0,279.3
+<a id="L39" name="L-39"></a><span class="linenos"> 39</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,2,tuned,0.1296,0.2917,286.8,374.8,675.2
+<a id="L40" name="L-40"></a><span class="linenos"> 40</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,2,tuned,0.1296,0.1625,481.8,618.5,1057.0
+<a id="L41" name="L-41"></a><span class="linenos"> 41</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,5,tuned,0.1488,0.9236,96.6,128.6,247.2
+<a id="L42" name="L-42"></a><span class="linenos"> 42</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,5,tuned,0.1488,0.33,256.2,335.7,610.6
+<a id="L43" name="L-43"></a><span class="linenos"> 43</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,5,tuned,0.1488,0.1816,437.7,563.9,974.5
+<a id="L44" name="L-44"></a><span class="linenos"> 44</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,10.65,tuned,0.1849,1.1398,78.7,105.0,203.3
+<a id="L45" name="L-45"></a><span class="linenos"> 45</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,10.65,tuned,0.1849,0.4021,213.4,280.8,517.7
+<a id="L46" name="L-46"></a><span class="linenos"> 46</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,10.65,tuned,0.1849,0.2176,373.3,483.8,850.4
+<a id="L47" name="L-47"></a><span class="linenos"> 47</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,600,30,tuned,0.3085,1.8802,48.2,64.5,126.5
+<a id="L48" name="L-48"></a><span class="linenos"> 48</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,1800,30,tuned,0.3085,0.6489,135.7,180.0,340.9
+<a id="L49" name="L-49"></a><span class="linenos"> 49</span>&quot;Wi-Fi, 32 s CAN Edge wait&quot;,3600,30,tuned,0.3085,0.341,248.6,325.9,594.2
+<a id="L50" name="L-50"></a><span class="linenos"> 50</span>&quot;LoRa SF7, +22 dBm&quot;,600,2,baseline,0.0759,0.488,177.9,234.9,438.3
+<a id="L51" name="L-51"></a><span class="linenos"> 51</span>&quot;LoRa SF7, +22 dBm&quot;,1800,2,baseline,0.0759,0.1848,431.0,555.7,961.9
+<a id="L52" name="L-52"></a><span class="linenos"> 52</span>&quot;LoRa SF7, +22 dBm&quot;,3600,2,baseline,0.0759,0.109,672.0,849.3,1391.1
+<a id="L53" name="L-53"></a><span class="linenos"> 53</span>&quot;LoRa SF7, +22 dBm&quot;,600,5,baseline,0.1348,0.8417,105.6,140.6,269.3
+<a id="L54" name="L-54"></a><span class="linenos"> 54</span>&quot;LoRa SF7, +22 dBm&quot;,1800,5,baseline,0.1348,0.3027,277.3,362.7,655.3
+<a id="L55" name="L-55"></a><span class="linenos"> 55</span>&quot;LoRa SF7, +22 dBm&quot;,3600,5,baseline,0.1348,0.1679,468.3,601.8,1031.9
+<a id="L56" name="L-56"></a><span class="linenos"> 56</span>&quot;LoRa SF7, +22 dBm&quot;,600,10.65,baseline,0.2459,1.5078,59.9,80.1,156.1
+<a id="L57" name="L-57"></a><span class="linenos"> 57</span>&quot;LoRa SF7, +22 dBm&quot;,1800,10.65,baseline,0.2459,0.5247,166.1,219.6,411.5
+<a id="L58" name="L-58"></a><span class="linenos"> 58</span>&quot;LoRa SF7, +22 dBm&quot;,3600,10.65,baseline,0.2459,0.279,298.8,389.9,700.0
+<a id="L59" name="L-59"></a><span class="linenos"> 59</span>&quot;LoRa SF7, +22 dBm&quot;,600,30,baseline,0.6263,3.7889,24.1,32.4,64.1
+<a id="L60" name="L-60"></a><span class="linenos"> 60</span>&quot;LoRa SF7, +22 dBm&quot;,1800,30,baseline,0.6263,1.2851,70.0,93.5,181.6
+<a id="L61" name="L-61"></a><span class="linenos"> 61</span>&quot;LoRa SF7, +22 dBm&quot;,3600,30,baseline,0.6263,0.6591,133.7,177.3,336.1
+<a id="L62" name="L-62"></a><span class="linenos"> 62</span>&quot;LoRa SF7, +22 dBm&quot;,600,2,tuned,0.0216,0.1623,482.3,619.1,1057.9
+<a id="L63" name="L-63"></a><span class="linenos"> 63</span>&quot;LoRa SF7, +22 dBm&quot;,1800,2,tuned,0.0216,0.0762,889.3,1106.2,1740.1
+<a id="L64" name="L-64"></a><span class="linenos"> 64</span>&quot;LoRa SF7, +22 dBm&quot;,3600,2,tuned,0.0216,0.0547,1133.5,1387.7,2101.3
+<a id="L65" name="L-65"></a><span class="linenos"> 65</span>&quot;LoRa SF7, +22 dBm&quot;,600,5,tuned,0.0407,0.2771,300.6,392.2,703.8
+<a id="L66" name="L-66"></a><span class="linenos"> 66</span>&quot;LoRa SF7, +22 dBm&quot;,1800,5,tuned,0.0407,0.1145,645.7,817.8,1346.8
+<a id="L67" name="L-67"></a><span class="linenos"> 67</span>&quot;LoRa SF7, +22 dBm&quot;,3600,5,tuned,0.0407,0.0738,910.9,1131.4,1773.1
+<a id="L68" name="L-68"></a><span class="linenos"> 68</span>&quot;LoRa SF7, +22 dBm&quot;,600,10.65,tuned,0.0768,0.4933,176.1,232.6,434.3
+<a id="L69" name="L-69"></a><span class="linenos"> 69</span>&quot;LoRa SF7, +22 dBm&quot;,1800,10.65,tuned,0.0768,0.1866,427.5,551.4,955.2
+<a id="L70" name="L-70"></a><span class="linenos"> 70</span>&quot;LoRa SF7, +22 dBm&quot;,3600,10.65,tuned,0.0768,0.1099,667.6,844.1,1383.9
+<a id="L71" name="L-71"></a><span class="linenos"> 71</span>&quot;LoRa SF7, +22 dBm&quot;,600,30,tuned,0.2004,1.2337,72.9,97.3,188.7
+<a id="L72" name="L-72"></a><span class="linenos"> 72</span>&quot;LoRa SF7, +22 dBm&quot;,1800,30,tuned,0.2004,0.4334,198.9,262.1,485.6
+<a id="L73" name="L-73"></a><span class="linenos"> 73</span>&quot;LoRa SF7, +22 dBm&quot;,3600,30,tuned,0.2004,0.2333,351.0,455.8,806.0
+<a id="L74" name="L-74"></a><span class="linenos"> 74</span>&quot;LoRa SF12, +22 dBm&quot;,600,2,baseline,0.1766,1.0927,82.0,109.4,211.5
+<a id="L75" name="L-75"></a><span class="linenos"> 75</span>&quot;LoRa SF12, +22 dBm&quot;,1800,2,baseline,0.1766,0.3864,221.4,291.1,535.4
+<a id="L76" name="L-76"></a><span class="linenos"> 76</span>&quot;LoRa SF12, +22 dBm&quot;,3600,2,baseline,0.1766,0.2098,385.7,499.3,874.6
+<a id="L77" name="L-77"></a><span class="linenos"> 77</span>&quot;LoRa SF12, +22 dBm&quot;,600,5,baseline,0.2356,1.4463,62.4,83.4,162.4
+<a id="L78" name="L-78"></a><span class="linenos"> 78</span>&quot;LoRa SF12, +22 dBm&quot;,1800,5,baseline,0.2356,0.5042,172.5,227.9,426.1
+<a id="L79" name="L-79"></a><span class="linenos"> 79</span>&quot;LoRa SF12, +22 dBm&quot;,3600,5,baseline,0.2356,0.2687,309.1,402.9,721.2
+<a id="L80" name="L-80"></a><span class="linenos"> 80</span>&quot;LoRa SF12, +22 dBm&quot;,600,10.65,baseline,0.3467,2.1124,43.0,57.6,113.1
+<a id="L81" name="L-81"></a><span class="linenos"> 81</span>&quot;LoRa SF12, +22 dBm&quot;,1800,10.65,baseline,0.3467,0.7263,121.8,161.8,308.0
+<a id="L82" name="L-82"></a><span class="linenos"> 82</span>&quot;LoRa SF12, +22 dBm&quot;,3600,10.65,baseline,0.3467,0.3797,225.0,295.7,543.3
+<a id="L83" name="L-83"></a><span class="linenos"> 83</span>&quot;LoRa SF12, +22 dBm&quot;,600,30,baseline,0.7271,4.3935,20.8,28.0,55.4
+<a id="L84" name="L-84"></a><span class="linenos"> 84</span>&quot;LoRa SF12, +22 dBm&quot;,1800,30,baseline,0.7271,1.4866,60.7,81.2,158.2
+<a id="L85" name="L-85"></a><span class="linenos"> 85</span>&quot;LoRa SF12, +22 dBm&quot;,3600,30,baseline,0.7271,0.7599,116.6,155.0,295.6
+<a id="L86" name="L-86"></a><span class="linenos"> 86</span>&quot;LoRa SF12, +22 dBm&quot;,600,2,tuned,0.0987,0.6248,140.7,186.5,352.6
+<a id="L87" name="L-87"></a><span class="linenos"> 87</span>&quot;LoRa SF12, +22 dBm&quot;,1800,2,tuned,0.0987,0.2304,354.9,460.7,813.8
+<a id="L88" name="L-88"></a><span class="linenos"> 88</span>&quot;LoRa SF12, +22 dBm&quot;,3600,2,tuned,0.0987,0.1318,575.0,732.3,1224.6
+<a id="L89" name="L-89"></a><span class="linenos"> 89</span>&quot;LoRa SF12, +22 dBm&quot;,600,5,tuned,0.1178,0.7396,119.7,159.0,302.9
+<a id="L90" name="L-90"></a><span class="linenos"> 90</span>&quot;LoRa SF12, +22 dBm&quot;,1800,5,tuned,0.1178,0.2687,309.1,403.0,721.3
+<a id="L91" name="L-91"></a><span class="linenos"> 91</span>&quot;LoRa SF12, +22 dBm&quot;,3600,5,tuned,0.1178,0.1509,513.0,656.8,1114.1
+<a id="L92" name="L-92"></a><span class="linenos"> 92</span>&quot;LoRa SF12, +22 dBm&quot;,600,10.65,tuned,0.1539,0.9558,93.4,124.5,239.5
+<a id="L93" name="L-93"></a><span class="linenos"> 93</span>&quot;LoRa SF12, +22 dBm&quot;,1800,10.65,tuned,0.1539,0.3407,248.8,326.2,594.7
+<a id="L94" name="L-94"></a><span class="linenos"> 94</span>&quot;LoRa SF12, +22 dBm&quot;,3600,10.65,tuned,0.1539,0.187,426.7,550.3,953.7
+<a id="L95" name="L-95"></a><span class="linenos"> 95</span>&quot;LoRa SF12, +22 dBm&quot;,600,30,tuned,0.2775,1.6963,53.3,71.4,139.6
+<a id="L96" name="L-96"></a><span class="linenos"> 96</span>&quot;LoRa SF12, +22 dBm&quot;,1800,30,tuned,0.2775,0.5875,149.2,197.6,372.4
+<a id="L97" name="L-97"></a><span class="linenos"> 97</span>&quot;LoRa SF12, +22 dBm&quot;,3600,30,tuned,0.2775,0.3104,271.1,354.7,642.1
+<a id="L98" name="L-98"></a><span class="linenos"> 98</span>LoRa SF7 + Wi-Fi on demand,600,2,baseline,0.0789,0.5062,171.8,227.1,424.6
+<a id="L99" name="L-99"></a><span class="linenos"> 99</span>LoRa SF7 + Wi-Fi on demand,1800,2,baseline,0.0849,0.2029,397.1,513.6,896.9
+<a id="L100" name="L-100"></a><span class="linenos">100</span>LoRa SF7 + Wi-Fi on demand,3600,2,baseline,0.094,0.1271,592.5,753.5,1255.2
+<a id="L101" name="L-101"></a><span class="linenos">101</span>LoRa SF7 + Wi-Fi on demand,600,5,baseline,0.1379,0.8598,103.5,137.7,264.0
+<a id="L102" name="L-102"></a><span class="linenos">102</span>LoRa SF7 + Wi-Fi on demand,1800,5,baseline,0.1439,0.3208,262.9,344.3,624.9
+<a id="L103" name="L-103"></a><span class="linenos">103</span>LoRa SF7 + Wi-Fi on demand,3600,5,baseline,0.153,0.1861,428.5,552.6,957.1
+<a id="L104" name="L-104"></a><span class="linenos">104</span>LoRa SF7 + Wi-Fi on demand,600,10.65,baseline,0.2489,1.5259,59.2,79.1,154.4
+<a id="L105" name="L-105"></a><span class="linenos">105</span>LoRa SF7 + Wi-Fi on demand,1800,10.65,baseline,0.255,0.5428,160.8,212.8,399.4
+<a id="L106" name="L-106"></a><span class="linenos">106</span>LoRa SF7 + Wi-Fi on demand,3600,10.65,baseline,0.264,0.2971,282.1,368.7,665.3
+<a id="L107" name="L-107"></a><span class="linenos">107</span>LoRa SF7 + Wi-Fi on demand,600,30,baseline,0.6293,3.807,24.0,32.2,63.8
+<a id="L108" name="L-108"></a><span class="linenos">108</span>LoRa SF7 + Wi-Fi on demand,1800,30,baseline,0.6354,1.3032,69.1,92.3,179.3
+<a id="L109" name="L-109"></a><span class="linenos">109</span>LoRa SF7 + Wi-Fi on demand,3600,30,baseline,0.6444,0.6773,130.2,172.8,328.0
+<a id="L110" name="L-110"></a><span class="linenos">110</span>LoRa SF7 + Wi-Fi on demand,600,2,tuned,0.0246,0.1804,440.2,567.1,979.3
+<a id="L111" name="L-111"></a><span class="linenos">111</span>LoRa SF7 + Wi-Fi on demand,1800,2,tuned,0.0306,0.0943,754.1,947.2,1526.6
+<a id="L112" name="L-112"></a><span class="linenos">112</span>LoRa SF7 + Wi-Fi on demand,3600,2,tuned,0.0397,0.0728,920.3,1142.4,1787.5
+<a id="L113" name="L-113"></a><span class="linenos">113</span>LoRa SF7 + Wi-Fi on demand,600,5,tuned,0.0437,0.2952,283.8,370.8,668.8
+<a id="L114" name="L-114"></a><span class="linenos">114</span>LoRa SF7 + Wi-Fi on demand,1800,5,tuned,0.0498,0.1326,572.0,728.7,1219.5
+<a id="L115" name="L-115"></a><span class="linenos">115</span>LoRa SF7 + Wi-Fi on demand,3600,5,tuned,0.0589,0.092,769.4,965.3,1551.3
+<a id="L116" name="L-116"></a><span class="linenos">116</span>LoRa SF7 + Wi-Fi on demand,600,10.65,tuned,0.0798,0.5114,170.2,224.9,420.8
+<a id="L117" name="L-117"></a><span class="linenos">117</span>LoRa SF7 + Wi-Fi on demand,1800,10.65,tuned,0.0859,0.2047,394.1,509.8,891.1
+<a id="L118" name="L-118"></a><span class="linenos">118</span>LoRa SF7 + Wi-Fi on demand,3600,10.65,tuned,0.0949,0.128,589.1,749.5,1249.4
+<a id="L119" name="L-119"></a><span class="linenos">119</span>LoRa SF7 + Wi-Fi on demand,600,30,tuned,0.2035,1.2518,71.8,95.9,186.2
+<a id="L120" name="L-120"></a><span class="linenos">120</span>LoRa SF7 + Wi-Fi on demand,1800,30,tuned,0.2095,0.4515,191.4,252.4,468.9
+<a id="L121" name="L-121"></a><span class="linenos">121</span>LoRa SF7 + Wi-Fi on demand,3600,30,tuned,0.2186,0.2514,328.2,427.1,760.2
+<a id="L122" name="L-122"></a><span class="linenos">122</span>&quot;Wi-Fi, batched every 6th&quot;,600,2,baseline,0.0627,0.4092,209.9,276.3,510.0
+<a id="L123" name="L-123"></a><span class="linenos">123</span>&quot;Wi-Fi, batched every 6th&quot;,1800,2,baseline,0.0628,0.1587,491.5,630.3,1074.8
+<a id="L124" name="L-124"></a><span class="linenos">124</span>&quot;Wi-Fi, batched every 6th&quot;,3600,2,baseline,0.063,0.0961,743.1,934.1,1508.6
+<a id="L125" name="L-125"></a><span class="linenos">125</span>&quot;Wi-Fi, batched every 6th&quot;,600,5,baseline,0.1217,0.7628,116.2,154.4,294.6
+<a id="L126" name="L-126"></a><span class="linenos">126</span>&quot;Wi-Fi, batched every 6th&quot;,1800,5,baseline,0.1218,0.2766,301.1,392.8,704.7
+<a id="L127" name="L-127"></a><span class="linenos">127</span>&quot;Wi-Fi, batched every 6th&quot;,3600,5,baseline,0.1219,0.1551,501.4,642.5,1092.9
+<a id="L128" name="L-128"></a><span class="linenos">128</span>&quot;Wi-Fi, batched every 6th&quot;,600,10.65,baseline,0.2327,1.4289,63.1,84.4,164.3
+<a id="L129" name="L-129"></a><span class="linenos">129</span>&quot;Wi-Fi, batched every 6th&quot;,1800,10.65,baseline,0.2329,0.4986,174.3,230.3,430.2
+<a id="L130" name="L-130"></a><span class="linenos">130</span>&quot;Wi-Fi, batched every 6th&quot;,3600,10.65,baseline,0.233,0.2661,311.8,406.4,726.9
+<a id="L131" name="L-131"></a><span class="linenos">131</span>&quot;Wi-Fi, batched every 6th&quot;,600,30,baseline,0.6132,3.71,24.6,33.1,65.4
+<a id="L132" name="L-132"></a><span class="linenos">132</span>&quot;Wi-Fi, batched every 6th&quot;,1800,30,baseline,0.6133,1.259,71.4,95.4,185.2
+<a id="L133" name="L-133"></a><span class="linenos">133</span>&quot;Wi-Fi, batched every 6th&quot;,3600,30,baseline,0.6134,0.6463,136.2,180.6,342.1
+<a id="L134" name="L-134"></a><span class="linenos">134</span>&quot;Wi-Fi, batched every 6th&quot;,600,2,tuned,0.032,0.225,362.4,470.1,828.8
+<a id="L135" name="L-135"></a><span class="linenos">135</span>&quot;Wi-Fi, batched every 6th&quot;,1800,2,tuned,0.0321,0.0974,735.6,925.2,1496.4
+<a id="L136" name="L-136"></a><span class="linenos">136</span>&quot;Wi-Fi, batched every 6th&quot;,3600,2,tuned,0.0323,0.0654,996.5,1230.6,1902.0
+<a id="L137" name="L-137"></a><span class="linenos">137</span>&quot;Wi-Fi, batched every 6th&quot;,600,5,tuned,0.0512,0.3398,249.4,327.0,596.0
+<a id="L138" name="L-138"></a><span class="linenos">138</span>&quot;Wi-Fi, batched every 6th&quot;,1800,5,tuned,0.0513,0.1356,561.4,715.8,1200.7
+<a id="L139" name="L-139"></a><span class="linenos">139</span>&quot;Wi-Fi, batched every 6th&quot;,3600,5,tuned,0.0514,0.0846,821.3,1026.6,1634.1
+<a id="L140" name="L-140"></a><span class="linenos">140</span>&quot;Wi-Fi, batched every 6th&quot;,600,10.65,tuned,0.0873,0.556,157.2,208.0,391.0
+<a id="L141" name="L-141"></a><span class="linenos">141</span>&quot;Wi-Fi, batched every 6th&quot;,1800,10.65,tuned,0.0874,0.2077,389.1,503.5,881.2
+<a id="L142" name="L-142"></a><span class="linenos">142</span>&quot;Wi-Fi, batched every 6th&quot;,3600,10.65,tuned,0.0875,0.1206,618.8,785.3,1300.8
+<a id="L143" name="L-143"></a><span class="linenos">143</span>&quot;Wi-Fi, batched every 6th&quot;,600,30,tuned,0.2109,1.2965,69.4,92.7,180.1
+<a id="L144" name="L-144"></a><span class="linenos">144</span>&quot;Wi-Fi, batched every 6th&quot;,1800,30,tuned,0.211,0.4545,190.2,250.9,466.2
+<a id="L145" name="L-145"></a><span class="linenos">145</span>&quot;Wi-Fi, batched every 6th&quot;,3600,30,tuned,0.2111,0.244,337.1,438.4,778.3
+<a id="L146" name="L-146"></a><span class="linenos">146</span>&quot;Wi-Fi, batched every 12th&quot;,600,2,baseline,0.0551,0.3636,234.3,307.7,563.5
+<a id="L147" name="L-147"></a><span class="linenos">147</span>&quot;Wi-Fi, batched every 12th&quot;,1800,2,baseline,0.0552,0.1436,535.3,684.0,1154.2
+<a id="L148" name="L-148"></a><span class="linenos">148</span>&quot;Wi-Fi, batched every 12th&quot;,3600,2,baseline,0.0554,0.0885,792.5,992.6,1588.4
+<a id="L149" name="L-149"></a><span class="linenos">149</span>&quot;Wi-Fi, batched every 12th&quot;,600,5,baseline,0.1141,0.7172,123.3,163.7,311.5
+<a id="L150" name="L-150"></a><span class="linenos">150</span>&quot;Wi-Fi, batched every 12th&quot;,1800,5,baseline,0.1142,0.2614,316.8,412.7,737.1
+<a id="L151" name="L-151"></a><span class="linenos">151</span>&quot;Wi-Fi, batched every 12th&quot;,3600,5,baseline,0.1144,0.1475,523.2,669.2,1132.4
+<a id="L152" name="L-152"></a><span class="linenos">152</span>&quot;Wi-Fi, batched every 12th&quot;,600,10.65,baseline,0.2251,1.3833,65.2,87.1,169.4
+<a id="L153" name="L-153"></a><span class="linenos">153</span>&quot;Wi-Fi, batched every 12th&quot;,1800,10.65,baseline,0.2253,0.4835,179.5,237.0,441.9
+<a id="L154" name="L-154"></a><span class="linenos">154</span>&quot;Wi-Fi, batched every 12th&quot;,3600,10.65,baseline,0.2254,0.2585,320.1,416.8,743.7
+<a id="L155" name="L-155"></a><span class="linenos">155</span>&quot;Wi-Fi, batched every 12th&quot;,600,30,baseline,0.6056,3.6644,24.9,33.5,66.2
+<a id="L156" name="L-156"></a><span class="linenos">156</span>&quot;Wi-Fi, batched every 12th&quot;,1800,30,baseline,0.6057,1.2438,72.3,96.5,187.3
+<a id="L157" name="L-157"></a><span class="linenos">157</span>&quot;Wi-Fi, batched every 12th&quot;,3600,30,baseline,0.6058,0.6387,137.7,182.7,345.7
+<a id="L158" name="L-158"></a><span class="linenos">158</span>&quot;Wi-Fi, batched every 12th&quot;,600,2,tuned,0.0244,0.1794,442.2,569.6,983.1
+<a id="L159" name="L-159"></a><span class="linenos">159</span>&quot;Wi-Fi, batched every 12th&quot;,1800,2,tuned,0.0245,0.0822,839.7,1048.1,1662.9
+<a id="L160" name="L-160"></a><span class="linenos">160</span>&quot;Wi-Fi, batched every 12th&quot;,3600,2,tuned,0.0247,0.0579,1089.3,1337.2,2037.8
+<a id="L161" name="L-161"></a><span class="linenos">161</span>&quot;Wi-Fi, batched every 12th&quot;,600,5,tuned,0.0436,0.2942,284.6,371.9,670.5
+<a id="L162" name="L-162"></a><span class="linenos">162</span>&quot;Wi-Fi, batched every 12th&quot;,1800,5,tuned,0.0437,0.1204,619.5,786.1,1301.9
+<a id="L163" name="L-163"></a><span class="linenos">163</span>&quot;Wi-Fi, batched every 12th&quot;,3600,5,tuned,0.0439,0.077,882.5,1098.3,1729.6
+<a id="L164" name="L-164"></a><span class="linenos">164</span>&quot;Wi-Fi, batched every 12th&quot;,600,10.65,tuned,0.0797,0.5104,170.5,225.3,421.5
+<a id="L165" name="L-165"></a><span class="linenos">165</span>&quot;Wi-Fi, batched every 12th&quot;,1800,10.65,tuned,0.0798,0.1925,415.9,537.0,933.1
+<a id="L166" name="L-166"></a><span class="linenos">166</span>&quot;Wi-Fi, batched every 12th&quot;,3600,10.65,tuned,0.08,0.113,652.5,825.9,1358.3
+<a id="L167" name="L-167"></a><span class="linenos">167</span>&quot;Wi-Fi, batched every 12th&quot;,600,30,tuned,0.2033,1.2509,71.9,96.0,186.3
+<a id="L168" name="L-168"></a><span class="linenos">168</span>&quot;Wi-Fi, batched every 12th&quot;,1800,30,tuned,0.2034,0.4393,196.4,258.8,480.0
+<a id="L169" name="L-169"></a><span class="linenos">169</span>&quot;Wi-Fi, batched every 12th&quot;,3600,30,tuned,0.2036,0.2364,346.8,450.5,797.7
+</pre></div>
+</main>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

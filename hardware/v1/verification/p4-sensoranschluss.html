@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor port P4 and the external sensor head · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html" aria-current=page>Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="sensor-port-p4-and-the-external-sensor-head">Sensor port P4 and the external sensor head</h1>
+<p class="related"><a href="../README.html">Hardware overview</a> · <a href="../fit.html">Enclosure fit</a> · <a href="README.html">Verification</a> · <a href="wiring.html">Wiring check</a> · <a href="../carrier/bom.csv" download>BOM</a></p>
+<p><a id="gemeinsamer-sensoranschluss-p4"></a></p>
+<p>P4 connects the one external sensor of carrier Rev A. This page tells you which wire goes where, which parts belong to which build, how to solder the socket and what the planned sensor head looks like. State of 2026-12-22: the port is designed and checked in the board files. The assembly has not been tried, and the sensor head is only a proposal.</p>
+<p>The other cables are not sensors for P4: P1 takes the speed encoder, P2 the battery.</p>
+<h2 id="contacts">Contacts</h2>
+<p>P4 consists of six plated solder holes. An M8 socket from Binder sits in the case wall, and its six leads are soldered into the holes. Contact and hole have the same number. Number and wire colour are printed beside each hole.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>M8 / P4</th>
+<th>Wire</th>
+<th>IIS3DWB (SPI build)</th>
+<th>Strain-gauge bridge (DMS build)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Brown</td>
+<td>MOSI</td>
+<td>+Ud</td>
+</tr>
+<tr>
+<td>2</td>
+<td>White</td>
+<td>CS</td>
+<td>−Ud</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Blue</td>
+<td>SCK</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Black</td>
+<td>GND</td>
+<td>−Us</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Grey</td>
+<td>MISO</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pink</td>
+<td>3.3 V</td>
+<td>+Us</td>
+</tr>
+</tbody>
+</table></div>
+<p>±Us is the supply of the bridge, ±Ud its output voltage. Check the finished cable for continuity contact by contact before power-up.</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Never plug the battery into P1</p>
+<p>P1 (speed) and P2 (battery) have the same five-pole plug. In P1 the battery is reversed, and the fuse F1 and the reverse-polarity diode D1 are bypassed. Label both cables at both ends, &quot;P2 BATTERY&quot; and &quot;P1 SPEED&quot;. Connect the battery last, and use only a battery with its own fuse or protection circuit. <a href="../README.html#connectors">Details</a></p>
+</aside>
+<h2 id="parts-of-the-two-builds">Parts of the two builds</h2>
+<p>The fitted parts decide the mode. The <a href="../carrier/bom.csv" download>BOM</a> has the column <code>Assembly</code> for SPI and <code>DMS assembly</code> for the bridge.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>SPI build</th>
+<th>DMS build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leave out</td>
+<td>U12, U13, R12, R13, R40–R42, R44–R46, C21–C26</td>
+<td>U8, D2, C8, C9, R14, R15, R29–R31, R36</td>
+</tr>
+<tr>
+<td>Fit</td>
+<td>U8, D2, C8, C9, R14, R15, R29–R31, R36</td>
+<td>U12, U13, R12, R13, R40–R42, R44–R46, C21–C26</td>
+</tr>
+<tr>
+<td>Supply at contact 6</td>
+<td>R36 from U8</td>
+<td>R40 from U13</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Never fit R36 and R40 together.</strong> They connect two different supplies to contact 6.</p>
+<p><strong>SPI build.</strong> R15, R29 and R30 are 82 Ω. R14 is a 0 Ω link. The 33 Ω resistor for MISO belongs at the output of the sensor, so it sits in the sensor head. Start at 1 MHz and test 5 MHz on the real cable while the SD NAND is active. <a href="README.html#spi-and-power-estimates">Computed margins</a></p>
+<p><strong>DMS build.</strong> The converter U12 works on channel 1 with gain 128 and 10 samples per second. R44 senses the bridge supply at contact 6 (<code>SENSOR_6</code>). R45 connects the negative reference to the shared ground plane. There is no separate sense wire to the bridge, so the voltage drop on cable and board becomes part of the reading. Check these on a prototype with the intended bridge: voltage drop, zero offset, usable range, ESD protection and noise.</p>
+<p><a id="mechanik-mit-quer-gedrehtem-p4"></a></p>
+<h2 id="mounting-the-row-of-holes-across-the-socket">Mounting: the row of holes across the socket</h2>
+<p>The row of holes (Ø 0.80 mm, pitch 2.00 mm) lies across the axis of the M8 socket, and the leads fan out between them.</p>
+<ol>
+<li>Cut the leads to 24 mm of insulation.</li>
+<li>Screw the socket into the wall.</li>
+<li>Stand the board upright at the rim of the open case and solder the leads from below.</li>
+<li>Check all six contacts for continuity and shorts.</li>
+<li>Fix the leads with a drop of adhesive as strain relief.</li>
+<li>Insert the board, USB end first.</li>
+</ol>
+<p>The <a href="../fit.html#cable-entries">full instructions and dimensions</a> are computed and have not been tried. Still open: the Binder socket needs a wall of 2.5 to 3.5 mm and the case wall measures only 2.2 mm, and nobody has tried the assembly with real leads.</p>
+<p>The two middle holes of the machining sketch are used for the other cables. Coordinates refer to the frame of the <a href="layout-study-esp32s3/layout-study.html">layout study</a>. The left board edge lies at x = 7.00 mm, and z starts at the seat of the board. In the model the holes are in the long wall at y = 0. Confirm the side on the drawing before machining.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Cable entry</th>
+<th style="text-align:right">Position x</th>
+<th style="text-align:right">Height z</th>
+<th style="text-align:right">Hole</th>
+<th style="text-align:right">From the left board edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P2 battery</td>
+<td style="text-align:right">21.40 mm</td>
+<td style="text-align:right">6.20 mm</td>
+<td style="text-align:right">Ø 4.90 mm</td>
+<td style="text-align:right">14.40 mm</td>
+</tr>
+<tr>
+<td>P1 speed</td>
+<td style="text-align:right">33.10 mm</td>
+<td style="text-align:right">6.20 mm</td>
+<td style="text-align:right">Ø 4.90 mm</td>
+<td style="text-align:right">26.10 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>The centres are 11.70 mm apart. The model assumes cable jackets of Ø 3 mm. Choose grommets for the real cable and add strain relief. The case model is a preview. The machining drawing and the real cables decide.</p>
+<p>The two free board corners at the USB end have a radius of 1.5 mm. The cutouts for the case columns are part of the mounting geometry, see <a href="../fit.html">enclosure fit</a>.</p>
+<p><a id="externer-sensorkopf-vorschlag-vom-2026-12-22-noch-nicht-entschieden"></a></p>
+<h2 id="external-sensor-head-proposal-of-2026-12-22-not-decided">External sensor head: proposal of 2026-12-22, not decided</h2>
+<p>The vibration sensor sits outside the case on the machine. The wish: the sensor board is potted in a metal hexagon with a magnet at the bottom, and the cable leaves in a narrow shape to the side. The model is the magnetic base <a href="https://www.pcb.com/products?m=080A27" class="out" rel="noopener">PCB Piezotronics 080A27</a> (number read off the part): hexagon 19 mm, 6.86 mm high, thread 10-32, 54 N holding force according to the maker. The length of its stud still has to be measured.</p>
+<figure><span class="fig" style="--w:1459;--h:894"><img class="day" src="sensorkopf.svg" width="1459" height="894" alt="Section through two proposed sensor heads on the magnetic base, true to scale: A with the planned cable of 5.6 mm is 13 mm high, B with a thin cable of 3 mm is 10.5 mm high. The sensor board is glued flat to the floor of the head and potted" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="sensorkopf.dark.svg" width="1459" height="894" alt="Section through two proposed sensor heads on the magnetic base, true to scale: A with the planned cable of 5.6 mm is 13 mm high, B with a thin cable of 3 mm is 10.5 mm high. The sensor board is glued flat to the floor of the head and potted" decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Proposal</th>
+<th>Reason or open point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnetic base</td>
+<td>Leave it as it is, do not mill it out</td>
+<td>Board and sensor need at least about 2.4 mm with potting, and the planned M8 cable is almost as thick as the whole base. The magnet lies just below at an unknown depth. It can break during milling or weaken from heat</td>
+</tr>
+<tr>
+<td>Head</td>
+<td>Own part screwed onto the base: aluminium or stainless steel, 22 mm across flats, pocket Ø 16 mm, thread 10-32 below</td>
+<td>13 mm high with the cable of Ø 5.6 mm, 10.5 mm with a cable of Ø 3 mm. No suitable six-wire shielded cable of Ø 3 mm has been found</td>
+</tr>
+<tr>
+<td>Cable exit</td>
+<td>To the side in a slot that is open at the top</td>
+<td>The board is soldered outside and inserted from above together with the cable. The jacket reaches about 2 mm into the potting, with a cable tie or crimp sleeve as strain relief. Fix the cable to the machine after 5 to 10 cm</td>
+</tr>
+<tr>
+<td>Bonding</td>
+<td>Board without parts on its underside, glued flat to the floor with thin, hard epoxy</td>
+<td>A soft filler below the board would damp the vibration</td>
+</tr>
+<tr>
+<td>Frequency limit of the magnet</td>
+<td>Compare magnet, screw and glue on a shaker</td>
+<td>General tables give about 2 kHz for a magnet. The bearing diagnosis uses 2 to 4 kHz</td>
+</tr>
+<tr>
+<td>Place</td>
+<td>Only on the stationary bearing housing, never on the rotating shaft</td>
+<td>The magnet needs a flat, bare steel surface</td>
+</tr>
+</tbody>
+</table></div>
+<p>The drawing comes from <a href="../../../source/hardware/v1/verification/sensorkopf.py.html">sensorkopf.py</a>. The depth of the magnet in it is estimated.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/p4-sensoranschluss.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="spice.html"><span>Previous</span>SPICE simulation</a><a rel="next" href="layout-study-esp32s3/layout-study.html"><span>Next</span>Layout study</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../../board.html#P4">P4 Sensor on M8</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#contacts">Contacts</a></li><li class="l2"><a href="#parts-of-the-two-builds">Parts of the two builds</a></li><li class="l2"><a href="#mounting-the-row-of-holes-across-the-socket">Mounting: the row of holes across the socket</a></li><li class="l2"><a href="#external-sensor-head-proposal-of-2026-12-22-not-decided">External sensor head: proposal of 2026-12-22, not decided</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html" aria-current=page>Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

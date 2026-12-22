@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 signal and power integrity from the routed layout · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../../theme/figures.js?6002d134" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html" aria-current=page>Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="v1-signal-and-power-integrity-from-the-routed-layout">V1 signal and power integrity from the routed layout</h1>
+<p class="related"><a href="README.html">Verification overview</a> · <a href="spice.html">SPICE simulations</a> · <a href="si/out/tables.html">All tables</a> · <span class="repo" title="Only in the repository: hardware/v1/verification/si">Scripts</span></p>
+<p>This page answers one question: do the copper tracks, planes and connectors of the V1 boards carry the SPI signals and the 3.3 V supply cleanly enough? It covers the F2 carrier and the <span class="repo" title="Only in the repository: hardware/v1/vibration/vibration.kicad_pcb">IIS3DWB vibration board</span> that plugged into it through a DF40 connector. At the firmware default of 5 MHz the answer is yes, with 12 to 47 ns of read margin. At 10 MHz there is no guaranteed margin, and the sensor is the reason, not the layout.</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Archived design</p>
+<p>The boards on this page were never built. <a href="../README.html">Carrier Rev A</a> connects the sensor through an M8 cable. Use the <a href="README.html#spi-and-power-estimates">Rev A SPI and power estimates</a> for current hardware. <a href="#what-still-applies-to-rev-a">What still applies to Rev A</a> is listed below.</p>
+</aside>
+<p><strong>Status:</strong> calculated on 2026-12-21, checked against the saved results on 2026-12-22. Nothing on this page was measured.</p>
+<h2 id="results-at-a-glance">Results at a glance</h2>
+<p>&quot;Computed&quot; values follow from formulas and the board geometry. &quot;Simulated&quot; values come from a circuit model of the routed tracks. Both rest on <a href="#13-inputs-from-datasheets">datasheet limits</a> and <a href="#14-assumptions-not-datasheet-values">assumptions</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Limit</th>
+<th>Margin</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#4-spi-timing-budget">SPI read at 5 MHz</a>, computed</td>
+<td>52.6 to 87.6 ns delay</td>
+<td>100 ns, half a clock period</td>
+<td>+12.4 to +47.4 ns</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#4-spi-timing-budget">SPI read at 10 MHz</a>, computed</td>
+<td>52.6 to 87.6 ns delay</td>
+<td>50 ns</td>
+<td>−37.6 to −2.6 ns</td>
+<td>Not guaranteed</td>
+</tr>
+<tr>
+<td><a href="#4-spi-timing-budget">SPI write at 10 MHz</a>, computed</td>
+<td>Setup 50 ns, hold 50 ns</td>
+<td>5 ns and 15 ns</td>
+<td>+45 and +35 ns</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#3-impedance-edge-rates-termination-and-ringing">Overshoot at the sensor</a>, default drive, simulated</td>
+<td>31 mV above 3.3 V</td>
+<td>300 mV</td>
+<td>269 mV</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Same, 40 mA drive and 0.5 ns edge, simulated</td>
+<td>0.82 V</td>
+<td>300 mV</td>
+<td>−0.52 V</td>
+<td>Fail, keep the default drive</td>
+</tr>
+<tr>
+<td><a href="#3-impedance-edge-rates-termination-and-ringing">Ring-back</a> at the sensor, default drive, simulated</td>
+<td>At least 0.95 V above V_IH</td>
+<td>Must stay above V_IH</td>
+<td>0.95 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#5-crosstalk">Crosstalk</a> between fast digital tracks, computed</td>
+<td>2.0 % of the swing (64 mV), at most 130 mV without termination</td>
+<td>0.83 V noise margin</td>
+<td>0.70 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#5-crosstalk">Crosstalk into the speed inputs</a>, computed</td>
+<td>1.9 mV at the transistor base</td>
+<td>About 0.6 V</td>
+<td>Large</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#6-power-and-ground">Supply drop to the sensor</a>, computed</td>
+<td>6.5 mV at 1.3 mA</td>
+<td>1.2 V (3.3 V down to 2.1 V)</td>
+<td>Large</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#6-power-and-ground">Ground bounce at the DF40</a>, computed</td>
+<td>21 mV per line, 64 mV for three</td>
+<td>0.83 V noise margin</td>
+<td>0.77 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#6-power-and-ground">I²C rise time</a> without a load card, computed</td>
+<td>74 and 83 ns</td>
+<td>300 ns at 400 kHz</td>
+<td>55 pF left for a card</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#2-routed-paths-and-reference-planes">Return paths</a>, computed</td>
+<td>Gaps up to 5.3 mm, six vias 6 to 10 mm from GND</td>
+<td>No limit in a datasheet</td>
+<td>–</td>
+<td>EMC risk, see <a href="#7-findings">findings</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The next figure compares the read margin with Rev A. Its routing and 30 cm cable cost 4.6 ns more. The highest clock with margin drops from 5.7 to 5.4 MHz under the pessimistic assumption, and from 9.5 to 8.7 MHz if the ESP32-S3 adds no delay.</p>
+<figure><span class="fig" style="--w:878;--h:351" data-figure="hardware/v1/verification/si/figures/read-margin.svg" data-live="si/figures/read-margin.live.js"><img class="day" src="si/figures/read-margin.svg" width="878" height="351" alt="Computed SPI read margin over the clock for the archived DF40 design and for Rev A with a 30 cm cable. All cases have margin at 5 MHz and none at 10 MHz" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="si/figures/read-margin.dark.svg" width="878" height="351" alt="Computed SPI read margin over the clock for the archived DF40 design and for Rev A with a 30 cm cable. All cases have margin at 5 MHz and none at 10 MHz" decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<h2 id="what-still-applies-to-rev-a">What still applies to Rev A</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Still valid</th>
+<th>Changed on Rev A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPI clock</td>
+<td>The sensor's 50 ns output delay and the ESP32-S3 input delay set the limit. 5 MHz remains the highest clock with margin in the worst case among 1, 5, 8 and 10 MHz</td>
+<td>The cable adds delay: <a href="README.html#spi-and-power-estimates">+7.80 ns at 5 MHz</a> instead of +12.4 ns</td>
+</tr>
+<tr>
+<td>Drive strength</td>
+<td>Keep the 20 mA default. A stronger, faster driver overshoots the sensor's input limit</td>
+<td>Series resistors are 82 Ω instead of 22 Ω</td>
+</tr>
+<tr>
+<td>Line parameters</td>
+<td>Same stackup, so the <a href="#11-stackup-and-line-parameters">impedance table</a> holds. The Rev A model reuses it</td>
+<td>Rev A signals are 0.15 mm wide. The model uses the 0.16 mm values</td>
+</tr>
+<tr>
+<td>Return paths</td>
+<td>The rules: solid plane under fast tracks, a GND via beside each signal via</td>
+<td>New routing. <a href="README.html#routing-and-return-paths">In2 has two GND areas and 61 track segments</a>, the farthest SPI via is 2.41 mm from a GND via</td>
+</tr>
+<tr>
+<td>Paths, crosstalk pairs, supply drop, DF40, I²C to J2</td>
+<td>Nothing. These numbers belong to the old copper</td>
+<td>New copper, no DF40, no load card connector</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reference designators were reassigned. R6, U3 or J1 on this page are not the Rev A parts with those names.</p>
+<h2 id="1-method">1. Method</h2>
+<p>Three steps lead from the board files to the numbers. A KiCad script reads the copper geometry. A field solver computes the electrical properties of a track from its cross-section. A Python script combines both with the datasheet limits.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/si/extract_boards.py.html">si/extract_boards.py</a></td>
+<td>Runs under the KiCad 8.0.9 Python. Loads both boards read-only and writes tracks, vias, pads, filled zones and the stackup to <code>si/out/boards.json</code></td>
+</tr>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/si/fieldsolve.py.html">si/fieldsolve.py</a></td>
+<td>2D finite-difference solver for track cross-sections, plus the closed-form Hammerstad–Jensen and IPC-2141 formulas for comparison</td>
+</tr>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/si/analyse.py.html">si/analyse.py</a></td>
+<td>Paths, reference planes, impedance, crosstalk, SPI simulation, timing budget, supply drop, decoupling and DF40 return path. Writes <code>si/out/results.json</code>, <a href="si/out/tables.html">si/out/tables.md</a> and <code>si/figures/</code></td>
+</tr>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/si/read_margin.py.html">si/read_margin.py</a></td>
+<td>Draws the read margin of both designs from the saved results</td>
+</tr>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/si/run.py.html">si/run.py</a></td>
+<td>Now models Rev A. It writes <code>si/out/rev-a.json</code> and leaves the results of this page alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>To repeat the analysis from the saved geometry, run this from the repository root. It takes about a minute and needs no KiCad. On 2026-12-22 it reproduced the saved results exactly.</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">si</span><span class="p">/</span><span class="n">analyse</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p>Add <code>--resolve</code> to repeat the field solutions. To extract the geometry again as well, run <code>si/run.py</code> in a checkout of <code>6eedee6</code>, the last revision before the Rev A conversion. The saved geometry matches the boards of that revision: all 501 carrier and 79 vibration board tracks are identical. The F2 carrier itself dates from commit <code>6e42893</code>.</p>
+<p>Coordinates are board millimetres as in <code>pcb.py</code> (KiCad position minus 100, 80).</p>
+<h3 id="11-stackup-and-line-parameters">1.1 Stackup and line parameters</h3>
+<p>The stackup is the order and thickness of copper and insulation. Both boards use the one from <a href="../../../source/hardware/v1/tools/pcb.py.html"><code>pcb.py</code></a> (<code>STACKUP</code>, also in the board files):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Thickness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mask</td>
+<td>10 µm</td>
+</tr>
+<tr>
+<td>F.Cu</td>
+<td>35 µm</td>
+</tr>
+<tr>
+<td>Prepreg</td>
+<td>0.2 mm, εr 4.5</td>
+</tr>
+<tr>
+<td>In1.Cu (GND)</td>
+<td>35 µm</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>1.04 mm</td>
+</tr>
+<tr>
+<td>In2.Cu (GND)</td>
+<td>35 µm</td>
+</tr>
+<tr>
+<td>Prepreg</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>B.Cu</td>
+<td>35 µm</td>
+</tr>
+<tr>
+<td>Mask</td>
+<td>10 µm</td>
+</tr>
+</tbody>
+</table></div>
+<p>The board file gives no permittivity for the solder mask. The solver assumes εr 3.5.</p>
+<p>The solver gives the capacitance per length with the real materials (C) and with air only (C₀). The other values follow: L = μ₀ε₀/C₀, Z₀ = √(L/C), t_pd = √(LC) and ε_eff = C/C₀. Z₀ is the impedance a fast edge sees on the track, t_pd its travel time per length. Losses are ignored. The grid is 5 to 20 µm.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Z₀ field solver</th>
+<th>ε_eff</th>
+<th>t_pd</th>
+<th>C′</th>
+<th>L′</th>
+<th>Hammerstad–Jensen (no mask)</th>
+<th>IPC-2141</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F.Cu/B.Cu over the adjacent plane, w 0.16 mm</td>
+<td>69.3 Ω</td>
+<td>3.13</td>
+<td>5.90 ps/mm</td>
+<td>0.085 pF/mm</td>
+<td>0.41 nH/mm</td>
+<td>72.2 Ω</td>
+<td>71.3 Ω</td>
+</tr>
+<tr>
+<td>same, w 0.20 mm (V3)</td>
+<td>63.3 Ω</td>
+<td>3.18</td>
+<td>5.94 ps/mm</td>
+<td>0.094 pF/mm</td>
+<td>0.38 nH/mm</td>
+<td>65.7 Ω</td>
+<td>64.9 Ω</td>
+</tr>
+<tr>
+<td>same, w 0.24 mm (VS, V5)</td>
+<td>58.3 Ω</td>
+<td>3.22</td>
+<td>5.98 ps/mm</td>
+<td>0.103 pF/mm</td>
+<td>0.35 nH/mm</td>
+<td>60.4 Ω</td>
+<td>59.5 Ω</td>
+</tr>
+<tr>
+<td>In2 track, w 0.16 mm (plane In1 1.04 mm away, no plane on the B.Cu side)</td>
+<td>107.7 Ω</td>
+<td>3.68</td>
+<td>6.40 ps/mm</td>
+<td>0.059 pF/mm</td>
+<td>0.69 nH/mm</td>
+<td>–</td>
+<td>111.7 Ω (embedded)</td>
+</tr>
+<tr>
+<td>B.Cu over a gap in In2 (In1 1.275 mm away)</td>
+<td>127.3 Ω</td>
+<td>2.80</td>
+<td>5.59 ps/mm</td>
+<td>0.044 pF/mm</td>
+<td>0.71 nH/mm</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>The closed-form formulas, which ignore the solder mask, agree with the solver to about 4 %. The mask lowers Z₀ by about 1 to 3 Ω.</p>
+<h3 id="12-reference-plane-classes">1.2 Reference-plane classes</h3>
+<p>The return current of a fast signal flows in the copper plane directly under the track. This plane is the reference plane. Where it is missing, the current detours, the impedance rises and the loop radiates more.</p>
+<p>Each track is sampled every 0.05 mm. The reference plane is In1 for tracks on F.Cu and In2 for tracks on B.Cu, both h = 0.2 mm away. For In2 tracks it is In1 through the 1.04 mm core. Each sample gets one class:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>solid</td>
+<td>GND plane under the centre and at ±(w/2 + 3h), where most of the return current flows</td>
+</tr>
+<tr>
+<td>edge</td>
+<td>Plane under the centre, but an edge or slot within 3h (0.6 mm) of the track</td>
+</tr>
+<tr>
+<td>gap</td>
+<td>Plane missing under the centre. The return current moves to the far plane or detours, and Z₀ rises to about 127 Ω</td>
+</tr>
+<tr>
+<td>antipad</td>
+<td>Plane missing only inside a via or hole clearance (Ø about 1 mm). Not counted as a gap</td>
+</tr>
+<tr>
+<td>In2</td>
+<td>Track on In2, referenced to In1 1.04 mm away, Z₀ about 108 Ω</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="fig" style="--w:1028;--h:453"><img class="day" src="si/figures/carrier-reference.svg" width="1028" height="453" alt="Top view of the archived carrier. Track colours show the reference plane: mostly solid ground, red gaps between J1 and J2, violet for tracks inside the In2 plane layer" decoding="async" loading="lazy"><img class="night" src="si/figures/carrier-reference.dark.svg" width="1028" height="453" alt="Top view of the archived carrier. Track colours show the reference plane: mostly solid ground, red gaps between J1 and J2, violet for tracks inside the In2 plane layer" decoding="async" loading="lazy"></span></figure>
+<p>The same view of the vibration board shows one In2 track cutting the plane near J1:</p>
+<figure><span class="fig" style="--w:567;--h:827"><img class="day" src="si/figures/vibration-reference.svg" width="567" height="827" alt="Top view of the archived vibration board. The INT2 track on In2 cuts the plane, and SCK and CS1 cross the cut near J1" decoding="async" loading="lazy"><img class="night" src="si/figures/vibration-reference.dark.svg" width="567" height="827" alt="Top view of the archived vibration board. The INT2 track on In2 cuts the plane, and SCK and CS1 cross the cut near J1" decoding="async" loading="lazy"></span></figure>
+<h3 id="13-inputs-from-datasheets">1.3 Inputs from datasheets</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IIS3DWB SPI: t_c(SPC) ≥ 100 ns, f ≤ 10 MHz, t_su(CS) 5 ns, t_h(CS) 20 ns, t_su(SI) 5 ns, t_h(SI) 15 ns, t_v(SO) ≤ 50 ns, t_h(SO) ≥ 5 ns, t_dis(SO) ≤ 50 ns. The table note says the values come from characterisation at 10 MHz and are not production-tested; thresholds are 0.3/0.7 V_DD_IO</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet DS12569 Rev 8, Table 5, page 8</span></td>
+</tr>
+<tr>
+<td>IIS3DWB I_DD 1.1 mA typ / 1.3 mA max. V_IH 0.7, V_IL 0.3 × V_DD_IO. V_OH ≥ V_DD_IO − 0.2 V at 4 mA (4 mA is the maximum drive)</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">Table 4, page 6</span></td>
+</tr>
+<tr>
+<td>IIS3DWB V_in −0.3 to V_DD_IO + 0.3 V on any control pin</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">Table 6, page 9</span></td>
+</tr>
+<tr>
+<td>100 nF on VDD and VDD_IO &quot;as near as possible&quot;</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">Section 7.1, page 24</span></td>
+</tr>
+<tr>
+<td>ESP32-S3 C_IN 2 pF. V_IH 0.75, V_IL 0.25 × VDD. I_OH 40 mA at V_OH ≥ 2.64 V and I_OL 28 mA at 0.495 V, both with PAD_DRIVER = 3</td>
+<td><a href="https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=65" class="out" rel="noopener">ESP32-S3 datasheet v2.2, Table 5-4, page 65</a></td>
+</tr>
+<tr>
+<td>ESP32-S3 default drive strength 20 mA for all pins except GPIO17–20</td>
+<td><a href="https://partsplanai.com/d/2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f?page=18" class="out" rel="noopener">same, page 18, note 5</a></td>
+</tr>
+<tr>
+<td>ESP32-S3 GPIO-matrix inputs are synchronised to the APB clock in up to two optional stages (<code>GPIO_PINn_SYNC1/2_BYPASS</code>), up to 2 × 12.5 ns at 80 MHz</td>
+<td><a href="https://partsplanai.com/d/4484bf8a69035ec42a731c58c64ada6fbd1f1618c5559409f134d9ea083f444f?page=474" class="out" rel="noopener">ESP32-S3 TRM v1.8, section 6.4.2, pages 474–475 and register 6.18, page 507</a></td>
+</tr>
+<tr>
+<td>DF40 contact resistance ≤ 90 mΩ, 0.3 A per contact</td>
+<td><a href="https://partsplanai.com/d/6fc195e61a343ba6c314f7c784e9eab8194818f87222903e8ff11493042c56e6?page=5" class="out" rel="noopener">Hirose DF40 catalogue, Product Specifications, page 5</a></td>
+</tr>
+<tr>
+<td>ESP-IDF 6.0.2 on the ESP32-S3: no MISO sampling delay. <code>spi_ll_set_miso_delay()</code> and <code>spi_ll_master_set_rx_timing_mode()</code> are empty for this target, and sampling adjustments are documented for the ESP32 and ESP32-H2 only. CS hold is forced to at least one SPI clock</td>
+<td>Local IDF <code>components/esp_hal_gpspi/esp32s3/include/hal/spi_ll.h</code>, <code>components/esp_driver_spi/src/gpspi/spi_master.c</code> (around line 564), <code>docs/en/api-reference/peripherals/spi_master.rst</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The XIAO pads D8, D9 and D10 (GPIO 7, 8, 9) are not the direct SPI2 pins (IO_MUX) of the ESP32-S3. The bus therefore runs through the GPIO matrix, an internal switch that can add input delay. The firmware uses SPI mode 0, <code>input_delay_ns</code> 0, 5 MHz by default and 10 MHz at most (<a href="../../../source/main/iis3dwb.hpp.html"><code>main/iis3dwb.hpp</code></a>, <a href="../../../source/main/iis3dwb.cpp.html"><code>main/iis3dwb.cpp</code></a>).</p>
+<h3 id="14-assumptions-not-datasheet-values">1.4 Assumptions (not datasheet values)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32-S3 output resistance</td>
+<td>33 Ω at the 20 mA default, 16.5 Ω at PAD_DRIVER 3</td>
+<td>(3.3 − 2.64) V / I_OH, linear in the drive setting</td>
+</tr>
+<tr>
+<td>ESP32-S3 intrinsic edge (10–90 %)</td>
+<td>1 ns nominal, 0.5 ns fast</td>
+<td>Not in the datasheet</td>
+</tr>
+<tr>
+<td>IIS3DWB SDO output resistance / edge</td>
+<td>≤ 50 Ω / 2 ns</td>
+<td>0.2 V / 4 mA; the edge is not specified</td>
+</tr>
+<tr>
+<td>IIS3DWB input capacitance</td>
+<td>4 pF</td>
+<td>Not in the datasheet</td>
+</tr>
+<tr>
+<td>XIAO module trace from the ESP32-S3 to the pad</td>
+<td>12 mm, 55 Ω</td>
+<td>Module routing unknown</td>
+</tr>
+<tr>
+<td>Wio-SX1262 branch on SCK/MOSI/MISO</td>
+<td>20 mm + 3 pF</td>
+<td>The README says the bus is shared; length unknown</td>
+</tr>
+<tr>
+<td>DF40 mated contact</td>
+<td>1.2 nH, 0.15 pF</td>
+<td>Typical for a 0.4 mm board-to-board pair; Hirose gives no RF data in the catalogue</td>
+</tr>
+<tr>
+<td>Via (0.6/0.3 mm, 1.6 mm, 1.0 mm antipad)</td>
+<td>0.6 pF</td>
+<td>Johnson: C = 1.41 εr T D₁/(D₂ − D₁) in pF, lengths in inches</td>
+</tr>
+<tr>
+<td>ESP32-S3 input delay through the GPIO matrix / output delay / register setup</td>
+<td>0–25 / 0–5 / 0–5 ns</td>
+<td>25 ns = both sync stages (TRM). The IDF uses 25 ns as the GPIO-matrix delay for the ESP32 (<code>gpio_caps.h</code>) and defines none for the S3</td>
+</tr>
+<tr>
+<td>Solder mask</td>
+<td>εr 3.5</td>
+<td>Not in the board file</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-routed-paths-and-reference-planes">2. Routed paths and reference planes</h2>
+<p>The table lists the shortest track path between two pads. &quot;Gap&quot; counts only stretches where the reference plane is missing under the track centre, outside via clearances.</p>
+<p>Where a signal changes layers, its return current must cross between In1 and In2 as well. The nearest GND via or GND pin carries it. The via column gives:</p>
+<ul>
+<li>the via position and the distance to that GND via</li>
+<li>the extra inductance of the detour, L ≈ μ₀h/π · ln(d/r) with h = 1.04 mm and r = 0.15 mm</li>
+<li>the noise voltage between the planes during an edge, L · di/dt for a 27 mA wave rising in 1 ns</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Length (mm)</th>
+<th>F / In2 / B (mm)</th>
+<th>Vias: GND stitch distance, detour L, noise</th>
+<th>Solid</th>
+<th>Gap (mm)</th>
+<th>On In2 (mm)</th>
+<th>Delay (ps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK XIAO D8 → R6</td>
+<td>8.5</td>
+<td>8.5 / 0 / 0</td>
+<td>–</td>
+<td>100 %</td>
+<td>0</td>
+<td>0</td>
+<td>50</td>
+</tr>
+<tr>
+<td>SCK R6 → J1.7</td>
+<td>32.5</td>
+<td>9.3 / 0 / 23.2</td>
+<td>(15.0, 14.2) 2.3 mm, 1.1 nH, 30 mV; (31.3, 25.4) 1.6 mm, 1.0 nH, 26 mV</td>
+<td>59 %</td>
+<td>3.6</td>
+<td>0</td>
+<td>191</td>
+</tr>
+<tr>
+<td>SCK R6 → J2.9 (stub)</td>
+<td>25.0</td>
+<td>7.4 / 0 / 17.6</td>
+<td>(31.3, 25.4) 1.6 mm</td>
+<td>67 %</td>
+<td>1.4</td>
+<td>0</td>
+<td>147</td>
+</tr>
+<tr>
+<td>SCK J1.7 → IIS3DWB SPC (vibration board)</td>
+<td>12.0</td>
+<td>2.2 / 0 / 9.9</td>
+<td>(11.5, 7.9) 1.8 mm, 1.0 nH, 28 mV</td>
+<td>62 %</td>
+<td>0.8</td>
+<td>0</td>
+<td>71</td>
+</tr>
+<tr>
+<td>MOSI XIAO D10 → R7</td>
+<td>3.4</td>
+<td>3.4 / 0 / 0</td>
+<td>–</td>
+<td>100 %</td>
+<td>0</td>
+<td>0</td>
+<td>20</td>
+</tr>
+<tr>
+<td>MOSI R7 → J1.3</td>
+<td>37.4</td>
+<td>9.0 / 5.6 / 22.9</td>
+<td>(18.0, 18.9) 3.4 mm, 1.3 nH, 35 mV; (39.4, 26.7) 6.5 mm, 1.6 nH, 42 mV</td>
+<td>58 %</td>
+<td>1.1</td>
+<td>4.4</td>
+<td>223</td>
+</tr>
+<tr>
+<td>MOSI R7 → J2.10 (stub)</td>
+<td>25.7</td>
+<td>2.8 / 0 / 22.9</td>
+<td>(39.4, 26.7) 6.5 mm</td>
+<td>65 %</td>
+<td>1.1</td>
+<td>0</td>
+<td>151</td>
+</tr>
+<tr>
+<td>MOSI J1.3 → IIS3DWB SDI</td>
+<td>9.3</td>
+<td>0.9 / 0 / 8.4</td>
+<td>(9.9, 8.7) 2.0 mm, 1.1 nH, 29 mV</td>
+<td>80 %</td>
+<td>0</td>
+<td>0</td>
+<td>55</td>
+</tr>
+<tr>
+<td>MISO IIS3DWB SDO → J1.5</td>
+<td>11.0</td>
+<td>2.2 / 0 / 8.8</td>
+<td>(9.9, 7.9) 2.5 mm, 1.2 nH, 31 mV</td>
+<td>62 %</td>
+<td>0</td>
+<td>0</td>
+<td>65</td>
+</tr>
+<tr>
+<td>MISO J1.5 → XIAO D9</td>
+<td>29.8</td>
+<td>7.2 / 4.9 / 17.7</td>
+<td>(34.1, 24.7) 2.9 mm, 1.2 nH, 33 mV; (15.5, 15.6) 0.8 mm</td>
+<td>60 %</td>
+<td>1.1</td>
+<td>3.7</td>
+<td>178</td>
+</tr>
+<tr>
+<td>MISO XIAO D9 → J2.11 (stub)</td>
+<td>22.4</td>
+<td>4.8 / 0 / 17.7</td>
+<td>(34.1, 24.7) 2.9 mm</td>
+<td>74 %</td>
+<td>1.1</td>
+<td>0</td>
+<td>132</td>
+</tr>
+<tr>
+<td>CS1 XIAO D3 → R8</td>
+<td>5.2</td>
+<td>5.2 / 0 / 0</td>
+<td>–</td>
+<td>100 %</td>
+<td>0</td>
+<td>0</td>
+<td>31</td>
+</tr>
+<tr>
+<td>CS1 R8 → J1.9</td>
+<td>35.7</td>
+<td>8.1 / 0 / 27.7</td>
+<td>(14.9, 13.4) 2.7 mm, 1.2 nH, 32 mV; (37.3, 3.2) 8.1 mm, 1.7 nH, 44 mV</td>
+<td>70 %</td>
+<td>5.2</td>
+<td>0</td>
+<td>209</td>
+</tr>
+<tr>
+<td>CS1 J1.9 → IIS3DWB CS</td>
+<td>8.0</td>
+<td>0.8 / 0 / 7.2</td>
+<td>(11.5, 8.7) 1.7 mm</td>
+<td>44 %</td>
+<td>1.6</td>
+<td>0</td>
+<td>47</td>
+</tr>
+<tr>
+<td>INT1 IIS3DWB → J1.11</td>
+<td>7.2</td>
+<td>6.4 / 0 / 0.8</td>
+<td>(12.6, 13.8) 1.0 mm</td>
+<td>86 %</td>
+<td>0</td>
+<td>0</td>
+<td>43</td>
+</tr>
+<tr>
+<td>INT1 J1.11 → R14 (open bridge)</td>
+<td>28.6</td>
+<td>3.3 / 0 / 25.2</td>
+<td>(36.0, 2.0) 6.9 mm, 1.6 nH, 42 mV; (15.0, 12.1) 3.1 mm</td>
+<td>76 %</td>
+<td>3.2</td>
+<td>0</td>
+<td>168</td>
+</tr>
+<tr>
+<td>INT2 IIS3DWB → J1.8</td>
+<td>10.6</td>
+<td>2.6 / 7.1 / 0.9</td>
+<td>(15.3, 14.6) 0.8 mm; (12.3, 8.7) 0.9 mm</td>
+<td>23 %</td>
+<td>0</td>
+<td>6.1</td>
+<td>66</td>
+</tr>
+<tr>
+<td>INT2 J1.8 → R34 (open bridge)</td>
+<td>23.6</td>
+<td>2.9 / 0 / 20.7</td>
+<td>(18.2, 14.3) 0.8 mm; (32.7, 3.9) 3.6 mm</td>
+<td>61 %</td>
+<td>4.7</td>
+<td>0</td>
+<td>138</td>
+</tr>
+<tr>
+<td>IRQ XIAO D1 → R33</td>
+<td>20.0</td>
+<td>20.0 / 0 / 0</td>
+<td>–</td>
+<td>77 %</td>
+<td>0</td>
+<td>0</td>
+<td>118</td>
+</tr>
+<tr>
+<td>DRDY J2.5 → R15 (open bridge)</td>
+<td>28.6</td>
+<td>0.9 / 0 / 27.7</td>
+<td>(39.1, 2.2) 10.0 mm, 1.8 nH, 46 mV</td>
+<td>66 %</td>
+<td>4.7</td>
+<td>0</td>
+<td>167</td>
+</tr>
+<tr>
+<td>SDA XIAO D4 → J1.4</td>
+<td>32.3</td>
+<td>3.0 / 29.4 / 0</td>
+<td>(17.2, 15.2) 1.5 mm; (36.6, 8.6) 8.2 mm, 1.7 nH</td>
+<td>7 %</td>
+<td>0</td>
+<td>27.4</td>
+<td>205</td>
+</tr>
+<tr>
+<td>SDA XIAO D4 → J2.3</td>
+<td>29.0</td>
+<td>2.3 / 26.7 / 0</td>
+<td>(36.6, 8.6) 8.2 mm</td>
+<td>6 %</td>
+<td>0</td>
+<td>24.5</td>
+<td>184</td>
+</tr>
+<tr>
+<td>SCL XIAO D5 → J1.6</td>
+<td>27.4</td>
+<td>6.1 / 3.4 / 17.9</td>
+<td>four vias, one at (33.9, 8.6) 5.9 mm</td>
+<td>55 %</td>
+<td>0.6</td>
+<td>2.4</td>
+<td>163</td>
+</tr>
+<tr>
+<td>SCL XIAO D5 → J2.4</td>
+<td>19.0</td>
+<td>2.4 / 0 / 16.6</td>
+<td>(33.9, 8.6) 5.9 mm</td>
+<td>70 %</td>
+<td>0.6</td>
+<td>0</td>
+<td>112</td>
+</tr>
+</tbody>
+</table></div>
+<p>Complete SPI paths from the XIAO pad to the IIS3DWB pin. The delay includes 10 ps assumed for the DF40 contact:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Board copper (mm)</th>
+<th>Board delay</th>
+<th>Plus XIAO module (assumed 12 mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sck">
+<td>SCK</td>
+<td>53.1</td>
+<td>0.32 ns</td>
+<td>0.40 ns</td>
+</tr>
+<tr id="term-mosi">
+<td>MOSI</td>
+<td>50.1</td>
+<td>0.31 ns</td>
+<td>0.39 ns</td>
+</tr>
+<tr id="term-miso">
+<td>MISO</td>
+<td>40.7</td>
+<td>0.25 ns</td>
+<td>0.33 ns</td>
+</tr>
+<tr id="term-cs1">
+<td>CS1</td>
+<td>49.0</td>
+<td>0.30 ns</td>
+<td>0.38 ns</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where the gaps are.</strong> All long gaps on the carrier lie around J1 and J2, at x 14 to 21 mm and y 9 to 20 mm. There In2 carries tracks, and its ground area falls into narrow strips:</p>
+<ul>
+<li><code>MID_B</code> runs on In2 along y = 9.7 mm from x = 26 to 13.8.</li>
+<li><code>SDA</code> runs diagonally on In2 from (36.6, 8.6) to J1.</li>
+<li><code>V3</code> runs on In2 under the J1 receptacle at x = 13.9, y 12.1 to 17.6.</li>
+<li><code>CS2_S</code>, <code>SCL</code>, <code>MISO</code>, <code>MOSI</code> and <code>RPM_A</code> add short In2 pieces.</li>
+</ul>
+<p>B.Cu tracks that cross this area lose their reference plane:</p>
+<ul>
+<li>CS1: 5.3 mm from (18.2, 9.4) to (15.5, 13.4)</li>
+<li>INT1: 3.3 mm from (17.7, 9.4) to (15.4, 11.7)</li>
+<li>INT2: 2.4 mm from (19.9, 9.4) to (18.2, 11.1) and 2.3 mm along x = 18.2</li>
+<li>DRDY: 2.7 mm from (20.5, 9.5) to (18.6, 11.3) and 2.1 mm along x = 18.6</li>
+<li>SCK: 2.2 mm from (17.5, 14.7) to (15.6, 14.2), plus 0.8 and 0.7 mm near (18.6 to 19.1, 17.4 to 19.2)</li>
+</ul>
+<p>On the vibration board, the <code>INT2</code> track on In2 (7.1 mm) cuts the plane. SCK and CS1 cross it on B.Cu with gaps of 0.7 and 0.8 mm at (14.1 to 14.5, 13.0 to 14.1). CS1 has a second gap of 0.8 mm at (12.0, 9.2). <a href="si/out/tables.html#gap-stretches-adjacent-plane-missing-under-the-track-centre">Full list of gaps</a></p>
+<p><strong>The planned V1.1 layout</strong> would have removed this. With <code>PCB_V11_LAYOUT=1</code>, In2 carries no tracks and stays one GND area on both boards (<a href="../../../docs/todo/modular-sensor-pcb-v1.1.html#5-progress">rework plan, package 4</a>). Rev A replaced that plan and again carries tracks on In2.</p>
+<h3 id="21-net-totals">2.1 Net totals</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Net</th>
+<th>Total (mm)</th>
+<th>F / In2 / B (mm)</th>
+<th>Vias</th>
+<th>Solid / edge / gap / antipad / In2 (mm)</th>
+<th>Trace C (pF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carrier</td>
+<td>SCK_IO</td>
+<td>9.0</td>
+<td>8.9 / 0 / 0</td>
+<td>0</td>
+<td>9.0 / 0 / 0 / 0 / 0</td>
+<td>0.76</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SCK</td>
+<td>33.0</td>
+<td>9.7 / 0 / 23.3</td>
+<td>2</td>
+<td>19.6 / 6.4 / 3.6 / 3.4 / 0</td>
+<td>2.81</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MOSI_IO</td>
+<td>3.7</td>
+<td>3.7 / 0 / 0</td>
+<td>0</td>
+<td>3.7 / 0 / 0 / 0 / 0</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MOSI</td>
+<td>38.5</td>
+<td>9.9 / 5.7 / 22.9</td>
+<td>2</td>
+<td>22.6 / 6.9 / 1.1 / 3.5 / 4.4</td>
+<td>3.13</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>MISO</td>
+<td>30.9</td>
+<td>8.3 / 5.0 / 17.7</td>
+<td>2</td>
+<td>18.6 / 4.0 / 1.1 / 3.5 / 3.7</td>
+<td>2.51</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>CS1_IO</td>
+<td>5.2</td>
+<td>5.2 / 0 / 0</td>
+<td>0</td>
+<td>5.2 / 0 / 0 / 0 / 0</td>
+<td>0.45</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>CS1</td>
+<td>42.0</td>
+<td>9.1 / 0 / 32.9</td>
+<td>3</td>
+<td>28.1 / 5.2 / 5.2 / 3.5 / 0</td>
+<td>3.58</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>INT1</td>
+<td>39.5</td>
+<td>5.7 / 0 / 33.9</td>
+<td>4</td>
+<td>23.2 / 8.2 / 4.1 / 4.1 / 0</td>
+<td>3.37</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>INT2</td>
+<td>23.6</td>
+<td>2.9 / 0 / 20.7</td>
+<td>2</td>
+<td>14.3 / 2.6 / 4.7 / 2.0 / 0</td>
+<td>2.01</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>DRDY</td>
+<td>28.6</td>
+<td>0.9 / 0 / 27.7</td>
+<td>1</td>
+<td>18.8 / 3.3 / 4.7 / 1.7 / 0</td>
+<td>2.44</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SDA</td>
+<td>50.4</td>
+<td>9.9 / 40.5 / 0</td>
+<td>4</td>
+<td>7.5 / 0.3 / 0 / 5.3 / 37.3</td>
+<td>3.25</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>SCL</td>
+<td>45.3</td>
+<td>16.8 / 3.4 / 25.1</td>
+<td>7</td>
+<td>27.4 / 6.7 / 0.6 / 8.3 / 2.4</td>
+<td>3.77</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>V3</td>
+<td>99.8</td>
+<td>70.7 / 18.4 / 10.7</td>
+<td>8</td>
+<td>64.1 / 10.4 / 0.1 / 9.3 / 15.9</td>
+<td>8.79</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>SCK</td>
+<td>12.0</td>
+<td>2.2 / 0 / 9.9</td>
+<td>1</td>
+<td>7.4 / 2.9 / 0.8 / 1.0 / 0</td>
+<td>1.02</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>MOSI</td>
+<td>9.3</td>
+<td>0.9 / 0 / 8.4</td>
+<td>1</td>
+<td>7.5 / 0.9 / 0 / 1.0 / 0</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>MISO</td>
+<td>11.0</td>
+<td>2.2 / 0 / 8.8</td>
+<td>1</td>
+<td>6.8 / 3.2 / 0 / 1.0 / 0</td>
+<td>0.93</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>CS1</td>
+<td>10.0</td>
+<td>2.8 / 0 / 7.2</td>
+<td>1</td>
+<td>4.4 / 2.3 / 1.7 / 1.5 / 0</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>INT1</td>
+<td>7.2</td>
+<td>6.4 / 0 / 0.8</td>
+<td>1</td>
+<td>6.2 / 0 / 0 / 1.0 / 0</td>
+<td>0.62</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>INT2</td>
+<td>10.6</td>
+<td>2.6 / 7.1 / 0.9</td>
+<td>2</td>
+<td>2.5 / 0 / 0 / 2.0 / 6.1</td>
+<td>0.72</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>VS</td>
+<td>25.2</td>
+<td>25.2 / 0 / 0</td>
+<td>0</td>
+<td>22.4 / 2.8 / 0 / 0 / 0</td>
+<td>2.58</td>
+</tr>
+</tbody>
+</table></div>
+<p>IRQ on the carrier (22.8 mm, F.Cu only) and V3 on the vibration board (4.6 mm) are in the <a href="si/out/tables.html#net-totals">full table</a>.</p>
+<h2 id="3-impedance-edge-rates-termination-and-ringing">3. Impedance, edge rates, termination and ringing</h2>
+<p><strong>When does a track need termination?</strong> A track behaves like a simple capacitor while its one-way delay stays below about a sixth of the edge time. Above that length, edges reflect at the ends and ring.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Edge time</th>
+<th>Critical length</th>
+<th>Actual length</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK at the default drive</td>
+<td>1.24 ns (simulated at the sensor)</td>
+<td>35 mm</td>
+<td>53 mm plus module and Wio branch</td>
+<td>Series resistor needed</td>
+</tr>
+<tr>
+<td>SCK with a fast driver</td>
+<td>0.5 ns (assumed)</td>
+<td>14 mm</td>
+<td>Same</td>
+<td>Series resistor needed</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>2 ns (assumed)</td>
+<td>56 mm</td>
+<td>41 mm</td>
+<td>None needed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The series resistors are present: R6 to R8, 22 Ω, 3.4 to 8.5 mm from the XIAO pads. Driver plus resistor give 55 Ω against a 69 Ω line. That is slightly below a perfect match and damps well. MISO is driven by the sensor with at most 50 Ω.</p>
+<p><strong>Simulation model.</strong> Every routed segment becomes a chain of 0.5 mm LC sections with its own Z₀ and t_pd. Segments over gaps get 127 Ω. The model also includes:</p>
+<ul>
+<li>vias at 0.6 pF each, and pads</li>
+<li>R6 to R8, and the pull-ups R1 and R10</li>
+<li>the DF40 contact</li>
+<li>the assumed XIAO track and Wio branch</li>
+<li>the pin capacitances</li>
+</ul>
+<p>A linear ramp drives the net through the driver resistance. The time step is 2 ps. The model has no clamp diodes, so overshoot above the supply is an upper bound. It is linear, so the falling edge mirrors the rising edge.</p>
+<p>Overshoot is how far the voltage passes 3.3 V. Ring-back is how far it falls again afterwards. If it fell below the input threshold V_IH, the sensor could count one clock edge twice.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Probe</th>
+<th>Overshoot</th>
+<th>Ring-back margin above V_IH</th>
+<th>50 % delay from the driver</th>
+<th>10–90 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCK, 33 Ω, 1 ns (default drive)</td>
+<td>IIS3DWB SPC</td>
+<td>31 mV</td>
+<td>0.97 V</td>
+<td>0.89 ns</td>
+<td>1.24 ns</td>
+</tr>
+<tr>
+<td>SCK, 33 Ω, 1 ns</td>
+<td>J2.9 stub end</td>
+<td>36 mV</td>
+<td>0.97 V</td>
+<td>0.86 ns</td>
+<td>1.46 ns</td>
+</tr>
+<tr>
+<td>MOSI, 33 Ω, 1 ns</td>
+<td>IIS3DWB SDI</td>
+<td>29 mV</td>
+<td>0.97 V</td>
+<td>0.87 ns</td>
+<td>1.23 ns</td>
+</tr>
+<tr>
+<td>CS1, 33 Ω, 1 ns</td>
+<td>IIS3DWB CS</td>
+<td>−32 mV (no overshoot)</td>
+<td>0.95 V</td>
+<td>0.77 ns</td>
+<td>1.12 ns</td>
+</tr>
+<tr>
+<td>SCK, 16.5 Ω, 0.5 ns (PAD_DRIVER 3)</td>
+<td>IIS3DWB SPC</td>
+<td>0.81 V</td>
+<td>0.76 V</td>
+<td>0.74 ns</td>
+<td>0.65 ns</td>
+</tr>
+<tr>
+<td>SCK, same, without the Wio branch</td>
+<td>IIS3DWB SPC</td>
+<td>0.73 V</td>
+<td>0.81 V</td>
+<td>0.66 ns</td>
+<td>0.53 ns</td>
+</tr>
+<tr>
+<td>MOSI, 16.5 Ω, 0.5 ns</td>
+<td>IIS3DWB SDI</td>
+<td>0.82 V</td>
+<td>0.80 V</td>
+<td>0.73 ns</td>
+<td>0.65 ns</td>
+</tr>
+<tr>
+<td>CS1, 16.5 Ω, 0.5 ns</td>
+<td>IIS3DWB CS</td>
+<td>0.54 V</td>
+<td>0.85 V</td>
+<td>0.68 ns</td>
+<td>0.54 ns</td>
+</tr>
+<tr>
+<td>MISO, 50 Ω, 2 ns</td>
+<td>ESP32-S3 pin</td>
+<td>7 mV</td>
+<td>0.82 V (V_IH 0.75 VDD)</td>
+<td>0.86 ns</td>
+<td>2.20 ns</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>J2.11 stub end</td>
+<td>8 mV</td>
+<td>0.98 V</td>
+<td>0.88 ns</td>
+<td>2.77 ns</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="fig" style="--w:998;--h:910" data-figure="hardware/v1/verification/si/figures/spi-waveforms.svg" data-live="si/figures/spi-waveforms.live.js"><img class="day" src="si/figures/spi-waveforms.svg" width="998" height="910" alt="Simulated SPI edges. At the default drive SCK rises cleanly. At 40 mA it passes the sensor&#x27;s 3.6 V limit. MISO rises without ringing" decoding="async" loading="lazy"><img class="night" src="si/figures/spi-waveforms.dark.svg" width="998" height="910" alt="Simulated SPI edges. At the default drive SCK rises cleanly. At 40 mA it passes the sensor&#x27;s 3.6 V limit. MISO rises without ringing" decoding="async" loading="lazy"></span></figure>
+<p>At the default drive every edge passes the threshold band once, without turning back. Ring-back at the sensor stays at least 0.95 V above V_IH, so double clocking is not a risk.</p>
+<p>With the strongest driver and a 0.5 ns edge, the overshoot reaches 0.8 V. The sensor allows 0.3 V above V_DD_IO, so its input diodes would conduct on every edge. The firmware does not change the drive strength and keeps the 20 mA default.</p>
+<h2 id="4-spi-timing-budget">4. SPI timing budget</h2>
+<p><strong>Reading is the critical direction.</strong> In mode 0 the sensor puts each bit on SDO after the falling SCK edge. The ESP32-S3 samples it at the next rising edge, half a period later. All delays in between must fit into that half period:</p>
+<blockquote>
+<p>T/2 ≥ ESP32-S3 output delay + SCK flight + t_v(SO) + MISO flight + ESP32-S3 input delay + ESP32-S3 setup</p>
+</blockquote>
+<p>t_v(SO) is the time the sensor needs to output a valid bit. ESP-IDF offers no later sampling point on this chip. The simulated flight times are:</p>
+<ul>
+<li>SCK 1.12 ns, from the ESP32-S3 pin at 50 % to the sensor pin at 0.7 V_DD_IO</li>
+<li>MISO 1.52 ns, from the 50 % point of the sensor's driver to the ESP32-S3 pin at 0.75 VDD. This counts the slower edge under load as part of the board delay</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Clock</th>
+<th>T/2</th>
+<th>Board (SCK + MISO)</th>
+<th>t_v(SO) max</th>
+<th>ESP32-S3 delays</th>
+<th>Margin, ESP32-S3 0 ns</th>
+<th>Margin, ESP32-S3 5 + 25 + 5 ns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 MHz</td>
+<td>500 ns</td>
+<td>2.6 ns</td>
+<td>50 ns</td>
+<td>0 to 35 ns</td>
+<td>+447.4 ns</td>
+<td>+412.4 ns</td>
+</tr>
+<tr>
+<td>5 MHz (default)</td>
+<td>100 ns</td>
+<td>2.6 ns</td>
+<td>50 ns</td>
+<td>0 to 35 ns</td>
+<td>+47.4 ns</td>
+<td>+12.4 ns</td>
+</tr>
+<tr>
+<td>8 MHz</td>
+<td>62.5 ns</td>
+<td>2.6 ns</td>
+<td>50 ns</td>
+<td>0 to 35 ns</td>
+<td>+9.9 ns</td>
+<td>−25.1 ns</td>
+</tr>
+<tr>
+<td>10 MHz (firmware maximum)</td>
+<td>50 ns</td>
+<td>2.6 ns</td>
+<td>50 ns</td>
+<td>0 to 35 ns</td>
+<td>−2.6 ns</td>
+<td>−37.6 ns</td>
+</tr>
+</tbody>
+</table></div>
+<p>The budget holds up to 9.5 MHz without ESP32-S3 delays and up to 5.7 MHz with the pessimistic ones. The layout contributes only 2.6 ns. No layout and no series resistor can give 10 MHz a guaranteed margin. Only a later sampling point in the ESP32-S3 could.</p>
+<p>In practice 10 MHz can still work on a given board. The 50 ns are a maximum from characterisation, and a typical sensor is probably faster. <code>set_clock()</code> in the firmware reads known registers after every clock change. Above about 5.7 MHz this check is the only protection.</p>
+<p><strong>Writing has ample margin.</strong> The ESP32-S3 launches MOSI, CS and SCK together. The simulated skew, the difference in arrival time, is −0.01 ns for MOSI and −0.12 ns for CS against SCK:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Clock</th>
+<th>Setup margin (T/2 − skew − 5 ns)</th>
+<th>Hold margin (T/2 − skew − 15 ns)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 MHz</td>
+<td>95 ns</td>
+<td>85 ns</td>
+</tr>
+<tr>
+<td>10 MHz</td>
+<td>45 ns</td>
+<td>35 ns</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>CS timing</strong> depends on the driver, not on the layout:</p>
+<ul>
+<li><strong>CS hold:</strong> ESP-IDF keeps CS low for at least one SPI clock, 100 ns at 10 MHz. The sensor needs 20 ns.</li>
+<li><strong>CS setup:</strong> with <code>cs_ena_pretrans</code> = 0, the first rising SCK edge should follow half a clock after CS, at least 50 ns. The sensor needs 5 ns. Not measured.</li>
+<li><strong>Data hold:</strong> the sensor holds a bit for at least 5 ns after the falling edge. The sampling edge lies half a period earlier.</li>
+<li><strong>Bus release:</strong> the sensor releases MISO within 50 ns of CS1 rising. Another device on the bus (Wio-SX1262, J2 card) must wait that long. ESP-IDF transactions are microseconds apart.</li>
+</ul>
+<h2 id="5-crosstalk">5. Crosstalk</h2>
+<p>Crosstalk is the voltage a switching track couples into its neighbour. The noise at the end near the driver is called NEXT, at the far end FEXT. The switching track is the aggressor, the other one the victim.</p>
+<p>The script finds parallel runs with an edge gap under 0.5 mm on the same layer, and In2 tracks within 0.5 mm of the centre of a B.Cu track. The field solver gives the coupling at the median gap of each pair:</p>
+<ul>
+<li>near end: K_b = ¼(C_m/C + L_m/L)</li>
+<li>far end: K_f = ½(C_m/C − L_m/L)</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Geometry</th>
+<th>Gap or offset</th>
+<th>C_m/C</th>
+<th>L_m/L</th>
+<th>K_b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F.Cu/B.Cu pair</td>
+<td>0.10 / 0.16 / 0.25 / 0.40 mm</td>
+<td>0.27 / 0.18 / 0.11 / 0.05</td>
+<td>0.36 / 0.27 / 0.19 / 0.11</td>
+<td>0.16 / 0.11 / 0.075 / 0.039</td>
+</tr>
+<tr>
+<td>In2 pair (plane 1.04 mm away)</td>
+<td>0.16 / 0.25 / 0.40 mm</td>
+<td>0.59 / 0.52 / 0.41</td>
+<td>0.53 / 0.46 / 0.36</td>
+<td>0.28 / 0.24 / 0.19</td>
+</tr>
+<tr>
+<td>In2 under B.Cu (broadside)</td>
+<td>0 / 0.25 / 0.5 mm</td>
+<td>0.76 / 0.65 / 0.46</td>
+<td>0.57 / 0.48 / 0.35</td>
+<td>0.33 / 0.28 / 0.20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The noise voltages follow with t_d, the delay of the coupled length, and a 1 ns aggressor edge (t_r):</p>
+<ul>
+<li>NEXT = K_b · min(1, 2t_d/t_r) · ΔV</li>
+<li>FEXT = |K_f| · t_d/t_r · ΔV</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Layer</th>
+<th>Pair</th>
+<th>Coupled length</th>
+<th>Median gap</th>
+<th>NEXT</th>
+<th>FEXT</th>
+<th>Victim at risk?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>CS1 / INT1</td>
+<td>18.7 mm</td>
+<td>0.22 mm</td>
+<td>2.0 % (64 mV)</td>
+<td>0.5 %</td>
+<td>No: INT1 has no receiver (R14 open), CS1 margin about 1 V</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>DRDY / INT2</td>
+<td>22.3 mm</td>
+<td>0.26 mm</td>
+<td>1.9 %</td>
+<td>0.5 %</td>
+<td>No: both end at open bridges</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>B.Cu</td>
+<td>MISO / SCK</td>
+<td>8.9 mm</td>
+<td>0.41 mm</td>
+<td>0.4 %</td>
+<td>0.2 %</td>
+<td>No</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B.Cu</td>
+<td>DRDY / SDA</td>
+<td>6.7 mm</td>
+<td>0.03 mm</td>
+<td>3.2 %</td>
+<td>0.5 %</td>
+<td>No: slow I²C</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2/B.Cu</td>
+<td>V3 / V5</td>
+<td>8.8 mm</td>
+<td>0.10 mm</td>
+<td>3.9 %</td>
+<td>0.6 %</td>
+<td>No: supplies</td>
+</tr>
+<tr>
+<td>carrier</td>
+<td>In2</td>
+<td>MID_B / SDA</td>
+<td>4.2 mm</td>
+<td>0.44 mm</td>
+<td>1.1 %</td>
+<td>0.1 %</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>B.Cu</td>
+<td>MISO / MOSI</td>
+<td>10.4 mm</td>
+<td>0.32 mm</td>
+<td>0.7 %</td>
+<td>0.2 %</td>
+<td>No</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>B.Cu</td>
+<td>CS1 / SCK</td>
+<td>6.9 mm</td>
+<td>0.24 mm</td>
+<td>0.7 % (21 mV on SCK)</td>
+<td>0.2 %</td>
+<td>No</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>In2/B.Cu</td>
+<td>CS1 / INT2</td>
+<td>3.1 mm</td>
+<td>0.27 mm</td>
+<td>1.1 %</td>
+<td>0.2 %</td>
+<td>No</td>
+</tr>
+<tr>
+<td>vibration</td>
+<td>F.Cu</td>
+<td>INT1 / VS</td>
+<td>5.6 mm</td>
+<td>0.35 mm</td>
+<td>0.3 %</td>
+<td>0.1 %</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>These figures assume a terminated victim. At an open receiver the noise can double, so 2 × 2 % = 130 mV is the bound for the worst pair of fast digital tracks. The noise margin of a low input is 0.83 V at the ESP32-S3 (0.25 × VDD) and 0.99 V at the IIS3DWB (0.3 × V_DD_IO). The bound uses at most 16 % of it. The larger values in the table, up to 3.9 %, hit supplies and the slow I²C bus. <a href="si/out/tables.html#crosstalk-aggressor-edge-1-ns-pairs-over-1-mm-under-05-mm">All pairs over 1 mm</a></p>
+<p><strong>Speed inputs.</strong> The <code>MID</code> nodes sit between the two 10 kΩ resistors in front of each speed input. They are high-impedance and pick up noise easily. The script treats them as a capacitive divider: V_peak = ΔV · C_m / (C_m + C_node), with 1.5 pF assumed for C_node. Most of the charge then ends up in the 100 pF capacitors C6 and C8.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Victim</th>
+<th>Aggressor</th>
+<th>Layer</th>
+<th>C_m</th>
+<th>Peak at MID</th>
+<th>Decay τ</th>
+<th>Step at BASE after C8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MID_B</td>
+<td>SDA</td>
+<td>In2, 4.2 mm</td>
+<td>0.12 pF</td>
+<td>0.24 V</td>
+<td>8 ns</td>
+<td>1.9 mV</td>
+</tr>
+<tr>
+<td>MID_B</td>
+<td>CS1</td>
+<td>broadside, 1.8 mm</td>
+<td>0.07 pF</td>
+<td>0.15 V</td>
+<td>8 ns</td>
+<td>1.2 mV</td>
+</tr>
+<tr>
+<td>MID_B</td>
+<td>INT2, DRDY, INT1</td>
+<td>broadside, about 1.4 mm each</td>
+<td>0.06 pF</td>
+<td>0.12 V</td>
+<td>8 ns</td>
+<td>0.9 mV</td>
+</tr>
+<tr>
+<td>BASE_B</td>
+<td>RPM_B</td>
+<td>F.Cu, 1.9 mm</td>
+<td>0.01 pF</td>
+<td>0.03 V</td>
+<td>–</td>
+<td>0.2 mV</td>
+</tr>
+</tbody>
+</table></div>
+<p>The filter turns every glitch into less than 2 mV. The transistor switches near 0.6 V, so the V1 speed inputs were safe from crosstalk. The planned V1.1 rules (0.5 mm spacing, no In2 tracks) would have removed these pairs. The longest pairs left in the V1.1 test build of 2026-12-21 were digital: CS1/INT1 22.7 mm, DRDY/INT2 18.0 mm and INT1/INT2 11.6 mm on B.Cu.</p>
+<h2 id="6-power-and-ground">6. Power and ground</h2>
+<p><strong>Supply drop (IR drop).</strong> This is the voltage lost in the resistance of the supply path. The path to the IIS3DWB is:</p>
+<ol>
+<li>XIAO 3V3 pad and carrier V3 track (38.3 mm, 0.2 mm wide, 4 vias)</li>
+<li>DF40 contact 1</li>
+<li>V3 track on the vibration board (4.6 mm, 1 via)</li>
+<li>R2, 4.7 Ω</li>
+<li>VS track (0.24 mm wide) to pins 5 (VDD_IO) and 8 (VDD)</li>
+</ol>
+<p>The return runs through the planes and DF40 contacts 2 and 12. Copper resistance uses ρ = 1.72 × 10⁻⁸ Ω·m × (1 + 0.00393 (T − 20 °C)) at 35 µm thickness. The vias assume 25 µm plating.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>25 °C</th>
+<th>85 °C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carrier V3 track + vias</td>
+<td>96 + 5 mΩ</td>
+<td>118 + 6 mΩ</td>
+</tr>
+<tr>
+<td>DF40 contact (catalogue maximum)</td>
+<td>90 mΩ</td>
+<td>90 mΩ</td>
+</tr>
+<tr>
+<td>Vibration V3 track + via</td>
+<td>12 + 1 mΩ</td>
+<td>14 + 1 mΩ</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>4.7 Ω</td>
+<td>4.7 Ω</td>
+</tr>
+<tr>
+<td>VS track to pin 5 / pin 8</td>
+<td>26 / 21 mΩ</td>
+<td>32 / 25 mΩ</td>
+</tr>
+<tr>
+<td>GND return (two DF40 contacts in parallel + planes)</td>
+<td>47 mΩ</td>
+<td>48 mΩ</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>4.98 Ω</td>
+<td>5.01 Ω</td>
+</tr>
+<tr>
+<td>Drop at 1.1 mA typ / 1.3 mA max</td>
+<td>5.5 / 6.5 mV</td>
+<td>5.5 / 6.5 mV</td>
+</tr>
+<tr>
+<td>Drop without R2 at 1.3 mA</td>
+<td>0.36 mV</td>
+<td>0.40 mV</td>
+</tr>
+</tbody>
+</table></div>
+<p>R2 causes 94 % of the drop, on purpose. The sensor accepts V_DD down to 2.1 V and V_DD_IO down to 1.62 V, so the drop does not matter. The DF40 rating of 0.3 A is never approached.</p>
+<p>Resistance from the XIAO pad to other V3 loads on the carrier, tracks and vias:</p>
+<ul>
+<li>J2 <code>VLOG</code>: 127 mΩ, 13 mV at 100 mA</li>
+<li>U3, the switch for <code>VMEAS</code>: 59 mΩ</li>
+<li>R32 to the speed sensor (not fitted): 121 mΩ</li>
+</ul>
+<p>R2 with C1, C2 and C3 (1.2 µF) forms a low-pass filter between the 3.3 V rail and the sensor. Its corner is 28 kHz with nominal values. The <a href="spice.html#vibration-board-supply-filter">SPICE simulation</a> gives 38 kHz because it reduces C3 to 0.7 µF for the DC voltage across it. The filter attenuates Wi-Fi and SPI noise above the corner and passes slower ripple, such as the envelope of Wi-Fi bursts.</p>
+<p><strong>Decoupling on the vibration board.</strong> Decoupling capacitors supply the short current pulses of the chip. The smaller the loop from capacitor to pin and back, the better they work.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Capacitor → pin</th>
+<th>VS track</th>
+<th>Centre distance</th>
+<th>Cap GND pad → GND via</th>
+<th>IC GND pin → GND via</th>
+<th>Via to via over In1</th>
+<th>Loop L (estimate)</th>
+<th>Self-resonance with 100 nF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 100 nF → pin 5 (VDD_IO)</td>
+<td>1.8 mm</td>
+<td>1.6 mm</td>
+<td>1.0 mm</td>
+<td>0.5 mm (pin 3)</td>
+<td>4.2 mm</td>
+<td>2.1 nH</td>
+<td>11 MHz</td>
+</tr>
+<tr>
+<td>C2 100 nF → pin 8 (VDD)</td>
+<td>1.3 mm</td>
+<td>1.6 mm</td>
+<td>1.0 mm</td>
+<td>0.5 mm (pin 3)</td>
+<td>5.3 mm</td>
+<td>1.9 nH</td>
+<td>12 MHz</td>
+</tr>
+<tr>
+<td>C3 1 µF → pin 5</td>
+<td>11.3 mm</td>
+<td>3.6 mm</td>
+<td>1.0 mm</td>
+<td>0.5 mm</td>
+<td>5.8 mm</td>
+<td>5.4 nH</td>
+<td>(bulk)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The loop estimate adds:</p>
+<ul>
+<li>the VS track as a line over the plane, L′ from the solver</li>
+<li>the GND tracks</li>
+<li>two vias at 0.1 nH each (F.Cu to In1)</li>
+<li>0.6 nH for a mounted 0603 capacitor (assumed)</li>
+</ul>
+<p>The ground side closes through In1 between two vias 4 to 6 mm apart. This part was not solved and can add about 1 nH. C1 and C2 sit 1.6 mm from their pins. That fits the datasheet's request for &quot;as near as possible&quot; with 0603 parts. A loop of 2 to 3 nH is adequate for a sensor that draws 1.1 mA and samples at 26.7 kHz.</p>
+<p><strong>Ground through the DF40.</strong> Ground crosses between the boards only on contacts 2 and 12, both at the ends of the even row:</p>
+<ul>
+<li>The retention tabs (13 to 16) are unconnected.</li>
+<li>The M2.5 holes are not plated, so the spacers carry no ground.</li>
+<li>All five sensor signals (MOSI 3, MISO 5, SCK 7, CS1 9, INT1 11) sit in the odd row, 3.1 to 3.2 mm from the nearest GND contact.</li>
+<li>Of the contacts closer to GND (4, 6, 8, 10: SDA, SCL, INT2, CS2_S), the vibration board uses only INT2.</li>
+</ul>
+<p>Both J1 GND pads have a GND via within 0.86 to 1.26 mm on both boards. The contacts are estimated as round wires with a 2 mm current path:</p>
+<ul>
+<li>self-inductance about 1.4 nH</li>
+<li>loop from signal to GND about 2.1 nH</li>
+<li>both GND contacts together about 1.0 nH</li>
+</ul>
+<p>Ground bounce is the voltage this inductance creates when a line switches, so the two boards briefly disagree about 0 V:</p>
+<ul>
+<li>about 21 mV per switching input line (5 pF load, 1.24 ns edge)</li>
+<li>about 64 mV if SCK, MOSI and CS1 switched together. In mode 0 MOSI changes on the other SCK edge</li>
+<li>about 14 mV for an SDO edge into about 10 pF on the carrier</li>
+</ul>
+<p>This is small against noise margins of 0.83 V and more. It is still the weakest return path of the assembly.</p>
+<p><strong>I²C.</strong> The rise time follows from the 4.7 kΩ pull-ups and the bus capacitance:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Bus</th>
+<th>Capacitance</th>
+<th>Tracks / vias / pins</th>
+<th>Rise time (30 to 70 %)</th>
+<th>Room for a J2 card at 400 kHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>18.4 pF</td>
+<td>3.3 / 2.4 / 12.8 pF</td>
+<td>74 ns</td>
+<td>about 57 pF</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>20.8 pF</td>
+<td>3.8 / 4.2 / 12.8 pF</td>
+<td>83 ns</td>
+<td>about 55 pF</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pin value counts 10 pF for U2 on both lines. The TCA9536 datasheet allows 10 pF on SDA but only 5 pF on SCL, so SCL is up to 5 pF pessimistic.</p>
+<h2 id="7-findings">7. Findings</h2>
+<p>These findings describe the archived boards. The remarks on V1.1 refer to a rework that Rev A replaced.</p>
+<h3 id="blocking">Blocking</h3>
+<p>None. At 5 MHz no calculated effect stops the V1 boards from working.</p>
+<h3 id="should-fix">Should fix</h3>
+<ol>
+<li>
+<p><strong>SPI reads above about 5.7 MHz are not covered by the worst case.</strong> At 10 MHz there is no margin even without ESP32-S3 delays (−2.6 ns). The cause is the sensor's 50 ns output delay plus up to 25 ns in the GPIO matrix. The layout adds 2.6 ns. This finding also applies to Rev A.</p>
+<ul>
+<li>Keep 5 MHz as the default.</li>
+<li>Treat 6 to 10 MHz as &quot;per board, verified by the register check&quot;, or limit <code>max_clock_hz</code>.</li>
+<li>Measure the SDO delay and the sampling slack on a prototype at 8 and 10 MHz.</li>
+<li>A different carrier does not help, because the XIAO pads cannot use the direct SPI2 pins.</li>
+</ul>
+</li>
+<li>
+<p><strong>Tracks on In2 cut the carrier's ground plane around J1 and J2.</strong> The worst is <code>MID_B</code> along y = 9.7 mm, together with <code>SDA</code> and <code>V3</code> under J1. SPI and interrupt tracks on B.Cu lose their reference there: CS1 for 5.2 mm, INT2 and DRDY 4.7 mm, SCK 3.6 mm, INT1 3.2 mm. Z₀ jumps from 69 to 127 Ω.</p>
+<ul>
+<li>Timing: negligible. The jumps last at most 30 ps against edges of 0.5 ns and more, and the simulation includes them.</li>
+<li>EMC: the main weakness of the layout. Return currents detour around the slots, next to the high-impedance speed nodes.</li>
+<li>On the vibration board, the <code>INT2</code> track has the same effect for 0.7 to 0.8 mm under SCK and CS1.</li>
+<li>The V1.1 rules fixed this with a solid In2 on both boards.</li>
+</ul>
+</li>
+<li>
+<p><strong>Six signal vias are far from a GND via.</strong> The return current must cross from In1 to In2 there:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Net</th>
+<th>Via (x, y)</th>
+<th>Nearest GND via or pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DRDY</td>
+<td>(39.1, 2.2)</td>
+<td>10.0 mm</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>(36.6, 8.6)</td>
+<td>8.2 mm</td>
+</tr>
+<tr>
+<td>CS1</td>
+<td>(37.3, 3.2)</td>
+<td>8.1 mm</td>
+</tr>
+<tr>
+<td>INT1</td>
+<td>(36.0, 2.0)</td>
+<td>6.9 mm</td>
+</tr>
+<tr>
+<td>MOSI</td>
+<td>(39.4, 26.7)</td>
+<td>6.5 mm</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>(33.9, 8.6)</td>
+<td>5.9 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each detour adds 1.5 to 1.8 nH and about 41 to 46 mV of noise per edge between the planes. This is an EMC concern. The V1.1 test build of 2026-12-21 gave 56 of 59 carrier signal vias a GND via within about 2 mm. It missed SCK at (34.1, 25.5), MISO at (34.0, 24.7) and V5 at (36.5, 27.6).</p>
+</li>
+</ol>
+<h3 id="note">Note</h3>
+<ol start="4">
+<li><strong>DF40 ground.</strong> Only 2 of 12 contacts are GND, both 3.1 to 3.2 mm from every sensor signal. This works but is the weakest return path. Two improvements were open: connect the retention tabs 13 to 16 to GND if they touch metal on the plug (check the Hirose drawing), or give contact 6 or 8 to GND.</li>
+<li><strong>Drive strength.</strong> Keep the default of 20 mA (<code>GPIO_DRIVE_CAP_2</code>) or less on GPIO 4, 7 and 9. At 40 mA with a fast edge, SCK and MOSI overshoot by 0.8 V and exceed the sensor's limit of V_DD_IO + 0.3 V. The 22 Ω resistors were needed and correctly placed. MISO needs none.</li>
+<li><strong>Stubs and the shared bus.</strong> Stubs are side branches of a line.
+<ul>
+<li>SCK, MOSI and MISO branch to J2 (22 to 26 mm) and, on the XIAO, to the Wio-SX1262. With delays up to about 150 ps they stay below a sixth of the edge time, and the simulation shows no harm.</li>
+<li>A J2 card with long wiring or a large load would change this.</li>
+<li>INT1 (39.5 mm), INT2 and DRDY run to open solder bridges. They end nowhere, which is harmless for the signals.</li>
+</ul>
+</li>
+<li><strong>Power.</strong> The supply drop to the IIS3DWB is 6.5 mV, 94 % of it in R2. C1 and C2 sit 1.6 mm from their pins with loops of about 2 nH. The V3 path to any carrier load is at most 0.13 Ω. Nothing to change.</li>
+<li><strong>I²C.</strong> The rise time is 74 to 83 ns without a load card, which leaves about 55 pF for J2 at 400 kHz.</li>
+<li><strong>Speed inputs.</strong> Crosstalk reaches 0.24 V at <code>MID_B</code> but less than 2 mV at the transistor base.</li>
+</ol>
+<h2 id="8-what-the-calculation-cannot-show">8. What the calculation cannot show</h2>
+<ul>
+<li><strong>EMC.</strong> Emission and immunity depend on currents around the slots, resonances between In1 and In2, the plastic enclosure, the J2 and J3 cables and the antenna. None of these is modelled. Findings 2 to 4 are EMC risks whose size only a measurement can show.</li>
+<li><strong>Real edges and pin capacitances.</strong> The ESP32-S3 datasheet gives no output edge time. The IIS3DWB datasheet gives no input capacitance, no SDO edge time and no test load for t_v(SO). The simulated waveforms scale with the assumed values.</li>
+<li><strong>ESP32-S3 internal timing.</strong> It was not checked whether the synchronisation stages (<code>GPIO_PINn_SYNC1/2_BYPASS</code>) are active for GPIO 8. The setup and output delays are not specified. The budget brackets all of them with 0 to 35 ns and assumes standard mode 0 sampling.</li>
+<li><strong>XIAO and Wio-SX1262 routing.</strong> The track lengths on both modules are assumed.</li>
+<li><strong>Connector fields.</strong> The DF40 contact is a lumped estimate of 1.2 nH and 0.15 pF. The Hirose catalogue gives no high-speed data.</li>
+<li><strong>Clamping and real drivers.</strong> The model is linear. Overshoot is an upper bound, and currents through the input diodes are not computed.</li>
+<li><strong>Temperature and process spread.</strong> They affect t_v(SO), drive strength and thresholds. The sensor's SPI limits come from characterisation and are not tested in production.</li>
+<li><strong>Other boards.</strong> V1.1 was never committed as a board. For Rev A, see the <a href="README.html#spi-and-power-estimates">separate estimate</a>.</li>
+</ul>
+<p><strong>Related pages:</strong> <a href="README.html">Verification overview</a> · <a href="spice.html">SPICE simulations of the same boards</a> · <a href="wiring.html">Wiring</a> · <a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">V1.1 rework plan</a></p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/signal-integrity.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="wiring.html"><span>Previous</span>Net and wiring check</a><a rel="next" href="spice.html"><span>Next</span>SPICE simulation</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#results-at-a-glance">Results at a glance</a></li><li class="l2"><a href="#what-still-applies-to-rev-a">What still applies to Rev A</a></li><li class="l2"><a href="#1-method">1. Method</a></li><li class="l3"><a href="#11-stackup-and-line-parameters">1.1 Stackup and line parameters</a></li><li class="l3"><a href="#12-reference-plane-classes">1.2 Reference-plane classes</a></li><li class="l3"><a href="#13-inputs-from-datasheets">1.3 Inputs from datasheets</a></li><li class="l3"><a href="#14-assumptions-not-datasheet-values">1.4 Assumptions (not datasheet values)</a></li><li class="l2"><a href="#2-routed-paths-and-reference-planes">2. Routed paths and reference planes</a></li><li class="l3"><a href="#21-net-totals">2.1 Net totals</a></li><li class="l2"><a href="#3-impedance-edge-rates-termination-and-ringing">3. Impedance, edge rates, termination and ringing</a></li><li class="l2"><a href="#4-spi-timing-budget">4. SPI timing budget</a></li><li class="l2"><a href="#5-crosstalk">5. Crosstalk</a></li><li class="l2"><a href="#6-power-and-ground">6. Power and ground</a></li><li class="l2"><a href="#7-findings">7. Findings</a></li><li class="l3"><a href="#blocking">Blocking</a></li><li class="l3"><a href="#should-fix">Should fix</a></li><li class="l3"><a href="#note">Note</a></li><li class="l2"><a href="#8-what-the-calculation-cannot-show">8. What the calculation cannot show</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html" aria-current=page>Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

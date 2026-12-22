@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent review of the detection improvement study · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html" aria-current=page>Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html">Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html">Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Study files</p><article><h1 id="independent-review-of-the-detection-improvement-study">Independent review of the detection improvement study</h1>
+<p class="related"><a href="../../../../docs/research/bearing-detection-improvements.html">Summary of the study</a> · <a href="features_findings.html">Signal features</a> · <a href="relative_findings.html">Relative alarm</a> · <a href="rules_findings.html">Rules</a> · <a href="speed_findings.html">Speed</a> · <a href="window_findings.html">Window, band, axes</a> · <a href="ext_findings.html">Extensions</a> · <a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis</a> · <a href="../../../../docs/glossar-fehlersuche.html">Glossary</a></p>
+<blockquote>
+<p><strong>Research record of 2026-12-21.</strong> Nothing on this page is in the firmware.</p>
+</blockquote>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Do the numbers of the six work packages hold, and what are they evidence for?</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>The cached public recordings and simulated windows of the study, scored again independently</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Every number that was run again matches. All 18 Paderborn false calls are one 100 Hz line on one bearing, so four proposals claim the same gain</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>The verdicts were taken over into the <a href="../../../../docs/research/bearing-detection-improvements.html">summary</a>. They overrule the recommendations in the other records, above all &quot;adopt&quot; for the relative alarm</td>
+</tr>
+<tr>
+<td>Rebuild</td>
+<td>Not possible from the repository: the review scripts were not kept. The tables it checked are rebuilt by the scripts of the other records</td>
+</tr>
+</tbody>
+</table></div>
+<p>Terms: <em>Tune part</em> and <em>test part</em> are the records used for choosing parameters and the records held out for scoring (<a href="../../../../docs/research/bearing-detection-improvements.html#11-data-and-the-held-out-split">split</a>). <em>Found</em> means the damaged part is among the suspects, <em>alone</em> that it is the only suspect. <em>Package R</em> is the rule set that every variant is compared with (<a href="../../../../docs/firmware/order-analysis-design.html#39-other-geometries-and-the-package-r-rules">rules</a>). The <em>notch</em> skips lines at whole multiples of the shaft speed (<a href="rules_findings.html">rules</a>); <em>envelope mean removal</em> removes them before the spectrum (<a href="features_findings.html">signal features</a>). <em>K001</em>, <em>KA04</em> and <em>KI18</em> are the healthy, outer ring and inner ring bearing of Paderborn.</p>
+<p>Reviewer pass, 2026-12-21. Read-only: no existing file was changed. Re-runs used the record cache and the simulated caches with <code>python -I</code>; the scratch scripts are outside Git (<code>scratchpad/review/a_relative.py</code>, <code>b_envmean.py</code>, <code>c_controls.py</code>, <code>d_sim.py</code>, <code>e_ottawa.py</code>, <code>f_uored.py</code>). Paderborn numbers are <strong>Paderborn (CC BY-NC; clarify with KAt before product use)</strong>.</p>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>Every number I re-ran matches the findings files.</strong> The arithmetic is right. The problems are in what the numbers are evidence for.</li>
+<li><strong>The headline gain is one artefact.</strong> All 18 Paderborn healthy false calls on the test part are one line at 100 Hz (twice the mains) on one bearing (K001), which is order 4.000 only because 1500 rpm is mains-synchronous. The notch, the envelope mean removal, the mains mask and the relative verdict each remove that same line. It is one result, not four.</li>
+<li><strong>The Paderborn test half is not held out for the notch.</strong> <code>docs/research/real-bearing-data.md</code> (commit <code>1be6d54</code>, 13:23) already printed the notch result on measurements 11–20 (K001 18 → 0, KI18 alone 30 → 34, KA04 39) before the split was committed (<code>a25b8c0</code>, 13:38).</li>
+<li><strong>The relative verdict's &quot;25 of 53 → 0 of 53, 0 worse&quot; does not hold as evidence.</strong> 18 are the 100 Hz line, 7 are UORED sub-windows scored against the same 10 s record. A negative control shows that this protocol silences damaged bearings just as well (19 of 19). The verdict also silences all Ottawa outer race records, which the metric hides.</li>
+<li><strong>What survives independently on real data:</strong> 4 test records (13 with the tune part) of one bearing, KI18, where the notch or the envelope mean removal takes away an extra outer race suspect at order 3.000. Plus the simulated whole-order cases.</li>
+<li><strong>Nothing here supports &quot;clearly more accurate on held-out public data&quot; as a general statement.</strong> It supports: &quot;on the Paderborn rig, a mains line and a shaft line that sat in bearing windows are removed, at a small simulated cost&quot;.</li>
+</ul>
+<h2 id="issues-ranked">Issues, ranked</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">#</th>
+<th>Severity</th>
+<th>Issue</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>invalidates</strong> (the UORED and CWRU part of the relative claim)</td>
+<td>Reference and scored healthy cycle are sub-windows of the same 10 s record. The test measures stationarity within a record, not healthiness</td>
+<td>Negative control (<code>c_controls.py</code>): take the first three sub-windows of a <strong>damaged</strong> record as its &quot;healthy reference&quot; and score the fourth. The rise test removes every suspect in 9 of 9 UORED test records and 10 of 10 tune records that had one, and in 6 of 7 CWRU files. The healthy cycles rose by −1.8 to +1.5 dB against a threshold of 5.8 dB (n = 3)</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><strong>invalidates</strong> (the &quot;held-out&quot; label for the notch, and for the mains mask as a &quot;held-out confirmation&quot;)</td>
+<td>The test-half result was published before the split was registered</td>
+<td><code>real-bearing-data.md</code> line 192: &quot;K001 had 22 false calls in measurements 1–10 and 18 in 11–20; with the notch 0 and 0. KI18 right only: 31 and 30 with package R, 40 and 34 with the notch&quot;. Same split, same numbers as <code>rules_findings.md</code></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><strong>weakens</strong> (three proposals)</td>
+<td>One artefact counted as the main win of four proposals</td>
+<td>Re-run: all 18 test and 22 tune false calls are the rolling element suspect at exactly 4.0000, only at 1500 rpm. At 900 rpm K001 has the 100 Hz line (order 6.67) at 20.5 to 21.0 dB in 20 of 20 records and 3.8 to 4.8 dB at order 4. KA04 and KI18 have no 100 Hz line (0 to 7 dB)</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><strong>weakens</strong> (relative verdict)</td>
+<td>&quot;Found unchanged, 0 worse&quot; hides lost alarms. <code>common.paired</code> ranks <code>wrong</code> and <code>missed</code> equally, so wrong → missed counts as &quot;same&quot;</td>
+<td>Any suspect on a damaged cycle: Ottawa test 14 of 16 → 10 of 16, tune 23 of 29 → 18 of 29. All valid outer race records go silent (test 4 of 4, tune 5 of 6). Pooled test: 153 of 188 → 149 of 188</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><strong>weakens</strong> (all Paderborn and Ottawa claims)</td>
+<td>Tune and test are repeat measurements of the same bearings</td>
+<td>Paderborn: 1 healthy, 1 outer, 1 inner bearing in both parts. Ottawa: 1 bearing per class. The split protects against fitting measurement noise, not against fitting a bearing or a rig</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><strong>weakens</strong> (envelope mean removal)</td>
+<td>The analyst's reduced simulation left out the geometry with the clearest regression</td>
+<td>Full set: &quot;13 balls at 25°&quot; wrong 1 → 7 and 0 → 7 of 702. &quot;Two faults&quot; group wrong 9 → 18 over both sets. Gross 21 new wrong and 26 new missed windows of 11,340, hidden in the net totals</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><strong>weakens</strong> (every &quot;0 false in simulation&quot;)</td>
+<td>The simulated set cannot test the false-call fixes</td>
+<td>Baseline healthy false is 0 of 810 in both sets. No mains or fixed-Hz line, one bench background recording for reference and scored windows. The relative verdict and the mains mask have nothing to remove</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><strong>weakens</strong> (Ottawa outer race at 3.40)</td>
+<td>Not held out in a useful sense, and the window coincides with another line</td>
+<td>Same physical bearing in all trials. Search range and idea came from all 12 records. Inner race records have a line at 3.41 to 3.44 (inner race order − 2) that is three times stronger (median 1385 µg against 450 µg)</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><strong>weakens</strong> (UORED as evidence for anything)</td>
+<td>File speeds are wrong</td>
+<td>My own comb check: 31 of 60 records more than 3 % off. Test bearing 19 is 35 % off, 14 and 15 are 3 to 4 % off. The speed analyst's finding that the UORED inner race &quot;found&quot; is a speed artefact stands</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><strong>weakens</strong> (notch)</td>
+<td>The simulated <code>fresh</code> set was used to choose the notch form</td>
+<td><code>scratchpad/r_s1.py</code> (13:46) scores every notch candidate on <code>confirm</code> and <code>fresh</code>. <code>rules_findings.md</code> compares snap 0.5, 1 and 2 on both. <code>fresh</code> is not fresh for the rules package</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>minor</td>
+<td><code>notch_keep_comb</code> was added after a look at Paderborn spectra with a free split argument</td>
+<td><code>scratchpad/r_t8.py</code> (13:53, <code>split=sys.argv[2]</code>), option first appears 13:55. No effect in 2–4 kHz (identical counts with and without)</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>minor</td>
+<td>Rejection: level rule is self-referenced on 21 healthy records; knock limit set with test statistics on screen (acknowledged)</td>
+<td><code>ext_reject.references()</code>: a UORED healthy record and CWRU file 98 are their own reference</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>minor</td>
+<td>The low-confidence policy for ball and cage is counted as &quot;31 better, 3 worse&quot;</td>
+<td>It can only delete ball and cage suspects. The count is a property of the rule, not a measurement</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>minor</td>
+<td>The freeze of the relative threshold cannot be proven from file times (all 14:02)</td>
+<td>But <code>scratchpad/relative_frozen_before.json</code> (14:01) equals <code>relative_frozen.json</code> except a note line, both logs are identical, and the exploration script reads the tune part only. I accept the freeze</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-leakage">1. Leakage</h2>
+<p><strong>Clean, as far as the evidence goes:</strong></p>
+<ul>
+<li>Split commit <code>a25b8c0</code> (13:38:42) holds only <code>common.py</code> and <code>build_cache.py</code>. All analyst files are untracked and dated 13:43 or later.</li>
+<li>Relative verdict: no reference contains a scored cycle (<code>relative_protocol.py</code>, re-implemented independently in <code>a_relative.py</code> with identical counts). In the combined stack the reference comes from the same chain as the scored cycle (<code>relative_combined.evaluate</code>, <code>ref_chain</code>).</li>
+<li>The exploration scripts of the relative, rules and speed analysts in the scratchpad filter on <code>split == &quot;tune&quot;</code>, with the exceptions below.</li>
+</ul>
+<p><strong>Post-hoc looks the analysts did not list:</strong></p>
+<ul>
+<li><strong>The prior study saw everything.</strong> Every idea tested here came from <code>real-bearing-data.md</code>, which scored all 368 records: the line at 4.000, the notch, &quot;alarm on a rise of about 6 dB&quot; (from all 20 UORED bearings, in-sample), Ottawa outer race 0 of 12. The frozen relative threshold (5.2 to 7.1 dB) lands on that earlier in-sample value. The split holds out parameter values, not designs.</li>
+<li><strong>The brief gave every analyst the test baseline per data set and fault type.</strong> Each proposal was aimed at failures known to be in the test part.</li>
+<li><strong>Notch on measurements 11–20:</strong> issue 2.</li>
+<li><strong>Simulated <code>fresh</code> set:</strong> issue 10.</li>
+<li><strong>Ottawa:</strong> <code>speed_ottawa_slip.py</code> computes and prints the carrier of all 60 records, test trials included, in the run that scores them. The parameter 3.400 is the tune median, but the search range 3.2 to 3.7 and the decision to redefine the outer race order were made with all records in view.</li>
+</ul>
+<p><strong>The three questions asked:</strong></p>
+<ul>
+<li><em>Reference learned from scored cycles or another chain?</em> No.</li>
+<li><em>UORED and CWRU sub-windows of one record used as reference and as test?</em> Yes, by design, and that voids the result (issue 1).</li>
+<li><em>Is &quot;0 worse&quot; structural?</em> On healthy cycles, yes: the verdict can only delete suspects, so a healthy cycle can only improve. On damaged cycles a loss is possible, and it happens on Ottawa, but the paired metric does not count it (issue 4).</li>
+</ul>
+<h2 id="2-coincidence-what-survives-once-the-100-hz-line-is-counted-once">2. Coincidence: what survives once the 100 Hz line is counted once</h2>
+<p>Test part, records that improved against package R:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Proposal</th>
+<th style="text-align:right">Claimed</th>
+<th style="text-align:right">The 100 Hz line on K001</th>
+<th>Structural or noise</th>
+<th>Independent remainder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole-order notch</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">18</td>
+<td>–</td>
+<td><strong>4</strong>: KI18 extra outer race suspect at 3.0000 removed (3 in N15_M07_F10, 1 in N15_M01_F10)</td>
+</tr>
+<tr>
+<td>Envelope mean removed</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">18</td>
+<td>1 (one inner ring record missed → found)</td>
+<td><strong>4</strong>: the same KI18 records</td>
+</tr>
+<tr>
+<td>Mains mask</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">18</td>
+<td>1 (UORED healthy 8 → 7)</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Relative verdict</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">18</td>
+<td>7 (UORED sub-windows, issue 1)</td>
+<td><strong>1</strong> (one UORED outer race sub-window extra → alone), against 4 lost Ottawa alarms</td>
+</tr>
+<tr>
+<td>Combined stack F</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">18</td>
+<td>7 + 1</td>
+<td>4 + 3 single records</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>KI18 at order 3 is real independent evidence, of a modest kind.</strong> The line is a shaft harmonic of the load-zone modulation of the inner race fault (median contrast 15 to 16 dB at order 3 at 1500 rpm, 6 dB at 900 rpm). The mains mask does not touch it. It is 4 test and 9 tune records of one bearing, and the gain is &quot;right part alone&quot; instead of &quot;right part with another&quot;, not a detection or a false alarm.</li>
+<li><strong>The 100 Hz line straddles the threshold.</strong> K001 rolling element scores at 1500 rpm: minimum 12.0, median 16.6, maximum 19.8 dB, 40 of 60 at or above 16 dB. &quot;45 % false calls&quot; is one line about 1 dB above the limit.</li>
+<li><strong>The notch fixed it by coincidence.</strong> On a machine that does not run at a mains-synchronous speed the notch does nothing for this line. The mains mask is the causally right fix. The identification as a mains line is convincing (900 rpm check above); the claim that the test half confirms it &quot;held out&quot; is not.</li>
+</ul>
+<h2 id="3-multiple-comparisons-and-small-n">3. Multiple comparisons and small n</h2>
+<p>About 80 variants were read on the same test part (relative 13 frozen plus rotations, features 21, rules about 15, speed about 10, window and extensions the rest).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Paired changes</th>
+<th style="text-align:right">Sign test, two-sided</th>
+<th>Survives Bonferroni (× 80)?</th>
+<th>Effective n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn healthy 18 → 0 of 40</td>
+<td>18 better, 0 worse</td>
+<td style="text-align:right">8 × 10⁻⁶</td>
+<td>formally yes</td>
+<td><strong>1 bearing, 1 line</strong>; by condition 3 of 3, p = 0.25</td>
+</tr>
+<tr>
+<td>KI18 alone 30 → 34 (notch), 30 → 35 (envelope)</td>
+<td>4 or 5, 0</td>
+<td style="text-align:right">0.125, 0.063</td>
+<td>no</td>
+<td>1 bearing</td>
+</tr>
+<tr>
+<td>Paderborn inner found 34 → 35</td>
+<td>1, 0</td>
+<td style="text-align:right">1.0</td>
+<td>no</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>UORED healthy 7 → 0 of 8 (relative)</td>
+<td>7, 0</td>
+<td style="text-align:right">0.016</td>
+<td>no</td>
+<td>void (issue 1)</td>
+</tr>
+<tr>
+<td>UORED healthy 8 → 7 or 6 (mains masks, cepstrum)</td>
+<td>1 or 2, 0</td>
+<td style="text-align:right">1.0, 0.5</td>
+<td>no</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>Ottawa outer 0 → 4 of 4 at 3.400</td>
+<td>4, 0</td>
+<td style="text-align:right">0.125</td>
+<td>no</td>
+<td>1 bearing</td>
+</tr>
+<tr>
+<td>Ottawa outer alarms 4 → 0 (relative)</td>
+<td>0, 4</td>
+<td style="text-align:right">0.125</td>
+<td>no</td>
+<td>1 bearing</td>
+</tr>
+<tr>
+<td>CWRU alone 0 → 5 of 7 (cepstrum)</td>
+<td>5, 0</td>
+<td style="text-align:right">0.063</td>
+<td>no</td>
+<td>1 rig, known from the literature</td>
+</tr>
+<tr>
+<td>Band per installation, Paderborn inner 34 → 39</td>
+<td>5 found, 4 alone</td>
+<td style="text-align:right">0.004</td>
+<td>no (0.3)</td>
+<td>1 bearing; leave-one-out picks another criterion</td>
+</tr>
+<tr>
+<td>Rejection 0 of 172 clean</td>
+<td>–</td>
+<td style="text-align:right">–</td>
+<td>–</td>
+<td>upper bound 2.2 % only if records were independent</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Within noise:</strong> every difference on Ottawa (4 healthy, 4 per fault type), CWRU (1 healthy) and UORED, and every single-record difference on Paderborn.</li>
+<li><strong>The Wilson interval &quot;0 of 40 [0, 8.8 %]&quot; is too narrow.</strong> It treats 40 repeat measurements of one bearing as 40 bearings.</li>
+</ul>
+<h2 id="4-independence-and-generality">4. Independence and generality</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>What the split separates</th>
+<th>What a result generalises to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn</td>
+<td>repeat measurements minutes apart, same 3 bearings, same mounting</td>
+<td>this rig and these 3 assemblies. The 100 Hz line exists only in the K001 series, so &quot;K001 against KA04 and KI18&quot; also contains a session difference</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>trials of the same bearing</td>
+<td>one bearing per class</td>
+</tr>
+<tr>
+<td>UORED, whole records</td>
+<td>different bearings on one rig (the only real hold-out)</td>
+<td>weak: speeds wrong in half of the records, bearing type assumed</td>
+</tr>
+<tr>
+<td>UORED and CWRU sub-windows</td>
+<td>nothing (same record)</td>
+<td>nothing about cycle-to-cycle behaviour</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>never tuned on</td>
+<td>8 files, 1 healthy</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Relative verdict:</strong> no data set has a healthy reference and a later healthy cycle that are separated by more than minutes. The risk the method lives or dies by (drift, remounting, load and temperature) is untested. In Paderborn, Ottawa and CWRU the &quot;rise&quot; of a damaged cycle is the difference between two bearings and mountings. At 900 rpm that margin is thin: the damaged line stands 7.3 to 9.2 dB above K001 against a threshold of 5.2 dB (z 3.5 to 4.2 against 2.5); at 1500 rpm 20 to 27 dB.</li>
+<li><strong>Notch and envelope mean removal:</strong> one inner ring bearing shows the order-3 effect. No second healthy bearing was available to show that nothing else appears.</li>
+</ul>
+<h2 id="5-simulation">5. Simulation</h2>
+<ul>
+<li><strong>Healthy windows cannot fail.</strong> 0 of 810 healthy windows have a suspect in the baseline, so no variant can show a healthy gain or a healthy loss that is driven by a fixed line. The mains mask is tested only for its cost (worst case missed +31 and +42 of 5670), the relative verdict not at all: with no line in the healthy reference, any line of 16 dB contrast is far above it, so &quot;no regression&quot; is automatic.</li>
+<li><strong>What the simulation does test:</strong> wrong-part calls on whole-order geometries. This is real, independent support for the notch and the envelope mean removal. My re-score of both caches reproduces <code>whole_order_sim.csv</code> exactly:</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align:right">Wrong, both sets (11,340 windows)</th>
+<th style="text-align:right">Missed</th>
+<th style="text-align:right">Gross new wrong</th>
+<th style="text-align:right">Gross new missed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>package R</td>
+<td style="text-align:right">339</td>
+<td style="text-align:right">871</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>notch</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">905</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">48</td>
+</tr>
+<tr>
+<td>envelope mean removed</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">828</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">26</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Where the gain is:</strong> the group &quot;outer at shaft order&quot; (wrong 117 → 6 with the envelope mean removed, 117 → 21 with the notch) and the plain geometry cases. That group was built for package R to exercise exactly this collision.</li>
+<li><strong>Under-reported for the envelope mean removal:</strong>
+<ul>
+<li>&quot;13 balls at 25°&quot;: wrong 1 → 7 (<code>confirm</code>) and 0 → 7 (<code>fresh</code>). An inner or outer race suspect appears beside a rolling element fault in 1 of 18 windows of many cases. This geometry has a <code>whole</code> warning and is missing from <code>features_sim.py</code>.</li>
+<li>&quot;Two faults&quot;: wrong 5 → 5 and 4 → 13.</li>
+<li>&quot;13 balls at 40°&quot; 1 → 2 in both sets, &quot;6205-like&quot; <code>fresh</code> 2 → 3, &quot;inner = outer + 2&quot; <code>fresh</code> 3 → 4 (a rolling element suspect on a cage fault).</li>
+<li>Likely cause, not verified: the pattern rules no longer see the whole-order lines, so the shaft comb cannot own a line it owned before. The notch keeps the unmasked spectrum for the pattern rules; the envelope mean removal cannot.</li>
+</ul>
+</li>
+<li><strong><code>fresh</code> is not fresh for the notch</strong> (issue 10). For the envelope mean removal it is: no parameter, run once.</li>
+</ul>
+<h2 id="6-re-run-spot-checks">6. Re-run spot checks</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Findings file</th>
+<th>My re-run</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relative verdict (iii), test: false</td>
+<td>25 of 53 → 0 of 53</td>
+<td>25 → 0 (Paderborn 18, UORED 7)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Same, damaged: found, wrong, missed</td>
+<td>138, 15 → 11, 35 → 39</td>
+<td>138, 15 → 11, 35 → 39</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Same, tune</td>
+<td>false 19 of 40 → 0; Ottawa wrong 7 → 2</td>
+<td>identical</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Envelope mean removed, test</td>
+<td>healthy 18 → 0; inner 34 (30) → 35 (35); outer 39; UORED cage 1 wrong → 2 wrong</td>
+<td>identical; 23 better, 0 worse</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Notch (<code>RECOMMENDED</code>), test</td>
+<td>healthy 18 → 0; inner alone 30 → 34</td>
+<td>identical</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Mains mask, test</td>
+<td>healthy 18 → 0; UORED 8 → 7</td>
+<td>identical</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Rejection, clean records</td>
+<td>0 of 172 test, 0 of 193 tune</td>
+<td>0 and 0 (without the level rule; largest knock ratio test 4.08, tune 7.01 with 36 blocks)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Ottawa outer race at 3.400, test</td>
+<td>4 of 4 found, 2 alone; healthy 0 of 4</td>
+<td>identical; tune median 3.4002</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>whole_order_sim.csv</code> totals</td>
+<td>166 → 34, 173 → 41; 428 → 405, 443 → 423; notch 38, 51; 439, 466</td>
+<td>identical</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>100 Hz line at 900 rpm</td>
+<td>20 of 20, 21 dB</td>
+<td>20 of 20, 20.5 and 21.0 dB median</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>UORED file speed off by more than 3 %</td>
+<td>30 of 60</td>
+<td>31 of 60 (my own comb search)</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>No mismatch.</p>
+<h2 id="7-ottawa-outer-race">7. Ottawa outer race</h2>
+<ul>
+<li><strong>The observation is convincing.</strong> All 10 valid outer race records have their strongest line at 3.332 to 3.453 (22 to 27 dB), with a second harmonic (15 to 24 dB), sidebands at ±2 orders and none at ±1. Inner race records look different: strongest at 5.40 to 5.44, strong ±1 sidebands, strong second harmonic at 10.8. So the records are not mislabelled inner race records.</li>
+<li><strong>The explanation is plausible, not shown.</strong> A line family {1.4, 3.4, 5.4, 6.8} fits &quot;fault at 3.4 with 2× modulation&quot; and equally &quot;fault at 5.4 with 2× modulation&quot; by position alone; only the amplitudes favour 3.4. A drop of 3.4 to 6.7 % is large for cage slip, and the value differs by 1.7 % between trials of the same profile. Another bearing size for that specimen is not excluded. The data paper was not read.</li>
+<li><strong>The 3.400 test is a replication on the same bearing, not a held-out test.</strong> The number is the tune median and the score was computed once, but trial 3 is the same bearing under the same profiles, and the search range and the idea came from all 12 records. Report it as &quot;the line is stable across trials (4 of 4, interval 51 to 100 %)&quot;, nothing more.</li>
+<li><strong>It does not transfer.</strong> 3.40 is where the inner race order − 2 sits (3.41 to 3.44). In the inner race records that line is three times stronger than the outer race carrier in the outer race records. Only the sideband rule keeps the window quiet there, and one inner race test record gains an outer race suspect. Widening the slip tolerance in general would put that sideband into the outer race window of every such bearing.</li>
+<li><strong>A side note the speed analyst did not draw:</strong> the healthy Ottawa bearing has a line at 5.42 to 5.46 of about 231 µg against 304 µg in the outer race records. That is why the relative verdict silences those records.</li>
+</ul>
+<h2 id="verdict-per-proposal">Verdict per proposal</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Proposal</th>
+<th>Verdict</th>
+<th>Numbers I would publish</th>
+<th>Recommendation I would give</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Two-step verdict &quot;rise and pattern&quot;</strong></td>
+<td><strong>does not hold as stated</strong>; the mechanism is plausible and untested</td>
+<td>Paderborn healthy 18 of 40 → 0 of 40, one bearing, reference minutes old, the same 100 Hz line the other fixes remove. Right part named: 138 of 188 unchanged. Any alarm on a damaged cycle: 153 → 149 of 188; Ottawa outer race 4 of 4 silenced. UORED and CWRU sub-window results withdrawn</td>
+<td><strong>try on machine data</strong>, not &quot;adopt&quot;</td>
+</tr>
+<tr>
+<td><strong>Whole-order notch</strong></td>
+<td><strong>holds with caveat</strong></td>
+<td>Paderborn: KI18 extra suspects 4 of 4 removed on the test part (13 of 13 with tune), no detection lost; healthy 18 → 0 is the mains line. Simulation: wrong 339 → 89, missed 871 → 905 of 11,340</td>
+<td>adopt, if either whole-order fix is wanted; not as the fix for the false calls</td>
+</tr>
+<tr>
+<td><strong>Envelope mean removed</strong></td>
+<td><strong>holds with caveat</strong></td>
+<td>Paderborn as the notch (the +1 found is noise). Simulation: wrong 339 → 75, missed 871 → 828, with 21 new wrong windows (13 balls at 25°: 1 → 7 and 0 → 7)</td>
+<td>adopt one of the two after the 13-ball regression is understood</td>
+</tr>
+<tr>
+<td><strong>Mains mask</strong></td>
+<td><strong>identification holds; &quot;held-out confirmation&quot; does not</strong></td>
+<td>The Paderborn false calls are a 100 Hz line (20 of 20 at 900 rpm at order 6.67). Mask: 18 → 0 of 40 on that one line. UORED 8 → 7 is noise. Worst-case simulated cost: missed +31 and +42 of 5670</td>
+<td>adopt as a configured option; evidence is one line on one rig</td>
+</tr>
+<tr>
+<td><strong>Low-confidence policy for ball and cage</strong></td>
+<td><strong>not an accuracy result</strong></td>
+<td>Removes ball and cage suspects by definition; gives up the 3 ball faults found of 10</td>
+<td>product decision</td>
+</tr>
+<tr>
+<td><strong>Cepstrum whitening, band per installation</strong></td>
+<td><strong>does not hold</strong> (the analyst says so for the first)</td>
+<td>Fails the simulation (missed 166 → 358); single-rig gains that do not survive correction</td>
+<td>drop for now</td>
+</tr>
+<tr>
+<td><strong>Ottawa outer race at 3.40</strong></td>
+<td><strong>observation holds; &quot;held out&quot; and the general lesson do not</strong></td>
+<td>Line at 3.33 to 3.45 in 10 of 10 valid records; stable across trials</td>
+<td>read the data paper; no rule change</td>
+</tr>
+<tr>
+<td><strong>UORED speeds, speed tolerance</strong></td>
+<td><strong>holds</strong> (speeds re-checked)</td>
+<td>31 of 60 file speeds more than 3 % off</td>
+<td>treat every UORED number as weak</td>
+</tr>
+<tr>
+<td><strong>Unusable-cycle rejection</strong></td>
+<td><strong>holds with caveat</strong></td>
+<td>0 of 172 clean test records rejected (re-run). Corruption results are synthetic and made by the rule's author</td>
+<td>adopt as a quality state; false-rejection rate on machines unknown</td>
+</tr>
+<tr>
+<td><strong>Wheel flat, trend, shaft lines, window length</strong></td>
+<td>no accuracy claim made</td>
+<td>as reported</td>
+<td>as reported</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="caveats-that-must-appear-in-the-write-up">Caveats that must appear in the write-up</h2>
+<ol>
+<li>All 18 Paderborn healthy false calls on the test part are one 100 Hz line on one bearing, 0 to 4 dB above the threshold, and four proposals remove the same line. It is one finding.</li>
+<li>The Paderborn test half repeats measurements of the same three bearings, and its notch result was known before the split was registered. It is a replication, not a held-out test.</li>
+<li>The interval &quot;0 of 40 [0, 8.8 %]&quot; counts repeat measurements as independent. The effective sample is one healthy bearing.</li>
+<li>The UORED and CWRU results of the relative verdict compare sub-windows of one record and carry no evidence; the same protocol silences damaged bearings (19 of 19 on UORED).</li>
+<li>The relative verdict silenced every Ottawa outer race record (test 4 of 4, tune 5 of 6). &quot;0 worse&quot; comes from a metric that ranks a wrong-part alarm and no alarm equally.</li>
+<li>No data set tests a healthy reference that is older than minutes, a remounted sensor, or a second healthy bearing.</li>
+<li>The simulated set has no false call on a healthy window in the baseline and no fixed-frequency line. It cannot confirm any false-call fix; it tests wrong-part calls and missed faults only.</li>
+<li>Envelope mean removal: 13 balls at 25° goes from 1 to 7 and 0 to 7 wrong windows of 702; the two-fault cases from 9 to 18. The reduced run in <code>features_findings.md</code> did not include that geometry.</li>
+<li>The simulated <code>fresh</code> set was used to choose the notch form.</li>
+<li>Both whole-order fixes need the exact speed and cannot score a fault line within one spectrum step of a whole order. On the 6203 that switches the rolling element off in short windows.</li>
+<li>Ottawa outer race at 3.40: same bearing in tune and test, cause not established, and the window coincides with the inner race order − 2.</li>
+<li>UORED file speeds are wrong in half of the records (test bearing 19 by 35 %). The inner race &quot;found&quot; there is a speed artefact.</li>
+<li>About 80 variants were read on one test part. Apart from the Paderborn mains line, no difference survives a correction for that, and none on Ottawa, CWRU or UORED is outside noise.</li>
+</ol>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>tools/research/detection_improvements/results/review_findings.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../../interval_energy/bench.html"><span>Previous</span>PC timing bench</a><a rel="next" href="features_findings.html"><span>Next</span>Feature findings</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#issues-ranked">Issues, ranked</a></li><li class="l2"><a href="#1-leakage">1. Leakage</a></li><li class="l2"><a href="#2-coincidence-what-survives-once-the-100-hz-line-is-counted-once">2. Coincidence: what survives once the 100 Hz line is counted once</a></li><li class="l2"><a href="#3-multiple-comparisons-and-small-n">3. Multiple comparisons and small n</a></li><li class="l2"><a href="#4-independence-and-generality">4. Independence and generality</a></li><li class="l2"><a href="#5-simulation">5. Simulation</a></li><li class="l2"><a href="#6-re-run-spot-checks">6. Re-run spot checks</a></li><li class="l2"><a href="#7-ottawa-outer-race">7. Ottawa outer race</a></li><li class="l2"><a href="#verdict-per-proposal">Verdict per proposal</a></li><li class="l2"><a href="#caveats-that-must-appear-in-the-write-up">Caveats that must appear in the write-up</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html" aria-current=page>Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html">Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html">Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

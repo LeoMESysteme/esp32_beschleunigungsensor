@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relative alarming: findings · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html">Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html" aria-current=page>Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html">Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Study files</p><article><h1 id="relative-alarming-findings">Relative alarming: findings</h1>
+<p class="related"><a href="../../../../docs/research/bearing-detection-improvements.html">Summary of the study</a> · <a href="review_findings.html">Independent review</a> · <a href="features_findings.html">Signal features</a> · <a href="rules_findings.html">Rules</a> · <a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis</a> · <a href="../../../../docs/glossar-fehlersuche.html">Glossary</a></p>
+<blockquote>
+<p><strong>Research record of 2026-12-21.</strong> Nothing on this page is in the firmware.</p>
+</blockquote>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Is it better to alarm on a rise over the learned healthy level of the same bearing than on a fixed 16 dB threshold?</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>368 <a href="../../../../docs/research/real-bearing-data.html#1-data">public lab recordings</a>: CWRU, Ottawa, UORED and Paderborn (CC BY-NC), partly cut into 2.5 s pieces; simulated windows of nine bearing geometries</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>The two-step verdict &quot;rise and pattern&quot; cuts the false calls from 25 to 0 of 53 healthy test cycles; 138 of 188 damaged cycles are found before and after</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td><strong>Try on machine data</strong>, not adopted. This record recommends &quot;adopt&quot;; the <a href="review_findings.html#issues-ranked">review</a> showed that the UORED and CWRU part carries no evidence and that all four Ottawa outer race alarms of the test part fall silent</td>
+</tr>
+<tr>
+<td>Rebuild</td>
+<td><code>relative_features.py</code>, <code>relative_study.py</code>, <code>relative_sim.py</code> (<a href="#7-files">commands</a>), <code>relative_combined.py</code> for section 8</td>
+</tr>
+<tr>
+<td>Corrected 2026-12-22</td>
+<td>section 2.1, what the rule removed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Terms: <em>Tune part</em> and <em>test part</em> are the records used for choosing parameters and the records held out for scoring (<a href="../../../../docs/research/bearing-detection-improvements.html#11-data-and-the-held-out-split">split</a>). <em>Found</em> means the damaged part is among the suspects, <em>alone</em> that it is the only suspect. <em>Package R</em> is the rule set that every variant is compared with (<a href="../../../../docs/firmware/order-analysis-design.html#39-other-geometries-and-the-package-r-rules">rules</a>). <em>z</em> is the rise divided by the learned spread. <em>Stage A</em>, <em>stage C</em> and <em>rule B</em> belong to the <a href="../../../../docs/firmware/baseline-v2-design.html">event detection</a>.</p>
+<p>Topic: compare each cycle with a learned healthy level of the same bearing and operating state instead of the absolute 16 dB threshold, and the two-step verdict &quot;rise against healthy&quot; plus &quot;pattern&quot;.</p>
+<blockquote>
+<p><strong>Paderborn numbers are CC BY-NC 4.0 (non-commercial). Clarify with KAt before product use.</strong> They are marked &quot;Paderborn (CC BY-NC)&quot; below.</p>
+</blockquote>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>Adopt the two-step verdict &quot;rise and pattern&quot;.</strong> A component is a suspect only when package R names it (16 dB, no pattern owner) <strong>and</strong> its line amplitude stands above its learned healthy level. On the test part it removed every false call on healthy cycles and lost no detection:
+<ul>
+<li>healthy false calls, all four data sets pooled: <strong>25 of 53 → 0 of 53</strong> (95 % interval 34–60 % → 0–6.8 %)</li>
+<li>damaged cycles with the right part among the suspects: 138 of 188 → 138 of 188; no cycle got worse (paired: 26 better, 0 worse).</li>
+<li>simulated regression: no change (wrong 166 → 165 and 173 → 172, missed and healthy unchanged).</li>
+</ul>
+</li>
+<li><strong>The rise alone is a good &quot;something changed&quot; flag, but it must never name the part.</strong> It flags 60 of 64 damaged UORED cycles where package R names the right part in 32, but it names all components at once, gave 2 of 4 false calls on Ottawa with two learning cycles, and breaks the simulated set when used as a suspect (wrong 166 → 2898).</li>
+<li><strong>The reference must belong to the same bearing position and the same speed.</strong> A reference from 900 rpm used at 1500 rpm gave 10 of 10 false &quot;changed&quot; flags; a reference from other bearings of the same rig (UORED) lost most detections. Another load torque or radial force at the same speed did no harm in the Paderborn (CC BY-NC) records.</li>
+<li><strong>Learning cycles:</strong> the two-step verdict had 0 false calls with any number from 1 to 10. The rise flag alone needs at least 5 (1 cycle: 15 % false on average, 40 % in the worst draw; 10 cycles: 0 %).</li>
+<li><strong>Node cost:</strong> 40 bytes of NVS per operating state and axis, 72 bytes of RAM while learning, well under 1 ms of computing per cycle (assumed). No effect on the battery.</li>
+<li><strong>Limits of the evidence:</strong> the healthy reference and the held-out healthy cycles were recorded close together in time (Paderborn: the next ten measurements; UORED and CWRU: sub-windows of one record). Drift over weeks, a remounted sensor and seasonal changes are not in these data. That is the reason for &quot;try on machine data&quot; on everything that depends on the threshold itself.</li>
+</ul>
+<h2 id="1-what-was-tested">1. What was tested</h2>
+<p>Code: <code>relative_alarm.py</code> (pure functions), <code>relative_features.py</code> (one feature row per cycle), <code>relative_protocol.py</code> (who learns from whom), <code>relative_study.py</code> and <code>relative_report.py</code> (tune grid, frozen variants, tables), <code>relative_sim.py</code> (simulated regression), <code>test_relative.py</code> (24 unit tests, pass).</p>
+<h3 id="11-features">1.1 Features</h3>
+<p>All from the existing envelope order spectrum, per component (outer race, inner race, rolling element, cage):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score_db</code></td>
+<td>the <code>bearing/1</code> score: line over the local median floor, after package R's transfers</td>
+</tr>
+<tr>
+<td><code>line_db</code></td>
+<td>the line amplitude itself, 20 log10(peak in g / 1 µg)</td>
+</tr>
+<tr>
+<td>band level</td>
+<td>20 log10 of the RMS in 2–4 kHz, one value per cycle</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rise = value − learned mean (dB), or z = rise / (max(spread, floor) × √(1 + 1/n)) with n learning cycles. The floor keeps a very steady or single-cycle reference from alarming on nothing.</p>
+<h3 id="12-verdict-rules">1.2 Verdict rules</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Suspects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td>package R as it is (16 dB)</td>
+</tr>
+<tr>
+<td>(ii) rise only</td>
+<td>every component that rose</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern</td>
+<td>rose <strong>and</strong> named by package R</td>
+</tr>
+<tr>
+<td>(iii-b) rise, no owner</td>
+<td>rose and its line has no pattern owner (the relative threshold replaces 16 dB)</td>
+</tr>
+<tr>
+<td>(iv) rise or high absolute</td>
+<td>named by package R and (rose or score ≥ a higher absolute threshold)</td>
+</tr>
+<tr>
+<td>(v) band level and pattern</td>
+<td>package R's suspects, when the band level rose</td>
+</tr>
+<tr>
+<td>(vi)</td>
+<td>named by package R and (rose or band level rose)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-who-learns-from-whom">1.3 Who learns from whom</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Reference (learning cycles)</th>
+<th>Scored cycles</th>
+<th>What it models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>K001, same condition: measurements 1–5 (tune), 1–10 (test)</td>
+<td>tune: K001 6–10, KA04 and KI18 1–10; test: all three 11–20</td>
+<td>same machine position, bearing replaced (a proxy, not the same bearing)</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy bearing, same speed profile: the other tune trial (tune, 1 cycle), trials 1–2 (test)</td>
+<td>tune: trials 1–2; test: trial 3</td>
+<td>as above, varying speed</td>
+</tr>
+<tr>
+<td>UORED &quot;own&quot;</td>
+<td>sub-windows 1–3 (2.5 s each) of the bearing's own healthy record</td>
+<td>its 4th healthy sub-window; 4 sub-windows each of its developing and faulty record</td>
+<td>the same bearing before its fault. <strong>The learning cycles are not independent</strong>: one record gives all of them</td>
+</tr>
+<tr>
+<td>UORED &quot;pop&quot;</td>
+<td>healthy whole records of the other tune bearings</td>
+<td>whole records</td>
+<td>a population reference of the rig</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>sub-windows 1–3 of the normal file 98</td>
+<td>its 4th sub-window; 4 sub-windows of each faulty file</td>
+<td>cross-dataset check only, never tuned on</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because UORED and CWRU are scored per 2.5 s sub-window here, their baseline counts differ from the whole-record baseline of the brief (for example UORED healthy 7 of 8 here, 8 of 8 per record). Every table gives the baseline on the same cycles.</p>
+<h3 id="14-how-the-threshold-was-chosen">1.4 How the threshold was chosen</h3>
+<ul>
+<li>Grid on the <strong>tune parts</strong> of Paderborn (CC BY-NC), Ottawa and UORED &quot;own&quot; only: 4 feature and mode combinations × 3 rules, plus (iv) to (vi), 806 variants (<code>relative_grid_tune.csv</code>).</li>
+<li>Criterion: mean over the three data sets of (found rate of damaged cycles − false rate of healthy cycles). A tie goes to the middle of the tied thresholds.</li>
+<li><strong>Frozen before any test score</strong> (<code>relative_frozen.json</code>): feature <code>line_db</code>, mode z, threshold <strong>2.5</strong>, spread floor <strong>2.0 dB</strong>, the same threshold for both steps. It is the best of the family &quot;rise only&quot; and lies on the plateau of &quot;rise and pattern&quot;. With a steady reference this is a rise of 5.2 dB (10 learning cycles) to 7.1 dB (1 cycle), close to the +6 dB warn level of the stage C health ratio.</li>
+<li>Tune criterion: absolute 0.20; rise only 0.83; rise and pattern 0.61.</li>
+<li>Nothing was changed after the test tables were seen. Two supplementary tables (section 3.6 and the Ottawa part of 3.5) were added afterwards; they use the frozen variant and tune nothing.</li>
+</ul>
+<h2 id="2-main-result">2. Main result</h2>
+<p>Counts are cycles. found = right part among the suspects (alone = only suspect), wrong = suspects without the right part, missed = no suspect, false = any suspect on a healthy cycle. Intervals are 95 % Wilson.</p>
+<h3 id="21-test-part">2.1 Test part</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Rule</th>
+<th style="text-align:right">False on healthy</th>
+<th style="text-align:right">Found</th>
+<th style="text-align:right">Alone</th>
+<th style="text-align:right">Wrong</th>
+<th style="text-align:right">Missed</th>
+<th>Paired vs (i)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>(i) absolute</td>
+<td style="text-align:right">18/40 (31–60 %)</td>
+<td style="text-align:right">73/80</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>(ii) rise only</td>
+<td style="text-align:right">0/40 (0–8.8 %)</td>
+<td style="text-align:right">79/80</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>24 better, 56 worse</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>(iii) rise and pattern</strong></td>
+<td style="text-align:right"><strong>0/40 (0–8.8 %)</strong></td>
+<td style="text-align:right">73/80</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td><strong>18 better, 0 worse</strong></td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>(i) absolute</td>
+<td style="text-align:right">0/4 (0–49 %)</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>(ii) rise only</td>
+<td style="text-align:right">2/4 (15–85 %)</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td>1 better, 6 worse</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>(iii) rise and pattern</strong></td>
+<td style="text-align:right">0/4 (0–49 %)</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">6</td>
+<td>0 better, 0 worse</td>
+</tr>
+<tr>
+<td>UORED own (sub-windows)</td>
+<td>(i) absolute</td>
+<td style="text-align:right">7/8 (53–98 %)</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">27</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>(ii) rise only</td>
+<td style="text-align:right">0/8 (0–32 %)</td>
+<td style="text-align:right">60/64</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td>35 better, 14 worse</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>(iii) rise and pattern</strong></td>
+<td style="text-align:right"><strong>0/8 (0–32 %)</strong></td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">27</td>
+<td><strong>8 better, 0 worse</strong></td>
+</tr>
+<tr>
+<td>CWRU (sub-windows)</td>
+<td>(i) absolute</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">25/28</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>(ii) rise only</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">28/28</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>3 better, 5 worse</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>(iii) rise and pattern</strong></td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">25/28</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td>0 better, 0 worse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per fault type (test part, (i) → (iii)); found/n with interval of (iii):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Healthy false</th>
+<th>Outer</th>
+<th>Inner</th>
+<th>Ball</th>
+<th>Cage</th>
+<th>Combined</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>18/40 → 0/40</td>
+<td>39/40 → 39/40 (87–100 %)</td>
+<td>34/40 → 34/40 (71–93 %)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>0/4 → 0/4</td>
+<td>0/4 → 0/4 (4 wrong → 4 missed)</td>
+<td>4/4 → 4/4</td>
+<td>0/4 → 0/4</td>
+<td></td>
+<td>4/4 → 4/4</td>
+</tr>
+<tr>
+<td>UORED own</td>
+<td>7/8 → 0/8</td>
+<td>16/16 → 16/16 (alone 10 → 11)</td>
+<td>13/16 → 13/16</td>
+<td>0/16 → 0/16</td>
+<td>3/16 → 3/16</td>
+<td></td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>0/1 → 0/1</td>
+<td>12/12 → 12/12</td>
+<td>8/8 → 8/8</td>
+<td>5/8 → 5/8</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading:</p>
+<ul>
+<li><strong>(iii) only removes suspects</strong>, so it cannot find more than package R. On these data it removed exactly the healthy false calls, four wrong-part calls on the Ottawa outer race records (their inner race line is no stronger than on the healthy bearing) and one extra suspect on a UORED outer race cycle (alone 10 → 11), and nothing else.</li>
+<li><strong>(ii) shows that the damage is visible where package R is blind</strong>: UORED ball 16/16 and cage 12/16 against 0/16 and 3/16, CWRU ball 8/8 against 5/8. But &quot;alone&quot; drops to 1 of 64: on UORED the whole envelope spectrum rises with the damage (band level +2 to +38 dB on the tune part), so every component rises. This is a change alarm, not a diagnosis.</li>
+<li><strong>Ottawa healthy, (ii): 2 of 4 false</strong> with two learning cycles under a varying speed. Within noise for n = 4, but it agrees with section 3.1: the rise flag needs more learning cycles.</li>
+<li><strong>CWRU gives no evidence on false calls</strong> here: one held-out healthy sub-window, which the baseline does not flag either. The false call of the whole file 98 cannot be tested, because there is no second normal record at that speed.</li>
+</ul>
+<h3 id="22-tune-part-what-the-threshold-was-chosen-on">2.2 Tune part (what the threshold was chosen on)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Rule</th>
+<th style="text-align:right">False on healthy</th>
+<th style="text-align:right">Found</th>
+<th style="text-align:right">Alone</th>
+<th style="text-align:right">Wrong</th>
+<th style="text-align:right">Missed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>(i) / (ii) / (iii)</td>
+<td style="text-align:right">12/20, 0/20, 0/20</td>
+<td style="text-align:right">80/80, 80/80, 80/80</td>
+<td style="text-align:right">71, 17, 71</td>
+<td style="text-align:right">0, 0, 0</td>
+<td style="text-align:right">0, 0, 0</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>(i) / (ii) / (iii)</td>
+<td style="text-align:right">1/8, 0/8, 0/8</td>
+<td style="text-align:right">16/29, 17/29, 16/29</td>
+<td style="text-align:right">13, 1, 13</td>
+<td style="text-align:right">7, 3, 2</td>
+<td style="text-align:right">6, 9, 11</td>
+</tr>
+<tr>
+<td>UORED own</td>
+<td>(i) / (ii) / (iii)</td>
+<td style="text-align:right">6/12, 0/12, 0/12</td>
+<td style="text-align:right">26/96, 88/96, 26/96</td>
+<td style="text-align:right">12, 11, 12</td>
+<td style="text-align:right">15, 8, 15</td>
+<td style="text-align:right">55, 0, 55</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-all-rule-families-on-the-test-part">2.3 All rule families on the test part</h3>
+<p>Each at the threshold its family got on the tune part (<code>relative_variants.csv</code> has tune and test, per fault type, with intervals and paired counts).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule (frozen setting)</th>
+<th>False: Paderborn (CC BY-NC), Ottawa, UORED own, CWRU</th>
+<th>Found: same order</th>
+<th>Worse than (i)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td>18/40, 0/4, 7/8, 0/1</td>
+<td>73/80, 8/16, 32/64, 25/28</td>
+<td></td>
+</tr>
+<tr>
+<td>(ii) rise only, <code>line_db</code> z 2.5 <strong>[final step 1]</strong></td>
+<td>0, 2, 0, 0</td>
+<td>79, 9, 60, 28</td>
+<td>56, 6, 14, 5 (extra suspects)</td>
+</tr>
+<tr>
+<td>(ii) rise only, <code>line_db</code> 8 dB</td>
+<td>3, 1, 0, 0</td>
+<td>75, 9, 59, 28</td>
+<td>54, 6, 14, 5</td>
+</tr>
+<tr>
+<td>(ii) rise only, <code>score_db</code> 8 dB</td>
+<td>1, 0, 0, 0</td>
+<td>79, 8, 29, 26</td>
+<td>33, 0, 14, 1</td>
+</tr>
+<tr>
+<td>(ii) rise only, <code>score_db</code> z 2.5</td>
+<td>2, 0, 0, 0</td>
+<td>79, 7, 29, 27</td>
+<td>46, 2, 15, 4</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern, <code>line_db</code> z 2.5 <strong>[final step 2]</strong></td>
+<td><strong>0, 0, 0, 0</strong></td>
+<td>73, 8, 32, 25</td>
+<td><strong>0, 0, 0, 0</strong></td>
+</tr>
+<tr>
+<td>(iii) rise and pattern, <code>line_db</code> 7 dB</td>
+<td>0, 0, 0, 0</td>
+<td>73, 8, 32, 25</td>
+<td>0, 0, 0, 0</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern, <code>score_db</code> 5 dB</td>
+<td>0, 0, 0, 0</td>
+<td>73, 8, 32, 25</td>
+<td>0, 0, 0, 0</td>
+</tr>
+<tr>
+<td>(iii-b) rise, no owner, <code>line_db</code> z 2.5</td>
+<td>0, 2, 0, 0</td>
+<td>78, 9, 58, 28</td>
+<td>48, 6, 13, 5</td>
+</tr>
+<tr>
+<td>(iii-b) rise, no owner, <code>score_db</code> 8 dB</td>
+<td>1, 0, 0, 0</td>
+<td>78, 8, 28, 26</td>
+<td>15, 0, 11, 1</td>
+</tr>
+<tr>
+<td>(iv) pattern and (rise 5 dB or score ≥ 32 dB)</td>
+<td>0, 0, 0, 0</td>
+<td>73, 8, 32, 25</td>
+<td>0, 0, 0, 0</td>
+</tr>
+<tr>
+<td>(v) band level +2 dB and pattern</td>
+<td>0, 0, 0, 0</td>
+<td><strong>59</strong>, 8, 32, 25</td>
+<td>14, 0, 0, 0</td>
+</tr>
+<tr>
+<td>(vi) pattern and (rise 7 dB or band level +3 dB)</td>
+<td>0, 0, 0, 0</td>
+<td>73, 8, 32, 25</td>
+<td>0, 0, 0, 0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Any &quot;and pattern&quot; rule with a component rise gives the same result</strong>; the choice between <code>line_db</code> and <code>score_db</code> does not matter for (iii) on these data. <code>score_db</code> already is what the node reports, so a reference of <code>score_db</code> alone (20 bytes) would do for step 2. <code>line_db</code> is the better change flag (step 1): UORED 60/64 against 29/64.</li>
+<li><strong>(v) fails where the damaged bearing is quieter than the reference</strong>: at 900 rpm the Paderborn (CC BY-NC) bearings with damage have a band level 1 to 4 dB <strong>below</strong> K001 (3 to 5 dB above it at 1500 rpm). The band level alone is no gate.</li>
+<li><strong>(iv)</strong> adds nothing: no healthy record reaches 32 dB, and no damaged record needs the override.</li>
+</ul>
+<h3 id="24-population-reference-uored-pop">2.4 Population reference (UORED &quot;pop&quot;)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">False on healthy (test)</th>
+<th style="text-align:right">Found (test)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">10/16</td>
+</tr>
+<tr>
+<td>(ii) rise only [final]</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">3/16</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern [final]</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">3/16</td>
+</tr>
+<tr>
+<td>(iii) <code>score_db</code> 5 dB</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The healthy bearings of the rig differ by −20 to +21 dB in band level (tune part). The spread of such a reference is so wide that nothing rises above it; with <code>score_db</code> the false calls stay. <strong>A reference from other bearings does not work. Drop.</strong></p>
+<h3 id="25-leave-one-data-set-out">2.5 Leave one data set out</h3>
+<p>Threshold fitted on the tune parts of the other data sets, scored on the test part of the held-out one (<code>relative_lodo.csv</code>). CWRU has no tune part: its row is the main fit.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Held out</th>
+<th>Family</th>
+<th>Fitted setting</th>
+<th style="text-align:right">False</th>
+<th style="text-align:right">Found</th>
+<th style="text-align:right">Alone</th>
+<th style="text-align:right">Wrong</th>
+<th style="text-align:right">Missed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>rise only, <code>line_db</code> z</td>
+<td>2.5, floor 2.0</td>
+<td style="text-align:right">0/40</td>
+<td style="text-align:right">79/80</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td>rise and pattern, <code>line_db</code> z</td>
+<td><strong>6.5, floor 1.5</strong></td>
+<td style="text-align:right">0/40</td>
+<td style="text-align:right"><strong>59/80</strong></td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td></td>
+<td>rise and pattern, <code>score_db</code> dB</td>
+<td>5 dB</td>
+<td style="text-align:right">0/40</td>
+<td style="text-align:right">73/80</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>rise only, <code>line_db</code> z</td>
+<td>2.0, floor 2.0</td>
+<td style="text-align:right">2/4</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td></td>
+<td>rise and pattern, <code>line_db</code> z</td>
+<td>1.0, floor 2.0</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>UORED own</td>
+<td>rise only, <code>line_db</code> z</td>
+<td>3.0, floor 2.0</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">58/64</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td>rise and pattern, <code>line_db</code> z</td>
+<td>3.0, floor 2.0</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>rise only, <code>line_db</code> z</td>
+<td>2.5, floor 2.0</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">28/28</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td>rise and pattern, <code>line_db</code> z</td>
+<td>3.0, floor 2.0</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">25/28</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>False calls: 0 in every rotation of &quot;rise and pattern&quot;.</strong> The gain does not depend on which data sets set the threshold.</li>
+<li><strong>The threshold itself is not pinned without Paderborn.</strong> On Ottawa and UORED the pattern step does most of the work, so 35 settings tie, and the middle of that plateau (z 6.5) is too high for Paderborn (CC BY-NC): 14 detections lost, all at 900 rpm, where the damaged line stands only 4 to 11 dB above the healthy bearing's (20 to 28 dB at 1500 rpm). The data bound the threshold from below (false calls) only weakly and from above (lost detections) only through one data set. <strong>Take the lowest threshold that keeps the healthy cycles quiet, and check it on machine data.</strong></li>
+</ul>
+<h3 id="26-simulated-regression">2.6 Simulated regression</h3>
+<p>The cached geometry runs have no plain healthy window, so <code>relative_sim.py build</code> ran a small simulation of its own: 30 healthy windows (background recording and noise only, seeds 7000–7029, generator settings of <code>study.geometries</code>) analysed with each of the nine geometries. Seeds 7000–7009 are the learning cycles, 7010–7029 held-out healthy windows. The cached sets were then re-scored with <code>sim_cache.rescore</code> (<code>relative_sim.csv</code>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>confirm (seeds 5000): wrong, missed, healthy cases with a suspect</th>
+<th>fresh (seeds 6000)</th>
+<th style="text-align:right">Plain healthy windows with a suspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td>166, 428, 0 of 810</td>
+<td>173, 443, 0 of 810</td>
+<td style="text-align:right">0 of 180</td>
+</tr>
+<tr>
+<td><strong>(iii) rise and pattern [final]</strong></td>
+<td><strong>165, 428, 0</strong></td>
+<td><strong>172, 443, 0</strong></td>
+<td style="text-align:right">0 of 180</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern, <code>score_db</code> 5 dB</td>
+<td>166, 428, 0</td>
+<td>173, 443, 0</td>
+<td style="text-align:right">0 of 180</td>
+</tr>
+<tr>
+<td>(ii) rise only [final]</td>
+<td>2898, 216, 401</td>
+<td>2890, 221, 398</td>
+<td style="text-align:right">0 of 180</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>(iii): no regression</strong> in any geometry (per geometry in the CSV; one wrong call fewer in &quot;6309-like&quot; and in &quot;inner = outer + 1&quot;).</li>
+<li><strong>(ii) as a suspect rule breaks the set</strong>: a fault raises the lines of its neighbours (sidebands, harmonics in other windows), and the &quot;healthy&quot; cases with shaft impacts are a change against a plain reference. This is the reason why the rise may only say &quot;changed&quot;.</li>
+<li>The <code>signatures</code> set was not re-scored (its windows are not the 10.65 s ramp of the reference windows).</li>
+</ul>
+<h2 id="3-the-questions-of-the-brief">3. The questions of the brief</h2>
+<h3 id="31-how-many-learning-cycles-paderborn-cc-by-nc-test-part">3.1 How many learning cycles (Paderborn (CC BY-NC), test part)</h3>
+<p>Reference = n of the K001 measurements 1–10 of the condition (n = 1: each of the ten; n = 2, 3, 5: 20 random draws; n = 10: all). Mean over the draws, worst draw in brackets (<code>relative_learning_cycles.csv</code>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">n</th>
+<th>(ii) rise only: false of 40</th>
+<th>(ii) found of 80</th>
+<th>(iii) rise and pattern: false of 40</th>
+<th>(iii) found of 80</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>6.1 (16)</td>
+<td>74.8 (worst about 60)</td>
+<td>0 (0)</td>
+<td>70.4 (worst about 59)</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>2.7 (8)</td>
+<td>74.6</td>
+<td>0 (0)</td>
+<td>69.5</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>0.7 (2)</td>
+<td>77.3</td>
+<td>0 (0)</td>
+<td>71.7</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>0.9 (4)</td>
+<td>78.8</td>
+<td>0 (0)</td>
+<td>72.8</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>0</td>
+<td>79</td>
+<td>0</td>
+<td>73</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Step 2 is safe from the first learning cycle</strong> on false calls. With 1 or 2 cycles an unlucky reference costs detections (about 59 instead of 73 in the worst draws), because one high healthy cycle raises the level.</li>
+<li><strong>Step 1 needs 5 or more.</strong> With one cycle the spread is unknown and the floor of 2 dB is all there is; <code>score_db</code> with a fixed 8 dB is steadier at n = 1 (2.9 of 40) but has a false call left at n = 10 (1 of 40).</li>
+<li>Recommendation: <strong>learn 5 to 10 cycles per speed band</strong>; use the verdict from the first one (step 2), show the change flag (step 1) from the fifth.</li>
+</ul>
+<h3 id="32-two-step-verdict">3.2 Two-step verdict</h3>
+<p>Section 2. In words: step 1 (rise) says &quot;something changed&quot;, step 2 (pattern) says &quot;which part&quot;. On the test part, pooled over the four data sets:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Healthy cycles (53)</th>
+<th>Damaged cycles (188)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td>25 false</td>
+<td>138 found, 15 wrong, 35 missed</td>
+</tr>
+<tr>
+<td>step 1 alone: changed</td>
+<td>2 flagged</td>
+<td>182 flagged (176 with the right part among the risen, 6 not)</td>
+</tr>
+<tr>
+<td>step 2: rise and pattern</td>
+<td><strong>0 false</strong></td>
+<td>138 found, 11 wrong, 39 missed</td>
+</tr>
+<tr>
+<td>changed, but no part named</td>
+<td>2</td>
+<td>33</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 33 damaged cycles in the last row are what the node can report as &quot;changed, part unknown&quot; instead of nothing: mostly UORED ball and cage faults.</p>
+<h3 id="33-trend-over-cycles-stage-a--rule-b-and-stage-c">3.3 Trend over cycles, stage A / rule B and stage C</h3>
+<p><strong>Multi-cycle accumulation, Paderborn (CC BY-NC) test part.</strong> Sliding blocks of k consecutive measurements of one condition (blocks overlap, so the counts are not independent). vote = suspect in more than half of the cycles; mean of scores = verdict on the averaged dB values; mean spectrum = verdict on the averaged envelope order spectrum, reference learned from averaged blocks. Cells: false healthy blocks / found damaged blocks (<code>relative_multicycle.csv</code>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>k = 1</th>
+<th>k = 3, vote</th>
+<th>k = 3, mean of scores</th>
+<th>k = 3, mean spectrum</th>
+<th>k = 5, vote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) absolute</td>
+<td>18/40, 73/80</td>
+<td>17/32, 58/64</td>
+<td>17/32, 58/64</td>
+<td>9/32, 54/64</td>
+<td>14/24, 44/48</td>
+</tr>
+<tr>
+<td>(ii) rise only, z = 1.0</td>
+<td>13/40, 80/80</td>
+<td>5/32, 64/64</td>
+<td>3/32, 64/64</td>
+<td>13/32, 64/64</td>
+<td>5/24, 48/48</td>
+</tr>
+<tr>
+<td>(ii) rise only, z = 1.5</td>
+<td>5/40, 80/80</td>
+<td>0/32, 64/64</td>
+<td>0/32, 64/64</td>
+<td>5/32, 64/64</td>
+<td>0/24, 48/48</td>
+</tr>
+<tr>
+<td>(ii) rise only, z = 2.5 (frozen)</td>
+<td>0/40, 79/80</td>
+<td>0/32, 64/64</td>
+<td>0/32, 64/64</td>
+<td>2/32, 64/64</td>
+<td>0/24, 48/48</td>
+</tr>
+<tr>
+<td>(iii) rise and pattern, z = 2.5 (frozen)</td>
+<td>0/40, 73/80</td>
+<td>0/32, 58/64</td>
+<td>0/32, 58/64</td>
+<td>0/32, 54/64</td>
+<td>0/24, 44/48</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Accumulation does not cure the absolute rule.</strong> Its false calls are a steady line (the whole-order line at 4.000), not noise: a vote keeps them (17 of 32). Only a reference removes them.</li>
+<li><strong>Accumulation lets the rise flag run at a lower threshold.</strong> A vote of 2 of 3 at z = 1.5 has 0 of 32 false and finds 64 of 64; a single cycle at that threshold has 5 of 40 false. That is the way to gain sensitivity for step 1 later. The thresholds below 2.5 were looked at on the test part only, so this is a direction, not a result.</li>
+<li><strong>The mean spectrum is not worth it</strong>: no better than the vote, and it needs the whole spectrum across deep sleep (about 12.5 KiB per axis and state at 1500 rpm).</li>
+<li><strong>Ottawa</strong> (three trials of a profile, tune and test mixed, descriptive): the frozen (iii) has 0 of 12 false per cycle and 0 of 4 after a 2-of-3 vote, found 24 of 45 and 8 of 16; (ii) 2 of 12 false per cycle, 0 of 4 after the vote.</li>
+</ul>
+<p><strong>CUSUM over cycles</strong> (<code>relative_trend.csv</code>): a one-sided CUSUM of the largest line rise in dB over the ten test measurements of a condition, allowance 4 dB and limit 8 dB chosen on the tune sequences (0 of 4 healthy sequences alarmed there). Test: KA04 and KI18 alarm in cycle 1 or 2 in 8 of 8 sequences; <strong>K001 alarms in 1 of 4</strong> (cycle 7). The largest of four noisy rises has a positive mean, and small steady offsets add up. As tested it is not safe; it needs a per-component allowance from the learned spread and long healthy sequences to set the limit. <strong>Try on machine data.</strong></p>
+<p><strong>How it fits the existing stages.</strong></p>
+<ul>
+<li><strong>Stage A and rule B</strong> watch the time signal per window (RMS, peak, kurtosis; trigger <code>hi + k × spread</code>, impact cluster with z = 4) and start events. They stay as they are. The bearing verdict runs once per cycle on the envelope order spectrum, and the reference here is to that verdict what <code>center</code> and <code>spread</code> are to the stage A channels. The z of this study uses the same idea as rule B's <code>z_n</code>: a wider margin while the spread is poorly known (√(1 + 1/n) and a floor).</li>
+<li><strong>Stage C</strong> already defines the right life cycle: the reference is captured when learning first completes and on <code>baseline accept</code>, it goes to NVS, and <strong>it never learns on its own</strong>. The bearing reference should follow exactly that: four more &quot;channels&quot; per speed band (the component lines), captured with the same commands, cleared by <code>baseline reset all</code>. The health ratio of stage C becomes the rise in dB per component; &quot;warn&quot; = step 1 (changed), &quot;alarm&quot; = step 2 (part named). A hysteresis as in stage C (end at 0.75 × the threshold) keeps the level from chattering; it was not tested here.</li>
+<li><strong>Over cycles:</strong> send the rise per component with every cycle (the gateway trends it), and on the node confirm a &quot;changed&quot; by 2 of 3 cycles before the notice. The named part (step 2) needs no confirmation on these data.</li>
+</ul>
+<h3 id="34-confidence-calibration">3.4 Confidence calibration</h3>
+<p>Largest rise of a cycle → probability of damage, a logistic map fitted on the tune part (<code>line_db</code> z: p = 1 / (1 + exp(3.27 − 1.71 z))), checked on the test part (<code>relative_calibration.csv</code>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Predicted probability</th>
+<th style="text-align:right">n (test)</th>
+<th style="text-align:right">Mean predicted</th>
+<th style="text-align:right">Damaged in fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0–0.2</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">0.11</td>
+<td style="text-align:right">0.09</td>
+</tr>
+<tr>
+<td>0.2–0.4</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0.30</td>
+<td style="text-align:right">0.11</td>
+</tr>
+<tr>
+<td>0.4–0.6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.48</td>
+<td style="text-align:right">0.00</td>
+</tr>
+<tr>
+<td>0.6–0.8</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.65</td>
+<td style="text-align:right">0.50</td>
+</tr>
+<tr>
+<td>0.8–1.0</td>
+<td style="text-align:right">184</td>
+<td style="text-align:right">0.995</td>
+<td style="text-align:right">0.989</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Source, test part</th>
+<th style="text-align:right">Brier score (lower is better)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>always the share of damaged cycles (0.78)</td>
+<td style="text-align:right">0.172</td>
+</tr>
+<tr>
+<td>package R <code>confidence</code> read as a probability</td>
+<td style="text-align:right">0.192</td>
+</tr>
+<tr>
+<td>logistic of the <code>score_db</code> rise</td>
+<td style="text-align:right">0.109</td>
+</tr>
+<tr>
+<td><strong>logistic of the <code>line_db</code> z rise</strong></td>
+<td style="text-align:right"><strong>0.030</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The two ends are calibrated; the middle bins hold 13 cycles and say little.</li>
+<li>Per data set: Paderborn (CC BY-NC) 0.016, UORED 0.002, CWRU 0.0001, <strong>Ottawa 0.25</strong> (worse than its base rate: the outer race and ball records do not rise, the healthy ones sometimes do).</li>
+<li><strong>The numbers depend on the mix</strong>: 78 to 84 % of the cycles here are damaged. On a machine park where damage is rare, the same rise means a much lower probability. Use the map as an ordering of urgency, and refit the offset on machine data. The package R <code>confidence</code> is, as its doc says, no probability: 66 % of the cycles it rates below 0.2 are damaged.</li>
+</ul>
+<h3 id="35-how-strictly-per-operating-state">3.5 How strictly per operating state</h3>
+<p>Paderborn (CC BY-NC) test part, reference learned in the row's condition (K001 1–10), cycles from the column's condition. Cells: false of 10 healthy / found of 20 damaged (<code>relative_operating_state.csv</code>).</p>
+<p>(ii) rise only [final step 1]:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Reference ↓, cycles →</th>
+<th>N09_M07_F10</th>
+<th>N15_M01_F10</th>
+<th>N15_M07_F04</th>
+<th>N15_M07_F10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N09_M07_F10 (900 rpm)</td>
+<td>0 / 19</td>
+<td><strong>10 / 20</strong></td>
+<td><strong>10 / 20</strong></td>
+<td><strong>10 / 20</strong></td>
+</tr>
+<tr>
+<td>N15_M01_F10 (0.1 Nm)</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+<tr>
+<td>N15_M07_F04 (400 N)</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+<tr>
+<td>N15_M07_F10</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+</tbody>
+</table></div>
+<p>(iii) rise and pattern [final step 2]:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Reference ↓, cycles →</th>
+<th>N09_M07_F10</th>
+<th>N15_M01_F10</th>
+<th>N15_M07_F04</th>
+<th>N15_M07_F10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N09_M07_F10 (900 rpm)</td>
+<td>0 / 14</td>
+<td><strong>7</strong> / 19</td>
+<td><strong>7</strong> / 20</td>
+<td><strong>4</strong> / 20</td>
+</tr>
+<tr>
+<td>N15_M01_F10</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 19</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+<tr>
+<td>N15_M07_F04</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 19</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+<tr>
+<td>N15_M07_F10</td>
+<td>0 / <strong>9</strong></td>
+<td>0 / 19</td>
+<td>0 / 20</td>
+<td>0 / 20</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Speed must match.</strong> A 900 rpm reference at 1500 rpm: every healthy cycle &quot;changed&quot;, and 4 to 7 of 10 false calls even with the pattern. A 1500 rpm reference at 900 rpm: 9 of 20 found instead of 19 (step 1) and 14 (step 2).</li>
+<li><strong>Load torque (0.1 against 0.7 Nm) and radial force (400 against 1000 N) did not matter</strong> at 1500 rpm: no false call and the same detections with a reference from the other load state. One rig, one healthy bearing: on a machine with a stronger load dependence this may differ.</li>
+<li><strong>Ottawa</strong> (varying speed, all four profiles cover about 10 to 29 rev/s; <code>relative_operating_state_ottawa.csv</code>): reference from another profile, (iii): 0 of 12 false and 24 of 48 found, the same rates as with the own profile (0 of 4, 8 of 16). (ii): 5 of 12 false against 2 of 4. The order-domain features tolerate a different run-up shape over the same speed range.</li>
+<li>Recommendation: <strong>one reference per speed band</strong>, the band of the cycle's mean speed. The width of a band is open: these data only show that 900 against 1500 rpm is too far and that profiles over one range are close enough. Load as a second key only where the machine shows it is needed.</li>
+</ul>
+<h3 id="36-supplement-more-healthy-cycles-for-uored-and-cwru">3.6 Supplement: more healthy cycles for UORED and CWRU</h3>
+<p>Added after the test tables had been seen; nothing tuned. Every healthy sub-window against the other three of its record (<code>relative_rotation.csv</code>). The four cycles of a record are not independent.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set, part</th>
+<th style="text-align:right">(i) absolute</th>
+<th style="text-align:right">(ii) rise only</th>
+<th style="text-align:right">(iii) rise and pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UORED tune</td>
+<td style="text-align:right">23/48 (35–62 %)</td>
+<td style="text-align:right">1/48</td>
+<td style="text-align:right">0/48 (0–7.4 %)</td>
+</tr>
+<tr>
+<td>UORED test</td>
+<td style="text-align:right">26/32 (65–91 %)</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">0/32 (0–10.7 %)</td>
+</tr>
+<tr>
+<td>CWRU test</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-node-cost">4. Node cost</h2>
+<p>What the node stores per operating state (speed band) and axis, <code>pack_reference()</code>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th style="text-align:right">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>header: learned cycles (u8), state id (u8), feature count (u16)</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>band level: mean and spread, 0.01 dB (i16, u16); for display and the trend only</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>per component (4) and feature (<code>score_db</code>, <code>line_db</code>): mean i16 and spread u16 in 0.01 dB</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align:right"><strong>40</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>With <code>line_db</code> alone (enough for the frozen verdict): 24 bytes. 10 bytes per component and operating state in the default layout.</li>
+<li>Example: 3 axes × 4 speed bands = 480 bytes of NVS. Written once when learning completes and on <code>baseline accept</code>: no flash wear.</li>
+<li><strong>RAM while learning:</strong> a running sum and sum of squares per value (<code>update_reference()</code>): 9 values × 2 × f32 = 72 bytes per state and axis. No list of cycles.</li>
+<li><strong>CPU:</strong> the line peak and its floor are already computed by <code>contrast()</code>. Added per cycle: 4 logarithms, 8 subtractions and divisions, 4 comparisons; well under 1 ms against about 0.91 s for the order analysis per axis (<strong>assumed, not measured</strong>). It stays far inside the 2 s allowance of interval mode.</li>
+<li><strong>Battery:</strong> no measurable effect; the &gt; 365 days target is untouched. Learning needs no extra cycles: the first 5 to 10 regular cycles per speed band are the learning cycles (50 min to 10 h at the 10 min to 1 h interval).</li>
+<li><strong>Vote over 3 cycles</strong> (optional): 2 bytes of RTC memory per axis and state (the last two suspect masks); an alarm then comes up to two cycles later.</li>
+<li><strong>Mean spectrum</strong> (not recommended): about 12.5 KiB per axis and state across deep sleep (12 orders × 266 revolutions × 4 bytes at 1500 rpm), more than the 8 KiB of RTC slow memory.</li>
+</ul>
+<h2 id="5-recommendations-ranked">5. Recommendations, ranked</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">#</th>
+<th>Proposal</th>
+<th>Test part, before → after</th>
+<th>Simulation</th>
+<th>Node cost</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>Two-step verdict &quot;rise and pattern&quot;</strong>: package R suspect only when its line rose over the learned healthy level (<code>line_db</code>, z ≥ 2.5, floor 2 dB); without a reference the absolute rule as today</td>
+<td>false 25/53 → 0/53 (Paderborn (CC BY-NC) 18/40 → 0/40, UORED 7/8 → 0/8, Ottawa 0/4, CWRU 0/1); found 138/188 unchanged; 26 cycles better, 0 worse</td>
+<td>no regression</td>
+<td>40 B per state and axis, &lt; 1 ms</td>
+<td><strong>Adopt</strong> as the rule once a reference exists. The threshold value: <strong>try on machine data</strong> (section 2.5)</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><strong>One reference per bearing position and speed band</strong>, captured like the stage C reference (first learning, <code>baseline accept</code>), never self-learning; 5 to 10 learning cycles</td>
+<td>wrong speed: 10/10 false flags; reference of other bearings: found 10/16 → 3/16</td>
+<td>–</td>
+<td>part of 1</td>
+<td><strong>Adopt</strong> the principle. Band width and the need for a load key: <strong>try on machine data</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><strong>&quot;Changed&quot; flag from the rise alone</strong> (step 1), reported as a health notice without a part</td>
+<td>flags 182/188 damaged and 2/53 healthy cycles; names the part alone in 16/188</td>
+<td>breaks the set if used as a suspect (wrong 166 → 2898)</td>
+<td>none beyond 1</td>
+<td><strong>Try on machine data</strong>, as a notice only, from 5 learning cycles on and confirmed by 2 of 3 cycles. Never as a suspect</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><strong>Calibrated probability</strong> from the rise</td>
+<td>Brier 0.192 (package R confidence) → 0.030</td>
+<td>–</td>
+<td>2 constants</td>
+<td><strong>Try on machine data</strong>; the offset depends on how rare damage is</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><strong>Vote of 2 of 3 cycles</strong> to run the change flag at a lower threshold</td>
+<td>z = 1.5: false 5/40 → 0/32, found 80/80 → 64/64 (Paderborn (CC BY-NC), thresholds seen on test)</td>
+<td>–</td>
+<td>2 B RTC</td>
+<td><strong>Try on machine data</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>CUSUM of the rise over cycles</td>
+<td>healthy sequences alarmed 1/4, damaged 8/8 by cycle 2</td>
+<td>–</td>
+<td>4 B RTC</td>
+<td><strong>Drop as tested</strong>; revisit with long healthy sequences</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>Band level rise as the gate (v)</td>
+<td>found 73/80 → 59/80 on Paderborn (CC BY-NC)</td>
+<td>–</td>
+<td>–</td>
+<td><strong>Drop</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>Population reference from other bearings</td>
+<td>found 10/16 → 3/16, or false calls stay</td>
+<td>–</td>
+<td>–</td>
+<td><strong>Drop</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>Rise or a higher absolute threshold (iv); rise with no pattern owner (iii-b); mean spectrum over cycles</td>
+<td>no gain over 1; (iii-b) 48 Paderborn cycles worse (extra suspects)</td>
+<td>–</td>
+<td>–</td>
+<td><strong>Drop</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-honest-notes">6. Honest notes</h2>
+<ul>
+<li><strong>Test part looked at:</strong> once, for all thirteen frozen variants together (section 2.3), after <code>relative_frozen.json</code> was written. The final pair was named in that file beforehand. The multi-cycle thresholds below 2.5 (section 3.3) and the supplements (3.6, Ottawa part of 3.5) were evaluated on test data without a tune step; they are marked.</li>
+<li><strong>The reference is close in time to the cycles it is tested on.</strong> Paderborn: the next ten measurements of the same run. UORED and CWRU: sub-windows of the same 10 s record. A reference that is weeks old, a remounted sensor, temperature and wear-in are not tested. This is the main open risk, and it is the one that sets the threshold.</li>
+<li><strong>&quot;Same bearing&quot; exists only in UORED.</strong> In Paderborn, Ottawa and CWRU the damaged bearing is another bearing at the same position, so part of every rise is the difference between two mountings.</li>
+<li><strong>UORED speed</strong> is a value per file and is off in places; the features are computed with it as they are in the baseline.</li>
+<li><strong>Small numbers:</strong> Ottawa has 4 healthy test cycles, CWRU 1. &quot;0 false&quot; there carries no weight on its own; the result rests on Paderborn (CC BY-NC, 40) and UORED (8 cycles, 32 in the supplement).</li>
+<li><strong>Step 2 cannot find more than package R.</strong> Ball and cage faults stay missed as a named part (UORED ball 0/16, cage 3/16); the change flag is the only thing here that sees them.</li>
+<li><strong><code>line_db</code> is an absolute amplitude.</strong> It depends on the sensor mounting and gain; after remounting, the reference must be captured again. <code>score_db</code> (a contrast) gave the same step 2 result and is the fallback if that proves fragile.</li>
+</ul>
+<h2 id="7-files">7. Files</h2>
+<p>Scripts (in <code>tools/research/detection_improvements/</code>): <code>relative_alarm.py</code>, <code>relative_features.py</code>, <code>relative_protocol.py</code>, <code>relative_study.py</code>, <code>relative_report.py</code>, <code>relative_sim.py</code>, <code>test_relative.py</code>.</p>
+<p>Results (in <code>results/</code>): <code>relative_frozen.json</code>, <code>relative_grid_tune.csv</code>, <code>relative_variants.csv</code>, <code>relative_lodo.csv</code>, <code>relative_learning_cycles.csv</code>, <code>relative_operating_state.csv</code>, <code>relative_operating_state_ottawa.csv</code>, <code>relative_multicycle.csv</code>, <code>relative_trend.csv</code>, <code>relative_calibration.csv</code>, <code>relative_rotation.csv</code>, <code>relative_sim.csv</code>, <code>relative_sim_plain_healthy.csv</code>.</p>
+<p>Reproduce (paths as arguments, the cycle table and the simulated healthy windows stay outside Git):</p>
+<div class="code"><pre tabindex="0"><code>python -I relative_features.py --cache &lt;record cache&gt; --out &lt;cycles.pkl&gt;
+python -I relative_study.py --cycles &lt;cycles.pkl&gt; --stage fit      # tune grid, writes relative_frozen.json
+python -I relative_study.py --cycles &lt;cycles.pkl&gt; --stage all
+python -I relative_sim.py build --background &lt;stage3-quiet60-20261204.xyz&gt; --out &lt;healthy.pkl&gt;
+python -I relative_sim.py check --healthy &lt;healthy.pkl&gt; --cache &lt;simcache&gt;
+python -I test_relative.py
+</code></pre></div>
+<h2 id="8-combined-stack">8. Combined stack</h2>
+<p>Follow-up: the frozen relative verdict (<code>final.part</code> of <code>relative_frozen.json</code>: <code>line_db</code>, z ≥ 2.5, floor 2 dB, rise and pattern) on top of the other analysts' chains. Nothing was re-tuned. Script: <code>relative_combined.py</code>; per data set and fault type with Wilson intervals and paired counts: <code>relative_combined.csv</code> (300 rows, tune and test).</p>
+<ul>
+<li><strong>Notch:</strong> <code>rules_variant.indicators_r2(..., **RECOMMENDED)</code> (whole-order notch &quot;exact&quot;, comb kept, sideband fold) on the unchanged envelope order spectrum.</li>
+<li><strong>Envelope mean removed:</strong> <code>features_chain.analyse_v2(..., tsa=&quot;envelope&quot;)</code>, package R rules on its spectrum.</li>
+<li><strong>Both:</strong> <code>indicators_r2</code> on the <code>tsa=&quot;envelope&quot;</code> spectrum.</li>
+<li><strong>Rejection:</strong> <code>ext_checks.usable_cycle(x, FS, pulses)</code> with its <code>LIMITS</code>; the level rule uses the median RMS of the cycle's learning cycles. A rejected cycle counts as invalid, a rejected learning cycle is left out of the reference.</li>
+<li><strong>Protocol:</strong> exactly as in section 1.3: the same learning and scored cycles, the same 2.5 s sub-windows for UORED and CWRU.</li>
+<li><strong>Reference and chain:</strong> in D to G the reference of a cycle is learned from the <strong>same chain's</strong> line features of its learning cycles (notch: the line found by the masked search). This is required by construction: a notch or a removed revolution mean lowers the healthy line in a flagged window, so a reference from another chain is too high. On these data the mixed case changed no found, wrong, missed or false count (two rows in the CSV: notch or envelope-mean-removed cycles against a package R reference; only two more UORED cycles &quot;alone&quot; in the second), because a too-high reference only makes the rise test stricter and the detected lines stand far above it. On weak faults it would cost detections, so the node must relearn the reference when the chain changes.</li>
+</ul>
+<h3 id="81-test-part-all-four-data-sets-pooled-53-healthy-188-damaged-cycles">8.1 Test part, all four data sets pooled (53 healthy, 188 damaged cycles)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th style="text-align:right">False on healthy</th>
+<th style="text-align:right">Found</th>
+<th style="text-align:right">Alone</th>
+<th style="text-align:right">Wrong</th>
+<th style="text-align:right">Missed</th>
+<th style="text-align:right">Invalid</th>
+<th>Paired vs A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A package R absolute</td>
+<td style="text-align:right">25/53 (34–60 %)</td>
+<td style="text-align:right">138/188</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0</td>
+<td></td>
+</tr>
+<tr>
+<td>B notch absolute</td>
+<td style="text-align:right">7/53 (6.5–25 %)</td>
+<td style="text-align:right">138/188</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0</td>
+<td>22 better, 0 worse</td>
+</tr>
+<tr>
+<td>C envelope mean removed absolute</td>
+<td style="text-align:right">6/53 (5.3–23 %)</td>
+<td style="text-align:right">139/188</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">0</td>
+<td>25 better, 2 worse</td>
+</tr>
+<tr>
+<td>D notch + rise and pattern</td>
+<td style="text-align:right"><strong>0/53 (0–6.8 %)</strong></td>
+<td style="text-align:right">138/188</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">0</td>
+<td><strong>30 better, 0 worse</strong></td>
+</tr>
+<tr>
+<td>E envelope mean removed + rise and pattern</td>
+<td style="text-align:right"><strong>0/53</strong></td>
+<td style="text-align:right">139/188</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0</td>
+<td>33 better, 2 worse</td>
+</tr>
+<tr>
+<td>F notch + envelope mean removed + rise and pattern</td>
+<td style="text-align:right"><strong>0/53</strong></td>
+<td style="text-align:right">139/188</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0</td>
+<td>33 better, 2 worse</td>
+</tr>
+<tr>
+<td>G rejection + F</td>
+<td style="text-align:right">0/53</td>
+<td style="text-align:right">139/188</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0</td>
+<td>33 better, 2 worse</td>
+</tr>
+<tr>
+<td>(package R + rise and pattern, section 2)</td>
+<td style="text-align:right">0/53</td>
+<td style="text-align:right">138/188</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">0</td>
+<td>26 better, 0 worse</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="82-test-part-per-data-set-false-on-healthy-found-alone-wrong">8.2 Test part per data set: false on healthy; found (alone, wrong)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Paderborn (CC BY-NC)</th>
+<th>Ottawa</th>
+<th>UORED own (sub-windows)</th>
+<th>CWRU (sub-windows)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>18/40; 73/80 (69, 1)</td>
+<td>0/4; 8/16 (6, 6)</td>
+<td>7/8; 32/64 (15, 5)</td>
+<td>0/1; 25/28 (5, 3)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0/40; 73/80 (73, 1)</td>
+<td>0/4; 8/16 (6, 6)</td>
+<td>7/8; 32/64 (15, 5)</td>
+<td>0/1; 25/28 (5, 3)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0/40; 74/80 (74, 1)</td>
+<td>0/4; 8/16 (6, 6)</td>
+<td>6/8; 32/64 (14, 5)</td>
+<td>0/1; 25/28 (5, 3)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>0/40; 73/80 (73, 1)</td>
+<td>0/4; 8/16 (6, 2)</td>
+<td><strong>0/8</strong>; 32/64 (16, 5)</td>
+<td>0/1; 25/28 (5, 3)</td>
+</tr>
+<tr>
+<td>E, F, G</td>
+<td>0/40; 74/80 (74, 1)</td>
+<td>0/4; 8/16 (6, 2)</td>
+<td><strong>0/8</strong>; 32/64 (16, 5)</td>
+<td>0/1; 25/28 (5, 3)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per fault type, test part, A → F (found/n, alone in brackets; interval of F):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Healthy false</th>
+<th>Outer</th>
+<th>Inner</th>
+<th>Ball</th>
+<th>Cage</th>
+<th>Combined</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>18/40 → 0/40 (0–8.8 %)</td>
+<td>39/40 (39) → 39/40 (39)</td>
+<td>34/40 (30) → 35/40 (35) (74–95 %)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>0/4 → 0/4</td>
+<td>0/4, 4 wrong → 0/4, 4 missed</td>
+<td>4/4 (2) → 4/4 (2)</td>
+<td>0/4 → 0/4</td>
+<td></td>
+<td>4/4 → 4/4</td>
+</tr>
+<tr>
+<td>UORED own</td>
+<td>7/8 → 0/8 (0–32 %)</td>
+<td>16/16 (10) → 16/16 (10)</td>
+<td>13/16 (3) → 13/16 (4)</td>
+<td>0/16 → 0/16</td>
+<td>3/16 → 3/16</td>
+<td></td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>0/1 → 0/1</td>
+<td>12/12 (0) → 12/12 (0)</td>
+<td>8/8 (1) → 8/8 (1)</td>
+<td>5/8 → 5/8</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="83-tune-part-pooled-40-healthy-205-damaged-cycles-3-invalid-ottawa-cycles-in-every-stack">8.3 Tune part, pooled (40 healthy, 205 damaged cycles, 3 invalid Ottawa cycles in every stack)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th style="text-align:right">False on healthy</th>
+<th style="text-align:right">Found</th>
+<th style="text-align:right">Alone</th>
+<th style="text-align:right">Wrong</th>
+<th style="text-align:right">Missed</th>
+<th>Paired vs A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">19/40</td>
+<td style="text-align:right">122/205</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">61</td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align:right">6/40</td>
+<td style="text-align:right">122/205</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">62</td>
+<td>22 better, 0 worse</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">6/40</td>
+<td style="text-align:right">122/205</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">62</td>
+<td>22 better, 0 worse</td>
+</tr>
+<tr>
+<td>D, E, F, G</td>
+<td style="text-align:right"><strong>0/40</strong></td>
+<td style="text-align:right">122/205</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">67</td>
+<td>28 better, 0 worse</td>
+</tr>
+<tr>
+<td>(package R + rise and pattern)</td>
+<td style="text-align:right">0/40</td>
+<td style="text-align:right">122/205</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">66</td>
+<td>19 better, 0 worse</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="84-reading">8.4 Reading</h3>
+<ul>
+<li><strong>The two fixes do different jobs and add up.</strong> The notch and the removed envelope mean take out the whole-order line: all Paderborn (CC BY-NC) false calls (18/40 → 0/40) and its extra suspects (alone 69 → 73 or 74). They leave the UORED false calls (7/8 and 6/8) and the Ottawa one on the tune part, which are not whole-order lines. The relative verdict removes those (0/8, 0/8) and four wrong-part calls on the Ottawa outer race records. The relative verdict alone already had 0 false calls, but it cannot remove an extra suspect on a damaged bearing whose line also rose; the notch does (alone 96 → 100 or 101).</li>
+<li><strong>Best: F (= E on these data).</strong> 0 of 53 false, 139 of 188 found, 101 alone. Against D it finds one more Paderborn (CC BY-NC) inner ring cycle; that single cycle is within noise. The &quot;2 worse&quot; of C, E and F are on UORED: with the envelope mean removed, the outer race sub-windows that are the only suspect drop from 10 to 8 in C; in F the count is 10 again, but two cycles remain worse than in A in the paired comparison. D has no cycle worse than package R. <strong>D and F are equivalent within the noise of these data</strong>; choose between notch and envelope mean removal on their own merits (node cost, exact-speed need), and put the relative verdict on top of either.</li>
+<li><strong>G = F.</strong> <code>usable_cycle</code> rejected no cycle of the protocol, clean learning cycles included (the three invalid tune cycles are the Ottawa profile B windows that the chain itself rejects). On clean public records the rejection costs nothing and changes nothing; its value is on corrupted cycles, which this table does not contain.</li>
+<li><strong>Small numbers as before:</strong> Ottawa 4 and CWRU 1 healthy test cycle; the 0 of 53 rests on Paderborn (CC BY-NC) and UORED.</li>
+<li><strong>Simulation:</strong> not re-run for the combined stack. Section 2.6 covers the relative verdict on package R; the notch and the envelope chain have their own regression runs with their authors. The relative step only removes suspects, so on top of a chain it cannot add wrong calls; it can add misses only where a fault line does not rise 2.5 z over the healthy reference.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>tools/research/detection_improvements/results/relative_findings.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="features_findings.html"><span>Previous</span>Feature findings</a><a rel="next" href="rules_findings.html"><span>Next</span>Rule findings</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#1-what-was-tested">1. What was tested</a></li><li class="l2"><a href="#2-main-result">2. Main result</a></li><li class="l2"><a href="#3-the-questions-of-the-brief">3. The questions of the brief</a></li><li class="l2"><a href="#4-node-cost">4. Node cost</a></li><li class="l2"><a href="#5-recommendations-ranked">5. Recommendations, ranked</a></li><li class="l2"><a href="#6-honest-notes">6. Honest notes</a></li><li class="l2"><a href="#7-files">7. Files</a></li><li class="l2"><a href="#8-combined-stack">8. Combined stack</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html">Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html" aria-current=page>Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html">Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

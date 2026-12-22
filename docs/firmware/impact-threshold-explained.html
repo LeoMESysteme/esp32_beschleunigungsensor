@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurring impacts and the stage A threshold, explained · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/figures.js?6002d134" defer blocking="render"></script><script src="../../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html" aria-current=page>Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="recurring-impacts-and-the-stage-a-threshold-explained">Recurring impacts and the stage A threshold, explained</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../fault-detection.html">How fault detection works</a> · <a href="ereigniserkennung.html">Event detection</a> · <a href="impact-threshold-study.html">Study note</a> · <a href="baseline-v2-design.html">Baseline v2 design</a> · <a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">Known limit</a> · <a href="../../source/tools/research/impact_threshold/figures.py.html">Figure generator</a></p>
+<p><strong>Status, 2026-12-22: rule B was chosen on 2026-12-18 as the future default.</strong> The firmware port is on branch <code>feature/impact-rule-b</code> and not on <code>main</code>. The node still uses the stage A rule.</p>
+<p>Some machines knock during normal work. This page explains why today's rule reports many of those knocks, how the new rule avoids it and what that costs. The <a href="impact-threshold-study.html">study note</a> of 2026-12-18 is the full record; this page tells the same story in order, with pictures, and gives the source of every number. Apart from the bench recordings in <a href="#56-the-bench-recordings">section 5.6</a>, all data are synthetic 1 s windows replayed in Python.</p>
+<p><strong>How to read the sources.</strong> <code>validation.csv</code> and the other result files are in <span class="repo" title="Only in the repository: tools/research/impact_threshold"><code>tools/research/impact_threshold/</code></span>. &quot;Pooled&quot; means the sum of the column <code>events</code> divided by the sum of the column <code>windows</code> / 3,600 over the rows named. <code>figures.py</code> means the printed output of <a href="../../source/tools/research/impact_threshold/figures.py.html"><code>figures.py</code></a>, run as in <a href="#10-rebuild-the-figures">section 10</a>. Two kinds of numbers are <strong>not</strong> in the result files: the reviewers' runs (marked <em>reviewer</em>) and two short check runs of this page (marked <em>check run</em>).</p>
+<h2 id="in-one-minute">In one minute</h2>
+<ul>
+<li><strong>The problem.</strong> Stage A sets its trigger just above the strongest <em>learned</em> windows. When a machine knocks regularly but with varying strength, the trigger lies among the knocks, and every knock that is a little harder than the learned ones is an event. The knock check on the bench gave 14 events in 135 armed windows (<code>recordings.csv</code>, recording <code>abnahme-a-klopfen-20261216-135050</code>, rule <code>stage_a</code>, column <code>events</code>).</li>
+<li><strong>The chosen fix</strong> (option <strong>B</strong>, <code>cluster_z4_run_v2</code>, called <strong>v2</strong> here). Recognise the knocks as a group of their own, the <em>impact cluster</em>, describe how much their strength varies, and put the trigger four standard deviations above the typical knock. A second test catches a level that rises underneath the knocks.</li>
+<li><strong>How well it works.</strong> With recurring impacts of varying strength, v2 gave <strong>10 events in 666 run-hours</strong> (0.015 per hour) where stage A gave 63,666 (95.6 per hour) in the same runs (<code>validation.csv</code>, 18 recurring-impact rows, pooled). On the knock recording it gave <strong>0 events instead of 14</strong> (<code>recordings.csv</code>).</li>
+<li><strong>What it costs.</strong> After impacts were learned, a single extra impact must be 5 to 20 times the typical impact to be detected, where stage A needs 1.5 to 3 times (<code>validation_detail.csv</code>, column <code>min95</code>, <a href="#7-the-trade-off-false-events-against-sensitivity">section 7</a>). On a quiet machine nothing changes: 0.4 m/s² is detected with and without the rule.</li>
+<li><strong>The known weakness.</strong> A rare group of harder impacts (1 to 5 % of them) that the learned set does not cover gives 0 to 38 events per hour, without end (<code>validation.csv</code>, rows <code>hard*</code>).</li>
+<li><strong>The rejected third version</strong> (v3) learned such groups, but it also learned a fault that grew to ten times the normal impact without a single event (<a href="#6-the-rejected-third-version">section 6</a>).</li>
+<li><strong>Decided on 2026-12-18:</strong> option B, because the target is slowly developing damage. It stays configurable per preset, so machines where single impacts matter can use another option (<a href="#8-the-decision-options-a-to-d">section 8</a>).</li>
+</ul>
+<h2 id="1-what-stage-a-does">1. What stage A does</h2>
+<p>The node cuts the signal into 1 s windows and computes nine values per window: RMS, peak and kurtosis on each of X, Y and Z. Each of the nine is a <em>channel</em> (<a href="baseline-v2-design.html#4-definitions">design, section 4</a>).</p>
+<ol>
+<li><strong>Learning.</strong> For a set time (default 1 h, 2 min in the bench check) every window is stored in the learned set.</li>
+<li><strong>Band.</strong> From the learned set each channel gets a <code>center</code> (median), a <code>spread</code> (1.4826 × the median absolute deviation) and <code>hi</code>, the 99 % quantile.</li>
+<li><strong>Trigger.</strong> <code>trigger = max(hi + k × spread, floor)</code> with <code>k</code> = 3. A window above the trigger of any channel starts an event. The floors are 0.1 m/s² RMS, 0.5 m/s² peak and 6 for kurtosis.</li>
+<li><strong>Armed and learning on.</strong> In continuous mode, windows that stay inside the end line keep being learned, and the band is recomputed every 10 learned windows.</li>
+</ol>
+<p>This works well for a steady machine: on the 70 min quiet bench recording stage A gave 0 events and detects an added impact of 0.4 m/s² (<code>recordings.csv</code>, <code>v2a-quiet-70min</code>, columns <code>events</code> and <code>min95</code>).</p>
+<h2 id="2-why-recurring-impacts-of-varying-strength-break-it">2. Why recurring impacts of varying strength break it</h2>
+<p>Picture a knock every 3 s. About a third of the windows hold a knock, two thirds are quiet. The 99 % quantile <code>hi</code> then lies among the strongest learned knocks, but <code>spread</code> is computed over all windows and therefore describes the quiet ones. <code>k × spread</code> is tiny compared with how much the knocks vary, so the trigger ends up just above the knocks that happened to be learned.</p>
+<figure><span class="fig" style="--w:925;--h:391" data-figure="docs/firmware/figures/impact-threshold/learned-set-lines.svg" data-live="figures/impact-threshold/learned-set-lines.live.js"><img class="day" src="figures/impact-threshold/learned-set-lines.svg" width="925" height="391" alt="The 120 learned peak values of a synthetic knock-like run on a log axis. Quiet windows sit near 0.22 m/s², 37 impact windows between 0.4 and 2.7 m/s². The stage A trigger at Q99 plus 3 spreads lies at 2.09 m/s², inside the impacts. The new rule puts its trigger 5.8 standard deviations of the log strength above the cluster median of 1.04 m/s², at 9.2 m/s²." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="figures/impact-threshold/learned-set-lines.dark.svg" width="925" height="391" alt="The 120 learned peak values of a synthetic knock-like run on a log axis. Quiet windows sit near 0.22 m/s², 37 impact windows between 0.4 and 2.7 m/s². The stage A trigger at Q99 plus 3 spreads lies at 2.09 m/s², inside the impacts. The new rule puts its trigger 5.8 standard deviations of the log strength above the cluster median of 1.04 m/s², at 9.2 m/s²." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p><em>Figure 1.</em> The learned set of a synthetic knock-like run at the moment of arming (seed 4: one impact every 3.1 s, peaks varying by 50 %, 2 min of learning). Stage A's peak trigger is 2.09 m/s² (<code>figures.py</code>, <code>knock lines</code>, <code>stage_on</code>). Under the generator's log-normal law 3.6 % of all knocks exceed it, about 42 per hour on the peak channel alone (<code>above_stage</code>). The RMS and kurtosis channels have their own lines and add more.</p>
+<p>What that does over time:</p>
+<figure><span class="fig" style="--w:907;--h:517" data-figure="docs/firmware/figures/impact-threshold/knock-timeline.svg" data-live="figures/impact-threshold/knock-timeline.live.js"><img class="day" src="figures/impact-threshold/knock-timeline.svg" width="907" height="517" alt="Peak of every window of the same run over 420 s. In the 5 armed minutes, the stage A line sits at about 1.8 to 2 m/s², just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/knock-timeline.dark.svg" width="907" height="517" alt="Peak of every window of the same run over 420 s. In the 5 armed minutes, the stage A line sits at about 1.8 to 2 m/s², just above most knocks, and 9 knocks start events. The line of the new rule sits between 7 and 14 m/s² and starts no event." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 2.</em> The same run. The lines are the smallest single impact that would start an event in a quiet window, read from the unchanged replay with a probe, so they include all three channels. Stage A starts 9 events in 5 armed minutes, 6 of them on kurtosis and 3 on peak; v2 starts none (<code>figures.py</code>, <code>knock</code>).</p>
+<p><strong>The real bench check behaves the same way.</strong> In the knock recording of 2026-12-16 the replay gives the 14 events the device started, 2 on peak and 12 on kurtosis, in 135 armed windows (<code>recordings.csv</code>, <code>stage_a</code>, columns <code>events</code>, <code>ev_peak</code>, <code>ev_kurt</code>). Simply raising the settings does not solve it: <code>q999_k10</code> (Q99.9 and <code>k</code> = 10) still gives 4 events there, and on synthetic data it leaves 24 to 30 events per hour (<a href="#5-results-round-by-round">section 5</a>).</p>
+<h2 id="3-how-the-new-rule-works">3. How the new rule works</h2>
+<p>The rule keeps everything of stage A (center, spread, <code>hi</code>, floors, learning, end lines, drop side) and adds two things per channel. The formulas are in the <a href="impact-threshold-study.html#5-the-recommended-rule">study note, section 5</a> and in <a href="../../source/tools/research/impact_threshold/rules.py.html"><code>rules.fit_channel</code></a>.</p>
+<h3 id="the-impact-cluster-line-in-six-steps">The impact cluster line, in six steps</h3>
+<ol>
+<li><strong>Split off the impacts.</strong> Every learned value more than 6 spreads above the center belongs to the <em>impact cluster</em>. In Figure 1 the split is at 0.39 m/s² and 37 of 120 learned windows are above it.</li>
+<li><strong>Only act when there is a real cluster:</strong> at least 8 members and at least 1 % of the learned set. Otherwise the channel keeps the stage A line, so rare single impacts on a quiet machine still trigger.</li>
+<li><strong>Find the typical impact:</strong> the median of the cluster (1.04 m/s² in Figure 1).</li>
+<li><strong>Measure how much the impacts vary:</strong> treat their strength as log-normal and take its standard deviation <code>sigma</code> from the upper half of the cluster, as the larger of two estimates (from the +1 sigma and the +2 sigma quantile). The second estimate exists because of the first failure (<a href="#53-round-1-the-first-rule-fails-and-is-revised">section 5.2</a>). In Figure 1, <code>sigma</code> = 0.37.</li>
+<li><strong>Put the trigger <code>z</code> = 4 standard deviations above the median</strong>, widened while the cluster is small: <code>z_n = z × (1 + (z² + 1) / n)</code> for <code>n</code> members. With 37 members <code>z_n</code> = 5.8, with 1,000 it is 4.07. The trigger is <code>median × exp(z_n × sigma)</code>, 9.2 m/s² in Figure 1. For RMS the same is done on the energy above the background.</li>
+<li><strong>The end line</strong> sits at 75 % of that margin, so nearly all learned impacts stay inside it and keep being learned.</li>
+</ol>
+<p>The channel's trigger is the larger of the stage A trigger and this impact trigger.</p>
+<h3 id="the-sustained-rise-test">The sustained-rise test</h3>
+<p>The impact line lies far above the quiet windows, so a real rise of the machine level <em>between</em> the knocks would no longer trigger. The second part restores that. Each channel also keeps a <em>body</em> trigger, the stage A line computed over the quiet windows only, and counts how many windows in a row it stays above it. If that run becomes 2 windows longer than the longest run seen while learning, an event starts. Without it, a level step of ×2 under an impact process was missed in 4 of 16 selection runs; with it, all were found (<a href="#57-load-steps-and-steady-vibration">section 5.7</a>).</p>
+<h2 id="4-how-the-data-sets-were-built-and-kept-independent">4. How the data sets were built and kept independent</h2>
+<h3 id="the-synthetic-windows">The synthetic windows</h3>
+<p><a href="../../source/tools/research/impact_threshold/datasets.py.html"><code>datasets.synthetic</code></a> produces one row of RMS, peak and kurtosis per second (<a href="../../tools/research/impact_threshold/datasets.html#options-used-by-the-study">inputs</a>):</p>
+<ul>
+<li><strong>Background:</strong> the window statistics of Gaussian noise at the quiet bench level (0.05 m/s² RMS), optionally with a slow ±8 % swing or a level step.</li>
+<li><strong>Impacts:</strong> mean peak 1 m/s², strength varying by 33, 50 or 65 % (the range measured in the knock check), log-normal unless a case says otherwise. Exact periods of 3, 5 and 8 s, or hand-like timing at 3.1, 5.3 and 8.4 s with 0.15 s jitter.</li>
+<li><strong>Three channels, not nine:</strong> each row holds the maximum over three axes. A node judges nine channels, so its rates can be up to three times those here.</li>
+<li><strong>Each run</strong> has the learning time plus 3,600 armed windows, one armed hour.</li>
+<li><strong>Single impact probe:</strong> every 7th armed window without an impact and without an event is judged a second time with an added impact of 0.1 to 50 m/s². <code>min95</code> is the smallest amplitude of that grid from which at least 95 % of the probes trigger. The grid steps by about 1.5, so <code>min95</code> is a grid value, and &quot;NA&quot; in the files means not reached at 50 m/s².</li>
+</ul>
+<h3 id="selection-first-then-confirmation-on-fresh-seeds">Selection first, then confirmation on fresh seeds</h3>
+<figure><span class="fig" style="--w:961;--h:322"><img class="day" src="figures/impact-threshold/study-flow.svg" width="961" height="322" alt="Six steps from left to right: selection on seeds 0 to 3 chose v1; round 1 on seeds 500 to 505 failed v1 in the case mix, which became v2; round 2 on seeds 700 to 705 passed v2; review 1 failed v2 with a rare hard group, which became v3; round 3 on seeds 900 to 905 passed v3; review 2 failed v3 with a growing fault, and the recommendation went back to v2." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/study-flow.dark.svg" width="961" height="322" alt="Six steps from left to right: selection on seeds 0 to 3 chose v1; round 1 on seeds 500 to 505 failed v1 in the case mix, which became v2; round 2 on seeds 700 to 705 passed v2; review 1 failed v2 with a rare hard group, which became v3; round 3 on seeds 900 to 905 passed v3; review 2 failed v3 with a growing fault, and the recommendation went back to v2." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 3.</em> The order of the study. Each step uses seeds that no earlier step saw, and the rule under test was frozen before its step.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Seeds</th>
+<th>What was added</th>
+<th style="text-align:right">Recurring-impact rows, run-hours</th>
+<th>Result file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selection</td>
+<td>0 to 3</td>
+<td><code>steady</code>, <code>regular</code>, <code>jitter</code>, <code>slip</code>, <code>gamma</code>, <code>dense</code>, <code>load</code>; all 16 candidate rules</td>
+<td style="text-align:right">8 rows, 264 h</td>
+<td><code>selection.csv</code></td>
+</tr>
+<tr>
+<td>Round 1</td>
+<td>500 to 505</td>
+<td><code>mix</code>, <code>dense</code> 1.5 and 2.4 s, <code>sparse</code>, <code>loud</code></td>
+<td style="text-align:right">11 rows, 480 h</td>
+<td><code>validation_round1.csv</code></td>
+</tr>
+<tr>
+<td>Round 2</td>
+<td>700 to 705</td>
+<td><code>mix3</code>, <code>uniform</code></td>
+<td style="text-align:right">13 rows, 516 h</td>
+<td><code>validation_round2.csv</code></td>
+</tr>
+<tr>
+<td>Review 1</td>
+<td>9100 to 9105, 9200 to 9203</td>
+<td>a rare group of harder impacts</td>
+<td style="text-align:right"><em>reviewer</em></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Round 3</td>
+<td>900 to 905</td>
+<td>rare hard groups, heavy tails, drift, smaller level steps, 1 h of learning</td>
+<td style="text-align:right">18 rows, 666 h</td>
+<td><code>validation.csv</code></td>
+</tr>
+<tr>
+<td>Review 2</td>
+<td>12000 to 12003, 12100 to 12103</td>
+<td>growing faults, bursts, groups that appear late</td>
+<td style="text-align:right"><em>reviewer</em></td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run-hours are the pooled <code>windows</code> / 3,600 of the rows of <code>regular</code>, <code>jitter</code>, <code>slip</code>, <code>gamma</code>, <code>mix</code>, <code>mix3</code>, <code>uniform</code>, <code>sparse</code>, <code>loud</code> and <code>drift</code> that each file holds.</p>
+<p>How independence was kept, and where it is weaker:</p>
+<ul>
+<li><strong>Seeds per scenario.</strong> <a href="../../source/tools/research/impact_threshold/study.py.html"><code>study.run</code></a> gives each scenario the seed <code>1000 × seed + scenario number</code>, so no two scenarios share random numbers.</li>
+<li><strong>New cases in every round.</strong> Each round added cases that the rule had not seen, which is what found both failures.</li>
+<li><strong>Code hashes.</strong> <a href="../../source/tools/research/impact_threshold/runs.csv.html"><code>runs.csv</code></a> stores the time and the hashes of <code>rules.py</code>, <code>datasets.py</code> and <code>study.py</code> for every result file. All six rows carry the same hashes: round 3 ran first, and the selection and rounds 1 and 2 were then repeated with the final code so that every file has every rule. The order of freezing before rounds 1 to 3 is documented only in the study note.</li>
+<li><strong>Not reproducible from the files:</strong> the reviewers' runs and the development run of v3 on seeds 9100 to 9105 (<a href="impact-threshold-study.html#selection-and-confirmation">study note, section 2</a>).</li>
+<li><strong>The knock recording is a regression case, not a confirmation:</strong> it motivated the work and set the generator's spreads.</li>
+</ul>
+<h2 id="5-results-round-by-round">5. Results round by round</h2>
+<h3 id="51-the-overview">5.1 The overview</h3>
+<figure><span class="fig" style="--w:952;--h:449" data-figure="docs/firmware/figures/impact-threshold/false-alarms-by-round.svg" data-live="figures/impact-threshold/false-alarms-by-round.live.js"><img class="day" src="figures/impact-threshold/false-alarms-by-round.svg" width="952" height="449" alt="Pooled events per hour per rule and round on a log axis. Stage A stays at about 95 to 106 per hour, Q99.9 with k 10 at 24 to 30, tail2 at 62 to 69. v1 jumps to 1.1 per hour in round 1. v2 and v3 stay at 0.004 to 0.015 per hour, below the target of 0.1." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/false-alarms-by-round.dark.svg" width="952" height="449" alt="Pooled events per hour per rule and round on a log axis. Stage A stays at about 95 to 106 per hour, Q99.9 with k 10 at 24 to 30, tail2 at 62 to 69. v1 jumps to 1.1 per hour in round 1. v2 and v3 stay at 0.004 to 0.015 per hour, below the target of 0.1." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 4.</em> False events per hour with recurring impacts of varying strength, pooled per round. The ringed marker is the rule that was frozen for that round.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">Selection, 264 h</th>
+<th style="text-align:right">Round 1, 480 h</th>
+<th style="text-align:right">Round 2, 516 h</th>
+<th style="text-align:right">Round 3, 666 h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage A (<code>stage_a</code>)</td>
+<td style="text-align:right">26,505 events, 100.4/h</td>
+<td style="text-align:right">50,286, 104.8/h</td>
+<td style="text-align:right">54,524, 105.7/h</td>
+<td style="text-align:right">63,666, 95.6/h</td>
+</tr>
+<tr>
+<td><code>q999_k10</code></td>
+<td style="text-align:right">30.1/h</td>
+<td style="text-align:right">30.1/h</td>
+<td style="text-align:right">28.6/h</td>
+<td style="text-align:right">24.4/h</td>
+</tr>
+<tr>
+<td>v1 (<code>cluster_z4_run_v1</code>)</td>
+<td style="text-align:right">6, 0.023/h</td>
+<td style="text-align:right"><strong>543, 1.13/h</strong> (frozen)</td>
+<td style="text-align:right">474, 0.92/h</td>
+<td style="text-align:right">782, 1.17/h</td>
+</tr>
+<tr>
+<td><strong>v2 (<code>cluster_z4_run_v2</code>)</strong></td>
+<td style="text-align:right">1, 0.004/h</td>
+<td style="text-align:right">3, 0.006/h</td>
+<td style="text-align:right"><strong>6, 0.012/h</strong> (frozen)</td>
+<td style="text-align:right"><strong>10, 0.015/h</strong></td>
+</tr>
+<tr>
+<td>v3 (<code>cluster_z4_run</code>)</td>
+<td style="text-align:right">1, 0.004/h</td>
+<td style="text-align:right">3, 0.006/h</td>
+<td style="text-align:right">5, 0.010/h</td>
+<td style="text-align:right">10, 0.015/h (frozen)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: pooled <code>events</code> and <code>windows</code> of the four result files over the rows named in <a href="#selection-first-then-confirmation-on-fresh-seeds">section 4</a>; also printed by <code>figures.py</code> as <code>rounds</code>. The target was at most 0.1 events per hour.</p>
+<h3 id="52-selection-what-did-not-work">5.2 Selection: what did not work</h3>
+<p>Seeds 0 to 3, all 16 candidates (<code>selection.csv</code>, column <code>per_hour</code>; the table is in the <a href="impact-threshold-study.html#4-selection">study note, section 4</a>):</p>
+<ul>
+<li><strong>Higher quantile, wider margin, upper-tail width, extreme-value fit:</strong> <code>q999_k10</code> 7.89 to 51.17, <code>tail2</code> 23.28 to 100.33, <code>gpd</code> 2.31 to 22.83 events per hour. None comes near 0.1.</li>
+<li><strong>Impact cluster:</strong> with <code>z</code> = 4 at most 0.03 per hour in every column; <code>z</code> = 3 gives 0.25 to 3.25, <code>z</code> = 5 is silent but needs 30 to 50 m/s² for a single impact (<code>selection.csv</code>, <code>min95</code>).</li>
+<li><strong>Choice: v1</strong>, the cluster line with <code>z</code> = 4 plus the sustained-rise test.</li>
+</ul>
+<h3 id="53-round-1-the-first-rule-fails-and-is-revised">5.3 Round 1: the first rule fails and is revised</h3>
+<p>v1 failed in the new case <code>mix</code> (70 % soft and 30 % hard impacts): 525 events in 18 h, 29.17 per hour, up to 202 in one run (<code>validation_round1.csv</code>, <code>mix</code>, <code>cluster_z4_run_v1</code>). Its spread estimate came from one quantile that could fall among the soft impacts; the line then sat just above them, and every hard impact triggered, without end. <strong>v2</strong> takes the larger of two spread estimates. On the same seeds <code>mix</code> gives 0 events (column <code>cluster_z4_run_v2</code>), but those numbers are not independent: the fix was made on them.</p>
+<h3 id="54-round-2-and-the-first-review">5.4 Round 2 and the first review</h3>
+<p>v2 passed round 2 on new seeds: 6 events in 516 run-hours, never more than one in a run (<code>validation_round2.csv</code>). The new cases <code>mix3</code> and <code>uniform</code> gave 0.</p>
+<p>The independent review then tried a rarer hard group: impacts of 1 and 3 m/s², of which 1 to 5 % are the hard ones. v2 gave 7 to 59 events per hour except for a 5 % group after 10 min of learning (<em>reviewer</em>, <a href="impact-threshold-study.html#62-second-round-review-and-second-revision">study note, section 6.2</a>). The quantiles simply cannot see a group below about 2 % of the impacts. This led to v3 (<a href="#6-the-rejected-third-version">section 6</a>).</p>
+<h3 id="55-round-3-and-the-rare-hard-groups">5.5 Round 3 and the rare hard groups</h3>
+<p>Round 3 confirmed v3, and v2 gave the same numbers in all recurring-impact rows: <strong>10 events in 666 run-hours</strong>, at most one per run (<code>validation.csv</code>, pooled, column <code>worst_run</code> ≤ 1). Ten events in 666 h bound the true rate at 0.025 per hour with 95 % confidence (one-sided Poisson bound). Stage A gave 40.41 to 142.96 events per hour in the same rows (<code>per_hour</code>).</p>
+<p>The rare hard groups are where v2 and v3 differ:</p>
+<figure><span class="fig" style="--w:880;--h:515" data-figure="docs/firmware/figures/impact-threshold/hard-groups.svg" data-live="figures/impact-threshold/hard-groups.live.js"><img class="day" src="figures/impact-threshold/hard-groups.svg" width="880" height="515" alt="Thirteen rows of round 3 with a rare group of harder impacts. Stage A gives 42 to 102 events per hour, v2 0 to 38, v3 0 to 3." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/hard-groups.dark.svg" width="880" height="515" alt="Thirteen rows of round 3 with a rare group of harder impacts. Stage A gives 42 to 102 events per hour, v2 0 to 38, v3 0 to 3." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 5.</em> Events per hour with a rare group of harder impacts (<code>validation.csv</code>, cases <code>hard1</code>, <code>hard2</code>, <code>hard5</code>, <code>hard2v</code>, <code>hard5far</code>, column <code>per_hour</code>).</p>
+<ul>
+<li><strong>v2</strong> gives 0 to 38 events per hour, and they do not stop: 1 h of learning removes them only for a 5 % group (0), not for 1 % (13.33) or 2 % (22.33).</li>
+<li><strong>v3</strong> gives 92 events in the 78 runs, at most 3 per run, because it learns the group after three events.</li>
+<li><strong>Heavy tails</strong> (log-Student-t strengths) are not covered either: v2 gives 2.33 events per hour with 5 degrees of freedom and 4.67 to 7.83 with 3 (<code>logt5</code>, <code>logt3</code>).</li>
+<li><strong>Dense impacts</strong> (one every 1.5 s): there is no quiet body left and the rule equals stage A: 69 events in 6 h with 2 min of learning and 53 with 1 h, the same as stage A. At 2 and 2.4 s it gave 0. <code>q999_k10</code> gave 0 at 1.5 s (<code>validation_detail.csv</code>, case <code>dense</code>, column <code>events</code>).</li>
+</ul>
+<h3 id="56-the-bench-recordings">5.6 The bench recordings</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Recording</th>
+<th style="text-align:right">Armed windows</th>
+<th style="text-align:right">Stage A</th>
+<th style="text-align:right">v2</th>
+<th style="text-align:right"><code>min95</code> on X, stage A → v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quiet, 70 min</td>
+<td style="text-align:right">3,615</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.4 → 0.4 m/s²</td>
+</tr>
+<tr>
+<td>Two short window checks</td>
+<td style="text-align:right">29 each</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.4 → 0.4 m/s²</td>
+</tr>
+<tr>
+<td>Knock every 3 s, 2 min learning (regression case)</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right"><strong>14</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">2 → 20 m/s²</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: <code>recordings.csv</code>, columns <code>windows</code>, <code>events</code>, <code>min95</code>. Zero events in 135 windows only bound the rate at 80 per hour (3 / 135 s), so the knock recording shows that the fix works there, not that it meets 0.1 per hour.</p>
+<h3 id="57-load-steps-and-steady-vibration">5.7 Load steps and steady vibration</h3>
+<ul>
+<li><strong>A level step of ×2 under impacts</strong> was found in 16/16, 24/24, 24/24 and 24/24 runs of the four files (<code>load</code>, column <code>step_found</code>). Without the sustained-rise test (<code>cluster_z4</code>) 12/16.</li>
+<li><strong>Smaller steps</strong> (×1.3, ×1.5, two rises of ×2): 30/30 found by v2, 28/30 by stage A (<code>validation.csv</code>, case <code>step</code>, column <code>step_found</code>).</li>
+<li><strong>Steady vibration</strong> without impacts: v2 is identical to stage A, because no cluster forms (<code>steady</code>, 0.86 events per hour for both in round 3).</li>
+</ul>
+<h2 id="6-the-rejected-third-version">6. The rejected third version</h2>
+<p><strong>What v3 added.</strong> It encloses the third-largest learned value <code>R</code> with a margin (trigger 25 %, end line 12.5 % of the log distance beyond <code>R</code>), and it learns three impacts above the end line that recur within the horizon. That fixed the rare hard groups of Figure 5.</p>
+<p><strong>Why it was rejected.</strong> The end line lies above <code>R</code>. An impact a little harder than <code>R</code> is therefore learned as an ordinary window, with no event and nothing to report. After three such impacts <code>R</code> has moved up, and both lines with it. Nothing limits how far. A fault that grows in small steps climbs this ratchet silently.</p>
+<figure><span class="fig" style="--w:921;--h:515" data-figure="docs/firmware/figures/impact-threshold/v3-growing-fault.svg" data-live="figures/impact-threshold/v3-growing-fault.live.js"><img class="day" src="figures/impact-threshold/v3-growing-fault.svg" width="921" height="515" alt="A two-hour armed run with a fault impact once per minute growing from 1 to 10 m/s². The v2 detection line stays at 3.4 to 4.6 m/s² and every fault impact from 4.5 m/s² on starts an event, 44 in all. The v3 line climbs with the fault from 3.5 to about 40 m/s² and starts no event." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/v3-growing-fault.dark.svg" width="921" height="515" alt="A two-hour armed run with a fault impact once per minute growing from 1 to 10 m/s². The v2 detection line stays at 3.4 to 4.6 m/s² and every fault impact from 4.5 m/s² on starts an event, 44 in all. The v3 line climbs with the fault from 3.5 to about 40 m/s² and starts no event." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 6.</em> The growing-fault case rebuilt with this repository's generator (seed 12000: 1 h learning, normal impacts every 3.1 s with spread 33 %, one fault impact per minute growing by 2 % per minute to 10 m/s²). v2 starts 44 events, all at fault impacts, the first at 4.5 m/s². v3 starts none, and its smallest detectable impact climbs from 3.5 to about 40 m/s² (<code>figures.py</code>, <code>fault</code>). Until about 55 min both lines coincide, so only the red one shows. v2's line also creeps up to about 4.6 m/s² while fault impacts below its end line are learned, but the end line caps that.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Growing fault, 4 runs</th>
+<th>v2</th>
+<th>v3</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reviewer, seeds 12000 to 12003</td>
+<td>35 to 53 events, the first at 3.4 to 5.4 m/s²</td>
+<td><strong>0 events in 4 of 4 runs</strong>; <code>min95</code> 5 → 50 m/s²</td>
+<td><em>reviewer</em>, <a href="impact-threshold-study.html#67-review-of-the-third-version">study note, section 6.7</a></td>
+</tr>
+<tr>
+<td>This page, same seeds, own construction</td>
+<td>43 to 51 events at fault impacts, the first at 3.8 to 4.6 m/s²</td>
+<td><strong>0 events at fault impacts in 4 of 4 runs</strong> (1 other event in one run)</td>
+<td><em>check run</em>, <code>figures.py --fault-check</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The reviewer's code is not in the repository, so the check run is a rebuild of the case, not a reproduction of the exact runs. Both agree on the point that matters. The review also found that the design's reference (<code>center</code>, <code>spread</code>, <code>lo</code>, <code>hi</code>) does not move while impacts grow, so it cannot catch this either, and that a &quot;level learned&quot; notice would fire about 0.7 times per hour on a healthy process (<em>reviewer</em>).</p>
+<p><strong>The judgment.</strong> v2 fails visibly (it keeps reporting a group it has not learned), v3 fails silently. The study therefore recommends v2 with its known limit. That choice was made after all results were seen and was not confirmed by a further round.</p>
+<h2 id="7-the-trade-off-false-events-against-sensitivity">7. The trade-off: false events against sensitivity</h2>
+<p>Silence has a price. Once impacts are part of the learned state, a single extra impact must stand out from the learned impacts to be detected.</p>
+<figure><span class="fig" style="--w:929;--h:471" data-figure="docs/firmware/figures/impact-threshold/weakest-impact-by-spread.svg" data-live="figures/impact-threshold/weakest-impact-by-spread.live.js"><img class="day" src="figures/impact-threshold/weakest-impact-by-spread.svg" width="929" height="471" alt="Two panels, 1 h and 2 min of learning, min95 per spread of the learned impacts. With 1 h of learning: A 1.5 to 3 m/s², B 5 to 20, C 3 to 12, C&#x27; 3 to 8, D 3 to 5. All far above the 0.4 m/s² of a quiet machine." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/weakest-impact-by-spread.dark.svg" width="929" height="471" alt="Two panels, 1 h and 2 min of learning, min95 per spread of the learned impacts. With 1 h of learning: A 1.5 to 3 m/s², B 5 to 20, C 3 to 12, C&#x27; 3 to 8, D 3 to 5. All far above the 0.4 m/s² of a quiet machine." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 7.</em> Smallest single impact detected in 95 % of the probes, after impacts of 1 m/s² mean peak were learned (<code>validation_detail.csv</code>, cases <code>regular</code> and <code>jitter</code>, column <code>min95</code>; C' from the check run of <a href="#8-the-decision-options-a-to-d">section 8</a>). Each bar spans six run groups (three periods, two timings).</p>
+<figure><span class="fig" style="--w:931;--h:451" data-figure="docs/firmware/figures/impact-threshold/trade-off.svg" data-live="figures/impact-threshold/trade-off.live.js"><img class="day" src="figures/impact-threshold/trade-off.svg" width="931" height="451" alt="Options as points: false events per hour against the median weakest detected impact, 1 h of learning. A at 62 per hour and 2 m/s², D at 7 per hour and 5, C&#x27; at 1.2 per hour and 5, C at 0.5 per hour and 6.5, B at 0.03 per hour and 8." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/trade-off.dark.svg" width="931" height="451" alt="Options as points: false events per hour against the median weakest detected impact, 1 h of learning. A at 62 per hour and 2 m/s², D at 7 per hour and 5, C&#x27; at 1.2 per hour and 5, C at 0.5 per hour and 6.5, B at 0.03 per hour and 8." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 8.</em> The trade-off with the default learning time of 1 h. Lower left would be better, and no option gets there.</p>
+<p>Why no amplitude line can do better: a window with a single impact as large as the learned ones looks exactly like a learned window. Stage A's sensitivity of 1.5 to 3 m/s² is the same property that gives its 61 to 62 false events per hour, because its line lies inside the learned impacts. Only timing can tell them apart, which is what the optional <a href="impact-threshold-study.html#optional-gap-gate">gap gate</a> uses; it needs recordings of a real regular process first.</p>
+<p>Worst cases for v2 (<code>validation_detail.csv</code>, <code>min95</code>): rare impacts once a minute need 20 m/s² after 1 h of learning and more than 50 m/s² after 10 min (stage A 0.8); fixed mode with 2 min of learning needs 8 to more than 50 m/s².</p>
+<h2 id="8-the-decision-options-a-to-d">8. The decision: options A to D</h2>
+<p><strong>Option B was chosen on 2026-12-18</strong>, configurable per preset. Questions 3 and 4 below stay open. The rail presets keep stage A until a vehicle recording exists.</p>
+<p>The numbers are from round 3, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases <code>regular</code> and <code>jitter</code>. <code>min95</code> is given for spreads of 33 / 50 / 65 %.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th style="text-align:right">False events per hour, 1 h learning</th>
+<th style="text-align:right">Same, 2 min learning</th>
+<th style="text-align:right"><code>min95</code> in m/s², 1 h learning</th>
+<th style="text-align:right">Same, 2 min learning</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A.</strong> Stage A as today</td>
+<td style="text-align:right">61.17 to 62.44</td>
+<td style="text-align:right">139.54 to 142.0</td>
+<td style="text-align:right">1.5 to 2 / 2 to 3 / 2 to 3</td>
+<td style="text-align:right">1.5 to 2 / 1.5 to 2 / 1.5 to 3</td>
+<td>Every somewhat harder impact is an event: about one a minute on a knocking machine. Most sensitive, unusable as an alarm there</td>
+</tr>
+<tr>
+<td><strong>B.</strong> v2, <code>z</code> = 4 (<strong>chosen</strong>)</td>
+<td style="text-align:right">0 to 0.06</td>
+<td style="text-align:right">0 to 0.04</td>
+<td style="text-align:right">5 / 8 to 12 / 12 to 20</td>
+<td style="text-align:right">5 to 8 / 12 to 20 / 20 to 30</td>
+<td>Quiet on a learned impact process. A single new impact must be 5 to 20 times the typical one. A rare new hard group triggers at every impact, visibly</td>
+</tr>
+<tr>
+<td><strong>C.</strong> Same rule, <code>z</code> = 3, as in the result files</td>
+<td style="text-align:right">0.44 to 0.56</td>
+<td style="text-align:right">0.5 to 0.8</td>
+<td style="text-align:right">3 to 5 / 5 to 8 / 8 to 12</td>
+<td style="text-align:right">3 to 5 / 5 to 8 / 8 to 12</td>
+<td>About one event every two hours; impacts about a third smaller are found. <strong>Measured with the v3 form</strong>, see below</td>
+</tr>
+<tr>
+<td><strong>C'.</strong> v2 form with <code>z</code> = 3 (check run)</td>
+<td style="text-align:right">1.19 to 1.24</td>
+<td style="text-align:right">1.24 to 1.46</td>
+<td style="text-align:right">3 / 5 / 8</td>
+<td style="text-align:right">3 to 5 / 5 to 8 / 8 to 12</td>
+<td>What option C costs if built on v2, as the recommendation implies: about one event per hour</td>
+</tr>
+<tr>
+<td><strong>D.</strong> Settings only: <code>quantile 99.9</code>, <code>k</code> 10</td>
+<td style="text-align:right">6.87 to 7.3</td>
+<td style="text-align:right">38.63 to 40.39</td>
+<td style="text-align:right">3 / 3 to 5 / 5</td>
+<td style="text-align:right">2 to 3 / 3 to 5 / 3 to 5</td>
+<td>Available today without new firmware. About seven events per hour remain. The only option that is quiet when an impact is in most windows</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="widget" id="figure-impact-trade-off" data-widget="impact-trade-off" data-src="../../theme/widgets/impact-trade-off.js?a8d49694" style="--high:671;--middle:851;--tall:1085"><span class="fig" style="--w:919;--h:433"><img class="day" src="figures/impact-threshold/trade-off-learning-time.svg" width="919" height="433" alt="Two panels, 1 h and 2 min of learning, false events per hour against the smallest impact found. After 1 h: A 62 per hour, D 7, C&#x27; 1.2, C 0.5, B 0.03. After 2 min: A 141, D 39, C&#x27; 1.4, C 0.6, B 0.02. B finds impacts from 5 to 20 m/s² after 1 h and 5 to 30 m/s² after 2 min." decoding="async" loading="lazy"><img class="night" src="figures/impact-threshold/trade-off-learning-time.dark.svg" width="919" height="433" alt="Two panels, 1 h and 2 min of learning, false events per hour against the smallest impact found. After 1 h: A 62 per hour, D 7, C&#x27; 1.2, C 0.5, B 0.03. After 2 min: A 141, D 39, C&#x27; 1.4, C 0.6, B 0.02. B finds impacts from 5 to 20 m/s² after 1 h and 5 to 30 m/s² after 2 min." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Figure 9.</em> The same options with both learning times. Set on the website how many false events you accept, and see which option remains and what it still finds.</p>
+<p>Sources: A, B, C and D from <code>validation.csv</code> (<code>per_hour</code>, rows <code>regular</code> and <code>jitter</code>, modes <code>cont3600</code> and <code>cont120</code>, rules <code>stage_a</code>, <code>cluster_z4_run_v2</code>, <code>cluster_z3_run</code>, <code>q999_k10</code>) and <code>validation_detail.csv</code> (<code>min95</code>). C' from the <em>check run</em> <code>figures.py --option-c</code>: the same 108 runs per mode with <code>Rule(z=3, run=True)</code>; its numbers are stored as <code>OPTION_C_V2</code> in <a href="../../source/tools/research/impact_threshold/figures.py.html"><code>figures.py</code></a>. The same command reproduces the <code>cluster_z3_run</code> column of <code>validation.csv</code> exactly when that rule is used, so the runs are the same.</p>
+<p>The questions behind the decision, as in the <a href="impact-threshold-study.html#decision-needed">study note</a>:</p>
+<ol>
+<li><strong>Is the lower sensitivity in the learned impact state acceptable?</strong> If not, the choice is A (an event at every harder impact) or a rule that uses timing (gap gate).</li>
+<li><strong><code>z</code> = 4 or 3?</strong> Note that C was measured with the v3 form; the v2 form costs about twice as many events (C').</li>
+<li><strong>How is a strength group handled that the learned set does not hold?</strong> v2 does not learn it and keeps reporting it; v3 learned it and hid a growing fault. A guarded form (freeze <code>R</code>, cap its growth, or report every rise) is untested open work.</li>
+<li><strong>Gap gate later</strong>, after recordings of a real regular process (<a href="impact-threshold-study.html#11-measurement-protocol-for-new-recordings">measurement protocol</a>).</li>
+<li><strong>Dense impacts:</strong> D is the setting for machines with an impact in most windows.</li>
+</ol>
+<p>The study recommends <strong>B</strong>, with D documented for dense impacts and the rare hard group accepted as a documented limit.</p>
+<h2 id="9-inconsistencies-found-while-checking">9. Inconsistencies found while checking</h2>
+<p>All tables of the study note's sections 4, 6.1, 6.2 and 6.3 were compared cell by cell with the result files (522 cells: <code>per_hour</code>, and <code>events</code> and <code>worst_run</code> where given); they match. The decision table, the pooled 10 events in 666 h, the 95 % bound, the hard-group ranges and the recording rows match as well. Found:</p>
+<ol>
+<li><strong>Option C is not &quot;the same rule with <code>z</code> = 3&quot;.</strong> Its numbers come from <code>cluster_z3_run</code>, which is <code>Rule(z=3, run=True, recur=3, anchor=0.25)</code> in <a href="../../source/tools/research/impact_threshold/rules.py.html"><code>rules.py</code></a>: the rejected v3 form. The study note says that both versions give the numbers of rows B and C; that holds for B (identical columns) but cannot be checked for C from the files, and the check run shows it does not hold: the v2 form with <code>z</code> = 3 gives 1.19 to 1.46 events per hour instead of 0.44 to 0.8, with a slightly better <code>min95</code> (row C' above).</li>
+<li><strong><code>FROZEN</code> in <code>study.py</code> still names <code>cluster_z4_run</code></strong> and its comment calls it &quot;the recommended rule&quot;. The study note recommends <code>cluster_z4_run_v2</code> and says so in its section 13, but the code comment contradicts it.</li>
+<li><strong>Drift sensitivity</strong> is quoted as 30 m/s² over the hour and 12 in the last 30 min. That is the drift case at 5.3 s with spread 50 %; the other drift case (3.1 s, 33 %) gives 8 and 5 (<code>validation_detail.csv</code>, <code>drift</code>, <code>min95</code>, <code>min95_late</code>).</li>
+<li><strong>Reviewer numbers</strong> (study note, sections 6.2 and 6.7) cannot be reproduced from the repository. The rebuild of the growing-fault case agrees in substance (table in <a href="#6-the-rejected-third-version">section 6</a>); in one of four runs v3 started one event, though not at a fault impact.</li>
+</ol>
+<h2 id="10-rebuild-the-figures">10. Rebuild the figures</h2>
+<p>From the repository root, with the project environment (NumPy; system Python suffices for <code>--csv-only</code>):</p>
+<div class="code"><pre tabindex="0"><code><span class="nv">$py</span> <span class="p">=</span> <span class="s2">&quot;&lt;main checkout&gt;\.venv\Scripts\python.exe&quot;</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">figures</span><span class="p">.</span><span class="n">py</span>                 <span class="c"># all eight figures, about 10 s</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">figures</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-csv-only</span>      <span class="c"># only the five figures from the CSVs</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">figures</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-fault-check</span>   <span class="c"># growing fault on seeds 12000 to 12003</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">figures</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-option-c</span>      <span class="c"># option C&#39;, a few minutes on all cores</span>
+</code></pre></div>
+<p>The figures are written to <span class="repo" title="Only in the repository: docs/firmware/figures/impact-threshold"><code>figures/impact-threshold/</code></span>. Five read the committed result files; Figures 1, 2 and 6 replay short synthetic runs with the unchanged study code, whose settings are constants at the top of the script.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/impact-threshold-explained.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="baseline-v2-design.html"><span>Previous</span>Baseline v2</a><a rel="next" href="impact-threshold-study.html"><span>Next</span>Impact threshold study</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-impact-trade-off">How many false events for how much sensitivity?</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-one-minute">In one minute</a></li><li class="l2"><a href="#1-what-stage-a-does">1. What stage A does</a></li><li class="l2"><a href="#2-why-recurring-impacts-of-varying-strength-break-it">2. Why recurring impacts of varying strength break it</a></li><li class="l2"><a href="#3-how-the-new-rule-works">3. How the new rule works</a></li><li class="l3"><a href="#the-impact-cluster-line-in-six-steps">The impact cluster line, in six steps</a></li><li class="l3"><a href="#the-sustained-rise-test">The sustained-rise test</a></li><li class="l2"><a href="#4-how-the-data-sets-were-built-and-kept-independent">4. How the data sets were built and kept independent</a></li><li class="l3"><a href="#the-synthetic-windows">The synthetic windows</a></li><li class="l3"><a href="#selection-first-then-confirmation-on-fresh-seeds">Selection first, then confirmation on fresh seeds</a></li><li class="l2"><a href="#5-results-round-by-round">5. Results round by round</a></li><li class="l3"><a href="#51-the-overview">5.1 The overview</a></li><li class="l3"><a href="#52-selection-what-did-not-work">5.2 Selection: what did not work</a></li><li class="l3"><a href="#53-round-1-the-first-rule-fails-and-is-revised">5.3 Round 1: the first rule fails and is revised</a></li><li class="l3"><a href="#54-round-2-and-the-first-review">5.4 Round 2 and the first review</a></li><li class="l3"><a href="#55-round-3-and-the-rare-hard-groups">5.5 Round 3 and the rare hard groups</a></li><li class="l3"><a href="#56-the-bench-recordings">5.6 The bench recordings</a></li><li class="l3"><a href="#57-load-steps-and-steady-vibration">5.7 Load steps and steady vibration</a></li><li class="l2"><a href="#6-the-rejected-third-version">6. The rejected third version</a></li><li class="l2"><a href="#7-the-trade-off-false-events-against-sensitivity">7. The trade-off: false events against sensitivity</a></li><li class="l2"><a href="#8-the-decision-options-a-to-d">8. The decision: options A to D</a></li><li class="l2"><a href="#9-inconsistencies-found-while-checking">9. Inconsistencies found while checking</a></li><li class="l2"><a href="#10-rebuild-the-figures">10. Rebuild the figures</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html" aria-current=page>Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

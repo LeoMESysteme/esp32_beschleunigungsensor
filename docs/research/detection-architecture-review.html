@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review: detection architecture report · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html" aria-current=page>Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="review-detection-architecture-report">Review: detection architecture report</h1>
+<p class="related"><a href="../firmware/detection-architecture.html">Detection architecture</a> · <a href="detection-architecture-brief.html">Research brief</a> · <a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a> · <a href="../firmware/baseline-v2-design.html">Baseline v2 design</a> · <a href="competitor-analysis-sensor-node.html">Competitor analysis</a> · <a href="../../TODO.html">Project TODO</a></p>
+<p><strong>Status: review of 2026-12-18. Its recommendation was adopted on 2026-12-21</strong> as option A with remote maintenance (<a href="../firmware/detection-architecture.html#the-decision-of-2026-12-21">decision</a>). The text below is unchanged since the review.</p>
+<p>An earlier report proposed how node, gateway and server should share fault detection. This page checks its numbers, names what the move to interval mode made outdated, and recommends what to decide. It was written separately from the author of the report.</p>
+<p><strong>Subject:</strong> commit <code>82de94a</code> on the detection architecture branch (2026-12-11), read in its own worktree. The branch:</p>
+<ul>
+<li>adds the report <code>docs/research/detection-architecture-report.md</code> and a pilot plan <code>docs/superpowers/plans/2026-12-11-detection-architecture-pilot.md</code>,</li>
+<li>adds <code>scripts/research/data_budget.py</code>, <code>scripts/research/architecture_replay.py</code>, <code>tests/test_data_budget.py</code> and a budget figure,</li>
+<li>rewrites section 5 of the <a href="../firmware/detection-architecture.html#5-open-questions">problem page</a>.</li>
+</ul>
+<p>These files are not in <code>main</code>, so this page names them by path instead of linking them.</p>
+<p><strong>Evidence labels</strong> on this page follow the report: <strong>Measured</strong> (rerun here), <strong>Calculated</strong> (arithmetic here), <strong>Documented</strong> (from a repository page), <strong>To verify</strong> (not settled).</p>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>The report is sound work and its numbers hold.</strong> The calculator reproduces the problem page's <a href="../firmware/detection-architecture.html#43-one-sensor-for-a-year">yearly table</a> exactly, all 11 tests pass, the bench replay reproduces every figure the report quotes, and the hand-checked annual, disk and queue sizes match. It answers all ten questions of the brief with evidence labels.</li>
+<li><strong>Its target has moved.</strong> The report designs for <strong>continuous</strong> monitoring (16 h/day on a bogie, 24 h/day on a machine, 1 s features streamed over Wi-Fi to CAN Edge, the gateway owning operating state, health reference and envelope diagnosis). On 2026-12-18 the application agreed with the hardware lead became <strong>interval mode on a machine's bearing housing</strong>: measure every 10 min to 1 h, sleep, read speed and load on the node itself, diagnose bearings on the node, send over LoRa or Wi-Fi. <a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li>
+<li><strong>So the yearly volume is no longer the binding budget.</strong> In interval mode a node produces about <strong>0.1–0.6 GB per year</strong> (<a href="#41-yearly-data-volume">calculated below</a>), 30–200 times below the report's 20 GB target. The limits that matter are <strong>energy per cycle and radio airtime</strong>, which the report does not cover.</li>
+<li><strong>Recommended decision:</strong> adopt the report's principles (trigger = recording reason, fixed reference apart from the adaptive band, trigger-independent control clips, exact interval union, explicit gap records, versioned references) but <strong>move diagnosis ownership to the node</strong> for the machine product and keep CAN Edge as archive, approval and fleet layer. Keep the report's gateway-context, token-bucket and replay design as the <strong>continuous and training profile</strong> and for a later rail product. Budget interval mode in mAh and airtime, continuous mode in GB.</li>
+</ul>
+<h2 id="1-what-was-checked-and-how">1. What was checked and how</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Method</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calculator vs. <a href="../firmware/detection-architecture.html#43-one-sensor-for-a-year">problem page table</a></td>
+<td><code>python -B -m scripts.research.data_budget</code> in the report's worktree</td>
+<td>All 20 cells match (21.30–642.25 GB today, 2.10–615.90 GB compact)</td>
+</tr>
+<tr>
+<td>Control clips example (6/h, 2 + 2 s, 4 s every 10 min)</td>
+<td><code>--triggers-per-hour 6 --pre 2 --post 2 --control-seconds 4</code></td>
+<td>38.23 GB today, 18.84 GB compact, as on the problem page</td>
+</tr>
+<tr>
+<td>Interval-merge example (12, 15, 24 s, 10 + 10 s)</td>
+<td>Unit test</td>
+<td>[2, 34), 32 s</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>python -m unittest tests.test_data_budget</code> with NumPy 1.21 (Anaconda)</td>
+<td>11 tests OK. Without NumPy, 3 tests fail on import, as the brief allows</td>
+</tr>
+<tr>
+<td>Frame constants vs. current <code>main</code></td>
+<td>Imported the report's calculator against <code>main</code>'s <code>scripts/capture_xyz.py</code></td>
+<td>Unchanged: monitoring 1,013 B/s, RAW 60,700 B/s, spectrum set 25,065 B, band group 898 B</td>
+</tr>
+<tr>
+<td>Bench replay</td>
+<td><code>python -m scripts.research.architecture_replay --recordings &lt;main&gt;/docs/lokal/aufnahmen</code>, 80 s</td>
+<td>Every reported value reproduced: state limits 0.2894 / 0.1282 / 0.1000 m/s², episode hits 1/3, 3/3, 3/3, EWMA notice after 254 s, tone hit after 16 s with 13 windows, bucket 4/6/16.0 s and 48/112/15.2 s, cooldown 1/9/4.0 s, all compression ratios to 0.1 %</td>
+</tr>
+<tr>
+<td>Annual sizing table</td>
+<td>Recomputed by hand</td>
+<td>Bogie 21.510 GB, machine 17.548 GB, link equivalents 39.19 / 43.90 GB, 68.5 / 54.8 MB per day, Pi 2.14 / 2.00 GB, server 13.77 / 12.28 GB: all match</td>
+</tr>
+<tr>
+<td>Memory and queue figures</td>
+<td>Recomputed</td>
+<td>148 KiB per 1 h nine-channel history, 1,808 KiB for four 24 h histories, 576 B reference payload, 1 MiB ≈ 17.3 s of RAW, 256 KiB ≈ 27 min of 160 B/s: all match</td>
+</tr>
+<tr>
+<td>Brief acceptance criteria</td>
+<td>Read against <a href="detection-architecture-brief.html#7-acceptance-criteria">brief, section 7</a></td>
+<td>Met, with the link and freshness caveats in <a href="#3-wrong-or-outdated-assumptions">section 3</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The worktree was not modified: all runs used <code>-B</code> and <code>PYTHONDONTWRITEBYTECODE</code>, the replay read the recordings in place, and <code>git status</code> in the worktree stayed empty.</p>
+<h2 id="2-verdict-per-recommended-stage">2. Verdict per recommended stage</h2>
+<p>The report's <a href="#reference-the-reports-stages">implementation stages</a> are judged against the interval-mode target and the work already running on other branches.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Report's content</th>
+<th>Verdict</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Reference ingest and calibration</td>
+<td>Read-only CAN Edge decode of v2 band groups, per-type byte metering, tap fixture import</td>
+<td><strong>Accept, rescoped</strong></td>
+<td>Still needed: CAN Edge PR #3 at <code>f2f06ba</code> decodes only the v1 STATUS (<a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#upstream-review-2026-12-16">upstream review</a>). Drop the TCP-rate reconciliation (closed on 2026-12-13, <a href="../wifi-tcp.html#monitoring-rate-over-usb-and-tcp">measurement</a>). Add the cycle result frame (draft <code>0xE7</code>, 327 B, on the cycle result branch, commit <code>3cdabb0</code>) to the decoder scope, because it becomes the main product</td>
+</tr>
+<tr>
+<td>1 Budget, intervals and replay</td>
+<td>Sample token bucket, exact interval union, 1 MiB PSRAM raw queue plus 256 KiB metadata, ACK and replay protocol</td>
+<td><strong>Split</strong></td>
+<td>Accept the interval union, gap records and stable keys (device, boot, acquisition epoch, index) now; they match F4 and the queue rules of the <a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html#fehlererkennung">XYZ setup plan</a>. Defer the PSRAM replay queue and ACK protocol: in interval mode PSRAM is lost in deep sleep, so waiting clips go to the 1.9 MB <code>storage</code> flash partition and are announced and fetched (<a href="../firmware/intervallbetrieb-und-betriebsarten.html#6-data-tiers-and-transmission">data tiers</a>). The token bucket stays for continuous and training mode</td>
+</tr>
+<tr>
+<td>2 Context and health</td>
+<td>Gateway-owned operating state with TTL, gateway-owned fixed reference and EWMA, short node fallback histories</td>
+<td><strong>Revise</strong></td>
+<td>For the machine product the node reads speed (J3) and load (J2) itself, so state needs no gateway message. The fixed reference lives on the node (D2 on the health reference branch, commit <code>3ebf584</code>, <a href="../firmware/intervallbetrieb-und-betriebsarten.html#5-learning">interval mode, section 5</a>). Keep the report's rules: explicit approval, versioning, audit trail, rollback, freezing learning in unknown or transition windows, EWMA with dwell, CUSUM as challenger. CAN Edge archives reference versions and shows approvals. Gateway state messages remain the design for rail</td>
+</tr>
+<tr>
+<td>3 Shadow energy and diagnostic keys</td>
+<td>4–6 band energies, reuse of Welch, envelope and order tracking on the gateway</td>
+<td><strong>Accept bands, revise envelope</strong></td>
+<td>Band energies are under way (<code>research/band-energy-shadow</code> and the D3 band values branch, commit <code>9368625</code>). The band edges differ, see <a href="#3-wrong-or-outdated-assumptions">section 3</a>. Envelope and order analysis move to the node: interval mode has no real-time limit, and D4 runs there (envelope branch, commit <code>51c4616</code>)</td>
+</tr>
+<tr>
+<td>4 Pilot archive and tuning</td>
+<td>Meter ingest against 25 GB (bogie) and 20 GB (machine) per sensor-year, retention ageing</td>
+<td><strong>Revise</strong></td>
+<td>The GB targets fit continuous and training mode only. For interval mode, set an energy budget (mAh per day) and an airtime budget per link instead, see <a href="#4-budgets-for-interval-mode">section 4</a>. The retention table stays useful for CAN Edge</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Report's architecture table (tiers 1–4):</strong> accept tiers 1 and 3 as written for continuous mode. Tier 2 (control clips independent of triggers) is right in both modes; in interval mode a control clip is a reduced envelope clip or a stored full clip, not a 10 kHz stream. Tier 4 changes owner: the node diagnoses, CAN Edge corroborates with context it has and the node lacks (route position for rail, process data from a PLC) and keeps long-term history.</p>
+<p><strong>Alternatives table:</strong> the report rejects a &quot;fully autonomous per-state node with long histories&quot; because four 24 h histories compete with replay PSRAM. That argument does not carry over to interval mode: learning there uses cycle results, a few hundred bytes each, not 1 s windows, and there is no PSRAM replay queue.</p>
+<h2 id="3-wrong-or-outdated-assumptions">3. Wrong or outdated assumptions</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Report assumes</th>
+<th>Current state in <code>main</code></th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Continuous operation is the target, 16 h/day bogie and 24 h/day machine</td>
+<td>Interval mode on a machine is the target; continuous stays for bench and training runs (2026-12-18). <a href="../firmware/intervallbetrieb-und-betriebsarten.html#2-operating-modes">Interval mode</a></td>
+<td>Volume budget, queue design and stage order change, see <a href="#2-verdict-per-recommended-stage">sections 2</a> and <a href="#4-budgets-for-interval-mode">4</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The node cannot know the operating state; the gateway sends it</td>
+<td>The V1 carrier has a speed input (J3) and a load port (J2) on the node. <a href="../firmware/intervallbetrieb-und-betriebsarten.html#1-requirements">Interval mode, section 1</a></td>
+<td>Gateway-to-node state protocol is not needed for the machine product</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Envelope and order tracking run on the gateway</td>
+<td>Bearing diagnosis runs on the node, from PSRAM without time pressure; D4 envelope is implemented on a branch. <a href="../firmware/intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">Measurement cycle</a></td>
+<td>Stage 3 scope moves to firmware</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Raw data is 10 kHz XYZ at 60 kB/s</td>
+<td>Interval clips are native 26.667 kHz (160 kB/s, 1.6 MB per 10 s), or a demodulated one-axis envelope at about 2 kHz (4–12 kB)</td>
+<td>A raw second costs 2.7 times more; the reduced clip costs about 1/40</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Replay queue in PSRAM (1.25 MiB)</td>
+<td>PSRAM is lost in deep sleep; waiting clips go to the <code>storage</code> flash partition (1.9 MB)</td>
+<td>One full clip slot; flash wear and write time need a check</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2.25 MB PSRAM free</td>
+<td>The hybrid learned set is merged, about 5 MB are free; the cycle processor on the cycle result branch, commit <code>3cdabb0</code>, allocates about 890 kB and a 30 s XYZ capture about 4.8 MB</td>
+<td>Memory plan has to be redone for interval capture, not for a queue</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The 14.1 KiB/s TCP rate is unreconciled</td>
+<td>Closed on 2026-12-13: monitoring sends 1,020 B/s over TCP; the run contained event raw data or a full-rate stretch. <a href="../wifi-tcp.html#monitoring-rate-over-usb-and-tcp">Measurement</a></td>
+<td>The report's open risk and its rewrite of problem-page question 12 are stale</td>
+</tr>
+<tr>
+<td>8</td>
+<td>CAN Edge PR #3 could not be verified</td>
+<td>Verified on 2026-12-16: <code>f2f06ba</code>, v1 STATUS only, v2 band frames skipped</td>
+<td>Stage 0 premise confirmed</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Links are Wi-Fi/TCP only</td>
+<td>The node has LoRa (SX1262) hardware; interval mode plans LoRa for status and small products</td>
+<td>No airtime or duty-cycle budget in the report</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Compact seconds cost 160 B/s</td>
+<td>The report's own measurement of on-change band groups plus STATS gives about 205 B/s</td>
+<td><strong>Calculated:</strong> +0.95 GB/year at 16 h/day, +1.42 GB at 24 h/day; still inside the 25 / 20 GB targets</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Machine bands 10–100, 100–500, 500–1800, 1800–4000 Hz</td>
+<td>D3 in the <a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html#fehlererkennung">XYZ setup plan</a> starts with 10–200, 200–1,000, 1,000–2,400, 2,400–4,500 Hz</td>
+<td>Pick one set before band values reach the cycle result</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Gateway configuration over an opt-in authenticated session on the ESP link</td>
+<td>The XYZ setup plan keeps CAN Edge a read-only client on port 5001; configuration goes through the JSON setup protocol (<code>describe</code>, <code>read</code>, <code>validate</code>, <code>apply</code>) on <code>feature/xyz-setup</code>; a separate versioned channel is planned only for replay ACKs</td>
+<td>Same spirit, but configuration has another owner; do not design a second write path</td>
+</tr>
+<tr>
+<td>13</td>
+<td>The limiter comparison on the 2026-12-04 tap recording (10 starts in 300 s) represents trigger load</td>
+<td>Stage A fails the knock check: 14 events in 2 min of hand knocks, about 420 per hour. <a href="../firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">Known limit</a></td>
+<td>Any bucket saturates on recurring impacts and then spends its raw allowance on the same knock. The budget protects the link; only the threshold work (stage A threshold branch, commit <code>0e28c78</code>) fixes the cause</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Rail bogie is a primary sizing case</td>
+<td>Rail is a training-run use for now; the <a href="competitor-analysis-sensor-node.html#41-differentiators-to-build-on">competitor analysis</a> positions the node on machines with speed and load inputs</td>
+<td>The rail sections (1, 3) stay valid as a later profile, not as the first pilot</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Merge risk.</strong> The branch is 22 commits behind <code>main</code>. It rewrites section 5 of the <a href="../firmware/detection-architecture.html#5-open-questions">problem page</a>, which <code>main</code> changed after the branch point (question 12 closed). Its rewrite also turns open questions into answers that this review revises. Merge the report, the calculator, the tests, the figure and the pilot plan as a research record; do not merge the problem-page rewrite as it is.</p>
+<h2 id="4-budgets-for-interval-mode">4. Budgets for interval mode</h2>
+<h3 id="41-yearly-data-volume">4.1 Yearly data volume</h3>
+<p><strong>Calculated</strong> with the report's calculator (<code>--hours-per-day 24 --compact-bps 0.545 --pre 0 --post 10 --raw-factor 2.66667</code>) and checked by hand. One node, 365 days, a cycle every 10 min (52,560 cycles), the 327-byte draft cycle result per cycle, full native 10 s clips (1.6 MB) on suspicion.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th style="text-align:right">Per year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle results, 327 B every 10 min</td>
+<td style="text-align:right">17 MB</td>
+</tr>
+<tr>
+<td>LoRa status, 45 B every 10 min</td>
+<td style="text-align:right">2.4 MB</td>
+</tr>
+<tr>
+<td>Full raw clip once a week</td>
+<td style="text-align:right">83 MB</td>
+</tr>
+<tr>
+<td>Full raw clip once a day</td>
+<td style="text-align:right">584 MB</td>
+</tr>
+<tr>
+<td>Reduced envelope clip, 12 kB once a day</td>
+<td style="text-align:right">4.4 MB</td>
+</tr>
+<tr>
+<td><strong>Total, weekly full clip</strong></td>
+<td style="text-align:right"><strong>about 0.1 GB</strong></td>
+</tr>
+<tr>
+<td><strong>Total, daily full clip</strong></td>
+<td style="text-align:right"><strong>about 0.6 GB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>For comparison, today's continuous monitoring stream alone is 32 GB per year at 24 h/day. Interval mode needs no volume budget; CAN Edge retention for it is trivial. The competitors in the <a href="competitor-analysis-sensor-node.html#21-wireless-condition-monitoring-nodes">survey</a> work in the same range: KPIs every 1–8 h and a waveform daily or weekly.</p>
+<h3 id="42-lora-airtime">4.2 LoRa airtime</h3>
+<p><strong>Calculated</strong> with Semtech's LoRa time-on-air formula (125 kHz, coding rate 4/5, 8-symbol preamble, explicit header, CRC, low-data-rate optimisation at SF11 and SF12).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Payload</th>
+<th style="text-align:right">SF7</th>
+<th style="text-align:right">SF9</th>
+<th style="text-align:right">SF10</th>
+<th style="text-align:right">SF12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>45 B status</td>
+<td style="text-align:right">0.09 s</td>
+<td style="text-align:right">0.31 s</td>
+<td style="text-align:right">0.58 s</td>
+<td style="text-align:right">2.1 s</td>
+</tr>
+<tr>
+<td>222 B fragment</td>
+<td style="text-align:right">0.35 s</td>
+<td style="text-align:right">1.1 s</td>
+<td style="text-align:right">2.0 s</td>
+<td style="text-align:right">8.0 s</td>
+</tr>
+<tr>
+<td>327 B cycle result (two fragments)</td>
+<td style="text-align:right">about 0.5 s</td>
+<td style="text-align:right">about 1.6 s</td>
+<td style="text-align:right">about 2.9 s</td>
+<td style="text-align:right">about 11.5 s</td>
+</tr>
+<tr>
+<td>12 kB reduced clip (56 fragments)</td>
+<td style="text-align:right">20 s</td>
+<td style="text-align:right">62 s</td>
+<td style="text-align:right">1.9 min</td>
+<td style="text-align:right">7.5 min</td>
+</tr>
+<tr>
+<td>1.6 MB full clip (7,208 fragments)</td>
+<td style="text-align:right">42 min</td>
+<td style="text-align:right">2.2 h</td>
+<td style="text-align:right">4.0 h</td>
+<td style="text-align:right">16 h</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The interval page's 0.37 s for 222 bytes at SF7 matches within 10 %.</li>
+<li><strong>Correction:</strong> the page says SF12 costs &quot;about 8 times more&quot;. Per 222-byte fragment it is about <strong>23 times</strong> SF7 (8.0 s against 0.35 s). Energy per fragment scales the same way.</li>
+<li>The page's 75 mAh for a full clip over LoRa implies about 100 mA average for radio and ESP over 45 min. Either way a full clip over LoRa is not practical; it belongs to Wi-Fi or USB, as the page already says.</li>
+<li><strong>To verify:</strong> &quot;LoRa without a duty-cycle limit&quot; needs its basis. If the node used a 1 % duty-cycle sub-band, it could send 6 s of airtime per 10-minute cycle at most: the status and the cycle result fit at SF7 to SF9, a 12 kB reduced clip needs 20 s at SF7 and would have to be spread over several cycles. If LoRaWAN were used, its payload limits per data rate would cap the fragment size well below 222 B at SF12.</li>
+</ul>
+<h3 id="43-energy">4.3 Energy</h3>
+<p><strong>Documented</strong> on the <a href="../firmware/intervallbetrieb-und-betriebsarten.html#7-energy-low-battery-and-remaining-time">interval page</a> and rechecked arithmetically: a cycle costs about 0.32 mAh (10 s measuring at 65 mA, 2 s computing, 3 s Wi-Fi at 120 mA). The page gives about 2 mA average at 10 min and 0.35 mA at 1 h, or roughly 5 months and over 2 years on 7 Ah. With the upper sleep current of 50 µA the recheck gives 0.37 mA at 1 h, 4.8 months and 2.2 years. These are estimates; nothing is measured yet.</p>
+<p>In interval mode the report's raw-second budget becomes a budget of <strong>clips per week per node</strong>, set by energy:</p>
+<ul>
+<li>A 12 kB reduced clip over LoRa at SF7 costs about as much as one extra cycle.</li>
+<li>A full clip over Wi-Fi costs about 0.4 mAh plus the connection.</li>
+</ul>
+<h2 id="5-open-questions">5. Open questions</h2>
+<h3 id="for-the-project-owner">For the project owner</h3>
+<ol>
+<li><strong>Is continuous field monitoring still a product goal</strong>, for example on a bogie, or only training runs and bench work? The answer decides whether the report's stages 1 and 2 (token bucket, PSRAM replay queue, gateway state messages, ACK protocol) are built now or parked.</li>
+<li><strong>Raw-data policy in interval mode:</strong> how many full clips per node and week are acceptable, and is a reduced envelope clip over LoRa wanted at all, or only status and cycle result?</li>
+<li><strong>Band set:</strong> the D3 bands or the report's machine bands (<a href="#3-wrong-or-outdated-assumptions">assumption 11</a>)?</li>
+<li><strong>Who approves a health reference</strong>, and where: a shell or setup-page command on the node, or a button in CAN Edge that the node then applies?</li>
+<li><strong>Branch of the report:</strong> merge the report, calculator, tests and pilot plan as a research record with a status note pointing here, without the problem-page rewrite? The pilot plan overlaps with the <a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup plan</a> and the <a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">CAN Edge plan</a>; it should not become a third task list.</li>
+<li><strong>Retention on CAN Edge:</strong> take over the report's table (30 days seconds, 12 months minutes, 1 year events on the server) for continuous and training data?</li>
+</ol>
+<h3 id="for-the-hardware-lead">For the hardware lead</h3>
+<p>These extend the list in <a href="../firmware/intervallbetrieb-und-betriebsarten.html#11-open-points">interval mode, section 11</a>.</p>
+<ol>
+<li><strong>Radio:</strong> which LoRa setup is planned (private point-to-point or LoRaWAN, region, gateway location), and what is the basis for operating without a duty-cycle limit? Is Wi-Fi reachable at the machine for clip fetches?</li>
+<li><strong>Expected result:</strong> what must the customer see per cycle (traffic light, bearing fault type, trend, remaining life), and is a detection delay of up to one interval acceptable?</li>
+<li><strong>Raw data use:</strong> who analyses full clips, how often, and must they be kept for a contractual period?</li>
+<li><strong>Operating pattern:</strong> does the machine run at steady speed for at least the 10 s measuring window, and how often does it change load or speed? This sets the state classes and the share of cycles that are skipped.</li>
+<li><strong>Bearing data:</strong> are bearing geometry and pulses per revolution known for each measuring point, so the node can compute fault frequencies?</li>
+<li><strong>Reference approval:</strong> who on the customer side confirms that a learning phase was healthy, and after which maintenance actions must learning restart?</li>
+</ol>
+<h2 id="6-recommended-decision">6. Recommended decision</h2>
+<p><strong>Decide for a node-autonomous diagnosis with CAN Edge as archive, approval and fleet layer (option A of the <a href="../firmware/detection-architecture.html#32-where-state-lives">problem page</a>, extended), with two operating profiles:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Interval mode (product)</th>
+<th>Continuous and training mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diagnosis</td>
+<td>On the node: features, bands, envelope, bearing orders, verdict in the cycle result</td>
+<td>Same code, shadow cycles; stage A trigger for raw capture</td>
+</tr>
+<tr>
+<td>Operating state</td>
+<td>From the node's own speed and load inputs</td>
+<td>Same; for rail later from the gateway with TTL, as in the report</td>
+</tr>
+<tr>
+<td>Health reference</td>
+<td>On the node, approved and versioned; CAN Edge archives versions</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Raw data</td>
+<td>On suspicion: repeat, store in flash, announce, fetch over Wi-Fi or USB; reduced clips as control clips</td>
+<td>Exact interval union, token bucket, gap records, as in the report</td>
+</tr>
+<tr>
+<td>Budget</td>
+<td>Energy (mAh per day) and airtime per link</td>
+<td>GB per sensor-year: the report's 25 / 20 GB targets</td>
+</tr>
+<tr>
+<td>Link to CAN Edge</td>
+<td>Cycle result and status over LoRa or Wi-Fi</td>
+<td>Today's frames over TCP, port 5001 read-only</td>
+</tr>
+</tbody>
+</table></div>
+<p>This keeps everything the report got right and moves only ownership and budget unit. It also matches the strongest differentiator the <a href="competitor-analysis-sensor-node.html#24-what-the-survey-shows">competitor analysis</a> found: on-node baselines with speed and load inputs and no vendor cloud.</p>
+<h3 id="next-three-work-packages">Next three work packages</h3>
+<ol>
+<li><strong>Cycle result as the common contract, decoded on CAN Edge.</strong> Merge the cycle result branch, commit <code>3cdabb0</code> (cycle frame <code>0xE7</code>, processing core on the PC, replay tool, golden test), then add the cycle result and the v2 band group to the CAN Edge ESP decoder (report stage 0, rescoped). <strong>Done when</strong> a golden recording replays bit-exact on the PC, the device produces the same cycle result, and CAN Edge stores it from a fixture. <a href="../firmware/intervallbetrieb-und-betriebsarten.html#10-order">Order, steps 1–2</a></li>
+<li><strong>Raw-data and budget specification for both profiles.</strong> Write the clip policy (suspicion, repeat, flash slot, announce, fetch; reduced envelope clip; continuous-mode interval union and token bucket with gap records, mirrored in <code>events.py</code>). Extend <code>data_budget.py</code> with an interval model: cycles per day, status and cycle-result bytes, clips per week at native rate, LoRa airtime per spreading factor and mAh per day. <strong>Done when</strong> its tests reproduce <a href="../firmware/intervallbetrieb-und-betriebsarten.html#6-data-tiers-and-transmission">interval mode, sections 6 and 7</a> and the tables in <a href="#4-budgets-for-interval-mode">section 4</a> of this page, and the SF12 factor and duty-cycle basis are settled.</li>
+<li><strong>Health reference, bands and envelope into the cycle result.</strong> Integrate D2, D3 and D4 from their branches behind the cycle processor, with one band set and the report's approval, versioning and freeze rules. Validate on training recordings with shadow cycles. <strong>Done when</strong> the A3 comparison of the <a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup plan</a> shows each method's hits and false notices on held-out runs, and PSRAM and core load in interval capture are measured.</li>
+</ol>
+<h2 id="reference-the-reports-stages">Reference: the report's stages</h2>
+<p>As written in the report, for comparison with <a href="#2-verdict-per-recommended-stage">section 2</a>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Node cost (report)</th>
+<th>Acceptance (report, shortened)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Reference ingest and calibration</td>
+<td>None</td>
+<td>Import the tap fixture (10 events, 524,000 samples); decode v2 groups with legacy clients working; classify TCP bytes by type</td>
+</tr>
+<tr>
+<td>1 Budget, intervals and replay</td>
+<td>1.25 MiB PSRAM, up to 8 KiB internal</td>
+<td>Overlap, fragmentation, exact IDs; outage, duplicate ACK, storm, depletion, STOP/START and reboot cases</td>
+</tr>
+<tr>
+<td>2 Context and health</td>
+<td>About 148 KiB per extra short history; reference cache under 4 KiB</td>
+<td>Boundary, stale and reconnect cases; adoption leaves the approved reference intact</td>
+</tr>
+<tr>
+<td>3 Shadow energy and diagnostic keys</td>
+<td>Under 1 KiB when reusing Welch</td>
+<td>DSP against NumPy; lead and coverage on held-out runs</td>
+</tr>
+<tr>
+<td>4 Pilot archive and tuning</td>
+<td>None</td>
+<td>Ingest against 25 / 20 GB per year; retention ageing; false-alert and drift metrics against stage A</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is condition monitoring and diagnosis, not a safety function.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/research/detection-architecture-review.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html"><span>Previous</span>XYZ setup and detection</a><a rel="next" href="detection-architecture-brief.html"><span>Next</span>Architecture brief</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../energy.html#volume">Data volume</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#1-what-was-checked-and-how">1. What was checked and how</a></li><li class="l2"><a href="#2-verdict-per-recommended-stage">2. Verdict per recommended stage</a></li><li class="l2"><a href="#3-wrong-or-outdated-assumptions">3. Wrong or outdated assumptions</a></li><li class="l2"><a href="#4-budgets-for-interval-mode">4. Budgets for interval mode</a></li><li class="l3"><a href="#41-yearly-data-volume">4.1 Yearly data volume</a></li><li class="l3"><a href="#42-lora-airtime">4.2 LoRa airtime</a></li><li class="l3"><a href="#43-energy">4.3 Energy</a></li><li class="l2"><a href="#5-open-questions">5. Open questions</a></li><li class="l3"><a href="#for-the-project-owner">For the project owner</a></li><li class="l3"><a href="#for-the-hardware-lead">For the hardware lead</a></li><li class="l2"><a href="#6-recommended-decision">6. Recommended decision</a></li><li class="l3"><a href="#next-three-work-packages">Next three work packages</a></li><li class="l2"><a href="#reference-the-reports-stages">Reference: the report&#x27;s stages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html" aria-current=page>Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

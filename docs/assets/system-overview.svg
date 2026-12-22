@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="997" height="581" viewBox="22 52 997 581" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  
+  <title id="title">What the node does with the signal</title>
+  <desc id="description">The IIS3DWB sends 26667 samples per second and axis over SPI, 187 kB/s. On core 1 the capture task reads blocks of 64 samples. The raw samples pass a ring of 128 blocks to the data task on core 0. The same blocks are resampled to 10000 Hz, reduced to statistics per second and spectra, and judged by the monitor against a learned band. The data port sends everything, 201 kB/s, or values and events only, 1.0 kB/s, over USB or TCP port 5001. A second USB port carries the shell. Settings and the band are kept in flash. Rule B, the bearing diagnosis core, the start without a PC and the CAN Edge protocol are on branches. Interval mode, updates over Wi-Fi and LoRa are planned.</desc>
+  <g>
+    <rect x="1" y="1" width="1038" height="638" fill="#fcfcfd" stroke="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+    <text x="24" y="64" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Blue: raw samples. Green: computed values. The width of a flow is its data rate.</text>
+    <rect x="204" y="84" width="566" height="356" fill="#fcfcfd" stroke="#15191d" />
+    <text x="218" y="107" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">XIAO ESP32S3</text>
+    <text x="332" y="107" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">firmware in main, runs on the bench today</text>
+    <polyline points="150,186 226,186" fill="none" stroke="#2a67b0" stroke-width="22.4" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="330,166 660,166" fill="none" stroke="#2a67b0" stroke-width="21.0" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="330,292 370,292" fill="none" stroke="#2a67b0" stroke-width="21.0" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="500,240 660,240" fill="none" stroke="#009c8a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="500,298 540,298" fill="none" stroke="#009c8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="620,298 660,298" fill="none" stroke="#009c8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="750,158 806,158" fill="none" stroke="#2a67b0" stroke-width="24.1" stroke-linejoin="round" stroke-linecap="round" />
+    <polyline points="750,270 806,270" fill="none" stroke="#009c8a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="24" y="124" width="132" height="214" fill="#fcfcfd" stroke="#009c8a" />
+    <text x="36" y="147" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Sensor</text>
+    <text x="36" y="167" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">IIS3DWB, X Y Z</text>
+    <text x="36" y="184" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">26.667 kHz</text>
+    <text x="36" y="201" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">±2 to ±16 g</text>
+    <text x="36" y="218" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">16 bit per value</text>
+    <text x="36" y="235" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start" />
+    <text x="36" y="252" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Today: ST boards</text>
+    <text x="36" y="269" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">and jumper wires.</text>
+    <text x="36" y="286" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Next: Rev A</text>
+    <text x="36" y="303" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">with a cable</text>
+    <text x="180" y="164" font-size="13" font-weight="600" fill="#15191d" text-anchor="middle">SPI</text>
+    <text x="180" y="215" font-size="12" font-weight="400" fill="#4f585f" text-anchor="middle">5 MHz</text>
+    <rect x="218" y="124" width="120" height="214" fill="#fcfcfd" stroke="#15191d" />
+    <text x="230" y="147" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Capture</text>
+    <text x="230" y="167" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Core 1</text>
+    <text x="230" y="184" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">FIFO read</text>
+    <text x="230" y="201" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">every 4 ms</text>
+    <text x="230" y="218" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">in blocks of 64</text>
+    <text x="230" y="235" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">samples (2.4 ms)</text>
+    <text x="230" y="252" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">by SPI and DMA</text>
+    <text x="230" y="269" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start" />
+    <text x="230" y="286" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Stops rather than</text>
+    <text x="230" y="303" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">skip a sample</text>
+    <rect x="364" y="124" width="144" height="88" fill="#fcfcfd" stroke="#15191d" />
+    <text x="376" y="147" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Capture ring</text>
+    <text x="376" y="167" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">128 blocks, 48 KiB</text>
+    <text x="376" y="184" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">bridges 307 ms</text>
+    <text x="376" y="201" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">if the PC is late</text>
+    <rect x="364" y="226" width="144" height="112" fill="#fcfcfd" stroke="#15191d" />
+    <text x="376" y="249" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Processing</text>
+    <text x="376" y="269" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">to 10 kHz, then per</text>
+    <text x="376" y="286" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">1 s window RMS,</text>
+    <text x="376" y="303" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">peak, kurtosis</text>
+    <text x="376" y="320" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">and a spectrum</text>
+    <rect x="534" y="254" width="92" height="84" fill="#fcfcfd" stroke="#15191d" />
+    <text x="546" y="277" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Monitor</text>
+    <text x="546" y="297" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">learns a</text>
+    <text x="546" y="314" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">band, finds</text>
+    <text x="546" y="331" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">events</text>
+    <rect x="652" y="124" width="104" height="214" fill="#fcfcfd" stroke="#15191d" />
+    <text x="664" y="147" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Data task</text>
+    <text x="664" y="167" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Core 0</text>
+    <text x="664" y="184" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">builds frames</text>
+    <text x="664" y="201" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">with CRC and</text>
+    <text x="664" y="218" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">counters</text>
+    <text x="664" y="235" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start" />
+    <text x="664" y="252" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Profile:</text>
+    <text x="664" y="269" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">full rate or</text>
+    <text x="664" y="286" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">monitoring</text>
+    <rect x="218" y="352" width="254" height="74" fill="#fcfcfd" stroke="#8a9298" />
+    <text x="230" y="375" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Flash (NVS)</text>
+    <text x="230" y="395" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Settings, preset and learned band</text>
+    <text x="230" y="412" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">survive a restart and a reflash</text>
+    <rect x="486" y="352" width="270" height="74" fill="#fcfcfd" stroke="#8a9298" />
+    <text x="498" y="375" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Event memory (PSRAM)</text>
+    <text x="498" y="395" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">last 26 s at 10 kHz, so an event</text>
+    <text x="498" y="412" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">carries up to 10 s before its trigger</text>
+    <rect x="800" y="112" width="216" height="92" fill="#fcfcfd" stroke="#2a67b0" />
+    <text x="812" y="135" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Full rate</text>
+    <text x="812" y="155" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">201 kB/s, 0.72 GB per hour</text>
+    <text x="812" y="172" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">every sample, spectra, values</text>
+    <text x="812" y="189" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">recorder, live view</text>
+    <rect x="800" y="216" width="216" height="108" fill="#fcfcfd" stroke="#009c8a" />
+    <text x="812" y="239" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Monitoring</text>
+    <text x="812" y="259" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">1.0 kB/s, 3.6 MB per hour</text>
+    <text x="812" y="276" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">values and band every second,</text>
+    <text x="812" y="293" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">raw data only in an event</text>
+    <text x="812" y="310" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">(then 75 kB/s more)</text>
+    <rect x="800" y="336" width="216" height="104" fill="#fcfcfd" stroke="#8a9298" />
+    <text x="812" y="359" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Ports</text>
+    <text x="812" y="379" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">USB data port or TCP 5001</text>
+    <text x="812" y="396" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">USB shell port: commands</text>
+    <text x="812" y="413" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">UART0 pads: log messages</text>
+    <text x="812" y="430" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Text for GSVmulti, 10 Hz</text>
+    <text x="24" y="474" font-size="15" font-weight="600" fill="#15191d" text-anchor="start">Not in main yet</text>
+    <text x="142" y="474" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">nothing below runs on the node today</text>
+    <rect x="24" y="488" width="488" height="118" fill="#fcfcfd" stroke="#8a9298" stroke-dasharray="6 4" />
+    <text x="38" y="512" font-size="14" font-weight="600" fill="#15191d" text-anchor="start">On a branch</text>
+    <text x="38" y="534" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Rule B for machines with recurring impacts</text>
+    <text x="38" y="553" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Bearing diagnosis core in C++ (order analysis)</text>
+    <text x="38" y="572" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Start without a PC, setup page</text>
+    <text x="38" y="591" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Protocol and reader for the CAN Edge gateway</text>
+    <rect x="528" y="488" width="488" height="118" fill="#fcfcfd" stroke="#8a9298" stroke-dasharray="6 4" />
+    <text x="542" y="512" font-size="14" font-weight="600" fill="#15191d" text-anchor="start">Planned</text>
+    <text x="542" y="534" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Interval mode: measure, send, sleep 10 min to 1 h</text>
+    <text x="542" y="553" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Speed and load inputs, SD NAND as recorder</text>
+    <text x="542" y="572" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">Updates and settings over Wi-Fi</text>
+    <text x="542" y="591" font-size="13" font-weight="400" fill="#4f585f" text-anchor="start">LoRa as an option with very low priority</text>
+    <text x="24" y="628" font-size="12" font-weight="400" fill="#4f585f" text-anchor="start">Data rates computed from the frame sizes at the nominal sample rate, spectra every second, no event.</text>
+  </g>
+</svg>

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="929" height="471" viewBox="23 42 929 471" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">Smallest single impact detected in the learned impact state, options A to D</title>
+  <desc id="description">Two panels, 1 h and 2 min of learning. Learned impacts have a mean peak of 1 m/s². For each option and spread of the learned impacts the bar spans the min95 values of six run groups (periods 3, 5, 8 s and 3.1, 5.3, 8.4 s with jitter). With 1 h of learning A needs 1.5 to 3 m/s², B 5 to 20, C 3 to 12, C' 3 to 8 and D 3 to 5. All options detect 0.4 m/s² on a quiet machine.</desc>
+  <style>
+      .bg{fill:#15181b} .card{fill:#15181b}
+      .ink{fill:#e6e9eb} .ink2{fill:#a7b0b7}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .f-bg{fill:#15181b} .t-bg{stroke:#15181b} .s-bg{stroke:#15181b}
+      .f-card{fill:#15181b} .t-card{stroke:#15181b} .s-card{stroke:#15181b}
+      .f-ink{fill:#e6e9eb} .t-ink{stroke:#e6e9eb} .s-ink{stroke:#e6e9eb}
+      .f-ink2{fill:#a7b0b7} .t-ink2{stroke:#7c868e} .s-ink2{stroke:#7c868e}
+      .f-grid{fill:#30373c} .t-grid{stroke:#30373c} .s-grid{stroke:#30373c}
+      .f-axis{fill:#5a646c} .t-axis{stroke:#5a646c} .s-axis{stroke:#5a646c}
+      .f-other{fill:#5a646c} .t-other{stroke:#5a646c} .s-other{stroke:#5a646c}
+      .f-track{fill:#30373c} .t-track{stroke:#30373c} .s-track{stroke:#30373c}
+      .f-s1{fill:#5293cc} .t-s1{stroke:#5293cc} .s-s1{stroke:#5293cc}
+      .f-s2{fill:#d26e4e} .t-s2{stroke:#d26e4e} .s-s2{stroke:#d26e4e}
+      .f-s3{fill:#58c69b} .t-s3{stroke:#58c69b} .s-s3{stroke:#58c69b}
+      .f-s4{fill:#dcb125} .t-s4{stroke:#dcb125} .s-s4{stroke:#dcb125}
+      .f-s5{fill:#fea9fc} .t-s5{stroke:#fea9fc} .s-s5{stroke:#fea9fc}
+      .f-s7{fill:#8a4fbb} .t-s7{stroke:#8a4fbb} .s-s7{stroke:#8a4fbb}
+      .f-s8{fill:#ff8f84} .t-s8{stroke:#ff8f84} .s-s8{stroke:#ff8f84}
+      .f-good{fill:#58c69b} .t-good{stroke:#58c69b} .s-good{stroke:#58c69b}
+      .f-bad{fill:#ff8f84} .t-bad{stroke:#ff8f84} .s-bad{stroke:#ff8f84}
+      
+  </style>
+  <rect class="bg" width="980" height="520" style="fill:#15181b;stroke:none" />
+  <rect class="card" x="8" y="8" width="964" height="504" style="fill:#15181b;stroke:none" />
+  <g>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.95px">min95 in m/s² (log), round 3 (validation_detail.csv; C' from a check run), cases regular and jitter. Learned impacts: mean peak 1 m/s².</text>
+    <line class="t-grid" x1="100.0" y1="420.0" x2="480.0" y2="420.0" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="424.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">0.3</text>
+    <line class="t-grid" x1="100.0" y1="389.1" x2="480.0" y2="389.1" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="393.1" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">0.5</text>
+    <line class="t-grid" x1="100.0" y1="347.3" x2="480.0" y2="347.3" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="351.3" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1</text>
+    <line class="t-grid" x1="100.0" y1="305.4" x2="480.0" y2="305.4" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="309.4" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2</text>
+    <line class="t-grid" x1="100.0" y1="280.9" x2="480.0" y2="280.9" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="284.9" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">3</text>
+    <line class="t-grid" x1="100.0" y1="250.1" x2="480.0" y2="250.1" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="254.1" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">5</text>
+    <line class="t-grid" x1="100.0" y1="208.2" x2="480.0" y2="208.2" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="212.2" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10</text>
+    <line class="t-grid" x1="100.0" y1="166.4" x2="480.0" y2="166.4" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="170.4" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">20</text>
+    <line class="t-grid" x1="100.0" y1="111.0" x2="480.0" y2="111.0" stroke-width="1.0" />
+    <text class="ink2" x="92.0" y="115.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">50</text>
+    <line class="t-axis" x1="100.0" y1="420.0" x2="480.0" y2="420.0" stroke-width="1.0" />
+    <line class="t-axis" x1="100.0" y1="420.0" x2="100.0" y2="100.0" stroke-width="1.0" />
+    <text class="ink2" x="54.0" y="260.0" font-size="12" font-weight="400" text-anchor="middle" transform="rotate(-90 54.0 260.0)" style="font-size:13.8px">smallest detected impact, m/s² (log)</text>
+    <text class="ink" x="100.0" y="88.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.95px">1 h learning (default)</text>
+    <line class="t-ink2" x1="100.0" y1="402.6" x2="480.0" y2="402.6" stroke-width="1" stroke-dasharray="4 3" />
+    <text class="ink2 halo" x="480.0" y="397.6" font-size="10" font-weight="400" text-anchor="end" style="font-size:12.5px">quiet machine: 0.4</text>
+    <line class="t-ink2" x1="100.0" y1="347.3" x2="480.0" y2="347.3" stroke-width="1" stroke-dasharray="2 3" />
+    <text class="ink2 halo" x="480.0" y="342.3" font-size="10" font-weight="400" text-anchor="end" style="font-size:12.5px">mean learned impact: 1</text>
+    <text class="ink2" x="163.3" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 33 %</text>
+    <line class="t-s2" x1="125.3" y1="322.8" x2="125.3" y2="305.4" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="120.8" y="300.9" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="122.3" y="319.8" width="6.0" height="6.0" />
+    <line class="t-s1" x1="144.3" y1="250.1" x2="144.3" y2="250.1" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="144.3" cy="250.1" r="4.5" />
+    <line class="t-s3" x1="163.3" y1="280.9" x2="163.3" y2="250.1" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="163.3,244.9 158.4,253.7 168.3,253.7" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="163.3,277.5 160.0,283.3 166.6,283.3" />
+    <line class="t-s3" x1="182.3" y1="280.9" x2="182.3" y2="280.9" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="182.3,286.1 177.4,277.3 187.3,277.3" />
+    <line class="t-s7" x1="201.3" y1="280.9" x2="201.3" y2="280.9" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="201.3,275.5 206.7,280.9 201.3,286.3 195.9,280.9" />
+    <text class="ink2" x="290.0" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 50 %</text>
+    <line class="t-s2" x1="252.0" y1="305.4" x2="252.0" y2="280.9" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="247.5" y="276.4" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="249.0" y="302.4" width="6.0" height="6.0" />
+    <line class="t-s1" x1="271.0" y1="221.7" x2="271.0" y2="197.2" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="271.0" cy="197.2" r="4.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="271.0" cy="221.7" r="3.0" />
+    <line class="t-s3" x1="290.0" y1="250.1" x2="290.0" y2="221.7" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="290.0,216.5 285.1,225.3 294.9,225.3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="290.0,246.6 286.7,252.5 293.3,252.5" />
+    <line class="t-s3" x1="309.0" y1="250.1" x2="309.0" y2="250.1" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="309.0,255.3 304.1,246.5 313.9,246.5" />
+    <line class="t-s7" x1="328.0" y1="280.9" x2="328.0" y2="250.1" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="328.0,244.7 333.4,250.1 328.0,255.5 322.6,250.1" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="328.0,277.3 331.6,280.9 328.0,284.5 324.4,280.9" />
+    <text class="ink2" x="416.7" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 65 %</text>
+    <line class="t-s2" x1="378.7" y1="305.4" x2="378.7" y2="280.9" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="374.2" y="276.4" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="375.7" y="302.4" width="6.0" height="6.0" />
+    <line class="t-s1" x1="397.7" y1="197.2" x2="397.7" y2="166.4" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="397.7" cy="166.4" r="4.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="397.7" cy="197.2" r="3.0" />
+    <line class="t-s3" x1="416.7" y1="221.7" x2="416.7" y2="197.2" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="416.7,192.0 411.7,200.8 421.6,200.8" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="416.7,218.2 413.4,224.1 420.0,224.1" />
+    <line class="t-s3" x1="435.7" y1="221.7" x2="435.7" y2="221.7" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="435.7,226.9 430.7,218.1 440.6,218.1" />
+    <line class="t-s7" x1="454.7" y1="250.1" x2="454.7" y2="250.1" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="454.7,244.7 460.1,250.1 454.7,255.5 449.3,250.1" />
+    <text class="ink2" x="290.0" y="458.0" font-size="12" font-weight="400" text-anchor="middle" style="font-size:13.8px">spread of the learned impact peaks</text>
+    <line class="t-grid" x1="540.0" y1="420.0" x2="920.0" y2="420.0" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="424.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">0.3</text>
+    <line class="t-grid" x1="540.0" y1="389.1" x2="920.0" y2="389.1" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="393.1" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">0.5</text>
+    <line class="t-grid" x1="540.0" y1="347.3" x2="920.0" y2="347.3" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="351.3" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">1</text>
+    <line class="t-grid" x1="540.0" y1="305.4" x2="920.0" y2="305.4" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="309.4" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">2</text>
+    <line class="t-grid" x1="540.0" y1="280.9" x2="920.0" y2="280.9" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="284.9" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">3</text>
+    <line class="t-grid" x1="540.0" y1="250.1" x2="920.0" y2="250.1" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="254.1" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">5</text>
+    <line class="t-grid" x1="540.0" y1="208.2" x2="920.0" y2="208.2" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="212.2" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">10</text>
+    <line class="t-grid" x1="540.0" y1="166.4" x2="920.0" y2="166.4" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="170.4" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">20</text>
+    <line class="t-grid" x1="540.0" y1="111.0" x2="920.0" y2="111.0" stroke-width="1.0" />
+    <text class="ink2" x="532.0" y="115.0" font-size="11" font-weight="400" text-anchor="end" style="font-size:13.2px">50</text>
+    <line class="t-axis" x1="540.0" y1="420.0" x2="920.0" y2="420.0" stroke-width="1.0" />
+    <line class="t-axis" x1="540.0" y1="420.0" x2="540.0" y2="100.0" stroke-width="1.0" />
+    <text class="ink" x="540.0" y="88.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.95px">2 min learning</text>
+    <line class="t-ink2" x1="540.0" y1="402.6" x2="920.0" y2="402.6" stroke-width="1" stroke-dasharray="4 3" />
+    <text class="ink2 halo" x="920.0" y="397.6" font-size="10" font-weight="400" text-anchor="end" style="font-size:12.5px">quiet machine: 0.4</text>
+    <line class="t-ink2" x1="540.0" y1="347.3" x2="920.0" y2="347.3" stroke-width="1" stroke-dasharray="2 3" />
+    <text class="ink2 halo" x="920.0" y="342.3" font-size="10" font-weight="400" text-anchor="end" style="font-size:12.5px">mean learned impact: 1</text>
+    <text class="ink2" x="603.3" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 33 %</text>
+    <line class="t-s2" x1="565.3" y1="322.8" x2="565.3" y2="305.4" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="560.8" y="300.9" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="562.3" y="319.8" width="6.0" height="6.0" />
+    <line class="t-s1" x1="584.3" y1="250.1" x2="584.3" y2="221.7" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="584.3" cy="221.7" r="4.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="584.3" cy="250.1" r="3.0" />
+    <line class="t-s3" x1="603.3" y1="280.9" x2="603.3" y2="250.1" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="603.3,244.9 598.4,253.7 608.3,253.7" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="603.3,277.5 600.0,283.3 606.6,283.3" />
+    <line class="t-s3" x1="622.3" y1="280.9" x2="622.3" y2="250.1" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="622.3,255.3 617.4,246.5 627.3,246.5" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="622.3,284.4 619.0,278.5 625.6,278.5" />
+    <line class="t-s7" x1="641.3" y1="305.4" x2="641.3" y2="280.9" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="641.3,275.5 646.7,280.9 641.3,286.3 635.9,280.9" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="641.3,301.8 644.9,305.4 641.3,309.0 637.7,305.4" />
+    <text class="ink2" x="730.0" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 50 %</text>
+    <line class="t-s2" x1="692.0" y1="322.8" x2="692.0" y2="305.4" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="687.5" y="300.9" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="689.0" y="319.8" width="6.0" height="6.0" />
+    <line class="t-s1" x1="711.0" y1="197.2" x2="711.0" y2="166.4" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="711.0" cy="166.4" r="4.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="711.0" cy="197.2" r="3.0" />
+    <line class="t-s3" x1="730.0" y1="250.1" x2="730.0" y2="221.7" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="730.0,216.5 725.0,225.3 735.0,225.3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="730.0,246.6 726.7,252.5 733.3,252.5" />
+    <line class="t-s3" x1="749.0" y1="250.1" x2="749.0" y2="221.7" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="749.0,226.9 744.0,218.1 754.0,218.1" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="749.0,253.5 745.7,247.7 752.3,247.7" />
+    <line class="t-s7" x1="768.0" y1="280.9" x2="768.0" y2="250.1" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="768.0,244.7 773.4,250.1 768.0,255.5 762.6,250.1" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="768.0,277.3 771.6,280.9 768.0,284.5 764.4,280.9" />
+    <text class="ink2" x="856.7" y="440.0" font-size="11" font-weight="400" text-anchor="middle" style="font-size:13.2px">spread 65 %</text>
+    <line class="t-s2" x1="818.7" y1="322.8" x2="818.7" y2="280.9" stroke-width="3" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="814.2" y="276.4" width="9.0" height="9.0" />
+    <rect class="f-s2 s-card" stroke-width="1.5" x="815.7" y="319.8" width="6.0" height="6.0" />
+    <line class="t-s1" x1="837.7" y1="166.4" x2="837.7" y2="141.9" stroke-width="3" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="837.7" cy="141.9" r="4.5" />
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="837.7" cy="166.4" r="3.0" />
+    <line class="t-s3" x1="856.7" y1="221.7" x2="856.7" y2="197.2" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="856.7,192.0 851.7,200.8 861.6,200.8" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="856.7,218.2 853.4,224.1 860.0,224.1" />
+    <line class="t-s3" x1="875.7" y1="221.7" x2="875.7" y2="197.2" stroke-width="3" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="875.7,202.4 870.7,193.6 880.6,193.6" />
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="875.7,225.1 872.4,219.3 879.0,219.3" />
+    <line class="t-s7" x1="894.7" y1="280.9" x2="894.7" y2="250.1" stroke-width="3" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="894.7,244.7 900.1,250.1 894.7,255.5 889.3,250.1" />
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="894.7,277.3 898.3,280.9 894.7,284.5 891.1,280.9" />
+    <text class="ink2" x="730.0" y="458.0" font-size="12" font-weight="400" text-anchor="middle" style="font-size:13.8px">spread of the learned impact peaks</text>
+    <rect class="f-s2 s-card" stroke-width="1.5" x="101.5" y="481.5" width="9.0" height="9.0" />
+    <text class="ink" x="118.0" y="490.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">A  stage A today</text>
+    <circle class="f-s1 s-card" stroke-width="1.5" cx="256.0" cy="486.0" r="4.5" />
+    <text class="ink" x="268.0" y="490.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">B  v2, z = 4 (recommended)</text>
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="456.0,480.8 451.1,489.6 460.9,489.6" />
+    <text class="ink" x="468.0" y="490.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">C  z = 3, v3 form (files)</text>
+    <polygon class="f-s3 s-card" stroke-width="1.5" points="636.0,491.2 631.0,482.4 641.0,482.4" />
+    <text class="ink" x="648.0" y="490.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">C'  z = 3, v2 form (check run)</text>
+    <polygon class="f-s7 s-card" stroke-width="1.5" points="851.0,480.6 856.4,486.0 851.0,491.4 845.6,486.0" />
+    <text class="ink" x="863.0" y="490.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:13.8px">D  Q99.9, k = 10</text>
+    <text class="ink2" x="100.0" y="508.0" font-size="10" font-weight="400" text-anchor="start" style="font-size:12.5px">Bar from the best to the worst of the six run groups; large marker: worst. Not detected up to 50 m/s² is drawn at the top edge.</text>
+  </g>
+</svg>

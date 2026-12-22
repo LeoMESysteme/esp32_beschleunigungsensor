@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="961" height="322" viewBox="23 43 961 322" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  
+  <title id="title">How the rule was chosen and tested</title>
+  <desc id="description">Six steps from left to right. The selection on seeds 0 to 3 chose rule v1. Round 1 on seeds 500 to 505 with new cases failed it in the case mix, and v1 became v2. Round 2 on seeds 700 to 705 passed v2. The first review failed v2 with a rare hard group, and v2 became v3. Round 3 on seeds 900 to 905 passed v3. The second review failed v3 with a growing fault that it learned silently, and the recommendation went back to v2.</desc>
+  <style>
+      .bg{fill:#fcfcfd} .card{fill:#fcfcfd}
+      .ink{fill:#15191d} .ink2{fill:#4f585f}
+      .halo{stroke:#fcfcfd;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .f-bg{fill:#fcfcfd} .t-bg{stroke:#fcfcfd} .s-bg{stroke:#fcfcfd}
+      .f-card{fill:#fcfcfd} .t-card{stroke:#fcfcfd} .s-card{stroke:#fcfcfd}
+      .f-ink{fill:#15191d} .t-ink{stroke:#15191d} .s-ink{stroke:#15191d}
+      .f-ink2{fill:#4f585f} .t-ink2{stroke:#8a9298} .s-ink2{stroke:#8a9298}
+      .f-grid{fill:#d9dde0} .t-grid{stroke:#d9dde0} .s-grid{stroke:#d9dde0}
+      .f-axis{fill:#9aa2a8} .t-axis{stroke:#9aa2a8} .s-axis{stroke:#9aa2a8}
+      .f-other{fill:#8a9298} .t-other{stroke:#8a9298} .s-other{stroke:#8a9298}
+      .f-track{fill:#fcfcfd} .t-track{stroke:#fcfcfd} .s-track{stroke:#fcfcfd}
+      .f-s1{fill:#2a67b0} .t-s1{stroke:#2a67b0} .s-s1{stroke:#2a67b0}
+      .f-s2{fill:#b04a28} .t-s2{stroke:#b04a28} .s-s2{stroke:#b04a28}
+      .f-s3{fill:#009c8a} .t-s3{stroke:#009c8a} .s-s3{stroke:#009c8a}
+      .f-s4{fill:#b98a12} .t-s4{stroke:#b98a12} .s-s4{stroke:#b98a12}
+      .f-s5{fill:#840a4a} .t-s5{stroke:#840a4a} .s-s5{stroke:#840a4a}
+      .f-s7{fill:#9c7ed3} .t-s7{stroke:#9c7ed3} .s-s7{stroke:#9c7ed3}
+      .f-s8{fill:#b3261e} .t-s8{stroke:#b3261e} .s-s8{stroke:#b3261e}
+      .f-good{fill:#15191d} .t-good{stroke:#15191d} .s-good{stroke:#15191d}
+      .f-bad{fill:#b3261e} .t-bad{stroke:#b3261e} .s-bad{stroke:#b3261e}
+      
+  </style>
+  <rect class="bg" width="1000" height="380" style="fill:#fcfcfd;stroke:none" />
+  <rect class="card" x="8" y="8" width="984" height="364" style="fill:#fcfcfd;stroke:none" />
+  <g>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Each step uses seeds that no earlier step saw. A rule is frozen before the step that tests it.</text>
+    <rect class="f-track" x="24.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="34.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Selection</text>
+    <text class="ink2" x="34.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 0-3</text>
+    <text class="ink" x="34.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="34.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">steady, regular, jitter,</text>
+    <text class="ink2" x="34.0" y="192.0" font-size="11" font-weight="400" text-anchor="start">slip, gamma, dense, load</text>
+    <text class="ink" x="34.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">16 candidate rules</text>
+    <rect class="f-other" x="32.0" y="236.0" width="132.0" height="24.0" />
+    <text x="98.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="fill:#15191d;font-size:10.76px">chose v1</text>
+    <path class="t-ink2" fill="none" stroke-width="1.5" d="M174.0,193l10,0m-4,-4l4,4l-4,4" />
+    <rect class="f-track" x="186.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="196.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Round 1</text>
+    <text class="ink2" x="196.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 500-505</text>
+    <text class="ink" x="196.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="196.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">+ mix, dense 1.5/2.4 s,</text>
+    <text class="ink2" x="196.0" y="192.0" font-size="11" font-weight="400" text-anchor="start">sparse, loud</text>
+    <text class="ink" x="196.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">tests v1</text>
+    <rect class="f-bad" x="194.0" y="236.0" width="132.0" height="24.0" />
+    <text x="260.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="font-size:10.76px">failed: mix 29.17/h</text>
+    <text class="ink" x="196.0" y="278.0" font-size="11" font-weight="600" text-anchor="start">fixed as v2:</text>
+    <text class="ink" x="196.0" y="293.0" font-size="11" font-weight="600" text-anchor="start">spread from two quantiles</text>
+    <path class="t-ink2" fill="none" stroke-width="1.5" d="M336.0,193l10,0m-4,-4l4,4l-4,4" />
+    <rect class="f-track" x="348.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="358.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Round 2</text>
+    <text class="ink2" x="358.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 700-705</text>
+    <text class="ink" x="358.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="358.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">+ mix3, uniform</text>
+    <text class="ink" x="358.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">tests v2</text>
+    <rect class="f-good" x="356.0" y="236.0" width="132.0" height="24.0" />
+    <text x="422.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="font-size:10.76px">passed: 6 events in 516 h</text>
+    <path class="t-ink2" fill="none" stroke-width="1.5" d="M498.0,193l10,0m-4,-4l4,4l-4,4" />
+    <rect class="f-track" x="510.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="520.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Review 1</text>
+    <text class="ink2" x="520.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 9100-9105,</text>
+    <text class="ink2" x="520.0" y="140.0" font-size="11" font-weight="400" text-anchor="start">9200-9203</text>
+    <text class="ink" x="520.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="520.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">rare hard group,</text>
+    <text class="ink2" x="520.0" y="192.0" font-size="11" font-weight="400" text-anchor="start">1-5 % of the impacts</text>
+    <text class="ink" x="520.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">tests v2</text>
+    <rect class="f-bad" x="518.0" y="236.0" width="132.0" height="24.0" />
+    <text x="584.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="font-size:10.76px">failed: up to 59/h</text>
+    <text class="ink" x="520.0" y="278.0" font-size="11" font-weight="600" text-anchor="start">fixed as v3: anchor R,</text>
+    <text class="ink" x="520.0" y="293.0" font-size="11" font-weight="600" text-anchor="start">learns recurring levels</text>
+    <text class="ink2" x="520.0" y="326.0" font-size="10" font-weight="400" text-anchor="start" style="font-size:9.877px">numbers not in the result files</text>
+    <path class="t-ink2" fill="none" stroke-width="1.5" d="M660.0,193l10,0m-4,-4l4,4l-4,4" />
+    <rect class="f-track" x="672.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="682.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Round 3</text>
+    <text class="ink2" x="682.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 900-905</text>
+    <text class="ink" x="682.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="682.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">+ hard groups, heavy tails,</text>
+    <text class="ink2" x="682.0" y="192.0" font-size="11" font-weight="400" text-anchor="start">drift, steps, 1 h learning</text>
+    <text class="ink" x="682.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">tests v3</text>
+    <rect class="f-good" x="680.0" y="236.0" width="132.0" height="24.0" />
+    <text x="746.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="font-size:10.76px">passed: 10 events in 666 h</text>
+    <path class="t-ink2" fill="none" stroke-width="1.5" d="M822.0,193l10,0m-4,-4l4,4l-4,4" />
+    <rect class="f-track" x="834.0" y="86.0" width="148.0" height="250.0" style="stroke:#9aa2a8;stroke-width:1" />
+    <text class="ink" x="844.0" y="108.0" font-size="14" font-weight="600" text-anchor="start" style="font-size:15.4px">Review 2</text>
+    <text class="ink2" x="844.0" y="126.0" font-size="11" font-weight="400" text-anchor="start">seeds 12000-12003,</text>
+    <text class="ink2" x="844.0" y="140.0" font-size="11" font-weight="400" text-anchor="start">12100-12103</text>
+    <text class="ink" x="844.0" y="162.0" font-size="11" font-weight="600" text-anchor="start">Data</text>
+    <text class="ink2" x="844.0" y="177.0" font-size="11" font-weight="400" text-anchor="start">growing fault, bursts,</text>
+    <text class="ink2" x="844.0" y="192.0" font-size="11" font-weight="400" text-anchor="start">late groups</text>
+    <text class="ink" x="844.0" y="226.0" font-size="12" font-weight="600" text-anchor="start" style="font-size:13.2px">tests v3</text>
+    <rect class="f-bad" x="842.0" y="236.0" width="132.0" height="24.0" />
+    <text x="908.0" y="252.0" font-size="11" font-weight="600" text-anchor="middle" fill="#fcfcfd" style="font-size:10.76px">failed: fault to 10x learned</text>
+    <text class="ink" x="844.0" y="278.0" font-size="11" font-weight="600" text-anchor="start">decision:</text>
+    <text class="ink" x="844.0" y="293.0" font-size="11" font-weight="600" text-anchor="start">back to v2</text>
+    <text class="ink2" x="844.0" y="326.0" font-size="10" font-weight="400" text-anchor="start" style="font-size:9.877px">numbers not in the result files</text>
+    <text class="ink2" x="24.0" y="360.0" font-size="11" font-weight="400" text-anchor="start">Recommended: v2 (cluster_z4_run_v2) with its known limit. Selection = selection.csv, rounds 1 to 3 = validation_round1.csv, validation_round2.csv, validation.csv.</text>
+  </g>
+</svg>

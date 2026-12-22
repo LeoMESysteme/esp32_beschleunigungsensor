@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="929" height="546" viewBox="23 37 929 546" font-size="13" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title>Encoder levels against the switching thresholds of the speed input</title>
+<desc>Computed for three dividers. The fitted divider 22 kΩ / 33 kΩ suits 5 V encoders, and open-collector encoders once the pull-up parts are added. 3.3 V encoders miss its upper threshold by 0.19 V, 24 V HTL encoders its lower one by 0.40 V. 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open-collector encoders, 39 kΩ / 10 kΩ suits 24 V HTL.</desc>
+<rect width="1000" height="612" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="24" y="50" fill="#4f585f" style="font-size:14.3px">Voltage at P1. Dots: lowest high level and highest low level of the encoder (assumed). Grey: the input may read either way</text>
+<text x="24" y="91" font-size="14" font-weight="600" fill="#15191d" style="font-size:15.4px">22 kΩ / 100 kΩ</text>
+<rect x="401.6" y="98" width="71.7" height="112" fill="#d9dde0" />
+<path d="M250 210H760" stroke="#9aa2a8" fill="none" />
+<text x="395.6" y="91" fill="#4f585f" text-anchor="end" style="font-size:14.3px">low below 1.18 V</text><text x="479.3" y="91" fill="#4f585f" style="font-size:14.3px">high above 2.25 V</text>
+<path d="M281.9 112H501.2" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="281.9" cy="112" r="5.5" fill="#15191d" />
+<circle cx="501.2" cy="112" r="5.5" fill="#15191d" />
+<text x="236" y="116" text-anchor="end" fill="#15191d" style="font-size:14.3px">3.3 V push-pull</text>
+<text x="778" y="116" fill="#15191d" style="font-size:14.3px">fits, 0.65 V to spare</text>
+<path d="M306.6 140H536.9" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="140" r="5.5" fill="#15191d" />
+<circle cx="536.9" cy="140" r="5.5" fill="#15191d" />
+<text x="236" y="144" text-anchor="end" fill="#15191d" style="font-size:14.3px">5 V push-pull</text>
+<text x="778" y="144" fill="#15191d" style="font-size:14.3px">fits, 0.68 V to spare</text>
+<path d="M306.6 168H524.7" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="168" r="5.5" fill="#15191d" />
+<circle cx="524.7" cy="168" r="5.5" fill="#15191d" />
+<text x="236" y="172" text-anchor="end" fill="#15191d" style="font-size:14.3px">Open collector, USB 5 V</text>
+<text x="778" y="172" fill="#15191d" style="font-size:14.3px">fits, 0.68 V to spare</text>
+<path d="M460.1 196H715.1" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="460.1" cy="196" r="5.5" fill="#b3261e" />
+<circle cx="715.1" cy="196" r="5.5" fill="#15191d" />
+<text x="236" y="200" text-anchor="end" fill="#15191d" style="font-size:14.3px">24 V HTL</text>
+<text x="778" y="200" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 0.82 V missing</text>
+<text x="24" y="255" font-size="14" font-weight="600" fill="#15191d" style="font-size:15.4px">22 kΩ / 33 kΩ (fitted)</text>
+<rect x="435.7" y="262" width="72.7" height="112" fill="#d9dde0" />
+<path d="M250 374H760" stroke="#9aa2a8" fill="none" />
+<text x="429.7" y="255" fill="#4f585f" text-anchor="end" style="font-size:14.3px">low below 1.60 V</text><text x="514.3" y="255" fill="#4f585f" style="font-size:14.3px">high above 3.09 V</text>
+<path d="M281.9 276H501.2" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="281.9" cy="276" r="5.5" fill="#15191d" />
+<circle cx="501.2" cy="276" r="5.5" fill="#b3261e" />
+<text x="236" y="280" text-anchor="end" fill="#15191d" style="font-size:14.3px">3.3 V push-pull</text>
+<text x="778" y="280" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 0.19 V missing</text>
+<path d="M306.6 304H536.9" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="304" r="5.5" fill="#15191d" />
+<circle cx="536.9" cy="304" r="5.5" fill="#15191d" />
+<text x="236" y="308" text-anchor="end" fill="#15191d" style="font-size:14.3px">5 V push-pull</text>
+<text x="778" y="308" fill="#15191d" style="font-size:14.3px">fits, 0.91 V to spare</text>
+<path d="M306.6 332H522.4" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="332" r="5.5" fill="#15191d" />
+<circle cx="522.4" cy="332" r="5.5" fill="#15191d" />
+<text x="236" y="336" text-anchor="end" fill="#15191d" style="font-size:14.3px">Open collector, USB 5 V</text>
+<text x="778" y="336" fill="#15191d" style="font-size:14.3px">fits, 0.42 V to spare</text>
+<path d="M460.1 360H715.1" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="460.1" cy="360" r="5.5" fill="#b3261e" />
+<circle cx="715.1" cy="360" r="5.5" fill="#15191d" />
+<text x="236" y="364" text-anchor="end" fill="#15191d" style="font-size:14.3px">24 V HTL</text>
+<text x="778" y="364" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 0.40 V missing</text>
+<text x="24" y="419" font-size="14" font-weight="600" fill="#15191d" style="font-size:15.4px">39 kΩ / 10 kΩ</text>
+<rect x="554.2" y="426" width="74.4" height="112" fill="#d9dde0" />
+<path d="M250 538H760" stroke="#9aa2a8" fill="none" />
+<text x="548.2" y="419" fill="#4f585f" text-anchor="end" style="font-size:14.3px">low below 4.68 V</text><text x="634.6" y="419" fill="#4f585f" style="font-size:14.3px">high above 9.16 V</text>
+<path d="M281.9 440H501.2" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="281.9" cy="440" r="5.5" fill="#15191d" />
+<circle cx="501.2" cy="440" r="5.5" fill="#b3261e" />
+<text x="236" y="444" text-anchor="end" fill="#15191d" style="font-size:14.3px">3.3 V push-pull</text>
+<text x="778" y="444" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 6.26 V missing</text>
+<path d="M306.6 468H536.9" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="468" r="5.5" fill="#15191d" />
+<circle cx="536.9" cy="468" r="5.5" fill="#b3261e" />
+<text x="236" y="472" text-anchor="end" fill="#15191d" style="font-size:14.3px">5 V push-pull</text>
+<text x="778" y="472" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 5.16 V missing</text>
+<path d="M306.6 496H521.9" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="306.6" cy="496" r="5.5" fill="#15191d" />
+<circle cx="521.9" cy="496" r="5.5" fill="#b3261e" />
+<text x="236" y="500" text-anchor="end" fill="#15191d" style="font-size:14.3px">Open collector, USB 5 V</text>
+<text x="778" y="500" fill="#b3261e" style="fill:#4f585f;font-size:14.3px">does not fit, 5.67 V missing</text>
+<path d="M460.1 524H715.1" stroke="#8a9298" stroke-width="1.5" fill="none" />
+<circle cx="460.1" cy="524" r="5.5" fill="#15191d" />
+<circle cx="715.1" cy="524" r="5.5" fill="#15191d" />
+<text x="236" y="528" text-anchor="end" fill="#15191d" style="font-size:14.3px">24 V HTL</text>
+<text x="778" y="528" fill="#15191d" style="font-size:14.3px">fits, 2.68 V to spare</text>
+<path d="M306.6 538v5" stroke="#8a9298" fill="none" /><text x="306.6" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">0.5</text>
+<path d="M383.3 538v5" stroke="#8a9298" fill="none" /><text x="383.3" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">1</text>
+<path d="M460.1 538v5" stroke="#8a9298" fill="none" /><text x="460.1" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">2</text>
+<path d="M561.6 538v5" stroke="#8a9298" fill="none" /><text x="561.6" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">5</text>
+<path d="M638.3 538v5" stroke="#8a9298" fill="none" /><text x="638.3" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">10</text>
+<path d="M715.1 538v5" stroke="#8a9298" fill="none" /><text x="715.1" y="558" text-anchor="middle" fill="#4f585f" style="font-size:14.3px">20</text>
+<text x="505.0" y="578" text-anchor="middle" fill="#15191d" style="font-size:14.3px">Voltage at the connector (V), logarithmic scale</text></svg>

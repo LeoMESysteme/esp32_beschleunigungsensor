@@ -1,0 +1,2801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPI and FIFO tag fault debugging · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html" aria-current=page>SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="spi-and-fifo-tag-fault-debugging">SPI and FIFO tag fault debugging</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../firmware/datenpfad-und-verarbeitung.html#why-int1-is-off">Data path: why INT1 is off</a> · <a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a> · <a href="../hardware/verdrahtung.html">Wiring</a> · <a href="../glossar-fehlersuche.html#troubleshooting">Troubleshooting</a></p>
+<p>From the afternoon of 2026-12-04 to 2026-12-09, full-rate recordings stopped with a FIFO tag error, mostly within a second. This page explains the fault, its trigger, the proof and the fix, and keeps the complete log of 173 bench runs below.</p>
+<p><strong>Status: fixed on 2026-12-09.</strong> The trigger is the INT1 output of the IIS3DWB. The firmware on <code>main</code> keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.</p>
+<figure><span class="fig" style="--w:837;--h:446"><img class="day" src="../assets/spi-fault-runs.svg" width="837" height="446" alt="Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 150 of 164 runs failed, mostly within a second; nine of them are not drawn, because their length was not recorded. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="../assets/spi-fault-runs.dark.svg" width="837" height="446" alt="Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 150 of 164 runs failed, mostly within a second; nine of them are not drawn, because their length was not recorded. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<h2 id="in-short">In short</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What happened?</strong></td>
+<td>In the middle of an SPI burst the sensor lost its place. It sent <code>0xFF</code>, zeros, its own register map or data shifted by a bit. The next tag byte was wrong and the recording stopped. Often its configuration registers read zero afterwards.</td>
+</tr>
+<tr>
+<td><strong>What triggers it?</strong></td>
+<td>The INT1 output of the sensor, when it switches back during a burst. That happens where the FIFO level falls below the watermark, a few entries into the burst.</td>
+</tr>
+<tr>
+<td><strong>How do we know?</strong></td>
+<td>With the output on, every alternating run failed within 0.25 s. With it off, all were clean on the same bench, minutes apart (<a href="#165-int1-on-against-int1-off-runs-161-171">runs 161-171</a>).</td>
+</tr>
+<tr>
+<td><strong>Does an open INT1 wire help?</strong></td>
+<td>No. The output switches inside the sensor even with nothing connected. That is why INT1 looked innocent for days.</td>
+</tr>
+<tr>
+<td><strong>What is the fix?</strong></td>
+<td><code>INT1_CTRL</code> = <code>0x00</code>, and the FIFO read after a 4 ms wait instead of an interrupt. Commit <code>b102318</code>.</td>
+</tr>
+<tr>
+<td><strong>What does it cost?</strong></td>
+<td>The oldest sample waits longer in the FIFO, and there is less room for delays (<a href="../firmware/datenpfad-und-verarbeitung.html#24-why-int1-is-off">numbers</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="if-you-see-a-tag-error-today">If you see a tag error today</h2>
+<p>A tag error on the current firmware is a <strong>new</strong> fault, because the known trigger is off.</p>
+<ol>
+<li>Read the reason: <code>status</code> on the shell shows the counters and a text such as <code>tag=0x00 slot=0 expected=1 entry=5</code>.</li>
+<li>Check that the output is really off. Every capture start reads <code>INT1_CTRL</code> back and compares it with <code>0x00</code>. A mismatch appears as <code>SPI range/clock check error</code>, not as a tag error.</li>
+<li>Check supply, ground and the four SPI wires against the <a href="../hardware/verdrahtung.html">wiring table</a>.</li>
+<li>Note the entry number over several runs. A fixed entry points to the FIFO level, a random one to the wiring.</li>
+<li>For register dumps and a scope trigger, use the diagnostic firmware on branch <code>diag/quiet-burst</code> (<a href="#4-shell-commands">its commands</a>). It is kept for reference and not merged.</li>
+</ol>
+<h2 id="the-decisive-runs">The decisive runs</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Runs</th>
+<th>Test</th>
+<th>Result</th>
+<th>What it showed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#92-captures">4</a></td>
+<td>Burst without DMA</td>
+<td>failed</td>
+<td>DMA is not the cause</td>
+</tr>
+<tr>
+<td><a href="#93-what-the-results-prove">1, 2, 5</a></td>
+<td>Registers after the fault, in runs 2 and 5 with a marker in <code>CTRL10_C</code></td>
+<td><code>00h</code> to <code>12h</code> zero, marker intact</td>
+<td>The sensor did not reset. It took read clocks for a write starting at <code>00h</code></td>
+</tr>
+<tr>
+<td><a href="#105-oscilloscope">19, 20</a></td>
+<td>Oscilloscope on CS, SCK and MISO</td>
+<td>CS stays low, register map inside the burst</td>
+<td>The sensor restarts the frame by itself, at the adapter the bus looks clean</td>
+</tr>
+<tr>
+<td><a href="#122-series-overview">31-92</a></td>
+<td>Resistors, adapter, ground wire, XIAO, breadboard, USB cable swapped in turn</td>
+<td>62 of 62 failed</td>
+<td>No single part of the bench is the cause</td>
+</tr>
+<tr>
+<td><a href="#142-self-test-without-host-traffic-runs-96-100">96-100</a></td>
+<td>No program on the PC reads the ports</td>
+<td>5 of 5 clean, 30 s each</td>
+<td>USB traffic makes the fault likely</td>
+</tr>
+<tr>
+<td><a href="#145-usb-load-on-the-shell-port-runs-110-113">110-113</a></td>
+<td>USB load on the shell port only</td>
+<td>3 of 3 failed, clean without load</td>
+<td>The raw data path is not needed</td>
+</tr>
+<tr>
+<td><a href="#153-results-with-the-gate-firmware">123-128, 130, 131</a></td>
+<td>USB sending blocked during bursts</td>
+<td>failed</td>
+<td>The overlap itself is not the mechanism</td>
+</tr>
+<tr>
+<td><a href="#164-spi-clock-runs-155-160">155-160</a></td>
+<td>SPI at 2.5 and 10 MHz</td>
+<td>fault moves from entry 7-9 to entry 4</td>
+<td>The place follows the FIFO level, not time or byte count</td>
+</tr>
+<tr>
+<td><a href="#165-int1-on-against-int1-off-runs-161-171">161-171</a></td>
+<td>INT1 output on and off, alternating</td>
+<td>on: 4 of 4 failed, off: 7 of 7 clean</td>
+<td><strong>The INT1 output is the trigger</strong></td>
+</tr>
+<tr>
+<td><a href="#166-long-captures-runs-172-and-173">173</a></td>
+<td>Fixed firmware, full rate, 1 h</td>
+<td>96,335,808 samples, no error</td>
+<td>The fix holds</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why the place moves.</strong> A burst reads 64 entries while the sensor keeps adding one every 37.5 µs. At 5 MHz each entry read lowers the level by 0.70. Starting at about 66 entries, the level falls below the watermark of 64 at about entry 4, exactly where most faults sat. A slower clock lowers the level more slowly, so the fault comes later in the burst.</p>
+<p><strong>Why USB load mattered.</strong> Traffic and extra work change how long the task needs from the interrupt to the burst. That shifts the FIFO level at the start and with it the moment in the burst at which INT1 switches back.</p>
+<h2 id="what-remains-unknown">What remains unknown</h2>
+<ul>
+<li><strong>The mechanism inside the sensor.</strong> Its output driver may disturb the SPI input electrically, or the INT1 logic may interfere with the SPI interface. No measurement separates the two.</li>
+<li><strong>Why it started on 2026-12-04.</strong> The same bench recorded clean data with INT1 in use until about 14:35 that day. No change found explains it.</li>
+<li><strong>The signals at the sensor pins.</strong> CS, SCK and VDD were only measured at the adapter, with 15 cm ground leads.</li>
+<li><strong>ST's view.</strong> No ST errata sheet on this is known here. A <a href="https://community.st.com/mems-sensors-48/errata-sheet-for-iis3dwb-3139" class="out" rel="noopener">community report</a> describes the same remedy; its content was not verified here.</li>
+<li><strong>A second test was never run:</strong> moving the watermark to see whether the fault moves with it (<a href="usb-rohdaten-int1-hypothese.html#second-test-does-the-fault-move">hypothesis page</a>).</li>
+</ul>
+<p>INT1 can only return, for lower latency, once the mechanism is understood (<a href="../firmware/optimierungen.html#int1-back">catalogue</a>).</p>
+<h2 id="how-the-explanation-changed">How the explanation changed</h2>
+<p>Several explanations were plausible at the time and turned out wrong. The log keeps them, so read a conclusion there together with this table.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Runs</th>
+<th>Explanation at that time</th>
+<th>What became of it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-04</td>
+<td>–</td>
+<td>The sensor resets, or its supply is marginal</td>
+<td>Refuted: the registers do not show a reset (runs 1-5)</td>
+</tr>
+<tr>
+<td>2026-12-04</td>
+<td><a href="#9-board-results-2026-12-04">1-30</a></td>
+<td>CS is briefly inactive at the sensor, a contact or ground problem</td>
+<td>Not confirmed: no CS pulse on the scope. INT1 was wrongly ruled out, because only its wire was open</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td><a href="#12-board-results-2026-12-09-runs-31-95">31-95</a></td>
+<td>By elimination, the PC and its supply</td>
+<td>Refuted the same day: clean on the same PC without traffic</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td><a href="#14-board-results-2026-12-09-afternoon-runs-96-120">96-120</a></td>
+<td>USB traffic during the bursts</td>
+<td>Half right: traffic makes the fault likely but is not the trigger</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td><a href="#15-usb-gate-test-2026-12-09-evening-runs-121-138">121-160</a></td>
+<td>USB transfers or chip activity overlap the burst</td>
+<td>Refuted: blocking them did not help</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td><a href="#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">161-173</a></td>
+<td><strong>The INT1 output switches during the burst</strong></td>
+<td>Confirmed and fixed</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>The status notes of 2026-12-04 and 2026-12-09 in full, newest first</summary>
+<p><strong>Status (2026-12-09, late evening):</strong> The trigger is the INT1 output of the IIS3DWB. With <code>INT1_CTRL</code> = <code>0x00</code> and the FIFO read on a 4 ms timer, every run was clean, including full raw captures and monitoring under heavy shell load, while every alternating run with INT1 on failed (<a href="#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">section 16</a>). The fault sits where the FIFO level falls below the watermark during a burst, as predicted in the <a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a>. Quiet bursts did not help. The fix is on branch <code>fix/int1-timed-fifo</code> and passed a 1-hour acceptance capture (run 173).</p>
+<p><strong>Status (2026-12-09, evening):</strong> A diagnostic USB gate kept every USB IN transfer out of the SPI bursts, but the fault stayed, so that overlap is not the mechanism (<a href="#15-usb-gate-test-2026-12-09-evening-runs-121-138">section 15</a>). The gate firmware failed far more often than <code>ebdeb2d</code> even with the gate off, which points to a fault that reacts to small changes in what the chip does around a burst. The gate code is kept apart on the branch <code>diag/usb-gate</code>.</p>
+<p><strong>Status (2026-12-09, afternoon):</strong> Runs 96-120 in <a href="#14-board-results-2026-12-09-afternoon-runs-96-120">section 14</a> narrow the trigger down to <strong>USB traffic during the SPI bursts</strong>. An autonomous self-test with no host traffic ran 5 × 30 s clean on the same PC and bench. Monitoring captures run clean, full raw captures fail within about 1 s. Monitoring captures fail too as soon as the shell port carries about 150 kB/s of <code>help</code> replies. The older build <code>ea77a45</code> fails in full captures as well, so a firmware regression after <code>ea77a45</code> is unlikely, and the raw data path is not the cause. A 100 nF film capacitor across VDD and GND at the adapter does not help. The mechanism (electrical coupling or an interaction inside the ESP32-S3) and the reason why the bench ran clean until the afternoon of 2026-12-04 are still open. The remaining options are in <a href="#148-remaining-options">section 14.8</a>.</p>
+<p><strong>Status (2026-12-09, morning):</strong> 65 more board runs (31-95) are recorded in <a href="#12-board-results-2026-12-09-runs-31-95">section 12</a>. Every run failed. Together with the swaps of 2026-12-04 (sensor board, ribbon cable), the fault has now survived a change of every part on the bench except the PC and the mains outlet: a new adapter, a new XIAO, a rebuilt breadboard with new jumpers, series resistors, an extra ground wire, another USB cable and PC port, nearby devices switched off, and the old <code>568cb3b</code> build. The median time to the fault per series is 123-228 ms, against 117 ms on 2026-12-04. Some faults are not a frame restart at 00h but a clean 1-bit shift of the byte stream. By elimination, the PC and its USB supply and ground path are the main remaining suspect. This is not proven. Firmware older than <code>568cb3b</code> has not been tested on today's hardware. Section 2.1 is corrected: the clean captures of 2026-12-04 came from builds older than <code>568cb3b</code>. The remaining options are in <a href="#13-remaining-options">section 13</a>.</p>
+<p><strong>Status (2026-12-04, end of day):</strong> 30 board runs and one oscilloscope session are recorded in <a href="#9-board-results-2026-12-04">section 9</a> and <a href="#10-board-results-runs-6-30-and-oscilloscope-2026-12-04">section 10</a>. INT1 was disconnected in all of them. They prove that the sensor starts a new SPI frame at register 00h in the middle of a burst, while CS stays low at the adapter. DMA, pad D3, the sensor's I2C interface, the ribbon cable, the sensor chip and the pad drive strength are ruled out. SPI mode 3 does not fix the fault, but it roughly triples the time to the fault. The cause is not found yet. Work resumes on 2026-12-09 with the list in <a href="#11-next-steps-from-2026-12-09">section 11</a>.</p>
+</details>
+<h2 id="the-log">The log</h2>
+<p>Everything below was written during the search and is kept as it was, with later corrections marked. &quot;Now&quot;, &quot;open&quot; and &quot;next&quot; refer to the date of the section. The commands exist only in the diagnostic firmware.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Sections</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-symptom">1</a>, <a href="#2-analysis">2</a></td>
+<td>Symptom and first analysis, 2026-12-04</td>
+</tr>
+<tr>
+<td><a href="#3-what-the-diagnostic-firmware-adds">3</a> to <a href="#7-hardware-test-plan">7</a></td>
+<td>Diagnostic firmware: dumps, commands, procedure, how to read the results, test plan</td>
+</tr>
+<tr>
+<td><a href="#8-changes-and-test-results">8</a></td>
+<td>Changes and host tests</td>
+</tr>
+<tr>
+<td><a href="#9-board-results-2026-12-04">9</a>, <a href="#10-board-results-runs-6-30-and-oscilloscope-2026-12-04">10</a></td>
+<td>Runs 1-30 and the oscilloscope, 2026-12-04</td>
+</tr>
+<tr>
+<td><a href="#11-next-steps-from-2026-12-09">11</a>, <a href="#13-remaining-options">13</a></td>
+<td>Plans of that time, superseded</td>
+</tr>
+<tr>
+<td><a href="#12-board-results-2026-12-09-runs-31-95">12</a>, <a href="#14-board-results-2026-12-09-afternoon-runs-96-120">14</a>, <a href="#15-usb-gate-test-2026-12-09-evening-runs-121-138">15</a></td>
+<td>Runs 31-138, 2026-12-09</td>
+</tr>
+<tr>
+<td><a href="#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">16</a></td>
+<td>Runs 139-173, the solution</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-symptom">1. Symptom</h2>
+<p>The failure follows the same pattern each time:</p>
+<ol>
+<li>After an ESP reboot, <code>WHO_AM_I</code> reads <code>0x7B</code> and the first register check passes.</li>
+<li>The live viewer connects and a capture starts. Data arrives for a fraction of a second.</li>
+<li>The capture stops with a FIFO tag error. Examples:
+<ul>
+<li><code>tag=0x00 slot=0 expected=1 entry=5</code></li>
+<li><code>tag=0xFF slot=3 expected=2 entry=22</code></li>
+<li>once a tag error at slot 0, entry 23</li>
+</ul>
+</li>
+<li>Every later start fails the register check with <code>SPI clock check error=0x108 mismatches=768</code>. <code>0x108</code> is <code>ESP_ERR_INVALID_RESPONSE</code>.</li>
+<li>Only an ESP reboot gives one more short capture.</li>
+</ol>
+<p>The fault occurs at 5, 3 and 1 MHz, in both <code>poll</code> and <code>dma</code> mode. With INT1 disconnected, the capture runs longer but fails the same way.</p>
+<h2 id="2-analysis">2. Analysis</h2>
+<h3 id="21-proven-from-code-datasheet-and-history">2.1 Proven from code, datasheet and history</h3>
+<ul>
+<li><strong>768 is exactly three registers times 256 rounds.</strong> The old check read four registers 256 times each: <code>WHO_AM_I</code> (expected <code>0x7B</code>), <code>CTRL3_C</code> (<code>0x44</code>), <code>FIFO_CTRL3</code> (<code>0x0A</code>) and <code>INT1_CTRL</code> (<code>0x08</code>) (<code>main/iis3dwb.cpp</code> at <code>568cb3b</code>, lines 87-104). <code>WHO_AM_I</code> has the same value after reset. The other three differ from their reset values <code>0x04</code>, <code>0x00</code> and <code>0x00</code>. These are listed in <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, table 8, page 26</span> and <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">page 33</span>. So 768 means the three configured registers failed in <strong>every</strong> round, while <code>WHO_AM_I</code> passed in every round.</li>
+<li><strong>SPI transport works after the fault.</strong> 256 of 256 <code>WHO_AM_I</code> reads came back right. A marginal clock or a bad MISO line would scatter mismatches across all four registers, and the counts would not be exactly 3 × 256.</li>
+<li><strong>The configuration is lost until the ESP reboots.</strong> The firmware writes the sensor configuration only once, in <code>init()</code> at boot (<code>568cb3b</code>, lines 136-145). It never reads it back. Each session only reconnects and checks (<code>set_clock</code>, lines 176-187). Nothing re-applies the configuration after it is lost, so every later start fails. A reboot runs <code>init()</code> again, which explains the one extra short capture.</li>
+<li><strong>The firmware does not reset the sensor.</strong> At <code>568cb3b</code> the only write to <code>CTRL3_C</code> is <code>0x44</code>, at init. <code>SW_RESET</code> and <code>BOOT</code> are never set. During a session the firmware only writes <code>FIFO_CTRL4</code>.</li>
+<li><strong>The burst read is correct for the datasheet.</strong> The burst starts at <code>FIFO_DATA_OUT_TAG</code> (78h). The address wraps from <code>FIFO_DATA_OUT_Z_H</code> back to the tag automatically (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444, page 35</span>). The tag check requires <code>TAG_SENSOR = 0x02</code>, odd parity and a continuous slot sequence (<code>validate_and_unpack_fifo_block</code>).</li>
+<li><strong>The <code>poll</code> mode never excluded DMA.</strong> <code>poll</code> uses <code>spi_device_polling_transmit</code> on a bus initialised with <code>SPI_DMA_CH_AUTO</code>. ESP-IDF moves the payload of such a polling transaction by DMA as well. Its documentation lists &quot;Polling Transaction via DMA&quot; separately from &quot;via CPU&quot; (ESP-IDF v6.0 SPI master, transfer speed). So &quot;fails in poll and DMA mode&quot; does not rule DMA out. The new <code>nodma</code> mode does (section 3.4).</li>
+<li><strong>The driver code did not change since the stable test.</strong> <code>main/iis3dwb.cpp</code> and <code>main/iis3dwb.hpp</code> are byte-identical between <code>72c7738</code> (stable 1 h DMA test) and <code>568cb3b</code>. See section 2.3.</li>
+<li><strong>The board passed earlier the same day, but not with <code>568cb3b</code>.</strong> <em>Corrected on 2026-12-09.</em> This bullet used to say that the same binary, <code>568cb3b</code>, passed on this board earlier on 2026-12-04. That is not verified. <code>568cb3b</code> was committed on 2026-12-04 at 16:20:47 +01:00 (<code>git log -1 --format=%ci 568cb3b</code>). The verified clean captures are older: four 30 s captures at 10:38-10:40 local time at 5 and 10 MHz, in <code>poll</code> and <code>dma</code> mode, with INT1 working and 0 errors (one of them is the 803,200-sample capture cited here before), and clean runs of about 60 s until about 14:35 local time. They came from earlier builds of the stage3 line. Which commit or working tree each build contained is not recorded. The 240 s run in the monitoring profile cited here before is not in the verified record, so its build is not known either. Section 12.8 lists the verified captures. The 16:24 build of <code>568cb3b</code> failed on the current setup on 2026-12-09 (runs 93-95, section 12.7). The fault appeared later, after the power had been unplugged and the ribbon cable had been disconnected from the sensor board. The setup sits on a breadboard; there is no mount. Before this, it ran stable. Since then, every capture fails.</li>
+</ul>
+<h3 id="22-hypotheses-not-proven">2.2 Hypotheses, not proven</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Hypothesis</th>
+<th>Supports it</th>
+<th>Against it, or open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td><strong>The sensor resets (power-on reset) during the capture</strong>, from a short VDD/VDDIO or GND interruption. A poor contact after the power and the ribbon cable were unplugged and reconnected is one possible cause.</td>
+<td>768 = all configured registers at reset value, <code>WHO_AM_I</code> fine. Tags <code>0x00</code> and <code>0xFF</code> fit a FIFO that was cleared to bypass mode, or a MISO line that is not driven during the 10 ms boot (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444, page 6</span>). The same firmware passed earlier the same day.</td>
+<td>Not measured. A software reset gives the same register picture (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444, page 20</span>). Only a scope on VDD can tell.</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><strong>The supply is marginal under load.</strong> SPI bursts at 416 Hz plus INT1 switching pull the sensor supply below its reset threshold.</td>
+<td>The fault always follows a capture start. Without INT1 (less switching load) the capture lasts longer.</td>
+<td>Not measured. The same load ran for 1 h on <code>72c7738</code>, and for 4.5 min earlier today.</td>
+</tr>
+<tr>
+<td>H3</td>
+<td><strong>INT1 is high while the sensor powers up.</strong> <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, page 4</span> requires INT1 to be 0 or unconnected at power-up. If the sensor browns out while INT1 is high, it may restart in an undefined state.</td>
+<td>Fits the INT1 observation.</td>
+<td>INT1 is the sensor's own output, and the ESP pin is an input without pull. Needs a check of the INT1 level during a supply dip.</td>
+</tr>
+<tr>
+<td>H4</td>
+<td><strong>An SPI write is corrupted</strong> (SCK glitch, crosstalk) and changes a register.</td>
+<td>Possible in principle.</td>
+<td>One corrupted write changes one register, not three at once to their exact reset values. During a session the firmware writes only <code>FIFO_CTRL4</code>. Unlikely.</td>
+</tr>
+<tr>
+<td>H5</td>
+<td><strong>DMA corrupts the burst.</strong></td>
+<td>None.</td>
+<td>Polling mode fails too, but it also uses DMA (section 2.1). DMA does not explain the lost configuration. A <code>nodma</code> run settles it.</td>
+</tr>
+<tr>
+<td>H6</td>
+<td><strong>A firmware regression since the 1 h test.</strong></td>
+<td>Not none: <code>-O2</code> and ESP-DSP came in <code>e2caf2e</code>.</td>
+<td>The driver is unchanged. The same binary passed earlier today. A/B tests settle it (section 2.3).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Correction (2026-12-09):</strong> H1, H2 and H6 above cite clean runs of the same firmware earlier on 2026-12-04. Those runs came from builds older than <code>568cb3b</code> (section 2.1). The &quot;4.5 min&quot; in H2 is not in the verified record.</p>
+<p>H1 explained the most observations before the board tests. The board results in section 9 contradict it: after the fault, the register picture is not a reset. A seventh hypothesis replaces it:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Hypothesis</th>
+<th>Supports it</th>
+<th>Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H7</td>
+<td><strong>Chip select is briefly inactive at the sensor during a burst.</strong> Possible causes are a loose contact on the CS wire or the adapter, or coupling onto CS. While CS is high, the sensor does not drive MISO (<code>0xFF</code>) and its FIFO does not advance. When CS goes low again inside the same transfer, the sensor takes the next byte as a new command. MOSI is low during a read, so that byte is a write to 00h, and the following zero bytes go to 00h-12h with auto-increment. The write of <code>0x00</code> to <code>CTRL3_C</code> (12h) clears <code>IF_INC</code>, so the run ends there.</td>
+<td>All board results in section 9: registers 00h-12h are zero and <code>CTRL10_C</code> (19h) is untouched; <code>0xFF</code> gaps with the FIFO entry delivered again; DMA and clock make no difference; the fault began after the power and the ribbon cable were unplugged and reconnected.</td>
+<td>At the adapter, CS does <strong>not</strong> go high during the fault (section 10.5). The sensor side of R3 is not measured.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Status after runs 6-30 (section 10):</strong> the frame restart at 00h is proven. A CS high pulse at the adapter is not: a scope at <code>JP2/19</code> saw none during a fault. H7 in its original form, CS high at the adapter, is therefore unlikely. CS may still be disturbed between the adapter and the sensor pin. The sensor may also be reacting to a ground or input disturbance instead of CS. H6, a firmware change, is still open. Section 10.7 lists what is ruled out and what remains.</p>
+<p><strong>Status after runs 31-95 (section 12):</strong> the fault stayed through a new adapter, a new XIAO, a rebuilt breadboard, series resistors, an extra ground wire, another USB cable and port, and the old <code>568cb3b</code> build. A contact problem in the wiring (H7 via a loose contact) is therefore unlikely. Some faults now show a 1-bit shift of the byte stream while the FIFO keeps advancing. The cause of both pictures is still open. The current list is in <a href="#129-what-is-proven-ruled-out-and-still-open">section 12.9</a>.</p>
+<h3 id="23-history-since-the-stable-1-h-test">2.3 History since the stable 1 h test</h3>
+<p>Commits that touched <code>main/</code> or <code>sdkconfig.defaults</code> after the stable DMA test:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Change</th>
+<th>Effect on the SPI path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>72c7738</code></td>
+<td>FIFO burst by DMA with double buffer, core 1 load. 1 h DMA test without errors</td>
+<td>Baseline</td>
+</tr>
+<tr>
+<td><code>e2caf2e</code></td>
+<td>Global <code>-O2</code>, resampler with ESP-DSP</td>
+<td>Changes timing and code layout. The driver source is unchanged</td>
+</tr>
+<tr>
+<td><code>ea77a45</code></td>
+<td>Renames <code>unpack</code> to <code>validate_and_unpack_fifo_block</code></td>
+<td>Comment and name only</td>
+</tr>
+<tr>
+<td><code>7d427a4</code></td>
+<td>Impact rhythm monitoring</td>
+<td>Processing only</td>
+</tr>
+<tr>
+<td><code>568cb3b</code></td>
+<td>Monitoring profile, scratch block, <code>retain_raw</code></td>
+<td>Processing and data port. The burst path is unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p>Suggested A/B builds on the failing setup, newest first: <code>568cb3b</code>, <code>7d427a4</code>, <code>e2caf2e</code>, <code>72c7738</code>. If <code>72c7738</code> fails the same way on today's hardware, the cause is not in the firmware history.</p>
+<h2 id="3-what-the-diagnostic-firmware-adds">3. What the diagnostic firmware adds</h2>
+<p><em>These functions are not on <code>main</code>.</em> Branch <code>diag/spi-fifo-debugging</code>. Every SPI access, including the ones the shell asks for, runs in the capture task. The shell posts a request, the capture task runs it between sessions, and the shell then reads the stored result under a mutex. While a capture starts or records, the shell answers <code>busy stop the capture first</code>.</p>
+<p>The data path is unchanged except for one 448-byte copy of each good burst into internal RAM. This copy is needed because the DMA buffer of the previous burst is already being refilled when the next burst fails. The USB protocols and the live view are unchanged.</p>
+<h3 id="31-register-table-and-read-back">3.1 Register table and read-back</h3>
+<p><code>main/iis3dwb.cpp</code> has a table of 22 registers. Each entry has the name, the address, the expected value, the reset value from <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, table 8</span>, a compare mask and a kind:</p>
+<ul>
+<li><strong>config:</strong> compared with its expected value. Bits that the datasheet marks &quot;must be set to 0&quot; are compared, because they read back what was written. Self-clearing bits are masked out:
+<ul>
+<li><code>BOOT</code> and <code>SW_RESET</code> in <code>CTRL3_C</code>, mask <code>0x7E</code> (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">page 33</span>)</li>
+<li><code>RST_COUNTER_BDR</code> in <code>COUNTER_BDR_REG1</code>, mask <code>0xBF</code> (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">page 30</span>)</li>
+<li><code>FIFO_CTRL4</code> is expected as <code>0x06</code> while the FIFO records and as <code>0x00</code> otherwise.</li>
+</ul>
+</li>
+<li><strong>fixed:</strong> <code>WHO_AM_I</code>.</li>
+<li><strong>status:</strong> <code>STATUS_REG</code>, <code>FIFO_STATUS1</code> and <code>FIFO_STATUS2</code>. They are shown, never compared. Reading <code>FIFO_STATUS2</code> clears <code>FIFO_OVR_LATCHED</code> and <code>COUNTER_BDR_IA</code> (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">page 41</span>). The normal FIFO status read in the capture loop does the same.</li>
+<li><strong>trim:</strong> <code>INTERNAL_FREQ_FINE</code>, compared with the value read at configuration.</li>
+</ul>
+<p>A dump never reads <code>FIFO_DATA_OUT</code> (78h), because that would consume FIFO entries. It never reads <code>ALL_INT_SRC</code> or <code>WAKE_UP_SRC</code> either, because those clear on read.</p>
+<p><code>configure()</code> now writes each register and reads it back. A difference stops the configuration and is kept as the last write error. At boot, the firmware configures at 1 MHz and only then switches to the capture clock.</p>
+<h3 id="32-automatic-dumps">3.2 Automatic dumps</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>before_init</code></td>
+<td>At boot, at 1 MHz, after <code>WHO_AM_I</code>, before any write. After an ESP-only reboot the sensor still holds the configuration of the previous run. Reset values here mean the sensor itself was reset or power-cycled.</td>
+</tr>
+<tr>
+<td><code>after_init</code></td>
+<td>After the configuration at boot, or after <code>sensor reset</code></td>
+</tr>
+<tr>
+<td><code>before_fifo_enable</code></td>
+<td>Each session, after the register check</td>
+</tr>
+<tr>
+<td><code>after_fifo_enable</code></td>
+<td>Each session, right after <code>FIFO_CTRL4 = 0x06</code></td>
+</tr>
+<tr>
+<td><code>after_error</code></td>
+<td>After a failed register check or session. Any DMA burst in flight is finished first, and the dump runs before the FIFO is set back to bypass mode.</td>
+</tr>
+<tr>
+<td><code>after_fifo_disable</code></td>
+<td>Each session, after <code>FIFO_CTRL4 = 0x00</code></td>
+</tr>
+<tr>
+<td><code>manual</code></td>
+<td><code>spi regs</code></td>
+</tr>
+<tr>
+<td><code>after_reset</code></td>
+<td>Right after <code>SW_RESET</code>, before the configuration</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each point keeps its latest dump. It is stored with the session number, the time and the driver result.</p>
+<h3 id="33-error-classes">3.3 Error classes</h3>
+<p>Every error that ends a session is stored with a class, the ESP-IDF error code, the session and the time. The register dump taken after it gets a class of its own, <code>dump after it</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spi_transport</code></td>
+<td>Driver error, wrong <code>WHO_AM_I</code>, or every register reads the same byte (typically <code>0x00</code> or <code>0xFF</code>)</td>
+</tr>
+<tr>
+<td><code>register_config</code></td>
+<td>Configured registers differ, but not as a complete reset pattern. The register check failed and the sensor still answers.</td>
+</tr>
+<tr>
+<td><code>sensor_reset_suspected</code></td>
+<td>Three or more configured registers differ, and every one of them holds exactly its reset value. <code>WHO_AM_I</code> is correct.</td>
+</tr>
+<tr>
+<td><code>fifo</code></td>
+<td>Overrun, stall or impossible FIFO level</td>
+</tr>
+<tr>
+<td><code>tag_sequence</code></td>
+<td>Bad tag, parity or slot sequence in a burst</td>
+</tr>
+<tr>
+<td><code>dma</code></td>
+<td>A DMA burst did not complete within 10 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sensor_reset_suspected</code> means that the registers look like a reset. It does not prove that the sensor actually reset.</p>
+<h3 id="34-burst-modes">3.4 Burst modes</h3>
+<p><code>spi poll|dma|nodma</code> selects the mode for the next capture.</p>
+<ul>
+<li><code>dma</code> queues each burst for DMA.</li>
+<li><code>poll</code> waits in a polling call. The payload still moves by DMA.</li>
+<li><code>nodma</code> reinitialises SPI2 with <code>SPI_DMA_DISABLED</code>. Without DMA, ESP-IDF limits a transaction to 64 bytes. The firmware therefore reads each burst as seven reads of nine FIFO entries (63 bytes) and one read of one entry. Each read starts again at 78h. The sensor delivers the next FIFO entry for each read.</li>
+</ul>
+<h3 id="35-tag-fault-record">3.5 Tag fault record</h3>
+<p>The first tag error of a session stores:</p>
+<ul>
+<li>the bad burst and the last burst that passed the check, both 448 bytes</li>
+<li>the entry index, the byte offset, the tag, the slot and the expected slot</li>
+<li>the FIFO level read before the burst, and the DMA buffer slot</li>
+<li>the burst mode, the time since FIFO enable, and the good samples before the fault</li>
+<li>how many bytes from the bad offset to the end of the burst are <code>0x00</code> or <code>0xFF</code>, and whether all of them are</li>
+</ul>
+<p>The record stays readable after the session ends, until the next tag error.</p>
+<h2 id="4-shell-commands">4. Shell commands</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-spi-regs">
+<td><code>spi regs</code></td>
+<td>Reads all 22 registers now. Shows name, address, value read, expected value, reset value and the result. <code>MISMATCH, reset value</code> means the register holds its reset value.</td>
+</tr>
+<tr id="term-spi-check">
+<td><code>spi check</code></td>
+<td>Runs the register check (4 registers × 256 reads) at the clock for the next capture, without starting a capture. Shows the actual clock, the mismatches per register, the first values received per register with their counts, the first and last bad read, the duration and the driver result.</td>
+</tr>
+<tr id="term-sensor-diag">
+<td><code>sensor diag</code></td>
+<td>Shows the state, the last session (mode, clock, run time, samples, bursts, last FIFO level, error counters), the last error with its class, the tag fault summary, the last check, the last write error and a summary of every stored dump.</td>
+</tr>
+<tr id="term-sensor-dump-point">
+<td><code>sensor dump &lt;point&gt;</code></td>
+<td>Shows one stored dump as a full table. Points: <code>before_init</code>, <code>after_init</code>, <code>before_fifo_enable</code>, <code>after_fifo_enable</code>, <code>after_error</code>, <code>after_fifo_disable</code>, <code>manual</code>, <code>after_reset</code>.</td>
+</tr>
+<tr id="term-sensor-burst-bad--sensor-burst-good">
+<td><code>sensor burst bad</code> / <code>sensor burst good</code></td>
+<td>Hex dump of the bad burst, with the first bad entry marked, or of the previous good burst. Each line is one FIFO entry: tag, then X, Y and Z (low byte first).</td>
+</tr>
+<tr id="term-sensor-reset">
+<td><code>sensor reset</code></td>
+<td>Software reset at 1 MHz as in <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444, page 20</span>. Power down, set <code>SW_RESET</code>, poll until it clears. Then a dump, the configuration with read-back, a switch to the capture clock, another dump and the register check. It clears a failed FIFO stop, and it turns <code>unavailable</code> into <code>idle</code> on success. It only runs when you type it.</td>
+</tr>
+<tr id="term-sensor-sentinel-onoff">
+<td><code>sensor sentinel on|off</code></td>
+<td>Sets <code>CTRL10_C</code> (19h) to <code>0x20</code> (timestamp counter on, not batched in the FIFO) or back to 0, and applies it with <code>sensor reset</code>. A reset clears the sentinel. A run of zero writes from 00h stops at 12h and leaves it set.</td>
+</tr>
+<tr id="term-spi-polldmanodma">
+<td><code>spi poll|dma|nodma</code></td>
+<td>Burst mode for the next capture</td>
+</tr>
+<tr id="term-spi-drive-03">
+<td><code>spi drive 0..3</code></td>
+<td>Pad drive strength of SCK, MOSI and CS for the next capture. Default 2</td>
+</tr>
+<tr id="term-spi-cs-d3d4">
+<td><code>spi cs d3|d4</code></td>
+<td>CS on pad D3 (GPIO4, default) or pad D4 (GPIO5) for the next capture. With CS on D4, pad D3 becomes the scope trigger output (section 4.2)</td>
+</tr>
+<tr id="term-spi-mode-03">
+<td><code>spi mode 0|3</code></td>
+<td>SPI mode for the next capture. Default 0. In mode 3, SCK idles high. Result in section 10.4</td>
+</tr>
+<tr id="term-sensor-i2c-onoff">
+<td><code>sensor i2c on|off</code></td>
+<td><code>off</code> sets <code>I2C_disable</code> (<code>CTRL4_C</code> = <code>0x04</code>) and resets the sensor. <code>configure()</code> and the expected-register table follow the setting. <code>on</code> clears it again, also with a reset</td>
+</tr>
+<tr id="term-sensor-selftest-runs-s">
+<td><code>sensor selftest &lt;runs&gt; &lt;s&gt;</code></td>
+<td>Arms an autonomous self-test for the next boot: 1-20 sessions of 1-600 s each, with the current CS pin. The result is kept in NVS. See section 4.3</td>
+</tr>
+<tr id="term-sensor-selftest">
+<td><code>sensor selftest</code></td>
+<td>Shows the stored self-test result, one line per session: samples, tag errors, error kind, verdict and whether the sensor reset before the session succeeded</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the sensor setup fails at boot, the capture task now stays alive in the <code>unavailable</code> state. You can still run <code>spi regs</code>, <code>spi check</code>, <code>sensor diag</code> and <code>sensor reset</code>.</p>
+<p><code>spi drive</code>, <code>spi cs</code>, <code>spi mode</code> and <code>sensor i2c</code> were added in the evening of 2026-12-04 and committed on 2026-12-09 in <code>b1485eb</code>.</p>
+<h3 id="41-after-a-reboot-with-cs-on-d4">4.1 After a reboot with CS on D4</h3>
+<p>The <code>spi</code> settings are lost at every reboot, and the firmware starts with CS on D3. With the CS wire on D4, the init at boot then fails with <code>ESP_ERR_NOT_FOUND</code>. Run these two commands after every reboot:</p>
+<div class="code"><pre tabindex="0"><code>spi cs d4
+sensor reset
+</code></pre></div>
+<h3 id="42-scope-trigger-on-pad-d3">4.2 Scope trigger on pad D3</h3>
+<p>When CS is on D4, the firmware configures pad D3 (GPIO4) as an output and sets it low at the start of each capture. It drives D3 high as soon as a burst fails the tag check. Connect D3 to a scope channel (CH4) or to EXT TRIG.</p>
+<p>D3 goes high only after the DMA of the faulty burst has finished. By then the firmware has already started the next burst. On the scope, the faulty burst is therefore the one <strong>before</strong> the burst that is running at the trigger point.</p>
+<h3 id="43-autonomous-self-test">4.3 Autonomous self-test</h3>
+<p>The self-test runs captures without a host, so the board can run from a power bank or with the USB ports closed. It was added on 2026-12-09 to separate the PC from the bench (section 14.2).</p>
+<ol>
+<li>Type <code>sensor selftest 5 30</code> on the shell. The firmware stores the plan and the current CS pin in NVS.</li>
+<li>Reboot the board, or power it from another supply. At boot, the capture task clears the plan first, so a crash cannot repeat it, and then runs the sessions.</li>
+<li>Each session starts with <code>sensor reset</code> and runs the monitoring profile for the set time. Tag, parity and sequence checks stay on. A fault ends the session as in a normal capture, and the next session starts with a new reset.</li>
+<li>The user LED (GPIO21) blinks at 2 Hz while the test runs and goes off at the end.</li>
+<li>Reconnect and type <code>sensor selftest</code> to read the result. The result is written after every session, so a power loss keeps the sessions already done.</li>
+</ol>
+<p>The self-test does not need the USB ports. The data port sends nothing while no host has it open.</p>
+<h2 id="5-procedure">5. Procedure</h2>
+<p>Use a terminal on the shell port (MI_02). Close the live view between steps, because it starts a new capture whenever the board is idle.</p>
+<ol>
+<li>Flash <code>diag/spi-fifo-debugging</code>.</li>
+<li>Run <code>sensor diag</code>. Check <code>init ESP_OK</code> and the <code>before_init</code> dump. If the CS wire is on D4, run <code>spi cs d4</code> and <code>sensor reset</code> first (section 4.1).
+<ul>
+<li><strong>Expected:</strong> right after a power-up, <code>before_init</code> shows reset values.</li>
+<li><strong>Clue:</strong> after an ESP-only reboot, reset values in <code>before_init</code> mean the sensor was reset or power-cycled before the ESP restarted.</li>
+</ul>
+</li>
+<li>Run <code>spi regs</code>. <strong>Expected:</strong> every configured register <code>ok</code>.</li>
+<li>Run <code>spi check</code>. <strong>Expected:</strong> <code>0 mismatches</code>.</li>
+<li>Start a capture:
+<ul>
+<li>with the live view, or</li>
+<li>with <code>python scripts\capture_xyz.py record COM11 diag.xyz --seconds 60</code>
+Wait for the failure, then close the live view or stop the recorder.</li>
+</ul>
+</li>
+<li>Run <code>sensor diag</code>. Note:
+<ul>
+<li>the error class and the <code>dump after it</code> class</li>
+<li>the time from FIFO enable to the fault, and the good samples before it</li>
+<li>the tag fault line <code>from the offset: ...</code></li>
+</ul>
+</li>
+<li>Run <code>sensor burst bad</code> and <code>sensor burst good</code>. Keep both outputs.</li>
+<li>Run <code>sensor dump after_error</code> and <code>sensor dump after_fifo_enable</code>.</li>
+<li>Run <code>spi check</code>. Note which values each register returned.</li>
+<li>Run <code>sensor reset</code>. Note <code>After SW_RESET</code> (it must be 0) and the check result.</li>
+<li>Start a capture again and see whether it fails again, and after how long.</li>
+<li>Run <code>sensor sentinel on</code>, then repeat steps 5-8. Look at <code>CTRL10_C</code> in the <code>after_error</code> dump.</li>
+<li>Repeat steps 5-10 with <code>spi nodma</code> at 5 MHz. Do not use <code>nodma</code> at 1 MHz: without DMA, 1 MHz is too slow to keep up with 26.7 kHz. The FIFO fills up (level 505 of 512 in the test) and the sequence breaks for that reason alone.</li>
+<li>Copy every output into the test log in section 9.</li>
+</ol>
+<h2 id="6-interpreting-the-results">6. Interpreting the results</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Points to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>after_error</code> is <code>sensor_reset_suspected</code>, and <code>spi check</code> reads the reset values <code>0x04</code>, <code>0x00</code>, <code>0x00</code> in every round</td>
+<td>The sensor lost its whole configuration at once: a reset (H1, H2, H3). A scope on VDD shows whether it was a power-on reset.</td>
+</tr>
+<tr>
+<td><code>before_init</code> after an ESP-only reboot shows reset values</td>
+<td>The sensor was reset before the ESP rebooted. This supports H1/H2.</td>
+</tr>
+<tr>
+<td><code>spi check</code> mismatches scatter across registers and values, and drop at a lower clock</td>
+<td>Signal integrity on SCK or MISO, not a reset (H4)</td>
+</tr>
+<tr>
+<td><code>register_config</code> with one register changed</td>
+<td>A single corrupted write (H4)</td>
+</tr>
+<tr>
+<td><code>spi_transport</code>, all registers <code>0xFF</code></td>
+<td>MISO not driven: no supply, CS not reaching the sensor, or the sensor is booting</td>
+</tr>
+<tr>
+<td><code>spi_transport</code>, all registers <code>0x00</code></td>
+<td>MISO held low, or the sensor has no supply while MISO is pulled down</td>
+</tr>
+<tr>
+<td>Tag fault <code>all 0x00</code> from the offset</td>
+<td>The sensor stopped delivering FIFO data mid-burst. This fits a FIFO cleared by a reset.</td>
+</tr>
+<tr>
+<td>Tag fault <code>all 0xFF</code> from the offset</td>
+<td>MISO stopped being driven mid-burst. This fits a supply loss or a sensor in boot.</td>
+</tr>
+<tr>
+<td>Tag fault with mixed bytes after the offset</td>
+<td>Bit errors on the bus, or a mismatch between FIFO content and read position. Compare with the FIFO level before the burst.</td>
+</tr>
+<tr>
+<td>The fault also happens in <code>nodma</code> mode</td>
+<td>DMA is not the cause (H5 ruled out)</td>
+</tr>
+<tr>
+<td><code>sensor reset</code> restores a working capture until the next fault</td>
+<td>The fault happens again after a clean configuration. Look at the hardware.</td>
+</tr>
+<tr>
+<td><code>after_error</code>: 00h-12h are zero, <code>PIN_CTRL</code> reads <code>0x00</code> instead of <code>0x3F</code>, <code>CTRL3_C</code> reads <code>0x00</code> instead of <code>0x04</code>, the sentinel in <code>CTRL10_C</code> is still set</td>
+<td>Not a reset. The sensor received a write to 00h with auto-increment (H7).</td>
+</tr>
+<tr>
+<td><code>after_error</code>: every configured register at its reset value, <code>PIN_CTRL</code> <code>0x3F</code>, <code>CTRL3_C</code> <code>0x04</code>, the sentinel cleared</td>
+<td>Reset or power loss (H1, H2)</td>
+</tr>
+<tr>
+<td>Tag fault with a run of <code>0xFF</code> to the end of a transaction, and the next read delivers the same FIFO entry again</td>
+<td>The sensor was deselected during the read (H7)</td>
+</tr>
+<tr>
+<td>After <code>sensor reset</code> the capture runs for a long time</td>
+<td>The fault may have been a one-off event. Repeat the stress test.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The classifier counts <code>PIN_CTRL 0x00</code> and <code>CTRL3_C 0x00</code> as plain mismatches. That is why a zero-write run shows as <code>register_config</code>, not as <code>sensor_reset_suspected</code>.</p>
+<p>Do not treat <code>sensor_reset_suspected</code> as proof of a power-on reset. The register picture of a power-on reset and of a software reset is the same. Only a measurement of VDD separates them.</p>
+<h2 id="7-hardware-test-plan">7. Hardware test plan</h2>
+<p><em>Superseded on 2026-12-09 by the fix. Tests that were not run are listed in <a href="#13-remaining-options">section 13</a>.</em></p>
+<p><strong>Status (2026-12-04):</strong> test 2 was run with an oscilloscope instead of a logic analyser, probed at the adapter instead of at the sensor pins (section 10.5). Part of test 4 was run: doubled wires and a new ribbon cable (section 10.2). The other tests are open. <a href="#11-next-steps-from-2026-12-09">Section 11</a> sets the order for the next session and replaces the order below.</p>
+<p><strong>Update (2026-12-09):</strong> test 1 was run in part: VDD on the scope at <code>JP1/1</code>, with 15 cm ground leads, not at the sensor pins (section 12.5). Test 4 was extended: a new adapter, a second ground wire and a rebuilt breadboard (section 12). Test 5 was run with <code>568cb3b</code> only, not with <code>72c7738</code> (section 12.7).</p>
+<ol>
+<li><strong>Supply on a scope.</strong> Probe VDD and VDDIO at the sensor board pins, ground at the sensor board GND, not at the XIAO. Trigger on a dip below 3.0 V, or on the CS falling edge of the first burst. Look for dips or dropouts at the moment of the tag fault. Move the ribbon cable and the breadboard wires while you measure.</li>
+<li><strong>Logic analyser on CS, SCK, MOSI, MISO, plus INT1.</strong> Capture at least 50 MS/s at 5 MHz. Record one good burst and the bad burst: trigger on the session start and stop when the capture ends.
+<ul>
+<li>Check that CS stays low for the whole burst.</li>
+<li>Check the SCK edges for glitches.</li>
+<li>Check whether MISO goes constant <code>0x00</code> or <code>0xFF</code> at the bad offset.</li>
+<li>Compare the decoded bytes with <code>sensor burst bad</code>.</li>
+</ul>
+</li>
+<li><strong>INT1 level at power-up.</strong> Probe INT1 together with VDD during a power-up and during a provoked dip. INT1 must be low while VDD rises (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, page 4</span>).</li>
+<li><strong>Wiring, ground and decoupling.</strong>
+<ul>
+<li>Check every jumper of the STEVAL-MKI208V1 / STEVAL-MKIGIBV2 stack for tight contact, especially VDD, VDDIO and GND.</li>
+<li>Measure the resistance from XIAO 3V3 to sensor VDD and from XIAO GND to sensor GND, while you move the cables.</li>
+<li>Confirm the decoupling capacitors on the adapter are fitted.</li>
+<li>Keep 5 V and VBUS away from the sensor, as the <a href="../hardware/verdrahtung.html">wiring table</a> requires.</li>
+</ul>
+</li>
+<li><strong>A/B against older firmware.</strong> Flash <code>72c7738</code> on the same hardware and wiring. If it fails the same way, the cause is not in the firmware history.</li>
+<li><strong>Real no-DMA test.</strong> Run <code>spi nodma</code> with <code>spi clock 1</code>. If the fault still happens, neither DMA nor the clock is the cause.</li>
+<li><strong>Reset recovery.</strong> After a fault, run <code>sensor reset</code> and start again. Record how long each capture lasts until the next fault. A falling duration, or faults that follow moving the cable or the wires, point to a mechanical contact.</li>
+</ol>
+<h2 id="8-changes-and-test-results">8. Changes and test results</h2>
+<p>Changes:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main/iis3dwb.cpp</code> / <code>.hpp</code></td>
+<td>Register table, dump and summary, detailed register check, configuration with read-back at 1 MHz, software reset, <code>nodma</code> bus with 63-byte reads, last write error</td>
+</tr>
+<tr>
+<td><code>main/sensor_diag.hpp</code></td>
+<td>Diagnostics types, error classes, request and lock API</td>
+</tr>
+<tr>
+<td><code>main/xyz_capture.cpp</code> / <code>.hpp</code></td>
+<td>Dumps at six points, error classes, tag fault record with both bursts, requests served in the capture task, capture task stays alive after a failed setup, <code>BurstMode</code></td>
+</tr>
+<tr>
+<td><code>main/shell_commands.cpp</code> / <code>.hpp</code></td>
+<td><code>spi regs</code>, <code>spi check</code>, <code>spi nodma</code>, <code>sensor diag|dump|burst|reset|sentinel</code>. Reply buffer 4 KB, text buffer 3.5 KB</td>
+</tr>
+<tr>
+<td><code>main/iis3dwb.cpp</code> / <code>.hpp</code>, <code>main/xyz_capture.cpp</code> / <code>.hpp</code>, <code>main/shell_commands.cpp</code> (2026-12-04 evening, committed on 2026-12-09 in <code>b1485eb</code>)</td>
+<td><code>spi drive 0..3</code>, <code>spi cs d3|d4</code>, <code>spi mode 0|3</code>, <code>sensor i2c on|off</code>, scope trigger output on pad D3 (section 4)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Test results (2026-12-04, host only):</p>
+<ul>
+<li><code>idf.py build</code> for ESP-IDF v6.0.2 with <code>-Werror</code>: passes.</li>
+<li>clang-format 20 check on <code>main/</code>: passes.</li>
+<li>Python tests: 38 run, 15 skipped because numpy is not installed, 0 failures.</li>
+<li>Node live view test and the monitoring host check: pass.</li>
+<li>Board: see sections 9 and 10.</li>
+</ul>
+<h2 id="9-board-results-2026-12-04">9. Board results (2026-12-04)</h2>
+<p>Setup: the failing board on the breadboard, firmware <code>diag/spi-fifo-debugging</code>, <strong>INT1 disconnected</strong>, CS on pad D3 (GPIO4). Without INT1 the capture task polls the FIFO every 4 ms. Captures were started with <code>capture_xyz.py record COM11 ... --seconds 60</code>. Every run stopped at its first tag error.</p>
+<h3 id="91-boot">9.1 Boot</h3>
+<p>The ESP was restarted by the flasher. The sensor stayed powered.</p>
+<ul>
+<li><code>before_init</code>: <code>WHO_AM_I</code> <code>0x7B</code>. Every register from 00h to 12h reads <code>0x00</code>, including <code>PIN_CTRL</code> (reset value <code>0x3F</code>) and <code>CTRL3_C</code> (reset value <code>0x04</code>). The sensor kept this state from the last fault before the ESP restart. It is not the reset state.</li>
+<li><code>after_init</code>: every configured register is correct except <code>PIN_CTRL</code>, which the firmware never writes. It stays <code>0x00</code>, so the stricter init now reports <code>ESP_ERR_INVALID_RESPONSE</code> and the state is <code>unavailable</code>. The old firmware did not check this and started anyway.</li>
+<li><code>sensor reset</code>: after <code>SW_RESET</code>, every configured register holds its datasheet reset value, including <code>PIN_CTRL 0x3F</code> and <code>CTRL3_C 0x04</code>. After the configuration there are 0 mismatches. The register check has 0 of 1024 bad reads at 5 MHz.</li>
+</ul>
+<h3 id="92-captures">9.2 Captures</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Mode</th>
+<th>Fault after</th>
+<th>Bad burst</th>
+<th>Registers after the fault</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>dma</code>, 5 MHz</td>
+<td>89.6 ms, 2304 good samples</td>
+<td>Entry 24 turns to <code>0x00</code> at byte 171, inside the entry. All 273 bytes from the bad tag (entry 25, offset 175) are <code>0x00</code>. FIFO level before the burst: 79</td>
+<td>00h-12h all <code>0x00</code>, including <code>PIN_CTRL</code> and <code>CTRL3_C</code>. <code>WHO_AM_I</code> correct</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>dma</code>, 5 MHz, sentinel on</td>
+<td>994.7 ms, 26432 good samples</td>
+<td>All 133 bytes from entry 45 (offset 315) are <code>0xFF</code>. FIFO level 93</td>
+<td>00h-12h all <code>0x00</code>. <strong><code>CTRL10_C</code> still <code>0x20</code></strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>nodma</code>, 1 MHz</td>
+<td>41.3 ms</td>
+<td>Sequence break at entry 12</td>
+<td>All registers correct. FIFO level 505 before the burst: too slow, see step 13 in section 5. Not the fault under study</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>nodma</code>, 5 MHz, sentinel on</td>
+<td>178.4 ms, 4672 good samples</td>
+<td><code>0xFF</code> from byte 104 to the end of that 63-byte read (entries 15-17). The next read delivers entry 14 again (<code>14 FE 04 D8 FA …</code>)</td>
+<td>All registers correct, sentinel <code>0x20</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>dma</code>, 5 MHz, sentinel on, <strong>CS wire replaced</strong></td>
+<td>877.1 ms, 23296 good samples</td>
+<td>Entry 43 turns to <code>0x00</code> at byte 303, inside the entry. All 140 bytes from entry 44 are <code>0x00</code>. FIFO level 93</td>
+<td>00h-12h all <code>0x00</code>, sentinel <code>0x20</code>. The same pattern as runs 1 and 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run 5 followed a replacement of the CS jumper wire while the board stayed powered. Nothing wrong had been found with the old wire.</p>
+<p>After each fault, <code>spi check</code> and every later read were clean. <code>WHO_AM_I</code> never failed.</p>
+<h3 id="93-what-the-results-prove">9.3 What the results prove</h3>
+<ul>
+<li><strong>DMA is not the cause.</strong> Run 4 used a bus without a DMA channel and failed after 178 ms.</li>
+<li><strong>The sensor does not reset.</strong> A reset sets <code>PIN_CTRL</code> to <code>0x3F</code>, <code>CTRL3_C</code> to <code>0x04</code> and <code>CTRL10_C</code> to <code>0x00</code>. That is what <code>SW_RESET</code> produced in 9.1. After the faults in runs 1 and 2, the first two read <code>0x00</code> and the sentinel stayed <code>0x20</code>.</li>
+<li><strong>The sensor received writes it was never sent.</strong> 00h-12h are zero, and the registers above 12h are untouched. Zero bytes written from 00h with auto-increment produce exactly this, because the write of <code>0x00</code> to <code>CTRL3_C</code> clears <code>IF_INC</code> and stops the run. The firmware never writes 00h-06h, and it writes nothing during a burst.</li>
+<li><strong>The sensor dropped out of a read and the FIFO did not advance</strong> (run 4). MISO went high for the rest of the transaction, and the same entry came back in the next read.</li>
+<li><strong>INT1 is not involved.</strong> Every run had INT1 disconnected. <em>Corrected on 2026-12-09: wrong. Only the wire was open. The output inside the sensor kept switching and is the trigger (<a href="#165-int1-on-against-int1-off-runs-161-171">section 16.5</a>).</em></li>
+</ul>
+<h3 id="94-conclusion">9.4 Conclusion</h3>
+<p><strong>Update:</strong> this was the conclusion after run 5. Section 10 measured CS at the adapter and found no high pulse during a fault. Read this section together with section 10.7.</p>
+<p>The faults match a chip-select line that is briefly inactive at the sensor in the middle of a transfer (H7):</p>
+<ul>
+<li>If CS stays high until the end of the frame, the read returns <code>0xFF</code> and the register contents stay intact (run 4).</li>
+<li>If CS returns low inside the frame, the sensor parses the following zero bits as a write to 00h and clears 00h-12h (runs 1 and 2). This also explains the original report: the tags <code>0x00</code> and <code>0xFF</code>, then exactly 768 mismatches at every later start, until an ESP reboot wrote the configuration again.</li>
+</ul>
+<p>This conclusion rests on register and data patterns, not on a bus measurement.</p>
+<p>Run 5 shows that the CS jumper wire itself is not the cause. The sensor still sees CS rise above its input threshold during a burst. Remaining paths, none of them measured:</p>
+<ul>
+<li><strong>Contacts.</strong> The CS contacts on the STEVAL-MKIGIBV2 adapter and at the sensor board connector.</li>
+<li><strong>Ground.</strong> An intermittent or high-resistance ground between the XIAO and the sensor. The sensor then sees CS relative to a shifted or floating ground. If its ground opens, it can also be powered through the protection diodes of its I/O pins. Either way, CS appears high, and the sensor does not reset. This fits the missing reset, and the onset after the power and the ribbon cable were reconnected.</li>
+<li><strong>VDDIO.</strong> The input thresholds scale with VDDIO. A sagging VDDIO moves the CS threshold.</li>
+<li><strong>Crosstalk.</strong> SCK switching at 5 MHz next to CS.</li>
+</ul>
+<p>The next step is a logic analyser or a scope on CS, SCK, MISO and GND, probed at the sensor pins and referenced to the XIAO ground, triggered on a CS rising edge while a burst is running (section 7, test 2). Measure the voltage between the sensor GND and the XIAO GND during a capture at the same time. An ESP-side cause is unlikely, because the fault is the same with DMA and without, and at 5 MHz in both modes, but a CS glitch at the ESP pin is only excluded by probing both ends of the wire.</p>
+<h2 id="10-board-results-runs-6-30-and-oscilloscope-2026-12-04">10. Board results: runs 6-30 and oscilloscope (2026-12-04)</h2>
+<h3 id="101-setup">10.1 Setup</h3>
+<ul>
+<li>The same setup on the breadboard. The firmware is <code>diag/spi-fifo-debugging</code> with the uncommitted additions from section 4, built and flashed.</li>
+<li><strong>INT1 (D1 / GPIO2) was disconnected in every run.</strong></li>
+<li><code>dma</code> at 5 MHz unless noted.</li>
+<li>CS was on pad D3 (GPIO4) in runs 6-11 and on pad D4 (GPIO5) from run 12 on. The move to D4 is a diagnostic change. The <a href="../hardware/verdrahtung.html">wiring table</a> still shows D3.</li>
+<li>&quot;Zero-write pattern&quot; below means the picture of runs 1, 2 and 5: the burst turns to <code>0xFF</code> and/or <code>0x00</code> from the fault offset, and registers 00h-12h read zero afterwards. Where the sentinel was on, <code>CTRL10_C</code> kept <code>0x20</code>.</li>
+</ul>
+<h3 id="102-runs-6-20">10.2 Runs 6-20</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Change</th>
+<th>Fault after</th>
+<th>Bad burst and registers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>CS and GND wires doubled</td>
+<td>162 ms</td>
+<td>Zero-write pattern</td>
+</tr>
+<tr>
+<td>7</td>
+<td>VDDIO wire doubled, ribbon cable reseated</td>
+<td>274 ms</td>
+<td>Zero-write pattern</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>spi drive 2</code> (default)</td>
+<td>255 ms</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>spi drive 0</code></td>
+<td>1104 ms</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td>10</td>
+<td>New ribbon cable</td>
+<td>79.5 ms</td>
+<td>Before the run, the sensor came up with its true reset values. Mixed data after the fault offset (bit slip or address jump). Registers intact</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Second IIS3DWB sensor board</td>
+<td>19.8 ms</td>
+<td>Zero-write pattern</td>
+</tr>
+<tr>
+<td>12</td>
+<td>CS moved to pad D4 (GPIO5)</td>
+<td>929 ms</td>
+<td>Zero-write pattern. <strong>Pad D3 ruled out</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td>I2C enabled (default), CS on D4</td>
+<td>299 ms</td>
+<td>Not recorded</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>sensor i2c off</code>, <code>CTRL4_C</code> read back <code>0x04</code></td>
+<td>147 ms</td>
+<td>Not recorded. <strong>I2C interface ruled out</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Scope attached, CS on D4, I2C off</td>
+<td>1038 ms after FIFO enable, 433 good bursts</td>
+<td><code>0xFF</code> from byte 49 to about byte 300, then only <code>0x00</code>. Registers 00h-12h zero afterwards</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Scope attached</td>
+<td>56 ms</td>
+<td><code>0xFF</code> from byte 315</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Scope attached</td>
+<td>41.6 ms</td>
+<td><code>0xFF</code> from byte 196</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Probe grounds fixed (section 10.5)</td>
+<td>211.7 ms</td>
+<td><code>0xFF</code> from byte 266</td>
+</tr>
+<tr>
+<td>19</td>
+<td>CS glitch trigger on the scope (section 10.5)</td>
+<td>51 ms</td>
+<td><code>0xFF</code> from byte 147</td>
+</tr>
+<tr>
+<td>20</td>
+<td>D3 scope trigger</td>
+<td>209 ms, 86 bursts. FIFO level 88 before the burst</td>
+<td>Tag <code>0x00</code> at entry 37 (byte 259). The sensor's register map, shifted by 4 bits (section 10.6). <strong>Registers intact</strong> afterwards</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="103-drive-strength-comparison">10.3 Drive strength comparison</h3>
+<p>Twelve runs alternated between <code>spi drive 0</code> and <code>spi drive 3</code>, CS on D4. Time from FIFO enable to the fault, in ms:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Drive</th>
+<th>Runs</th>
+<th>Mean</th>
+<th>Median</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>54.7, 8.9, 273.2, 227.1, 256.8, 19.4</td>
+<td>140</td>
+<td>141</td>
+</tr>
+<tr>
+<td>3</td>
+<td>179.5, 28.4, 41.2, 7.4, 322.8, 213.8</td>
+<td>132</td>
+<td>110</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no measurable difference. The spread within each group, 7 to 323 ms, is far larger than the difference between them. The long run 9 at drive 0 was therefore not an effect of the drive strength. Whether the drive setting actually changed the edge rate was <strong>not</strong> checked on the scope.</p>
+<h3 id="104-spi-mode-3-runs-21-30">10.4 SPI mode 3 (runs 21-30)</h3>
+<p>Setup: CS on D4, <code>spi drive 2</code>, 5 MHz, <code>dma</code>, I2C enabled (the default after a reboot), sentinel off, D3 scope trigger armed, then <code>spi mode 3</code>. The register check in mode 3 had 0 mismatches in 256 rounds.</p>
+<p>Time to the fault, in ms: 569.2, 117.5, 205.5, 674.4, 553.7, 189.5, 82.5, 643.7, 588.8, 45.5.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>SPI mode</th>
+<th>Runs</th>
+<th>Mean</th>
+<th>Median</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (the 12 drive runs of section 10.3, same hardware)</td>
+<td>12</td>
+<td>136 ms</td>
+<td>117 ms</td>
+</tr>
+<tr>
+<td>3</td>
+<td>10</td>
+<td>367 ms</td>
+<td>380 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mann-Whitney U = 91 of 120, one-sided permutation test p ≈ 0.02.</p>
+<p>All 10 mode 3 faults were of the zero-write type. The <code>dump after it</code> class was <code>register_config</code>, and the burst turned to <code>0xFF</code> and/or <code>0x00</code> from the fault offset. None showed the shifted register read of run 20.</p>
+<ul>
+<li><strong>Proven:</strong> mode 3 does not fix the fault. It failed in every run.</li>
+<li><strong>Suggestive, not proven:</strong> mode 3 roughly triples the time to the fault. With p ≈ 0.02 on small samples, this hints that the SCK idle level or the edge timing plays a role.</li>
+<li>Mode 0 stays the default.</li>
+</ul>
+<p>The I2C and sentinel settings of the drive runs are not recorded in this log, so the two groups may differ in more than the SPI mode.</p>
+<h3 id="105-oscilloscope">10.5 Oscilloscope</h3>
+<p><strong>Setup.</strong> R&amp;S RTB2004 with RT-ZP03 10:1 probes, all probed at the STEVAL-MKIGIBV2 adapter:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Signal</th>
+<th>Probe point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CH1</td>
+<td>CS</td>
+<td><code>JP2/19</code></td>
+</tr>
+<tr>
+<td>CH2</td>
+<td>SCK</td>
+<td><code>JP2/20</code></td>
+</tr>
+<tr>
+<td>CH3</td>
+<td>MISO</td>
+<td><code>JP2/22</code></td>
+</tr>
+<tr>
+<td>CH4</td>
+<td>D3 scope trigger (section 4.2)</td>
+<td>XIAO pad D3</td>
+</tr>
+<tr>
+<td>Ground</td>
+<td>GND</td>
+<td><code>JP2/13</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Probe grounding.</strong> Two mistakes happened on the way, and both are worth avoiding:</p>
+<ul>
+<li>At first the probes had no ground connection. The spring tips touched nothing. The traces showed large ringing that was not real.</li>
+<li>Then the crocodile ground clips were briefly put on the signals. This shorted CS, SCK and MISO to earth through the scope. The XIAO browned out and rebooted. A full check afterwards found the sensor and the board unharmed: the 256-round check had 0 mismatches, and all 22 registers were correct.</li>
+</ul>
+<p>Correct setup: hook tip on the signal, crocodile ground clip on the GND wire at <code>JP2/13</code>. The scope ground is earth, so a ground clip on any signal shorts it.</p>
+<p><strong>A good burst at 200 ns/div, with proper ground:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Measured at the adapter</th>
+<th>Datasheet limit, VDD_IO = 3.3 V</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sck">
+<td>SCK</td>
+<td>Clean 5 MHz square wave, about 3.2 V</td>
+<td></td>
+</tr>
+<tr id="term-sck-overshoot">
+<td>SCK overshoot</td>
+<td>About +4.5 V at the edges</td>
+<td>Vin max VDD_IO + 0.3 V = 3.6 V (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, page 9</span>)</td>
+</tr>
+<tr id="term-sck-undershoot">
+<td>SCK undershoot</td>
+<td>About −1.0 to −1.3 V, settles within about 50 ns</td>
+<td>Vin min −0.3 V (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, page 9</span>)</td>
+</tr>
+<tr id="term-cs">
+<td>CS</td>
+<td>Crosstalk spikes of about ±0.5 V (at most about 0.65 V) at every SCK edge</td>
+<td>VIL max 0.3 × VDD_IO = 0.99 V, VIH min 0.7 × VDD_IO = 2.31 V (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">DS12569, page 6</span>)</td>
+</tr>
+<tr id="term-miso">
+<td>MISO</td>
+<td>Clean</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>As measured, the SCK overshoot and undershoot exceed the absolute maximum input range. The CS crosstalk stays below VIL. Caveat: these values were measured at the adapter, not at the sensor pins, with probe ground leads of about 15 cm. Long ground leads add ringing of their own, so the true amplitudes at the pins are not known.</p>
+<p><strong>Glitch trigger on CS (run 19).</strong> Pulse-width trigger on CH1, positive pulse shorter than 2 µs, level 1.2 V, Normal mode, Single. It did <strong>not</strong> trigger during the fault. The setting was validated by switching the trigger source to SCK, where it triggered. Result: at the adapter, there was no CS high pulse above 1.2 V and shorter than 2 µs during the fault. The 1.2 V level is well below VIH, so the trigger was more sensitive than the sensor input.</p>
+<p><strong>D3-triggered capture (run 20).</strong> The faulty burst is visible:</p>
+<ul>
+<li>CS stays low through the whole burst. Only the crosstalk band is visible.</li>
+<li>MISO shows dense data, then about 190 µs of sparse single pulses, then dense data again. The sparse pulses still reach the full 3.3 V, so the sensor drives MISO.</li>
+<li>The timing matches bytes 259-378 of the bad burst: 119 bytes × 8 bits at 5 MHz is 190 µs.</li>
+<li>At 1 µs/div, SCK is regular, with no visible missing or extra clock. The exact edge of the fault could not be pinpointed. The uncertainty is about ±30 µs.</li>
+</ul>
+<h3 id="106-run-20-the-register-map-inside-the-fifo-burst">10.6 Run 20: the register map inside the FIFO burst</h3>
+<p>From byte 259 the bad burst holds the sensor's register map, shifted by 4 bits. Shifted back, the bytes give these values, in address order:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Register</th>
+<th>Value shifted back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>02h</td>
+<td><code>PIN_CTRL</code></td>
+<td><code>0x3F</code></td>
+</tr>
+<tr>
+<td>07h</td>
+<td><code>FIFO_CTRL1</code></td>
+<td><code>0x40</code></td>
+</tr>
+<tr>
+<td>09h</td>
+<td><code>FIFO_CTRL3</code></td>
+<td><code>0x0A</code></td>
+</tr>
+<tr>
+<td>0Ah</td>
+<td><code>FIFO_CTRL4</code></td>
+<td><code>0x06</code></td>
+</tr>
+<tr>
+<td>0Dh</td>
+<td><code>INT1_CTRL</code></td>
+<td><code>0x08</code></td>
+</tr>
+<tr>
+<td>0Fh</td>
+<td><code>WHO_AM_I</code></td>
+<td><code>0x7B</code></td>
+</tr>
+<tr>
+<td>10h</td>
+<td><code>CTRL1_XL</code></td>
+<td><code>0xA0</code></td>
+</tr>
+<tr>
+<td>12h</td>
+<td><code>CTRL3_C</code></td>
+<td><code>0x44</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every value is correct for a recording sensor. From byte 378 (259 + 119, that is 77h bytes later, when the auto-increment reaches 78h <code>FIFO_DATA_OUT_TAG</code>), FIFO data resumes, still shifted by 4 bits. The registers were intact after the fault.</p>
+<p>So in run 20 the sensor started a new <strong>read</strong> frame at 00h in the middle of the burst and streamed its registers with auto-increment. In the zero-write runs it started a <strong>write</strong> frame at 00h instead.</p>
+<h3 id="107-what-is-proven-ruled-out-and-still-open">10.7 What is proven, ruled out and still open</h3>
+<p><strong>Update (2026-12-09):</strong> this list is the state after run 30. Several remaining suspects below were swapped on 2026-12-09. The current list is in <a href="#129-what-is-proven-ruled-out-and-still-open">section 12.9</a>.</p>
+<p><strong>Proven:</strong></p>
+<ul>
+<li>The sensor internally starts a new SPI frame at register address 00h in the middle of a burst, while CS stays low at the adapter (runs 19 and 20, section 10.5).</li>
+<li>Taken as a write, the new frame writes zeros from 00h with auto-increment until the zero written to <code>CTRL3_C</code> (12h) clears <code>IF_INC</code>. The sentinel in <code>CTRL10_C</code> survives, so this is not a reset. MISO then floats: <code>0xFF</code>, decaying to <code>0x00</code> (runs 1, 2, 5, 15).</li>
+<li>Taken as a read, the new frame streams the register map with a 4-bit offset (run 20).</li>
+</ul>
+<p><strong>Ruled out:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Suspect</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMA</td>
+<td>Run 4, <code>nodma</code></td>
+</tr>
+<tr>
+<td>Pad D3 / GPIO4</td>
+<td>Runs 12-30, CS on D4</td>
+</tr>
+<tr>
+<td>The sensor's I2C interface</td>
+<td>Runs 14 and 15, <code>I2C_disable</code> set and read back</td>
+</tr>
+<tr>
+<td>Ribbon cable</td>
+<td>Run 10 and later, new cable</td>
+</tr>
+<tr>
+<td>Sensor chip</td>
+<td>Run 11, second sensor board</td>
+</tr>
+<tr>
+<td>Pad drive strength</td>
+<td>Section 10.3, statistically. The edge rate was not verified</td>
+</tr>
+<tr>
+<td>CS jumper wire</td>
+<td>Run 5, replaced</td>
+</tr>
+<tr>
+<td>INT1</td>
+<td>Disconnected in all runs. <em>Wrong, corrected on 2026-12-09: the output in the sensor was on (section 16.5)</em></td>
+</tr>
+<tr>
+<td>SPI mode 0 as the sole cause</td>
+<td>Section 10.4: mode 3 fails too</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Remaining suspects, none of them measured:</strong></p>
+<ul>
+<li>Signal integrity on the sensor side of the ribbon cable. On the STEVAL-MKI208V1, CS runs through R3 (33 Ω) and SCK through R4 (33 Ω) (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf">ST schematic, page 1</span>).</li>
+<li>A ground offset at the sensor board.</li>
+<li>SCK overshoot and undershoot injecting current through the sensor's input ESD diodes (section 10.5).</li>
+<li>The STEVAL-MKIGIBV2 adapter.</li>
+<li>The XIAO.</li>
+<li>The USB supply or ground after the re-plug.</li>
+<li>A firmware change since the stable test (H6).</li>
+</ul>
+<p><strong>Open questions:</strong></p>
+<ul>
+<li>Why did run 20 start a read frame, while the other runs started write frames?</li>
+</ul>
+<h2 id="11-next-steps-from-2026-12-09">11. Next steps from 2026-12-09</h2>
+<p><em>Superseded by the fix. Kept for the recipes and for what was done in which form.</em></p>
+<p>Work through these steps in order. Record each run as a new row in section 10, numbered from run 31.</p>
+<p><strong>Status (2026-12-09):</strong> runs 31-95 are recorded in <a href="#12-board-results-2026-12-09-runs-31-95">section 12</a>, not in section 10. Steps 2, 3, 6 and 7 were done in part or in a changed form, as marked below. Steps 4, 5 and 8 are open. The remaining options are in <a href="#13-remaining-options">section 13</a>. The steps below are kept as they were planned.</p>
+<p><strong>Standard run.</strong> On the shell port (MI_02), after every reboot:</p>
+<div class="code"><pre tabindex="0"><code>spi cs d4
+sensor reset
+</code></pre></div>
+<p>Start a capture on the data port. COM11 was the data port on the bench PC. Check the port numbers with <a href="../usb-schnittstellen.html#2-recognise-the-ports">USB interfaces</a>.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">scripts</span><span class="p">\</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COM11</span> <span class="n">run31</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">60</span>
+</code></pre></div>
+<p>After the fault, run <code>sensor diag</code>, <code>sensor burst bad</code> and <code>sensor dump after_error</code>. Record the time to the fault, the fault offset, the pattern (zero-write or shifted read) and the registers afterwards.</p>
+<ol>
+<li>
+<p><strong>SPI mode 3. Done:</strong> runs 21-30, section 10.4. Mode 3 does not fix the fault, but it roughly triples the time to the fault. Keep mode 0 as the default.</p>
+</li>
+<li>
+<p><strong>A/B: last known-stable firmware on today's hardware.</strong> This separates hardware from firmware.</p>
+<ul>
+<li>
+<p><strong>Done in part on 2026-12-09:</strong> the 16:24 build of <code>568cb3b</code> from the stage3 worktree, flashed unchanged with esptool, failed in all three runs (runs 93-95, section 12.7). <code>72c7738</code> was not tested.</p>
+</li>
+<li>
+<p><em>Corrected on 2026-12-09:</em> the clean captures of 2026-12-04 came from builds older than <code>568cb3b</code> (section 2.1). The planned text read: <code>568cb3b</code> passed on this board earlier on 2026-12-04: 30 s at full rate and 240 s in the monitoring profile, 0 errors. <code>72c7738</code> passed the 1 h DMA test.</p>
+</li>
+<li>
+<p>Build an old commit in its own worktree. This leaves the diagnostic worktree and its uncommitted changes alone:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">git</span> <span class="n">worktree</span> <span class="n">add</span> <span class="p">..\</span><span class="n">esp32-s3_stevalmki_project-ab</span> <span class="n">568cb3b</span>
+<span class="nb">cd </span><span class="p">..\</span><span class="n">esp32-s3_stevalmki_project-ab</span>
+<span class="p">.</span> <span class="n">C</span><span class="p">:\</span><span class="n">Espressif</span><span class="p">\</span><span class="n">tools</span><span class="p">\</span><span class="n">Microsoft</span><span class="p">.</span><span class="n">v6</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">2</span><span class="p">.</span><span class="n">PowerShell_profile</span><span class="p">.</span><span class="n">ps1</span> <span class="p">*&gt;</span> <span class="nv">$null</span><span class="p">;</span> <span class="n">idf</span><span class="p">.</span><span class="n">py</span> <span class="n">-p</span> <span class="n">COM5</span> <span class="n">build</span> <span class="n">flash</span>
+</code></pre></div>
+</li>
+<li>
+<p>The old firmware has CS fixed on GPIO4. <strong>Move the CS wire back to pad D3</strong> for this test. It has no D3 trigger, no <code>sensor reset</code> and no diagnostic commands. After a fault, only an ESP reboot restores the configuration.</p>
+</li>
+<li>
+<p>Run three 60 s captures. Watch the <code>tag</code> counter in <code>status</code>.</p>
+</li>
+<li>
+<p>If <code>568cb3b</code> fails, repeat with <code>72c7738</code>. If both fail, the cause is in the hardware.</p>
+</li>
+<li>
+<p>Afterwards, move CS back to D4 and flash the diagnostic firmware again from its own worktree.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>150 Ω series resistors at the XIAO</strong> in SCK (D8), MOSI (D10) and CS (D4). Do not put one in MISO. Then do 10 standard runs and compare the times to the fault with section 10.4. Look at SCK on the scope again (section 10.5).</p>
+<ul>
+<li><strong>Done with 100 Ω on 2026-12-09:</strong> series A, runs 31-40, CS on D4 (section 12.3). The fault stayed. The resistors stayed in for series B-D. SCK was not looked at on the scope again, so the edge rate is not measured.</li>
+</ul>
+</li>
+<li>
+<p><strong>Bypass the green adapter.</strong> Wire the XIAO directly to J1 of the blue STEVAL-MKI208V1 with short wires. The J1 contacts come from the <a href="../hardware/verdrahtung.html">wiring table</a>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>XIAO</th>
+<th>J1</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-vdd">
+<td>VDD</td>
+<td><code>3V3</code></td>
+<td>1</td>
+</tr>
+<tr id="term-gnd">
+<td>GND</td>
+<td><code>GND</code></td>
+<td>2</td>
+</tr>
+<tr id="term-vddio">
+<td>VDDIO</td>
+<td><code>3V3</code></td>
+<td>3</td>
+</tr>
+<tr id="term-miso-">
+<td>MISO</td>
+<td>D9</td>
+<td>4</td>
+</tr>
+<tr id="term-mosi">
+<td>MOSI</td>
+<td>D10</td>
+<td>6</td>
+</tr>
+<tr id="term-sck-">
+<td>SCK</td>
+<td>D8</td>
+<td>8</td>
+</tr>
+<tr id="term-cs-">
+<td>CS</td>
+<td>D4</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then do 10 standard runs.</p>
+<p><strong>Not done.</strong> The adapter was replaced with a new STEVAL-MKIGIBV2 instead (series B, runs 41-50, section 12.4). The fault stayed.</p>
+</li>
+<li>
+<p><strong>Probe CS at the sensor side of R3, using the D3 trigger.</strong> <strong>Not done.</strong> To find that side, power off and use a continuity meter. The pad with 0 Ω to <code>JP2/19</code> is the connector side. The pad with 33 Ω is the sensor side. Probe the sensor side with the recipe in section 11.1.</p>
+</li>
+<li>
+<p><strong>Improve the ground.</strong></p>
+<ul>
+<li>Add several extra GND wires.</li>
+<li>Run each signal next to a GND wire.</li>
+<li>Use short jumpers.</li>
+</ul>
+<p>Then do 10 standard runs.</p>
+<p><strong>Done in part on 2026-12-09:</strong> a second GND wire from the XIAO to the adapter (series C, runs 53-62), then a complete rebuild on a new breadboard with new short jumpers (series E, runs 73-82). Signals were not run next to GND wires. The fault stayed.</p>
+</li>
+<li>
+<p><strong>Swap the XIAO and check the supply.</strong></p>
+<ul>
+<li>Fit another XIAO. <strong>Done on 2026-12-09:</strong> series D, runs 63-72. The fault stayed.</li>
+<li>Put VDD at the blue board on CH4 (AC, 50 mV/div). Move the D3 trigger to EXT TRIG. <strong>Done in a changed form:</strong> VDD at <code>JP1/1</code> on CH3 (AC, 100 mV/div), D3 trigger on CH4 (run 51, section 12.5). Probe ground pickup dominated the result.</li>
+<li>Try another USB port or a powered hub. <strong>Done in part:</strong> another USB cable on another PC port (series F, runs 83-92). The fault stayed. A powered hub was not tried.</li>
+</ul>
+</li>
+<li>
+<p><strong>Lower the SPI clock as a rate test:</strong> <code>spi clock 2.5</code>, then standard runs. <strong>Not done.</strong></p>
+</li>
+</ol>
+<h3 id="111-scope-recipe-for-the-d3-trigger">11.1 Scope recipe for the D3 trigger</h3>
+<ol>
+<li>Connect the probes as in section 10.5. Put the tip hook on the signal and the crocodile ground clip on the GND wire at <code>JP2/13</code>. Never put a ground clip on a signal.</li>
+<li>Set CH4 (D3) to DC, 1 V/div. Set the trigger to edge, rising, 1.5 V, source CH4, Normal mode.</li>
+<li>Set 200 µs/div. Move the trigger point to the right edge of the screen (horizontal position about −1 ms), so the screen shows the time before the trigger.</li>
+<li>Press Single and start a standard run.</li>
+<li>After the trigger, zoom in. The faulty burst is the one <strong>before</strong> the burst running at the trigger point (section 4.2).</li>
+<li>Hide CH2 (SCK) to see MISO and CS under the SCK band.</li>
+</ol>
+<h2 id="12-board-results-2026-12-09-runs-31-95">12. Board results 2026-12-09: runs 31-95</h2>
+<h3 id="121-setup-and-method">12.1 Setup and method</h3>
+<ul>
+<li>Firmware <code>diag/spi-fifo-debugging</code> at <code>b1485eb</code>, except runs 93-95 (section 12.7).</li>
+<li>SPI2 at 5 MHz, mode 0, <code>dma</code>, a burst of 64 FIFO entries (448 bytes), <code>spi drive 2</code>.</li>
+<li>Each run: <code>sensor reset</code>, then <code>capture_xyz.py record ... --seconds 30</code>. The capture stops at the first FIFO tag error. The runs are 30 s, not 60 s as planned in section 11. Every run failed long before 30 s.</li>
+<li><strong>INT1 open</strong> in every run unless noted.</li>
+<li>The same PC in every run, and the same PC as on 2026-12-04.</li>
+<li>&quot;Fault after&quot; is the time from FIFO enable to the first tag error, in ms.</li>
+<li><strong>Zero-write:</strong> registers 00h-12h read zero after the fault. The <code>dump after it</code> class is <code>register_config</code>. This is the picture of runs 1, 2 and 5 (section 9).</li>
+<li><strong>Intact:</strong> the registers are intact after the fault. The <code>dump after it</code> class is <code>none</code>.</li>
+</ul>
+<p>Reference: the 12 mode 0 runs of section 10.3 on 2026-12-04, median 117 ms, mean 136 ms.</p>
+<h3 id="122-series-overview">12.2 Series overview</h3>
+<p>Each series keeps the changes of the series before it, unless its setup says otherwise.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Runs</th>
+<th>Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>31-40</td>
+<td>100 Ω series resistors at the XIAO in SCK (D8), MOSI (D10) and CS (D4 / GPIO5). CS on D4. D3 scope trigger armed</td>
+</tr>
+<tr>
+<td>B</td>
+<td>41-50</td>
+<td>A new STEVAL-MKIGIBV2 adapter in the same breadboard rows. Resistors still in</td>
+</tr>
+<tr>
+<td>–</td>
+<td>51-52</td>
+<td>Oscilloscope on VDD and ground (section 12.5). Recorded after series B and before series C</td>
+</tr>
+<tr>
+<td>C</td>
+<td>53-62</td>
+<td>A second GND wire from the XIAO to the adapter</td>
+</tr>
+<tr>
+<td>D</td>
+<td>63-72</td>
+<td>A new XIAO ESP32S3. Resistors and the second GND wire still in. The diagnostic firmware was flashed through the ROM bootloader on COM13. The application ports were COM14 (data) and COM15 (shell)</td>
+</tr>
+<tr>
+<td>E</td>
+<td>73-82</td>
+<td>Completely rebuilt on a new breadboard with new short jumpers. No resistors. All scope probes removed. CS on D3 (GPIO4) as in the <a href="../hardware/verdrahtung.html">wiring table</a>. INT1 open</td>
+</tr>
+<tr>
+<td>F</td>
+<td>83-92</td>
+<td>As E, with another USB cable on another PC port (root hub port 5, no external hub)</td>
+</tr>
+<tr>
+<td>–</td>
+<td>93-95</td>
+<td>Old firmware <code>568cb3b</code> (section 12.7)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times to the fault, in ms, in run order:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Runs</th>
+<th>Fault after (ms)</th>
+<th>Median</th>
+<th>Mean</th>
+<th>Zero-write</th>
+<th>Intact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference 2026-12-04</td>
+<td>12 runs</td>
+<td>Section 10.3</td>
+<td>117</td>
+<td>136</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>A</td>
+<td>31-40</td>
+<td>111.1, 218.1, 273.8, 181.4, 191.0, 55.3, 233.0, 124.3, 215.2, 73.6</td>
+<td>186</td>
+<td>168</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>B</td>
+<td>41-50</td>
+<td>158.0, 148.2, 808.3, 27.2, 97.7, 88.6, 21.0, 40.5, 339.5, 175.5</td>
+<td>123</td>
+<td>190</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>C</td>
+<td>53-62</td>
+<td>1201.3, 187.3, 289.6, 45.5, 149.1, 34.5, 14.8, 805.5, 249.6, 103.6</td>
+<td>168</td>
+<td>308</td>
+<td>9</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D</td>
+<td>63-72</td>
+<td>465.3, 204.0, 337.6, 31.4, 228.0, 105.5, 150.4, 67.6, 79.7, 161.6</td>
+<td>156</td>
+<td>183</td>
+<td>8</td>
+<td>2</td>
+</tr>
+<tr>
+<td>E</td>
+<td>73-82</td>
+<td>1426.2, 119.7, 21.4, 104.0, 83.2, 1507.7, 213.5, 55.4, 227.5, 399.2</td>
+<td>167</td>
+<td>416</td>
+<td>8</td>
+<td>2</td>
+</tr>
+<tr>
+<td>F</td>
+<td>83-92</td>
+<td>241.7, 200.8, 213.9, 514.6, 262.9, 97.9, 835.4, 379.1, 103.9, 110.9</td>
+<td>228</td>
+<td>296</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>All of A-F</td>
+<td>60 runs</td>
+<td></td>
+<td>169</td>
+<td>260</td>
+<td>43</td>
+<td>17</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every run failed. The medians of the six series lie between 123 and 228 ms. The spread within each series, 15 to 1508 ms, is far larger than the differences between the medians. No change in this list stopped the fault or clearly lengthened the time to it. No statistical test was run on these series.</p>
+<h3 id="123-series-a-series-resistors-runs-31-40">12.3 Series A: series resistors (runs 31-40)</h3>
+<ul>
+<li>Zero-write: runs 31, 35 and 36. In run 31 every byte from the fault offset is <code>0xFF</code>. In run 36 every byte is <code>0x00</code>.</li>
+<li>Intact: the other 7 runs.</li>
+<li>Several intact runs show a clean <strong>1-bit left shift</strong> of the whole byte stream from the fault entry on, while the FIFO keeps advancing.</li>
+</ul>
+<p>Example, run 40, <code>sensor burst bad</code>, first bad entry 5:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Expected</th>
+<th>Received</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-tag">
+<td>Tag</td>
+<td><code>0x12</code></td>
+<td><code>0x24</code></td>
+</tr>
+<tr id="term-tag-">
+<td>Tag</td>
+<td><code>0x14</code></td>
+<td><code>0x29</code></td>
+</tr>
+<tr id="term-tag--">
+<td>Tag</td>
+<td><code>0x17</code></td>
+<td><code>0x2F</code></td>
+</tr>
+<tr id="term-y-high-byte">
+<td>Y high byte</td>
+<td><code>0x39</code></td>
+<td><code>0x72</code> / <code>0x73</code></td>
+</tr>
+<tr id="term-z-high-byte">
+<td>Z high byte</td>
+<td>about <code>0x10</code></td>
+<td><code>0x20</code> / <code>0x22</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each received byte is the expected byte shifted left by one bit, with the first bit of the next byte shifted in.</p>
+<p><strong>Hypothesis, not proven:</strong> the sensor counted one extra SCK edge and from then on shifted its data out one bit early. The slower edges with the resistors may have changed how the same disturbance shows, not whether it occurs. Against this: series C and D still had the resistors and were mostly zero-write (9 and 8 of 10).</p>
+<p>This is a different picture from run 20 (section 10.6). There the sensor restarted a read frame at 00h with a 4-bit offset. Here the FIFO read continues, only shifted.</p>
+<h3 id="124-series-b-new-adapter-runs-41-50">12.4 Series B: new adapter (runs 41-50)</h3>
+<p>The new STEVAL-MKIGIBV2 sat in the same breadboard rows as the old one. The resistors were still in.</p>
+<ul>
+<li>Zero-write: 5 runs.</li>
+<li>Intact: 5 runs. Four of them had shifted tags <code>0x2E</code>, <code>0x22</code>, <code>0x28</code> and <code>0x23</code>. These are the valid tags <code>0x17</code>, <code>0x11</code>, <code>0x14</code> and <code>0x11</code> shifted left by one bit, with the next bit shifted in.</li>
+</ul>
+<p>The adapter is ruled out as the sole cause.</p>
+<h3 id="125-oscilloscope-vdd-and-ground-runs-51-and-52">12.5 Oscilloscope: VDD and ground (runs 51 and 52)</h3>
+<p><strong>Setup.</strong> R&amp;S RTB2004 with RT-ZP03 10:1 probes, 15 cm ground leads clipped to <code>JP2/13</code>, the D3 trigger on CH4 (section 11.1).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Probe</th>
+<th>Observed</th>
+<th>Fault</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>51</td>
+<td>CH3 on VDD at <code>JP1/1</code>, AC, 100 mV/div</td>
+<td>Between bursts about ±40 mV, with a sawtooth of about 100 mV peak-to-peak and a period of about 2 µs (about 500 kHz). The same sawtooth is on the CS high level. During bursts a band of about +300 / −350 mV at the SCK rate. At 20 µs/div, no single larger event at the fault position</td>
+<td>220.5 ms, intact, byte offset 336</td>
+</tr>
+<tr>
+<td>52</td>
+<td>CH2: tip <strong>and</strong> ground both at <code>JP2/13</code>, DC, 100 mV/div</td>
+<td>About ±300 mV during bursts, with spikes to −450 mV</td>
+<td>615.5 ms, intact, byte offset 273</td>
+</tr>
+<tr>
+<td>52</td>
+<td>CH3: tip at XIAO GND, ground at <code>JP2/13</code>, AC, 100 mV/div</td>
+<td>About ±150 mV</td>
+<td>(same run)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong></p>
+<ul>
+<li>CH2 in run 52 measures one point against itself. Its true value is zero, so its ±300 mV are pickup in the probe ground lead loop. This pickup dominates both ground measurements, and probably most of the ±330 mV band on VDD.</li>
+<li>No large real ground offset between the XIAO and the adapter is visible. Smaller offsets, below about 150 mV, are not excluded.</li>
+<li>The source of the 500 kHz sawtooth is not identified. It may be real ripple on the 3.3 V rail or pickup.</li>
+<li>A proper measurement needs the short ground spring at the probe tip, at the sensor pins.</li>
+</ul>
+<h3 id="126-series-c-f-runs-53-92">12.6 Series C-F (runs 53-92)</h3>
+<ul>
+<li><strong>C, second GND wire:</strong> 9 of 10 zero-write. An extra ground path between the XIAO and the adapter does not stop the fault.</li>
+<li><strong>D, new XIAO:</strong> 8 of 10 zero-write. The XIAO is ruled out as the sole cause.</li>
+<li><strong>E, rebuilt:</strong> new breadboard, new short jumpers, no resistors, no scope probes, CS back on D3. 8 of 10 zero-write. This rules out the breadboard, the jumpers, the attached probes and pad D4 as the sole cause. Two runs lasted about 1.4 and 1.5 s, the longest of the day, but the median stayed at 167 ms.</li>
+<li><strong>F, other USB cable and port:</strong> all 10 zero-write. The USB cable and the PC port are ruled out as the sole cause.</li>
+</ul>
+<h3 id="127-old-firmware-568cb3b-runs-93-95">12.7 Old firmware <code>568cb3b</code> (runs 93-95)</h3>
+<p><strong>Method.</strong> The 16:24 build of <code>568cb3b</code> from 2026-12-04 in the stage3 worktree, flashed unchanged with esptool. Captures with that worktree's <code>scripts/capture_xyz.py</code>. This firmware cannot reset the sensor, so each run is one 30 s capture after a power cycle. It has no register dump and no fault record, so the registers after the fault are not known. The setup is that of series F, with CS on D3 (GPIO4), which this firmware uses.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Change</th>
+<th>Fault after</th>
+<th>Tag error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>93</td>
+<td>Series F setup</td>
+<td>2944 samples, about 110 ms</td>
+<td><code>tag=0x00 slot=0 expected=2 entry=46</code></td>
+</tr>
+<tr>
+<td>94</td>
+<td>Nearby devices switched off: oscilloscope, lamps, chargers, phone</td>
+<td>2240 samples, about 84 ms</td>
+<td><code>tag=0xFF</code></td>
+</tr>
+<tr>
+<td>95</td>
+<td>INT1 connected (D1 → <code>JP2/14</code>)</td>
+<td>5888 samples, about 220 ms</td>
+<td><code>tag=0x25 slot=2</code>. <code>0x25</code> is <code>0x12</code> shifted left by one bit, the shifted type of section 12.3</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sample</code> on this firmware read x +81.7 mg, y −65.1 mg, z +1002.9 mg. The sensor lies flat, as before 2026-12-04. It is confirmed that the orientation is unchanged.</p>
+<p>Result: the <code>568cb3b</code> build fails on today's hardware in the same way as the diagnostic firmware. The diagnostic additions are not the cause. Firmware older than <code>568cb3b</code>, such as <code>72c7738</code>, was not tested on today's hardware.</p>
+<h3 id="128-verified-history-of-2026-12-04">12.8 Verified history of 2026-12-04</h3>
+<p>Checked from the session logs of 2026-12-04. The four capture files were verified again on 2026-12-09 with <code>capture_xyz.py verify</code> from the stage3 worktree.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>File (<code>%LOCALAPPDATA%\Temp\</code>)</th>
+<th>Clock</th>
+<th>Mode</th>
+<th>Samples</th>
+<th>Duration</th>
+<th>Watermark interrupts</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_5poll.xyz</code></td>
+<td>5 MHz</td>
+<td><code>poll</code></td>
+<td>803,712</td>
+<td>about 30.1 s</td>
+<td>15,913</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>m_10poll.xyz</code></td>
+<td>10 MHz</td>
+<td><code>poll</code></td>
+<td>803,392</td>
+<td>about 30.1 s</td>
+<td>12,266</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>m_10dma.xyz</code></td>
+<td>10 MHz</td>
+<td><code>dma</code></td>
+<td>803,200</td>
+<td>about 30.1 s</td>
+<td>12,999</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>m_5dma.xyz</code></td>
+<td>5 MHz</td>
+<td><code>dma</code></td>
+<td>802,944</td>
+<td>about 30.1 s</td>
+<td>17,568</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>All four were recorded at 10:38-10:40 local time, with INT1 working.</li>
+<li>Further clean runs of about 60 s followed (about 1.6 M samples, <code>tag 0, dropped 0</code>), until about 14:35 local time (13:35 UTC).</li>
+<li>All of these predate the commit of <code>568cb3b</code> (16:20:47 +01:00). The four captures also predate the commit of <code>72c7738</code> (13:21). Which source each build contained is not recorded.</li>
+<li>After the power and the ribbon cable were unplugged later that day, every capture failed.</li>
+<li>The sensor board used in run 11 on 2026-12-04 was brand new.</li>
+</ul>
+<h3 id="129-what-is-proven-ruled-out-and-still-open">12.9 What is proven, ruled out and still open</h3>
+<p><strong>Proven:</strong></p>
+<ul>
+<li>The sensor starts a new SPI frame at 00h in the middle of a burst while CS stays low at the adapter (section 10.7). As a write, the frame clears 00h-12h. As a read, it streams the register map.</li>
+<li>Some faults show a different picture: from the fault entry on, the received byte stream is the expected stream shifted left by one bit, and the FIFO keeps advancing (run 40 in section 12.3, section 12.4, run 95).</li>
+<li>On 2026-12-04, until about 14:35, the same bench and the same PC recorded clean captures at 5 and 10 MHz, in <code>poll</code> and <code>dma</code> mode, with INT1 working (section 12.8).</li>
+<li>The <code>568cb3b</code> build fails on today's hardware (section 12.7).</li>
+</ul>
+<p><strong>Ruled out as the sole cause</strong> (swapped or changed, the fault stayed):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Suspect</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor chip and sensor board</td>
+<td>Run 11 (2026-12-04), a brand-new second board</td>
+</tr>
+<tr>
+<td>Ribbon cable</td>
+<td>Run 10 (2026-12-04), new cable</td>
+</tr>
+<tr>
+<td>STEVAL-MKIGIBV2 adapter</td>
+<td>Series B, runs 41-50</td>
+</tr>
+<tr>
+<td>XIAO ESP32S3</td>
+<td>Series D, runs 63-72</td>
+</tr>
+<tr>
+<td>Breadboard and all jumpers</td>
+<td>Series E, runs 73-82</td>
+</tr>
+<tr>
+<td>An extra ground wire between the XIAO and the adapter</td>
+<td>Series C, runs 53-62</td>
+</tr>
+<tr>
+<td>Edge rate on SCK, MOSI and CS</td>
+<td>Series A-D, 100 Ω series resistors. The edge rate was not measured</td>
+</tr>
+<tr>
+<td>Pad drive strength</td>
+<td>Section 10.3</td>
+</tr>
+<tr>
+<td>SPI mode</td>
+<td>Section 10.4: mode 3 fails too, only later</td>
+</tr>
+<tr>
+<td>DMA against CPU transfer</td>
+<td>Run 4, <code>nodma</code></td>
+</tr>
+<tr>
+<td>CS pad</td>
+<td>D3 (series E and F) and D4 (runs 12-72) both fail</td>
+</tr>
+<tr>
+<td>The sensor's I2C interface</td>
+<td>Runs 14 and 15</td>
+</tr>
+<tr>
+<td>INT1</td>
+<td>Open in all diagnostic runs. Connected in run 95, which fails too. <em>Only the wire is ruled out, not the output in the sensor (section 16.5)</em></td>
+</tr>
+<tr>
+<td>CS jumper wire</td>
+<td>Run 5</td>
+</tr>
+<tr>
+<td>Firmware from <code>568cb3b</code> on</td>
+<td>Runs 93-95</td>
+</tr>
+<tr>
+<td>USB cable and PC port</td>
+<td>Series F, runs 83-92</td>
+</tr>
+<tr>
+<td>Nearby devices</td>
+<td>Run 94</td>
+</tr>
+<tr>
+<td>Attached scope probes</td>
+<td>Series E and F without probes</td>
+</tr>
+<tr>
+<td>Sensor orientation</td>
+<td><code>sample</code> in section 12.7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Not swapped:</strong></p>
+<ul>
+<li>The PC. It supplies power and ground through USB.</li>
+<li>The mains outlet at the desk.</li>
+</ul>
+<p><strong>Open:</strong></p>
+<ul>
+<li><strong>The root cause.</strong> Nothing here proves it.</li>
+<li><strong>The PC and its supply and ground path.</strong> By elimination this is the main remaining suspect. It is not proven. Against it: the same PC ran the clean captures of 2026-12-04, so a cause there would need a change on the PC or supply side since then.</li>
+<li><strong>Firmware older than <code>568cb3b</code>.</strong> The clean captures came from older builds (section 12.8). <code>72c7738</code> and the builds of the morning of 2026-12-04 were not tested on today's hardware. The driver source is byte-identical between <code>72c7738</code> and <code>568cb3b</code> (section 2.1).</li>
+<li><strong>The signals at the sensor pins.</strong> CS, SCK, VDD and GND have only been measured at the adapter, with 15 cm ground leads.</li>
+<li><strong>A small ground offset</strong>, below about 150 mV (section 12.5).</li>
+<li><strong>The two fault pictures.</strong> Why some faults restart the frame at 00h and others shift by one bit, and why the share of zero-write faults differs between the series (3 of 10 in A, 10 of 10 in F).</li>
+</ul>
+<h2 id="13-remaining-options">13. Remaining options</h2>
+<p>Superseded by <a href="#148-remaining-options">section 14.8</a>. Option 1 is done (section 14.2).</p>
+<p>In this order:</p>
+<ol>
+<li><strong>Isolate the PC.</strong> Run the board without the PC. This needs a small addition to the diagnostic firmware: an autonomous self-test that starts the capture without a host, counts tag errors for, for example, 60 s, and keeps the result in RTC memory or NVS for readout after reconnecting. Power the board from a USB power bank or a phone charger. A clean result implicates the PC and its supply path.</li>
+<li><strong>Another PC or a separate supply path.</strong> Use another PC, for example a colleague's desktop, or a powered USB hub with its own supply, or a USB isolator between the PC and the XIAO.</li>
+<li><strong>Probe at the sensor pins.</strong> Use the short ground spring at the probe tip, or a logic analyser at 100 MS/s or more, to see SCK and CS as the sensor sees them.</li>
+<li><strong>Ask ST support.</strong> Send this evidence and ask whether the frame restart is known.</li>
+<li><strong>Fallback if no root cause is found.</strong>
+<ul>
+<li>A soldered prototype on perfboard or a PCB, with local decoupling at the sensor.</li>
+<li>For production only: a documented recovery. Discard the bad block, mark the gap in the stream, re-apply the configuration and count the event. This is not acceptable at the current rate of one fault about every 150 ms.</li>
+</ul>
+</li>
+</ol>
+<p>Still open from section 11 and not in this list: the A/B test with <code>72c7738</code> (step 2), bypassing the adapter (step 4), CS at the sensor side of R3 (step 5) and the 2.5 MHz rate test (step 8).</p>
+<h2 id="14-board-results-2026-12-09-afternoon-runs-96-120">14. Board results 2026-12-09 afternoon: runs 96-120</h2>
+<h3 id="141-setup">14.1 Setup</h3>
+<ul>
+<li>The XIAO from series D on the rebuilt breadboard of series E, with the USB cable and port of series F. CS on D3 (GPIO4), INT1 on D1 to <code>JP2/14</code>, no series resistors, no scope probes. 3V3 to <code>JP1/1</code> and <code>JP1/2</code>, GND to <code>JP2/13</code>.</li>
+<li>5 MHz, SPI mode 0, <code>dma</code>, drive 2.</li>
+<li>The application ports were COM14 (data, <code>MI_00</code>) and COM15 (shell, <code>MI_02</code>). Full captures used <code>capture_xyz.py record COM14 &lt;file&gt; --seconds 30</code>. Monitoring captures added <code>--profile monitoring</code>.</li>
+<li>Each run started with <code>sensor reset</code>, unless noted. Samples and errors come from <code>status</code> after the run, or from the error line of the recorder. At 26.667 kHz, 26,667 samples are 1 s.</li>
+</ul>
+<h3 id="142-self-test-without-host-traffic-runs-96-100">14.2 Self-test without host traffic (runs 96-100)</h3>
+<p>The self-test of section 4.3 was armed with <code>sensor selftest 5 30</code>, and the board was rebooted. It stayed on the same PC and USB port, but no program opened its ports.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Runs</th>
+<th>Profile</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>96-100</td>
+<td>monitoring, 30 s each</td>
+<td>802,880 samples each, 0 tag errors, all five sessions clean</td>
+</tr>
+</tbody>
+</table></div>
+<p>That is about 4 M samples without a fault. On the same bench, every host capture of series A-F failed within about 0.5 s. The PC as a supply and ground path is therefore unlikely to be the cause on its own.</p>
+<h3 id="143-full-against-monitoring-runs-101-108">14.3 Full against monitoring (runs 101-108)</h3>
+<p>The two profiles alternated on the same bench, from the same PC.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Profile</th>
+<th>Variant</th>
+<th>Samples</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>full</td>
+<td>IDF Python 3.11</td>
+<td>5,632</td>
+<td>tag error, about 0.21 s</td>
+</tr>
+<tr>
+<td>102</td>
+<td>monitoring</td>
+<td>IDF Python 3.11</td>
+<td>831,936</td>
+<td>clean, about 31 s</td>
+</tr>
+<tr>
+<td>103</td>
+<td>full</td>
+<td>IDF Python 3.11</td>
+<td>9,728</td>
+<td>tag error, about 0.36 s</td>
+</tr>
+<tr>
+<td>104</td>
+<td>monitoring</td>
+<td>IDF Python 3.11</td>
+<td>831,872</td>
+<td>clean, about 31 s</td>
+</tr>
+<tr>
+<td>105</td>
+<td>full</td>
+<td>project <code>.venv</code>, Python 3.13</td>
+<td>3,328</td>
+<td>tag error</td>
+</tr>
+<tr>
+<td>106</td>
+<td>full</td>
+<td>project <code>.venv</code>, Python 3.13</td>
+<td>1,280</td>
+<td>tag error</td>
+</tr>
+<tr>
+<td>107</td>
+<td>full</td>
+<td><code>spectrum 0</code></td>
+<td>22,848</td>
+<td>tag error, about 0.86 s</td>
+</tr>
+<tr>
+<td>108</td>
+<td>full</td>
+<td><code>spectrum 0</code></td>
+<td>1,792</td>
+<td>tag error</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Both Python environments use pyserial 3.5.</li>
+<li>The fault entry of the later runs was mostly entry 4 of the 64-entry burst. Not every entry was recorded.</li>
+<li>The full profile streams the raw data at about 160 kB/s over the data port. The monitoring profile sends one statistics frame per second and no raw data outside events.</li>
+</ul>
+<h3 id="144-older-firmware-ea77a45-run-109">14.4 Older firmware <code>ea77a45</code> (run 109)</h3>
+<p><code>ea77a45</code> (14:27 local time on 2026-12-04) is the last commit before the end of the clean captures of section 12.8. It predates the impact rhythm (<code>7d427a4</code>) and the monitoring profile (<code>568cb3b</code>). It was built in a temporary detached worktree and flashed with <code>esptool write-flash @flash_args</code>. The capture used the <code>capture_xyz.py</code> of that commit.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Firmware</th>
+<th>Profile</th>
+<th>Samples</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>109</td>
+<td><code>ea77a45</code></td>
+<td>full, the only profile in this build</td>
+<td>12,160</td>
+<td>tag error, about 0.46 s, <code>tag=0x01 slot=0 expected=1 entry=5</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A firmware regression after <code>ea77a45</code> is therefore unlikely to be the cause. Builds older than <code>ea77a45</code> were not tested.</p>
+<h3 id="145-usb-load-on-the-shell-port-runs-110-113">14.5 USB load on the shell port (runs 110-113)</h3>
+<p>A scratch script (not in the repository) sent <code>help</code> to the shell port in a loop and read every reply. This loads the USB link with about <strong>152 kB/s</strong> without the raw data path. A monitoring capture ran on the data port at the same time.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Shell load</th>
+<th>Samples</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>110</td>
+<td>152 kB/s</td>
+<td>not read</td>
+<td>tag error, <code>tag=0x00 slot=0 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>111</td>
+<td>152 kB/s</td>
+<td>not read</td>
+<td>tag error, <code>tag=0x00 slot=0 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>112</td>
+<td>152 kB/s</td>
+<td>not read</td>
+<td>tag error, <code>tag=0x00 slot=0 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>113</td>
+<td>none</td>
+<td>564,928</td>
+<td>clean, about 21 s</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Two control runs before run 113 printed no error line, but their sample count was not read. They are not counted.</li>
+<li>An earlier batch is excluded. A load process from the first attempt still held COM15, so <code>sensor reset</code> could not run, and every capture of that batch stopped at the start check with <code>SPI clock check error=0x108 mismatches=768</code>. One run of the first attempt, with load, failed at entry 4 as runs 110-112 did.</li>
+</ul>
+<p><strong>Result:</strong> USB traffic alone triggers the fault, with or without the raw data path. Without the extra traffic, the same monitoring capture runs clean.</p>
+<h3 id="146-100-nf-film-capacitor-at-the-adapter-runs-114-120">14.6 100 nF film capacitor at the adapter (runs 114-120)</h3>
+<p>A WIMA MKS 4 0.1 µF film capacitor was plugged across <code>JP1/1</code> (VDD) and <code>JP2/13</code> (GND) at the adapter, with short leads. It was still in place at the end of the session.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Shell load</th>
+<th>Samples</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>114</td>
+<td>152 kB/s</td>
+<td>64</td>
+<td>tag error, <code>tag=0xFF slot=3 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>115</td>
+<td>152 kB/s</td>
+<td>37,696</td>
+<td>tag error, <code>tag=0x00 slot=0 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>116</td>
+<td>152 kB/s</td>
+<td>17,280</td>
+<td>tag error, <code>tag=0xFF slot=3 expected=0 entry=4</code></td>
+</tr>
+<tr>
+<td>117</td>
+<td>none</td>
+<td>80,064</td>
+<td>tag error, about 3.00 s, entry 4</td>
+</tr>
+<tr>
+<td>118</td>
+<td>none</td>
+<td>106,752</td>
+<td>tag error, about 4.00 s</td>
+</tr>
+<tr>
+<td>119</td>
+<td>none</td>
+<td>564,096</td>
+<td>clean, about 21 s</td>
+</tr>
+<tr>
+<td>120</td>
+<td>none</td>
+<td>106,688</td>
+<td>tag error, about 4.00 s</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The capacitor does not stop the fault under load.</li>
+<li>Without extra load, 3 of 4 runs failed. Before the capacitor, 3 of 3 controls were clean (runs 102, 104 and 113). Whether the capacitor made this worse or the difference is chance is open.</li>
+<li>Runs 117, 118 and 120 failed at almost exactly 3.00 s and 4.00 s. The monitoring profile sends its statistics frame once per second, so these faults may coincide with that USB traffic. This is not proven.</li>
+</ul>
+<h3 id="147-what-is-proven-ruled-out-and-still-open">14.7 What is proven, ruled out and still open</h3>
+<p><strong>Proven</strong> on this bench on 2026-12-09:</p>
+<ul>
+<li>With no host traffic, the capture runs clean for 5 × 30 s (section 14.2).</li>
+<li>With low host traffic (monitoring profile), it ran clean for 21-31 s in 3 of 3 runs before the capacitor (sections 14.3 and 14.5).</li>
+<li>With about 150-160 kB/s of USB traffic, on the data port (full profile) or on the shell port (<code>help</code> replies), it failed within about 1.5 s in every run, 14 of 14.</li>
+<li>Under load, the fault is mostly at entry 4 of the burst, about 45 µs after the start of a 448-byte burst at 5 MHz.</li>
+</ul>
+<p><strong>Ruled out as the sole cause</strong>, in addition to section 12.9:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Suspect</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The PC as a supply and ground path on its own</td>
+<td>Runs 96-100 on the same PC and port</td>
+</tr>
+<tr>
+<td>Firmware after <code>ea77a45</code></td>
+<td>Run 109</td>
+</tr>
+<tr>
+<td>The raw data path (frame building, ring, data port)</td>
+<td>Runs 110-112, monitoring capture with shell traffic</td>
+</tr>
+<tr>
+<td>Spectrum computation</td>
+<td>Runs 107 and 108</td>
+</tr>
+<tr>
+<td>The Python version on the host</td>
+<td>Runs 105 and 106</td>
+</tr>
+<tr>
+<td>Supply noise at the sensor that 100 nF can filter</td>
+<td>Runs 114-116</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Open:</strong></p>
+<ul>
+<li><strong>The mechanism.</strong> It may be electrical coupling of USB activity into SCK, MOSI, CS or the supply. It may also be an interaction inside the ESP32-S3, for example between the USB peripheral, its interrupts and the SPI DMA. Nothing here tells them apart.</li>
+<li><strong>Why the bench ran clean until 14:35 local time on 2026-12-04.</strong> The first fault in the session logs is at 17:13 local time. The PC installed the Windows 11 26H2 feature update at the reboot at 00:52 on 2026-12-05, after the first faults. Two other updates (KB5127694 and KB5121794) carry the date 2026-12-04, without a time. A change on the host side is possible but not shown.</li>
+<li><strong>Why both XIAOs behave the same.</strong> A hardware fault in one board is unlikely.</li>
+</ul>
+<h3 id="148-remaining-options">14.8 Remaining options</h3>
+<p>Option 1 was tested in <a href="#15-usb-gate-test-2026-12-09-evening-runs-121-138">section 15</a>. It does not stop the fault.</p>
+<p>In this order:</p>
+<ol>
+<li><strong>Firmware test: no USB traffic during a burst.</strong> Hold the data and shell output while the SPI DMA runs, and send only between bursts. If the fault disappears under the same load, this proves the coupling and fixes it at the same time. It changes the time-critical path, so it belongs on the diagnostic branch first.</li>
+<li><strong>Scope at the fault position under load.</strong> Trigger on the D3 output (section 4.2, CS on D4). Look at SCK and CS around entry 4 of the bad burst, with the short ground spring at the probe tip. A glitch on SCK there would point to an electrical cause.</li>
+<li><strong>Search for known issues.</strong> ESP32-S3 errata, ESP-IDF and TinyUSB issues about USB activity and SPI DMA.</li>
+<li><strong>A powered USB hub or a USB isolator</strong> between the PC and the XIAO, to separate the USB ground and supply from the PC.</li>
+<li><strong>Fallback.</strong> The monitoring profile with low USB traffic ran clean. A deployment over Wi-Fi or CAN would carry little USB traffic. The raw live view needs a fix from option 1 or 2.</li>
+</ol>
+<h2 id="15-usb-gate-test-2026-12-09-evening-runs-121-138">15. USB gate test 2026-12-09 evening: runs 121-138</h2>
+<h3 id="151-idea-and-implementation">15.1 Idea and implementation</h3>
+<p>Option 1 of section 14.8: if the fault comes from USB transfers that run during an SPI burst, keeping them apart should stop it. Two facts from the stack make an overlap likely without a gate:</p>
+<ul>
+<li>TinyUSB runs the DWC2 controller in DMA mode (<code>CFG_TUD_DWC2_DMA_ENABLE 1</code> in <code>tusb_config.h</code> of esp_tinyusb 3.0.1), and <code>sdkconfig.defaults</code> sets <code>CONFIG_TINYUSB_CDC_EP_BUFSIZE=4096</code>. One flush can start a transfer of up to 4 KB, which lasts several 2.4 ms burst periods.</li>
+<li>The TinyUSB task runs on core 1 at priority 5, next to the capture task (priority 8).</li>
+</ul>
+<p>The diagnostic gate (<code>spi usbgate on|off [&lt;window us&gt; &lt;bytes&gt;]</code>, default 600 µs and 512 bytes) works like this:</p>
+<ul>
+<li>The capture task marks each SPI access in <code>acquire()</code> with <code>usb_cdc::spi_begin()</code> and <code>usb_cdc::spi_end()</code>, and each FIFO burst start with <code>usb_cdc::note_burst()</code>.</li>
+<li>With the gate on, both CDC ports start an IN transfer only in a window right after an SPI access ends, only when their TX FIFO is empty and their IN endpoint idle, and with at most the set number of bytes. A writer that meets an SPI access waits for its end on an event group, for at most 3 ms.</li>
+<li><code>note_burst()</code> counts the bursts, and the bursts that start while a writer is active, a TX FIFO holds data or an IN endpoint is busy. <code>spi</code> shows the counters, with the gate on or off.</li>
+<li>Host-to-device (OUT) traffic, the host's polling and SOF packets are not gated.</li>
+</ul>
+<p>The gate code is on its own branch <code>diag/usb-gate</code> (<code>c21691f</code>), based on <code>ebdeb2d</code>. It is not on <code>diag/spi-fifo-debugging</code>, because it changes the fault rate even when it is off (section 15.5).</p>
+<h3 id="152-setup">15.2 Setup</h3>
+<p>Bench as in section 14.1. The 100 nF capacitor of section 14.6 was still plugged in for runs 121-132 and removed before run 133. The shell load script was changed to keep at most two <code>help</code> commands in flight, so no backlog of replies is left after a run. Its throughput is therefore higher than in section 14.5. Two earlier batches of this session are excluded, because a backlog of <code>help</code> replies swallowed <code>sensor reset</code> and the counters. Every valid gate run below starts with <code>sensor reset</code>.</p>
+<h3 id="153-results-with-the-gate-firmware">15.3 Results with the gate firmware</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Gate</th>
+<th>Profile and load</th>
+<th>Samples to fault</th>
+<th>Bursts started with USB busy</th>
+<th>Shell throughput</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>121</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>3,392</td>
+<td>42 of 54</td>
+<td>825 kB/s</td>
+</tr>
+<tr>
+<td>122</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>4,096</td>
+<td>52 of 65</td>
+<td>830 kB/s</td>
+</tr>
+<tr>
+<td>123</td>
+<td>on, 600 µs, 512 B</td>
+<td>monitoring, shell load</td>
+<td>640</td>
+<td><strong>0</strong> of 11</td>
+<td>125 kB/s</td>
+</tr>
+<tr>
+<td>124</td>
+<td>on, 600 µs, 512 B</td>
+<td>monitoring, shell load</td>
+<td>768</td>
+<td><strong>0</strong> of 13</td>
+<td>125 kB/s</td>
+</tr>
+<tr>
+<td>125</td>
+<td>on, 600 µs, 512 B</td>
+<td>monitoring, shell load</td>
+<td>448</td>
+<td><strong>0</strong> of 8</td>
+<td>125 kB/s</td>
+</tr>
+<tr>
+<td>126</td>
+<td>on, 200 µs, 128 B</td>
+<td>monitoring, shell load</td>
+<td>1,600</td>
+<td><strong>0</strong> of 26</td>
+<td>26 kB/s</td>
+</tr>
+<tr>
+<td>127</td>
+<td>on, 200 µs, 128 B</td>
+<td>monitoring, shell load</td>
+<td>1,920</td>
+<td><strong>0</strong> of 31</td>
+<td>26 kB/s</td>
+</tr>
+<tr>
+<td>128</td>
+<td>on, 600 µs, 512 B</td>
+<td>monitoring, no load</td>
+<td>1,024</td>
+<td>0 of 17</td>
+<td>-</td>
+</tr>
+<tr>
+<td>129</td>
+<td>off</td>
+<td>monitoring, no load</td>
+<td>128</td>
+<td>0 of 3</td>
+<td>-</td>
+</tr>
+<tr>
+<td>130</td>
+<td>on, 600 µs, 512 B</td>
+<td>full, no load</td>
+<td>704</td>
+<td>0 of 12</td>
+<td>-</td>
+</tr>
+<tr>
+<td>131</td>
+<td>on, 600 µs, 512 B</td>
+<td>full, no load</td>
+<td>4,032</td>
+<td>7 of 64</td>
+<td>-</td>
+</tr>
+<tr>
+<td>132</td>
+<td>off</td>
+<td>full, no load</td>
+<td>6,016</td>
+<td>40 of 95</td>
+<td>-</td>
+</tr>
+<tr>
+<td>133</td>
+<td>off, capacitor removed</td>
+<td>monitoring, no load</td>
+<td>3,840</td>
+<td>0 of 61</td>
+<td>-</td>
+</tr>
+<tr>
+<td>134</td>
+<td>off, capacitor removed</td>
+<td>monitoring, no load</td>
+<td>23,360</td>
+<td>0 of 366</td>
+<td>-</td>
+</tr>
+<tr>
+<td>135</td>
+<td>off, capacitor removed</td>
+<td>monitoring, no load</td>
+<td>13,824</td>
+<td>0 of 217</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every run failed with a tag error, mostly at entry 4.</p>
+<h3 id="154-reference-ebdeb2d-without-the-gate-code-runs-136-138">15.4 Reference: <code>ebdeb2d</code> without the gate code (runs 136-138)</h3>
+<p><code>ebdeb2d</code> was flashed from the pre-push build, without the gate code. Same bench, capacitor removed.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Profile and load</th>
+<th>Samples</th>
+<th>Result</th>
+<th>Core 1 at 10 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>136</td>
+<td>monitoring, no load</td>
+<td>564,544</td>
+<td>clean, about 21 s</td>
+<td>13.2 % busy, SPI 3.1 % (74 µs per block)</td>
+</tr>
+<tr>
+<td>137</td>
+<td>monitoring, no load</td>
+<td>301,696</td>
+<td>tag error at entry 4, about 11 s</td>
+<td>13.2 % busy</td>
+</tr>
+<tr>
+<td>138</td>
+<td>monitoring, no load</td>
+<td>564,608</td>
+<td>clean, about 21 s</td>
+<td>13.2 % busy</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="155-what-the-gate-test-shows">15.5 What the gate test shows</h3>
+<ul>
+<li><strong>The gate works as designed.</strong> With it on, no burst started during a USB IN transfer (0 of 106 in runs 123-128, 7 of 64 in the full run 131). Without it, 65-80 % of the bursts under load started during one.</li>
+<li><strong>It does not stop the fault.</strong> With the gate on, every run failed, and faster than without it.</li>
+<li><strong>The overlap of USB IN transfers with a burst is therefore not the mechanism</strong>, or not the only one. Still running during a burst are the host's polling and OUT packets, SOF packets, the USB interrupt, the TinyUSB task on core 1, and the shell and data tasks on core 0.</li>
+<li><strong>The gate firmware fails much more often than <code>ebdeb2d</code>, even with the gate off</strong> (runs 129 and 133-135 against 136-138, same bench and profile). With the gate off, the only added work in the hot path is two atomic flags per SPI access and <code>note_burst()</code> before each burst: two <code>tud_cdc_n_write_available()</code> and two <code>usbd_edpt_busy()</code> calls on core 1. The fault is therefore sensitive to small changes in what the firmware does around a burst. This is a new clue. It is not explained.</li>
+<li><strong>The no-load baseline varies.</strong> Monitoring without load ran 3 of 3 clean before the capacitor (section 14), 2 of 3 on <code>ebdeb2d</code> now. A single clean run is weak evidence.</li>
+</ul>
+<h3 id="156-costs-of-the-gate-measured-and-forecast">15.6 Costs of the gate, measured and forecast</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Effect</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static RAM</td>
+<td>+236 bytes DIRAM</td>
+<td><code>idf.py size</code>, gate build against <code>ebdeb2d</code></td>
+</tr>
+<tr>
+<td>Heap</td>
+<td>about 40 bytes for one event group</td>
+<td>forecast, not measured</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>+3.9 KB image</td>
+<td><code>idf.py size</code></td>
+</tr>
+<tr>
+<td>USB throughput, shell port</td>
+<td>825 kB/s off, 125 kB/s at 600 µs / 512 B, 26 kB/s at 200 µs / 128 B</td>
+<td>runs 121-127</td>
+</tr>
+<tr>
+<td>USB throughput, raw stream</td>
+<td>needs about 160 kB/s. 512 B per 2.4 ms period caps a port at about 210 kB/s in theory, but the shell port reached only 125 kB/s, so the raw stream would fall behind</td>
+<td>forecast from runs 123-125</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>up to one burst period (2.4 ms) plus the wait for the window, on every port</td>
+<td>forecast</td>
+</tr>
+<tr>
+<td>Core 1</td>
+<td>two event group calls per SPI access, a few µs per 2.4 ms, under 0.5 %</td>
+<td>forecast. Core 1 load could not be read under the gate, because every run failed before the mid-run <code>status</code></td>
+</tr>
+<tr>
+<td>Core 0</td>
+<td>writers block for up to 3 ms instead of polling. No measurable change expected</td>
+<td>forecast</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Production:</strong> a sensor node that sends statistics and events over Wi-Fi or CAN carries little USB traffic, so the gate would neither help nor cost much there. The gate covers only USB. Since it does not stop the fault, it should not go into the regular firmware. It stays a diagnostic tool on its own branch, because it changes the fault rate even when it is off.</p>
+<h3 id="157-next-options">15.7 Next options</h3>
+<p>Superseded by <a href="#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">section 16</a>: option 1 was tested there and the INT1 output was found as the trigger.</p>
+<p>In this order:</p>
+<ol>
+<li><strong>Quiet bursts.</strong> Keep both cores as idle as possible during a burst: no processing on core 1 while the DMA runs, the TinyUSB task moved to core 0 or suspended, and no USB work on core 0. If the fault disappears, the trigger is chip activity during the burst, electrical or internal. If not, look outside the chip.</li>
+<li><strong>Timing around the burst start.</strong> The fault sits at entry 4, about 45 µs after the burst starts, and reacts to a few µs of extra work before the burst. Measure the CS high time between the status read and the burst, and add a deliberate delay before the burst. The datasheet gives CS setup (5 ns) and hold (20 ns) times but no minimum CS high time (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet, page 8</span>).</li>
+<li><strong>Scope or logic analyser at the fault</strong> (section 14.8, option 2), with the D3 trigger and short ground springs.</li>
+<li><strong>Search known issues</strong> (section 14.8, option 3).</li>
+</ol>
+<h2 id="16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">16. Quiet bursts, SPI clock and INT1: runs 139-172 (2026-12-09, evening)</h2>
+<h3 id="161-summary">16.1 Summary</h3>
+<p><strong>With the INT1 output of the IIS3DWB switched off (<code>INT1_CTRL</code> = <code>0x00</code>) and the FIFO read on a 4 ms timer, every run was clean</strong>: 4 of 4 monitoring runs under full shell load and 3 of 3 full raw captures. With INT1 on, every alternating run failed within 0.25 s. Keeping the chip quiet during the bursts did not help. The fault position follows the point in the burst where the FIFO level falls below the watermark. This confirms the hypothesis in <a href="usb-rohdaten-int1-hypothese.html">USB raw data fault: INT1 hypothesis</a>. The acceptance capture is in section 16.6.</p>
+<h3 id="162-reference-ebdeb2d-runs-139-143">16.2 Reference: <code>ebdeb2d</code> (runs 139-143)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Profile and load</th>
+<th>Samples</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>139</td>
+<td>monitoring, no load</td>
+<td>213,440</td>
+<td>tag error, entry 4</td>
+</tr>
+<tr>
+<td>140</td>
+<td>monitoring, no load</td>
+<td>267,520</td>
+<td>tag error, entry 5</td>
+</tr>
+<tr>
+<td>141</td>
+<td>monitoring, no load</td>
+<td>564,672</td>
+<td>clean, about 21 s</td>
+</tr>
+<tr>
+<td>142</td>
+<td>monitoring, shell load about 780 kB/s</td>
+<td>4,032</td>
+<td>tag error, entry 4</td>
+</tr>
+<tr>
+<td>143</td>
+<td>monitoring, shell load about 780 kB/s</td>
+<td>1,728</td>
+<td>tag error, entry 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Together with runs 136-138, <code>ebdeb2d</code> without load ran 3 of 6 times clean.</p>
+<h3 id="163-quiet-bursts-runs-144-154">16.3 Quiet bursts (runs 144-154)</h3>
+<p>Branch <code>diag/quiet-burst</code> adds <code>spi quiet 0..7</code>, a bit mask that applies to each FIFO burst:</p>
+<ul>
+<li><strong>1</strong> processes the previous block after the burst instead of during the DMA, so core 1 only waits while the burst runs.</li>
+<li><strong>2</strong> suspends the TinyUSB task (core 1, priority 5) for the burst.</li>
+<li><strong>4</strong> wakes a task on core 0 at priority 20 that spins until the burst ends, so the data stream and shell tasks cannot run. Interrupts still run.</li>
+</ul>
+<p><code>spi</code> shows the bursts run in quiet mode, how often core 0 was not held in time, and the longest hold.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Mode</th>
+<th>Load</th>
+<th>Samples</th>
+<th>Result</th>
+<th>Hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>144</td>
+<td>0</td>
+<td>shell</td>
+<td>7,680</td>
+<td>tag error, entry 4</td>
+<td>-</td>
+</tr>
+<tr>
+<td>145</td>
+<td>7</td>
+<td>shell</td>
+<td>1,280</td>
+<td>tag error, entry 7</td>
+<td>21 bursts, 804 µs, never late</td>
+</tr>
+<tr>
+<td>146</td>
+<td>0</td>
+<td>shell</td>
+<td>1,600</td>
+<td>tag error, entry 4</td>
+<td>-</td>
+</tr>
+<tr>
+<td>147</td>
+<td>7</td>
+<td>shell</td>
+<td>512</td>
+<td>tag error, entry 7</td>
+<td>9 bursts, 808 µs</td>
+</tr>
+<tr>
+<td>148</td>
+<td>7</td>
+<td>shell</td>
+<td>3,968</td>
+<td>tag error, entry 6</td>
+<td>63 bursts, 804 µs</td>
+</tr>
+<tr>
+<td>149</td>
+<td>0</td>
+<td>none</td>
+<td>564,928</td>
+<td>clean, about 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>150</td>
+<td>7</td>
+<td>none</td>
+<td>4,480</td>
+<td>tag error, entry 4</td>
+<td>71 bursts, 805 µs</td>
+</tr>
+<tr>
+<td>151</td>
+<td>0</td>
+<td>none</td>
+<td>106,752</td>
+<td>tag error, entry 4</td>
+<td>-</td>
+</tr>
+<tr>
+<td>152</td>
+<td>7</td>
+<td>none</td>
+<td>256</td>
+<td>tag error, entry 4</td>
+<td>5 bursts, 807 µs</td>
+</tr>
+<tr>
+<td>153</td>
+<td>0</td>
+<td>none</td>
+<td>564,480</td>
+<td>clean, about 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>154</td>
+<td>7</td>
+<td>none</td>
+<td>2,304</td>
+<td>tag error, entry 4</td>
+<td>37 bursts, 811 µs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quiet mode 7 does not stop the fault. Without load it makes the fault much more frequent (3 of 3 within 0.2 s, against 1 of 3 in mode 0), as the USB gate did (section 15). Chip activity during the burst is therefore not what triggers it. Quiet mode 7 changes when the burst starts after the watermark interrupt, and with it the FIFO level at the start (section 16.5).</p>
+<h3 id="164-spi-clock-runs-155-160">16.4 SPI clock (runs 155-160)</h3>
+<p>Mode 0, monitoring, shell load, set with <code>spi clock</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Runs</th>
+<th>Clock</th>
+<th>Fault entries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>155-157</td>
+<td>2.5 MHz</td>
+<td>9, 7, 8</td>
+</tr>
+<tr>
+<td>158-160</td>
+<td>10 MHz</td>
+<td>4, 4, 4</td>
+</tr>
+<tr>
+<td>earlier runs</td>
+<td>5 MHz</td>
+<td>mostly 4, sometimes 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fault is neither at a fixed time nor at a fixed byte after the burst start. It fits the point where the FIFO level falls below the watermark. While a burst reads, the sensor adds one entry every 37.5 µs. Each entry read lowers the level by 1 − t<sub>entry</sub> / 37.5 µs: about 0.40 entries at 2.5 MHz, 0.70 at 5 MHz and 0.85 at 10 MHz. From the same start level, the crossing at entry 4 at 5 MHz moves to about entry 7 at 2.5 MHz (4 × 0.70 / 0.40) and to about entry 3-4 at 10 MHz (4 × 0.70 / 0.85). The model comes from the <a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a> and the <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">FIFO description in AN5444, section 6</span>.</p>
+<h3 id="165-int1-on-against-int1-off-runs-161-171">16.5 INT1 on against INT1 off (runs 161-171)</h3>
+<p>The same branch adds two diagnostic settings, both applied with a sensor reset and checked by the register dump and check:</p>
+<ul>
+<li><code>sensor int1 on|off</code> writes <code>INT1_CTRL</code> (0Dh) = <code>0x08</code> (watermark on INT1, default) or <code>0x00</code> (INT1 output off). With INT1 off no watermark interrupt arrives, and the capture task reads the FIFO on its existing 4 ms wait timeout. Each wake reads as many 64-entry bursts as the FIFO holds.</li>
+<li><code>sensor wtm &lt;n&gt;</code> sets the watermark WTM[8:0] in <code>FIFO_CTRL1</code> (07h) and <code>FIFO_CTRL2</code> (08h). It was left at 64 in all runs here.</li>
+</ul>
+<p>With INT1 off, the sensor's internal watermark flag (<code>FIFO_WTM_IA</code> in <code>FIFO_STATUS2</code>) still changes at 64. Only the INT1 output stays still.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>INT1</th>
+<th>Profile and load</th>
+<th>Samples</th>
+<th>Result</th>
+<th>FIFO level before the bad burst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>161</td>
+<td>on</td>
+<td>monitoring, shell load</td>
+<td>6,016</td>
+<td>tag error, entry 4</td>
+<td>64</td>
+</tr>
+<tr>
+<td>162</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>565,120</td>
+<td><strong>clean</strong>, 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>163</td>
+<td>on</td>
+<td>monitoring, shell load</td>
+<td>1,728</td>
+<td>tag error, entry 5</td>
+<td>65</td>
+</tr>
+<tr>
+<td>164</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>564,928</td>
+<td><strong>clean</strong>, 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>165</td>
+<td>on</td>
+<td>monitoring, shell load</td>
+<td>1,216</td>
+<td>tag error, entry 4</td>
+<td>64</td>
+</tr>
+<tr>
+<td>166</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>564,928</td>
+<td><strong>clean</strong>, 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>167</td>
+<td>off</td>
+<td>monitoring, shell load</td>
+<td>564,288</td>
+<td><strong>clean</strong>, 21 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>168</td>
+<td>off</td>
+<td>full, no extra load</td>
+<td>805,184</td>
+<td><strong>clean</strong>, 30.09 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>169</td>
+<td>on</td>
+<td>full, no extra load</td>
+<td>1,088</td>
+<td>tag error, entry 4</td>
+<td>64</td>
+</tr>
+<tr>
+<td>170</td>
+<td>off</td>
+<td>full, no extra load</td>
+<td>805,888</td>
+<td><strong>clean</strong>, 30.11 s</td>
+<td>-</td>
+</tr>
+<tr>
+<td>171</td>
+<td>off</td>
+<td>full, no extra load</td>
+<td>270,976</td>
+<td><strong>clean</strong>, 10.1 s</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The shell load ran at 796-902 kB/s in runs 161-167.</li>
+<li><code>capture_xyz.py record</code> rejects the INT1-off files with <code>No INT1 watermark interrupts received</code>, its check for a working INT1 wire. A scratch wrapper ran <code>capture_xyz.verify</code> with only that check relaxed. Runs 162, 168, 170 and 171 pass every other check: continuous samples, frame sequence, final STATUS with no FIFO, SPI, tag or dropped-block errors, 30 statistics windows and 30 spectra per 30 s. Run 169 fails with the tag error.</li>
+<li>With INT1 off, the host's rate estimate reads 26,761 Hz against 26,627 Hz from the frequency trim. Clean INT1-on captures from the same day read 26,758-26,763 Hz as well, so the difference comes from the sensor, not from the timed reads.</li>
+</ul>
+<p><strong>What this shows:</strong> the fault needs the INT1 output. The internal watermark flag alone, at the same threshold, does not cause it. The fault sits where the level drops below the watermark during a burst, which is when the INT1 output falls. INT1 was open at the XIAO in the diagnostic runs before run 95 (section 12.9) and the fault occurred there too, so the external wire is not required. Whether the output driver disturbs the SPI input inside the sensor electrically, or the INT1 logic interferes with the SPI interface, is open. The hypothesis page cites an <a href="https://community.st.com/mems-sensors-48/errata-sheet-for-iis3dwb-3139" class="out" rel="noopener">ST community thread</a> that reports stable operation after turning the INT1 output off. The thread was not checked here, and no ST errata sheet covers it as far as known.</p>
+<p>It also explains the earlier findings. USB load, the USB gate and the quiet modes change the time from the INT1 rising edge to the start of the burst, and with it the FIFO level at the start and the moment in the burst at which INT1 falls. The reason why the bench ran clean until 2026-12-04, 14:35 local time, is still open.</p>
+<h3 id="166-long-captures-runs-172-and-173">16.6 Long captures (runs 172 and 173)</h3>
+<p><strong>Run 172, diagnostic build.</strong></p>
+<p>Full profile, INT1 off, planned for 3600 s, shell port open but idle. <strong>Stopped on purpose after about 13 minutes</strong> to run the acceptance on the fix firmware instead: <code>status</code> showed 20,861,696 samples, errors fifo 0, spi 0, tag 0, dropped 0, ring peak 16 of 128 blocks, core 1 22.2 % busy. The <code>.partial</code> file has no final STATUS because the recorder was stopped.</p>
+<p><strong>Run 173, acceptance on the fix firmware.</strong> Branch <code>fix/int1-timed-fifo</code>, based on the stage 3 impact rhythm branch (<code>568cb3b</code>): <code>INT1_CTRL</code> = <code>0x00</code>, no GPIO interrupt, FIFO read after a 4 ms wait. Full profile, 3600 s, <code>status</code> on the shell port every 10 s. <code>capture_xyz.py verify</code> passed without any relaxed check:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Samples</td>
+<td>96,335,808 in 3600.18 s, no gap</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>FIFO 0, SPI 0, tag 0, dropped 0 (also in all 313 <code>status</code> polls)</td>
+</tr>
+<tr>
+<td>Ring peak</td>
+<td>17 of 128 blocks</td>
+</tr>
+<tr>
+<td>FIFO wake-ups</td>
+<td>489,339: 136 per second, 3.1 blocks per wake</td>
+</tr>
+<tr>
+<td>Windows and spectra</td>
+<td>3612 each</td>
+</tr>
+<tr>
+<td>Core 1</td>
+<td>22-23 % busy, SPI 3.0 % (72 µs per block)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The wake period is 7.4 ms on average, not 4 ms: the task reads and processes every complete block before it waits again. Section 16.7 is corrected accordingly.</p>
+<h3 id="167-costs-and-forecast-of-int1-off-with-timed-reads">16.7 Costs and forecast of INT1 off with timed reads</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Effect</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAM and flash</td>
+<td>none for the fix itself. The diagnostic switches add a few bytes</td>
+<td>build</td>
+</tr>
+<tr>
+<td>Core 1, full profile</td>
+<td>21.3 % and 22.3 % busy, SPI 2.7 % and 2.6 % (63-64 µs per block)</td>
+<td>runs 168 and 170, <code>status</code> at 15 s</td>
+</tr>
+<tr>
+<td>Core 1, monitoring, INT1 on</td>
+<td>13.2-13.7 % busy, SPI 3.1 % (73-74 µs per block)</td>
+<td>runs 136-141 and 149-153</td>
+</tr>
+<tr>
+<td>SPI time per block</td>
+<td>about 10 µs less, because a wake drains several blocks with fewer status reads</td>
+<td>as above</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>the oldest sample waits about 7.4 ms on average in the sensor FIFO instead of about 2.4 ms (forecast was 4-5 ms)</td>
+<td>run 173</td>
+</tr>
+<tr>
+<td>FIFO headroom</td>
+<td>512 entries are about 19 ms. A wake finds about 197 entries on average, so about 12 ms are left, against about 17 ms with the watermark interrupt</td>
+<td>run 173</td>
+</tr>
+<tr>
+<td>Capture ring</td>
+<td>high water 14-15 of 128 blocks in the full profile</td>
+<td>runs 168 and 170</td>
+</tr>
+<tr>
+<td>Wake-ups</td>
+<td>136 timer wakes per second with 3.1 blocks each, instead of about 417 watermark interrupts (forecast was about 250)</td>
+<td>run 173</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Corrected on 2026-12-22: 7.4 ms and 197 entries belong to a whole cycle from wake to wake. When the wait ends, about 165 entries are waiting and the oldest is about 6 ms old, so about 13 ms are left (<a href="../firmware/datenpfad-und-verarbeitung.html#22-one-block-step-by-step">model</a>).</em></p>
+<p><strong>Production:</strong> the fault also occurs without heavy USB traffic (runs 137, 139, 140, 151). The fix therefore matters for every profile, including monitoring over Wi-Fi or CAN, not only for the raw USB stream. For the 1 s windows, the 10 s event pre-trigger and the 10 Hz GSVmulti stream, 2-3 ms of extra latency are negligible.</p>
+<p><strong>The fix</strong> is on branch <code>fix/int1-timed-fifo</code>: <code>INT1_CTRL</code> = <code>0x00</code> permanently, no GPIO interrupt, the FIFO read after a 4 ms wait, a recorder that checks FIFO wake-ups instead of INT1 interrupts, and wiring docs with INT1 optional. It passed run 173. The diagnostic switches stay on branch <code>diag/quiet-burst</code>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/diagnostics/spi-fifo-debugging.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../research/fault-detection-visualization-brief.html"><span>Previous</span>Visualisation brief</a><a rel="next" href="usb-rohdaten-int1-hypothese.html"><span>Next</span>INT1 hypothesis</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#if-you-see-a-tag-error-today">If you see a tag error today</a></li><li class="l2"><a href="#the-decisive-runs">The decisive runs</a></li><li class="l2"><a href="#what-remains-unknown">What remains unknown</a></li><li class="l2"><a href="#how-the-explanation-changed">How the explanation changed</a></li><li class="l2"><a href="#the-log">The log</a></li><li class="l2"><a href="#1-symptom">1. Symptom</a></li><li class="l2"><a href="#2-analysis">2. Analysis</a></li><li class="l2"><a href="#3-what-the-diagnostic-firmware-adds">3. What the diagnostic firmware adds</a></li><li class="l2"><a href="#4-shell-commands">4. Shell commands</a></li><li class="l2"><a href="#5-procedure">5. Procedure</a></li><li class="l2"><a href="#6-interpreting-the-results">6. Interpreting the results</a></li><li class="l2"><a href="#7-hardware-test-plan">7. Hardware test plan</a></li><li class="l2"><a href="#8-changes-and-test-results">8. Changes and test results</a></li><li class="l2"><a href="#9-board-results-2026-12-04">9. Board results (2026-12-04)</a></li><li class="l2"><a href="#10-board-results-runs-6-30-and-oscilloscope-2026-12-04">10. Board results: runs 6-30 and oscilloscope (2026-12-04)</a></li><li class="l2"><a href="#11-next-steps-from-2026-12-09">11. Next steps from 2026-12-09</a></li><li class="l2"><a href="#12-board-results-2026-12-09-runs-31-95">12. Board results 2026-12-09: runs 31-95</a></li><li class="l2"><a href="#13-remaining-options">13. Remaining options</a></li><li class="l2"><a href="#14-board-results-2026-12-09-afternoon-runs-96-120">14. Board results 2026-12-09 afternoon: runs 96-120</a></li><li class="l2"><a href="#15-usb-gate-test-2026-12-09-evening-runs-121-138">15. USB gate test 2026-12-09 evening: runs 121-138</a></li><li class="l2"><a href="#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">16. Quiet bursts, SPI clock and INT1: runs 139-172 (2026-12-09, evening)</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html" aria-current=page>SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order analysis design · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html" aria-current=page>Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="order-analysis-and-bearing-diagnosis-on-the-node">Order analysis design</h1>
+<p class="related"><a href="order-analysis-explained.html">Illustrated explanation</a> · <a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a> · <a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="ressourcen-und-optimierung.html">Resources, latency and optimisation</a> · <span class="repo" title="Only in the repository: tools/research/order_analysis">Prototype</span> · <a href="../../tools/research/order_analysis/contract.html">Result format</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22: design and study, not in the firmware.</strong> <code>main</code> holds the Python prototype with the package R rules. A C++ core with fixed test data is on the branch <code>feature/bearing-core</code>; <code>main/</code> has no envelope, no speed input and no diagnosis. Nothing was validated on a target machine. Sections 3 and 4 report the earlier simulated study. The <a href="../research/real-bearing-data.html">real-bearing test</a> and the <a href="../research/bearing-detection-improvements.html">improvement study</a> report the results on public recordings. <a href="#12-reproduce-the-numbers">Reproduce the numbers</a></p>
+</blockquote>
+<p>The node shall name the suspected bearing component from one vibration axis and the shaft speed, while the speed varies. This page is for whoever builds or reviews that function. It recommends a method, gives its limits and lists what the speed sensor, the board and the firmware need. <strong>New to the topic?</strong> Start with the <a href="order-analysis-explained.html">illustrated explanation</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Key number</th>
+<th>Value</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window and axes</td>
+<td>10.65 s, one axis</td>
+<td>recommendation</td>
+</tr>
+<tr>
+<td>Weakest race or ball impact found in every window</td>
+<td>0.02 g, default bearing, impacts at 3 kHz</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Wrong part, default bearing</td>
+<td>0 of 1,064 windows</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Wrong part, nine geometries with random slip (the default is one of them)</td>
+<td>166 of 5,670 windows</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>False alarms on the noise of a still sensor</td>
+<td>0 of 464 windows</td>
+<td>simulated on a bench recording</td>
+</tr>
+<tr>
+<td>False alarms on healthy bearings of public test rigs</td>
+<td><strong>61 of 113 recordings</strong></td>
+<td><a href="../research/real-bearing-data.html">measured by others</a></td>
+</tr>
+<tr>
+<td>Speed range</td>
+<td>96 to 2000 rpm with the present envelope module</td>
+<td>computed</td>
+</tr>
+<tr>
+<td>Speed sensor</td>
+<td>one pulse per revolution</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Speed error allowed with the shaft lines taken out</td>
+<td>±0.5 % at about 100 revolutions, about ±0.2 % at 266</td>
+<td>measured, computed</td>
+</tr>
+<tr>
+<td>Computing time per axis and window</td>
+<td>about 0.9 s</td>
+<td>estimated</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>Method.</strong> Time-stamp the speed pulses, convert them to shaft angle, sample the envelope at equal angle steps and look for lines at the bearing orders. The line width then stays at 1.6 spectrum steps for any speed ramp. Without it a 2 % ramp already halves the line in the default cycle window.</li>
+<li><strong>Precondition.</strong> Every detection figure assumes that the impacts excite a resonance at 3 kHz, inside the fixed envelope band of 2–4 kHz. On a machine the band must be chosen from a measurement.</li>
+<li><strong>Measurement time.</strong> The default cycle window of 10.65 s is enough and needs no extra measurement. It found simulated outer race, inner race and rolling element impacts of 0.02 g peak in every valid window. A 5 s window missed a quarter to half of the weak rolling element faults.</li>
+<li><strong>Rolling element faults are the weak point.</strong> The figure above holds for an even impact train. Inside a load zone of 120° the same fault needed 0.08 g.</li>
+<li><strong>Wrong components, default geometry only.</strong> None in 1,064 valid windows with load zones, double impacts, two faults and random slip, which were run once after the rules were fixed. In the other tables 3 of 9,300 valid windows had one, two of them a cage fault near the threshold, reported as or with another component.</li>
+<li><strong>Other geometries: revised rules, one known gap.</strong> Package R added rules for shaft-modulated outer race faults, harmonics of fault lines and impacts once or twice per revolution. In a final run on nine geometries with random slip, 166 of 5,670 valid windows had a wrong component, against 1,127 with the first rules, and shaft impacts without a bearing fault raised no suspect (0 of 810). Geometries without an order near a whole shaft order had at most 2 such windows; on the others up to 71 of 702 remain, and a configuration check names these geometries (<a href="#39-other-geometries-and-the-package-r-rules">section 3.9</a>).</li>
+<li><strong>False alarms.</strong> None in 464 valid healthy windows of 10.65 s. The largest healthy score was 12.3 dB against the threshold of 16 dB. This holds for the bench noise only, which has no shaft-related content in the envelope band, and the windows are not independent.</li>
+<li><strong>Speed sensor.</strong> One pulse per revolution is enough. More pulses did not improve the result. Edge timing must stay within 1.5 % of the pulse interval (standard deviation), and at most 0.3 % of the pulses may be missing.</li>
+<li><strong>Limits.</strong> 17 revolutions per window: 96 rpm for 10.65 s. The highest speed depends on the envelope path: 2000 rpm with the present envelope module, about 5600 rpm with a 2.5 kHz envelope. Speed may change by a factor of 2.4 within the window. The sensor sample rate must be known to 0.3 %.</li>
+<li><strong>Cost on the ESP32-S3.</strong> About 0.9 s of computing per axis and window and 0.6 MiB of PSRAM beside the raw capture, for a streaming implementation (<em>estimate</em>).</li>
+<li><strong>Speed accuracy for the firmware port.</strong> For shaft-locked envelope removal, keep the mean speed error within ±0.5 % and the drift of that error below 0.5 % within the window. That was tested at about 100 revolutions; at 266 (10.65 s at 1500 rpm) about ±0.2 % is needed. Use measured pulses on the node. The sensorless fallback remains a research option.</li>
+</ul>
+<h2 id="1-recommendation">1. Recommendation</h2>
+<ol>
+<li><strong>Use pulse time stamps and angle resampling</strong> as the method for V1.1. It is the only variant in the study that keeps its resolution under a speed ramp and that fails visibly when its input is bad.</li>
+<li><strong>Analyse one axis</strong> per cycle, the one in the load direction of the bearing housing. Three axes cost three times the computing time and are an option, not a requirement.</li>
+<li><strong>Keep the cycle window of 106,496 samples</strong> (10.65 s at 10 kHz) from the cycle result draft on the cycle result branch, commit <code>3cdabb0</code>. Shorter windows are possible down to 5 s with less sensitivity.</li>
+<li><strong>Ask for one pulse per revolution</strong> from the speed sensor, on track A. Track B is not needed for the diagnosis.</li>
+<li><strong>Report the component, not a place.</strong> The result names outer race, inner race, rolling element or cage with a score. The score is a heuristic contrast, not a probability.</li>
+<li><strong>Report rolling element and cage indications with low confidence.</strong> Keep their scores as diagnostic hints. An alarm requires separate evidence from a race or a rise above the healthy level. See <a href="#21-rules-for-the-firmware-port">section 2.1</a>.</li>
+</ol>
+<h2 id="2-method">2. Method</h2>
+<p>The table describes the package R research baseline used in the synthetic study. The changes for the node follow in <a href="#21-rules-for-the-firmware-port">section 2.1</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Parameters in the prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Pulses</td>
+<td>Check the pulse times, repair single missing pulses, build shaft turns over time</td>
+<td>at least 10 pulses and 16 complete revolutions between the first and the last pulse</td>
+</tr>
+<tr>
+<td>2. Envelope</td>
+<td>Band-pass around a structural resonance, magnitude of the analytic signal</td>
+<td>2–4 kHz, <em>assumed</em>: the simulated resonance is at 3 kHz</td>
+</tr>
+<tr>
+<td>3. Low-pass</td>
+<td>Limit raw signal and envelope to 32 orders at the lowest speed in the window</td>
+<td>at most 2 kHz</td>
+</tr>
+<tr>
+<td>4. Angle resampling</td>
+<td>Interpolate both signals at equal angle steps over whole revolutions</td>
+<td>128 points per revolution, 64 give the same result</td>
+</tr>
+<tr>
+<td>5. Order spectrum</td>
+<td>Hann window and FFT. The step is 1 / revolutions</td>
+<td>up to 12 orders</td>
+</tr>
+<tr>
+<td>6. Orders</td>
+<td>BPFO, BPFI, BSF and FTF as multiples of the shaft speed from ball count, ball and pitch diameter and contact angle</td>
+<td>outer race fixed</td>
+</tr>
+<tr>
+<td>7. Score</td>
+<td>Largest envelope line within ±2.5 % of the order, relative to the median of the lines up to 1.5 orders around it. The rolling element takes the larger score of 1× and 2× its order</td>
+<td>suspect from 16 dB</td>
+</tr>
+<tr>
+<td>8. Patterns</td>
+<td>Four rules decide whether a line belongs to the pattern of another component: comb, shaft comb, sideband and modulation</td>
+<td>lines compared at half height</td>
+</tr>
+</tbody>
+</table></div>
+<p>The code is <a href="../../source/tools/research/order_analysis/analysis.py.html">analysis.py</a>. The exact rules are in the <a href="../../tools/research/order_analysis/contract.html#scoring-rules">result format</a>. The raw order spectrum is computed and delivered for display, but only the envelope spectrum is scored.</p>
+<p><strong>Why the rolling element is scored twice.</strong> A defect on a rolling element meets the outer and the inner race once per spin each, so the impacts come at twice the spin order. With two equal impacts per spin the line at the spin order itself disappears.</p>
+<p><strong>Why the pattern rules.</strong> One fault puts lines at several orders, and some of them fall on the order of another component:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Pattern</th>
+<th>What it prevents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comb</td>
+<td>An impact train puts a line at every multiple of its order. The rule measures the spacing from the lines. It requires a whole multiple of two or more, the comb's own first three lines and a neighbour line on each side</td>
+<td>A cage fault reported as outer race or rolling element: the outer race order is always the ball count times the cage order</td>
+</tr>
+<tr>
+<td>Sideband</td>
+<td>A fault that passes through a load zone has sidebands at the shaft order (inner race) or the cage order (rolling element) on both sides of its line</td>
+<td>An inner race fault reported as outer race, and a rolling element fault reported as inner race, when a sideband falls on that order</td>
+</tr>
+<tr>
+<td>Modulation</td>
+<td>Cage sidebands on both sides of a rolling element line, without a complete cage comb</td>
+<td>A rolling element fault in a load zone reported as cage</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Default geometry of the study:</strong> 9 balls, ball diameter 8 mm, pitch diameter 40 mm, contact angle 0°. The orders are 3.6 (outer race), 5.4 (inner race), 2.4 (rolling element) and 0.4 (cage). This geometry is a hard case for the rules: the rolling element order is six times the cage order, the inner race order minus three shaft orders is the rolling element order, and twice the rolling element order plus the cage order is 5.2, which slip moves into the window of the inner race order. <strong>The first rules were set and tested on this geometry only;</strong> package R revised them on other geometries (<a href="#39-other-geometries-and-the-package-r-rules">section 3.9</a>). Every &quot;no wrong component&quot; outside section 3.9 refers to the default geometry. <a href="#39-other-geometries-and-the-package-r-rules">Section 3.9</a> shows other geometries.</p>
+<h3 id="21-rules-for-the-firmware-port">2.1 Rules for the firmware port</h3>
+<ol>
+<li><strong>Reject unusable cycles before scoring.</strong> Check the raw counts of the selected axis before resampling, using the configured sensor full scale for clipping. Reject clipping, dropouts, a flat signal or an RMS far below the learned healthy level of that axis when available, and a dominant isolated knock. Failed pulse checks or speed outside the configured range also invalidate the diagnosis. Report the reason with <code>quality.state = invalid</code> and leave bearing scores unavailable. The prototype thresholds are in the <a href="../research/bearing-detection-improvements.html#22-unusable-cycle-rejection-adopt">cycle rejection study</a>.</li>
+<li><strong>Remove the shaft-locked part of the envelope by default.</strong> After angle resampling over complete revolutions, average the envelope at each shaft angle and subtract that average revolution from every revolution before windowing and computing the envelope order spectrum. Apply the package R scoring rules to the resulting spectrum. With the planned power-of-two FFT grid, use the equivalent tested procedure that zeros the whole-order bins in the unwindowed envelope spectrum and then applies the Hann window in the frequency domain. Keep the raw order spectrum for display. A fault line within about one spectrum step of a whole order can be suppressed along with the shaft harmonics. See the <a href="../research/bearing-detection-improvements.html#21-shaft-locked-envelope-removed-adopt">envelope study</a> and the <a href="#6-speed-sensor-requirements-for-j3">speed requirement</a>.</li>
+<li><strong>Report rolling element (BSF) and cage (FTF) as hints.</strong> After scoring and applying the pattern rules, keep the component score and surface a hint where the baseline would raise a suspect. The research variant uses <code>noted = true</code>, caps confidence at 0.25 and clears <code>suspect</code> for these components. A hint alone cannot trigger an alarm. The final rule for combining it with race evidence or a rise above the healthy level remains open. See the <a href="../research/bearing-detection-improvements.html#23-rolling-element-and-cage-at-low-confidence-adopt-as-reporting-policy">reporting-policy study</a>.</li>
+</ol>
+<p>The two-step verdict based on a learned healthy level and the configured mains-frequency mask still need tests on target-machine data. See the <a href="../research/bearing-detection-improvements.html#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data">two-step verdict study</a> and the <a href="../research/bearing-detection-improvements.html#25-mains-harmonic-mask-option-try-on-machine-data">mains-frequency study</a>.</p>
+<h2 id="3-study">3. Study</h2>
+<h3 id="31-setup-and-assumptions">3.1 Setup and assumptions</h3>
+<ul>
+<li><strong>Signal.</strong> <a href="../../source/tools/research/order_analysis/signals.py.html">signals.py</a> simulates one axis at 10 kHz: a shaft line of 0.02 g, white noise of 0.01 g RMS and one impact per fault passage. Each impact rings at 3 kHz and decays in 0.7 ms. The amplitude in the tables is the initial peak of one impact. The speed ramps linearly.</li>
+<li><strong>Noise background.</strong> Every run adds a random stretch of the X axis of the local recording <code>stage3-quiet60-20261204.xyz</code>: 60 s of a still sensor on the bench with 0.0053 g RMS. The <code>prov-noise-*</code> recordings are not used, because the project reader rejects their old event format.</li>
+<li><strong>Pulses.</strong> 12 pulses per revolution, 20 µs timing noise per edge, 0.3 % of the pulses missing, unless a table says otherwise. The first pulse comes at a random shaft angle.</li>
+<li><strong>Slip.</strong> The fault order deviates by ±1.6 % from the geometry, with alternating sign between runs. Section 3.3 adds random slip of 0.5 to 2 % per impact.</li>
+<li><strong>Runs.</strong> 20 seeds per row, each with four faults and one healthy signal on the same noise. The speed is 1500 rpm on average.</li>
+<li><strong>Fault signatures.</strong> Sections 3.2 and 3.6 to 3.8 use one even impact train per fault. Section 3.3 adds load zones, two impacts per spin of a rolling element, two faults at once and random slip.</li>
+<li><strong>Not covered:</strong> a real machine, gear mesh and other lines in the envelope, impact strength that depends on speed, speed changes within one revolution, an unknown resonance band. Other bearing geometries and shaft impacts appear only in section 3.9.</li>
+</ul>
+<h3 id="32-detection-against-window-length-and-impact-size">3.2 Detection against window length and impact size</h3>
+<p>Windows with a suspect on the right component, out of the valid windows. First value at steady speed, second with a ramp of 900 rpm (60 % of the mean) across the window. Source: <a href="../../source/tools/research/order_analysis/trials.csv.html">trials.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Window</th>
+<th style="text-align:right">Impact peak</th>
+<th>Outer race</th>
+<th>Inner race</th>
+<th>Rolling element</th>
+<th>Cage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">0.02 g</td>
+<td>0 · 2 of 20</td>
+<td>1 · 1 of 20</td>
+<td>0 · 0 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">0.04 g</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">2 s</td>
+<td style="text-align:right">0.02 g</td>
+<td>5 · 5 of 20</td>
+<td>18 · 19 of 20</td>
+<td>0 · 0 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">2 s</td>
+<td style="text-align:right">0.04 g</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.02 g</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>15 · 11 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.04 g</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>0 · 0 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.08 g</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+<td>20 · 20 of 20</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.01 g</td>
+<td>0 · 0 of 17</td>
+<td>0 · 2 of 17</td>
+<td>0 · 0 of 17</td>
+<td>0 · 0 of 17</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.02 g</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>0 · 0 of 17</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.04 g</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>0 · 3 of 17</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.08 g</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+<td>17 · 17 of 17</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>This table uses the simplest fault model:</strong> one impact per passage, equal strength, no load zone. Section 3.3 shows what a load zone costs.</li>
+<li><strong>The ramp costs nothing.</strong> From 0.02 g upwards the scores of outer race, inner race and rolling element differ by at most 0.9 dB between steady speed and ramp.</li>
+<li><strong>Doubling the window gains about 3 dB</strong> of score, as expected for a line over noise. An outer race fault of 0.02 g scores 12.0 dB in 1 s, 18.5 dB in 5 s and 22.5 dB in 10.65 s.</li>
+<li><strong>One wrong component in 2,464 valid fault windows:</strong> a cage fault of 0.04 g at 10.65 s with ramp was reported as rolling element. Its sixth harmonic lies on the rolling element order and passed the threshold, while the cage line did not. No healthy window had a suspect.</li>
+<li><strong>Rejected windows.</strong> 3 of 20 windows at 10.65 s were invalid because of the missing pulses: a gap at the window edge, or two missing pulses close together. The prototype repairs only single gaps between good neighbours.</li>
+<li><strong>The cage needs 0.08 g.</strong> Its impacts are nine times rarer than those of the outer race, so its envelope line is weaker by the same factor.</li>
+</ul>
+<h3 id="33-load-zones-double-impacts-two-faults-and-random-slip">3.3 Load zones, double impacts, two faults and random slip</h3>
+<p>Window 10.65 s, ramp from 1050 to 1950 rpm, 19 valid windows per row. Source: <a href="../../source/tools/research/order_analysis/signatures.csv.html">signatures.csv</a>, rows <code>held_out</code>.</p>
+<p><strong>How the rows were produced.</strong> The pattern rules were set on seeds 100 to 119 (<code>tuning</code>). A first look at seeds 300 to 319 showed rolling element faults in a load zone reported together with the inner race, and two thresholds of the sideband rule were changed (<code>tuning_2</code>). Seeds 500 to 519 (<code>held_out</code>) were then run once, with no change afterwards.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align:right">Impact peak</th>
+<th>Right component</th>
+<th style="text-align:right">Wrong component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inner race in a load zone of 120° or 180°, or with smooth modulation at the shaft order</td>
+<td style="text-align:right">0.04 and 0.08 g</td>
+<td>19 of 19 in all six rows</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Rolling element, two equal impacts per spin</td>
+<td style="text-align:right">0.04 and 0.08 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Rolling element, impacts 1 : 0.5</td>
+<td style="text-align:right">0.04 and 0.08 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>The same with smooth modulation at the cage order, or in a load zone of 180°</td>
+<td style="text-align:right">0.04 and 0.08 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>The same in a load zone of 120°</td>
+<td style="text-align:right">0.04 g</td>
+<td>17 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">0.08 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Rolling element, one impact per spin, load zone of 120°</td>
+<td style="text-align:right">0.04 g</td>
+<td><strong>1 of 19</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">0.08 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Cage</td>
+<td style="text-align:right">0.04 and 0.08 g nominal; the study doubles cage impacts, so the peaks were 0.08 and 0.16 g</td>
+<td>19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Outer and inner race, outer race and rolling element, inner race and rolling element</td>
+<td style="text-align:right">0.02 and 0.04 g each</td>
+<td>both in 19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Outer race, inner race or rolling element with a cage fault of twice the size</td>
+<td style="text-align:right">0.02 g (cage 0.04 g)</td>
+<td>the first in 19 of 19, the cage in 0 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">0.04 g (cage 0.08 g)</td>
+<td>both in 19 of 19</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Outer race with random slip of 0.5, 1 and 2 % per impact, accumulating or independent</td>
+<td style="text-align:right">0.02 and 0.04 g</td>
+<td>19 of 19 in all twelve rows</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Rolling element with two equal impacts and the same random slip</td>
+<td style="text-align:right">0.02 and 0.04 g</td>
+<td>19 of 19 in all twelve rows</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>No wrong component in the 1,064 valid windows</strong> of the 56 held-out rows, on the default geometry. The right set of components, no more and no fewer, came out in 987 of them.</li>
+<li><strong>The misses are weak faults, not wrong names:</strong> the cage beside another fault at 0.04 g (57 windows) and the rolling element in a load zone of 120° at 0.04 g (20 windows).</li>
+<li><strong>A narrow load zone costs the rolling element a factor of two to four.</strong> It passes the zone only during a third of each cage turn. With one impact per spin the fault needs 0.08 g instead of 0.02 g.</li>
+<li><strong>On the tuning seeds</strong> one of 952 valid windows had a wrong component: an inner race fault of 0.02 g with a cage fault of 0.04 g also raised the rolling element. The 840 windows of the second tuning set had none after the change.</li>
+<li><strong>Random slip</strong> of 2 % per impact that accumulates lowers the score by 2 to 3.6 dB (3.6 dB for the rolling element at 0.04 g in <code>signatures.csv</code>). The other variants cost about 1 dB or less.</li>
+<li><strong>Limits of this evidence.</strong> The cases are the ones the rules were built for, with one geometry and one resonance. The held-out seeds change the noise and the pulse errors, not the kind of fault. They do not vary the slip either: it keeps its size of 1.6 % (1 % for a second fault) and takes its sign from the parity of the seed. A real fault can produce a pattern that none of these cases has, and section 3.9 shows three.</li>
+</ul>
+<h3 id="34-false-alarms">3.4 False alarms</h3>
+<p>1,500 healthy windows on fresh seeds, speed ramp from 1050 to 1950 rpm. Source: <a href="../../source/tools/research/order_analysis/healthy.csv.html">healthy.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Window</th>
+<th style="text-align:right">Valid windows</th>
+<th style="text-align:right">Largest score ≥ 12 dB</th>
+<th style="text-align:right">≥ 14 dB</th>
+<th style="text-align:right">≥ 16 dB (suspect)</th>
+<th style="text-align:right">Median</th>
+<th style="text-align:right">99 %</th>
+<th style="text-align:right">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">492</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7.0 dB</td>
+<td style="text-align:right">11.1 dB</td>
+<td style="text-align:right">11.4 dB</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">480</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8.5 dB</td>
+<td style="text-align:right">11.4 dB</td>
+<td style="text-align:right">12.1 dB</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">464</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">9.1 dB</td>
+<td style="text-align:right">11.9 dB</td>
+<td style="text-align:right">12.3 dB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>For the recommended window: 0 of 464.</strong> For independent windows that would mean a rate below 0.65 % per window at 95 % confidence.</li>
+<li><strong>The windows are not independent.</strong> The recording is 60 s long, so each of its samples is used in about 90 of the 500 windows of 10.65 s. Only the added white noise, the speed and the pulse errors are new in each. The true bound is weaker and cannot be given from this data.</li>
+<li><strong>No shaft content in the envelope band.</strong> The background is a still sensor, and the simulated shaft line lies far below the band. Impacts once or twice per revolution, as from looseness, raised a bearing suspect on three of five geometries with the first rules and on none of nine with the rules of package R (<a href="#39-other-geometries-and-the-package-r-rules">section 3.9</a>).</li>
+<li><strong>This is a bench figure.</strong> A machine adds lines to the envelope that this background does not have. The threshold of 16 dB leaves 3.7 dB of margin here and must be set again from machine data.</li>
+</ul>
+<h3 id="35-frequency-resolution">3.5 Frequency resolution</h3>
+<p>Half-power width of a clean outer race line (0.3 g, no noise background, 1500 rpm on average), with angle resampling and with a fixed speed instead. Source: <a href="../../source/tools/research/order_analysis/resolution.csv.html">resolution.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Window</th>
+<th style="text-align:right">Step in orders</th>
+<th style="text-align:right">Speed change in the window</th>
+<th style="text-align:right">Width with pulses</th>
+<th style="text-align:right">Width at fixed speed</th>
+<th style="text-align:right">Line height at fixed speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">0.0417</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1.68 Hz</td>
+<td style="text-align:right">1.68 Hz</td>
+<td style="text-align:right">100 %</td>
+</tr>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">0.0417</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">1.70 Hz</td>
+<td style="text-align:right">3.12 Hz</td>
+<td style="text-align:right">75 %</td>
+</tr>
+<tr>
+<td style="text-align:right">1 s</td>
+<td style="text-align:right">0.0417</td>
+<td style="text-align:right">60 %</td>
+<td style="text-align:right">1.66 Hz</td>
+<td style="text-align:right">16.3 Hz</td>
+<td style="text-align:right">32 %</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.0081</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.33 Hz</td>
+<td style="text-align:right">0.33 Hz</td>
+<td style="text-align:right">100 %</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.0081</td>
+<td style="text-align:right">2 %</td>
+<td style="text-align:right">0.33 Hz</td>
+<td style="text-align:right">0.66 Hz</td>
+<td style="text-align:right">72 %</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.0081</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.33 Hz</td>
+<td style="text-align:right">3.25 Hz</td>
+<td style="text-align:right">33 %</td>
+</tr>
+<tr>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">0.0081</td>
+<td style="text-align:right">60 %</td>
+<td style="text-align:right">0.32 Hz</td>
+<td style="text-align:right">15.6 Hz</td>
+<td style="text-align:right">14 %</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.0038</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.15 Hz</td>
+<td style="text-align:right">0.15 Hz</td>
+<td style="text-align:right">100 %</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.0038</td>
+<td style="text-align:right">2 %</td>
+<td style="text-align:right">0.15 Hz</td>
+<td style="text-align:right">0.64 Hz</td>
+<td style="text-align:right">51 %</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.0038</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.15 Hz</td>
+<td style="text-align:right">3.16 Hz</td>
+<td style="text-align:right">23 %</td>
+</tr>
+<tr>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">0.0038</td>
+<td style="text-align:right">60 %</td>
+<td style="text-align:right">0.16 Hz</td>
+<td style="text-align:right">14.3 Hz</td>
+<td style="text-align:right">10 %</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The step is 1 / revolutions in the window:</strong> 1/24 order at 1 s, 1/124 at 5 s and 1/266 at 10.65 s for 1500 rpm. In Hz it is the step times the shaft frequency: 0.20 Hz at 5 s and 0.094 Hz at 10.65 s.</li>
+<li><strong>The line is 1.6 steps wide</strong> with the Hann window, for every ramp. Two lines must be about two steps apart to separate.</li>
+<li><strong>At fixed speed the line spreads</strong> over the speed change times the order. Longer windows then make it worse, not better: the line loses height while the noise floor falls no further.</li>
+</ul>
+<h3 id="36-pulse-faults-slip-and-clock-error">3.6 Pulse faults, slip and clock error</h3>
+<p>One factor changed at a time, at 5 s, 1500 rpm on average, ramp of 900 rpm, 12 pulses per revolution (pulse interval 3.3 ms) and 0.08 g. Source: <a href="../../source/tools/research/order_analysis/tach.csv.html">tach.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th style="text-align:right">Value</th>
+<th style="text-align:right">Valid windows</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edge timing noise</td>
+<td style="text-align:right">0 to 50 µs (1.5 % of the interval)</td>
+<td style="text-align:right">80 of 80</td>
+<td>all detected</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">70 µs (2.1 %)</td>
+<td style="text-align:right">52 of 80</td>
+<td>all valid ones detected</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">100 µs (3 %) and more</td>
+<td style="text-align:right">0 of 80</td>
+<td>rejected: spacing or speed step out of range</td>
+</tr>
+<tr>
+<td>Missing pulses</td>
+<td style="text-align:right">0.3 %</td>
+<td style="text-align:right">80 of 80</td>
+<td>all detected, 90 of 100 windows marked degraded</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">1 %</td>
+<td style="text-align:right">48 of 80</td>
+<td>all valid ones detected</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">3 %</td>
+<td style="text-align:right">4 of 80</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0 of 80</td>
+<td></td>
+</tr>
+<tr>
+<td>Slip of the fault order</td>
+<td style="text-align:right">up to 2 %</td>
+<td style="text-align:right">80 of 80</td>
+<td>all detected except 1 cage window</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">3 %</td>
+<td style="text-align:right">80 of 80</td>
+<td>outer and inner race 0 of 20, rolling element 10, cage 13</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">5 %</td>
+<td style="text-align:right">80 of 80</td>
+<td>only the cage (20 of 20: its spacing is measured within ±10 %)</td>
+</tr>
+<tr>
+<td>Sensor clock error</td>
+<td style="text-align:right">up to 0.3 %</td>
+<td style="text-align:right">76 to 80 of 80</td>
+<td>all valid ones detected</td>
+</tr>
+<tr>
+<td></td>
+<td style="text-align:right">1 % and 2 %</td>
+<td style="text-align:right">80 of 80</td>
+<td>outer race, inner race and rolling element in 10 of 20: the error adds to the slip, which has the other sign in every second run</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Bad pulses reject the window.</strong> They did not produce a wrong suspect in any row of this table.</li>
+<li><strong>The tolerance of ±2.5 % is shared</strong> by slip, geometry error and clock error. A real bearing with a contact angle that differs from the data sheet uses part of it.</li>
+<li><strong>Timing noise counts relative to the pulse interval.</strong> Uneven tooth spacing acts like timing noise.</li>
+</ul>
+<p><strong>The timing limit depends on the number of intervals in the window.</strong> Every interval is checked, and one bad interval rejects the window. Valid windows of 80, with 0.3 % missing pulses. Source: <a href="../../source/tools/research/order_analysis/jitter.csv.html">jitter.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align:right">Intervals in the window</th>
+<th style="text-align:right">Noise 1 %</th>
+<th style="text-align:right">1.5 %</th>
+<th style="text-align:right">2 %</th>
+<th style="text-align:right">3 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1500 rpm, 1 pulse, 10.65 s</td>
+<td style="text-align:right">266</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">56</td>
+</tr>
+<tr>
+<td>1500 rpm, 12 pulses, 5 s</td>
+<td style="text-align:right">1,500</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>3000 rpm, 12 pulses, 10.65 s</td>
+<td style="text-align:right">6,390</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The limit of 1.5 % holds for all three. The 12 windows that the last row loses already at 1 % come from the missing pulses: 0.3 % of 6,390 pulses are 19 gaps per window, and some fall close together or on the window edge. In the 3 % column of the first row one window had a wrong component.</p>
+<h3 id="37-pulses-per-revolution-and-speed">3.7 Pulses per revolution and speed</h3>
+<p>0.08 g, 10 seeds per row, ramp of 30 % of the mean speed or none, 20 µs timing noise and 0.3 % missing pulses. Source: <a href="../../source/tools/research/order_analysis/ppr.csv.html">ppr.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Speed</th>
+<th style="text-align:right">Window</th>
+<th style="text-align:right">Revolutions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">96 and 120 rpm</td>
+<td style="text-align:right">5 s</td>
+<td style="text-align:right">8 and 10</td>
+<td>rejected: fewer than 16 revolutions</td>
+</tr>
+<tr>
+<td style="text-align:right">96 rpm</td>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">17</td>
+<td>inner race in every valid window (19 to 21 dB), outer race in 4 to 9 of 10, rolling element in at most 2, cage never</td>
+</tr>
+<tr>
+<td style="text-align:right">120 rpm</td>
+<td style="text-align:right">10.65 s</td>
+<td style="text-align:right">21</td>
+<td>outer and inner race in every valid window (19 and 22 dB), rolling element in about half, cage never</td>
+</tr>
+<tr>
+<td style="text-align:right">300 rpm</td>
+<td style="text-align:right">5 s and 10.65 s</td>
+<td style="text-align:right">25 and 53</td>
+<td>outer race, inner race and rolling element in every valid window, cage never</td>
+</tr>
+<tr>
+<td style="text-align:right">600 rpm</td>
+<td style="text-align:right">5 s and 10.65 s</td>
+<td style="text-align:right">50 and 106</td>
+<td>as 300 rpm, cage in at most 3 of 10</td>
+</tr>
+<tr>
+<td style="text-align:right">1500 and 3000 rpm</td>
+<td style="text-align:right">5 s and 10.65 s</td>
+<td style="text-align:right">125 to 532</td>
+<td>all four components in every valid window, up to 12 pulses per revolution</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Pulses per revolution</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1, 2, 4, 12</td>
+<td>Scores of outer race, inner race and rolling element within 1.7 dB of each other at every speed, with and without ramp</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td>Works up to 600 rpm. At 1500 and 3000 rpm every window is rejected: 20 µs is 3 % and 6 % of the pulse interval</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>One pulse per revolution is enough,</strong> also when the speed changes by 11 % within one revolution: a ramp from 360 to 840 rpm in 2 s gives the same scores within 0.4 dB for 1, 2, 4 and 12 pulses (<a href="../../source/tools/research/order_analysis/fast_ramp.csv.html">fast_ramp.csv</a>).</li>
+<li><strong>No clear difference in rejected windows.</strong> From 300 rpm upwards, 624, 632, 624 and 592 of 640 windows were valid with 1, 2, 4 and 12 pulses. Which windows a missing pulse spoils depends on where it falls, and the order of the pulse counts changes from row to row.</li>
+<li><strong>Lowest speed.</strong> The window needs 16 complete revolutions between the first and the last pulse. With one pulse per revolution at a random angle that takes 17 revolutions in the window: 96 rpm at 10.65 s and 204 rpm at 5 s. At 16.02 revolutions (90.3 and 192 rpm) 1 of 20 pulse positions passed (<a href="../../source/tools/research/order_analysis/min_speed.csv.html">min_speed.csv</a>).</li>
+<li><strong>The impact size is the same at every speed</strong> in this table. <em>Assumed</em>: on a machine slow impacts are weaker, so low speeds will be harder than shown.</li>
+<li><strong>Not tested:</strong> a speed that oscillates within one revolution, for example from torsional vibration. One pulse per revolution cannot follow it.</li>
+</ul>
+<p><strong>Simulator artefact at constant speed.</strong> In the eight rows at a constant 3000 rpm in <code>ppr.csv</code>, 109 of 304 valid fault windows also flagged a second component, about 20 dB below the real one. The simulator samples the abrupt start of each impact without an anti-aliasing filter. At a constant impact rate the samples beat and add lines. With impacts that are low-passed before sampling the extra suspects disappear:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Constant speed</th>
+<th style="text-align:right">Windows with a further suspect, abrupt impacts</th>
+<th style="text-align:right">Band-limited impacts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1500 rpm</td>
+<td style="text-align:right">0 of 60</td>
+<td style="text-align:right">0 of 60</td>
+</tr>
+<tr>
+<td style="text-align:right">2000 rpm</td>
+<td style="text-align:right">14 of 60</td>
+<td style="text-align:right">0 of 60</td>
+</tr>
+<tr>
+<td style="text-align:right">2400 rpm</td>
+<td style="text-align:right">21 of 60</td>
+<td style="text-align:right">0 of 60</td>
+</tr>
+<tr>
+<td style="text-align:right">3000 rpm</td>
+<td style="text-align:right">26 of 60</td>
+<td style="text-align:right">0 of 60</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: <a href="../../source/tools/research/order_analysis/sampling.csv.html">sampling.csv</a>, 5 s, 0.08 g, one pulse per revolution. All other rows of the study use a ramp or a lower speed. <em>Assumed</em>: the real sensor, which filters before it samples, behaves like the band-limited model. A constant-speed run on the test rig must confirm it. Making the band-limited model the default of the simulator would remove this caveat. That changes every table and was not done in this round.</p>
+<h3 id="38-without-a-speed-sensor">3.8 Without a speed sensor</h3>
+<p><a href="../../source/tools/research/order_analysis/tacholess.py.html">tacholess.py</a> derives pseudo pulses from the signal itself and feeds the same analysis. <em>Constant</em> takes the strongest line in a configured speed range as a fixed speed, which equals a plain envelope spectrum in Hz. <em>Tracked</em> band-passes that range and uses the unwrapped phase of the shaft line as the angle. Both need a speed range with a maximum below twice the minimum. Source: <a href="../../source/tools/research/order_analysis/tacholess.csv.html">tacholess.csv</a>, 0.08 g, 5 s and 10.65 s.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Shaft line</th>
+<th style="text-align:right">Speed change</th>
+<th>Valid windows</th>
+<th>Outer race, inner race, rolling element</th>
+<th>Cage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pulses</td>
+<td style="text-align:right">0.02 g</td>
+<td style="text-align:right">0 to 60 %</td>
+<td>80 of 80 (5 s), 68 of 80 (10.65 s)</td>
+<td>all</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Constant</td>
+<td style="text-align:right">any</td>
+<td style="text-align:right">0</td>
+<td>all</td>
+<td>all</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Constant</td>
+<td style="text-align:right">any</td>
+<td style="text-align:right">2 %</td>
+<td>all</td>
+<td>all, scores 2 to 8 dB lower</td>
+<td>18 of 20 (5 s), 20 of 20 (10.65 s)</td>
+</tr>
+<tr>
+<td>Constant</td>
+<td style="text-align:right">any</td>
+<td style="text-align:right">10 %</td>
+<td>all</td>
+<td>all, scores 8 to 15 dB lower, and a <strong>wrong component</strong> in up to 5 of 80 windows</td>
+<td>9 to 11 of 20</td>
+</tr>
+<tr>
+<td>Constant</td>
+<td style="text-align:right">any</td>
+<td style="text-align:right">60 %</td>
+<td>all</td>
+<td>outer race at most 2 of 20, inner race 0, rolling element 3 to 10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Tracked</td>
+<td style="text-align:right">0.02 g</td>
+<td style="text-align:right">0 to 60 %</td>
+<td>640 of 640</td>
+<td>all</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Tracked</td>
+<td style="text-align:right">0.005 g</td>
+<td style="text-align:right">0 to 10 %</td>
+<td>all</td>
+<td>all</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Tracked</td>
+<td style="text-align:right">0.005 g</td>
+<td style="text-align:right">60 %</td>
+<td>79 of 80 (5 s), 76 of 80 (10.65 s)</td>
+<td>all valid ones</td>
+<td>all valid ones</td>
+</tr>
+<tr>
+<td>Tracked</td>
+<td style="text-align:right">0.002 g</td>
+<td style="text-align:right">any</td>
+<td>35 of 640</td>
+<td>unreliable</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>With pulses and with the tracked phase, one cage window each at 5 s and a 2 % ramp also flagged the inner race. The constant method had one such window at 10.65 s and a 2 % ramp.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Pulses</th>
+<th>Tracked phase from the signal</th>
+<th>Constant speed from the spectrum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extra hardware</td>
+<td>speed sensor, cable, J3</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Extra computing per window</td>
+<td>pulse check only</td>
+<td>about 24 ms: decimation to 500 Hz and two 8192-point FFTs (<em>estimate</em>)</td>
+<td>one spectrum search</td>
+</tr>
+<tr>
+<td>Extra memory</td>
+<td>12.5 KiB of pulse times (1500 rpm, 12 pulses)</td>
+<td>64 KiB FFT buffer</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Speed changes</td>
+<td>up to a factor of 2.4</td>
+<td>as pulses, while the shaft line is clear</td>
+<td>below about 2 % for full sensitivity</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>clean edges</td>
+<td>a dominant once-per-turn line of about 0.005 g in this noise, a known speed range, no other line in that range</td>
+<td>the same, and steady speed</td>
+</tr>
+<tr>
+<td>Fails how</td>
+<td>window rejected</td>
+<td>window rejected when the phase is noisy. A wrong line in the range gives a wrong speed without a warning</td>
+<td>weaker lines and wrong components, no warning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Computing and memory do not decide between the methods: both are small against the envelope and the FFT in <a href="#7-esp32-s3-estimate">section 7</a>. The decision is robustness. A balanced shaft on a stiff bearing housing may show no usable once-per-turn line, and a neighbouring machine can put a stronger line into the range. Measured pulses are required for node diagnosis. Keep phase tracking for tests on machine data. The <a href="../research/bearing-detection-improvements.html#27-speed-handling">public-recording study</a> observed a false lock even with the revised tracker.</p>
+<h3 id="39-other-geometries-and-the-package-r-rules">3.9 Other geometries and the package R rules</h3>
+<p>A second review on 2026-12-18 tried the first rules on four other geometries and on patterns outside sections 3.2 to 3.8, and found wrong components that the default geometry hides. Package R revised the rules on 2026-12-20. The rules for the default geometry give the same result in every table of sections 3.2 to 3.8: no row of <code>trials.csv</code>, <code>signatures.csv</code>, <code>healthy.csv</code>, <code>tach.csv</code>, <code>jitter.csv</code> and the other tables changed.</p>
+<p><strong>Geometries.</strong> The first five were used to choose the rules. The last four were added for confirmation runs, but only 6203-like was never seen before the rules were frozen: the other three were in the failed confirmation runs below, which changed the rules. The configuration warnings are explained below.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Geometry</th>
+<th>Balls, ball and pitch diameter, contact angle</th>
+<th>Outer race, inner race, rolling element, cage order</th>
+<th>Configuration warning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>9, 8 mm, 40 mm, 0°</td>
+<td>3.6, 5.4, 2.4, 0.4</td>
+<td>none</td>
+</tr>
+<tr>
+<td>6205-like</td>
+<td>9, 7.94 mm, 39 mm, 0°</td>
+<td>3.584, 5.416, 2.354, 0.398</td>
+<td>none</td>
+</tr>
+<tr>
+<td>13 balls at 25°</td>
+<td>13, 7.5 mm, 38.5 mm, 25°</td>
+<td>5.352, 7.648, 2.487, 0.412</td>
+<td>twice BSF near 5</td>
+</tr>
+<tr>
+<td>inner = outer + 1</td>
+<td>8, 5 mm, 40 mm, 0°</td>
+<td>3.5, 4.5, 3.938, 0.438</td>
+<td>BSF near 4, twice BSF near 8, races one order apart</td>
+</tr>
+<tr>
+<td>inner = outer + 2</td>
+<td>10, 8 mm, 40 mm, 0°</td>
+<td>4.0, 6.0, 2.4, 0.4</td>
+<td>BPFO 4, BPFI 6, races two orders apart</td>
+</tr>
+<tr>
+<td>6309-like <em>(confirmation 1)</em></td>
+<td>8, 17.46 mm, 72.5 mm, 0°</td>
+<td>3.037, 4.963, 1.956, 0.380</td>
+<td>BPFO near 3, BPFI near 5, BSF near 2, twice BSF near 4, races about two orders apart</td>
+</tr>
+<tr>
+<td>13 balls at 40° <em>(confirmation 1)</em></td>
+<td>13, 9.525 mm, 46 mm, 40°</td>
+<td>5.469, 7.531, 2.354, 0.421</td>
+<td>races about two orders apart</td>
+</tr>
+<tr>
+<td>12 balls at 15° <em>(confirmation 2)</em></td>
+<td>12, 7.938 mm, 34 mm, 15°</td>
+<td>4.647, 7.353, 2.033, 0.387</td>
+<td>BSF near 2, twice BSF near 4</td>
+</tr>
+<tr>
+<td>6203-like <em>(final run only)</em></td>
+<td>8, 6.747 mm, 28.5 mm, 0°</td>
+<td>3.053, 4.947, 1.994, 0.382</td>
+<td>BPFO near 3, BPFI near 5, BSF near 2, twice BSF near 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 6205-, 6309- and 6203-like rows use approximate catalogue dimensions; the others are made up. &quot;inner = outer + 1&quot; and &quot;+ 2&quot; are chosen to be hard.</p>
+<p><strong>What the review found</strong> (first rules, seeds 700 to 719, fixed slip of 1.6 %): wrong components in 477 of 2,862 valid windows. Three patterns had no rule:</p>
+<ol>
+<li><strong>Harmonics of fault lines and their sidebands,</strong> such as twice the inner race order or three times the rolling element order with cage sidebands.</li>
+<li><strong>An outer race fault modulated at the shaft order,</strong> from unbalance or a load that turns with the shaft. Its upper sideband can be the inner race order.</li>
+<li><strong>Combs at whole shaft orders</strong> from looseness, rubbing or a coupling. A bearing order near a whole number took the line, so a healthy machine got a bearing suspect (180 of 450 windows).</li>
+</ol>
+<p><strong>The rules of package R</strong> (<a href="../../tools/research/order_analysis/contract.html#patterns">contract</a>, <code>explain()</code> in <a href="../../source/tools/research/order_analysis/analysis.py.html">analysis.py</a>):</p>
+<ul>
+<li><strong>Sideband rule with three heads.</strong> The outer race joins the inner race as a head with shaft-order sidebands. Each head has harmonic carriers: twice the race orders, and one to four times the rolling element order with cage spacing. When several heads explain the same line, the head with the strongest carrier wins.</li>
+<li><strong>Shaft comb.</strong> A comb of impacts once or twice per revolution owns its lines at exactly whole orders, its first line included, when the comb is complete around the line. It is never reported.</li>
+<li><strong>Configuration check.</strong> <code>geometry_warnings()</code> names a scored order, or twice the rolling element order, within 2.5 % of a whole order (<code>whole</code>), and race orders that differ by about a whole number (<code>races</code>).</li>
+</ul>
+<p><strong>How the rules were chosen and checked.</strong> The study draws the slip of every fault at random within ±2.5 % (<code>study.py --only selection</code> and <code>--only confirm</code>). Each run has 20 seeds per row and the four groups of the review: single faults in 16 variants per geometry, shaft-modulated outer race faults, two faults, and no bearing fault with shaft impacts.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Seeds</th>
+<th>Geometries</th>
+<th>Purpose</th>
+<th style="text-align:right">Windows with a wrong component, first rules</th>
+<th style="text-align:right">Package R rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Review</td>
+<td>700 to 719, fixed slip</td>
+<td>first five</td>
+<td>selection</td>
+<td style="text-align:right">477 of 2,862</td>
+<td style="text-align:right">19 of 2,862</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>2000 to 2019</td>
+<td>first five</td>
+<td>selection</td>
+<td style="text-align:right">491 of 2,862</td>
+<td style="text-align:right">10 of 2,862</td>
+</tr>
+<tr>
+<td>Confirmation 1</td>
+<td>3000 to 3019</td>
+<td>first five, 6309-like, 13 balls at 40°</td>
+<td>failed, see below</td>
+<td style="text-align:right">not run</td>
+<td style="text-align:right">92 of 4,503</td>
+</tr>
+<tr>
+<td>Confirmation 2</td>
+<td>4000 to 4019</td>
+<td>as 1, and 12 balls at 15°</td>
+<td>failed, see below</td>
+<td style="text-align:right">not run</td>
+<td style="text-align:right">156 of 4,416</td>
+</tr>
+<tr>
+<td><strong>Final</strong></td>
+<td><strong>5000 to 5019</strong></td>
+<td><strong>all nine</strong></td>
+<td><strong>run once</strong></td>
+<td style="text-align:right"><strong>1,127 of 5,670</strong></td>
+<td style="text-align:right"><strong>166 of 5,670</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Confirmation 1</strong> found that impacts twice per revolution on the 6309-like bearing raised a wrong component in 38 of 95 healthy windows (the rolling element in 36, the outer race in 2): the rolling element order 1.956 lies just below the comb spacing 2, which the shaft comb then did not try. The shaft comb became a rule of its own that tries every component and also its first line (<a href="../../source/tools/research/order_analysis/geometries_confirm_first.csv.html">geometries_confirm_first.csv</a>).</li>
+<li><strong>Confirmation 2</strong> showed that the shaft comb searched its spacing within ±10 %, like the bearing combs, and so took a real rolling element comb at 1.956 or 2.033 for a shaft comb: rolling element faults were missed. The spacing is now exactly 1 or 2 (<a href="../../source/tools/research/order_analysis/geometries_confirm_second.csv.html">geometries_confirm_second.csv</a>; with the final rules the same seeds give 116 instead of 156 wrong and 314 instead of 437 missed windows).</li>
+<li><strong>Both confirmation runs therefore became selection data,</strong> and with them the 6309-like, 13-balls-at-40° and 12-balls-at-15° geometries. Only the seeds of the final run and the 6203-like geometry were never looked at before the rules were frozen. No pass criterion was set before the final run; it is reported as measured. The first rules were run on the final seeds afterwards, for the comparison only.</li>
+<li><strong>The fully independent evidence is the 6203-like bearing alone:</strong> 29 of 702 windows with a wrong component (first rules 183), 81 missed (61), and 0 of 90 healthy windows with a suspect (72).</li>
+</ul>
+<p><strong>Final run, per geometry</strong> (windows with a wrong component, and windows where an expected component was missed). Source: <a href="../../source/tools/research/order_analysis/geometries_confirm.csv.html">geometries_confirm.csv</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Geometry</th>
+<th style="text-align:right">Single faults</th>
+<th style="text-align:right">Outer race at the shaft order</th>
+<th style="text-align:right">Two faults</th>
+<th style="text-align:right">No bearing fault, shaft impacts</th>
+<th style="text-align:right">Total wrong, package R</th>
+<th style="text-align:right">Total wrong, first rules</th>
+<th style="text-align:right">Missed, package R</th>
+<th style="text-align:right">Missed, first rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td style="text-align:right">not run</td>
+<td style="text-align:right">0 of 144</td>
+<td style="text-align:right">0 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>0 of 414</strong></td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td>6205-like</td>
+<td style="text-align:right">2 of 288</td>
+<td style="text-align:right">0 of 144</td>
+<td style="text-align:right">0 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>2 of 702</strong></td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<td>13 balls at 25°</td>
+<td style="text-align:right">1 of 288</td>
+<td style="text-align:right">0 of 144</td>
+<td style="text-align:right">0 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>1 of 702</strong></td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">59</td>
+</tr>
+<tr>
+<td>inner = outer + 1</td>
+<td style="text-align:right">11 of 288</td>
+<td style="text-align:right">0 of 144</td>
+<td style="text-align:right">not run</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>11 of 522</strong></td>
+<td style="text-align:right">247</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>inner = outer + 2</td>
+<td style="text-align:right">0 of 288</td>
+<td style="text-align:right">2 of 144</td>
+<td style="text-align:right">not run</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>2 of 522</strong></td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>6309-like</td>
+<td style="text-align:right">30 of 288</td>
+<td style="text-align:right">17 of 144</td>
+<td style="text-align:right">2 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>49 of 702</strong></td>
+<td style="text-align:right">172</td>
+<td style="text-align:right">86</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td>13 balls at 40°</td>
+<td style="text-align:right">1 of 288</td>
+<td style="text-align:right">0 of 144</td>
+<td style="text-align:right">0 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>1 of 702</strong></td>
+<td style="text-align:right">87</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<td>12 balls at 15°</td>
+<td style="text-align:right">39 of 288</td>
+<td style="text-align:right">32 of 144</td>
+<td style="text-align:right">0 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>71 of 702</strong></td>
+<td style="text-align:right">194</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td>6203-like</td>
+<td style="text-align:right">21 of 288</td>
+<td style="text-align:right">5 of 144</td>
+<td style="text-align:right">3 of 180</td>
+<td style="text-align:right">0 of 90</td>
+<td style="text-align:right"><strong>29 of 702</strong></td>
+<td style="text-align:right">183</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">61</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"><strong>0 of 810</strong> (first rules 396)</td>
+<td style="text-align:right"><strong>166 of 5,670</strong></td>
+<td style="text-align:right"><strong>1,127</strong></td>
+<td style="text-align:right"><strong>428</strong></td>
+<td style="text-align:right"><strong>385</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What the numbers say</strong> (the totals pool geometries used for selection with the final seeds; without the default geometry, 166 of 5,256 windows, first rules 1,107):</p>
+<ul>
+<li><strong>Shaft impacts no longer raise a bearing suspect</strong> on any of the nine geometries: 0 of 810 healthy windows, against 396 with the first rules.</li>
+<li><strong>Geometries without a <code>whole</code> warning stay clean:</strong> default 0, 6205-like 2 and 13 balls at 40° 1 windows with a wrong component. The 6205-like windows are a rolling element fault in a load zone of 120° reported as cage, the known limit of <a href="#5-limits">section 5</a>; the 13-ball window is an inner race fault in a zone of 180° at 0.08 g with the rolling element flagged too.</li>
+<li><strong>Geometries with a <code>whole</code> warning keep most of the remaining errors</strong> (163 of 166). Two patterns cause them:
+<ul>
+<li><strong>A race fault in a load zone, or a shaft-modulated outer race fault, puts lines on whole orders 1 to 3.</strong> These are the modulation itself, not sidebands of a carrier, and the shaft comb is incomplete there. When the rolling element order lies near 2 (12 balls at 15°, 6309-like, 6203-like), it takes such a line: 18 of 18 windows for an inner race fault in a zone of 180° on 12 balls at 15°, 5 to 18 of 18 for an outer race fault in a rotating zone at 0.08 g.</li>
+<li><strong>The same low lines on an outer race order near 3</strong> (6203-like, 6309-like): an inner race fault in a zone of 120° at 0.08 g raised the outer race in 11 of 18 windows on 6203-like. A probe of this row by the reviewer found the outer race taking the modulation line at exactly 3.000 in most of them. In three windows the outer race at 3.0 owned the real inner race fault through its 2× carrier window, which contains BPFI + 1, so the fault was reported as outer race only.</li>
+<li><strong>Races about a whole number apart</strong> (inner = outer + 1, 6309-like): a race fault in a narrow load zone has sidebands as high as its carrier, and the other race can win. The <code>races</code> warning uses 2.5 % of BPFO only, which is narrower than the reach of the rules (about 2.5 % of BPFO + BPFI); 6203-like (gap 1.894) gets no <code>races</code> warning.</li>
+</ul>
+</li>
+<li><strong>Misses rose by 43 windows</strong> (385 to 428), all on geometries with races or an order near a whole number (6309-like +20, 6203-like +20, inner = outer + 1 +3). There the sideband and shaft rules can take the line of a real fault. Most misses on every geometry are two-fault cases where a weak fault beside a strong one is hidden (321 of 428; first rules 302 of 385, the rise is on 6309-like 43 to 49 and 6203-like 42 to 55). Inner = outer + 1 and + 2 have no two-fault rows.</li>
+<li><strong>A fault on a whole order needs no load zone to be missed.</strong> A reviewer probe on 6203-like: a rolling element impact train of 0.08 g with a strong line at the spin order (hits 1 : 0.2 or 1 : 0) scores 35.5 dB, but when its actual order lands on 2.000 the shaft comb owns it and it is not reported; 0.004 orders away it is reported. The study's model (hits 1 : 0.5) does not exercise this.</li>
+<li><strong>Harmonic carriers beyond the spectrum do not exist.</strong> The order spectrum ends at 12 orders or at 1.1 times the highest scored order. Twice the inner race order lies beyond it on 13 balls at 25° and 40°, 12 balls at 15° and inner = outer + 2, and three and four times the rolling element order on inner = outer + 1, so these carriers have no line there.</li>
+<li><strong>The study gives no line in the load zone direction or speed-dependent impact strength</strong>, and the shaft impacts are an even train. A real looseness pattern with uneven impacts may complete or break the shaft comb differently.</li>
+</ul>
+<p><strong>Consequence.</strong> On a geometry with a <code>whole</code> warning, read a rolling element suspect next to a race suspect as &quot;check this race&quot;, and show the warning in the setup. The remaining pattern (low modulation lines on whole orders) would need a rule that ties lines at orders 1 to 3 to a shaft-modulated race head; it is not implemented, because it was found in the confirmation runs and could not be checked on fresh data any more.</p>
+<h2 id="4-required-measurement-time-per-cycle">4. Required measurement time per cycle</h2>
+<ul>
+<li><strong>10.65 s, the default cycle window, is the recommendation.</strong> It detects the 0.02 g faults of section 3.2 that 5 s finds only in part, and it allows speeds down to 96 rpm.</li>
+<li><strong>5 s is the lower limit</strong> for a useful diagnosis: 204 rpm minimum and a quarter to half of the weak rolling element faults missed.</li>
+<li><strong>1 to 2 s find only strong faults</strong> (0.04 g and more) and need 1020 and 510 rpm.</li>
+<li><strong>Longer than the cycle window</strong> helps the cage, rolling elements in a narrow load zone and very low speeds. One axis fits about 90 s into the free PSRAM (<a href="intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">interval mode, section 3</a>), which would allow 11 rpm. The study did not test windows above 10.65 s.</li>
+</ul>
+<p>The diagnosis therefore adds no measuring time to the cycle of the <a href="intervallbetrieb-und-betriebsarten.html#7-energy-low-battery-and-remaining-time">interval mode</a>, only computing time.</p>
+<h2 id="5-limits">5. Limits</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pulses and revolutions per window</td>
+<td>at least 10 pulses and 16 complete revolutions between the first and the last pulse</td>
+<td>prototype rule</td>
+</tr>
+<tr>
+<td>Lowest speed</td>
+<td>17 revolutions in the window: 96 rpm at 10.65 s, 204 rpm at 5 s, 1020 rpm at 1 s</td>
+<td><a href="#37-pulses-per-revolution-and-speed">section 3.7</a>. At 96 and 120 rpm mainly outer and inner race are found</td>
+</tr>
+<tr>
+<td>Highest speed</td>
+<td>12 orders must pass the envelope path, see the table below</td>
+<td>prototype rule, not tested above 3000 rpm</td>
+</tr>
+<tr>
+<td>Speed change within the window</td>
+<td>highest / lowest speed up to 2.4</td>
+<td>prototype rule, tested up to 1.86 (1050 to 1950 rpm)</td>
+</tr>
+<tr>
+<td>Speed step between two pulses</td>
+<td>below 25 %</td>
+<td>prototype rule</td>
+</tr>
+<tr>
+<td>Pulses per revolution</td>
+<td>1 to 256 accepted, 1 to 12 recommended</td>
+<td><a href="#37-pulses-per-revolution-and-speed">section 3.7</a></td>
+</tr>
+<tr>
+<td>Edge timing</td>
+<td>standard deviation up to 1.5 % of the pulse interval, no interval more than 20 % off the median of five</td>
+<td><a href="#36-pulse-faults-slip-and-clock-error">section 3.6</a></td>
+</tr>
+<tr>
+<td>Missing pulses</td>
+<td>0.3 % tolerated, single gaps only</td>
+<td><a href="#36-pulse-faults-slip-and-clock-error">section 3.6</a></td>
+</tr>
+<tr>
+<td>Order tolerance</td>
+<td>±2.5 % for slip, geometry and clock error together</td>
+<td><a href="#36-pulse-faults-slip-and-clock-error">section 3.6</a></td>
+</tr>
+<tr>
+<td>Smallest impact found reliably</td>
+<td>0.02 g peak in 10.65 s for an even impact train. 0.08 g for the cage and for a rolling element in a load zone of 120°. Noise 0.011 g RMS</td>
+<td>sections <a href="#32-detection-against-window-length-and-impact-size">3.2</a> and <a href="#33-load-zones-double-impacts-two-faults-and-random-slip">3.3</a></td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>useful up to about 6 kHz, so early faults that ring at 10–30 kHz are out of reach</td>
+<td><a href="intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">interval mode, section 3</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Highest speed per envelope path.</strong> The scored range ends at 12 orders, which covers twice the rolling element order of the default geometry with its sidebands. The envelope must pass 12 × speed / 60 Hz, and its sample rate must be at least 2.2 times that.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Envelope path</th>
+<th>Passes</th>
+<th style="text-align:right">Highest speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D4 envelope module as it is on <code>feature/xyz-setup</code>: 400 Hz low-pass, 1 kHz output</td>
+<td>400 Hz</td>
+<td style="text-align:right">2000 rpm</td>
+</tr>
+<tr>
+<td>Envelope and raw signal stored at 2.5 kHz, as assumed in <a href="#7-esp32-s3-estimate">section 7</a></td>
+<td>1.1 kHz</td>
+<td style="text-align:right">about 5600 rpm</td>
+</tr>
+<tr>
+<td>Python prototype: 10 kHz, low-pass at 32 orders up to 2 kHz, check at 1.8 kHz</td>
+<td>1.8 kHz</td>
+<td style="text-align:right">9000 rpm</td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: <code>python budget.py</code> prints the three speeds. A bearing with higher orders lowers them in proportion.</p>
+<p><strong>What the method cannot tell.</strong></p>
+<ul>
+<li><strong>No location.</strong> An inner race fault turns with the shaft, and the outer race position is only known with a load zone from the configuration.</li>
+<li><strong>Cage or rolling element.</strong> A rolling element fault in a narrow load zone produces a comb at the cage order. The modulation rule keeps it apart from a cage fault only while the rolling element lines are strong enough. A weak cage fault can show first at its sixth harmonic, which is the rolling element order of the default geometry. Both point to the rolling element set.</li>
+<li><strong>Orders near a whole shaft order.</strong> A race fault in a load zone and a shaft-modulated outer race fault put lines on whole orders 1 to 3. A rolling element order near 2 then takes one, and races about a whole number apart can be confused in a narrow load zone. <code>geometry_warnings()</code> names such geometries; on them up to 71 of 702 windows had a wrong component (<a href="#39-other-geometries-and-the-package-r-rules">section 3.9</a>).</li>
+<li><strong>A fault on a whole shaft order</strong> can be taken by the shaft comb and is then missed: when its load zone fills the comb, or when a rolling element fault with a strong line at the spin order lands exactly on order 2.</li>
+<li><strong>Two faults that fit one pattern</strong> are reported as one. The comb rule hides a real outer race fault beside a cage comb unless its line is more than twice as high as the neighbouring cage lines.</li>
+<li><strong>The rolling element model is simple.</strong> Scored are the lines at 1× and 2× the spin order. A real fault can change its contact from turn to turn and smear both. Check on the test rig.</li>
+<li><strong>A fixed outer race</strong> and one direction of rotation are assumed.</li>
+<li><strong>The envelope band is fixed</strong> at 2–4 kHz. On a machine it must be chosen from the measured resonance during the learning phase (<a href="intervallbetrieb-und-betriebsarten.html#5-learning">interval mode, section 5</a>).</li>
+<li><strong>Simulator artefact</strong> at constant speed, see <a href="#37-pulses-per-revolution-and-speed">section 3.7</a> and the <a href="../../tools/research/order_analysis/inputs.html#synthetic-model">inputs</a>.</li>
+</ul>
+<h2 id="6-speed-sensor-requirements-for-j3">6. Speed sensor requirements for J3</h2>
+<p>Input for the J3 pin assignment of the <a href="../todo/modular-sensor-pcb.html">modular sensor PCB</a>. J3 routes track A to D0 (GPIO1) and track B to D1 (GPIO2, shared with the sensor interrupt line).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Requirement</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Track A (D0, GPIO1)</td>
+<td>The one required signal: one clean edge per pulse</td>
+<td>The analysis uses one edge polarity of one track</td>
+</tr>
+<tr>
+<td>Track B (D1, GPIO2)</td>
+<td>Not needed for the diagnosis. Fit a 0 Ω link for either track B or the sensor interrupt line INT1, never both</td>
+<td>The shaft turns in one direction. INT1 is a push-pull output by default (<code>PP_OD</code> = 0 in <code>CTRL3_C</code>, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet, page 33</span>), so two drivers on the net would fight. The firmware reads the sensor on a timer and does not use INT1 today</td>
+</tr>
+<tr>
+<td>Pulses per revolution</td>
+<td><strong>1</strong> preferred, up to 12 accepted</td>
+<td>Same scores, and one mark per turn has no spacing error. It also gives the absolute shaft angle</td>
+</tr>
+<tr>
+<td>High-resolution encoders</td>
+<td>Divide in hardware to 1 to 12 pulses per revolution</td>
+<td>60 pulses at 1500 rpm fail at 20 µs timing noise. The MCPWM capture channel has an input prescaler (<code>prescale</code> in <code>mcpwm_capture_channel_config_t</code>). This was read from the ESP32-C6 page of the release-v6.0 documentation; support on the ESP32-S3 hardware is not confirmed (<a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/mcpwm.html" class="out" rel="noopener">ESP32-S3 page to check</a>)</td>
+</tr>
+<tr>
+<td>Edge timing</td>
+<td>Standard deviation at most 1.5 % of the pulse interval, including sensor, cable, input stage and uneven marks</td>
+<td>50 µs at 1500 rpm and 12 pulses, 600 µs at 1500 rpm and 1 pulse, 7.5 ms at 120 rpm and 1 pulse. Tested with up to 6,390 intervals per window (<a href="#36-pulse-faults-slip-and-clock-error">section 3.6</a>)</td>
+</tr>
+<tr>
+<td>Speed accuracy for shaft-locked envelope removal</td>
+<td>Mean speed error within ±0.5 % and drift of the speed error below 0.5 % within the window</td>
+<td>The accuracy target comes from windows of about 100 revolutions and tightens in proportion to their number: about ±0.2 % at 266 revolutions (10.65 s at 1500 rpm), <em>computed</em>. Measured pulses meet it by themselves. Drift refers to error against the true speed profile, so an actual speed ramp is allowed. The edge jitter and sample clock have separate limits. <a href="../research/bearing-detection-improvements.html#27-speed-handling">Speed study</a></td>
+</tr>
+<tr>
+<td>Missing or extra pulses</td>
+<td>Below 0.3 %</td>
+<td><a href="#36-pulse-faults-slip-and-clock-error">Section 3.6</a>. Extra pulses were not simulated and are rejected as bad spacing</td>
+</tr>
+<tr>
+<td>Speed range</td>
+<td>From 96 rpm for the default window up to the limit of the envelope path: 2000 or about 5600 rpm</td>
+<td><a href="#5-limits">Section 5</a></td>
+</tr>
+<tr>
+<td>Time stamps</td>
+<td>Hardware capture of the edge time, not a GPIO interrupt with a software clock</td>
+<td>Interrupt latency would add to the timing noise. <em>Assumed</em> resolution of 1 µs or better</td>
+</tr>
+<tr>
+<td>Common time base</td>
+<td>The node must relate each pulse time to the sample index, and measure the sensor sample rate against its own clock to 0.3 % in every cycle</td>
+<td><a href="#36-pulse-faults-slip-and-clock-error">Section 3.6</a>, clock error. The cycle result has a flag for a measured sensor rate</td>
+</tr>
+<tr>
+<td>Constant delays</td>
+<td>Harmless up to a few ms</td>
+<td>The resampler delay of 2.5 ms shifts the angle by a constant. Only its change during a ramp matters: 0.03 % of the order at 3 rev/s²</td>
+</tr>
+<tr>
+<td>Input stage</td>
+<td>Converts 5–24 V push-pull or open-collector signals to 3.3 V with a defined threshold and hysteresis</td>
+<td>From the PCB plan. With an open collector use the driven edge, because the pull-up edge is slow and its timing depends on the cable</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>Switched by the node and settled before the window starts</td>
+<td>Interval mode powers the sensor only for the measurement</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Questions for the sensor data sheet:</strong> output type and level, pulses per revolution, lowest speed with a valid output (some sensors stop below a minimum frequency), switching delay and its spread, supply voltage, current and settling time.</p>
+<h2 id="7-esp32-s3-estimate">7. ESP32-S3 estimate</h2>
+<p>Scaled from the measured processing times of the firmware: the resampler takes 39.1 ms and the Welch spectrum 58.3 ms per second for three axes (<a href="ressourcen-und-optimierung.html#2-cpu-time-on-core-1">resources, section 2</a>). That gives 9.65 ns per filter tap and 3.98 ms per 4096-point FFT with window and power sums. Source: <a href="../../source/tools/research/order_analysis/budget.csv.html">budget.csv</a>, written by <a href="../../source/tools/research/order_analysis/budget.py.html">budget.py</a>. One axis:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align:right">FFT points</th>
+<th style="text-align:right">Resampling to 10 kHz</th>
+<th style="text-align:right">Envelope</th>
+<th style="text-align:right">Decimation, angle resampling and two FFTs</th>
+<th style="text-align:right">Total</th>
+<th style="text-align:right">Working memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120 rpm, 10.65 s</td>
+<td style="text-align:right">2,048</td>
+<td style="text-align:right">139 ms</td>
+<td style="text-align:right">586 ms</td>
+<td style="text-align:right">24 ms</td>
+<td style="text-align:right">0.75 s</td>
+<td style="text-align:right">233 KiB</td>
+</tr>
+<tr>
+<td>1500 rpm, 5 s</td>
+<td style="text-align:right">8,192</td>
+<td style="text-align:right">65 ms</td>
+<td style="text-align:right">275 ms</td>
+<td style="text-align:right">45 ms</td>
+<td style="text-align:right">0.39 s</td>
+<td style="text-align:right">200 KiB</td>
+</tr>
+<tr>
+<td>1500 rpm, 10.65 s</td>
+<td style="text-align:right">32,768</td>
+<td style="text-align:right">139 ms</td>
+<td style="text-align:right">586 ms</td>
+<td style="text-align:right">189 ms</td>
+<td style="text-align:right"><strong>0.91 s</strong></td>
+<td style="text-align:right"><strong>604 KiB</strong></td>
+</tr>
+<tr>
+<td>3000 rpm, 10.65 s</td>
+<td style="text-align:right">65,536</td>
+<td style="text-align:right">139 ms</td>
+<td style="text-align:right">586 ms</td>
+<td style="text-align:right">383 ms</td>
+<td style="text-align:right">1.11 s</td>
+<td style="text-align:right">1,001 KiB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The estimate is for a streaming implementation.</strong> Causal filters run block by block, and only the envelope and the low-passed raw signal at 2.5 kHz are kept for the window. The Python prototype instead filters forward and backward over the whole window at 10 kHz and takes the analytic signal of the whole window. A C++ copy of that would need one or two more buffers of 416 KiB each (106,496 float samples): 0.4 to 0.8 MiB on top of the table.</li>
+<li><strong>Consequence for the golden fixtures.</strong> Causal filters change the envelope slightly, so results of the firmware core will not match the prototype exactly. Compare with a tolerance, or give the prototype a causal mode before the fixtures are made.</li>
+<li><strong>FFT size.</strong> The prototype's FFT has points per revolution times revolutions: 17,024 points for 1500 rpm, 10.65 s and 64 points per revolution. The estimate uses the next power of two, 32,768, spread over the same revolutions, which gives the same step in orders.</li>
+<li><strong>Further assumptions:</strong> the envelope costs 55 ms per second of signal, the upper estimate of the D4 envelope module on <code>feature/xyz-setup</code>, which is itself not measured. The FFT in PSRAM is twice as slow as the measured one in internal RAM. One interpolated point costs 200 ns. 64 points per revolution are used, which the prototype accepts (<a href="../../source/tools/research/order_analysis/test_analysis.py.html">test</a>).</li>
+<li><strong>Conservative on the FFT.</strong> The raw and the envelope spectrum are two real FFTs here. One complex FFT can carry both and would halve that part.</li>
+<li><strong>The FFT is larger than today's.</strong> The firmware has a 4096-point FFT in a 32 KiB internal buffer. The order spectrum needs up to 65,536 points, 512 KiB, in PSRAM. Lowering the low-pass to 16 orders would halve the size (not tested).</li>
+<li><strong>The envelope rate limits the speed.</strong> The 2.5 kHz of this estimate reach about 5600 rpm, and the 3000 rpm row needs at least 1.32 kHz. The D4 module with its 1 kHz output stops at 2000 rpm (<a href="#5-limits">section 5</a>).</li>
+<li><strong>Memory.</strong> The working memory holds the envelope and the low-passed raw signal at 2.5 kHz, the FFT buffer with its tables and the pulse times. With or without the whole-window buffers it fits the 5,074 KiB of free PSRAM beside the raw capture of 1,664 KiB for XYZ over 10.65 s. No internal RAM is needed beyond filter coefficients.</li>
+<li><strong>No real-time limit.</strong> Interval mode records first and computes afterwards, so the 3.6 ms blocking budget of the capture task does not apply. In continuous mode the computation belongs to the shadow cycle on core 0.</li>
+<li><strong>Against the cycle estimate.</strong> The interval mode page assumes 2 s of computing per cycle. One axis of order analysis takes about half of it. Three axes would take about 3 s.</li>
+</ul>
+<h2 id="8-result-format-and-the-cycle-result">8. Result format and the cycle result</h2>
+<p><strong>For display:</strong> the JSON projection <code>bearing/1</code> in <a href="../../tools/research/order_analysis/contract.html">contract.md</a>, with the examples <a href="../../source/tools/research/order_analysis/examples/healthy.json.html">healthy</a>, <a href="../../source/tools/research/order_analysis/examples/BPFO.json.html">BPFO</a>, <a href="../../source/tools/research/order_analysis/examples/BPFI.json.html">BPFI</a>, <a href="../../source/tools/research/order_analysis/examples/BSF.json.html">BSF</a>, <a href="../../source/tools/research/order_analysis/examples/FTF.json.html">FTF</a>, <a href="../../source/tools/research/order_analysis/examples/degraded.json.html">degraded</a>, <a href="../../source/tools/research/order_analysis/examples/load_zone.json.html">load_zone</a> and <a href="../../source/tools/research/order_analysis/examples/invalid.json.html">invalid</a>. It carries, per component, the order, the frequency at the mean speed, the score, the confidence and the suspect flag, and also the shaft speed, the geometry, the data quality and both order spectra. The <a href="../diagnosis-demo.html">demo page</a> reads this format.</p>
+<ul>
+<li><strong>Load zone.</strong> The optional top-level field <code>load_zone_deg</code> is <code>[start, end]</code> in fixed housing degrees, both in [0, 360). A start above the end wraps through 0°, as in <code>[300, 60]</code>. It comes from the installation settings and is passed through. <strong>Open:</strong> the installation configuration must define where 0° lies and in which direction the angle counts.</li>
+<li><strong>Scoring rules.</strong> A reader that recomputes scores from the spectrum needs the rules in the <a href="../../tools/research/order_analysis/contract.html#scoring-rules">contract</a>. A component that belongs to the pattern of another one keeps its score and has <code>suspect</code> false and confidence 0.</li>
+<li><strong>Firmware port.</strong> Document shaft-locked removal as a chain option in the result contract. Agree on the encoding of an invalid cycle and of a low-confidence hint when integrating the cycle result. The existing <code>bearing/1</code> examples describe the research baseline.</li>
+<li><strong>Proposal for a later <code>bearing/2</code>:</strong> an optional field per component that names the owner of its line, so a display can say &quot;part of the cage comb&quot;. Not part of <code>bearing/1</code>.</li>
+</ul>
+<p><strong>In the cycle result</strong> (draft on the cycle result branch, commit <code>3cdabb0</code>, <code>docs/firmware/zyklusergebnis.md</code>):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Cycle result part</th>
+<th>What the order analysis fills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flags, bit 2 &quot;speed valid&quot;</td>
+<td>Set when the pulse check passes</td>
+</tr>
+<tr>
+<td>Section B, speed and speed variation</td>
+<td>Mean speed in rpm and (max − min) / mean in % from the pulse train</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>Carry the invalid diagnosis reason and the pulse repair status. Encoding is open</td>
+</tr>
+<tr>
+<td>Section F, verdict</td>
+<td>A BSF or FTF hint alone cannot raise an alarm. The combined verdict rule is open</td>
+</tr>
+<tr>
+<td>Optional section after the bands</td>
+<td><em>Proposal:</em> a section &quot;bearing&quot; with geometry, pulses per revolution, revolutions in the window, repaired pulses and per component the order, score in 0.01 dB, confidence and suspect flag. About 60 bytes</td>
+</tr>
+<tr>
+<td>Diagnostic product tier, 0.3–1 KB</td>
+<td><em>Proposal:</em> the envelope order spectrum within ±0.25 order of the four orders, one byte per line in dB</td>
+</tr>
+</tbody>
+</table></div>
+<p>The draft already reserves the place: &quot;fault frequencies from bearing geometry and speed follow as an optional section once the speed input exists&quot;. The section ID, the scaling and the compact LoRa status need the gateway owner's agreement, like the rest of the frame.</p>
+<h2 id="9-historical-data">9. Historical data</h2>
+<p>the hardware lead's acceleration data from other sensors are not available yet. The import interface is ready:</p>
+<ul>
+<li><strong><a href="../../source/tools/research/order_analysis/inputs.py.html">inputs.py</a></strong> reads a full-rate <code>.xyz</code> recording through the project reader, or a CSV file with <code># key=value</code> header lines, and returns one axis in g at 10 kHz. Other sample rates are resampled with a polyphase filter. <a href="../../tools/research/order_analysis/inputs.html">Format and limits</a></li>
+<li><strong>Per data set:</strong> <code>python study.py --dataset &lt;file&gt; --axis 0 --pulses &lt;times.txt&gt; --ppr 1 --geometry &lt;geometry.json&gt;</code> prints one <code>bearing/1</code> result. Without pulses it prints the sample count and the RMS only.</li>
+<li><strong>Without a speed signal</strong> the data can be evaluated with <code>tacholess.tracked</code> if the speed range is known. That path has no command line yet.</li>
+<li><strong>Keep the data out of Git,</strong> under <code>docs/lokal/</code> or on a company drive.</li>
+</ul>
+<p><strong>To clarify before use:</strong> sample rate and bandwidth (the envelope band needs content up to 4 kHz), sensor and mounting, a synchronous speed signal or at least the speed range, bearing type for the geometry, and documented damages or bearing changes. Without labels the data give false alarm rates and thresholds, not detection rates.</p>
+<h2 id="10-measurement-protocol">10. Measurement protocol</h2>
+<p>Record commit, date, configuration and the raw data for every run. Keep recordings under <code>docs/lokal/aufnahmen/</code>.</p>
+<h3 id="101-board-on-the-bench-without-a-machine">10.1 Board on the bench, without a machine</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Setup</th>
+<th>Record</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 Capture accuracy</td>
+<td>Function generator on track A, square wave at 2 Hz, 25 Hz, 300 Hz and 3 kHz, 60 s each</td>
+<td>Pulse count, mean and standard deviation of the interval</td>
+<td>No missing or extra pulse. Standard deviation below 1.5 % of the interval at every frequency, target below 5 µs</td>
+</tr>
+<tr>
+<td>B2 Under load</td>
+<td>As B1 at 300 Hz while the node measures at full rate and sends over Wi-Fi</td>
+<td>As B1, plus core load</td>
+<td>As B1</td>
+</tr>
+<tr>
+<td>B3 Sweep</td>
+<td>Generator sweep 15 to 35 Hz in 10 s</td>
+<td>Speed and speed variation in the result, mean error and drift against the reference profile</td>
+<td>Within 0.1 % of the generator for the result fields. Mean error and drift meet <a href="#6-speed-sensor-requirements-for-j3">section 6</a></td>
+</tr>
+<tr>
+<td>B4 Common time base</td>
+<td>The generator pulse also drives a small exciter or a tap on the sensor</td>
+<td>Delay between the pulse time and the burst in the samples, over 10 min</td>
+<td>Constant within one sample at 10 kHz after the rate correction</td>
+</tr>
+<tr>
+<td>B5 Sensor rate</td>
+<td>10 cycles of 10.65 s</td>
+<td>Measured sample rate against the node clock</td>
+<td>Repeatable within 0.1 %</td>
+</tr>
+<tr>
+<td>B6 Time and memory</td>
+<td>Recorded window with a known result, replayed on the node</td>
+<td>Computing time per step, free heap, PSRAM</td>
+<td>Compare with <a href="#7-esp32-s3-estimate">section 7</a> and correct the estimate</td>
+</tr>
+<tr>
+<td>B7 Input stage</td>
+<td>The chosen sensor or its output type on J3 with the planned cable</td>
+<td>Edge shape on an oscilloscope at D0, timing spread</td>
+<td>Clean single edge, spread inside the limit of B1</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="102-test-rig-with-a-shaft-and-bearings">10.2 Test rig with a shaft and bearings</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Setup</th>
+<th>Record</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 Healthy reference</td>
+<td>Healthy bearing, node on the housing, 120, 300, 600, 1500 and 3000 rpm, held as steady as the rig allows, at least 100 cycles each</td>
+<td>Raw XYZ with pulses (training mode), cycle results</td>
+<td>No suspect. Note the largest score per speed</td>
+</tr>
+<tr>
+<td>R2 Resonance</td>
+<td>From R1</td>
+<td>Spectrum up to 5 kHz, with a tap test on the housing</td>
+<td>Choose the envelope band and repeat R1 if it differs from 2–4 kHz</td>
+</tr>
+<tr>
+<td>R3 Seeded faults</td>
+<td>Bearings with an outer race, inner race and rolling element fault of known size, same speeds held steady, at least 30 cycles each</td>
+<td>As R1, including low-confidence hints</td>
+<td>Right race in at least 90 % of the valid race-fault cycles and no wrong race, also at constant speed (<a href="#37-pulses-per-revolution-and-speed">section 3.7</a>). Record the rolling element hint rate separately and check that hints alone raise no alarm</td>
+</tr>
+<tr>
+<td>R4 Speed changes</td>
+<td>R3 with ramps of 2 %, 10 % and 30 % in the window and a run-up</td>
+<td>As R1</td>
+<td>Scores within 3 dB of the steady run</td>
+</tr>
+<tr>
+<td>R5 Load</td>
+<td>R3 at two or three loads, with the fault inside and outside the load zone where the rig allows</td>
+<td>As R3, with the load</td>
+<td>Apply the R3 criteria at each load. Record the score against load as input for the baseline per operating state</td>
+</tr>
+<tr>
+<td>R6 Slip and geometry</td>
+<td>From R3</td>
+<td>Measured order of each fault line against the geometry</td>
+<td>Inside ±2.5 %, otherwise correct the geometry or the tolerance</td>
+</tr>
+<tr>
+<td>R7 Pulses per revolution</td>
+<td>R3 at 1500 rpm with 1 pulse and with the highest planned count</td>
+<td>Valid cycles, repaired pulses</td>
+<td>At least 95 % valid cycles</td>
+</tr>
+<tr>
+<td>R8 Without sensor</td>
+<td>Replay R1 to R4 through the tracked phase</td>
+<td>Speed error, valid cycles, detection</td>
+<td>Decide whether the fallback is offered</td>
+</tr>
+<tr>
+<td>R9 Long run</td>
+<td>Healthy bearing over several days in interval mode</td>
+<td>Suspects per day</td>
+<td>Sets the threshold and the false alarm rate</td>
+</tr>
+</tbody>
+</table></div>
+<p>Speeds below 120 rpm, cage faults and a second vibration source near the housing are optional extensions. Without a test rig, a machine with a known bearing and a planned bearing change gives R1, R2, R6 and R9.</p>
+<h2 id="11-work-packages-for-the-c-implementation">11. Work packages for the C++ implementation</h2>
+<p>After the merge of the cycle result branch (commit <code>3cdabb0</code>), which brings the portable processing core (<code>main/cycle.cpp</code>, <code>main/welch.cpp</code>, <code>main/resampler.hpp</code>), the PC replay (<code>tools/xyz_replay.cpp</code>) and the golden tests. Effort in working days, <em>estimated</em>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Package</th>
+<th>Content</th>
+<th>Depends on</th>
+<th style="text-align:right">Days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Pulse capture</td>
+<td>MCPWM capture on GPIO1 with hardware time stamps, a pulse ring, the link between pulse time and sample index, the measured sensor rate, a shell readout. Firmware only</td>
+<td>board, J3 input stage</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Pulse track in recordings</td>
+<td>A frame type for pulse times in the <code>.xyz</code> format, reader support in <code>capture_xyz.py</code> and <code>xyz_replay</code></td>
+<td>agreement with the gateway owner</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shaft angle in the core</td>
+<td>Pulse check, repair of single gaps, turns over time, mean speed and variation into section B of the cycle result. Host tests from the pulse cases of <code>test_analysis.py</code>. Verify speed accuracy against <a href="#6-speed-sensor-requirements-for-j3">section 6</a></td>
+<td>replay merge</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Envelope for the cycle window</td>
+<td>Reuse the I/Q envelope of D4 (<code>main/envelope.cpp</code> on <code>feature/xyz-setup</code>) and keep the decimated envelope of the window. Widen its low-pass and raise its output rate for speeds above 2000 rpm (<a href="#5-limits">section 5</a>)</td>
+<td>D4 in <code>main</code></td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Angle resampling and order spectrum</td>
+<td>Low-pass, interpolation at equal angles, power-of-two FFT in PSRAM shared with <code>welch.cpp</code>, shaft-locked envelope removal by default</td>
+<td>3, 4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>R</td>
+<td><strong>Rule revision in the Python prototype. Done on 2026-12-20</strong> on the branch <code>research/order-analysis-r</code>: outer race as sideband head, harmonic carriers, strongest carrier wins, shaft comb, configuration check, study with random slip, two failed confirmation runs and a final run with one never-seen geometry, contract, golden test and the JavaScript mirror. One pattern stays open (<a href="#39-other-geometries-and-the-package-r-rules">section 3.9</a>)</td>
+<td>none</td>
+<td>5</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bearing indicators</td>
+<td>Raw-cycle validity checks, orders from the geometry, score and pattern rules, BSF and FTF hints at low confidence. Golden fixtures from the Python prototype with a tolerance</td>
+<td>5, R</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Result</td>
+<td>Optional section in the cycle result, replay projection and decoder in <code>capture_xyz.py</code>. Agree on the contract for validity and hints and enforce the hint alarm rule</td>
+<td>6, gateway owner</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Settings</td>
+<td>Geometry, pulses per revolution, envelope band and tolerance in the settings table and the setup protocol</td>
+<td>setup protocol in <code>main</code></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>On the board</td>
+<td>Time and memory per step, buffer placement, bench protocol B1 to B7</td>
+<td>1 to 7</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Historical data</td>
+<td>Evaluation per data set and a threshold study once the data arrive</td>
+<td>data</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original estimate was about 34 days, including the completed package R. The work for the rules in <a href="#21-rules-for-the-firmware-port">section 2.1</a> still needs an estimate. Packages 3 and 5 can start from recordings with simulated pulses before the board has a speed input. Package 2 comes before any test rig recording.</p>
+<h2 id="12-reproduce-the-numbers">12. Reproduce the numbers</h2>
+<p>From <code>tools/research/order_analysis/</code>, with NumPy and SciPy:</p>
+<div class="code"><pre tabindex="0"><code><span class="nv">$env:ORDER_QUIET_XYZ</span> <span class="p">=</span> <span class="s2">&quot;&lt;path&gt;\stage3-quiet60-20261204.xyz&quot;</span>
+<span class="n">python</span> <span class="n">-m</span> <span class="n">unittest</span>                                   <span class="c"># 40 tests</span>
+<span class="n">python</span> <span class="n">study</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-background</span> <span class="nv">$env:ORDER_QUIET_XYZ</span>    <span class="c"># all CSV files and the examples</span>
+<span class="n">python</span> <span class="n">budget</span><span class="p">.</span><span class="n">py</span>                                     <span class="c"># budget.csv</span>
+</code></pre></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Written by</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trials.csv</code></td>
+<td><code>study.py --only trials</code></td>
+<td>3.2</td>
+</tr>
+<tr>
+<td><code>signatures.csv</code></td>
+<td><code>--only signatures</code></td>
+<td>3.3</td>
+</tr>
+<tr>
+<td><code>healthy.csv</code></td>
+<td><code>--only healthy</code></td>
+<td>3.4</td>
+</tr>
+<tr>
+<td><code>geometries.csv</code></td>
+<td><code>--only geometries</code></td>
+<td>3.9</td>
+</tr>
+<tr>
+<td><code>geometries_selection.csv</code>, <code>geometries_confirm.csv</code></td>
+<td><code>--only selection</code>, <code>--only confirm</code>. A full run rewrites <code>geometries_confirm.csv</code> with the same content; &quot;run once&quot; refers to the decision, not to the file</td>
+<td>3.9</td>
+</tr>
+<tr>
+<td><code>geometries_confirm_first.csv</code>, <code>geometries_confirm_second.csv</code></td>
+<td>earlier rules, kept as a record; not written by the present script</td>
+<td>3.9</td>
+</tr>
+<tr>
+<td><code>rule_cases.json</code></td>
+<td><code>--only rule_cases</code>, read by <code>tests/test_diagnosis_data.mjs</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>resolution.csv</code></td>
+<td><code>--only resolution</code> (no background)</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><code>tach.csv</code>, <code>jitter.csv</code></td>
+<td><code>--only tach</code>, <code>--only jitter</code></td>
+<td>3.6</td>
+</tr>
+<tr>
+<td><code>ppr.csv</code>, <code>fast_ramp.csv</code>, <code>sampling.csv</code></td>
+<td><code>--only ppr</code>, <code>--only fast_ramp</code>, <code>--only sampling</code></td>
+<td>3.7</td>
+</tr>
+<tr>
+<td><code>min_speed.csv</code></td>
+<td><code>--only min_speed</code> (no background)</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td><code>tacholess.csv</code></td>
+<td><code>--only tacholess</code></td>
+<td>3.8</td>
+</tr>
+<tr>
+<td><code>budget.csv</code></td>
+<td><code>budget.py</code></td>
+<td>5, 7</td>
+</tr>
+<tr>
+<td><code>examples/*.json</code></td>
+<td><code>--only examples</code>, checked by <code>test_contract.py</code></td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The complete study runs in 20 to 30 minutes on the development PC. The recording is private and stays outside Git; without it the script runs on white noise only and the numbers differ.</p>
+<h2 id="13-assumptions-and-open-points">13. Assumptions and open points</h2>
+<p><strong>Assumed, not measured:</strong></p>
+<ul>
+<li>The impact model: decaying 3 kHz oscillations, equal strength at every speed. Load zones are a clipped raised cosine, and a rolling element hits twice per spin with strengths 1 : 1 or 1 : 0.5.</li>
+<li>The sensor filters the impacts before sampling, so the constant-speed artefact of the simulator does not occur on the board.</li>
+<li>The envelope band of 2–4 kHz fits the structure.</li>
+<li>The bench recording stands for the background of a machine.</li>
+<li>The threshold of 16 dB, the tolerance of ±2.5 %, the half-height ratio of the pattern rules and the confidence scale from 10 to 26 dB.</li>
+<li>The fault models cover what a real bearing does. Section 3.9 shows that one bearing geometry does <strong>not</strong> stand for others; the package R rules were checked on nine synthetic geometries only.</li>
+<li>The ESP32-S3 times in section 7 and the capture resolution in section 6.</li>
+<li>The MCPWM capture facts come from the ESP-IDF release-v6.0 documentation through Context7, which served the ESP32-C6 page. Confirm them for the ESP32-S3 in package 1.</li>
+</ul>
+<p><strong>The board must show:</strong> pulse capture accuracy under load, the common time base and the sensor rate measurement, computing time and memory (B1 to B7).</p>
+<p><strong>The test rig or a machine must show:</strong> detection of real faults, also in the load zone, the patterns of real rolling element and cage faults, the false alarm rate, slip and geometry tolerance, the envelope band, the smallest usable speed and the value of the fallback without a sensor (R1 to R9).</p>
+<p><strong>The historical data can show:</strong> false alarm rates and thresholds on real machines, and detection only if damages are documented and a speed signal or range exists.</p>
+<p><strong>Open work:</strong> a rule for the low modulation lines on whole orders 1 to 3 (section 3.9), to be checked on fresh seeds and new geometries, and the setup tool showing the configuration warnings.</p>
+<p><strong>Open decisions:</strong> the speed sensor type and its pulses per revolution, the use of track B or INT1 on D1, the envelope rate and with it the highest speed, the angle reference of the load zone, the section ID and scaling in the cycle result, and how a suspect enters the verdict.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/order-analysis-design.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="order-analysis-explained.html"><span>Previous</span>Order analysis, explained</a><a rel="next" href="../research/real-bearing-data.html"><span>Next</span>Real damaged bearings</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../bearing.html">Bearing diagnosis</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-recommendation">1. Recommendation</a></li><li class="l2"><a href="#2-method">2. Method</a></li><li class="l3"><a href="#21-rules-for-the-firmware-port">2.1 Rules for the firmware port</a></li><li class="l2"><a href="#3-study">3. Study</a></li><li class="l3"><a href="#31-setup-and-assumptions">3.1 Setup and assumptions</a></li><li class="l3"><a href="#32-detection-against-window-length-and-impact-size">3.2 Detection against window length and impact size</a></li><li class="l3"><a href="#33-load-zones-double-impacts-two-faults-and-random-slip">3.3 Load zones, double impacts, two faults and random slip</a></li><li class="l3"><a href="#34-false-alarms">3.4 False alarms</a></li><li class="l3"><a href="#35-frequency-resolution">3.5 Frequency resolution</a></li><li class="l3"><a href="#36-pulse-faults-slip-and-clock-error">3.6 Pulse faults, slip and clock error</a></li><li class="l3"><a href="#37-pulses-per-revolution-and-speed">3.7 Pulses per revolution and speed</a></li><li class="l3"><a href="#38-without-a-speed-sensor">3.8 Without a speed sensor</a></li><li class="l3"><a href="#39-other-geometries-and-the-package-r-rules">3.9 Other geometries and the package R rules</a></li><li class="l2"><a href="#4-required-measurement-time-per-cycle">4. Required measurement time per cycle</a></li><li class="l2"><a href="#5-limits">5. Limits</a></li><li class="l2"><a href="#6-speed-sensor-requirements-for-j3">6. Speed sensor requirements for J3</a></li><li class="l2"><a href="#7-esp32-s3-estimate">7. ESP32-S3 estimate</a></li><li class="l2"><a href="#8-result-format-and-the-cycle-result">8. Result format and the cycle result</a></li><li class="l2"><a href="#9-historical-data">9. Historical data</a></li><li class="l2"><a href="#10-measurement-protocol">10. Measurement protocol</a></li><li class="l3"><a href="#101-board-on-the-bench-without-a-machine">10.1 Board on the bench, without a machine</a></li><li class="l3"><a href="#102-test-rig-with-a-shaft-and-bearings">10.2 Test rig with a shaft and bearings</a></li><li class="l2"><a href="#11-work-packages-for-the-c-implementation">11. Work packages for the C++ implementation</a></li><li class="l2"><a href="#12-reproduce-the-numbers">12. Reproduce the numbers</a></li><li class="l2"><a href="#13-assumptions-and-open-points">13. Assumptions and open points</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html" aria-current=page>Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

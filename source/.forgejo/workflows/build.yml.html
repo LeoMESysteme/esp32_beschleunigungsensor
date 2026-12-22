@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build.yml · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="listing"><h1>build.yml</h1><p class="related">.forgejo/workflows/build.yml · 47 lines · copy of the file at build time</p><div class="code source"><pre><span></span><a id="L1" name="L-1"></a><span class="linenos"> 1</span><span class="c1"># Build the firmware and check formatting on each push and pull request.</span>
+<a id="L2" name="L-2"></a><span class="linenos"> 2</span><span class="c1"># Register a Forgejo runner labeled &quot;docker&quot; at the repository, organization</span>
+<a id="L3" name="L-3"></a><span class="linenos"> 3</span><span class="c1"># or instance level.</span>
+<a id="L4" name="L-4"></a><span class="linenos"> 4</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">build</span>
+<a id="L5" name="L-5"></a><span class="linenos"> 5</span>
+<a id="L6" name="L-6"></a><span class="linenos"> 6</span><span class="nt">on</span><span class="p">:</span>
+<a id="L7" name="L-7"></a><span class="linenos"> 7</span><span class="w">  </span><span class="nt">push</span><span class="p">:</span>
+<a id="L8" name="L-8"></a><span class="linenos"> 8</span><span class="w">    </span><span class="nt">branches</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">main</span><span class="p p-Indicator">]</span>
+<a id="L9" name="L-9"></a><span class="linenos"> 9</span><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
+<a id="L10" name="L-10"></a><span class="linenos">10</span><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span>
+<a id="L11" name="L-11"></a><span class="linenos">11</span>
+<a id="L12" name="L-12"></a><span class="linenos">12</span><span class="nt">jobs</span><span class="p">:</span>
+<a id="L13" name="L-13"></a><span class="linenos">13</span><span class="w">  </span><span class="nt">build</span><span class="p">:</span>
+<a id="L14" name="L-14"></a><span class="linenos">14</span><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker</span>
+<a id="L15" name="L-15"></a><span class="linenos">15</span><span class="w">    </span><span class="nt">container</span><span class="p">:</span>
+<a id="L16" name="L-16"></a><span class="linenos">16</span><span class="w">      </span><span class="c1"># Match the local version in docs/setup.md. Digest on 2026-12-02.</span>
+<a id="L17" name="L-17"></a><span class="linenos">17</span><span class="w">      </span><span class="c1"># sha256:0d8c9773d48a327233f9c1d7c654ff0bcf133ae24503ea2e97a57cfe02b8cb67</span>
+<a id="L18" name="L-18"></a><span class="linenos">18</span><span class="w">      </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">espressif/idf:v6.0.2</span>
+<a id="L19" name="L-19"></a><span class="linenos">19</span><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="L20" name="L-20"></a><span class="linenos">20</span><span class="w">      </span><span class="c1"># The IDF image lacks the Node.js runtime needed by actions/checkout.</span>
+<a id="L21" name="L-21"></a><span class="linenos">21</span><span class="w">      </span><span class="c1"># Check out the commit with Git and the workflow token.</span>
+<a id="L22" name="L-22"></a><span class="linenos">22</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checkout</span>
+<a id="L23" name="L-23"></a><span class="linenos">23</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="L24" name="L-24"></a><span class="linenos">24</span><span class="w">          </span><span class="no">git config --global --add safe.directory &quot;$PWD&quot;</span>
+<a id="L25" name="L-25"></a><span class="linenos">25</span><span class="w">          </span><span class="no">git init -q .</span>
+<a id="L26" name="L-26"></a><span class="linenos">26</span><span class="w">          </span><span class="no">git remote add origin &quot;${{ forgejo.server_url }}/${{ forgejo.repository }}.git&quot;</span>
+<a id="L27" name="L-27"></a><span class="linenos">27</span><span class="w">          </span><span class="no">AUTH=$(printf &#39;x-access-token:%s&#39; &quot;$FORGEJO_TOKEN&quot; | base64 -w0)</span>
+<a id="L28" name="L-28"></a><span class="linenos">28</span><span class="w">          </span><span class="no">git -c http.extraheader=&quot;AUTHORIZATION: basic $AUTH&quot; \</span>
+<a id="L29" name="L-29"></a><span class="linenos">29</span><span class="w">            </span><span class="no">fetch -q --depth 1 origin &quot;${{ forgejo.sha }}&quot;</span>
+<a id="L30" name="L-30"></a><span class="linenos">30</span><span class="w">          </span><span class="no">git checkout -q --detach FETCH_HEAD</span>
+<a id="L31" name="L-31"></a><span class="linenos">31</span><span class="w">          </span><span class="no">git log -1 --oneline</span>
+<a id="L32" name="L-32"></a><span class="linenos">32</span>
+<a id="L33" name="L-33"></a><span class="linenos">33</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Formatierung prüfen</span>
+<a id="L34" name="L-34"></a><span class="linenos">34</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="L35" name="L-35"></a><span class="linenos">35</span><span class="w">          </span><span class="no">. &quot;$IDF_PATH/export.sh&quot; &gt; /dev/null</span>
+<a id="L36" name="L-36"></a><span class="linenos">36</span><span class="w">          </span><span class="no">python -m pip install -q clang-format==20.1.8</span>
+<a id="L37" name="L-37"></a><span class="linenos">37</span><span class="w">          </span><span class="no">git ls-files &#39;*.c&#39; &#39;*.cpp&#39; &#39;*.h&#39; &#39;*.hpp&#39; | xargs -r clang-format --dry-run --Werror</span>
+<a id="L38" name="L-38"></a><span class="linenos">38</span>
+<a id="L39" name="L-39"></a><span class="linenos">39</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Firmware bauen</span>
+<a id="L40" name="L-40"></a><span class="linenos">40</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="L41" name="L-41"></a><span class="linenos">41</span><span class="w">          </span><span class="no">. &quot;$IDF_PATH/export.sh&quot; &gt; /dev/null</span>
+<a id="L42" name="L-42"></a><span class="linenos">42</span><span class="w">          </span><span class="no">idf.py build</span>
+<a id="L43" name="L-43"></a><span class="linenos">43</span>
+<a id="L44" name="L-44"></a><span class="linenos">44</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Größe ausgeben</span>
+<a id="L45" name="L-45"></a><span class="linenos">45</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<a id="L46" name="L-46"></a><span class="linenos">46</span><span class="w">          </span><span class="no">. &quot;$IDF_PATH/export.sh&quot; &gt; /dev/null</span>
+<a id="L47" name="L-47"></a><span class="linenos">47</span><span class="w">          </span><span class="no">idf.py size</span>
+</pre></div>
+</main>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

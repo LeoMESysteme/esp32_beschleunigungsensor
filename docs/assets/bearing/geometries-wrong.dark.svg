@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="447" viewBox="19 11 664 447" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+<title id="title">Windows with a wrong component per bearing geometry</title>
+<desc id="desc">Horizontal bars per geometry: share of windows with a wrong component with the first rules and with the package R rules, final run, simulated. Package R stays at about 10 percent or less; the highest are 12 balls at 15 degrees (71 of 702) and 6309-like (49 of 702).</desc>
+<rect width="760" height="468" fill="#15181b" style="fill:#15181b;stroke:none" />
+<text x="20" y="24" font-size="14" fill="#e6e9eb" font-weight="600">Wrong component named, per bearing geometry (simulation)</text>
+<text x="20" y="44" font-size="12" fill="#a7b0b7">Final run, seeds 5000 to 5019, slip drawn within ±2.5 %. Case groups per geometry differ, so the window counts differ.</text>
+<line x1="250" y1="84" x2="250" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="250" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">0 %</text>
+<line x1="330" y1="84" x2="330" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="330" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">10 %</text>
+<line x1="410" y1="84" x2="410" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="410" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">20 %</text>
+<line x1="490" y1="84" x2="490" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="490" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">30 %</text>
+<line x1="570" y1="84" x2="570" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="570" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">40 %</text>
+<line x1="650" y1="84" x2="650" y2="398" stroke="#30373c" stroke-width="1" />
+<text x="650" y="414" font-size="12" fill="#a7b0b7" text-anchor="middle">50 %</text>
+<text x="450" y="432" font-size="12" fill="#a7b0b7" text-anchor="middle">Windows with a wrong component</text>
+<text x="20" y="78" font-size="11" fill="#a7b0b7">Geometry (configuration warning)</text>
+<text x="20" y="107" font-size="12" fill="#e6e9eb">default</text>
+<text x="20" y="120" font-size="10" fill="#a7b0b7">warning: none</text>
+<rect x="250" y="96" width="38.6" height="10" fill="#5a646c" />
+<rect x="250" y="108" width="2" height="10" fill="#e6e9eb" />
+<text x="294.6" y="105" font-size="10" fill="#a7b0b7">20 of 414</text>
+<text x="256" y="117" font-size="10" fill="#e6e9eb">0 of 414</text>
+<text x="20" y="141" font-size="12" fill="#e6e9eb">6205-like</text>
+<text x="20" y="154" font-size="10" fill="#a7b0b7">warning: none</text>
+<rect x="250" y="130" width="78.6" height="10" fill="#5a646c" />
+<rect x="250" y="142" width="2.3" height="10" fill="#e6e9eb" />
+<text x="334.6" y="139" font-size="10" fill="#a7b0b7">69 of 702</text>
+<text x="258.3" y="151" font-size="10" fill="#e6e9eb">2 of 702</text>
+<text x="20" y="175" font-size="12" fill="#e6e9eb">13 balls at 40°</text>
+<text x="20" y="188" font-size="10" fill="#a7b0b7">warning: races</text>
+<rect x="250" y="164" width="99.1" height="10" fill="#5a646c" />
+<rect x="250" y="176" width="2" height="10" fill="#e6e9eb" />
+<text x="355.1" y="173" font-size="10" fill="#a7b0b7">87 of 702</text>
+<text x="257.1" y="185" font-size="10" fill="#e6e9eb">1 of 702</text>
+<text x="20" y="209" font-size="12" fill="#e6e9eb">13 balls at 25°</text>
+<text x="20" y="222" font-size="10" fill="#a7b0b7">warning: whole</text>
+<rect x="250" y="198" width="68.4" height="10" fill="#5a646c" />
+<rect x="250" y="210" width="2" height="10" fill="#e6e9eb" />
+<text x="324.4" y="207" font-size="10" fill="#a7b0b7">60 of 702</text>
+<text x="257.1" y="219" font-size="10" fill="#e6e9eb">1 of 702</text>
+<text x="20" y="243" font-size="12" fill="#e6e9eb">inner = outer + 2</text>
+<text x="20" y="256" font-size="10" fill="#a7b0b7">warning: whole, races</text>
+<rect x="250" y="232" width="145.6" height="10" fill="#5a646c" />
+<rect x="250" y="244" width="3.1" height="10" fill="#e6e9eb" />
+<text x="401.6" y="241" font-size="10" fill="#a7b0b7">95 of 522</text>
+<text x="259.1" y="253" font-size="10" fill="#e6e9eb">2 of 522</text>
+<text x="20" y="277" font-size="12" fill="#e6e9eb">inner = outer + 1</text>
+<text x="20" y="290" font-size="10" fill="#a7b0b7">warning: whole, races</text>
+<rect x="250" y="266" width="378.5" height="10" fill="#5a646c" />
+<rect x="250" y="278" width="16.9" height="10" fill="#e6e9eb" />
+<text x="634.5" y="275" font-size="10" fill="#a7b0b7">247 of 522</text>
+<text x="272.9" y="287" font-size="10" fill="#e6e9eb">11 of 522</text>
+<text x="20" y="311" font-size="12" fill="#e6e9eb">6203-like</text>
+<text x="20" y="324" font-size="10" fill="#a7b0b7">warning: whole</text>
+<rect x="250" y="300" width="208.5" height="10" fill="#5a646c" />
+<rect x="250" y="312" width="33" height="10" fill="#e6e9eb" />
+<text x="464.5" y="309" font-size="10" fill="#a7b0b7">183 of 702</text>
+<text x="289" y="321" font-size="10" fill="#e6e9eb">29 of 702</text>
+<text x="20" y="345" font-size="12" fill="#e6e9eb">6309-like</text>
+<text x="20" y="358" font-size="10" fill="#a7b0b7">warning: whole, races</text>
+<rect x="250" y="334" width="196" height="10" fill="#5a646c" />
+<rect x="250" y="346" width="55.8" height="10" fill="#e6e9eb" />
+<text x="452" y="343" font-size="10" fill="#a7b0b7">172 of 702</text>
+<text x="311.8" y="355" font-size="10" fill="#e6e9eb">49 of 702</text>
+<text x="20" y="379" font-size="12" fill="#e6e9eb">12 balls at 15°</text>
+<text x="20" y="392" font-size="10" fill="#a7b0b7">warning: whole</text>
+<rect x="250" y="368" width="221.1" height="10" fill="#5a646c" />
+<rect x="250" y="380" width="80.9" height="10" fill="#e6e9eb" />
+<text x="477.1" y="377" font-size="10" fill="#a7b0b7">194 of 702</text>
+<text x="336.9" y="389" font-size="10" fill="#e6e9eb">71 of 702</text>
+<rect x="250" y="444" width="12" height="10" fill="#5a646c" />
+<text x="268" y="453" font-size="12" fill="#e6e9eb">first rules</text>
+<rect x="360" y="444" width="12" height="10" fill="#e6e9eb" />
+<text x="378" y="453" font-size="12" fill="#e6e9eb">package R rules</text>
+</svg>

@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="695" viewBox="19 32 682 695" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Reported against true component</title>
+<desc id="desc">Two matrices of windows in which each component was flagged, for each true fault: the default geometry with held-out seeds, and eight other geometries.</desc>
+<rect width="760" height="758" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="44" font-size="12" fill="#4f585f">Cell: windows in which the column's component was a suspect, out of N valid windows. Several flags per window are possible.</text>
+<text x="20" y="62" font-size="12" fill="#4f585f">Blue: right component. Orange: wrong component. Gray: true component not flagged. 10.65 s, 1050 to 1950 rpm.</text>
+<text x="20" y="100" font-size="13" fill="#15191d" font-weight="600">Default geometry</text>
+<text x="20" y="116" font-size="11" fill="#4f585f">Rows without *: held-out seeds 500–519 (signatures.csv) and healthy.csv. Rows with *: geometries.csv, seeds 700–719.</text>
+<text x="280" y="140" font-size="11" fill="#15191d" text-anchor="middle">BPFO</text>
+<rect x="270" y="144" width="20" height="3" fill="#7ca1ce" />
+<text x="336" y="140" font-size="11" fill="#15191d" text-anchor="middle">BPFI</text>
+<rect x="326" y="144" width="20" height="3" fill="#b04a28" />
+<text x="392" y="140" font-size="11" fill="#15191d" text-anchor="middle">BSF</text>
+<rect x="382" y="144" width="20" height="3" fill="#009c8a" />
+<text x="448" y="140" font-size="11" fill="#15191d" text-anchor="middle">FTF</text>
+<rect x="438" y="144" width="20" height="3" fill="#9c7ed3" />
+<text x="504" y="140" font-size="11" fill="#15191d" text-anchor="middle">missed</text>
+<text x="20" y="170" font-size="12" fill="#15191d">Outer race</text>
+<text x="244" y="170" font-size="11" fill="#4f585f" text-anchor="end">N 228</text>
+<rect x="253" y="151" width="54" height="30" fill="#2a67b0" />
+<text x="280" y="170" font-size="11.5" fill="#fcfcfd" text-anchor="middle">228</text>
+<rect x="309" y="151" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="170" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="151" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="170" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="151" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="170" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="151" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="170" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="202" font-size="12" fill="#15191d">Outer race, shaft-modulated*</text>
+<text x="244" y="202" font-size="11" fill="#4f585f" text-anchor="end">N 144</text>
+<rect x="253" y="183" width="54" height="30" fill="#2a67b0" />
+<text x="280" y="202" font-size="11.5" fill="#fcfcfd" text-anchor="middle">144</text>
+<rect x="309" y="183" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="202" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="183" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="202" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="183" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="202" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="183" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="202" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="234" font-size="12" fill="#15191d">Inner race</text>
+<text x="244" y="234" font-size="11" fill="#4f585f" text-anchor="end">N 114</text>
+<rect x="253" y="215" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="234" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="215" width="54" height="30" fill="#2a67b0" />
+<text x="336" y="234" font-size="11.5" fill="#fcfcfd" text-anchor="middle">114</text>
+<rect x="365" y="215" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="234" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="215" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="234" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="215" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="234" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="266" font-size="12" fill="#15191d">Rolling element</text>
+<text x="244" y="266" font-size="11" fill="#4f585f" text-anchor="end">N 456</text>
+<rect x="253" y="247" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="266" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="247" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="266" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="247" width="54" height="30" fill="#2a67b0" />
+<text x="392" y="266" font-size="11.5" fill="#fcfcfd" text-anchor="middle">436</text>
+<rect x="421" y="247" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="266" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="247" width="54" height="30" fill="#d9dde0" />
+<text x="504" y="266" font-size="11.5" fill="#15191d" text-anchor="middle">20</text>
+<text x="20" y="298" font-size="12" fill="#15191d">Cage</text>
+<text x="244" y="298" font-size="11" fill="#4f585f" text-anchor="end">N 38</text>
+<rect x="253" y="279" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="298" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="279" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="298" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="279" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="298" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="279" width="54" height="30" fill="#2a67b0" />
+<text x="448" y="298" font-size="11.5" fill="#fcfcfd" text-anchor="middle">38</text>
+<rect x="477" y="279" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="298" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="330" font-size="12" fill="#15191d">No fault, bench noise</text>
+<text x="244" y="330" font-size="11" fill="#4f585f" text-anchor="end">N 464</text>
+<rect x="253" y="311" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="330" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="311" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="330" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="311" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="330" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="311" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="330" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="504" y="330" font-size="11" fill="#4f585f" text-anchor="middle">–</text>
+<text x="20" y="362" font-size="12" fill="#15191d">No fault, shaft lines*</text>
+<text x="244" y="362" font-size="11" fill="#4f585f" text-anchor="end">N 90</text>
+<rect x="253" y="343" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="362" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="343" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="362" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="343" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="362" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="343" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="362" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="504" y="362" font-size="11" fill="#4f585f" text-anchor="middle">–</text>
+<text x="20" y="408" font-size="13" fill="#15191d" font-weight="600">Eight other geometries</text>
+<text x="20" y="424" font-size="11" fill="#4f585f">geometries_confirm.csv, final run, seeds 5000–5019, random slip, pooled. Most errors: orders near whole numbers.</text>
+<text x="280" y="448" font-size="11" fill="#15191d" text-anchor="middle">BPFO</text>
+<rect x="270" y="452" width="20" height="3" fill="#7ca1ce" />
+<text x="336" y="448" font-size="11" fill="#15191d" text-anchor="middle">BPFI</text>
+<rect x="326" y="452" width="20" height="3" fill="#b04a28" />
+<text x="392" y="448" font-size="11" fill="#15191d" text-anchor="middle">BSF</text>
+<rect x="382" y="452" width="20" height="3" fill="#009c8a" />
+<text x="448" y="448" font-size="11" fill="#15191d" text-anchor="middle">FTF</text>
+<rect x="438" y="452" width="20" height="3" fill="#9c7ed3" />
+<text x="504" y="448" font-size="11" fill="#15191d" text-anchor="middle">missed</text>
+<text x="20" y="478" font-size="12" fill="#15191d">Outer race</text>
+<text x="244" y="478" font-size="11" fill="#4f585f" text-anchor="end">N 288</text>
+<rect x="253" y="459" width="54" height="30" fill="#2a67b0" />
+<text x="280" y="478" font-size="11.5" fill="#fcfcfd" text-anchor="middle">288</text>
+<rect x="309" y="459" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="478" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="459" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="478" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="459" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="478" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="459" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="478" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="510" font-size="12" fill="#15191d">Outer race, shaft-modulated</text>
+<text x="244" y="510" font-size="11" fill="#4f585f" text-anchor="end">N 1152</text>
+<rect x="253" y="491" width="54" height="30" fill="#2a67b0" />
+<text x="280" y="510" font-size="11.5" fill="#fcfcfd" text-anchor="middle">1138</text>
+<rect x="309" y="491" width="54" height="30" fill="#ecd7d1" />
+<text x="336" y="510" font-size="11.5" fill="#15191d" text-anchor="middle">6</text>
+<rect x="365" y="491" width="54" height="30" fill="#ead1ca" />
+<text x="392" y="510" font-size="11.5" fill="#15191d" text-anchor="middle">50</text>
+<rect x="421" y="491" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="510" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="491" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="510" font-size="11.5" fill="#15191d" text-anchor="middle">14</text>
+<text x="20" y="542" font-size="12" fill="#15191d">Inner race</text>
+<text x="244" y="542" font-size="11" fill="#4f585f" text-anchor="end">N 864</text>
+<rect x="253" y="523" width="54" height="30" fill="#ead1ca" />
+<text x="280" y="542" font-size="11.5" fill="#15191d" text-anchor="middle">33</text>
+<rect x="309" y="523" width="54" height="30" fill="#2a67b0" />
+<text x="336" y="542" font-size="11.5" fill="#fcfcfd" text-anchor="middle">835</text>
+<rect x="365" y="523" width="54" height="30" fill="#e7cbc2" />
+<text x="392" y="542" font-size="11.5" fill="#15191d" text-anchor="middle">69</text>
+<rect x="421" y="523" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="542" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="477" y="523" width="54" height="30" fill="#d9dde0" />
+<text x="504" y="542" font-size="11.5" fill="#15191d" text-anchor="middle">29</text>
+<text x="20" y="574" font-size="12" fill="#15191d">Rolling element</text>
+<text x="244" y="574" font-size="11" fill="#4f585f" text-anchor="end">N 864</text>
+<rect x="253" y="555" width="54" height="30" fill="#edd8d2" />
+<text x="280" y="574" font-size="11.5" fill="#15191d" text-anchor="middle">1</text>
+<rect x="309" y="555" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="574" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="555" width="54" height="30" fill="#2a67b0" />
+<text x="392" y="574" font-size="11.5" fill="#fcfcfd" text-anchor="middle">800</text>
+<rect x="421" y="555" width="54" height="30" fill="#ecd7d1" />
+<text x="448" y="574" font-size="11.5" fill="#15191d" text-anchor="middle">8</text>
+<rect x="477" y="555" width="54" height="30" fill="#d9dde0" />
+<text x="504" y="574" font-size="11.5" fill="#15191d" text-anchor="middle">64</text>
+<text x="20" y="606" font-size="12" fill="#15191d">Cage</text>
+<text x="244" y="606" font-size="11" fill="#4f585f" text-anchor="end">N 288</text>
+<rect x="253" y="587" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="606" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="587" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="606" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="587" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="606" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="587" width="54" height="30" fill="#2a67b0" />
+<text x="448" y="606" font-size="11.5" fill="#fcfcfd" text-anchor="middle">288</text>
+<rect x="477" y="587" width="54" height="30" fill="#eff1f2" />
+<text x="504" y="606" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="20" y="638" font-size="12" fill="#15191d">No fault, bench noise</text>
+<text x="392" y="638" font-size="11" fill="#4f585f" text-anchor="middle">not simulated</text>
+<text x="20" y="670" font-size="12" fill="#15191d">No fault, shaft lines</text>
+<text x="244" y="670" font-size="11" fill="#4f585f" text-anchor="end">N 720</text>
+<rect x="253" y="651" width="54" height="30" fill="#eff1f2" />
+<text x="280" y="670" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="309" y="651" width="54" height="30" fill="#eff1f2" />
+<text x="336" y="670" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="365" y="651" width="54" height="30" fill="#eff1f2" />
+<text x="392" y="670" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<rect x="421" y="651" width="54" height="30" fill="#eff1f2" />
+<text x="448" y="670" font-size="11.5" fill="#15191d" text-anchor="middle">0</text>
+<text x="504" y="670" font-size="11" fill="#4f585f" text-anchor="middle">–</text>
+<text x="20" y="706" font-size="11" fill="#4f585f">Shaft-modulated: unbalance or a zone that turns with the shaft. Shaft lines: shaft orders 1 to 6, or 1 or 2 impacts per turn.</text>
+<text x="20" y="722" font-size="11" fill="#4f585f">Only single-fault cases: two-fault cases have two true components. Missed: the true component was not a suspect.</text>
+</svg>

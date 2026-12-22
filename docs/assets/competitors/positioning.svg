@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="917" height="581" viewBox="19 34 917 581" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Positioning: analysis on the device against data access without a vendor cloud</title>
+<desc id="desc">A grid with four rows for how much analysis runs on the device and two columns for whether a vendor cloud is required. Top row, names the damaged bearing part from a speed input: no product with a required vendor cloud; without a vendor cloud only the wired DIN-rail ifm VSE, and our target, which is research and planned, not built. Second row, learned baseline or bearing indicators on the device: Augury Halo with cloud; without cloud our node today (built, bench, USB powered), Banner QM30VT3, Emerson AMS Wireless and ifm VVB30x. Third row, overall values and fixed limits on the device with diagnosis elsewhere: SKF Axios, Schaeffler OPTIME, ABB Ability Smart Sensor, Siemens SITRANS MS200 and SIMOTICS CONNECT 400, Petasense VM4, all cloud; ifm VVB001 without cloud. Bottom row, raw data only: DAQ front ends such as MCC 172 and Digiducer. An arrow leads from our node today to our target.</desc>
+<rect width="950" height="628" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="46" font-size="12" fill="#4f585f">Author's classification from the comparison table, survey of 2026-12-21. A product's place depends on the options bought; see the table footnotes.</text>
+<text x="449" y="78" font-size="13" fill="#15191d" font-weight="600" text-anchor="middle" style="font-size:14.3px">Vendor cloud or app required</text>
+<text x="449" y="95" font-size="11" fill="#4f585f" text-anchor="middle">data and diagnosis on the vendor platform</text>
+<text x="773" y="78" font-size="13" fill="#15191d" font-weight="600" text-anchor="middle" style="font-size:14.3px">No vendor cloud needed</text>
+<text x="773" y="95" font-size="11" fill="#4f585f" text-anchor="middle">fieldbus, WirelessHART or a documented own format</text>
+
+<text x="24" y="132" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">Names the damaged bearing</text>
+<text x="24" y="149" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">part from a speed input</text>
+<text x="24" y="234" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">Learned baseline or bearing</text>
+<text x="24" y="251" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">indicators on the device</text>
+<text x="24" y="366" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">Overall values and fixed limits</text>
+<text x="24" y="383" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">on the device, diagnosis</text>
+<text x="24" y="400" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">elsewhere</text>
+<text x="24" y="499" font-size="13" fill="#15191d" font-weight="600" style="font-size:14.3px">Raw data only</text>
+<text x="24" y="84" font-size="11" fill="#4f585f">Analysis on the device ↓ more at the top</text>
+
+<rect x="288" y="104" width="322" height="100" fill="#eff1f2" />
+<rect x="612" y="104" width="322" height="100" fill="#eff1f2" />
+<rect x="288" y="206" width="322" height="130" fill="#eff1f2" />
+<rect x="612" y="206" width="322" height="130" fill="#eff1f2" />
+<rect x="288" y="338" width="322" height="125" fill="#eff1f2" />
+<rect x="612" y="338" width="322" height="125" fill="#eff1f2" />
+<rect x="288" y="465" width="322" height="60" fill="#eff1f2" />
+<rect x="612" y="465" width="322" height="60" fill="#eff1f2" />
+
+<text x="449" y="158" font-size="12" fill="#4f585f" text-anchor="middle">No product found in this survey</text>
+<circle cx="632" cy="128" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="646" y="132" font-size="12" fill="#15191d">DIN-rail CMS (ifm VSE)</text>
+<text x="646" y="146" font-size="11" fill="#4f585f">wired; speed inputs; bearing damage frequencies</text>
+<circle cx="632" cy="176" r="7" fill="#e0baae" stroke="#b04a28" stroke-width="2" stroke-dasharray="3 2" />
+<text x="646" y="180" font-size="12" fill="#15191d" font-weight="600">Us, target (research and planned)</text>
+<text x="646" y="194" font-size="11" fill="#4f585f">compact node, speed pulse, order analysis</text>
+
+<circle cx="308" cy="228" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="232" font-size="12" fill="#15191d">Augury Halo</text>
+<text x="322" y="246" font-size="11" fill="#4f585f">edge AI with gateway and cloud</text>
+<circle cx="632" cy="228" r="7" fill="#fcfcfd" stroke="#b04a28" stroke-width="2.5" />
+<text x="646" y="232" font-size="12" fill="#15191d" font-weight="600">Us today (built, bench, USB powered)</text>
+<text x="646" y="246" font-size="11" fill="#4f585f">learned band per channel, raw clips at events</text>
+<line x1="632" y1="218" x2="632" y2="192" stroke="#b04a28" stroke-width="2" />
+<path d="M627 196 L632 186 L637 196 Z" fill="#b04a28" />
+<circle cx="632" cy="268" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="646" y="272" font-size="12" fill="#15191d">Banner QM30VT3 (VIBE-IQ)</text>
+<circle cx="632" cy="290" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="646" y="294" font-size="12" fill="#15191d">Emerson AMS Wireless (PeakVue Plus)</text>
+<circle cx="632" cy="312" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="646" y="316" font-size="12" fill="#15191d">ifm VVB30x (BearingScout, raw buffer)</text>
+
+<circle cx="308" cy="360" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="364" font-size="12" fill="#15191d">SKF Axios</text>
+<circle cx="308" cy="382" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="386" font-size="12" fill="#15191d">Schaeffler OPTIME</text>
+<circle cx="308" cy="404" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="408" font-size="12" fill="#15191d">ABB Ability Smart Sensor</text>
+<circle cx="308" cy="426" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="430" font-size="12" fill="#15191d">Siemens SITRANS MS200, SIMOTICS CONNECT 400</text>
+<circle cx="308" cy="448" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="322" y="452" font-size="12" fill="#15191d">Petasense VM4</text>
+<circle cx="632" cy="360" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="646" y="364" font-size="12" fill="#15191d">ifm VVB001 (1 axis, ISO limits, IO-Link)</text>
+
+<circle cx="632" cy="495" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="646" y="499" font-size="12" fill="#15191d">DAQ front ends (MCC 172, Digiducer)</text>
+
+<circle cx="30" cy="552" r="7" fill="#15191d" stroke="#fcfcfd" stroke-width="2" />
+<text x="44" y="556" font-size="12" fill="#15191d">Competitor: battery-powered wireless node</text>
+<circle cx="370" cy="552" r="7" fill="#fcfcfd" stroke="#15191d" stroke-width="2.5" />
+<text x="384" y="556" font-size="12" fill="#15191d">Competitor: wired sensor, DIN-rail unit or DAQ front end</text>
+<circle cx="30" cy="576" r="7" fill="#fcfcfd" stroke="#b04a28" stroke-width="2.5" />
+<text x="44" y="580" font-size="12" fill="#15191d">Us today: built, USB powered</text>
+<circle cx="370" cy="576" r="7" fill="#e0baae" stroke="#b04a28" stroke-width="2" stroke-dasharray="3 2" />
+<text x="384" y="580" font-size="12" fill="#15191d">Us target: research and planned, not built</text>
+<text x="20" y="610" font-size="11" fill="#4f585f">Banner QM30VT3 is wired (Modbus RS-485, IO-Link); a Q45 battery radio node is available for it. Emerson is placed by its open WirelessHART interface.</text>
+</svg>

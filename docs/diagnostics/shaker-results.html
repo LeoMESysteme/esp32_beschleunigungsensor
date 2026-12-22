@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaker results of 2026-12-22 · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/figures.js?6002d134" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html" aria-current=page>Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="shaker-results-of-2026-12-22">Shaker results of 2026-12-22</h1>
+<p class="related"><a href="shaker-replay.html">Shaker replay guide</a> · <a href="../bearing-diagnosis.html">Bearing diagnosis</a> · <a href="../research/real-bearing-data.html">Real bearing data</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> Measured on one afternoon with our own sensor on a shaker. No real bearing was involved.</p>
+</blockquote>
+<p>A shaker is a loudspeaker for vibration: it moves a table exactly as a file tells it. We played recordings of damaged bearings into our sensor and asked whether the diagnosis still says the same as on the original file. This page gives the result, what the set-up changed, and what the test cannot show.</p>
+<blockquote>
+<p><strong>In short</strong></p>
+<ul>
+<li><strong>The measuring chain works.</strong> Sensor, node, USB and the diagnosis on the PC gave the same verdict as the original file for <strong>34 of 36 recordings of real bearings</strong>. The other two tipped at the 16 dB limit. The median of the largest score change was 0.66 dB.</li>
+<li><strong>Simulated damage from 0.05 g upwards was named correctly in 12 of 12 windows</strong>, with no suspect in 10 windows of healthy bearings, unbalance and wheel flat.</li>
+<li><strong>7 of the 8 pass criteria that were checked are met.</strong> The ninth, the blind test with 12 files, has not been done. The frequency response missed its limit: the set-up plays 2 to 4 kHz 3 to 7 dB too quietly, and no correction was applied.</li>
+<li><strong>This does not show that the node finds damage on a machine.</strong> The real recordings only repeat what the diagnosis already says about their files, right or wrong.</li>
+</ul>
+</blockquote>
+<figure><span class="fig" style="--w:732;--h:748" data-figure="docs/diagnostics/shaker-results.svg" data-live="shaker-results.live.js"><img class="day" src="shaker-results.svg" width="732" height="748" alt="Three charts. Top: the outer race score over a file with growing damage follows the model and crosses 16 dB in window 7 by hand and window 8 in the quieter automatic run. Bottom left: 144 scores of 36 real recordings lie on the line of no change, three tipped at the limit. Bottom right: the table moves about 0 dB at 160 Hz and 3 to 7 dB less between 2 and 4 kHz." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="shaker-results.dark.svg" width="732" height="748" alt="Three charts. Top: the outer race score over a file with growing damage follows the model and crosses 16 dB in window 7 by hand and window 8 in the quieter automatic run. Bottom left: 144 scores of 36 real recordings lie on the line of no change, three tipped at the limit. Bottom right: the table moves about 0 dB at 160 Hz and 3 to 7 dB less between 2 and 4 kHz." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p><em>How to read it. Top: each dot is one window of 10.65 s; above the dashed line the outer race is named. Bottom left: a dot on the dashed diagonal means the shaker changed nothing. Bottom right: below 0 dB the table moves less than the file asks for.</em></p>
+<h2 id="1-set-up">1. Set-up</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shaker</td>
+<td>DynaLabs DYN-PM-100, SN A-10017, seven threads. A 10-32 stud slides in without gripping, so they are probably M6, not the M4 of the manual of 2019</td>
+</tr>
+<tr>
+<td>Drive</td>
+<td>headphone output of the PC (Realtek), mono plug to BNC, <strong>no divider</strong>. The files are 11 times quieter instead and silent on the right</td>
+</tr>
+<tr>
+<td>Level</td>
+<td>Windows at −6 dB, digital gain 2.02, so that the 160 Hz tone gives 0.354 g RMS. Measured in the steady part: 0.351 g</td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>STEVAL-MKI208V1, ±4 g, FULL profile, board on COM14 and COM15. <strong>Held on the table by a magnet</strong> (noted after the series). A plain disc magnet, about Ø 10 × 2 mm (measured from two photos against the 25 mm board, ±0.5 mm), is glued to the middle of the underside with a clear adhesive. The board touches the table only through this disc and stands free around it. It is <strong>not</strong> the PCB 080A27 planned for the sensor head. The magnet sat directly on the shaker table, which is therefore magnetic. Grade and holding force are not known</td>
+</tr>
+<tr>
+<td>Series</td>
+<td>26 recordings, 16:23 to 16:44, 19 min of data, 30.7 million samples, no FIFO, SPI, tag or dropped-sample errors</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>160 Hz tone at the start and the end: 322.7 and 323.3 mg RMS including the fades, 0.2 % apart</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before it, <code>growth-outer</code> was played by hand from VLC at 16:11. That run was about 9 dB stronger in 2 to 4 kHz. Player volume and knob position were not noted. Between the two runs the knob was turned up and then back to about the old position, but it is not known whether it matches exactly. <strong>The note in the log of the series that the knob was unchanged since the manual run is therefore wrong.</strong> It does not affect the series: its level was set with the 160 Hz tone after that and held within 0.2 %. The two runs cannot be compared in level.</p>
+<h2 id="2-pass-criteria">2. Pass criteria</h2>
+<p>The criteria are those of the <a href="shaker-replay.html#7-pass-criteria">guide, section 7</a>, written before the first run and not changed.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Limit</th>
+<th>Result</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every recording</td>
+<td>verified, no errors, Z at most 3.5 g</td>
+<td>26 of 26, highest 2.03 g</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Response 2–4 kHz <strong>after correction</strong></td>
+<td>±3 dB, coherence 0.9</td>
+<td>−8.0 to −5.1 dB, coherence 0.23, <strong>not corrected</strong></td>
+<td><strong>fail</strong></td>
+</tr>
+<tr>
+<td>Silent shaker, 2–4 kHz</td>
+<td>10 mg RMS</td>
+<td>5.7 and 5.6 mg</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Healthy, unbalance, wheel flat</td>
+<td>no suspect</td>
+<td>0 of 10 windows</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Outer and inner race from 0.05 g</td>
+<td>right race in every window</td>
+<td>12 of 12</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Score against the model</td>
+<td>within 6 dB</td>
+<td>largest 5.4 dB, median 3.6 dB, always lower</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code>growth-outer</code></td>
+<td>none in the first three, outer race in the last four windows</td>
+<td>none in 1 to 7, outer race in 8 to 11</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Real recordings</td>
+<td>only borderline changes, median 1.5 dB</td>
+<td>34 same, 2 borderline, median 0.66 dB</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Blind test, 12 files</td>
+<td>all 12 verdicts right</td>
+<td>–</td>
+<td><strong>not done</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>At 0.02 g the outer race stayed below the limit (13 and 15 dB), while the model finds it at 20 dB. In one window of <code>inner-0.25g</code> the model also names the rolling element, the measurement does not. The lower level in 2 to 4 kHz and the background explain that direction. This level was never part of the criteria.</p>
+<h2 id="3-real-recordings">3. Real recordings</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th style="text-align:right">Records</th>
+<th style="text-align:right">Same</th>
+<th>Borderline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">9</td>
+<td><code>I-A-1</code>: the inner race stays, outer race and rolling element drop out</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">11</td>
+<td><code>H_12_0</code>, healthy: one of three false calls drops out</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC 4.0)</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>The diagnosis itself is wrong for some of the originals, for example for all six healthy UORED bearings, and the shaker repeats that faithfully. <a href="../../source/tools/research/shaker/results/2026-12-22/records.csv.html">Every record with all four scores</a>.</p>
+<h2 id="4-events-on-the-node-stage-a">4. Events on the node (stage A)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Learning</th>
+<th>Event caused by the damage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>By hand, louder</td>
+<td>30 s, partly during a disturbance</td>
+<td>first at 97 s (X peak), lasting from 106 s</td>
+</tr>
+<tr>
+<td>Automatic</td>
+<td><code>baseline reset</code> at 1.5 s</td>
+<td>at 112 s (Z kurtosis)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The diagnosis on the PC is suspicious in the window that starts at 66 s (by hand) and 77 s (automatic), so it is <strong>about 30 s earlier than the level comparison on the node</strong>.</li>
+<li><strong>One false event by hand:</strong> at 30 s, from a low-frequency disturbance that ended at 37 s. It also raised the learned limits, so Z never triggered in that run.</li>
+<li>The start and end chirps raise events of their own in nearly every file. They are not false alarms of a bearing. <a href="../../source/tools/research/shaker/results/2026-12-22/events.csv.html">All events</a>.</li>
+</ul>
+<h2 id="5-what-the-runs-taught">5. What the runs taught</h2>
+<ul>
+<li><strong>Clock drift.</strong> The oscillator of the sensor wanders by about 90 to 130 µs against the sound card within 30 s. At 3 kHz that is up to 0.4 of a period and destroys the coherence of a 30 s estimate. With the drift followed in 1 s steps the coherence is at least 0.95 and the response −7.0 to −2.6 dB in 2 to 4 kHz. The diagnosis is not affected. <code>make_signals.py response</code> still uses one clock and should get the tracking before its result is used for a correction.</li>
+<li><strong>Resonance.</strong> A narrow dip and peak near 690 Hz also shows in the curve of the shaker manual of 2019. Nothing strong lies in 2 to 4 kHz.</li>
+<li><strong>The magnet carries the band.</strong> All results were measured through the magnetic mount. It kept the diagnosis of the real recordings and showed no strong resonance in 2 to 4 kHz. This does not carry over to the 080A27, which has another mass and holding force. How much of the 3 to 7 dB missing there comes from the magnet and how much from the shaker is open: that needs the same series with the board bonded to the table.</li>
+<li><strong>Hum from the PC.</strong> Without playback the table moves with lines at 60, 120, 180 and 240 Hz, not at multiples of 50 Hz. That points to the PC or a monitor through the audio output. In one recording with the output closed it was about four times stronger (58 against 13 mg RMS in 20 to 500 Hz), at the end of the series it was not. The cause is not proven. A divider at the plug would reduce it.</li>
+</ul>
+<h2 id="6-limits">6. Limits</h2>
+<ul>
+<li>One set-up with one magnet directly on the flat shaker table, one afternoon, one run per file. No repetition after dismounting the sensor. A painted, curved or rough machine surface can carry less.</li>
+<li>The speed pulses come from the file, not from a sensor.</li>
+<li>The sensor under test also set the level. There was no reference accelerometer.</li>
+<li>Damage in the simulated files follows the model of the same project.</li>
+</ul>
+<h2 id="7-trace-and-rebuild">7. Trace and rebuild</h2>
+<ul>
+<li><strong>Raw data</strong>, local only: <code>docs/lokal/shaker/messungen/2026-12-22/</code> (series), <code>2026-12-22-probe/</code> (five trial runs), <code>2026-12-22-hand/</code> (manual run). Each <code>.xyz</code> has a <code>.json</code> with times, SHA-256 of file and recording, output level, node status before and after, and the script hash. <code>log.jsonl</code> holds the same, one line per recording.</li>
+<li><strong>Tables</strong> in the repository: <a href="../../source/tools/research/shaker/results/2026-12-22/runs.csv.html">runs</a> with all hashes, <a href="../../source/tools/research/shaker/results/2026-12-22/windows.csv.html">windows</a>, <a href="../../source/tools/research/shaker/results/2026-12-22/records.csv.html">records</a>, <a href="../../source/tools/research/shaker/results/2026-12-22/events.csv.html">events</a>, <a href="../../source/tools/research/shaker/results/2026-12-22/summary.json.html">summary</a>.</li>
+<li><strong>Quiet files:</strong> <code>docs/lokal/shaker/leise-mono/erzeugen.py</code> divides the left channel by 11 and silences the right one.</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">run_series</span><span class="p">.</span><span class="n">py</span> <span class="p">&lt;</span><span class="n">quiet</span> <span class="n">files</span><span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">items</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-port</span> <span class="n">COM14</span> <span class="p">-</span><span class="n">-shell</span> <span class="n">COM15</span> <span class="p">-</span><span class="n">-output</span> <span class="s2">&quot;Kopfh&quot;</span> <span class="p">-</span><span class="n">-gain</span> <span class="n">2</span><span class="p">.</span><span class="n">02</span> <span class="p">-</span><span class="n">-max-peak</span> <span class="n">0</span><span class="p">.</span><span class="n">14</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">evaluate_series</span><span class="p">.</span><span class="n">py</span> <span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-files</span> <span class="p">&lt;</span><span class="n">folder</span> <span class="n">of</span> <span class="n">the</span> <span class="n">original</span> <span class="n">files</span><span class="p">&gt;</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">results_figure</span><span class="p">.</span><span class="n">py</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">results</span><span class="p">/</span><span class="n">2026</span><span class="p">-</span><span class="n">12</span><span class="p">-</span><span class="n">22</span> <span class="n">docs</span><span class="p">/</span><span class="n">diagnostics</span><span class="p">/</span><span class="n">shaker-results</span><span class="p">.</span><span class="n">svg</span>
+</code></pre></div>
+<p><code>run_series.py</code> stops when Z passes 3.5 g, when the stream stalls, when the output level changed between two files, or when a file is louder than allowed. It needs pyserial, the first two need NumPy and SciPy. The figure needs plain Python only.</p>
+<h2 id="8-next">8. Next</h2>
+<ol>
+<li>Take the magnet off, put it back and repeat, to see how well the mount repeats. Then repeat with the board bonded to the table. The same files show directly what the magnet costs.</li>
+<li>Add the divider, set Windows to 0 dB and mark the knob.</li>
+<li>Put the clock tracking into <code>make_signals.py response</code>, correct the files and repeat the response check.</li>
+<li>Do the <a href="shaker-replay.html#blind-test">blind test</a> with 12 files. A second person draws them and keeps the key.</li>
+</ol>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/diagnostics/shaker-results.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="shaker-replay.html"><span>Previous</span>Shaker replay</a><a rel="next" href="artificial-damage.html"><span>Next</span>Artificial damage</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-set-up">1. Set-up</a></li><li class="l2"><a href="#2-pass-criteria">2. Pass criteria</a></li><li class="l2"><a href="#3-real-recordings">3. Real recordings</a></li><li class="l2"><a href="#4-events-on-the-node-stage-a">4. Events on the node (stage A)</a></li><li class="l2"><a href="#5-what-the-runs-taught">5. What the runs taught</a></li><li class="l2"><a href="#6-limits">6. Limits</a></li><li class="l2"><a href="#7-trace-and-rebuild">7. Trace and rebuild</a></li><li class="l2"><a href="#8-next">8. Next</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html" aria-current=page>Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 PCB verification · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html" aria-current=page>Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="v1-pcb-verification">V1 PCB verification</h1>
+<p class="related"><a href="../README.html">Hardware overview</a> · <a href="../fit.html">Enclosure fit</a> · <a href="wiring.html">Wiring check</a> · <a href="p4-sensoranschluss.html">Sensor port P4</a> · <a href="signal-integrity.html">Signal integrity</a> · <a href="spice.html">SPICE</a></p>
+<p>This page collects the evidence that the circuit boards work as designed, and names what is still unproven. The first part covers the current carrier Rev A. The <a href="#historical-report--f2-carrier-with-df40-daughterboard">second part</a> is the archived report on the earlier two-board design.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>State of 2026-12-22</p>
+<p>Everything here is checked by software, computed, simulated or reviewed on paper. <strong>No board exists, so nothing is measured.</strong></p>
+</aside>
+<h2 id="carrier-rev-a">Carrier Rev A</h2>
+<p>The carrier has one external M8 sensor port. The SPI build (vibration sensor) and the DMS build (strain-gauge bridge) share the board and differ in the fitted parts.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Kind</th>
+<th>Result</th>
+<th>Margin or limit</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KiCad rule checks (ERC, DRC) and schematic parity</td>
+<td>Software check</td>
+<td>0 errors, 0 warnings, 0 open connections</td>
+<td>0 allowed</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="wiring.html">Pads against the schematic</a></td>
+<td>Software check</td>
+<td>91 parts, 290 numbered pads, 0 differences</td>
+<td>0 allowed</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#spi-and-power-estimates">SPI read timing, 1 MHz</a></td>
+<td>Computed from simulated delays</td>
+<td>92.2 ns of 500 ns used</td>
+<td>+407.80 ns</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#spi-and-power-estimates">SPI read timing, 5 MHz</a></td>
+<td>Same</td>
+<td>92.2 ns of 100 ns used</td>
+<td>+7.80 ns</td>
+<td>Pass, small margin</td>
+</tr>
+<tr>
+<td><a href="#spi-and-power-estimates">SPI read timing, 8 and 10 MHz</a></td>
+<td>Same</td>
+<td>92.2 ns of 62.5 and 50 ns</td>
+<td>−29.70 and −42.20 ns</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td><a href="#spi-and-power-estimates">Overshoot at the sensor</a></td>
+<td>Simulated</td>
+<td>At most 0.205 V with 82 Ω</td>
+<td>0.3 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#routing-and-return-paths">Via to ground via on SPI paths</a></td>
+<td>Computed</td>
+<td>At most 2.41 mm</td>
+<td>No fixed limit</td>
+<td>Inspect</td>
+</tr>
+<tr>
+<td><a href="#spi-and-power-estimates">Battery path from P2 to U3</a></td>
+<td>Computed</td>
+<td>101 mΩ of copper</td>
+<td>Needs a test with Wi-Fi peaks</td>
+<td>Open</td>
+</tr>
+<tr>
+<td><a href="#which-encoder-fits-the-speed-input">Speed input, 5 V encoders</a></td>
+<td>Computed</td>
+<td>Fits</td>
+<td>0.91 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><a href="#which-encoder-fits-the-speed-input">Speed input, 3.3 V and 24 V encoders</a></td>
+<td>Computed</td>
+<td>Does not fit with the fitted divider</td>
+<td>−0.19 and −0.40 V</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td><a href="../fit.html">Enclosure fit</a></td>
+<td>Computed with 3D models</td>
+<td>138 pairs. XIAO touches the case (0.016 mm³), two board corners almost do</td>
+<td>Real parts differ by ±0.1 mm and more</td>
+<td>Trial needed</td>
+</tr>
+<tr>
+<td><a href="#circuit-review-of-2026-12-22">Circuit against datasheets</a></td>
+<td>Review</td>
+<td>Seven open points</td>
+<td>–</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Build checked on 2026-12-22 with KiCad 8.0.9.</strong> The carrier has 810 copper segments and 159 vias. The build also compared 22 pin maps and both parts lists. The earlier vibration board passed ERC and DRC too. It has no connector on Rev A.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>What it checks</th>
+<th>What it cannot show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../source/hardware/v1/tools/build.ps1.html">Build</a> and <a href="../../../source/hardware/v1/tools/check.py.html">pin assertions</a></td>
+<td>KiCad electrical and layout rules, schematic parity, BOM and selected net assignments</td>
+<td>An incorrect assumption shared by the schematic and the PCB</td>
+</tr>
+<tr>
+<td><a href="wiring.html">Wiring</a> and <a href="p4-sensoranschluss.html">P4 leads</a></td>
+<td>Net of every pad, shared M8 contact map, links of both builds</td>
+<td>The real cable and connector orientation. Do a continuity test</td>
+</tr>
+<tr>
+<td><a href="../fit.html">Enclosure fit</a> and <a href="../../../source/hardware/v1/verification/fit.json.html">FreeCAD measurements</a></td>
+<td>Carrier, M8 socket, plugs, wires as elastic strands, antenna with coax and USB opening</td>
+<td>Socket seal, USB cut, grommets, lead soldering, antenna and lid on a real assembly</td>
+</tr>
+<tr>
+<td><a href="../../../source/hardware/v1/verification/carrier_map.py.html">Power and signal maps</a></td>
+<td>Every path in the <a href="../README.html#power-path">drawings of the overview page</a> against the pad nets</td>
+<td>Values and behaviour of the parts</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="routing-and-return-paths">Routing and return paths</h3>
+<p>The return current of a fast signal flows in the ground plane next to its track. Gaps in that plane and layer changes without a ground via nearby force detours, which radiate and pick up noise.</p>
+<p><strong>In1 has one filled GND polygon. In2 has two GND polygons and 61 routed segments.</strong> The optional target of two unbroken planes remains open. <a href="../../../source/hardware/v1/tools/coupling.py.html">Plane and coupling check</a></p>
+<ul>
+<li>The largest distance from an SPI via to a ground via is 2.41 mm. Inspect the return paths at the layer changes and check for false encoder counts during SPI activity.</li>
+<li>No speed-input track runs closer than 0.5 mm to another net on its layer for more than 2 mm.</li>
+<li>On the DMS build, hold EXC_EN stable during conversions, because AINN and EXC_EN run close together for about 6 mm.</li>
+</ul>
+<p>The default build uses <span class="repo" title="Only in the repository: hardware/v1/tools/carrier_rev_a.routes">reviewed carrier copper</span> with manual changes around U3, U12 and PULSE_B. When P4 became solder holes and the coax slot was added, <a href="../../../source/hardware/v1/tools/reroute.py.html">reroute.py</a> renewed 14 nets and kept the others. The XIAO lands at pins 2 and 13 are 0.24 mm shorter at the outer edges to maintain the 0.25 mm rule by the column cutouts. Both switching nodes run on the front between U3 and L1. The SD package is on the back under the XIAO.</p>
+<h3 id="spi-and-power-estimates">SPI and power estimates</h3>
+<p><strong>At 1 MHz the sensor cable is uncritical. 5 MHz, the default of the firmware, has 7.80 ns of margin in the slowest case.</strong> Start at 1 MHz, then test 5 MHz with the actual cable, sensor and SD traffic, and capture SCK and data at both ends.</p>
+<p>The sensor puts each bit on the line at a falling clock edge. The ESP32-S3 reads it at the next rising edge, half a clock period later. All delays in between have to fit into that half period:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th style="text-align:right">Slowest case</th>
+<th>Kind of value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clock edge travels to the sensor, 300 mm of cable</td>
+<td style="text-align:right">3.29 ns</td>
+<td>Simulated</td>
+</tr>
+<tr>
+<td>Sensor puts out the bit</td>
+<td style="text-align:right">50 ns</td>
+<td>Datasheet maximum (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB, page 8</span>)</td>
+</tr>
+<tr>
+<td>Data travels back</td>
+<td style="text-align:right">3.91 ns</td>
+<td>Simulated</td>
+</tr>
+<tr>
+<td>Delays and setup time inside the ESP32-S3</td>
+<td style="text-align:right">35 ns</td>
+<td>Assumed, 0 ns in the fastest case</td>
+</tr>
+<tr>
+<td><strong>Sum</strong></td>
+<td style="text-align:right"><strong>92.2 ns</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Clock</th>
+<th style="text-align:right">Read margin in the slowest case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 MHz</td>
+<td style="text-align:right">+407.80 ns</td>
+</tr>
+<tr>
+<td>5 MHz</td>
+<td style="text-align:right">+7.80 ns</td>
+</tr>
+<tr>
+<td>8 MHz</td>
+<td style="text-align:right">−29.70 ns</td>
+</tr>
+<tr>
+<td>10 MHz</td>
+<td style="text-align:right">−42.20 ns</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cable is the small part of the sum: each additional 100 mm costs about 1 ns. In this model even 1 m leaves 0.8 ns at 5 MHz. Noise and crosstalk in a long cable are not in the model, so this is no release for longer cables.</p>
+<figure><span class="widget" id="figure-sensor-cable" data-widget="sensor-cable" data-src="../../../theme/widgets/sensor-cable.js?cd9acc43" style="--high:663;--middle:765;--tall:1073"><span class="fig" style="--w:882;--h:301"><img class="day" src="si/figures/cable-margin.svg" width="882" height="301" alt="Highest SPI clock with read margin over the cable length from 100 to 1000 mm. With 35 ns inside the ESP32-S3 the limit falls from 5.5 to 5.0 MHz, without it from 9.1 to 7.8 MHz" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="si/figures/cable-margin.dark.svg" width="882" height="301" alt="Highest SPI clock with read margin over the cable length from 100 to 1000 mm. With 35 ns inside the ESP32-S3 the limit falls from 5.5 to 5.0 MHz, without it from 9.1 to 7.8 MHz" decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<p><strong>Series resistors.</strong> R15, R29 and R30 slow the edges that enter the cable. Without enough resistance the voltage at the sensor swings above the supply (overshoot). The sensor tolerates 0.3 V above its supply (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 9</span>). Highest simulated value of SCK, MOSI and CS on the 300 mm cable:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Resistor</th>
+<th style="text-align:right">Default driver, 1 ns edge</th>
+<th style="text-align:right">Fast driver, 0.5 ns edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">33 Ω</td>
+<td style="text-align:right">0.741 V</td>
+<td style="text-align:right">1.348 V</td>
+</tr>
+<tr>
+<td style="text-align:right">68 Ω</td>
+<td style="text-align:right">0.096 V</td>
+<td style="text-align:right">0.455 V</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>82 Ω (fitted)</strong></td>
+<td style="text-align:right">0.063 V</td>
+<td style="text-align:right">0.205 V</td>
+</tr>
+<tr>
+<td style="text-align:right">120 Ω</td>
+<td style="text-align:right">0.014 V</td>
+<td style="text-align:right">0.101 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>82 Ω is the starting value for the tests. The resistors of the SD NAND stay at 33 Ω.</p>
+<p><strong>What the model contains.</strong> The routed SPI paths including the branch to the SD NAND, 300 mm of cable at 100 Ω and 5 ps/mm, 5 pF at the SD input, 33 Ω at the MISO output in the sensor head and 0 Ω at R14. Track properties come from the nearest computed width, 0.16 mm for the 0.15 mm signals. Connector parasitics, interruptions of the return path and driver strengths are approximate. Clamp diodes and coupling between the wires of the cable are left out.</p>
+<p><span class="repo" title="Only in the repository: hardware/v1/verification/si/out/rev-a-boards.json">Extracted board geometry</span> · <a href="../../../source/hardware/v1/verification/si/out/rev-a.json.html">Results</a> · <a href="../../../source/hardware/v1/verification/si/rev_a.py.html">Simulation</a> · <a href="../../../source/hardware/v1/verification/si/cable_sweep.py.html">Sweep over length and resistor</a></p>
+<p>Run the simulation from the repository root. The second command repeats the sweep and takes about a quarter of an hour; with <code>--draw</code> it only redraws the figure.</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">si</span><span class="p">/</span><span class="n">run</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">si</span><span class="p">/</span><span class="n">cable_sweep</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<h4 id="supply-path">Supply path</h4>
+<p>At 25 °C the estimated positive copper path from P2 through the BAT_IN, BAT_RECT and BAT_PROT nets to U3 totals about 101 mΩ. VBUCK and V3 add about 30 mΩ between U3 and U1. These estimates exclude the return path, connector, diode, PTC, links and cable. Measure startup sag and regulator ripple on the assembled board.</p>
+<h3 id="which-encoder-fits-the-speed-input">Which encoder fits the speed input</h3>
+<p><strong>With the fitted divider (22 kΩ / 33 kΩ) the speed inputs reliably read only encoders with 5 V push-pull outputs.</strong> Encoders with 3.3 V or 24 V outputs need other resistors at R16 to R19. The encoder is not chosen yet, so get its datasheet first.</p>
+<ul>
+<li><strong>An encoder supplied by the board does not fit as built.</strong> P1 supplies 3.3 V, so a push-pull encoder fed from it has 3.3 V outputs, and those may miss the threshold by 0.19 V. It needs 22 kΩ / 100 kΩ.</li>
+<li><strong>A 5 V encoder needs its own 5 V supply</strong> with a common ground. Never connect that supply to contact 1 of P1, see <a href="#circuit-review-of-2026-12-22">point 8 of the circuit review</a>.</li>
+<li><strong>Open-collector encoders need parts that neither build has:</strong> R20 to R22, D8 and D9. Their pull-up uses USB 5 V, so they work only with USB connected, on the bench and not on battery.</li>
+</ul>
+<p>Each input divides the encoder voltage and compares it in a Schmitt trigger (U5, U6). Below the lower threshold it reads low, above the upper one high. In between the result depends on part, temperature and history.</p>
+<figure><span class="widget" id="figure-speed-levels" data-widget="speed-levels" data-src="../../../theme/widgets/speed-levels.js?7202dcf8" style="--high:515;--middle:676;--tall:878"><span class="fig" style="--w:929;--h:546"><img class="day" src="speed-levels.svg" width="929" height="546" alt="Encoder levels against the switching thresholds for three dividers: the fitted 22 kΩ / 33 kΩ suits 5 V and, with the pull-up parts added, open collector, 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open collector, 39 kΩ / 10 kΩ suits only 24 V HTL" decoding="async" loading="lazy"><img class="night" src="speed-levels.dark.svg" width="929" height="546" alt="Encoder levels against the switching thresholds for three dividers: the fitted 22 kΩ / 33 kΩ suits 5 V and, with the pull-up parts added, open collector, 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open collector, 39 kΩ / 10 kΩ suits only 24 V HTL" decoding="async" loading="lazy"></span></span></figure>
+<p>The cells give the margin of the high level and of the low level. A negative number means that pulses can get lost. All values are computed for −40 to 85 °C with 1 % resistors and a supply of exactly 3.3 V, without leakage currents.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Encoder (assumed levels)</th>
+<th>22 kΩ / 100 kΩ</th>
+<th>22 kΩ / 33 kΩ (fitted)</th>
+<th>39 kΩ / 10 kΩ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3 V push-pull</td>
+<td>+0.65 / +0.78 V</td>
+<td>−0.19 / +1.20 V</td>
+<td>−6.26 / +4.28 V</td>
+</tr>
+<tr>
+<td>5 V push-pull</td>
+<td>+1.75 / +0.68 V</td>
+<td>+0.91 / +1.10 V</td>
+<td>−5.16 / +4.18 V</td>
+</tr>
+<tr>
+<td>Open collector, pulled up to USB 5 V (R20 to R22, D8, D9 added)</td>
+<td>+1.33 / +0.68 V</td>
+<td>+0.42 / +1.10 V</td>
+<td>−5.67 / +4.18 V</td>
+</tr>
+<tr>
+<td>24 V HTL</td>
+<td>+17.75 / −0.82 V</td>
+<td>+16.91 / −0.40 V</td>
+<td>+10.84 / +2.68 V</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>With a supply of 3.0 to 3.6 V the fitted divider misses by more: 0.41 V for 3.3 V encoders and 0.54 V for 24 V HTL. Leakage of D6 and U5 can take up to 0.07 V more from the high level. The verdicts stay the same, and 22 kΩ / 100 kΩ keeps about 0.4 V for 3.3 V encoders.</li>
+<li>22 kΩ / 100 kΩ would cover 3.3 V, 5 V and open collector with one population. This is a result of the computation, not a decision.</li>
+<li>HTL is the 24 V push-pull output of industrial encoders. Its low level may be as high as 2 V.</li>
+<li>The encoder levels are the <a href="spice.html#assumptions">assumptions of the SPICE page</a>. The thresholds of the 74LVC1G17 at 3.3 V are <a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html#thresholds-at-the-connector-40-to-85-c">interpolated from its datasheet</a>. Measure them on the first board.</li>
+<li><a href="../../../source/hardware/v1/verification/speed_levels.py.html">speed_levels.py</a> computes the table and draws the figure.</li>
+</ul>
+<h3 id="dms-configuration-and-bench-checks">DMS configuration and bench checks</h3>
+<p>U12 uses channel 1, gain 128 and 10 samples/s. GAIN1 and GAIN0 are tied high, SPEED low. Check the bridge span including offset against the <a href="https://www.ti.com/lit/ds/symlink/ads1234.pdf" class="out" rel="noopener">ADS1234 input range</a>. R44 senses SENSOR_6, and R45 returns to the shared ground plane. This four-wire bridge connection cannot compensate the voltage drop of the cable by itself. Calibrate with the actual harness.</p>
+<p>Before release, verify power isolation around R1, battery back-feed and GPIO3 boot levels. Check SD_CS on GPIO41 at startup and when U7 is off. Measure encoder thresholds, switching noise and SPI timing with the intended cable and SD activity. Check bridge noise, excitation, reference return and ESD on a separately populated DMS assembly. The older DF40 timing results cannot qualify the M8 cable.</p>
+<h3 id="circuit-review-of-2026-12-22">Circuit review of 2026-12-22</h3>
+<p>A second review compared the schematic and board with the datasheets. Pin maps, pad order on both sides and the TPS63031 circuit agree. These points are open. Currents marked &quot;estimated&quot; are calculated, not measured. Points 7 and 8 were added when this page was revised.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Proposed fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>A battery plug in P1 is a reverse connection without a fuse.</strong> BAT+ meets GND and BAT− meets PULSE_B, and D5 conducts. F1 and D1 are not in that path.</td>
+<td>Rev A keeps the connectors and <a href="../README.html#connectors">warns</a> (decided on 2026-12-22). A later revision can use a different contact count or connector family for the battery</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>The 22 k/33 k speed divider suits 5 V encoders only.</strong> A 3.3 V encoder reaches 1.98 V at the Schmitt trigger, which may need about 1.84 V (interpolated). With 24 V HTL, a low level above about 1.6 V may not register.</td>
+<td>Divider per variant: 22 k/100 k (3.3 V), 22 k/33 k (5 V), 39 k/10 k (24 V), see <a href="#which-encoder-fits-the-speed-input">the comparison</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Switching off only the sensor or only the SD NAND back-feeds it</strong> through SCK, MOSI and MISO (about 30 mA, estimated).</td>
+<td>Switch both together with the bus low or high-impedance, or add a bus switch</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>0.5 A Wi-Fi peaks at a 3.0 V cell are at the limit</strong> of U3 after the drops in D1, F1 and copper.</td>
+<td>Ideal diode, lower-resistance fuse or a higher cut-off voltage. Measure first</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>USB with R1 fitted</strong> lets U3 and the XIAO regulator drive the same rail.</td>
+<td>Never connect USB with R1 fitted, or add a power mux</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Unused ADS1234 inputs float. SD NAND has 1.1 µF, its datasheet recommends 2.2 µF.</td>
+<td>Ground the inputs, raise the capacitor</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>A reversed 24 V encoder signal is not limited.</strong> The TVS diodes D4 and D5 sit directly at P1 and conduct in forward direction. No resistor lies before them (R16 and R17 follow behind).</td>
+<td>Resistor or resettable fuse between P1 and the TVS, or a polarised encoder cable</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Contact 1 of P1 (<code>ENC_3V3</code>) has no protection.</strong> Only C14 and the output of the switch U4 are on this net. An encoder supply of 24 V there is far above the 6 V that U4 withstands (<a href="https://www.ti.com/lit/ds/symlink/tps22919.pdf#page=4" class="out" rel="noopener">TPS22919, page 4</a>).</td>
+<td>Mark contact 1 as an output in the harness and warn at the connector. A later revision can add a clamp</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="historical-report--f2-carrier-with-df40-daughterboard">Historical report · F2 carrier with DF40 daughterboard</h2>
+<blockquote>
+<p><strong>Scope of all sections below.</strong> These results, component references and bring-up notes apply only to the earlier two-board design. The current carrier has no J1–J4 or digital load port. Use the Rev A sections above for the current hardware.</p>
+</blockquote>
+<p>The report of 2026-12-21 asked whether the V1 carrier and its vibration board would work when built. The carrier got the F2 outline the same day and was routed again. The checks were repeated on that state and no result changed in substance.</p>
+<blockquote>
+<p><strong>In short</strong></p>
+<ul>
+<li>No check found a blocking error. The boards are wired as designed, the sensor reaches the GPIOs the firmware uses, and SPI works at the 5 MHz default with 12–47 ns margin.</li>
+<li>Nine points should be fixed. Five are already planned in the <a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">V1.1 rework</a>, two are firmware changes, and two are settings or small layout additions.</li>
+<li>The largest unknowns are outside the board: the speed sensor type and the load card. Every speed-input result assumes common sensor types.</li>
+<li>Simulation and calculation cannot replace prototype bring-up and EMC measurements. See <a href="#what-only-a-prototype-can-show">what remains</a>.</li>
+</ul>
+</blockquote>
+<h2 id="what-was-checked">What was checked</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Method and tools</th>
+<th>Scope</th>
+<th>Result</th>
+<th>Report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design rules</strong></td>
+<td>KiCad ERC and DRC, schematic-to-PCB check (<code>hardware/v1/tools/build.ps1</code>, <code>check.py</code>)</td>
+<td>Both boards</td>
+<td>0 errors, 0 unconnected</td>
+<td><a href="../README.html">hardware README</a></td>
+</tr>
+<tr>
+<td><strong>Wiring and pinout</strong></td>
+<td>Netlist export, pad-by-pad comparison, every pin against its datasheet (PartsPlan, local ST and Seeed PDFs), ST reference schematic, firmware pin constants</td>
+<td>87 parts, 232 pads, 90 pins on 10 parts against datasheets, all 12 DF40 contacts across both boards</td>
+<td>0 netlist mismatches, DF40 contact n meets the same net on both boards, sensor on GPIO4/7/8/9 as in the firmware</td>
+<td>original DF40 wiring report in Git history</td>
+</tr>
+<tr>
+<td><strong>Analog circuits</strong></td>
+<td>ngspice (from KiCad 8.0.9) driven from Python, manufacturer models, Monte Carlo over ±1 % resistors and transistor spread, −40 / 25 / 85 °C</td>
+<td>Speed inputs A/B, TVS clamps, I²C to J2, load switches U3/U4, sensor supply filter</td>
+<td>21 simulations; 16 pass, 5 fail under the conditions shown below</td>
+<td><a href="spice.html">spice.md</a></td>
+</tr>
+<tr>
+<td><strong>Signal and power integrity</strong></td>
+<td>Board geometry read with KiCad's <code>pcbnew</code>, 2D field solver for the stackup, SPI timing budget from the IIS3DWB and ESP32-S3 data, crosstalk and IR-drop calculation</td>
+<td>Every SPI, interrupt and I²C net on both boards, DF40 transition, 3.3 V path to the sensor</td>
+<td>SPI margin +12 to +47 ns at 5 MHz, −3 to −38 ns at 10 MHz; crosstalk ≤ 4 %; IR drop 6.5 mV</td>
+<td><a href="signal-integrity.html">signal-integrity.md</a></td>
+</tr>
+<tr>
+<td><strong>Mechanical fit</strong></td>
+<td>FreeCAD against the enclosure STEP models</td>
+<td>Hammond 1551WH, USB-C plug through the end wall, carrier outline F2</td>
+<td>Fits with the 2.3 mm move-back; F2 keeps 0.50 mm from the tab tips to the columns (about 0.40 mm physical) and 0.29 mm at the walls</td>
+<td><a href="../fit.html#outline-f2">fit.md</a>, <a href="outline-study/outline-study.html">outline study</a></td>
+</tr>
+<tr>
+<td><strong>Routing coupling</strong></td>
+<td><code>hardware/v1/tools/coupling.py</code></td>
+<td>Parallel runs and plane continuity</td>
+<td>V1: In2 is two GND pieces and carries 38 track segments, unchanged after the F2 reroute; V1.1 rules: one plane, no FAIL</td>
+<td><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">V1.1 plan, package 4</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="findings-to-fix">Findings to fix</h2>
+<p>Ordered by when they bite. &quot;V1.1&quot; means the <a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">rework plan</a> already contains the fix and this check confirmed it with numbers.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Fix</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Speed-input TVS diodes D5/D6 conduct in normal 24 V operation</strong> and nothing limits their current: 2.8 W at 28.8 V, 4.5 W at 30 V; a reversed stiff 24 V source drives 2.2 A</td>
+<td><a href="spice.html">spice.md</a></td>
+<td>Higher-voltage TVS and a series resistor</td>
+<td>V1.1 (R2)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Speed-input threshold drifts from 1.36 to 2.45 V</strong> (temperature, tolerances) with no hysteresis. An open-collector sensor on the 3.3 V pull-up (R32) fails at −40 °C; 24 V HTL sensors with a low level above 1.35 V fail</td>
+<td><a href="spice.html">spice.md</a></td>
+<td>Comparator or Schmitt input; until then use R31 (5 V) for open-collector sensors</td>
+<td>V1.1 (R1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>I²C to the load card:</strong> with 4.7 kΩ pull-ups, 400 kHz works only up to about 75 pF of bus capacitance (board about 20 pF)</td>
+<td><a href="spice.html">spice.md</a>, <a href="signal-integrity.html">signal-integrity.md</a></td>
+<td>Run the load card at 100 kHz, or fit 2.2 kΩ (400 kHz up to 161 pF)</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>An unpowered load card can hold I²C low</strong> if its chip runs from <code>VMEAS</code>; the node then cannot switch <code>VMEAS</code> back on</td>
+<td><a href="spice.html">spice.md</a></td>
+<td>Bus protection or isolation on J2; power the card's I²C side from <code>VLOG</code></td>
+<td>V1.1 (R3, D5)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>The IIS3DWB's I²C interface stays enabled</strong> (CTRL4_C never written). With its CS high it watches SCK/MOSI and could disturb a second SPI device</td>
+<td>original DF40 wiring report in Git history, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet p. 34</span></td>
+<td>Firmware: set <code>I2C_disable</code> after the WHO_AM_I check</td>
+<td>Branch <code>fix/iis3dwb-i2c-disable</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>GPIO41 (radio chip select) has no defined level at boot</strong>; radio and sensor could both drive MISO</td>
+<td>original DF40 wiring report in Git history</td>
+<td>Firmware: drive GPIO41 high before the SPI bus starts, or confirm a pull-up on the Wio-SX1262</td>
+<td>Branch <code>fix/iis3dwb-i2c-disable</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>10 MHz SPI cannot be guaranteed.</strong> The sensor's 50 ns output valid time fills the half period; the XIAO's SPI pins pass the GPIO matrix. The firmware accepts up to 10 MHz (<code>main/iis3dwb.hpp</code>, <code>max_clock_hz</code>)</td>
+<td><a href="signal-integrity.html">signal-integrity.md</a></td>
+<td>Keep 5 MHz; measure 8 and 10 MHz on the prototype, then limit <code>max_clock_hz</code></td>
+<td>Open</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Tracks on In2 cut the carrier's ground plane around J1/J2</strong> (MID_B, SDA, V3); B.Cu tracks lose their reference for up to 5.3 mm. No timing effect, an EMC risk</td>
+<td><a href="signal-integrity.html">signal-integrity.md</a></td>
+<td>Solid In2 ground</td>
+<td>V1.1 (package 4)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Signal vias without a nearby GND via</strong> (six on V1). The V1.1 rules stitch 56 of 59 but miss SCK, MISO and V5 near (34.1, 25.5), (34.0, 24.7) and (36.5, 27.6) mm</td>
+<td><a href="signal-integrity.html">signal-integrity.md</a></td>
+<td>Ground vias by hand in V1.1</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Notes worth knowing</strong> (no change needed, details in the reports):</p>
+<ul>
+<li>Fit exactly one of R33, R14, R15 and R34 on the shared interrupt/speed line. Two at once can drive INT1 high at power-up or hold the line low (original DF40 wiring report in Git history).</li>
+<li>The speed stages invert. The rising GPIO edge is the fast one: it follows the falling edge of the sensor within 0.2–0.9 µs (<a href="spice.html">spice.md</a>). Rev A does not invert.</li>
+<li>Keep the ESP32-S3 drive strength at the 20 mA default. At 40 mA the overshoot exceeds the sensor's VDD_IO + 0.3 V limit (<a href="signal-integrity.html">signal-integrity.md</a>).</li>
+<li>The DF40 carries ground on only two contacts. It works (about 21 mV ground bounce per line) but is the weakest return path (<a href="signal-integrity.html">signal-integrity.md</a>).</li>
+<li>Passed: surge 3 A 8/20 µs and ESD 8 kV contact on the speed inputs, open input, back-powering of an unpowered node, load switch inrush (5 mV dip), sensor supply filter, crosstalk, IR drop, decoupling placement.</li>
+</ul>
+<h2 id="what-only-a-prototype-can-show">What only a prototype can show</h2>
+<ul>
+<li><strong>Real edge rates and delays</strong> of the ESP32-S3 pads and the IIS3DWB output, and so the true SPI limit between 5 and 10 MHz.</li>
+<li><strong>EMC:</strong> emissions, immunity, plane resonances. Needs a lab measurement.</li>
+<li><strong>The speed sensor and load card</strong> that will actually be used: levels, cable, pulse rate, bus capacitance.</li>
+<li><strong>Temperature:</strong> the threshold drift at −40 and 85 °C on the bench.</li>
+<li><strong>Assembly:</strong> land patterns against the makers' recommendations, the XIAO underside pads, the 1N4148W and connector placeholders, which the wiring review could not verify.</li>
+</ul>
+<p>The bring-up order is in the <a href="../../../docs/todo/modular-sensor-pcb.html#draft-release-and-hardware-verification">V1 plan</a>: supplies and current, <code>WHO_AM_I</code> at 1 MHz, a full-rate capture, then speed and load together.</p>
+<h2 id="reproducing-the-earlier-df40-checks">Reproducing the earlier DF40 checks</h2>
+<p>Use the earlier DF40 revision of the repository for the commands below. The simulation fixtures and pin assignments are specific to that revision.</p>
+<p>From the repository root, with the project's Python:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">spice</span><span class="p">/</span><span class="n">run_all</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span><span class="p">.</span><span class="n">exe</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">verification</span><span class="p">/</span><span class="n">si</span><span class="p">/</span><span class="n">run</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p>The SI command above now runs the Rev A model. The saved DF40 results refer to the earlier design. The wiring check scripts are in <span class="repo" title="Only in the repository: hardware/v1/verification/wiring">wiring/</span>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/README.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../../../docs/hardware/traegerplatine-anforderungen.html"><span>Previous</span>Carrier requirements</a><a rel="next" href="wiring.html"><span>Next</span>Net and wiring check</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../../board.html">Board overview</a></li><li><a href="../layout.html">Copper layers</a></li><li><a href="#figure-sensor-cable">How fast can SPI run over the sensor cable?</a></li><li><a href="#figure-speed-levels">Does my encoder fit the speed input?</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#carrier-rev-a">Carrier Rev A</a></li><li class="l3"><a href="#routing-and-return-paths">Routing and return paths</a></li><li class="l3"><a href="#spi-and-power-estimates">SPI and power estimates</a></li><li class="l3"><a href="#which-encoder-fits-the-speed-input">Which encoder fits the speed input</a></li><li class="l3"><a href="#dms-configuration-and-bench-checks">DMS configuration and bench checks</a></li><li class="l3"><a href="#circuit-review-of-2026-12-22">Circuit review of 2026-12-22</a></li><li class="l2"><a href="#historical-report--f2-carrier-with-df40-daughterboard">Historical report · F2 carrier with DF40 daughterboard</a></li><li class="l2"><a href="#what-was-checked">What was checked</a></li><li class="l2"><a href="#findings-to-fix">Findings to fix</a></li><li class="l2"><a href="#what-only-a-prototype-can-show">What only a prototype can show</a></li><li class="l2"><a href="#reproducing-the-earlier-df40-checks">Reproducing the earlier DF40 checks</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html" aria-current=page>Verification overview</a></li><li><a href="wiring.html">Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="989" height="390" viewBox="26 25 989 390" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  <title id="title">Frequency-selective detectors respond earlier to a modulated bearing signal</title>
+  <desc id="description">On two CITEF fault runs, the time band flagged 6 of 56 windows and each
+  frequency-selective detector flagged all 56. On a separate semi-synthetic signal, Welch first
+  flagged after 2 seconds, rectification and Hilbert after 3 seconds, and Stage A after 18 seconds.</desc>
+  <style>
+    text {  fill: #15191d; }
+    .heading { font-size: 24px; font-weight:600; }
+    .section { font-size: 18px; font-weight:600; }
+    .label { font-size: 14px; fill: #15191d; }
+    .value { font-size: 14px; font-weight:600; }
+    .axis { font-size: 12px; fill: #4f585f; }
+    .grid { stroke: #d9dde0; }
+  </style>
+  <rect x="1" y="1" width="1038" height="436" fill="#fcfcfd" stroke="#d9dde0" style="fill:#fcfcfd;stroke:none" />
+  <text class="heading" x="30" y="43" style="font-size:20.39px">Bearing replay · persistent faults and onset</text>
+  <text class="label" x="30" y="69">One-second windows. Limits: left from separate healthy recordings, right from the first 30 clean windows of the same recording</text>
+  <rect x="28" y="93" width="482" height="285" fill="#fcfcfd" stroke="#d9dde0" />
+  <rect x="530" y="93" width="482" height="285" fill="#fcfcfd" stroke="#d9dde0" />
+  <text class="section" x="48" y="126">CITEF bearing rig</text>
+  <text class="label" x="48" y="150">Flagged windows · 2 seeded rolling-element faults</text>
+  <text class="section" x="550" y="126">Injected modulation on bench noise</text>
+  <text class="label" x="550" y="150">First flag after onset · 0.18 m/s² final carrier amplitude</text>
+  <g class="grid">
+    <path d="M170 168v151 M232 168v151 M294 168v151 M356 168v151 M418 168v151" />
+    <path d="M676 168v151 M738 168v151 M800 168v151 M862 168v151 M924 168v151" />
+  </g>
+  <g class="label">
+    <text x="48" y="192">Time band</text><text x="550" y="192">Stage A window</text>
+    <text x="48" y="229">Welch carrier</text><text x="550" y="229">Welch carrier</text>
+    <text x="48" y="266">Rectified envelope</text><text x="550" y="266">Rectified envelope</text>
+    <text x="48" y="303">Hilbert envelope</text><text x="550" y="303">Hilbert envelope</text>
+  </g>
+  <g fill="#8a9298">
+    <rect x="170" y="176" width="26.57" height="20" />
+    <rect x="676" y="176" width="223.2" height="20" />
+  </g>
+  <g fill="#009c8a">
+    <rect x="170" y="213" width="248" height="20" />
+    <rect x="170" y="250" width="248" height="20" />
+    <rect x="170" y="287" width="248" height="20" />
+    <rect x="676" y="213" width="24.8" height="20" />
+    <rect x="676" y="250" width="37.2" height="20" />
+    <rect x="676" y="287" width="37.2" height="20" />
+  </g>
+  <g class="value">
+    <text x="205" y="192">6/56</text><text x="907" y="192">18 s</text>
+    <text x="427" y="229">56/56</text><text x="710" y="229">2 s</text>
+    <text x="427" y="266">56/56</text><text x="722" y="266">3 s</text>
+    <text x="427" y="303">56/56</text><text x="722" y="303">3 s</text>
+  </g>
+  <g class="axis" text-anchor="middle">
+    <text x="170" y="340" style="font-size:12.6px">0</text><text x="232" y="340" style="font-size:12.6px">14</text><text x="294" y="340" style="font-size:12.6px">28</text>
+    <text x="356" y="340" style="font-size:12.6px">42</text><text x="418" y="340" style="font-size:12.6px">56</text>
+    <text x="676" y="340" style="font-size:12.6px">0</text><text x="738" y="340" style="font-size:12.6px">5</text><text x="800" y="340" style="font-size:12.6px">10</text>
+    <text x="862" y="340" style="font-size:12.6px">15</text><text x="924" y="340" style="font-size:12.6px">20 s</text>
+    <text x="294" y="359" style="font-size:12.6px">Fault windows flagged</text><text x="800" y="359" style="font-size:12.6px">Decision time after injection</text>
+  </g>
+  <text class="label" x="30" y="410">Measured offline · CITEF Bearing Database, CC BY 4.0 · Injection on stage3-quiet60-20261204.xyz</text>
+</svg>

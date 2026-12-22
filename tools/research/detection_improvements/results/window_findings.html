@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window length, sampling rate and band, axes: findings · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html">Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html">Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html" aria-current=page>Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Study files</p><article><h1 id="window-length-sampling-rate-and-band-axes-findings">Window length, sampling rate and band, axes: findings</h1>
+<p class="related"><a href="../../../../docs/research/bearing-detection-improvements.html">Summary of the study</a> · <a href="review_findings.html">Independent review</a> · <a href="ext_findings.html">Extensions</a> · <a href="features_findings.html">Signal features</a> · <a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis</a> · <a href="../../../../docs/glossar-fehlersuche.html">Glossary</a></p>
+<blockquote>
+<p><strong>Research record of 2026-12-21.</strong> Nothing on this page is in the firmware.</p>
+</blockquote>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Does another window length, a higher sampling rate, a wider band or three axes make the diagnosis more accurate?</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>368 <a href="../../../../docs/research/real-bearing-data.html#1-data">public lab recordings</a>: CWRU, Ottawa, UORED and Paderborn (CC BY-NC); a small simulation for weak faults</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>No. 5 s finds the same race faults as the full record (21 of 21), but in simulation it misses a weak outer race fault that 10.65 s finds in 8 of 9 windows</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Nothing changed: <strong>keep 10.65 s, 10 kHz, 2–4 kHz and one axis</strong>. 5 s (644 instead of 388 days, calculated) and three axes: try on machine data</td>
+</tr>
+<tr>
+<td>Rebuild</td>
+<td><code>window_length.py</code>, <code>window_sim.py</code>, <code>window_band.py</code>, <code>window_axes.py</code> (<a href="#reproduce">commands</a>)</td>
+</tr>
+<tr>
+<td>Battery days</td>
+<td>From the energy model of 2026-12-21 (388 days for the default). The <a href="../../../../docs/firmware/interval-energy-budget.html">present model</a> gives 434; compare the variants, not the totals</td>
+</tr>
+<tr>
+<td>Corrected 2026-12-22</td>
+<td>extra suspects of the CWRU measuring points, Ottawa and UORED records found at 4 s, reason for trying 5 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Terms: <em>Tune part</em> and <em>test part</em> are the records used for choosing parameters and the records held out for scoring (<a href="../../../../docs/research/bearing-detection-improvements.html#11-data-and-the-held-out-split">split</a>). <em>Found</em> means the damaged part is among the suspects, <em>alone</em> that it is the only suspect. <em>Package R</em> is the rule set that every variant is compared with (<a href="../../../../docs/firmware/order-analysis-design.html#39-other-geometries-and-the-package-r-rules">rules</a>). In the tables <em>w</em> and <em>m</em> count records with a wrong part and missed records.</p>
+<p>Detection improvement study, prefix <code>window_</code>, 2026-12-21. Chain: package R, main speed path, unchanged <code>analysis.analyse()</code>. Split as fixed in <code>common.py</code>. All Paderborn numbers are <strong>Paderborn (CC BY-NC; clarify with KAt before product use)</strong>; this also applies to the Paderborn rows of every <code>window_*.csv</code>.</p>
+<p><strong>In short</strong></p>
+<ul>
+<li><strong>None of the three topics makes the detection more accurate on the held-out records.</strong> The window length trades found faults against false calls, the sampling rate changes nothing, and wider or higher bands are worse than 2-4 kHz.</li>
+<li><strong>Window length:</strong> keep 10.65 s as the default. A longer window raises the contrast of every stable line, the fault lines and the machine's own lines alike. On the real records 5 s finds the same race faults as 10 s (21 of 21 on the test part of CWRU, Ottawa inner and combined, UORED), but in simulation the weakest detectable fault grows by about a factor 1.4 per halving. 5 s is a battery setting worth a trial on machine data (644 instead of 388 days). Two cycles accumulated do not help ball faults on real data.</li>
+<li><strong>Sampling rate and band:</strong> 13.33 kHz and 26.67 kHz with the 2-4 kHz band give the baseline within one record. Bands up to 6 kHz were not chosen on the tune part in any leave-one-dataset-out rotation. Drop.</li>
+<li><strong>Axes:</strong> no public set has several axes at one bearing, so there is no fair test. CWRU's second and third measuring points add no found fault and two more extra suspects (files 145 and 235). Three axes cost 1.83 s more CPU and about 20 % of the battery life. Keep one axis; try on machine data.</li>
+</ul>
+<h2 id="a-window-length">A. Window length</h2>
+<p>Method (<code>window_length.py</code>): each cached record is cut into non-overlapping windows of 2, 4, 5, 6 and 8 s; &quot;full&quot; is the whole record (CWRU 10.0 s, Ottawa and UORED 9.9 s, Paderborn 3.9 s). Paderborn is too short for more than &quot;2 s&quot; (two windows of 1.95 s) and &quot;full&quot;. &quot;First&quot; uses the first window of each record; &quot;all&quot; uses every sub-window and is <strong>not independent</strong> (same bearing, same run). Nothing was tuned, so the test part is a plain measurement. Cells: found / valid (wrong, missed) for damaged bearings, false calls / valid for healthy ones; 95 % Wilson intervals are in <code>window_length_summary.csv</code>.</p>
+<h3 id="test-part-first-window-of-each-record">Test part, first window of each record</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Type</th>
+<th style="text-align:right">2 s</th>
+<th style="text-align:right">4 s</th>
+<th style="text-align:right">5 s</th>
+<th style="text-align:right">6 s</th>
+<th style="text-align:right">8 s</th>
+<th style="text-align:right">full (baseline)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td>outer</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>inner</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">2/2</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>ball</td>
+<td style="text-align:right">1/2 (0w 1m)</td>
+<td style="text-align:right">1/2 (1w)</td>
+<td style="text-align:right">1/2 (1w)</td>
+<td style="text-align:right">1/2 (1w)</td>
+<td style="text-align:right">1/2 (1w)</td>
+<td style="text-align:right">1/2 (1w)</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>inner</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>combined</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>outer</td>
+<td style="text-align:right">0/4 (1w 3m)</td>
+<td style="text-align:right">1/4 (2w 1m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (3w 1m)</td>
+<td style="text-align:right">0/4 (4w)</td>
+<td style="text-align:right">0/4 (4w)</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>ball</td>
+<td style="text-align:right">0/4 (4m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>inner</td>
+<td style="text-align:right">3/4 (1w)</td>
+<td style="text-align:right">3/4 (1w)</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>outer</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">4/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>ball</td>
+<td style="text-align:right">0/4 (4m)</td>
+<td style="text-align:right">1/4 (3m)</td>
+<td style="text-align:right">1/4 (3m)</td>
+<td style="text-align:right">1/4 (3m)</td>
+<td style="text-align:right">1/4 (1w 2m)</td>
+<td style="text-align:right">2/4 (1w 1m)</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>cage</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>healthy, false</td>
+<td style="text-align:right">5/8 [31-86 %]</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8 [68-100 %]</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>outer</td>
+<td style="text-align:right">36/40 [77-96 %]</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">39/40 [87-100 %] (3.9 s)</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>inner</td>
+<td style="text-align:right">30/40 [60-86 %]</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">34/40 [71-93 %] (3.9 s)</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>healthy, false</td>
+<td style="text-align:right">2/40 [1-16 %]</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">18/40 [31-60 %] (3.9 s)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired against the full record, test part (better / same / worse): 2 s: CWRU 2/6/0, Ottawa 2/18/0, UORED 9/12/3, Paderborn 21/91/8. 5 s: CWRU 0/8/0, Ottawa 2/18/0, UORED 0/23/1. 8 s: CWRU 0/8/0, Ottawa 2/17/1, UORED 0/23/1. &quot;Better&quot; at 2 s is mostly a false call that disappeared; &quot;worse&quot; is a lost detection.</p>
+<h3 id="all-sub-windows-test-part-not-independent">All sub-windows, test part (not independent)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Type</th>
+<th style="text-align:right">2 s</th>
+<th style="text-align:right">4 s</th>
+<th style="text-align:right">5 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td>outer / inner</td>
+<td style="text-align:right">15/15, 10/10</td>
+<td style="text-align:right">6/6, 4/4</td>
+<td style="text-align:right">6/6, 4/4</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>ball</td>
+<td style="text-align:right">6/10</td>
+<td style="text-align:right">2/4</td>
+<td style="text-align:right">3/4</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/5</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1/2</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>inner / combined</td>
+<td style="text-align:right">20/20, 18/20</td>
+<td style="text-align:right">8/8, 8/8</td>
+<td style="text-align:right">8/8, 8/8</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>outer</td>
+<td style="text-align:right">3/20 (8w 9m)</td>
+<td style="text-align:right">2/8</td>
+<td style="text-align:right">2/8</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>ball</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">0/8</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">0/8</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>inner</td>
+<td style="text-align:right">11/20 (9w)</td>
+<td style="text-align:right">6/8</td>
+<td style="text-align:right">7/8</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>outer</td>
+<td style="text-align:right">20/20</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>ball / cage</td>
+<td style="text-align:right">1/20, 2/20</td>
+<td style="text-align:right">1/8, 2/8</td>
+<td style="text-align:right">1/8, 0/8</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>healthy, false</td>
+<td style="text-align:right">27/40 [52-80 %]</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>outer / inner</td>
+<td style="text-align:right">71/80, 60/80</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>healthy, false</td>
+<td style="text-align:right">5/80 [3-14 %]</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tune-part-first-window-for-comparison-nothing-was-tuned">Tune part, first window (for comparison; nothing was tuned)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Type</th>
+<th style="text-align:right">2 s</th>
+<th style="text-align:right">5 s</th>
+<th style="text-align:right">full</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ottawa</td>
+<td>inner / combined</td>
+<td style="text-align:right">8/8, 7/8</td>
+<td style="text-align:right">8/8, 8/8</td>
+<td style="text-align:right">8/8, 8/8</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>outer / ball</td>
+<td style="text-align:right">0/8, 0/8</td>
+<td style="text-align:right">0/8, 0/8</td>
+<td style="text-align:right">0/6, 0/7</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">0/8</td>
+<td style="text-align:right">1/8</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>inner / outer</td>
+<td style="text-align:right">5/6, 2/6</td>
+<td style="text-align:right">5/6, 2/6</td>
+<td style="text-align:right">6/6, 3/6</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>ball</td>
+<td style="text-align:right">0/6</td>
+<td style="text-align:right">3/6</td>
+<td style="text-align:right">5/6</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>healthy, false</td>
+<td style="text-align:right">6/12</td>
+<td style="text-align:right">8/12</td>
+<td style="text-align:right">11/12</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>outer / inner</td>
+<td style="text-align:right">37/40, 31/40</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">40/40, 40/40</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>healthy, false</td>
+<td style="text-align:right">5/40</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">22/40</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-the-numbers-say">What the numbers say</h3>
+<ul>
+<li><strong>Race faults are found from 4 to 5 s on.</strong> On the test part, the strong race faults of CWRU, Ottawa (inner, combined) and UORED give 21 of 21 at 5 s and at full length. At 2 s UORED inner falls to 3 of 4 (11 of 20 over all sub-windows) and Paderborn loses 7 of 80 (outer 39 to 36, inner 34 to 30 of 40).</li>
+<li><strong>A longer window also raises the false calls.</strong> The contrast of any line that stays at its order grows by about 3 dB per doubling of the window. That holds for a fault line and for the machine's own lines (shaft harmonics, mains). Paderborn healthy: 2 of 40 false at 1.95 s, 18 of 40 at 3.9 s (the line at order 4.000). UORED healthy: 5 of 8 at 2 s, 8 of 8 from 4 s; tune part 6, 8, 11 of 12 at 2 s, 5 s, full. So the window length moves along the trade-off between found and false; it does not improve it. The false calls need the rule changes of the other packages (whole-order notch, alarm on a rise), not a shorter window.</li>
+<li><strong>Ball faults:</strong> only UORED shows a gain with length (tune 0, 3, 5 of 6 at 2 s, 5 s, full; test 0, 1, 2 of 4), within noise for the test part alone. Ottawa ball (0 of 4) stays unfound at any length, UORED cage too except for 1 of 4 at 4 s; CWRU 1 of 2 at any length.</li>
+<li><strong>Ottawa outer race</strong> stays unfound at any length except for 1 of 4 at 4 s (the wrong part appears more often the longer the window).</li>
+</ul>
+<h3 id="accumulating-two-cycles">Accumulating two cycles</h3>
+<p><code>window_length.py</code>, <code>window_util.accumulate()</code>: power average of the envelope order spectra of windows with the same number of revolutions, then the unchanged rules. Compared: one half of a record, two halves accumulated, and the whole record analysed coherently. Test part:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Type</th>
+<th style="text-align:right">one half</th>
+<th style="text-align:right">two halves accumulated</th>
+<th style="text-align:right">whole, coherent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td>outer / inner / ball</td>
+<td style="text-align:right">3/3, 2/2, 1/2</td>
+<td style="text-align:right">3/3, 2/2, 1/2</td>
+<td style="text-align:right">3/3, 2/2, 1/2</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>healthy, false</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">1/1</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>inner / combined</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>outer / ball</td>
+<td style="text-align:right">0/4, 0/4</td>
+<td style="text-align:right">0/4, 0/4</td>
+<td style="text-align:right">0/4, 0/4</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy, false</td>
+<td style="text-align:right">1/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>inner / outer</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">3/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>ball / cage</td>
+<td style="text-align:right">1/4, 0/4</td>
+<td style="text-align:right">0/4, 0/4</td>
+<td style="text-align:right">2/4, 1/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>healthy, false</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>outer</td>
+<td style="text-align:right">36/40</td>
+<td style="text-align:right">34/40 [71-93 %]</td>
+<td style="text-align:right">39/40</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>inner</td>
+<td style="text-align:right">30/40</td>
+<td style="text-align:right">29/40 [57-84 %]</td>
+<td style="text-align:right">35/40</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>healthy, false</td>
+<td style="text-align:right">2/40</td>
+<td style="text-align:right">0/40 [0-9 %]</td>
+<td style="text-align:right">16/40</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired against one half, test part: accumulated 6 better / 158 same / 8 worse; whole 11 / 140 / 21. Tune part: accumulated 7 / 180 / 9; whole 17 / 146 / 33.</p>
+<p>Paderborn (CC BY-NC), real separate measurements of one bearing and condition accumulated (records cut to the same number of revolutions, so the single-cycle column differs slightly from the baseline):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Type</th>
+<th style="text-align:right">1 cycle</th>
+<th style="text-align:right">2 cycles</th>
+<th style="text-align:right">4 cycles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test</td>
+<td>outer</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">19/20</td>
+<td style="text-align:right">7/8</td>
+</tr>
+<tr>
+<td>test</td>
+<td>inner</td>
+<td style="text-align:right">36/40 [77-96 %]</td>
+<td style="text-align:right">14/20 [48-86 %]</td>
+<td style="text-align:right">6/8</td>
+</tr>
+<tr>
+<td>test</td>
+<td>healthy, false</td>
+<td style="text-align:right">16/40 [26-55 %]</td>
+<td style="text-align:right">4/20 [8-42 %]</td>
+<td style="text-align:right">1/8</td>
+</tr>
+<tr>
+<td>tune</td>
+<td>outer</td>
+<td style="text-align:right">40/40</td>
+<td style="text-align:right">20/20</td>
+<td style="text-align:right">8/8</td>
+</tr>
+<tr>
+<td>tune</td>
+<td>inner</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">18/20</td>
+<td style="text-align:right">6/8</td>
+</tr>
+<tr>
+<td>tune</td>
+<td>healthy, false</td>
+<td style="text-align:right">21/40</td>
+<td style="text-align:right">9/20</td>
+<td style="text-align:right">3/8</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The power average lowers the false calls (the chance peaks and unstable lines shrink) and loses detections at the fixed 16 dB threshold: lines that move by a spectrum step between cycles are averaged down. It never found an additional ball fault.</li>
+<li>A coherent window of twice the length gains about 3 dB for a weak line. That is the simulation result below; on real data it also doubles the false calls.</li>
+</ul>
+<h3 id="simulation-signal-level-reduced-seed-set">Simulation (signal-level, reduced seed set)</h3>
+<p><code>window_sim.py</code>: <code>study.tally()</code>, default bearing, 1500 rpm constant, bench background, 10 seeds from 100 per cell, hits of 10 (9 valid at 10.65 s). The cached simulated spectra cannot answer a window question, so this is a separate run. Healthy false calls: 0 in every cell.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Impact size</th>
+<th style="text-align:right">2 s outer / inner / ball</th>
+<th style="text-align:right">5 s</th>
+<th style="text-align:right">10.65 s</th>
+<th style="text-align:right">21.3 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.010 g</td>
+<td style="text-align:right">0 / 0 / 0</td>
+<td style="text-align:right">0 / 0 / 0</td>
+<td style="text-align:right">0 / 0 / 0</td>
+<td style="text-align:right">1 / 10 / 0</td>
+</tr>
+<tr>
+<td>0.014 g</td>
+<td style="text-align:right">0 / 0 / 0</td>
+<td style="text-align:right">0 / 7 / 0</td>
+<td style="text-align:right">8 / 9 / 0 (of 9)</td>
+<td style="text-align:right">10 / 10 / 7</td>
+</tr>
+<tr>
+<td>0.020 g</td>
+<td style="text-align:right">2 / 9 / 0</td>
+<td style="text-align:right">10 / 10 / 8</td>
+<td style="text-align:right">9 / 9 / 9 (of 9)</td>
+<td style="text-align:right">10 / 10 / 10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each doubling of the window lowers the smallest found impact by about a factor 1.4 (3 dB). A ball fault found at 0.02 g in 10.65 s is found at 0.014 g in 21.3 s. The cage fault was not found at these sizes. The existing <code>trials.csv</code> (20 seeds) shows the same for 1, 2, 5 and 10.65 s.</p>
+<h3 id="battery-and-cpu">Battery and CPU</h3>
+<p>Energy model <code>interval_energy/budget.py</code> (<code>window_energy.csv</code>); the measurement time scales recording and computing. Days with 7 Ah; &quot;tuned&quot; is the tuned firmware with LoRa SF7, &quot;port&quot; the direct port with Wi-Fi. CPU and memory from <code>order_analysis/budget.py</code> (one axis, 1500 rpm). All of this is an estimate, nothing was measured on the board.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th style="text-align:right">Cycle charge, tuned (mAh)</th>
+<th style="text-align:right">Tuned, 10 min (days)</th>
+<th style="text-align:right">Tuned, 1 h (days)</th>
+<th style="text-align:right">Port, 10 min (days)</th>
+<th style="text-align:right">Order analysis CPU (ms)</th>
+<th style="text-align:right">Work memory (KiB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 s</td>
+<td style="text-align:right">0.024</td>
+<td style="text-align:right">1001</td>
+<td style="text-align:right">2058</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">157</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td>4 s</td>
+<td style="text-align:right">0.039</td>
+<td style="text-align:right">730</td>
+<td style="text-align:right">1803</td>
+<td style="text-align:right">204</td>
+<td style="text-align:right">316</td>
+<td style="text-align:right">175</td>
+</tr>
+<tr>
+<td>5 s</td>
+<td style="text-align:right">0.046</td>
+<td style="text-align:right">644</td>
+<td style="text-align:right">1701</td>
+<td style="text-align:right">185</td>
+<td style="text-align:right">386</td>
+<td style="text-align:right">194</td>
+</tr>
+<tr>
+<td>6 s</td>
+<td style="text-align:right">0.054</td>
+<td style="text-align:right">576</td>
+<td style="text-align:right">1610</td>
+<td style="text-align:right">169</td>
+<td style="text-align:right">498</td>
+<td style="text-align:right">310</td>
+</tr>
+<tr>
+<td>8 s</td>
+<td style="text-align:right">0.068</td>
+<td style="text-align:right">476</td>
+<td style="text-align:right">1457</td>
+<td style="text-align:right">144</td>
+<td style="text-align:right">637</td>
+<td style="text-align:right">349</td>
+</tr>
+<tr>
+<td>10.65 s</td>
+<td style="text-align:right">0.088</td>
+<td style="text-align:right">388</td>
+<td style="text-align:right">1296</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">913</td>
+<td style="text-align:right">593</td>
+</tr>
+<tr>
+<td>21.3 s (two cycles in one)</td>
+<td style="text-align:right">0.168</td>
+<td style="text-align:right">222</td>
+<td style="text-align:right">905</td>
+<td style="text-align:right">73</td>
+<td style="text-align:right">1848</td>
+<td style="text-align:right">1186</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recommendation-a">Recommendation A</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep 10.65 s as the default</td>
+<td><strong>keep</strong></td>
+<td>388 days at 10 min with the tuned firmware meets the 365 day target; 3 dB more margin for weak faults than 5 s in simulation; UORED ball faults gain with length</td>
+</tr>
+<tr>
+<td>5 s for race faults only</td>
+<td><strong>try on machine data</strong></td>
+<td>same race detections on the test part (21 of 21), +66 % battery life (644 days), fewer false calls on the UORED tune part (8 instead of 11 of 12; test part 8 of 8 at both lengths); but weaker faults are lost in simulation (0.014 g outer race: 0 of 10 at 5 s, 8 of 9 at 10.65 s) and the 900 rpm misses of Paderborn come from too few revolutions</td>
+</tr>
+<tr>
+<td>2 s</td>
+<td><strong>drop</strong></td>
+<td>loses race faults (Paderborn 73 to 66 of 80, UORED inner 11 of 20 sub-windows)</td>
+</tr>
+<tr>
+<td>Two cycles accumulated (power average)</td>
+<td><strong>drop</strong> as a detection aid</td>
+<td>no ball fault gained, inner race lost on Paderborn (36 of 40 to 14 of 20); it is a false-call filter and belongs to the alarm logic (a suspect in several cycles), which the other packages cover</td>
+</tr>
+<tr>
+<td>One coherent 21.3 s window</td>
+<td><strong>drop</strong> at 10 min, <strong>try on machine data</strong> at 1 h</td>
+<td>+3 dB for weak faults in simulation only; 222 days at 10 min, 905 days at 1 h; 1.85 s CPU is at the edge of the 2 s allowance; 1.2 MiB work memory</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b-sampling-rate-and-band">B. Sampling rate and band</h2>
+<p>Method (<code>window_band.py</code>): the raw records (CWRU 12 or 48 kHz, UORED 42 kHz, Paderborn 64 kHz, Ottawa 200 kHz) are resampled to 10, 13.333 and 26.667 kHz with the polyphase filter of <code>inputs.py</code>; <code>analysis.analyse()</code> runs with its rate constant set to that rate and nothing else changed. The 10 kHz control reproduces the cache: <strong>0 of 368 records differ</strong>. The sensor's response above 6 kHz is <strong>not modelled</strong>, and the CWRU fault files (12 kHz) have no content above 6 kHz and filtered content near it.</p>
+<p><strong>Choice on the tune part only.</strong> Criterion, fixed before the test part was scored: mean over the data sets of (found rate on damaged records minus false call rate on healthy records).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align:right">Criterion, tune part (three data sets)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>26.7 kHz, 2-4 kHz</td>
+<td style="text-align:right">0.200</td>
+</tr>
+<tr>
+<td>13.3 kHz, 2-4 kHz</td>
+<td style="text-align:right">0.192</td>
+</tr>
+<tr>
+<td><strong>10 kHz, 2-4 kHz (baseline)</strong></td>
+<td style="text-align:right">0.164</td>
+</tr>
+<tr>
+<td>13.3 kHz, 2-6 kHz</td>
+<td style="text-align:right">0.083</td>
+</tr>
+<tr>
+<td>26.7 kHz, 2-6 kHz</td>
+<td style="text-align:right">0.079</td>
+</tr>
+<tr>
+<td>13.3 kHz, 3-5 kHz</td>
+<td style="text-align:right">0.065</td>
+</tr>
+<tr>
+<td>13.3 kHz, 3-6 kHz</td>
+<td style="text-align:right">0.057</td>
+</tr>
+<tr>
+<td>13.3 kHz, 2-5 kHz</td>
+<td style="text-align:right">0.008</td>
+</tr>
+<tr>
+<td>10 kHz, 3-4.9 kHz</td>
+<td style="text-align:right">-0.043</td>
+</tr>
+<tr>
+<td>10 kHz, 2-4.9 kHz</td>
+<td style="text-align:right">-0.061</td>
+</tr>
+<tr>
+<td>26.7 kHz, 4-6 kHz</td>
+<td style="text-align:right">-0.103</td>
+</tr>
+<tr>
+<td>13.3 kHz, 4-6 kHz</td>
+<td style="text-align:right">-0.124</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three 2-4 kHz variants differ by one or two records of 196 (paired against the baseline: 13.3 kHz 1 better, 26.7 kHz 2 better, 0 worse), which is noise from the different filter. <strong>Leave one data set out:</strong> the choice is 2-4 kHz in all four rotations (at 26.7 kHz three times, at 13.3 kHz when Paderborn is left out); no band above 4 kHz was chosen.</p>
+<h3 id="test-part">Test part</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Type</th>
+<th style="text-align:right">10 kHz 2-4 (baseline)</th>
+<th style="text-align:right">13.3 kHz 2-4</th>
+<th style="text-align:right">26.7 kHz 2-4 (chosen)</th>
+<th style="text-align:right">13.3 kHz 2-6</th>
+<th style="text-align:right">13.3 kHz 3-6</th>
+<th style="text-align:right">13.3 kHz 4-6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td>outer / inner</td>
+<td style="text-align:right">3/3, 2/2</td>
+<td style="text-align:right">3/3, 2/2</td>
+<td style="text-align:right">3/3, 2/2</td>
+<td style="text-align:right">3/3, 2/2</td>
+<td style="text-align:right">3/3, 2/2</td>
+<td style="text-align:right">3/3, 2/2</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>ball</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">2/2</td>
+</tr>
+<tr>
+<td>CWRU</td>
+<td>healthy, false</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">0/1</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>inner / combined</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>outer</td>
+<td style="text-align:right">0/4 (4w)</td>
+<td style="text-align:right">0/4 (4w)</td>
+<td style="text-align:right">0/4 (4w)</td>
+<td style="text-align:right">0/4 (4m)</td>
+<td style="text-align:right">0/4 (4m)</td>
+<td style="text-align:right">0/4 (4m)</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>ball</td>
+<td style="text-align:right">0/4 (2w 2m)</td>
+<td style="text-align:right">0/4 (3w 1m)</td>
+<td style="text-align:right">0/4 (3w 1m)</td>
+<td style="text-align:right">0/4 (1w 3m)</td>
+<td style="text-align:right">0/4 (4m)</td>
+<td style="text-align:right">0/4 (4m)</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>healthy, false</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>inner / outer</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+<td style="text-align:right">4/4, 4/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>ball / cage</td>
+<td style="text-align:right">2/4, 0/4</td>
+<td style="text-align:right">2/4, 0/4</td>
+<td style="text-align:right">2/4, 0/4</td>
+<td style="text-align:right">2/4, 0/4</td>
+<td style="text-align:right">2/4, 0/4</td>
+<td style="text-align:right">3/4, 1/4</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>healthy, false</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">7/8</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>outer</td>
+<td style="text-align:right">39/40 [87-100 %]</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">38/40</td>
+<td style="text-align:right">23/40 [42-72 %]</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>inner</td>
+<td style="text-align:right">34/40 [71-93 %]</td>
+<td style="text-align:right">34/40</td>
+<td style="text-align:right">34/40</td>
+<td style="text-align:right">38/40 [84-99 %]</td>
+<td style="text-align:right">32/40 (7w)</td>
+<td style="text-align:right">3/40 [3-20 %]</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>healthy, false</td>
+<td style="text-align:right">18/40 [31-60 %]</td>
+<td style="text-align:right">19/40</td>
+<td style="text-align:right">18/40</td>
+<td style="text-align:right">30/40 [60-86 %]</td>
+<td style="text-align:right">30/40</td>
+<td style="text-align:right">30/40</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired against the baseline on the test part (better / same / worse of 172): 13.3 kHz 2-4: 0 / 171 / 1. 26.7 kHz 2-4: 0 / 172 / 0. 10 kHz 2-4.9: 4 / 156 / 12. 13.3 kHz 2-6: 11 / 144 / 17. 13.3 kHz 3-6: 8 / 142 / 22. 13.3 kHz 4-6: 8 / 102 / 62. 26.7 kHz 2-6: 11 / 144 / 17. Tune part: 2-6 kHz 12 / 165 / 19, 4-6 kHz 6 / 123 / 67.</p>
+<ul>
+<li><strong>The rate alone changes nothing.</strong> With the same band, 13.33 and 26.67 kHz give the baseline. The envelope depends on the band, not on the rate.</li>
+<li><strong>Wider or higher bands are worse overall.</strong> 2-6 kHz finds 4 more Paderborn inner ring records (34 to 38 of 40) but raises the Paderborn false calls from 18 to 30 of 40 and adds an Ottawa false call. 4-6 kHz loses the Paderborn faults (inner 3 of 40, outer 23 of 40).</li>
+<li><strong>Single gains are too small to count:</strong> CWRU ball 2 of 2 and the CWRU healthy file quiet in 4-6 kHz (n = 2 and n = 1, and CWRU at 12 kHz does not test this band properly), UORED ball 3 of 4.</li>
+<li><strong>Ottawa outer race:</strong> the wrong inner race suspect disappears above 4 kHz (4 wrong become 4 missed), the outer race is still not found.</li>
+<li><strong>Simulated regression:</strong> not run for other bands. The simulated impacts ring at 3 kHz by construction, so the simulation can only confirm 2-4 kHz; it has no information about real resonances.</li>
+</ul>
+<h3 id="node-cost-assumed-scaling-ext_costpy">Node cost (assumed scaling, <code>ext_cost.py</code>)</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Chain rate</th>
+<th style="text-align:right">Extra CPU per axis and cycle</th>
+<th style="text-align:right">Tuned, 10 min (days)</th>
+<th style="text-align:right">Tuned, 1 h (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 kHz (today)</td>
+<td style="text-align:right">0 (913 ms in total)</td>
+<td style="text-align:right">388</td>
+<td style="text-align:right">1296</td>
+</tr>
+<tr>
+<td>13.333 kHz</td>
+<td style="text-align:right">+242 ms</td>
+<td style="text-align:right">375</td>
+<td style="text-align:right">1270</td>
+</tr>
+<tr>
+<td>26.667 kHz</td>
+<td style="text-align:right">+838 ms</td>
+<td style="text-align:right">347</td>
+<td style="text-align:right">1212</td>
+</tr>
+</tbody>
+</table></div>
+<p>Assumed: resampler and envelope time scale with the rate; no resampler at the sensor rate; memory unchanged in a streaming chain that stores the envelope at 2.5 kHz.</p>
+<h3 id="recommendation-b">Recommendation B</h3>
+<p><strong>Drop</strong> both the higher chain rate and the bands above 4 kHz as defaults. Keep 10 kHz and 2-4 kHz. A band setting per installation, chosen from a learning recording of the machine, stays the open option of <code>real-bearing-data.md</code>; these records give no reason for a global change.</p>
+<h2 id="c-one-axis-against-three">C. One axis against three</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Vibration channels</th>
+<th>Fair test of axes?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU</td>
+<td>accelerometers at the drive end (DE), the fan end (FE) and on the base plate (BA); file 98 has DE and FE, file 3007 only DE</td>
+<td>no: three places on the rig, each with one direction, not three axes at one bearing</td>
+</tr>
+<tr>
+<td>Ottawa</td>
+<td>one accelerometer (<code>Channel_1</code>) and the encoder (<code>Channel_2</code>)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>UORED</td>
+<td>one accelerometer (column 0); column 1 is a second low-level signal (taken to be the microphone of the data set title), columns 2 and 3 hold single values (speed, 400), column 4 was not identified</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Paderborn (CC BY-NC)</td>
+<td>one vibration channel (<code>vibration_1</code>); the rest are motor currents, speed, torque, force, temperature</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>No public record here supports a test of one against three axes.</strong> The only thing that can be measured is what a second measuring point adds on CWRU (<code>window_axes.py</code>, fault always in the drive end bearing, unchanged chain, 8 files, all test part and in-sample for nothing):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Damage</th>
+<th>DE (baseline)</th>
+<th>FE</th>
+<th>BA</th>
+<th>Any channel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>98</td>
+<td>none</td>
+<td>false (inner)</td>
+<td>quiet</td>
+<td>–</td>
+<td>false</td>
+</tr>
+<tr>
+<td>106</td>
+<td>inner</td>
+<td>inner, ball</td>
+<td>inner, ball</td>
+<td>inner, ball</td>
+<td>inner, ball</td>
+</tr>
+<tr>
+<td>210</td>
+<td>inner</td>
+<td>inner, ball, cage</td>
+<td>inner, ball</td>
+<td>inner, ball, cage</td>
+<td>inner, ball, cage</td>
+</tr>
+<tr>
+<td>131</td>
+<td>outer</td>
+<td>outer, inner, cage</td>
+<td>outer, inner, cage</td>
+<td>outer, cage</td>
+<td>outer, inner, cage</td>
+</tr>
+<tr>
+<td>145</td>
+<td>outer</td>
+<td>outer, inner, cage</td>
+<td>outer, cage</td>
+<td>outer, ball</td>
+<td>outer, inner, ball, cage</td>
+</tr>
+<tr>
+<td>235</td>
+<td>outer</td>
+<td>outer, cage</td>
+<td>outer, inner, cage</td>
+<td>outer, cage</td>
+<td>outer, inner, cage</td>
+</tr>
+<tr>
+<td>223</td>
+<td>ball</td>
+<td>wrong (inner)</td>
+<td>missed</td>
+<td>missed</td>
+<td>wrong</td>
+</tr>
+<tr>
+<td>3007</td>
+<td>ball</td>
+<td>outer, ball</td>
+<td>–</td>
+<td>–</td>
+<td>outer, ball</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The races are found at every measuring point (5 of 5 on DE, FE and BA). OR-ing the channels adds no found fault and more extra suspects (145 and 235). The other points miss the ball fault 223 too.</li>
+<li>The healthy file is quiet at the fan end (1 file).</li>
+</ul>
+<p><strong>Argument without data.</strong> A radial load makes a race fault strongest in the load direction, and the resonance that carries the impacts has its own direction; the best single axis depends on the mounting. Three axes guard against a badly chosen axis, they do not add independent evidence: the three envelope spectra carry the same impact train. Any-axis fusion raises the false calls with the number of axes (with the baseline's false call rates per axis up to three times as many chances), unless a line must appear in two axes, which then loses weak faults. The cheap alternative is to pick the axis once, in the learning phase, as the one with the highest band RMS or envelope contrast, and to analyse that axis only.</p>
+<p><strong>Cost of three axes</strong> (<code>window_axes_energy.csv</code>): +1826 ms CPU per cycle (2 × 913 ms, <code>order_analysis/budget.py</code>), +1.2 MiB work memory unless the axes run one after the other, total 2.7 s, above the 2 s allowance. Battery, tuned firmware: 388 to 308 days at 10 min (-21 %) and 1296 to 1126 days at 1 h (-13 %) when the two extra analyses are added to today's computing; the direct port falls from 121 to 109 days.</p>
+<p><strong>Recommendation C:</strong> keep one axis. <strong>Try on machine data:</strong> record three axes in the learning phase on the target machine and compare the per-axis scores before deciding; this needs no firmware change beyond a recording.</p>
+<h2 id="looked-at-on-the-test-part">Looked at on the test part</h2>
+<ul>
+<li>A and C: nothing was tuned; all test numbers are measurements of fixed variants.</li>
+<li>B: the band was chosen on the tune part by the criterion above, and the test tables of all twelve variants were printed in the same run. The reported choice (2-4 kHz) is the tune choice; no variant was changed afterwards.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<div class="code"><pre tabindex="0"><code><span class="nv">$py</span> <span class="p">=</span> <span class="s2">&quot;../../../.venv/Scripts/python.exe&quot;</span>   <span class="c"># from the script folder</span>
+<span class="nb">cd </span><span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">detection_improvements</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">window_length</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-cache</span> <span class="p">&lt;</span><span class="n">cache</span><span class="p">&gt;</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">window_sim</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-background</span> <span class="p">&lt;</span><span class="n">stage3-quiet60</span><span class="p">-</span><span class="n">20261204</span><span class="p">.</span><span class="n">xyz</span><span class="p">&gt;</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">window_band</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-data</span> <span class="p">&lt;</span><span class="n">docs</span><span class="p">/</span><span class="n">lokal</span><span class="p">/</span><span class="n">datasets</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-cache</span> <span class="p">&lt;</span><span class="n">cache</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-workers</span> <span class="n">3</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">window_axes</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-data</span> <span class="p">&lt;</span><span class="n">docs</span><span class="p">/</span><span class="n">lokal</span><span class="p">/</span><span class="n">datasets</span><span class="p">&gt;</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">ext_cost</span><span class="p">.</span><span class="n">py</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-I</span> <span class="n">test_ext</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p>CSV files in <code>results/</code>: <code>window_length_records.csv</code>, <code>window_length_summary.csv</code>, <code>window_length_paired.csv</code>, <code>window_accumulate_records.csv</code>, <code>window_accumulate_paderborn_records.csv</code>, <code>window_accumulate_summary.csv</code>, <code>window_energy.csv</code>, <code>window_sim.csv</code>, <code>window_band_records.csv</code>, <code>window_band_summary.csv</code>, <code>window_band_choice.csv</code>, <code>window_axes_cwru.csv</code>, <code>window_axes_energy.csv</code>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>tools/research/detection_improvements/results/window_findings.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="speed_findings.html"><span>Previous</span>Speed findings</a><a rel="next" href="ext_findings.html"><span>Next</span>Extension findings</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-window-length">A. Window length</a></li><li class="l3"><a href="#test-part-first-window-of-each-record">Test part, first window of each record</a></li><li class="l3"><a href="#all-sub-windows-test-part-not-independent">All sub-windows, test part (not independent)</a></li><li class="l3"><a href="#tune-part-first-window-for-comparison-nothing-was-tuned">Tune part, first window (for comparison; nothing was tuned)</a></li><li class="l3"><a href="#what-the-numbers-say">What the numbers say</a></li><li class="l3"><a href="#accumulating-two-cycles">Accumulating two cycles</a></li><li class="l3"><a href="#simulation-signal-level-reduced-seed-set">Simulation (signal-level, reduced seed set)</a></li><li class="l3"><a href="#battery-and-cpu">Battery and CPU</a></li><li class="l3"><a href="#recommendation-a">Recommendation A</a></li><li class="l2"><a href="#b-sampling-rate-and-band">B. Sampling rate and band</a></li><li class="l3"><a href="#test-part">Test part</a></li><li class="l3"><a href="#node-cost-assumed-scaling-ext_costpy">Node cost (assumed scaling, ext_cost.py)</a></li><li class="l3"><a href="#recommendation-b">Recommendation B</a></li><li class="l2"><a href="#c-one-axis-against-three">C. One axis against three</a></li><li class="l2"><a href="#looked-at-on-the-test-part">Looked at on the test part</a></li><li class="l2"><a href="#reproduce">Reproduce</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../interval_energy/bench.html">PC timing bench</a></li><li><a href="review_findings.html">Review findings</a></li><li><a href="features_findings.html">Feature findings</a></li><li><a href="relative_findings.html">Relative alarm findings</a></li><li><a href="rules_findings.html">Rule findings</a></li><li><a href="speed_findings.html">Speed findings</a></li><li><a href="window_findings.html" aria-current=page>Window findings</a></li><li><a href="ext_findings.html">Extension findings</a></li><li><a href="../../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

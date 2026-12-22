@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the 3D demonstration · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html" aria-current=page>About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="bearing-diagnosis-demo">About the 3D demonstration</h1>
+<p class="related"><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a> · <a href="../tools/research/order_analysis/contract.html">Result format</a> · <a href="live-view.html">Live view</a> · <a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a></p>
+<p><code>tools/diagnosis-demo.html</code> shows bearing diagnosis results on a 3D model of a rolling bearing for demonstrations. It reads cycle results in the <code>bearing/1</code> format of the order analysis (package 1) and tints the component that the result names as suspect. It is a presentation tool. It computes no diagnosis of its own, and its cycles are simulated.</p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> In <code>main</code> and on the <a href="website.html">website</a>, page &quot;Bearing&quot;. The node sends no such results yet: the firmware on <code>main</code> has no bearing diagnosis.</p>
+</blockquote>
+<p>The page opens with a <strong>guided tour</strong> for visitors and keeps every tool in an <strong>expert view</strong>. It speaks German and English and can be embedded in a website page (see <a href="#embedding-on-a-website">Embedding on a website</a>).</p>
+<h2 id="guided-tour-and-expert-view">Guided tour and expert view</h2>
+<p>The switch at the top right chooses the mode.</p>
+<ul>
+<li>
+<p><strong>Guided tour</strong> (default). Three steps beside the model, each with a short caption:</p>
+<ol>
+<li><strong>Healthy bearing.</strong> One quiet cycle: no line stands out in the envelope order spectrum, nothing is tinted. The caption says that a quiet cycle alone does not prove a healthy bearing.</li>
+<li><strong>An outer-race fault grows.</strong> The cycles play one by one (about 0.7 s each). The line at the outer-race order (3.6 for the default geometry) and its harmonics grow in the spectrum, the outer-race score climbs in a small chart towards the 16 dB threshold, and the outer ring turns red once the score passes it.</li>
+<li><strong>Verdict: outer race.</strong> The tour runs on to the last cycle and shows the verdict strip, the suggested next step and one line of the <a href="bearing-diagnosis.html#3-how-accurate-is-it">accuracy from the study</a> (0.02 g in simulation; on public lab recordings of damaged bearings most inner and outer race faults found with a speed signal, few ball or cage faults, and suspects on many healthy bearings; not yet tested on a real machine). The caption repeats that the node names the part, not the place.</li>
+</ol>
+<p>Next and Back move between steps, Pause or Continue holds the playback, Start again returns to step 1 and Expert view opens the same cycles with all tools. The tour spectrum uses one fixed linear scale over all its cycles, so the fault line visibly grows; it labels the fundamentals with the part names. The status line and the amber chip on the model mark the data as generated.</p>
+</li>
+<li>
+<p><strong>Expert view.</strong> The toolbar (examples, file, demo, Web Serial), the transport strip, the spectrum with envelope or raw and log or linear scale, the history and the title block with cycle, components, detail and setup, as described below.</p>
+</li>
+</ul>
+<p>The tour data comes from <code>DiagnosisData.storySeries()</code>: the 24 cycles of the demo generator without a load zone, without the degraded and the invalid cycle, so the tour shows no position and no repaired gaps. It also returns the step ranges (healthy cycle 1; growth from the cycle before the score starts to rise to two cycles after the first suspect; verdict to the last cycle) and the largest envelope amplitude for the fixed scale. The demo in the expert view is unchanged.</p>
+<h2 id="language">Language</h2>
+<p>German and English are built in; German is the default unless the browser prefers English. The <strong>DE / EN</strong> switch changes every label, caption, info card, status message, plot label and model label without reloading, and number formats follow the language (<code>1,00</code> or <code>1.00</code>). <code>?lang=de</code> or <code>?lang=en</code> fixes the start language. The German texts use Außenring, Innenring, Wälzkörper, Käfig, Ordnung, Hüllkurve and Kennwert; <code>DiagnosisData.nextStep(frame, &quot;de&quot;)</code> gives the next step in German.</p>
+<h2 id="purpose">Purpose</h2>
+<p>The node is planned to measure in intervals, take the shaft speed as an input and rate the bearing per measuring cycle (<a href="firmware/intervallbetrieb-und-betriebsarten.html">interval mode, section 4</a>). The page makes one such cycle result readable at a glance:</p>
+<ul>
+<li><strong>3D model.</strong> A ball bearing in a pillow block on its shaft, with the sensor node on the side of the housing. A quarter of housing, rings and cage above the shaft is cut away, so balls and cage are visible; cut faces are hatched as in a technical drawing. The model is built from the cycle's geometry (see <a href="#setup-from-the-data">Setup from the data</a>), rebuilt smoothly when the geometry changes and framed to fit. It turns at the cycle's speed, 100 times slower: the cage at the FTF order, the balls spin.</li>
+<li><strong>Highlighting.</strong> A suspect component is tinted red as a whole, including its cut face; the tint is stronger with higher confidence. Components below the sender's suspect rule are not tinted. The selected component gets one label with a leader line that ends at its edge; for the rolling elements it ends at the pitch circle and names all of them.</li>
+<li><strong>Details.</strong> Click a part of the model or a row of the <strong>Components</strong> table. The detail field shows the fault frequency in Hz and as an order, the score in dB, the confidence and what the component's frequency can and cannot say.</li>
+<li><strong>Order spectrum.</strong> The envelope (or raw) order spectrum of the cycle with markers at BPFO, BPFI, BSF and FTF and their harmonics. Log or linear amplitude. Hover for order, Hz and amplitude.</li>
+<li><strong>History.</strong> The score of every component over the loaded cycles. Red dots are suspect cycles, a cross is an invalid cycle and an amber tick is a degraded one. A valid cycle between two invalid ones is drawn as a dot. Click to jump to a cycle.</li>
+<li><strong>Setup.</strong> The title block lists the bearing type, the derived bore, outside diameter and width, the shaft, housing and sensor node, each marked <strong>assumed</strong> where the value is not in the data.</li>
+</ul>
+<h2 id="open-it">Open it</h2>
+<p>Double-click <code>tools/diagnosis-demo.html</code> or drag it into Chrome, Edge or Firefox. It works offline and needs no server. Keep it next to <code>tools/diagnosis-data.js</code> (parser and demo generator) and <code>tools/diagnosis-examples.js</code> (bundled examples).</p>
+<ul>
+<li><strong>Mouse:</strong> drag to orbit, wheel to zoom, double-click to reset, click a part to select it.</li>
+<li><strong>Touch:</strong> drag to orbit, pinch to zoom, tap a part.</li>
+<li><strong>Motion.</strong> The model turns at the cycle's speed and the camera drifts gently around the front view. The first drag, zoom or key on the model stops the drift; <strong>Reset view</strong> starts it again. The pause button on the model (tour) or <strong>Rotate</strong> (expert view) stops both. With <code>prefers-reduced-motion</code> or <code>?motion=0</code> nothing moves: the tour jumps to the end of each step and tints appear at once. The model draws nothing while it is scrolled out of sight.</li>
+<li><strong>Keyboard:</strong> every control is reachable with Tab and shows a focus ring. On the focused model, the arrow keys orbit, <code>+</code> and <code>-</code> zoom and <code>0</code> resets. In the tour, Left and Right change the step and Space pauses or continues. In the expert view, Tab to the component table, Enter selects a row, Up and Down move between rows. Left and Right step through cycles, Space plays or pauses, <code>[</code> and <code>]</code> load the previous or next example. Focus stays on its row when the cycle changes.</li>
+<li><strong>Info buttons:</strong> the (i) next to a heading, cycle fact, component, detail row, toggle, badge or legend entry explains it, as on the setup and live pages. Hover or keyboard focus shows the card, a click keeps it open, Escape or a click outside closes it. Cards for assumed setup values say so.</li>
+<li><strong>Next step:</strong> the verdict ends with one suggested next step (<code>DiagnosisData.nextStep</code>). It never calls a bearing healthy and never names a place on a part.</li>
+<li><strong>Print:</strong> the browser's print command gives an A4 report of the current cycle: the view (as a snapshot with its labels), the spectrum and, if loaded, the history on page 1, the cycle, components, detail and setup on page 2. Controls and info buttons are left out.</li>
+</ul>
+<h2 id="data-sources">Data sources</h2>
+<p>All sources go through the same strict parser. A file or line that breaks the <a href="#format">contract</a> is rejected and the page names the record or line, for example <code>Record 2: speed_rpm must be a positive number</code>. A replay with one bad cycle is rejected as a whole, so a display never mixes checked and unchecked data.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>How</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Examples</strong></td>
+<td>The <strong>Examples</strong> list: healthy, outer race, inner race, rolling elements, cage, a degraded outer-race cycle, an outer-race cycle with a load zone of 300° to 60° (through 0°) and an invalid cycle, or all eight as a replay.</td>
+<td>Bundled from <code>tools/diagnosis-examples/*.json</code>; badge <strong>Example (synthetic)</strong></td>
+</tr>
+<tr>
+<td><strong>File</strong></td>
+<td><strong>Open file</strong> or drop a file on the page; the header badge reads <strong>File</strong>. One JSON object, a JSON array (replay) or one compact object per line (NDJSON, LF or CRLF). The transport strip steps, plays (0.6, 1.5 or 3 s per cycle) and seeks.</td>
+<td>Works</td>
+</tr>
+<tr>
+<td><strong>Web Serial</strong></td>
+<td><strong>Connect</strong> in Chrome or Edge, then pick the node's port. The page reads newline-delimited <code>bearing/1</code> objects at 115200 baud and sends nothing. Lines that are no <code>bearing/1</code> object, such as log text, are counted and skipped. A non-fatal read error, such as a buffer overrun, drops the partial line, is counted in the status and does not end the session. If the port sends binary data, which is the data port, the page closes it at once.</td>
+<td><strong>Future interface.</strong> Today's firmware sends no <code>bearing/1</code> lines. Checked only with a simulated port in the browser</td>
+</tr>
+<tr>
+<td><strong>Demo</strong></td>
+<td><strong>Demo</strong> plays 24 generated cycles in which an outer-race defect grows. Cycle 10 is degraded (one repaired gap) and cycle 15 is invalid (abrupt speed change). The demo sets a load zone of 135° to 225°.</td>
+<td>Marked <strong>Simulated data</strong>; config ID 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no web server on the ESP32 and none is planned for this page.</p>
+<h3 id="format">Format</h3>
+<p>The format is defined by package 1 in the <a href="../tools/research/order_analysis/contract.html">contract</a>; its examples are copied to <code>tools/diagnosis-examples/</code>. In short:</p>
+<ul>
+<li>One UTF-8 JSON object per cycle with <code>schema</code> <code>&quot;bearing/1&quot;</code>, <code>cycle_number</code>, <code>config_id</code>, <code>speed_rpm</code>, <code>geometry</code>, <code>quality</code>, <code>components</code> (BPFO, BPFI, BSF, FTF) and <code>spectrum</code> (envelope and raw amplitudes in g from DC, <code>step</code> in orders).</li>
+<li><code>quality.state</code> is <code>ok</code>, <code>degraded</code> (isolated repaired gaps) or <code>invalid</code>. An invalid cycle carries a reason and <code>null</code> for speed, spectrum and every measured component value; geometry and orders stay.</li>
+<li><code>confidence</code> is heuristic evidence from 0 to 1, not a probability.</li>
+<li><code>load_zone_deg</code> is optional: <code>[start, end]</code> in fixed housing degrees, both in <code>[0, 360)</code>. <code>start &gt; end</code> means the zone wraps through 0°, for example <code>[300, 60]</code> spans 120°; <code>start == end</code> is invalid.</li>
+</ul>
+<p>The parser also checks what follows from the contract: component keys other than BPFO, BPFI, BSF and FTF are rejected, orders must match the geometry (the sender rounds them to six decimals), <code>hz</code> must equal order × speed / 60 within <code>max(1e-3 × hz, 0.01 Hz)</code> (a node may round <code>hz</code> to two decimals at odd speeds, but a wrong order is still caught), an ok cycle has no repaired gaps and a degraded cycle has at least one.</p>
+<p>After changing the example JSON files, regenerate the bundle with <code>node tools/diagnosis-examples/bundle.mjs</code>. The tests fail while the bundle is out of date.</p>
+<h2 id="honesty-rules">Honesty rules</h2>
+<p>The page shows what the result says and nothing more.</p>
+<ul>
+<li><strong>Component, not location.</strong> The result names a component. The tint covers the whole component and never marks a spot on it; the label's leader line ends at the component's edge, not at a point on it.</li>
+<li><strong>Inner race.</strong> A defect on the inner ring turns with the shaft. The page shows no position for it.</li>
+<li><strong>Rolling elements.</strong> All balls are tinted, because the result cannot tell which one is affected.</li>
+<li><strong>Outer race and load zone.</strong> Only when the cycle carries <code>load_zone_deg</code> does the model mark that range on the outer ring and on the housing face, with both boundary angles. It is red while the outer race is suspect and gray otherwise. The text calls it an input, not a measured position, and the outer-race label is not anchored in the zone where possible: it moves to the other cut face (90°) when the zone covers 0° but not 90°. Only a zone that covers both cut faces leaves it at 0°. Without a load zone no position is shown.</li>
+<li><strong>Invalid cycles.</strong> The page shows the reason, tints nothing, stops the model (the speed is unknown) and says that no diagnosis is not the same as healthy.</li>
+<li><strong>Degraded cycles.</strong> A badge in the header and a note in the verdict name the repaired gaps.</li>
+<li><strong>No suspect.</strong> The verdict says &quot;No suspect component in this cycle&quot;, not &quot;healthy&quot;.</li>
+<li><strong>Demo data</strong> carries the amber <strong>Simulated data</strong> badge; the tour also shows an amber chip on the model, and the footer says on every view that the page is a demonstration with simulated data and that the diagnosis was tested in simulations and on public recordings of damaged bearings from lab test rigs, not yet on a real machine.</li>
+<li><strong>Tour captions</strong> claim no more than <a href="bearing-diagnosis.html#3-how-accurate-is-it">section 3 of the bearing diagnosis page</a>: simulation results and the public lab recordings (<a href="research/real-bearing-data.html">real-bearing test</a>), no real machine measured, the part and not the place.</li>
+</ul>
+<h2 id="limits-and-assumptions">Limits and assumptions</h2>
+<ul>
+<li>
+<p><strong>Angle reference (assumption).</strong> The contract fixes no zero or direction for housing degrees. The page draws 0° at the top, counting clockwise as seen from the front of the model (the shaft end with the key), and turns the shaft clockwise. The sensor node sits at 270°. Package 1 or the configuration must fix the real reference before field use.</p>
+</li>
+<li>
+<p><strong>Model.</strong> Bearing proportions are derived, not measured (see below). Speed is slowed down 100 times for viewing.</p>
+</li>
+<li>
+<p><strong>Scoring rule.</strong> <code>scoreComponents</code> in <code>tools/diagnosis-data.js</code> mirrors the rules under &quot;Scoring rules&quot; in package 1's contract and <code>indicators()</code> in <code>analysis.py</code>. It follows the package R revision of 2026-12-20 for other geometries (shaft comb, outer race and harmonic sideband heads); <code>tests/test_diagnosis_data.mjs</code> checks it against <code>rule_cases.json</code> from the Python study. The page does not yet show the configuration warnings of <code>geometry_warnings()</code>. The function is self-contained, so a rule change touches only it and the bundled examples:</p>
+<ul>
+<li>Grid: <code>rev = floor(1/step + 0.5)</code> and order <code>i / rev</code>, with the contract's exact comparisons. A contrast with no floor bin uses a floor of 1e-8.</li>
+<li>Contrast of an order: the largest line within <code>max(2.5 %, 0.65/rev)</code> against the median of the lines up to 1.5 orders around it.</li>
+<li>BSF takes the larger contrast of 1× and 2× BSF; <code>order</code> and <code>hz</code> stay at 1×, and both lines are carriers.</li>
+<li>Three pattern rules, in this order, each with ratio 0.5 and ±2/rev windows: comb with a measured spacing (a line at a whole multiple <code>k = floor(at / s + 0.5) ≥ 2</code> of a lower component's spacing), sideband ownership with BPFI (shaft spacing) and BSF (cage spacing) as heads, and BSF owning FTF through cage sidebands unless the cage has a comb of its own.</li>
+<li>Owners can form chains. A component without owner takes the largest raw score among itself and every component whose chain of owners ends at it. An owned component keeps its raw <code>score_db</code> but gets <code>suspect</code> false and confidence 0; the detail field then says that the sender credits the line to another component's pattern (<code>bearing/1</code> does not say which).</li>
+<li>Suspect from 16 dB; confidence (score − 10 dB) / 16 dB, × 0.75 in a degraded cycle.</li>
+</ul>
+<p>The test &quot;JS scoring reproduces all examples exactly&quot; checks all eight examples with the tolerance of package 1's <code>test_contract.py</code>: the same <code>suspect</code>, and <code>score_db</code> and <code>confidence</code> within 0.001. A second test checks an owner chain (BPFO → FTF → BSF). The demo only shapes a growing outer-race defect and is scored with the same function; it is not tuned to the rule. The page itself only displays the values it receives and marks a component as suspect only from <code>suspect</code>, never from <code>score_db</code>.</p>
+</li>
+<li>
+<p><strong>Web Serial</strong> is untested with a node, because the firmware does not send <code>bearing/1</code> yet. It needs a desktop browser with Web Serial, such as Chrome or Edge; examples, files and the demo work without it.</p>
+</li>
+<li>
+<p><strong>WebGL.</strong> Without WebGL, or when a shader fails to compile or the WebGL context is lost, the page shows a clickable 2D front view instead of the 3D model; the table, spectrum and history work as usual. <code>diagnosis-demo.html?webgl=0</code> forces this view.</p>
+</li>
+<li>
+<p><strong>Reduced motion.</strong> With the system setting <em>reduce motion</em> the model does not turn, geometry changes switch at once instead of morphing, and nothing animates; <strong>Rotate</strong> turns rotation on by hand in 3D and 2D.</p>
+</li>
+<li>
+<p><strong>Rendering cost.</strong> The 3D view draws only when something changes (camera, rotation, morph, selection), caps the device pixel ratio at 2 and allocates nothing per frame. Measured in headless Edge with SwiftShader (software rendering, no GPU) about 16,400 triangles and 3.9–6.0 ms per frame for the 9-ball examples (run-to-run spread; cutting the balls changed no triangle count and no measurable time), 23,100 triangles and 6.3 ms for a 13-ball angular-contact bearing, at 933 × 345 CSS pixels (<code>diagnosisDemo.scene.bench(120)</code> in the console).</p>
+</li>
+<li>
+<p><strong>Size.</strong> A serial session keeps the newest 2,000 cycles; files are limited to 64 MB.</p>
+</li>
+</ul>
+<h2 id="setup-from-the-data">Setup from the data</h2>
+<p><code>bearing/1</code> carries only <code>geometry</code>: ball count, ball diameter, pitch diameter and contact angle, plus <code>speed_rpm</code> and the optional load zone. <code>DiagnosisData.bearingSetup(geometry)</code> derives the rest. The page marks every derived value as <strong>assumed</strong>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Derived from</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bearing type</td>
+<td>contact angle</td>
+<td>Below 5°: deep-groove (symmetric shoulders). From 5°: angular-contact (one high and one low shoulder per ring, dash-dot contact line at the contact angle).</td>
+</tr>
+<tr>
+<td>Cage</td>
+<td>ball and pitch diameter</td>
+<td>Machined brass band (assumed) of 0.4 ball diameters radial thickness with one round pocket per ball; brass keeps it apart from the steel rings. The cut shows its hatched section and the pockets.</td>
+</tr>
+<tr>
+<td>Rings</td>
+<td>ball diameter, pitch diameter</td>
+<td>Rules of thumb fitted to the 6205 of dimension series 02, not ISO formulas: section height ≈ ball / 0.6, wall under the raceway ≈ ball / 3, width ≈ 1.13 × section height. Groove radius 1.035 × ball radius. With very few large balls the inner wall shrinks so the bore never inverts. A 6205 geometry (9 × 7.94 mm on 38.5 mm) gives about 25 × 52 × 15 mm (catalogue 6205: 25 × 52 × 15).</td>
+</tr>
+<tr>
+<td>Shaft</td>
+<td>bore</td>
+<td>Same diameter; a short stub in front with a key, longer behind the housing.</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>outside diameter, width</td>
+<td>One-piece cast pillow block whose outline follows a UCP205 housing (a real UCP205 holds a UC205 insert bearing with a wide inner ring and set screws; only the housing outline is borrowed here): rim, tapered pedestal, foot with two studs, washers and hexagon nuts. Bolt diameter 0.19 × outside diameter (M10 at 52 mm), nut across flats 1.6 d, height 0.8 d, zinc-coloured so they stay quiet. Catalogue bolt sizes for UCP205 housings differ between makers; this was not checked against a datasheet.</td>
+</tr>
+<tr>
+<td>Sensor node</td>
+<td>fixed</td>
+<td>46 × 30 × 22 mm enclosure on a spot-faced pad at 270°, horizontal radial measuring axis. Drawn smaller when the bearing's outside diameter is below about 29 mm, so it does not hide the housing.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Balls sit in the raceway grooves (groove radius 1.035 × ball radius) and are shaded where they touch a raceway; raceways and cage pockets darken next to each ball. Balls are cut by the same two planes as rings and cage, in the fragment shader, and show a flat light cut face; a rolling ball splits where it crosses a plane and never pops in or out. This departs from ISO 128, where balls stay whole, because a ball that appears and vanishes during the animation is more distracting than a cut ball.</p>
+<p>All sizes scale with the geometry, so a 10 mm pitch and a 300 mm pitch both give a coherent assembly. Drawing conventions follow ISO 128: shaft, key and bolts are not sectioned; rings, cage and housing show hatched cut faces.</p>
+<h3 id="proposed-optional-fields-for-package-1">Proposed optional fields for package 1</h3>
+<p>The data does not say which bearing, shaft or housing is installed, or where the node sits. These optional fields would replace assumptions with facts; the page would read them if present:</p>
+<ul>
+<li><code>designation</code> (for example <code>&quot;6205-2RS&quot;</code>) and, if known, <code>bore_mm</code>, <code>outside_mm</code>, <code>width_mm</code>.</li>
+<li><code>shaft_mm</code> when it differs from the bore (adapter sleeve).</li>
+<li><code>housing</code> (for example <code>&quot;pillow_block&quot;</code>, <code>&quot;flange&quot;</code>, <code>&quot;machine_frame&quot;</code>).</li>
+<li><code>sensor_angle_deg</code> and <code>sensor_axis</code> (<code>&quot;radial&quot;</code>, <code>&quot;axial&quot;</code>) in the same housing degrees as <code>load_zone_deg</code>.</li>
+<li>The housing-degree zero and direction, so that <code>load_zone_deg</code> and the node position can be drawn as installed.</li>
+</ul>
+<h2 id="test">Test</h2>
+<div class="code"><pre tabindex="0"><code>node<span class="w"> </span>--test<span class="w"> </span>tests/test_diagnosis_data.mjs
+</code></pre></div>
+<p><code>node --test &quot;tests/*.mjs&quot;</code> runs all browser-tool tests, but glob patterns need Node 21 or newer.</p>
+<p>The tests cover the parser (single object, pretty-printed array, NDJSON with CRLF and BOM, rejected malformed input, invalid and degraded states, load zone checks including zones through 0°, <code>hz</code> rounding), the serial line reader, the demo generator with other geometries, the tour series (step order, threshold crossing inside step 2, only the outer race suspect, clean data, fixed scale, deterministic), the scoring rule against the package 1 examples, the next step in English and German, the derived setup (6205 proportions, type from the contact angle, ordered dimensions for any geometry the parser accepts), the example bundle, that the page loads nothing from the network and that it offers both languages and the embed mode.</p>
+<h2 id="url-parameters">URL parameters</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-langde-langen">
+<td><code>?lang=de</code>, <code>?lang=en</code></td>
+<td>Start language. Default: German unless the browser prefers English.</td>
+</tr>
+<tr id="term-modeexpert">
+<td><code>?mode=expert</code></td>
+<td>Start in the expert view instead of the tour.</td>
+</tr>
+<tr id="term-step1-2-3">
+<td><code>?step=1</code>, <code>2</code>, <code>3</code></td>
+<td>Start the tour at that step.</td>
+</tr>
+<tr id="term-embed1">
+<td><code>?embed=1</code></td>
+<td>Website mode: no page frame, no file opening, drag and drop, Web Serial, keyboard help or documentation link; reports its height to the host page.</td>
+</tr>
+<tr id="term-examplebpfo">
+<td><code>?example=BPFO</code></td>
+<td>Load an example (any example name, or <code>*</code> for all) in the expert view.</td>
+</tr>
+<tr id="term-demo1">
+<td><code>?demo=1</code></td>
+<td>Play the demo in the expert view.</td>
+</tr>
+<tr id="term-webgl0">
+<td><code>?webgl=0</code></td>
+<td>Use the 2D front view instead of WebGL.</td>
+</tr>
+<tr id="term-motion0">
+<td><code>?motion=0</code></td>
+<td>No rotation, camera drift or playback animation, as with <code>prefers-reduced-motion</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Parameters combine, for example <code>?embed=1&amp;lang=en&amp;step=2</code>.</p>
+<h2 id="embedding-on-a-website">Embedding on a website</h2>
+<p>The page is one HTML file with two scripts beside it. Copy <code>tools/diagnosis-demo.html</code>, <code>tools/diagnosis-data.js</code> and <code>tools/diagnosis-examples.js</code> into one folder on the web server; nothing else is loaded, no fonts, no CDN, no cookies, no storage. Embed it with an iframe and <code>?embed=1</code>:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">&lt;</span><span class="nt">iframe</span> <span class="na">id</span><span class="o">=</span><span class="s">&quot;bearing-demo&quot;</span>
+        <span class="na">src</span><span class="o">=</span><span class="s">&quot;/demo/diagnosis-demo.html?embed=1&amp;lang=de&quot;</span>
+        <span class="na">title</span><span class="o">=</span><span class="s">&quot;Lagerdiagnose: interaktive Demonstration mit simulierten Daten&quot;</span>
+        <span class="na">style</span><span class="o">=</span><span class="s">&quot;width: 100%; height: 1180px; border: 0; display: block;&quot;</span>
+        <span class="na">loading</span><span class="o">=</span><span class="s">&quot;lazy&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">iframe</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="c1">// Optional: the page reports its content height, so the iframe needs no scroll bar.</span>
+<span class="w">  </span><span class="nx">addEventListener</span><span class="p">(</span><span class="s2">&quot;message&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s2">&quot;bearing-demo&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">source</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">contentWindow</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;diagnosis-demo:height&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">f</span><span class="p">.</span><span class="nx">style</span><span class="p">.</span><span class="nx">height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">.</span><span class="nx">height</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">&quot;px&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+</code></pre></div>
+<ul>
+<li>The layout follows the iframe width, not the window: from 360 px (one column: model, steps, caption, plots, verdict) to wide screens (model beside the tour). It never assumes the window size.</li>
+<li>The height message is <code>{ type: &quot;diagnosis-demo:height&quot;, height }</code> and carries nothing else. Without the script, a fixed height of about 1,200 px (desktop) or 1,700 px (phone) shows the whole tour; the expert view is longer and scrolls inside the iframe.</li>
+<li>In embed mode the expert view stays available for interested visitors, but without file opening, Web Serial and the documentation link.</li>
+<li><code>prefers-reduced-motion</code> of the visitor's system applies inside the iframe as well.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/diagnosis-demo.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="diagnostics/artificial-damage.html"><span>Previous</span>Artificial damage</a><a rel="next" href="firmware/interval-energy-explained.html"><span>Next</span>Battery life, explained</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../bearing.html">Bearing diagnosis</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#guided-tour-and-expert-view">Guided tour and expert view</a></li><li class="l2"><a href="#language">Language</a></li><li class="l2"><a href="#purpose">Purpose</a></li><li class="l2"><a href="#open-it">Open it</a></li><li class="l2"><a href="#data-sources">Data sources</a></li><li class="l3"><a href="#format">Format</a></li><li class="l2"><a href="#honesty-rules">Honesty rules</a></li><li class="l2"><a href="#limits-and-assumptions">Limits and assumptions</a></li><li class="l2"><a href="#setup-from-the-data">Setup from the data</a></li><li class="l3"><a href="#proposed-optional-fields-for-package-1">Proposed optional fields for package 1</a></li><li class="l2"><a href="#test">Test</a></li><li class="l2"><a href="#url-parameters">URL parameters</a></li><li class="l2"><a href="#embedding-on-a-website">Embedding on a website</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html" aria-current=page>About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

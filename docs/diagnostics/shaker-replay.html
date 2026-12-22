@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replaying bearing damage on a shaker · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html" aria-current=page>Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="replaying-bearing-damage-on-a-shaker">Replaying bearing damage on a shaker</h1>
+<p class="related"><a href="shaker-results.html">Results</a> · <a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a> · <a href="../firmware/order-analysis-design.html">Order analysis design</a> · <a href="../hardware/verdrahtung.html">Wiring</a> · <a href="../live-view.html">Live view</a> · <span class="repo" title="Only in the repository: tools/research/shaker">Scripts</span></p>
+<blockquote>
+<p><strong>Status, 2026-12-22: first series measured, 7 of the 8 criteria checked are met; the ninth, the blind test, has not been done.</strong> See the <a href="shaker-results.html">results</a>. They include the response, the noise and the level of our set-up. The predictions on this page come from a model of the sensor and the node's own 10 kHz resampler and were written before the measurement.</p>
+</blockquote>
+<p>This page is the test plan: how files with simulated and recorded bearing damage are played into our own sensor, what the shaker can do, how to mount the board, and which result counts as a pass. It was written before the first run and is kept as it was; what came out is in the <a href="shaker-results.html">results</a>.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>It works on paper, with a wide margin.</strong> The test needs at most 2 g at the table. With about 0.28 kg moving mass that is 5.5 N, or 5.5 % of the 100 N of the DynaLabs DYN-PM-100. The envelope band of 2–4 kHz lies inside its 0–7.5 kHz.</li>
+<li><strong>The mounting decides, not the force.</strong> A sensor board on corner screws or on soft tape can resonate inside 2–4 kHz. Bond it flat on a small, thick aluminium plate.</li>
+<li><strong>Low frequencies need the high-pass.</strong> The stroke of 5 mm limits everything below about 60 Hz. All files pass a 15 Hz high-pass, and a shaft line below about 900 rpm cannot be replayed at its true level.</li>
+<li><strong>What can be tested today:</strong> real sensor, SPI, full-rate recording and resampler, with the diagnosis on the PC. The firmware has <strong>no order analysis and no speed input yet</strong>, so the diagnosis on the node waits for later packages (<a href="#2-what-can-be-tested-now">section 2</a>).</li>
+<li><strong>It proves the chain, not the diagnosis.</strong> The simulated damage comes from the same simulator the rules were built with. A pass does not show that real damage is found on a real machine (<a href="#9-what-this-test-cannot-show">section 9</a>).</li>
+<li><strong>Recordings of real damage can be replayed too</strong> (<a href="#replay-recordings-of-real-damage">below</a>): 36 records from four public data sets. The test asks whether the diagnosis says the same after shaker and sensor as on the original file.</li>
+</ul>
+<h2 id="1-data-of-the-shaker">1. Data of the shaker</h2>
+<p><a href="https://www.sensor-test.de/assets/Fairs/2026/ProductNews/PDFs/DYN-PM-100_R9_compressed.pdf" class="out" rel="noopener">Datasheet</a> of the <strong>current</strong> DYN-PM-100. Our unit, SN A-10017, is older and may differ. <strong>Compare the label and the manual of the unit before the first run.</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Datasheet</th>
+<th>Used here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Force, sine</td>
+<td>100 N peak</td>
+<td>at most 30 N peak in the script</td>
+</tr>
+<tr>
+<td>Frequency</td>
+<td>0–7.5 kHz</td>
+<td>15 Hz to 5 kHz</td>
+</tr>
+<tr>
+<td>Displacement</td>
+<td>5 mm peak to peak</td>
+<td>at most 1.25 mm peak, half of the limit</td>
+</tr>
+<tr>
+<td>Velocity</td>
+<td>1 m/s</td>
+<td>at most 0.5 m/s</td>
+</tr>
+<tr>
+<td>Acceleration</td>
+<td>60 g (bare armature: 100 N / 0.170 kg = 60 g)</td>
+<td>at most 2 g</td>
+</tr>
+<tr>
+<td>Armature, payload</td>
+<td>170 g, at most 1.5 kg vertical</td>
+<td>payload about 0.11 kg</td>
+</tr>
+<tr>
+<td>External signal</td>
+<td>1 V peak</td>
+<td>at most about 0.13 V peak, set by a divider</td>
+</tr>
+<tr>
+<td>Mounting</td>
+<td>7 × M6 helicoil, 10 mm deep: one in the centre, six on Ø 39 mm</td>
+<td>plate on four of the outer six</td>
+</tr>
+<tr>
+<td>Supply, cooling</td>
+<td>24 V DC, 5 A, natural convection</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Not found:</strong> armature resonance, response curve, input impedance, gain at full knob, noise, stray field and screw torque. A search shows that a manual with an acceleration curve exists, but the sites that carry it refused automated access. Other published ranges for this model go up to 12 or 15 kHz (search summaries, not opened), so versions do differ. <a href="https://dewesoft.com/products/shakers/tech-specs" class="out" rel="noopener">Dewesoft's table</a> agrees with the datasheet values above. Ask DynaLabs for the manual and test report of SN A-10017.</p>
+<h2 id="2-what-can-be-tested-now">2. What can be tested now</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part of the chain</th>
+<th>Now</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor, SPI, FIFO, full-rate recording at 26.667 kHz</td>
+<td>yes, <code>capture_xyz.py record --profile full</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>Resampling to 10 kHz</td>
+<td>yes. The PC uses the firmware's filter taps, and the device sends its own 1 s statistics and spectra for comparison</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Bearing diagnosis on real sensor data</td>
+<td>yes, <strong>on the PC</strong>, with <code>make_signals.py evaluate</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>Speed pulses</td>
+<td>known from the file, tied to the recording by two chirps</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Event detection on the node (stage A)</td>
+<td>yes, with <code>growth-outer</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td>Speed pulse at the node's input</td>
+<td>no: <code>main/</code> has no pulse capture</td>
+<td><a href="../firmware/order-analysis-design.html#11-work-packages-for-the-c-implementation">packages 1 and 2</a> and the input stage of <a href="#35-speed-pulse-at-33-v">section 3.5</a></td>
+</tr>
+<tr>
+<td>Diagnosis computed on the node</td>
+<td>no: <code>main/</code> has no envelope or order analysis</td>
+<td>packages 3 to 7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How the speed gets in today.</strong> Every file starts and ends with a 50 ms chirp. The evaluation finds both in the recording and maps the known pulse times onto it. This also takes out the sensor clock, which may be 2 % off (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet, page 5</span>). It <strong>skips</strong> the pulse capture and the common time base of the node, so those stay untested.</p>
+<h2 id="3-feasibility">3. Feasibility</h2>
+<h3 id="31-acceleration-against-moving-mass">3.1 Acceleration against moving mass</h3>
+<p><code>a = F / m</code> with 100 N, capped at 60 g:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Moving mass</th>
+<th>Example</th>
+<th style="text-align:right">Largest acceleration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0.17 kg</td>
+<td>bare armature</td>
+<td style="text-align:right">60 g</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>0.28 kg</strong></td>
+<td>plate Ø 60 × 10 mm (76 g), screws, sensor board and cable share (about 34 g, <em>assumed</em>, on the safe side)</td>
+<td style="text-align:right"><strong>36 g</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">0.50 kg</td>
+<td>larger fixture</td>
+<td style="text-align:right">20 g</td>
+</tr>
+<tr>
+<td style="text-align:right">1.67 kg</td>
+<td>full payload</td>
+<td style="text-align:right">6 g</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Weigh the parts</strong> and pass the result as <code>--moving-kg</code>. The mass does not limit this test, but a heavy or wide fixture brings resonances.</p>
+<h3 id="32-stroke-velocity-and-the-high-pass">3.2 Stroke, velocity and the high-pass</h3>
+<p>A sine needs a peak displacement of <code>x = a / (2πf)²</code>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Peak level</th>
+<th style="text-align:right">Reaches 2.5 mm (limit) at</th>
+<th style="text-align:right">Reaches 1.25 mm (our limit) at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0.3 g</td>
+<td style="text-align:right">5.5 Hz</td>
+<td style="text-align:right">7.7 Hz</td>
+</tr>
+<tr>
+<td style="text-align:right">0.5 g</td>
+<td style="text-align:right">7.0 Hz</td>
+<td style="text-align:right">10.0 Hz</td>
+</tr>
+<tr>
+<td style="text-align:right">1 g</td>
+<td style="text-align:right">10.0 Hz</td>
+<td style="text-align:right">14.1 Hz</td>
+</tr>
+<tr>
+<td style="text-align:right">2 g</td>
+<td style="text-align:right">14.1 Hz</td>
+<td style="text-align:right">19.9 Hz</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Stroke, not velocity, is the limit.</strong> With 0.28 kg, stroke limits below 60 Hz and force above it. Velocity would take over only for a lighter table (between 64 and 94 Hz when bare).</li>
+<li><strong>The high-pass is 15 Hz,</strong> fourth order, applied forward and backward after the fades. At 15 Hz our stroke limit still allows 1.1 g.</li>
+<li><strong>What it costs:</strong> a shaft line at 25 Hz loses 2 %, at 17.5 Hz 23 %, at 15 Hz half. The impacts at 3 kHz do not change.</li>
+<li><strong>The suspension resonance is not included.</strong> It is unknown and can raise the motion at low frequency. The script therefore uses only half of the stroke, and the response is measured first.</li>
+</ul>
+<p>The script integrates every signal and <strong>refuses</strong> one that exceeds a limit. It never lowers the level silently, because the level is part of the key.</p>
+<h3 id="33-sensor-range-and-noise">3.3 Sensor range and noise</h3>
+<ul>
+<li><strong>Set <code>range 4</code>.</strong> The vertical axis carries 1 g of gravity, so the default ±2 g leaves 1 g for the signal. ±4 g leaves 3 g, and the files use at most 2 g. The setting is saved; set it back after the test.</li>
+<li><strong>Noise of the vertical axis</strong> (Z) is 110 µg/√Hz, typical, and 190 at most (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 5</span>): 7.8 mg RMS up to 5 kHz, 4.9 mg in 2–4 kHz. X and Y have 75 µg/√Hz.</li>
+<li><strong>The shaker's own noise may be larger.</strong> An amplifier with 80 dB signal-to-noise at full force would add about 2.6 mg RMS (<em>assumed</em>, unknown for this unit). Record the shaker switched on with a silent input: this noise sets the smallest damage level that can be replayed.</li>
+<li><strong>Sensor resonance at 7 kHz.</strong> Distortion or a table resonance above 5 kHz can overload the sensing element, although the 10 kHz signal looks clean. Check the raw 26.667 kHz spectrum up to 13 kHz once per level.</li>
+</ul>
+<h3 id="34-output-level-into-the-1-v-input">3.4 Output level into the 1 V input</h3>
+<p>PC outputs reach about 1.4 V peak (headphone jack) to 2.8 V peak (line output of 2 V RMS), and studio interfaces more. <strong>Do not connect them directly.</strong> A divider at the BNC input makes overdriving impossible even with the knob at full gain:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Output, peak at full scale</th>
+<th>Divider</th>
+<th style="text-align:right">At the shaker</th>
+<th style="text-align:right">Largest acceleration at full gain, 0.28 kg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1.41 V</td>
+<td>10 kΩ / 1 kΩ</td>
+<td style="text-align:right">0.13 V</td>
+<td style="text-align:right">4.7 g</td>
+</tr>
+<tr>
+<td style="text-align:right">2.83 V</td>
+<td>22 kΩ / 1 kΩ</td>
+<td style="text-align:right">0.12 V</td>
+<td style="text-align:right">4.5 g</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Assumed:</em> 1 V drives 100 N at full gain, linearly, and the input resistance is well above 1 kΩ. Measure the open output with an oscilloscope at full scale and full volume first. With the divider, 2 g needs roughly half of the knob, which is easier to set than 5 % of it.</p>
+<h3 id="35-speed-pulse-at-33-v">3.5 Speed pulse at 3.3 V</h3>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Warning</p>
+<p><strong>Never connect the sound card to a GPIO.</strong> Its output is AC-coupled and swings below ground. The ESP32-S3 input takes 0 to 3.3 V.</p>
+</aside>
+<p>The right channel carries one 3 ms pulse per revolution. A transistor stage keeps the audio voltage away from the node:</p>
+<div class="code"><pre tabindex="0"><code>right channel ── 4.7 kΩ ──┬── base   NPN (BC547, 2N3904)
+                          ├── 100 kΩ to GND
+                          └── 1N4148, cathode at the base, anode at GND
+collector ──┬── 4.7 kΩ to the node&#x27;s 3V3
+            └── D0 / GPIO1 (track A)          emitter ── GND
+</code></pre></div>
+<ul>
+<li>The node sees 0 to 3.3 V from its own supply. The signal is inverted: the <strong>falling</strong>, driven edge marks the pulse.</li>
+<li>The stage needs at least about 1 V peak. Keep the volume fixed.</li>
+<li><strong>Check before connecting D0:</strong> run the stage from a 3.3 V bench supply without the node and look at the collector with an oscilloscope. Expect levels between 0 and 3.3 V, one clean edge per pulse and no pulse missing in a minute.</li>
+<li><strong>Not needed today.</strong> The firmware does not read D0. Build it with package 1.</li>
+</ul>
+<h2 id="4-mounting">4. Mounting</h2>
+<figure><span class="fig" style="--w:1600;--h:1390"><img class="day" src="shaker-setup.svg" width="1600" height="1390" alt="Drawing to scale. A: aluminium disc Ø 60 mm from above with the 25 mm sensor board in the centre and four M6 screws on Ø 39 mm; two threads under the board corners stay free. B: section through two screws, disc 10 mm thick, screws M6 × 16 with 6 mm of thread in the 10 mm deep insert of the Ø 54 mm table. C: shaker 214.7 mm high and 168.5 mm wide on the bench, ribbon cable taped to the disc and fixed to a stand 50 to 100 mm away, adapter and XIAO on the bench. D: drive cable from the left channel through R1 to the BNC input, 1 kΩ to ground, right channel open." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="shaker-setup.dark.svg" width="1600" height="1390" alt="Drawing to scale. A: aluminium disc Ø 60 mm from above with the 25 mm sensor board in the centre and four M6 screws on Ø 39 mm; two threads under the board corners stay free. B: section through two screws, disc 10 mm thick, screws M6 × 16 with 6 mm of thread in the 10 mm deep insert of the Ø 54 mm table. C: shaker 214.7 mm high and 168.5 mm wide on the bench, ribbon cable taped to the disc and fixed to a stand 50 to 100 mm away, adapter and XIAO on the bench. D: drive cable from the left channel through R1 to the BNC input, 1 kΩ to ground, right channel open." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<ol>
+<li><strong>Shaker off, knob at zero.</strong> Measure the hole circle and the thread depth of our unit.</li>
+<li><strong>Drill the disc:</strong> four holes 6.6 mm with a 90° countersink to 13 mm on Ø 39 mm, at 60° and 120° spacing as in A. The unit has six threads there. The two others end up under board corners and stay free, so every screw can be reached with the board glued on.</li>
+<li><strong>Screw the disc down</strong> with four M6 × 16. The heads must not stand proud.</li>
+<li><strong>Glue the sensor board</strong> into the centre, sensor up, turned as in A. Let the glue cure fully.</li>
+<li><strong>Plug in the ribbon,</strong> tape it to the edge of the disc and fix it to the stand. Pull lightly on the board and the disc: nothing may move.</li>
+<li><strong>Connect the drive cable</strong> with its divider, then switch on.</li>
+</ol>
+<p><strong>Only the blue sensor board goes on the shaker.</strong> The STEVAL-MKI208V1 and the green MKIGIBV2 are not a fixed stack: a ribbon cable joins them. The adapter and the XIAO stay on the bench.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Do</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plate</td>
+<td>Aluminium disc, <strong>Ø 60 × 10 mm</strong>, four holes on Ø 39 mm for countersunk M6</td>
+<td>First bending mode about 14 kHz when free, clear of 2–4 kHz. A 100 × 100 × 5 mm plate would ring at 1.7 kHz</td>
+</tr>
+<tr>
+<td>Screws</td>
+<td>Four M6 × 16 countersunk, stainless A2, heads flush</td>
+<td>6 mm of thread in the 10 mm deep helicoil. <strong>Longer than 20 mm would hit the bottom.</strong> The board is 25 × 25 mm, ± 0.5 mm (<a href="https://community.st.com/t5/mems-sensors/how-can-i-get-the-dimension-of-steval-mki208v1k/m-p/235212" class="out" rel="noopener">ST</a>), so its edges just clear the four heads</td>
+</tr>
+<tr>
+<td>Sensor board</td>
+<td>Bonded over its whole area in the centre with a thin, hard film (cyanoacrylate, or epoxy for good). Check the underside for solder tails and flatten with epoxy</td>
+<td>See the numbers below</td>
+</tr>
+<tr>
+<td>Not: corner screws alone</td>
+<td>–</td>
+<td>A board held at its corners has its first mode at about 2.7 to 4.2 kHz (<em>estimate</em> for 20.4 mm between the holes, 1.6 mm FR4, with and without the plug)</td>
+</tr>
+<tr>
+<td>Not: thick or soft tape</td>
+<td>–</td>
+<td>0.5 mm of soft acrylic gives a contact resonance of about 3 to 9 kHz (<em>estimate</em> for 4 g). The kit's tape may work, the response shows it</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Shaker upright, sensor facing up, Z axis is the direction of motion</td>
+<td><code>--axis 2</code></td>
+</tr>
+<tr>
+<td>Cable</td>
+<td>Ribbon in a loose loop, taped to the plate edge, second fixing on a separate stand 5 to 10 cm away</td>
+<td>A pulling cable adds force, noise and loose contacts at J1</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td>Keep 5 MHz and the kit's ribbon. Read the error counters with <code>status</code> before and after</td>
+<td>Full rate needs more than 1 MHz</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Stray field.</strong> The datasheet gives no value. Keep the plate and screws non-magnetic, and keep phones, cards and hard drives away. The sensor measures capacitively and should not react. Check it: offset and noise with the board in the hand, then on the table with the shaker off, then on with a silent input.</li>
+<li><strong>Ground loops.</strong> PC, sound card, node and shaker share ground through USB and audio. Look for lines at 50, 100 and 150 Hz in the silent recording. If there are any, run the PC on battery or add an audio isolation transformer.</li>
+</ul>
+<h2 id="5-measure-the-response-first">5. Measure the response first</h2>
+<p>The table does not follow the drive evenly: amplifier, armature, suspension and plate all shape it. The noise file measures this.</p>
+<ol>
+<li>
+<p>Play <code>calibration-160hz</code> with the knob at zero. Turn it up slowly until Z shows <strong>0.50 g peak</strong>, which is 4.9 m/s² peak or 3.47 m/s² RMS in the live view. <strong>Mark the knob and do not touch it again.</strong></p>
+</li>
+<li>
+<p>Record <code>response-noise</code> (15 Hz to 5 kHz, about 0.15 g RMS) and compute the response:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">make_signals</span><span class="p">.</span><span class="n">py</span> <span class="n">response</span> <span class="p">&lt;</span><span class="n">rec</span><span class="p">.</span><span class="n">xyz</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-manifest</span> <span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;/</span><span class="n">signals</span><span class="p">.</span><span class="n">json</span> <span class="p">-</span><span class="n">-out</span> <span class="n">response</span><span class="p">.</span><span class="n">csv</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Decide.</strong> In 2–4 kHz: within ±3 dB, go on without correction. Between 3 and 12 dB, use the correction. A dip deeper than 12 dB or a coherence below 0.9 means the mounting is wrong: fix it, do not correct it.</p>
+</li>
+<li>
+<p>Write the files again with <code>--response response.csv</code>, and check one file.</p>
+</li>
+</ol>
+<p><strong>The inverse filter is bounded:</strong> it boosts by at most 12 dB, does not boost below 30 Hz and uses the measurement only from 20 Hz to 4.5 kHz. A deep notch therefore stays a notch. If the corrected drive exceeds full scale, the script refuses it. The response includes the sensor, which is flat within about 0.5 dB up to 4 kHz (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 21</span>). In the model, a peak of 15.6 dB at 2.6 kHz was measured to within 0.3 dB and corrected to within 0.2 dB.</p>
+<p>Repeat the measurement after every change of mounting, cable or gain.</p>
+<h2 id="6-test-list">6. Test list</h2>
+<p>Default bearing of the study (9 balls, 8 mm, pitch 40 mm). The speed ramps from 1380 to 1620 rpm, so mains lines do not follow the orders. Each file holds 24 s and gives two cycle windows of 10.65 s. All files carry white noise of 10 mg RMS and a shaft line of 0.02 g.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+<th>Expected suspect</th>
+<th>Score in the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>healthy-1</code> to <code>-3</code></td>
+<td>noise and shaft line</td>
+<td>none</td>
+<td>at most 9.5 dB</td>
+</tr>
+<tr>
+<td><code>outer-0.02g</code>, <code>-0.05g</code>, <code>-0.10g</code>, <code>-0.25g</code></td>
+<td>outer race, even impacts, random slip</td>
+<td>outer race</td>
+<td>21, 32, 41, 49 dB</td>
+</tr>
+<tr>
+<td><code>inner-0.02g</code></td>
+<td>inner race, 180° load zone</td>
+<td><strong>missed: below the limit</strong></td>
+<td>12 to 13 dB</td>
+</tr>
+<tr>
+<td><code>inner-0.05g</code>, <code>-0.10g</code>, <code>-0.25g</code></td>
+<td>the same, stronger</td>
+<td>inner race</td>
+<td>24, 32, 41 dB</td>
+</tr>
+<tr>
+<td><code>unbalance-0.30g</code></td>
+<td>shaft line of 0.3 g</td>
+<td>none; a line of 0.3 g at order 1 of the raw spectrum</td>
+<td>9 dB</td>
+</tr>
+<tr>
+<td><code>wheel-flat-0.25g</code></td>
+<td>one impact per revolution</td>
+<td>none; the shaft rule owns it</td>
+<td>9 dB</td>
+</tr>
+<tr>
+<td><code>growth-outer</code></td>
+<td>40 s nearly healthy (3 mg), then growth to 0.3 g within 80 s</td>
+<td>none at first, then outer race</td>
+<td>suspect from window 7 of 11, where the level grows from 0.013 to 0.023 g</td>
+</tr>
+<tr>
+<td><code>blind-01</code> …</td>
+<td>random case, level 0.05–0.25 g, speed and order</td>
+<td>sealed</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>The suspect threshold is 16 dB. The 0.02 g files are reported, not judged. <code>evaluate</code> applies the shaft-locked removal selected for the <a href="../firmware/order-analysis-design.html#21-rules-for-the-firmware-port">firmware port</a>.</p>
+<h3 id="run-it">Run it</h3>
+<p>Write the files outside the repository. They are about 100 MB and can be rebuilt from the seed.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">make_signals</span><span class="p">.</span><span class="n">py</span> <span class="nb">write </span><span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-moving-kg</span> <span class="n">0</span><span class="p">.</span><span class="n">28</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COMxx</span> <span class="n">rec</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">full</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">45</span>    <span class="c"># start this, then play the file</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">verify</span> <span class="n">rec</span><span class="p">.</span><span class="n">xyz</span>
+<span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">make_signals</span><span class="p">.</span><span class="n">py</span> <span class="n">evaluate</span> <span class="n">rec</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-manifest</span> <span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;/</span><span class="n">signals</span><span class="p">.</span><span class="n">json</span> <span class="p">-</span><span class="n">-name</span> <span class="n">outer</span><span class="p">-</span><span class="n">0</span><span class="p">.</span><span class="n">10g</span>
+</code></pre></div>
+<ul>
+<li><strong>Playback:</strong> a separate USB sound card at 48 kHz, volume at maximum and fixed, all enhancements off, and <strong>not</strong> the default device, so that no system sound reaches the shaker.</li>
+<li><strong>One recording per file,</strong> started before playback and ended after it. For <code>growth-outer</code>, record 140 s.</li>
+<li><strong>Stage A on the node:</strong> set <code>trigger on</code> and <code>trigger learn 30s</code>, start a session in the monitoring profile, play <code>growth-outer</code> and enter <code>baseline reset</code> within 5 s after the start chirp. Learning then ends before the growth starts. Both chirps can raise events of their own. Tried on 2026-12-22, see the <a href="shaker-results.html#4-events-on-the-node-stage-a">results</a>.</li>
+</ul>
+<h3 id="replay-recordings-of-real-damage">Replay recordings of real damage</h3>
+<p><a href="../../source/tools/research/shaker/replay_real.py.html">replay_real.py</a> turns <a href="../research/real-bearing-data.html">public recordings</a> into one WAV per data set, so <strong>one recording covers all its records</strong>. Do this after <a href="#5-measure-the-response-first">section 5</a>, with the same marked knob.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set</th>
+<th>Records, chosen before any measurement</th>
+<th style="text-align:right">Length</th>
+<th>Speed</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cwru</code></td>
+<td>all 8 of the study: normal, inner race, outer race, ball</td>
+<td style="text-align:right">97 s</td>
+<td>constant, from the file</td>
+<td>none stated, internal use</td>
+</tr>
+<tr>
+<td><code>ottawa</code></td>
+<td>first trial of 5 conditions, rising and falling speed (10)</td>
+<td style="text-align:right">120 s</td>
+<td>encoder</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td><code>uored</code></td>
+<td>first two bearings with inner race, outer race and ball faults, each healthy and damaged (12)</td>
+<td style="text-align:right">144 s</td>
+<td>constant, from the file</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td><code>paderborn</code></td>
+<td>healthy, outer and inner ring pitting at 1500 and 900 rpm (6)</td>
+<td style="text-align:right">36 s</td>
+<td>measured</td>
+<td><strong>CC BY-NC 4.0, non-commercial</strong>, always in its own folder</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">replay_real</span><span class="p">.</span><span class="n">py</span> <span class="nb">write </span><span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-cwru</span> <span class="p">&lt;</span><span class="n">dir</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-ottawa</span> <span class="p">&lt;</span><span class="n">dir</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-uored</span> <span class="p">&lt;</span><span class="n">dir</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-response</span> <span class="n">response</span><span class="p">.</span><span class="n">csv</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COMxx</span> <span class="n">rec</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">full</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">150</span>    <span class="c"># playlist length plus 30 s or more</span>
+<span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">replay_real</span><span class="p">.</span><span class="n">py</span> <span class="n">evaluate</span> <span class="n">rec</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-manifest</span> <span class="p">&lt;</span><span class="n">out</span><span class="p">&gt;/</span><span class="n">replay</span><span class="p">.</span><span class="n">json</span> <span class="p">-</span><span class="n">-name</span> <span class="n">ottawa</span>
+</code></pre></div>
+<ul>
+<li><strong>What is compared.</strong> <code>replay.json</code> holds the diagnosis of every record as written to the file. <code>evaluate</code> finds each record in the recording by its chirps and prints both diagnoses. <strong>A wrong diagnosis that stays the same is a pass:</strong> on the originals, healthy bearings raise false calls and some faults are missed, as in <a href="../research/real-bearing-data.html">the study</a>.</li>
+<li><strong>The vibration level is not the original one.</strong> The records peak between 0.04 and several hundred units, and the units of Ottawa and UORED are not confirmed. Each is scaled to a peak of 1.5 g, with the factor in <code>replay.json</code>. The test therefore says nothing about the smallest damage that can be found. <code>--peak-g 0.3</code> plays the same records more quietly.</li>
+<li><strong>Refusal with <code>--response</code>.</strong> The correction can raise the drive above full scale. Choose a lower <code>--peak-g</code>, not a higher limit.</li>
+<li><strong>Window.</strong> The records last 4 to 10 s, less than a cycle window of 10.65 s, so each is evaluated as a whole, less 0.25 s at both ends. Content above 5 kHz is not played.</li>
+</ul>
+<p><strong>In the model</strong> (no shaker response, 125 µg/√Hz of noise, sensor clock 1.3 % fast, one noise seed):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Same diagnosis (CWRU, Ottawa, UORED)</th>
+<th style="text-align:right">Median of the largest score change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound setup</td>
+<td>8 of 8, 9 of 10, 11 of 12; the other two are borderline</td>
+<td style="text-align:right">0.2 to 0.4 dB</td>
+</tr>
+<tr>
+<td>Peak 0.3 g instead of 1.5 g</td>
+<td>8 of 8, 9 of 10, 11 of 12</td>
+<td style="text-align:right">0.8 to 1.9 dB</td>
+</tr>
+<tr>
+<td>Uncorrected resonance at 2.6 kHz (+15.6 dB)</td>
+<td>6 of 8, 9 of 10, 7 of 12</td>
+<td style="text-align:right">2.5 to 4.4 dB</td>
+</tr>
+<tr>
+<td>Soft mounting, resonance at 900 Hz</td>
+<td>6 of 8, 8 of 10, 9 of 12</td>
+<td style="text-align:right">2.6 to 3.5 dB</td>
+</tr>
+<tr>
+<td>Very soft mounting, resonance at 400 Hz</td>
+<td>0 of 8, 4 of 10, 2 of 12</td>
+<td style="text-align:right">8.7 to 16.7 dB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paderborn (CC BY-NC): 6 of 6 the same in the sound setup, median 0.4 dB. The score change shows a poor mounting earlier than the diagnosis does, so <code>evaluate</code> warns above a median of 1.5 dB. At a lower <code>--peak-g</code> the noise alone can reach this limit. That makes the test useful for <strong>comparing mountings</strong>: adhesive, magnet and the external sensor head with the same file.</p>
+<h3 id="blind-test">Blind test</h3>
+<ol>
+<li>A second person runs <code>write &lt;out&gt; --blind 12 --key &lt;sealed place&gt;/key.json</code> and keeps the key. The script draws the secret seed itself and prints the SHA-256 of the key.</li>
+<li>Note the hash. The tester gets only <code>&lt;out&gt;</code>. Its <code>manifest.json</code> holds speed pulses and chirp times, but no case, level or seed.</li>
+<li>The tester records and evaluates all files, writes down one verdict per file and hands it over.</li>
+<li>Only then open the key and check its hash (<code>Get-FileHash</code>).</li>
+</ol>
+<h2 id="7-pass-criteria">7. Pass criteria</h2>
+<p>First measured on 2026-12-22: <a href="shaker-results.html">results</a>.</p>
+<p><em>Proposed. Agree on them before the first run and do not change them afterwards.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every recording</td>
+<td><code>verify</code> passes, no FIFO, SPI or dropped-sample errors, no value beyond 3.5 g on Z</td>
+</tr>
+<tr>
+<td>Response in 2–4 kHz after correction</td>
+<td>within ±3 dB, coherence at least 0.9</td>
+</tr>
+<tr>
+<td>Silent shaker</td>
+<td>noise in 2–4 kHz at most 10 mg RMS; note any mains lines</td>
+</tr>
+<tr>
+<td><code>healthy</code>, <code>unbalance</code>, <code>wheel-flat</code></td>
+<td>no suspect in any window</td>
+</tr>
+<tr>
+<td><code>outer</code> and <code>inner</code> from 0.05 g</td>
+<td>right race in every window, no wrong part</td>
+</tr>
+<tr>
+<td>Score against the model</td>
+<td>within 6 dB for 0.05 g and above. More means a mounting or noise problem</td>
+</tr>
+<tr>
+<td><code>growth-outer</code></td>
+<td>nothing in the first three windows, outer race in the last four</td>
+</tr>
+<tr>
+<td>Real recordings</td>
+<td>no diagnosis changed except borderline ones (original score within 3 dB of the threshold), median of the largest changes at most 1.5 dB</td>
+</tr>
+<tr>
+<td>Blind test, 12 files</td>
+<td>all 12 verdicts right (no suspect counts as right for healthy, unbalance and wheel flat)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Twelve of twelve still allows a true rate as low as 78 % (95 % confidence). For a false alarm rate, record about 50 healthy windows with different <code>--seed</code> values: none in 50 means below 6 %.</p>
+<h2 id="8-safety">8. Safety</h2>
+<ul>
+<li><strong>Knob at zero</strong> before switching on, before plugging or unplugging any cable and before every new file set. Connect the signal cable first, then switch on.</li>
+<li><strong>Fixed limits:</strong> 2 g at the table, divider in the cable, marked knob. Do not work around a refusal of the script.</li>
+<li><strong>Hearing.</strong> Impacts and noise at 2–4 kHz lie where hearing is most sensitive. Wear hearing protection, close the door and keep your ear away from the table.</li>
+<li><strong>Loose parts.</strong> Tighten the plate screws, pull on the sensor board by hand, and wear safety glasses. Keep fingers and cables off the moving table. Use the screw torque from the manual.</li>
+<li><strong>Heat.</strong> At 6 % of the rated force little heat is expected. Still touch the housing every 10 minutes. Room at 5 to 35 °C, vents free.</li>
+<li><strong>Unplugged sensor.</strong> If the recording stops, <code>status</code> shows errors or Z no longer reads about 1 g, turn the knob to zero first and only then look at the cable. Without the sensor nobody sees the level.</li>
+<li><strong>Stop at once</strong> on rattling, a hard knock (the armature hits its stop), a changed sound, smell, a housing too hot to touch, a red or error display or a Z value above 3.5 g (gravity included).</li>
+<li><strong>People with pacemakers</strong> keep away from the magnet.</li>
+</ul>
+<h2 id="9-what-this-test-cannot-show">9. What this test cannot show</h2>
+<ul>
+<li><strong>Whether real damage is found.</strong> The simulated impacts have 3 kHz ringing and 0.7 ms decay. The replayed real records only repeat what the diagnosis already says about their files, at another level and with the noise of the original sensor in them. Real damage was tested only on <a href="../research/real-bearing-data.html">public recordings</a>, where healthy bearings also raised false calls.</li>
+<li><strong>The path through a machine:</strong> housing resonances, distance, several sources at once. The shaker puts the signal straight under the sensor.</li>
+<li><strong>Real speed changes:</strong> load steps, torsion, slip that depends on load. The files only ramp smoothly.</li>
+<li><strong>The sensor mounting on a machine</strong> (magnet, screw, adhesive, paint, cable), and the external sensor head, which is a different board.</li>
+<li><strong>Three axes.</strong> The shaker moves one. X and Y show cross-axis motion only.</li>
+<li><strong>The speed input of the node,</strong> until packages 1 and 2 and the stage of <a href="#35-speed-pulse-at-33-v">section 3.5</a> exist.</li>
+</ul>
+<p><em>Next step with more value:</em> record healthy machines and a small test rig with damaged bearings using our own sensor.</p>
+<h2 id="10-missing-parts">10. Missing parts</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>For</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aluminium disc Ø 60 × 10 mm, drilled</td>
+<td>mounting</td>
+<td>check the hole pattern on our unit first</td>
+</tr>
+<tr>
+<td>4 × M6 × 16 countersunk, A2</td>
+<td>mounting</td>
+<td>ISO 10642</td>
+</tr>
+<tr>
+<td>Cyanoacrylate or thin epoxy</td>
+<td>sensor board</td>
+<td>a spare sensor board is sensible: removal can destroy it</td>
+</tr>
+<tr>
+<td>USB sound card, stereo, 48 kHz</td>
+<td>drive and pulses</td>
+<td>fixed output level</td>
+</tr>
+<tr>
+<td>Cable to BNC with divider 22 kΩ or 10 kΩ / 1 kΩ</td>
+<td>drive</td>
+<td>choose after measuring the output</td>
+</tr>
+<tr>
+<td>BC547 or 2N3904, 1N4148, 2 × 4.7 kΩ, 100 kΩ</td>
+<td>speed pulse</td>
+<td>only with package 1</td>
+</tr>
+<tr>
+<td>Stand or clamp for the ribbon</td>
+<td>cable relief</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Hearing protection, safety glasses</td>
+<td>safety</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Oscilloscope, scale</td>
+<td>output level, moving mass</td>
+<td>probably in the lab</td>
+</tr>
+<tr>
+<td>Reference accelerometer, optional</td>
+<td>independent level and response</td>
+<td>without it, the sensor under test also sets the calibration (±2 % sensitivity, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 5</span>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-assumptions">11. Assumptions</h2>
+<ul>
+<li>SN A-10017 matches the current datasheet, its armature resonance lies above 5 kHz, and its external input and gain are linear.</li>
+<li>Moving mass 0.28 kg, board 25 × 25 × 1.6 mm and 4 g with its plug (thickness and weight not measured), FR4 with 20 GPa. The plate and board resonances are textbook formulas, not measurements.</li>
+<li>The check in the scripts uses a flat shaker except where a test adds a resonance at 2.6 kHz, white sensor noise of 110 µg/√Hz and a sensor clock that is 1.3 % fast. It has no shaker noise, distortion or mains hum.</li>
+<li>The scores depend on the seeds. One file per level is an example, not a detection rate.</li>
+</ul>
+<h2 id="12-reproduce">12. Reproduce</h2>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">test_make_signals</span><span class="p">.</span><span class="n">py</span>     <span class="c"># one process, 1 to 2 minutes</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">setup_drawing</span><span class="p">.</span><span class="n">py</span>            <span class="c"># drawing of section 4, needs fontTools and Bahnschrift</span>
+<span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">shaker</span><span class="p">/</span><span class="n">test_replay_real</span><span class="p">.</span><span class="n">py</span>      <span class="c"># synthetic records in the CWRU format, under a minute</span>
+</code></pre></div>
+<p>The tests need NumPy and SciPy.</p>
+<p>The test runs every file in memory through the sensor model, the firmware's resampler taps and <code>analysis.analyse</code>, and checks verdicts, displacement, velocity, force and level. It also covers the high-pass, the pulse timing, the inverse filter and the sealed key.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/diagnostics/shaker-replay.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../research/bearing-detection-improvements.html"><span>Previous</span>Accuracy improvements</a><a rel="next" href="shaker-results.html"><span>Next</span>Shaker results</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-data-of-the-shaker">1. Data of the shaker</a></li><li class="l2"><a href="#2-what-can-be-tested-now">2. What can be tested now</a></li><li class="l2"><a href="#3-feasibility">3. Feasibility</a></li><li class="l3"><a href="#31-acceleration-against-moving-mass">3.1 Acceleration against moving mass</a></li><li class="l3"><a href="#32-stroke-velocity-and-the-high-pass">3.2 Stroke, velocity and the high-pass</a></li><li class="l3"><a href="#33-sensor-range-and-noise">3.3 Sensor range and noise</a></li><li class="l3"><a href="#34-output-level-into-the-1-v-input">3.4 Output level into the 1 V input</a></li><li class="l3"><a href="#35-speed-pulse-at-33-v">3.5 Speed pulse at 3.3 V</a></li><li class="l2"><a href="#4-mounting">4. Mounting</a></li><li class="l2"><a href="#5-measure-the-response-first">5. Measure the response first</a></li><li class="l2"><a href="#6-test-list">6. Test list</a></li><li class="l3"><a href="#run-it">Run it</a></li><li class="l3"><a href="#replay-recordings-of-real-damage">Replay recordings of real damage</a></li><li class="l3"><a href="#blind-test">Blind test</a></li><li class="l2"><a href="#7-pass-criteria">7. Pass criteria</a></li><li class="l2"><a href="#8-safety">8. Safety</a></li><li class="l2"><a href="#9-what-this-test-cannot-show">9. What this test cannot show</a></li><li class="l2"><a href="#10-missing-parts">10. Missing parts</a></li><li class="l2"><a href="#11-assumptions">11. Assumptions</a></li><li class="l2"><a href="#12-reproduce">12. Reproduce</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html" aria-current=page>Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

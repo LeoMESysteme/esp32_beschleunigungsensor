@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artificial damage in real recordings · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/figures.js?6002d134" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html" aria-current=page>Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Bearing diagnosis</p><article><h1 id="artificial-damage-in-real-recordings">Artificial damage in real recordings</h1>
+<p class="related"><a href="../bearing-diagnosis.html">Bearing diagnosis</a> · <a href="../research/real-bearing-data.html">Real bearing data</a> · <a href="shaker-results.html">Shaker results</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> Computed damage in public recordings from lab test rigs, evaluated on the PC. Neither our sensor nor a target machine was involved.</p>
+</blockquote>
+<p>How weak may bearing damage be before the diagnosis misses it? To find out, computed impacts of known strength were added to recordings of healthy bearings. The strength is given in dB against the vibration of the machine itself between 2 and 4 kHz: at −8 dB the damage has 40 % of its amplitude. The page also tells why a more elaborate, physical model of the bearing was rejected.</p>
+<blockquote>
+<p><strong>In short</strong></p>
+<ul>
+<li><strong>The diagnosis is sensitive enough.</strong> Artificial race damage in real healthy recordings is named from about −8 dB on. The scale is the machine's own level between 2 and 4 kHz. At that strength it raises the level in 2 to 4 kHz by only 0.6 dB, which a level alarm would not notice.</li>
+<li><strong>Real misses have another cause than weak signals.</strong> All 12 Ottawa ball faults are above that limit and none is named. Their signal does not have the regular pattern that the rules and the simulator assume.</li>
+<li><strong>The physical bearing model is rejected for this use.</strong> Fitted to one CWRU file, it missed the level of the six others by 15.5 dB on average. The simple simulator missed it by 5.6 dB.</li>
+<li><strong>Use artificial damage</strong> for sensitivity tests, for comparing rules and for checking the firmware. <strong>Do not use it</strong> to judge ball faults or to estimate false alarms.</li>
+</ul>
+</blockquote>
+<figure><span class="fig" style="--w:730;--h:773" data-figure="docs/diagnostics/artificial-damage.svg" data-live="artificial-damage.live.js"><img class="day" src="artificial-damage.svg" width="730" height="773" alt="Three charts. Top left: the share of recordings in which artificial damage is named rises from 0 at -16 dB to 98 % at -8 dB for the outer race, 77 % for the inner race and 44 % for the rolling element, and to 91 % or more at -4 dB. Top right: the physical model is up to 28 dB off for six CWRU files, the simple simulator within 6 dB for five of them. Bottom: the real faults of four data sets on the same scale, nearly all right of -8 dB, with every Ottawa ball and outer race record not named." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="artificial-damage.dark.svg" width="730" height="773" alt="Three charts. Top left: the share of recordings in which artificial damage is named rises from 0 at -16 dB to 98 % at -8 dB for the outer race, 77 % for the inner race and 44 % for the rolling element, and to 91 % or more at -4 dB. Top right: the physical model is up to 28 dB off for six CWRU files, the simple simulator within 6 dB for five of them. Bottom: the real faults of four data sets on the same scale, nearly all right of -8 dB, with every Ottawa ball and outer race record not named." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<h2 id="1-what-was-done">1. What was done</h2>
+<p>The <a href="../../tools/research/bearing_model/PROTOCOL.html">protocol</a> was written before the first result. No rule was tuned.</p>
+<ul>
+<li><strong>Hosts:</strong> 73 recordings of healthy bearings from CWRU (1), Ottawa (12), UORED (20) and Paderborn (40, CC BY-NC).</li>
+<li><strong>Damage:</strong> outer race, inner race or rolling element, eight strengths, placed at the true shaft angle of the recording. The scale is the RMS of the damage against the RMS of the machine, both in 2 to 4 kHz.</li>
+<li><strong>Diagnosis:</strong> the rules of package R with the shaft-locked envelope removed, as planned for the firmware.</li>
+<li><strong>Found</strong> means that the damaged part is named and was not named before the damage was added.</li>
+</ul>
+<h2 id="2-weakest-damage-that-is-found">2. Weakest damage that is found</h2>
+<p>Hosts that name the part without damage are left out, so the counts are below 73.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Strength</th>
+<th>Outer race</th>
+<th>Inner race</th>
+<th>Rolling element</th>
+<th>Rise of the level in 2 to 4 kHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−16 dB</td>
+<td>0 of 60</td>
+<td>0 of 61</td>
+<td>0 of 57</td>
+<td>0.1 dB</td>
+</tr>
+<tr>
+<td>−12 dB</td>
+<td>16 of 60</td>
+<td>5 of 61</td>
+<td>1 of 57</td>
+<td>0.3 dB</td>
+</tr>
+<tr>
+<td>−8 dB</td>
+<td><strong>59 of 60</strong></td>
+<td>47 of 61</td>
+<td>25 of 57</td>
+<td>0.6 dB</td>
+</tr>
+<tr>
+<td>−4 dB</td>
+<td>60 of 60</td>
+<td><strong>57 of 61</strong></td>
+<td><strong>52 of 57</strong></td>
+<td>1.5 dB</td>
+</tr>
+<tr>
+<td>0 dB</td>
+<td>60 of 60</td>
+<td>58 of 61</td>
+<td>56 of 57</td>
+<td>3.0 dB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Shape of the impact:</strong> with impacts from the physical model the limits stay within one step of 4 dB (CWRU, UORED and Paderborn hosts).</li>
+<li><strong>Wrong part:</strong> near the limit a second or a wrong part is named in up to 6 hosts (inner race at −8 dB, 6 of 61; rolling element at −4 dB, 6 of 57). With impacts from the physical model it is up to 13 of 45 (rolling element at −4 dB).</li>
+<li><strong>Learned level:</strong> on Paderborn the two-step rule with a learned healthy level finds the damage from the same strength as the rule without it.</li>
+<li><strong>Healthy hosts:</strong> 19 of 20 UORED recordings name a part although the bearing is healthy. Artificial damage cannot explain or remove these false alarms.</li>
+</ul>
+<h2 id="3-real-damage-on-the-same-scale">3. Real damage on the same scale</h2>
+<p>The excess is the energy of the damaged recording over the healthy level of the same machine and condition. For UORED it is the same bearing before its fault, for the other data sets another bearing.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Data set and part</th>
+<th>Excess, median</th>
+<th>Named</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWRU races</td>
+<td>+24 dB (inner), +29 dB (outer)</td>
+<td>5 of 5</td>
+<td>far above the limit, an easy test</td>
+</tr>
+<tr>
+<td>CWRU ball</td>
+<td>+28 dB</td>
+<td>1 of 2</td>
+<td>only two files</td>
+</tr>
+<tr>
+<td>Ottawa inner race</td>
+<td>+9 dB</td>
+<td>12 of 12</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Ottawa ball</strong></td>
+<td>−2 dB</td>
+<td><strong>0 of 12</strong></td>
+<td>artificial ball damage of that strength is found in 12 of 12 Ottawa hosts</td>
+</tr>
+<tr>
+<td>Ottawa outer race</td>
+<td>not louder than healthy</td>
+<td>0 of 12</td>
+<td>no excess in this band</td>
+</tr>
+<tr>
+<td>UORED outer race</td>
+<td>+6 dB</td>
+<td>7 of 10</td>
+<td>the file speed of many UORED records is wrong</td>
+</tr>
+<tr>
+<td>UORED inner race</td>
+<td>+16 dB</td>
+<td>10 of 10</td>
+<td>no evidence: 1 of 10 with the speed read from the signal</td>
+</tr>
+<tr>
+<td>UORED ball</td>
+<td>+12 dB</td>
+<td>7 of 10</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>UORED cage</strong></td>
+<td>+22 dB</td>
+<td><strong>0 of 10</strong></td>
+<td>far above the limit and never named</td>
+</tr>
+<tr>
+<td>Paderborn races</td>
+<td>+1 to +2 dB</td>
+<td>153 of 160</td>
+<td>in 40 records at 900 rpm the damaged bearing is quieter than the healthy one, still 36 of 40 named. The count is 77 outer and 76 inner; the <a href="../research/real-bearing-data.html">first test</a> had 79 and 74, with the shaft lines left in</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What follows:</strong> a finer threshold would not find the missed real faults. They need another pattern (balls and cages), another frequency band (Ottawa outer race) or a correct speed (UORED).</p>
+<p><strong>Limit of this comparison:</strong> the excess contains everything that differs between two recordings, such as mounting, and not only the damage.</p>
+<h2 id="4-the-physical-model">4. The physical model</h2>
+<p><a href="../../source/tools/research/bearing_model/model.cpp.html">model.cpp</a> computes shaft, housing and every ball as masses and contact springs. A ball drops into a pit of the real width and strikes its far edge. One CWRU file (131, outer race, 0.18 mm) fixed the resonance and the gain, and six files were predicted.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Physical model</th>
+<th>Simple simulator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files with at least 3 of 4 criteria met (4 needed)</td>
+<td>0 of 6</td>
+<td>0 of 6</td>
+</tr>
+<tr>
+<td>Mean level error</td>
+<td>15.5 dB</td>
+<td>5.6 dB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Pit size:</strong> in the model a pit of 0.53 mm is about 20 dB louder than one of 0.18 mm. In the real outer race files the two are equally loud.</li>
+<li><strong>Place:</strong> at 90° from the load the model is nearly silent. The real file (145) is louder than the one in the load zone.</li>
+<li><strong>Balls:</strong> the model gives a clean, strong ball pattern. The real ball files score 35 to 45 dB lower.</li>
+<li><strong>It is not a programming error of the time step or the rate:</strong> half the step changes the result by less than 0.01 dB, and the impacts come at the computed orders. Fifteen other resonances do not rescue it either.</li>
+<li><strong>The simple simulator is no realistic model.</strong> It also fails on every file. Its level is closer only because it ignores the size of the pit.</li>
+</ul>
+<p>Reasons that the test cannot separate: the real load of the CWRU rig is not known, the pits may be shaped differently, and the housing may respond differently for each place.</p>
+<h2 id="5-limits">5. Limits</h2>
+<ul>
+<li>The artificial damage is regular. Real damage is often not, above all on balls.</li>
+<li>The healthy recordings come from test rigs, not from the target machine.</li>
+<li>With 10, 5 and 4 usable hosts for some parts, single UORED numbers are uncertain. The tables hold the 95 % intervals.</li>
+<li>The model has no cage forces, lubricant or tilting ball axis.</li>
+</ul>
+<h2 id="6-rebuild">6. Rebuild</h2>
+<div class="code"><pre tabindex="0"><code>clang++ -std=c++20 -O2 -D_CRT_SECURE_NO_WARNINGS -o model.exe model.cpp
+clang++ -std=c++20 -O2 -D_CRT_SECURE_NO_WARNINGS -DSTEPS_PER_OUTPUT=16 -o model-half.exe model.cpp
+python -I inject.py DATASETS results/injected-simple.csv
+python -I inject.py DATASETS results/injected-model.csv --shape model --exe model.exe
+python -I compare_cwru.py DATASETS/cwru model.exe results
+python -I checks.py DATASETS model.exe model-half.exe results
+python evaluate.py results
+python figure.py results ../../../docs/diagnostics/artificial-damage.svg
+</code></pre></div>
+<p>Every single value is in <span class="repo" title="Only in the repository: tools/research/bearing_model/results">results</span>. The recordings themselves are not in the repository.</p>
+<h2 id="7-next">7. Next</h2>
+<ol>
+<li>Record healthy target machines with the node and repeat section 2 on them. This gives the weakest damage the node would find on that machine.</li>
+<li>Look at the Ottawa ball records for a pattern the rules could use, with the Ottawa trials split into tuning and test as before.</li>
+<li>Use the artificial recordings as fixed test inputs for the C++ port of the diagnosis.</li>
+</ol>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/diagnostics/artificial-damage.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="shaker-results.html"><span>Previous</span>Shaker results</a><a rel="next" href="../diagnosis-demo.html"><span>Next</span>About the 3D demonstration</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-what-was-done">1. What was done</a></li><li class="l2"><a href="#2-weakest-damage-that-is-found">2. Weakest damage that is found</a></li><li class="l2"><a href="#3-real-damage-on-the-same-scale">3. Real damage on the same scale</a></li><li class="l2"><a href="#4-the-physical-model">4. The physical model</a></li><li class="l2"><a href="#5-limits">5. Limits</a></li><li class="l2"><a href="#6-rebuild">6. Rebuild</a></li><li class="l2"><a href="#7-next">7. Next</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details open><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="shaker-replay.html">Shaker replay</a></li><li><a href="shaker-results.html">Shaker results</a></li><li><a href="artificial-damage.html" aria-current=page>Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

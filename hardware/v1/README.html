@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 sensor node · Carrier Rev A · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../../docs/setup.html">Set up the PC</a></li><li><a href="../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../docs/live-view.html">About the live view</a></li><li><a href="../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="README.html" aria-current=page>Carrier Rev A</a></li><li><a href="fit.html">Enclosure fit</a></li><li><a href="../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="verification/README.html">Verification overview</a></li><li><a href="verification/wiring.html">Net and wiring check</a></li><li><a href="verification/signal-integrity.html">Signal integrity</a></li><li><a href="verification/spice.html">SPICE simulation</a></li><li><a href="verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../docs/config.html">Pins and settings</a></li><li><a href="../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="v1-sensor-node--carrier-rev-a">V1 sensor node · Carrier Rev A</h1>
+<p class="related"><a href="../../README.html">Project</a> · <a href="carrier/carrier.pdf" download>Schematic PDF</a> · <a href="carrier/bom.csv" download>BOM</a> · <a href="layout.html">Copper layers</a> · <a href="fit.html">Fit</a> · <a href="verification/README.html">Verification</a> · <a href="#renders">Renders</a></p>
+<p>Carrier Rev A is the circuit board of the sensor node. It carries a <strong>Seeed XIAO ESP32S3 Standard</strong>, connects one external sensor through an M8 cable, reads a speed encoder, stores recordings on a soldered SD NAND (flash memory that behaves like an SD card) and has a battery input. This page explains what the board does, how it is wired, what has been checked and what is still open before boards are ordered.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Engineering draft, state of 2026-12-22</p>
+<p>No board has been manufactured, so nothing about it has been measured. The design passed its automatic checks. The <a href="#before-boards-are-ordered">list before ordering</a> is open. The firmware in this repository does not yet drive the parts that Rev A adds (I/O expander, SD NAND, bridge converter, speed inputs).</p>
+</aside>
+<figure><picture><source type="image/avif" srcset="../../renders/enclosure-open-900.avif 900w, ../../renders/enclosure-open-1800.avif 1800w, ../../renders/enclosure-open-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-open-1800.webp" srcset="../../renders/enclosure-open-900.webp 900w, ../../renders/enclosure-open-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Render of carrier Rev A in the open enclosure: the metal M8 socket in the front wall feeds six coloured leads into the board, battery and speed cables enter through the long wall, the XIAO with its USB-C receptacle sits at the far end" fetchpriority="high" decoding="sync" data-full="../../renders/enclosure-open.avif"></picture></figure>
+<h2 id="the-board-in-one-minute">The board in one minute</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Rev A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td>47.50 × 29.50 mm, four copper layers, parts on both sides</td>
+</tr>
+<tr>
+<td>Enclosure</td>
+<td>Hammond 1551WHFL with its machined openings, see <a href="fit.html">enclosure fit</a></td>
+</tr>
+<tr>
+<td>Processor</td>
+<td>XIAO ESP32S3 Standard, soldered</td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>One external sensor on a six-pole M8 connection: IIS3DWB over SPI (standard build) <strong>or</strong> a strain-gauge bridge (DMS build)</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Two inputs, fitted for 5 V signals from an encoder with its own supply. <a href="verification/README.html#which-encoder-fits-the-speed-input">An encoder fed with 3.3 V by the board needs other resistors</a></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>SD NAND on the SPI bus of the sensor, with its own chip select</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>USB-C on the bench. The battery path is fitted but separated by the open link R1</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td><strong>Up to 65 °C ambient</strong>, limited by the processor with its built-in PSRAM (<a href="../../docs/firmware/interval-energy-sources.html#esp32-s3-chip">ESP32-S3R8, −40 to 65 °C</a>). The IIS3DWB goes to 105 °C (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 6</span>). The heat inside the closed case is not measured</td>
+</tr>
+<tr>
+<td>Radio</td>
+<td>Wi-Fi of the XIAO with an antenna on the case floor. No LoRa module</td>
+</tr>
+</tbody>
+</table></div>
+<p>The parts on the board decide which sensor works. Changing the cable alone does not switch between the two builds.</p>
+<h3 id="power-path">Power path</h3>
+<figure><span class="fig" style="--w:1125;--h:669"><img class="day" src="verification/power-path.svg" width="1125" height="669" alt="Power path: battery P2, diode D1, fuse F1 and converter U3 lead to the open link R1. USB-C feeds the 3.3 V rail V3 through the XIAO. Four load switches supply encoder, SD NAND, sensor and bridge" decoding="async" loading="lazy"><img class="night" src="verification/power-path.dark.svg" width="1125" height="669" alt="Power path: battery P2, diode D1, fuse F1 and converter U3 lead to the open link R1. USB-C feeds the 3.3 V rail V3 through the XIAO. Four load switches supply encoder, SD NAND, sensor and bridge" decoding="async" loading="lazy"></span></figure>
+<p>Two sources can feed the 3.3 V rail <code>V3</code>: the regulator on the XIAO from USB, or the converter U3 from the battery. R1 keeps them apart. While R1 is open, the battery does not power the node. Every load that can be off between measurements has its own switch. The firmware sets the switches through the I/O expander U2.</p>
+<h3 id="signal-paths">Signal paths</h3>
+<figure><span class="fig" style="--w:1124;--h:807"><img class="day" src="verification/signal-paths.svg" width="1124" height="807" alt="Signal paths from the XIAO GPIOs to the connectors: speed inputs with Schmitt triggers, the SPI bus shared by the sensor at P4 and the SD NAND, and the bridge converter of the DMS build" decoding="async" loading="lazy"><img class="night" src="verification/signal-paths.dark.svg" width="1124" height="807" alt="Signal paths from the XIAO GPIOs to the connectors: speed inputs with Schmitt triggers, the SPI bus shared by the sensor at P4 and the SD NAND, and the bridge converter of the DMS build" decoding="async" loading="lazy"></span></figure>
+<p>The sensor and the SD NAND share clock and data lines. Each has its own chip select. The sensor connection has no interrupt line, so the firmware reads the sensor's buffer on a timer, as it does today.</p>
+<p>Both drawings are generated from the board file and the parts list by <a href="../../source/hardware/v1/verification/carrier_map.py.html">carrier_map.py</a>.</p>
+<h2 id="verification-status">Verification status</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>State</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the board match the schematic?</td>
+<td>Checked: 290 pads, no difference. KiCad's rule checks (ERC and DRC) report no error</td>
+<td><a href="verification/README.html#carrier-rev-a">Build</a>, <a href="verification/wiring.html">wiring check</a></td>
+</tr>
+<tr>
+<td>Does SPI work over the 30 cm sensor cable?</td>
+<td>Computed: 407.80 ns margin at 1 MHz, 7.80 ns at 5 MHz, none at 8 MHz</td>
+<td><a href="verification/README.html#spi-and-power-estimates">SPI and power estimates</a></td>
+</tr>
+<tr>
+<td>Do board, cables and antenna fit the case?</td>
+<td>Computed with models in 138 pairs. Two board corners almost touch the case, the XIAO touches it slightly</td>
+<td><a href="fit.html">Enclosure fit</a></td>
+</tr>
+<tr>
+<td>Does the circuit agree with the datasheets?</td>
+<td>Reviewed on paper. Seven points are open</td>
+<td><a href="verification/README.html#circuit-review-of-2026-12-22">Circuit review</a></td>
+</tr>
+<tr>
+<td>Does the battery supply work, and is it safe beside USB?</td>
+<td><strong>Not verified</strong></td>
+<td>Bench test on the first board</td>
+</tr>
+<tr>
+<td>How far does the radio reach with the antenna under the board?</td>
+<td><strong>Not verified</strong></td>
+<td><a href="fit.html#antenna">Antenna</a></td>
+</tr>
+<tr>
+<td>How accurate is the DMS build, and does it survive ESD?</td>
+<td><strong>Not verified</strong></td>
+<td><a href="verification/README.html#dms-configuration-and-bench-checks">DMS checks</a></td>
+</tr>
+<tr>
+<td>Is the case tight and does everything survive vibration?</td>
+<td><strong>Not verified</strong></td>
+<td>Trial assembly</td>
+</tr>
+</tbody>
+</table></div>
+<p>In1 is the continuous ground plane. In2 also carries 61 track segments, see <a href="verification/README.html#routing-and-return-paths">return paths</a>.</p>
+<h3 id="before-boards-are-ordered">Before boards are ordered</h3>
+<ol>
+<li>Decide on the <a href="verification/README.html#circuit-review-of-2026-12-22">open points of the circuit review</a>, above all the speed divider and the back-feed through the SPI lines.</li>
+<li>Get the datasheet of the encoder and <a href="verification/README.html#which-encoder-fits-the-speed-input">check its levels</a>.</li>
+<li>Cut back or test the <a href="fit.html#datum-and-outline">two board corners</a> that almost touch the case.</li>
+<li>Solder one M8 socket as <a href="fit.html#cable-entries">described</a> and try it in the machined wall.</li>
+<li>Compare the <a href="fit.html#antenna">radio range</a> of the cut antenna on the case floor with a free antenna, in the closed case on a steel plate.</li>
+<li>Measure the height of the USB receptacle and <a href="fit.html#usb-c-access">correct the machining drawing</a>.</li>
+<li>Confirm the underside pads of the exact XIAO revision (TP3 to TP5).</li>
+<li>Complete the Altium import and an independent electrical and mechanical review.</li>
+</ol>
+<h3 id="decisions-since-the-draft">Decisions since the draft</h3>
+<p>The board follows the decisions of 2026-12-21 and 2026-12-22 except where this table says otherwise. The <a href="../../TODO.html">backlog</a> has the open questions.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Decision or open question</th>
+<th>Effect on Rev A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vibration sensor</td>
+<td>Moves out of the case onto the machine, cable of at most 30 cm</td>
+<td>Done with P4. The <a href="verification/p4-sensoranschluss.html#external-sensor-head-proposal-of-2026-12-22-not-decided">sensor head</a> is a proposal</td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>Very low priority, no Wio-SX1262. A later note asks to keep room for it above the XIAO</td>
+<td>No LoRa on Rev A. Nobody has checked the room above the XIAO yet</td>
+</tr>
+<tr>
+<td>Recordings</td>
+<td>Soldered SD NAND as a ring buffer</td>
+<td>Part and chip select are on the board. Firmware is missing</td>
+</tr>
+<tr>
+<td>Antenna</td>
+<td>First planned through a cutout to the wall or lid, then moved to the case floor on 2026-12-22</td>
+<td>Coax slot is on the board. The radio test decides</td>
+</tr>
+<tr>
+<td>Battery plug</td>
+<td>Keep the equal plugs of P1 and P2 and warn (2026-12-22)</td>
+<td>See the <a href="#connectors">warning</a></td>
+</tr>
+<tr>
+<td>Battery type</td>
+<td>Li-ion 18650 for tests; lithium thionyl chloride for a product is under discussion</td>
+<td>Open. The input path was not checked for that cell</td>
+</tr>
+<tr>
+<td>Rail enclosure</td>
+<td>The node must also fit a BOPLA case</td>
+<td>Open: adapter panel or a <a href="../../docs/todo/modular-sensor-pcb-v1.1.html#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">wider carrier</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="connectors">Connectors</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Cable</th>
+<th>Carrier contacts in numerical order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>Speed, Molex 53398-0571</td>
+<td>1 switched 3.3 V, 2 GND, 3 A, 4 B, 5 unused</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>External battery, Molex 53398-0571</td>
+<td>1 unused, 2 BAT+, 3 unused, 4 GND, 5 unused</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>Binder M8 pigtail, six solder holes</td>
+<td>Six contacts, see below</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>3.3 V UART service header</td>
+<td>1 XIAO TX, 2 XIAO RX, 3 GND</td>
+</tr>
+</tbody>
+</table></div>
+<p>The silkscreen names the connectors, their contacts, the ICs' pin 1, the revision, the M8 wire colour at each solder hole and, on the underside, the build variant to tick.</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Warning</p>
+<p><strong>Never plug the battery into P1.</strong> P1 (speed) and P2 (battery) take the same five-position plug. In P1 the battery is reversed and <strong>bypasses the fuse F1 and the reverse-polarity diode D1</strong>: BAT+ meets GND, BAT− meets PULSE_B. The board can be destroyed and the battery overheat.</p>
+<ul>
+<li>Label both cables at both ends, <strong>P2 BATTERY</strong> and <strong>P1 SPEED</strong>, before the first assembly.</li>
+<li>Connect the battery last. Check that its plug sits in P2, next to the printed &quot;BAT&quot;, with + on contact 2 and − on contact 4.</li>
+<li>Use a battery or battery cable with its own fuse or protection circuit, because F1 does not help in this case.</li>
+</ul>
+</aside>
+<p>Rev A keeps the equal connectors and relies on this warning (decided on 2026-12-22).</p>
+<figure><span class="fig" style="--w:1600;--h:1000"><img class="day" src="overview.svg" width="1600" height="1000" alt="Render of the open enclosure from above. Labels name the contacts and wire colours of P2 battery, P1 speed and P4 sensor, and point to USB-C, the service UART P5, the antenna slot ANT, the ADS1234 pads U12 and the converter U3" decoding="async" loading="lazy"><img class="night" src="overview.dark.svg" width="1600" height="1000" alt="Render of the open enclosure from above. Labels name the contacts and wire colours of P2 battery, P1 speed and P4 sensor, and point to USB-C, the service UART P5, the antenna slot ANT, the ADS1234 pads U12 and the converter U3" decoding="async" loading="lazy"></span></figure>
+<p>Render and label positions come from the same Blender scene. After a change of the board, run <code>render_blender.py overview</code> and then <a href="../../source/hardware/v1/tools/overview.py.html">overview.py</a>.</p>
+<h3 id="shared-sensor-port-p4">Shared sensor port P4</h3>
+<p>P4 is six solder holes, not a plug. Each lead of the Binder M8 socket goes into the hole with its contact number (<a href="fit.html#cable-entries">order of work</a>). The earlier connector P3 and the digital GSV-pico interface have been removed.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>M8 / P4</th>
+<th>Binder wire</th>
+<th>SPI build (default)</th>
+<th>DMS build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Brown</td>
+<td>MOSI</td>
+<td>+Ud</td>
+</tr>
+<tr>
+<td>2</td>
+<td>White</td>
+<td>CS</td>
+<td>−Ud</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Blue</td>
+<td>SCK</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Black</td>
+<td>GND</td>
+<td>−Us</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Grey</td>
+<td>MISO</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pink</td>
+<td>Switched 3.3 V</td>
+<td>+Us</td>
+</tr>
+</tbody>
+</table></div>
+<p>IIS3DWB signals: MOSI and MISO carry data to and from the sensor, SCK is the clock, CS selects the chip. Bridge signals: ±Us is the supply of the bridge, ±Ud its output.</p>
+<h4 id="two-builds">Two builds</h4>
+<p>The <a href="carrier/bom.csv" download>BOM</a> has one column per build. <code>Side</code> says front (F) or back (B). Both builds start with USB power.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>SPI build (<code>Assembly</code>)</th>
+<th>DMS build (<code>DMS assembly</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measures</td>
+<td>Vibration with an external IIS3DWB</td>
+<td>Force or torque with a full strain-gauge bridge</td>
+</tr>
+<tr>
+<td>Only in this build</td>
+<td>U8, D2, C8, C9, R14, R15, R29–R31, R36</td>
+<td>U12, U13, R12, R13, R40–R42, R44–R46, C21–C26</td>
+</tr>
+<tr>
+<td>Link for contact 6</td>
+<td>R36</td>
+<td>R40</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>R36 and R40 are mutually exclusive</p>
+<p>Both feed contact 6. Fit exactly one of them.</p>
+</aside>
+<p>The DMS build has no ESD protection at P4, because D2 belongs to the SPI build. Check ESD, noise and the ground return with the bridge connected. More in <a href="verification/p4-sensoranschluss.html">sensor port P4</a>.</p>
+<h2 id="power-and-control">Power and control</h2>
+<p>Details behind the <a href="#power-path">power path</a> and the <a href="#signal-paths">signal paths</a>.</p>
+<ul>
+<li><strong>USB on the bench.</strong> Leave R1 open and P2 disconnected. Before R1 is fitted for battery operation, check regulation, sleep current and back-feed. Never connect USB while R1 is fitted: two regulators would drive the same rail. The underside carries the note &quot;R1 BAT ONLY: NO USB&quot;.</li>
+<li><strong>Speed.</strong> U4 supplies the encoder with 3.3 V at contact 1 of P1. This contact is an output without protection: never connect an external encoder supply to it. U5 and U6 are Schmitt triggers: they switch at two different voltages, so noise on a slow edge does not cause extra pulses. For open-collector encoders fit R20 to R22 and D8, D9; the pull-up then uses USB 5 V, so it does not work on battery. <a href="verification/README.html#which-encoder-fits-the-speed-input">Which encoder fits</a></li>
+<li><strong>I²C.</strong> Ports P1 to P3 of the expander U2 (TCA6408A) switch encoder, SD NAND and sensor. Ports P4 to P7 set address A0 and A1, power-down and bridge supply of the DMS build. These port names are not the connectors P1 to P5.</li>
+<li><strong>SPI.</strong> U7 (SD NAND) and the external sensor share SCK, MOSI and MISO. R15, R29 and R30 have 82 Ω for the <a href="verification/README.html#spi-and-power-estimates">simulated 30 cm cable</a>. Check the chip selects during startup and power cycling, and the timing on the real cable.</li>
+<li><strong>DMS.</strong> U12 (ADS1234) uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return of the board. <a href="verification/README.html#dms-configuration-and-bench-checks">Check offset and span</a> with the actual cable.</li>
+</ul>
+<h2 id="mcu-pin-map">MCU pin map</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>XIAO pad</th>
+<th>GPIO</th>
+<th>Net or function</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-d0-d1">
+<td>D0, D1</td>
+<td>1, 2</td>
+<td>RPM_A, RPM_B</td>
+</tr>
+<tr id="term-d2">
+<td>D2</td>
+<td>3</td>
+<td>VBAT_ADC, verify boot strapping with the divider fitted</td>
+</tr>
+<tr id="term-d3">
+<td>D3</td>
+<td>4</td>
+<td>HEAD_CS</td>
+</tr>
+<tr id="term-d4-d5">
+<td>D4, D5</td>
+<td>5, 6</td>
+<td>SDA, SCL</td>
+</tr>
+<tr id="term-d6-d7">
+<td>D6, D7</td>
+<td>43, 44</td>
+<td>TX, RX</td>
+</tr>
+<tr id="term-d8d10">
+<td>D8–D10</td>
+<td>7, 8, 9</td>
+<td>SCK, MISO, MOSI</td>
+</tr>
+<tr id="term-module-underside-tp5-tp4-tp3">
+<td>Module underside TP5, TP4, TP3</td>
+<td>39, 40, 41</td>
+<td>ADC_SCLK, ADC_DOUT, SD_CS</td>
+</tr>
+</tbody>
+</table></div>
+<p>D2 (GPIO3) is a strapping pin: the ESP32-S3 reads its level at reset. Confirm the underside pad positions on the exact XIAO revision.</p>
+<p>The carrier has its own test points with similar names: TP1 GND, TP2 V3, TP3 VBUS, TP4 BAT_PROT, TP5 GND. GPIO41 was once planned for a LoRa module; that module <a href="verification/layout-study-esp32s3/layout-study.html#18-lora-option">does not fit below the XIAO</a>.</p>
+<h2 id="design-files">Design files</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Open</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.kicad_pro">KiCad 8 project</span> · <span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.kicad_sch">Schematic</span> · <span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.kicad_pcb">Board</span></td>
+<td>Electrical and layout review</td>
+</tr>
+<tr>
+<td><span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.step">Carrier STEP</span> · <span class="repo" title="Only in the repository: hardware/v1/assembly.step">Assembly STEP</span></td>
+<td>Mechanical review with <a href="fit.html">model limitations</a></td>
+</tr>
+<tr>
+<td><a href="verification/layout-study-esp32s3/layout-study.html">Layout study</a></td>
+<td>Design alternatives and original assumptions. A table says what Rev A kept.</td>
+</tr>
+<tr>
+<td><a href="verification/README.html">Verification</a></td>
+<td>Current checks and historical results for the earlier DF40 design</td>
+</tr>
+<tr>
+<td><a href="../../docs/hardware/traegerplatine-anforderungen.html">Requirements of 2026-12-18</a> and <a href="../../docs/todo/modular-sensor-pcb.html">PCB plans</a></td>
+<td>How the design came about. History</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="j1-contacts">J1 contacts</h3>
+<p>The <span class="repo" title="Only in the repository: hardware/v1/vibration">earlier vibration board</span> and its <a href="vibration/vibration.pdf" download>schematic</a> remain for reference. Its Hirose DF40 J1 has no mate on Rev A. Do not treat it as the external M8 head. The Hirose models in <code>3d/hirose/</code> are for internal use only under the supplied licence.</p>
+<h2 id="renders">Renders</h2>
+<p>The assembly views show the SPI build with the M8 socket, harnesses, antenna and screws modelled from the manufacturer drawings. <strong>The empty TSSOP-28 pads belong to U12 (ADS1234), which only the DMS build fits.</strong> The gold ME logo is on both sides. U2 uses a generic 3 × 3 mm QFN-16 body. The bare copper views show the carrier only. The <a href="layout.html">layer viewer</a> also includes the earlier vibration board as a separate project.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Carrier</th>
+<th>Assembly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/carrier-front-900.avif 900w, ../../renders/carrier-front-1800.avif 1800w, ../../renders/carrier-front-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/carrier-front-1800.webp" srcset="../../renders/carrier-front-900.webp 900w, ../../renders/carrier-front-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier in the SPI build at an angle: XIAO with USB-C at the near end, white connectors P1 and P2 at the long edge" loading="lazy" decoding="async" data-full="../../renders/carrier-front.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/assembly-front-900.avif 900w, ../../renders/assembly-front-1800.avif 1800w, ../../renders/assembly-front-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/assembly-front-1800.webp" srcset="../../renders/assembly-front-900.webp 900w, ../../renders/assembly-front-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier with M8 socket, battery and speed cables and antenna cable, without the case" loading="lazy" decoding="async" data-full="../../renders/assembly-front.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/carrier-bottom-900.avif 900w, ../../renders/carrier-bottom-1800.avif 1800w, ../../renders/carrier-bottom-2700.avif 2700w, ../../renders/carrier-bottom-3600.avif 3600w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/carrier-bottom-1800.webp" srcset="../../renders/carrier-bottom-900.webp 900w, ../../renders/carrier-bottom-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Underside of the carrier with the SD NAND, both speed input circuits, the note R1 BAT ONLY: NO USB and the boxes to tick for the build" loading="lazy" decoding="async" data-full="../../renders/carrier-bottom.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/assembly-top-900.avif 900w, ../../renders/assembly-top-1800.avif 1800w, ../../renders/assembly-top-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/assembly-top-1800.webp" srcset="../../renders/assembly-top-900.webp 900w, ../../renders/assembly-top-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier with M8 socket and all cables straight from above" loading="lazy" decoding="async" data-full="../../renders/assembly-top.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/p4-detail-900.avif 900w, ../../renders/p4-detail-1800.avif 1800w, ../../renders/p4-detail-2700.avif 2700w, ../../renders/p4-detail-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/p4-detail-1800.webp" srcset="../../renders/p4-detail-900.webp 900w, ../../renders/p4-detail-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Close-up of the six coloured M8 leads in the numbered solder holes of P4" loading="lazy" decoding="async" data-full="../../renders/p4-detail.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/assembly-rear-900.avif 900w, ../../renders/assembly-rear-1800.avif 1800w, ../../renders/assembly-rear-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/assembly-rear-1800.webp" srcset="../../renders/assembly-rear-900.webp 900w, ../../renders/assembly-rear-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier with all cables from the M8 end, the antenna film visible below the board" loading="lazy" decoding="async" data-full="../../renders/assembly-rear.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/layout-top-900.avif 900w, ../../renders/layout-top-1800.avif 1800w, ../../renders/layout-top-2700.avif 2700w, ../../renders/layout-top-3600.avif 3600w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/layout-top-1800.webp" srcset="../../renders/layout-top-900.webp 900w, ../../renders/layout-top-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Bare board from above with visible copper tracks" loading="lazy" decoding="async" data-full="../../renders/layout-top.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/layout-bottom-900.avif 900w, ../../renders/layout-bottom-1800.avif 1800w, ../../renders/layout-bottom-2700.avif 2700w, ../../renders/layout-bottom-3600.avif 3600w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/layout-bottom-1800.webp" srcset="../../renders/layout-bottom-900.webp 900w, ../../renders/layout-bottom-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Bare board from below with visible copper tracks" loading="lazy" decoding="async" data-full="../../renders/layout-bottom.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/carrier-top-900.avif 900w, ../../renders/carrier-top-1800.avif 1800w, ../../renders/carrier-top-2700.avif 2700w, ../../renders/carrier-top-3600.avif 3600w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/carrier-top-1800.webp" srcset="../../renders/carrier-top-900.webp 900w, ../../renders/carrier-top-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="SPI build from above. The pads of U12 are empty" loading="lazy" decoding="async" data-full="../../renders/carrier-top.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/carrier-dms-top-900.avif 900w, ../../renders/carrier-dms-top-1800.avif 1800w, ../../renders/carrier-dms-top-2700.avif 2700w, ../../renders/carrier-dms-top-3600.avif 3600w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/carrier-dms-top-1800.webp" srcset="../../renders/carrier-dms-top-900.webp 900w, ../../renders/carrier-dms-top-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="DMS build from above with the converter U12 fitted" loading="lazy" decoding="async" data-full="../../renders/carrier-dms-top.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-open-900.avif 900w, ../../renders/enclosure-open-1800.avif 1800w, ../../renders/enclosure-open-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-open-1800.webp" srcset="../../renders/enclosure-open-900.webp 900w, ../../renders/enclosure-open-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier in the open enclosure, seen at an angle" loading="lazy" decoding="async" data-full="../../renders/enclosure-open.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-top-900.avif 900w, ../../renders/enclosure-top-1800.avif 1800w, ../../renders/enclosure-top-2700.avif 2700w, ../../renders/enclosure-top-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-top-1800.webp" srcset="../../renders/enclosure-top-900.webp 900w, ../../renders/enclosure-top-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Carrier in the open enclosure straight from above" loading="lazy" decoding="async" data-full="../../renders/enclosure-top.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-floor-900.avif 900w, ../../renders/enclosure-floor-1800.avif 1800w, ../../renders/enclosure-floor-2700.avif 2700w, ../../renders/enclosure-floor-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-floor-1800.webp" srcset="../../renders/enclosure-floor-900.webp 900w, ../../renders/enclosure-floor-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Antenna film with its coax on the case floor between the screw bosses, carrier removed" loading="lazy" decoding="async" data-full="../../renders/enclosure-floor.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="renders/antenna-cut-900.avif 900w, renders/antenna-cut-1800.avif 1696w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="renders/antenna-cut-1800.webp" srcset="renders/antenna-cut-900.webp 900w, renders/antenna-cut-1800.webp 1696w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1696" height="900" alt="Photo of the antenna film, cable side: only the marked corner of 7.8 × 3.1 mm beside the text 2.4G A-02 is cut off" loading="lazy" decoding="async"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/m8-socket-900.avif 900w, ../../renders/m8-socket-1800.avif 1800w, ../../renders/m8-socket-2700.avif 2700w, ../../renders/m8-socket-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/m8-socket-1800.webp" srcset="../../renders/m8-socket-900.webp 900w, ../../renders/m8-socket-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Six-pole M8 socket in the end wall of the case, seen from outside" loading="lazy" decoding="async" data-full="../../renders/m8-socket.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-closed-900.avif 900w, ../../renders/enclosure-closed-1800.avif 1800w, ../../renders/enclosure-closed-2700.avif 2700w, ../../renders/enclosure-closed-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-closed-1800.webp" srcset="../../renders/enclosure-closed-900.webp 900w, ../../renders/enclosure-closed-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Closed case with the M8 sensor cable and the battery and speed cables" loading="lazy" decoding="async" data-full="../../renders/enclosure-closed.avif"></picture></td>
+</tr>
+<tr>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-usb-900.avif 900w, ../../renders/enclosure-usb-1800.avif 1800w, ../../renders/enclosure-usb-2700.avif 2700w, ../../renders/enclosure-usb-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-usb-1800.webp" srcset="../../renders/enclosure-usb-900.webp 900w, ../../renders/enclosure-usb-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="USB-C receptacle in the opening of the case wall" loading="lazy" decoding="async" data-full="../../renders/enclosure-usb.avif"></picture></td>
+<td><picture><source type="image/avif" srcset="../../renders/enclosure-usb-cap-900.avif 900w, ../../renders/enclosure-usb-cap-1800.avif 1800w, ../../renders/enclosure-usb-cap-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-usb-cap-1800.webp" srcset="../../renders/enclosure-usb-cap-900.webp 900w, ../../renders/enclosure-usb-cap-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="The USB-C opening in the case wall closed with a silicone cap" loading="lazy" decoding="async" data-full="../../renders/enclosure-usb-cap.avif"></picture></td>
+</tr>
+</tbody>
+</table></div>
+<p>KiCad views · <a href="renders/carrier-front-1800.webp" data-zoom="">Front</a> · <a href="renders/carrier-rear-1800.webp" data-zoom="">Rear</a> · <a href="renders/carrier-top-1800.webp" data-zoom="">SPI top</a> · <a href="renders/carrier-dms-top-1800.webp" data-zoom="">DMS top</a> · <a href="renders/carrier-bottom-1800.webp" data-zoom="">Bottom</a> · <a href="renders/enclosure-open-1800.webp" data-zoom="">Open enclosure</a> · <span class="repo" title="Only in the repository: hardware/v1/renders">All images</span></p>
+<h2 id="regenerate">Regenerate</h2>
+<p>Run from the repository root with KiCad 8.0.9 and Visual Studio 2022 C++ tools installed. The build overwrites generated designs and exports. Make design changes in <a href="../../source/hardware/v1/tools/carrier_rev_a.py.html">carrier_rev_a.py</a>, <a href="../../source/hardware/v1/tools/gen.py.html">gen.py</a>, <a href="../../source/hardware/v1/tools/pcb.py.html">pcb.py</a> and <a href="../../source/hardware/v1/tools/route.cpp.html">route.cpp</a>.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">hardware</span><span class="p">/</span><span class="n">v1</span><span class="p">/</span><span class="n">tools</span><span class="p">/</span><span class="n">build</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p><a href="../../source/hardware/v1/tools/build.ps1.html">build.ps1</a> runs ERC, DRC with schematic parity, netlist checks and layer export. Reports default to <code>%TEMP%\pcb-v1-build</code>. Keep the design in KiCad 8 format for the company Altium import. The default build reads <span class="repo" title="Only in the repository: hardware/v1/tools/carrier_rev_a.routes">the reviewed carrier routes</span>. Coordinates are in 0.1 mm grid units and widths in mm. After moving pads, <a href="../../source/hardware/v1/tools/reroute.py.html">reroute.py</a> replaces only the nets that no longer fit and keeps the rest. An explicit <code>-Order</code> runs the experimental router instead and replaces manual edits. Use a separate working copy for routing experiments.</p>
+<p>The <a href="../../source/hardware/v1/tools/render.py.html">KiCad</a> and <a href="../../source/hardware/v1/tools/render_blender.py.html">Blender</a> render scripts run separately using KiCad 10. Run <code>python hardware/v1/tools/render.py --assembly-step</code> for the open enclosure assembly export. Blender Cycles defaults to 128 samples at 2400 × 1500 px. The published images use <code>RENDER_SAMPLES=24</code> with denoising and <code>RENDER_PERCENT=75</code> (1800 × 1125 px).</p>
+<p>After a change to connectors, cable entries or the enclosure, rebuild the accessory models in this order: <code>3d/make_parts.py</code>, <code>3d/wire_shapes.py</code>, <code>3d/make_accessories.py</code>, <code>verification/carrier_fit.py</code>. <code>wire_shapes.py</code> runs with FreeCAD's <code>python.exe</code>, the others with <code>freecadcmd</code>. <code>carrier_fit.py</code> needs <code>PCB_V1_REPO</code> set to <code>hardware/v1</code>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/README.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../../docs/glossar-fehlersuche.html"><span>Previous</span>Troubleshooting, glossary</a><a rel="next" href="fit.html"><span>Next</span>Enclosure fit</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../board.html">Board overview</a></li><li><a href="layout.html">Copper layers</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#the-board-in-one-minute">The board in one minute</a></li><li class="l3"><a href="#power-path">Power path</a></li><li class="l3"><a href="#signal-paths">Signal paths</a></li><li class="l2"><a href="#verification-status">Verification status</a></li><li class="l3"><a href="#before-boards-are-ordered">Before boards are ordered</a></li><li class="l3"><a href="#decisions-since-the-draft">Decisions since the draft</a></li><li class="l2"><a href="#connectors">Connectors</a></li><li class="l3"><a href="#shared-sensor-port-p4">Shared sensor port P4</a></li><li class="l2"><a href="#power-and-control">Power and control</a></li><li class="l2"><a href="#mcu-pin-map">MCU pin map</a></li><li class="l2"><a href="#design-files">Design files</a></li><li class="l3"><a href="#j1-contacts">J1 contacts</a></li><li class="l2"><a href="#renders">Renders</a></li><li class="l2"><a href="#regenerate">Regenerate</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../../docs/setup.html">Set up the PC</a></li><li><a href="../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../docs/live-view.html">About the live view</a></li><li><a href="../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="README.html" aria-current=page>Carrier Rev A</a></li><li><a href="fit.html">Enclosure fit</a></li><li><a href="../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="verification/README.html">Verification overview</a></li><li><a href="verification/wiring.html">Net and wiring check</a></li><li><a href="verification/signal-integrity.html">Signal integrity</a></li><li><a href="verification/spice.html">SPICE simulation</a></li><li><a href="verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../docs/config.html">Pins and settings</a></li><li><a href="../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

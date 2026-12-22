@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="713" height="559" viewBox="19 11 713 559" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Simulated windows: wrong components and missed faults per geometry</title>
+<desc id="desc">Grouped horizontal bars per simulated geometry, sets confirm and fresh summed, 11,340 windows per variant. Left: windows with a wrong component among the suspects; right: windows where the fault was missed. package R: 339 wrong, 871 missed in total; notch: 89 wrong, 905 missed in total; envelope mean removed: 75 wrong, 828 missed in total. Geometries marked whole-order warning have a scored order or twice the rolling element order within 2.5 % of a whole shaft order, or races one whole order apart. 12 balls at 15 deg: package R 146 wrong / 130 missed, notch 12 wrong / 142 missed, envelope mean removed 5 wrong / 131 missed; 13 balls at 25 deg: package R 1 wrong / 116 missed, notch 5 wrong / 116 missed, envelope mean removed 14 wrong / 116 missed; 13 balls at 40 deg: package R 2 wrong / 94 missed, notch 2 wrong / 94 missed, envelope mean removed 4 wrong / 93 missed; 6203-like: package R 71 wrong / 160 missed, notch 14 wrong / 174 missed, envelope mean removed 10 wrong / 159 missed; 6205-like: package R 4 wrong / 88 missed, notch 4 wrong / 88 missed, envelope mean removed 5 wrong / 88 missed; 6309-like: package R 91 wrong / 170 missed, notch 25 wrong / 178 missed, envelope mean removed 13 wrong / 136 missed; default: package R 0 wrong / 76 missed, notch 0 wrong / 76 missed, envelope mean removed 0 wrong / 74 missed; inner = outer + 1: package R 19 wrong / 16 missed, notch 23 wrong / 16 missed, envelope mean removed 19 wrong / 16 missed; inner = outer + 2: package R 5 wrong / 21 missed, notch 4 wrong / 21 missed, envelope mean removed 5 wrong / 15 missed.</desc>
+<rect width="760" height="579" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="24" font-size="14" fill="#15191d" font-weight="600">Simulated windows per geometry: wrong components and missed faults</text>
+<text x="20" y="44" font-size="12" fill="#4f585f">Sets confirm + fresh, 11,340 windows per variant (no healthy window raised a call in any variant).</text>
+<rect x="20" y="60" width="12" height="12" fill="#8a9298" />
+<text x="38" y="70" font-size="12" fill="#15191d">package R</text>
+<rect x="113.6" y="60" width="12" height="12" fill="#b98a12" />
+<text x="131.6" y="70" font-size="12" fill="#15191d">notch</text>
+<rect x="181.6" y="60" width="12" height="12" fill="#15191d" />
+<text x="199.6" y="70" font-size="12" fill="#15191d">envelope mean removed</text>
+<text x="190" y="100" font-size="13" fill="#15191d" font-weight="600">Windows with a wrong component</text>
+<text x="475" y="100" font-size="13" fill="#15191d" font-weight="600">Windows with a missed fault</text>
+<line x1="190" y1="108" x2="190" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="190" y="507" font-size="12" fill="#4f585f" text-anchor="middle">0</text>
+<line x1="251.2" y1="108" x2="251.2" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="251.2" y="507" font-size="12" fill="#4f585f" text-anchor="middle">40</text>
+<line x1="312.5" y1="108" x2="312.5" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="312.5" y="507" font-size="12" fill="#4f585f" text-anchor="middle">80</text>
+<line x1="373.8" y1="108" x2="373.8" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="373.8" y="507" font-size="12" fill="#4f585f" text-anchor="middle">120</text>
+<line x1="435" y1="108" x2="435" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="435" y="507" font-size="12" fill="#4f585f" text-anchor="middle">160</text>
+<line x1="190" y1="108" x2="190" y2="489" stroke="#9aa2a8" stroke-width="1" />
+<line x1="475" y1="108" x2="475" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="475" y="507" font-size="12" fill="#4f585f" text-anchor="middle">0</text>
+<line x1="536.2" y1="108" x2="536.2" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="536.2" y="507" font-size="12" fill="#4f585f" text-anchor="middle">50</text>
+<line x1="597.5" y1="108" x2="597.5" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="597.5" y="507" font-size="12" fill="#4f585f" text-anchor="middle">100</text>
+<line x1="658.8" y1="108" x2="658.8" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="658.8" y="507" font-size="12" fill="#4f585f" text-anchor="middle">150</text>
+<line x1="720" y1="108" x2="720" y2="489" stroke="#d9dde0" stroke-width="1" />
+<text x="720" y="507" font-size="12" fill="#4f585f" text-anchor="middle">200</text>
+<line x1="475" y1="108" x2="475" y2="489" stroke="#9aa2a8" stroke-width="1" />
+<text x="312.5" y="525" font-size="12" fill="#4f585f" text-anchor="middle">Windows</text>
+<text x="597.5" y="525" font-size="12" fill="#4f585f" text-anchor="middle">Windows</text>
+<text x="20" y="124.5" font-size="12" fill="#15191d">12 balls at 15 deg</text>
+<text x="20" y="138.5" font-size="10" fill="#4f585f">1,404 windows, whole-order warning</text>
+<rect x="190" y="112" width="223.6" height="9" fill="#8a9298" />
+<text x="416.6" y="120" font-size="9" fill="#4f585f">146</text>
+<rect x="475" y="112" width="159.2" height="9" fill="#8a9298" />
+<text x="637.2" y="120" font-size="9" fill="#4f585f">130</text>
+<rect x="190" y="122" width="18.4" height="9" fill="#b98a12" />
+<text x="211.4" y="130" font-size="9" fill="#4f585f">12</text>
+<rect x="475" y="122" width="174" height="9" fill="#b98a12" />
+<text x="652" y="130" font-size="9" fill="#4f585f">142</text>
+<rect x="190" y="132" width="7.7" height="9" fill="#15191d" />
+<text x="200.7" y="140" font-size="9" fill="#4f585f">5</text>
+<rect x="475" y="132" width="160.5" height="9" fill="#15191d" />
+<text x="638.5" y="140" font-size="9" fill="#4f585f">131</text>
+<text x="20" y="167.5" font-size="12" fill="#15191d">13 balls at 25 deg</text>
+<text x="20" y="181.5" font-size="10" fill="#4f585f">1,404 windows, whole-order warning</text>
+<rect x="190" y="155" width="1.5" height="9" fill="#8a9298" />
+<text x="194.5" y="163" font-size="9" fill="#4f585f">1</text>
+<rect x="475" y="155" width="142.1" height="9" fill="#8a9298" />
+<text x="620.1" y="163" font-size="9" fill="#4f585f">116</text>
+<rect x="190" y="165" width="7.7" height="9" fill="#b98a12" />
+<text x="200.7" y="173" font-size="9" fill="#4f585f">5</text>
+<rect x="475" y="165" width="142.1" height="9" fill="#b98a12" />
+<text x="620.1" y="173" font-size="9" fill="#4f585f">116</text>
+<rect x="190" y="175" width="21.4" height="9" fill="#15191d" />
+<text x="214.4" y="183" font-size="9" fill="#4f585f">14</text>
+<rect x="475" y="175" width="142.1" height="9" fill="#15191d" />
+<text x="620.1" y="183" font-size="9" fill="#4f585f">116</text>
+<text x="20" y="210.5" font-size="12" fill="#15191d">13 balls at 40 deg</text>
+<text x="20" y="224.5" font-size="10" fill="#4f585f">1,404 windows</text>
+<rect x="190" y="198" width="3.1" height="9" fill="#8a9298" />
+<text x="196.1" y="206" font-size="9" fill="#4f585f">2</text>
+<rect x="475" y="198" width="115.1" height="9" fill="#8a9298" />
+<text x="593.1" y="206" font-size="9" fill="#4f585f">94</text>
+<rect x="190" y="208" width="3.1" height="9" fill="#b98a12" />
+<text x="196.1" y="216" font-size="9" fill="#4f585f">2</text>
+<rect x="475" y="208" width="115.1" height="9" fill="#b98a12" />
+<text x="593.1" y="216" font-size="9" fill="#4f585f">94</text>
+<rect x="190" y="218" width="6.1" height="9" fill="#15191d" />
+<text x="199.1" y="226" font-size="9" fill="#4f585f">4</text>
+<rect x="475" y="218" width="113.9" height="9" fill="#15191d" />
+<text x="591.9" y="226" font-size="9" fill="#4f585f">93</text>
+<text x="20" y="253.5" font-size="12" fill="#15191d">6203-like</text>
+<text x="20" y="267.5" font-size="10" fill="#4f585f">1,404 windows, whole-order warning</text>
+<rect x="190" y="241" width="108.7" height="9" fill="#8a9298" />
+<text x="301.7" y="249" font-size="9" fill="#4f585f">71</text>
+<rect x="475" y="241" width="196" height="9" fill="#8a9298" />
+<text x="674" y="249" font-size="9" fill="#4f585f">160</text>
+<rect x="190" y="251" width="21.4" height="9" fill="#b98a12" />
+<text x="214.4" y="259" font-size="9" fill="#4f585f">14</text>
+<rect x="475" y="251" width="213.1" height="9" fill="#b98a12" />
+<text x="691.1" y="259" font-size="9" fill="#4f585f">174</text>
+<rect x="190" y="261" width="15.3" height="9" fill="#15191d" />
+<text x="208.3" y="269" font-size="9" fill="#4f585f">10</text>
+<rect x="475" y="261" width="194.8" height="9" fill="#15191d" />
+<text x="672.8" y="269" font-size="9" fill="#4f585f">159</text>
+<text x="20" y="296.5" font-size="12" fill="#15191d">6205-like</text>
+<text x="20" y="310.5" font-size="10" fill="#4f585f">1,404 windows</text>
+<rect x="190" y="284" width="6.1" height="9" fill="#8a9298" />
+<text x="199.1" y="292" font-size="9" fill="#4f585f">4</text>
+<rect x="475" y="284" width="107.8" height="9" fill="#8a9298" />
+<text x="585.8" y="292" font-size="9" fill="#4f585f">88</text>
+<rect x="190" y="294" width="6.1" height="9" fill="#b98a12" />
+<text x="199.1" y="302" font-size="9" fill="#4f585f">4</text>
+<rect x="475" y="294" width="107.8" height="9" fill="#b98a12" />
+<text x="585.8" y="302" font-size="9" fill="#4f585f">88</text>
+<rect x="190" y="304" width="7.7" height="9" fill="#15191d" />
+<text x="200.7" y="312" font-size="9" fill="#4f585f">5</text>
+<rect x="475" y="304" width="107.8" height="9" fill="#15191d" />
+<text x="585.8" y="312" font-size="9" fill="#4f585f">88</text>
+<text x="20" y="339.5" font-size="12" fill="#15191d">6309-like</text>
+<text x="20" y="353.5" font-size="10" fill="#4f585f">1,404 windows, whole-order warning</text>
+<rect x="190" y="327" width="139.3" height="9" fill="#8a9298" />
+<text x="332.3" y="335" font-size="9" fill="#4f585f">91</text>
+<rect x="475" y="327" width="208.2" height="9" fill="#8a9298" />
+<text x="686.2" y="335" font-size="9" fill="#4f585f">170</text>
+<rect x="190" y="337" width="38.3" height="9" fill="#b98a12" />
+<text x="231.3" y="345" font-size="9" fill="#4f585f">25</text>
+<rect x="475" y="337" width="218" height="9" fill="#b98a12" />
+<text x="696" y="345" font-size="9" fill="#4f585f">178</text>
+<rect x="190" y="347" width="19.9" height="9" fill="#15191d" />
+<text x="212.9" y="355" font-size="9" fill="#4f585f">13</text>
+<rect x="475" y="347" width="166.6" height="9" fill="#15191d" />
+<text x="644.6" y="355" font-size="9" fill="#4f585f">136</text>
+<text x="20" y="382.5" font-size="12" fill="#15191d">default</text>
+<text x="20" y="396.5" font-size="10" fill="#4f585f">828 windows</text>
+<rect x="190" y="370" width="0" height="9" fill="#8a9298" />
+<text x="193" y="378" font-size="9" fill="#4f585f">0</text>
+<rect x="475" y="370" width="93.1" height="9" fill="#8a9298" />
+<text x="571.1" y="378" font-size="9" fill="#4f585f">76</text>
+<rect x="190" y="380" width="0" height="9" fill="#b98a12" />
+<text x="193" y="388" font-size="9" fill="#4f585f">0</text>
+<rect x="475" y="380" width="93.1" height="9" fill="#b98a12" />
+<text x="571.1" y="388" font-size="9" fill="#4f585f">76</text>
+<rect x="190" y="390" width="0" height="9" fill="#15191d" />
+<text x="193" y="398" font-size="9" fill="#4f585f">0</text>
+<rect x="475" y="390" width="90.6" height="9" fill="#15191d" />
+<text x="568.6" y="398" font-size="9" fill="#4f585f">74</text>
+<text x="20" y="425.5" font-size="12" fill="#15191d">inner = outer + 1</text>
+<text x="20" y="439.5" font-size="10" fill="#4f585f">1,044 windows, whole-order warning</text>
+<rect x="190" y="413" width="29.1" height="9" fill="#8a9298" />
+<text x="222.1" y="421" font-size="9" fill="#4f585f">19</text>
+<rect x="475" y="413" width="19.6" height="9" fill="#8a9298" />
+<text x="497.6" y="421" font-size="9" fill="#4f585f">16</text>
+<rect x="190" y="423" width="35.2" height="9" fill="#b98a12" />
+<text x="228.2" y="431" font-size="9" fill="#4f585f">23</text>
+<rect x="475" y="423" width="19.6" height="9" fill="#b98a12" />
+<text x="497.6" y="431" font-size="9" fill="#4f585f">16</text>
+<rect x="190" y="433" width="29.1" height="9" fill="#15191d" />
+<text x="222.1" y="441" font-size="9" fill="#4f585f">19</text>
+<rect x="475" y="433" width="19.6" height="9" fill="#15191d" />
+<text x="497.6" y="441" font-size="9" fill="#4f585f">16</text>
+<text x="20" y="468.5" font-size="12" fill="#15191d">inner = outer + 2</text>
+<text x="20" y="482.5" font-size="10" fill="#4f585f">1,044 windows, whole-order warning</text>
+<rect x="190" y="456" width="7.7" height="9" fill="#8a9298" />
+<text x="200.7" y="464" font-size="9" fill="#4f585f">5</text>
+<rect x="475" y="456" width="25.7" height="9" fill="#8a9298" />
+<text x="503.7" y="464" font-size="9" fill="#4f585f">21</text>
+<rect x="190" y="466" width="6.1" height="9" fill="#b98a12" />
+<text x="199.1" y="474" font-size="9" fill="#4f585f">4</text>
+<rect x="475" y="466" width="25.7" height="9" fill="#b98a12" />
+<text x="503.7" y="474" font-size="9" fill="#4f585f">21</text>
+<rect x="190" y="476" width="7.7" height="9" fill="#15191d" />
+<text x="200.7" y="484" font-size="9" fill="#4f585f">5</text>
+<rect x="475" y="476" width="18.4" height="9" fill="#15191d" />
+<text x="496.4" y="484" font-size="9" fill="#4f585f">15</text>
+<text x="20" y="565" font-size="11" fill="#4f585f">Whole-order warning: analysis.geometry_warnings flags the geometry (2.5 % tolerance).</text>
+</svg>

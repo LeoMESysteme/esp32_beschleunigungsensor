@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="512" viewBox="19 11 710 512" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+<title id="title">Paderborn 6203: outcome per record, 80 records per bearing</title>
+<desc id="desc">Stacked bars per bearing and set-up. Speed from the condition name. Data: Paderborn KAt data set, CC BY-NC 4.0.</desc>
+<rect width="760" height="532" fill="#15181b" style="fill:#15181b;stroke:none" />
+<text x="20" y="24" font-size="14" fill="#e6e9eb" font-weight="600">Paderborn 6203, real damage: what the diagnosis said in each 3.9 s record</text>
+<text x="20" y="44" font-size="12" fill="#a7b0b7">80 records per bearing (4 operating conditions × 20), speed from the condition name. Non-commercial data (CC BY-NC 4.0).</text>
+<line x1="250" y1="104" x2="250" y2="448" stroke="#30373c" stroke-width="1" />
+<text x="250" y="462" font-size="12" fill="#a7b0b7" text-anchor="middle">0</text>
+<line x1="367.5" y1="104" x2="367.5" y2="448" stroke="#30373c" stroke-width="1" />
+<text x="367.5" y="462" font-size="12" fill="#a7b0b7" text-anchor="middle">20</text>
+<line x1="485" y1="104" x2="485" y2="448" stroke="#30373c" stroke-width="1" />
+<text x="485" y="462" font-size="12" fill="#a7b0b7" text-anchor="middle">40</text>
+<line x1="602.5" y1="104" x2="602.5" y2="448" stroke="#30373c" stroke-width="1" />
+<text x="602.5" y="462" font-size="12" fill="#a7b0b7" text-anchor="middle">60</text>
+<line x1="720" y1="104" x2="720" y2="448" stroke="#30373c" stroke-width="1" />
+<text x="720" y="462" font-size="12" fill="#a7b0b7" text-anchor="middle">80</text>
+<text x="20" y="100" font-size="13" fill="#e6e9eb" font-weight="600">Outer ring pitting (KA04)</text>
+<text x="242" y="122" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, 2–4 kHz</text>
+<rect x="250" y="110" width="464.1" height="16" fill="#85d1b5" />
+<text x="482.1" y="122" font-size="11" fill="#15181b" text-anchor="middle">79</text>
+<rect x="714.1" y="110" width="5.9" height="16" fill="#5a646c" />
+<text x="242" y="144" font-size="12" fill="#a7b0b7" text-anchor="end">With whole-order notch, 2–4 kHz</text>
+<rect x="250" y="132" width="464.1" height="16" fill="#85d1b5" />
+<text x="482.1" y="144" font-size="11" fill="#15181b" text-anchor="middle">79</text>
+<rect x="714.1" y="132" width="5.9" height="16" fill="#5a646c" />
+<text x="242" y="166" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, kurtosis band</text>
+<rect x="250" y="154" width="440.6" height="16" fill="#85d1b5" />
+<text x="470.3" y="166" font-size="11" fill="#15181b" text-anchor="middle">75</text>
+<rect x="690.6" y="154" width="23.5" height="16" fill="#58c69b" />
+<text x="702.4" y="166" font-size="11" fill="#e6e9eb" text-anchor="middle" style="fill:#15181b">4</text>
+<rect x="714.1" y="154" width="5.9" height="16" fill="#5a646c" />
+<text x="242" y="188" font-size="12" fill="#a7b0b7" text-anchor="end">Notch, kurtosis band</text>
+<rect x="250" y="176" width="440.6" height="16" fill="#85d1b5" />
+<text x="470.3" y="188" font-size="11" fill="#15181b" text-anchor="middle">75</text>
+<rect x="690.6" y="176" width="23.5" height="16" fill="#58c69b" />
+<text x="702.4" y="188" font-size="11" fill="#e6e9eb" text-anchor="middle" style="fill:#15181b">4</text>
+<rect x="714.1" y="176" width="5.9" height="16" fill="#5a646c" />
+<text x="20" y="222" font-size="13" fill="#e6e9eb" font-weight="600">Inner ring pitting (KI18)</text>
+<text x="242" y="244" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, 2–4 kHz</text>
+<rect x="250" y="232" width="358.4" height="16" fill="#85d1b5" />
+<text x="429.2" y="244" font-size="11" fill="#15181b" text-anchor="middle">61</text>
+<rect x="608.4" y="232" width="76.4" height="16" fill="#58c69b" />
+<text x="646.6" y="244" font-size="11" fill="#e6e9eb" text-anchor="middle" style="fill:#15181b">13</text>
+<rect x="684.8" y="232" width="5.9" height="16" fill="#ff8f84" />
+<rect x="690.6" y="232" width="29.4" height="16" fill="#5a646c" />
+<text x="705.3" y="244" font-size="11" fill="#e6e9eb" text-anchor="middle">5</text>
+<text x="242" y="266" font-size="12" fill="#a7b0b7" text-anchor="end">With whole-order notch, 2–4 kHz</text>
+<rect x="250" y="254" width="434.8" height="16" fill="#85d1b5" />
+<text x="467.4" y="266" font-size="11" fill="#15181b" text-anchor="middle">74</text>
+<rect x="684.8" y="254" width="5.9" height="16" fill="#ff8f84" />
+<rect x="690.6" y="254" width="29.4" height="16" fill="#5a646c" />
+<text x="705.3" y="266" font-size="11" fill="#e6e9eb" text-anchor="middle">5</text>
+<text x="242" y="288" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, kurtosis band</text>
+<rect x="250" y="276" width="352.5" height="16" fill="#85d1b5" />
+<text x="426.2" y="288" font-size="11" fill="#15181b" text-anchor="middle">60</text>
+<rect x="602.5" y="276" width="117.5" height="16" fill="#58c69b" />
+<text x="661.2" y="288" font-size="11" fill="#e6e9eb" text-anchor="middle" style="fill:#15181b">20</text>
+<text x="242" y="310" font-size="12" fill="#a7b0b7" text-anchor="end">Notch, kurtosis band</text>
+<rect x="250" y="298" width="229.1" height="16" fill="#85d1b5" />
+<text x="364.6" y="310" font-size="11" fill="#15181b" text-anchor="middle">39</text>
+<rect x="479.1" y="298" width="240.9" height="16" fill="#58c69b" />
+<text x="599.6" y="310" font-size="11" fill="#e6e9eb" text-anchor="middle" style="fill:#15181b">41</text>
+<text x="20" y="344" font-size="13" fill="#e6e9eb" font-weight="600">Healthy (K001)</text>
+<text x="242" y="366" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, 2–4 kHz</text>
+<rect x="250" y="354" width="235" height="16" fill="#ff8f84" />
+<text x="367.5" y="366" font-size="11" fill="#15181b" text-anchor="middle">40</text>
+<rect x="485" y="354" width="235" height="16" fill="#85d1b5" />
+<text x="602.5" y="366" font-size="11" fill="#15181b" text-anchor="middle">40</text>
+<text x="242" y="388" font-size="12" fill="#a7b0b7" text-anchor="end">With whole-order notch, 2–4 kHz</text>
+<rect x="250" y="376" width="470" height="16" fill="#85d1b5" />
+<text x="485" y="388" font-size="11" fill="#15181b" text-anchor="middle">80</text>
+<text x="242" y="410" font-size="12" fill="#a7b0b7" text-anchor="end">Package R, kurtosis band</text>
+<rect x="250" y="398" width="352.5" height="16" fill="#ff8f84" />
+<text x="426.2" y="410" font-size="11" fill="#15181b" text-anchor="middle">60</text>
+<rect x="602.5" y="398" width="117.5" height="16" fill="#85d1b5" />
+<text x="661.2" y="410" font-size="11" fill="#15181b" text-anchor="middle">20</text>
+<text x="242" y="432" font-size="12" fill="#a7b0b7" text-anchor="end">Notch, kurtosis band</text>
+<rect x="250" y="420" width="470" height="16" fill="#85d1b5" />
+<text x="485" y="432" font-size="11" fill="#15181b" text-anchor="middle">80</text>
+<text x="485" y="480" font-size="12" fill="#a7b0b7" text-anchor="middle">Records</text>
+<rect x="20" y="508" width="12" height="12" fill="#85d1b5" />
+<text x="38" y="518" font-size="12" fill="#e6e9eb">right part only</text>
+<rect x="152" y="508" width="12" height="12" fill="#58c69b" />
+<text x="170" y="518" font-size="12" fill="#e6e9eb">right part and another</text>
+<rect x="328.8" y="508" width="12" height="12" fill="#ff8f84" />
+<text x="346.8" y="518" font-size="12" fill="#e6e9eb">wrong part only, or false call (healthy)</text>
+<rect x="620.8" y="508" width="12" height="12" fill="#5a646c" />
+<text x="638.8" y="518" font-size="12" fill="#e6e9eb">no suspect</text>
+</svg>

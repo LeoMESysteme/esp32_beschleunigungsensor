@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power consumption, power saving and sleep · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html" aria-current=page>Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Battery operation</p><article><h1 id="power-consumption-power-saving-and-sleep">Power consumption, power saving and sleep</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="interval-energy-explained.html">Interval energy, explained</a> · <a href="ressourcen-und-optimierung.html">Resources and optimisation</a> · <a href="../wifi-tcp.html">Wi-Fi and TCP</a> · <a href="../../hardware/v1/README.html">Carrier Rev A</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22: considerations, nothing implemented.</strong> The firmware in <code>main</code> has no sleep mode and keeps Wi-Fi fully on. <strong>The node's current has not been measured.</strong> Values marked <em>estimate</em> are calculated from datasheets and assumptions. The planned application is <a href="intervallbetrieb-und-betriebsarten.html">interval mode</a>; its battery life has <a href="interval-energy-explained.html">its own page</a>.</p>
+</blockquote>
+<p>This page answers two questions: what the node draws when it measures <strong>continuously</strong>, as today, and how <strong>sleep</strong> would work on this hardware, with its wake sources, its traps and its effect on CAN Edge.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>Today's firmware needs about 100–130 mA at 3.7 V</strong> (<em>estimate</em>), roughly 10 Wh per day. A 7 Ah battery would last two days. Wi-Fi and the measurement run all the time.</li>
+<li><strong>In continuous mode Wi-Fi is the first place to save.</strong> Switching it on only to send would roughly halve the consumption and keep the measurement gap-free.</li>
+<li><strong>Deep sleep brings the average to 0.5–2 mA at a 10 min interval, but the node measures nothing while it sleeps.</strong> It suits slow trends and standstill. It does not suit gap-free event detection.</li>
+<li><strong>Wake on vibration does not work on carrier Rev A as drawn</strong>, because its sensor cable has no interrupt wire. The timer remains.</li>
+<li><strong>With mains or vehicle power, a sleep mode is not worth the effort.</strong></li>
+</ul>
+<h2 id="1-where-the-current-goes">1. Where the current goes</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th style="text-align:right">Current</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XIAO board, Wi-Fi active</td>
+<td style="text-align:right">100 mA</td>
+<td><a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#specification" class="out" rel="noopener">Seeed wiki</a></td>
+<td>verified, workload not stated</td>
+</tr>
+<tr>
+<td>ESP32-S3 chip at 240 MHz, one core busy, radio off</td>
+<td style="text-align:right">66 mA at 3.3 V</td>
+<td><a href="interval-energy-sources.html#esp32-s3-chip">datasheet table 5-9</a></td>
+<td>verified</td>
+</tr>
+<tr>
+<td>ESP32-S3 chip, Wi-Fi transmitting</td>
+<td style="text-align:right">283–340 mA peak at 3.3 V</td>
+<td><a href="interval-energy-sources.html#esp32-s3-chip">datasheet table 5-7</a></td>
+<td>verified</td>
+</tr>
+<tr>
+<td>XIAO board, deep sleep / light sleep</td>
+<td style="text-align:right">14 µA / 2 mA at 3.8 V</td>
+<td>Seeed wiki</td>
+<td>verified, conditions partly not stated</td>
+</tr>
+<tr>
+<td>IIS3DWB, measuring / power-down</td>
+<td style="text-align:right">1.1 mA / 5 µA typical</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet, page 6</span></td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Supply of carrier Rev A</td>
+<td style="text-align:right">about 30 µA all the time</td>
+<td><a href="interval-energy-sources.html#carrier-and-battery-hardware">source values</a></td>
+<td>datasheet values, not measured</td>
+</tr>
+</tbody>
+</table></div>
+<p>An earlier version of this page quoted 61.5 mA (240 MHz, radio off) and 92.8 mA (Wi-Fi receiving) from the <a href="https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf#page=48" class="out" rel="noopener">Seeed board datasheet, table 4-6</a>. These two could not be checked and are not used in the energy model. The estimate of 100–130 mA rests on them; the verified board figure of 100 mA with Wi-Fi active is at its lower end.</p>
+<ul>
+<li><strong>The Wi-Fi receiver never sleeps.</strong> The firmware sets <code>WIFI_PS_NONE</code> in <a href="../../source/components/wifi/wifi_station.cpp.html"><code>wifi_station.cpp</code></a>, because GSV-pico showed stalls of 3–7 s with modem sleep. Monitoring data is only about <a href="../wifi-tcp.html#monitoring-rate-over-usb-and-tcp">1 KB/s</a>, so the radio mostly waits.</li>
+<li><strong>The CPU is mostly idle.</strong> Core 1 is about <a href="ressourcen-und-optimierung.html#2-cpu-time-on-core-1">19 to 23 % busy</a> during a capture, core 0 even less.</li>
+</ul>
+<h2 id="2-is-there-time-to-save-power-while-measuring">2. Is there time to save power while measuring?</h2>
+<p>FFT, band calculation and sending are the working phases. Saving happens in the gaps between them. In continuous mode a capture wake comes every 7.4 ms on average. Of that, the SPI transfers take about 2.2 ms and the processing about 1.2 ms, partly in parallel. Around 4 ms or more remain, and the sensor FIFO could bridge up to 19 ms.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Switching time (estimate)</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lower CPU clock in the gaps</td>
+<td>microseconds</td>
+<td>small gain, low risk</td>
+</tr>
+<tr>
+<td>Light sleep between two FIFO reads</td>
+<td>under 1 ms to a few ms</td>
+<td>with Wi-Fi on the gain is unclear. In interval mode, where the radio is off while recording, it is the <strong>largest single saving</strong> of the model (<a href="interval-energy-budget.html#7-firmware-work-packages">work package WP4</a>). Risk of FIFO overruns, so measure first</td>
+</tr>
+<tr>
+<td>Wi-Fi off, send in batches</td>
+<td>seconds to reconnect</td>
+<td><strong>largest gain in continuous mode</strong>, for pauses of about a minute or more</td>
+</tr>
+<tr>
+<td>Deep sleep</td>
+<td>restart, plus seconds with Wi-Fi</td>
+<td>for pauses of minutes or more</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-operating-modes-compared">3. Operating modes compared</h2>
+<p>All currents are estimates. Battery: 5 days without sun, no reserve. Panel: a dull winter day with 0.7 full-load hours and 70 % efficiency.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th style="text-align:right">Average</th>
+<th style="text-align:right">Battery</th>
+<th style="text-align:right">Panel</th>
+<th>What is lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Today</strong></td>
+<td style="text-align:right">100–130 mA</td>
+<td style="text-align:right">about 13 Ah</td>
+<td style="text-align:right">about 20 W</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><strong>Measure continuously, Wi-Fi only to send</strong></td>
+<td style="text-align:right">45–65 mA</td>
+<td style="text-align:right">5–8 Ah</td>
+<td style="text-align:right">8–12 W</td>
+<td>live view, immediate notices, constant reachability</td>
+</tr>
+<tr>
+<td><strong>Interval:</strong> measure 10.65 s every 10 min, then send</td>
+<td style="text-align:right">1.9 mA, tuned 0.5–1.0 mA</td>
+<td style="text-align:right">about 0.2 Ah</td>
+<td style="text-align:right">under 1 W</td>
+<td>everything between the measurements, about 98 % of the time</td>
+</tr>
+<tr>
+<td><strong>Wake on vibration</strong> (not on carrier Rev A)</td>
+<td style="text-align:right">about 1.5 mA at standstill, otherwise as continuous</td>
+<td style="text-align:right">depends on running time</td>
+<td style="text-align:right">depends on running time</td>
+<td>start of the event, weak signals below the wake threshold</td>
+</tr>
+</tbody>
+</table></div>
+<p>The interval figures come from the <a href="interval-energy-budget.html#3-runtime-per-battery-interval-and-radio">energy model</a> with 3 s of Wi-Fi per contact. Waiting for an unchanged CAN Edge to reconnect multiplies them (<a href="#6-effect-on-can-edge">section 6</a>).</p>
+<p><strong>Supply hardware.</strong> The charger on the XIAO is set to 110 mA (<span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">schematic</span>). That cannot sustain today's consumption, so continuous operation on a battery needs an external solar charger. Carrier Rev A does not use the XIAO's charger: its battery is external and is not charged by the node. Most Li-ion cells must not be charged below 0 °C.</p>
+<h2 id="4-which-detection-tolerates-pauses">4. Which detection tolerates pauses</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Wi-Fi only when needed</th>
+<th>Deep sleep with gaps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup, live view, learning run</td>
+<td>no</td>
+<td>no, the node must stay awake and reachable</td>
+</tr>
+<tr>
+<td>Acute event, machine stop</td>
+<td>yes, the notice arrives some seconds later</td>
+<td>only at standstill. Events during a pause are lost</td>
+</tr>
+<tr>
+<td>Impact rhythm</td>
+<td>yes</td>
+<td>no, a pause looks like missing impacts</td>
+</tr>
+<tr>
+<td>Slow wear (planned EWMA and CUSUM)</td>
+<td>yes</td>
+<td>yes, the values change slowly</td>
+</tr>
+<tr>
+<td>Early bearing damage (planned control clips)</td>
+<td>yes</td>
+<td>yes: wake, record a clip, evaluate, sleep</td>
+</tr>
+<tr>
+<td>Operating state from vibration</td>
+<td>yes</td>
+<td>partly, transitions during a pause are missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Raw clips are expensive to send: 10 s of native XYZ data are about 1.6 MB, or about 8 s at the full TCP rate. A battery node should mostly send features and only a few clips.</p>
+<h2 id="5-how-deep-sleep-could-work">5. How deep sleep could work</h2>
+<p>In <a href="intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">interval mode</a>, the planned application, the node sleeps after every cycle. The steps below also cover an older idea, a node that measures continuously and sleeps when the machine stands still.</p>
+<ol>
+<li><strong>Decide.</strong> In interval mode the node sleeps when the cycle is done. With standstill detection it sleeps, for example, after 10 min without vibration. A machine stop is reported before sleeping, otherwise a failure looks like a normal standstill.</li>
+<li><strong>Prepare.</strong> Save the state, switch the sensor to power-down (or to wake-up detection if INT1 is wired) and set the timer. Switch off the user LED and every supply that is not needed.</li>
+<li><strong>Wake and check the cause.</strong> Deep sleep ends with a restart of the firmware.
+<ul>
+<li><em>Vibration</em> (only with an INT1 wire): start measuring at once, Wi-Fi only when needed.</li>
+<li><em>Timer:</em> in interval mode measure, compute, connect if a transmission is due, send, sleep again. At a detected standstill only report the battery state.</li>
+<li><em>Power-on or reset:</em> stay awake for some minutes, so the node can always be configured or recovered.</li>
+</ul>
+</li>
+</ol>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Wake source</th>
+<th>Light sleep</th>
+<th>Deep sleep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timer</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Vibration through sensor INT1</td>
+<td>yes</td>
+<td>yes, on the bench wiring. <strong>Not on carrier Rev A:</strong> its six-wire sensor cable has no interrupt line</td>
+</tr>
+<tr>
+<td>Wi-Fi message</td>
+<td>yes, while the connection is kept</td>
+<td><strong>no, the radio is off</strong></td>
+</tr>
+<tr>
+<td>Plugging in USB</td>
+<td>only with extra circuitry</td>
+<td>only with extra circuitry, such as VBUS through a divider to a GPIO</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Points to solve on the node:</strong></p>
+<ul>
+<li><strong>INT1.</strong> On the bench it is wired to GPIO2 (on Rev A this pin is speed channel B), and the ESP32-S3 can wake on <a href="https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/system/sleep_modes.html" class="out" rel="noopener">GPIO 0–21</a>. The sensor signal must be latched until the node has read it (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444, page 16</span>). INT1 caused the earlier <a href="../diagnostics/spi-fifo-debugging.html#16-quiet-bursts-spi-clock-and-int1-runs-139-172-2026-12-09-evening">SPI faults</a>, so it must be off again before the capture starts. This needs a test.</li>
+<li><strong>Memory.</strong> RAM and PSRAM are lost, including the 26 s raw ring. Carrier Rev A has an SD NAND that could keep recordings; the firmware does not support it yet. Settings and the learned band are already in NVS. Small values such as a CUSUM state fit in the 8 KB of RTC memory, which survives deep sleep but not an empty battery.</li>
+<li><strong>Learning and trends.</strong> They must treat a pause as a gap, and compare only measurements from the same operating state.</li>
+<li><strong>Clock.</strong> The time drifts during sleep and must be set again on contact.</li>
+<li><strong>Autonomous measurement.</strong> Today a TCP connection starts the capture. The node must measure without a client before any of this works. That is useful without a battery too (<a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#d-autonomous-acquisition-wi-fi-and-replay">plan, package D</a>).</li>
+</ul>
+<h2 id="6-effect-on-can-edge">6. Effect on CAN Edge</h2>
+<p>Reviewed at <span class="repo" title="Only in the repository: a page on the internal server">PR #3</span>, commit <code>f2f06ba</code>, an open pull request at the time of the review (December 2026). CAN Edge cannot wake a node from deep sleep, so contact always starts with the node waking up.</p>
+<p><strong>Preferred: no change beyond PR #3.</strong> The node wakes, switches Wi-Fi on and waits. CAN Edge retries the connection with a backoff of at most 30 s. The node then sends current values and sleeps again. Settings are changed directly on the node, by USB or a later setup panel. This has limits:</p>
+<ul>
+<li>CAN Edge shows a sleeping node as degraded. A real failure is only visible as data missing for longer than expected, for example with a rule in Grafana.</li>
+<li>Buffered data would get a wrong time, because CAN Edge estimates it from the reception.</li>
+<li>The node waits up to about 35 s for the connection. A 32 s wait with the radio fully on costs 0.91 mAh. With hourly contact this adds about 0.9 mA on average, with contact every 10 min 5.5 mA (<em>model</em>). Waiting in Wi-Fi power save would cost about a fortieth, but needs its own test.</li>
+</ul>
+<p><strong>Possible later additions</strong>, with line counts including tests, estimated against PR #3 (about 1,500 lines):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Content</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Understand sleep</td>
+<td>state &quot;asleep until …&quot;, overdue notice, faster retries around the expected wake-up</td>
+<td>150–300 lines</td>
+</tr>
+<tr>
+<td>2. Accept buffered data</td>
+<td>real sample times, gaps, no duplicates. Needs device and session IDs from the node</td>
+<td>300–600 lines</td>
+</tr>
+<tr>
+<td>3. Command mailbox</td>
+<td>store commands, deliver on contact, acknowledgement, expiry, authentication</td>
+<td>500–1,000 lines</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Step 3 was not intended when this was written, because CAN Edge sends devices no application commands. Since 2026-12-21 a return channel for configuration, approvals and updates over Wi-Fi is wanted; how much CAN Edge has to change is open (<a href="../research/detection-architecture-review.html#6-recommended-decision">detection architecture</a>).</li>
+<li>Continuous measurement with batched sending needs step 2, even without deep sleep.</li>
+<li>CAN Edge has a sleep mode of its own, in which the Raspberry Pi runs only in time windows. If both slept, their windows would have to match.</li>
+</ul>
+<h2 id="7-recommendation-by-site">7. Recommendation by site</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Suggestion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Power available (machine, vehicle supply)</td>
+<td>no sleep mode</td>
+</tr>
+<tr>
+<td>No power, room for a panel</td>
+<td>start without sleep: about 20 W panel and 13 Ah battery plus reserve (<em>estimate</em>)</td>
+</tr>
+<tr>
+<td>No power, little room, slow trends are enough</td>
+<td><a href="intervallbetrieb-und-betriebsarten.html">interval mode</a> with deep sleep, the planned application</td>
+</tr>
+<tr>
+<td>No power, little room, every event counts</td>
+<td>measure continuously and send in batches. Most effort, needs CAN Edge step 2</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="8-before-a-decision"></a></p>
+<h2 id="8-next-steps">8. Next steps</h2>
+<ol>
+<li><strong>Measure the current</strong> at the battery input without USB: Wi-Fi connected, Wi-Fi off, and deep sleep. The <a href="interval-energy-budget.html#6-measurement-protocol">measurement protocol</a> lists the steps; <a href="ressourcen-und-optimierung.html#power-measurement-open">resources</a> has the list for continuous mode.</li>
+<li><strong>Make the node measure without a client.</strong> Interval mode needs it, and it is useful without a battery too.</li>
+<li><strong>Build a small prototype</strong> that sleeps, wakes by timer and reports the cause. It shows the sleep current and the wake-up time, the two numbers every battery figure depends on.</li>
+<li><strong>Clarify the supply</strong> at each planned mounting position. It decides which row of section 7 applies.</li>
+</ol>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a>: the planned application</li>
+<li><a href="interval-energy-explained.html">Interval energy, explained</a>: battery life, savings and the target of one year</li>
+<li><a href="interval-energy-sources.html">Source values</a>: every current with its document and page</li>
+<li><a href="detection-architecture.html">Detection architecture</a>: which tier keeps which data</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/energiesparmodus-und-sleep.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="interval-energy-budget.html"><span>Previous</span>Energy and compute budget</a><a rel="next" href="interval-energy-sources.html"><span>Next</span>Sources of the energy model</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../energy.html">Energy calculator</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-where-the-current-goes">1. Where the current goes</a></li><li class="l2"><a href="#2-is-there-time-to-save-power-while-measuring">2. Is there time to save power while measuring?</a></li><li class="l2"><a href="#3-operating-modes-compared">3. Operating modes compared</a></li><li class="l2"><a href="#4-which-detection-tolerates-pauses">4. Which detection tolerates pauses</a></li><li class="l2"><a href="#5-how-deep-sleep-could-work">5. How deep sleep could work</a></li><li class="l2"><a href="#6-effect-on-can-edge">6. Effect on CAN Edge</a></li><li class="l2"><a href="#7-recommendation-by-site">7. Recommendation by site</a></li><li class="l2"><a href="#8-next-steps">8. Next steps</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html" aria-current=page>Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

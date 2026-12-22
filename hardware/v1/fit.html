@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier Rev A · enclosure fit · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../../docs/setup.html">Set up the PC</a></li><li><a href="../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../docs/live-view.html">About the live view</a></li><li><a href="../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="README.html">Carrier Rev A</a></li><li><a href="fit.html" aria-current=page>Enclosure fit</a></li><li><a href="../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="verification/README.html">Verification overview</a></li><li><a href="verification/wiring.html">Net and wiring check</a></li><li><a href="verification/signal-integrity.html">Signal integrity</a></li><li><a href="verification/spice.html">SPICE simulation</a></li><li><a href="verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../docs/config.html">Pins and settings</a></li><li><a href="../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="carrier-rev-a--enclosure-fit">Carrier Rev A · enclosure fit</h1>
+<p class="related"><a href="README.html">Hardware overview</a> · <span class="repo" title="Only in the repository: hardware/v1/assembly.step">Assembly STEP</span> · <a href="../../source/hardware/v1/verification/carrier_fit.py.html">FreeCAD check</a> · <a href="verification/README.html">Verification reports</a></p>
+<p>This page tells you whether carrier Rev A fits its enclosure, where to machine the case and in which order to assemble the node. All clearances are <strong>computed</strong> from the case model and part models with nominal dimensions. Nobody has built it yet. State: 2026-12-22.</p>
+<p>The carrier, its cables and the antenna fit the model. Four points need a trial assembly or a decision first:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>What the model says</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two board corners at the USB end</td>
+<td>Less than 0.01 mm to the case wall at the boss seat, 0.05 mm at the board top</td>
+<td>Cut the corners back or try a real board. A normal routing tolerance of ±0.1 mm already collides</td>
+</tr>
+<tr>
+<td>USB-C opening</td>
+<td>The opening on the present drawing is about 1.05 mm too low. The height tolerance is only about ±0.12 mm</td>
+<td><a href="#usb-c-access">Move the opening up</a>, measure the receptacle first</td>
+</tr>
+<tr>
+<td>Antenna</td>
+<td>Fits after one corner is cut. It lies 3.5 mm below the ground planes</td>
+<td><a href="#antenna">Test the radio range</a> before ordering boards</td>
+</tr>
+<tr>
+<td>M8 socket and leads</td>
+<td>The case wall is thinner than the socket needs. The leads have 7 to 8 mm of slack for soldering</td>
+<td><a href="#cable-entries">Washer, spot-face and a trial</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The XIAO touches the case model at the USB end (0.016 mm³ overlap). A <a href="verification/layout-study-esp32s3/layout-study.html#12-xiao-at-the-wall-confirmed-by-the-physical-test">real XIAO fitted</a> in a real case.</p>
+<figure><picture><source type="image/avif" srcset="../../renders/enclosure-open-900.avif 900w, ../../renders/enclosure-open-1800.avif 1800w, ../../renders/enclosure-open-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-open-1800.webp" srcset="../../renders/enclosure-open-900.webp 900w, ../../renders/enclosure-open-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Render of the open enclosure at an angle: carrier on its two screws, M8 socket in the end wall with six leads, battery and speed cable with grommets in the long wall" fetchpriority="high" decoding="sync" data-full="../../renders/enclosure-open.avif"></picture></figure>
+<h2 id="datum-and-outline">Datum and outline</h2>
+<p>Dimensions are in millimetres. In top view, x increases towards USB and y away from the cable wall. The origin is the upper left of the <strong>original 54.50 × 29.50 study frame</strong>. The new straight left PCB edge lies at <strong>x = 7.00</strong>. Subtract 7.00 from study x coordinates to measure from this board edge. Height z starts at the boss seat, with the carrier top at z = 1.60.</p>
+<ul>
+<li>The four-layer PCB spans <strong>47.50 × 29.50</strong>. The left tab has been removed for the M8. Both long edges are straight, at y = 0 and y = 29.50. The free USB corners have R1.50 fillets.</li>
+<li><strong>Tight corners.</strong> The board corners at (48.28, 0) and (48.28, 29.50), beside the column cutouts, lie almost on the rounded transition between column and side wall. The gap to the case model is less than 0.01 at the boss seat and 0.05 at the board top. Real cases differ from the model by about −0.1 to +0.04 (<a href="verification/outline-study/outline-study.html#method">two measurements</a>), so the corners may collide. <code>fit.json</code> lists the pair board and case with a gap of 0, because the board rests on the bosses, and so hides this spot.</li>
+<li>H1 and H2 are at (9.75, 4.75) and (9.75, 24.75). Check the M2.5 hardware, contact with the right bosses and retention under vibration.</li>
+<li>Use <a href="../../source/hardware/v1/tools/carrier_rev_a.py.html">the generated outline</a> and <span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.kicad_pcb">board</span> for exact geometry. The case comes from the GSV-32L4 mechanical reference. The <a href="verification/layout-study-esp32s3/layout-study.html">layout study</a> records the trial with the physical Hammond 1551WHFL.</li>
+</ul>
+<h2 id="cable-entries">Cable entries</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Wall in study frame</th>
+<th>Centre in study frame</th>
+<th>Proposed cut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M8 to P4</td>
+<td>Left end</td>
+<td>y = 14.75, z = 2.90</td>
+<td>Ø8.10 pilot, D-flat per Binder drawing</td>
+</tr>
+<tr>
+<td>Battery to P2</td>
+<td>Long wall at y = 0</td>
+<td>x = 21.40, z = 6.20</td>
+<td>Ø4.90</td>
+</tr>
+<tr>
+<td>Speed to P1</td>
+<td>Same wall</td>
+<td>x = 33.10, z = 6.20</td>
+<td>Ø4.90</td>
+</tr>
+</tbody>
+</table></div>
+<p>The P2 and P1 centres are 11.70 apart. Measured from the new board edge their x positions are 14.40 and 26.10. A Ø3.00 cable leaves 0.95 radial gap in each bore for the grommet. <strong>The two cables have the same plug: never put the battery into P1</strong> (<a href="README.html#connectors">warning</a>). Confirm the wall orientation on the machining drawing, actual cable diameters, grommets, strain relief and sealing before drilling. The <span class="repo" title="Only in the repository: hardware/v1/3d/accessories/case.step">machined case model</span> closes the old long-wall holes of the reference model.</p>
+<p><strong>M8 mounting.</strong> The <a href="https://www.binder-connector.com/be-nl/producten/datasheet-total-76-6018-0111-00006-0200-m8-flensdoos-aantal-polen-6-onafgeschermd-litzedraad-ip67-ip69k-ul-m8x05.pdf" class="out" rel="noopener">Binder 76 6018 0111 00006-0200 drawing</a> specifies a wall of 2.50 to 3.50. The case wall measures 2.20 and has 1.5° of draft, which leaves a wedge of about 0.30 under the flange. Put a 0.50 washer under the nut and spot-face the outer seat flat, about Ø12, so that the O-ring seals evenly. With the washer the nut clears the case by 0.53, and the barrel ends 2.22 from the PCB. The model uses a round hole: machine the anti-rotation flat (7.1) from the Binder drawing. Confirm sealing and the 1 Nm torque on a sample.</p>
+<p><strong>M8 leads.</strong> The six AWG26 leads are soldered into plated holes (P4, Ø0.80, 2.00 pitch), numbered and marked with the wire colour. Work in this order, because the socket goes in from outside and the leads come out inside:</p>
+<ol>
+<li>Cut the leads to <strong>24</strong> of insulation behind the socket and strip 3 more.</li>
+<li>Fit the socket in the wall and tighten the nut. It is hard to reach once the board is in.</li>
+<li>Stand the board upright on the rim at the M8 end, solder side outwards. Push the leads in from the top side, solder them on the underside and trim the ends to 1.0.</li>
+<li>Check all six contacts for continuity and shorts, then fix the leads to the board top with a drop of adhesive as strain relief. A lead that bends right at the joint breaks under vibration.</li>
+<li>Pass the antenna plug through the slot, then lower the board, USB end first.</li>
+</ol>
+<p>The upright position needs about 16 of lead, so 24 leaves 7 to 8 (calculated, <strong>not tried</strong>). With the board in place, the leads clear the lid by 0.92 and bend to no less than 2.15, which is 1.7 times their diameter. Longer leads touch the lid. See <a href="verification/p4-sensoranschluss.html">contact numbers and colours</a>.</p>
+<h2 id="usb-c-access">USB-C access</h2>
+<p>The wall opening is <strong>9.2 × 3.5 with R1.38 corners, centred at y = 14.74, z = 4.455</strong>. It passes the 8.94 × 3.21 receptacle shell with 0.13 at the sides and 0.145 above and below. The XIAO centre is at (44.212, 14.75) and its receptacle enters the wall by 1.43.</p>
+<ul>
+<li><strong>Height on the machining drawing.</strong> The present drawing places the opening 5.6 to 9.0 below the rim, centred near z = 3.4. The receptacle on the carrier is centred at z = 4.455, so the opening has to move up by about 1.05, to <strong>4.5 to 8.0 below the rim</strong> (rim at z = 10.7). At the drawn height the receptacle hits the wall.</li>
+<li><strong>Insertion.</strong> A tilt simulation passes the carrier into the case, USB end first. The vertical tolerance is only about ±0.12. Measure the receptacle height on a soldered carrier before cutting the wall.</li>
+<li><strong>Plug.</strong> The <a href="verification/layout-study-esp32s3/layout-study.html#12-xiao-at-the-wall-confirmed-by-the-physical-test">physical test in section 12</a> latched a cable through a nominal 9 × 3.4 opening with a loose XIAO. It did not test the height. Repeat it with the soldered carrier.</li>
+</ul>
+<p>A silicone cap closes the opening when USB is not in use (<a href="../../renders/enclosure-usb-cap-1800.webp" data-zoom="">render</a>).</p>
+<h2 id="antenna">Antenna</h2>
+<p>The Seeed A-02 lies <strong>flat on the case floor under the carrier</strong>, cable side up. One corner has to go, because the film is 37.4 long and the screw bosses leave 30.1:</p>
+<figure><picture><source type="image/avif" srcset="renders/antenna-cut-900.avif 900w, renders/antenna-cut-1800.avif 1696w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="renders/antenna-cut-1800.webp" srcset="renders/antenna-cut-900.webp 900w, renders/antenna-cut-1800.webp 1696w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1696" height="900" alt="Antenna film from the cable side with the only cut marked in red: the corner of 7.8 × 3.1 mm beside the text 2.4G A-02" loading="lazy" decoding="async"></picture></figure>
+<ul>
+<li><strong>Cut off only this corner: 7.8 × 3.1</strong>, on the side with the text &quot;2.4G A-02&quot;. The cut starts 29.6 from the opposite short edge.</li>
+<li>The copper ends at about 29.3, so <strong>only about 0.3 of plastic remains.</strong> The value comes from a photo of the antenna in hand, scaled to the nominal film size, and may be off by 0.2. Hold the film against a light and cut outside the visible trace.</li>
+<li><strong>Do not trim the long sides.</strong> An earlier version of this page proposed a width of 14.5. The traces reach the lower and the left film edge, so that cut would have damaged the antenna.</li>
+</ul>
+<figure><picture><source type="image/avif" srcset="../../renders/enclosure-floor-900.avif 900w, ../../renders/enclosure-floor-1800.avif 1800w, ../../renders/enclosure-floor-2700.avif 2700w, ../../renders/enclosure-floor-3600.avif 3000w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-floor-1800.webp" srcset="../../renders/enclosure-floor-900.webp 900w, ../../renders/enclosure-floor-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Antenna film flat on the case floor between the four screw bosses, its coax curls towards the XIAO, carrier removed" loading="lazy" decoding="async" data-full="../../renders/enclosure-floor.avif"></picture></figure>
+<p>The film covers x 4.6 to 42.0 and y 4.4 to 21.9, with the cut corner at the boss below H1. Seen from above with the M8 on the left, the printed text is upside down. It clears the bosses by 0.20. The raised floor marking (0.15) lies under it. The coax passes a <strong>4.6 × 2.6 slot</strong> at (16.70, 21.95), marked ANT, and runs over U12 to the XIAO with a bend radius of at least 5.0. A U.FL plug for 1.13 mm cable is 3.0 wide and 1.93 high (Hirose U.FL catalogue, page 9, U.FL-LP-068HF) and passes lengthwise with 0.21 at the corners. Measure the plug of the antenna in hand. Plug it in before P1: the U.FL plug is 1.34 from the P1 housing.</p>
+<p><strong>Radio is the open risk.</strong> The film lies 3.5 below the carrier and its ground planes, and Seeed asks to keep it away from large ground planes. Expect detuning and less range. Before ordering boards, compare the signal strength of the floor and of a free antenna in the closed case on a steel plate, with a copper-clad board as the ground plane. The former edge recess at y = 28.90 for an upright antenna on the long wall is gone (decided on 2026-12-22): the board edge is straight at y = 29.50. If the floor position fails the radio test, the antenna needs another place, for example outside the case.</p>
+<h2 id="board-area-beside-the-m8">Board area beside the M8</h2>
+<p>Extending the carrier to the left around the M8 socket would add two tabs of about 19 mm² each, 3 % of the board. The columns leave y 5.9 to 23.6 at the wall, and the 12 mm washer takes the middle. In the insertion simulation the board still goes in. The tabs are too narrow for a connector, stand unsupported beyond the bosses and hinder access to the nut. Soldering the leads instead of fitting a connector gained about 40 mm² net, which the coax slot now uses in part.</p>
+<h2 id="nominal-clearances">Nominal clearances</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th style="text-align:right">Gap in mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M8 barrel to PCB</td>
+<td style="text-align:right">2.22</td>
+</tr>
+<tr>
+<td>M8 nut to lid</td>
+<td style="text-align:right">1.90</td>
+</tr>
+<tr>
+<td>M8 leads to lid, PCB edge and parts</td>
+<td style="text-align:right">0.92, 0.49, 0.58</td>
+</tr>
+<tr>
+<td>P1 wires to lid</td>
+<td style="text-align:right">2.08</td>
+</tr>
+<tr>
+<td>Antenna film to screw bosses</td>
+<td style="text-align:right">0.20</td>
+</tr>
+<tr>
+<td>Antenna film to underside parts and P4 joints</td>
+<td style="text-align:right">2.39, 2.54</td>
+</tr>
+<tr>
+<td>Coax to slot edge, case and parts</td>
+<td style="text-align:right">0.07, 0.46, 0.67</td>
+</tr>
+<tr>
+<td>U.FL plug to P1 housing</td>
+<td style="text-align:right">1.34</td>
+</tr>
+<tr>
+<td>Underside parts to case</td>
+<td style="text-align:right">0.83</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../../source/hardware/v1/verification/carrier_fit.py.html">carrier_fit.py</a> checks 138 pairs and writes <a href="../../source/hardware/v1/verification/fit.json.html">fit.json</a>; gaps of 3 mm and more are reported as 3. The connector, antenna and screw models come from the manufacturer drawings (<a href="../../source/hardware/v1/3d/make_accessories.py.html">make_accessories.py</a>). <a href="../../source/hardware/v1/3d/wire_shapes.py.html">wire_shapes.py</a> bends each wire as an elastic strand of fixed length. The leads and the coax are also checked against every part on the board, and the underside parts against case and antenna. Tolerances and solder height are left out, and real wires are less regular. These numbers do not establish ingress protection or vibration endurance. Only H1 and H2 hold the carrier.</p>
+<h2 id="outline-f2">Outline F2</h2>
+<p>The <a href="verification/outline-study/outline-study.html">earlier F2 study</a> describes the 52.60 mm carrier with square tips and a recessed USB connector. Rev A replaces that outline and the internal DF40 stack. The former 0.50 mm column clearance and USB overmold fit belong to F2 only.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/fit.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="README.html"><span>Previous</span>Carrier Rev A</a><a rel="next" href="../../docs/hardware/traegerplatine-anforderungen.html"><span>Next</span>Carrier requirements</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../board.html">Board overview</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#datum-and-outline">Datum and outline</a></li><li class="l2"><a href="#cable-entries">Cable entries</a></li><li class="l2"><a href="#usb-c-access">USB-C access</a></li><li class="l2"><a href="#antenna">Antenna</a></li><li class="l2"><a href="#board-area-beside-the-m8">Board area beside the M8</a></li><li class="l2"><a href="#nominal-clearances">Nominal clearances</a></li><li class="l2"><a href="#outline-f2">Outline F2</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../../docs/setup.html">Set up the PC</a></li><li><a href="../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../docs/live-view.html">About the live view</a></li><li><a href="../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="README.html">Carrier Rev A</a></li><li><a href="fit.html" aria-current=page>Enclosure fit</a></li><li><a href="../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="verification/README.html">Verification overview</a></li><li><a href="verification/wiring.html">Net and wiring check</a></li><li><a href="verification/signal-integrity.html">Signal integrity</a></li><li><a href="verification/spice.html">SPICE simulation</a></li><li><a href="verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../docs/config.html">Pins and settings</a></li><li><a href="../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

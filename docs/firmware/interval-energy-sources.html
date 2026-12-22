@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval energy inputs · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html" aria-current=page>Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Battery operation</p><article><h1 id="interval-energy-inputs">Interval energy inputs</h1>
+<p class="related"><a href="interval-energy-budget.html">Cycle budget</a> · <a href="intervallbetrieb-und-betriebsarten.html">Operating modes</a> · <a href="../../tools/research/interval_energy/bench.html">PC benchmark</a> · <a href="../../source/tools/research/interval_energy/budget.py.html">Model</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> Values checked on 2026-12-18 against the manufacturer documents named in each row; the supply of carrier Rev A was added on 2026-12-22. They are inputs to an estimate for an interval mode that is planned, not implemented. <strong>None of them was measured on our node</strong> (<a href="interval-energy-budget.html#6-measurement-protocol">measurement protocol</a>).</p>
+</blockquote>
+<p>This page is the evidence behind the <a href="interval-energy-budget.html">energy model</a>: for each part the current it draws, where the number stands and under which conditions it holds. Look here before you quote or change a constant of <code>budget.py</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>verified</strong></td>
+<td>the value and its conditions were read in the cited document and page</td>
+</tr>
+<tr>
+<td><strong>assumption</strong></td>
+<td>no manufacturer or bench figure was found</td>
+</tr>
+<tr>
+<td><strong>not verified</strong></td>
+<td>a figure exists, but its document could not be read</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-the-current-is-measured">Where the current is measured</h2>
+<p>Use <strong>either</strong> a XIAO board figure at the battery pad <strong>or</strong> a sum of rail loads converted to the battery side for that phase, never both. A load on the 3.3 V rail costs <code>I_load × 3.3 V / (V_battery × efficiency)</code> at the battery. The model uses 3.7 V as the mean battery voltage and 90 % efficiency while awake (<em>assumption</em>, rounded down from the SGM6029 curve below) and 75 % at microamp loads (<em>assumption</em>, no curve below 1 mA). Board figures given at 3.8 V are converted at constant power.</p>
+<h2 id="xiao-esp32s3-board">XIAO ESP32S3 board</h2>
+<p><a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/#specification" class="out" rel="noopener">Seeed wiki, specification table</a>, plain XIAO ESP32S3 column (not Sense, not Plus):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th style="text-align:right">Board current</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type-C 5 V, operating</td>
+<td style="text-align:right">19 mA</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>BAT 3.8 V, operating</td>
+<td style="text-align:right">22 mA</td>
+<td>verified. Workload and clock unspecified</td>
+</tr>
+<tr>
+<td>Modem sleep, 3.8 V</td>
+<td style="text-align:right">27 mA</td>
+<td>verified. Clock and duty pattern unspecified</td>
+</tr>
+<tr>
+<td>Light sleep, 3.8 V</td>
+<td style="text-align:right">2 mA</td>
+<td>verified. Retention configuration unspecified</td>
+</tr>
+<tr>
+<td>Deep sleep, 3.8 V</td>
+<td style="text-align:right">14 µA</td>
+<td>verified. The model's deep-sleep floor</td>
+</tr>
+<tr>
+<td>Wi-Fi active</td>
+<td style="text-align:right">100 mA</td>
+<td>verified. Supply voltage not stated in the cell; the model takes 3.8 V. Used for connect and send</td>
+</tr>
+<tr>
+<td>BLE active</td>
+<td style="text-align:right">85 mA</td>
+<td>verified, not used</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Plus column differs (deep sleep 33.51 µA, light sleep 2.45 mA). Do not mix the columns.</p>
+<p>The older <a href="energiesparmodus-und-sleep.html#1-where-the-current-goes">power page</a> cites 61.5 mA (240 MHz, radio off) and 92.8 mA (Wi-Fi RX) at 3.7 V from the Seeed board datasheet 26.11.3, table 4-6. That PDF was too large to fetch and PartsPlan holds only a seven-page industrial sheet without the table, so these two values are <strong>not verified</strong>. The model does not use them.</p>
+<h3 id="power-path-and-board-revision">Power path and board revision</h3>
+<p>The <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">local XIAO schematic, sheet 4</span> is titled <em>XIAO ESP32-S3-Sense</em>, <strong>Rev V1.3, 2026-02-10</strong>. Seeed's wiki links it as &quot;XIAO ESP32S3_v1.4_SCH_260226&quot;, but the title block reads V1.3. The plain XIAO and the Sense share this sheet. <strong>The revision of the board on the bench is not verified</strong> (no board access); read it from the PCB silkscreen before relying on the parts below.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Value</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buck SGM6029CYG/TR to 3V3</td>
+<td>marked Imax 600 mA</td>
+<td>schematic sheet 4</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>SGM6029 quiescent current</td>
+<td>2.3 µA typ., 5.5 µA max (power save, not switching); 2.8 µA switching; 8.5 mA forced PWM</td>
+<td><a href="https://www.sg-micro.com/rect/assets/3323f5dc-718f-4b81-b820-398ddb702989/SGM6029.pdf#page=5" class="out" rel="noopener">SG Micro SGM6029 Rev. A, Nov. 2022, p. 5</a>; conditions 3.6 V in, <strong>1.2 V out</strong>, no load, 25 °C</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>SGM6029C efficiency, 3.3 V out</td>
+<td>about 92–94 % from 1 mA at 3.6–4.2 V in (90.5 % at 5 V); no point below 1 mA</td>
+<td>same, p. 8</td>
+<td>verified (read from the curve)</td>
+</tr>
+<tr>
+<td>SGM6029 at low battery</td>
+<td>100 % duty cycle: high-side switch stays on, also when VIN &lt; VOUT</td>
+<td>same, p. 16</td>
+<td>verified. The 3V3 rail then follows the battery minus the switch drop</td>
+</tr>
+<tr>
+<td>Charger SGM40567-4.2XG/TR</td>
+<td>110 mA (<code>ICharge = 24000 / 220K</code>)</td>
+<td>schematic sheet 4</td>
+<td>verified. The wiki's charge figures are ambiguous</td>
+</tr>
+<tr>
+<td>SGM40567 battery leakage</td>
+<td>0.08 µA typ. without input; 0.2 µA when disabled</td>
+<td>SG Micro SGM40567 Rev. A, Oct. 2022, p. 4</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>User LED D3</td>
+<td>1.5 kΩ from 3V3 to GPIO21, lit when GPIO21 is low</td>
+<td>schematic sheet 4</td>
+<td>verified. About 0.9 mA when on (2.0 V forward voltage is an <em>assumption</em>)</td>
+</tr>
+<tr>
+<td>Charge LED CHG0</td>
+<td>red, 10 kΩ to VBUS</td>
+<td>schematic sheet 4</td>
+<td>verified. Only lit with USB power</td>
+</tr>
+</tbody>
+</table></div>
+<p>The board figures above already include the buck, charger leakage and any memory current of Seeed's test configuration. The remaining deep-sleep gap of the board (14 µA against 7–8 µA for the chip plus 2.3–2.8 µA for the buck) is unexplained.</p>
+<h2 id="esp32-s3-chip">ESP32-S3 chip</h2>
+<p><a href="https://documentation.espressif.com/esp32-s3_datasheet_en.pdf" class="out" rel="noopener">Espressif ESP32-S3 Series Datasheet <strong>v2.2</strong></a> (also in PartsPlan, <code>2d5a7cb7…</code>), the current edition on 2026-12-18.</p>
+<p><strong>Table 5-9, pp. 67–68, &quot;Current consumption in Modem-sleep mode&quot;</strong> (radio clock gated), typical mA at 3.3 V, all peripheral clocks disabled / enabled. The model uses the <em>enabled</em> column, single-core rows:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">CPU</th>
+<th style="text-align:right">Both cores idle (WAITI)</th>
+<th style="text-align:right">One core 32-bit access, other idle</th>
+<th style="text-align:right">One core 128-bit access, other idle</th>
+<th style="text-align:right">Both cores 32-bit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">80 MHz</td>
+<td style="text-align:right">22.0 / 36.1</td>
+<td style="text-align:right">28.4 / 42.6</td>
+<td style="text-align:right">35.1 / 49.6</td>
+<td style="text-align:right">33.1 / 47.3</td>
+</tr>
+<tr>
+<td style="text-align:right">160 MHz</td>
+<td style="text-align:right">27.6 / 42.3</td>
+<td style="text-align:right">39.9 / 54.6</td>
+<td style="text-align:right">54.4 / 69.2</td>
+<td style="text-align:right">49.6 / 64.1</td>
+</tr>
+<tr>
+<td style="text-align:right">240 MHz</td>
+<td style="text-align:right">32.9 / 47.6</td>
+<td style="text-align:right">51.2 / 65.9</td>
+<td style="text-align:right">72.4 / 87.9</td>
+<td style="text-align:right">66.2 / 81.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Status: verified. Footnote 3: flash access can add current (10 mA for 80 Mbit/s, 2-line SPI flash). The table does not cover octal PSRAM traffic, an FFT or SIMD loops. The model adds 5 mA for memory and board parts while awake (<em>assumption</em>).</p>
+<ul>
+<li><strong>Table 5-7, p. 66, Wi-Fi</strong> (3.3 V, 25 °C, TX at 100 % duty, <em>peak</em> values): TX 802.11b 1 Mbps +21 dBm 340 mA, 802.11g 54 Mbps +19 dBm 291 mA, 802.11n MCS7 HT20 +18.5 dBm 283 mA, HT40 +18 dBm 286 mA; RX HT20 88 mA, HT40 91 mA. Verified. Use for peak and battery-impedance checks, not for averages.</li>
+<li><strong>Table 5-10, p. 68, low-power modes</strong>: light sleep 240 µA (VDD_SPI and Wi-Fi off, GPIOs high impedance); deep sleep 7 µA (RTC memory on, RTC peripherals off) or 8 µA (both on); ULP-FSM 170 µA; ULP-RISC-V 190 µA; power off 1 µA. Footnote: add PSRAM current, <strong>140 µA for 8 MB octal PSRAM at 3.3 V</strong> (R8). Verified.</li>
+<li><strong>Table 1-1, p. 13</strong>: the ESP32-S3R8 has 8 MB octal PSRAM at 3.3 V and is rated −40 to 65 °C; with PSRAM ECC 85 °C and 1/16 less usable PSRAM. Verified.</li>
+<li><strong>PSRAM in light sleep.</strong> According to the help text of <code>CONFIG_ESP_SLEEP_PSRAM_LEAKAGE_WORKAROUND</code> (ESP-IDF 6.0.2 <code>esp_hw_support/Kconfig</code>, on by IDF default), the PSRAM supply is not lost in light sleep. The option itself only pulls the PSRAM CS pin up during sleep, at about 10 µA, so that floating pins neither select the PSRAM (large leakage) nor corrupt its data. Retention of the contents is implied, not stated. The datasheet's light-sleep row has VDD_SPI off, while its footnote says to add 140 µA for the R8 PSRAM; budget that. Seeed's 2 mA light-sleep figure for the board does not say what it includes. PSRAM contents are lost in deep sleep.</li>
+</ul>
+<h2 id="esp-idf-measurements">ESP-IDF measurements</h2>
+<p><a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-guides/low-power-mode/low-power-mode-wifi.html" class="out" rel="noopener">ESP-IDF release-v6.0, low-power mode with Wi-Fi</a>, ESP32-S3 at 160 MHz in a shielded box, supply voltage not stated. Verified:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">DTIM</th>
+<th style="text-align:right">Modem sleep</th>
+<th style="text-align:right">+ DFS</th>
+<th style="text-align:right">Auto light sleep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">40.1 mA</td>
+<td style="text-align:right">20.7 mA</td>
+<td style="text-align:right">2.45 mA</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">38.7 mA</td>
+<td style="text-align:right">19.9 mA</td>
+<td style="text-align:right">1.33 mA</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">38.2 mA</td>
+<td style="text-align:right">19.5 mA</td>
+<td style="text-align:right">0.93 mA</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model uses 2.45 mA on the 3.3 V rail for a connected node that waits for CAN Edge. <strong>No Espressif figure for the Wi-Fi connect time was found.</strong> The 3 s connect and 32 s CAN Edge wait come from the project's <a href="intervallbetrieb-und-betriebsarten.html#7-energy-low-battery-and-remaining-time">plan</a> and the <a href="energiesparmodus-und-sleep.html#6-effect-on-can-edge">power page</a> (<em>estimates</em>). The <a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/system/sleep_modes.html" class="out" rel="noopener">sleep modes page</a> gives no deep-sleep wake latency either. The model's 0.35 s boot (0.15 s tuned) is an <em>assumption</em> to be measured.</p>
+<p><a href="https://docs.espressif.com/projects/esp-dsp/en/latest/esp-dsp-benchmarks.html" class="out" rel="noopener">ESP-DSP benchmarks</a>, ESP32-S3 column, optimised assembly, <code>-O2</code>, in CPU cycles. Verified (documentation &quot;latest&quot;):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Size</th>
+<th style="text-align:right">Cycles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dsps_fft2r_fc32</code></td>
+<td>1024 points</td>
+<td style="text-align:right">97,847</td>
+</tr>
+<tr>
+<td><code>dsps_fft4r_fc32</code></td>
+<td>1024 points</td>
+<td style="text-align:right">64,482</td>
+</tr>
+<tr>
+<td><code>dsps_fft2r_sc16</code></td>
+<td>1024 points</td>
+<td style="text-align:right">15,623</td>
+</tr>
+<tr>
+<td><code>dsps_fir_f32</code></td>
+<td>1024 samples × 256 taps</td>
+<td style="text-align:right">443,671</td>
+</tr>
+<tr>
+<td><code>dsps_dotprod_f32</code></td>
+<td>256</td>
+<td style="text-align:right">432</td>
+</tr>
+<tr>
+<td><code>dsps_dotprod_s16</code></td>
+<td>256</td>
+<td style="text-align:right">307</td>
+</tr>
+</tbody>
+</table></div>
+<p>No 2048- or 4096-point rows are published. <a href="../../source/tools/research/interval_energy/budget.py.html"><code>budget.fft_ms</code></a> scales the 1024-point figures by N log N (<em>assumption</em>).</p>
+<h2 id="iis3dwb">IIS3DWB</h2>
+<p><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">ST DS12569 rev. 8, table 4, p. 6</span>, 3.0 V and 25 °C. Verified:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th style="text-align:right">Typ.</th>
+<th style="text-align:right">Max.</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply current at 26.667 kHz</td>
+<td style="text-align:right">1.1 mA</td>
+<td style="text-align:right">1.3 mA</td>
+<td>characterization, not production tested</td>
+</tr>
+<tr>
+<td>Power-down current</td>
+<td style="text-align:right">5 µA</td>
+<td style="text-align:right">16 µA</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Turn-on time, power-down to valid data</td>
+<td style="text-align:right">10 ms</td>
+<td style="text-align:right">–</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>After power-up the sensor loads its trimming in <strong>10 ms maximum</strong> and enters power-down; registers are not accessible meanwhile (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444 rev. 3, §5.4, p. 20</span>, verified). Keeping the sensor supplied avoids that step. The model allows 20 ms for start-up and configuration (<em>assumption</em>). Using the 3.0 V currents at 3.3 V is an <em>assumption</em>. Note for firmware: the <a href="../../source/main/iis3dwb.cpp.html">current setup</a> waits <code>pdMS_TO_TICKS(2) + 1</code> after enabling, which is shorter than the 10 ms turn-on time; in interval mode discard the first 10 ms of samples.</p>
+<h2 id="lora-wio-sx1262-and-sx1262">LoRa: Wio-SX1262 and SX1262</h2>
+<p>Carrier Rev A has no LoRa module. The values stay for the LoRa rows of the model.</p>
+<p><strong>Module.</strong> <a href="https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf#page=6" class="out" rel="noopener">SenseCAP Wio-SX1262 module datasheet V1.1, §3.3, p. 6</a>, 3.3 V. Verified: sleep <strong>1.62 µA</strong>, &quot;Maximum operation current (Transmitter)&quot; <strong>125 mA</strong> &quot;@22dBm in 862-930MHz typical&quot;, and the same label for the receiver, <strong>7.6 mA</strong> at 125 kHz. The model uses these maximum-labelled typical values as the TX and RX currents. Supply 1.8–3.6 V, DC-DC mode, TCXO powered from DIO3, RF switch driven by DIO2 (p. 5). Whether the kit feeds the module from the XIAO 3V3 rail is <strong>not verified</strong>; the model assumes it does.</p>
+<p><strong>Chip.</strong> Semtech SX1261/2 datasheet; only <strong>rev. 1.2, June 2019</strong> was accessible (PartsPlan <code>644b55f3…</code>). Rev. 2.1 was not checked, so page numbers may shift. Conditions p. 15: VBAT = 3.3 V, 25 °C, TCXO and RF switch excluded. Verified:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th style="text-align:right">Typical</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sleep</td>
+<td style="text-align:right">160 nA cold, 600 nA warm, 1.2 µA warm with RC64k</td>
+<td>table 3-5, p. 16</td>
+</tr>
+<tr>
+<td>Standby</td>
+<td style="text-align:right">0.6 mA RC, 0.8 mA crystal</td>
+<td>table 3-5</td>
+</tr>
+<tr>
+<td>RX LoRa 125 kHz</td>
+<td style="text-align:right">4.6 mA DC-DC (5.3 boosted), 8.8 mA LDO</td>
+<td>table 3-5</td>
+</tr>
+<tr>
+<td>TX, +22 dBm PA match</td>
+<td style="text-align:right">118 / 102 / 95 / 90 mA at +22 / +20 / +17 / +14 dBm</td>
+<td>table 3-6, p. 17</td>
+</tr>
+<tr>
+<td>TX, optimal PA settings</td>
+<td style="text-align:right">84 / 58 / 45 mA at +20 / +17 / +14 dBm</td>
+<td>table 3-6; PA from VBAT</td>
+</tr>
+<tr>
+<td>Wake-up</td>
+<td style="text-align:right">sleep → standby 3.5 ms cold, 0.34 ms warm; standby → TX 105–126 µs</td>
+<td>table 8-2, p. 53</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lowering the output power with the +22 dBm match still costs 90 mA at +14 dBm. The model's +14 dBm case assumes the optimal PA settings (45 mA) plus 2 mA for TCXO and switch (<em>assumption</em>).</p>
+<p><strong>Time on air</strong> (§6.1.4, p. 41 of rev. 1.2, verified): <code>T = 2^SF / BW × (N_preamble + 4.25 + 8 + ceil(max(8·PL + N_CRC − 4·SF + 8 + N_header, 0) / (4·SF)) × (CR + 4))</code>, with <code>4·(SF − 2)</code> in the denominator when low data rate optimisation is on. The model switches it on for symbols of 16.38 ms and longer (SF11 and SF12 at 125 kHz), as LoRaWAN does (<em>assumption</em>; the datasheet section does not state the rule). A 50-byte payload takes 97.5 ms at SF7 and 2.30 s at SF12.</p>
+<h2 id="battery">Battery</h2>
+<p>No cell is selected. The interval plan names about 7 Ah (<a href="intervallbetrieb-und-betriebsarten.html#1-requirements">requirements</a>). The model assumes Li-ion 18650 cells: 2.6 Ah (one small cell), 3.5 Ah (one cell) and 7 Ah (two cells in parallel).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>Values</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Samsung INR18650-35E, spec. ver. 1.1 (PartsPlan <code>ae67aed4…</code>)</td>
+<td>minimum 3350 mAh at 0.2 C to 2.65 V; at −10 °C <strong>40 %</strong> relative capacity at 1 C discharge (p. 6); storage up to 1 year at −20 to 25 °C (p. 3); no self-discharge rate</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Panasonic NCR18650GA (PartsPlan <code>60772502…</code>, undated)</td>
+<td>rated 3300, typical 3450 mAh; discharge −20 to +60 °C; about 2.93 Ah at −10 °C and 4 A (read from the graph, p. 3); no self-discharge rate</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>2.6 Ah cell</td>
+<td>no manufacturer datasheet found</td>
+<td><strong>assumption</strong>: nominal 2.6 Ah</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Self-discharge 2 % per month</strong> is an <em>assumption</em>: neither cell datasheet states a rate. It includes the cell's protection circuit, which the model therefore does not count again. The model applies it to the <strong>remaining</strong> charge (exponential loss, <code>self_discharge=&quot;proportional&quot;</code>). Taking 2 % of the nominal capacity for the whole life (<code>&quot;linear&quot;</code>) is the conservative bound: at 7 Ah that is 0.19 mA, more than the whole tuned LoRa node at 1 h (0.12 mA). Calendar ageing is not modelled.</li>
+<li><strong>Usable share 85 %</strong> at 20 °C is an <em>assumption</em>: the 3V3 rail drops out below about 3.3–3.4 V battery voltage, plus ageing margin. The −10 °C figure of the 35E (40 % at 1 C) is a worst case: the node draws well under 0.1 C on average but up to 340 mA peaks, so the cold derating needs a test at the planned temperature. The budget page shows a 60 % case.</li>
+</ul>
+<h2 id="carrier-and-battery-hardware">Carrier and battery hardware</h2>
+<p><strong>The model</strong> still uses the <em>assumptions</em> of 2026-12-18, when no battery hardware existed: 5 µA for the carrier logic on 3V3 and 5 µA for battery hardware in sleep (fuel gauge, boost in shutdown; the cell's protection circuit is part of the self-discharge assumption). The sensor is assumed to stay supplied, in power-down at 5 µA. The supply power of a speed sensor is a parameter (<code>encoder_w</code>).</p>
+<p><strong>Carrier Rev A</strong> has selected parts, and they differ from the model (<a href="../../hardware/v1/README.html#power-and-control">hardware</a>, <a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html#16-power-path">power path</a>):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part of Rev A</th>
+<th>Value</th>
+<th>Status</th>
+<th>Effect against the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buck-boost TPS63031</td>
+<td>quiescent 25 µA typ. (35 max.) at the input and 4 µA (6 max.) at the output, 3.6 V in, 3.3 V out</td>
+<td>verified, SLVS696D p. 5</td>
+<td>about 29 µA all the time. The model has only the 2.3 µA of the XIAO's own regulator, inside the 14 µA board figure</td>
+</tr>
+<tr>
+<td>Its efficiency with power save</td>
+<td>about 90 % at 10 mA and 92 % at 100 mA, 3.6 V in</td>
+<td>read from the curve, figure 9 on p. 14</td>
+<td>fits the 90 % of the model</td>
+</tr>
+<tr>
+<td>Diode PMEG1020EH in the battery line</td>
+<td>0.17 V typ. at 0.1 A</td>
+<td>from the layout study (Nexperia, rev. 04), not read again</td>
+<td>loses about 5 % of the charge while awake</td>
+</tr>
+<tr>
+<td>Battery divider R3 + R4</td>
+<td>2 MΩ</td>
+<td><a href="../../hardware/v1/carrier/bom.csv" download>BOM</a></td>
+<td>about 1.9 µA at 3.7 V</td>
+</tr>
+<tr>
+<td>Switched sensor, SD NAND and encoder supplies</td>
+<td>TPS22919 load switches</td>
+<td>BOM</td>
+<td>sensor and SD NAND must be switched <strong>together</strong>, otherwise the open one is back-fed through SPI (<a href="../../hardware/v1/verification/README.html#circuit-review-of-2026-12-22">review, finding 3</a>)</td>
+</tr>
+<tr>
+<td>Feeding the XIAO at its 3.3 V pin</td>
+<td>–</td>
+<td><strong>not verified</strong>: neither Seeed nor the regulator's datasheet describes it</td>
+<td>sleep current unknown until the bench test</td>
+</tr>
+</tbody>
+</table></div>
+<p>Together this adds about 30 µA and the diode loss. <a href="../../source/tools/research/interval_energy/target.py.html"><code>target.py</code></a> turns it into days; the result stands in <a href="interval-energy-explained.html#4-what-a-year-of-battery-life-needs">interval energy, explained</a>. The battery is external and is not charged by the node.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/interval-energy-sources.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="energiesparmodus-und-sleep.html"><span>Previous</span>Power saving and sleep</a><a rel="next" href="../competitor-comparison.html"><span>Next</span>Competitor comparison</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../energy.html">Energy calculator</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#where-the-current-is-measured">Where the current is measured</a></li><li class="l2"><a href="#xiao-esp32s3-board">XIAO ESP32S3 board</a></li><li class="l3"><a href="#power-path-and-board-revision">Power path and board revision</a></li><li class="l2"><a href="#esp32-s3-chip">ESP32-S3 chip</a></li><li class="l2"><a href="#esp-idf-measurements">ESP-IDF measurements</a></li><li class="l2"><a href="#iis3dwb">IIS3DWB</a></li><li class="l2"><a href="#lora-wio-sx1262-and-sx1262">LoRa: Wio-SX1262 and SX1262</a></li><li class="l2"><a href="#battery">Battery</a></li><li class="l2"><a href="#carrier-and-battery-hardware">Carrier and battery hardware</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details open><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html" aria-current=page>Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

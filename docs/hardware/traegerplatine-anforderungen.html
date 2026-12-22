@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier board Rev A: requirements · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="anschlussbilder.html">Wiring diagrams</a></li><li><a href="verdrahtung.html">Pin table, electrical checks</a></li><li><a href="xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="traegerplatine-anforderungen.html" aria-current=page>Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="carrier-board-rev-a-requirements">Carrier board Rev A: requirements</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../../hardware/v1/README.html">Carrier Rev A, the current design</a> · <a href="verdrahtung.html">Wiring</a> · <a href="xiao-esp32s3-pinout.html">XIAO pinout</a> · <a href="anschlussbilder.html">Wiring diagrams</a></p>
+<p>This page is the first brief for a carrier board, written on 2026-12-18. It asked for a plug-in replacement of today's bench wiring: the XIAO in a socket and ST's sensor board on its ribbon cable. That board was never drawn.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Superseded, kept as history</p>
+<p>The project then went for an own sensor node in an enclosure. Its board has the same name but is a different design: <a href="../../hardware/v1/README.html">carrier Rev A</a>. Use this page only for the reasons behind early choices and for facts about the ST sensor board (section 4). Where it says &quot;Rev A&quot;, it means the board of this brief. Items marked <strong>verify</strong> were never confirmed here.</p>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Requirement of this page</th>
+<th>What the current carrier Rev A does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XIAO on socket strips, replaceable</td>
+<td>XIAO soldered to the board</td>
+</tr>
+<tr>
+<td>Sensor on ST's 12-wire ribbon cable, connector <code>J_SENS</code></td>
+<td>External sensor head on a six-wire M8 cable, contacts of <a href="../../hardware/v1/README.html#shared-sensor-port-p4">P4</a></td>
+</tr>
+<tr>
+<td>Firmware runs without changes: CS, SCK, MISO, MOSI on GPIO4, 7, 8, 9</td>
+<td>Same four GPIOs. The sensor supply is switched by an I/O expander, which the firmware does not control yet</td>
+</tr>
+<tr>
+<td>INT1 and INT2 on solder jumpers</td>
+<td>No interrupt lines to the sensor</td>
+</tr>
+<tr>
+<td>Supply from USB only, no battery</td>
+<td>USB on the bench, and a battery path behind the open link R1</td>
+</tr>
+<tr>
+<td>Qwiic connector for I²C sensors</td>
+<td>None. I²C serves the I/O expander</td>
+</tr>
+<tr>
+<td>GPIO1, 2 and 3 for jumpers and a second chip select</td>
+<td>Speed inputs A and B, battery voltage</td>
+</tr>
+<tr>
+<td>UART0 on a debug header</td>
+<td>Kept, as P5</td>
+</tr>
+<tr>
+<td>Series resistors 22 Ω at the XIAO</td>
+<td>82 Ω for the longer cable, from a <a href="../../hardware/v1/verification/README.html#spi-and-power-estimates">simulation</a></td>
+</tr>
+<tr>
+<td>Two layers, parts on top only</td>
+<td>Four layers, parts on both sides</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-purpose">1. Purpose</h2>
+<p>A small carrier PCB that:</p>
+<ol>
+<li>takes a <strong>Seeed XIAO ESP32S3</strong> plugged in (socketed, replaceable),</li>
+<li>connects the <strong>STEVAL-MKI208V1</strong> IIS3DWB sensor board <strong>directly with ST's 12-wire ribbon cable</strong>, so the STEVAL-MKIGIBV2 adapter (green DIL24 board) and the jumper wires are no longer needed,</li>
+<li>stays open for other sensors (I2C via Qwiic, a second SPI device) and later for an own sensor head with the bare IIS3DWB,</li>
+<li>is powered from <strong>USB only</strong> (XIAO USB-C, 5 V VBUS, XIAO's own 3.3 V regulator).</li>
+</ol>
+<p>The existing firmware must run <strong>without changes</strong> on Rev A. Pin assignment therefore follows the firmware (section 3).</p>
+<h2 id="2-fixed-decisions">2. Fixed decisions</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Decision</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCU</td>
+<td>XIAO ESP32S3 on two 1×7 2.54 mm socket strips</td>
+<td>Proven in this project; replaceable</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>USB-C of the XIAO only. No own input stage, no battery</td>
+<td>Decided on 2026-12-18</td>
+</tr>
+<tr>
+<td>Sensor supply</td>
+<td>3.3 V from the XIAO <code>3V3</code> pad, filtered locally. VDD and VDDIO on the same rail</td>
+<td><a href="verdrahtung.html">Wiring</a></td>
+</tr>
+<tr>
+<td>5 V</td>
+<td><code>VBUS</code> is <strong>not</strong> routed anywhere except one test point</td>
+<td>Keep 5 V away from the sensor supply and signal pins</td>
+</tr>
+<tr>
+<td>Sensor location</td>
+<td>Separate, on the ribbon cable</td>
+<td>Decided on 2026-12-18</td>
+</tr>
+<tr>
+<td>Sensor connector</td>
+<td>Pin-compatible with ST <code>J1</code> of the STEVAL-MKI208V1</td>
+<td>Original ST cable fits; own sensor head later uses the same connector</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td><code>SPI2_HOST</code>, mode 0, 1–10 MHz, today 5 MHz</td>
+<td>Firmware default, sensor maximum 10 MHz</td>
+</tr>
+<tr>
+<td>USB pins</td>
+<td>GPIO19 and GPIO20 stay with USB</td>
+<td>XIAO native USB</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-pin-assignment">3. Pin assignment</h2>
+<p>XIAO pad numbering: component side up, USB-C at the top, <code>D0</code>–<code>D6</code> on the left, <code>VBUS</code>, <code>GND</code>, <code>3V3</code>, <code>D10</code>–<code>D7</code> on the right (<a href="xiao-esp32s3-pinout.html">pinout</a>). <strong>Verify</strong> the pad-to-GPIO map against the <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic</span> before the layout.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>XIAO pad</th>
+<th>GPIO</th>
+<th>Rev A use</th>
+<th>Fixed or optional</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-d3">
+<td><code>D3</code></td>
+<td>4</td>
+<td>Sensor CS (active low)</td>
+<td>Fixed, firmware</td>
+</tr>
+<tr id="term-d8">
+<td><code>D8</code></td>
+<td>7</td>
+<td>SPI SCK</td>
+<td>Fixed, firmware</td>
+</tr>
+<tr id="term-d9">
+<td><code>D9</code></td>
+<td>8</td>
+<td>SPI MISO (sensor → XIAO)</td>
+<td>Fixed, firmware</td>
+</tr>
+<tr id="term-d10">
+<td><code>D10</code></td>
+<td>9</td>
+<td>SPI MOSI</td>
+<td>Fixed, firmware</td>
+</tr>
+<tr id="term-d1">
+<td><code>D1</code></td>
+<td>2</td>
+<td>Sensor INT1, through solder jumper <strong>JP_INT1, open by default</strong></td>
+<td>Optional. Firmware keeps GPIO2 as input without pull-up and turns the sensor's INT1 output off (<a href="../firmware/datenpfad-und-verarbeitung.html#why-int1-is-off">why</a>)</td>
+</tr>
+<tr id="term-d0">
+<td><code>D0</code></td>
+<td>1</td>
+<td>Sensor INT2 through solder jumper <strong>JP_INT2, open</strong>; alternative: second CS</td>
+<td>Optional</td>
+</tr>
+<tr id="term-d2">
+<td><code>D2</code></td>
+<td>3</td>
+<td>Second SPI CS (<code>CS2</code>) for a second SPI device, through jumper</td>
+<td>Optional. GPIO3 is a strapping pin of the ESP32-S3 (JTAG source): <strong>verify</strong> that a pull-up or external device on it cannot change boot behaviour</td>
+</tr>
+<tr id="term-d4">
+<td><code>D4</code></td>
+<td>5</td>
+<td>I2C SDA (Qwiic)</td>
+<td>Optional, default I2C pins of the XIAO</td>
+</tr>
+<tr id="term-d5">
+<td><code>D5</code></td>
+<td>6</td>
+<td>I2C SCL (Qwiic)</td>
+<td>Optional</td>
+</tr>
+<tr id="term-d6">
+<td><code>D6</code></td>
+<td>43</td>
+<td>UART0 TX, firmware logs</td>
+<td>Fixed: to the debug header</td>
+</tr>
+<tr id="term-d7">
+<td><code>D7</code></td>
+<td>44</td>
+<td>UART0 RX</td>
+<td>Fixed: to the debug header</td>
+</tr>
+<tr id="term-3v3">
+<td><code>3V3</code></td>
+<td>–</td>
+<td>Sensor and Qwiic supply (filtered)</td>
+<td>Fixed</td>
+</tr>
+<tr id="term-gnd">
+<td><code>GND</code></td>
+<td>–</td>
+<td>Ground</td>
+<td>Fixed</td>
+</tr>
+<tr id="term-vbus">
+<td><code>VBUS</code></td>
+<td>–</td>
+<td>Test point only</td>
+<td>Fixed</td>
+</tr>
+</tbody>
+</table></div>
+<p>No free pad remains after this. More sensors need I2C devices or an I/O expander on I2C.</p>
+<h2 id="4-sensor-connector-replaces-the-mkigibv2">4. Sensor connector (replaces the MKIGIBV2)</h2>
+<h3 id="41-what-the-sensor-board-has-facts-from-st">4.1 What the sensor board has (facts from ST)</h3>
+<p>From the <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_STEVAL-MKI208V1K_Schaltplaene.pdf">ST schematic, sheet 1</span> and the <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_STEVAL-MKI208V1K_Stueckliste.pdf">ST bill of materials, tables 1 and 2</span>:</p>
+<ul>
+<li>Sensor board <code>J1</code>: <strong>2×6 male header, 1.27 mm pitch, SMD, Samtec SHF-106-01-L-D-SM</strong>.</li>
+<li>Kit cable: <strong>3M 3749/12 100</strong>, 12 wires, 0.635 mm pitch flat cable, AWG30, <strong>30 cm</strong>, with two <strong>Samtec FFSD-06-01-N</strong> crimp sockets (2×6, 1.27 mm).</li>
+<li>The sensor board already carries <strong>33 Ω series resistors R1–R4</strong> on SDO, SDA (MOSI), SCL (SCK) and CS, and decoupling (C1 100 nF, C2 1 µF on VDD; C3 100 nF on VDDIO).</li>
+<li>Today's bench setup runs SPI at 5 MHz over this 30 cm cable through the MKIGIBV2.</li>
+</ul>
+<h3 id="42-pinout-of-the-carrier-connector-j_sens">4.2 Pinout of the carrier connector <code>J_SENS</code></h3>
+<p>Use the same part as ST (<strong>Samtec SHF-106-01-L-D-SM</strong> or an equivalent shrouded, keyed 2×6 1.27 mm header) so the FFSD cable fits only one way. <strong>Verify</strong> keying orientation and pin 1 against the sensor board and the cable before the layout: with the ST cable, contact <em>n</em> at one end reaches contact <em>n</em> at the other (<a href="verdrahtung.html">wiring checklist</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>J_SENS</th>
+<th>Signal</th>
+<th>Carrier side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VDD</td>
+<td><code>3V3_SENS</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VDDIO</td>
+<td><code>3V3_SENS</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>SDO = MISO</td>
+<td><code>D9</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>not connected on the sensor board</td>
+<td>Optional: route to a pad / 0 Ω, do not drive (reserve for an own sensor head)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SDA = MOSI</td>
+<td><code>D10</code> through <code>R_MOSI</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>not connected on the sensor board</td>
+<td>As pin 5</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SCL = SCK</td>
+<td><code>D8</code> through <code>R_SCK</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>not connected on the sensor board</td>
+<td>As pin 5</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CS</td>
+<td><code>D3</code> through <code>R_CS</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>INT1</td>
+<td><code>JP_INT1</code> → <code>D1</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>INT2</td>
+<td><code>JP_INT2</code> → <code>D0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pins 5, 7 and 9 are left unconnected by default. GND on the cable is only pin 2; therefore keep the cable short and do not count on it for shielding.</p>
+<h3 id="43-signal-conditioning-on-the-carrier">4.3 Signal conditioning on the carrier</h3>
+<ul>
+<li><strong>Series resistors at the XIAO</strong> in SCK, MOSI and CS: 0402/0603 footprint, start value <strong>22 Ω</strong> (the sensor board adds 33 Ω at its end). MISO already has 33 Ω at the sensor; put a 0 Ω footprint in MISO at the carrier for tuning. Final values from scope measurements on the prototype.</li>
+<li><strong>ESD protection</strong> on all 7 signal lines and on <code>3V3_SENS</code> at <code>J_SENS</code>: a low-capacitance TVS array for 3.3 V logic (selection: <strong>to do</strong>, low capacitance so the 10 MHz SPI edges are not slowed).</li>
+<li><strong>Optional pull-down footprints</strong> (not fitted) on INT1/INT2 at the jumper, so an open line cannot float if the jumper is closed and no sensor is attached.</li>
+<li><strong>Test points</strong> on SCK, MOSI, MISO, CS, INT1, INT2, <code>3V3_SENS</code>, GND near <code>J_SENS</code>, spaced for a scope probe with ground spring.</li>
+</ul>
+<h3 id="44-cable-length">4.4 Cable length</h3>
+<p>Rev A is designed for the <strong>ST 30 cm cable</strong>. Longer cables are not a design target. If later needed: lower the SPI clock (<code>spi clock</code> shell command) and measure, or move to an own sensor head with line drivers. Do not promise a length without a measurement on the prototype.</p>
+<h2 id="5-power">5. Power</h2>
+<ul>
+<li>Source: XIAO <code>3V3</code> pad (its on-board regulator from USB VBUS). <strong>Verify</strong> the regulator part and its output current reserve in the <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic</span>; Wi-Fi peaks of the ESP32-S3 come from the same regulator.</li>
+<li>Sensor branch <code>3V3_SENS</code>: ferrite bead (or 0 Ω option) from <code>3V3</code>, then 10 µF + 100 nF at <code>J_SENS</code>. The sensor board adds its own 1 µF and 2×100 nF.</li>
+<li>Qwiic branch <code>3V3_QWIIC</code>: separate 0 Ω / PTC footprint from <code>3V3</code>, 10 µF.</li>
+<li><strong>Optional footprint, not fitted:</strong> a low-noise LDO from <code>VBUS</code> to <code>3V3_SENS</code> (SOT-23-5), selectable with 0 Ω jumpers against the ferrite path. Only if measurements show supply noise in the sensor data. If fitted, the sensor rail must still never see 5 V, and the LDO must not back-feed the XIAO's 3V3.</li>
+<li>Current budget: <strong>to do</strong> from datasheets: IIS3DWB in high-performance mode (<strong>verify</strong> in the <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet</span>), Qwiic reserve (suggest 100 mA max), XIAO itself.</li>
+<li>No battery. Keep the XIAO's battery pads on its underside free of copper and solder mask openings on the carrier, so nothing shorts them.</li>
+</ul>
+<h2 id="6-other-connectors">6. Other connectors</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Function</th>
+<th>Proposal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>J_QWIIC</code></td>
+<td>I2C sensors</td>
+<td>JST SH 4-pin 1.0 mm, Qwiic/STEMMA QT order GND, 3V3, SDA, SCL. Pull-ups 4.7 kΩ to 3V3 on footprints, fitted</td>
+</tr>
+<tr>
+<td><code>J_DBG</code></td>
+<td>UART0 logs</td>
+<td>1×4 2.54 mm: GND, 3V3 (through 0 Ω, default open), TX (<code>D6</code>), RX (<code>D7</code>). Compatible with a 3.3 V USB-UART adapter</td>
+</tr>
+<tr>
+<td><code>J_EXT</code></td>
+<td>Expansion</td>
+<td>1×6 2.54 mm footprint: GND, 3V3, <code>D0</code>, <code>D2</code>, <code>D4</code>, <code>D5</code>, for prototypes. Not fitted by default</td>
+</tr>
+<tr>
+<td>Reserve</td>
+<td>CAN</td>
+<td><strong>Not in Rev A</strong>: no free pins. Record as a Rev B question (CAN would need a controller on SPI or the UART pins)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-mechanical-and-layout">7. Mechanical and layout</h2>
+<ul>
+<li>Board as small as practical, 2 layers, 1.6 mm FR-4, solid ground on the bottom layer. Four mounting holes M2 or M3 (<strong>decide</strong>: enclosure not yet chosen).</li>
+<li>XIAO with USB-C <strong>flush with the board edge</strong>, cable accessible.</li>
+<li><strong>Antenna</strong>: the XIAO ESP32S3 has a U.FL connector for an external antenna (<strong>verify</strong> for the exact variant in use). Keep the area under and around the XIAO's RF section free of copper and traces per Seeed's guidance, and leave room for the U.FL cable.</li>
+<li><code>J_SENS</code> at the opposite edge from USB, so cable and USB do not cross. SPI traces short, over solid ground, series resistors next to the XIAO pads.</li>
+<li>Silkscreen: signal names at every connector, pin 1 marks, jumper default states, board name and revision, &quot;3.3 V only on sensor connector&quot;.</li>
+<li>Assembly: hand-solderable (0603 preferred, 0402 only where required), all parts on the top side.</li>
+</ul>
+<h2 id="8-verification-plan-for-the-prototype">8. Verification plan for the prototype</h2>
+<ol>
+<li>Continuity and short check (3V3–GND, VBUS isolated from every sensor pin).</li>
+<li>Power up with XIAO only, then with the sensor: firmware <code>status</code> shows <code>id 0x7B</code> (WHO_AM_I).</li>
+<li>SPI at 1, 5 and 10 MHz: scope SCK/MOSI/MISO at both cable ends, choose series resistor values, then a 60 s full-rate recording with <code>scripts/capture_xyz.py</code> and <code>verify</code>: zero FIFO, SPI and tag errors.</li>
+<li>Same with Wi-Fi active (TCP capture), to see supply and radio interaction.</li>
+<li>Noise floor of a still sensor compared with the MKIGIBV2 setup (recordings in <code>docs/lokal/aufnahmen</code>).</li>
+<li>Qwiic: one I2C sensor detected with an I2C scan.</li>
+<li>INT1 jumper closed: confirm the firmware still runs clean (known fault mechanism, <a href="../firmware/datenpfad-und-verarbeitung.html#why-int1-is-off">diagnostics</a>).</li>
+</ol>
+<h2 id="9-work-plan-for-the-designer">9. Work plan for the designer</h2>
+<ol>
+<li><strong>Collect and verify data</strong> (cite document and page for each value):
+<ul>
+<li>XIAO ESP32S3: pad/GPIO map, footprint and pad pitch, height with sockets, regulator and its current, antenna variant and keep-out, underside pads. Sources: <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic</span> and Seeed's official footprint/KiCad library.</li>
+<li>ESP32-S3 strapping pins: confirm GPIO1, 2, 3 usage is safe at boot (Espressif ESP32-S3 datasheet, strapping section).</li>
+<li>IIS3DWB: supply range, current, SPI timing (max clock, setup/hold), pin capacitance. Source: <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet</span>, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_AN5444_IIS3DWB.pdf">AN5444</span>.</li>
+<li>Samtec SHF-106-01-L-D-SM: footprint, keying, height; FFSD-06-01-N mating orientation.</li>
+<li>Parts to select with datasheet evidence: ESD array, ferrite bead, optional LDO, Qwiic connector, socket strips.</li>
+</ul>
+</li>
+<li><strong>Schematic</strong> in KiCad (8 or newer), with the net names of this document.</li>
+<li><strong>Review</strong> of the schematic against sections 2–5 (a circuit review with datasheet pages for every finding).</li>
+<li><strong>Layout</strong>, DRC, 3D check of the XIAO, cable and USB clearance.</li>
+<li><strong>Outputs</strong>: KiCad project, PDF schematic, BOM with manufacturer part numbers, Gerber/drill, pick-and-place, and an update of <a href="verdrahtung.html">wiring</a> and the <a href="xiao-esp32s3-pinout.html">pinout</a> pages for the carrier.</li>
+</ol>
+<h2 id="10-open-questions">10. Open questions</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Who</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enclosure and mounting</td>
+<td>User</td>
+<td>Board outline, holes, connector positions</td>
+</tr>
+<tr>
+<td>Exact XIAO variant (with/without camera board, antenna)</td>
+<td>User</td>
+<td>Footprint, antenna keep-out</td>
+</tr>
+<tr>
+<td>Number of boards and assembly (hand or service)</td>
+<td>User</td>
+<td>Part sizes, BOM sourcing</td>
+</tr>
+<tr>
+<td>Own sensor head later?</td>
+<td>User</td>
+<td>Whether pins 5/7/9 get a defined use now</td>
+</tr>
+<tr>
+<td>CAN on the node</td>
+<td>Project (CAN Edge integration)</td>
+<td>Rev B; no pins left in Rev A</td>
+</tr>
+</tbody>
+</table></div>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/hardware/traegerplatine-anforderungen.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../../hardware/v1/fit.html"><span>Previous</span>Enclosure fit</a><a rel="next" href="../../hardware/v1/verification/README.html"><span>Next</span>Verification overview</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../board.html">Board overview</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-purpose">1. Purpose</a></li><li class="l2"><a href="#2-fixed-decisions">2. Fixed decisions</a></li><li class="l2"><a href="#3-pin-assignment">3. Pin assignment</a></li><li class="l2"><a href="#4-sensor-connector-replaces-the-mkigibv2">4. Sensor connector (replaces the MKIGIBV2)</a></li><li class="l3"><a href="#41-what-the-sensor-board-has-facts-from-st">4.1 What the sensor board has (facts from ST)</a></li><li class="l3"><a href="#42-pinout-of-the-carrier-connector-j_sens">4.2 Pinout of the carrier connector J_SENS</a></li><li class="l3"><a href="#43-signal-conditioning-on-the-carrier">4.3 Signal conditioning on the carrier</a></li><li class="l3"><a href="#44-cable-length">4.4 Cable length</a></li><li class="l2"><a href="#5-power">5. Power</a></li><li class="l2"><a href="#6-other-connectors">6. Other connectors</a></li><li class="l2"><a href="#7-mechanical-and-layout">7. Mechanical and layout</a></li><li class="l2"><a href="#8-verification-plan-for-the-prototype">8. Verification plan for the prototype</a></li><li class="l2"><a href="#9-work-plan-for-the-designer">9. Work plan for the designer</a></li><li class="l2"><a href="#10-open-questions">10. Open questions</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="anschlussbilder.html">Wiring diagrams</a></li><li><a href="verdrahtung.html">Pin table, electrical checks</a></li><li><a href="xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="traegerplatine-anforderungen.html" aria-current=page>Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

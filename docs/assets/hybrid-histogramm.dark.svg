@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="727" height="211" viewBox="31 23 727 211" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+<title id="title">From single values to a histogram</title>
+<desc id="desc">Sixteen values fall into five bins as 1, 4, 7, 3 and 1.</desc>
+<g>
+<rect x="0" y="0" width="800" height="255" fill="#15181b" style="fill:#15181b;stroke:none" />
+<text x="32" y="38" text-anchor="start" font-size="22" fill="#e6e9eb" font-weight="600" style="font-size:16.75px">From single values to a histogram</text>
+<text x="32" y="70" text-anchor="start" font-size="17" fill="#a7b0b7" font-weight="400" style="font-size:15.25px">16 examples are sorted into five bins.</text>
+<text x="443" y="70" text-anchor="start" font-size="17" fill="#a7b0b7" font-weight="400" style="font-size:15.25px">Stored: bin and count.</text>
+<rect x="32" y="89" width="62" height="115" fill="#1f2428" />
+<circle cx="58" cy="145" r="4" fill="#e6e9eb" />
+<text x="63" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 1</text>
+<rect x="458" y="190" width="42" height="13" fill="#7c868e" />
+<text x="479" y="183" text-anchor="middle" font-size="16" fill="#e6e9eb" font-weight="600" style="font-size:14.95px">1</text>
+<text x="479" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 1</text>
+<rect x="98" y="89" width="62" height="115" fill="#1f2428" />
+<circle cx="111" cy="158" r="4" fill="#e6e9eb" />
+<circle cx="122" cy="110" r="4" fill="#e6e9eb" />
+<circle cx="135" cy="126" r="4" fill="#e6e9eb" />
+<circle cx="146" cy="144" r="4" fill="#e6e9eb" />
+<text x="129" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 2</text>
+<rect x="522" y="151" width="42" height="52" fill="#7c868e" />
+<text x="543" y="144" text-anchor="middle" font-size="16" fill="#e6e9eb" font-weight="600" style="font-size:14.95px">4</text>
+<text x="543" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 2</text>
+<rect x="164" y="89" width="62" height="115" fill="#1f2428" />
+<circle cx="173" cy="162" r="4" fill="#e6e9eb" />
+<circle cx="181" cy="117" r="4" fill="#e6e9eb" />
+<circle cx="189" cy="138" r="4" fill="#e6e9eb" />
+<circle cx="196" cy="160" r="4" fill="#e6e9eb" />
+<circle cx="205" cy="114" r="4" fill="#e6e9eb" />
+<circle cx="210" cy="138" r="4" fill="#e6e9eb" />
+<circle cx="218" cy="159" r="4" fill="#e6e9eb" />
+<text x="195" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 3</text>
+<rect x="586" y="112" width="42" height="91" fill="#7c868e" />
+<text x="607" y="105" text-anchor="middle" font-size="16" fill="#e6e9eb" font-weight="600" style="font-size:14.95px">7</text>
+<text x="607" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 3</text>
+<rect x="230" y="89" width="62" height="115" fill="#1f2428" />
+<circle cx="242" cy="159" r="4" fill="#e6e9eb" />
+<circle cx="260" cy="170" r="4" fill="#e6e9eb" />
+<circle cx="279" cy="114" r="4" fill="#e6e9eb" />
+<text x="261" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 4</text>
+<rect x="650" y="164" width="42" height="39" fill="#7c868e" />
+<text x="671" y="157" text-anchor="middle" font-size="16" fill="#e6e9eb" font-weight="600" style="font-size:14.95px">3</text>
+<text x="671" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 4</text>
+<rect x="296" y="89" width="62" height="115" fill="#1f2428" />
+<circle cx="328" cy="139" r="4" fill="#e6e9eb" />
+<text x="327" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 5</text>
+<rect x="714" y="190" width="42" height="13" fill="#7c868e" />
+<text x="735" y="183" text-anchor="middle" font-size="16" fill="#e6e9eb" font-weight="600" style="font-size:14.95px">1</text>
+<text x="735" y="229" text-anchor="middle" font-size="14" fill="#e6e9eb" font-weight="400">Bin 5</text>
+<line x1="377" y1="154" x2="429" y2="154" stroke="#e6e9eb" stroke-width="2" />
+<line x1="420" y1="145" x2="429" y2="154" stroke="#e6e9eb" stroke-width="2" />
+<line x1="420" y1="163" x2="429" y2="154" stroke="#e6e9eb" stroke-width="2" />
+</g>
+</svg>

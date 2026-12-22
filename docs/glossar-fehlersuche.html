@@ -1,0 +1,2031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting and glossary · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script><script src="../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html" aria-current=page>Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Get started</p><article><h1 id="troubleshooting-and-glossary">Troubleshooting and glossary</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="setup.html">Setup</a> · <a href="quickstart.html">Quickstart</a> · <a href="usb-schnittstellen.html">USB interfaces</a> · <a href="config.html">Configuration</a> · <a href="live-view.html">Live view</a></p>
+<p>Find what you see on the screen, read the cause and try the fix. All messages that the firmware and the recorder <code>capture_xyz.py</code> can report are on this page in their exact wording, so a search for a few words of the message leads to its row. The <a href="#glossary">glossary</a> explains the terms of the whole documentation.</p>
+<p><strong>Status, 2026-12-22:</strong> complete against the firmware on <code>main</code>. A test of the website compares the messages with the source code.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>You have …</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No idea where the fault sits</td>
+<td><a href="#start-with-status">Start with <code>status</code></a></td>
+</tr>
+<tr>
+<td>A problem with building or flashing</td>
+<td><a href="#build-and-flash">Build and flash</a></td>
+</tr>
+<tr>
+<td>A missing port or strange characters</td>
+<td><a href="#ports-and-terminals">Ports and terminals</a></td>
+</tr>
+<tr>
+<td>A wrong sensor ID or strange values</td>
+<td><a href="#sensor-and-wiring">Sensor and wiring</a></td>
+</tr>
+<tr>
+<td>An error message of the recorder</td>
+<td><a href="#recording-and-verification">Recording and verification</a></td>
+</tr>
+<tr>
+<td>No events, or too many</td>
+<td><a href="#events-and-learning">Events and learning</a></td>
+</tr>
+<tr>
+<td>A Wi-Fi or TCP problem</td>
+<td><a href="#wi-fi-and-tcp">Wi-Fi and TCP</a></td>
+</tr>
+<tr>
+<td>A reply that starts with <code>busy</code> or <code>error</code></td>
+<td><a href="#replies-of-the-shell">Replies of the shell</a></td>
+</tr>
+<tr>
+<td>A line of the firmware log</td>
+<td><a href="#messages-of-the-firmware-log">Messages of the firmware log</a></td>
+</tr>
+<tr>
+<td>A problem in the browser view</td>
+<td><a href="live-view.html#if-it-does-not-work">Live view</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="start-with-status">Start with <code>status</code></h3>
+<p>Open the <a href="usb-schnittstellen.html#3-open-the-shell">shell</a> and type <code>status</code>. Three lines tell most of the story: <code>Sensor</code>, <code>State</code> and <code>Errors</code>.</p>
+<figure><span class="widget" id="figure-status-check" data-widget="status-check" data-src="../theme/widgets/status-check.js?122e3f75" style="--high:602;--middle:752;--tall:1000"><span class="fig" style="--w:1022;--h:334"><img class="day" src="assets/fault-places.svg" width="1022" height="334" alt="Seven places where a recording can break, from left to right: wires and supply, sensor FIFO, SPI transfer, check on core 1, capture ring, USB or Wi-Fi, PC program. Below each place stand the sign you see, its meaning and the first thing to do." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="assets/fault-places.dark.svg" width="1022" height="334" alt="Seven places where a recording can break, from left to right: wires and supply, sensor FIFO, SPI transfer, check on core 1, capture ring, USB or Wi-Fi, PC program. Below each place stand the sign you see, its meaning and the first thing to do." decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<p><em>Buffer times computed from the firmware constants. The first five signs come from <code>status</code>, the last two from the program on the PC.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Counter</th>
+<th>Healthy</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-fifo">
+<td><code>fifo</code></td>
+<td>0</td>
+<td>The queue in the sensor ran full before the XIAO read it</td>
+</tr>
+<tr id="term-spi">
+<td><code>spi</code></td>
+<td>0</td>
+<td>A transfer failed, or the sensor delivered nothing for 100 ms</td>
+</tr>
+<tr id="term-tag">
+<td><code>tag</code></td>
+<td>0</td>
+<td>A sample arrived with a wrong tag, parity or position</td>
+</tr>
+<tr id="term-dropped">
+<td><code>dropped</code></td>
+<td>0</td>
+<td>The capture ring was full because the PC or the Wi-Fi took no data</td>
+</tr>
+</tbody>
+</table></div>
+<p>The firmware never skips samples silently. Any of the four counters <strong>ends the recording</strong>. They belong to the last recording and go back to 0 when the next one starts.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-id-0x7b-state-idle-errors-0">
+<td><a id="sensor-ready"></a><code>id 0x7B</code>, <code>State idle</code>, errors 0</td>
+<td>Everything is fine. The node measures only while a program has the data port open</td>
+<td>Start the recorder or the live view</td>
+</tr>
+<tr id="term-state-finished-does-not-go-away">
+<td><a id="state-finished"></a><code>State finished</code> does not go away</td>
+<td>The recording has ended and its last frames wait for a program that no longer reads</td>
+<td>Close the program on the data port. If that does not help, press <strong>RESET</strong></td>
+</tr>
+<tr id="term-state-recording-but-samples-stands-still">
+<td><code>State recording</code>, but <code>Samples</code> stands still</td>
+<td>The status is older than you think, or the sensor stopped less than 100 ms ago</td>
+<td>Type <code>status</code> again. A stopped sensor ends the recording with <code>spi 1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="build-and-flash">Build and flash</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-idfpy-is-not-recognized">
+<td><code>idf.py</code> is not recognized</td>
+<td>ESP-IDF is not activated in this window</td>
+<td><a href="setup.html#open-an-esp-idf-shell">Open an ESP-IDF shell</a></td>
+</tr>
+<tr id="term-running-scripts-is-disabled-on-this-system">
+<td><code>running scripts is disabled on this system</code></td>
+<td>PowerShell execution policy</td>
+<td>Run <code>Set-ExecutionPolicy -Scope Process Bypass</code> in this window, or use the full command with <code>-ExecutionPolicy Bypass</code></td>
+</tr>
+<tr id="term-check-esp-idf-v602-not-found">
+<td><code>check: ESP-IDF v6.0.2 not found</code></td>
+<td>Another version, or installed outside the known folders</td>
+<td>Install <strong>v6.0.2</strong> with the Espressif Installation Manager</td>
+</tr>
+<tr id="term-check-active-esp-idf-is--expected-v602">
+<td><code>check: Active ESP-IDF is … expected v6.0.2</code></td>
+<td>The window has another ESP-IDF version activated</td>
+<td>Open a new window</td>
+</tr>
+<tr id="term-check-clang-format-not-found">
+<td><code>check: clang-format not found</code></td>
+<td>The tool <code>esp-clang</code> was not selected in the installer</td>
+<td>Run the command that the message shows</td>
+</tr>
+<tr id="term-check-formatting-differs-from-clang-format">
+<td><code>check: Formatting differs from .clang-format</code></td>
+<td>A C++ file is not formatted</td>
+<td><code>clang-format -i &lt;file&gt;</code> in an ESP-IDF shell</td>
+</tr>
+<tr id="term-the-first-build-cannot-fetch-components">
+<td>The first build cannot fetch components</td>
+<td>The build downloads <code>esp_tinyusb</code>, <code>esp-dsp</code> and <code>mdns</code> once and needs the internet for it</td>
+<td>Check network and proxy, then build again</td>
+</tr>
+<tr id="term-build-stops-at-a-compiler-warning">
+<td>Build stops at a compiler warning</td>
+<td>Warnings are errors here (<code>-Werror</code>)</td>
+<td>Fix the warning. Do not disable the flag</td>
+</tr>
+<tr id="term-linker-reports-missing-memory-ext_rambss-or-psram-symbols">
+<td>Linker reports missing memory (<code>.ext_ram.bss</code>) or PSRAM symbols</td>
+<td>An old local <code>sdkconfig</code> has no PSRAM</td>
+<td><a href="config.html#the-local-sdkconfig-trap">Delete <code>sdkconfig</code></a> and build again</td>
+</tr>
+<tr id="term-flash-port-is-missing">
+<td>Flash port is missing</td>
+<td>The running firmware occupies USB</td>
+<td>Type <code>download</code> on the shell. Without a shell: hold <strong>BOOT</strong>, tap <strong>RESET</strong>, release <strong>BOOT</strong>. See <a href="quickstart.html#3b-reflashing-after-the-first-flash">reflashing</a></td>
+</tr>
+<tr id="term-the-board-stays-in-the-rom-after-flashing-no-com-ports-of-th">
+<td>The board stays in the ROM after flashing, no COM ports of the firmware appear</td>
+<td>The ROM port cannot start the application with a plain hard reset</td>
+<td>Press <strong>RESET</strong>, or use the watchdog reset from <a href="quickstart.html#3b-reflashing-after-the-first-flash">reflashing</a></td>
+</tr>
+<tr id="term-old-behaviour-after-an-update">
+<td>Old behaviour after an update</td>
+<td>An old local <code>sdkconfig</code> overrides the new defaults</td>
+<td><a href="config.html#the-local-sdkconfig-trap">Delete <code>sdkconfig</code></a> and build again</td>
+</tr>
+<tr id="term-you-do-not-know-which-firmware-runs-on-the-board">
+<td>You do not know which firmware runs on the board</td>
+<td>Neither the shell nor the INFO frame names a version</td>
+<td>Flash the state you want to use. <code>help</code> shows which commands the running firmware knows. With a log adapter, the line <code>App version</code> at start-up names the commit</td>
+</tr>
+<tr id="term-git-push-is-rejected-with-check-build-failed">
+<td><code>git push</code> is rejected with <code>check: Build failed</code></td>
+<td>The pushed commit does not build</td>
+<td>Read the log that the message names, or run <code>scripts\check.ps1</code></td>
+</tr>
+<tr id="term-waiting-for-another-check-that-uses">
+<td><code>Waiting for another check that uses …</code></td>
+<td>Another push of this clone is being checked</td>
+<td>Wait. After 15 min the script gives up with a message</td>
+</tr>
+<tr id="term-modulenotfounderror-no-module-named-teststest_capture_xyz">
+<td><code>ModuleNotFoundError: No module named 'tests.test_capture_xyz'</code></td>
+<td>The Python of ESP-IDF contains another package named <code>tests</code></td>
+<td>Use the project environment. See <a href="setup.html#check-that-it-works">checking the setup</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ports-and-terminals">Ports and terminals</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-no-com-port-at-all">
+<td>No COM port at all</td>
+<td>Charge-only USB cable or defective port</td>
+<td>Try another cable and port</td>
+</tr>
+<tr id="term-could-not-open-port-permissionerror-or-access-denied">
+<td><code>could not open port</code>, <code>PermissionError</code> or access denied</td>
+<td>Another program holds the port</td>
+<td>Close terminals, serial monitors, the live view and PuTTY</td>
+</tr>
+<tr id="term-only-one-com-port-appears">
+<td>Only one COM port appears</td>
+<td>The board is in flash mode, or runs old firmware</td>
+<td>Press <strong>RESET</strong>. If it stays, flash again and <a href="config.html#the-local-sdkconfig-trap">reset the configuration</a></td>
+</tr>
+<tr id="term-com-numbers-changed">
+<td>COM numbers changed</td>
+<td>Another USB socket or hub</td>
+<td>Look them up again: <a href="usb-schnittstellen.html#2-recognise-the-ports">recognise the ports</a></td>
+</tr>
+<tr id="term-terminal-shows-unreadable-characters">
+<td>Terminal shows unreadable characters</td>
+<td>You opened the <strong>data</strong> port, which also started a recording</td>
+<td>Close it and open the <strong>shell</strong> port (<code>MI_02</code>)</td>
+</tr>
+<tr id="term-shell-shows-codes-such-as-1m-or-36m">
+<td>Shell shows codes such as <code>␛[1m</code> or <code>←[36m</code></td>
+<td>Colours are on and the terminal does not process them</td>
+<td><code>color off</code>, or start miniterm with <code>--filter direct</code></td>
+</tr>
+<tr id="term-shell-is-silent">
+<td>Shell is silent</td>
+<td>Wrong port, or the port was already open when the board started</td>
+<td>Close and reopen the terminal. The greeting appears after every opening</td>
+</tr>
+<tr id="term-typed-text-is-invisible">
+<td>Typed text is invisible</td>
+<td>Firmware older than 2026-12-13, which had no echo</td>
+<td>Flash the current firmware, or switch on local echo</td>
+</tr>
+<tr id="term-every-typed-character-appears-twice">
+<td>Every typed character appears twice</td>
+<td>The shell and the terminal both echo</td>
+<td>Switch off local echo (<code>--echo</code> in miniterm)</td>
+</tr>
+<tr id="term-data-port-is-open-but-nothing-arrives">
+<td>Data port is open, but nothing arrives</td>
+<td>The output is set to Wi-Fi</td>
+<td><code>output</code> shows it. Close the data port and type <code>output usb</code></td>
+</tr>
+<tr id="term-a-setting-that-a-program-sends-on-the-data-port-such-as-mode">
+<td>A setting that a program sends on the data port, such as <code>MODE FIXED</code> or <code>LEARN 3600</code>, has no effect and gives no answer</td>
+<td>The data port drops lines of more than 8 characters (<a href="usb-schnittstellen.html#42-control-commands-on-the-data-port">known limit</a>)</td>
+<td>Set it on the shell: <code>trigger mode fixed</code>, <code>trigger learn 1h</code></td>
+</tr>
+<tr id="term-range-mode-or-triggers-differ-from-the-defaults">
+<td>Range, mode or triggers differ from the defaults</td>
+<td>Settings are saved in flash and survive a reflash</td>
+<td><code>store</code> shows them. <code>preset machine</code> sets range, triggers and spectrum back, <code>store forget</code> and a restart everything except Wi-Fi</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sensor-and-wiring">Sensor and wiring</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sensor-id-is-not-0x7b-often-0x00-or-0xff-state-unavailable">
+<td><a id="sensor-id-is-not-0x7b"></a>Sensor ID is not <code>0x7B</code> (often <code>0x00</code> or <code>0xFF</code>), <code>State unavailable</code></td>
+<td>Wire, supply, pin order or a turned ribbon cable</td>
+<td>Unplug USB. Check all signals with the <a href="hardware/verdrahtung.html#4-wire-spi-pin-assignments">pin table</a> and follow each wire in the <a href="hardware/anschlussbilder.html">wiring figure</a>. Then measure 3.3 V at VDD and VDDIO. The ID is read once at start, so press <strong>RESET</strong> after every change</td>
+</tr>
+<tr id="term-sensor-unavailable-state-unavailable-although-the-id-is-0x7b">
+<td><a id="sensor-unavailable"></a><code>sensor unavailable</code>, <code>State unavailable</code> although the ID is <code>0x7B</code></td>
+<td>The ID was read at 1 MHz, but the setup at 5 MHz failed, or the FIFO could not be switched off after a recording</td>
+<td>Press <strong>RESET</strong>. If it returns, shorten the jumpers and check the supply. INT1 must be low or open at power-up</td>
+</tr>
+<tr id="term-state-initialising-or-starting-does-not-go-away">
+<td><code>State initialising</code> or <code>starting</code> does not go away</td>
+<td>Both normally pass within a moment: sensor setup after a restart, and the start of a recording</td>
+<td>Press <strong>RESET</strong> and read the <a href="usb-schnittstellen.html#5-reading-the-firmware-logs">firmware log</a></td>
+</tr>
+<tr id="term-the-id-is-right-but-recordings-end-with-spi-1-or-tag-1">
+<td>The ID is right, but recordings end with <code>spi 1</code> or <code>tag 1</code></td>
+<td>Long or loose wires</td>
+<td>Shorten them. To test, use a slower clock such as <code>spi clock 3</code>; <code>spi</code> shows the clock and the register check of the last recording. Do not go below 2 MHz: at 1 MHz a block takes 3.6 ms to read, but a new one arrives every 2.4 ms, so the recording ends with <code>fifo 1</code> (computed)</td>
+</tr>
+<tr id="term-no-axis-shows-about-1000-mg-on-a-still-board">
+<td>No axis shows about ±1000 mg on a still board</td>
+<td>Wrong range in the evaluation, or the board is tilted</td>
+<td>One axis must carry gravity. Compare <code>sample</code> on the shell with your program. Tools that ignore the gain in the INFO frame are wrong by 2, 4 or 8 above ±2 g</td>
+</tr>
+<tr id="term-values-are-off-by-a-few-tens-of-mg">
+<td>Values are off by a few tens of mg</td>
+<td>Zero-g offset of the sensor, ±60 mg typical</td>
+<td>Normal. See <a href="firmware/erste-inbetriebnahme.html#5-sensor-accuracy">sensor accuracy</a></td>
+</tr>
+<tr id="term-peaks-are-cut-off-flat">
+<td>Peaks are cut off flat</td>
+<td>The signal exceeds the range</td>
+<td>Choose a larger one, for example <code>range 8</code>, and record again</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recording-and-verification">Recording and verification</h3>
+<p>The recorder prints one line and leaves the file as <code>&lt;name&gt;.partial</code>. A message that starts with <code>Device:</code> comes from the node itself.</p>
+<p><strong>The node stopped the recording</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-fifo-overrun-1">
+<td><a id="fifo-overrun"></a><code>FIFO overrun: 1</code></td>
+<td>The XIAO read the sensor more than about 19 ms too late</td>
+<td>Record again. If it returns, report it with the reply of <code>status</code> and what ran at the time</td>
+</tr>
+<tr id="term-spi-errors-1">
+<td><a id="spi-errors"></a><code>SPI errors: 1 (…)</code></td>
+<td>Reading the sensor failed. The text in brackets names the case, see the next table</td>
+<td>Check supply and wires, shorten the jumpers, test with <code>spi clock 3</code></td>
+</tr>
+<tr id="term-fifo-tag-errors-1-tag-slot-expected-entry">
+<td><a id="fifo-tag-errors"></a><code>FIFO tag errors: 1 (tag=… slot=… expected=… entry=…)</code></td>
+<td>A sample arrived with a wrong tag</td>
+<td>Flash the current firmware: before 2026-12-09 the INT1 output caused this (<a href="firmware/datenpfad-und-verarbeitung.html#24-why-int1-is-off">why INT1 is off</a>). Then check the SPI wires</td>
+</tr>
+<tr id="term-dropped-blocks-1">
+<td><a id="dropped-blocks"></a><code>dropped blocks: 1</code></td>
+<td>The PC or the Wi-Fi took no data for more than about 307 ms</td>
+<td>USB: no hub, close heavy programs. Wi-Fi: closer to the access point, or <code>mode monitor</code></td>
+</tr>
+<tr id="term-no-fifo-reads-the-device-reported-no-fifo-wake-ups">
+<td><code>No FIFO reads: the device reported no FIFO wake-ups</code></td>
+<td>The recording ended before the first block</td>
+<td>Check <code>status</code>, record again</td>
+</tr>
+<tr id="term-device-sensor-unavailable">
+<td><code>Device: sensor unavailable</code></td>
+<td>The sensor did not answer at start</td>
+<td><a href="#sensor-and-wiring">Sensor ID</a></td>
+</tr>
+<tr id="term-device-sensor-not-ready">
+<td><code>Device: sensor not ready</code></td>
+<td>A recording was requested while the last one was still ending</td>
+<td>Wait a second and start again</td>
+</tr>
+<tr id="term-device-error-setting-out-of-range-see-the-shell-trigger-comm">
+<td><code>Device: error setting out of range, see the shell trigger command</code></td>
+<td>A program sent a setting on the data port that is not allowed</td>
+<td>Set it on the shell, which shows the ranges</td>
+</tr>
+</tbody>
+</table></div>
+<p>The text behind <code>SPI errors</code>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-fifo-stalled-at---id7b-xla0-bdr0a-fifo06">
+<td><code>FIFO stalled at … : id=7B xl=A0 bdr=0A fifo=06</code></td>
+<td>No new block for 100 ms. The four registers follow. With <code>id</code> not <code>7B</code> the connection is lost. With <code>xl=00</code> the sensor has lost its settings, usually by a gap in the supply. Healthy values: <code>xl</code> is <code>A0</code> at ±2 g, <code>A8</code> at ±4 g, <code>AC</code> at ±8 g, <code>A4</code> at ±16 g, <code>bdr=0A</code>, <code>fifo=06</code></td>
+</tr>
+<tr id="term-fifo-status-error0x-entries">
+<td><code>FIFO status error=0x… entries=…</code></td>
+<td>The fill level could not be read or was impossible (above 512)</td>
+</tr>
+<tr id="term-fifo-burst-error0x">
+<td><code>FIFO burst error=0x…</code></td>
+<td>The transfer of a block failed or did not end within about 10 ms</td>
+</tr>
+<tr id="term-spi-rangeclock-check-error0x-mismatches">
+<td><code>SPI range/clock check error=0x… mismatches=…</code></td>
+<td>Before the start the firmware reads five known registers 256 times. Some reads were wrong: the clock is too fast for the wires</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The connection or the program</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-output-already-exists">
+<td><code>Output already exists: …</code></td>
+<td>The recorder never overwrites</td>
+<td>Use a new file name</td>
+</tr>
+<tr id="term-could-not-open-port-com12">
+<td><code>could not open port 'COM12'</code></td>
+<td>Wrong number, or another program holds the port</td>
+<td><a href="usb-schnittstellen.html#2-recognise-the-ports">Recognise the ports</a>, close the other program</td>
+</tr>
+<tr id="term-no-module-named-serial">
+<td><code>No module named 'serial'</code></td>
+<td><code>pyserial</code> is missing in this Python</td>
+<td><code>python -m pip install pyserial==3.5</code></td>
+</tr>
+<tr id="term-capture-incomplete-timed-out-waiting-for-the-esp32">
+<td><code>Capture incomplete: timed out waiting for the ESP32</code></td>
+<td>No byte for 5 s: shell port instead of data port, <code>mode gsvmulti</code>, <code>output tcp</code>, or the board was unplugged</td>
+<td>On the shell: <code>mode raw</code>, <code>output usb</code>, <code>status</code></td>
+</tr>
+<tr id="term-capture-incomplete-missing-or-truncated-final-status">
+<td><code>Capture incomplete: missing or truncated final STATUS</code></td>
+<td>The recording was cut off, or the file comes from TCP</td>
+<td>Record again. For a TCP file use <code>verify --tcp</code></td>
+</tr>
+<tr id="term-capture-incomplete-no-info-frame">
+<td><code>Capture incomplete: no INFO frame</code></td>
+<td>The file is empty or not a recording</td>
+<td>Record again</td>
+</tr>
+<tr id="term-capture-too-short-to-measure-the-sample-rate-capture-too-sho">
+<td><code>Capture too short to measure the sample rate</code>, <code>Capture too short: needs two STATS windows to measure the rate</code></td>
+<td>Fewer than two blocks, or two windows in monitoring</td>
+<td>Record at least 10 s</td>
+</tr>
+<tr id="term-capture-duration-s-is-under-s">
+<td><code>Capture duration …s is under …s</code></td>
+<td>The recording is shorter than requested</td>
+<td>Look for a reason in <code>status</code>, record again</td>
+</tr>
+<tr id="term-sample-rate--hz-differs-from--hz-by-over-1">
+<td><code>Sample rate … Hz differs from … Hz by over 1%</code></td>
+<td>Time gaps in the recording, or a sensor outside its trim</td>
+<td>Record 60 s and compare. If it stays, note both rates and report them</td>
+</tr>
+<tr id="term-requested--profile-but-device-started">
+<td><code>Requested … profile but device started …</code></td>
+<td>Old firmware without this profile, or TCP with another <code>mode</code></td>
+<td>Flash, or set <code>mode raw</code> or <code>mode monitor</code> before</td>
+</tr>
+<tr id="term-unknown-capture-profile">
+<td><code>Unknown capture profile: …</code></td>
+<td>Misspelt profile</td>
+<td><code>--profile full</code> or <code>--profile monitoring</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The data are damaged</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-crc-error-missing-frame-suffix-0x85-lost-frame-sync-byte-0x">
+<td><code>CRC error</code>, <code>Missing frame suffix 0x85</code>, <code>Lost frame sync: byte 0x…</code>, <code>Invalid frame header: type 0x…, length …</code></td>
+<td>Bytes were lost or changed on the way, or the port sends text (shell port, <code>mode gsvmulti</code>)</td>
+<td>Check port and mode, then cable and hub</td>
+</tr>
+<tr id="term-sequence--expected--sample-index--expected">
+<td><code>Sequence …, expected …</code>, <code>Sample index …, expected …</code></td>
+<td>A frame is missing. The PC lost data</td>
+<td>Close other programs, use a port directly at the PC</td>
+</tr>
+<tr id="term-status-sample-count--file-contains--status-block-times-diffe">
+<td><code>STATUS sample count …, file contains …</code>, <code>STATUS block times differ from the RAW frame times</code>, <code>Unexpected bytes after the final STATUS</code></td>
+<td>The end of the file does not fit its content</td>
+<td>Record again. Do not join or cut files</td>
+</tr>
+<tr id="term-missing-info-before-the-first-data-frame-configuration--with">
+<td><code>Missing INFO before the first data frame</code>, <code>Configuration … without INFO</code>, <code>Repeated INFO without a configuration change</code></td>
+<td>The start or a change of settings is missing</td>
+<td>Record again</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recorder and firmware do not fit</strong></p>
+<p>These messages mean that the file breaks a rule of the <a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">frame format</a>. Use the <code>capture_xyz.py</code> of the same revision as the firmware. If they fit, it is a firmware fault: keep the file and report it.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Concerns</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-unsupported-info-version-or-profile-v--monitoring-info-must">
+<td><code>Unsupported INFO version or profile (v…, …)</code>, <code>Monitoring INFO must have a zero spectrum interval</code>, <code>Capture profile changed from … to …</code></td>
+<td>Start frame and profile</td>
+</tr>
+<tr id="term-unexpected-sensor-range-or-nominal-sample-rate-info-gain-doe">
+<td><code>Unexpected sensor range or nominal sample rate</code>, <code>INFO gain does not match the sensor range</code>, <code>The sensor range changed during the session</code></td>
+<td>Range and gain</td>
+</tr>
+<tr id="term-raw-length-does-not-match-its-sample-count-unexpected-raw-la">
+<td><code>RAW length does not match its sample count</code>, <code>Unexpected RAW layout …</code>, <code>Unexpected RAW stream 0 in monitoring profile</code></td>
+<td>Raw data</td>
+</tr>
+<tr id="term-invalid-spectrum-chunk-axis--bins--spectrum-length-does-not">
+<td><code>Invalid SPECTRUM chunk axis … bins …</code>, <code>SPECTRUM length does not match its bin count</code>, <code>Unexpected SPECTRUM in monitoring profile</code></td>
+<td>Spectra</td>
+</tr>
+<tr id="term-baseline-status-length--invalid-baseline-status-phase--basel">
+<td><code>Baseline STATUS length …</code>, <code>Invalid baseline STATUS phase …</code>, <code>Baseline STATUS index …</code>, <code>Band header length …</code>, <code>Invalid band header layout …</code>, <code>Band header index … is not a new window start</code>, <code>Band header index … does not follow its STATS frame</code>, <code>Band channel length …</code>, <code>Band channel … at … without its header</code>, <code>Band channel … is not ordered: …</code></td>
+<td>Learned band</td>
+</tr>
+<tr id="term-invalid-event-frame--invalid-monitoring-event-start-for-id">
+<td><code>Invalid EVENT frame …</code>, <code>Invalid monitoring EVENT start for ID …</code>, <code>Invalid monitoring EVENT end for ID …</code>, <code>Missing monitoring EVENT end for ID …</code>, <code>Event raw index … overlaps …</code>, <code>Event raw missing at 10 kHz index …</code>, <code>Event raw at 10 kHz index … is outside event range</code>, <code>Invalid monitoring STATUS sample count …</code></td>
+<td>Events and their raw data. A gap in the raw data can also mean that the PC read too slowly</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="events-and-learning">Events and learning</h3>
+<p>Learning and detection run <strong>only while a recording runs</strong>. Type <code>events</code> on the shell to see the phase and the progress. The whole way from mounting to an armed node: <a href="firmware/einsatzprofile.html#first-day-on-a-machine">First day on a machine</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-an-event-was-reported-and-you-do-not-know-what-it-means">
+<td>An event was reported and you do not know what it means</td>
+<td>The event names a channel, not a cause</td>
+<td><a href="firmware/ereigniserkennung.html#read-an-event">Read an event</a></td>
+</tr>
+<tr id="term-learned-windows-do-not-grow">
+<td>Learned windows do not grow</td>
+<td>No program has the data port open</td>
+<td>Keep the recorder or the live view connected</td>
+</tr>
+<tr id="term-phase-stays-learning">
+<td>Phase stays <code>learning</code></td>
+<td>The learning time is not over. Default 1 h, up to 7 days</td>
+<td><code>events</code> shows learned windows and learning time. For a bench test: <code>trigger learn 2m</code></td>
+</tr>
+<tr id="term-phase-is-off">
+<td>Phase is <code>off</code></td>
+<td>Triggers are switched off</td>
+<td><code>trigger on</code></td>
+</tr>
+<tr id="term-learning-starts-again-after-a-restart">
+<td>Learning starts again after a restart</td>
+<td>Learning time, mode, horizon, quantile or range changed, so the saved band does not fit</td>
+<td>Normal. Let it learn again</td>
+</tr>
+<tr id="term-armed-but-a-knock-gives-no-event">
+<td>Armed, but a knock gives no event</td>
+<td>The knock stays below the trigger or the floor</td>
+<td>Compare <code>last</code> with <code>trigger</code> in the reply of <code>baseline</code>. A smaller <code>trigger k</code> makes it more sensitive</td>
+</tr>
+<tr id="term-events-all-the-time">
+<td>Events all the time</td>
+<td>The band was learned in another state of the machine</td>
+<td><code>baseline reset</code> while the machine runs normally. Keep the node running until <code>events</code> shows <code>armed</code>, otherwise a restart <a href="firmware/einsatzprofile.html#3-saved-settings-and-band">brings the old band back</a></td>
+</tr>
+<tr id="term-events-on-a-machine-that-knocks-regularly">
+<td>Events on a machine that knocks regularly</td>
+<td>Known limit of the present rule</td>
+<td><a href="firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">Known limit</a>. A new rule is on a branch</td>
+</tr>
+<tr id="term-an-event-at-every-stop-of-the-machine">
+<td>An event at every stop of the machine</td>
+<td>Drop triggers are on</td>
+<td><code>trigger drop off</code></td>
+</tr>
+<tr id="term-training-rejected-in-the-line-rhythm">
+<td><code>training rejected</code> in the line <code>Rhythm</code></td>
+<td>The impacts were not regular enough</td>
+<td><a href="firmware/ereigniserkennung.html#8-optional-impact-rhythm-mode">Impact rhythm mode</a></td>
+</tr>
+<tr id="term-late-or-frames-dropped-in-events-is-not-0">
+<td><code>late</code> or <code>frames dropped</code> in <code>events</code> is not 0</td>
+<td>A band was computed too late, or the PC did not collect the events</td>
+<td>Note the value and what ran at the time, and report it</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wi-fi-and-tcp">Wi-Fi and TCP</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-wifi-disabled">
+<td><code>wifi disabled</code></td>
+<td>No credentials are saved</td>
+<td><code>wifi set &lt;ssid&gt; &lt;password&gt;</code></td>
+</tr>
+<tr id="term-wifi-connecting-does-not-end">
+<td><code>wifi connecting</code> does not end</td>
+<td>Wrong password, 5 GHz network, WPA2 not offered, or too far away</td>
+<td>The node needs 2.4 GHz with WPA2 or WPA3 Personal. The firmware log shows a reason: 201 no access point found, 202 or 15 usually a wrong password, 210 or 211 the access point does not offer WPA2 or WPA3</td>
+</tr>
+<tr id="term-cannot-resolve">
+<td><code>Cannot resolve …</code></td>
+<td>The PC does not resolve <code>.local</code> names</td>
+<td>Use the IP address from <code>wifi status</code></td>
+</tr>
+<tr id="term-cannot-connect-to--check-wifi-status-and-output-tcp-in-the-s">
+<td><code>Cannot connect to …. Check wifi status and output tcp in the shell</code></td>
+<td>The output is USB, or the PC is in another network</td>
+<td><code>output tcp</code>, then <code>wifi status</code></td>
+</tr>
+<tr id="term-expected-tcphostport-got">
+<td><code>Expected tcp://host:port, got …</code></td>
+<td>Misspelt address</td>
+<td>For example <code>tcp://192.0.2.10:5001</code> with the address of your node</td>
+</tr>
+<tr id="term-shell-applies-only-to-tcphostport">
+<td><code>--shell applies only to tcp://host:port</code></td>
+<td><code>--shell</code> with a COM port</td>
+<td>Leave it out</td>
+</tr>
+<tr id="term-shell-refused-output-tcp">
+<td><code>Shell refused output tcp: …</code></td>
+<td>A program has the USB data port open, or GSVmulti mode is on</td>
+<td>Close it. <code>mode raw</code></td>
+</tr>
+<tr id="term-shell-prompt-timed-out-after">
+<td><code>Shell prompt timed out after …</code></td>
+<td>The port behind <code>--shell</code> is not the shell port</td>
+<td>Use the port with <code>MI_02</code></td>
+</tr>
+<tr id="term-shell-did-not-return-to-output-usb">
+<td><code>Shell did not return to output usb: …</code></td>
+<td>The recording did not stop within 5 s</td>
+<td>Type <code>output usb</code> yourself</td>
+</tr>
+<tr id="term-the-second-client-is-disconnected-at-once">
+<td>The second client is disconnected at once</td>
+<td>The node serves one client</td>
+<td>Close the first one</td>
+</tr>
+<tr id="term-the-recording-ends-after-a-while-closed_by-device">
+<td>The recording ends after a while, <code>&quot;closed_by&quot;: &quot;device&quot;</code></td>
+<td>The Wi-Fi paused for more than 0.5 s, or the ring ran full</td>
+<td><a href="wifi-tcp.html#stability-at-full-rate">Stability at full rate</a>. Monitoring needs far less</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="replies-of-the-shell">Replies of the shell</h3>
+<p>A reply starts with <code>ok</code>, <code>busy</code> or <code>error</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Reply</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-error-unknown-command-type-help">
+<td><code>error unknown command, type help</code></td>
+<td>Misspelt command</td>
+<td><code>help</code> lists all commands</td>
+</tr>
+<tr id="term-error-command-too-long">
+<td><code>error command too long</code></td>
+<td>More than 224 characters</td>
+<td>Shorten it</td>
+</tr>
+<tr id="term-busy-capture-active">
+<td><code>busy capture active</code></td>
+<td>A recording runs</td>
+<td>Close the program on the data port, or <code>stream off</code></td>
+</tr>
+<tr id="term-busy-close-data-port-before-switching">
+<td><code>busy close data port before switching</code></td>
+<td>A program has the data port open</td>
+<td>Close it and repeat <code>mode …</code></td>
+</tr>
+<tr id="term-busy-close-data-connection-and-wait-for-capture-to-stop">
+<td><code>busy close data connection and wait for capture to stop</code></td>
+<td>As above, for <code>output …</code></td>
+<td>Close it, wait a second and repeat</td>
+</tr>
+<tr id="term-busy-stop-the-capture-first">
+<td><code>busy stop the capture first</code></td>
+<td><code>spi …</code> works only in <code>State idle</code></td>
+<td>Close the data port. With <code>State unavailable</code> press <strong>RESET</strong></td>
+</tr>
+<tr id="term-busy-stream-active">
+<td><code>busy stream active</code></td>
+<td>GSVmulti output already runs</td>
+<td>Nothing</td>
+</tr>
+<tr id="term-error-select-gsvmulti-first">
+<td><code>error select gsvmulti first</code></td>
+<td><code>stream …</code> in another mode</td>
+<td><code>mode gsvmulti</code></td>
+</tr>
+<tr id="term-error-data-port-closed">
+<td><code>error data port closed</code></td>
+<td><code>stream on</code> without a program on the data port</td>
+<td>Open the port in GSVmulti first</td>
+</tr>
+<tr id="term-error-sensor-unavailable-or-not-ready">
+<td><code>error sensor unavailable or not ready</code></td>
+<td><code>stream on</code> without a ready sensor</td>
+<td><code>status</code></td>
+</tr>
+<tr id="term-error-select-raw-or-monitor-for-tcp-error-select-usb-for-gsv">
+<td><code>error select raw or monitor for TCP</code>, <code>error select USB for GSVmulti</code></td>
+<td>GSVmulti text runs over USB only</td>
+<td><code>output usb</code> for GSVmulti, <code>mode raw</code> or <code>mode monitor</code> for TCP</td>
+</tr>
+<tr id="term-error-no-sample-yet">
+<td><code>error no sample yet</code></td>
+<td>Nothing was recorded since the start</td>
+<td>Start a recording, then repeat <code>sample</code></td>
+</tr>
+<tr id="term-error-no-complete-window-yet-start-a-capture">
+<td><code>error no complete window yet, start a capture</code></td>
+<td><code>stats</code> before the first full second</td>
+<td>Wait one second</td>
+</tr>
+<tr id="term-error-use-range-24816-g">
+<td><code>error use range 2|4|8|16 (g)</code></td>
+<td>Other value</td>
+<td>One of the four</td>
+</tr>
+<tr id="term-error-use-spectrum-03600">
+<td><code>error use spectrum 0..3600</code></td>
+<td>Other value</td>
+<td>Whole seconds, 0 switches spectra off</td>
+</tr>
+<tr id="term-error-use-spi-clock-110-mhz-or-spi-polldma">
+<td><code>error use spi clock 1..10 (MHz) or spi poll|dma</code></td>
+<td>Other value</td>
+<td>For example <code>spi clock 5</code></td>
+</tr>
+<tr id="term-error-unknown-preset-type-preset-for-the-list-error-the-pres">
+<td><code>error unknown preset, type preset for the list</code>, <code>error the preset was refused</code></td>
+<td>Misspelt name, or values outside the limits</td>
+<td><code>preset</code></td>
+</tr>
+<tr id="term-error-use-trigger-onoff-drop-onoff-k-0520-floor-rmspeakkurt">
+<td><code>error use trigger on|off, drop on|off, k 0.5..20, floor rms|peak|kurt &lt;v&gt;, …</code></td>
+<td>An argument is missing or out of range. The reply shows all ranges</td>
+<td><a href="usb-schnittstellen.html#shell-commands">Shell commands</a></td>
+</tr>
+<tr id="term-error-enable-trigger-rhythm-first-error-rhythm-already-armed">
+<td><code>error enable trigger rhythm first</code>, <code>error rhythm already armed. Reset the baseline before relearning</code>, <code>error at least 10 training impacts are needed</code></td>
+<td><code>trigger accept</code> too early or twice</td>
+<td><a href="firmware/ereigniserkennung.html#8-optional-impact-rhythm-mode">Impact rhythm mode</a></td>
+</tr>
+<tr id="term-error-cannot-erase-the-store-error-stress-test-failed-error">
+<td><code>error cannot erase the store</code>, <code>error stress test failed</code>, <code>error use store stress 1..64 (sectors)</code></td>
+<td>Flash or NVS problem, or a wrong value</td>
+<td><code>store</code> shows the number of errors. Restart and repeat</td>
+</tr>
+<tr id="term-error-cannot-schedule-the-restart">
+<td><code>error cannot schedule the restart</code></td>
+<td><code>download</code> failed</td>
+<td>BOOT and RESET by hand</td>
+</tr>
+<tr id="term-error-wi-fi-station-setup-failed">
+<td><code>error Wi-Fi station setup failed</code></td>
+<td>Wi-Fi did not start, often damaged credentials</td>
+<td><code>wifi forget</code>, then <code>wifi set …</code></td>
+</tr>
+<tr id="term-error-use-wifi-set-ssid-password-error-use-wifi-status-set-o">
+<td><code>error use wifi set &lt;ssid&gt; &lt;password&gt;</code>, <code>error use wifi status, set or forget</code></td>
+<td>Wrong form. Names with spaces need quotes</td>
+<td><a href="wifi-tcp.html#join-a-network">Join a network</a></td>
+</tr>
+<tr id="term-error-wifi-set--error-wifi-forget">
+<td><code>error wifi set: …</code>, <code>error wifi forget: …</code></td>
+<td>The name of an ESP-IDF error follows. <code>ESP_ERR_INVALID_ARG</code>: the password must have 8 to 63 characters</td>
+<td>Correct it and repeat</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="messages-of-the-firmware-log">Messages of the firmware log</h3>
+<p>The log goes to the UART0 pads, not to USB. For normal work you do not need it. <a href="usb-schnittstellen.html#5-reading-the-firmware-logs">Reading the logs</a></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-app-version--compile-time">
+<td><code>App version: …</code>, <code>Compile time: …</code></td>
+<td>Printed by ESP-IDF at start-up. The version is the Git commit of the build, with <code>-dirty</code> if files were changed. (Read in the ESP-IDF source, not tried on the board)</td>
+</tr>
+<tr id="term-who_am_i--0x7b">
+<td><code>WHO_AM_I = 0x7B</code></td>
+<td>The sensor answered at start</td>
+</tr>
+<tr id="term-sensor-setup-failed">
+<td><code>Sensor setup failed: …</code></td>
+<td>The line before it names the step, for example <code>unexpected sensor ID</code> or <code>sensor ID at capture clock</code></td>
+</tr>
+<tr id="term-spi-clock--khz-range---g">
+<td><code>SPI clock … kHz</code>, <code>range +/-… g</code></td>
+<td>A new clock or range took effect</td>
+</tr>
+<tr id="term-settings-store-unavailable">
+<td><code>settings store unavailable: …</code></td>
+<td>NVS did not open. The node runs with its defaults and saves nothing</td>
+</tr>
+<tr id="term-nvs-layout-changed-erasing-it">
+<td><code>NVS layout changed, erasing it</code></td>
+<td>Saved settings, band and Wi-Fi credentials were erased. Set them again</td>
+</tr>
+<tr id="term-saved-settings-have-an-unknown-layout-using-defaults">
+<td><code>saved settings have an unknown layout, using defaults</code></td>
+<td>The firmware does not know the saved format</td>
+</tr>
+<tr id="term-settings-restored-with-some-values-refused-where-a-value-was">
+<td><code>settings restored</code>, with <code>some values refused</code> where a value was out of range</td>
+<td>Settings came from flash</td>
+</tr>
+<tr id="term-band-queued-for-restore-basis--windows-saved-band-does-not-f">
+<td><code>band queued for restore (basis … windows)</code>, <code>saved band does not fit the settings, learning anew</code></td>
+<td>The saved band is used, or was learned with other settings</td>
+</tr>
+<tr id="term-saving--failed">
+<td><code>saving … failed: …</code></td>
+<td>A write to flash failed. <code>store</code> counts it</td>
+</tr>
+<tr id="term-fft-setup-failed-0x">
+<td><code>FFT setup failed: 0x…</code></td>
+<td>No spectra. Report it</td>
+</tr>
+<tr id="term-wi-fi-setup-failed--reconnect-timer--connect">
+<td><code>Wi-Fi setup failed: …</code>, <code>reconnect timer: …</code>, <code>connect: …</code></td>
+<td>Wi-Fi did not start or connect. The node tries again after 1 to 30 s</td>
+</tr>
+<tr id="term-disconnected-reason">
+<td><code>disconnected, reason …</code></td>
+<td>The connection ended. The number is the reason of ESP-IDF, see <a href="#wi-fi-and-tcp">Wi-Fi and TCP</a></td>
+</tr>
+<tr id="term-local-at--rssi--dbm">
+<td><code>….local at …, RSSI … dBm</code></td>
+<td>Connected, with name, address and signal strength</td>
+</tr>
+<tr id="term-listening-on-port-5001-client-connected-client-disconnected">
+<td><code>listening on port 5001</code>, <code>client connected</code>, <code>client disconnected</code></td>
+<td>Normal course of a TCP recording</td>
+</tr>
+<tr id="term-frame-send-deadline-exceeded">
+<td><code>frame send deadline exceeded</code></td>
+<td>A frame waited more than 0.5 s, so the node closed the connection. The Wi-Fi is too slow</td>
+</tr>
+<tr id="term-send-failed-errno--select-failed-errno--accept-failed-errno">
+<td><code>send failed, errno …</code>, <code>select failed, errno …</code>, <code>accept failed, errno …</code>, <code>configure client failed, errno …</code>, <code>open listener failed, errno …</code></td>
+<td>Network errors. The node closes the connection or tries again after 1 s</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="glossary">Glossary</h2>
+<p>Each entry says what the word means in this project. &quot;More&quot; leads to the page that explains it in full. Some words have <a href="#words-with-several-meanings">several meanings</a>.</p>
+<p><a href="#boards-and-wiring">Boards and wiring</a> · <a href="#sensor-spi-and-fifo">Sensor, SPI and FIFO</a> · <a href="#firmware-and-memory">Firmware and memory</a> · <a href="#ports-frames-and-recordings">Ports, frames and recordings</a> · <a href="#signal-processing">Signal processing</a> · <a href="#statistics">Statistics</a> · <a href="#fault-detection">Fault detection</a> · <a href="#bearing-diagnosis">Bearing diagnosis</a> · <a href="#battery-and-energy">Battery and energy</a> · <a href="#radio-network-and-gateway">Radio, network and gateway</a> · <a href="#circuit-board">Circuit board</a> · <a href="#studies-and-evidence">Studies and evidence</a></p>
+<h3 id="boards-and-wiring">Boards and wiring</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-iis3dwb">
+<td><strong>IIS3DWB</strong></td>
+<td>The vibration sensor from STMicroelectronics: three axes, 26.667 kHz, ±2 to ±16 g, bandwidth about 6 kHz</td>
+<td><a href="firmware/erste-inbetriebnahme.html#5-sensor-accuracy">Accuracy</a></td>
+</tr>
+<tr id="term-mems">
+<td><strong>MEMS</strong></td>
+<td>Sensor made as a tiny silicon structure. The IIS3DWB is one</td>
+<td><a href="firmware/intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">Measurement cycle</a></td>
+</tr>
+<tr id="term-steval-mki208v1-mkigibv2">
+<td><strong>STEVAL-MKI208V1, MKIGIBV2</strong></td>
+<td>ST's board with the sensor, and the adapter board with pin headers for our wires</td>
+<td><a href="hardware/anschlussbilder.html">Wiring</a></td>
+</tr>
+<tr id="term-dil24-jp1-jp2">
+<td><strong>DIL24, JP1, JP2</strong></td>
+<td>The 24 contacts of the adapter: JP1 has 1 to 12, JP2 has 13 to 24</td>
+<td><a href="hardware/anschlussbilder.html#dil24-adapter-detail">Adapter detail</a></td>
+</tr>
+<tr id="term-xiao-esp32s3">
+<td><strong>XIAO ESP32S3</strong></td>
+<td>The small microcontroller board from Seeed Studio that reads the sensor</td>
+<td><a href="hardware/xiao-esp32s3-pinout.html">Pinout</a></td>
+</tr>
+<tr id="term-pad-gpio">
+<td><strong>Pad, GPIO</strong></td>
+<td>The pad is the label on the XIAO, the GPIO the pin number of the chip. Pad D8 is GPIO7</td>
+<td><a href="hardware/xiao-esp32s3-pinout.html">Pinout</a></td>
+</tr>
+<tr id="term-vdd-vddio">
+<td><strong>VDD, VDDIO</strong></td>
+<td>Supply of the sensor, and supply of its signal pins. Both get 3.3 V</td>
+<td><a href="hardware/verdrahtung.html#4-wire-spi-pin-assignments">Pin table</a></td>
+</tr>
+<tr id="term-vbus">
+<td><strong>VBUS</strong></td>
+<td>The 5 V of the USB plug. Never connect it to the sensor</td>
+<td><a href="hardware/xiao-esp32s3-pinout.html">Pinout</a></td>
+</tr>
+<tr id="term-boot-reset">
+<td><strong>BOOT, RESET</strong></td>
+<td>The two buttons of the XIAO. RESET restarts it. BOOT held during a reset starts the ROM for flashing</td>
+<td><a href="quickstart.html#3b-reflashing-after-the-first-flash">Reflashing</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sensor-spi-and-fifo">Sensor, SPI and FIFO</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-spi-">
+<td><strong>SPI</strong></td>
+<td>Serial bus with four wires between XIAO and sensor: CS, SCK, MOSI and MISO</td>
+<td><a href="hardware/verdrahtung.html#4-wire-spi-pin-assignments">Pin table</a></td>
+</tr>
+<tr id="term-cs">
+<td><strong>CS</strong></td>
+<td>Chip select. Low while the XIAO talks to the sensor</td>
+<td><a href="hardware/anschlussbilder.html">Follow a wire</a></td>
+</tr>
+<tr id="term-sck-mosi-miso">
+<td><strong>SCK, MOSI, MISO</strong></td>
+<td>Clock, data to the sensor, data from the sensor</td>
+<td><a href="hardware/anschlussbilder.html">Follow a wire</a></td>
+</tr>
+<tr id="term-spi-mode-0">
+<td><strong>SPI mode 0</strong></td>
+<td>The clock rests low and data are read at its rising edge</td>
+<td><a href="firmware/erste-inbetriebnahme.html#2-verify-sensor-identity-and-acquisition">Bring-up</a></td>
+</tr>
+<tr id="term-i²c-sda-scl">
+<td><strong>I²C, SDA, SCL</strong></td>
+<td>Serial bus with two wires. The bench uses it only for tests, board Rev A for its port expander</td>
+<td><a href="hardware/verdrahtung.html#i2c-test">I²C test</a></td>
+</tr>
+<tr id="term-int1-int2">
+<td><strong>INT1, INT2</strong></td>
+<td>Outputs of the sensor that can signal an event. The firmware keeps INT1 off and does not use INT2</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#24-why-int1-is-off">Why INT1 is off</a></td>
+</tr>
+<tr id="term-register">
+<td><strong>Register</strong></td>
+<td>Numbered memory cell in the sensor that holds a setting or a value</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#21-the-sensor-keeps-sampling-on-its-own">Sensor setup</a></td>
+</tr>
+<tr id="term-who_am_i">
+<td><strong>WHO_AM_I</strong></td>
+<td>Register with a fixed ID. <code>0x7B</code> proves that the wiring works</td>
+<td><a href="firmware/erste-inbetriebnahme.html#2-verify-sensor-identity-and-acquisition">Bring-up</a></td>
+</tr>
+<tr id="term-bdu">
+<td><strong>BDU</strong></td>
+<td>Block data update: a setting that keeps both bytes of a value from the same sample</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#21-the-sensor-keeps-sampling-on-its-own">Sensor setup</a></td>
+</tr>
+<tr id="term-sample-rate">
+<td><strong>Sample rate</strong></td>
+<td>Measurements per second. The sensor runs at 26,667 Hz nominal, statistics, spectra and events use 10,000 Hz</td>
+<td><a href="firmware/sensorknoten-konzept.html#4-signal-chain-26667-khz-to-10-khz">Signal chain</a></td>
+</tr>
+<tr id="term-odr">
+<td><strong>ODR</strong></td>
+<td>Output data rate, the word of the datasheet for the sample rate of the sensor</td>
+<td><a href="firmware/sensorknoten-konzept.html#4-signal-chain-26667-khz-to-10-khz">Signal chain</a></td>
+</tr>
+<tr id="term-internal_freq_fine-trim">
+<td><strong>INTERNAL_FREQ_FINE, trim</strong></td>
+<td>Register with the deviation of the sensor clock. <code>status</code> computes the estimated rate from it</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-fifo-">
+<td><strong>FIFO</strong></td>
+<td>Queue in the sensor for 512 samples, about 19 ms. The XIAO empties it in blocks</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#21-the-sensor-keeps-sampling-on-its-own">Sensor setup</a></td>
+</tr>
+<tr id="term-watermark">
+<td><strong>Watermark</strong></td>
+<td>Fill level of the FIFO at which the sensor sets a flag, here 64</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#24-why-int1-is-off">Why INT1 is off</a></td>
+</tr>
+<tr id="term-tag-parity">
+<td><strong>Tag, parity</strong></td>
+<td>First byte of every FIFO entry: kind of data, position and a check bit. A wrong tag ends the recording</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#22-one-block-step-by-step">One block</a></td>
+</tr>
+<tr id="term-fifo-overrun">
+<td><strong>FIFO overrun</strong></td>
+<td>The FIFO ran full before it was read. Ends the recording</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#23-when-a-recording-stops-by-itself">Why a recording stops</a></td>
+</tr>
+<tr id="term-block-burst">
+<td><strong>Block, burst</strong></td>
+<td>64 samples of all axes (2.4 ms), and the one long SPI transfer that fetches them</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#22-one-block-step-by-step">One block</a></td>
+</tr>
+<tr id="term-range-full-scale">
+<td><strong>Range, full scale</strong></td>
+<td>Largest value the sensor can show: ±2, 4, 8 or 16 g</td>
+<td><a href="usb-schnittstellen.html#shell-commands">Shell commands</a></td>
+</tr>
+<tr id="term-raw-count-lsb-sensitivity">
+<td><strong>Raw count, LSB, sensitivity</strong></td>
+<td>The number the sensor delivers, and its value: 0.061 mg per count at ±2 g, doubling with every range step</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Conversion</a></td>
+</tr>
+<tr id="term-g-mg">
+<td><strong>g, mg</strong></td>
+<td>Earth's gravity, 9.81 m/s², and a thousandth of it. One axis of a still board shows about 1000 mg</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Conversion</a></td>
+</tr>
+<tr id="term-zero-g-offset">
+<td><strong>Zero-g offset</strong></td>
+<td>Reading without any acceleration, ±60 mg typical</td>
+<td><a href="firmware/erste-inbetriebnahme.html#5-sensor-accuracy">Accuracy</a></td>
+</tr>
+<tr id="term-noise-density">
+<td><strong>Noise density</strong></td>
+<td>Noise of the sensor per bandwidth: 75 µg/√Hz on X and Y, 110 µg/√Hz on Z, typical</td>
+<td><a href="firmware/erste-inbetriebnahme.html#5-sensor-accuracy">Accuracy</a></td>
+</tr>
+<tr id="term-bandwidth">
+<td><strong>Bandwidth</strong></td>
+<td>Highest usable frequency: 6.3 kHz for the sensor, 4.5 kHz after resampling</td>
+<td><a href="firmware/sensorknoten-konzept.html#4-signal-chain-26667-khz-to-10-khz">Signal chain</a></td>
+</tr>
+<tr id="term-clipping">
+<td><strong>Clipping</strong></td>
+<td>The signal exceeds the range and is cut off</td>
+<td><a href="firmware/einsatzprofile.html#2-sensor-limits-per-mounting-position">Mounting positions</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="firmware-and-memory">Firmware and memory</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-esp-idf-eim">
+<td><strong>ESP-IDF, EIM</strong></td>
+<td>Espressif's development kit for ESP32 chips, version 6.0.2 here, and its installer</td>
+<td><a href="setup.html">Setup</a></td>
+</tr>
+<tr id="term-rom-flash-port">
+<td><strong>ROM, flash port</strong></td>
+<td>Fixed start program of the chip, and the USB port it opens for flashing</td>
+<td><a href="usb-schnittstellen.html#1-the-big-picture">Port overview</a></td>
+</tr>
+<tr id="term-watchdog-reset">
+<td><strong>Watchdog reset</strong></td>
+<td>Complete restart by the chip's timer. It leaves the ROM after flashing</td>
+<td><a href="quickstart.html#3b-reflashing-after-the-first-flash">Reflashing</a></td>
+</tr>
+<tr id="term-sdkconfig">
+<td><strong>sdkconfig</strong></td>
+<td>Generated file with all settings of the build. An old one silently overrides <code>sdkconfig.defaults</code></td>
+<td><a href="config.html#the-local-sdkconfig-trap">The trap</a></td>
+</tr>
+<tr id="term-partition">
+<td><strong>Partition</strong></td>
+<td>Named area of the 8 MB flash</td>
+<td><a href="config.html#the-settings-in-sdkconfigdefaults">Settings</a></td>
+</tr>
+<tr id="term-nvs">
+<td><strong>NVS</strong></td>
+<td>Non-volatile storage: the partition for settings, learned band and Wi-Fi credentials</td>
+<td><a href="firmware/einsatzprofile.html#3-saved-settings-and-band">Saved settings</a></td>
+</tr>
+<tr id="term-ota">
+<td><strong>OTA</strong></td>
+<td>Update over the air into a second firmware slot. The slots exist, the function is planned</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#firmware-size">Firmware size</a></td>
+</tr>
+<tr id="term-freertos-task">
+<td><strong>FreeRTOS, task</strong></td>
+<td>Operating system of the firmware, and one of its parallel jobs. There are five: capture, data_stream, shell, store and band</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#1-overview">Overview</a></td>
+</tr>
+<tr id="term-core-0-core-1">
+<td><strong>Core 0, core 1</strong></td>
+<td>The two processors of the chip. Core 1 measures and computes, core 0 sends and serves the shell</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#2-cpu-time-on-core-1">CPU time</a></td>
+</tr>
+<tr id="term-dma">
+<td><strong>DMA</strong></td>
+<td>Direct memory access: hardware moves the SPI data while the processor computes</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#2-cpu-time-on-core-1">CPU time</a></td>
+</tr>
+<tr id="term-polling">
+<td><strong>Polling</strong></td>
+<td>Asking again and again instead of waiting for a signal</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#24-why-int1-is-off">Why INT1 is off</a></td>
+</tr>
+<tr id="term-internal-ram-iram">
+<td><strong>Internal RAM, IRAM</strong></td>
+<td>512 KB of fast memory on the chip, and the part of it that holds program code</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#101-two-kinds-of-ram">Two kinds of RAM</a></td>
+</tr>
+<tr id="term-psram">
+<td><strong>PSRAM</strong></td>
+<td>8 MB of additional, slower RAM for large buffers and the firmware code</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#101-two-kinds-of-ram">Two kinds of RAM</a></td>
+</tr>
+<tr id="term-xip">
+<td><strong>XIP</strong></td>
+<td>Execute in place: code runs directly from PSRAM, so writing to flash does not stop the capture</td>
+<td><a href="firmware/optimierungen.html#done">Optimisations</a></td>
+</tr>
+<tr id="term-heap-largest-block">
+<td><strong>Heap, largest block</strong></td>
+<td>Memory that is given out while the program runs, and the largest piece still free in one part</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#42-free-heap-and-wi-fi">Free heap</a></td>
+</tr>
+<tr id="term-capture-ring-dropped">
+<td><strong>Capture ring, dropped</strong></td>
+<td>Buffer of 128 blocks (307 ms) between measuring and sending. When it is full, the recording ends with <code>dropped 1</code></td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#31-the-capture-ring">Capture ring</a></td>
+</tr>
+<tr id="term-peak-in-status">
+<td><strong>Peak (in <code>status</code>)</strong></td>
+<td>Highest fill level of the capture ring in this recording</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#3-latency">Latency</a></td>
+</tr>
+<tr id="term-preset">
+<td><strong>Preset</strong></td>
+<td>Named set of range, trigger and spectrum settings, for example <code>machine</code></td>
+<td><a href="firmware/einsatzprofile.html#1-presets">Deployment profiles</a></td>
+</tr>
+<tr id="term-esp-dsp">
+<td><strong>ESP-DSP</strong></td>
+<td>Espressif's library for fast signal processing</td>
+<td><a href="firmware/ressourcen-und-optimierung.html#2-cpu-time-on-core-1">CPU time</a></td>
+</tr>
+<tr id="term-forgejo-runner">
+<td><strong>Forgejo, runner</strong></td>
+<td>The project's Git server, and the computer that would run its automatic checks</td>
+<td><a href="../README.html#development-on-several-machines">Push check</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ports-frames-and-recordings">Ports, frames and recordings</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-cdc-com-port">
+<td><strong>CDC, COM port</strong></td>
+<td>USB device that looks like a serial port to Windows</td>
+<td><a href="usb-schnittstellen.html#1-the-big-picture">Port overview</a></td>
+</tr>
+<tr id="term-data-port-shell-port">
+<td><strong>Data port, shell port</strong></td>
+<td>The two COM ports of the running node: <code>MI_00</code> for measurements, <code>MI_02</code> for commands</td>
+<td><a href="usb-schnittstellen.html#2-recognise-the-ports">Recognise the ports</a></td>
+</tr>
+<tr id="term-uart0">
+<td><strong>UART0</strong></td>
+<td>Serial connection on two pads for the firmware log</td>
+<td><a href="usb-schnittstellen.html#5-reading-the-firmware-logs">Reading the logs</a></td>
+</tr>
+<tr id="term-frame-frame-format-v1">
+<td><strong>Frame, frame format v1</strong></td>
+<td>Packet of the data port. It starts with <code>0xAA</code>, ends with <code>0x85</code> and is modelled on the GSV-32 protocol</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-info-raw-stats-spectrum-status-event-error">
+<td><strong>INFO, RAW, STATS, SPECTRUM, STATUS, EVENT, ERROR</strong></td>
+<td>The seven kinds of frames</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-final-status">
+<td><strong>Final STATUS</strong></td>
+<td>Last frame of a recording with its counters. A TCP recording that the PC ends has none</td>
+<td><a href="wifi-tcp.html#verify-without-a-final-status">Verify TCP files</a></td>
+</tr>
+<tr id="term-crc">
+<td><strong>CRC</strong></td>
+<td>Checksum (CRC-16/MODBUS). A wrong one means a damaged frame</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-sequence">
+<td><strong>Sequence</strong></td>
+<td>Frame counter from 0. A gap means a lost frame</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-sample-index">
+<td><strong>Sample index</strong></td>
+<td>Counter from 0. Raw data of the sensor count at 26.667 kHz, statistics, spectra and events at 10 kHz</td>
+<td><a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">Frame format</a></td>
+</tr>
+<tr id="term-session">
+<td><strong>Session</strong></td>
+<td>One recording from INFO to the final STATUS</td>
+<td><a href="usb-schnittstellen.html#42-control-commands-on-the-data-port">Control commands</a></td>
+</tr>
+<tr id="term-full-rate-monitoring">
+<td><strong>Full rate, monitoring</strong></td>
+<td>The two profiles. Full rate sends every sample (201 kB/s), monitoring only values and events (1 kB/s)</td>
+<td><a href="usb-schnittstellen.html#4-the-data-port">Data port</a></td>
+</tr>
+<tr id="term-band-group">
+<td><strong>Band group</strong></td>
+<td>Ten STATUS frames per second with the limits that judged this window</td>
+<td><a href="usb-schnittstellen.html#baseline-status">Baseline STATUS</a></td>
+</tr>
+<tr id="term-xyz-partial">
+<td><strong><code>.xyz</code>, <code>.partial</code></strong></td>
+<td>A checked recording, and the file of one that failed</td>
+<td><a href="firmware/erste-inbetriebnahme.html#3-record-and-verify-on-windows">Record and verify</a></td>
+</tr>
+<tr id="term-gsvmulti">
+<td><strong>GSVmulti</strong></td>
+<td>Measuring program that shows values from the 10 Hz text output</td>
+<td><a href="firmware/gsvmulti.html">GSVmulti</a></td>
+</tr>
+<tr id="term-web-serial">
+<td><strong>Web Serial</strong></td>
+<td>Function of a browser to use a COM port. The live view needs it</td>
+<td><a href="live-view.html#start-it">Live view</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="signal-processing">Signal processing</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-resampler">
+<td><strong>Resampler</strong></td>
+<td>Turns 26.667 kHz into exactly 10 kHz: up by 3, down by 8</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#52-the-idea-in-three-steps">Three steps</a></td>
+</tr>
+<tr id="term-fir-filter-taps">
+<td><strong>FIR filter, taps</strong></td>
+<td>Filter that forms a weighted sum of recent samples. The weights are the taps, 405 here</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#52-the-idea-in-three-steps">Three steps</a></td>
+</tr>
+<tr id="term-polyphase">
+<td><strong>Polyphase</strong></td>
+<td>Way to compute only those filter results that are needed</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#53-the-polyphase-trick">The trick</a></td>
+</tr>
+<tr id="term-aliasing">
+<td><strong>Aliasing</strong></td>
+<td>Frequencies above half the sample rate appear as false lower ones. 0 to 4.5 kHz is free of it</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#52-the-idea-in-three-steps">Three steps</a></td>
+</tr>
+<tr id="term-window">
+<td><strong>Window</strong></td>
+<td>One second of the 10 kHz signal, 10,000 samples. Statistics and detection work window by window</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#6-window-statistics">Window statistics</a></td>
+</tr>
+<tr id="term-spectrum-fft-bin">
+<td><strong>Spectrum, FFT, bin</strong></td>
+<td>Amplitude per frequency, the method that computes it, and one step of it, 2.44 Hz wide</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#71-what-the-fft-computes">FFT</a></td>
+</tr>
+<tr id="term-hann-window">
+<td><strong>Hann window</strong></td>
+<td>Fades a piece of signal in and out before the FFT, so one tone does not smear over many bins</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#72-why-a-window">Why a window</a></td>
+</tr>
+<tr id="term-welch-method">
+<td><strong>Welch method</strong></td>
+<td>Averages the spectra of overlapping pieces for a steadier result</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#73-why-welch">Why Welch</a></td>
+</tr>
+<tr id="term-waterfall">
+<td><strong>Waterfall</strong></td>
+<td>Spectra of the last 20 s stacked over time</td>
+<td><a href="live-view.html#what-you-see">Live view</a></td>
+</tr>
+<tr id="term-band-pass">
+<td><strong>Band-pass</strong></td>
+<td>Filter that keeps one frequency range, for example 2 to 4 kHz</td>
+<td><a href="bearing-diagnosis.html#c-envelope-and-order-spectrum-make-the-rate-visible">Envelope</a></td>
+</tr>
+<tr id="term-resonance">
+<td><strong>Resonance</strong></td>
+<td>Frequency at which a structure rings when it is hit</td>
+<td><a href="bearing-diagnosis.html#c-envelope-and-order-spectrum-make-the-rate-visible">Envelope</a></td>
+</tr>
+<tr id="term-envelope-demodulation">
+<td><strong>Envelope, demodulation</strong></td>
+<td>Outline of the ringing after a band-pass, and the way to get it. It rises once per impact</td>
+<td><a href="firmware/fehlererkennung-verbessern.html#methods-in-plain-words">Methods</a></td>
+</tr>
+<tr id="term-hilbert-transform">
+<td><strong>Hilbert transform</strong></td>
+<td>Mathematical way to the exact envelope</td>
+<td><a href="firmware/fehlererkennung-verbessern.html#methods-in-plain-words">Methods</a></td>
+</tr>
+<tr id="term-spectral-kurtosis-kurtogram">
+<td><strong>Spectral kurtosis, kurtogram</strong></td>
+<td>Search for the frequency range with the strongest impacts</td>
+<td><a href="research/real-bearing-data.html#23-envelope-band">Envelope band</a></td>
+</tr>
+<tr id="term-harmonic-sideband">
+<td><strong>Harmonic, sideband</strong></td>
+<td>Lines at multiples of a frequency, and lines beside it that a changing strength causes</td>
+<td><a href="bearing-diagnosis.html#d-matching-whose-pattern-of-lines-is-present">Pattern of lines</a></td>
+</tr>
+<tr id="term-db">
+<td><strong>dB</strong></td>
+<td>Decibel, a ratio on a logarithmic scale. 20 dB is ten times the amplitude</td>
+<td><a href="firmware/order-analysis-explained.html#22-the-score">Score</a></td>
+</tr>
+<tr id="term-coherence">
+<td><strong>Coherence</strong></td>
+<td>From 0 to 1: how well a measured signal follows the signal that drives it</td>
+<td><a href="diagnostics/shaker-replay.html#5-measure-the-response-first">Shaker response</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="statistics">Statistics</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-rms">
+<td><strong>RMS</strong></td>
+<td>Root mean square: the vibration strength of a window without gravity</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#6-window-statistics">Window statistics</a></td>
+</tr>
+<tr id="term-peak">
+<td><strong>Peak</strong></td>
+<td>Largest deviation from the mean in a window. Not peak to peak</td>
+<td><a href="firmware/datenpfad-und-verarbeitung.html#6-window-statistics">Window statistics</a></td>
+</tr>
+<tr id="term-kurtosis">
+<td><strong>Kurtosis</strong></td>
+<td>How spiky a signal is: 1.5 for a sine, 3 for noise, more with impacts</td>
+<td><a href="firmware/ereigniserkennung.html#1-the-nine-channels">Nine channels</a></td>
+</tr>
+<tr id="term-crest-factor">
+<td><strong>Crest factor</strong></td>
+<td>Peak divided by RMS. Planned, not computed today</td>
+<td><a href="firmware/intervallbetrieb-und-betriebsarten.html#3-the-measurement-cycle">Measurement cycle</a></td>
+</tr>
+<tr id="term-median-mad">
+<td><strong>Median, MAD</strong></td>
+<td>Middle value, and the middle distance from it. Single outliers hardly move them</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-quantile">
+<td><strong>Quantile</strong></td>
+<td>Value below which a given share lies. The band uses 1 % and 99 %</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-standard-deviation-sigma-z">
+<td><strong>Standard deviation, sigma, z</strong></td>
+<td>Usual measure of scatter, and the number of such steps a value is away</td>
+<td><a href="firmware/impact-threshold-explained.html#the-impact-cluster-line-in-six-steps">Cluster line</a></td>
+</tr>
+<tr id="term-histogram">
+<td><strong>Histogram</strong></td>
+<td>Counts per range of values. Older learned hours are kept this way</td>
+<td><a href="research/hybrid-lernset.html#logarithmic-bins">Logarithmic bins</a></td>
+</tr>
+<tr id="term-ewma-cusum">
+<td><strong>EWMA, CUSUM</strong></td>
+<td>Slowly forgetting average, and a sum of small deviations. Both find slow trends</td>
+<td><a href="firmware/fehlererkennung-verbessern.html#methods-in-plain-words">Methods</a></td>
+</tr>
+<tr id="term-wilson-interval-poisson">
+<td><strong>Wilson interval, Poisson</strong></td>
+<td>Range of uncertainty for a hit rate, and the usual model for rare random events</td>
+<td><a href="firmware/fehlererkennung-verbessern.html#how-strong-is-the-evidence">Evidence</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="fault-detection">Fault detection</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-feature-channel">
+<td><strong>Feature, channel</strong></td>
+<td>RMS, peak or kurtosis of a window, and one feature of one axis. There are nine channels</td>
+<td><a href="firmware/ereigniserkennung.html#1-the-nine-channels">Nine channels</a></td>
+</tr>
+<tr id="term-baseline">
+<td><strong>Baseline</strong></td>
+<td>The learned picture of normal vibration</td>
+<td><a href="firmware/baseline-v2-design.html#2-concept-two-baselines-with-different-jobs">Concept</a></td>
+</tr>
+<tr id="term-band">
+<td><strong>Band</strong></td>
+<td>Normal range of one channel, learned from its window values</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-center-spread-lo-hi">
+<td><strong>Center, spread, lo, hi</strong></td>
+<td>Median, scatter (1.4826 × MAD) and lower and upper edge of the band</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-k">
+<td><strong>k</strong></td>
+<td>Distance of the trigger from the edge of the band, in spreads. Default 3</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-floor">
+<td><strong>Floor</strong></td>
+<td>Lowest allowed trigger, so that a very quiet machine does not trigger on noise</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-trigger-end-line">
+<td><strong>Trigger, end line</strong></td>
+<td>Limit that starts an event, and the lower limit that has to be met to end it</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-event">
+<td><strong>Event</strong></td>
+<td>Stretch of unusual vibration with 10 kHz raw data from before its trigger</td>
+<td><a href="firmware/ereigniserkennung.html#5-events">Events</a></td>
+</tr>
+<tr id="term-drop">
+<td><strong>Drop</strong></td>
+<td>Event because a value fell far below the band, for example when a machine stops</td>
+<td><a href="firmware/ereigniserkennung.html#3-the-band-and-its-thresholds">Band</a></td>
+</tr>
+<tr id="term-fast-path">
+<td><strong>Fast path</strong></td>
+<td>Peak check every 100 ms, so an impact does not wait for the end of the second</td>
+<td><a href="firmware/ereigniserkennung.html#5-events">Events</a></td>
+</tr>
+<tr id="term-pre-post-max">
+<td><strong>Pre, post, max</strong></td>
+<td>Raw data before the trigger (2 s), quiet windows until the end (2), longest event (30 s)</td>
+<td><a href="firmware/ereigniserkennung.html#5-events">Events</a></td>
+</tr>
+<tr id="term-learning-armed-event-off">
+<td><strong>Learning, armed, event, off</strong></td>
+<td>The four phases of the detector. It reports only when armed</td>
+<td><a href="firmware/ereigniserkennung.html#2-phases">Phases</a></td>
+</tr>
+<tr id="term-holding">
+<td><strong>Holding</strong></td>
+<td>The band stays frozen during an event</td>
+<td><a href="firmware/ereigniserkennung.html#2-phases">Phases</a></td>
+</tr>
+<tr id="term-learning-time-horizon">
+<td><strong>Learning time, horizon</strong></td>
+<td>Time until armed, and how far back the band remembers. Both 1 h by default</td>
+<td><a href="firmware/ereigniserkennung.html#4-learning-modes">Learning modes</a></td>
+</tr>
+<tr id="term-continuous-fixed">
+<td><strong>Continuous, fixed</strong></td>
+<td>The band keeps learning, or freezes after the learning time</td>
+<td><a href="firmware/ereigniserkennung.html#4-learning-modes">Learning modes</a></td>
+</tr>
+<tr id="term-learned-set">
+<td><strong>Learned set</strong></td>
+<td>The stored window values behind the band: the newest 3,600 exact, older ones as hourly histograms</td>
+<td><a href="research/hybrid-lernset.html#exact-ring-and-hour-blocks">Learned set</a></td>
+</tr>
+<tr id="term-baseline-v2-stages-a-b-c">
+<td><strong>Baseline v2, stages A, B, C</strong></td>
+<td>Learned band (in the firmware), taking over lasting changes (planned), fixed health reference (prototype)</td>
+<td><a href="firmware/baseline-v2-design.html#9-stages-and-acceptance">Stages</a></td>
+</tr>
+<tr id="term-health-reference">
+<td><strong>Health reference</strong></td>
+<td>Frozen picture of the healthy machine. It shows slow wear that a learning band would adopt</td>
+<td><a href="firmware/baseline-v2-design.html#6-reference-and-health">Reference</a></td>
+</tr>
+<tr id="term-rule-b-cluster_z4_run_v2">
+<td><strong>Rule B, <code>cluster_z4_run_v2</code></strong></td>
+<td>Decided rule for machines that knock regularly. On a branch, not in <code>main</code></td>
+<td><a href="firmware/impact-threshold-explained.html#3-how-the-new-rule-works">How it works</a></td>
+</tr>
+<tr id="term-knock-check">
+<td><strong>Knock check</strong></td>
+<td>Bench test with a knock every 3 s. The present rule failed it with 14 events</td>
+<td><a href="firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">Known limit</a></td>
+</tr>
+<tr id="term-impact-rhythm-mode">
+<td><strong>Impact rhythm mode</strong></td>
+<td>Experimental mode that expects a regular impact and reports extra or missing ones</td>
+<td><a href="firmware/ereigniserkennung.html#8-optional-impact-rhythm-mode">Rhythm mode</a></td>
+</tr>
+<tr id="term-shadow-mode">
+<td><strong>Shadow mode</strong></td>
+<td>A new method runs along and is logged, but raises no alarm</td>
+<td><a href="firmware/fehlererkennung-verbessern.html#adopt-in-this-order">Order of adoption</a></td>
+</tr>
+<tr id="term-interval-mode-cycle">
+<td><strong>Interval mode, cycle</strong></td>
+<td>Planned operation: measure, compute, send and sleep every 10 min to 1 h</td>
+<td><a href="firmware/intervallbetrieb-und-betriebsarten.html#2-operating-modes">Operating modes</a></td>
+</tr>
+<tr id="term-cycle-result">
+<td><strong>Cycle result</strong></td>
+<td>Planned data record of one such cycle, the same in all modes</td>
+<td><a href="firmware/intervallbetrieb-und-betriebsarten.html#4-avoiding-drift-between-the-modes">One code path</a></td>
+</tr>
+<tr id="term-control-clip">
+<td><strong>Control clip</strong></td>
+<td>Short raw recording at fixed intervals, without a trigger</td>
+<td><a href="firmware/detection-architecture.html#37-periodic-control-clips">Control clips</a></td>
+</tr>
+<tr id="term-bogie-axle-box">
+<td><strong>Bogie, axle box</strong></td>
+<td>Frame that carries the wheelsets of a rail vehicle, and the bearing housing on the axle</td>
+<td><a href="firmware/einsatzprofile.html#2-sensor-limits-per-mounting-position">Mounting positions</a></td>
+</tr>
+<tr id="term-en-61373-iso-20816">
+<td><strong>EN 61373, ISO 20816</strong></td>
+<td>Standards for shock and vibration on rail vehicles, and for the vibration severity of machines</td>
+<td><a href="firmware/einsatzprofile.html#1-presets">Presets</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bearing-diagnosis">Bearing diagnosis</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-outer-race-inner-race-rolling-element-cage">
+<td><strong>Outer race, inner race, rolling element, cage</strong></td>
+<td>The four parts of a bearing that the diagnosis can name</td>
+<td><a href="bearing-diagnosis.html#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">Geometry</a></td>
+</tr>
+<tr id="term-bpfo-bpfi">
+<td><strong>BPFO, BPFI</strong></td>
+<td>Impacts per revolution from a damaged outer or inner race</td>
+<td><a href="bearing-diagnosis.html#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">Geometry</a></td>
+</tr>
+<tr id="term-bsf-ftf">
+<td><strong>BSF, FTF</strong></td>
+<td>Turns of a rolling element, and of the cage, per shaft revolution</td>
+<td><a href="bearing-diagnosis.html#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">Geometry</a></td>
+</tr>
+<tr id="term-pitch-diameter-contact-angle">
+<td><strong>Pitch diameter, contact angle</strong></td>
+<td>Circle through the centres of the balls, and the angle at which they carry the load</td>
+<td><a href="bearing-diagnosis.html#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">Geometry</a></td>
+</tr>
+<tr id="term-order">
+<td><strong>Order</strong></td>
+<td>Something that happens this many times per shaft revolution</td>
+<td><a href="firmware/order-analysis-explained.html#1-the-problem">The problem</a></td>
+</tr>
+<tr id="term-order-analysis-angle-resampling">
+<td><strong>Order analysis, angle resampling</strong></td>
+<td>Sampling at equal shaft angles, so that a changing speed does not blur the lines</td>
+<td><a href="firmware/order-analysis-explained.html#3-why-the-speed-pulses-matter">Speed pulses</a></td>
+</tr>
+<tr id="term-envelope-order-spectrum">
+<td><strong>Envelope order spectrum</strong></td>
+<td>Strength of the impacts per order. The diagnosis reads this</td>
+<td><a href="firmware/order-analysis-explained.html#21-what-the-spectrum-looks-like">Example</a></td>
+</tr>
+<tr id="term-tacho-ppr">
+<td><strong>Tacho, ppr</strong></td>
+<td>Speed sensor on the shaft, and its pulses per revolution. One is enough</td>
+<td><a href="firmware/order-analysis-explained.html#55-speed-range-and-pulses-per-revolution">Speed range</a></td>
+</tr>
+<tr id="term-score-suspect">
+<td><strong>Score, suspect</strong></td>
+<td>Height of a part's lines above their surroundings in dB, and a part with at least 16 dB that no other part explains</td>
+<td><a href="firmware/order-analysis-explained.html#4-what-detected-means-in-bearing1">What detected means</a></td>
+</tr>
+<tr id="term-load-zone">
+<td><strong>Load zone</strong></td>
+<td>Part of the circumference in which the bearing carries the load</td>
+<td><a href="firmware/order-analysis-explained.html#24-load-zone">Load zone</a></td>
+</tr>
+<tr id="term-slip">
+<td><strong>Slip</strong></td>
+<td>Real orders differ a little from the computed ones, because balls do not only roll</td>
+<td><a href="firmware/order-analysis-design.html#36-pulse-faults-slip-and-clock-error">Slip</a></td>
+</tr>
+<tr id="term-package-r">
+<td><strong>Package R</strong></td>
+<td>Revised rules of the diagnosis with fewer wrong parts in simulation</td>
+<td><a href="firmware/order-analysis-design.html#39-other-geometries-and-the-package-r-rules">Rules</a></td>
+</tr>
+<tr id="term-unbalance-misalignment-looseness">
+<td><strong>Unbalance, misalignment, looseness</strong></td>
+<td>Faults of the shaft or mounting that can look like a bearing fault</td>
+<td><a href="bearing-diagnosis.html#2-what-can-mimic-a-bearing-fault">What can mimic a fault</a></td>
+</tr>
+<tr id="term-pitting-spall">
+<td><strong>Pitting, spall</strong></td>
+<td>Material that broke out of the running surface</td>
+<td><a href="research/real-bearing-data.html#1-data">Data</a></td>
+</tr>
+<tr id="term-cwru-ottawa-uored-paderborn">
+<td><strong>CWRU, Ottawa, UORED, Paderborn</strong></td>
+<td>Public recordings of damaged bearings that we test with</td>
+<td><a href="research/real-bearing-data.html#1-data">Data</a></td>
+</tr>
+<tr id="term-shaker">
+<td><strong>Shaker</strong></td>
+<td>Vibration exciter that plays recorded or simulated faults into our sensor</td>
+<td><a href="diagnostics/shaker-replay.html">Shaker replay</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="battery-and-energy">Battery and energy</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-ah-mah">
+<td><strong>Ah, mAh</strong></td>
+<td>Ampere-hour, the charge of a battery. The plan uses 7 Ah</td>
+<td><a href="firmware/interval-energy-explained.html#1-what-a-cycle-is">What a cycle is</a></td>
+</tr>
+<tr id="term-duty-cycle">
+<td><strong>Duty cycle</strong></td>
+<td>Share of the time in which something is on. For LoRa also the legal limit of transmit time</td>
+<td><a href="firmware/interval-energy-budget.html#3-runtime-per-battery-interval-and-radio">Runtime</a></td>
+</tr>
+<tr id="term-deep-sleep-light-sleep-modem-sleep">
+<td><strong>Deep sleep, light sleep, modem sleep</strong></td>
+<td>Almost everything off, processor paused, or only the radio paused</td>
+<td><a href="firmware/energiesparmodus-und-sleep.html#5-how-deep-sleep-could-work">Deep sleep</a></td>
+</tr>
+<tr id="term-baseline-tuned-energy-pages">
+<td><strong>Baseline, tuned (energy pages)</strong></td>
+<td>Computed runtime with today's firmware, and with the planned savings</td>
+<td><a href="firmware/interval-energy-explained.html#3-battery-life-against-the-measurement-interval">Battery life</a></td>
+</tr>
+<tr id="term-self-discharge">
+<td><strong>Self-discharge</strong></td>
+<td>Charge that a cell loses without use</td>
+<td><a href="firmware/interval-energy-sources.html#battery">Battery values</a></td>
+</tr>
+<tr id="term-quiescent-current">
+<td><strong>Quiescent current</strong></td>
+<td>Current that a voltage converter needs for itself</td>
+<td><a href="firmware/interval-energy-sources.html#power-path-and-board-revision">Power path</a></td>
+</tr>
+<tr id="term-18650-li-socl₂">
+<td><strong>18650, Li-SOCl₂</strong></td>
+<td>Rechargeable round cell for prototypes, and a long-life cell that cannot be recharged</td>
+<td><a href="../TODO.html">Backlog</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="radio-network-and-gateway">Radio, network and gateway</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-tcp-port-5001">
+<td><strong>TCP, port 5001</strong></td>
+<td>Network connection for the data. The node is the server and serves one client, without encryption</td>
+<td><a href="wifi-tcp.html#select-tcp">Select TCP</a></td>
+</tr>
+<tr id="term-ssid-access-point">
+<td><strong>SSID, access point</strong></td>
+<td>Name of a Wi-Fi network, and the device that provides it</td>
+<td><a href="wifi-tcp.html#join-a-network">Join a network</a></td>
+</tr>
+<tr id="term-mdns-local">
+<td><strong>mDNS, <code>.local</code></strong></td>
+<td>Finds the node by its name <code>iis3dwb-xxxxxx.local</code></td>
+<td><a href="wifi-tcp.html#join-a-network">Join a network</a></td>
+</tr>
+<tr id="term-rssi">
+<td><strong>RSSI</strong></td>
+<td>Received signal strength in dBm. Closer to 0 is stronger</td>
+<td><a href="wifi-tcp.html#join-a-network">Join a network</a></td>
+</tr>
+<tr id="term-lora-sf-airtime">
+<td><strong>LoRa, SF, airtime</strong></td>
+<td>Slow radio with long range, its spreading factor (higher reaches farther) and the time one message takes. Low priority</td>
+<td><a href="firmware/interval-energy-sources.html#lora-wio-sx1262-and-sx1262">LoRa values</a></td>
+</tr>
+<tr id="term-can-edge">
+<td><strong>CAN Edge</strong></td>
+<td>Our gateway software on a Raspberry Pi. Its input for this node is on a branch</td>
+<td><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Plan</a></td>
+</tr>
+<tr id="term-influxdb-grafana">
+<td><strong>InfluxDB, Grafana</strong></td>
+<td>Database for measured values over time, and dashboards on top of it</td>
+<td><a href="firmware/sensorknoten-konzept.html#3-data-flow">Data flow</a></td>
+</tr>
+<tr id="term-gsv-gsv-32-gsv-pico">
+<td><strong>GSV, GSV-32, GSV-pico</strong></td>
+<td>Our measuring amplifiers. The frame format follows GSV-32</td>
+<td><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#gsv-pico-as-the-reference-for-wi-fi-and-the-gateway-link">GSV-pico as reference</a></td>
+</tr>
+<tr id="term-s24">
+<td><strong>S24</strong></td>
+<td>Signed 24-bit raw value of a GSV</td>
+<td><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#upstream-review-2026-12-16">Upstream review</a></td>
+</tr>
+<tr id="term-iepe-mcc-172-daq">
+<td><strong>IEPE, MCC 172, DAQ</strong></td>
+<td>Common supply for vibration sensors, a measuring board for it, and data acquisition in general</td>
+<td><a href="fault-detection.html#before-and-now">Before and now</a></td>
+</tr>
+<tr id="term-plc">
+<td><strong>PLC</strong></td>
+<td>Programmable logic controller, the control of a machine</td>
+<td><a href="firmware/detection-architecture.html#31-the-tiers">Tiers</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="circuit-board">Circuit board</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-carrier-rev-a">
+<td><strong>Carrier Rev A</strong></td>
+<td>Our four-layer board for XIAO, sensor, speed input and SD NAND. A draft, not manufactured</td>
+<td><a href="../hardware/v1/README.html">Carrier</a></td>
+</tr>
+<tr id="term-p1-p2-p4-p5">
+<td><strong>P1, P2, P4, P5</strong></td>
+<td>Its connections for speed, battery, sensor and service UART. The battery must never go into P1</td>
+<td><a href="../hardware/v1/README.html#connectors">Connectors</a></td>
+</tr>
+<tr id="term-m8-picoblade">
+<td><strong>M8, PicoBlade</strong></td>
+<td>Round screw connector for the sensor cable, and the small plugs of P1 and P2</td>
+<td><a href="../hardware/v1/README.html#connectors">Connectors</a></td>
+</tr>
+<tr id="term-dms-strain-gauge-bridge">
+<td><strong>DMS, strain gauge, bridge</strong></td>
+<td>Resistor that changes with strain, and four of them in one circuit. Rev A can be built for it instead of the vibration sensor</td>
+<td><a href="../hardware/v1/README.html#shared-sensor-port-p4">Sensor port</a></td>
+</tr>
+<tr id="term-bridge-converter">
+<td><strong>Bridge converter</strong></td>
+<td>The ADS1234, a 24-bit converter for the strain-gauge build</td>
+<td><a href="../hardware/v1/README.html#power-and-control">Power and control</a></td>
+</tr>
+<tr id="term-excitation-ratiometric">
+<td><strong>Excitation, ratiometric</strong></td>
+<td>Supply of the bridge, and measuring relative to it</td>
+<td><a href="../hardware/v1/verification/README.html#dms-configuration-and-bench-checks">Bridge checks</a></td>
+</tr>
+<tr id="term-sd-nand">
+<td><strong>SD NAND</strong></td>
+<td>Soldered memory chip that behaves like an SD card. The firmware does not use it yet</td>
+<td><a href="../hardware/v1/README.html#power-and-control">Power and control</a></td>
+</tr>
+<tr id="term-df40">
+<td><strong>DF40</strong></td>
+<td>Board-to-board connector of the earlier design with two boards</td>
+<td><a href="../hardware/v1/README.html#j1-contacts">J1 contacts</a></td>
+</tr>
+<tr id="term-strapping-pin">
+<td><strong>Strapping pin</strong></td>
+<td>Pin that the chip reads at start to choose its boot mode, for example GPIO3</td>
+<td><a href="../hardware/v1/README.html#mcu-pin-map">Pin map</a></td>
+</tr>
+<tr id="term-schmitt-trigger-open-collector">
+<td><strong>Schmitt trigger, open collector</strong></td>
+<td>Input with two thresholds for clean edges, and an output that can only pull low</td>
+<td><a href="todo/modular-sensor-pcb-v1.1-parts.html#1-speed-input-per-channel-d4">Speed input</a></td>
+</tr>
+<tr id="term-esd-tvs">
+<td><strong>ESD, TVS</strong></td>
+<td>Electrostatic discharge, and the diode that absorbs such spikes</td>
+<td><a href="todo/modular-sensor-pcb-v1.1-parts.html#1-speed-input-per-channel-d4">Speed input</a></td>
+</tr>
+<tr id="term-back-feed">
+<td><strong>Back-feed</strong></td>
+<td>Current that enters a switched-off part through its signal lines</td>
+<td><a href="../hardware/v1/verification/README.html#circuit-review-of-2026-12-22">Circuit review</a></td>
+</tr>
+<tr id="term-erc-drc">
+<td><strong>ERC, DRC</strong></td>
+<td>Automatic checks of the circuit and of the board layout</td>
+<td><a href="../hardware/v1/verification/README.html#carrier-rev-a">Checks</a></td>
+</tr>
+<tr id="term-fcu-in1-in2-bcu">
+<td><strong>F.Cu, In1, In2, B.Cu</strong></td>
+<td>The four copper layers from top to bottom. In1 is the ground plane</td>
+<td><a href="../hardware/v1/verification/README.html#routing-and-return-paths">Return paths</a></td>
+</tr>
+<tr id="term-return-path-via">
+<td><strong>Return path, via</strong></td>
+<td>Way of the current back under its signal, and a connection between layers</td>
+<td><a href="../hardware/v1/verification/README.html#routing-and-return-paths">Return paths</a></td>
+</tr>
+<tr id="term-impedance-overshoot-timing-margin">
+<td><strong>Impedance, overshoot, timing margin</strong></td>
+<td>Properties that decide whether a fast signal arrives cleanly and in time</td>
+<td><a href="../hardware/v1/verification/README.html#spi-and-power-estimates">SPI estimates</a></td>
+</tr>
+<tr id="term-spice">
+<td><strong>SPICE</strong></td>
+<td>Simulation of electronic circuits</td>
+<td><a href="../hardware/v1/verification/spice.html">SPICE</a></td>
+</tr>
+<tr id="term-bom-gerber">
+<td><strong>BOM, Gerber</strong></td>
+<td>Parts list, and the files for manufacturing a board</td>
+<td><a href="todo/modular-sensor-pcb-v1.1.html#3-work-packages">Work packages</a></td>
+</tr>
+<tr id="term-ip67-ip69k-ex">
+<td><strong>IP67, IP69K, Ex</strong></td>
+<td>Classes of protection against dust and water, and approval for explosive areas. Our node has none yet</td>
+<td><a href="competitor-comparison.html#5-where-others-are-better">Competitors</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="studies-and-evidence">Studies and evidence</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>More</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-bench-simulation-replay">
+<td><strong>Bench, simulation, replay</strong></td>
+<td>Measured on our desk, computed with artificial signals, or a recording fed through the PC model</td>
+<td><a href="fault-detection.html#how-good-is-it">How good is it</a></td>
+</tr>
+<tr id="term-reference-model">
+<td><strong>Reference model</strong></td>
+<td>Python scripts that recompute the results of the firmware and compare them</td>
+<td><a href="firmware/ereigniserkennung.html#7-check-a-recording-against-the-reference-model">Check a recording</a></td>
+</tr>
+<tr id="term-false-alarm-missed-wrong-part">
+<td><strong>False alarm, missed, wrong part</strong></td>
+<td>Report without a cause, fault without a report, and a report that names the wrong part</td>
+<td><a href="research/bearing-detection-improvements.html#12-outcomes">Outcomes</a></td>
+</tr>
+<tr id="term-held-out-data">
+<td><strong>Held-out data</strong></td>
+<td>Recordings that stay unseen until the rules are fixed</td>
+<td><a href="research/bearing-detection-improvements.html#11-data-and-the-held-out-split">Split</a></td>
+</tr>
+<tr id="term-seed">
+<td><strong>Seed</strong></td>
+<td>Start number of a random generator. A new one gives new noise</td>
+<td><a href="firmware/impact-threshold-explained.html#selection-first-then-confirmation-on-fresh-seeds">Fresh seeds</a></td>
+</tr>
+<tr id="term-blind-test">
+<td><strong>Blind test</strong></td>
+<td>The person who evaluates does not know the answer</td>
+<td><a href="diagnostics/shaker-replay.html#blind-test">Blind test</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="words-with-several-meanings">Words with several meanings</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Here it can mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Window</strong></td>
+<td>One second of signal; the 10.65 s of a bearing diagnosis; the Hann window before an FFT</td>
+</tr>
+<tr>
+<td><strong>Band</strong></td>
+<td>The learned normal range; a range of frequencies</td>
+</tr>
+<tr>
+<td><strong>Peak</strong></td>
+<td>The largest deviation in a window; the highest fill level of the capture ring in <code>status</code></td>
+</tr>
+<tr>
+<td><strong>Envelope</strong></td>
+<td>The outline of a vibration; the bytes around the content of a frame</td>
+</tr>
+<tr>
+<td><strong>Profile</strong></td>
+<td>Full rate or monitoring; a deployment profile, which is a preset</td>
+</tr>
+<tr>
+<td><strong>Stage</strong></td>
+<td>Stages 1 to 3 of the node concept; stages A to C of baseline v2</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>The learned normal state; the unchanged firmware in the energy pages</td>
+</tr>
+<tr>
+<td><strong>Reference</strong></td>
+<td>The frozen healthy state; the Python model; a comparison sensor</td>
+</tr>
+<tr>
+<td><strong>Drop</strong></td>
+<td>An event below the band; lost blocks (<code>dropped</code>) in <code>status</code></td>
+</tr>
+<tr>
+<td><strong>Clip</strong></td>
+<td>A short recording; a signal cut off at the range limit</td>
+</tr>
+<tr>
+<td><strong>J1 to J4, P1 to P5</strong></td>
+<td><code>J</code> on the bench is the ribbon connector, in older plans the connectors of the first V1 design. <code>P</code> belongs to Rev A</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="usb-schnittstellen.html">USB interfaces</a>: all shell commands and the frame format</li>
+<li><a href="firmware/ereigniserkennung.html">Event detection</a>: band, triggers and events</li>
+<li><a href="quickstart.html">Quickstart</a>: from the wires to a verified recording</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/glossar-fehlersuche.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="live-view.html"><span>Previous</span>About the live view</a><a rel="next" href="../hardware/v1/README.html"><span>Next</span>Carrier Rev A</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-status-check">Read your status reply</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#troubleshooting">Troubleshooting</a></li><li class="l3"><a href="#start-with-status">Start with status</a></li><li class="l3"><a href="#build-and-flash">Build and flash</a></li><li class="l3"><a href="#ports-and-terminals">Ports and terminals</a></li><li class="l3"><a href="#sensor-and-wiring">Sensor and wiring</a></li><li class="l3"><a href="#recording-and-verification">Recording and verification</a></li><li class="l3"><a href="#events-and-learning">Events and learning</a></li><li class="l3"><a href="#wi-fi-and-tcp">Wi-Fi and TCP</a></li><li class="l3"><a href="#replies-of-the-shell">Replies of the shell</a></li><li class="l3"><a href="#messages-of-the-firmware-log">Messages of the firmware log</a></li><li class="l2"><a href="#glossary">Glossary</a></li><li class="l3"><a href="#boards-and-wiring">Boards and wiring</a></li><li class="l3"><a href="#sensor-spi-and-fifo">Sensor, SPI and FIFO</a></li><li class="l3"><a href="#firmware-and-memory">Firmware and memory</a></li><li class="l3"><a href="#ports-frames-and-recordings">Ports, frames and recordings</a></li><li class="l3"><a href="#signal-processing">Signal processing</a></li><li class="l3"><a href="#statistics">Statistics</a></li><li class="l3"><a href="#fault-detection">Fault detection</a></li><li class="l3"><a href="#bearing-diagnosis">Bearing diagnosis</a></li><li class="l3"><a href="#battery-and-energy">Battery and energy</a></li><li class="l3"><a href="#radio-network-and-gateway">Radio, network and gateway</a></li><li class="l3"><a href="#circuit-board">Circuit board</a></li><li class="l3"><a href="#studies-and-evidence">Studies and evidence</a></li><li class="l3"><a href="#words-with-several-meanings">Words with several meanings</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html" aria-current=page>Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

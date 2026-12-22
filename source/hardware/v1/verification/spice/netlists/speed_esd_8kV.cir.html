@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>speed_esd_8kV.cir · Vibration sensor node</title>
+<link rel="icon" href="../../../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="" data-root="../../../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../../board.html">Board</a><a href="../../../../../../energy.html">Energy</a><a href="../../../../../../bearing.html">Bearing</a><a href="../../../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="listing"><h1>speed_esd_8kV.cir</h1><p class="related">hardware/v1/verification/spice/netlists/speed_esd_8kV.cir · 28 lines · copy of the file at build time</p><div class="code source"><pre><span></span><a id="L1" name="L-1"></a><span class="linenos"> 1</span>.title ESD 8 kV contact into J3 contact 3 (150 pF / 330 ohm)
+<a id="L2" name="L-2"></a><span class="linenos"> 2</span>.include ../models.lib
+<a id="L3" name="L-3"></a><span class="linenos"> 3</span>.model QX NPN(IS=6.734e-15 XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259 ISE=6.734f IKF=66.78m XTB=1.5 BR=0.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p MJC=0.3085 VJC=0.75 FC=0.5 CJE=4.493p MJE=0.2593 VJE=0.75 TR=239.5n TF=301.2p ITF=0.4 VTF=4 XTF=2 RB=10)
+<a id="L4" name="L-4"></a><span class="linenos"> 4</span>V3 v3 0 3.3
+<a id="L5" name="L-5"></a><span class="linenos"> 5</span>Cesd hv 0 150p IC=8000
+<a id="L6" name="L-6"></a><span class="linenos"> 6</span>Sesd hv a ctl 0 SWE
+<a id="L7" name="L-7"></a><span class="linenos"> 7</span>.model SWE SW(RON=0.1 ROFF=1e12 VT=0.5 VH=0.1)
+<a id="L8" name="L-8"></a><span class="linenos"> 8</span>Vctl ctl 0 PULSE(0 1 1n 0.8n 0.8n 1 2)
+<a id="L9" name="L-9"></a><span class="linenos"> 9</span>Resd a b 330
+<a id="L10" name="L-10"></a><span class="linenos">10</span>Lesd b j3 5n
+<a id="L11" name="L-11"></a><span class="linenos">11</span>Cpad j3 0 1p
+<a id="L12" name="L-12"></a><span class="linenos">12</span>* TVS at the connector pin with 1 nH package/via inductance; 3 nH trace to R23/R17
+<a id="L13" name="L-13"></a><span class="linenos">13</span>Ltvs j3 tk0 1n
+<a id="L14" name="L-14"></a><span class="linenos">14</span>Vtvs tk0 tk 0
+<a id="L15" name="L-15"></a><span class="linenos">15</span>XD5 tk 0 PESD24VS1UA_TLP
+<a id="L16" name="L-16"></a><span class="linenos">16</span>Ltr j3 j3b 3n
+<a id="L17" name="L-17"></a><span class="linenos">17</span>Cpad2 j3b 0 1p
+<a id="L18" name="L-18"></a><span class="linenos">18</span>R23 j3b pulse 1m
+<a id="L19" name="L-19"></a><span class="linenos">19</span>Vr17 pulse p2 0
+<a id="L20" name="L-20"></a><span class="linenos">20</span>R17 p2 mid 10k
+<a id="L21" name="L-21"></a><span class="linenos">21</span>R18 mid base 10k
+<a id="L22" name="L-22"></a><span class="linenos">22</span>R19 base 0 10k
+<a id="L23" name="L-23"></a><span class="linenos">23</span>C6 base 0 100p
+<a id="L24" name="L-24"></a><span class="linenos">24</span>Q1 rpm base 0 QX
+<a id="L25" name="L-25"></a><span class="linenos">25</span>R20 v3 rpm 10k
+<a id="L26" name="L-26"></a><span class="linenos">26</span>XU1 rpm ESPIN
+<a id="L27" name="L-27"></a><span class="linenos">27</span>.tran 0.02n 300n UIC
+<a id="L28" name="L-28"></a><span class="linenos">28</span>.end
+</pre></div>
+</main>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../../board.html">Board</a><a href="../../../../../../energy.html">Energy</a><a href="../../../../../../bearing.html">Bearing</a><a href="../../../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

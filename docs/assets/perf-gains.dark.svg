@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="817" height="366" viewBox="23 19 817 366" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">Planned optimisations and where core 1 spends its time</title>
+  <desc id="description">Planned internal RAM gain: half-size real FFT about 24 KiB. The capture ring moved to PSRAM on 2026-12-11, the TinyUSB buffers shrank on 2026-12-16. Core 1 at 23 percent: SPI 4.5, spectrum 5.8, monitor 2.5, resampler 3.9, statistics 1.1 percent and per-block rest.</desc>
+  <style>
+      .bg{fill:#15181b}
+      .card{fill:#15181b;stroke:#30373c}
+      .ink{fill:#e6e9eb}
+      .ink2{fill:#a7b0b7}
+      .grid{stroke:#30373c}
+      .axis{stroke:#5a646c}
+      .rule{stroke:#e6e9eb}
+      .gap{stroke:#15181b}
+      .hatchline{stroke:#15181b}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#30373c}
+      .other{fill:#7c868e}
+      .deep{fill:#5293cc}
+      .s1{fill:#5293cc}
+      .s2{fill:#d26e4e}
+      .s3{fill:#58c69b}
+      .s4{fill:#dcb125}
+      .s5{fill:#fea9fc}
+      .s6{fill:#e6e9eb}
+      .s7{fill:#8a4fbb}
+      .t-track{stroke:#30373c}
+      .t-other{stroke:#7c868e}
+      .t-deep{stroke:#5293cc}
+      .t-s1{stroke:#5293cc}
+      .t-s2{stroke:#d26e4e}
+      .t-s3{stroke:#58c69b}
+      .t-s4{stroke:#dcb125}
+      .t-s5{stroke:#fea9fc}
+      .t-s6{stroke:#e6e9eb}
+      .t-s7{stroke:#8a4fbb}
+      
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5" />
+    </pattern>
+  </defs>
+  <g>
+    <rect class="card" x="0.5" y="0.5" width="879" height="399" style="fill:#15181b;stroke:none" />
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.27px">What is left to optimise</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start">RAM: projection for the planned step. CPU: measured split of the 23 % of 2026-12-04, the last split on record.</text>
+    <rect class="s5" x="24.0" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="42.0" y="88.0" font-size="12" font-weight="400" text-anchor="start">Medium change</text>
+    <text class="ink" x="24.0" y="126.0" font-size="14" font-weight="600" text-anchor="start">Internal RAM freed (KiB, projected)</text>
+    <line class="grid" x1="204.0" y1="142.0" x2="204.0" y2="186.0" stroke-width="1" />
+    <text class="ink2" x="204.0" y="204.0" font-size="12" font-weight="400" text-anchor="middle">0</text>
+    <line class="grid" x1="270.7" y1="142.0" x2="270.7" y2="186.0" stroke-width="1" />
+    <text class="ink2" x="270.7" y="204.0" font-size="12" font-weight="400" text-anchor="middle">20</text>
+    <line class="grid" x1="337.3" y1="142.0" x2="337.3" y2="186.0" stroke-width="1" />
+    <text class="ink2" x="337.3" y="204.0" font-size="12" font-weight="400" text-anchor="middle">40</text>
+    <line class="grid" x1="404.0" y1="142.0" x2="404.0" y2="186.0" stroke-width="1" />
+    <text class="ink2" x="404.0" y="204.0" font-size="12" font-weight="400" text-anchor="middle">60</text>
+    <line class="axis" x1="204.0" y1="142.0" x2="204.0" y2="186.0" stroke-width="1" />
+    <text class="ink" x="24.0" y="166.0" font-size="13" font-weight="400" text-anchor="start">Half-size real FFT</text>
+    <path class="s5" d="M204 152H282V172H204Z" />
+    <path fill="url(#hatch)" d="M204 152H282V172H204Z" />
+    <text class="ink" x="290.0" y="166.0" font-size="12" font-weight="600" text-anchor="start">≈ 24</text>
+    <text class="ink" x="454.0" y="126.0" font-size="14" font-weight="600" text-anchor="start">Core 1 on 2026-12-04 (% of 1 s, measured)</text>
+    <line class="grid" x1="634.0" y1="142.0" x2="634.0" y2="322.0" stroke-width="1" />
+    <text class="ink2" x="634.0" y="340.0" font-size="12" font-weight="400" text-anchor="middle">0</text>
+    <line class="grid" x1="684.0" y1="142.0" x2="684.0" y2="322.0" stroke-width="1" />
+    <text class="ink2" x="684.0" y="340.0" font-size="12" font-weight="400" text-anchor="middle">2</text>
+    <line class="grid" x1="734.0" y1="142.0" x2="734.0" y2="322.0" stroke-width="1" />
+    <text class="ink2" x="734.0" y="340.0" font-size="12" font-weight="400" text-anchor="middle">4</text>
+    <line class="grid" x1="784.0" y1="142.0" x2="784.0" y2="322.0" stroke-width="1" />
+    <text class="ink2" x="784.0" y="340.0" font-size="12" font-weight="400" text-anchor="middle">6</text>
+    <line class="grid" x1="834.0" y1="142.0" x2="834.0" y2="322.0" stroke-width="1" />
+    <text class="ink2" x="834.0" y="340.0" font-size="12" font-weight="400" text-anchor="middle">8</text>
+    <line class="axis" x1="634.0" y1="142.0" x2="634.0" y2="322.0" stroke-width="1" />
+    <text class="ink" x="454.0" y="163.0" font-size="13" font-weight="400" text-anchor="start">SPI and status reads</text>
+    <path class="s3" d="M634 150H744.5V168H634Z" />
+    <text class="ink" x="752.5" y="163.0" font-size="12" font-weight="600" text-anchor="start">4.5</text>
+    <text class="ink" x="454.0" y="193.0" font-size="13" font-weight="400" text-anchor="start">Spectrum</text>
+    <path class="s2" d="M634 180H777.8V198H634Z" />
+    <text class="ink" x="785.8" y="193.0" font-size="12" font-weight="600" text-anchor="start">5.8</text>
+    <text class="ink" x="454.0" y="223.0" font-size="13" font-weight="400" text-anchor="start">Monitor</text>
+    <path class="s4" d="M634 210H695V228H634Z" />
+    <text class="ink" x="703.0" y="223.0" font-size="12" font-weight="600" text-anchor="start">2.5</text>
+    <text class="ink" x="454.0" y="253.0" font-size="13" font-weight="400" text-anchor="start">Resampler</text>
+    <path class="deep" d="M634 240H729.8V258H634Z" />
+    <text class="ink" x="737.8" y="253.0" font-size="12" font-weight="600" text-anchor="start">3.9</text>
+    <text class="ink" x="454.0" y="283.0" font-size="13" font-weight="400" text-anchor="start">Statistics</text>
+    <path class="s6" d="M634 270H658.2V288H634Z" />
+    <text class="ink" x="666.2" y="283.0" font-size="12" font-weight="600" text-anchor="start">1.1</text>
+    <text class="ink" x="454.0" y="313.0" font-size="13" font-weight="400" text-anchor="start">Per-block rest</text>
+    <path class="other" d="M634 300H761.8V318H634Z" />
+    <text class="ink" x="769.8" y="313.0" font-size="12" font-weight="600" text-anchor="start">5.2</text>
+    <text class="ink2" x="24.0" y="362.0" font-size="12" font-weight="400" text-anchor="start">Real FFT: half the work buffer and twiddle table. Per-block rest: unpacking, ring bookkeeping and the split counters themselves.</text>
+    <text class="ink2" x="24.0" y="380.0" font-size="12" font-weight="400" text-anchor="start">The spectrum is the largest processing part. A real FFT would also roughly halve the FFT share of it (projection: about 1 point).</text>
+  </g>
+</svg>

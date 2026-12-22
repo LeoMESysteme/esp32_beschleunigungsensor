@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="882" height="301" viewBox="9 28 882 301" font-size="12" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title>SPI clock limit over the sensor cable</title>
+<desc>Computed from simulated delays. With the pessimistic 35 ns of the ESP32-S3 the limit falls from 5.6 MHz at 100 mm to 5.4 MHz at 300 mm and 5.0 MHz at 1000 mm. Without that delay it falls from 9.1 to 8.7 and 7.8 MHz.</desc>
+<rect width="900" height="334" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="78" y="40" font-size="12" fill="#4f585f" style="font-size:12.6px">Simulated delays with 82 ohm at the carrier. Below a line the read budget has margin. Dashed: firmware default 5 MHz and the planned 300 mm</text>
+<rect x="78" y="58" width="632" height="230" fill="none" stroke="#9aa2a8" />
+<line x1="78" x2="710" y1="288.0" y2="288.0" stroke="#d9dde0" />
+<text x="72" y="292.0" text-anchor="end" fill="#4f585f" style="font-size:12.6px">4</text>
+<line x1="78" x2="710" y1="211.3" y2="211.3" stroke="#d9dde0" />
+<text x="72" y="215.3" text-anchor="end" fill="#4f585f" style="font-size:12.6px">6</text>
+<line x1="78" x2="710" y1="134.7" y2="134.7" stroke="#d9dde0" />
+<text x="72" y="138.7" text-anchor="end" fill="#4f585f" style="font-size:12.6px">8</text>
+<line x1="78" x2="710" y1="58.0" y2="58.0" stroke="#d9dde0" />
+<text x="72" y="62.0" text-anchor="end" fill="#4f585f" style="font-size:12.6px">10</text>
+<line x1="148.2" x2="148.2" y1="58" y2="288" stroke="#d9dde0" />
+<text x="148.2" y="304" text-anchor="middle" fill="#4f585f" style="font-size:12.6px">200</text>
+<line x1="288.7" x2="288.7" y1="58" y2="288" stroke="#d9dde0" />
+<text x="288.7" y="304" text-anchor="middle" fill="#4f585f" style="font-size:12.6px">400</text>
+<line x1="429.1" x2="429.1" y1="58" y2="288" stroke="#d9dde0" />
+<text x="429.1" y="304" text-anchor="middle" fill="#4f585f" style="font-size:12.6px">600</text>
+<line x1="569.6" x2="569.6" y1="58" y2="288" stroke="#d9dde0" />
+<text x="569.6" y="304" text-anchor="middle" fill="#4f585f" style="font-size:12.6px">800</text>
+<line x1="710.0" x2="710.0" y1="58" y2="288" stroke="#d9dde0" />
+<text x="710.0" y="304" text-anchor="middle" fill="#4f585f" style="font-size:12.6px">1000</text>
+<text transform="translate(20,173.0) rotate(-90)" text-anchor="middle" fill="#15191d" style="font-size:12.6px">Highest clock (MHz)</text>
+<line x1="78" x2="710" y1="249.7" y2="249.7" stroke="#8a9298" stroke-dasharray="5 4" />
+<text x="706" y="245.7" text-anchor="end" fill="#4f585f" font-size="11" />
+<line x1="218.4" x2="218.4" y1="58" y2="288" stroke="#8a9298" stroke-dasharray="5 4" />
+<text x="222.4" y="86" fill="#4f585f" font-size="11" style="font-size:11.55px">Rev A: at most 300 mm</text>
+<clipPath id="c0"><rect x="78" y="58" width="632" height="230" /></clipPath>
+<polyline clip-path="url(#c0)" points="78.0,93.3 148.2,99.8 218.4,106.3 288.7,112.0 358.9,117.6 534.4,130.8 710.0,142.8" fill="none" stroke="#15191d" stroke-width="2.2" />
+<line x1="722" x2="742" y1="68" y2="68" stroke="#15191d" stroke-width="2.4" />
+<text x="748" y="72" fill="#15191d" font-size="11" style="font-size:11.55px">ESP32-S3 0 ns</text>
+<polyline clip-path="url(#c0)" points="78.0,228.5 148.2,231.0 218.4,233.5 288.7,235.7 358.9,237.9 534.4,243.2 710.0,248.1" fill="none" stroke="#b04a28" stroke-width="2.2" />
+<line x1="722" x2="742" y1="85" y2="85" stroke="#b04a28" stroke-width="2.4" />
+<text x="748" y="89" fill="#15191d" font-size="11" style="font-size:11.55px">ESP32-S3 35 ns</text>
+<text x="394.0" y="324" text-anchor="middle" fill="#15191d" style="font-size:12.6px">Cable length (mm)</text>
+</svg>

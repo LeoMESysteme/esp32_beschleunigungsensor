@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="450" viewBox="23 19 848 450" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">Open optimisations by effort and benefit</title>
+  <desc id="description">Matrix of the open optimisations. Small effort, high benefit: larger capture ring. Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: measuring the band task. The page optimierungen.md explains each one.</desc>
+  <style>
+      .bg{fill:#15181b}
+      .card{fill:#15181b;stroke:#15181b}
+      .ink{fill:#e6e9eb}
+      .ink2{fill:#a7b0b7}
+      .grid{stroke:#15181b}
+      .axis{stroke:#5a646c}
+      .rule{stroke:#e6e9eb}
+      .gap{stroke:#15181b}
+      .hatchline{stroke:#15181b}
+      .halo{stroke:#15181b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#1f2428}
+      .other{fill:#5a646c}
+      .deep{fill:#5293cc}
+      .s1{fill:#5293cc}
+      .s2{fill:#d26e4e}
+      .s3{fill:#58c69b}
+      .s4{fill:#dcb125}
+      .s5{fill:#fea9fc}
+      .s6{fill:#e6e9eb}
+      .s7{fill:#8a4fbb}
+      .t-track{stroke:#1f2428}
+      .t-other{stroke:#5a646c}
+      .t-deep{stroke:#5293cc}
+      .t-s1{stroke:#5293cc}
+      .t-s2{stroke:#d26e4e}
+      .t-s3{stroke:#58c69b}
+      .t-s4{stroke:#dcb125}
+      .t-s5{stroke:#fea9fc}
+      .t-s6{stroke:#e6e9eb}
+      .t-s7{stroke:#8a4fbb}
+      
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5" />
+    </pattern>
+  </defs>
+  <g>
+    <rect class="card" x="0.5" y="0.5" width="879" height="469" style="fill:#15181b;stroke:none" />
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.27px">Open optimisations: effort against benefit</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Benefit for a field node on Wi-Fi. Colour: what the step frees or improves.</text>
+    <rect class="s7" x="24.0" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="42.0" y="88.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:12.6px">Internal RAM</text>
+    <rect class="s2" x="144.6" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="162.6" y="88.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:12.6px">Latency and CPU</text>
+    <rect class="s3" x="285.4" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="303.4" y="88.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:12.6px">Bandwidth</text>
+    <rect class="s6" x="385.9" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="403.9" y="88.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:12.6px">Robustness</text>
+    <text class="ink" x="270.0" y="434.0" font-size="13" font-weight="600" text-anchor="middle" style="font-size:13.65px">Small change</text>
+    <text class="ink" x="510.0" y="434.0" font-size="13" font-weight="600" text-anchor="middle" style="font-size:13.65px">Medium change</text>
+    <text class="ink" x="750.0" y="434.0" font-size="13" font-weight="600" text-anchor="middle" style="font-size:13.65px">Large change</text>
+    <text class="ink" x="138.0" y="166.0" font-size="13" font-weight="600" text-anchor="end" style="font-size:13.65px">High benefit</text>
+    <text class="ink" x="138.0" y="266.0" font-size="13" font-weight="600" text-anchor="end" style="font-size:13.65px">Medium benefit</text>
+    <text class="ink" x="138.0" y="366.0" font-size="13" font-weight="600" text-anchor="end" style="font-size:13.65px">Low benefit</text>
+    <rect class="track" x="151.0" y="113.0" width="238.0" height="98.0" />
+    <rect class="bg" x="151.0" y="213.0" width="238.0" height="98.0" />
+    <rect class="track" x="151.0" y="313.0" width="238.0" height="98.0" />
+    <rect class="bg" x="391.0" y="113.0" width="238.0" height="98.0" />
+    <rect class="track" x="391.0" y="213.0" width="238.0" height="98.0" />
+    <rect class="bg" x="391.0" y="313.0" width="238.0" height="98.0" />
+    <rect class="track" x="631.0" y="113.0" width="238.0" height="98.0" />
+    <rect class="bg" x="631.0" y="213.0" width="238.0" height="98.0" />
+    <rect class="track" x="631.0" y="313.0" width="238.0" height="98.0" />
+    <circle class="s7" cx="410.0" cy="234.0" r="6" />
+    <text class="ink" x="422.0" y="238.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Half-size real FFT</text>
+    <circle class="s2" cx="170.0" cy="334.0" r="6" />
+    <text class="ink" x="182.0" y="338.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">USB task notification</text>
+    <circle class="s6" cx="170.0" cy="134.0" r="6" />
+    <text class="ink" x="182.0" y="138.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Larger capture ring</text>
+    <circle class="s3" cx="410.0" cy="260.0" r="6" />
+    <text class="ink" x="422.0" y="264.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Spectrum as fp16</text>
+    <circle class="s2" cx="650.0" cy="234.0" r="6" />
+    <text class="ink" x="662.0" y="238.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">INT1 back (after SPI fix)</text>
+    <circle class="s2" cx="170.0" cy="234.0" r="6" />
+    <text class="ink" x="182.0" y="238.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Band task cost measured</text>
+    <circle class="s6" cx="650.0" cy="134.0" r="6" />
+    <text class="ink" x="662.0" y="138.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:13.65px">Recover from FIFO overrun</text>
+    <text class="ink2" x="24.0" y="464.0" font-size="12" font-weight="400" text-anchor="start" style="font-size:12.6px">Projections, not measurements. Done: DMA SPI, PSRAM buffers, -O2, ESP-DSP, 8 MB flash, code in PSRAM, hybrid learned set, small buffers.</text>
+  </g>
+</svg>

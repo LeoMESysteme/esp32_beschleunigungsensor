@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ setup and local fault detection: implementation plan of 2026-12-16 · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../setup.html">Set up the PC</a></li><li><a href="../../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../quickstart.html">Quickstart: flash, record</a></li><li><a href="../../live-view.html">About the live view</a></li><li><a href="../../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../config.html">Pins and settings</a></li><li><a href="../../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../firmware-tour.html">About the firmware tour</a></li><li><a href="../../firmware/modularitaet.html">Module structure</a></li><li><a href="../../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../fault-detection.html">How fault detection works</a></li><li><a href="../../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../competitor-comparison.html">Competitor comparison</a></li><li><a href="../../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="2026-12-16-xyz-setup-und-fehlererkennung.html" aria-current=page>XYZ setup and detection</a></li><li><a href="../../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="xyz-setup-and-local-fault-detection-implementation-plan-of-2026-12-16">XYZ setup and local fault detection: implementation plan of 2026-12-16</h1>
+<p class="related"><a href="../../firmware/ereigniserkennung.html">Event detection</a> · <a href="../../usb-schnittstellen.html">USB interfaces</a> · <a href="../../wifi-tcp.html">Wi-Fi and TCP</a> · <a href="2026-12-04-sensor-node-latency-and-can-edge.html">CAN Edge integration plan of 2026-12-04</a> · <a href="../../live-view.html">Live view</a></p>
+<p><a id="xyz-setup-und-lokale-fehlererkennung--umsetzungsplan"></a></p>
+<p><strong>Status 2026-12-22:</strong> archived plan. No task is complete in <code>main</code>. Large parts of the setup work exist on a branch, see <a href="#what-became-of-it-2026-12-22">What became of it</a>.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Archive</p>
+<p>This is a plan of 2026-12-16, translated from German on 2026-12-22 and kept for its reasoning. It does not describe the present firmware: <code>main</code> has none of the setup service, no setup page and none of the detectors D2 to D4. For the current facts, read <a href="../../firmware/ereigniserkennung.html">event detection</a>, the <a href="../../usb-schnittstellen.html#shell-commands">shell commands</a>, the <a href="../../firmware/einsatzprofile.html#3-saved-settings-and-band">saved settings</a>, the <a href="../../wifi-tcp.html">Wi-Fi and TCP behaviour</a> and <a href="../../fault-detection.html">how fault detection works</a>.</p>
+</aside>
+<p><strong>Goal.</strong> An installer can set up and check an ESP with its own sensor on site, over USB or Wi-Fi, and transfer its settings to further matching devices. The ESP monitors the machine on its own. CAN Edge adds independent measurements to the finding.</p>
+<p><strong>Architecture.</strong> The firmware owns the binding settings and checks changes from the panel and the shell in the same way. The second panel uses the measurement display of XYZ Live and holds changes as a draft until they are confirmed. In autonomous operation the measurement runs independently of preview and gateway.</p>
+<p><strong>Technology.</strong> XIAO ESP32-S3, IIS3DWB, ESP-IDF 6.0.2, C++, the existing XYZ frames, HTML/JavaScript, a local Python tool for the Wi-Fi setup, CAN Edge on the Raspberry Pi.</p>
+<p><strong>Basis.</strong> State of 2026-12-16, firmware <code>main</code> at <code>612d729</code>. The requirements come from a local collection of ideas (not in the repository) and are included here for readers of the online repository. The <a href="../../firmware/detection-architecture.html">detection architecture</a>, the <a href="../../firmware/ereigniserkennung.html">event model</a> and the <a href="2026-12-04-sensor-node-latency-and-can-edge.html">earlier integration plan</a> give the technical context. New file names, formats, transport paths and acceptance values are design decisions. The project files for the implementation are created only in the respective tasks.</p>
+<h2 id="what-became-of-it-2026-12-22">What became of it (2026-12-22)</h2>
+<p>The state comes from the Git history of 2026-12-22. &quot;On a branch&quot; means that the work is not in <code>main</code>; none of these branches will be merged before January 2027. An integration branch (commit <code>d66c8af</code>) already combines <code>feature/xyz-setup</code> with other open branches.</p>
+<p>The checkboxes below are those of the original plan. They stay open because no item is complete in <code>main</code>. The copy of this plan on <code>feature/xyz-setup</code> ticks the items done there. The checks are recorded in <code>docs/validation/xyz-setup.md</code> on that branch.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>State</th>
+<th>Evidence</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Baseline</td>
+<td>On a branch, partly open</td>
+<td><code>feature/xyz-setup</code>: <code>5112828</code>, <code>8b46ded</code>, <code>8926a17</code>; <code>tests/fixtures/xyz_setup/</code></td>
+<td>Baseline, recordings and reference calculations are there. Mounting, power supply and a recording with real rhythm events are missing</td>
+</tr>
+<tr>
+<td>T1 Control and preview</td>
+<td>On a branch, partly open</td>
+<td><code>feature/xyz-setup</code>: <code>6383c15</code>, <code>6a8bacd</code>, <code>834aeb4</code>, <code>2c97c7a</code>; <code>docs/xyz-setup-protocol.md</code></td>
+<td>JSON protocol, USB adapter and simulated adapter work. The adapter does not send long requests yet. The extra actions for acquisition, reference and network do not exist</td>
+</tr>
+<tr>
+<td>T2 Wi-Fi control channel</td>
+<td>Open, superseded in part</td>
+<td>No branch contains <code>main/setup_server.cpp</code> or <code>scripts/xyz_setup_bridge.py</code></td>
+<td>The decision of 2026-12-21 plans a return channel over Wi-Fi for configuration, approvals and firmware updates (<a href="../../../TODO.html">backlog</a>). A page served by the node is <a href="../../firmware/intervallbetrieb-und-betriebsarten.html#9-web-interface-from-the-node-consideration">under consideration</a></td>
+</tr>
+<tr>
+<td>F1 Shared device state</td>
+<td>On a branch, checked on the board</td>
+<td><code>feature/xyz-setup</code>: <code>6383c15</code>; <code>main/setup_service.cpp</code></td>
+<td><code>describe</code>, <code>read</code> and <code>status</code></td>
+</tr>
+<tr>
+<td>F2 One check for all writes</td>
+<td>On a branch, checked on the board</td>
+<td><code>feature/xyz-setup</code>: <code>0203e07</code>; <code>main/setup_validation.cpp</code></td>
+<td><code>validate</code>, the shell and the data port use the same rules</td>
+</tr>
+<tr>
+<td>F3 Atomic profiles</td>
+<td>On a branch, checked on the board</td>
+<td><code>feature/xyz-setup</code>: <code>8411af4</code>, <code>92c1cf8</code>; <code>main/settings_slots.cpp</code></td>
+<td>Two storage slots with revisions, and <code>apply</code>. A cut in the middle of a flash write is covered only by the host test</td>
+</tr>
+<tr>
+<td>F4 Preview and autonomous capture</td>
+<td>On a branch, partly open</td>
+<td><code>feature/xyz-setup</code>: <code>00e62e7</code>, <code>708fb1b</code>, <code>f314e02</code>; <code>main/acquisition.cpp</code></td>
+<td>Checked on the board, including the saved autonomous start. An event during a lost Wi-Fi link is untested</td>
+</tr>
+<tr>
+<td>P1 Connect and preview</td>
+<td>On a branch, partly open</td>
+<td><code>feature/xyz-setup</code>: <code>ea60cdd</code>, <code>22759d1</code>, <code>2c97c7a</code>; <code>tools/xyz-setup.html</code></td>
+<td>USB only. The manual browser check of the preview is open. The page shows values, not yet time plots and spectra</td>
+</tr>
+<tr>
+<td>P2 Fields and help</td>
+<td>On a branch, partly open</td>
+<td><code>feature/xyz-setup</code>: <code>22759d1</code>; <code>tools/xyz-setup-model.js</code></td>
+<td>Fields and limits come from the device, with info cards. Suggestions from a test run, site data and bearing data are missing</td>
+</tr>
+<tr>
+<td>P3 Profile transfer</td>
+<td>Open, groundwork on a branch</td>
+<td><code>feature/xyz-setup</code>: <code>22759d1</code> (page), <code>92c1cf8</code> (<code>apply</code>)</td>
+<td>The page plans and validates changes, then gives out shell commands. It does not send <code>apply</code> and has no profile files</td>
+</tr>
+<tr>
+<td>P4 Conflicts and on-site check</td>
+<td>Open, groundwork on a branch</td>
+<td><code>feature/xyz-setup</code>: <code>22759d1</code>; <code>research/setup-panel-survey</code>: <code>ffb952f</code></td>
+<td>The page explains some conflicts, such as a post-trigger longer than the event limit. Rule fixture, test clip check and acceptance report are missing. The survey of competitor panels proposes the next steps</td>
+</tr>
+<tr>
+<td>D1 Feature contract</td>
+<td>Open, superseded in part</td>
+<td>No branch contains <code>main/detection.hpp</code>; draft cycle result on a branch (commit <code>3cdabb0</code>)</td>
+<td>In interval mode the cycle result becomes the <a href="../../firmware/intervallbetrieb-und-betriebsarten.html">common contract</a> for learning, trends and gateway</td>
+</tr>
+<tr>
+<td>D2 Fixed health reference</td>
+<td>On a branch, not integrated</td>
+<td><code>feature/xyz-setup</code>: <code>f47bac1</code>, <code>3ebf584</code>; prototype <code>research/stage-c-prototype</code>: <code>5d3e0c3</code></td>
+<td>The C++ module matches the prototype in host tests. It is not connected to monitoring, shell or storage</td>
+</tr>
+<tr>
+<td>D3 Bands and control clips</td>
+<td>Bands on a branch, control clips open</td>
+<td><code>feature/xyz-setup</code>: <code>a820abb</code>, <code>9368625</code>; prototype <code>research/band-energy-shadow</code>: <code>984759e</code></td>
+<td>Twelve band values as a build option, checked on the board, not used for detection. Interval mode plans <a href="../../firmware/intervallbetrieb-und-betriebsarten.html#6-data-tiers-and-transmission">reduced control clips</a></td>
+</tr>
+<tr>
+<td>D4 Envelope</td>
+<td>On a branch, not integrated; superseded in part</td>
+<td><code>feature/xyz-setup</code>: <code>af07b51</code>, <code>51c4616</code>; <code>main/envelope.cpp</code></td>
+<td>Compiled, but not fed with captures. <a href="../../firmware/order-analysis-design.html">Order analysis</a> now covers bearing faults; its C++ core is on <code>feature/bearing-core</code> (<code>2745a7a</code>)</td>
+</tr>
+<tr>
+<td>D5 Comparison on CAN Edge</td>
+<td>Open, superseded in part</td>
+<td>Protocol and reader on <code>feature/can-edge-protocol</code>: <code>6821020</code></td>
+<td>On 2026-12-21 the project chose local evaluation on the node; CAN Edge does remote monitoring and long-term evaluation (<a href="../../research/detection-architecture-review.html#6-recommended-decision">review</a>). The <a href="2026-12-04-sensor-node-latency-and-can-edge.html#upstream-review-2026-12-16">read-only ESP input</a> was not merged on 2026-12-16</td>
+</tr>
+<tr>
+<td>A1 Two devices</td>
+<td>Open</td>
+<td>No record in <code>main</code> or on a branch</td>
+<td>Needs a second board, T2 and P3</td>
+</tr>
+<tr>
+<td>A2 Resources</td>
+<td>Open</td>
+<td>Single measurements only: <a href="../../wifi-tcp.html#stability-at-full-rate">Wi-Fi runs</a> in <code>main</code>, band values and F4 memory on <code>feature/xyz-setup</code></td>
+<td><code>docs/validation/xyz-resources.md</code> does not exist. Current at the supply input is not measured</td>
+</tr>
+<tr>
+<td>A3 Benefit and approval</td>
+<td>Open</td>
+<td>No branch contains <code>scripts/research/evaluate_xyz_setup.py</code></td>
+<td>Separate studies are in <code>main</code>: <a href="../../firmware/impact-threshold-study.html">impact threshold</a> and <a href="../../research/real-bearing-data.html">real damaged bearings</a>. They do not replace the comparison planned here</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Later decisions that change the plan:</strong></p>
+<ul>
+<li><strong>Interval mode (2026-12-18).</strong> The target application measures at intervals and sleeps in between. Continuous measurement stays for bench setups and training runs. <a href="../../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li>
+<li><strong>Speed and load on the node.</strong> The plan sends external speed and load only to CAN Edge. The interval mode concept gives the node its own <a href="../../firmware/intervallbetrieb-und-betriebsarten.html#1-requirements">speed, load and torque input</a>.</li>
+<li><strong>Local evaluation with remote maintenance (2026-12-21).</strong> The node evaluates everything itself. A return channel for configuration, approvals and updates over the air is planned, not implemented. <a href="../../../TODO.html">Backlog</a></li>
+</ul>
+<p><a id="übergreifende-anforderungen"></a></p>
+<h2 id="general-requirements">General requirements</h2>
+<ul>
+<li><strong>One local measurement source per ESP.</strong> In today's setup these are the three axes of the IIS3DWB. Externally measured speed, load, temperature or position go only to CAN Edge. A new sensor type can later be the local source of another node.</li>
+<li><strong>Keep the origin visible.</strong> &quot;Automatic from the ESP&quot; applies to the device's own information, direct measurements and clearly labelled estimates from the local signal. Defaults, file values, catalogue data, entries by the installer and measurements from CAN Edge get their own origin labels.</li>
+<li><strong>Two equal ways to operate.</strong> The new panel and the shell use the same device functions. Help texts and soft warnings belong in the panel. Binding limits and the check for simultaneous changes are in the device.</li>
+<li><strong>Connection, data preview and monitoring have separate states.</strong>
+<ul>
+<li>Connecting and reading the status start no measurement stream.</li>
+<li>The preview requires a choice of mode and a start.</li>
+<li>Once activated, autonomous operation measures even when the user interface is closed.</li>
+<li>Existing recording tools keep their present start path in classic operation.</li>
+</ul>
+</li>
+<li><strong>Compatibility.</strong> The existing XYZ Live, old recordings, saved settings, the USB shell, present TCP clients and GSVmulti stay part of the regression. New diagnoses run in observation mode first. A changed warning rule may change the present alarm behaviour only after a traceable approval.</li>
+</ul>
+<p><a id="reihenfolge-und-arbeitsteilung"></a></p>
+<h2 id="order-and-division-of-work">Order and division of work</h2>
+<p>The chapters are ordered by responsibility. This table defines what is implemented first and when something is approved.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Tasks and dependencies</th>
+<th>Proof at completion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 · Secure the baseline</td>
+<td>M0. Bring forward the contract and example data from T1, run the Wi-Fi resource test from T2 early</td>
+<td>Reproducible comparison runs, the same device contract for everyone involved</td>
+</tr>
+<tr>
+<td>1 · Read only</td>
+<td>F1, USB part of T1, skeleton of P1 with a simulated device. In parallel D1 with existing test recordings</td>
+<td>Identical status in panel and shell, zero unintended streams or writes</td>
+</tr>
+<tr>
+<td>2 · Set up over USB</td>
+<td>F2 → F3 → F4, complete T1, P1 → P2 → P3, today's rules from P4</td>
+<td>A1 with two devices and USB, existing events unchanged in D1, first intermediate product usable on site</td>
+</tr>
+<tr>
+<td>3 · Wi-Fi and autonomous operation</td>
+<td>Integrate T2 with F4, repeat A1 over Wi-Fi. In parallel D2 based on D1 and F3</td>
+<td>Both ways set up the same device. A lost connection does not interrupt local monitoring in A2</td>
+</tr>
+<tr>
+<td>4 · Wear and early damage</td>
+<td>Measure D2 and D3 separately, then check them together. Build D4 on the checked signal path. Extend P2 and P4 with each new capability</td>
+<td>Comparison of time features, drift, band energy and envelope in A3. Functions can be switched off one by one</td>
+</tr>
+<tr>
+<td>5 · CAN Edge and pilot</td>
+<td>D5 can start with test data once the finding format of D1 exists. Repeat A1 to A3 with the finished combination</td>
+<td>Approval matrix per sensor type, mounting, operating range, way of operation and diagnosis method, with open restrictions</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Distribution during implementation.</strong></p>
+<ul>
+<li>The firmware area covers F1 to F4 and the integration of T1/T2 on the device.</li>
+<li>The panel area covers the bridge, the browser adapter and P1 to P4.</li>
+<li>The diagnosis area delivers D1 to D5 with reference data and separate changes in the gateway repository.</li>
+<li>For shared files, one responsible person integrates the changes one after the other.</li>
+<li>The coordination decides on protocol changes, disputed measurement findings and approvals.</li>
+<li>Hardware runs on the same board take place one after the other.</li>
+</ul>
+<p><a id="m0--ausgangsstand-und-testmaterial-sichern"></a></p>
+<h3 id="m0-secure-the-baseline-and-test-material">M0: Secure the baseline and test material</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Record the baseline in <code>docs/validation/xyz-setup.md</code>.
+<ul>
+<li>Contents: the states of both repositories, build variants, board, sensor, mounting, power supply, network conditions, active preset and learning state.</li>
+<li>Start with the existing checks from A3.</li>
+<li>Log faults that already exist in the baseline separately.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Secure reference recordings with <code>scripts/capture_xyz.py</code> or from existing recordings.
+<ul>
+<li>One short recording each for monitoring, full rate, a normal event and a rhythm case.</li>
+<li>Add an interruption and a restart within the same boot.</li>
+<li>For each case, store expected values, origin, usage rights, checksum and the way to reproduce it under <code>tests/fixtures/xyz_setup/</code>.</li>
+<li>Keep large or confidential measurement series local and supply a small reproducible substitute for the automatic tests.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Record the example data from both research branches with commit ID and generator script.
+<ul>
+<li>Take the reference calculations over into the implementation branch or add them as versioned inputs and outputs.</li>
+<li>The later tests must work without checked-out research branches.</li>
+<li>Commit the comparison log and the approved test data together.</li>
+</ul>
+</li>
+</ul>
+<p><a id="was-heute-begrenzt-ist"></a></p>
+<h3 id="what-is-limited-today-state-of-2026-12-16">What is limited today (state of 2026-12-16)</h3>
+<p>All values in this table are the state of 2026-12-16. Checked on 2026-12-22: the firmware in <code>main</code> has not changed since <code>612d729</code>, so the limits and sizes still apply. The memory, load and Wi-Fi figures are measurements of 2026-12-16; the learning history size is a model value.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Baseline</th>
+<th>Consequence for the panel and the tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning and memory</td>
+<td>Learning time 30 s to 7 days, at least 30 learned windows. Sliding horizon 60 s to 24 h. Both 1 h by default</td>
+<td>Show progress in valid windows and the actual readiness. A fixed band also uses at most 86,400 values per channel. For a longer learning time, explain which part enters the calculation</td>
+</tr>
+<tr>
+<td>Signal analysis</td>
+<td>Native about 26.67 kHz, processed 10 kHz, FFT with 4,096 points, line spacing about 2.44 Hz</td>
+<td>Show fixed values. Treat the output interval of 0 to 3,600 s separately from the FFT size and the analysis needed internally. 0 switches the spectrum output off</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>Pre-trigger 0–10 s, post-trigger 1–60 quiet one-second windows, event limit 1–600 s</td>
+<td>The limit bounds the duration. Reading the whole clip from the ring at the end does not work for long events. Send it continuously during the event</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>About 397 KiB for nine hybrid learning histories according to the model. Separate XYZ ring with 262,144 records of 6 bytes, 1.5 MiB for about 26 s at 10 kHz</td>
+<td>Budget every new feature group separately. For the trend, first use a fixed reference and running sums. Plan another 24 h history per feature only after a measurement</td>
+</tr>
+<tr>
+<td>Whole system with Wi-Fi at full rate</td>
+<td>In the comparison run 166 KiB of internal heap free, largest block 124 KiB, 5,074 KiB of PSRAM free, core 1 at 22.8 % load</td>
+<td>The shares of the individual detectors and the reserves during a TLS connection setup still have to be measured</td>
+</tr>
+<tr>
+<td>Transmission</td>
+<td>87 aborted captures in 1 h at an average of 156.5 KiB/s over TCP. Earlier settings also had aborts</td>
+<td>Gap-free full rate over Wi-Fi is not accepted yet. Measure local acquisition, monitoring and preview separately</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources in the project are the <a href="../../../source/main/monitor.cpp.html">limit check and band calculation</a>, the <a href="../../../source/main/processing.hpp.html">signal path</a>, the <a href="../../research/compact-learned-set.html">learning history</a>, the <a href="../../firmware/optimierungen.html">resource measurements</a> and the <a href="../../wifi-tcp.html#stability-at-full-rate">long Wi-Fi test</a>.</p>
+<p><a id="prüfschwerpunkte"></a></p>
+<h2 id="main-points-to-test">Main points to test</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Fault situation</th>
+<th>Expected behaviour</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong device, or a shell setting changed since the last read</td>
+<td>Applying stops before writing and shows the new state</td>
+<td>Firmware, profile import, acceptance A1</td>
+</tr>
+<tr>
+<td>Connection or power fails while saving</td>
+<td>After reading again, a complete old or new revision is visible. Nothing is executed twice</td>
+<td>Firmware, transport, A1</td>
+</tr>
+<tr>
+<td>The receiver stalls, restarts or is already occupied by CAN Edge</td>
+<td>Local monitoring stays active, conflicts and gaps become visible</td>
+<td>Firmware, transport, A2</td>
+</tr>
+<tr>
+<td>Healthy load changes, a change of mounting or a learning run on an already damaged machine</td>
+<td>No silent approval as a new healthy reference</td>
+<td>Panel, detectors, A3</td>
+</tr>
+<tr>
+<td>Weak recurring damage without a time trigger, missing speed or clipped peaks</td>
+<td>Control clips and quality information stay available, a cause is stated only with sufficient evidence</td>
+<td>Detectors, CAN Edge, A3</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="zielbild-für-den-monteur"></a></p>
+<h2 id="target-workflow-for-the-installer">Target workflow for the installer</h2>
+<ol>
+<li><strong>Connect.</strong> Choose USB or Wi-Fi, compare device and mounting point, check the sensor state and the active profile version. If monitoring is running, confirm that this is the right node.</li>
+<li><strong>Prepare the configuration.</strong> Export an existing profile from the device as a file, open another profile file as a draft or start with a suitable preset. View the changes and their effects on the reference.</li>
+<li><strong>Check.</strong> Start the measurement preview deliberately, check signal quality, measuring range and actual thresholds. A preview of the draft uses replay or simulated data and carries its own label. A real preview shows the device configuration that is active at that moment.</li>
+<li><strong>Apply.</strong> Check target device, changes and warnings, confirm, read the result again. Trigger a required measurement restart deliberately. Show accepted parameters and effects still pending separately.</li>
+<li><strong>Calibrate on the machine.</strong> Record representative healthy operation including transitions. Check and approve the reference, replay a test case and check the finding. Log missing operating states as pending. A checked signal path, an approved reference and a proven detection benefit are three different results.</li>
+<li><strong>Hand over.</strong> Activate the chosen operating mode, check the restart, export profile and acceptance report locally. After a problem, load an earlier complete configuration as a new, checked draft. After a new installation, assess the reference again.</li>
+</ol>
+<p><a id="entscheidungen-an-den-schnittstellen"></a></p>
+<h2 id="decisions-at-the-interfaces">Decisions at the interfaces</h2>
+<p><a id="bedienung-über-usb-und-wlan"></a></p>
+<h3 id="operation-over-usb-and-wi-fi">Operation over USB and Wi-Fi</h3>
+<p>A normal browser cannot use the existing raw TCP port directly like a measurement client. In addition, port 5001 today starts the capture on connection and discards incoming commands. For Wi-Fi, a local bridge on the setup computer is therefore planned. It serves the second page with its local resources and translates between the browser and a separate, protected TCP setup channel of the ESP. This works in the local network without a running CAN Edge. For USB, the page uses the serial ports chosen by the user, like XYZ Live. <a href="https://developer.chrome.com/docs/iwa/direct-sockets" class="out" rel="noopener">Browser limits with TCP</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Serial/requestPort" class="out" rel="noopener">Port selection</a> · <a href="../../wifi-tcp.html#select-tcp">Today's TCP behaviour</a></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>USB</th>
+<th>Wi-Fi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status and settings</td>
+<td>Shell port MI_02 with a machine-readable session</td>
+<td>Local bridge, protected setup channel, separate permission per target device</td>
+</tr>
+<tr>
+<td>Preview</td>
+<td>Open MI_00 only after the start, reserve the mode beforehand</td>
+<td>The bridge passes explicitly requested binary frames from the setup channel to the same display</td>
+</tr>
+<tr>
+<td>Continuous operation</td>
+<td>The shell stays usable if the port is free</td>
+<td>CAN Edge stays a reading measurement client. No configuration writes on port 5001</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>First access.</strong></p>
+<ul>
+<li>Factory-new devices without Wi-Fi credentials are set up first over USB or by prepared provisioning.</li>
+<li>Paired devices that are already in the network can be set up completely on site over Wi-Fi alone.</li>
+<li>If even the very first contact is to work without a cable, the product also needs a way to register for the first time. This wish must be clarified before Wi-Fi is approved.</li>
+<li>The profile import does not copy a pairing.</li>
+</ul>
+<p><a id="t1--steuerung-und-vorschau-auf-einem-gemeinsamen-gerätevertrag"></a></p>
+<h3 id="t1-control-and-preview-on-a-shared-device-contract">T1: Control and preview on a shared device contract</h3>
+<p><strong>Files.</strong> New: <code>docs/xyz-setup-protocol.md</code>, <code>tests/fixtures/xyz_setup_v1.json</code>, <code>tests/test_xyz_setup_contract.py</code>, <code>tools/xyz-setup-transport.js</code> and <code>tests/test_xyz_setup_transport.mjs</code>. Integration points: <code>main/shell.cpp</code>, <code>main/data_stream.cpp</code>, <code>main/frames.hpp</code> and <code>scripts/capture_xyz.py</code>.</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Create contract examples before the device code.
+<ul>
+<li>A plain <code>describe → read → status</code> yields zero measurement frames.</li>
+<li>A second status request during the preview must not damage the binary frames.</li>
+<li>Test a wrong device ID, an outdated revision and a repeated start command with the same identifier specifically.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Define <code>SetupTransport.request(message) → Promise&lt;reply&gt;</code>, <code>onFrame(bytes)</code> and <code>close()</code>.
+<ul>
+<li>Device operations are <code>describe</code>, <code>read</code>, <code>status</code>, <code>validate</code>, <code>apply</code>, <code>preview.start</code> and <code>preview.stop</code>.</li>
+<li>The panel assigns replies by <code>requestId</code>. A change of session discards pending actions.</li>
+<li>On mode conflicts the firmware reports the active owner and an allowed next action.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Add a machine mode for long configurations. The existing shell has a line buffer of 224 bytes.
+<ul>
+<li>Use a separate, bounded machine mode that can split messages into fragments and checks completeness.</li>
+<li>Discard an abort or an oversized message before the full validation.</li>
+<li>A change back to the terminal restores prompt and echo.</li>
+<li>Data port commands stay reserved for the present recording protocol.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Opening the data port in setup mode must suppress the present automatic start for the reserved session.
+<ul>
+<li>Give the reservation an expiry time and an explicit release.</li>
+<li>Check that a cancelled port selection, a recorder running at the same time and a wrongly chosen port cause no new configuration and no permanent lock.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Run <code>python -B -m unittest discover -s tests -p test_xyz_setup_contract.py -v</code> and <code>node --test tests/test_xyz_setup_transport.mjs</code> first against the missing implementation and then against both adapters.
+<ul>
+<li>Valid sequences give the same replies. Errors cause no side effects.</li>
+<li>Commit contract examples and adapters together.</li>
+</ul>
+</li>
+</ul>
+<p><a id="t2--wlan-steuerkanal-und-live-vorschau"></a></p>
+<h3 id="t2-wi-fi-control-channel-and-live-preview">T2: Wi-Fi control channel and live preview</h3>
+<p><strong>Files.</strong> New: <code>scripts/xyz_setup_bridge.py</code>, <code>main/setup_server.cpp</code>, <code>main/setup_server.hpp</code>, <code>tests/test_xyz_setup_bridge.py</code>. Integrate through <code>main/main.cpp</code>, <code>main/CMakeLists.txt</code> and <code>components/wifi/wifi_station.cpp</code>. Document how to start the setup, with its dependencies, in <code>docs/setup.md</code>.</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> First write tests with a simulated ESP for wrong pairing, aborted apply, forbidden browser origin, oversized messages, slow preview and reconnection. A status request must never open a connection to the classic data port.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> As an early feasibility test, check mutual device and client authentication over TLS on a separate TCP port, prepared over USB.
+<ul>
+<li>Bind the device certificate to the device ID. Allow pairing and revocation locally.</li>
+<li>Stay closed when a check fails.</li>
+<li>Before the Wi-Fi path becomes binding, assess the test with the real heap minimum, the largest free block, flash use and a running acquisition.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" class="out" rel="noopener">TLS recommendations</a></li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Bind the bridge to loopback only and use a locally served page, an origin check and a session-bound permission.
+<ul>
+<li>Allow only paired targets and defined setup operations.</li>
+<li>Transfer raw data and replies with a length limit and a clear type.</li>
+<li>Serve control replies before preview frames.</li>
+<li>If the preview is overloaded, count and report the gap and end the preview if necessary.</li>
+<li>Keep credentials out of logs, exports and the preview.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html" class="out" rel="noopener">WebSocket checks</a></li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Treat Wi-Fi changes as a separate, confirmed action.
+<ul>
+<li>Keep the last reachable network configuration until the same device has reconnected successfully.</li>
+<li>Undo a failed change and test the recovery over USB.</li>
+<li>After an unclear reply to <code>apply</code>, read device and revision again first.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>python -B -m unittest discover -s tests -p test_xyz_setup_bridge.py -v</code> must confirm all negative cases and the parity with T1.
+<ul>
+<li>Then check on the board: connection setup under load, status without a stream, and explicit start and stop of both modes.</li>
+<li>Approve and commit the adapter only after the resource and access tests have passed.</li>
+</ul>
+</li>
+</ul>
+<p><a id="gemeinsame-regeln-für-zustandsändernde-aktionen"></a></p>
+<h3 id="shared-rules-for-actions-that-change-the-state">Shared rules for actions that change the state</h3>
+<p>A few clearly separated actions are enough for the first version of the contract. These examples are future messages in the control channel. The profile on disk contains only the transferable parameters and their metadata.</p>
+<div class="code"><pre tabindex="0"><code><span class="p">{</span><span class="nt">&quot;op&quot;</span><span class="p">:</span><span class="s2">&quot;validate&quot;</span><span class="p">,</span><span class="nt">&quot;requestId&quot;</span><span class="p">:</span><span class="s2">&quot;q101&quot;</span><span class="p">,</span><span class="nt">&quot;deviceId&quot;</span><span class="p">:</span><span class="s2">&quot;esp-B&quot;</span><span class="p">,</span><span class="nt">&quot;baseRev&quot;</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="nt">&quot;changes&quot;</span><span class="p">:{</span><span class="nt">&quot;range_g&quot;</span><span class="p">:</span><span class="mi">8</span><span class="p">,</span><span class="nt">&quot;monitor.pre_s&quot;</span><span class="p">:</span><span class="mi">3</span><span class="p">}}</span>
+<span class="p">{</span><span class="nt">&quot;requestId&quot;</span><span class="p">:</span><span class="s2">&quot;q101&quot;</span><span class="p">,</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;configRev&quot;</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="nt">&quot;effect&quot;</span><span class="p">:</span><span class="s2">&quot;nextCapture&quot;</span><span class="p">,</span><span class="nt">&quot;invalidates&quot;</span><span class="p">:[</span><span class="s2">&quot;baseline&quot;</span><span class="p">,</span><span class="s2">&quot;healthReference&quot;</span><span class="p">]}</span>
+<span class="p">{</span><span class="nt">&quot;op&quot;</span><span class="p">:</span><span class="s2">&quot;apply&quot;</span><span class="p">,</span><span class="nt">&quot;requestId&quot;</span><span class="p">:</span><span class="s2">&quot;q102&quot;</span><span class="p">,</span><span class="nt">&quot;deviceId&quot;</span><span class="p">:</span><span class="s2">&quot;esp-B&quot;</span><span class="p">,</span><span class="nt">&quot;baseRev&quot;</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="nt">&quot;changes&quot;</span><span class="p">:{</span><span class="nt">&quot;range_g&quot;</span><span class="p">:</span><span class="mi">8</span><span class="p">,</span><span class="nt">&quot;monitor.pre_s&quot;</span><span class="p">:</span><span class="mi">3</span><span class="p">}}</span>
+<span class="p">{</span><span class="nt">&quot;requestId&quot;</span><span class="p">:</span><span class="s2">&quot;q102&quot;</span><span class="p">,</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;configRev&quot;</span><span class="p">:</span><span class="mi">8</span><span class="p">,</span><span class="nt">&quot;activeRev&quot;</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="nt">&quot;effect&quot;</span><span class="p">:</span><span class="s2">&quot;nextCapture&quot;</span><span class="p">}</span>
+</code></pre></div>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In T1, additionally specify separate actions that depend on the capabilities of the device.
+<ul>
+<li>These are <code>preview.reserve</code> and <code>preview.release</code> for USB, and <code>acquisition.start/stop</code>, <code>reference.capture/approve/discard</code>, <code>rhythm.accept</code> and <code>network.stage/confirm</code>.</li>
+<li>Stopping the measurement during autonomous operation requires its own explicit order.</li>
+<li>A changed reference is bound to device ID, mounting version, active profile and the specific run ID.</li>
+<li>An outdated proposal cannot approve a new reference.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In F1 to F3, also provide a simple sequence for the terminal to read, stage, check, apply and discard.
+<ul>
+<li>For example, <code>setup begin</code> opens a draft on the current revision, <code>setup set monitor.pre_s 3</code> changes it, <code>setup check</code> checks it, <code>setup apply</code> confirms it and <code>setup read</code> shows the result.</li>
+<li>Make the same profile format usable for file transfer through a local helper program.</li>
+<li>Treat single existing shell commands as a complete single change.</li>
+<li>Error code, field, value range and effect are enough as feedback.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In F4 and D1, handle the conflict between monitoring and classic capture unambiguously.
+<ul>
+<li>New measurement starts increase an acquisition epoch, also after stop and start within the same boot.</li>
+<li>A change of preview never increases it while the measurement continues.</li>
+<li>For autonomous data after a reconnection, output a versioned start with device, boot ID, epoch and running index.</li>
+<li>Classic clients get the old behaviour in classic mode.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In autonomous mode, provide a bounded queue for findings and clip parts, with separate counters for acquisition, storage and transport losses.
+<ul>
+<li>When space is short, discard preview and control clips first. A missing clip stays recognisable at the finding.</li>
+<li>For later delivery over a separate, versioned gateway channel, use unique keys from device, boot, epoch, data type and index.</li>
+<li>D5 acknowledges only after permanent storage and removes duplicates.</li>
+<li>Port 5001 stays unchanged.</li>
+<li>Do not promise complete delivery without an acknowledgement or after a loss of volatile data.</li>
+</ul>
+</li>
+</ul>
+<h2 id="firmware">Firmware</h2>
+<p><a id="f1--gemeinsamen-gerätezustand-für-shell-und-panel-definieren"></a></p>
+<h3 id="f1-define-a-shared-device-state-for-shell-and-panel">F1: Define a shared device state for shell and panel</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/setup_service_test.cpp</code>, query two simulated builds and an unknown sensor. For the same state, shell and panel must deliver the same values and limits. No read access starts the capture, changes learned values or writes flash.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> In <code>main/setup_service.{hpp,cpp}</code>, create a transport-independent service for <code>describe</code>, <code>read</code>, <code>validate</code>, <code>apply</code>, <code>preview.start</code>, <code>preview.stop</code> and <code>status</code>.
+<ul>
+<li>Include it in <code>main/CMakeLists.txt</code>. <code>main/shell_commands.cpp</code> offers the same data in readable form.</li>
+<li>Report protocol version, settings format and firmware version separately.</li>
+<li>Distinguish the stable <code>deviceId</code> of the ESP from the sensor type ID.</li>
+<li>Assign replies by <code>requestId</code>.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>describe</code> reports key, type, unit, limits or options, write permission, transferability and earliest time of effect for every supported field.
+<ul>
+<li>Sources are <code>main/iis3dwb.hpp</code>, <code>main/processing.hpp</code>, <code>main/monitor.hpp</code> and <code>main/presets.cpp</code>.</li>
+<li>The fixed FFT size and sample rates stay readable.</li>
+<li>If the sensor is not detected, report the finding and block actions that depend on the sensor.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <code>read</code> delivers a consistent state with the <code>configRev</code> of the stored set values, the active revision, set and actual values, origin, pending changes and the actual match with a preset.
+<ul>
+<li><code>status</code> delivers capture, preview, sensor errors, data losses, learning phase, origin of the band and trigger reason with the measurement time.</li>
+<li>Mark missing measured values explicitly.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Include the new C++ host tests with a simulated sensor and storage in <code>scripts/check_setup.ps1</code> and run it after every task in addition to <code>scripts/check.ps1</code>. Check replies for credentials. <strong>Then commit</strong> as <code>feat: expose versioned node capabilities and state</code>.</li>
+</ul>
+<p><a id="f2--alle-schreibwege-gleich-prüfen"></a></p>
+<h3 id="f2-check-all-write-paths-in-the-same-way">F2: Check all write paths in the same way</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/setup_validation_test.cpp</code>, check valid limit values and in each case the first invalid value through shell, profile and USB data commands. One invalid field in an otherwise valid package leaves all values, the learning state, the revision and the flash unchanged.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> In <code>main/setup_validation.{hpp,cpp}</code>, gather the rules from <code>main/monitor.cpp</code>, <code>main/processing.cpp</code> and <code>main/xyz_capture.cpp</code> as the common source for check and description.
+<ul>
+<li><code>validate</code> forms a complete candidate from the last set values and <code>changes</code>. Resolve presets first.</li>
+<li>Reject unknown, duplicate, write-protected or wrongly typed fields, overflows before type conversion, non-finite numbers and forbidden combinations.</li>
+<li>Return field, error code and allowed values.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Cover the measuring range ±2/4/8/16 g, quantile 0.9–0.999, pre-trigger of at most 10 s, spectrum 0–3600 s and GSVmulti over USB only.
+<ul>
+<li>Exclude device identity, credentials, location, transport and learned data from the profile transfer.</li>
+<li><code>main/shell_commands.cpp</code>, <code>main/data_stream.cpp</code> and <code>main/presets.cpp</code> must not bypass this check when they change the same settings.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Check all built-in presets, compare error codes between the ways of operation and prove that repeated <code>validate</code> has no side effects. <strong>Then commit</strong> as <code>feat: validate complete node settings consistently</code>.</li>
+</ul>
+<p><a id="f3--profile-atomar-speichern-und-wirkung-nachweisen"></a></p>
+<h3 id="f3-store-profiles-atomically-and-prove-their-effect">F3: Store profiles atomically and prove their effect</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/setup_transaction_test.cpp</code>, simulate parallel changes with the same <code>baseRev</code>, a lost reply, a restart after every storage step, a full flash and damaged records. The state is always completely the old or the new one. Exactly one of the competing changes wins.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Serialise write accesses in <code>main/setup_service.cpp</code>.
+<ul>
+<li><code>apply</code> checks <code>deviceId</code>, recognises repetitions by the stored <code>requestId</code> and content checksum before it compares <code>baseRev == configRev</code>, and validates again.</li>
+<li>The last identical request gets the same result. Different content with the same ID gets a conflict.</li>
+<li>Outdated requests require another read.</li>
+<li>Identical set values trigger no write.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In <code>main/node_store.cpp</code>, replace the delayed collection of single settings with two versioned NVS slots that hold length, checksum, revision and last request.
+<ul>
+<li>Write the inactive slot, read it back, check it and only then release it with a permanent selection record.</li>
+<li>If the outcome of a write is unclear, read the selection again.</li>
+<li>Report success only after the storage is confirmed.</li>
+<li><code>main/main.cpp</code> blocks changes and measurement starts until the restore is complete.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Check existing <code>node/settings</code> v1 (USB as default) and v2, including local settings, completely and migrate them once.
+<ul>
+<li>Diagnose unreadable or newer formats and prevent the automatic erasure of the NVS partition.</li>
+<li>Check <code>node/band</code> v1 separately for compatibility.</li>
+<li>Distinguish the adaptive band from a healthy reference approved in future.</li>
+<li>When sensor, mounting, measuring range or feature data have changed, block outdated learning states, also after a restart.</li>
+<li>Mark a missing origin.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Activate the whole candidate at the latest boundary it requires, for example at the next window or measurement start.
+<ul>
+<li>Trigger no automatic restart.</li>
+<li>Report it as active only after the hardware has demonstrably taken it over.</li>
+<li>After an error, prevent a measurement with mixed values and report the error and the pending set values through <code>read</code>.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> After a lost reply and a restart, compare set values, actual values, revisions and band validity on the device. Within the same boot, prove with the logical write counter that there is exactly one write per effective change of the set values. <strong>Then commit</strong> as <code>feat: persist and activate node profiles atomically</code>.</li>
+</ul>
+<p><a id="f4--vorschau-und-autonome-aufnahme-trennen"></a></p>
+<h3 id="f4-separate-preview-and-autonomous-capture">F4: Separate preview and autonomous capture</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/preview_session_test.cpp</code>, play through connection, start, double start, stop by another client, abort, backpressure and reconnection, from idle and during autonomous detection. Without a preview, no measurement data flow in the setup. An autonomous measurement keeps its sample sequence, learning state and open event.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Keep capture ownership and output separate in <code>main/data_stream.cpp</code> and <code>main/xyz_capture.cpp</code>.
+<ul>
+<li><code>preview.start</code> checks mode and available data, starts its own capture if needed or joins a compatible running one.</li>
+<li>Reject incompatible requests with <code>busy</code>.</li>
+<li><code>preview.stop</code> and the end of the connection release only the own preview and end only a capture that was started solely for it.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Replace the single command and reply slot in <code>main/data_stream.cpp</code> with a bounded queue that assigns replies unambiguously.
+<ul>
+<li>In <code>main/processing.cpp</code> and <code>main/monitor.cpp</code>, serve or disable the output queues also without a receiver. Count losses.</li>
+<li>Make an autonomous start after the restore an explicit option.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Keep port 5001 in <code>main/tcp_port.cpp</code> read-only.
+<ul>
+<li>In present TCP operation, the first client starts the capture, a disconnect ends it, and a reconnection begins with INFO and new indices.</li>
+<li>Keep the existing USB automatic start outside the setup.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Check classic operation with <code>scripts/capture_xyz.py</code>, and on the board the autonomous detection with a test event during a network failure. Compare FIFO, SPI and loss counters. <strong>Then commit</strong> as <code>feat: separate preview lifetime from acquisition</code>.</li>
+</ul>
+<p><a id="einrichtung"></a></p>
+<h2 id="setup">Setup</h2>
+<p><a id="p1--gerät-verbinden-und-vorschau-gezielt-starten"></a></p>
+<h3 id="p1-connect-the-device-and-start-the-preview-deliberately">P1: Connect the device and start the preview deliberately</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_xyz_setup.mjs</code>, play through USB and Wi-Fi with a simulated device.
+<ul>
+<li>Connecting reads only <code>describe</code>, <code>read</code> and <code>status</code>.</li>
+<li>Only &quot;Start preview&quot; sends <code>preview.start</code>. &quot;Stop preview&quot; sends <code>preview.stop</code>.</li>
+<li>A running autonomous detection stays active.</li>
+<li>Without the control capability, the start stays blocked.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Provide <code>tools/xyz-setup.html</code> as a second offline page next to <code>tools/xyz-live.html</code>.
+<ul>
+<li><code>scripts/build_xyz_setup.py</code> assembles <code>tools/xyz-setup.template.html</code> with marked, shared sections from XYZ Live.</li>
+<li>Separate frame evaluation (<code>ingest</code>, <code>onFrame</code>), data storage, status and plots (<code>drawTime</code>, <code>drawMonitorTrend</code>, <code>drawSpectrum</code>, <code>drawEvent</code>) from the operation that depends on the transport.</li>
+<li>The present start and STOP logic stays in XYZ Live.</li>
+<li>Missing section markers must abort the build.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Operation.</strong> The header shows transport, target device, sensor state, active profile with version, measuring range, data quality and learning status.
+<ul>
+<li>Distinguish the requested from the confirmed preview mode.</li>
+<li>Monitoring shows window values, learning band, trigger reason and event clip.</li>
+<li>Offer continuous XYZ curves and spectrum only with a suitable data source.</li>
+<li>Mark gaps. After an abort, mark the last data as outdated. Empty the buffers when the device changes.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Compare both pages offline with the same test frames. Run <code>node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs</code> and check that the page can be built reproducibly.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit after the check has passed</strong>: second view and shared measurement display.</li>
+</ul>
+<p><a id="p2--felder-aus-gerätefähigkeiten-ableiten-und-erklären"></a></p>
+<h3 id="p2-derive-fields-from-the-device-capabilities-and-explain-them">P2: Derive fields from the device capabilities and explain them</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_xyz_setup.mjs</code>, check two device descriptions with fixed and selectable parameters. Only supported writable fields get into <code>changes</code>. An unknown sensor, missing values and unconfirmed suggestions create no invented default values.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> In <code>tools/xyz-setup.template.html</code>, store key, group, label, help and presentation per field.
+<ul>
+<li>Take write permission, value range, unit, options and effect from the device contract.</li>
+<li>The entry view has profile, measuring range, learning status and test capture.</li>
+<li>The expert view has thresholds, filters, FFT, times and the raw data budget.</li>
+</ul>
+</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Origin</th>
+<th>Examples</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device</td>
+<td>Sensor type ID, bus, firmware, active rate, fixed FFT, error counters</td>
+<td>Display only, leave unknown information open</td>
+</tr>
+<tr>
+<td>Test run</td>
+<td>Measured rate, peaks, spread, dominant axis, estimated beat</td>
+<td>Show source and measurement time, take candidates into the draft one by one</td>
+</tr>
+<tr>
+<td>Device options</td>
+<td>Profile, range, mode, selectable output path, analysis method</td>
+<td>Offer only the alternatives the device reports</td>
+</tr>
+<tr>
+<td>Installer</td>
+<td>Plant, measuring point, orientation, bearing designation, learning time, thresholds</td>
+<td>Keep site data separate, show limits and units at the field</td>
+</tr>
+<tr>
+<td>Catalogue or CAN Edge</td>
+<td>Bearing orders, speed, load</td>
+<td>Show the external origin, allow general monitoring without bearing data</td>
+</tr>
+</tbody>
+</table></div>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Help and verification.</strong> An info button explains effect, unit, options and dependencies on hover or focus.
+<ul>
+<li>Click, touch or Enter keeps it open. A click outside, Close and Esc close it.</li>
+<li>Check the keyboard focus after Esc.</li>
+<li>In the browser, add an already supported field through its description alone and test it.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit after the check has passed</strong>: field matrix and operating help.</li>
+</ul>
+<p><a id="p3--profil-übertragen-unterschiede-prüfen-und-anwendung-bestätigen"></a></p>
+<h3 id="p3-transfer-a-profile-check-differences-and-confirm-the-change">P3: Transfer a profile, check differences and confirm the change</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_xyz_setup.mjs</code>, import an export of device A into B.
+<ul>
+<li>Draft, credentials, IDs, location, learned bands and healthy reference are missing from the export.</li>
+<li>Damaged JSON, an unknown format version, a wrong sensor type and missing capabilities must not cause an unnoticed partial import.</li>
+<li>The import does not trigger <code>apply</code>.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Record the profile format in <code>docs/xyz-setup.md</code>.
+<ul>
+<li>Export only freshly read, active, approved parameters with units, profile name, profile version, format version, sensor type and required capabilities.</li>
+<li>In <code>tools/xyz-setup.template.html</code>, lead import and manual setup to the same draft.</li>
+<li>Per field, show the actual value, the stored value if known, the draft, source, conflict and required assignment. Let the user accept, correct or discard it.</li>
+<li>Check connection changes separately, with the possible loss of the connection.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Check and confirmation.</strong> Run <code>validate</code> for the changes on the chosen <code>deviceId</code> with <code>baseRev</code> from <code>configRev</code>.
+<ul>
+<li>Assign replies by <code>requestId</code>. Every change invalidates the check.</li>
+<li>Send <code>apply</code> only after an explicit confirmation of the checked difference.</li>
+<li>Then compare <code>read</code> and <code>status</code>.</li>
+<li>Show effective at once, next window, next measurement start, rejected and unclear separately.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Between check and confirmation, change a value by shell, change the target or lose the reply. Allow no outdated confirmation and no blind repetition. Read again and check the differences.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit after the check has passed</strong>: profile transfer and confirmation dialog.</li>
+</ul>
+<p><a id="p4--konflikte-erklären-und-vor-ort-prüfung-unterstützen"></a></p>
+<h3 id="p4-explain-conflicts-and-support-the-on-site-check">P4: Explain conflicts and support the on-site check</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_xyz_setup.mjs</code>, cover cases from <code>main/monitor.cpp</code>, <code>main/shell_commands.cpp</code> and <code>main/node_store.cpp</code>. The examples apply to the state of 2026-12-16. The target device and the firmware check remain authoritative.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Expected reaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-trigger 11 s with a maximum of 10 s, or 6 g with 2/4/8/16 g</td>
+<td>An error blocks the change, show valid options</td>
+</tr>
+<tr>
+<td>Post-trigger 10 s with a maximum event duration of 5 s</td>
+<td>Warning: the time limit ends the clip before ten quiet windows. Raise the maximum or shorten the post-trigger</td>
+</tr>
+<tr>
+<td>Rhythm active</td>
+<td>Note: the rhythm replaces the peak and kurtosis triggers, RMS stays active. Confirm the normal stroke</td>
+</tr>
+<tr>
+<td>Range changes from 2 to 8 g</td>
+<td>Show the next measurement start, check whether the present band is still valid and learn again if necessary</td>
+</tr>
+</tbody>
+</table></div>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> In <code>tools/xyz-setup.template.html</code>, show messages at the field and in a linked overview, with consequence and remedy.
+<ul>
+<li>Warnings allow valid changes.</li>
+<li>On saturation or data gaps, postpone the check of the reference.</li>
+<li>Check the test clip with pre-trigger, thresholds and trigger reason.</li>
+<li>Offer observation mode only when a comparison evaluation is available.</li>
+<li>Confirm a healthy run at the mounting point separately.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Systematic diagnosis.</strong> In <code>docs/xyz-setup.md</code>, keep rules per sensor, signal path, feature and detector, with source, operating state, time of effect, severity and limit tests.
+<ul>
+<li>With measurement runs, check bandwidth and window resolution, buffers and transport peaks, average data volume, validity of the reference and false notices during load changes.</li>
+<li>Mark uncertain findings.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Troubleshooting.</strong> If a clip is missing, check step by step: sensor status, FIFO and SPI errors since the start of the test, learning state, active triggers, event flags, buffers and transmission.
+<ul>
+<li>For each step, show the expected value, the actual value and the next check.</li>
+<li>For slow wear, later separate the fixed healthy reference, the adaptive band and the drift curve.</li>
+<li>For a suspected bearing fault, show axis, resonance band, recurring impulses and external speed with their origin.</li>
+<li>If the data contradict each other, the cause stays open.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Replay normal operation, a load change, a test impact and a faulty capture. Check expected warnings, completeness of the clip and approval status. Examine suspected bearing faults separately with independently confirmed fault cases.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit after the check has passed</strong>: diagnosis messages and on-site check.</li>
+</ul>
+<p><a id="ergänzungen-zur-feldmatrix-und-diagnose"></a></p>
+<h3 id="additions-to-the-field-matrix-and-diagnosis">Additions to the field matrix and diagnosis</h3>
+<p><strong>Automatic values from the ESP.</strong> The type ID <code>WHO_AM_I = 0x7B</code> of the <a href="../../../source/main/iis3dwb.cpp.html">IIS3DWB</a> does not identify an individual device. Report the configured bus, the successful sensor reply and the known pin assignment separately. A physically swapped sensor of the same type can go unnoticed. That is why there is an action &quot;Sensor or mounting changed&quot;, which blocks the present comparison. If the orientation of the axes is unclear or the beat is missing, the field stays open.</p>
+<p><strong>Information about the bearing.</strong> Manufacturer, full designation, inner and outer diameter and internal bearing geometry cannot be determined reliably from the XYZ data alone. The installer can enter the designation or known fault orders. The panel may suggest matching catalogue data with their source and have them confirmed. The dimensions alone are not enough to assign a damage. External load and speed are assigned only in CAN Edge. A locally estimated beat stays marked as an estimate even after confirmation.</p>
+<p><strong>Maintainability.</strong> The panel keeps unit format, groups, texts, visibility, suggestions and examples in a declarative description. A generic field can show capabilities that the device already reports. Unknown types stay read-only. For another arrangement or an additional explanation of a supported parameter, a change of the panel source is enough. A new bus access, a new parameter that affects the device or a new algorithm needs a firmware adapter with a binding check. Test the difference with a simulated second sensor type.</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Map the rule matrix from P4 in <code>tests/fixtures/xyz_setup_rules.json</code> with a stable rule code, the origin in code or measurement report, inputs, expected reaction and remedy.
+<ul>
+<li>For every numeric field, check both limits and values just below and above them.</li>
+<li>Test all device defaults completely.</li>
+<li>For larger combinations, cover all pairs of values and add critical groups of three deliberately.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Treat the following groups as critical: learning time × horizon × fixed band, spectrum output × band detector × computing load, pre-trigger × following event × stalling receiver, and measuring range × saturation × change of reference.
+<ul>
+<li>Block unsupported combinations.</li>
+<li>If only the resolution is poor, the sensitivity unchecked or the data volume high, warn and offer the next suitable check.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Derive the suggestion for the measuring range from the peaks and the saturated share of a representative run.
+<ul>
+<li>With clipped peaks, do not extrapolate the actual peak height. Measure again after a change of range.</li>
+<li>Derive the suggestion for the clip interval from the data budget and the desired observation time.</li>
+<li>If the speed is unknown, promise no minimum number of recorded revolutions.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In P4, export a local acceptance report with time, device, mounting, set and actual values, reference version, test cases, gaps found and open warnings. Report, profile file and raw clips stay separate. The panel labels results from live operation, replay and simulated draft clearly.</li>
+</ul>
+<p><a id="fehlererkennung"></a></p>
+<h2 id="fault-detection">Fault detection</h2>
+<p>The ESP evaluates only its own sensor. D1 to D4 must work with the connection cut. Only CAN Edge brings external measurement series together in time. New methods run in observation mode first. The panel shows the actual finding of the device with its reasons and the limits of the statement. The interfaces and new file names given here are proposals.</p>
+<p><a id="d1--merkmale-detektoren-und-sensorprofile-trennen"></a></p>
+<h3 id="d1-separate-features-detectors-and-sensor-profiles">D1: Separate features, detectors and sensor profiles</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/detection_contract_test.cpp</code>, feed in stored XYZ windows and a simulated slow temperature series.
+<ul>
+<li>The target for XYZ is unchanged events including axis, reason, limits, trigger index and clip range.</li>
+<li>Temperature allows a trend in °C but refuses a vibration envelope.</li>
+<li>A gap or saturation must never appear as a healthy state.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Leave the sensor access in <code>main/iis3dwb.cpp</code> and <code>main/xyz_capture.cpp</code>.
+<ul>
+<li>In <code>main/detection.hpp</code>, define the handover from <code>main/processing.cpp</code> to <code>main/monitor.cpp</code> as a <code>FeatureWindow</code> with time range, channel, feature, value, unit and quality.</li>
+<li><code>main/presets.cpp</code> checks sensor capabilities, sample rate, usable band and units against the chosen methods.</li>
+<li>New sources get their own adapters. Detectors process matching features with bounded memory.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Run <code>tests/test_events.py</code>, <code>tests/test_band_v2.py</code> and the rhythm test with the new contract.
+<ul>
+<li>100 ms peak, 1 s window, optional drop detection and confirmed stroke rhythm keep the present dependencies from P4.</li>
+<li>Check a versioned <code>Finding</code> for panel, shell and storage. It includes device, measuring point, acquisition epoch, window index, measurement time, profile, reference, measured value, effective threshold, direction, start/end, reason, quality, confidence of the statement and an optional clip ID.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit</strong> the feature contract and regression tests.</li>
+</ul>
+<p><a id="d2--schleichende-änderungen-gegen-eine-feste-gesundreferenz-erkennen"></a></p>
+<h3 id="d2-detect-creeping-changes-against-a-fixed-healthy-reference">D2: Detect creeping changes against a fixed healthy reference</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_health_reference.py</code>, secure comparison sequences from <code>scripts/research/stage_c.py</code> on <code>research/stage-c-prototype</code> (<code>5d3e0c3</code>).
+<ul>
+<li>Check quiet operation, a step, a slow ramp, a return and a restart.</li>
+<li>The target is the same notice windows and directions as in the prototype, an unchanged reference although the alarm band follows, and no drift verdict without approval.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> For one reproducible operating state at first, record RMS, peak and kurtosis per axis from a checked healthy run.
+<ul>
+<li>Save median, robust spread and quantiles with a version through <code>main/node_store.cpp</code> only after explicit approval.</li>
+<li>In <code>main/health_trend.cpp</code>, normalise deviations, smooth them with an EWMA and accumulate them with a CUSUM, separately for rise and fall.</li>
+<li>Make thresholds, minimum duration, return condition and an optional single clip at the start of a notice configurable.</li>
+<li>Stage A runs in parallel.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> After a restart, load a compatible reference and let the trend settle again.
+<ul>
+<li>Changes of sensor, installation, range or feature definition block the affected comparisons until a new approval.</li>
+<li>Invalid windows block learning and the update of the trend.</li>
+<li>Mark load changes and unknown patterns as uncertain.</li>
+<li>Allow further references only when level, band ratios and stable peaks separate the patterns reliably in independent runs.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit</strong> reference management and trend detectors.</li>
+</ul>
+<p><a id="d3--frequenzbänder-und-regelmäßige-xyz-kontrollclips-bereitstellen"></a></p>
+<h3 id="d3-provide-frequency-bands-and-regular-xyz-control-clips">D3: Provide frequency bands and regular XYZ control clips</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_band_energy.py</code>, check a sine per axis, band edges, noise and silence against <code>scripts/research/band_energy.py</code> on <code>research/band-energy-shadow</code> (<code>984759e</code>). The target is twelve band RMS values per second in m/s² without double-counted edge lines, also with the spectrum output switched off.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> In <code>main/spectrum.cpp</code>, decouple the calculation of the Welch powers from the spectrum output.
+<ul>
+<li>For the band analysis, normalise the powers correctly per second and axis, sum them and take the square root.</li>
+<li>The starting bands are 10–200, 200–1,000, 1,000–2,400 and 2,400–4,500 Hz.</li>
+<li>In <code>main/monitor.cpp</code>, request four seconds of XYZ at 10 kHz every ten minutes at first, independent of alarms.</li>
+<li>Adapt the length to the required number of revolutions when the beat is estimated reliably and the budget is sufficient.</li>
+<li>Give event clips priority, mark postponed or missing control clips.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Check 40,000 XYZ records per complete standard clip and the correct assignment in time when clips overlap.
+<ul>
+<li>Record block run times, FIFO errors, backlog and free memory.</li>
+<li>Determine the healthy spread separately per mounting point and band, then apply D2 to approved bands.</li>
+<li>Examine resonances above the usable band with short native captures.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit</strong> band values and control clip requests.</li>
+</ul>
+<p><a id="d4--schwache-periodische-schäden-lokal-untersuchen"></a></p>
+<h3 id="d4-examine-weak-periodic-damage-locally">D4: Examine weak periodic damage locally</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In <code>tests/test_envelope.py</code>, reproduce the modulation ramp from <code>scripts/research/replay.py::narrowband_trials</code>.
+<ul>
+<li>The target in the reference run at 0.012 m/s² is a notice after 23 s in the special replay band 2,400–3,200 Hz and a notice after 25 s from the envelope in the range 102–108 Hz, although no stage A event occurs.</li>
+<li>At 0.005 m/s², only the narrow carrier band known in advance responded. At 0.002 m/s², no method did.</li>
+<li>Assess the wider standard band from D3 separately.</li>
+<li>Document this limit from <a href="../../research/detection-improvements.html"><code>docs/research/detection-improvements.md</code></a>.</li>
+<li>Add a zero sample, a single impact and a speed change. A single impact is not enough as proof of repetition.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Compare axes and resonance bands with separate calibration clips and confirm the choice.
+<ul>
+<li>In <code>main/envelope.cpp</code>, first band-pass one axis, rectify it, low-pass it and reduce the sample rate.</li>
+<li>Evaluate peaks, spacing, strength, harmonics and persistence.</li>
+<li>Check narrow frequency bands in parallel to find weak lines that disappear in the wide band.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> Compare with <code>scripts/research/detection.py</code>, especially aliasing, filter start-up and ambiguous harmonics.
+<ul>
+<li>Mark repetition rate and possible shaft speed separately as estimates.</li>
+<li>Show a specific fault hypothesis only with a plausible speed estimate and confirmed bearing orders.</li>
+<li>Otherwise, depending on the evidence, output &quot;anomaly&quot; or &quot;suspected bearing fault&quot; with open cause, frequency and clip.</li>
+<li>Synthetic hits do not prove sensitivity in the field.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit</strong> the local envelope analysis and edge cases.</li>
+</ul>
+<p><a id="d5--lokale-befunde-auf-can-edge-mit-betriebsdaten-vergleichen"></a></p>
+<h3 id="d5-compare-local-findings-with-operating-data-on-can-edge">D5: Compare local findings with operating data on CAN Edge</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Test first.</strong> In the CAN Edge repository, create <code>tests/test_esp_context.py</code> with identical findings and speed, load and position data that are shifted in time, outdated, missing or from another plant. The target is unchanged ESP findings and only assignments to the right plant that hold up in time.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Implementation.</strong> Compare the current reading ESP input with the present draft (<code>f2f06ba</code> in the CAN Edge repository).
+<ul>
+<li>Merge the baseline v2 header and channels with new features, reference versions and findings.</li>
+<li>In <code>src/can_edge/esp_context.py</code>, use the measurement time and a common time base with a documented tolerance.</li>
+<li>Store source, age, time uncertainty and missing context.</li>
+<li>Keep second values and long-term trends separate by plant, device and acquisition epoch.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Verification.</strong> In <code>src/can_edge/esp_diagnosis.py</code>, evaluate control and event clips on further axes and bands.
+<ul>
+<li>With measured speed and confirmed bearing data, check outer race, inner race, rolling element and cage orders including harmonics.</li>
+<li>When the speed changes, compare per revolution.</li>
+<li>Compare the same runs with and without context.</li>
+<li>Contradictions and uncertain synchronisation must stay visible in the separate gateway finding.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> <strong>Commit</strong> context assignment and comparison diagnosis in the CAN Edge repository.</li>
+</ul>
+<p><a id="welche-aussagen-die-erkennung-tragen-soll"></a></p>
+<h3 id="which-statements-the-detection-should-support">Which statements the detection should support</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>ESP without additional data</th>
+<th>Added value of CAN Edge and limit of the statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single impact, high level, clear drop</td>
+<td>Stage A reports axis, limit, course and a clip where available</td>
+<td>Operating data can explain a planned stop. A drop in level alone does not prove that the machine stands still</td>
+</tr>
+<tr>
+<td>Missing or additional stroke</td>
+<td>Optional rhythm comparison after a stable beat has been confirmed</td>
+<td>The operating phase helps to tell a normal pause from a fault</td>
+</tr>
+<tr>
+<td>Creeping rise or fall</td>
+<td>D2 reports a longer lasting deviation from the approved state</td>
+<td>Compare the same load and speed ranges. Check changed mounting and process changes as alternatives</td>
+</tr>
+<tr>
+<td>New noise components, periodic impulses</td>
+<td>D3/D4 show band, repetition rate, persistence and quality of the statement</td>
+<td>Confirmed bearing data and synchronised speed support a damage hypothesis. The part can still not always be named clearly</td>
+</tr>
+<tr>
+<td>Imbalance, looseness, gears or changing load</td>
+<td>Conspicuous vibration can be recorded. Causes can look similar</td>
+<td>Separate mechanical models and comparison cases are required. No general promise of damage type, remaining life or safe shutdown</td>
+</tr>
+<tr>
+<td>Gap, sensor fault, overload or unknown operation</td>
+<td>Quality message with the affected periods. Unusable data stay excluded from the reference</td>
+<td>Distinguish data source, transport and change of operation. A missing assessment never counts as a healthy period</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="abnahme-und-übergabe"></a></p>
+<h2 id="acceptance-and-handover">Acceptance and handover</h2>
+<p>All checks below are planned. Every result includes the software version, device, parameters, reference, data set, expected and observed behaviour and a link to the measurement report. Faults get a reproducible test case.</p>
+<p><a id="a1--einrichtung-auf-zwei-geräten-reproduzieren"></a></p>
+<h3 id="a1-reproduce-the-setup-on-two-devices">A1: Reproduce the setup on two devices</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Start with device A over USB.
+<ul>
+<li>In the permitted operating state, set up a profile, evaluate a test run, approve the reference, restart the measurement and export the active profile.</li>
+<li>Import it on device B over Wi-Fi. Before the confirmation, neither the revision nor active settings may change. Afterwards the transferable values must match.</li>
+<li>B keeps its identity, pairing and network. Its reference has to be checked separately.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Repeat the procedure with swapped transports and over the shell.
+<ul>
+<li>Cover an unknown sensor, a wrong import, an outdated revision, a port conflict, wrong Wi-Fi data, loss of the reply and a power failure at the test device while saving.</li>
+<li>After the restart there must be a complete valid state or a clear recovery diagnosis.</li>
+<li>An accidental approval with factory settings is a reason to stop.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Compare observation mode, learning progress, a revoked reference, a measurement restart and the actual limit lines with the device log.
+<ul>
+<li>Check with keyboard, mouse and touch.</li>
+<li>Test an old client with an old recording and new firmware in the present operating mode.</li>
+<li>The new panel must clearly show old firmware without a setup channel as incompatible.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Record the result in <code>docs/validation/xyz-setup.md</code> with a comparison of the profiles and a cleaned acceptance report, and commit the cases that can be automated as regressions.</li>
+</ul>
+<p><a id="a2--laufzeit-speicher-strom-und-datenverluste-getrennt-messen"></a></p>
+<h3 id="a2-measure-run-time-memory-current-and-data-losses-separately">A2: Measure run time, memory, current and data losses separately</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> On the same hardware, check acquisition alone, today's detection, D2, D3, D4 and the whole combination one after the other.
+<ul>
+<li>Use the same input sequence and the same transport conditions each time.</li>
+<li>Record the computing time per block, 1 s window and band calculation as median, 99th percentile and maximum.</li>
+<li>Log both cores, stack reserves, internal heap minimum, largest free block, PSRAM, flash, FIFO, SPI, tags, ring level and loss counters in <code>docs/validation/xyz-resources.md</code>.</li>
+<li>The difference from the respective control measurement is the additional demand.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Record voltage and current together at the supply input with external measuring equipment.
+<ul>
+<li>State the measuring boundary, including the sensor and a regulator if present.</li>
+<li>Compare Wi-Fi off, connected without a stream, monitoring, full rate, pairing and reconnection.</li>
+<li>Report mean and peak current, mean power and Wh per operating hour from the measurement series. Without a measurement, the consumption stays open.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Check the data budget. As an example, 4 s × 10,000 XYZ records/s × 6 bytes give exactly 240,000 bytes per control clip.
+<ul>
+<li>Every 10 min, that is 34.56 MB per day without headers.</li>
+<li>The panel adds the measured basic data rate, event clips, protocol overhead and repetitions separately.</li>
+<li>Test longer outages with a real backlog. A full-rate buffer for 30 s at 195 KiB/s would already need about 5.7 MiB.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Check 1 h each of autonomous monitoring over USB and TCP with regular status requests, events, control clips and a temporary preview.
+<ul>
+<li>Do a separate disturbance run with a 30 s connection loss, a new TLS setup, a gateway restart and a known event during the outage.</li>
+<li>Compare local epochs, indices, learning state and events.</li>
+<li>Also test stop/start within the same boot and repeated delivery after a lost acknowledgement.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Approve local monitoring only with zero unexplained acquisition gaps, zero FIFO, SPI and tag errors, no lost test findings within the stated buffer and recognisable losses beyond it.
+<ul>
+<li>Blocked outputs must not stop the measurement.</li>
+<li>In the comparison run without artificial disturbances, check 1 h of full rate over USB and over Wi-Fi separately. Approve it as gap-free only with a continuous sample sequence and no abort.</li>
+<li>If the Wi-Fi fault occurs again, let the panel point to the proven modes and label full rate as experimental.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Over at least 26 h, compare the transition of the compact history after 1 h and the removal of old values after 24 h with a reference calculation.
+<ul>
+<li>Test the limit at seven days with accelerated window sequences.</li>
+<li>For a profile with seven days of learning, also document a real run until the detection is armed before this use counts as tested over a long time.</li>
+<li>Commit test tools and measurement results.</li>
+</ul>
+</li>
+</ul>
+<p><a id="a3--nutzen-belegen-und-freigabe-festhalten"></a></p>
+<h3 id="a3-prove-the-benefit-and-record-the-approval">A3: Prove the benefit and record the approval</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> In <code>scripts/research/evaluate_xyz_setup.py</code> and <code>tests/test_xyz_setup_evaluation.py</code>, evaluate the same labelled runs step by step.
+<ul>
+<li>The comparison groups are stage A, additionally D2, additionally D3, additionally D4, and the combination with D5.</li>
+<li>For every group, output the reasons for individual hits.</li>
+<li>Choose parameters only on calibration runs. For the final check, use other runs and, where possible, other machines.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Before the evaluation, agree the targets with the operator: permitted false notices per healthy operating hour, the maximum number of missed confirmed faults, the required warning time and the minimum coverage per operating state.
+<ul>
+<li>Count connected notices as one episode and define the assignment to the confirmed fault in advance.</li>
+<li>Report unknown or invalid phases separately with their duration.</li>
+<li>A missed event has no measured warning time.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Look separately at normal start-up, run-down, load change, change of mounting, impacts, slow drift and confirmed bearing damage.
+<ul>
+<li>With a learning run that is already conspicuous, document the limits of the calibration.</li>
+<li>Without reliable fault cases or agreed targets, new damage classes stay in observation mode.</li>
+<li>Approval is given per mounting and operating range. Existing alarm rules stay in place until then.</li>
+</ul>
+</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Before every approval, run the following checks in the firmware repository. The new test files and the new host test script are created in the tasks above. The gateway tests run separately in the CAN Edge repository.</li>
+</ul>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-B</span> <span class="n">-m</span> <span class="n">unittest</span> <span class="n">discover</span> <span class="n">-s</span> <span class="n">tests</span> <span class="n">-v</span>
+<span class="n">node</span> <span class="p">-</span><span class="n">-test</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_xyz_live_events</span><span class="p">.</span><span class="n">mjs</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_xyz_setup_transport</span><span class="p">.</span><span class="n">mjs</span> <span class="n">tests</span><span class="p">/</span><span class="n">test_xyz_setup</span><span class="p">.</span><span class="n">mjs</span>
+<span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">scripts</span><span class="p">\</span><span class="n">check_setup</span><span class="p">.</span><span class="n">ps1</span>
+<span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">scripts</span><span class="p">\</span><span class="n">check</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<ul class="contains-task-list">
+<li class="task-list-item"><input class="task-list-item-checkbox" disabled="disabled" type="checkbox"> Write the user documentation and publish the approvals.
+<ul>
+<li>In <code>docs/xyz-setup.md</code>, bring together the sequence of steps for installers, shell examples, profile format, troubleshooting and the return to the previous configuration.</li>
+<li>In <code>docs/validation/xyz-detection.md</code>, publish the approval matrix with the states &quot;checked&quot;, &quot;observation only&quot;, &quot;blocked&quot; and &quot;open&quot;. For every entry, name evidence, limits and the next check needed.</li>
+<li>Commit test results, instructions and fallback procedures together.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Completion criterion.</strong> An installer can set up a second installation without help from a developer, prove its active settings and recognise on site whether the node measures reliably, is still learning or has given reasons for a message. For every approved detector it is traceable which fault cases it detected or missed in permitted operation, and what CAN Edge contributes in addition.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="2026-12-04-sensor-node-latency-and-can-edge.html"><span>Previous</span>Latency and CAN Edge</a><a rel="next" href="../../research/detection-architecture-review.html"><span>Next</span>Architecture review</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#what-became-of-it-2026-12-22">What became of it (2026-12-22)</a></li><li class="l2"><a href="#general-requirements">General requirements</a></li><li class="l2"><a href="#order-and-division-of-work">Order and division of work</a></li><li class="l2"><a href="#main-points-to-test">Main points to test</a></li><li class="l2"><a href="#target-workflow-for-the-installer">Target workflow for the installer</a></li><li class="l2"><a href="#decisions-at-the-interfaces">Decisions at the interfaces</a></li><li class="l2"><a href="#firmware">Firmware</a></li><li class="l2"><a href="#setup">Setup</a></li><li class="l2"><a href="#fault-detection">Fault detection</a></li><li class="l2"><a href="#acceptance-and-handover">Acceptance and handover</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../setup.html">Set up the PC</a></li><li><a href="../../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../quickstart.html">Quickstart: flash, record</a></li><li><a href="../../live-view.html">About the live view</a></li><li><a href="../../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../config.html">Pins and settings</a></li><li><a href="../../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../firmware-tour.html">About the firmware tour</a></li><li><a href="../../firmware/modularitaet.html">Module structure</a></li><li><a href="../../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../fault-detection.html">How fault detection works</a></li><li><a href="../../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../competitor-comparison.html">Competitor comparison</a></li><li><a href="../../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="2026-12-16-xyz-setup-und-fehlererkennung.html" aria-current=page>XYZ setup and detection</a></li><li><a href="../../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

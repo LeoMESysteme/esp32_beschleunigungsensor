@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy calculator · Vibration sensor node</title>
+<link rel="icon" href="theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="theme/camera.js?a4530fc9" defer blocking="render"></script><script src="theme/site.js?6752620e" defer blocking="render"></script><script src="theme/energy-model.js?a0884b89" defer blocking="render"></script><script src="theme/volume.js?4e8d0616" defer blocking="render"></script><script src="theme/energy.js?692ec7c4" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-wide" data-root="">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html">Board</a><a href="energy.html" aria-current=true>Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="energy">
+  <header class="page-head"><div>
+    <h1>Energy calculator</h1>
+    <p>Battery runtime and data volume of the node in interval mode, worked out from datasheet values and assumptions.</p>
+  </div></header>
+  <div class="bench calc">
+    <section class="result" aria-live="polite" aria-label="Runtime">
+      <div class="own-days">
+        <p class="big"><output id="days">0</output><span>days</span></p>
+        <p class="basis" id="basis"></p>
+        <p class="big-note" id="summary"></p>
+      </div>
+      <div class="beside">
+        <h2 id="other-name"></h2>
+        <p class="big"><output id="other">0</output><span>days</span></p>
+        <p class="hint" id="other-note"></p>
+        <button type="button" class="plain" id="swap">Take these settings</button>
+      </div>
+      <div class="ruler" id="ruler" aria-hidden="true"></div>
+      <p class="danger" id="error" hidden></p>
+    </section>
+    <form class="panel" id="inputs" aria-label="Settings" onsubmit="return false">
+      <fieldset><legend>Radio</legend><div class="seg" data-name="radio"><button type="button" value="wifi">Wi-Fi</button><button type="button" value="lora">LoRa</button><button type="button" value="lora_wifi">LoRa + Wi-Fi</button></div><p class="hint" id="radio-hint"></p></fieldset>
+      <div class="slide"><label for="interval">Measure every</label><output for="interval" id="interval-out"></output><input type="range" id="interval" min="0" max="14" step="1"></div>
+      <div class="slide"><label for="measure">Measurement</label><output for="measure" id="measure-out"></output><input type="range" id="measure" min="0" max="5" step="1"></div>
+      <fieldset><legend>Order analysis</legend><div class="seg" data-name="axes"><button type="button" value="0">Off</button><button type="button" value="1">One axis</button><button type="button" value="3">Three axes</button></div></fieldset>
+      <fieldset><legend>Firmware</legend><div class="seg" data-name="firmware"><button type="button" value="today">As today</button><button type="button" value="tuned">Tuned, planned</button></div><p class="hint" id="firmware-hint"></p></fieldset>
+      <fieldset><legend>Battery</legend><div class="row"><div class="seg" data-name="mah"><button type="button" value="2600">2.6 Ah</button><button type="button" value="3500">3.5 Ah</button><button type="button" value="7000">7 Ah</button></div><label class="num"><input type="text" inputmode="numeric" autocomplete="off" id="mah" data-range="500 20000 100"> mAh</label></div></fieldset>
+      <details id="more"><summary>More settings</summary>
+        <label class="num" data-for="lora_wifi"><span>Full raw blocks a day, 1.6 MB</span><input type="text" inputmode="decimal" autocomplete="off" id="raw" data-range="0 24 0.1"></label>
+        <label class="num"><span>Reduced clips a day, 12 kB</span><input type="text" inputmode="decimal" autocomplete="off" id="clips" data-range="0 24 0.1"></label>
+        <label class="num"><span>Bytes per cycle result</span><input type="text" inputmode="numeric" autocomplete="off" id="bytes" data-range="1 4096 1"></label>
+        <label class="num" data-for="lora lora_wifi"><span>LoRa spreading factor</span><input type="text" inputmode="numeric" autocomplete="off" id="sf" data-range="7 12 1"></label>
+        <label class="num" data-for="wifi"><span>Wait for CAN Edge, s</span><input type="text" inputmode="numeric" autocomplete="off" id="wait" data-range="0 120 1"></label>
+        <label class="num"><span>Self-discharge a month, %</span><input type="text" inputmode="decimal" autocomplete="off" id="leak" data-range="0 10 0.5"></label>
+        <label class="num"><span>Usable charge in the cold, %</span><input type="text" inputmode="numeric" autocomplete="off" id="cold" data-range="10 100 5"></label>
+      </details>
+      <div class="walk"><button type="button" class="plain" id="reset">Reset</button><a class="plain" id="all-inputs" href="tools/energy-calculator.html">All inputs</a></div>
+      <p class="hint">All inputs opens the full calculator with these settings.</p>
+    </form>
+    <div class="charts">
+      <section><h2>Runtime against the interval</h2><p class="hint">Days, both scales logarithmic. Drag in the chart to change the interval.</p><div class="chart" id="curve"></div></section>
+      <section><h2>Where the charge goes</h2><p class="hint" id="day-hint"></p><div class="bars" id="bars"></div></section>
+      <section id="volume"><h2>Data volume of one node</h2><p class="hint">Payload that reaches CAN Edge and the database, without protocol overhead and storage format.</p><div id="volume-table"></div></section>
+    </div>
+  </div>
+  <p class="fine">The equations are those of <a href="docs/firmware/interval-energy-budget.html">budget.py</a>; the assumptions are listed under <a href="docs/firmware/interval-energy-budget.html#5-assumptions-that-move-the-result-most">what moves the result most</a> and <a href="docs/firmware/interval-energy-sources.html">source values</a>. The radio split LoRa + Wi-Fi still waits for confirmation. Sizes for the data volume come from the <a href="docs/research/detection-architecture-review.html#41-yearly-data-volume">architecture review</a>: a cycle result of 327 bytes over Wi-Fi is a draft, over LoRa the model sends 50 bytes.</p>
+</main>
+
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html">Board</a><a href="energy.html" aria-current=true>Energy</a><a href="bearing.html">Bearing</a><a href="tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

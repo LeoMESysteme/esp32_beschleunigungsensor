@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="917" height="575" viewBox="22 46 917 575" role="img" aria-labelledby="battery-claims-title battery-claims-desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  <title id="battery-claims-title">Battery life claimed by vendors and given by our model</title>
+  <desc id="battery-claims-desc">ABB Smart Sensor, C cell: up to 15 years, interval not in our survey; SKF IMx-1: 4 to 8 years, overall values every 8 h, waveform weekly; SKF Axios: up to 5 years, once per hour; KCF: up to 5 years, every 10 min; Schaeffler OPTIME: up to 5 years, values every 4 h, waveform daily; ABB Smart Sensor, AA cell: up to 5 years, interval not in our survey; Emerson AMS Wireless: 3 to 5 years, 13 values per hour, 4 waveforms per day; Augury Halo: 3 to 5 years, interval not in our survey; Siemens MS200: 2 to 5 years, interval not in our survey; Banner Q45 radio node: more than 2 years, interval not in our survey; Siemens CONNECT 400: up to 2 years, every 5 min, one upload per day; Petasense VM4: 1 to 2 years, 8 times per day; Model: tuned, Wi-Fi: 1.7 to 2.5 years, once per hour, sent every time; Model: tuned, Wi-Fi every 6th cycle: 0.9 to 1.1 years, every 10 min, sent once per hour; Model: today's firmware, ported: 0.3 to 0.3 years, every 10 min, sent every time.</desc>
+  <style>
+    text {  fill: #15191d; }
+    .heading { font-size: 22px; font-weight:600; }
+    .subtitle { font-size: 14px; fill: #4f585f; }
+    .panel { font-size: 15px; font-weight:600; }
+    .tick { font-size: 12px; fill: #4f585f; }
+    .axis { font-size: 13px; fill: #4f585f; }
+    .label { font-size: 13px; }
+    .value { font-size: 12px; font-weight:600; }
+    .note { font-size: 12px; fill: #4f585f; }
+    .grid { stroke: #d9dde0; stroke-width: 1; }
+    .base { stroke: #4f585f; stroke-width: 1; }
+  </style>
+  <rect width="960" height="634" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+  <text x="24.0" y="60.0" class="subtitle" text-anchor="start" style="font-size:14.7px">Years. The words behind a bar are the measuring interval that belongs to it. Vendor claims are not verified.</text>
+  <rect x="24.00" y="76.00" width="14.00" height="14.00" fill="#2a67b0" />
+  <text x="44.0" y="88.0" class="label" text-anchor="start" style="font-size:13.65px">claimed by the vendor</text>
+  <rect x="200.00" y="76.00" width="14.00" height="14.00" fill="#b04a28" />
+  <text x="220.0" y="88.0" class="label" text-anchor="start" style="font-size:13.65px">our energy model, 7 Ah, not measured, node not built</text>
+  <line x1="262.0" y1="108.0" x2="262.0" y2="576.0" class="base" />
+  <text x="262.0" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">0</text>
+  <line x1="344.2" y1="108.0" x2="344.2" y2="576.0" class="grid" />
+  <text x="344.2" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">2</text>
+  <line x1="426.5" y1="108.0" x2="426.5" y2="576.0" class="grid" />
+  <text x="426.5" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">4</text>
+  <line x1="508.8" y1="108.0" x2="508.8" y2="576.0" class="grid" />
+  <text x="508.8" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">6</text>
+  <line x1="591.0" y1="108.0" x2="591.0" y2="576.0" class="grid" />
+  <text x="591.0" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">8</text>
+  <line x1="673.2" y1="108.0" x2="673.2" y2="576.0" class="grid" />
+  <text x="673.2" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">10</text>
+  <line x1="755.5" y1="108.0" x2="755.5" y2="576.0" class="grid" />
+  <text x="755.5" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">12</text>
+  <line x1="837.8" y1="108.0" x2="837.8" y2="576.0" class="grid" />
+  <text x="837.8" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">14</text>
+  <line x1="920.0" y1="108.0" x2="920.0" y2="576.0" class="grid" />
+  <text x="920.0" y="594.0" class="tick" text-anchor="middle" style="font-size:12.6px">16</text>
+  <text x="250.0" y="131.0" class="label" text-anchor="end" style="font-size:13.65px">ABB Smart Sensor, C cell</text>
+  <rect x="262.00" y="125.00" width="616.88" height="4.00" fill="#2a67b0" />
+  <rect x="874.88" y="118.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="866.9" y="121.0" class="note" text-anchor="end" style="font-size:12.6px">interval not in our survey</text>
+  <text x="250.0" y="161.0" class="label" text-anchor="end" style="font-size:13.65px">SKF IMx-1</text>
+  <rect x="426.50" y="148.00" width="164.50" height="18.00" fill="#2a67b0" />
+  <text x="599.0" y="161.0" class="note" text-anchor="start" style="font-size:12.6px">overall values every 8 h, waveform weekly</text>
+  <text x="250.0" y="191.0" class="label" text-anchor="end" style="font-size:13.65px">SKF Axios</text>
+  <rect x="262.00" y="185.00" width="205.62" height="4.00" fill="#2a67b0" />
+  <rect x="463.62" y="178.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="191.0" class="note" text-anchor="start" style="font-size:12.6px">once per hour</text>
+  <text x="250.0" y="221.0" class="label" text-anchor="end" style="font-size:13.65px">KCF</text>
+  <rect x="262.00" y="215.00" width="205.62" height="4.00" fill="#2a67b0" />
+  <rect x="463.62" y="208.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="221.0" class="note" text-anchor="start" style="font-size:12.6px">every 10 min</text>
+  <text x="250.0" y="251.0" class="label" text-anchor="end" style="font-size:13.65px">Schaeffler OPTIME</text>
+  <rect x="262.00" y="245.00" width="205.62" height="4.00" fill="#2a67b0" />
+  <rect x="463.62" y="238.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="251.0" class="note" text-anchor="start" style="font-size:12.6px">values every 4 h, waveform daily</text>
+  <text x="250.0" y="281.0" class="label" text-anchor="end" style="font-size:13.65px">ABB Smart Sensor, AA cell</text>
+  <rect x="262.00" y="275.00" width="205.62" height="4.00" fill="#2a67b0" />
+  <rect x="463.62" y="268.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="281.0" class="note" text-anchor="start" style="font-size:12.6px">interval not in our survey</text>
+  <text x="250.0" y="311.0" class="label" text-anchor="end" style="font-size:13.65px">Emerson AMS Wireless</text>
+  <rect x="385.38" y="298.00" width="82.25" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="311.0" class="note" text-anchor="start" style="font-size:12.6px">13 values per hour, 4 waveforms per day</text>
+  <text x="250.0" y="341.0" class="label" text-anchor="end" style="font-size:13.65px">Augury Halo</text>
+  <rect x="385.38" y="328.00" width="82.25" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="341.0" class="note" text-anchor="start" style="font-size:12.6px">interval not in our survey</text>
+  <text x="250.0" y="371.0" class="label" text-anchor="end" style="font-size:13.65px">Siemens MS200</text>
+  <rect x="344.25" y="358.00" width="123.38" height="18.00" fill="#2a67b0" />
+  <text x="475.6" y="371.0" class="note" text-anchor="start" style="font-size:12.6px">interval not in our survey</text>
+  <text x="250.0" y="401.0" class="label" text-anchor="end" style="font-size:13.65px">Banner Q45 radio node</text>
+  <rect x="344.25" y="388.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <rect x="344.25" y="395.00" width="18.00" height="4.00" fill="#2a67b0" />
+  <path d="M360.2 391l10 6l-10 6z" fill="#2a67b0" />
+  <text x="378.2" y="401.0" class="note" text-anchor="start" style="font-size:12.6px">interval not in our survey</text>
+  <text x="250.0" y="431.0" class="label" text-anchor="end" style="font-size:13.65px">Siemens CONNECT 400</text>
+  <rect x="262.00" y="425.00" width="82.25" height="4.00" fill="#2a67b0" />
+  <rect x="340.25" y="418.00" width="4.00" height="18.00" fill="#2a67b0" />
+  <text x="352.2" y="431.0" class="note" text-anchor="start" style="font-size:12.6px">every 5 min, one upload per day</text>
+  <text x="250.0" y="461.0" class="label" text-anchor="end" style="font-size:13.65px">Petasense VM4</text>
+  <rect x="303.12" y="448.00" width="41.12" height="18.00" fill="#2a67b0" />
+  <text x="352.2" y="461.0" class="note" text-anchor="start" style="font-size:12.6px">8 times per day</text>
+  <text x="250.0" y="505.0" class="label" text-anchor="end" style="font-size:13.65px">Model: tuned, Wi-Fi</text>
+  <rect x="333.95" y="492.00" width="31.58" height="18.00" fill="#b04a28" />
+  <text x="373.5" y="505.0" class="note" text-anchor="start" style="font-size:12.6px">once per hour, sent every time</text>
+  <text x="250.0" y="535.0" class="label" text-anchor="end" style="font-size:13.65px">Model: tuned, Wi-Fi every 6th cycle</text>
+  <rect x="299.33" y="522.00" width="6.69" height="18.00" fill="#b04a28" />
+  <text x="314.0" y="535.0" class="note" text-anchor="start" style="font-size:12.6px">every 10 min, sent once per hour</text>
+  <text x="250.0" y="565.0" class="label" text-anchor="end" style="font-size:13.65px">Model: today's firmware, ported</text>
+  <rect x="275.44" y="552.00" width="3.00" height="18.00" fill="#b04a28" />
+  <text x="284.2" y="565.0" class="note" text-anchor="start" style="font-size:12.6px">every 10 min, sent every time</text>
+  <line x1="24.0" y1="479.0" x2="936.0" y2="479.0" class="grid" />
+  <text x="591.0" y="616.0" class="axis" text-anchor="middle" style="font-size:13.65px">Battery life (years)</text>
+</svg>

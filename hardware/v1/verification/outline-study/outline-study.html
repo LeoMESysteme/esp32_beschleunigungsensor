@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier outline study: 90° corners · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../README.html">Carrier Rev A</a></li><li><a href="../../fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../README.html">Verification overview</a></li><li><a href="../wiring.html">Net and wiring check</a></li><li><a href="../signal-integrity.html">Signal integrity</a></li><li><a href="../spice.html">SPICE simulation</a></li><li><a href="../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study.html" aria-current=page>Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="carrier-outline-study-90-corners">Carrier outline study: 90° corners</h1>
+<p class="related"><a href="../../README.html">Hardware overview</a> · <a href="../../fit.html">Enclosure fit of Rev A</a> · <a href="../layout-study-esp32s3/layout-study.html">Layout study</a> · <a href="../README.html">Verification</a></p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Design history of 2026-12-21, compared with Rev A on 2026-12-22</p>
+<p>The study compared outlines for the V1 carrier, the two-board design with the DF40 connector. Its result F2 was built into V1 and then replaced by <a href="../../README.html">Rev A</a>. &quot;Today&quot; on this page and in the sketches means the carrier before the study (option A).</p>
+</aside>
+<p>The case has four round corner columns that carry the lid screws. The first carrier followed them with curved cutouts. The project lead asked whether plain 90° corners would do, and whether the vibration sensor IIS3DWB could sit directly on the carrier. The project owner then asked for a version in which no corner is larger than 90° and the cutouts stay round (F).</p>
+<p>The answer: F2 has only 90° corners, keeps at least 0.50 mm to the columns in the model, moves no part and gains 17.5 mm². The project owner chose it on 2026-12-21. All clearances here are computed from the case model. None was measured on a board.</p>
+<h2 id="options-at-a-glance">Options at a glance</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Size (mm)</th>
+<th style="text-align:right">Area (mm²)</th>
+<th>Gap to the columns, left / right</th>
+<th>For</th>
+<th>Against</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Today</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1390.8</td>
+<td>0.56 / 0.56</td>
+<td>Nothing changes</td>
+<td>Curves and slanted flanks</td>
+<td>Replaced</td>
+</tr>
+<tr>
+<td>B 90° notches</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1390.2</td>
+<td>0.55 / 0.35</td>
+<td>Simple shape</td>
+<td>Two XIAO pads miss the copper-to-edge rule by 0.005 mm, one via moves</td>
+<td>Only as B′</td>
+</tr>
+<tr>
+<td>B′ B with R1 tab tips</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1390.2</td>
+<td>0.55 / 0.45</td>
+<td>Meets all rules</td>
+<td>One via and two track segments move</td>
+<td>Best without the 90° wish</td>
+</tr>
+<tr>
+<td>C Rectangle with USB tab</td>
+<td>45.6 × 29.5</td>
+<td style="text-align:right">1281.6</td>
+<td>0.55 / 0.35</td>
+<td>Straight left edge</td>
+<td>Speed connector J3 and its parts must move</td>
+<td>Rejected for V1</td>
+</tr>
+<tr>
+<td>C1 Plain rectangle</td>
+<td>40.5 × 29.5</td>
+<td style="text-align:right">1194.8</td>
+<td>0.55 / 0.55</td>
+<td>Simplest shape for this case</td>
+<td>As C, and the XIAO moves away from the USB opening</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>D Full rectangle</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1551.7</td>
+<td>Overlaps by 4.0 / 3.5</td>
+<td>Most area</td>
+<td>Does not fit the Hammond case</td>
+<td>Only for a case without columns</td>
+</tr>
+<tr>
+<td>E Sensor on the carrier</td>
+<td>As B</td>
+<td style="text-align:right">1390.2</td>
+<td>0.55 / 0.35</td>
+<td>Shorter path from sensor to screw</td>
+<td>Gives up the plug-in sensor board</td>
+<td>Feasible, not taken</td>
+</tr>
+<tr>
+<td>F1 Round cutouts, concentric</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1408.3</td>
+<td>0.55 / 0.55</td>
+<td>Even gap around the columns</td>
+<td>Tab tips are 94°, not 90°</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>F2 Round cutouts, straight tab</td>
+<td>52.6 × 29.5</td>
+<td style="text-align:right">1408.3</td>
+<td>0.55 / 0.50</td>
+<td>All corners 90°, no part moves</td>
+<td>Cutout on the right not concentric</td>
+<td>Chosen for V1</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="fig" style="--w:881;--h:1480"><img class="day" src="options.svg" width="881" height="1480" alt="Options A to F2 as small top views with area, clearance and parts that must move" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="options.dark.svg" width="881" height="1480" alt="Options A to F2 as small top views with area, clearance and parts that must move" decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<h2 id="what-rev-a-kept">What Rev A kept</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>F2</th>
+<th>Rev A (<a href="../../../../source/hardware/v1/tools/carrier_rev_a.py.html">outline</a>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left side</td>
+<td>Two round cutouts, board tab with J3 between them</td>
+<td>Straight edge at x = 7.00 as in option C, because the M8 socket needs the space</td>
+</tr>
+<tr>
+<td>Right cutouts</td>
+<td>Leg at x = 47.5, R4 inside corner</td>
+<td>Concentric with the columns at R4.72, 0.30 mm away, leg at x = 48.28</td>
+</tr>
+<tr>
+<td>USB tab</td>
+<td>Ends at x = 52.6 with sharp 90° tips</td>
+<td>Ends at x = 54.5 with R1.5 corners</td>
+</tr>
+<tr>
+<td>Area</td>
+<td>1408.3 mm²</td>
+<td>About 1332 mm² (same method, coax slot not subtracted)</td>
+</tr>
+<tr>
+<td>All corners at most 90°</td>
+<td>Yes</td>
+<td>Not a goal any more</td>
+</tr>
+<tr>
+<td>Column data and case frame</td>
+<td>Section 1</td>
+<td>Still valid</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Tight spot in Rev A</p>
+<p>The two board corners at (48.28, 0) and (48.28, 29.5) lie almost on the rounded transition between column and side wall. In the case model the gap is less than 0.01 mm at the boss seat and 0.05 mm at the top of the board. The leg at x = 47.5 in options B to F2 avoided this. Check the fit on a sample, or cut these corners back.</p>
+</aside>
+<h2 id="where-to-find-what">Where to find what</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What you find there</th>
+<th>Still valid?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#method">Method</a></td>
+<td>Inputs, computed values, how to run the scripts</td>
+<td>Yes, with the earlier board files</td>
+</tr>
+<tr>
+<td><a href="#1-case-columns-and-bosses">1. Case columns and bosses</a></td>
+<td>Position, radius and draft of the columns</td>
+<td>Yes, for every board in this case</td>
+</tr>
+<tr>
+<td><a href="#2-options">2. Options</a></td>
+<td>Each outline with clearances, conflicts and sketch</td>
+<td>History. Parts and nets are those of V1</td>
+</tr>
+<tr>
+<td><a href="#3-recommendation">3. Recommendation</a></td>
+<td>Order of choice and reasons</td>
+<td>History</td>
+</tr>
+<tr>
+<td><a href="#4-open-questions">4. Open questions</a></td>
+<td>Questions of the study with their state</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="method">Method</h2>
+<ul>
+<li>
+<p><strong>Case.</strong> <a href="../../../../source/hardware/v1/verification/outline-study/extract_columns.py.html">extract_columns.py</a> (FreeCAD 26.3) slices <code>hardware/v1/3d/enclosure/case_bottom.step</code> at 11 heights from the boss seat (z = 0.02 mm) to just below the lid (z = 9.6 mm; the lid starts at z = 9.80 mm). <a href="../../../../source/hardware/v1/3d/make_parts.py.html">make_parts.py</a> cut this solid out of <code>GSV-32L4_SG_Gesamtkonstruktion_Bohrungen_R01.step</code> and moved it into carrier coordinates, the frame of the <a href="../../fit.html#datum-and-outline">fit page</a>. The slices go to <span class="repo" title="Only in the repository: hardware/v1/verification/outline-study/columns.json">columns.json</span>.</p>
+</li>
+<li>
+<p><strong>Board.</strong> <a href="../../../../source/hardware/v1/verification/outline-study/study.py.html">study.py</a> uses only the Python standard library. It reads the outline from <a href="../../../../source/hardware/v1/tools/pcb.py.html">pcb.py</a> (<code>edge</code>) and reads the courtyards, pads, tracks, vias, holes and the copper logo from <span class="repo" title="Only in the repository: hardware/v1/carrier/carrier.kicad_pcb">carrier.kicad_pcb</span>. Both files are only read. It then computes for each option:</p>
+<ul>
+<li>the clearance from the board edge to the column surfaces at board height (z = 0 to 1.6 mm);</li>
+<li>the board area by scan lines, plus the areas removed and added compared with today;</li>
+<li>courtyards that leave the outline;</li>
+<li>copper closer to the edge than 0.25 mm (<code>min_copper_edge_clearance</code> in <a href="../../../../source/hardware/v1/tools/gen.py.html">gen.py</a>);</li>
+<li>support of the four boss tops.</li>
+</ul>
+</li>
+<li>
+<p><strong>Physical columns.</strong> A measurement of 2026-12-18 gave 17.6 mm between the real columns at the USB end instead of 17.8 mm in the model. &quot;Phys.&quot; values therefore subtract 0.1 mm from every clearance to the right columns. A <a href="../layout-study-esp32s3/layout-study.html#12-xiao-at-the-wall-confirmed-by-the-physical-test">later test with a real XIAO</a> in the case found the opposite: at least 0.04 mm more room than the model. Treat the &quot;phys.&quot; values as the cautious case.</p>
+</li>
+<li>
+<p><strong>Router radius.</strong> The V1 docs give none, so the study assumes 0.5 mm. The outlines model it in every inside corner. Outside corners stay sharp.</p>
+</li>
+<li>
+<p><strong>Run.</strong> The board files now hold Rev A, so <code>study.py</code> needs a copy of the revision it was made for. With it the script redraws the sketches exactly, and the numbers on this page were checked against its output (2026-12-22). The case slices were not computed again; they need <code>freecadcmd extract_columns.py</code>.</p>
+<div class="code"><pre tabindex="0"><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/v1<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>archive<span class="w"> </span>ea5b0fd<span class="w"> </span>hardware/v1/tools<span class="w"> </span>hardware/v1/carrier<span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-x<span class="w"> </span>-C<span class="w"> </span>/tmp/v1
+<span class="nv">PCB_V1_OUTPUT</span><span class="o">=</span>/tmp/v1/hardware/v1<span class="w"> </span>python<span class="w"> </span>hardware/v1/verification/outline-study/study.py
+</code></pre></div>
+</li>
+</ul>
+<h2 id="1-case-columns-and-bosses">1. Case columns and bosses</h2>
+<p>All values are in carrier coordinates (mm) at the boss seat. The cavity measures −0.29 to 54.79 × −0.29 to 29.79 mm, so 0.29 mm remains between the board's straight edges and the side walls in every option. That is already just under the 0.3 mm target today.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Occupies (from the walls)</th>
+<th>Inner corner</th>
+<th>Wall fillets</th>
+<th>Lid screw hole</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top left</td>
+<td>x ≤ 5.92, y ≤ 5.92</td>
+<td>R4.42 about (1.50, 1.50)</td>
+<td>R1.0, tangent at x = 6.92 and y = 6.92</td>
+<td>Ø2.4 at (1.50, 1.50)</td>
+</tr>
+<tr>
+<td>Bottom left</td>
+<td>x ≤ 5.92, y ≥ 23.58</td>
+<td>R4.42 about (1.50, 28.00)</td>
+<td>R1.0, tangent at x = 6.92 and y = 22.58</td>
+<td>Ø2.4 at (1.50, 28.00)</td>
+</tr>
+<tr>
+<td>Top right</td>
+<td>x ≥ 48.58, y ≤ 5.92</td>
+<td>R4.42 about (53.00, 1.50)</td>
+<td>R1.0, tangent at x = 47.58 and y = 6.92</td>
+<td>Ø2.4 at (53.00, 1.50)</td>
+</tr>
+<tr>
+<td>Bottom right</td>
+<td>x ≥ 48.58, y ≥ 23.58</td>
+<td>R4.42 about (53.00, 28.00)</td>
+<td>R1.0, tangent at x = 47.58 and y = 22.58</td>
+<td>Ø2.4 at (53.00, 28.00)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<p><strong>Draft.</strong> The columns get slimmer with height by about 0.02 mm per mm:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>z (mm)</th>
+<th>Faces at x (left / right)</th>
+<th>Inner corner radius</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.02</td>
+<td>5.92 / 48.58</td>
+<td>R4.42</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>5.89 / 48.61</td>
+<td>R4.39</td>
+</tr>
+<tr>
+<td>3.2</td>
+<td>5.87 / 48.63</td>
+<td>R4.37</td>
+</tr>
+<tr>
+<td>6.4</td>
+<td>5.81 / 48.69</td>
+<td>R4.31</td>
+</tr>
+</tbody>
+</table></div>
+<p>At z = 9.6 mm the slice cuts the column head below the lid seat. The section at the seat is the largest one. Every part that stays inside the board outline therefore clears the columns at least as well as the board edge does, up to the lid. The tallest parts (XIAO with Wio) are not in this check; the <a href="../../fit.html">fit page</a> covers the XIAO.</p>
+</li>
+<li>
+<p><strong>Bosses.</strong> Four bosses carry the board, each Ø4.78 mm with a Ø1.9 mm hole, at (9.75, 4.75), (9.75, 24.75), (44.75, 4.75) and (44.75, 24.75). Their tops are at z = 0. The slices show no ribs or fillets that would connect them to the columns or walls at board height. Every option below supports all four boss tops completely.</p>
+</li>
+</ul>
+<h2 id="2-options">2. Options</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Area (mm²)</th>
+<th>Change</th>
+<th>Columns left</th>
+<th>Columns right, model / phys.</th>
+<th>What has to move</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong> Today</td>
+<td>1390.8</td>
+<td>–</td>
+<td>0.56</td>
+<td>0.56 / ~0.46</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>B</strong> 90° notches</td>
+<td>1390.2</td>
+<td>−0.6 (10.5 removed, 9.9 added)</td>
+<td>0.55</td>
+<td>0.35 / ~0.25</td>
+<td>STRAP via and 2 track segments; XIAO pads 1 and 14 end 0.245 mm from the edge</td>
+</tr>
+<tr>
+<td><strong>B′</strong> = B with R1 tab tips, notches to y = 6.2</td>
+<td>1390.2</td>
+<td>−0.5</td>
+<td>0.55</td>
+<td>0.45 / ~0.35</td>
+<td>STRAP via and 2 track segments only</td>
+</tr>
+<tr>
+<td><strong>C</strong> Rectangle 7.0–47.5 plus USB tab</td>
+<td>1281.6</td>
+<td>−109.2 (−7.9 %)</td>
+<td>0.55</td>
+<td>0.35 / ~0.25</td>
+<td>J3, D3–D7, R16, R22–R25, 29 track segments, 6 vias, plus everything listed for B</td>
+</tr>
+<tr>
+<td>C1 Pure rectangle 7.0–47.5 × 29.5</td>
+<td>1194.8</td>
+<td>−196.0 (−14.1 %)</td>
+<td>0.55</td>
+<td>0.55 / ~0.45</td>
+<td>As C, plus the XIAO moves 2.1 mm towards −x, see below</td>
+</tr>
+<tr>
+<td><strong>D</strong> Plain rectangle 52.6 × 29.5 (BOPLA only)</td>
+<td>1551.7</td>
+<td>+160.9 (+11.6 %)</td>
+<td>Overlaps by 4.0</td>
+<td>Overlaps by 3.5</td>
+<td>Nothing; cannot fit the Hammond case</td>
+</tr>
+<tr>
+<td><strong>E</strong> Sensor on the carrier, B outline</td>
+<td>1390.2</td>
+<td>−0.6</td>
+<td>0.55</td>
+<td>0.35 / ~0.25</td>
+<td>As B. J1 (DF40) and R35 are removed, and U5, C9, C10 and J5 are added</td>
+</tr>
+<tr>
+<td><strong>F1</strong> Max. 90°, R5.5 cutouts concentric with the columns</td>
+<td>1408.3</td>
+<td>+17.5 (+1.3 %; 3.7 removed, 21.2 added)</td>
+<td>0.55</td>
+<td>0.55 / ~0.45</td>
+<td>Nothing. But the two USB tab tips are 94°, not 90°</td>
+</tr>
+<tr>
+<td><strong>F2</strong> Max. 90°, R4 inside corner, straight tab edge at y = 6.4 (chosen)</td>
+<td>1408.3</td>
+<td>+17.5 (+1.3 %; 3.2 removed, 20.7 added)</td>
+<td>0.55</td>
+<td>0.50 / ~0.40</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Columns&quot; is the smallest distance to a column, including its R1.0 wall fillets. In B to F the left value of 0.55 mm is set by the fillet next to the notch corner; the column faces and R4.42 corners are 1.08 mm away there. Where the fillets run into the walls, every option that fits the Hammond case has 0.29 mm, the same as along the straight walls.</p>
+<p>The holes H1 and H2 stay at least 1.10 mm from the edge (today 1.10 mm; 1.45 mm in B, B′, C, C1 and E; 1.70 mm in D, F1 and F2). All test points keep their clearance in every option.</p>
+<h3 id="a-today-reference">A. Today (reference)</h3>
+<figure><span class="fig" style="--w:858;--h:799"><img class="day" src="A-today.svg" width="858" height="799" alt="Option A: curved cutouts follow the four columns, slanted flanks lead to the USB tab" decoding="async" loading="lazy"><img class="night" src="A-today.dark.svg" width="858" height="799" alt="Option A: curved cutouts follow the four columns, slanted flanks lead to the USB tab" decoding="async" loading="lazy"></span></figure>
+<p>The concave R4.42 arcs follow the columns with 0.56 mm of clearance (about 0.46 mm at the real USB-end columns). The chamfered flanks from (47.3, 4.18) to (52.28, 6.78) and the mirrored pair at the bottom leave room for the XIAO's USB-end corners. The XIAO courtyard already overhangs these flanks by 1.15 mm; this is known item R7 in the <a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">V1.1 plan</a>.</p>
+<h3 id="b-90-notches">B. 90° notches</h3>
+<figure><span class="fig" style="--w:858;--h:815"><img class="day" src="B-90deg-notches.svg" width="858" height="815" alt="Option B: rectangular notches at the four columns; two XIAO pads and one via are too close to the edge" decoding="async" loading="lazy"><img class="night" src="B-90deg-notches.dark.svg" width="858" height="815" alt="Option B: rectangular notches at the four columns; two XIAO pads and one via are too close to the edge" decoding="async" loading="lazy"></span></figure>
+<ul>
+<li>
+<p><strong>Outline.</strong></p>
+<ul>
+<li>Left: 7.0 × 7.0 mm notches.</li>
+<li>Right: notches from x = 47.5 mm to the end, down to y = 6.25 mm and up from y = 23.25 mm. The tab between them is 17.0 mm wide instead of 15.0 mm.</li>
+<li>Overall size stays 52.6 × 29.5 mm.</li>
+<li>Four inside corners with the router radius.</li>
+</ul>
+</li>
+<li>
+<p><strong>Why these sizes.</strong> The notch edges sit where the R1.0 wall fillets of the columns end. The outer notch corners at the walls therefore keep 0.29 mm, the same as the straight edges along the walls. The column bodies are 0.55 mm away at the left, and 0.35 mm away at the tab tip.</p>
+</li>
+<li>
+<p><strong>The tight spot is the USB end.</strong> The tip of the tab at (52.6, 6.25) is 0.35 mm from the R4.42 corner of the column in the model, about 0.25 mm at the real columns. XIAO pads 1 (D0) and 14 (5 V) reach y = 6.495, which leaves 0.245 mm to the notch edge (rule 0.25 mm). No sharp-cornered notch depth meets both the column target and the copper rule:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Notch to y =</th>
+<th>Column clearance, model / phys.</th>
+<th>Pad-to-edge clearance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.15</td>
+<td>0.25 / 0.15</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>6.20</td>
+<td>0.30 / 0.20</td>
+<td>0.30</td>
+</tr>
+<tr>
+<td>6.25</td>
+<td>0.35 / 0.25</td>
+<td>0.245</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>B′ solves it.</strong> Give the two outer tab corners an R1.0 (an outside corner, not a cutout) and stop the notches at y = 6.2 mm. The right columns then have 0.45 mm (about 0.35 mm physical), and the pads have 0.295 mm. A dotted line in <a href="B-90deg-notches.svg" data-zoom="">B-90deg-notches.svg</a> shows B′.</p>
+</li>
+<li>
+<p><strong>Copper conflict.</strong> Only one, in the removed area at the top right: the STRAP net via at (47.80, 6.00) with its F.Cu segment from (46.0, 4.2) and its B.Cu segment to (46.1, 7.7). STRAP connects the DNP R9 to XIAO D2. Moving the via about 0.7 mm towards −x or +y is enough. No part has to move.</p>
+</li>
+<li>
+<p><strong>Conflict with R7.</strong> The plan says to extend XIAO pads 1 and 14 to the module edge (y = 5.85). That conflicts with B and B′, because those pads would then hang over the notch. A stepped right notch keeps both possible:</p>
+<ul>
+<li>x = 47.5–49.6: notch only down to y = 4.85; this step corner keeps 0.35 mm to the column in the model;</li>
+<li>from x = 49.6: notch down to y = 6.2.</li>
+<li>It is not drawn.</li>
+</ul>
+</li>
+</ul>
+<h3 id="c-rectangle-that-fits-the-hammond-case">C. Rectangle that fits the Hammond case</h3>
+<figure><span class="fig" style="--w:858;--h:815"><img class="day" src="C-rectangle-hammond.svg" width="858" height="815" alt="Option C: the straight left edge cuts off connector J3 and its protection diodes" decoding="async" loading="lazy"><img class="night" src="C-rectangle-hammond.dark.svg" width="858" height="815" alt="Option C: the straight left edge cuts off connector J3 and its protection diodes" decoding="async" loading="lazy"></span></figure>
+<ul>
+<li>
+<p><strong>Size.</strong> The largest full-height rectangle runs from x = 7.0 to 47.5 mm (40.5 × 29.5 mm). Its four corners land where the column wall fillets end: they keep 0.29 mm there, as the walls do, and 0.55 mm to the column faces. The next best rectangle uses the full length between the columns, 52.6 × 17.0 mm, and is far smaller (894 mm²).</p>
+</li>
+<li>
+<p><strong>C, rectangle plus the USB tab.</strong> This is what the XIAO needs: it keeps the right side of B, so B′'s R1 tab tips apply here too. The plain left edge at x = 7.0 cuts away:</p>
+<ul>
+<li>the whole speed-input entry: J3 and the ESD diodes D3–D7;</li>
+<li>the pads of the series links R16 and R22–R25, which end 0.10 mm from the new edge;</li>
+<li>29 track segments and 6 vias (5 GND, 1 STRAP).</li>
+</ul>
+<p>J3 would have to move about 7 mm inwards, between H1 and H2. That area holds R16–R26 today, and the daughterboard sits above it at z = 3.1–4.7 mm. The cable entry would also move away from the left wall.</p>
+</li>
+<li>
+<p><strong>C1, pure rectangle without a tab.</strong> The XIAO pads reach x = 49.32, so the XIAO would have to move 2.07 mm towards −x. Its courtyard would then overlap Q2, R3, R11, R12, R13, C1, C3, U2, R27 and R20. The USB-C receptacle front would end 4.16 mm behind the inner end wall and 6.38 mm behind the outer face at x = 57.01 (today 2.09 and 4.31 mm). The plug might no longer latch.</p>
+</li>
+</ul>
+<h3 id="d-plain-rectangle-for-the-bopla-case-only">D. Plain rectangle for the BOPLA case only</h3>
+<figure><span class="fig" style="--w:858;--h:799"><img class="day" src="D-rectangle-bopla.svg" width="858" height="799" alt="Option D: the full rectangle overlaps all four columns" decoding="async" loading="lazy"><img class="night" src="D-rectangle-bopla.dark.svg" width="858" height="799" alt="Option D: the full rectangle overlaps all four columns" decoding="async" loading="lazy"></span></figure>
+<p>The full 52.6 × 29.5 mm rectangle adds 161 mm² (+11.6 %). No part, pad or track is affected, and the XIAO corner overhang from R7 disappears.</p>
+<p>It cannot go into the Hammond case: it overlaps all four columns, by up to 4.0 mm at the left and 3.5 mm at the right.</p>
+<p>The BOPLA rail enclosure (<a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html#7-rail-enclosure-bopla-euromas-x-xt-090604-wl">rework plan, section 7</a>) has no columns where the board sits. Its inner opening is about 80.1 × 52.9 mm. The 29.5 mm wide board cannot reach the domes, which are about 54 × 43 mm apart, so it needs the mounting plate or a wider board anyway. A wider BOPLA board would need no USB tab either, because that enclosure needs no USB opening.</p>
+<h3 id="e-iis3dwb-on-the-carrier">E. IIS3DWB on the carrier</h3>
+<figure><span class="fig" style="--w:858;--h:815"><img class="day" src="E-sensor-on-carrier.svg" width="858" height="815" alt="Option E: IIS3DWB, capacitors and cable connector J5 on the carrier near H2" decoding="async" loading="lazy"><img class="night" src="E-sensor-on-carrier.dark.svg" width="858" height="815" alt="Option E: IIS3DWB, capacitors and cable connector J5 on the carrier near H2" decoding="async" loading="lazy"></span></figure>
+<p>The outline is B (B′ works the same way). J1 (the DF40 receptacle), the daughterboard and R35 (the CS2_S bridge that only served J1) are removed. A free-space search placed the new parts against the existing courtyards, with a 0.1 mm margin and 5.2 mm keepouts at H1 and H2. No courtyards overlap. All values are rough.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>New part</th>
+<th>Position (mm)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U5 IIS3DWB, LGA-14 (courtyard 3.6 × 3.1)</td>
+<td>(14.0, 20.4)</td>
+<td>Centre 6.1 mm from H2. Today's U1 on the daughterboard is 5.8 mm from H1</td>
+</tr>
+<tr>
+<td>C9, 100 nF at VDD (pin 8)</td>
+<td>(16.7, 20.4)</td>
+<td><span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">Datasheet, figure 20 and note: C1 and C2 = 100 nF ceramic, as close as possible to the supply pins</span></td>
+</tr>
+<tr>
+<td>C10, 100 nF at VDD_IO (pin 5)</td>
+<td>(14.4, 17.9)</td>
+<td>The 4R7/1 µF filter used on today's daughterboard (R2, C3) can be added beside them</td>
+</tr>
+<tr>
+<td>J5, optional external sensor, JST SH 6-pin top entry (about 4.5 × 8 mm)</td>
+<td>(15.2, 13.0), in the freed J1 area</td>
+<td>3V3, GND, SCK, MOSI, MISO, CS</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Signals.</strong> SCK, MOSI, MISO and CS1 reuse the existing J1 nets to XIAO D8, D10, D9 and D3, including the series resistors R6, R7, R8 and the CS1 pull-up R10. INT1 and INT2 keep their bridges R14 and R34.</li>
+<li><strong>J5 shares the bus with U5.</strong> Fit either U5 or the cable sensor on CS1, or give J5 its own chip select (open).</li>
+<li><strong>Coupling.</strong> U5 sits on the board that is screwed down at H2. That removes the DF40 and spacer interface. But the carrier is only screwed at H1 and H2; the lid presses the right side onto the bosses (decision D2). The free spot closest to a screw is set by today's parts. If the DNP open-collector options D8/R30 and D2/R21 moved, U5 could sit about 4 mm from H1 or H2.</li>
+</ul>
+<h3 id="f-every-corner-at-most-90">F. Every corner at most 90°</h3>
+<figure><span class="fig" style="--w:858;--h:1490"><img class="day" src="F-max-90deg.svg" width="858" height="1490" alt="Options F1 and F2 from above with radii, tab width and clearances" decoding="async" loading="lazy"><img class="night" src="F-max-90deg.dark.svg" width="858" height="1490" alt="Options F1 and F2 from above with radii, tab width and clearances" decoding="async" loading="lazy"></span></figure>
+<p><strong>Reading.</strong> Every corner of the outline is exactly 90° (outside) or 270° (inside):</p>
+<ul>
+<li>no diagonal flanks;</li>
+<li>no small tangent fillets where an arc meets a straight edge;</li>
+<li>the cutouts stay round and end in straight legs that meet the board edges at 90°.</li>
+</ul>
+<p>A straight leg can join a round arc without forming a new, non-90° corner only if the leg is tangent to the arc. Both F variants are built from tangent legs and arcs, so neither has a concave corner, and the router radius does not matter (the smallest inside curve is R4).</p>
+<p><strong>Left side (same in F1 and F2).</strong></p>
+<ul>
+<li>Each cutout is a quarter arc of R5.5 about the column axis, at (1.5, 1.5) and (1.5, 28.0).</li>
+<li>Vertical legs at x = 7.0 meet the top and bottom edges at 90°. Horizontal legs at y = 7.0 and y = 22.5 meet the left edge near J3 at 90°.</li>
+<li>The legs cannot move closer: with a leg corner at x &lt; 6.92 the R1.0 wall fillet comes closer than the 0.29 mm the walls allow. So the radius follows from the leg position: R = 7.0 − 1.5 = 5.5.</li>
+<li>Clearance: 1.08 mm to the column faces and arcs, 0.55 mm to the fillet beside the leg corner, 0.29 mm at the walls.</li>
+<li>Nothing on the left is affected: J3 and D3–D7 start at y = 9.45, and H1/H2 keep 1.70 mm.</li>
+</ul>
+<p><strong>Right side: the two readings differ, because the right column axes lie at x = 53.0, beyond the tab end at x = 52.6.</strong> An arc concentric with the column would turn horizontal only at x = 53.0, so it cannot end in a 90° corner on the board.</p>
+<ul>
+<li><strong>F1, concentric (&quot;the round cutouts stay&quot; taken literally).</strong>
+<ul>
+<li>Shape: a vertical leg at x = 47.5 (where the top wall fillet ends), then an R5.5 arc about (53.0, 1.5) down to the tab end. The arc reaches x = 52.6 at y = 6.99.</li>
+<li><strong>The two outer tab corners are 94.2°, not 90°.</strong> That conflicts with the wish for 90°. A 90° tip would need the tab end at x = 53.0, 0.3 mm beyond the USB-C receptacle front at x = 52.70. That would put the plug overmold back on the board, which the USB-C rework of V1 had avoided.</li>
+<li>Tab width at the end: 15.5 mm (today 15.0 mm).</li>
+<li>Clearance: 1.08 mm radial to the columns (0.98 mm physical) and 0.55 mm at the wall fillets.</li>
+<li>XIAO pads 1 and 14 keep 0.70 mm, and the STRAP via 1.08 mm.</li>
+</ul>
+</li>
+<li><strong>F2, rectangular tab. Chosen by the project owner on 2026-12-21.</strong>
+<ul>
+<li>
+<p>Shape: a vertical leg at x = 47.5, an R4 inside corner tangent to that leg and to a straight horizontal tab edge at y = 6.4 (bottom: y = 23.1), and a sharp 90° tip at x = 52.6. The inside corner is round, but it is not concentric with the column; a concentric one hits the same x = 53.0 limit as F1.</p>
+</li>
+<li>
+<p>The tab tip is the closest point to the column: 0.50 mm in the model, about 0.40 mm physical.</p>
+</li>
+<li>
+<p>XIAO pads 1 and 14 are far from that tip, because the R4 corner curves away above them. They keep 0.64 mm, so the tab edge y is no longer a trade-off with the copper rule:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Tab edge at y =</th>
+<th>Clearance at the tab tip, model / phys.</th>
+<th>Smallest copper-to-edge clearance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.25</td>
+<td>0.35 / 0.25</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>6.3</td>
+<td>0.40 / 0.30</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td><strong>6.4</strong> (drawn)</td>
+<td><strong>0.50 / 0.40</strong></td>
+<td><strong>0.60</strong></td>
+</tr>
+<tr>
+<td>6.5</td>
+<td>0.60 / 0.50</td>
+<td>0.55</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>The tab is 16.7 mm wide. The STRAP via keeps 0.86 mm.</p>
+</li>
+</ul>
+</li>
+<li><strong>No conflicts in either variant.</strong> No part, pad, track, via, test point or hole conflicts in F1 or F2. The STRAP via that B moves stays on the board. Both add the area of today's flanks: +17.5 mm² (+1.3 %).</li>
+<li><strong>XIAO overhang.</strong> The XIAO courtyard still overhangs at the USB end (1.6 mm in F1, 1.4 mm in F2, 1.15 mm today, R7). The XIAO module PCB itself overhangs the tab edge by about 0.5 mm in F2, as it does today along the flanks. The fit check found 0.99 mm from that PCB to the case, and the outline does not change that.</li>
+<li><strong>R7 pad extension.</strong> Extending pads 1 and 14 to the module edge (corner at (49.32, 5.85)) would leave too little copper-to-edge clearance in both variants: 0.08 mm in F2 and 0.20 mm in F1.
+<ul>
+<li>F2 with a 5.1 mm inside radius allows it, with 0.51 mm. The arc then runs straight into the tab tip, so no straight tab edge is left; the tip is still exactly 90°.</li>
+<li>Decide this together with R7.</li>
+</ul>
+</li>
+</ul>
+<h2 id="3-recommendation">3. Recommendation</h2>
+<ol start="0">
+<li><strong>With every corner at most 90°, take F2.</strong> Taken on 2026-12-21.
+<ul>
+<li>Every corner is exactly 90°, the column cutouts stay round, and the tab edges are straight with sharp tips.</li>
+<li>It meets the column target with margin: 0.55 mm left, 0.50 mm right (about 0.40 mm physical).</li>
+<li>It moves no part, pad, track or via, and it gains 17.5 mm².</li>
+<li>F1 fits the &quot;concentric&quot; reading better, but its tab tips cannot be 90° unless the tab grows beyond the USB-C front.</li>
+</ul>
+</li>
+<li><strong>Without the &quot;at most 90°&quot; requirement, take B′.</strong> That is 90° notches at all four columns, with an R1 on the two outside corners of the USB tab and the notches to y = 6.2 mm.
+<ul>
+<li>Area is unchanged (−0.5 mm²).</li>
+<li>Clearance is 0.55 mm at the left columns and 0.45 mm at the right columns (about 0.35 mm at the real columns).</li>
+<li>XIAO pads 1 and 14 keep 0.295 mm to the edge.</li>
+<li>Only the STRAP via and two segments move.</li>
+<li>Pure B with all corners sharp misses the 0.3 mm target at the real USB-end columns (~0.25 mm) and the 0.25 mm copper rule at XIAO pads 1 and 14 (0.245 mm). If pads 1 and 14 are to be extended (R7), use the stepped right notch.</li>
+</ul>
+</li>
+<li><strong>Do not take C or C1 for the Hammond case.</strong> They lose 8–14 % of the area and force the speed-input entry (J3 with its ESD and link parts), and for C1 also the XIAO, to move, without any benefit at the columns.</li>
+<li><strong>D only for a board that will never go into the Hammond case.</strong> If the node moves to the BOPLA enclosure for good, a plain rectangle (or a larger board sized to the domes) is the natural choice.</li>
+<li><strong>E is feasible on the B or B′ outline with today's parts.</strong> It shortens the mechanical path from sensor to screw, but it gives up the modular DF40 daughterboard concept. Decide that question first; the outline does not depend on it.</li>
+</ol>
+<h2 id="4-open-questions">4. Open questions</h2>
+<p>State on 2026-12-22, with Rev A.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F: is the round, non-concentric R4 inside corner at the right columns acceptable, or is F1 with 94° tab tips better?</td>
+<td>Answered: F2 (2026-12-21)</td>
+</tr>
+<tr>
+<td>F: does R5.5 on the left (legs at x = 7.0 and y = 7.0) match the intended look?</td>
+<td>Answered with F2 as drawn. Rev A has a straight left edge</td>
+</tr>
+<tr>
+<td>Should &quot;90°&quot; include the two USB tab tips (pure B), or is an R1 outside corner acceptable (B′)?</td>
+<td>No longer relevant. Rev A rounds the tab corners with R1.5</td>
+</tr>
+<tr>
+<td>Which router radius does the board maker use for inside corners? The study assumes 0.5 mm. Is a sharp-cornered outline wanted (punched or laser cut)?</td>
+<td>Open. Rev A has R4.72 arcs in the notches</td>
+</tr>
+<tr>
+<td>Measure the real right columns again at board height (z = 0 to 1.6 mm), not only at the XIAO. The 0.1 mm correction comes from one measurement at the USB end</td>
+<td>Open, and more important for Rev A because of the tight corners above</td>
+</tr>
+<tr>
+<td>The side walls leave 0.29 mm along the straight edges. Keep the 29.5 mm width, or reduce it by 0.1–0.2 mm?</td>
+<td>Rev A keeps 29.5 mm</td>
+</tr>
+<tr>
+<td>R7: extend XIAO pads 1 and 14 to the module edge? With F2 that needs the 5.1 mm inside radius on the right (0.51 mm copper to edge, see <a href="#f-every-corner-at-most-90">F</a>); with B the stepped right notch</td>
+<td>Replaced. In Rev A the XIAO moved 3.51 mm and has its own land pattern</td>
+</tr>
+<tr>
+<td>E: keep the plug-in DF40 sensor board, or put the IIS3DWB on the carrier?</td>
+<td>Answered: neither. The sensor sits in an external head</td>
+</tr>
+<tr>
+<td>E: chip select, cable type and length for a cable sensor (SPI up to 10 MHz), cable entry</td>
+<td>Answered: HEAD_CS on GPIO4, at most 30 cm, M8 socket. Start at 1 MHz, then test 5 MHz</td>
+</tr>
+<tr>
+<td>E: vibration transfer test of the carrier mounting (H1/H2 screwed, right bosses pressed by the lid)</td>
+<td>No longer needed for the measurement, since the sensor is outside. Retention under vibration is open</td>
+</tr>
+<tr>
+<td>D: the BOPLA STEP model is needed to decide between the mounting plate and a board sized to the domes</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/outline-study/outline-study.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../layout-study-esp32s3/layout-study.html"><span>Previous</span>Layout study</a><a rel="next" href="../../../../docs/referenz/quellen.html"><span>Next</span>Manufacturer references</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#options-at-a-glance">Options at a glance</a></li><li class="l2"><a href="#what-rev-a-kept">What Rev A kept</a></li><li class="l2"><a href="#where-to-find-what">Where to find what</a></li><li class="l2"><a href="#method">Method</a></li><li class="l2"><a href="#1-case-columns-and-bosses">1. Case columns and bosses</a></li><li class="l2"><a href="#2-options">2. Options</a></li><li class="l3"><a href="#a-today-reference">A. Today (reference)</a></li><li class="l3"><a href="#b-90-notches">B. 90° notches</a></li><li class="l3"><a href="#c-rectangle-that-fits-the-hammond-case">C. Rectangle that fits the Hammond case</a></li><li class="l3"><a href="#d-plain-rectangle-for-the-bopla-case-only">D. Plain rectangle for the BOPLA case only</a></li><li class="l3"><a href="#e-iis3dwb-on-the-carrier">E. IIS3DWB on the carrier</a></li><li class="l3"><a href="#f-every-corner-at-most-90">F. Every corner at most 90°</a></li><li class="l2"><a href="#3-recommendation">3. Recommendation</a></li><li class="l2"><a href="#4-open-questions">4. Open questions</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../README.html">Carrier Rev A</a></li><li><a href="../../fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../README.html">Verification overview</a></li><li><a href="../wiring.html">Net and wiring check</a></li><li><a href="../signal-integrity.html">Signal integrity</a></li><li><a href="../spice.html">SPICE simulation</a></li><li><a href="../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study.html" aria-current=page>Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

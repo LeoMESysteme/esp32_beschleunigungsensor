@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>run.py · Vibration sensor node</title>
+<link rel="icon" href="../../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="" data-root="../../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="listing"><h1>run.py</h1><p class="related">hardware/v1/verification/si/run.py · 19 lines · copy of the file at build time</p><div class="code source"><pre><span></span><a id="L1" name="L-1"></a><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;Run the signal and power integrity check of the V1 boards in one command:</span>
+<a id="L2" name="L-2"></a><span class="linenos"> 2</span>
+<a id="L3" name="L-3"></a><span class="linenos"> 3</span><span class="sd">    .venv\\Scripts\\python.exe hardware/v1/verification/si/run.py [--resolve]</span>
+<a id="L4" name="L-4"></a><span class="linenos"> 4</span>
+<a id="L5" name="L-5"></a><span class="linenos"> 5</span><span class="sd">1. extract_boards.py under the KiCad 8.0.9 Python dumps both boards to out/rev-a-boards.json</span>
+<a id="L6" name="L-6"></a><span class="linenos"> 6</span><span class="sd">   (pcbnew.LoadBoard, read-only, never saved).</span>
+<a id="L7" name="L-7"></a><span class="linenos"> 7</span><span class="sd">2. rev_a.py computes paths, reference planes, impedance, crosstalk, transients, the SPI</span>
+<a id="L8" name="L-8"></a><span class="linenos"> 8</span><span class="sd">   timing budget and the power path, and writes out/rev-a.json.</span>
+<a id="L9" name="L-9"></a><span class="linenos"> 9</span><span class="sd">   --resolve repeats the 2D field solutions (about 1 min) instead of using out/fieldsolve.json.</span>
+<a id="L10" name="L-10"></a><span class="linenos">10</span><span class="sd">&quot;&quot;&quot;</span>
+<a id="L11" name="L-11"></a><span class="linenos">11</span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<a id="L12" name="L-12"></a><span class="linenos">12</span><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<a id="L13" name="L-13"></a><span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="L14" name="L-14"></a><span class="linenos">14</span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="L15" name="L-15"></a><span class="linenos">15</span>
+<a id="L16" name="L-16"></a><span class="linenos">16</span><span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<a id="L17" name="L-17"></a><span class="linenos">17</span><span class="n">kicad</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;KICAD_PYTHON&#39;</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;LOCALAPPDATA&#39;</span><span class="p">])</span> <span class="o">/</span> <span class="s1">&#39;Programs&#39;</span> <span class="o">/</span> <span class="s1">&#39;KiCad 8.0.9&#39;</span> <span class="o">/</span> <span class="s1">&#39;bin&#39;</span> <span class="o">/</span> <span class="s1">&#39;python.exe&#39;</span><span class="p">))</span>
+<a id="L18" name="L-18"></a><span class="linenos">18</span><span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">kicad</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">HERE</span> <span class="o">/</span> <span class="s1">&#39;extract_boards.py&#39;</span><span class="p">),</span> <span class="s1">&#39;--rev-a&#39;</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">HERE</span><span class="p">)</span>
+<a id="L19" name="L-19"></a><span class="linenos">19</span><span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">HERE</span> <span class="o">/</span> <span class="s1">&#39;rev_a.py&#39;</span><span class="p">),</span> <span class="s1">&#39;--rev-a&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">HERE</span><span class="p">)</span>
+</pre></div>
+</main>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../../README.html" aria-current=true>Documentation</a><a href="../../../../../board.html">Board</a><a href="../../../../../energy.html">Energy</a><a href="../../../../../bearing.html">Bearing</a><a href="../../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

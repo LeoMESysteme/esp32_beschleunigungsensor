@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart sensor node concept · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html" aria-current=page>Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Product and planning</p><article><h1 id="smart-sensor-node-concept">Smart sensor node concept</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../usb-schnittstellen.html">USB interfaces</a> · <a href="datenpfad-und-verarbeitung.html">Data path and processing</a> · <a href="ereigniserkennung.html">Event detection</a> · <a href="ressourcen-und-optimierung.html">Resources</a> · <a href="optimierungen.html">Optimisation catalogue</a></p>
+<blockquote>
+<p><strong>Status, 2026-12-22.</strong> Design note, started on 2026-12-02 and checked against <code>main</code> on 2026-12-22. Stages 1 to 3 and the Wi-Fi part of stage 4 are built. The target application has changed since: the node is to <a href="intervallbetrieb-und-betriebsarten.html">measure in intervals</a> and diagnose bearings itself.</p>
+</blockquote>
+<p>This page holds the reasons behind the node: why 10 kHz, why these statistics, why these frames, and what each stage measured. The first table separates what exists from what is only planned. For how the firmware works today, the <a href="datenpfad-und-verarbeitung.html">data path</a> and <a href="ereigniserkennung.html">event detection</a> are the better start.</p>
+<p><strong>The idea in three sentences.</strong> The node processes the vibration itself and sends compact results to the CAN Edge gateway, the way CAN Edge processes MCC 172 data on the Raspberry Pi. A filter turns the fixed 26.667 kHz of the sensor into exactly 10 kHz (ratio 3/8), with 0 to 4.5 kHz free of aliases. Window statistics, spectra, a learned band and events with raw data then travel in frames modelled on the GSV-32, over USB or TCP.</p>
+<h2 id="state-at-a-glance">State at a glance</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resampling to 10 kHz, 1 s statistics, Welch spectrum</td>
+<td>✓ <strong>built</strong> (spectra only in the full profile)</td>
+<td><a href="#4-signal-chain-26667-khz-to-10-khz">4</a>, <a href="#51-window-statistics">5.1</a>, <a href="#52-spectrum">5.2</a></td>
+</tr>
+<tr>
+<td>Learned band, events, raw data before and after an event</td>
+<td>✓ <strong>built</strong> as <a href="baseline-v2-design.html">baseline v2 stage A</a>, which replaced the median and MAD of this note. Known limit: recurring impacts</td>
+<td><a href="#53-baseline-and-trigger">5.3</a>, <a href="#54-event-recording-and-smart-compression">5.4</a></td>
+</tr>
+<tr>
+<td>Frames over USB, or over TCP to one client</td>
+<td>✓ <strong>built</strong>; full rate over TCP did not pass the one-hour run</td>
+<td><a href="#6-frame-format">6</a>, <a href="#7-transport-and-loss-protection">7</a></td>
+</tr>
+<tr>
+<td>Settings and band saved in flash, presets</td>
+<td>✓ <strong>built</strong></td>
+<td><a href="#8-configuration">8</a></td>
+</tr>
+<tr>
+<td>Impact rule B for recurring impacts</td>
+<td><strong>on a branch</strong> (<code>feature/impact-rule-b</code>)</td>
+<td><a href="impact-threshold-study.html">study</a></td>
+</tr>
+<tr>
+<td>Setup page, measuring without a client, envelope analysis</td>
+<td><strong>on a branch</strong> (<code>feature/xyz-setup</code>)</td>
+<td><a href="#11-stages">stage 6</a></td>
+</tr>
+<tr>
+<td>Cycle result, one record per measuring cycle</td>
+<td><strong>on a branch</strong>, draft</td>
+<td><a href="intervallbetrieb-und-betriebsarten.html">interval mode</a></td>
+</tr>
+<tr>
+<td>Bearing diagnosis in the firmware</td>
+<td><strong>on a branch</strong> (<code>feature/bearing-core</code>); the study is in <code>main</code></td>
+<td><a href="../bearing-diagnosis.html">bearing diagnosis</a></td>
+</tr>
+<tr>
+<td>CAN Edge input for this node</td>
+<td><strong>open pull request</strong> in the CAN Edge repository</td>
+<td><a href="#10-gateway-side-can-edge">10</a></td>
+</tr>
+<tr>
+<td>Node evaluates locally, CAN Edge stores and monitors</td>
+<td><strong>decided</strong> 2026-12-21, return channel not built</td>
+<td><a href="../research/detection-architecture-review.html#6-recommended-decision">detection architecture</a></td>
+</tr>
+<tr>
+<td>Interval mode with sleep, speed input</td>
+<td><strong>planned</strong>, no firmware. The speed input is on the <a href="../../hardware/v1/README.html">Rev A</a> draft</td>
+<td><a href="intervallbetrieb-und-betriebsarten.html">interval mode</a></td>
+</tr>
+<tr>
+<td>Send buffer, replay after a disconnect</td>
+<td><strong>proposed</strong>, not built</td>
+<td><a href="#7-transport-and-loss-protection">7</a></td>
+</tr>
+<tr>
+<td>Lossless compression, web page on the node, 13.3 kHz output rate</td>
+<td><strong>ideas</strong>, not built</td>
+<td><a href="#12-open-points">12</a></td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>very low priority since 2026-12-21, no module on Rev A</td>
+<td><a href="../../TODO.html">backlog</a></td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="widget" id="figure-system-overview" data-widget="system-overview" data-src="../../theme/widgets/system-overview.js?f919a14a" style="--high:854;--middle:875;--tall:1216"><span class="fig" style="--w:997;--h:581"><img class="day" src="../assets/system-overview.svg" width="997" height="581" alt="Block diagram from the IIS3DWB over capture, processing and monitor on the XIAO to USB and Wi-Fi, and on to PC tools and the CAN Edge gateway. Interval mode and LoRa are planned." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="../assets/system-overview.dark.svg" width="997" height="581" alt="Block diagram from the IIS3DWB over capture, processing and monitor on the XIAO to USB and Wi-Fi, and on to PC tools and the CAN Edge gateway. Interval mode and LoRa are planned." decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Sections</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-decisions-so-far">1</a>–<a href="#3-data-flow">3</a></td>
+<td>Decisions, reference systems (MCC 172, CAN Edge, GSV-32) and the data flow</td>
+</tr>
+<tr>
+<td><a href="#4-signal-chain-26667-khz-to-10-khz">4</a>–<a href="#5-on-device-processing">5</a></td>
+<td>Resampling, statistics, spectra, baseline, triggers and event recording</td>
+</tr>
+<tr>
+<td><a href="#6-frame-format">6</a>–<a href="#8-configuration">8</a></td>
+<td>Frame format, transport and loss protection, configuration</td>
+</tr>
+<tr>
+<td><a href="#9-resource-estimate">9</a></td>
+<td>Estimated and measured CPU load, memory and latency</td>
+</tr>
+<tr>
+<td><a href="#10-gateway-side-can-edge">10</a>–<a href="#12-open-points">12</a></td>
+<td>Gateway side, stages and open points</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-decisions-so-far">1. Decisions so far</h2>
+<p>The decisions of 2026-12-02 that shaped the firmware:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output sample rate</td>
+<td><strong>10 kHz</strong> per axis. Higher rates are welcome if the load allows.</td>
+</tr>
+<tr>
+<td>Data path</td>
+<td>ESP → <strong>CAN Edge gateway</strong> (Raspberry Pi) → InfluxDB</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>On the ESP: statistics, spectra and event detection</td>
+</tr>
+<tr>
+<td>Trigger criterion</td>
+<td>Breakouts from the normal level, derived from a <strong>long-term median</strong>. Replaced on 2026-12-11 by a band learned from single windows (<a href="#53-baseline-and-trigger">5.3</a>)</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>Based on the <strong>GSV-32 binary frame format</strong>. Details follow what is most practical: performance, clean design, company standards.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-reference-systems">2. Reference systems</h2>
+<p><strong>MCC 172 with daqhats.</strong> The <a href="https://github.com/mccdaq/daqhats" class="out" rel="noopener">daqhats library</a> runs on the Raspberry Pi and reads the MCC 172 IEPE board.</p>
+<ul>
+<li>The board fills a circular buffer. The host must read it in time, otherwise the scan reports <code>buffer_overrun</code>. A <code>hardware_overrun</code> means samples were lost during acquisition.</li>
+<li>The board delivers raw samples only. All processing runs on the Pi.</li>
+</ul>
+<p><strong>CAN Edge.</strong> <span class="repo" title="Only in the repository: a page on the internal server">CAN Edge</span> is the gateway application. For the MCC 172 (<code>config.local.yaml.daq_influx.example</code>):</p>
+<ul>
+<li>It measures at 12.8 kHz.</li>
+<li>Per 1 s window it writes <code>value_mean</code>, <code>value_min</code>, <code>value_max</code>, <code>value_samples</code>, <code>value_rms</code> and <code>value_kurtosis</code> to Influx.</li>
+<li>Every <code>interval_s</code> it adds a Hann-windowed amplitude spectrum and an envelope spectrum (Butterworth band-pass 1 to 5 kHz, Hilbert transform).</li>
+<li>Threshold-triggered raw capture exists for GSV and CAN inputs. Validation still rejects it for DAQ inputs.</li>
+</ul>
+<p><strong>GSV-32 / GSV-pico.</strong> This is the closest model for the ESP: a measuring device on Wi-Fi that does its own acquisition.</p>
+<ul>
+<li>The device is a <strong>TCP server on port 5001</strong>. CAN Edge connects as a client and <strong>sends nothing</strong> (CAN Edge decision 2026-10-29).</li>
+<li>The device is configured through its own web interface.</li>
+<li>Every measurement frame carries a configuration number, a cycle counter and the device uptime in µs.</li>
+<li>CAN Edge maps the uptime to UTC itself and corrects for the device's clock drift. The device needs no SNTP.</li>
+</ul>
+<p>The ESP takes over the processing that CAN Edge does on the Pi for the MCC 172. It uses the transport model of the GSV-32.</p>
+<p>The <a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#upstream-review-2026-12-16">2026-12-16 upstream review</a> records the GSV-pico 0.10.0 change to S24 scaling, its effect on CAN Edge's <code>raw</code> field, and the status of the IIS3DWB gateway input.</p>
+<p><strong>Transport in the firmware.</strong> The data stream and the shell run on the <code>transport::Port</code> interface (<a href="../../source/main/transport.hpp.html">transport.hpp</a>), implemented for USB in <a href="../../source/main/usb_cdc.cpp.html">usb_cdc.cpp</a> and for TCP in <a href="../../source/main/tcp_port.cpp.html">tcp_port.cpp</a>. The data go to USB <strong>or</strong> TCP. The processing queues have one reader each, so both at the same time would need a fan-out or the send buffer of <a href="#7-transport-and-loss-protection">section 7</a>. <a href="datenpfad-und-verarbeitung.html#1-overview">Modules on core 0</a></p>
+<h2 id="3-data-flow">3. Data flow</h2>
+<p>The plan of this note. Built today are all boxes except the send buffer: frames go straight to TCP <strong>or</strong> USB, and the continuous raw stream carries the full 26.667 kHz instead of 10 kHz. The CAN Edge input is an open pull request.</p>
+<div class="code"><pre tabindex="0"><code>IIS3DWB 26.667 kHz ─► FIFO / SPI DMA ─► resampler 3/8 ─► 10 kHz XYZ
+                                                    │
+        ┌──────────────────────────┬────────────────┼──────────────────┐
+        ▼                          ▼                ▼                  ▼
+  window statistics        Welch spectrum    pre-trigger ring   optional raw stream
+  (1 s, per axis)          (4096-point FFT)  (PSRAM)
+        │                          │                │                  │
+        └──► baseline + trigger ───┴──► event ──────┘                  │
+                                                                       │
+        frames (GSV-32 envelope) ─► send buffer (PSRAM) ─► TCP :5001 / USB CDC
+                                                                       │
+                                     CAN Edge input ─► point spool ─► InfluxDB
+</code></pre></div>
+<p><strong>Core assignment:</strong></p>
+<ul>
+<li>Core 1: acquisition, resampling, statistics, FFT and triggering in the capture task (priority 8), and below it the TinyUSB task (priority 5).</li>
+<li>Core 0: Wi-Fi, TCP, the data stream task that builds and sends the frames, the shell, and saving to flash.</li>
+</ul>
+<h2 id="4-signal-chain-26667-khz-to-10-khz">4. Signal chain: 26.667 kHz to 10 kHz</h2>
+<p>The IIS3DWB has a <strong>fixed</strong> output data rate of 26.667 kHz, nominal, with ±1 % typical tolerance. Its bandwidth is about 6.3 kHz (<a href="erste-inbetriebnahme.html#5-sensor-accuracy">sensor accuracy</a>, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">IIS3DWB datasheet, output data rate</span>). 10 kHz is therefore not a sensor setting and must be computed on the ESP.</p>
+<ul>
+<li><strong>Exact ratio:</strong> 26 666.67 Hz × 3/8 = 10 000 Hz. A polyphase FIR with interpolation 3 and decimation 8 hits 10 kHz exactly relative to the sensor clock. The firmware uses its own polyphase loop in <a href="../../source/main/processing.cpp.html">processing.cpp</a> with the dot product of ESP-DSP (<a href="#94-compiler-optimisation-and-esp-dsp-2026-12-04">9.4</a>), not the multi-rate FIR <code>dsps_firmr_init_f32</code> that this note first proposed.</li>
+<li><strong>Anti-aliasing:</strong>
+<ul>
+<li>The output Nyquist frequency is 5 kHz, but the sensor passes up to about 6.3 kHz. The filter must suppress that range.</li>
+<li>Built as designed: passband up to 4.5 kHz, stopband from 5.5 kHz, about 80 dB attenuation.</li>
+<li>The filter has 405 taps at the 80 kHz intermediate rate, 135 per output phase.</li>
+<li>Signal from 5.0 to 5.5 kHz folds only into the 4.5 to 5.0 kHz range. <strong>0 to 4.5 kHz stays alias-free.</strong></li>
+</ul>
+</li>
+<li><strong>Load:</strong> about 10 000 outputs × 3 axes × 135 taps ≈ 4 million multiply-accumulates per second. Measured: 39.1 ms per 1 s window with ESP-DSP (<a href="#94-compiler-optimisation-and-esp-dsp-2026-12-04">9.4</a>).</li>
+<li><strong>Rate tolerance:</strong> the output follows the sensor clock, so it is 10 kHz ±1 % in absolute time. The frames carry sample indices and device uptime, and the gateway corrects the timing as it does for the GSV-32. For an exact frequency axis, <code>INFO</code> reports the frequency trim of the sensor (<code>INTERNAL_FREQ_FINE</code>). The firmware does not apply it.</li>
+<li><strong>Further rates:</strong> the output rate is a constant in the firmware (10 kHz). The full 26.667 kHz are available as raw stream. 13.333 kHz (decimation by 2, nearly the full sensor bandwidth) was an idea and is not built.</li>
+</ul>
+<h2 id="5-on-device-processing">5. On-device processing</h2>
+<h3 id="51-window-statistics">5.1 Window statistics</h3>
+<p>The window is 1 s, which is 10 000 samples at 10 kHz. The statistics per axis use the <strong>same definitions as CAN Edge</strong> (<code>daq_processing.py</code>), so ESP and MCC 172 data stay comparable in Influx.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-value_mean">
+<td><code>value_mean</code></td>
+<td>Mean</td>
+</tr>
+<tr id="term-value_min-value_max">
+<td><code>value_min</code>, <code>value_max</code></td>
+<td>Smallest and largest sample</td>
+</tr>
+<tr id="term-value_rms">
+<td><code>value_rms</code></td>
+<td>RMS of the AC part, <code>sqrt(mean((x - mean)^2))</code></td>
+</tr>
+<tr id="term-value_kurtosis">
+<td><code>value_kurtosis</code></td>
+<td>Pearson kurtosis <code>m4 / m2^2</code> (normal distribution = 3)</td>
+</tr>
+<tr id="term-value_samples">
+<td><code>value_samples</code></td>
+<td>Number of samples</td>
+</tr>
+<tr id="term-value_peak">
+<td><code>value_peak</code></td>
+<td><code>max(abs(x - mean))</code>. This field is new and is needed for shock detection.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The statistics are accumulated sample by sample, so the window needs no buffer. Float32 alone would lose precision over 10 000 samples, so the firmware sums short blocks in float32 and adds them up in double precision.</p>
+<h3 id="52-spectrum">5.2 Spectrum</h3>
+<ul>
+<li>ESP-DSP FFTs are radix-2 or radix-4, so their size is a power of two. A 10 000-point FFT like <code>numpy.rfft</code> in CAN Edge is therefore not possible.</li>
+<li><strong>Welch method.</strong> 4096-point Hann segments with 50 % overlap, computed continuously at about 4.9 segments per second per axis. A spectrum averages all segments that ended within its averaging period.
+<ul>
+<li>Resolution: 2.44 Hz with 2049 bins from 0 to 5 kHz</li>
+<li>Normalisation: same as <code>daq_amplitude_spectrum</code>, giving peak amplitude in m/s². A sine with amplitude <em>a</em> shows as <em>a</em>.</li>
+<li>The averaging lowers the noise compared with the single 1 s FFT in CAN Edge. It also allows long averages, such as one smoothed spectrum per minute.</li>
+</ul>
+</li>
+<li><strong>Envelope spectrum (stage 6, not in <code>main</code>; an envelope analysis is on the branch <code>feature/xyz-setup</code>):</strong>
+<ul>
+<li>Band-pass with ESP-DSP biquads, for example 1 to 4 kHz. 5 kHz is above the alias-free range.</li>
+<li>Then magnitude via Hilbert transform, mean removal, and Welch as above.</li>
+</ul>
+</li>
+<li><strong>Size:</strong> 2049 bins × 4 bytes = 8.2 KB per axis and spectrum type.</li>
+<li><strong>Built in stage 2</strong> as proposed. Spectra run only in the full profile, not in monitoring. Segments are counted from the session start. A segment belongs to the period that contains its last sample, and periods are whole 1 s windows, so a 1 s period averages 4 or 5 segments. The FFT for one axis runs per sensor block, which keeps every block under the FIFO headroom of <a href="#91-load-and-latency-budget-stage-1-firmware-2026-12-02">9.1</a>.</li>
+</ul>
+<h3 id="53-baseline-and-trigger">5.3 Baseline and trigger</h3>
+<p>Three features are tracked per axis: <code>value_rms</code>, <code>value_peak</code> and <code>value_kurtosis</code>.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>What the firmware does today: baseline v2 stage A</p>
+<p></p>
+<ul>
+<li><strong>Learned set.</strong> Up to 3,600 single windows exactly, older ones up to 24 h as hourly histograms. Default horizon and learning time: 3,600 s.</li>
+<li><strong>Band.</strong> <code>lo</code> and <code>hi</code> are quantiles of the learned values (<code>q</code> = 0.99).</li>
+<li><strong>Trigger.</strong> <code>value &gt; max(hi + k · spread, floor)</code> with <code>k</code> = 3. The event ends below <code>max(hi + k/2 · spread, 0.8 · floor)</code>. A drop below the band can trigger too.</li>
+<li><strong>Saving.</strong> The band is written to flash when it is first armed and then at most every 10 min.</li>
+</ul>
+<p><a href="ereigniserkennung.html">Event detection</a> explains it, the <a href="baseline-v2-design.html">design note</a> gives the reasons.</p>
+</aside>
+<p><strong>The first version (stage 3, 2026-12-02 to 2026-12-11), replaced.</strong> It is kept here because recordings and the reasons for v2 refer to it.</p>
+<ul>
+<li>
+<p><strong>Long-term median in two stages.</strong> A 24 h median over 1 s values would need 86 400 values per feature, so the median is built in two stages:</p>
+<ol>
+<li>Minute median from 60 window values</li>
+<li>Ring of 1440 minute medians (24 h), with the median taken over the ring</li>
+</ol>
+<p>The scatter is estimated in the same two stages as <strong>MAD</strong> (median absolute deviation). Memory: 1440 × 2 values × 9 features × 4 bytes ≈ 100 KB.</p>
+</li>
+<li>
+<p><strong>Trigger condition:</strong> <code>feature &gt; median + k · 1.4826 · MAD</code> <strong>and</strong> <code>feature &gt; absolute_floor</code>. The floor stops the sensor noise from triggering on a very quiet machine.</p>
+</li>
+<li>
+<p><strong>Fast path:</strong> <code>value_peak</code> is also checked per 100 ms block. A short shock disappears in the 1 s RMS.</p>
+</li>
+<li>
+<p><strong>Hysteresis:</strong> the event ends only when the feature has been below a lower threshold for a minimum time. Several triggers in a row extend one event, just as CAN Edge extends raw capture windows.</p>
+</li>
+<li>
+<p><strong>Learning:</strong></p>
+<ul>
+<li>After the first start, the node only learns for a configurable time, for example 1 h, and triggers nothing.</li>
+<li>During an event the baseline is frozen, so anomalies are not learned.</li>
+<li>The baseline is written to NVS every few minutes and survives a restart.</li>
+</ul>
+</li>
+<li>
+<p><strong>Defaults:</strong> set <em>k</em>, the floor and the times from real recordings. <code>capture_xyz.py</code> and the live view already provide that data.</p>
+</li>
+<li>
+<p><strong>How stage 3 was built</strong> (<a href="../usb-schnittstellen.html#45-baseline-triggers-and-events">details</a>) with these choices:</p>
+<ul>
+<li>The MAD is taken over the ring of minute medians, not in a second two-stage chain. Median and MAD use the numpy definition (mean of the two middle values).</li>
+<li>End threshold <code>max(median + k/2 · sigma, 0.8 · floor)</code>. The event ends after <code>post_s</code> quiet windows in a row, at <code>max_s</code>, or with the session. A trigger inside an event extends it.</li>
+<li>The window trigger picks the channel with the largest distance in sigma. The fast path compares the peak of every 100 ms chunk, relative to the mean of the previous window, with the peak trigger.</li>
+<li>Defaults: k = 6, floors 0.1 m/s² (RMS), 0.5 m/s² (peak), 6 (kurtosis), learn 3600 windows, pre 2 s, post 2 s, max 30 s. All settable with the shell command <code>trigger</code>.</li>
+<li><a href="../../source/scripts/events.py.html"><code>scripts/events.py</code></a> is the reference model. It replays the STATS frames of a recording and checks every EVENT frame and the event raw data.</li>
+</ul>
+</li>
+<li>
+<p><strong>Replaced by baseline v2 stage A</strong> on 2026-12-11. Each window also sends a band group on the data port. Adoption of lasting changes and a fixed health reference are stages B and C. See <a href="ereigniserkennung.html">event detection</a> and the <a href="baseline-v2-design.html">baseline v2 design note</a>.</p>
+</li>
+</ul>
+<h3 id="54-event-recording-and-smart-compression">5.4 Event recording and &quot;smart compression&quot;</h3>
+<p>The compression follows the data tiers. It is not lossy coding of the raw data.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>What is sent</th>
+<th>Volume at 10 kHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>Statistics every 1 s, spectrum every <code>spectrum_interval_s</code></td>
+<td>~0.1 KB/s plus 25 KB per spectrum (3 axes)</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>Additionally raw data at full resolution with pre-trigger and post-trigger, plus an event spectrum</td>
+<td>60 KB/s during the event</td>
+</tr>
+<tr>
+<td>Optional</td>
+<td>Continuous raw stream, for example for laboratory use</td>
+<td>60 KB/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The firmware measures about 1.0 KiB/s in monitoring, more than the table's estimate because of the band groups (<a href="../wifi-tcp.html#monitoring-rate-over-usb-and-tcp">Wi-Fi page</a>). An event spectrum is not built.</p>
+<ul>
+<li><strong>Pre-trigger ring:</strong> 10 s × 10 kHz × 6 bytes = 600 KB in PSRAM. An event sends, for example, 2 s before the trigger, the event duration and 2 s after the end, limited to a maximum length.
+<ul>
+<li>Stage 3 uses a ring of 2^18 samples (26 s, 1.5 MB in PSRAM) in raw counts. The data port sends the event range as RAW stream 1 with up to 500 samples per frame, after all other frames. Samples overwritten before they were sent show as a gap in the sample index.</li>
+</ul>
+</li>
+<li><strong>Lossless raw compression</strong> (idea, not built): delta coding plus Rice/Golomb per block. The gain depends on the noise floor and must be measured with real data. It is only worthwhile if Wi-Fi or the upload to Influx becomes the bottleneck.</li>
+</ul>
+<h2 id="6-frame-format">6. Frame format</h2>
+<h3 id="61-envelope-as-gsv-32">6.1 Envelope (as GSV-32)</h3>
+<p>All integers are <strong>big-endian</strong>, as in GSV-32.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-prefix">
+<td>Prefix</td>
+<td>1</td>
+<td><code>0xAA</code></td>
+</tr>
+<tr id="term-frame-type">
+<td>Frame type</td>
+<td>1</td>
+<td>See 6.3</td>
+</tr>
+<tr id="term-length">
+<td>Length</td>
+<td>2</td>
+<td>Payload length in bytes, up to 65 535</td>
+</tr>
+<tr id="term-payload">
+<td>Payload</td>
+<td>n</td>
+<td>See below</td>
+</tr>
+<tr id="term-crc-16">
+<td>CRC-16</td>
+<td>2</td>
+<td>CRC-16/MODBUS over the frame type, length and payload</td>
+</tr>
+<tr id="term-suffix">
+<td>Suffix</td>
+<td>1</td>
+<td><code>0x85</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The CAN Edge parser (<code>Gsv32FrameParser</code>) resynchronises on <code>0xAA</code>, checks the CRC and the suffix, and skips unknown frame types by their length. The ESP input can reuse it with its own length limits. The GSV-32 parser accepts only 4096 bytes for frame types other than measurement frames.</p>
+<h3 id="62-common-payload-header">6.2 Common payload header</h3>
+<p>Every ESP frame starts with:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_number">
+<td><code>config_number</code></td>
+<td>u32</td>
+<td>Starts at 1 in every session and rises when the spectrum interval or the profile changes during it</td>
+</tr>
+<tr id="term-sequence">
+<td><code>sequence</code></td>
+<td>u32</td>
+<td>Frame counter across all types, restarts with every session. Used for gap detection.</td>
+</tr>
+<tr id="term-sample_index">
+<td><code>sample_index</code></td>
+<td>u64</td>
+<td>Raw data: first sample at the sensor rate. Statistics and spectrum: first 10 kHz sample of the window or period. Final status: total sensor samples.</td>
+</tr>
+<tr id="term-timestamp_us">
+<td><code>timestamp_us</code></td>
+<td>u64</td>
+<td>ESP uptime in µs: the block read time for raw data, the window end for statistics and spectra</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="63-frame-types">6.3 Frame types</h3>
+<p>The firmware uses <code>0xE0</code> INFO, <code>0xE1</code> RAW, <code>0xE2</code> STATS, <code>0xE3</code> SPECTRUM, <code>0xE4</code> STATUS, <code>0xE5</code> ERROR and <code>0xE6</code> EVENT. The numbers still have to be checked against the GSV-32 type table (<code>docs/GSV-32_Binaerprotokoll.md</code> in the GSV-pico repository). <strong>The byte layout that counts is in <a href="../usb-schnittstellen.html#41-raw-mode-frame-format-v1">USB interfaces, frame format v1</a>.</strong> The table below is the first plan:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Content after the header</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code></td>
+<td>Firmware version, sensor ID, output rate, scaling (61 µg/count at ±2 g), window length, Welch parameters. Sent once on connect and after every configuration change.</td>
+<td>&lt; 256 B</td>
+</tr>
+<tr>
+<td><code>STATS</code></td>
+<td>Per axis: mean, min, max, RMS, peak, kurtosis as float32 in m/s², plus the sample count</td>
+<td>~100 B per second</td>
+</tr>
+<tr>
+<td><code>SPECTRUM</code></td>
+<td>Axis, spectrum type (FFT or envelope), bin width, number of averaged segments, amplitudes as float32</td>
+<td>8.2 KB per axis</td>
+</tr>
+<tr>
+<td><code>RAW_BLOCK</code></td>
+<td>100 ms = 1000 samples × XYZ as i16 counts, plus a flag for event or continuous stream</td>
+<td>~6 KB</td>
+</tr>
+<tr>
+<td><code>EVENT</code></td>
+<td>Start or end, axis, triggering feature, value, median, MAD and threshold</td>
+<td>&lt; 64 B</td>
+</tr>
+<tr>
+<td><code>STATUS</code></td>
+<td>FIFO, SPI and tag errors, dropped blocks, send-buffer fill level, Wi-Fi RSSI and reconnects. Sent every 10 s.</td>
+<td>&lt; 128 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>Raw blocks stay in sensor counts. This halves the size compared with float32, and the scaling comes from <code>INFO</code>. Statistics and spectra use m/s², as in the CAN Edge DAQ path.</p>
+<p>What was built differently:</p>
+<ul>
+<li><code>INFO</code> carries neither a firmware version nor a device identity. Over Wi-Fi, only the mDNS name contains the MAC address.</li>
+<li><code>RAW_BLOCK</code> is the RAW frame with 64 samples at the sensor rate (stream 0), one per FIFO block. Since stage 3, stream 1 carries the 10 kHz raw data of events, up to 500 samples per frame. The stream number replaces the event flag.</li>
+<li><code>EVENT</code> has a fixed body of 40 bytes: start or end, flags, axis, feature, event ID, value, median, MAD, threshold and the raw range. <a href="../usb-schnittstellen.html#41-raw-mode-frame-format-v1">Layout</a></li>
+<li><code>SPECTRUM</code> is split into chunks of up to 1000 bins, three per axis. Every payload stays below the 4096-byte limit of the GSV-32 parser.</li>
+<li><code>STATUS</code> is sent once per session with the final flag, and since baseline v2 as a group of ten band frames per window. The periodic status with RSSI and reconnects is not built.</li>
+<li><code>ERROR</code> carries a short ASCII text, for example <code>sensor unavailable</code>.</li>
+</ul>
+<h2 id="7-transport-and-loss-protection">7. Transport and loss protection</h2>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Built and not built</p>
+<p><strong>Built:</strong> the TCP server, the same frames over USB, and the gap detection by <code>sequence</code> and <code>sample_index</code>. A capture starts 350 ms after the connection. If a frame cannot be sent within 0.5 s, the node closes the connection; if the RAM ring fills up, the capture ends.
+<strong>Not built:</strong> the send buffer in PSRAM and options A and B. Data produced while no client is connected are lost.</p>
+</aside>
+<ul>
+<li><strong>Wi-Fi:</strong>
+<ul>
+<li>The ESP is a TCP server on port 5001, the GSV-32 convention. It accepts one client and starts sending by itself.</li>
+<li>CAN Edge connects, reconnects with backoff and detects a silent connection with its stale timeout. The GSV-32 reader already does all of this.</li>
+</ul>
+</li>
+<li><strong>USB:</strong> the same frames go over the CDC data port, so the same parser works on both paths. The shell port stays for configuration. Since stage 2 the data port uses this format. <code>capture_xyz.py</code> and <code>tools/xyz-live.html</code> read it, and <code>XYZ1</code> is gone.</li>
+<li><strong>Send buffer (proposed):</strong>
+<ul>
+<li>All outgoing frames first go into a send buffer in PSRAM, for example 60 s of continuous raw data, about 3.6 MB.</li>
+<li>If it overflows, raw blocks are discarded first. Statistics, events and status frames are kept.</li>
+<li>The next <code>STATUS</code> frame reports what was discarded.</li>
+</ul>
+</li>
+<li><strong>Gaps and duplicates:</strong> <code>sequence</code> and <code>sample_index</code> show the gateway every gap. TCP alone only protects the open connection. After a disconnect, the ESP does not know which bytes arrived. Two options, neither of them built or decided:
+<ul>
+<li><strong>A (proposed):</strong> after reconnecting, the ESP replays the frames from the last <em>N</em> seconds before the disconnect was detected, plus everything produced since. The gateway discards duplicates by <code>sequence</code>. The gateway still sends nothing, so the GSV-32 decision holds.</li>
+<li><strong>B:</strong> after connecting, the gateway sends a resume frame with the last received <code>sequence</code>, and the ESP continues from exactly there. This is exact and needs no duplicates. However, it deviates from &quot;CAN Edge sends nothing&quot; and needs a decision by the CAN Edge maintainer.</li>
+</ul>
+</li>
+<li><strong>Time:</strong> the ESP needs no SNTP. The gateway maps <code>timestamp_us</code> and <code>sample_index</code> to UTC (<code>DaqUtcTimeMap</code>, as for GSV-32). The ESP uses <code>config_number</code> and an uptime that jumps backwards to detect restarts.</li>
+</ul>
+<h2 id="8-configuration">8. Configuration</h2>
+<ul>
+<li>Through the USB shell. A setup page is in work on <code>feature/xyz-setup</code>. A return channel for configuration over Wi-Fi was decided on 2026-12-21 and is not built.</li>
+<li>Settings are stored in NVS (implemented 2026-12-11, <a href="einsatzprofile.html#3-saved-settings-and-band">saved settings</a>). A new spectrum interval or profile increments <code>config_number</code> during a session and sends a new <code>INFO</code> frame. Range and SPI settings apply at the next session, which starts with its own <code>INFO</code>.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Proposed on 2026-12-02</th>
+<th>In the firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-output_rate_hz">
+<td><code>output_rate_hz</code></td>
+<td>10000. Allowed: 10000, 13333, 26667</td>
+<td>10000, fixed</td>
+</tr>
+<tr id="term-window_s">
+<td><code>window_s</code></td>
+<td>1</td>
+<td>1, fixed</td>
+</tr>
+<tr id="term-spectrum_interval_s-spectrum_average_s">
+<td><code>spectrum_interval_s</code>, <code>spectrum_average_s</code></td>
+<td>3600, 1</td>
+<td>one averaging interval: shell <code>spectrum &lt;s&gt;</code>, default 1 s, saved</td>
+</tr>
+<tr id="term-envelope_band_hz">
+<td><code>envelope_band_hz</code></td>
+<td>1000 to 4000</td>
+<td>–</td>
+</tr>
+<tr id="term-raw_stream">
+<td><code>raw_stream</code></td>
+<td>off</td>
+<td>on in the full profile, off in monitoring</td>
+</tr>
+<tr id="term-trigger_k-trigger_floor_m_s2-trigger_hold_s">
+<td><code>trigger_k</code>, <code>trigger_floor_m_s2</code>, <code>trigger_hold_s</code></td>
+<td>set from recordings</td>
+<td><code>trigger</code>: k = 3, floors 0.1 m/s² (RMS), 0.5 m/s² (peak), 6 (kurtosis); <a href="einsatzprofile.html">presets</a> change them</td>
+</tr>
+<tr id="term-learning_s">
+<td><code>learning_s</code></td>
+<td>3600</td>
+<td><code>trigger learn</code>, 30 s to 7 days, default 3600 s</td>
+</tr>
+<tr id="term-pre_trigger_s-post_trigger_s-event_max_s">
+<td><code>pre_trigger_s</code>, <code>post_trigger_s</code>, <code>event_max_s</code></td>
+<td>2, 2, 30</td>
+<td>same defaults</td>
+</tr>
+<tr id="term-wi-fi-ssid-and-password">
+<td>Wi-Fi SSID and password</td>
+<td>set via the shell, never in Git</td>
+<td>shell</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-resource-estimate">9. Resource estimate</h2>
+<p><strong>Latest measurements:</strong> core 1 is 18.9 % busy (2026-12-11) and 22.8 % while streaming the full rate over TCP (2026-12-16). In the TCP captures 166 KiB of internal heap stay free (largest block 124 KiB) and about 5 MB of PSRAM. The subsections keep the measurements of each stage with their date, so they show <strong>how</strong> the numbers came down, not the present state.</p>
+<p>Charts and explanations of the measured values: <a href="ressourcen-und-optimierung.html">Resources and optimisation</a>.</p>
+<p>The first estimates of 2026-12-02:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resampler</td>
+<td>~4 million MAC/s</td>
+</tr>
+<tr>
+<td>Welch FFT</td>
+<td>~15 FFTs of 4096 points per second (3 axes)</td>
+</tr>
+<tr>
+<td>Statistics and trigger</td>
+<td>Negligible</td>
+</tr>
+<tr>
+<td>Internal RAM</td>
+<td>FFT buffers, filter delay lines, statistics</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td>Pre-trigger ring 0.6 MB, send buffer up to 3.6 MB, baseline 0.1 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Measured in stage 1: the resampler and statistics take 113 ms per 1 s window, which is 11 % of core 1 at 240 MHz. The estimate predicted fewer cycles. The plain C++ dot product leaves room for optimisation, for example with ESP-DSP's <code>dsps_dotprod_f32</code>.</p>
+<h3 id="91-load-and-latency-budget-stage-1-firmware-2026-12-02">9.1 Load and latency budget (stage 1 firmware, 2026-12-02)</h3>
+<p>Live check: a 5.5 s raw recording on the data port while the shell ran <code>stats</code> and <code>status</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resampler and statistics</td>
+<td>114.4 ms per 1 s window, 11.4 % of core 1</td>
+<td>measured (<code>stats</code>)</td>
+</tr>
+<tr>
+<td>Resampler cost per MAC</td>
+<td>~6.7 cycles (4 million MAC/s, scalar float loop)</td>
+<td>derived from the measurement</td>
+</tr>
+<tr>
+<td>SPI FIFO burst, busy-wait</td>
+<td>~31 % of core 1: 449 bytes at 5 MHz ≈ 0.72 ms per block, 417 blocks/s</td>
+<td>calculated. Measured 34 % with status reads in <a href="#93-spi-clock-and-dma-burst-2026-12-04">9.3</a>, now replaced by DMA</td>
+</tr>
+<tr>
+<td>FIFO status reads</td>
+<td>~1–2 % of core 1: one or two short polling transactions per block</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Total on core 1</td>
+<td>~45 %</td>
+<td>estimate</td>
+</tr>
+<tr>
+<td>USB data rate</td>
+<td>164.1 KiB/s at the host, equal to 403 bytes × 416.7 frames/s</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>RAM ring</td>
+<td>peak 1 of 128 blocks; no FIFO, SPI, tag or ring errors</td>
+<td>measured (<code>status</code>)</td>
+</tr>
+<tr>
+<td>Free heap</td>
+<td>274 KB, largest block 224 KB</td>
+<td>measured (<code>status</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Latency on the device:</p>
+<ul>
+<li><strong>Raw data:</strong> about 3 to 10 ms. The oldest sample in the sensor FIFO is about 6 ms old on average when the capture task wakes (<em>model</em>; the wakes are 7.4 ms apart on average since the INT1 fix). Then come 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.</li>
+<li><strong>STATS:</strong> the 1 s window plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).</li>
+<li><strong>Headroom:</strong> the sensor FIFO holds 512 entries, about 19 ms. With timed reads about 13 ms are left on average (<em>model</em>). The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.</li>
+</ul>
+<p><code>spi_device_polling_transmit</code> busy-spins until the transaction ends (<a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html" class="out" rel="noopener">ESP-IDF SPI master, polling transactions</a>, section &quot;Polling Transactions&quot;). The DMA therefore saved no CPU time in this version, and the 31 % is a calculation. <a href="#93-spi-clock-and-dma-burst-2026-12-04">Section 9.3</a> measures and removes this wait.</p>
+<h3 id="92-measured-in-stage-2-2026-12-02">9.2 Measured in stage 2 (2026-12-02)</h3>
+<p>Recordings of 30 s, 15 s with the shell test and 20 s with an interval switch, all without FIFO, SPI, tag or dropped-block errors.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resampler, statistics and Welch spectrum</td>
+<td>164 ms per 1 s window, 16 % of core 1. The spectrum adds about 50 ms</td>
+</tr>
+<tr>
+<td>Spectrum accuracy</td>
+<td>Largest deviation from numpy at 0.24 % of the tolerance (<code>2e-5</code> × largest bin + <code>1e-3</code> relative)</td>
+</tr>
+<tr>
+<td>RAM ring peak</td>
+<td>19 of 128 blocks. The nine SPECTRUM frames of about 36 KB delay raw blocks towards USB by about 40 ms</td>
+</tr>
+<tr>
+<td>Static RAM</td>
+<td>307 KB of 342 KB DIRAM. Largest buffers: spectrum ring 52 KB, capture ring 48 KB, FFT work 32 KB, spectrum slot and power sums 24.6 KB each, Hann window 16 KB</td>
+</tr>
+<tr>
+<td>Free heap</td>
+<td>98 KB, largest block 52 KB (stage 1: 274 KB and 224 KB)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wi-Fi in stage 4 needs more internal RAM. Moving the spectrum ring and the pre-trigger ring to PSRAM in stage 3 frees most of it. A real FFT of half size with a quarter-wave cosine table would save another 40 KB by the estimate of that time; the <a href="optimierungen.html">catalogue</a> now expects about 24 KB.</p>
+<p>The XIAO ESP32S3 has 8 MB PSRAM. Stage 3 enables it in <code>sdkconfig.defaults</code> (octal, 80 MHz, <code>CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY</code>).</p>
+<ul>
+<li>With PSRAM, ESP-IDF 6.0.2 compiles for the ESP32-S3 with <code>-mdisable-hardware-atomics</code> (<code>STDATOMIC_S32C1I_SPIRAM_WORKAROUND</code>). <code>std::atomic&lt;uint32_t&gt;</code> is then no longer lock-free at compile time. The atomics in the SPSC queues of <code>xyz_capture.cpp</code> and <code>monitor.cpp</code> live in internal RAM, where the runtime helpers still use the <code>S32C1I</code> instruction and are safe in interrupts. The <code>static_assert</code> now checks only the size.</li>
+<li><code>EXT_RAM_BSS_ATTR</code> moves the spectrum ring, Hann window, power sums and spectrum slot (about 117 KB), the baseline (about 60 KB) and the event raw ring (1.5 MB) to PSRAM. The build uses 204 KB of 342 KB DIRAM instead of 307 KB. <code>status</code> on the hardware shows 199 KB free heap (largest block 152 KB, stage 2: 98 KB) and 6479 KB free PSRAM.</li>
+</ul>
+<h3 id="93-spi-clock-and-dma-burst-2026-12-04">9.3 SPI clock and DMA burst (2026-12-04)</h3>
+<p>The shell command <code>status</code> now measures core 1: <code>busy</code> is the time the capture task does not wait, and <code>SPI</code> is the CPU time in SPI driver calls, including the FIFO status reads. The shell commands <code>spi clock &lt;MHz&gt;</code> and <code>spi poll|dma</code> switch the burst for the next capture, so all four variants ran on one firmware. Stage 3 firmware, 30 s each, at rest:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Core 1 busy</th>
+<th>SPI</th>
+<th>SPI per block</th>
+<th>Ring peak</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 MHz, polling (before)</td>
+<td>57.4 %</td>
+<td>34.3 %</td>
+<td>823 µs</td>
+<td>21</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10 MHz, polling</td>
+<td>42.1 %</td>
+<td>18.7 %</td>
+<td>449 µs</td>
+<td>18</td>
+<td>none</td>
+</tr>
+<tr>
+<td>5 MHz, DMA (<strong>default</strong>)</td>
+<td>29.5 %</td>
+<td>5.4 %</td>
+<td>129 µs</td>
+<td>14</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10 MHz, DMA</td>
+<td>28.7 %</td>
+<td>4.7 %</td>
+<td>113 µs</td>
+<td>15</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>DMA removes the wait.</strong> The burst of block n+1 runs while the CPU unpacks and processes block n (<code>resampler</code>, statistics, spectrum, monitor, about 21 % of core 1). What remains is the FIFO status read, queueing and the interrupt.</li>
+<li><strong>10 MHz adds little with DMA</strong> and has no timing margin: the datasheet gives SDO valid after at most 50 ns (<code>tv(SO)</code>), which is the full half period at 10 MHz (<span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 8</span>). The ESP32-S3 cannot delay the MISO sample point (<code>spi_ll_set_miso_delay</code> is empty on this target). The default therefore stays at 5 MHz. <code>spi clock 10</code> remains available. Every capture start reads registers with known values 256 times (four at the time, five today) and stops with an SPI error on any mismatch; all variants showed 0 mismatches.</li>
+<li><strong>Data unchanged:</strong> <code>window_stats.py check</code> passed for the 5 MHz and 10 MHz DMA recordings (30 windows and 30 spectra each, worst spectrum error 0.25 % of the tolerance).</li>
+<li>The calculated 31 % for the burst in <a href="#91-load-and-latency-budget-stage-1-firmware-2026-12-02">9.1</a> was close: measured is 34 % including the status reads.</li>
+<li>Latency: a block is processed one loop later than before, at most one block period (2.4 ms).</li>
+<li><strong>1 h run with the default (5 MHz, DMA)</strong>, 2026-12-04: 96,015,232 samples in 3600 s, 3600 windows and 3600 spectra, no FIFO, SPI, tag or dropped-block errors, ring peak 16 of 128 blocks. Core 1 stayed at 29.1 to 29.4 % busy, SPI at 5.3 to 5.5 %. The recording contains handling of the board (a shock to ±2 g at 1552 s, while the baseline was still learning) and one fast-path event at 3596 s with a z peak of 0.514 m/s² against the 0.5 m/s² floor. No isolated single-sample jumps in quiet sections: the largest is 1830 counts at a noise of about 200 counts, while a flipped upper bit would jump by at least 2048.</li>
+</ul>
+<h3 id="94-compiler-optimisation-and-esp-dsp-2026-12-04">9.4 Compiler optimisation and ESP-DSP (2026-12-04)</h3>
+<p><code>sdkconfig.defaults</code> now sets <code>CONFIG_COMPILER_OPTIMIZATION_PERF</code> (<code>-O2</code>) instead of the debug default <code>-Og</code>. Assertions stay enabled. The resampler computes its dot product with <code>dsps_dotprod_f32</code> from ESP-DSP. On the ESP32-S3 its SIMD path needs 16-byte aligned inputs and a length divisible by 4, otherwise it falls back to the scalar version. The firmware therefore keeps each polyphase branch four times, shifted by 0 to 3 samples and padded to 140 taps, in internal RAM (6.6 KiB), and starts the dot product at the aligned history index.</p>
+<p><code>stats</code> now splits the processing time with the CPU cycle counter into resampler, statistics, spectrum and monitor. <code>resampler plain|dsp</code> switches the dot product for the next capture. 60 s captures at rest, 5 MHz with DMA:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Core 1 busy</th>
+<th>SPI</th>
+<th><code>DSP</code> per window</th>
+<th>Resampler</th>
+<th>Statistics</th>
+<th>Spectrum</th>
+<th>Monitor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Og</code>, plain loop (before)</td>
+<td>29.1 %</td>
+<td>5.2 %</td>
+<td>206.7 ms</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>-O2</code>, plain loop</td>
+<td>27.8 %</td>
+<td>4.3 %</td>
+<td>205.0 ms</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>-O2</code>, plain loop, with split counters</td>
+<td>28.7 %</td>
+<td>4.4 %</td>
+<td>213.5 ms</td>
+<td>96.1 ms</td>
+<td>10.4 ms</td>
+<td>57.9 ms</td>
+<td>25.7 ms</td>
+</tr>
+<tr>
+<td><code>-O2</code>, ESP-DSP (<strong>default</strong>)</td>
+<td><strong>23.0 %</strong></td>
+<td>4.5 %</td>
+<td><strong>156.7 ms</strong></td>
+<td><strong>39.1 ms</strong></td>
+<td>10.5 ms</td>
+<td>58.3 ms</td>
+<td>25.2 ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>-O2</code> brings little:</strong> 1.3 points, most of it in the SPI driver. The hot loops wait on memory: the taps came from flash, spectrum and monitor work on PSRAM.</li>
+<li><strong>ESP-DSP cuts the resampler by 59 %,</strong> 5.7 points of core 1. The split counters cost about 8 ms per window. About 24 ms per window are per-block overhead outside the four parts.</li>
+<li><strong>Data unchanged:</strong> <code>window_stats.py check</code> passed for both resampler variants (60 windows and 60 spectra each, worst spectrum error 0.29 % of the tolerance). No FIFO, SPI, tag or dropped-block errors, ring peak 14 of 128 blocks.</li>
+<li><strong>Memory:</strong> static DIRAM 208,763 of 341,760 bytes. <code>status</code> shows 194 KB free heap, largest block 144 KB, 6479 KB free PSRAM.</li>
+</ul>
+<h2 id="10-gateway-side-can-edge">10. Gateway side (CAN Edge)</h2>
+<p>This part belongs in the CAN Edge repository and needs to be agreed with its maintainer. A read-only input for this node is an <span class="repo" title="Only in the repository: a page on the internal server">open pull request</span>; the list below is the plan of this note.</p>
+<ul>
+<li><strong>New input protocol.</strong> It is like <code>gsv32</code>: one TCP thread per device, the frame parser from <code>gsv32_protocol.py</code> with ESP limits, and the time mapping as for GSV-32.</li>
+<li><strong>Writing to Influx:</strong>
+<ul>
+<li><code>STATS</code> → fields as for DAQ (<code>value_mean</code>, <code>value_rms</code>, <code>value_kurtosis</code>, …) with tag <code>axis</code> = x, y or z</li>
+<li><code>SPECTRUM</code> → points with the tags <code>frequency_hz</code> and <code>analysis</code> as for DAQ</li>
+<li><code>RAW_BLOCK</code> from events → raw points</li>
+<li><code>EVENT</code> and <code>STATUS</code> → their own fields or <code>runtime.json</code></li>
+</ul>
+</li>
+<li><strong>Discarding duplicates</strong> by <code>sequence</code> (option A) or sending the resume frame (option B).</li>
+</ul>
+<h2 id="11-stages">11. Stages</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Content</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 ✅</td>
+<td>Resampler and window statistics. Results as STATS frames in the XYZ1 stream and via the shell command <code>stats</code>. <a href="../usb-schnittstellen.html#44-statistics-and-spectra-at-10-khz">Details</a></td>
+<td>Done 2026-12-02: 60 of 60 windows match <code>window_stats.py check</code>, with the largest error at 5 % of the tolerance. A unit test checks a 1 kHz sine for unity gain. Load is 113 ms per window, 11 % of core 1 at 240 MHz.</td>
+</tr>
+<tr>
+<td>2 ✅</td>
+<td>Welch spectrum and the new frame format over USB. Python parser and verifier. Live view migrated.</td>
+<td>Done 2026-12-02: 54 of 54 spectra in three recordings match <code>window_stats.py check</code>, with the largest error at 0.24 % of the tolerance. Statistics stay within 2.6 % of their tolerance. A switch from 1 s to 3 s during a recording produces a new INFO frame and correct periods. Load is 164 ms per window, 16 % of core 1. Free heap 98 KB, largest block 52 KB. 1 h run on 2026-12-02: 96.0 million samples, 3601 windows and 3601 spectra, no CRC error, gap or device error, RAM ring peak 44 of 128 blocks.</td>
+</tr>
+<tr>
+<td>3 ✅</td>
+<td>Enable PSRAM. Baseline, trigger and pre-trigger ring. Event frames.</td>
+<td>In <code>main</code>; its baseline has been replaced, see the next row. A 300 s recording with <code>trigger learn 120</code> and taps on the sensor gave 10 events, all from the 100 ms fast path, each with start and end frame. <code>events.py check</code> passed: no missed or extra triggers, no ambiguous decisions, 524,000 event raw samples without gaps, at most 1 count from the reference. Ring peak 24 of 128 blocks. The criterion &quot;no event over 24 h at rest&quot; was not shown for this version; the 24 h quiet test now belongs to the <a href="einsatzprofile.html#5-open-points">field basics</a>.</td>
+</tr>
+<tr>
+<td>3 → v2 🔧</td>
+<td><a href="baseline-v2-design.html#9-stages-and-acceptance">Baseline v2 stage A</a>: band from window values, learning modes, band groups. Field basics: 8 MB flash with OTA slots, settings and band in NVS, presets, selectable range</td>
+<td>Implemented 2026-12-11 and accepted on the bench with a still sensor. The knock check failed on 2026-12-16 (<a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">known limit</a>). Open: the stop check with a person at the sensor, see the <a href="../../TODO.html">project TODO</a>.</td>
+</tr>
+<tr>
+<td>4 🔧</td>
+<td>Wi-Fi, TCP server, send buffer, replay (A or B)</td>
+<td><strong>Partly built:</strong> Wi-Fi and the TCP server are in <code>main</code>. Send buffer and replay are not. The one-hour full-rate run failed on 2026-12-16 (<a href="../wifi-tcp.html#stability-at-full-rate">runs</a>). Done when pulling the Wi-Fi for 30 s causes no gap at the gateway.</td>
+</tr>
+<tr>
+<td>5 🔧</td>
+<td>CAN Edge input (in the CAN Edge repository)</td>
+<td>Open pull request. Done with data in Influx in the same shape as MCC 172 data</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Envelope spectrum, optional raw compression and web configuration</td>
+<td>As needed. Envelope analysis and a setup page exist on <code>feature/xyz-setup</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The stages of this note end here. The next steps follow the <a href="intervallbetrieb-und-betriebsarten.html#10-order">order of the interval mode plan</a>: cycle result, replay on the PC, operating modes, sleep, speed input.</p>
+<h2 id="12-open-points">12. Open points</h2>
+<p>See the <a href="../../TODO.html">project TODO</a> for the implementation order, active worktree handoffs and acceptance tests for latency and CAN Edge integration.</p>
+<p>The projected gains and a suggested order of the optimisations are shown in <a href="ressourcen-und-optimierung.html#6-open-optimisations">Resources and optimisation</a>. <a href="ressourcen-und-optimierung.html#5-forecast-against-measurement">Section 5 there</a> compares the forecasts with the measured gains.</p>
+<p><strong>Open:</strong></p>
+<ul>
+<li><strong>To do: further optimisations.</strong> Internal RAM is still tighter than CPU. The <a href="optimierungen.html">optimisation catalogue</a> lists every open step with effort and benefit: a larger capture ring, recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.</li>
+<li><strong>Idea for stage 6: web dashboard on the ESP.</strong> A variant of <code>tools/xyz-live.html</code> served by the ESP itself. Details in <a href="ressourcen-und-optimierung.html#idea-web-dashboard-on-the-esp">Resources, section 6</a>.</li>
+<li>Frame type numbers and the GSV-32 type table</li>
+<li>Loss protection option A or B, to be decided with the CAN Edge maintainer</li>
+<li>Influx measurement name and tags for the ESP data</li>
+<li>Trigger defaults, to be set from recordings on the real machine</li>
+<li>Detection improvements from the <a href="fehlererkennung-verbessern.html#what-this-changes-in-the-plan">research</a>: a fixed health reference with an EWMA notice (stage C), frequency-band channels in shadow mode once the learned set is smaller, and envelope, order and track analysis on the gateway first</li>
+<li>Details of the <a href="detection-architecture.html">detection architecture</a> after the decision of 2026-12-21 that the node evaluates locally: trigger budgets, control clips, data volume per year and the return channel</li>
+<li>Interval operation with sleep, a speed input and on-node bearing diagnosis, agreed as the target application on 2026-12-18. A load input beside the vibration sensor is not possible on Rev A. Continuous measurement stays for bench setups and training runs. <a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="energiesparmodus-und-sleep.html">Power consumption and sleep</a> (concept, nothing implemented)</li>
+<li>Several ESP nodes on one gateway: device identity in <code>INFO</code>, such as MAC or serial number, as with <code>instance.id</code></li>
+<li>Wi-Fi provisioning and security of port 5001 on the network</li>
+</ul>
+<p><strong>Done, with the measured effect:</strong></p>
+<ul>
+<li><strong>SPI by DMA.</strong> The capture task reads burst n+1 while it processes burst n. Core 1 dropped from 57.4 % to 29.5 %. <a href="#93-spi-clock-and-dma-burst-2026-12-04">Measurements</a></li>
+<li><strong>Compiler optimisation and ESP-DSP resampler.</strong> <code>-O2</code> and <code>dsps_dotprod_f32</code> took core 1 from 29.1 % to 23.0 %. <a href="#94-compiler-optimisation-and-esp-dsp-2026-12-04">Measurements</a></li>
+<li><strong>PSRAM</strong> (stage 3) for the spectrum ring, spectrum slot, power sums and Hann window. Free heap rose from 98 to 199 KB. <a href="#92-measured-in-stage-2-2026-12-02">Measurements</a></li>
+<li><strong>2026-12-11: 8 MB flash with two OTA slots, code executing from PSRAM, settings and band in NVS.</strong> The slots exist; the firmware has no update function yet. See the <a href="optimierungen.html#done">optimisation catalogue</a> and <a href="einsatzprofile.html">deployment profiles</a>.</li>
+<li><strong>2026-12-11: capture ring and Wi-Fi buffers in PSRAM.</strong> Free heap after a full-rate capture rose from 135 to 183 KB with the Wi-Fi code included. With Wi-Fi connected and the full stream over TCP, 103 KB stayed free with a largest block of 62 KB, and the station took about 80 KB. Since 2026-12-16 smaller Wi-Fi and TinyUSB buffers leave 166 KB free with a largest block of 124 KB. See the <a href="../wifi-tcp.html#memory">Wi-Fi page</a>.</li>
+</ul>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="datenpfad-und-verarbeitung.html">Data path and processing</a>: how the implemented firmware moves and processes a block</li>
+<li><a href="ereigniserkennung.html">Event detection</a> and <a href="baseline-v2-design.html">baseline v2 design</a>: the detection that replaced the stage 3 baseline</li>
+<li><a href="../usb-schnittstellen.html">USB interfaces</a> and <a href="../wifi-tcp.html">Wi-Fi and TCP</a>: the implemented frame format, ports and commands</li>
+<li><a href="ressourcen-und-optimierung.html">Resources and optimisation</a> and <a href="optimierungen.html">optimisation catalogue</a>: measured load and memory, open optimisations</li>
+<li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a>: the target application agreed on 2026-12-18</li>
+<li><a href="detection-architecture.html">Detection architecture</a>: how node, gateway and server share the detection</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/sensorknoten-konzept.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../research/competitor-analysis-sensor-node.html"><span>Previous</span>Competitor analysis</a><a rel="next" href="../../TODO.html"><span>Next</span>Backlog</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-system-overview">What the node does with the signal</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#state-at-a-glance">State at a glance</a></li><li class="l2"><a href="#1-decisions-so-far">1. Decisions so far</a></li><li class="l2"><a href="#2-reference-systems">2. Reference systems</a></li><li class="l2"><a href="#3-data-flow">3. Data flow</a></li><li class="l2"><a href="#4-signal-chain-26667-khz-to-10-khz">4. Signal chain: 26.667 kHz to 10 kHz</a></li><li class="l2"><a href="#5-on-device-processing">5. On-device processing</a></li><li class="l3"><a href="#51-window-statistics">5.1 Window statistics</a></li><li class="l3"><a href="#52-spectrum">5.2 Spectrum</a></li><li class="l3"><a href="#53-baseline-and-trigger">5.3 Baseline and trigger</a></li><li class="l3"><a href="#54-event-recording-and-smart-compression">5.4 Event recording and &quot;smart compression&quot;</a></li><li class="l2"><a href="#6-frame-format">6. Frame format</a></li><li class="l3"><a href="#61-envelope-as-gsv-32">6.1 Envelope (as GSV-32)</a></li><li class="l3"><a href="#62-common-payload-header">6.2 Common payload header</a></li><li class="l3"><a href="#63-frame-types">6.3 Frame types</a></li><li class="l2"><a href="#7-transport-and-loss-protection">7. Transport and loss protection</a></li><li class="l2"><a href="#8-configuration">8. Configuration</a></li><li class="l2"><a href="#9-resource-estimate">9. Resource estimate</a></li><li class="l3"><a href="#91-load-and-latency-budget-stage-1-firmware-2026-12-02">9.1 Load and latency budget (stage 1 firmware, 2026-12-02)</a></li><li class="l3"><a href="#92-measured-in-stage-2-2026-12-02">9.2 Measured in stage 2 (2026-12-02)</a></li><li class="l3"><a href="#93-spi-clock-and-dma-burst-2026-12-04">9.3 SPI clock and DMA burst (2026-12-04)</a></li><li class="l3"><a href="#94-compiler-optimisation-and-esp-dsp-2026-12-04">9.4 Compiler optimisation and ESP-DSP (2026-12-04)</a></li><li class="l2"><a href="#10-gateway-side-can-edge">10. Gateway side (CAN Edge)</a></li><li class="l2"><a href="#11-stages">11. Stages</a></li><li class="l2"><a href="#12-open-points">12. Open points</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html" aria-current=page>Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

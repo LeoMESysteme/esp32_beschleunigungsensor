@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="724" height="357" viewBox="19 32 724 357" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title id="title">Impacts per shaft revolution for each bearing part</title>
+<desc id="desc">Ticks mark impacts during five shaft revolutions for a spot on each part of the default bearing: outer race 3.6, inner race 5.4, rolling element 2.4 (two hits per spin, so 4.8 impacts), cage 0.4 per revolution.</desc>
+<rect width="760" height="392" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="20" y="44" font-size="12" fill="#4f585f">Default bearing of the study: 9 balls, ball d = 8 mm, pitch D = 40 mm, contact angle α = 0°, so a = d/D · cos α = 0.2.</text>
+<line x1="300" y1="78" x2="300" y2="340" stroke="#d9dde0" stroke-width="1" />
+<line x1="388" y1="78" x2="388" y2="340" stroke="#d9dde0" stroke-width="1" />
+<line x1="476" y1="78" x2="476" y2="340" stroke="#d9dde0" stroke-width="1" />
+<line x1="564" y1="78" x2="564" y2="340" stroke="#d9dde0" stroke-width="1" />
+<line x1="652" y1="78" x2="652" y2="340" stroke="#d9dde0" stroke-width="1" />
+<line x1="740" y1="78" x2="740" y2="340" stroke="#d9dde0" stroke-width="1" />
+<text x="344" y="72" font-size="12" fill="#4f585f" text-anchor="middle">turn 1</text>
+<text x="432" y="72" font-size="12" fill="#4f585f" text-anchor="middle">turn 2</text>
+<text x="520" y="72" font-size="12" fill="#4f585f" text-anchor="middle">turn 3</text>
+<text x="608" y="72" font-size="12" fill="#4f585f" text-anchor="middle">turn 4</text>
+<text x="696" y="72" font-size="12" fill="#4f585f" text-anchor="middle">turn 5</text>
+<line x1="300" y1="142" x2="740" y2="142" stroke="#9aa2a8" stroke-width="1" />
+<text x="20" y="112" font-size="13" fill="#15191d" font-weight="600">Outer race (BPFO)</text>
+<text x="20" y="128" font-size="12" fill="#15191d">BPFO = n/2 · (1 − a) = 3.6</text>
+<text x="20" y="144" font-size="11" fill="#4f585f">3.6 per turn</text>
+<line x1="305.3" y1="142" x2="305.3" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="329.7" y1="142" x2="329.7" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="354.2" y1="142" x2="354.2" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="378.6" y1="142" x2="378.6" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="403.1" y1="142" x2="403.1" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="427.5" y1="142" x2="427.5" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="451.9" y1="142" x2="451.9" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="476.4" y1="142" x2="476.4" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="500.8" y1="142" x2="500.8" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="525.3" y1="142" x2="525.3" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="549.7" y1="142" x2="549.7" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="574.2" y1="142" x2="574.2" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="598.6" y1="142" x2="598.6" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="623.1" y1="142" x2="623.1" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="647.5" y1="142" x2="647.5" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="671.9" y1="142" x2="671.9" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="696.4" y1="142" x2="696.4" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<line x1="720.8" y1="142" x2="720.8" y2="108" stroke="#2a67b0" stroke-width="2.5" stroke-linecap="round" />
+<text x="740" y="158" font-size="11" fill="#4f585f" text-anchor="end">18 impacts in 5 turns</text>
+<line x1="300" y1="206" x2="740" y2="206" stroke="#9aa2a8" stroke-width="1" />
+<text x="20" y="176" font-size="13" fill="#15191d" font-weight="600">Inner race (BPFI)</text>
+<text x="20" y="192" font-size="12" fill="#15191d">BPFI = n/2 · (1 + a) = 5.4</text>
+<text x="20" y="208" font-size="11" fill="#4f585f">5.4 per turn</text>
+<line x1="305.3" y1="206" x2="305.3" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="321.6" y1="206" x2="321.6" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="337.9" y1="206" x2="337.9" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="354.2" y1="206" x2="354.2" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="370.5" y1="206" x2="370.5" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="386.8" y1="206" x2="386.8" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="403.1" y1="206" x2="403.1" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="419.4" y1="206" x2="419.4" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="435.7" y1="206" x2="435.7" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="451.9" y1="206" x2="451.9" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="468.2" y1="206" x2="468.2" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="484.5" y1="206" x2="484.5" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="500.8" y1="206" x2="500.8" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="517.1" y1="206" x2="517.1" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="533.4" y1="206" x2="533.4" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="549.7" y1="206" x2="549.7" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="566" y1="206" x2="566" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="582.3" y1="206" x2="582.3" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="598.6" y1="206" x2="598.6" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="614.9" y1="206" x2="614.9" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="631.2" y1="206" x2="631.2" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="647.5" y1="206" x2="647.5" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="663.8" y1="206" x2="663.8" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="680.1" y1="206" x2="680.1" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="696.4" y1="206" x2="696.4" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="712.7" y1="206" x2="712.7" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<line x1="729" y1="206" x2="729" y2="172" stroke="#b04a28" stroke-width="2.5" stroke-linecap="round" />
+<text x="740" y="222" font-size="11" fill="#4f585f" text-anchor="end">27 impacts in 5 turns</text>
+<line x1="300" y1="270" x2="740" y2="270" stroke="#9aa2a8" stroke-width="1" />
+<text x="20" y="240" font-size="13" fill="#15191d" font-weight="600">Rolling element (BSF)</text>
+<text x="20" y="256" font-size="12" fill="#15191d">BSF = D/(2d) · (1 − a²) = 2.4</text>
+<text x="20" y="272" font-size="11" fill="#4f585f">2.4 spins per turn, 2 hits each</text>
+<line x1="305.3" y1="270" x2="305.3" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="323.6" y1="270" x2="323.6" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="341.9" y1="270" x2="341.9" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="360.3" y1="270" x2="360.3" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="378.6" y1="270" x2="378.6" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="396.9" y1="270" x2="396.9" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="415.3" y1="270" x2="415.3" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="433.6" y1="270" x2="433.6" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="451.9" y1="270" x2="451.9" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="470.3" y1="270" x2="470.3" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="488.6" y1="270" x2="488.6" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="506.9" y1="270" x2="506.9" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="525.3" y1="270" x2="525.3" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="543.6" y1="270" x2="543.6" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="561.9" y1="270" x2="561.9" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="580.3" y1="270" x2="580.3" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="598.6" y1="270" x2="598.6" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="616.9" y1="270" x2="616.9" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="635.3" y1="270" x2="635.3" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="653.6" y1="270" x2="653.6" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="671.9" y1="270" x2="671.9" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="690.3" y1="270" x2="690.3" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="708.6" y1="270" x2="708.6" y2="236" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<line x1="726.9" y1="270" x2="726.9" y2="246" stroke="#009c8a" stroke-width="2.5" stroke-linecap="round" />
+<text x="740" y="286" font-size="11" fill="#4f585f" text-anchor="end">24 impacts in 5 turns</text>
+<line x1="300" y1="334" x2="740" y2="334" stroke="#9aa2a8" stroke-width="1" />
+<text x="20" y="304" font-size="13" fill="#15191d" font-weight="600">Cage (FTF)</text>
+<text x="20" y="320" font-size="12" fill="#15191d">FTF = (1 − a)/2 = 0.4</text>
+<text x="20" y="336" font-size="11" fill="#4f585f">0.4 per turn: 2 in 5 turns</text>
+<line x1="305.3" y1="334" x2="305.3" y2="300" stroke="#9c7ed3" stroke-width="2.5" stroke-linecap="round" />
+<line x1="525.3" y1="334" x2="525.3" y2="300" stroke="#9c7ed3" stroke-width="2.5" stroke-linecap="round" />
+<text x="740" y="350" font-size="11" fill="#4f585f" text-anchor="end">2 impacts in 5 turns</text>
+<text x="20" y="368" font-size="11" fill="#4f585f">The values are orders: impacts per shaft revolution. At 1500 rpm (25 turns per second) they are 90, 135, 60 and 10 Hz.</text>
+<text x="20" y="384" font-size="11" fill="#4f585f">A ball spall hits the outer and the inner race once per spin, so its impacts come at twice the spin order (tall and short ticks).</text>
+</svg>

@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 8 1060 724" width="1060" height="724" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+<title>Five USB-C options at the end wall</title>
+<desc>Outside view and section for A shell-only cut, B overmold cut, C cut with dust cap, D sealed panel connector and E no hole. Option A with the cap of C was chosen after a physical test.</desc>
+<rect width="100%" height="100%" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+<text x="10" y="24" font-size="18" font-weight="600" fill="#15191d">USB-C options at the end wall (XIAO PCB end 0.1 mm from the inner wall)</text>
+<g transform="translate(10.0,40.0) scale(0.55)"><defs><marker id="arrA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15191d" /></marker></defs><text x="10" y="24" font-size="17" font-weight="600" fill="#15191d">A  Shell-only cutout</text>
+<text x="10" y="44" font-size="11.5" fill="#4f585f" style="font-size:12.08px">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#bcc3c8" fill-opacity="0.80" stroke="#8a9298" stroke-width="1.0" />
+<path d="M98.9,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M346.1,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#4f585f" stroke-dasharray="3 2" />
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#4f585f">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#4f585f">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#4f585f">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#15191d" stroke-width="1.0" />
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a67b0" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="436.0" y="265.1" width="205.7" height="17.5" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#2a67b0" stroke-width="1.0" />
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#4f585f">XIAO PCB</text>
+<rect x="643.1" y="269.3" width="31.1" height="122.5" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.1" y="155.2" width="31.1" height="60.9" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.3" y="83.8" width="30.8" height="71.4" rx="0.0" fill="#d9dde0" fill-opacity="0.70" stroke="#8a9298" stroke-width="1.0" />
+<rect x="156.0" y="216.1" width="133.0" height="53.2" rx="14.0" fill="#fcfcfd" fill-opacity="0.95" stroke="#15191d" stroke-width="1.3" />
+<rect x="158.8" y="218.9" width="127.4" height="47.6" rx="14.0" fill="#fcfcfd" fill-opacity="0.00" stroke="#15191d" stroke-width="1.3" stroke-dasharray="4 2" />
+<rect x="560.9" y="219.9" width="102.2" height="45.6" rx="0.0" fill="#eff1f2" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<text x="602.9" y="246.9" font-size="9" text-anchor="middle" fill="#15191d" style="font-size:6.913px">receptacle</text>
+<rect x="159.9" y="219.9" width="125.2" height="45.6" rx="22.8" fill="#eff1f2" fill-opacity="0.80" stroke="#4f585f" stroke-width="0.8" />
+<rect x="581.0" y="225.9" width="93.1" height="33.6" rx="0.0" fill="#d9dde0" fill-opacity="0.75" stroke="#4f585f" stroke-width="1.0" />
+<rect x="674.1" y="197.2" width="168.0" height="91.0" rx="0.0" fill="#8a9298" fill-opacity="0.90" stroke="#4f585f" stroke-width="1.0" />
+<text x="758.1" y="246.9" font-size="9.5" text-anchor="middle" fill="#fcfcfd" style="fill:#15191d">overmold</text>
+<rect x="136.0" y="197.2" width="172.9" height="91.0" rx="16.8" fill="none" fill-opacity="0.00" stroke="#4f585f" stroke-width="0.9" stroke-dasharray="2 2" />
+<rect x="145.5" y="204.2" width="154.0" height="77.0" rx="16.8" fill="none" fill-opacity="0.00" stroke="#8a9298" stroke-width="0.9" stroke-dasharray="1 2" />
+<rect x="164.8" y="225.9" width="115.5" height="33.6" rx="16.8" fill="#d9dde0" fill-opacity="0.70" stroke="#4f585f" stroke-width="0.8" />
+<text x="688.0" y="142.6" font-size="10.5" text-anchor="middle" fill="#b3261e" font-weight="600" style="font-size:11.03px">overmold stops at the outer face: plug 0.49 mm short of full mating</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#4f585f">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#4f585f">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#4f585f">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#4f585f">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#4f585f">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#15191d" />
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#15191d" style="font-size:6.949px">wall 2.22</text></g>
+<g transform="translate(552.5,40.0) scale(0.55)"><defs><marker id="arrB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15191d" /></marker></defs><text x="10" y="24" font-size="17" font-weight="600" fill="#15191d">B  Overmold cutout</text>
+<text x="10" y="44" font-size="11.5" fill="#4f585f" style="font-size:12.08px">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#bcc3c8" fill-opacity="0.80" stroke="#8a9298" stroke-width="1.0" />
+<path d="M98.9,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M346.1,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#4f585f" stroke-dasharray="3 2" />
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#4f585f">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#4f585f">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#4f585f">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#15191d" stroke-width="1.0" />
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a67b0" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="436.0" y="265.1" width="205.7" height="17.5" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#2a67b0" stroke-width="1.0" />
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#4f585f">XIAO PCB</text>
+<rect x="643.1" y="291.7" width="31.1" height="100.1" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.1" y="155.2" width="31.1" height="38.5" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.3" y="83.8" width="30.8" height="71.4" rx="0.0" fill="#d9dde0" fill-opacity="0.70" stroke="#8a9298" stroke-width="1.0" />
+<rect x="131.5" y="193.7" width="182.0" height="98.0" rx="14.0" fill="#fcfcfd" fill-opacity="0.95" stroke="#15191d" stroke-width="1.3" />
+<rect x="135.0" y="195.8" width="175.0" height="93.8" rx="14.0" fill="#fcfcfd" fill-opacity="0.00" stroke="#15191d" stroke-width="1.3" stroke-dasharray="4 2" />
+<rect x="560.9" y="219.9" width="102.2" height="45.6" rx="0.0" fill="#eff1f2" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<text x="602.9" y="246.9" font-size="9" text-anchor="middle" fill="#15191d" style="font-size:6.913px">receptacle</text>
+<rect x="159.9" y="219.9" width="125.2" height="45.6" rx="22.8" fill="#eff1f2" fill-opacity="0.80" stroke="#4f585f" stroke-width="0.8" />
+<rect x="574.2" y="225.9" width="93.1" height="33.6" rx="0.0" fill="#d9dde0" fill-opacity="0.75" stroke="#4f585f" stroke-width="1.0" />
+<rect x="667.3" y="197.2" width="168.0" height="91.0" rx="0.0" fill="#8a9298" fill-opacity="0.90" stroke="#4f585f" stroke-width="1.0" />
+<text x="751.3" y="246.9" font-size="9.5" text-anchor="middle" fill="#fcfcfd" style="fill:#15191d">overmold</text>
+<rect x="136.0" y="197.2" width="172.9" height="91.0" rx="16.8" fill="none" fill-opacity="0.00" stroke="#4f585f" stroke-width="0.9" stroke-dasharray="2 2" />
+<rect x="145.5" y="204.2" width="154.0" height="77.0" rx="16.8" fill="none" fill-opacity="0.00" stroke="#8a9298" stroke-width="0.9" stroke-dasharray="1 2" />
+<rect x="164.8" y="225.9" width="115.5" height="33.6" rx="16.8" fill="#d9dde0" fill-opacity="0.70" stroke="#4f585f" stroke-width="0.8" />
+<text x="688.0" y="142.6" font-size="10.5" text-anchor="middle" fill="#15191d" font-weight="600" style="font-size:11.03px">fully mated: overmold 0.49 mm inside the cut</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#4f585f">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#4f585f">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#4f585f">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#4f585f">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#4f585f">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#15191d" />
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#15191d" style="font-size:6.949px">wall 2.22</text></g>
+<g transform="translate(10.0,276.6) scale(0.55)"><defs><marker id="arrC" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15191d" /></marker></defs><text x="10" y="24" font-size="17" font-weight="600" fill="#15191d">C  Shell-only cutout with silicone dust cap</text>
+<text x="10" y="44" font-size="11.5" fill="#4f585f" style="font-size:12.08px">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#bcc3c8" fill-opacity="0.80" stroke="#8a9298" stroke-width="1.0" />
+<path d="M98.9,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M346.1,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#4f585f" stroke-dasharray="3 2" />
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#4f585f">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#4f585f">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#4f585f">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#15191d" stroke-width="1.0" />
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a67b0" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="436.0" y="265.1" width="205.7" height="17.5" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#2a67b0" stroke-width="1.0" />
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#4f585f">XIAO PCB</text>
+<rect x="643.1" y="269.3" width="31.1" height="122.5" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.1" y="155.2" width="31.1" height="60.9" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="643.3" y="83.8" width="30.8" height="71.4" rx="0.0" fill="#d9dde0" fill-opacity="0.70" stroke="#8a9298" stroke-width="1.0" />
+<rect x="156.0" y="216.1" width="133.0" height="53.2" rx="14.0" fill="#fcfcfd" fill-opacity="0.95" stroke="#15191d" stroke-width="1.3" />
+<rect x="158.8" y="218.9" width="127.4" height="47.6" rx="14.0" fill="#fcfcfd" fill-opacity="0.00" stroke="#15191d" stroke-width="1.3" stroke-dasharray="4 2" />
+<rect x="560.9" y="219.9" width="102.2" height="45.6" rx="0.0" fill="#eff1f2" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<text x="602.9" y="246.9" font-size="9" text-anchor="middle" fill="#15191d">receptacle</text>
+<rect x="159.9" y="219.9" width="125.2" height="45.6" rx="22.8" fill="#eff1f2" fill-opacity="0.80" stroke="#4f585f" stroke-width="0.8" />
+<rect x="593.1" y="227.3" width="81.1" height="30.8" rx="0.0" fill="#b98a12" fill-opacity="0.85" stroke="#b98a12" stroke-width="1.0" />
+<rect x="674.1" y="197.9" width="21.0" height="89.6" rx="5.6" fill="#b98a12" fill-opacity="0.90" stroke="#b98a12" stroke-width="1.0" />
+<path d="M695.1,287.5 Q725.1,324.6 688.1,361.7" stroke="#b98a12" stroke-width="2" fill="none" />
+<rect x="138.5" y="197.9" width="168.0" height="89.6" rx="21.0" fill="#b98a12" fill-opacity="0.45" stroke="#b98a12" stroke-width="1.0" />
+<text x="758.0" y="179.0" font-size="10" text-anchor="middle" fill="#15191d" font-weight="600">silicone cap: stem in the receptacle, 12 x 6.4 flange, tether</text>
+<text x="758.0" y="195.8" font-size="10" text-anchor="middle" fill="#b3261e">mating with a cable as in A</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#4f585f">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#4f585f">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#4f585f">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#4f585f">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#4f585f">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#15191d" />
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#15191d" style="font-size:6.949px">wall 2.22</text></g>
+<g transform="translate(552.5,276.6) scale(0.55)"><defs><marker id="arrD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15191d" /></marker></defs><text x="10" y="24" font-size="17" font-weight="600" fill="#15191d">D  Sealed panel-mount USB-C (IP67) with a short cable</text>
+<text x="10" y="44" font-size="11.5" fill="#4f585f" style="font-size:12.08px">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#bcc3c8" fill-opacity="0.80" stroke="#8a9298" stroke-width="1.0" />
+<path d="M98.9,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M346.1,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#4f585f" stroke-dasharray="3 2" />
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#4f585f">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#4f585f">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#4f585f">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#15191d" stroke-width="1.0" />
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a67b0" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="436.0" y="265.1" width="205.7" height="17.5" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#2a67b0" stroke-width="1.0" />
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#4f585f">XIAO PCB</text>
+<rect x="643.1" y="155.2" width="31.1" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<circle cx="222.5" cy="264.4" r="140.0" fill="none" fill-opacity="0.35" stroke="#b3261e" stroke-width="1.3" stroke-dasharray="4 2" />
+<circle cx="222.5" cy="264.4" r="112.0" fill="#fcfcfd" fill-opacity="0.35" stroke="#15191d" stroke-width="1.3" stroke-dasharray="" />
+<text x="222.5" y="142.6" font-size="9.5" text-anchor="middle" fill="#b3261e" font-weight="600" style="fill:#ac1d17">Ø16 cutout, nut about Ø20</text>
+<rect x="433.1" y="173.4" width="210.0" height="182.0" rx="0.0" fill="#fcfcfd" fill-opacity="0.80" stroke="#b3261e" stroke-width="1.0" />
+<rect x="674.1" y="138.4" width="42.0" height="252.0" rx="0.0" fill="#fcfcfd" fill-opacity="0.80" stroke="#b3261e" stroke-width="1.0" />
+<text x="538.1" y="264.4" font-size="9.5" text-anchor="middle" fill="#b3261e">panel connector body</text>
+<text x="688.0" y="139.8" font-size="10" text-anchor="middle" fill="#b3261e" font-weight="600">needs Ø16 + nut: wall offers 13.8 mm (floor to lid lip) x 17.66 mm</text>
+<text x="688.0" y="156.6" font-size="10" text-anchor="middle" fill="#b3261e">body overlaps the XIAO: the XIAO must move about 18 mm away</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#4f585f">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#4f585f">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#4f585f">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#4f585f">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#4f585f">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#15191d" />
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#15191d" style="font-size:6.949px">wall 2.22</text></g>
+<g transform="translate(10.0,513.2) scale(0.55)"><defs><marker id="arrE" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15191d" /></marker></defs><text x="10" y="24" font-size="17" font-weight="600" fill="#15191d">E  No hole: USB only with the lid off</text>
+<text x="10" y="44" font-size="11.5" fill="#4f585f" style="font-size:12.08px">XIAO PCB end 0.10 mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x 56.22, 0.79 mm behind the outer face</text>
+<text x="72.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">end wall from outside (y-z)</text>
+<text x="436.0" y="62" font-size="11" fill="#4f585f" style="font-size:11.55px">section at y = 14.75 (x-z)</text>
+<rect x="72.0" y="155.2" width="301.0" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="72.0" y="83.8" width="301.0" height="71.4" rx="0.0" fill="#bcc3c8" fill-opacity="0.80" stroke="#8a9298" stroke-width="1.0" />
+<path d="M98.9,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M346.1,361.0 V167.8" stroke="#4f585f" stroke-dasharray="3 2" />
+<path d="M72.0,361.0 H373.0 M72.0,167.8 H373.0" stroke="#4f585f" stroke-dasharray="3 2" />
+<text x="371.6" y="357.5" font-size="8.5" text-anchor="end" fill="#4f585f">floor inside</text>
+<text x="371.6" y="164.3" font-size="8.5" text-anchor="end" fill="#4f585f">lid lip inside</text>
+<text x="222.5" y="383.4" font-size="8.5" text-anchor="middle" fill="#4f585f">columns 17.66 apart inside (dashed)</text>
+<rect x="436.0" y="361.0" width="207.1" height="30.8" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="207.1" height="35.0" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="436.0" y="83.8" width="238.1" height="35.0" rx="0.0" fill="none" fill-opacity="0.00" stroke="#4f585f" stroke-width="1.0" stroke-dasharray="4 3" />
+<text x="534.0" y="106.2" font-size="10" text-anchor="middle" fill="#4f585f">lid removed</text>
+<rect x="436.0" y="282.6" width="176.4" height="22.4" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#15191d" stroke-width="1.0" />
+<rect x="612.4" y="282.6" width="26.6" height="22.4" rx="0.0" fill="none" fill-opacity="0.00" stroke="#2a67b0" stroke-width="1.0" stroke-dasharray="3 2" />
+<rect x="436.0" y="265.1" width="181.4" height="17.5" rx="0.0" fill="#fcfcfd" fill-opacity="1.00" stroke="#2a67b0" stroke-width="1.0" />
+<text x="520.0" y="277.0" font-size="9" text-anchor="middle" fill="#4f585f">XIAO PCB</text>
+<rect x="643.1" y="155.2" width="31.1" height="236.6" rx="0.0" fill="#d9dde0" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<rect x="536.7" y="219.9" width="102.2" height="45.6" rx="0.0" fill="#eff1f2" fill-opacity="1.00" stroke="#8a9298" stroke-width="1.0" />
+<text x="587.1" y="246.9" font-size="9" text-anchor="middle" fill="#15191d">receptacle</text>
+<rect x="638.9" y="225.9" width="130.2" height="33.6" rx="0.0" fill="none" fill-opacity="0.00" stroke="#b3261e" stroke-width="1.0" stroke-dasharray="3 2" />
+<text x="695.0" y="193.0" font-size="10" text-anchor="middle" fill="#b3261e" font-weight="600">a plug cannot enter: wall in front</text>
+<path d="M492.0,88.0 V278.6" stroke="#15191d" stroke-width="2.4" marker-end="url(#arrE)" />
+<text x="520.0" y="81.0" font-size="10" text-anchor="middle" fill="#15191d" font-weight="600">pogo adapter on 4 carrier pads beside the XIAO (VBUS, D-, D+, GND)</text>
+<text x="534.0" y="212.6" font-size="9.5" text-anchor="middle" fill="#4f585f">XIAO PCB end 1.83 mm from the wall</text>
+<text x="222.5" y="242.0" font-size="12" text-anchor="middle" fill="#4f585f" font-weight="600" style="font-size:13.8px">no opening</text>
+<text x="436.0" y="307.1" font-size="8.5" text-anchor="end" fill="#4f585f">boss seat 0 </text>
+<text x="436.0" y="284.7" font-size="8.5" text-anchor="end" fill="#4f585f">carrier 1.6 </text>
+<text x="436.0" y="244.8" font-size="8.5" text-anchor="end" fill="#4f585f">USB centre 4.45 </text>
+<text x="436.0" y="363.1" font-size="8.5" text-anchor="end" fill="#4f585f">floor -4.0 </text>
+<text x="436.0" y="120.9" font-size="8.5" text-anchor="end" fill="#4f585f">lid 13.3 </text>
+<path d="M643.1,375.0 H674.1" stroke="#15191d" />
+<text x="658.6" y="382.0" font-size="8.5" text-anchor="middle" fill="#15191d" style="font-size:6.949px">wall 2.22</text></g>
+<text x="552.5" y="543.2" font-size="10" fill="#15191d"><tspan font-weight="600">A</tspan>  Cut 9.5 x 3.8 (min 9.1 x 3.4); overmold stays outside; plug 0.49 mm short: does not mate fully with standard cables</text>
+<text x="552.5" y="565.2" font-size="10" fill="#15191d"><tspan font-weight="600">B</tspan>  Cut 13.0 x 7.0 (min 12.5 x 6.7); overmold enters 0.49 mm; mates with any cable</text>
+<text x="552.5" y="587.2" font-size="10" fill="#15191d"><tspan font-weight="600">C</tspan>  A plus silicone cap; same mating limit as A; dust and splash only</text>
+<text x="552.5" y="609.2" font-size="10" fill="#15191d"><tspan font-weight="600">D</tspan>  IP67 panel-mount: Ø16 + nut does not fit the 13.8 mm wall height; body needs ~15 mm inside</text>
+<text x="552.5" y="631.2" font-size="10" fill="#15191d"><tspan font-weight="600">E</tspan>  No opening; receptacle must stay inside the wall; program by pogo pads or by lifting the carrier</text>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 53 1053 545" width="1053" height="545" role="img" aria-labelledby="title desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  <title id="title">Five detection layers, from simple to specific</title>
+  <desc id="desc">A staircase of five cards. Layer 1, features (RMS, peak, kurtosis), asks how strong and how spiky the vibration is; in firmware. Layer 2, learned band with events and raw clips, asks whether a value is unusual for this machine; in firmware. Layer 3, rule B for recurring impacts, asks whether a machine that knocks anyway is getting worse; on a branch. Layer 4, bearing parts by order analysis, asks which part is damaged; research only. Layer 5, health trend against a fixed reference, asks whether the machine is slowly getting worse; a prototype, with a C++ module on a branch that is not yet wired into monitoring.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4f585f" />
+    </marker>
+  </defs>
+  <rect width="1100" height="610" fill="#fcfcfd" style="fill:#fcfcfd;stroke:none" />
+
+  <text x="24" y="68" font-size="17" fill="#4f585f">Each layer answers a question the layer below cannot.</text>
+
+  
+  <g fill="#eff1f2">
+    <rect x="236" y="450" width="200" height="90" />
+    <rect x="448" y="390" width="200" height="150" />
+    <rect x="660" y="330" width="200" height="210" />
+    <rect x="872" y="270" width="200" height="270" />
+  </g>
+
+  
+  <g>
+    <rect x="24" y="330" width="200" height="180" fill="#fcfcfd" stroke="#15191d" stroke-width="2" />
+    <circle cx="56" cy="364" r="19" fill="#15191d" />
+    <text x="56" y="371" font-size="20" font-weight="600" fill="#fcfcfd" text-anchor="middle" style="font-size:19.96px">1</text>
+    <text x="84" y="371" font-size="18" font-weight="600" fill="#15191d">Features</text>
+    <text x="38" y="412" font-size="15" fill="#15191d">RMS, peak, kurtosis</text>
+    <text x="38" y="440" font-size="16" fill="#15191d">How strong?</text>
+    <text x="38" y="461" font-size="16" fill="#15191d">How spiky?</text>
+    <rect x="38" y="472" width="172" height="28" fill="#15191d" />
+    <text x="124" y="491" font-size="14" font-weight="600" fill="#fcfcfd" text-anchor="middle">In firmware</text>
+  </g>
+
+  
+  <g>
+    <rect x="236" y="270" width="200" height="180" fill="#fcfcfd" stroke="#15191d" stroke-width="2" />
+    <circle cx="268" cy="304" r="19" fill="#15191d" />
+    <text x="268" y="311" font-size="20" font-weight="600" fill="#fcfcfd" text-anchor="middle" style="font-size:19.96px">2</text>
+    <text x="296" y="311" font-size="18" font-weight="600" fill="#15191d">Learned band</text>
+    <text x="250" y="352" font-size="15" fill="#15191d">events + raw clip</text>
+    <text x="250" y="380" font-size="16" fill="#15191d">Unusual for</text>
+    <text x="250" y="401" font-size="16" fill="#15191d">this machine?</text>
+    <rect x="250" y="412" width="172" height="28" fill="#15191d" />
+    <text x="336" y="431" font-size="14" font-weight="600" fill="#fcfcfd" text-anchor="middle">In firmware</text>
+  </g>
+
+  
+  <g>
+    <rect x="448" y="210" width="200" height="180" fill="#fcfcfd" stroke="#4f585f" stroke-width="2" stroke-dasharray="7 4" />
+    <circle cx="480" cy="244" r="19" fill="#8a9298" />
+    <text x="480" y="251" font-size="20" font-weight="600" fill="#fcfcfd" text-anchor="middle" style="font-size:19.96px;fill:#15191d">3</text>
+    <text x="508" y="251" font-size="18" font-weight="600" fill="#15191d">Rule B</text>
+    <text x="462" y="292" font-size="15" fill="#15191d">recurring impacts</text>
+    <text x="462" y="320" font-size="16" fill="#15191d">Knocking anyway,</text>
+    <text x="462" y="341" font-size="16" fill="#15191d">but worse?</text>
+    <rect x="462" y="352" width="172" height="28" fill="#fcfcfd" stroke="#4f585f" stroke-width="1.5" />
+    <text x="548" y="371" font-size="14" font-weight="600" fill="#15191d" text-anchor="middle">On a branch</text>
+  </g>
+
+  
+  <g>
+    <rect x="660" y="150" width="200" height="180" fill="#fcfcfd" stroke="#8a9298" stroke-width="2" stroke-dasharray="7 4" />
+    <circle cx="692" cy="184" r="19" fill="#8a9298" />
+    <text x="692" y="191" font-size="20" font-weight="600" fill="#fcfcfd" text-anchor="middle" style="font-size:19.96px;fill:#15191d">4</text>
+    <text x="720" y="191" font-size="18" font-weight="600" fill="#15191d">Bearing parts</text>
+    <text x="674" y="232" font-size="15" fill="#15191d">order analysis</text>
+    <text x="674" y="260" font-size="16" fill="#15191d">Which part is</text>
+    <text x="674" y="281" font-size="16" fill="#15191d">damaged?</text>
+    <rect x="674" y="292" width="172" height="28" fill="#eff1f2" stroke="#8a9298" stroke-width="1.5" style="fill:#fcfcfd" />
+    <text x="760" y="311" font-size="14" font-weight="600" fill="#15191d" text-anchor="middle">Research only</text>
+  </g>
+
+  
+  <g>
+    <rect x="872" y="90" width="200" height="180" fill="#fcfcfd" stroke="#8a9298" stroke-width="2" stroke-dasharray="7 4" />
+    <circle cx="904" cy="124" r="19" fill="#8a9298" />
+    <text x="904" y="131" font-size="20" font-weight="600" fill="#fcfcfd" text-anchor="middle" style="font-size:19.96px;fill:#15191d">5</text>
+    <text x="932" y="131" font-size="18" font-weight="600" fill="#15191d">Health trend</text>
+    <text x="886" y="172" font-size="15" fill="#15191d">fixed reference</text>
+    <text x="886" y="200" font-size="16" fill="#15191d">Slowly getting</text>
+    <text x="886" y="221" font-size="16" fill="#15191d">worse?</text>
+    <rect x="886" y="232" width="172" height="28" fill="#eff1f2" stroke="#8a9298" stroke-width="1.5" style="fill:#fcfcfd" />
+    <text x="972" y="251" font-size="14" font-weight="600" fill="#15191d" text-anchor="middle">Prototype on a branch</text>
+  </g>
+
+  
+  <line x1="24" y1="560" x2="1068" y2="560" stroke="#4f585f" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="24" y="592" font-size="16" fill="#15191d">simpler: works on any machine</text>
+  <text x="1072" y="592" font-size="16" fill="#15191d" text-anchor="end">more specific: needs speed, geometry or an approved reference</text>
+</svg>

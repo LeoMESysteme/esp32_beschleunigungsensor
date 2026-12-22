@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="818" height="413" viewBox="23 19 818 413" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  
+  <title id="title">Spread error and memory of the learned set</title>
+  <desc id="description">Largest spread error in the replay: Hybrid, 256 bins 3.8 %, Hybrid, 128 bins 12 %, 256 bins, bin middle 34 %, fp16 207 %, Rank blocks, 32 of 600 2180 %. History memory for 24 hours: float32, 9 channels 3,038 KiB, float32, 21 channels 7,088 KiB, Hybrid, 9 channels 441 KiB, Hybrid, 21 channels 1,029 KiB.</desc>
+  <style>
+      .bg{fill:#fcfcfd}
+      .card{fill:#fcfcfd;stroke:#fcfcfd}
+      .ink{fill:#15191d}
+      .ink2{fill:#4f585f}
+      .grid{stroke:#fcfcfd}
+      .axis{stroke:#9aa2a8}
+      .rule{stroke:#15191d}
+      .gap{stroke:#fcfcfd}
+      .hatchline{stroke:#fcfcfd}
+      .halo{stroke:#fcfcfd;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#d9dde0}
+      .other{fill:#8a9298}
+      .deep{fill:#2a67b0}
+      .s1{fill:#15191d}
+      .s2{fill:#b04a28}
+      .s3{fill:#009c8a}
+      .s4{fill:#b98a12}
+      .s5{fill:#840a4a}
+      .s6{fill:#009c8a}
+      .s7{fill:#9c7ed3}
+      .t-track{stroke:#d9dde0}
+      .t-other{stroke:#8a9298}
+      .t-deep{stroke:#2a67b0}
+      .t-s1{stroke:#15191d}
+      .t-s2{stroke:#b04a28}
+      .t-s3{stroke:#009c8a}
+      .t-s4{stroke:#b98a12}
+      .t-s5{stroke:#840a4a}
+      .t-s6{stroke:#009c8a}
+      .t-s7{stroke:#9c7ed3}
+      
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5" />
+    </pattern>
+  </defs>
+  <g>
+    <rect class="card" x="0.5" y="0.5" width="919" height="469" style="fill:#fcfcfd;stroke:none" />
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.77px">Largest error of the spread in the replay</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Prototype against the exact values, logarithmic scale</text>
+    <text class="ink" x="24.0" y="90.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Hybrid, 256 bins</text>
+    <path class="s1" d="M230.0,76.0 h91.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-91.4 z" />
+    <text class="ink" x="333.4" y="90.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">3.8 %</text>
+    <text class="ink" x="24.0" y="122.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Hybrid, 128 bins</text>
+    <path class="other" d="M230.0,108.0 h152.0 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-152.0 z" />
+    <text class="ink" x="394.0" y="122.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">12 %</text>
+    <text class="ink" x="24.0" y="154.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">256 bins, bin middle</text>
+    <path class="other" d="M230.0,140.0 h212.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-212.2 z" />
+    <text class="ink" x="454.2" y="154.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">34 %</text>
+    <text class="ink" x="24.0" y="186.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">fp16</text>
+    <path class="other" d="M230.0,172.0 h320.5 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-320.5 z" />
+    <text class="ink" x="562.5" y="186.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">207 %</text>
+    <text class="ink" x="24.0" y="218.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Rank blocks, 32 of 600</text>
+    <path class="other" d="M230.0,204.0 h463.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-463.4 z" />
+    <text class="ink" x="705.4" y="218.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">2,180 %</text>
+    <text class="ink" x="24.0" y="270.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.77px">History in PSRAM for 24 hours</text>
+    <text class="ink2" x="24.0" y="292.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Firmware layout with 600 spare values per channel, without the shared scratch. 21 channels: a possible extension</text>
+    <text class="ink" x="24.0" y="326.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">float32, 9 channels</text>
+    <path class="other" d="M230.0,312.0 h227.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-227.4 z" />
+    <text class="ink" x="469.4" y="326.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">3,038 KiB</text>
+    <text class="ink" x="24.0" y="358.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">float32, 21 channels</text>
+    <path class="other" d="M230.0,344.0 h536.0 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-536.0 z" />
+    <text class="ink" x="778.0" y="358.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">7,088 KiB</text>
+    <text class="ink" x="24.0" y="390.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Hybrid, 9 channels</text>
+    <path class="s1" d="M230.0,376.0 h29.6 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-29.6 z" />
+    <text class="ink" x="271.6" y="390.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">441 KiB</text>
+    <text class="ink" x="24.0" y="422.0" font-size="13" font-weight="400" text-anchor="start" style="font-size:14.3px">Hybrid, 21 channels</text>
+    <path class="s1" d="M230.0,408.0 h74.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-74.4 z" />
+    <text class="ink" x="316.4" y="422.0" font-size="13" font-weight="600" text-anchor="start" style="font-size:14.3px">1,029 KiB</text>
+  </g>
+</svg>

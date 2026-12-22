@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy calculator, all inputs · Vibration sensor node</title>
+<link rel="expect" href="#drawn" blocking="render">
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../theme/chrome.css?ee97f97f">
+<style>
+@layer tool {
+:root{color-scheme: light dark;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --desk: light-dark(#eff1f2, #1f2428);
+  --sheet: light-dark(#fcfcfd, #15181b);
+  --ink: light-dark(#15191d, #e6e9eb);
+  --ink-2: light-dark(#4f585f, #a7b0b7);
+  --ink-3: light-dark(#626b72, #959fa7);
+  --rule-soft: light-dark(#d9dde0, #30373c);
+  --hover: light-dark(#eff1f2, #262c31);
+  --good: light-dark(#1f7a3a, #5fb471);
+  --warn: light-dark(#9a5b00, #d08d46);
+  --bad: light-dark(#c92a2a, #f07066);
+  --focus: light-dark(#257de0, #4f9dfc);
+  --grid: light-dark(#7d878f, #7d878f);
+  
+  --g-record: light-dark(#257de0, #4f9dfc);
+  --g-compute: light-dark(#f47230, #ed7840);
+  --g-radio: light-dark(#00b894, #00b894);
+  --g-wake: light-dark(#f2a600, #f1a715);
+  --g-clips: light-dark(#ee7fac, #ee7fac);
+  --g-sleep: light-dark(#c3c8cc, #6b757d);
+  --cold: light-dark(#257de0, #4f9dfc);}
+html, body{height: 100%;}
+@scope (:root) to (.site-chrome, dialog.search, dialog.drawer) {
+*{box-sizing: border-box;}
+body{margin: 0; padding: 12px;
+  background: var(--desk); color: var(--ink);
+  font: 14px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;}
+::selection{background: light-dark(rgba(37,125,224,0.2), rgba(79,157,252,0.2));}
+:focus-visible{outline: 2px solid var(--focus); outline-offset: 2px;}
+::-webkit-scrollbar{width: 10px; height: 10px;}
+::-webkit-scrollbar-thumb{background: light-dark(#9aa2a8, #5a646c); border: 3px solid var(--desk); border-radius: 6px;}
+::-webkit-scrollbar-track{background: transparent;}
+code{font: 12.5px var(--mono);}
+a{color: light-dark(#1d64b5, #5ca1f7);}
+[hidden]{display: none !important;}
+.sheet{height: calc(100vh - var(--bar)); min-height: 640px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+  background: var(--sheet); border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.07);}
+header{display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 14px; border-bottom: 1px solid var(--line);}
+.ident h1{margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2;}
+.ident p{margin: 1px 0 0; font-size: 12px; color: var(--ink-2);}
+.badge{display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 7px; border: 1px solid var(--warn); color: var(--warn); border-radius: 3px; white-space: nowrap;}
+.badge svg{width: 12px; height: 12px;}
+.grow{flex: 1;}
+.controls{display: flex; flex-wrap: wrap; align-items: center; gap: 8px;}
+.controls label{font-size: 12px; color: var(--ink-2);}
+.btn{display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+  font: 500 13px/1 var(--font); color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--line); border-radius: 3px; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;}
+.btn svg{width: 15px; height: 15px; flex: none;}
+.btn:hover{background: var(--hover);}
+.btn:active{background: light-dark(#eff1f2, #1f2428);}
+.btn.quiet{border-color: var(--rule-soft);}
+.btn.quiet:hover{border-color: var(--ink-3);}
+select.pick{height: 32px; padding: 0 6px; font: 500 13px/1 var(--font); color: var(--ink); max-width: 100%;
+  background: var(--sheet); border: 1px solid var(--rule-soft); border-radius: 3px; cursor: pointer;}
+select.pick:hover{border-color: var(--ink-3);}
+.seg{display: inline-flex; flex-wrap: wrap;}
+.seg button{height: 24px; padding: 0 9px; font: 500 12px/1 var(--font); color: var(--ink-2);
+  background: var(--sheet); border: 1px solid var(--rule-soft); margin-left: -1px; cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;}
+.seg button:first-child{margin-left: 0; border-radius: 3px 0 0 3px;}
+.seg button:last-child{border-radius: 0 3px 3px 0;}
+.seg button:hover{background: var(--hover); color: var(--ink);}
+.seg button[aria-pressed="true"]{background: var(--ink); border-color: var(--ink); color: light-dark(#fcfcfd, #15181b); position: relative;}
+.seg button:focus-visible{position: relative; z-index: 1;}
+main{display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); min-height: 0;}
+.left{overflow-y: auto; min-height: 0; border-right: 1px solid var(--line);}
+.panel + .panel{border-top: 1px solid var(--line);}
+.phead{display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-height: 38px; padding: 6px 12px; border-bottom: 1px solid var(--rule-soft);}
+.phead h2{margin: 0; font-size: 13px; font-weight: 650;}
+.phead .unit{font-size: 12px; color: var(--ink-3);}
+.legend{display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2);}
+.legend span{display: inline-flex; align-items: center; gap: 5px;}
+.sw{display: inline-block; width: 12px; height: 10px; border-radius: 2px; flex: none;}
+.sw.line{width: 16px; height: 0; border-top: 2px solid var(--ink); border-radius: 0;}
+.sw.line.cold{border-top: 2px dashed var(--cold);}
+.sw.hatch{background: repeating-linear-gradient(-45deg, var(--ink-3) 0 1px, light-dark(#fcfcfd, #15181b) 1px 4px); border: 1px solid var(--ink-3);}
+.result{display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line);}
+.case{padding: 12px 14px 12px; min-width: 0;}
+.case + .case{border-left: 1px solid var(--rule-soft);}
+.case h2{margin: 0; font-size: 13px; font-weight: 650; color: var(--ink-2);}
+.case h2 small{font-weight: 400; color: var(--ink-3); font-size: 12px;}
+.big{display: flex; align-items: baseline; gap: 8px; margin-top: 2px;}
+.big b{font-size: 44px; line-height: 1.05; font-weight: 650; letter-spacing: -0.02em;}
+.big span{font-size: 17px; font-weight: 600; color: var(--ink-2);}
+.case.cold .big b{color: light-dark(#1d64b5, #5ca1f7);}
+.case p{margin: 2px 0 0; font-size: 13px; color: var(--ink-2);}
+.case p .delta{font-weight: 600; color: var(--ink);}
+.err{grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; background: light-dark(#f3f4f6, #1d1f22); color: light-dark(#a81616, #f37366); font-size: 14px; border-bottom: 1px solid var(--rule-soft);}
+.err svg{width: 16px; height: 16px; flex: none; margin-top: 2px;}
+.err b{font-weight: 650;}
+.note{grid-column: 1 / -1; padding: 10px 14px; border-top: 1px solid var(--rule-soft); font-size: 12px; line-height: 1.45; color: var(--ink-2); background: light-dark(#f6f7f8, #1a1e22);}
+.note b{color: var(--ink); font-weight: 600;}
+.cells{display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-bottom: 1px solid var(--line);}
+.cell{padding: 5px 12px 6px; min-width: 0; border-bottom: 1px solid var(--rule-soft);}
+.cell:not(:nth-child(4n+1)){border-left: 1px solid var(--rule-soft);}
+.cell:nth-last-child(-n+4){border-bottom: 0;}
+.cell dt{font-size: 12px; color: var(--ink-3); margin: 0;}
+.cell dd{margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.cell dd small{font-size: 12px; font-weight: 400; color: var(--ink-2);}
+.bar{padding: 10px 12px 4px;}
+.bar svg{display: block; width: 100%; height: 46px; overflow: visible;}
+.bar .legend{padding: 4px 0 6px;}
+.bar .legend span b{font-weight: 600; color: var(--ink);}
+table.ph{width: 100%; border-collapse: collapse; font-size: 13px;}
+table.ph th, table.ph td{padding: 4px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule-soft);}
+table.ph thead th{font-size: 12px; font-weight: 500; color: var(--ink-3); border-bottom-color: var(--ink);}
+table.ph th:first-child, table.ph td:first-child{text-align: left; padding-left: 12px;}
+table.ph td:first-child .nm{display: inline-flex; align-items: center; gap: 7px;}
+table.ph td{font-weight: 500;}
+table.ph tfoot td{font-weight: 400; color: var(--ink-2); border-bottom: 0; white-space: normal; text-align: left;}
+table.ph tfoot tr.sum td{text-align: right; white-space: nowrap;}
+table.ph tfoot tr.sum td:first-child{text-align: left;}
+table.ph tr.sum td{font-weight: 650; color: var(--ink); border-top: 1px solid var(--line);}
+.plot{position: relative; padding: 6px 4px 4px 0;}
+.plot svg{display: block; width: 100%; height: 300px; touch-action: none; cursor: crosshair;}
+.tip{position: absolute; z-index: 3; pointer-events: none; min-width: 160px; padding: 7px 9px;
+  background: light-dark(rgba(252,252,253,0.96), rgba(21,24,27,0.96)); border: 1px solid var(--line); border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 12px; line-height: 1.5; color: var(--ink);
+  opacity: 0; visibility: hidden; transition: opacity 130ms ease-out, visibility 130ms;}
+.tip.on{opacity: 1; visibility: visible;}
+.tip .r{display: flex; justify-content: space-between; gap: 14px;}
+.tip .r span:first-child{color: var(--ink-2);}
+.tip b{font-weight: 600;}
+.plotnote{padding: 0 12px 8px; font-size: 12px; color: var(--ink-3);}
+.how{padding: 10px 14px 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2);}
+.how h3{margin: 12px 0 4px; font-size: 13px; font-weight: 650; color: var(--ink);}
+.how h3:first-child{margin-top: 0;}
+.how ol, .how ul{margin: 4px 0; padding-left: 20px;}
+.how li + li{margin-top: 3px;}
+.how b{color: var(--ink); font-weight: 600;}
+.how .eq{font: 12.5px/1.6 var(--mono); color: var(--ink);}
+.how pre{margin: 4px 0; padding: 7px 9px; background: light-dark(#f6f7f8, #1a1e22); border: 1px solid var(--rule-soft); border-radius: 3px; font: 12px/1.5 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;}
+.how details{margin-top: 8px;}
+.how summary{cursor: pointer; font-weight: 600; color: var(--ink);}
+table.k{border-collapse: collapse; margin-top: 4px; font-size: 12.5px; width: 100%;}
+table.k td, table.k th{padding: 3px 8px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: top;}
+table.k th{font-weight: 500; color: var(--ink-3); border-bottom-color: var(--ink);}
+table.k td:nth-child(2){text-align: right; white-space: nowrap; color: var(--ink); font-weight: 600;}
+table.k td:first-child{font: 12px var(--mono); color: var(--ink); white-space: nowrap;}
+.titleblock{--ink-2: light-dark(#333b44, #bcbfc3); --ink-3: light-dark(#3f4852, #aeb1b5); --rule-soft: light-dark(#c9cdc7, #383b3e); overflow-y: auto; min-height: 0;}
+.titleblock section + section{border-top: 1px solid var(--line);}
+.titleblock .head{display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 12px; background: var(--desk); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1;}
+.titleblock .head h2{margin: 0; font-size: 14px; font-weight: 650;}
+.titleblock .head span{font-size: 12px; color: var(--ink-2);}
+.fld{padding: 7px 12px 8px; border-bottom: 1px solid var(--rule-soft);}
+.fld:last-child{border-bottom: 0;}
+.fl-top{display: flex; align-items: center; gap: 8px; min-height: 26px;}
+.fl-top label, .fl-top .lbl{flex: 1; font-size: 13px; font-weight: 600; color: var(--ink); min-width: 0;}
+.fl-val{display: inline-flex; align-items: center; gap: 5px;}
+.fl-val input[type="number"]{width: 84px; height: 26px; padding: 0 6px; text-align: right;
+  font: 600 13px var(--font); font-variant-numeric: tabular-nums; color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule-soft); border-radius: 3px;}
+.fl-val input[type="number"]:hover{border-color: var(--ink-3);}
+.fl-val input[type="number"]:invalid{border-color: var(--bad);}
+.fl-val .u{min-width: 46px; font-size: 12px; color: var(--ink-2);}
+.fld input[type="range"]{width: 100%; margin: 4px 0 2px; accent-color: var(--ink);}
+.fld .hint{margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-2);}
+.fld .seg{margin-top: 3px;}
+.fld .quick{display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--ink-3);}
+.fld .quick .seg{margin-top: 0;}
+.fld.check .fl-top{gap: 8px;}
+.fld.check input[type="checkbox"]{width: 16px; height: 16px; margin: 0; accent-color: var(--ink); flex: none;}
+.fld.check label{font-weight: 600;}
+.fld.changed .fl-top label::after, .fld.changed .fl-top .lbl::after{content: "changed"; margin-left: 6px; padding: 0 4px; font-size: 11px; font-weight: 500; color: var(--ink-2); border: 1px dashed var(--ink-3); border-radius: 3px; vertical-align: 1px;}
+.asm{display: inline-block; padding: 0 4px; font-size: 11px; font-weight: 500; line-height: 15px; color: var(--ink-2); border: 1px dashed var(--ink-3); border-radius: 3px;}
+.sect-note{margin: 0; padding: 7px 12px 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); border-bottom: 1px solid var(--rule-soft);}
+.foot{border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 6px 12px; font-size: 12px; color: var(--ink-3);}
+.foot a{color: inherit;}
+.mini{display: none;}
+@media (max-width: 1040px), (max-height: 600px){.sheet { height: auto; min-height: 0; grid-template-rows: auto auto auto; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .left { overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+  .titleblock { overflow: visible; }
+  .titleblock .head { top: 37px; }
+  .mini {
+    display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; position: sticky; top: 0; z-index: 4;
+    padding: 8px 12px; background: var(--ink); color: light-dark(#fcfcfd, #15181b); font-size: 13px; border-bottom: 1px solid var(--line);
+  }
+  .mini b { font-size: 15px; font-weight: 650; }
+  .mini span { color: light-dark(#d7d9db, #2f3235); }}
+@media (max-width: 640px){body { padding: 0; }
+  .sheet { border-left: 0; border-right: 0; }
+  .result { grid-template-columns: 1fr; }
+  .case + .case { border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .big b { font-size: 38px; }
+  .cells { grid-template-columns: repeat(2, 1fr); }
+  .cell:not(:nth-child(4n+1)) { border-left: 0; }
+  .cell:nth-child(2n) { border-left: 1px solid var(--rule-soft); }
+  .cell:nth-last-child(-n+4) { border-bottom: 1px solid var(--rule-soft); }
+  .cell:nth-last-child(-n+2) { border-bottom: 0; }
+  .plot svg { height: 250px; }
+  table.ph th, table.ph td { padding-left: 6px; padding-right: 6px; }
+  table.ph .opt { display: none; }
+  table.k td { white-space: normal !important; overflow-wrap: anywhere; }}
+@media (prefers-reduced-motion: reduce){*, *::before { transition: none !important; animation: none !important; }}
+@media print{body { padding: 0; background: light-dark(#fcfcfd, #15181b); }
+  .sheet { height: auto; border: 0; box-shadow: none; }
+  main { display: block; }
+  .left { overflow: visible; border: 0; }
+  .titleblock { overflow: visible; border-top: 1px solid var(--line); }
+  .controls, .mini, input[type="range"] { display: none !important; }}
+}
+}
+:root.embedded .site-chrome{display:none}
+
+:root:not(.ready) :is(*, *::before, *::after) { transition: none !important; }</style>
+<script>
+(() => {
+  const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)"), MAP = {};
+  const take = () => { try { const t = localStorage.theme; if (t) root.dataset.theme = t; } catch (e) { /* private window */ } };
+  take();
+  root.classList.add("js");
+  if (new URLSearchParams(location.search).get("embed") === "1") root.classList.add("embedded");
+  const night = () => root.dataset.theme ? root.dataset.theme === "dark" : dark.matches;
+  const known = new Map();
+  const turn = (c) => {
+    if (typeof c !== "string") return c;
+    const key = (night() ? "d" : "l") + c;
+    if (!known.has(key)) {
+      if (known.size > 4000) known.clear();
+      const h = c.match(/^#(..)(..)(..)$/) || (c.match(/^#...$/) && [0, c[1] + c[1], c[2] + c[2], c[3] + c[3]]), f = c.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/);
+      const rgb = h ? [1, 2, 3].map((i) => parseInt(h[i], 16)).join() : f ? [f[1], f[2], f[3]].join() : "", to = MAP[rgb];
+      known.set(key, to ? `rgba(${to[night() ? 1 : 0]},${f && f[4] !== undefined ? f[4] : 1})` : c);
+    }
+    return known.get(key);
+  };
+  // The 1024 pixel picture of the sensor board on the 3D view is not part of the page and keeps its colours.
+  const plain = (c) => c.width === 1024 && c.height === 1024 && !c.isConnected, pen = CanvasRenderingContext2D.prototype;
+  for (const name of ["fillStyle", "strokeStyle"]) {
+    const own = Object.getOwnPropertyDescriptor(pen, name);
+    Object.defineProperty(pen, name, { ...own, set(c) { own.set.call(this, plain(this.canvas) ? c : turn(c)); } });
+  }
+  for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (type) {
+    const clear = type.prototype.clearColor;
+    type.prototype.clearColor = function (r, g, b, a) { return a && r === 1 && g === 1 && b === 1 ? night() ? clear.call(this, .082, .094, .106, a) : clear.call(this, .988, .988, .992, a) : clear.call(this, r, g, b, a); };
+  }
+  const watchers = [], Watch = window.ResizeObserver;
+  window.ResizeObserver = class extends Watch { constructor(f) { super(f); watchers.push(() => f([], this)); } };
+  const ratio = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+  let nudge = 0;
+  Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => ratio.get.call(window) * (1 - nudge) });
+  const redraw = () => { nudge = nudge ? 0 : 1e-6; for (const f of watchers) f(); dispatchEvent(new Event("resize")); };
+  new MutationObserver(redraw).observe(root, { attributeFilter: ["data-theme"] });
+  dark.addEventListener("change", redraw);
+  addEventListener("storage", (e) => { if (e.key === "theme") take(); });
+})();
+</script>
+<script src="../theme/site.js?6752620e" defer blocking="render"></script>
+</head>
+<body data-root="../" data-tool="energy-calculator">
+<div class="site-chrome">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html">Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html" aria-current=true>Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html">Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html" aria-current=true>Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</div>
+<div class="sheet" id="sheet">
+  <header>
+    <div class="ident">
+      <h1>Energy calculator, all inputs</h1>
+      <p>Battery runtime of the node in interval mode, with the equations of <code>budget.py</code>. Model prediction, not measured.</p>
+    </div>
+    <span class="badge" title="Computed from datasheet values and assumptions. No current of the node has been measured yet.">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 15 14H1z M8 6.5v3.5 M8 12v.01"/></svg>Model prediction, not measured
+    </span>
+    <span class="grow"></span>
+    <div class="controls">
+      <label for="preset">Scenario</label>
+      <select class="pick" id="preset" title="Sets every model input to one of budget.py's named scenarios. Interval, battery capacity and the cold share stay as they are."></select>
+      <button class="btn quiet" id="btnReset" type="button" title="Baseline with Wi-Fi, 10 min, 7 Ah, 60 % cold share">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1 M2.5 1.8v2.6h2.6"/></svg>
+        Reset
+      </button>
+    </div>
+  </header>
+  <div class="mini" id="mini" aria-hidden="true"></div>
+
+  <main id="main">
+    <section class="left" aria-label="Results">
+      <div class="result" id="result" aria-live="polite">
+        <div class="err" id="err" hidden>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 1.5h5.6l3.7 3.7v5.6l-3.7 3.7H5.2l-3.7-3.7V5.2z M8 4.5v4 M8 11v.01"/></svg>
+          <span id="errText"></span>
+        </div>
+        <div class="case" id="caseNormal">
+          <h2>Predicted runtime <small id="normalSub"></small></h2>
+          <div class="big"><b id="normalDays">–</b><span>days</span></div>
+          <p id="normalMore">–</p>
+        </div>
+        <div class="case cold" id="caseCold">
+          <h2>Cold case <small id="coldSub"></small></h2>
+          <div class="big"><b id="coldDays">–</b><span>days</span></div>
+          <p id="coldMore">–</p>
+        </div>
+        <div class="note"><b>A model prediction, not a measurement.</b> Phase currents come from manufacturer datasheets (typical values, 25 °C) and assumptions; the phase times from measured firmware CPU times and estimates. Main assumptions: 3.7 V mean cell voltage, 90 % converter efficiency awake and 75 % asleep, the cell's usable share and self-discharge, a 3 s Wi-Fi connection, the order-analysis compute estimate. Calendar ageing is not modelled. <a href="#how">How this is calculated</a></div>
+      </div>
+
+      <dl class="cells">
+        <div class="cell"><dt>Charge per cycle</dt><dd id="oCycle">–</dd></div>
+        <div class="cell"><dt>Average current</dt><dd id="oMean">–</dd></div>
+        <div class="cell"><dt>Self-discharge, average</dt><dd id="oSd">–</dd></div>
+        <div class="cell"><dt>Charge drawn per year</dt><dd id="oYear">–</dd></div>
+        <div class="cell"><dt>Awake per cycle</dt><dd id="oAwake">–</dd></div>
+        <div class="cell"><dt>Cycles per day</dt><dd id="oPerDay">–</dd></div>
+        <div class="cell"><dt>Sleep current</dt><dd id="oSleep">–</dd></div>
+        <div class="cell"><dt>Usable charge</dt><dd id="oUsable">–</dd></div>
+      </dl>
+
+      <div class="panel">
+        <div class="phead"><h2>Where the charge goes per cycle</h2><span class="unit" id="barUnit">share of all charge per interval, self-discharge averaged over the runtime</span></div>
+        <div class="bar">
+          <svg id="barSvg" role="img" aria-label="Stacked bar of the charge per cycle by phase group"></svg>
+          <div class="legend" id="barLegend"></div>
+        </div>
+        <table class="ph" aria-label="Phases of one cycle">
+          <thead><tr><th scope="col">Phase</th><th scope="col">Time (s)</th><th scope="col">Battery current (mA)</th><th scope="col">Charge (mAh)</th><th scope="col" class="opt">Share</th></tr></thead>
+          <tbody id="phRows"></tbody>
+          <tfoot id="phFoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><h2>Runtime against the measurement interval</h2><span class="unit">days, log scales · click to set the interval</span>
+          <span class="grow"></span>
+          <div class="legend"><span><i class="sw line"></i><span id="lgNormal">normal</span></span><span><i class="sw line cold"></i><span id="lgCold">cold</span></span></div>
+        </div>
+        <div class="plot" id="plotWrap">
+          <svg id="curve" role="img" aria-label="Runtime in days against the measurement interval, normal and cold case"></svg>
+          <div class="tip" id="curveTip"></div>
+        </div>
+        <div class="plotnote" id="plotNote"></div>
+      </div>
+
+      <div class="panel" id="how">
+        <div class="phead"><h2>How this is calculated</h2><span class="unit">a port of <a href="../source/tools/research/interval_energy/budget.py.html">budget.py</a>, see the <a href="../docs/firmware/interval-energy-budget.html">energy and compute budget</a></span></div>
+        <div class="how">
+          <h3>Formula chain</h3>
+          <ol>
+            <li><b>Battery-side currents.</b> A chip load on the 3.3 V rail costs <span class="eq">I<sub>bat</sub> = I<sub>3V3</sub> · 3.3 V / (3.7 V · η)</span> at the cell, with η = 0.90 awake and 0.75 in sleep. XIAO board figures given at 3.8 V are converted at constant power: <span class="eq">I<sub>bat</sub> = I<sub>board</sub> · 3.8 / 3.7</span>.</li>
+            <li><b>Phases.</b> One interval is split into boot, sensor start (20 ms), record (window length), compute, save, the radio phases and sleep, each with a time <span class="eq">t<sub>i</sub></span> and a battery current <span class="eq">I<sub>i</sub></span> (table above). Radio times are divided by <i>send every n</i>; with batching, alarms sent at once add <span class="eq">alarms/day · interval / 86400 · (n − 1)</span> to the <span class="eq">1</span> contact per n cycles. <b>LoRa + Wi-Fi on demand</b> sends LoRa every cycle and counts each Wi-Fi phase with its average time per cycle: <span class="eq">t · sessions/day · interval / 86400</span>, where a session is connect, wait and send, and raw and suspicion sessions add an upload of <span class="eq">raw block / 150 kB/s</span> at 100 mA. Daily clips are spread over the cycles as an equivalent 1 s phase.</li>
+            <li><b>Compute time.</b> <span class="eq">t<sub>c</sub> = window · 0.1567 s/s · factor / speed-up · (bound · 240 / f + 1 − bound)</span>, with <span class="eq">factor = 1 + axes · 0.91 s / (10.65 s · 0.1567)</span>: 1.00, 1.55 and 2.64 for 0, 1 and 3 axes.</li>
+            <li><b>Recording current.</b> Without light sleep: idle (WAITI) current plus the busy share <span class="eq">min(1, 0.03 · 240 / f)</span> of the gap to the busy current, plus 5 mA memory and 1.1 mA sensor. With light sleep: <span class="eq">awake · (I<sub>CPU</sub> + 5 mA) + 1.1 mA</span> on the rail, plus <span class="eq">(1 − awake) · 2 mA</span> board light sleep.</li>
+            <li><b>LoRa time on air</b> (Semtech SX1261/2 §6.1.4): <span class="eq">2<sup>SF</sup>/125 kHz · (8 + 4.25 + 8 + ⌈max(8·PL + 16 − 4·SF + 8 + 20, 0) / (4·(SF − 2·LDRO))⌉ · 5)</span>, LDRO from SF11.</li>
+            <li><b>Sleep</b> fills the rest: <span class="eq">t<sub>sleep</sub> = interval − Σ t<sub>i</sub></span>. A cycle longer than the interval is rejected.</li>
+            <li><b>Average current</b> <span class="eq">Ī = Σ t<sub>i</sub> · I<sub>i</sub> / interval</span>; <b>charge per cycle</b> <span class="eq">Q = Σ<sub>i ≠ sleep</sub> t<sub>i</sub> · I<sub>i</sub> / 3600</span> in mAh.</li>
+            <li><b>Runtime</b> with the usable charge <span class="eq">C = usable · capacity</span> and <span class="eq">k = self-discharge per month / 730.5 h</span>:
+              proportional (of the remaining charge) <span class="eq">T = ln(1 + k · C / Ī) / k</span>; linear (of the nominal capacity) <span class="eq">T = C / (Ī + k · capacity)</span>; without self-discharge <span class="eq">T = C / Ī</span>.</li>
+            <li><b>Cold case:</b> the same with the cold usable share (60 % is a rough −10 °C case). Self-discharge in proportion to the remaining charge takes less from a smaller charge, so long runtimes lose less than the capacity ratio.</li>
+          </ol>
+          <h3>What the result is not</h3>
+          <ul>
+            <li>It is <b>not measured</b>. The constants are typical datasheet values under the manufacturer's conditions, or assumptions where no figure was found (<a href="../docs/firmware/interval-energy-sources.html">source values</a>). The <a href="../docs/firmware/interval-energy-budget.html#6-measurement-protocol">measurement protocol</a> will replace them with a current trace.</li>
+            <li>It ignores calendar ageing of the cell, temperature effects other than the usable share, Wi-Fi retries and peaks at the cell's internal resistance.</li>
+            <li>See <a href="../docs/firmware/interval-energy-explained.html">interval energy, explained</a> for figures and the assumptions that move the result most.</li>
+          </ul>
+          <h3>Reproduce in Python</h3>
+          <pre id="pyCode"></pre>
+          <details>
+            <summary>Model constants (fixed in budget.py)</summary>
+            <table class="k"><thead><tr><th>Name</th><th>Value</th><th>Source</th></tr></thead><tbody id="constRows"></tbody></table>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <aside class="titleblock" id="inputs" aria-label="Inputs"></aside>
+  </main>
+</div>
+
+<!-- The model: a line-by-line port of tools/research/interval_energy/budget.py. It has no DOM
+     access; tests/test_energy_calculator.mjs loads this block and compares it with budget.py. -->
+<script id="energy-model">
+(function (root) {
+  "use strict";
+  // --- Supply
+  const V_BAT = 3.7, ETA_ACTIVE = 0.90, ETA_SLEEP = 0.75;
+  // --- ESP32-S3 chip at 3.3 V, datasheet v2.2, table 5-9
+  const CPU_MA = { 80: 42.6, 160: 54.6, 240: 65.9 };
+  const WAITI_MA = { 80: 36.1, 160: 42.3, 240: 47.6 };
+  const MEM_MA = 5.0;
+  // --- XIAO ESP32S3 board at the battery pad, 3.8 V
+  const XIAO_DEEP_SLEEP_MA = 0.014, XIAO_LIGHT_SLEEP_MA = 2.0, XIAO_WIFI_MA = 100.0, XIAO_V = 3.8;
+  const USER_LED_MA = (3.3 - 2.0) / 1.5;
+  const WIFI_AUTO_LIGHT_SLEEP_MA = 2.45;
+  // Sustained TCP upload over Wi-Fi (assumption: below the 193 KiB/s measured on the bench)
+  const WIFI_BYTES_PER_S = 150e3;
+  // --- IIS3DWB
+  const IIS_ON_MA = 1.1, IIS_PD_MA = 0.005, IIS_START_S = 0.02;
+  // --- Wio-SX1262
+  const LORA_TX_MA = { 22: 125.0, 14: 45.0 + 2.0 };
+  const LORA_RX_MA = 7.6, LORA_SLEEP_MA = 0.00162;
+  // --- Carrier and battery hardware
+  const CARRIER_SLEEP_MA = 0.005, BATTERY_HW_MA = 0.005;
+  // --- Firmware timing and order analysis
+  const DSP_S_PER_S = 0.1567, RECORD_BUSY_240 = 0.03;
+  const CYCLE_WINDOW_S = 10.65, ORDER_AXIS_S = 0.91;
+  const HOURS_PER_MONTH = 365.25 * 24 / 12;
+
+  function orderComputeFactor(axes) {
+    return 1 + axes * ORDER_AXIS_S / (CYCLE_WINDOW_S * DSP_S_PER_S);
+  }
+
+  // Scenario fields and defaults, with budget.py's names.
+  const DEFAULTS = Object.freeze({
+    interval_s: 600, measure_s: CYCLE_WINDOW_S, radio: "wifi",
+    wifi_connect_s: 3.0, wifi_wait_s: 0.0, wifi_wait_ps: false, wifi_send_s: 0.2, send_every: 1,
+    alarms_per_day: 0.0,
+    lora_sf: 7, lora_payload: 50, lora_dbm: 22, lora_rx_s: 0.1, lora_wait_s: 2.0,
+    wifi_raw_per_day: 1.0, wifi_suspicion_per_day: 0.1, wifi_config_per_day: 0.0,
+    wifi_raw_bytes: 1600000,
+    esp_sleeps_on_air: false, boot_s: 0.35, record_mhz: 240, record_light_sleep: false,
+    record_awake: 0.15, compute_mhz: 240, compute_factor: orderComputeFactor(1),
+    compute_speedup: 1.0, compute_bound: 0.7, save_s: 0.05, sleep: "deep", sensor_gated: false,
+    led_in_sleep: false, encoder_w: 0.0, encoder_eff: 0.85, clips_per_day: 0.0, clip_bytes: 8000,
+    self_discharge_pct_month: 2.0, self_discharge: "proportional", usable: 0.85,
+  });
+
+  function scenario(kw) {
+    for (const k of Object.keys(kw || {})) {
+      if (!(k in DEFAULTS)) throw new TypeError("Unknown scenario field " + k);
+    }
+    return Object.assign({}, DEFAULTS, kw);
+  }
+
+  const rail = (ma3v3, eta = ETA_ACTIVE) => ma3v3 * 3.3 / (V_BAT * eta);
+  const board = (ma3v8) => ma3v8 * XIAO_V / V_BAT;
+
+  function loraAirtimeS(payload, sf = 7, bwHz = 125e3, cr = 1, preamble = 8, header = true, crc = true) {
+    const symbol = 2 ** sf / bwHz;
+    const ldro = symbol >= 16.38e-3;
+    const bits = 8 * payload + (crc ? 16 : 0) - 4 * sf + 8 + (header ? 20 : 0);
+    const blocks = Math.ceil(Math.max(bits, 0) / (4 * (ldro ? sf - 2 : sf)));
+    return (preamble + 4.25 + 8 + blocks * (cr + 4)) * symbol;
+  }
+
+  function computeS(s) {
+    const scale = s.compute_bound * 240 / s.compute_mhz + 1 - s.compute_bound;
+    return s.measure_s * DSP_S_PER_S * s.compute_factor / s.compute_speedup * scale;
+  }
+
+  const espWaiting = (s) => (s.esp_sleeps_on_air ? board(XIAO_LIGHT_SLEEP_MA) : rail(WAITI_MA[80] + MEM_MA));
+
+  function clipMah(s) {
+    // With the radio split clips go over Wi-Fi.
+    if (s.radio === "wifi" || s.radio === "lora_wifi") return board(XIAO_WIFI_MA) * (s.wifi_connect_s + s.clip_bytes / WIFI_BYTES_PER_S) / 3600;
+    if (s.radio === "lora") {
+      const packets = Math.ceil(s.clip_bytes / 214);
+      const onAir = packets * loraAirtimeS(222, s.lora_sf);
+      const busy = rail(LORA_TX_MA[s.lora_dbm]) + espWaiting(s);
+      return (onAir * busy + packets * 0.05 * espWaiting(s)) / 3600;
+    }
+    return 0.0;
+  }
+
+  // Inputs budget.py rejects (ValueError, or KeyError for a clock without a table row).
+  function check(s) {
+    if (!["wifi", "lora", "lora_wifi", "none"].includes(s.radio) || !["deep", "light"].includes(s.sleep)
+        || !Object.prototype.hasOwnProperty.call(LORA_TX_MA, s.lora_dbm)
+        || Math.min(s.measure_s, s.boot_s, s.encoder_w) < 0
+        || Math.min(s.alarms_per_day, s.wifi_raw_per_day, s.wifi_suspicion_per_day,
+          s.wifi_config_per_day, s.wifi_raw_bytes) < 0
+        || s.send_every < 1 || !(0 < s.record_awake && s.record_awake <= 1)) {
+      throw new Error("Check scenario");
+    }
+    if (!(s.record_mhz in CPU_MA) || !(s.compute_mhz in CPU_MA)) throw new Error("Check scenario");
+    for (const [k, v] of Object.entries(s)) {
+      if (typeof v === "number" && !Number.isFinite(v)) throw new Error("Check scenario: " + k);
+    }
+  }
+
+  // Returns [[phase, seconds, battery mA], ...] in budget.py's order. The phases fill one interval.
+  function cycle(s = DEFAULTS) {
+    check(s);
+    const encoder = s.encoder_w * 1e3 / (V_BAT * s.encoder_eff);
+    const f = s.record_mhz;
+    let record;
+    if (s.record_light_sleep) {
+      record = rail(s.record_awake * (CPU_MA[f] + MEM_MA) + IIS_ON_MA)
+        + (1 - s.record_awake) * board(XIAO_LIGHT_SLEEP_MA);
+    } else {
+      const busy = Math.min(1.0, RECORD_BUSY_240 * 240 / f);
+      record = rail(WAITI_MA[f] + busy * (CPU_MA[f] - WAITI_MA[f]) + MEM_MA + IIS_ON_MA);
+    }
+    const awake = rail(CPU_MA[240] + MEM_MA);
+    let p = [
+      ["boot", s.boot_s, awake],
+      ["sensor start", IIS_START_S, record + encoder],
+      ["record", s.measure_s, record + encoder],
+      ["compute", computeS(s), rail(CPU_MA[s.compute_mhz] + MEM_MA)],
+      ["save", s.save_s, awake],
+    ];
+    // Contacts per cycle of the per-cycle path: every n-th cycle, plus alarms in the cycles that
+    // would not send anyway (probability 1 - 1/n). Without alarms c is 1: exactly t / n.
+    const n = s.send_every, day = s.interval_s / 86400;
+    const c = 1 + s.alarms_per_day * day * (n - 1);
+    const wifiMa = board(XIAO_WIFI_MA);
+    const wifiWaitMa = s.wifi_wait_ps ? rail(WIFI_AUTO_LIGHT_SLEEP_MA) : wifiMa;
+    if (s.radio === "wifi") {
+      p.push(["wifi connect", s.wifi_connect_s * c / n, wifiMa]);
+      p.push(["wifi wait", s.wifi_wait_s * c / n, wifiWaitMa]);
+      p.push(["wifi send", s.wifi_send_s * c / n, wifiMa]);
+    } else if (s.radio === "lora" || s.radio === "lora_wifi") {
+      const wait = espWaiting(s);
+      p.push(["lora tx", loraAirtimeS(s.lora_payload, s.lora_sf) * c / n, rail(LORA_TX_MA[s.lora_dbm]) + wait]);
+      p.push(["lora rx", s.lora_rx_s * c / n, rail(LORA_RX_MA) + wait]);
+      p.push(["lora wait", s.lora_wait_s * c / n, wait]);
+    }
+    if (s.radio === "lora_wifi") {
+      // Wi-Fi sessions and raw uploads per cycle, as average times at their real currents.
+      const uploads = (s.wifi_raw_per_day + s.wifi_suspicion_per_day) * day;
+      const sessions = uploads + s.wifi_config_per_day * day;
+      p.push(["wifi connect", s.wifi_connect_s * sessions, wifiMa]);
+      p.push(["wifi wait", s.wifi_wait_s * sessions, wifiWaitMa]);
+      p.push(["wifi send", s.wifi_send_s * sessions, wifiMa]);
+      p.push(["wifi upload", s.wifi_raw_bytes / WIFI_BYTES_PER_S * uploads, wifiMa]);
+    }
+    if (s.clips_per_day) {
+      // Spread the clip charge over the cycles as an equivalent 1 s phase.
+      p.push(["clips", 1.0, clipMah(s) * 3600 * s.clips_per_day * s.interval_s / 86400]);
+    }
+    const extras = (s.sensor_gated ? 0 : rail(IIS_PD_MA, ETA_SLEEP))
+      + (s.led_in_sleep ? rail(USER_LED_MA) : 0)
+      + rail(LORA_SLEEP_MA + CARRIER_SLEEP_MA, ETA_SLEEP) + BATTERY_HW_MA;
+    const floor = board(s.sleep === "deep" ? XIAO_DEEP_SLEEP_MA : XIAO_LIGHT_SLEEP_MA);
+    p = p.filter((ph) => ph[1] > 0);
+    let used = 0;
+    for (const ph of p) used += ph[1];
+    const rest = s.interval_s - used;
+    if (rest < 0) throw new Error("Cycle exceeds interval");
+    p.push(["sleep", rest, floor + extras]);
+    return p;
+  }
+
+  function meanMa(phases) {
+    let q = 0, t = 0;
+    for (const ph of phases) q += ph[1] * ph[2];
+    for (const ph of phases) t += ph[1];
+    return q / t;
+  }
+
+  function cycleMah(phases, skip = ["sleep"]) {
+    let q = 0;
+    for (const ph of phases) if (!skip.includes(ph[0])) q += ph[1] * ph[2];
+    return q / 3600;
+  }
+
+  // Hours until the usable charge is gone. proportional: dQ/dt = -I - k*Q; linear: k of nominal.
+  function runtimeHours(s, mah) {
+    if (s.self_discharge !== "proportional" && s.self_discharge !== "linear") throw new Error("Check self_discharge");
+    const load = meanMa(cycle(s)), charge = s.usable * mah;
+    const k = s.self_discharge_pct_month / 100 / HOURS_PER_MONTH;
+    if (k === 0) return charge / load;
+    if (s.self_discharge === "linear") return charge / (load + k * mah);
+    return Math.log1p(k * charge / load) / k;
+  }
+
+  const runtimeDays = (s, mah) => runtimeHours(s, mah) / 24;
+  const selfDischargeMa = (s, mah) => s.usable * mah / runtimeHours(s, mah) - meanMa(cycle(s));
+  const mahPerYear = (s, mah = 7000) => s.usable * mah / runtimeHours(s, mah) * 365.25 * 24;
+
+  const BATTERIES = [2600, 3500, 7000];
+  const INTERVALS = [600, 1800, 3600];
+  const RADIOS = {
+    "Wi-Fi, 3 s connect": { radio: "wifi" },
+    "Wi-Fi, 32 s CAN Edge wait": { radio: "wifi", wifi_wait_s: 32 },
+    "LoRa SF7, +22 dBm": { radio: "lora" },
+    "LoRa SF12, +22 dBm": { radio: "lora", lora_sf: 12 },
+  };
+  // Radio split and batched sending (decided on 2026-12-21).
+  const RADIO_SPLIT = {
+    "LoRa SF7 + Wi-Fi on demand": { radio: "lora_wifi" },
+    "Wi-Fi, batched every 6th": { radio: "wifi", send_every: 6, alarms_per_day: 0.1 },
+    "Wi-Fi, batched every 12th": { radio: "wifi", send_every: 12, alarms_per_day: 0.1 },
+  };
+  const TUNED = {
+    record_mhz: 80, record_light_sleep: true, boot_s: 0.15, esp_sleeps_on_air: true,
+    compute_speedup: 1.3, wifi_wait_ps: true,
+  };
+
+  const CONSTANTS = {
+    V_BAT, ETA_ACTIVE, ETA_SLEEP, CPU_MA, WAITI_MA, MEM_MA, XIAO_DEEP_SLEEP_MA,
+    XIAO_LIGHT_SLEEP_MA, XIAO_WIFI_MA, XIAO_V, USER_LED_MA, WIFI_AUTO_LIGHT_SLEEP_MA,
+    WIFI_BYTES_PER_S, IIS_ON_MA,
+    IIS_PD_MA, IIS_START_S, LORA_TX_MA, LORA_RX_MA, LORA_SLEEP_MA, CARRIER_SLEEP_MA,
+    BATTERY_HW_MA, DSP_S_PER_S, RECORD_BUSY_240, CYCLE_WINDOW_S, ORDER_AXIS_S, HOURS_PER_MONTH,
+  };
+
+  root.EnergyModel = Object.freeze({
+    CONSTANTS, DEFAULTS, BATTERIES, INTERVALS, RADIOS, RADIO_SPLIT, TUNED, scenario, rail, board, loraAirtimeS,
+    orderComputeFactor, computeS, clipMah, cycle, meanMa, cycleMah, runtimeHours, runtimeDays,
+    selfDischargeMa, mahPerYear,
+  });
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+
+<!-- Inputs in the address, for links that open the calculator with given values: ?interval_s=1800&radio=lora&capacity_ah=3.5
+     Names and units as in budget.py, plus capacity_ah and cold_usable. No DOM access, for the tests. -->
+<script id="energy-address">
+"use strict";
+const PAGE_DEFAULTS = { capacity_ah: 7, cold_usable: 0.60 };
+function fromAddress(search) {
+  const start = { ...EnergyModel.DEFAULTS, ...PAGE_DEFAULTS }, given = {};
+  for (const [key, text] of new URLSearchParams(search)) {
+    if (!Object.hasOwn(start, key) || text.trim() === "") continue;
+    const kind = typeof start[key], value = kind === "number" ? Number(text) : kind === "boolean" ? text === "true" : text;
+    if (kind !== "number" || (Number.isFinite(value) && value >= 0)) given[key] = value;
+  }
+  const { capacity_ah, cold_usable, ...scenario } = { ...start, ...given };
+  try {
+    // An impossible set of values opens the calculator as without an address; a cycle that is too long gets its message there.
+    const days = EnergyModel.runtimeDays({ ...scenario, interval_s: 1e9 }, capacity_ah * 1000 * cold_usable);
+    if (days > 0 && scenario.interval_s > 0) return { scenario, page: { capacity_ah, cold_usable } };
+  } catch (_) { /* below */ }
+  return { scenario: { ...EnergyModel.DEFAULTS }, page: { ...PAGE_DEFAULTS } };
+}
+</script>
+
+<script>
+"use strict";
+const M = EnergyModel;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ASM = '<span class="asm">assumption</span>';
+const EST = '<span class="asm">estimate</span>';
+
+/* ------------------------------------------------------------------ */
+/* State                                                               */
+/* ------------------------------------------------------------------ */
+const KEEP = ["interval_s"];          // a preset keeps these scenario fields
+const PRESETS = [];
+for (const [fw, extra] of [["Baseline", {}], ["Tuned", M.TUNED]]) {
+  for (const [name, radio] of Object.entries({ ...M.RADIOS, ...M.RADIO_SPLIT })) {
+    PRESETS.push({ id: `${fw}|${name}`, fw, name, values: M.scenario({ ...radio, ...extra }) });
+  }
+}
+let { scenario: S, page: P } = fromAddress(location.search);
+let presetId = PRESETS[0].id;
+
+const near = (a, b) => (typeof a === "number" && typeof b === "number"
+  ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) : a === b);
+const presetOf = () => PRESETS.find((p) => p.id === presetId);
+// Values from the address: the named scenario that differs in the fewest inputs.
+const differs = (p) => Object.keys(p.values).filter((k) => !KEEP.includes(k) && !near(S[k], p.values[k])).length;
+presetId = PRESETS.reduce((a, b) => (differs(b) < differs(a) ? b : a)).id;
+
+/* ------------------------------------------------------------------ */
+/* Inputs. to/from convert between the model unit and the shown unit.  */
+/* ------------------------------------------------------------------ */
+const pct = { to: (v) => v * 100, from: (d) => d / 100 };
+const AXES = [0, 1, 2, 3];
+const axesOf = (f) => AXES.find((n) => near(M.orderComputeFactor(n), f));
+const hasWifi = (s) => s.radio === "wifi" || s.radio === "lora_wifi";
+const hasLora = (s) => s.radio === "lora" || s.radio === "lora_wifi";
+
+const SECTIONS = [
+  { id: "cycle", title: "Cycle", sub: "when and how long the node measures" },
+  { id: "battery", title: "Battery", sub: "capacity, usable share, self-discharge" },
+  { id: "radio", title: "Radio", sub: "how the result leaves the node" },
+  { id: "firmware", title: "Firmware", sub: "clocks, sleep while recording, compute" },
+  { id: "sleep", title: "Sleep and extra loads", sub: "between cycles" },
+];
+
+const FIELDS = [
+  { key: "interval_s", sec: "cycle", kind: "log", label: "Measurement interval", unit: "min", min: 1, max: 1440, digits: 1,
+    to: (v) => v / 60, from: (d) => Math.round(d * 60),
+    quick: [[600, "10 min"], [1800, "30 min"], [3600, "1 h"], [21600, "6 h"], [86400, "24 h"]],
+    hint: "Time from the start of one measurement to the next. The node sleeps for the rest." },
+  { key: "measure_s", sec: "cycle", kind: "num", label: "Measurement window", unit: "s", min: 0.5, max: 60, step: 0.05, digits: 2,
+    quick: [[2, "2 s"], [5, "5 s"], [10.65, "10.65 s"], [30, "30 s"]],
+    hint: "Recording time per cycle. 10.65 s (106,496 samples) is the order-analysis window, 5 s its lower limit." },
+
+  { key: "capacity_ah", page: true, sec: "battery", kind: "num", label: "Battery capacity", unit: "Ah", min: 0.5, max: 20, step: 0.1, digits: 2,
+    quick: [[2.6, "2.6"], [3.5, "3.5"], [7, "7 Ah"]],
+    hint: "Nominal capacity of the Li-ion pack. 7 Ah is two 18650 cells in parallel." },
+  { key: "usable", sec: "battery", kind: "num", label: "Usable share", unit: "%", min: 20, max: 100, step: 1, digits: 1, ...pct,
+    hint: `Share of the nominal capacity the node can draw at 20 °C: 3.3 V rail cut-off and ageing margin. ${ASM}` },
+  { key: "cold_usable", page: true, sec: "battery", kind: "num", label: "Usable share, cold case", unit: "%", min: 10, max: 100, step: 1, digits: 1, ...pct,
+    hint: "Shown next to the normal case. 60 % is a rough −10 °C derating; test the chosen cell cold." },
+  { key: "self_discharge_pct_month", sec: "battery", kind: "num", label: "Self-discharge", unit: "%/month", min: 0, max: 10, step: 0.1, digits: 2,
+    quick: [[0, "none"], [1, "1"], [2, "2"], [3, "3 %"]],
+    hint: `Loss of the cell including its protection circuit. ${ASM}: no datasheet gives a rate.` },
+  { key: "self_discharge", sec: "battery", kind: "seg", label: "Self-discharge applies to", opts: [["proportional", "remaining charge"], ["linear", "nominal capacity"]],
+    hint: "Remaining charge: exponential loss, the model's case. Nominal capacity for the whole life: the conservative bound." },
+
+  { key: "radio", sec: "radio", kind: "seg", label: "Radio", opts: [["wifi", "Wi-Fi"], ["lora", "LoRa"], ["lora_wifi", "LoRa + Wi-Fi on demand"], ["none", "None"]],
+    hint: "Wi-Fi uses the XIAO board's 100 mA while on; LoRa the Wio-SX1262 module. LoRa + Wi-Fi on demand: LoRa sends every cycle, Wi-Fi only for raw data, suspicion and configuration. None: the result stays on the node." },
+  { key: "wifi_connect_s", sec: "radio", kind: "num", label: "Wi-Fi connect time", unit: "s", min: 0, max: 30, step: 0.1, digits: 2, show: (s) => hasWifi(s),
+    hint: `From radio on until associated, at 100 mA. ${EST} from the interval-mode plan; 1 s with a stored channel and static IP.` },
+  { key: "wifi_wait_s", sec: "radio", kind: "num", label: "Wait for CAN Edge", unit: "s", min: 0, max: 120, step: 1, digits: 1, show: (s) => hasWifi(s),
+    hint: "Associated, waiting for CAN Edge to open the connection. The model's risk case is 32 s." },
+  { key: "wifi_wait_ps", sec: "radio", kind: "check", label: "Wait in Wi-Fi power save", show: (s) => hasWifi(s),
+    hint: "Auto light sleep at DTIM 1 while waiting: 2.45 mA on the rail instead of 100 mA (ESP-IDF measurement)." },
+  { key: "wifi_send_s", sec: "radio", kind: "num", label: "Wi-Fi send time", unit: "s", min: 0, max: 5, step: 0.05, digits: 2, show: (s) => hasWifi(s),
+    hint: `Status and result over the open socket, at 100 mA; batched results are assumed to fit in the same time. ${ASM}` },
+  { key: "wifi_raw_per_day", sec: "radio", kind: "num", label: "Reference raw uploads", unit: "per day", min: 0, max: 24, step: 0.1, digits: 3, show: (s) => s.radio === "lora_wifi",
+    quick: [[1 / 7, "weekly"], [1, "daily"], [4, "every 6 h"]],
+    hint: `Periodic Wi-Fi sessions with one raw block each; every H hours is 24 / H per day. ${ASM}: daily.` },
+  { key: "wifi_suspicion_per_day", sec: "radio", kind: "num", label: "Suspicion uploads", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio === "lora_wifi",
+    hint: `Extra Wi-Fi sessions with a raw block when the node suspects a fault. ${ASM}: 0.1, one in ten days.` },
+  { key: "wifi_config_per_day", sec: "radio", kind: "num", label: "Own configuration checks", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio === "lora_wifi",
+    quick: [[0, "none"], [1 / 7, "weekly"], [1, "daily"]],
+    hint: `Wi-Fi sessions without upload (connect, wait, send). ${ASM}: none, the checks for configuration and updates ride on the raw upload session.` },
+  { key: "wifi_raw_bytes", sec: "radio", kind: "log", label: "Raw block size", unit: "kB", min: 1, max: 16000, digits: 1, show: (s) => s.radio === "lora_wifi",
+    to: (v) => v / 1000, from: (d) => Math.round(d * 1000),
+    quick: [[8000, "8 kB"], [1600000, "1.6 MB raw"]],
+    hint: "Uploaded at 150 kB/s and 100 mA (assumption). 1.6 MB is a full 10 s native XYZ clip, 8 kB a reduced clip." },
+  { key: "lora_sf", sec: "radio", kind: "seg", label: "Spreading factor", opts: [7, 8, 9, 10, 11, 12].map((v) => [v, `SF${v}`]), show: (s) => hasLora(s),
+    hint: "Each step roughly doubles the time on air. Low data rate optimisation from SF11 at 125 kHz." },
+  { key: "lora_dbm", sec: "radio", kind: "seg", label: "Transmit power", opts: [[22, "+22 dBm"], [14, "+14 dBm"]], show: (s) => hasLora(s),
+    hint: "+22 dBm: 125 mA (module datasheet). +14 dBm: 47 mA with the optimal PA setting plus TCXO and switch." },
+  { key: "lora_payload", sec: "radio", kind: "num", label: "Payload", unit: "B", min: 1, max: 222, step: 1, digits: 0, show: (s) => hasLora(s),
+    hint: "Status message size (plan: 20–50 B). Time on air by the Semtech formula, 125 kHz, CR 4/5." },
+  { key: "lora_rx_s", sec: "radio", kind: "num", label: "Receive windows", unit: "s", min: 0, max: 2, step: 0.01, digits: 2, show: (s) => hasLora(s),
+    hint: `Two receive windows without downlink, at 7.6 mA. ${ASM}` },
+  { key: "lora_wait_s", sec: "radio", kind: "num", label: "Wait for the second window", unit: "s", min: 0, max: 5, step: 0.1, digits: 2, show: (s) => hasLora(s),
+    hint: `LoRaWAN-like RX2 delay; only the ESP32-S3 draws current. ${ASM}` },
+  { key: "esp_sleeps_on_air", sec: "radio", kind: "check", label: "ESP32-S3 sleeps while the radio is on air", show: (s) => hasLora(s),
+    hint: "Light sleep (2 mA board) instead of 80 MHz idle (about 41 mA) during time on air, receive windows and wait." },
+  { key: "send_every", sec: "radio", kind: "num", label: "Send every n-th cycle", unit: "cycles", min: 1, max: 24, step: 1, digits: 0, show: (s) => s.radio !== "none",
+    hint: "Results are batched; every per-cycle radio phase is divided by n (with LoRa + Wi-Fi the LoRa messages). Adds latency." },
+  { key: "alarms_per_day", sec: "radio", kind: "num", label: "Alarms sent at once", unit: "per day", min: 0, max: 24, step: 0.01, digits: 3, show: (s) => s.radio !== "none" && s.send_every > 1,
+    hint: `With batching, an alarm is sent at once outside the batch. Costs one contact unless that cycle sends anyway: (n − 1) / n. ${ASM}: 0.1 per day in the batched presets.` },
+  { key: "clips_per_day", sec: "radio", kind: "num", label: "Raw clips per day", unit: "per day", min: 0, max: 24, step: 1, digits: 2,
+    hint: "Reduced clips sent over the chosen radio, spread over the cycles. Over LoRa they go in 222 B frames; with LoRa + Wi-Fi over Wi-Fi." },
+  { key: "clip_bytes", sec: "radio", kind: "log", label: "Clip size", unit: "kB", min: 1, max: 1600, digits: 1, show: (s) => s.clips_per_day > 0,
+    to: (v) => v / 1000, from: (d) => Math.round(d * 1000),
+    quick: [[8000, "8 kB"], [1600000, "1.6 MB raw"]],
+    hint: "Reduced clip 4–12 kB (plan). A full raw clip is about 1.6 MB: fetch it over Wi-Fi or USB only." },
+
+  { key: "boot_s", sec: "firmware", kind: "num", label: "Boot time", unit: "s", min: 0, max: 2, step: 0.01, digits: 2,
+    quick: [[0.35, "0.35"], [0.15, "0.15 s tuned"]],
+    hint: `ROM, bootloader, 8 MB PSRAM test and app init after each wake, at 240 MHz. ${ASM}` },
+  { key: "record_mhz", sec: "firmware", kind: "seg", label: "CPU clock while recording", opts: [[80, "80 MHz"], [160, "160 MHz"], [240, "240 MHz"]],
+    hint: "The CPU mostly waits for FIFO data; ESP32-S3 datasheet table 5-9 currents per clock." },
+  { key: "record_light_sleep", sec: "firmware", kind: "check", label: "Light sleep between FIFO reads",
+    hint: "Recording current drops from about 54 mA to 10–13 mA. Needs WP4 of the budget." },
+  { key: "record_awake", sec: "firmware", kind: "num", label: "Awake share while recording", unit: "%", min: 1, max: 100, step: 1, digits: 1, ...pct, show: (s) => s.record_light_sleep,
+    hint: `Share of the recording time the CPU is awake with light sleep in between. ${ASM}` },
+  { key: "axes", page: true, sec: "firmware", kind: "seg", label: "Order analysis axes", opts: AXES.map((n) => [n, String(n)]),
+    get: () => axesOf(S.compute_factor), set: (n) => { S.compute_factor = M.orderComputeFactor(n); },
+    hint: "Bearing diagnosis adds 0.91 s per axis and 10.65 s window (estimate) to today's DSP. Sets the compute factor." },
+  { key: "compute_factor", sec: "firmware", kind: "num", label: "Compute factor", unit: "× today", min: 0.5, max: 5, step: 0.01, digits: 4,
+    hint: "Compute work relative to today's DSP (156.7 ms per signal second). 1.55 for one axis, 2.64 for three." },
+  { key: "compute_speedup", sec: "firmware", kind: "num", label: "Compute speed-up", unit: "×", min: 0.5, max: 4, step: 0.05, digits: 2,
+    quick: [[1, "1×"], [1.3, "1.3× tuned"], [2, "2×"]],
+    hint: `Real FFT, radix-4 and hot loops in internal RAM. Tuned firmware: 1.3×. ${ASM}` },
+  { key: "compute_mhz", sec: "firmware", kind: "seg", label: "CPU clock while computing", opts: [[80, "80 MHz"], [160, "160 MHz"], [240, "240 MHz"]],
+    hint: "Compute fast, then sleep: 80 MHz takes 2.4× as long at two thirds of the current." },
+  { key: "compute_bound", sec: "firmware", kind: "num", label: "Clock-bound share of compute", unit: "%", min: 0, max: 100, step: 1, digits: 1, ...pct,
+    hint: `Share of the compute time that scales with the CPU clock; PSRAM runs at its own 80 MHz. ${ASM}` },
+  { key: "save_s", sec: "firmware", kind: "num", label: "Save and sleep entry", unit: "s", min: 0, max: 1, step: 0.01, digits: 3,
+    hint: `RTC/NVS state and entry into sleep, at 240 MHz. ${ASM}` },
+
+  { key: "sleep", sec: "sleep", kind: "seg", label: "Sleep between cycles", opts: [["deep", "Deep sleep"], ["light", "Light sleep"]],
+    hint: "XIAO board: 14 µA in deep sleep, 2 mA in light sleep (Seeed wiki, 3.8 V)." },
+  { key: "sensor_gated", sec: "sleep", kind: "check", label: "IIS3DWB supply switched off in sleep",
+    hint: "Saves the sensor's 5 µA power-down current (on the 3.3 V rail at 75 % efficiency)." },
+  { key: "led_in_sleep", sec: "sleep", kind: "check", label: "User LED lit in sleep",
+    hint: "GPIO21 driven or held low: about 0.87 mA through the 1.5 kΩ LED resistor. A trap, not a choice." },
+  { key: "encoder_w", sec: "sleep", kind: "num", label: "Speed sensor power while measuring", unit: "W", min: 0, max: 2, step: 0.01, digits: 3,
+    quick: [[0, "none"], [0.25, "0.25 W"]],
+    hint: "A 10–30 V speed sensor and its front end, powered only during sensor start and recording." },
+  { key: "encoder_eff", sec: "sleep", kind: "num", label: "Speed sensor boost efficiency", unit: "%", min: 50, max: 100, step: 1, digits: 1, ...pct, show: (s) => s.encoder_w > 0,
+    hint: `Switched boost converter from the cell to the sensor supply. ${ASM}` },
+];
+
+const getV = (f) => (f.get ? f.get() : f.page ? P[f.key] : S[f.key]);
+const setV = (f, v) => { if (f.set) f.set(v); else if (f.page) P[f.key] = v; else S[f.key] = v; };
+const toD = (f, v) => (f.to ? f.to(v) : v);
+const fromD = (f, d) => (f.from ? f.from(d) : d);
+const shown = (f, v) => {
+  const d = toD(f, v);
+  return Number.isFinite(d) ? String(+d.toFixed(f.digits ?? 3)) : "";
+};
+
+function buildInputs() {
+  const aside = $("inputs");
+  let html = "";
+  for (const sec of SECTIONS) {
+    html += `<section id="sec-${sec.id}"><div class="head"><h2>${sec.title}</h2><span>${sec.sub}</span></div>`;
+    if (sec.id === "cycle") {
+      html += `<p class="sect-note">The <b>Scenario</b> menu sets every model input to one of budget.py's named scenarios; interval, battery capacity and the cold share stay. Fields that differ from the scenario are marked <span class="asm">changed</span>.</p>`;
+    }
+    for (const f of FIELDS.filter((x) => x.sec === sec.id)) {
+      const id = `in-${f.key}`;
+      let body = "";
+      if (f.kind === "num" || f.kind === "log") {
+        const lo = f.kind === "log" ? 0 : f.min, hi = f.kind === "log" ? 1000 : f.max, st = f.kind === "log" ? 1 : f.step;
+        body += `<div class="fl-top"><label for="${id}">${f.label}</label><span class="fl-val"><input type="number" id="${id}" step="any" inputmode="decimal" aria-describedby="${id}-h"><span class="u">${f.unit}</span></span></div>`;
+        body += `<input type="range" id="${id}-r" min="${lo}" max="${hi}" step="${st}" aria-label="${esc(f.label)} slider">`;
+        if (f.quick) {
+          body += `<div class="quick"><span>Presets</span><div class="seg" role="group" aria-label="${esc(f.label)} presets">`
+            + f.quick.map(([v, l], i) => `<button type="button" data-q="${i}">${l}</button>`).join("") + `</div></div>`;
+        }
+      } else if (f.kind === "seg") {
+        body += `<div class="fl-top"><span class="lbl" id="${id}-l">${f.label}</span></div>`;
+        body += `<div class="seg" role="group" aria-labelledby="${id}-l">`
+          + f.opts.map(([v, l], i) => `<button type="button" data-o="${i}">${l}</button>`).join("") + `</div>`;
+      } else if (f.kind === "check") {
+        body += `<div class="fl-top"><input type="checkbox" id="${id}" aria-describedby="${id}-h"><label for="${id}">${f.label}</label></div>`;
+      }
+      body += `<p class="hint" id="${id}-h">${f.hint}</p>`;
+      html += `<div class="fld ${f.kind === "check" ? "check" : ""}" data-key="${f.key}">${body}</div>`;
+    }
+    html += `</section>`;
+  }
+  html += `<div class="foot"><span>Same equations as budget.py, checked by tests/test_energy_calculator.mjs.</span><a href="../docs/firmware/interval-energy-budget.html">Budget</a></div>`;
+  aside.innerHTML = html;
+
+  for (const f of FIELDS) {
+    const box = aside.querySelector(`.fld[data-key="${f.key}"]`);
+    f.box = box;
+    if (f.kind === "num" || f.kind === "log") {
+      const num = box.querySelector('input[type="number"]'), rng = box.querySelector('input[type="range"]');
+      f.num = num; f.rng = rng;
+      num.min = f.min; num.max = f.max;
+      num.addEventListener("input", () => {
+        const d = parseFloat(num.value);
+        if (!Number.isFinite(d)) return;
+        setV(f, fromD(f, d));
+        update(num);
+      });
+      num.addEventListener("change", () => update());
+      rng.addEventListener("input", () => {
+        let d = +rng.value;
+        if (f.kind === "log") d = f.min * (f.max / f.min) ** (d / 1000);
+        d = +d.toFixed(f.kind === "log" ? (d < 10 ? 1 : 0) : f.digits);
+        if (f.kind === "num" && f.step) d = +(Math.round(d / f.step) * f.step).toFixed(f.digits);
+        setV(f, fromD(f, d));
+        update(rng);
+      });
+      if (f.quick) {
+        box.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
+          setV(f, f.quick[+b.dataset.q][0]);
+          update();
+        }));
+      }
+    } else if (f.kind === "seg") {
+      box.querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => {
+        setV(f, f.opts[+b.dataset.o][0]);
+        update();
+      }));
+    } else if (f.kind === "check") {
+      f.chk = box.querySelector('input[type="checkbox"]');
+      f.chk.addEventListener("change", () => { setV(f, f.chk.checked); update(); });
+    }
+  }
+}
+
+function syncInputs(active) {
+  const pre = presetOf().values;
+  for (const f of FIELDS) {
+    const v = getV(f);
+    if (f.box) f.box.hidden = !!(f.show && !f.show(S));
+    if (f.kind === "num" || f.kind === "log") {
+      if (f.num !== active) f.num.value = shown(f, v);
+      if (f.rng !== active) {
+        const d = toD(f, v);
+        f.rng.value = f.kind === "log" ? String(Math.round(1000 * Math.log(d / f.min) / Math.log(f.max / f.min))) : String(d);
+      }
+      if (f.quick) f.box.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(near(f.quick[+b.dataset.q][0], v))));
+    } else if (f.kind === "seg") {
+      f.box.querySelectorAll("[data-o]").forEach((b) => b.setAttribute("aria-pressed", String(f.opts[+b.dataset.o][0] === v)));
+    } else if (f.kind === "check") {
+      f.chk.checked = !!v;
+    }
+    const changed = !f.page && !KEEP.includes(f.key) && !near(v, pre[f.key]);
+    f.box.classList.toggle("changed", changed || (f.key === "axes" && !near(S.compute_factor, pre.compute_factor)));
+  }
+  const modified = Object.keys(M.DEFAULTS).some((k) => !KEEP.includes(k) && !near(S[k], pre[k]));
+  const sel = $("preset");
+  sel.value = presetId;
+  const opt = sel.querySelector(`option[value="${CSS.escape(presetId)}"]`);
+  opt.textContent = `${presetOf().fw} · ${presetOf().name}${modified ? " (changed)" : ""}`;
+  for (const o of sel.options) if (o !== opt) o.textContent = o.dataset.label;
+}
+
+/* ------------------------------------------------------------------ */
+/* Results                                                             */
+/* ------------------------------------------------------------------ */
+const GROUPS = [
+  { id: "record", label: "Record", phases: ["sensor start", "record"], color: "var(--g-record)" },
+  { id: "compute", label: "Compute", phases: ["compute"], color: "var(--g-compute)" },
+  { id: "radio", label: "Radio", phases: ["wifi connect", "wifi wait", "wifi send", "wifi upload", "lora tx", "lora rx", "lora wait"], color: "var(--g-radio)" },
+  { id: "wake", label: "Wake and save", phases: ["boot", "save"], color: "var(--g-wake)" },
+  { id: "clips", label: "Clips", phases: ["clips"], color: "var(--g-clips)" },
+  { id: "sleep", label: "Sleep", phases: ["sleep"], color: "var(--g-sleep)" },
+  { id: "sd", label: "Self-discharge", phases: [], color: "url(#hatch)" },
+];
+const groupOf = (phase) => GROUPS.find((g) => g.phases.includes(phase));
+
+const fmtN = (v, d) => v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtDays = (d) => fmtN(d, d < 10 ? 1 : 0);
+const fmtSig = (v, n = 3) => {
+  if (v === 0) return "0";
+  const d = Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(v))));
+  return fmtN(v, Math.min(d, 6));
+};
+function fmtInterval(s) {
+  if (s < 3600) return `${+(s / 60).toFixed(s < 600 ? 1 : 0)} min`;
+  const h = s / 3600;
+  return Number.isInteger(+h.toFixed(2)) ? `${+h.toFixed(2)} h` : `${Math.floor(h)} h ${Math.round((h % 1) * 60)} min`;
+}
+const span = (d) => `${fmtN(d / (365.25 / 12), d < 304 ? 1 : 0)} months · ${fmtN(d / 365.25, 2)} years`;
+
+function explain(e) {
+  if (e.message === "Cycle exceeds interval") {
+    let awake = NaN;
+    try { awake = M.cycle({ ...S, interval_s: 1e12 }).filter((p) => p[0] !== "sleep").reduce((a, p) => a + p[1], 0); } catch (_) { /* shown below */ }
+    return `<b>The cycle does not fit into the interval.</b> Its awake phases take ${fmtSig(awake)} s, the interval is ${fmtSig(S.interval_s)} s. Lengthen the interval or shorten the cycle.`;
+  }
+  const why = [];
+  if (S.measure_s < 0 || S.boot_s < 0 || S.encoder_w < 0) why.push("window, boot time and speed sensor power must not be negative");
+  if (S.send_every < 1) why.push("send every n-th cycle needs n ≥ 1");
+  if (Math.min(S.alarms_per_day, S.wifi_raw_per_day, S.wifi_suspicion_per_day, S.wifi_config_per_day, S.wifi_raw_bytes) < 0) why.push("alarms, uploads, checks and the raw block size must not be negative");
+  if (!(S.record_awake > 0 && S.record_awake <= 1)) why.push("the awake share must be above 0 and at most 100 %");
+  return `<b>budget.py rejects this input.</b> ${why.length ? why.join("; ") + "." : "Check the values marked red."}`;
+}
+
+function compute(s, mah, cold) {
+  const r = { phases: M.cycle(s) };
+  r.mean = M.meanMa(r.phases);
+  r.cyc = M.cycleMah(r.phases);
+  r.days = M.runtimeDays(s, mah);
+  r.cold = M.runtimeDays({ ...s, usable: cold }, mah);
+  r.sd = M.selfDischargeMa(s, mah);
+  r.year = M.mahPerYear(s, mah);
+  return r;
+}
+
+function update(active) {
+  syncInputs(active);
+  const mah = P.capacity_ah * 1000;
+  let r = null, err = null;
+  try { r = compute(S, mah, P.cold_usable); } catch (e) { err = e; }
+  $("err").hidden = !err;
+  if (err) $("errText").innerHTML = explain(err);
+  for (const f of FIELDS) if (f.num) f.num.setCustomValidity(err && err.message !== "Cycle exceeds interval" && Number.isFinite(getV(f)) && toD(f, getV(f)) < 0 ? "negative" : "");
+
+  $("normalSub").textContent = `${fmtN(P.capacity_ah, P.capacity_ah % 1 ? 1 : 0)} Ah, ${fmtN(S.usable * 100, 0)} % usable`;
+  $("coldSub").textContent = `${fmtN(P.cold_usable * 100, 0)} % usable`;
+  $("lgNormal").textContent = `normal, ${fmtN(S.usable * 100, 0)} % usable`;
+  $("lgCold").textContent = `cold, ${fmtN(P.cold_usable * 100, 0)} % usable`;
+  if (r) {
+    $("normalDays").textContent = fmtDays(r.days);
+    $("normalMore").textContent = span(r.days);
+    $("coldDays").textContent = fmtDays(r.cold);
+    const drop = 100 * (1 - r.cold / r.days);
+    $("coldMore").innerHTML = `${span(r.cold)} · <span class="delta">${drop >= 0 ? "−" : "+"}${fmtN(Math.abs(drop), 0)} %</span>`;
+    const awake = r.phases.filter((p) => p[0] !== "sleep").reduce((a, p) => a + p[1], 0);
+    const sleepMa = r.phases.find((p) => p[0] === "sleep")[2];
+    $("oCycle").innerHTML = `${fmtN(r.cyc, 3)} <small>mAh</small>`;
+    $("oMean").innerHTML = `${fmtN(r.mean, 3)} <small>mA</small>`;
+    $("oSd").innerHTML = `${fmtN(r.sd, 3)} <small>mA</small>`;
+    $("oYear").innerHTML = `${fmtN(r.year, 0)} <small>mAh</small>`;
+    $("oAwake").innerHTML = `${fmtN(awake, 2)} <small>s</small>`;
+    $("oPerDay").innerHTML = `${fmtSig(86400 / S.interval_s, 3)}`;
+    $("oSleep").innerHTML = `${fmtN(sleepMa * 1000, 1)} <small>µA</small>`;
+    $("oUsable").innerHTML = `${fmtN(S.usable * mah, 0)} <small>mAh</small>`;
+    $("mini").innerHTML = `<b>${fmtDays(r.days)} d</b><span>cold ${fmtDays(r.cold)} d</span><span>${fmtN(r.cyc, 3)} mAh/cycle</span><span>${fmtN(r.mean, 3)} mA</span>`;
+  } else {
+    for (const id of ["normalDays", "coldDays"]) $(id).textContent = "–";
+    for (const id of ["normalMore", "coldMore"]) $(id).textContent = "No result for this input.";
+    for (const id of ["oCycle", "oMean", "oSd", "oYear", "oAwake", "oPerDay", "oSleep", "oUsable"]) $(id).textContent = "–";
+    $("mini").innerHTML = `<b>No result</b><span>see the message above</span>`;
+  }
+  drawBar(r);
+  drawPhases(r);
+  drawCurve(r, mah);
+  $("pyCode").textContent = pyCode(mah);
+}
+
+/* ------------------------------------------------------------------ */
+/* Charge bar and phase table                                          */
+/* ------------------------------------------------------------------ */
+let barParts = [];
+function drawBar(r) {
+  const svg = $("barSvg");
+  if (!r) { svg.innerHTML = ""; $("barLegend").innerHTML = ""; barParts = []; return; }
+  const q = {};
+  for (const g of GROUPS) q[g.id] = 0;
+  for (const [name, t, i] of r.phases) q[groupOf(name).id] += t * i / 3600;
+  q.sd = r.sd * S.interval_s / 3600;
+  const total = GROUPS.reduce((a, g) => a + q[g.id], 0);
+  const W = svg.clientWidth || 600, H = 26, top = 18, gap = 2;
+  const parts = GROUPS.filter((g) => q[g.id] > 0).map((g) => ({ g, v: q[g.id], share: q[g.id] / total }));
+  const usable = W - gap * (parts.length - 1);
+  let x = 0, html = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="light-dark(#fcfcfd, #15181b)"/><line x1="0" y1="0" x2="0" y2="5" stroke="light-dark(#626b72, #959fa7)" stroke-width="1.6"/></pattern></defs>`;
+  barParts = [];
+  parts.forEach((p, k) => {
+    const w = Math.max(0, p.share * usable);
+    const first = k === 0, last = k === parts.length - 1;
+    const rx = 4;
+    // Rounded outer ends only, as in the dataviz mark spec.
+    const d = `M${x + (first ? rx : 0)},${top} H${x + w - (last ? rx : 0)} ${last ? `Q${x + w},${top} ${x + w},${top + rx} V${top + H - rx} Q${x + w},${top + H} ${x + w - rx},${top + H}` : `V${top + H}`} H${x + (first ? rx : 0)} ${first ? `Q${x},${top + H} ${x},${top + H - rx} V${top + rx} Q${x},${top} ${x + rx},${top}` : `V${top}`} Z`;
+    html += `<path d="${d}" fill="${p.g.color}" ${p.g.id === "sd" ? 'stroke="light-dark(#626b72, #959fa7)" stroke-width="1"' : ""} data-g="${p.g.id}"/>`;
+    if (w > 38) html += `<text x="${x + 2}" y="${top - 5}" font-size="11" fill="light-dark(#4f585f, #a7b0b7)">${fmtN(p.share * 100, 0)} %</text>`;
+    barParts.push({ x0: x, x1: x + w, p });
+    x += w + gap;
+  });
+  svg.innerHTML = html;
+  $("barLegend").innerHTML = parts.map((p) => `<span><i class="sw ${p.g.id === "sd" ? "hatch" : ""}" style="${p.g.id === "sd" ? "" : `background:${p.g.color}`}"></i>${p.g.label} <b>${fmtN(p.v, 4)} mAh</b> ${fmtN(p.share * 100, 1)} %</span>`).join("");
+}
+
+function drawPhases(r) {
+  if (!r) { $("phRows").innerHTML = ""; $("phFoot").innerHTML = ""; return; }
+  const total = r.phases.reduce((a, p) => a + p[1] * p[2], 0);
+  $("phRows").innerHTML = r.phases.map(([name, t, i]) => {
+    const g = groupOf(name);
+    return `<tr><td><span class="nm"><i class="sw" style="background:${g.color}"></i>${name}</span></td><td>${fmtN(t, 3)}</td><td>${fmtN(i, 3)}</td><td>${fmtN(t * i / 3600, 4)}</td><td class="opt">${fmtN(100 * t * i / total, 1)} %</td></tr>`;
+  }).join("");
+  $("phFoot").innerHTML = `<tr class="sum"><td>Interval</td><td>${fmtN(S.interval_s, 3)}</td><td>${fmtN(r.mean, 3)}</td><td>${fmtN(total / 3600, 4)}</td><td class="opt">100 %</td></tr>`
+    + `<tr><td colspan="5">Charge per cycle without sleep: ${fmtN(r.cyc, 4)} mAh. Self-discharge adds ${fmtN(r.sd, 3)} mA on average over the runtime to the load of ${fmtN(r.mean, 3)} mA.</td></tr>`;
+}
+
+/* Bar hover: one tooltip per segment. */
+function barTip(e) {
+  const tip = $("curveTip"), svg = $("barSvg"), rect = svg.getBoundingClientRect();
+  const x = e.clientX - rect.left, hit = barParts.find((b) => x >= b.x0 - 1 && x <= b.x1 + 1);
+  const box = $("barTip");
+  if (!hit) { box.classList.remove("on"); return; }
+  const g = hit.p.g;
+  box.innerHTML = `<b>${g.label}</b><div class="r"><span>Charge</span><b>${fmtN(hit.p.v, 4)} mAh</b></div><div class="r"><span>Share</span><b>${fmtN(hit.p.share * 100, 1)} %</b></div>`
+    + (g.id === "sd" ? `<div class="r"><span>averaged over the runtime</span></div>` : g.phases.length > 1 ? `<div class="r"><span>${g.phases.join(", ")}</span></div>` : "");
+  const host = svg.parentElement.getBoundingClientRect();
+  box.style.left = `${Math.min(e.clientX - host.left + 12, host.width - 200)}px`;
+  box.style.top = `${e.clientY - host.top + 14}px`;
+  box.classList.add("on");
+}
+
+/* ------------------------------------------------------------------ */
+/* Runtime against interval                                            */
+/* ------------------------------------------------------------------ */
+const XMIN = 60, XMAX = 86400;
+const XTICKS = [[60, "1 min"], [300, "5 min"], [600, "10 min"], [1800, "30 min"], [3600, "1 h"], [3 * 3600, "3 h"], [6 * 3600, "6 h"], [12 * 3600, "12 h"], [86400, "24 h"]];
+let curve = null;
+
+function drawCurve(r, mah) {
+  const svg = $("curve");
+  const W = svg.clientWidth || 700, H = svg.clientHeight || 300;
+  const m = { l: 54, r: W < 520 ? 16 : 118, t: 22, b: 30 };
+  const pts = [];
+  const N = 180;
+  for (let k = 0; k <= N; k++) {
+    const iv = XMIN * (XMAX / XMIN) ** (k / N);
+    try {
+      const s = { ...S, interval_s: iv };
+      pts.push({ iv, n: M.runtimeDays(s, mah), c: M.runtimeDays({ ...s, usable: P.cold_usable }, mah) });
+    } catch (_) { /* interval shorter than the cycle */ }
+  }
+  const named = [600, 3600].map((iv) => {
+    try {
+      const s = { ...S, interval_s: iv };
+      return { iv, n: M.runtimeDays(s, mah), c: M.runtimeDays({ ...s, usable: P.cold_usable }, mah) };
+    } catch (_) { return null; }
+  }).filter(Boolean);
+  if (!pts.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="light-dark(#4f585f, #a7b0b7)">No interval up to 24 h fits this cycle.</text>`;
+    curve = null; $("plotNote").textContent = ""; return;
+  }
+  const vals = pts.flatMap((p) => [p.n, p.c]).filter((v) => v > 0);
+  let lo = 10 ** Math.floor(Math.log10(Math.min(...vals))), hi = 10 ** Math.ceil(Math.log10(Math.max(...vals)));
+  if (hi / lo < 10) hi = lo * 10;
+  const X = (iv) => m.l + (W - m.l - m.r) * Math.log(iv / XMIN) / Math.log(XMAX / XMIN);
+  const Y = (d) => m.t + (H - m.t - m.b) * (1 - Math.log(d / lo) / Math.log(hi / lo));
+  let g = "";
+  // Graph paper: sepia decade lines, fainter 2 and 5 lines.
+  for (let dec = lo; dec <= hi; dec *= 10) {
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(dec)}" y2="${Y(dec)}" stroke="light-dark(#7d878f, #7d878f)" stroke-opacity="0.32"/>`;
+    g += `<text x="${m.l - 6}" y="${Y(dec) + 4}" text-anchor="end" font-size="11" fill="light-dark(#626b72, #959fa7)">${fmtN(dec, dec < 1 ? 1 : 0)}</text>`;
+    if (dec < hi) for (const f of [2, 5]) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(dec * f)}" y2="${Y(dec * f)}" stroke="light-dark(#7d878f, #7d878f)" stroke-opacity="0.13"/>`;
+  }
+  const narrow = W < 520;
+  for (const [iv, label] of XTICKS) {
+    if (narrow && [300, 3 * 3600, 12 * 3600].includes(iv)) continue;
+    g += `<line x1="${X(iv)}" x2="${X(iv)}" y1="${m.t}" y2="${H - m.b}" stroke="light-dark(#7d878f, #7d878f)" stroke-opacity="${[600, 3600].includes(iv) ? 0.32 : 0.16}"/>`;
+    g += `<text x="${X(iv)}" y="${H - m.b + 15}" text-anchor="${iv === XMIN ? "start" : iv === XMAX ? "end" : "middle"}" font-size="11" fill="light-dark(#626b72, #959fa7)">${label}</text>`;
+  }
+  g += `<text x="${m.l + 4}" y="${m.t - 8}" font-size="11" fill="light-dark(#626b72, #959fa7)">runtime in days</text>`;
+  const line = (key) => pts.map((p, k) => `${k ? "L" : "M"}${X(p.iv).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
+  g += `<path d="${line("c")}" fill="none" stroke="var(--cold)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  g += `<path d="${line("n")}" fill="none" stroke="light-dark(#15191d, #e6e9eb)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (!narrow) {
+    const last = pts[pts.length - 1];
+    let yn = Y(last.n), yc = Y(last.c);
+    if (Math.abs(yn - yc) < 14) { const mid = (yn + yc) / 2; yn = mid - 7; yc = mid + 7; }
+    g += `<text x="${W - m.r + 6}" y="${yn + 4}" font-size="12" font-weight="600" fill="light-dark(#15191d, #e6e9eb)">normal ${fmtDays(last.n)} d</text>`;
+    g += `<text x="${W - m.r + 6}" y="${yc + 4}" font-size="12" fill="light-dark(#1d64b5, #5ca1f7)">cold ${fmtDays(last.c)} d</text>`;
+  }
+  // The 10 min and 1 h points, labelled.
+  for (const p of named) {
+    g += `<circle cx="${X(p.iv)}" cy="${Y(p.n)}" r="4" fill="light-dark(#fcfcfd, #15181b)" stroke="light-dark(#15191d, #e6e9eb)" stroke-width="1.5"/>`;
+    g += `<text x="${X(p.iv) + 7}" y="${Y(p.n) - 8}" font-size="12" font-weight="600" fill="light-dark(#15191d, #e6e9eb)" paint-order="stroke" stroke="light-dark(#fcfcfd, #15181b)" stroke-width="3">${p.iv === 600 ? "10 min" : "1 h"}: ${fmtDays(p.n)} d</text>`;
+  }
+  // The current interval.
+  if (r && S.interval_s >= XMIN && S.interval_s <= XMAX) {
+    const x = X(S.interval_s);
+    g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="light-dark(#15191d, #e6e9eb)" stroke-opacity="0.45" stroke-dasharray="2 3"/>`;
+    g += `<circle cx="${x}" cy="${Y(r.cold)}" r="5" fill="var(--cold)" stroke="light-dark(#fcfcfd, #15181b)" stroke-width="2"/>`;
+    g += `<circle cx="${x}" cy="${Y(r.days)}" r="5.5" fill="light-dark(#15191d, #e6e9eb)" stroke="light-dark(#fcfcfd, #15181b)" stroke-width="2"/>`;
+  }
+  g += `<g id="hover" visibility="hidden"><line id="hvLine" y1="${m.t}" y2="${H - m.b}" stroke="light-dark(#15191d, #e6e9eb)" stroke-opacity="0.35"/><circle id="hvN" r="4" fill="light-dark(#15191d, #e6e9eb)" stroke="light-dark(#fcfcfd, #15181b)" stroke-width="2"/><circle id="hvC" r="4" fill="var(--cold)" stroke="light-dark(#fcfcfd, #15181b)" stroke-width="2"/></g>`;
+  g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = g;
+  curve = { pts, X, Y, m, W, H };
+  const first = pts[0].iv;
+  $("plotNote").textContent = first > XMIN * 1.01
+    ? `The curve starts at ${fmtInterval(first)}: shorter intervals cannot hold the cycle.`
+    : "Self-discharge runs regardless of the interval, so longer intervals help less and less.";
+}
+
+function curveAt(e) {
+  if (!curve) return null;
+  const rect = $("curve").getBoundingClientRect();
+  const x = (e.clientX - rect.left) * curve.W / rect.width;
+  if (x < curve.m.l - 4 || x > curve.W - curve.m.r + 4) return null;
+  let best = curve.pts[0];
+  for (const p of curve.pts) if (Math.abs(curve.X(p.iv) - x) < Math.abs(curve.X(best.iv) - x)) best = p;
+  return best;
+}
+function curveHover(e) {
+  const p = curveAt(e), tip = $("curveTip"), hv = document.getElementById("hover");
+  if (!p || !hv) { tip.classList.remove("on"); if (hv) hv.setAttribute("visibility", "hidden"); return; }
+  const x = curve.X(p.iv);
+  hv.setAttribute("visibility", "visible");
+  $("hvLine").setAttribute("x1", x); $("hvLine").setAttribute("x2", x);
+  $("hvN").setAttribute("cx", x); $("hvN").setAttribute("cy", curve.Y(p.n));
+  $("hvC").setAttribute("cx", x); $("hvC").setAttribute("cy", curve.Y(p.c));
+  tip.innerHTML = `<b>Interval ${fmtInterval(p.iv)}</b><div class="r"><span>Normal</span><b>${fmtDays(p.n)} d</b></div><div class="r"><span></span><span>${span(p.n)}</span></div><div class="r"><span>Cold</span><b>${fmtDays(p.c)} d</b></div>`;
+  const host = $("plotWrap").getBoundingClientRect();
+  const px = e.clientX - host.left;
+  tip.style.left = `${px > host.width / 2 ? px - 230 : px + 14}px`;
+  tip.style.top = `${Math.max(4, e.clientY - host.top - 70)}px`;
+  tip.classList.add("on");
+}
+
+/* ------------------------------------------------------------------ */
+/* Python snippet and constants                                        */
+/* ------------------------------------------------------------------ */
+function pyValue(k, v) {
+  if (k === "compute_factor") { const n = axesOf(v); if (n !== undefined) return `order_compute_factor(${n})`; }
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (typeof v === "string") return `"${v}"`;
+  return String(v);
+}
+function pyCode(mah) {
+  const args = Object.keys(M.DEFAULTS).filter((k) => !near(S[k], M.DEFAULTS[k])).map((k) => `${k}=${pyValue(k, S[k])}`);
+  return `# from tools/research/interval_energy\nfrom budget import *\ns = Scenario(${args.join(", ")})\nprint(runtime_days(s, ${+mah.toFixed(3)}))   # cold: replace(s, usable=${P.cold_usable}) (from dataclasses import replace)`;
+}
+
+const CONST_SOURCES = {
+  V_BAT: ["V", "mean Li-ion voltage at low current, assumption"],
+  ETA_ACTIVE: ["", "SGM6029 at 3.3 V out, 92–94 % from 1 mA, rounded down"],
+  ETA_SLEEP: ["", "assumption: no SGM6029 figure below 1 mA"],
+  CPU_MA: ["mA", "ESP32-S3 datasheet v2.2, table 5-9, one core busy"],
+  WAITI_MA: ["mA", "same table, both cores idle"],
+  MEM_MA: ["mA", "assumption: octal PSRAM and board parts while awake"],
+  XIAO_DEEP_SLEEP_MA: ["mA", "Seeed wiki, 3.8 V"],
+  XIAO_LIGHT_SLEEP_MA: ["mA", "Seeed wiki, 3.8 V"],
+  XIAO_WIFI_MA: ["mA", "Seeed wiki, Wi-Fi active, used for connect and send"],
+  XIAO_V: ["V", "voltage of the Seeed board figures"],
+  USER_LED_MA: ["mA", "(3.3 − 2.0 V) / 1.5 kΩ; 2.0 V forward voltage assumed"],
+  WIFI_AUTO_LIGHT_SLEEP_MA: ["mA", "ESP-IDF v6.0, DTIM 1, auto light sleep"],
+  WIFI_BYTES_PER_S: ["B/s", "assumption: sustained TCP upload, below the 193 KiB/s full rate measured on the bench"],
+  IIS_ON_MA: ["mA", "ST DS12569, table 4"],
+  IIS_PD_MA: ["mA", "ST DS12569, table 4"],
+  IIS_START_S: ["s", "10 ms turn-on plus configuration, assumption"],
+  LORA_TX_MA: ["mA", "Wio-SX1262 datasheet (+22 dBm); SX1262 optimal PA + 2 mA (+14 dBm)"],
+  LORA_RX_MA: ["mA", "Wio-SX1262 datasheet"],
+  LORA_SLEEP_MA: ["mA", "Wio-SX1262 datasheet"],
+  CARRIER_SLEEP_MA: ["mA", "assumption: carrier logic and pull-ups"],
+  BATTERY_HW_MA: ["mA", "assumption: fuel gauge and boost in shutdown"],
+  DSP_S_PER_S: ["s/s", "measured on the board, 2026-12-04, 240 MHz"],
+  RECORD_BUSY_240: ["", "measured SPI share of core 1, 2.6–4.5 %"],
+  CYCLE_WINDOW_S: ["s", "order analysis window, 106,496 samples"],
+  ORDER_AXIS_S: ["s", "order analysis estimate per axis and window, 1500 rpm"],
+  HOURS_PER_MONTH: ["h", "365.25 · 24 / 12"],
+};
+function buildConstants() {
+  $("constRows").innerHTML = Object.entries(M.CONSTANTS).map(([k, v]) => {
+    const [unit, src] = CONST_SOURCES[k] || ["", ""];
+    const val = typeof v === "object" ? Object.entries(v).map(([a, b]) => `${a}: ${+b.toFixed(4)}`).join(", ") : String(+v.toFixed(6));
+    return `<tr><td>${k}</td><td>${val} ${unit}</td><td>${src}</td></tr>`;
+  }).join("");
+}
+
+/* ------------------------------------------------------------------ */
+/* Wiring                                                              */
+/* ------------------------------------------------------------------ */
+function applyPreset(id) {
+  presetId = id;
+  const keep = Object.fromEntries(KEEP.map((k) => [k, S[k]]));
+  S = { ...presetOf().values, ...keep };
+  update();
+}
+
+function init() {
+  const sel = $("preset");
+  for (const fw of ["Baseline", "Tuned"]) {
+    const og = document.createElement("optgroup");
+    og.label = fw === "Baseline" ? "Baseline: today's firmware ported" : "Tuned firmware";
+    for (const p of PRESETS.filter((x) => x.fw === fw)) {
+      const o = document.createElement("option");
+      o.value = p.id; o.dataset.label = o.textContent = `${p.fw} · ${p.name}`;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  sel.addEventListener("change", () => applyPreset(sel.value));
+  $("btnReset").addEventListener("click", () => { S = M.scenario({}); P = { ...PAGE_DEFAULTS }; presetId = PRESETS[0].id; update(); });
+  buildInputs();
+  buildConstants();
+  const bt = document.createElement("div");
+  bt.className = "tip"; bt.id = "barTip";
+  $("barSvg").parentElement.style.position = "relative";
+  $("barSvg").parentElement.appendChild(bt);
+  $("barSvg").addEventListener("pointermove", barTip);
+  $("barSvg").addEventListener("pointerleave", () => bt.classList.remove("on"));
+  const svg = $("curve");
+  svg.addEventListener("pointermove", curveHover);
+  svg.addEventListener("pointerleave", () => { $("curveTip").classList.remove("on"); const hv = document.getElementById("hover"); if (hv) hv.setAttribute("visibility", "hidden"); });
+  svg.addEventListener("click", (e) => {
+    const p = curveAt(e);
+    if (!p) return;
+    S.interval_s = p.iv < 3600 ? Math.round(p.iv / 60) * 60 : Math.round(p.iv / 300) * 300;
+    update();
+  });
+  let rt = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => update()); });
+  update();
+}
+init();
+</script>
+<i id="drawn" hidden></i>
+</body>
+</html>

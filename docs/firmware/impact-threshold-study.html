@@ -1,0 +1,2623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage A threshold rule for recurring impacts · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html" aria-current=page>Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="stage-a-threshold-rule-for-recurring-impacts">Stage A threshold rule for recurring impacts</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="impact-threshold-explained.html">The same study, explained with figures</a> · <a href="baseline-v2-design.html">Baseline v2 design</a> · <a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">Known limit</a> · <a href="ereigniserkennung.html">Event detection</a> · <a href="../../source/tools/research/impact_threshold/study.py.html">Study code</a> · <a href="../../source/tools/research/impact_threshold/rules.py.html">Rules</a> · <a href="../../tools/research/impact_threshold/datasets.html">Inputs</a></p>
+<p><strong>Status, 2026-12-22: finished on 2026-12-18, option B chosen the same day.</strong> The firmware port is on branch <code>feature/impact-rule-b</code>, not on <code>main</code>. This note stays as the dated record.</p>
+<p>The study looks for a trigger rule that stays quiet on a machine that knocks during normal work and still finds real changes. It replays 1 s window values in Python; no board was used. This page is the full record with every candidate, round and limit. For a first reading take the <a href="impact-threshold-explained.html">illustrated explainer</a>.</p>
+<h2 id="in-short">In short</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Stage A, today's rule</th>
+<th>Rule B, chosen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>False events with recurring impacts of varying strength</td>
+<td>40 to 143 per hour</td>
+<td><strong>0.015 per hour</strong> (10 in 666 h)</td>
+</tr>
+<tr>
+<td>Knock recording from the bench, 135 armed windows</td>
+<td>14 events</td>
+<td><strong>0 events</strong></td>
+</tr>
+<tr>
+<td>Smallest single impact found on a quiet machine</td>
+<td>0.4 m/s²</td>
+<td>0.4 m/s²</td>
+</tr>
+<tr>
+<td>Smallest single impact found after impacts of 1 m/s² were learned for 1 h</td>
+<td>1.5 to 3 m/s²</td>
+<td><strong>5 to 20 m/s²</strong></td>
+</tr>
+<tr>
+<td>Rare group of harder impacts (1 to 5 %)</td>
+<td>42 to 102 events per hour</td>
+<td><strong>0 to 38 events per hour</strong>, a known limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>The knock recording is a bench measurement, everything else is synthetic. The runs replay three channels. A node has nine, so its rate of false events can be up to three times as high.</p>
+<details>
+<summary>All findings with their conditions</summary>
+<ul>
+<li>
+<p><strong>Recommendation after the second review:</strong> keep the stage A band and add two things per channel (<a href="#5-the-recommended-rule">section 5</a>):</p>
+<ul>
+<li>an <strong>impact cluster line</strong>: windows more than 6 spreads above the center form the impact cluster, its strength is taken as log-normal, and the trigger lies <code>z</code> = 4 standard deviations above the cluster median;</li>
+<li>a <strong>sustained-rise test</strong>, so that a load change is still found under the impact lines.</li>
+</ul>
+<p>This is the rule of the second round, <code>cluster_z4_run_v2</code>. It has a known, visible failure: a rare or new group of harder impacts triggers at every impact (below).</p>
+</li>
+<li>
+<p><strong>Not recommended as it stands: the third version</strong> (<code>cluster_z4_run</code>). It also lets the lines enclose the third-largest learned value <code>R</code> and learns an impact level that recurs three times. The review of it showed that <strong>it learns a growing fault silently</strong>. The end line lies above <code>R</code>, so an impact a little harder than <code>R</code> is learned as an ordinary window and moves <code>R</code> up, with no event and nothing to report. A fault impact once per minute that grew by 2 % per minute to ten times the normal impact gave <strong>0 events in 4 of 4 runs</strong>, and a single impact then needed 50 m/s² to be detected. The rule of the second round gave 35 to 53 events in the same runs, the first at a fault strength of 3.4 to 5.4 m/s². The statement of the earlier version of this note, &quot;three events, then reported&quot;, was wrong (<a href="#67-review-of-the-third-version">section 6.7</a>).</p>
+</li>
+<li>
+<p><strong>This is a trade-off that needs a decision</strong>, not a rule that meets every target. It removes the false events of a learned impact process, it lowers the sensitivity for single impacts while impacts are part of the learned state, and it leaves open how a strength group is handled that the learned set does not hold. <a href="#decision-needed">Decision needed</a> lists the options with their numbers.</p>
+</li>
+<li>
+<p><strong>False events with recurring impacts</strong> (third confirmation, seeds 900 to 905, synthetic): 10 events in 666 run-hours over 18 combinations of case and mode, 0.015 per hour, at most 0.025 per hour with 95 % confidence, and never more than one event in a run. Stage A gives 40 to 143 events per hour in the same runs. These runs replay three channels; a node has nine, so its rate can be up to three times as high. Both versions of the rule give the same events in these runs.</p>
+</li>
+<li>
+<p><strong>A rare or new group of harder impacts</strong> (1 to 5 % of the impacts, 2 min to 1 h of learning) <strong>is not solved.</strong> The recommended rule gives 0 to 38 events per hour there, without end; 1 h of learning removes them for a group of 5 % and not for 1 or 2 % (13 to 22 per hour). These events are visible. The third version gives at most 3 events per run when the group recurs within the horizon (92 events in 78 runs) and up to 7 per run without end when it comes in bursts further apart than the horizon, and it pays for that with the silent learning above. This case made the rule fail twice and caused both revisions (<a href="#61-first-round-and-revision">sections 6.1 and 6.2</a>).</p>
+</li>
+<li>
+<p><strong>Heavier tails than log-normal</strong> are not covered: a log-Student-t strength gives 2.33 events per hour with 5 degrees of freedom and 4.67 to 7.83 with 3 (third version: 1.17 to 2.0 and 3.0 to 4.17).</p>
+</li>
+<li>
+<p><strong>Knock recording</strong> (regression case, not an independent confirmation): the window replay gives the device's <strong>14 events</strong> for stage A and <strong>0 events</strong> for both versions of the rule in the 135 armed windows. The three quiet recordings stay at 0 events.</p>
+</li>
+<li>
+<p><strong>Weak single impacts:</strong></p>
+<ul>
+<li>In the quiet learned state nothing changes: 0.4 m/s² is detected on the synthetic bench level and on the quiet recordings, with and without the rule.</li>
+<li><strong>In the learned impact state the target is not met.</strong> In continuous mode with the default learning time of 1 h and learned impacts of 1 m/s² mean peak, a single impact is detected from <strong>5 m/s²</strong> (spread 33 %), <strong>8 to 12 m/s²</strong> (50 %) and <strong>12 to 20 m/s²</strong> (65 %). Stage A detects 1.5 to 3 m/s² there, with its 61 to 62 false events per hour.</li>
+<li>It is worse with short learning (continuous mode, 2 min: 5 to 30 m/s²), with rare impacts (one per minute: 20 m/s² after 1 h of learning, more than 50 m/s² after 10 min, stage A 0.8 m/s²) and in fixed mode with 2 min of learning (8 to more than 50 m/s²).</li>
+</ul>
+</li>
+<li>
+<p><strong>Load change and steady vibration:</strong> a level rise of ×1.3 to ×2 under an impact process was found in every run by the sustained-rise test. A lasting rise then gives one event after another until an adoption, as with stage A. Steady vibration gives the same events as stage A, because the rule is inactive without a cluster.</p>
+</li>
+<li>
+<p><strong>Limits:</strong> a rare or new group of harder impacts (above), an impact in most windows (every 1.5 s: the rule equals stage A with 8.83 events per hour; <code>quantile 99.9</code> with <code>k</code> 10 gave none), heavy tails, and the sensitivity above (<a href="#7-limits-and-assumptions">section 7</a>).</p>
+</li>
+<li>
+<p><strong>Node:</strong> no additional learned data, about 0.6 KiB of state, five more rank queries per channel and recomputation, all answered by the existing hybrid learned set. Lines from hourly histograms differed by at most 1.0 % from exact ones over a 4 h horizon, in one run per scenario.</p>
+</li>
+<li>
+<p><strong>History:</strong> the rule was frozen three times. The first rule failed the first confirmation. The second passed the second confirmation and failed the review of it with rare hard groups. The third passed the third confirmation and failed the review of it with the silent learning. The recommendation goes back to the second rule with its known failure, because that failure produces events and the third one hides a fault. This choice was made after all results were seen. It is a judgment, not a confirmed result, and no further confirmation was run for it.</p>
+</li>
+<li>
+<p><strong>Only assumed:</strong> log-normal impact strengths, a Gaussian background, the pulse model of the generator, and CPU time. The only real impact data are 4 min of hand knocks. <a href="#11-measurement-protocol-for-new-recordings">Section 11</a> lists the recordings that must follow; A4 and A7 are the cases for a new strength group and a growing fault.</p>
+</li>
+</ul>
+</details>
+<h2 id="decision-needed">Decision needed</h2>
+<blockquote>
+<p><strong>Decided on 2026-12-18 (owner):</strong> option B is the default, because the target application is slowly developing damage. The rule and its parameters (rule choice, <code>z</code>, the run test) must stay configurable, for example per preset, so a node can switch to A, C' or D for applications where single impacts matter. Questions 3 and 4 below stay open.</p>
+</blockquote>
+<p>The table and the questions below are the basis of that decision. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases <code>regular</code> and <code>jitter</code>. <code>min95</code> is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of row B in these cases. Row C was measured with the rejected third version at <code>z</code> = 3 (<code>cluster_z3_run</code>); the recommended rule at <code>z</code> = 3 gives 1.19 to 1.24 false events per hour with 1 h of learning and <code>min95</code> of 3 / 5 / 8 m/s², see <a href="impact-threshold-explained.html#8-the-decision-options-a-to-d">option C' in the explainer</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th style="text-align:right">False events per hour, 1 h learning</th>
+<th style="text-align:right">False events per hour, 2 min learning</th>
+<th style="text-align:right"><code>min95</code> in m/s², 1 h learning</th>
+<th style="text-align:right"><code>min95</code> in m/s², 2 min learning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Stage A as today</td>
+<td style="text-align:right">61 to 62</td>
+<td style="text-align:right">139.5 to 142.0</td>
+<td style="text-align:right">1.5 to 2 / 2 to 3 / 2 to 3</td>
+<td style="text-align:right">1.5 to 2 / 1.5 to 2 / 1.5 to 3</td>
+</tr>
+<tr>
+<td><strong>B. Recommended rule, <code>z</code> = 4 (chosen)</strong></td>
+<td style="text-align:right">0 to 0.06</td>
+<td style="text-align:right">0 to 0.04</td>
+<td style="text-align:right">5 / 8 to 12 / 12 to 20</td>
+<td style="text-align:right">5 to 8 / 12 to 20 / 20 to 30</td>
+</tr>
+<tr>
+<td>C. Third version, <code>z</code> = 3 (see note above)</td>
+<td style="text-align:right">0.44 to 0.56</td>
+<td style="text-align:right">0.5 to 0.8</td>
+<td style="text-align:right">3 to 5 / 5 to 8 / 8 to 12</td>
+<td style="text-align:right">3 to 5 / 5 to 8 / 8 to 12</td>
+</tr>
+<tr>
+<td>D. Settings only: <code>quantile 99.9</code>, <code>k</code> 10</td>
+<td style="text-align:right">6.87 to 7.3</td>
+<td style="text-align:right">38.63 to 40.39</td>
+<td style="text-align:right">3 / 3 to 5 / 5</td>
+<td style="text-align:right">2 to 3 / 3 to 5 / 3 to 5</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>Is the lower sensitivity in the learned impact state acceptable?</strong> With B a single impact must be 5 to 20 times the mean learned impact. No amplitude line can do better without false events, because a single impact of the size of the learned ones looks like a learned window. If it is not acceptable, the alternatives are A (an event at every harder impact) or a rule that uses time (question 4).</li>
+<li><strong><code>z</code> = 4 or 3?</strong> C detects impacts about a third smaller, one step of the probe grid, and costs about one event every two hours instead of at most one in 17 h.</li>
+<li><strong>How is a strength group handled that the learned set does not hold?</strong> This is open. Learning such a group changes <a href="baseline-v2-design.html#5-learning-rules">rule 5 of the design's learning rules</a>, by which short, isolated events expire without being learned. The owner of the design has to decide it.
+<ul>
+<li><strong>Not learned</strong> (recommended for now, <code>cluster_z4_run_v2</code>): every impact of the group is an event, without end. Round 3 gave 0 to 38 events per hour for a group of 1 to 5 % of the impacts. A healthy machine with rare harder impacts stays noisy, and a developing fault stays visible.</li>
+<li><strong>Learned after three events</strong> (third version, <code>cluster_z4_run</code>): at most 3 events per run when the group recurs within the horizon. But a fault that grows in small steps is learned without any event, a learned group lowers the detection of single impacts to 12 to more than 50 m/s², and a healthy process triggers the learning about 0.7 times per hour, so a notice per learning would not single out a fault (<a href="#67-review-of-the-third-version">section 6.7</a>). The reference of the design does not protect here: it stores <code>center</code>, <code>spread</code>, <code>lo</code> and <code>hi</code>, and these did not move while a fault of ten times the normal impact was learned.</li>
+<li><strong>Learned with a guard</strong> (open work, not implemented, not tested): freeze <code>R</code> at arming, or cap its growth per horizon against the reference, or report every rise of <code>R</code> by more than a set share. A guard also needs an impact-level health value, for example the cluster median or <code>R</code> against their values at the reference. This needs a new confirmation round with growing faults among its cases.</li>
+</ul>
+</li>
+<li><strong>Gap gate later?</strong> For regular processes the <a href="#optional-gap-gate">gap gate</a> gives the quiet sensitivity back to the windows between the beats: 50 % of the windows at a period of 5 s, 71 % at 8 s, none at 3 s, about a third with hand-like jitter at 8.4 s, and 89 to 96 % with an impact every 20 or 60 s. It cost 11 events against 1 in the case <code>loud</code>. It needs recordings of a real regular process first.</li>
+<li><strong>Dense impacts.</strong> When most windows hold an impact, B does nothing. D gave no event there and is available today.</li>
+</ol>
+<p><strong>Recommendation:</strong> B in the form of the second round, that is question 3 answered with &quot;not learned&quot; and the events of a rare or new hard group accepted as a documented limit. D documented as the setting for machines with an impact in most windows. Question 4 after the recordings of <a href="#11-measurement-protocol-for-new-recordings">section 11</a>. The guarded learning of question 3 is a follow-up study; no learning of impact levels should go into the firmware before it passed one.</p>
+<h2 id="1-problem-and-targets">1. Problem and targets</h2>
+<p>Stage A learns recurring impacts only when they have nearly the same strength. In the bench check of 2026-12-16 a person knocked every 3 s, and the node started 14 events in 2 min after learning. The trigger is <code>hi + k × spread</code> with <code>hi</code> = Q99 of all windows and <code>spread</code> from the MAD of all windows. <code>hi</code> lies among the strongest learned knocks, and the spread describes the quiet windows, so every knock that is a little harder than the learned ones triggers.</p>
+<p>Targets of this study:</p>
+<ol>
+<li><strong>False events per hour in the learned state</strong>, with a recurring impact process of varying strength. Limit for the choice: at most 0.1 events per hour in each case.</li>
+<li><strong>Smallest single impact that is still detected</strong>, in the quiet learned state and after impacts were learned.</li>
+<li>A <strong>load change</strong> and <strong>steady vibration</strong> must behave as with stage A: a level step is found, and steady vibration gives no additional events.</li>
+<li>The rule must work on the <a href="../research/hybrid-lernset.html">hybrid learned set</a>: 3,600 exact values, then hourly histograms.</li>
+</ol>
+<h2 id="2-method">2. Method</h2>
+<h3 id="replay-model">Replay model</h3>
+<p><a href="../../source/tools/research/impact_threshold/rules.py.html"><code>rules.replay</code></a> follows the stage A monitor at window level:</p>
+<ul>
+<li>Every window is learned until the learning time is reached. The band applies two windows after its request, so the first armed window is <code>learn + 1</code>, as in the recordings.</li>
+<li>Armed, continuous mode: a channel learns a value inside its end line. The band is recomputed after every 10 learned windows from the last 3,600 learned values per channel. Fixed mode stops learning at arming.</li>
+<li>An event starts when a channel exceeds its trigger. It ends after 2 windows in a row inside all end lines or after 30 windows. Event windows are not learned and the band is held.</li>
+<li>With the third version (<code>cluster_z4_run</code>), values above the impact end line are kept as pending and learned when three of them lie within the horizon (<a href="#recurring-impact-levels-are-learned">section 5</a>).</li>
+<li>Floors are the firmware defaults: 0.1 m/s² RMS, 0.5 m/s² peak, kurtosis 6.</li>
+</ul>
+<p><strong>Not modelled:</strong> drop triggers, the 100 ms fast path and stage B adoption. The fast path compares chunk peaks with the peak trigger, so the peak channel of the replay stands in for it. The check against the real knock recording in <a href="#64-recordings">section 6</a> shows that this is close enough: the replay gives the 14 events of the device.</p>
+<h3 id="synthetic-windows">Synthetic windows</h3>
+<p><a href="../../source/tools/research/impact_threshold/datasets.py.html"><code>datasets.synthetic</code></a> produces one row of RMS, peak and kurtosis per second. <a href="../../tools/research/impact_threshold/datasets.html#options-used-by-the-study">Inputs</a> describes it. In short:</p>
+<ul>
+<li><strong>Background:</strong> window statistics of Gaussian noise, scaled to the quiet bench (0.05 m/s² RMS at level 1). Levels 10 and 100 lie above the floors. A slow 47 s swing of ±8 % and a level step of ×2 are options.</li>
+<li><strong>Impacts:</strong> mean peak 1 m/s² with a coefficient of variation of 0.33, 0.5 or 0.65, the range reported for the knock check. Exact periods of 3, 5 and 8 s, or timed impacts with periods of 3.1, 5.3 and 8.4 s and 0.15 s jitter that drift through the windows as hand knocks do.</li>
+<li><strong>Single impact probe:</strong> every 7th armed window without an impact and without an event is judged a second time with an added impact of 0.1 to 50 m/s² peak (<a href="../../tools/research/impact_threshold/datasets.html#synthetic-assumptions"><code>strike</code></a>). The replay itself does not change. <code>min95</code> is the smallest amplitude from which at least 95 % of the probes trigger, also for every larger amplitude. The amplitude grid has steps of about 1.5, so <code>min95</code> is a grid value.</li>
+</ul>
+<p>Each run has the learning time plus 3,600 armed windows, so the armed exposure of a run is one hour. <code>min95</code> covers that whole hour; the result files also hold <code>min95_late</code> for its last 30 min.</p>
+<h3 id="selection-and-confirmation">Selection and confirmation</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Data</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selection</td>
+<td>Seeds 0 to 3 of the first seven cases in the next table</td>
+<td>Compare all candidates, choose the rule and its defaults</td>
+</tr>
+<tr>
+<td>Confirmation, round 1</td>
+<td>Seeds 500 to 505, plus the cases <code>mix</code>, <code>dense</code> 1.5 s and 2.4 s, <code>sparse</code> and <code>loud</code> that the selection never saw</td>
+<td>Test the frozen rule. It failed in <code>mix</code>, and the rule was revised (<a href="#61-first-round-and-revision">section 6.1</a>)</td>
+</tr>
+<tr>
+<td>Confirmation, round 2</td>
+<td>Seeds 700 to 705, plus the cases <code>mix3</code> and <code>uniform</code>, added after the revision</td>
+<td>Test the revised rule. It passed, and the review then found the same failure with a rarer hard group. The rule was revised again (<a href="#62-second-round-review-and-second-revision">section 6.2</a>)</td>
+</tr>
+<tr>
+<td>Development of the second revision</td>
+<td>Seeds 9100 to 9105: the reviewer's cases, then one run of the round 3 cases</td>
+<td>Find the revision. Nothing was changed after that run. The run is not logged in <code>runs.csv</code>, so this cannot be verified</td>
+</tr>
+<tr>
+<td>Confirmation, round 3</td>
+<td>Seeds 900 to 905, plus rare hard groups, heavy tails, drift, smaller steps and the default learning time of 1 h</td>
+<td>Test the third version (<a href="#63-third-round">section 6.3</a>). It passed, and the review then found the silent learning (<a href="#67-review-of-the-third-version">section 6.7</a>)</td>
+</tr>
+<tr>
+<td>Review of round 3</td>
+<td>The reviewer's cases on seeds 12000 to 12003 and 12100 to 12103: growing faults, bursts, a group that appears after learning</td>
+<td>Not part of the result files. The numbers of <a href="#67-review-of-the-third-version">section 6.7</a> are copied from the reviewer's runs</td>
+</tr>
+<tr>
+<td>Recordings</td>
+<td>Three quiet bench recordings and the knock recording</td>
+<td>Quiet recordings confirm the quiet state only. The knock recording motivated the problem, so it is a <strong>regression case only</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>From round 3 on, every run appends its time and the hashes of <code>rules.py</code>, <code>datasets.py</code> and <code>study.py</code> to <code>runs.csv</code>, so the code that wrote each result file can be checked. Round 3 ran first. The selection and the rounds 1 and 2 were then repeated with the same code to add the columns of the final rule. Their earlier rules are kept in the code as <code>cluster_z4_run_v1</code> and <code>cluster_z4_run_v2</code> and give the numbers of their time. For rounds 1 and 2 the order of freezing is documented in this text only. The freezing of the third version before round 3 is documented in this text only as well, because the development run on seeds 9100 to 9105 was not logged.</p>
+<p>The hashes are the first 16 hex digits of the SHA-256 of the three files with LF line endings, as they were on disk. <code>.gitattributes</code> does not pin <code>*.py</code> to LF, so a Windows clone with <code>core.autocrlf=true</code> holds CRLF copies with other hashes. Check against the stored content instead, in Git Bash from the repository root:</p>
+<div class="code"><pre tabindex="0"><code><span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span>rules<span class="w"> </span>datasets<span class="w"> </span>study<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>git<span class="w"> </span>show<span class="w"> </span>HEAD:tools/research/impact_threshold/<span class="nv">$f</span>.py<span class="w"> </span><span class="p">|</span><span class="w"> </span>sha256sum<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-c1-16<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</code></pre></div>
+<p>Expected for the result files of this note: <code>ce3821e48c721174</code>, <code>ca1ac4b889ff3c54</code>, <code>0480af4bc7940bf6</code>. <code>tr -d '\r' &lt; file | sha256sum</code> gives the same for a working copy.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Content</th>
+<th>Runs per seed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steady</code></td>
+<td>No impacts. Levels 1, 10 and 100, each with and without swing</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>Impacts exactly every 3, 5 or 8 s, three spreads. Four settings: continuous or fixed mode, 120 s or 600 s of learning. Round 3 adds continuous mode with 3,600 s, the firmware default</td>
+<td>36 (45)</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>Timed impacts (3.1, 5.3, 8.4 s, jitter 0.15 s), three spreads, continuous and fixed mode, 120 s. Round 3 adds 3,600 s</td>
+<td>18 (27)</td>
+</tr>
+<tr>
+<td><code>slip</code></td>
+<td>As <code>regular</code>, and after 20 min armed every impact comes one window late</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>Gamma-distributed peaks instead of log-normal ones</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>dense</code></td>
+<td>An impact every 2 s with jitter (selection). Confirmation adds 1.5 s and 2.4 s, round 3 also 1.5 s with 3,600 s of learning</td>
+<td>1 (3, 4)</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>Level step ×2 in the middle of the run, at levels 2 and 10, with and without impacts. Events are counted before the step; the step counts as found when an event starts within 6 windows</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td>From round 1: 70 % soft and 30 % hard impacts of two fixed sizes, spread 0.65, timed</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>From round 1: an impact every 20 or 60 s, 600 s of learning. Round 3 adds 3,600 s</td>
+<td>2 (4)</td>
+</tr>
+<tr>
+<td><code>loud</code></td>
+<td>From round 1: level 10 with impacts of 20 m/s² mean peak. Round 3 adds 3,600 s at a period of 3 s</td>
+<td>9 (12)</td>
+</tr>
+<tr>
+<td><code>mix3</code></td>
+<td>From round 2: three sizes with 50 %, 38 % and 12 %, spread 0.65, timed</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>uniform</code></td>
+<td>From round 2: uniformly distributed peaks, spread 0.5, timed</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>hard1</code>, <code>hard2</code>, <code>hard5</code></td>
+<td>Round 3, the reviewer's case: impacts of one fixed size every 3.1 s, of which 1, 2 or 5 % are three times as hard. 120, 600 and 3,600 s of learning</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>hard2v</code>, <code>hard5far</code></td>
+<td>Round 3: the same on impacts with a spread of 33 %: 2 % four times as hard at 3.1 s, and 5 % eight times as hard at 8.4 s. 600 and 3,600 s</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>logt5</code>, <code>logt3</code></td>
+<td>Round 3: log strength from a Student t distribution with 5 or 3 degrees of freedom, spread 0.5, 3.1 s. 120 and 3,600 s</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>drift</code></td>
+<td>Round 3: the impact strength swings by ±30 % in 10 min (spread 0.33, 3.1 s) or ±50 % in 15 min (spread 0.5, 5.3 s)</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>Round 3: level 2 with impacts every 3.1 s and a rise of ×1.3 or ×1.5, a rise of ×2 with impacts every 8.4 s, and a rise, a fall and a second rise of ×2</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every scenario has its own seeds, so its runs are independent of the other scenarios.</p>
+<h2 id="3-candidates">3. Candidates</h2>
+<p>All candidates keep the stage A drop side and change only the rise lines. <code>center</code>, <code>spread</code> and <code>hi</code> are the stage A statistics of the channel.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage_a</code></td>
+<td>Today: <code>hi</code> = Q99, <code>k</code> = 3</td>
+</tr>
+<tr>
+<td><code>q999_k10</code></td>
+<td>Higher quantile and wider margin: <code>hi</code> = Q99.9, <code>k</code> = 10. The setting that gave no event in the <a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">after-the-fact replay</a> with kurtosis off</td>
+</tr>
+<tr>
+<td><code>tail2</code></td>
+<td>Spread of the upper edge: margin <code>3 × spread + 2 × (Q95 − Q80)</code> when <code>Q80 − center &gt; 6 × spread</code>. The pilot rule proposed by the replay on the stage A threshold branch, commit <code>0e28c78</code> (document <code>docs/research/stage-a-threshold.md</code> on <code>feature/xyz-setup</code>)</td>
+</tr>
+<tr>
+<td><code>gpd</code></td>
+<td>Extreme value model: generalised Pareto fit to the excesses over Q90 (method of moments), trigger at the level expected in 1 of 10,000 windows</td>
+</tr>
+<tr>
+<td><code>cluster_*</code></td>
+<td>Statistic of the impact process: the windows more than 6 spreads above the center form the impact cluster. The impact strength is taken as log-normal and the trigger lies <code>z</code> standard deviations above the cluster median. Variants: <code>z</code> 3, 3.5, 4, 5; <code>raw</code> and <code>excess</code> fit the value or the part above the center for every feature; <code>v1</code> takes the spread from one quantile only (first frozen rule); <code>v2</code> takes the larger of two (second frozen rule)</td>
+</tr>
+<tr>
+<td><code>*_run</code></td>
+<td>Adds the sustained-rise test: a channel that stays above its quiet-body trigger for longer than it ever did while learning triggers as well</td>
+</tr>
+<tr>
+<td><code>cluster_z4_run</code>, <code>cluster_z3_run</code></td>
+<td>The third version and its variant with <code>z</code> = 3: as <code>v2</code>, with lines that enclose every level that recurred and with learning of recurring impact levels</td>
+</tr>
+<tr>
+<td><code>gap_*</code></td>
+<td>Combination with a rhythm: the gaps between impact windows are learned. An impact window at an unexpected time is judged against the quiet-body trigger. <code>tol1</code> accepts gaps one window shorter or longer. Both variants bridge two missed impacts and build on <code>v2</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The firmware's own <a href="ereigniserkennung.html#8-optional-impact-rhythm-mode">impact rhythm mode</a> works on samples, needs an operator to confirm a good run and replaces the peak and kurtosis triggers. The <code>gap</code> candidates are the automatic, window-level counterpart inside the band.</p>
+<h2 id="4-selection">4. Selection</h2>
+<p>Seeds 0 to 3, <code>selection.csv</code>. The tables come from the final code, so they also show the two later rules <code>cluster_z4_run_v2</code> and <code>cluster_z4_run</code> and the variant <code>cluster_z3_run</code>. At the time of the choice the candidate was <code>cluster_z4_run_v1</code>.</p>
+<p><strong>False events per hour in the learned state.</strong> <code>cont</code> = continuous mode, <code>fixed</code> = fixed mode, the number is the learning time in s. Each column has 36 run-hours, <code>gamma</code> 12 and <code>dense</code> 4.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">regular cont120</th>
+<th style="text-align:right">regular fixed120</th>
+<th style="text-align:right">regular cont600</th>
+<th style="text-align:right">regular fixed600</th>
+<th style="text-align:right">jitter cont120</th>
+<th style="text-align:right">jitter fixed120</th>
+<th style="text-align:right">slip cont120</th>
+<th style="text-align:right">gamma cont120</th>
+<th style="text-align:right">dense cont120</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage_a</code></td>
+<td style="text-align:right">148.36</td>
+<td style="text-align:right">68.75</td>
+<td style="text-align:right">84.89</td>
+<td style="text-align:right">37.78</td>
+<td style="text-align:right">142.58</td>
+<td style="text-align:right">69.22</td>
+<td style="text-align:right">144.61</td>
+<td style="text-align:right">120.17</td>
+<td style="text-align:right">157.0</td>
+</tr>
+<tr>
+<td><code>q999_k10</code></td>
+<td style="text-align:right">51.17</td>
+<td style="text-align:right">34.44</td>
+<td style="text-align:right">13.72</td>
+<td style="text-align:right">7.89</td>
+<td style="text-align:right">33.08</td>
+<td style="text-align:right">30.31</td>
+<td style="text-align:right">42.72</td>
+<td style="text-align:right">22.0</td>
+<td style="text-align:right">28.5</td>
+</tr>
+<tr>
+<td><code>tail2</code></td>
+<td style="text-align:right">100.33</td>
+<td style="text-align:right">45.19</td>
+<td style="text-align:right">60.03</td>
+<td style="text-align:right">23.28</td>
+<td style="text-align:right">98.58</td>
+<td style="text-align:right">49.53</td>
+<td style="text-align:right">96.47</td>
+<td style="text-align:right">88.5</td>
+<td style="text-align:right">9.25</td>
+</tr>
+<tr>
+<td><code>gpd</code></td>
+<td style="text-align:right">22.83</td>
+<td style="text-align:right">12.75</td>
+<td style="text-align:right">5.81</td>
+<td style="text-align:right">2.31</td>
+<td style="text-align:right">16.06</td>
+<td style="text-align:right">8.25</td>
+<td style="text-align:right">20.86</td>
+<td style="text-align:right">11.42</td>
+<td style="text-align:right">8.75</td>
+</tr>
+<tr>
+<td><code>cluster_raw_z4</code></td>
+<td style="text-align:right">0.33</td>
+<td style="text-align:right">0.19</td>
+<td style="text-align:right">0.42</td>
+<td style="text-align:right">0.14</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.31</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><code>cluster_excess_z4</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><code>cluster_z3</code></td>
+<td style="text-align:right">1.22</td>
+<td style="text-align:right">1.25</td>
+<td style="text-align:right">1.47</td>
+<td style="text-align:right">0.39</td>
+<td style="text-align:right">1.22</td>
+<td style="text-align:right">0.33</td>
+<td style="text-align:right">1.33</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">3.25</td>
+</tr>
+<tr>
+<td><code>cluster_z35</code></td>
+<td style="text-align:right">0.14</td>
+<td style="text-align:right">0.11</td>
+<td style="text-align:right">0.14</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">0.08</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.25</td>
+</tr>
+<tr>
+<td><code>cluster_z4</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><code>cluster_z5</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><code>cluster_z4_run_v1</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.06</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.25</td>
+</tr>
+<tr>
+<td><code>cluster_z4_run_v2</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><strong><code>cluster_z4_run</code></strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.03</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+<td style="text-align:right"><strong>0.0</strong></td>
+</tr>
+<tr>
+<td><code>cluster_z3_run</code></td>
+<td style="text-align:right">0.69</td>
+<td style="text-align:right">1.25</td>
+<td style="text-align:right">0.69</td>
+<td style="text-align:right">0.39</td>
+<td style="text-align:right">0.67</td>
+<td style="text-align:right">0.33</td>
+<td style="text-align:right">0.56</td>
+<td style="text-align:right">0.17</td>
+<td style="text-align:right">1.0</td>
+</tr>
+<tr>
+<td><code>gap_z4_run</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.53</td>
+<td style="text-align:right">0.5</td>
+<td style="text-align:right">0.94</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">16.0</td>
+</tr>
+<tr>
+<td><code>gap_z4_tol1_run</code></td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.03</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Smallest single impact detected in 95 % of the probes</strong> (<code>min95</code>, m/s², pooled over periods and spreads), the load step and the steady case:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">regular cont120</th>
+<th style="text-align:right">regular cont600</th>
+<th style="text-align:right">jitter cont120</th>
+<th style="text-align:right">regular fixed120</th>
+<th style="text-align:right">Share of probes found at 0.5 m/s², regular / jitter</th>
+<th style="text-align:right">Load step found</th>
+<th style="text-align:right">Events per hour before the step</th>
+<th style="text-align:right">Steady, events per hour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage_a</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">37.26</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>q999_k10</code></td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">11.13</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td><code>tail2</code></td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">24.45</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>gpd</code></td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">6.08</td>
+<td style="text-align:right">0.79</td>
+</tr>
+<tr>
+<td><code>cluster_raw_z4</code></td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_excess_z4</code></td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z3</code></td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">2.85</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z35</code></td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z4</code></td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z5</code></td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z4_run_v1</code></td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z4_run_v2</code></td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><strong><code>cluster_z4_run</code></strong></td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>cluster_z3_run</code></td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">2.2</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>gap_z4_run</code></td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">1 / 0.33</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+<tr>
+<td><code>gap_z4_tol1_run</code></td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">&gt;50</td>
+<td style="text-align:right">0.44 / 0.12</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.94</td>
+<td style="text-align:right">0.88</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the selection shows:</p>
+<ul>
+<li><strong>A higher quantile, a wider <code>k</code>, the Q80 to Q95 width and the Pareto fit do not solve it.</strong> They leave 2 to 100 events per hour. <code>q999_k10</code>, the setting that was silent on the knock recording with kurtosis off, keeps 8 to 51 per hour. <code>tail2</code> needs impacts in more than 20 % of the windows for its gate and loses its effect at periods longer than about 5 s.</li>
+<li><strong>The impact cluster does.</strong> With <code>z</code> = 4 it stays at or below 0.03 events per hour in every case. <code>z</code> = 3 (<code>cluster_z3</code>) gives 0.25 to 3.25 per hour, <code>z</code> = 3.5 gives up to 0.25 and misses the limit of 0.1 in four columns, <code>z</code> = 5 is silent but needs 30 to 50 m/s² for a single impact.</li>
+<li><strong>What is fitted matters.</strong> Fitting the raw value for every feature (<code>cluster_raw_z4</code>) leaves up to 0.42 events per hour, all of them from RMS, whose log is not normal near the background. Fitting the excess over the center for every feature (<code>cluster_excess_z4</code>) is silent but less sensitive (30 against 20 m/s²). The chosen mix, excess energy for RMS and the raw value for peak and kurtosis, has neither problem.</li>
+<li><strong>Without the sustained-rise test the load step is missed</strong> in 4 of 16 runs: the four runs at level 2 with an impact process, where the impact lines lie above the new level.</li>
+<li><strong>The gate on exact gaps is too strict.</strong> <code>gap_z4_run</code> gives back the full quiet sensitivity between regular beats (0.4 m/s²), but costs 0.5 events per hour with jitter, one event per slip and 16 per hour with dense impacts. With one window of tolerance it adds no event in the selection and still returns 44 % of the windows between regular beats and 12 % with jitter.</li>
+<li><strong>The steady case is not touched.</strong> Without a cluster all cluster rules are stage A. Stage A itself gives 0.88 events per hour there; <a href="#66-load-change-and-steady-vibration">section 6.6</a> looks at that.</li>
+</ul>
+<p><strong>Choice:</strong> <code>cluster_z4_run_v1</code>. It stayed at or below 0.1 events per hour in all cases with impacts in continuous mode, did not add events in the steady case and found every load step. One exception was accepted knowingly: 1 event in the 4 h of <code>dense</code> (0.25 per hour). By the stated criterion alone, the gap gate with tolerance (<code>gap_z4_tol1_run</code>) would have been chosen: it had no more events and was more sensitive between regular beats. It was set aside by two added judgments, the simpler rule and the doubt that a real process is as regular as the synthetic cases. The later rounds support that: in the case <code>loud</code> the gap gate gave more events than the plain rule (<a href="#63-third-round">section 6.3</a>).</p>
+<p><strong>Sensitivity by spread</strong> of the rule of the second round, which gives the same lines as the third version in these cases (<code>selection_detail.csv</code>, <code>min95</code> in m/s² for periods of 3 / 5 / 8 s, mean impact peak 1 m/s²):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Spread of the impact peaks</th>
+<th style="text-align:right">Stage A, 2 min learning</th>
+<th style="text-align:right">Rule, 2 min learning</th>
+<th style="text-align:right">Rule, 10 min learning</th>
+<th style="text-align:right">Line for a large cluster (computed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33 %</td>
+<td style="text-align:right">2 / 1.5 / 1.5</td>
+<td style="text-align:right">5 / 5 / 8</td>
+<td style="text-align:right">5 / 5 / 5</td>
+<td style="text-align:right">3.4</td>
+</tr>
+<tr>
+<td>50 %</td>
+<td style="text-align:right">3 / 2 / 1.5</td>
+<td style="text-align:right">12 / 12 / 12</td>
+<td style="text-align:right">8 / 12 / 12</td>
+<td style="text-align:right">5.9</td>
+</tr>
+<tr>
+<td>65 %</td>
+<td style="text-align:right">3 / 2 / 1.5</td>
+<td style="text-align:right">20 / 30 / 30</td>
+<td style="text-align:right">12 / 12 / 20</td>
+<td style="text-align:right">9.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last column is the peak line for a log-normal strength once the cluster is large: <code>median × exp(4 × sigma)</code>. The simulated values lie above it because the cluster is still small in the first minutes (<code>z_n</code>), because the larger of two spread estimates is used, and because <code>min95</code> is a grid value that 95 % of the probes over the whole hour must reach.</p>
+<h2 id="5-the-recommended-rule">5. The recommended rule</h2>
+<p>The recommended rule adds two things to stage A, per channel: the impact cluster line and the sustained-rise test. Everything else stays: <code>center</code>, <code>spread</code>, <code>lo</code>, <code>hi</code>, the drop lines, the learning rules, the floors and the fast path. It is <code>cluster_z4_run_v2</code> in the study code.</p>
+<p>The third version (<code>cluster_z4_run</code>, the constant <code>FROZEN</code> of <code>study.py</code>) adds two more parts: the anchor <code>R</code> and the learning of recurring impact levels. They are described here because the code and the result files hold them. <strong>They are not recommended as they stand</strong> (<a href="#67-review-of-the-third-version">section 6.7</a>).</p>
+<h3 id="impact-cluster">Impact cluster</h3>
+<div class="code"><pre tabindex="0"><code>split   = center + 6 × spread
+n       = learned values above split            share = n / size of the learned set
+active  = n ≥ 8 and share ≥ 1 − q               (q = trigger quantile, default 0.99)
+
+A  = quantile(1 − share / 2)                    median of the cluster
+B  = quantile(1 − 0.1587 × share)               its +1 sigma quantile
+C  = quantile(1 − 0.02275 × share)              its +2 sigma quantile
+f(x) = x² − center²  for RMS,  f(x) = x  for peak and kurtosis
+sigma  = max( ln(f(B) / f(A)),  ln(f(C) / f(A)) / 2 )
+z_n    = z × (1 + (z² + 1) / n)                 z = 4 by default
+
+impact trigger = f⁻¹( f(A) × exp(z_n × sigma) )
+impact end     = f⁻¹( f(A) × exp(0.75 × z_n × sigma) )
+
+--- third version only, not recommended as it stands ---
+R  = third-largest learned value               the level that recurred
+g  = ln(f(R) / f(A))                            at least 0
+impact trigger = at least f⁻¹( f(A) × exp(1.25 × g) )
+impact end     = at least f⁻¹( f(A) × exp(1.125 × g) )
+--- end of the third version&#x27;s part ---
+
+trigger = max(stage A trigger, impact trigger)
+end     = max(stage A end, impact end)
+
+body hi      = quantile(q × (1 − share))        Q99 of the windows below the split
+body trigger = max(body hi + k × spread, floor)
+body end     = max(body hi + k/2 × spread, 0.8 × floor)
+</code></pre></div>
+<p>Reading:</p>
+<ul>
+<li><strong>The cluster</strong> is the set of windows that stand clearly above the normal level. Without at least 8 such windows, or when they are rarer than <code>1 − q</code> of the windows, the channel keeps the stage A lines. Rare impacts therefore still trigger, as the design says for patterns rarer than 1 % of the windows.</li>
+<li><strong>The spread of the impacts</strong> comes from the upper half of the cluster only, so weak impacts that merge into the background do not widen it. The second estimate from the +2 sigma quantile covers a minority of much harder impacts (<a href="#61-first-round-and-revision">section 6.1</a>).</li>
+<li><strong><code>f</code></strong> states what is taken as log-normal. An impact adds its energy to the background, so the RMS line is computed on the excess energy. The peak of a window with an impact is the impact itself. In the generator kurtosis saturates for strong impacts, which makes its fit cautious there. That is a property of the generator's fixed pulse length: on the real knock recording kurtosis started 12 of the 14 stage A events.</li>
+<li><strong><code>z_n</code></strong> widens the margin while the cluster is small and the spread poorly known. With 24 impacts it is 1.7 × <code>z</code>, with 100 impacts 1.17 × <code>z</code>, with 1,000 impacts 1.02 × <code>z</code>.</li>
+<li><strong>The end line</strong> at 75 % of the margin keeps nearly all learned impacts inside it. An end line at half the margin would cut off the top 2 % of the impacts and let the spread shrink.</li>
+<li><strong><code>R</code></strong> (third version only) makes the lines enclose every level that occurred at least three times in the learned set, however rare it is. The quantiles <code>B</code> and <code>C</code> cannot see a group below about 2 % of the impacts. The trigger lies 25 % and the end line 12.5 % of the log distance beyond <code>R</code>, so such a group stays inside the end line and keeps being learned. One or two outliers during learning change nothing. For log-normal strengths <code>R</code> rarely sets the line: with 1,200 impacts it lies near 2.9 standard deviations, which gives 3.6 against <code>z</code> = 4. <strong>This margin is also what makes the third version a ratchet:</strong> a value between <code>R</code> and the end line is learned as an ordinary window, joins the three largest learned values and moves <code>R</code> and both lines up (<a href="#67-review-of-the-third-version">section 6.7</a>).</li>
+</ul>
+<h3 id="recurring-impact-levels-are-learned">Recurring impact levels are learned</h3>
+<p><strong>Third version only, not recommended as it stands.</strong> It changes rule 5 of the design's <a href="baseline-v2-design.html#5-learning-rules">learning rules</a>, by which short, isolated events expire without being learned.</p>
+<p>In continuous mode a value above the end line is never learned. A strength group that was not in the learned set at arming would therefore trigger without end, and the line could not recover. This happened twice in the study (<a href="#61-first-round-and-revision">sections 6.1 and 6.2</a>). This part of the rule closes that trap:</p>
+<div class="code"><pre tabindex="0"><code>pending:  value of a channel with an active cluster above its impact end line,
+          in a window outside a running event              kept with its time, per channel
+learn:    3 pending values of a channel younger than the horizon
+          → all three go into the learned set, the band is recomputed
+</code></pre></div>
+<ul>
+<li>The first window of an event counts, the following windows of the event do not. A lasting rise therefore cannot enter this way; the sustained-rise test and the adoption rule of the design handle it.</li>
+<li>After three events <code>R</code> is the new level and the lines enclose it. The earlier wording of this note, that a new recurring impact level costs three events and is then reported, <strong>holds only for a level that appears at its full size</strong>. A level that grows in steps smaller than the anchor margin is learned window by window, with no event and no pending value (<a href="#67-review-of-the-third-version">section 6.7</a>). It is also not the count form of the design's <a href="baseline-v2-design.html#5-learning-rules">adoption rule</a>: that rule needs a majority of the windows of 10 min or three events of full length, and rule 5 lets short events expire. And the replay does not count or report a learning; the notice was only proposed.</li>
+<li>Fixed mode has no pending values, as in the design. A new level triggers every time there.</li>
+<li>Without an active cluster on the channel nothing is pending. Rare impacts on a quiet machine stay events.</li>
+</ul>
+<h3 id="sustained-rise">Sustained rise</h3>
+<p>The impact lines lie far above the quiet windows, so a lasting rise of the level between the impacts would no longer trigger. The second part restores that:</p>
+<div class="code"><pre tabindex="0"><code>run      = windows in a row with value &gt; body trigger            per channel, every window
+longest  = longest run that ended without an event               learned
+sustained rise:  cluster active and run ≥ longest + 2            starts an event
+</code></pre></div>
+<p>An event started by a sustained rise ends when its channel is back inside the body end line for <code>post</code> windows, or at <code>max</code>. While the cluster is inactive the body lines equal the stage A lines and the test never fires.</p>
+<h3 id="defaults">Defaults</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>z</code></td>
+<td>4</td>
+<td>Margin above the cluster median in standard deviations of the log strength. Setting, 2 to 8, or off</td>
+</tr>
+<tr>
+<td>Gate</td>
+<td>6 spreads</td>
+<td>Distance of the split from the center. Constant</td>
+</tr>
+<tr>
+<td>Smallest cluster</td>
+<td>8 windows and <code>1 − q</code> of the set</td>
+<td>Constant</td>
+</tr>
+<tr>
+<td>End share</td>
+<td>0.75</td>
+<td>Constant</td>
+</tr>
+<tr>
+<td>Run margin</td>
+<td>2 windows</td>
+<td>Constant</td>
+</tr>
+<tr>
+<td>Recurrence</td>
+<td>3 values within the horizon</td>
+<td>Number of pending impact values that are learned together, and the rank of <code>R</code>. Third version only; not part of the recommendation</td>
+</tr>
+<tr>
+<td>Anchor margin</td>
+<td>25 % (trigger) and 12.5 % (end) of the log distance to <code>R</code></td>
+<td>Third version only; not part of the recommendation</td>
+</tr>
+<tr>
+<td><code>q</code>, <code>k</code>, floors</td>
+<td>0.99, 3, 0.1 / 0.5 / 6</td>
+<td>Unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="optional-gap-gate">Optional: gap gate</h3>
+<p>The candidate <code>gap_z4_tol1_run</code> adds one node-wide table of the gaps between impact windows (1 to 63 windows). A gap counts as usual when it has at least 5 % of the observed gaps and at least 3 observations. A window is <strong>expected</strong> when an impact window lies a usual gap, or two or three times that gap, before it, give or take one window. Expected windows use the impact lines, all other windows the body lines. It was studied on the rule of the second round, which is the recommended one.</p>
+<p>It returns the quiet sensitivity to the windows between the beats. In round 3 the share of probes found at 0.5 m/s² was 0 % at a period of 3 s, 50 % at 5 s and 71 % at 8 s with exact periods, 30 to 36 % with jitter at 8.4 s and none at 3.1 and 5.3 s, and 89 to 96 % with an impact every 20 or 60 s. It added no event in the selection. In the case <code>loud</code> it gave more events than the plain rule in both later rounds (11 against 1 in round 3). It is <strong>not part of the recommendation</strong> yet, because its benefit depends on how regular the process is at a resolution of 1 s, and the only real impact recording is 4 min of hand knocks. Decide after recordings of a machine with a regular impact (<a href="#11-measurement-protocol-for-new-recordings">section 11</a>).</p>
+<h2 id="6-confirmation">6. Confirmation</h2>
+<p>The tables give events per hour and, where there were events, their number and the largest count of one run in brackets. The rule that was frozen for the round is bold.</p>
+<h3 id="61-first-round-and-revision">6.1 First round and revision</h3>
+<p>The first frozen rule (<code>cluster_z4_run_v1</code>) took the spread of the impacts from one quantile pair, the cluster median and its +1 sigma quantile. Round 1 (<code>validation_round1.csv</code>, seeds 500 to 505):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Mode</th>
+<th style="text-align:right">Hours</th>
+<th style="text-align:right"><code>stage_a</code></th>
+<th style="text-align:right"><strong><code>cluster_z4_run_v1</code></strong></th>
+<th style="text-align:right"><code>cluster_z4_run_v2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steady</code></td>
+<td>cont120</td>
+<td style="text-align:right">36.0</td>
+<td style="text-align:right">0.81 (29, 5)</td>
+<td style="text-align:right"><strong>0.81 (29, 5)</strong></td>
+<td style="text-align:right">0.81 (29, 5)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">145.13 (7837, 282)</td>
+<td style="text-align:right"><strong>0.07 (4, 1)</strong></td>
+<td style="text-align:right">0.04 (2, 1)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">60.91 (3289, 192)</td>
+<td style="text-align:right"><strong>0.04 (2, 1)</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">82.7 (4466, 119)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">42.96 (2320, 74)</td>
+<td style="text-align:right"><strong>0.06 (3, 1)</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">147.65 (7973, 254)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">64.02 (3457, 199)</td>
+<td style="text-align:right"><strong>0.11 (6, 4)</strong></td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>slip</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">141.76 (7655, 322)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">134.22 (2416, 219)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>dense</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">89.72 (1615, 174)</td>
+<td style="text-align:right"><strong>3.11 (56, 12)</strong></td>
+<td style="text-align:right">2.94 (53, 12)</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>cont120</td>
+<td style="text-align:right">11.6</td>
+<td style="text-align:right">33.73 (391, 99)</td>
+<td style="text-align:right"><strong>2.42 (28, 7)</strong></td>
+<td style="text-align:right">2.42 (28, 7)</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">137.28 (2471, 214)</td>
+<td style="text-align:right"><strong>29.17 (525, 202)</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>cont600</td>
+<td style="text-align:right">12.0</td>
+<td style="text-align:right">69.75 (837, 100)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>loud</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">140.09 (7565, 215)</td>
+<td style="text-align:right"><strong>0.06 (3, 3)</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The frozen rule failed in <code>mix</code></strong> with 29.17 events per hour (525 events, 202 in one run). There 30 % of the impacts are hard and 70 % soft. In runs whose learned set held fewer than about 16 % hard impacts, the +1 sigma quantile lay among the soft ones. The spread came out near zero, the line sat just above the soft impacts, and every hard impact triggered. In continuous mode such a state did not heal, because a value above the end line was never learned.</p>
+<p><strong>First revision (<code>cluster_z4_run_v2</code>):</strong> the spread is the larger of two estimates, from the +1 sigma and from the +2 sigma quantile of the cluster (<code>C</code> in <a href="#5-the-recommended-rule">section 5</a>). The last column above shows that rule on the round 1 seeds. Those numbers are <strong>not independent</strong>, because the revision was made on them.</p>
+<h3 id="62-second-round-review-and-second-revision">6.2 Second round, review and second revision</h3>
+<p>Round 2 (<code>validation_round2.csv</code>, seeds 700 to 705) repeated all cases on new seeds and added <code>mix3</code> (three strength groups, the hardest 12 %) and <code>uniform</code>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Mode</th>
+<th style="text-align:right">Hours</th>
+<th style="text-align:right"><code>stage_a</code></th>
+<th style="text-align:right"><code>q999_k10</code></th>
+<th style="text-align:right"><code>tail2</code></th>
+<th style="text-align:right"><code>cluster_z4_run_v1</code></th>
+<th style="text-align:right"><strong><code>cluster_z4_run_v2</code></strong></th>
+<th style="text-align:right"><code>gap_z4_tol1_run</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steady</code></td>
+<td>cont120</td>
+<td style="text-align:right">36.0</td>
+<td style="text-align:right">0.67 (24, 3)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.67 (24, 3)</td>
+<td style="text-align:right">0.67 (24, 3)</td>
+<td style="text-align:right"><strong>0.67 (24, 3)</strong></td>
+<td style="text-align:right">0.67 (24, 3)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">151.2 (8165, 285)</td>
+<td style="text-align:right">43.72 (2361, 170)</td>
+<td style="text-align:right">100.44 (5424, 260)</td>
+<td style="text-align:right">0.09 (5, 1)</td>
+<td style="text-align:right"><strong>0.04 (2, 1)</strong></td>
+<td style="text-align:right">0.04 (2, 1)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">55.46 (2995, 153)</td>
+<td style="text-align:right">26.04 (1406, 92)</td>
+<td style="text-align:right">31.76 (1715, 100)</td>
+<td style="text-align:right">0.13 (7, 6)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">82.5 (4455, 127)</td>
+<td style="text-align:right">12.48 (674, 30)</td>
+<td style="text-align:right">58.2 (3143, 119)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">41.8 (2257, 67)</td>
+<td style="text-align:right">8.56 (462, 34)</td>
+<td style="text-align:right">26.57 (1435, 60)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">133.33 (7200, 197)</td>
+<td style="text-align:right">33.65 (1817, 84)</td>
+<td style="text-align:right">92.15 (4976, 195)</td>
+<td style="text-align:right">0.04 (2, 1)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">75.54 (4079, 181)</td>
+<td style="text-align:right">33.07 (1786, 111)</td>
+<td style="text-align:right">56.96 (3076, 181)</td>
+<td style="text-align:right">0.07 (4, 2)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>slip</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">130.81 (7064, 243)</td>
+<td style="text-align:right">34.35 (1855, 194)</td>
+<td style="text-align:right">82.19 (4438, 210)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">143.56 (2584, 288)</td>
+<td style="text-align:right">32.5 (585, 140)</td>
+<td style="text-align:right">89.94 (1619, 213)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>dense</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">99.78 (1796, 224)</td>
+<td style="text-align:right">19.22 (346, 70)</td>
+<td style="text-align:right">8.94 (161, 17)</td>
+<td style="text-align:right">3.67 (66, 17)</td>
+<td style="text-align:right"><strong>3.56 (64, 17)</strong></td>
+<td style="text-align:right">3.94 (71, 17)</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>cont120</td>
+<td style="text-align:right">11.6</td>
+<td style="text-align:right">33.04 (383, 108)</td>
+<td style="text-align:right">9.49 (110, 31)</td>
+<td style="text-align:right">21.65 (251, 55)</td>
+<td style="text-align:right">2.85 (33, 7)</td>
+<td style="text-align:right"><strong>2.76 (32, 7)</strong></td>
+<td style="text-align:right">2.76 (32, 7)</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">127.5 (2295, 187)</td>
+<td style="text-align:right">16.78 (302, 39)</td>
+<td style="text-align:right">90.0 (1620, 187)</td>
+<td style="text-align:right">6.22 (112, 109)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>cont600</td>
+<td style="text-align:right">12.0</td>
+<td style="text-align:right">69.17 (830, 107)</td>
+<td style="text-align:right">14.0 (168, 28)</td>
+<td style="text-align:right">69.17 (830, 107)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>loud</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">136.76 (7385, 233)</td>
+<td style="text-align:right">32.83 (1773, 130)</td>
+<td style="text-align:right">80.0 (4320, 233)</td>
+<td style="text-align:right">0.07 (4, 2)</td>
+<td style="text-align:right"><strong>0.04 (2, 1)</strong></td>
+<td style="text-align:right">0.11 (6, 1)</td>
+</tr>
+<tr>
+<td><code>mix3</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">129.33 (2328, 236)</td>
+<td style="text-align:right">28.28 (509, 84)</td>
+<td style="text-align:right">80.33 (1446, 196)</td>
+<td style="text-align:right">18.83 (339, 80)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>uniform</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">160.39 (2887, 261)</td>
+<td style="text-align:right">59.61 (1073, 139)</td>
+<td style="text-align:right">95.67 (1722, 222)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The revised rule passed: 6 events in 516 run-hours of the rows with an impact process other than <code>dense</code>, and no run with more than one event.</p>
+<p><strong>The independent review then showed that the pass did not hold beyond the tested cases.</strong> Round 2 had only hard groups of 30 % and 12 %. The reviewer ran a rarer group (two fixed sizes of 1 and 3 m/s², period 3.1 s with jitter, seeds 9100 to 9105 and 9200 to 9203) and found, per run:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Hard impacts</th>
+<th>Learning</th>
+<th style="text-align:right">Events per hour, <code>cluster_z4_run_v2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 %</td>
+<td>2 min</td>
+<td style="text-align:right">52 to 59 in 6 of 6 runs</td>
+</tr>
+<tr>
+<td>5 %</td>
+<td>10 min</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>2 %</td>
+<td>10 min</td>
+<td style="text-align:right">7 to 27</td>
+</tr>
+<tr>
+<td>2 %</td>
+<td>1 h</td>
+<td style="text-align:right">17 to 26</td>
+</tr>
+<tr>
+<td>1 %</td>
+<td>1 h</td>
+<td style="text-align:right">10 to 16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every hard impact triggered for the whole run. The cause is the same as in round 1: the +2 sigma quantile sees a group only from about 2.3 % of the impacts on, a group that is missing in a short learning phase is not seen at all, and what lies above the end line was never learned. The statement of the earlier version of this note, that a hard group is covered down to about 2 % of the impacts, was wrong.</p>
+<p><strong>Second revision (<code>cluster_z4_run</code>, the third version):</strong></p>
+<ol>
+<li>The lines enclose the third-largest learned value <code>R</code> with a margin, so a level that occurred three times is covered whatever its share.</li>
+<li>In continuous mode an impact value above the end line is kept as pending, and three pending values within the horizon are learned. A group that was not in the learned set costs three events and is then covered by 1. The review of round 3 showed that this holds only for a group that appears at its full size and recurs within the horizon, and that point 1 learns a growing level silently (<a href="#67-review-of-the-third-version">section 6.7</a>).</li>
+</ol>
+<p>It was developed on the reviewer's seeds. On the seeds of rounds 1 and 2 it gives 8 events in 996 run-hours of the rows with an impact process other than <code>dense</code>, against 9 for <code>cluster_z4_run_v2</code> (columns in the result files, not independent).</p>
+<h3 id="63-third-round">6.3 Third round</h3>
+<p>Round 3 (<code>validation.csv</code>, seeds 900 to 905) repeats all earlier cases and adds the reviewer's cases and the default learning time of 1 h (<a href="#selection-and-confirmation">section 2</a>):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Mode</th>
+<th style="text-align:right">Hours</th>
+<th style="text-align:right"><code>stage_a</code></th>
+<th style="text-align:right"><code>q999_k10</code></th>
+<th style="text-align:right"><code>cluster_z4_run_v2</code></th>
+<th style="text-align:right"><strong><code>cluster_z4_run</code></strong></th>
+<th style="text-align:right"><code>cluster_z3_run</code></th>
+<th style="text-align:right"><code>gap_z4_tol1_run</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>steady</code></td>
+<td>cont120</td>
+<td style="text-align:right">36.0</td>
+<td style="text-align:right">0.86 (31, 3)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.86 (31, 3)</td>
+<td style="text-align:right"><strong>0.86 (31, 3)</strong></td>
+<td style="text-align:right">0.86 (31, 3)</td>
+<td style="text-align:right">0.86 (31, 3)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">139.54 (7535, 315)</td>
+<td style="text-align:right">40.39 (2181, 242)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.5 (27, 2)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">64.02 (3457, 203)</td>
+<td style="text-align:right">30.91 (1669, 152)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">1.22 (66, 25)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">85.69 (4627, 121)</td>
+<td style="text-align:right">14.63 (790, 59)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">0.56 (30, 3)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>fixed600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">40.41 (2182, 126)</td>
+<td style="text-align:right">9.17 (495, 29)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.93 (50, 15)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">142.0 (7668, 288)</td>
+<td style="text-align:right">38.63 (2086, 79)</td>
+<td style="text-align:right">0.04 (2, 1)</td>
+<td style="text-align:right"><strong>0.04 (2, 1)</strong></td>
+<td style="text-align:right">0.8 (43, 3)</td>
+<td style="text-align:right">0.04 (2, 1)</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>fixed120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">55.81 (3014, 184)</td>
+<td style="text-align:right">27.65 (1493, 133)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.2 (11, 4)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>slip</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">142.96 (7720, 215)</td>
+<td style="text-align:right">36.96 (1996, 125)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">0.52 (28, 3)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">136.22 (2452, 201)</td>
+<td style="text-align:right">45.39 (817, 96)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.28 (5, 2)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>dense</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">102.83 (1851, 211)</td>
+<td style="text-align:right">30.44 (548, 130)</td>
+<td style="text-align:right">3.83 (69, 15)</td>
+<td style="text-align:right"><strong>3.83 (69, 15)</strong></td>
+<td style="text-align:right">4.89 (88, 15)</td>
+<td style="text-align:right">3.83 (69, 15)</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>cont120</td>
+<td style="text-align:right">11.6</td>
+<td style="text-align:right">28.55 (331, 84)</td>
+<td style="text-align:right">7.5 (87, 32)</td>
+<td style="text-align:right">2.59 (30, 6)</td>
+<td style="text-align:right"><strong>2.59 (30, 6)</strong></td>
+<td style="text-align:right">2.67 (31, 6)</td>
+<td style="text-align:right">2.59 (30, 6)</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">133.28 (2399, 290)</td>
+<td style="text-align:right">21.61 (389, 95)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>cont600</td>
+<td style="text-align:right">12.0</td>
+<td style="text-align:right">66.83 (802, 95)</td>
+<td style="text-align:right">10.08 (121, 29)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.08 (1, 1)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>loud</code></td>
+<td>cont120</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">139.0 (7506, 280)</td>
+<td style="text-align:right">37.72 (2037, 132)</td>
+<td style="text-align:right">0.02 (1, 1)</td>
+<td style="text-align:right"><strong>0.02 (1, 1)</strong></td>
+<td style="text-align:right">0.57 (31, 3)</td>
+<td style="text-align:right">0.2 (11, 1)</td>
+</tr>
+<tr>
+<td><code>mix3</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">132.61 (2387, 193)</td>
+<td style="text-align:right">19.78 (356, 99)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>uniform</code></td>
+<td>cont120</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">135.11 (2432, 242)</td>
+<td style="text-align:right">34.22 (616, 103)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>hard1</code></td>
+<td>cont120</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">63.33 (380, 90)</td>
+<td style="text-align:right">12.67 (76, 15)</td>
+<td style="text-align:right">12.83 (77, 15)</td>
+<td style="text-align:right"><strong>3.0 (18, 3)</strong></td>
+<td style="text-align:right">3.0 (18, 3)</td>
+<td style="text-align:right">12.83 (77, 15)</td>
+</tr>
+<tr>
+<td><code>hard1</code></td>
+<td>cont600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">54.33 (326, 62)</td>
+<td style="text-align:right">12.33 (74, 19)</td>
+<td style="text-align:right">12.33 (74, 17)</td>
+<td style="text-align:right"><strong>3.0 (18, 3)</strong></td>
+<td style="text-align:right">3.0 (18, 3)</td>
+<td style="text-align:right">12.33 (74, 17)</td>
+</tr>
+<tr>
+<td><code>hard1</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">41.67 (250, 51)</td>
+<td style="text-align:right">4.67 (28, 6)</td>
+<td style="text-align:right">13.33 (80, 17)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">13.33 (80, 17)</td>
+</tr>
+<tr>
+<td><code>hard2</code></td>
+<td>cont120</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">102.0 (612, 134)</td>
+<td style="text-align:right">17.0 (102, 28)</td>
+<td style="text-align:right">19.17 (115, 27)</td>
+<td style="text-align:right"><strong>2.5 (15, 3)</strong></td>
+<td style="text-align:right">3.67 (22, 5)</td>
+<td style="text-align:right">19.17 (115, 27)</td>
+</tr>
+<tr>
+<td><code>hard2</code></td>
+<td>cont600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">54.5 (327, 75)</td>
+<td style="text-align:right">6.5 (39, 15)</td>
+<td style="text-align:right">18.67 (112, 27)</td>
+<td style="text-align:right"><strong>1.5 (9, 3)</strong></td>
+<td style="text-align:right">1.5 (9, 3)</td>
+<td style="text-align:right">18.67 (112, 27)</td>
+</tr>
+<tr>
+<td><code>hard2</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">46.67 (280, 64)</td>
+<td style="text-align:right">2.17 (13, 3)</td>
+<td style="text-align:right">22.33 (134, 32)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22.33 (134, 32)</td>
+</tr>
+<tr>
+<td><code>hard5</code></td>
+<td>cont120</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">99.83 (599, 129)</td>
+<td style="text-align:right">20.83 (125, 58)</td>
+<td style="text-align:right">38.0 (228, 60)</td>
+<td style="text-align:right"><strong>1.5 (9, 3)</strong></td>
+<td style="text-align:right">1.5 (9, 3)</td>
+<td style="text-align:right">38.0 (228, 60)</td>
+</tr>
+<tr>
+<td><code>hard5</code></td>
+<td>cont600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">74.67 (448, 96)</td>
+<td style="text-align:right">2.5 (15, 10)</td>
+<td style="text-align:right">8.67 (52, 52)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8.67 (52, 52)</td>
+</tr>
+<tr>
+<td><code>hard5</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">59.5 (357, 74)</td>
+<td style="text-align:right">1.0 (6, 3)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>hard2v</code></td>
+<td>cont600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">85.5 (513, 110)</td>
+<td style="text-align:right">20.33 (122, 29)</td>
+<td style="text-align:right">9.5 (57, 14)</td>
+<td style="text-align:right"><strong>2.17 (13, 3)</strong></td>
+<td style="text-align:right">3.83 (23, 5)</td>
+<td style="text-align:right">9.5 (57, 14)</td>
+</tr>
+<tr>
+<td><code>hard5far</code></td>
+<td>cont600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">78.83 (473, 82)</td>
+<td style="text-align:right">15.83 (95, 20)</td>
+<td style="text-align:right">5.0 (30, 16)</td>
+<td style="text-align:right"><strong>0.83 (5, 3)</strong></td>
+<td style="text-align:right">1.17 (7, 3)</td>
+<td style="text-align:right">5.0 (30, 16)</td>
+</tr>
+<tr>
+<td><code>hard2v</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">61.0 (366, 80)</td>
+<td style="text-align:right">5.83 (35, 8)</td>
+<td style="text-align:right">6.67 (40, 11)</td>
+<td style="text-align:right"><strong>0.83 (5, 2)</strong></td>
+<td style="text-align:right">0.83 (5, 2)</td>
+<td style="text-align:right">6.67 (40, 11)</td>
+</tr>
+<tr>
+<td><code>hard5far</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">62.17 (373, 65)</td>
+<td style="text-align:right">6.17 (37, 9)</td>
+<td style="text-align:right">1.5 (9, 9)</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1.5 (9, 9)</td>
+</tr>
+<tr>
+<td><code>logt5</code></td>
+<td>cont120</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">118.83 (713, 147)</td>
+<td style="text-align:right">15.83 (95, 26)</td>
+<td style="text-align:right">2.33 (14, 3)</td>
+<td style="text-align:right"><strong>2.0 (12, 3)</strong></td>
+<td style="text-align:right">2.67 (16, 3)</td>
+<td style="text-align:right">2.33 (14, 3)</td>
+</tr>
+<tr>
+<td><code>logt5</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">56.0 (336, 63)</td>
+<td style="text-align:right">6.67 (40, 10)</td>
+<td style="text-align:right">2.33 (14, 4)</td>
+<td style="text-align:right"><strong>1.17 (7, 2)</strong></td>
+<td style="text-align:right">1.17 (7, 2)</td>
+<td style="text-align:right">2.33 (14, 4)</td>
+</tr>
+<tr>
+<td><code>logt3</code></td>
+<td>cont120</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">130.5 (783, 197)</td>
+<td style="text-align:right">27.33 (164, 60)</td>
+<td style="text-align:right">7.83 (47, 11)</td>
+<td style="text-align:right"><strong>4.17 (25, 6)</strong></td>
+<td style="text-align:right">5.0 (30, 7)</td>
+<td style="text-align:right">7.83 (47, 11)</td>
+</tr>
+<tr>
+<td><code>logt3</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">66.33 (398, 76)</td>
+<td style="text-align:right">11.33 (68, 21)</td>
+<td style="text-align:right">4.67 (28, 8)</td>
+<td style="text-align:right"><strong>3.0 (18, 5)</strong></td>
+<td style="text-align:right">3.0 (18, 5)</td>
+<td style="text-align:right">4.67 (28, 8)</td>
+</tr>
+<tr>
+<td><code>drift</code></td>
+<td>cont120</td>
+<td style="text-align:right">12.0</td>
+<td style="text-align:right">88.83 (1066, 118)</td>
+<td style="text-align:right">17.92 (215, 38)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.25 (3, 2)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>regular</code></td>
+<td>cont3600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">61.17 (3303, 89)</td>
+<td style="text-align:right">6.87 (371, 25)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.44 (24, 3)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>jitter</code></td>
+<td>cont3600</td>
+<td style="text-align:right">54.0</td>
+<td style="text-align:right">62.44 (3372, 99)</td>
+<td style="text-align:right">7.3 (394, 14)</td>
+<td style="text-align:right">0.06 (3, 1)</td>
+<td style="text-align:right"><strong>0.06 (3, 1)</strong></td>
+<td style="text-align:right">0.56 (30, 4)</td>
+<td style="text-align:right">0.06 (3, 1)</td>
+</tr>
+<tr>
+<td><code>sparse</code></td>
+<td>cont3600</td>
+<td style="text-align:right">12.0</td>
+<td style="text-align:right">53.83 (646, 66)</td>
+<td style="text-align:right">7.58 (91, 15)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0.08 (1, 1)</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>loud</code></td>
+<td>cont3600</td>
+<td style="text-align:right">18.0</td>
+<td style="text-align:right">61.0 (1098, 78)</td>
+<td style="text-align:right">6.28 (113, 14)</td>
+<td style="text-align:right">0.06 (1, 1)</td>
+<td style="text-align:right"><strong>0.06 (1, 1)</strong></td>
+<td style="text-align:right">0.56 (10, 3)</td>
+<td style="text-align:right">0.06 (1, 1)</td>
+</tr>
+<tr>
+<td><code>dense</code></td>
+<td>cont3600</td>
+<td style="text-align:right">6.0</td>
+<td style="text-align:right">8.83 (53, 12)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8.83 (53, 12)</td>
+<td style="text-align:right"><strong>8.83 (53, 12)</strong></td>
+<td style="text-align:right">8.83 (53, 12)</td>
+<td style="text-align:right">8.83 (53, 12)</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>cont120</td>
+<td style="text-align:right">11.0</td>
+<td style="text-align:right">99.33 (1090, 66)</td>
+<td style="text-align:right">26.06 (286, 33)</td>
+<td style="text-align:right">0.09 (1, 1)</td>
+<td style="text-align:right"><strong>0.09 (1, 1)</strong></td>
+<td style="text-align:right">1.55 (17, 3)</td>
+<td style="text-align:right">0.09 (1, 1)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Recurring impacts of varying strength</strong> (<code>regular</code>, <code>jitter</code>, <code>slip</code>, <code>gamma</code>, <code>mix</code>, <code>mix3</code>, <code>uniform</code>, <code>sparse</code>, <code>loud</code>, <code>drift</code>; 18 rows): 10 events in 666 run-hours, 0.015 per hour. The 95 % bound of the pooled rate is 0.025 per hour. No run had more than one event. A single row cannot show the limit of 0.1 per hour: the worst row has 3 events in 54 h, which bounds its rate at 0.14 per hour, and a row of 54 h without an event bounds it at 0.06.</li>
+<li><strong>Three channels, not nine.</strong> A synthetic row holds the maximum over the three axes, so three channels are judged. A node judges nine. If the axes behaved independently, its rate would be up to three times the numbers here.</li>
+<li><strong>Rare hard groups</strong> (<code>hard…</code>, 13 rows, 78 runs): 92 events in all, at most 3 in a run. With 1 h of learning the group is in the learned set and gives no event when it has a fixed size, and 5 events in 6 runs when the impacts vary (<code>hard2v</code>). With shorter learning the first three hard impacts are events and the group is then learned. <code>cluster_z4_run_v2</code> gives 0 to 38 events per hour in the same runs: 0 only for a group of 5 % after 1 h of learning, 1.5 to 22 in the other rows with 1 h. <strong>The limit of 3 per run holds only for a group that recurs within the horizon.</strong> In the review a burst of hard impacts every 70 min gave up to 7 events per run without end, and a 1 % group that appeared after learning gave up to 4 (<a href="#67-review-of-the-third-version">section 6.7</a>). What the learning costs in sensitivity is in <a href="#65-weak-single-impacts">section 6.5</a>.</li>
+<li><strong>Heavy tails</strong> (<code>logt5</code>, <code>logt3</code>): 2.0 and 1.17 events per hour with 5 degrees of freedom (2 min and 1 h of learning), 4.17 and 3.0 with 3. The learning of recurring levels lowers this against <code>cluster_z4_run_v2</code> (7.83 and 4.67 with 3) but does not remove it, and it costs sensitivity (<code>min95</code> 20 to 30 m/s² with 3 degrees of freedom). Every law of the earlier rounds has a lighter tail than log-normal, so this is the first test against a heavier one.</li>
+<li><strong>Drift</strong> of the impact strength by ±30 to ±50 % within 10 to 15 min: no event.</li>
+<li><strong><code>dense</code>:</strong> with 2 min of learning an impact every 2.4 s gave 0 events and every 2 s 0 in 6 h. Every 1.5 s the rule equals stage A: 69 events in 6 h with 2 min of learning and 53 with 1 h. <code>q999_k10</code> gave 0 and 0 events there and detects a single impact from 8 m/s². It is the setting for a machine with an impact in most windows. It is not the answer for an impact every 2 s or 2.4 s: 268 and 280 events in 6 h.</li>
+<li><strong><code>load</code>, <code>step</code> and <code>steady</code>:</strong> <a href="#66-load-change-and-steady-vibration">section 6.6</a>.</li>
+</ul>
+<h3 id="64-recordings">6.4 Recordings</h3>
+<p><code>recordings.csv</code>: nine channels, the learning time each recording was made with, continuous mode. The probe adds an impact to the X axis only, in every third armed window without an event.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Recording</th>
+<th style="text-align:right">Armed windows</th>
+<th style="text-align:right"><code>stage_a</code></th>
+<th style="text-align:right"><code>q999_k10</code></th>
+<th style="text-align:right"><code>tail2</code></th>
+<th style="text-align:right"><strong><code>cluster_z4_run</code></strong></th>
+<th style="text-align:right"><code>cluster_z3_run</code></th>
+<th style="text-align:right"><code>min95</code> on X, stage A → rule (probes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v2a-quiet-70min</code>, 600 s learning</td>
+<td style="text-align:right">3615</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.4 → 0.4 m/s² (1205)</td>
+</tr>
+<tr>
+<td><code>abnahme-a-fensterprobe-20261216-134700</code>, 30 s</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.4 → 0.4 m/s² (9)</td>
+</tr>
+<tr>
+<td><code>abnahme-a-fensterprobe-20261216-134832</code>, 30 s</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.4 → 0.4 m/s² (9)</td>
+</tr>
+<tr>
+<td><code>abnahme-a-klopfen-20261216-135050</code>, 120 s (<strong>regression</strong>)</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2 → 20 m/s² (30 and 45)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cluster_z4_run_v2</code>, the recommended rule, gives the same values as <code>cluster_z4_run</code> in all four rows: no event, and <code>min95</code> of 0.4, 0.4, 0.4 and 20 m/s².</p>
+<ul>
+<li><strong>The replay model holds on real data.</strong> For stage A it gives the 14 events that the device started (2 from peak and 12 from kurtosis at window level). <code>q999_k10</code> gives 4 events, all from kurtosis, as the <a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">design note's replay</a> does for 99.9 % and <code>k</code> 10. <code>tail2</code> gives 4 events, 3 from RMS and 1 from kurtosis, as the replay on the stage A threshold branch (commit <code>0e28c78</code>) reported.</li>
+<li><strong>The 70 min quiet recording confirms</strong> that the rule does nothing without a cluster: no event and the same sensitivity. The two window-check recordings have 29 armed windows each and confirm almost nothing. None of the three says anything about the impact lines.</li>
+<li><strong>The knock recording shows the fix, not more.</strong> It is the recording that revealed the problem, its strength range set the generator's spreads, and it has 135 armed windows with about 45 knocks. Zero events there bound the rate at 80 per hour, not at 0.1. It also shows the price: with about 40 learned knocks (2 min, one every 3 s) the margin is <code>z_n</code> = 5.7 standard deviations, and a single impact on X needs 20 m/s² (8 m/s² with <code>z</code> = 3, 2 m/s² with stage A).</li>
+</ul>
+<h3 id="65-weak-single-impacts">6.5 Weak single impacts</h3>
+<p><strong>The target &quot;weak single impacts stay detected&quot; is met in the quiet state only.</strong> In the learned impact state the rule trades sensitivity for silence. The table gives <code>min95</code> in m/s² from round 3 (<code>validation_detail.csv</code>) for periods of 3 / 5 / 8 s, or 3.1 / 5.3 / 8.4 s with jitter. Learned impacts have a mean peak of 1 m/s².</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th style="text-align:right">Stage A</th>
+<th style="text-align:right">Recommended rule (both versions)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quiet, bench level (synthetic level 1)</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.4</td>
+</tr>
+<tr>
+<td>Quiet recording of 70 min, X axis</td>
+<td style="text-align:right">0.4</td>
+<td style="text-align:right">0.4</td>
+</tr>
+<tr>
+<td>Steady vibration, level 10 (0.5 m/s² RMS)</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>Steady vibration, level 100 (5 m/s² RMS)</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">50</td>
+</tr>
+<tr>
+<td><strong>Continuous, 1 h learning (default), spread 33 %</strong></td>
+<td style="text-align:right">2 / 2 / 2</td>
+<td style="text-align:right"><strong>5 / 5 / 5</strong></td>
+</tr>
+<tr>
+<td><strong>Same, spread 50 %</strong></td>
+<td style="text-align:right">3 / 2 / 2</td>
+<td style="text-align:right"><strong>8 / 8 / 8</strong></td>
+</tr>
+<tr>
+<td><strong>Same, spread 65 %</strong></td>
+<td style="text-align:right">3 / 3 / 3</td>
+<td style="text-align:right"><strong>12 / 12 / 20</strong></td>
+</tr>
+<tr>
+<td>Continuous, 1 h learning, with jitter, spread 33 / 50 / 65 % at 3.1 s</td>
+<td style="text-align:right">2 / 3 / 3</td>
+<td style="text-align:right">5 / 8 / 12</td>
+</tr>
+<tr>
+<td>Same at 8.4 s</td>
+<td style="text-align:right">1.5 / 2 / 2</td>
+<td style="text-align:right">5 / 12 / 20</td>
+</tr>
+<tr>
+<td>Continuous, 10 min learning, spread 33 %</td>
+<td style="text-align:right">2 / 2 / 1.5</td>
+<td style="text-align:right">5 / 5 / 8</td>
+</tr>
+<tr>
+<td>Same, spread 50 %</td>
+<td style="text-align:right">3 / 2 / 2</td>
+<td style="text-align:right">12 / 12 / 12</td>
+</tr>
+<tr>
+<td>Same, spread 65 %</td>
+<td style="text-align:right">3 / 3 / 2</td>
+<td style="text-align:right">20 / 20 / 20</td>
+</tr>
+<tr>
+<td>Continuous, 2 min learning, spread 33 %</td>
+<td style="text-align:right">2 / 1.5 / 1.5</td>
+<td style="text-align:right">5 / 8 / 8</td>
+</tr>
+<tr>
+<td>Same, spread 50 %</td>
+<td style="text-align:right">2 / 2 / 2</td>
+<td style="text-align:right">12 / 20 / 20</td>
+</tr>
+<tr>
+<td>Same, spread 65 %</td>
+<td style="text-align:right">3 / 2 / 1.5</td>
+<td style="text-align:right">20 / 30 / 30</td>
+</tr>
+<tr>
+<td>Same, last 30 min of the hour only, spread 33 / 50 / 65 % at 3 s</td>
+<td style="text-align:right">1.5 / 2 / 2</td>
+<td style="text-align:right">5 / 8 / 20</td>
+</tr>
+<tr>
+<td>Fixed mode, 10 min learning, spread 33 %</td>
+<td style="text-align:right">2 / 2 / 2</td>
+<td style="text-align:right">5 / 8 / 8</td>
+</tr>
+<tr>
+<td>Same, spread 50 %</td>
+<td style="text-align:right">3 / 2 / 2</td>
+<td style="text-align:right">12 / 20 / 12</td>
+</tr>
+<tr>
+<td>Same, spread 65 %</td>
+<td style="text-align:right">3 / 3 / 3</td>
+<td style="text-align:right">12 / 30 / 30</td>
+</tr>
+<tr>
+<td>Fixed mode, 2 min learning, spread 33 %</td>
+<td style="text-align:right">2 / 2 / 1.5</td>
+<td style="text-align:right">8 / 30 / 50</td>
+</tr>
+<tr>
+<td>Same, spread 50 %</td>
+<td style="text-align:right">3 / 3 / 2</td>
+<td style="text-align:right">20 / 50 / 50</td>
+</tr>
+<tr>
+<td>Same, spread 65 %</td>
+<td style="text-align:right">5 / 3 / 3</td>
+<td style="text-align:right">&gt;50 / &gt;50 / &gt;50</td>
+</tr>
+<tr>
+<td>Fixed mode, 2 min learning, with jitter, spread 33 %</td>
+<td style="text-align:right">3 / 2 / 2</td>
+<td style="text-align:right">20 / 20 / &gt;50</td>
+</tr>
+<tr>
+<td>Same, spread 50 % and 65 %</td>
+<td style="text-align:right">3 / 3 / 3</td>
+<td style="text-align:right">30 / &gt;50 / &gt;50</td>
+</tr>
+<tr>
+<td>Rare impacts, one every 20 s, spread 50 %: 10 min / 1 h learning</td>
+<td style="text-align:right">1.5 / 1.5</td>
+<td style="text-align:right">30 / 12</td>
+</tr>
+<tr>
+<td>Rare impacts, one every 60 s, spread 50 %: 10 min / 1 h learning</td>
+<td style="text-align:right">0.8 / 0.8</td>
+<td style="text-align:right">&gt;50 / 20</td>
+</tr>
+<tr>
+<td>Loud process (level 10, impacts of 20 m/s² mean)</td>
+<td style="text-align:right">30 to &gt;50</td>
+<td style="text-align:right">&gt;50</td>
+</tr>
+<tr>
+<td>Knock recording, X axis</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">20</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Quiet state:</strong> unchanged. The kurtosis floor of 6 detects 0.4 m/s² at the bench noise level, the peak floor 0.5 m/s².</li>
+<li><strong>Learned impact state, continuous mode, default learning:</strong> the rule needs 5 times the mean learned impact at a spread of 33 %, 8 to 12 times at 50 % and 12 to 20 times at 65 %. Stage A needs 1.5 to 3 times, but that sensitivity is the same property that gives its 61 to 62 false events per hour: the line lies inside the learned impacts.</li>
+<li><strong>Worst cases:</strong>
+<ul>
+<li><strong>Rare impacts.</strong> With one impact per minute the cluster has 10 members after 10 min and about 60 after 1 h. The margin <code>z_n</code> is wide, and the rule needs more than 50 m/s² and 20 m/s², where stage A needs 0.8 m/s². Stage A gives 53.83 events per hour in the two sparse scenarios with 1 h of learning.</li>
+<li><strong>Fixed mode with 2 min of learning.</strong> The line is frozen from 15 to 40 impacts. At spreads of 50 and 65 % the rule mostly needs 50 m/s² or more.</li>
+<li><strong>Loud process.</strong> The probe grid ends at 50 m/s², 2.5 times the mean learned impact, so the value says only that the rule needs more than that.</li>
+</ul>
+</li>
+<li><strong>After a hard group was learned</strong> (third version) the lines enclose the group, and a single impact must exceed it. <code>min95</code> in round 3: 5 m/s² with a 1 % group (<code>hard1</code>), 12 m/s² with 2 % (<code>hard2</code>), 12 to 20 m/s² with 5 % (<code>hard5</code>), 12 and 20 m/s² when the impacts vary (<code>hard2v</code>, 10 min and 1 h of learning), and more than 50 m/s² when the group is ten times as hard (<code>hard5far</code>, 10 min and 1 h). In the review a 1 % group at ten times the normal impact raised it to 20 to 30 m/s², against 5 m/s² with the recommended rule and its events (<a href="#67-review-of-the-third-version">section 6.7</a>). The recommended rule is also far from the target in these cases: 1.5 to 12 m/s² with the events of the group, and more than 50 m/s² for <code>hard5far</code>.</li>
+<li><strong>Drifting strength</strong> (<code>drift</code>, both versions): 30 m/s² over the hour and 12 m/s² in its last 30 min.</li>
+<li><strong>This cannot be avoided by an amplitude line.</strong> A window with a single impact of the size of the learned ones looks like a learned window. Only time tells them apart, which is what the <a href="#optional-gap-gate">gap gate</a> uses.</li>
+<li><strong>Learning time matters more than before.</strong> Use the default of 1 h, or at least 10 min and about 100 impacts, when impacts are part of normal operation.</li>
+<li><strong>Not explored:</strong> a <code>z</code> that follows the impact rate, so that a rare process gets a smaller margin per impact for the same rate per hour.</li>
+</ul>
+<h3 id="66-load-change-and-steady-vibration">6.6 Load change and steady vibration</h3>
+<p><strong>Load change.</strong> Rises that were found, of all rises:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align:right">Selection</th>
+<th style="text-align:right">Round 1</th>
+<th style="text-align:right">Round 2</th>
+<th style="text-align:right">Round 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load</code> (×2), recommended rule</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">24/24</td>
+<td style="text-align:right">24/24</td>
+<td style="text-align:right">24/24</td>
+</tr>
+<tr>
+<td><code>load</code>, <code>cluster_z4</code> without the sustained-rise test</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td><code>step</code> (×1.3, ×1.5, ×2 at 8.4 s, two rises of ×2), recommended rule</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right">30/30</td>
+</tr>
+<tr>
+<td><code>step</code>, stage A</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right">28/30</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Most <code>load</code> runs do not test the new part.</strong> Only the runs at level 2 with impacts need the sustained-rise test (6/6 in round 3, 4 of 4 in the selection). In the other three scenarios the cluster is absent or weak and stage A finds the step.</li>
+<li><strong><code>step</code> tests it in every run:</strong> 30/30 rises found, with 1 event in the 11 h before the first rise. Stage A misses a few rises, probably because an event is already running when the level rises.</li>
+<li><strong>A lasting rise gives one event after another.</strong> After the step the sustained-rise event ends at <code>max</code> (30 s) and the next one starts at once: 372 events in the 6 runs of 31 min after the step, against 378 with stage A. That lasts until an adoption (stage B) or <code>baseline reset</code>, as with stage A.</li>
+<li><strong>The fast path does not see a sustained rise.</strong> It is found at window level, when the run is 2 windows longer than the longest learned one.</li>
+</ul>
+<p><strong>Steady vibration and the events before the step.</strong> These are stage A's own, and the rule leaves them unchanged. Two sources show in the detail files:</p>
+<ul>
+<li>
+<p><strong>Steady vibration above the floors.</strong> Stage A triggers on the peak channel now and then, because the largest sample of Gaussian noise has a long upper tail that <code>Q99 + 3 × spread</code> does not cover completely.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th style="text-align:right">RMS</th>
+<th style="text-align:right">Stage A and rule, selection (8 h)</th>
+<th style="text-align:right">Round 3 (12 h)</th>
+<th style="text-align:right"><code>q999_k10</code>, round 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">0.05 m/s²</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align:right">0.5 m/s²</td>
+<td style="text-align:right">2.0 per hour</td>
+<td style="text-align:right">1.08 per hour</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>100</td>
+<td style="text-align:right">5 m/s²</td>
+<td style="text-align:right">0.62 per hour</td>
+<td style="text-align:right">1.5 per hour</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>At bench level the floors hide this, which is why the 70 min quiet recording has no event. This is a property of stage A and outside this work package. It rests on the Gaussian assumption; recording D1 of the protocol checks it. If it holds, <code>trigger quantile 99.9</code> is the remedy for such machines.</p>
+</li>
+<li>
+<p><strong>Impacts that rise above the background only now and then</strong> (level 10 with impacts of 1 m/s² mean, below the noise peak of 2 m/s²): 6.9 events per hour for stage A and 6.9 for the rule. Too few windows stand out to form a cluster, so they stay rare events.</p>
+</li>
+</ul>
+<h3 id="67-review-of-the-third-version">6.7 Review of the third version</h3>
+<p>The second review reproduced round 3 and then ran cases that round 3 did not hold. <strong>The third version failed it.</strong> The numbers below are the reviewer's, not part of the result files: seeds 12000 to 12003 and 12100 to 12103, 1 h of learning, continuous mode, impacts of 1 m/s² mean peak every 3.1 s with a spread of 33 %, 2 h armed (3 h for the bursts), four runs per case. Events are counted per run. <code>min95</code> is given for the first and the last 30 min of the armed time.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th><code>cluster_z4_run_v2</code> (recommended)</th>
+<th><code>cluster_z4_run</code> (third version)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Healthy process, spreads of 33, 50 and 65 % (12 runs, 24 h)</td>
+<td>2 events</td>
+<td>2 events, and 17 learnings of a recurring level, about 0.7 per hour, with peak values of 2.7 to 9.6 m/s²</td>
+</tr>
+<tr>
+<td>Fault impact once per minute, growing by 2 % per minute to ten times the normal impact</td>
+<td>35 to 53 events, the first at a fault strength of 3.4 to 5.4 m/s²; <code>min95</code> 5 → 5 to 8 m/s²</td>
+<td><strong>0 events in 4 of 4 runs</strong>, 0 to 2 learnings; <code>min95</code> 5 → 50 m/s²</td>
+</tr>
+<tr>
+<td>Fault impact every 5 min, growing by 2 % per minute to 3.3 times</td>
+<td>0 to 3 events</td>
+<td>0 events in 4 of 4 runs, 2 to 4 learnings</td>
+</tr>
+<tr>
+<td>Fault impact every 5 min, growing by 5 % per minute to ten times</td>
+<td>18 to 20 events, one at every fault impact from 3.4 to 4.3 m/s² on</td>
+<td>5 to 8 events, then silent; <code>min95</code> 5 → 20 m/s²</td>
+</tr>
+<tr>
+<td>Same, growing by 10 % per minute</td>
+<td>21 to 22 events, without end</td>
+<td>5 to 6 events, then silent; <code>min95</code> 5 to 8 → 20 m/s²</td>
+</tr>
+<tr>
+<td>Whole impact process growing by 2 % per minute for 1 h</td>
+<td>0 to 1 event; <code>min95</code> 5 to 8 → 12 to 20 m/s²</td>
+<td>0 to 1 event; <code>min95</code> 5 to 8 → 12 to 20 m/s²</td>
+</tr>
+<tr>
+<td>Burst of 5 hard impacts (×3) within 1 min, every 51 min</td>
+<td>3 to 9 events</td>
+<td>2 to 4 events</td>
+</tr>
+<tr>
+<td>Same burst every 70 min, longer than the horizon</td>
+<td>2 to 7 events</td>
+<td>2 to 7 events, about 2 per burst, without end</td>
+</tr>
+<tr>
+<td>1 % of the impacts three times as hard, from arming on</td>
+<td>4 to 9 events</td>
+<td>2 to 4 events, then silent</td>
+</tr>
+<tr>
+<td>Same with a spread of 50 %</td>
+<td>0 to 3 events</td>
+<td>0 to 2 events</td>
+</tr>
+<tr>
+<td>1 % of the impacts ten times as hard, from arming on</td>
+<td>24 to 30 events, without end</td>
+<td>3 to 6 events in the first 20 min, then silent; <code>min95</code> 20 to 30 m/s² from the first half hour on, against 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>What this shows:</p>
+<ul>
+<li><strong>The anchor is a silent ratchet.</strong> <a href="../../source/tools/research/impact_threshold/rules.py.html"><code>fit_channel</code></a> puts the trigger 25 % and the end line 12.5 % of the log distance between cluster median and <code>R</code> above <code>R</code> (lines 147 to 153). The replay learns every value inside the end line as an ordinary window (line 303). An impact a little harder than <code>R</code> therefore enters the learned set without an event and without a pending value. After three of them <code>R</code> has moved up, and both lines with it. Nothing limits how far. In the row of the fault that grows once per minute two of the four runs had no learning of a recurring level at all: the pure ratchet learned a fault of ten times the normal impact.</li>
+<li><strong>&quot;Three events, then reported&quot; was wrong</strong> for any level that is reached in steps smaller than the anchor margin. It holds for a level that appears at its full size, and then the three events are all the device ever says about it.</li>
+<li><strong>The proposed mitigation does not work.</strong>
+<ul>
+<li><em>The reference.</em> The design's reference stores <code>center</code>, <code>spread</code>, <code>lo</code> and <code>hi</code> per channel, and the health ratio compares centers. Impacts in a third of the windows or fewer do not move the center: the learned peak center stayed at 0.223 to 0.225 m/s² in every run, also with the fault at ten times the normal impact. &quot;The reference never learns it&quot; therefore protects nothing. A reference that protects would need an impact-level health value, for example the cluster median or <code>R</code> against their values when the reference was captured.</li>
+<li><em>The notice.</em> It exists as a proposal only. The replay does not count or output a learning, the firmware has no such notice, and the design's adopted notice carries the old and new center, which do not change here. A notice for this rule would have to be new: channel, time, old and new <code>R</code> or trigger, and the reason (three pending values, or a rise of <code>R</code> by ordinary learning). On the healthy process of the first row it would fire about 0.7 times per hour (17 in 24 run-hours on three channels), so it could not single out a fault. And the ratchet path has no moment at which to send it, unless every rise of <code>R</code> is reported.</li>
+<li><em>The design.</em> Learning three isolated events contradicts rule 5 of the design's <a href="baseline-v2-design.html#5-learning-rules">learning rules</a>. The third version is a change of the design, which its owner has to decide, and not an application of its adoption rule.</li>
+</ul>
+</li>
+<li><strong>The rule of the second round fails where it is known to fail, and visibly.</strong> It keeps giving events for a group it has not learned, including a growing fault. That is the reason for the recommendation.</li>
+<li><strong>A slow rise of the whole process</strong> is followed by both versions without an event. That is the continuous mode of the design, which learns what stays inside the end line; the design assigns such trends to the reference and the health ratio (stage C). Here the center does not move either, so the same impact-level health value is missing for both versions.</li>
+<li><strong>Healthy runs:</strong> the 2 events in 24 h come from one draw. The runs with spreads of 50 and 65 % on seed 12001 share their random numbers, and the same impact triggers in both.</li>
+</ul>
+<p><strong>Open work, not implemented and not tested:</strong></p>
+<ol>
+<li>Freeze <code>R</code> at arming, so that only the levels of the learning time are enclosed and nothing ratchets. A new group then triggers without end, as with the second-round rule, unless it is adopted by an explicit, reported step.</li>
+<li>Or cap the growth of <code>R</code> per horizon against the reference, for example to a set share above the <code>R</code> of the reference.</li>
+<li>Or report every rise of <code>R</code> by more than a set share, with the healthy rate of that notice measured first.</li>
+<li>In each case add the impact-level health value above, and test with growing faults, bursts and groups that appear after learning among the confirmation cases.</li>
+</ol>
+<h2 id="7-limits-and-assumptions">7. Limits and assumptions</h2>
+<p><strong>Limits of the rule</strong></p>
+<ul>
+<li><strong>Sensitivity in the learned impact state</strong> drops as <a href="#65-weak-single-impacts">section 6.5</a> shows. This is the main cost and needs a <a href="#decision-needed">decision</a>.</li>
+<li><strong>A strength group that the learned set does not hold triggers at every impact</strong>, without end: 0 to 38 events per hour for a group of 1 to 5 % of the impacts in round 3. The spread estimate sees a group only from about 2.3 % of the impacts on, and what lies above the end line is never learned. This is the failure found by the first review. It is accepted here because it is visible.</li>
+<li><strong>The third version is a silent ratchet</strong> and is not recommended as it stands. It learns a level that recurs three times, and it learns a level that grows in small steps without any event. A fault that grew to ten times the normal impact gave no event, and no notice exists (<a href="#67-review-of-the-third-version">section 6.7</a>).</li>
+<li><strong>Heavy tails.</strong> With a log-Student-t strength the rule gives 2.3 to 7.8 events per hour, the third version 1.2 to 4.2 (<a href="#63-third-round">section 6.3</a>). Nothing is known about the tails of real machines.</li>
+<li><strong>Dense impacts.</strong> When most windows contain an impact (every 1.5 s), there is no quiet body to separate the cluster from, and the rule equals stage A. <code>quantile 99.9</code> with <code>k</code> 10 gave no event there.</li>
+<li><strong>Impacts near the background</strong> that only sometimes stand out stay events, as in stage A.</li>
+<li><strong>Third version: the limit of three events per run holds only for a level that recurs within the horizon.</strong> A burst of hard impacts every 70 min gave 2 to 7 events per run without end, and a 1 % group that appeared after learning up to 4.</li>
+<li><strong>Fixed mode</strong> never learns a new level and needs long learning: with 2 min the rule is silent but needs 8 to more than 50 m/s² for a single impact.</li>
+<li><strong>Third version: three outliers during learning</strong> raise the lines for one horizon, because the lines enclose the third-largest learned value. One or two do not.</li>
+</ul>
+<p><strong>Assumptions</strong></p>
+<ul>
+<li><strong>Impact strengths are log-normal</strong> in the upper half of the cluster. Gamma, uniform, two-group and three-group strengths have lighter tails and were silent. The heavier log-Student-t was not.</li>
+<li><strong>Background:</strong> stationary Gaussian noise per window, with an optional slow swing. Real machines are not like that.</li>
+<li><strong>Pulse model:</strong> an impact adds energy and a peak to one window, with a duty of 0.002, and is never split between two windows. The fixed duty makes RMS and kurtosis of an impact window follow from its peak and limits kurtosis to 500. Real impacts differ in length, and a real ring-down that crosses a window edge gives two impact windows in a row; the sustained-rise test learns such runs, but this is not simulated.</li>
+<li><strong>Window level only.</strong> The fast path, the drop side and stage B are not modelled. The fast path reads the same peak trigger, so it should follow, but only a firmware replay with raw data can show it.</li>
+<li><strong>Synthetic rows hold the maximum over three axes</strong>, so three channels are replayed and a node with nine channels can have up to three times the rates. Nine channels are replayed only on the recordings.</li>
+<li><strong>Probe:</strong> one added impact per window on one axis, judged at window level. Detection by the fast path within 100 ms is not part of the numbers.</li>
+<li><strong>Horizon:</strong> all runs use the default horizon of 1 h and at most 2 h of data. Longer horizons are covered only by the histogram check in <a href="#8-memory-and-compute-on-the-node">section 8</a>. The forgetting of the longest run is not simulated.</li>
+<li><strong>The margin factor <code>z_n</code></strong> was set by a Monte Carlo test on normal samples (<a href="../../source/tools/research/impact_threshold/test_rules.py.html"><code>test_rules.py</code></a>), not derived. With the final spread estimate the mean exceedance is 0.3 to 0.7 times the nominal one from 24 impacts on.</li>
+<li><strong>Real impact data:</strong> one recording, 4 min, hand knocks, one sensor position.</li>
+<li><strong>No version has passed an independent review.</strong> The first failed its confirmation, the second and the third passed theirs and failed the review that followed. The recommended rule is the second one with the failure that its review found. Nothing was run to confirm that choice.</li>
+</ul>
+<h2 id="8-memory-and-compute-on-the-node">8. Memory and compute on the node</h2>
+<p>The rule needs <strong>no additional learned data</strong>. It reads the learned set that stage A already keeps.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Band task, per channel and recomputation</td>
+<td>Today 4 rank selections (center, lo, hi, MAD). New: 1 rank count (values above the split) and 4 selections (A, B, C, body hi), so 9 queries instead of 4. Plus 3 <code>logf</code>, 2 <code>expf</code> and, for RMS, 2 <code>sqrtf</code>. The third version adds one selection (<code>R</code>) and one <code>logf</code></td>
+</tr>
+<tr>
+<td>Band task, total</td>
+<td>About 2.3 times the selection work of today (2.5 times with the third version). With the estimate of the <a href="../research/compact-learned-set.html#recommendation">compact learned set</a> (30 ms per recomputation for 9 channels up to a 1 h horizon, 100 ms at 24 h, every 10 windows) that is about 70 ms or 0.7 % of core 0, and about 225 ms or 2.3 % at 24 h. The 24 h value is more than twice the roughly 1 % of core 0 that the compact learned set reaches there today, so a horizon of 24 h needs either a measurement that shows less or a recomputation every 20 to 30 windows. <strong>Estimate, not measured</strong></td>
+</tr>
+<tr>
+<td>Capture task, per window and channel</td>
+<td>2 comparisons and 1 increment for the run counter (one more comparison for the pending test of the third version). The trigger comparison is unchanged, also on the fast path, because both read the cached trigger</td>
+</tr>
+<tr>
+<td>RAM for the lines</td>
+<td>Body trigger, body end and split (3 × <code>float</code>) and the cluster size (<code>uint16_t</code>): 14 bytes per channel, 126 bytes for 9 channels per band copy. With the job result, the active band and the saved band about 0.4 KiB</td>
+</tr>
+<tr>
+<td>RAM for the run test</td>
+<td>Run counter (<code>uint8_t</code>) and the longest run per hour block of the horizon (up to 24 × <code>uint8_t</code>): 25 bytes per channel, 225 bytes. Both counters saturate at 255. A channel whose longest learned run is 253 windows or more has no sustained-rise test</td>
+</tr>
+<tr>
+<td>RAM for pending values (third version only)</td>
+<td>3 × (<code>float</code> value, <code>uint32_t</code> window number) per channel: 24 bytes, 216 bytes. A <code>uint16_t</code> age in windows would overflow after 18.2 h, and the horizon may be 24 h. A pending value expires when it is older than the horizon. The design's pending buffer cannot hold these values: its windows expire after the <code>adopt window</code> of 10 min, so this needs its own buffer</td>
+</tr>
+<tr>
+<td>Total new state</td>
+<td>About 0.6 KiB (0.8 KiB with the third version)</td>
+</tr>
+<tr>
+<td>Learned set</td>
+<td>Unchanged: about 485 KiB including scratch</td>
+</tr>
+<tr>
+<td>Gap gate (optional)</td>
+<td>64 × <code>uint16_t</code> counts, a 64-bit history and a 64-bit mask: 144 bytes per node, and two bit operations per window</td>
+</tr>
+<tr>
+<td>Data port</td>
+<td>The channel STATUS has 12 reserved bytes. The new fields fit, so the rate does not change</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stated band task numbers assume the queries cost what today's selections cost.</p>
+<p><strong>Histograms.</strong> All inputs are quantiles and one rank of the learned set. <code>monitor_learned_set.cpp</code> already answers both from the exact hour and the hourly histograms (<code>quantile_of</code>, <code>count_before</code>), so horizons beyond 1 h need no new structure. Up to a 1 h horizon the lines are exact. Beyond it the bin width enters <code>A</code>, <code>B</code>, <code>C</code> and, in the third version, <code>R</code>. A bin is at most 0.39 % wide, but a block with more than 320 occupied bins is coarsened by factors of two: to about 1.6 % for the peak channel and up to 3.1 % for kurtosis in these runs. <code>study.py --histogram</code> compares the lines of the third version from the hybrid set (<a href="../../source/scripts/learned_set.py.html"><code>learned_set.py</code></a>) with those from the exact values over a 4 h horizon:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Scenario (period, spread, level)</th>
+<th style="text-align:right">RMS trigger</th>
+<th style="text-align:right">Peak trigger</th>
+<th style="text-align:right">Kurtosis trigger</th>
+<th style="text-align:right">Largest change of another line or the split</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 s, 33 %, 1</td>
+<td style="text-align:right">−0.31 %</td>
+<td style="text-align:right">−0.12 %</td>
+<td style="text-align:right">+0.21 %</td>
+<td style="text-align:right">0.68 %</td>
+</tr>
+<tr>
+<td>3 s, 65 %, 1</td>
+<td style="text-align:right">−0.07 %</td>
+<td style="text-align:right">−0.43 %</td>
+<td style="text-align:right">−0.10 %</td>
+<td style="text-align:right">1.59 %</td>
+</tr>
+<tr>
+<td>8 s, 50 %, 1</td>
+<td style="text-align:right">+0.10 %</td>
+<td style="text-align:right">−0.08 %</td>
+<td style="text-align:right">+1.02 %</td>
+<td style="text-align:right">0.74 %</td>
+</tr>
+<tr>
+<td>3 s, 50 %, 4</td>
+<td style="text-align:right">−0.16 %</td>
+<td style="text-align:right">+0.06 %</td>
+<td style="text-align:right">−0.06 %</td>
+<td style="text-align:right">0.14 %</td>
+</tr>
+<tr>
+<td>5.3 s with jitter, 50 %, 2</td>
+<td style="text-align:right">−0.55 %</td>
+<td style="text-align:right">+0.52 %</td>
+<td style="text-align:right">+0.75 %</td>
+<td style="text-align:right">0.55 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>The largest change of a trigger is 1.0 %, of another line or the split 1.6 % (<code>histogram.csv</code>). This includes the coarser bins. It rests on one seed per scenario, a stationary process, and values that all enter the set: the replay's filter at the end line is not part of this check. A real recording of several hours with impacts must repeat it.</p>
+<p>The longest run, the pending values of the third version and the gap table are not part of the learned set. They are counted online. The longest run is kept per hour block so that it forgets with the horizon (<strong>not simulated</strong>: the replay keeps the longest run for the whole run, and no run of the study is longer than two hours). The gap counts are halved when their sum reaches 2,048.</p>
+<h2 id="9-shell-settings-and-data-port">9. Shell, settings and data port</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shell</td>
+<td><code>trigger impact &lt;z&gt;|off</code>: margin of the impact lines, 2 to 8, default 4. <code>off</code> gives stage A. It restarts learning like <code>trigger learn</code>, because the learned set was admitted under other end lines</td>
+</tr>
+<tr>
+<td>Shell output</td>
+<td><code>events</code> and <code>baseline</code> print per channel the cluster size, the impact trigger, the body trigger and body end and the longest run, and whether an event started as a sustained rise</td>
+</tr>
+<tr>
+<td>Notice</td>
+<td>None in the recommended rule: it learns nothing that stage A would not learn. A learning of impact levels (third version or a guarded form) needs a new notice that does not exist in the design or the firmware: channel, time, old and new <code>R</code> or trigger and the reason. The design's adopted notice carries the old and new center, which do not change. Its rate on a healthy process must be measured first; the third version would send about 0.7 per hour (<a href="#67-review-of-the-third-version">section 6.7</a>)</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>A <code>float</code> <code>monitor.impact_z</code> (0 = off) in the saved settings and in the setup read, validate and save path. The settings version goes up by one</td>
+</tr>
+<tr>
+<td>Saved band</td>
+<td>The saved band holds <code>center</code>, <code>spread</code>, <code>lo</code> and <code>hi</code> today. Add the impact trigger, impact end, body trigger, body end, split and longest run per channel and raise its version. A node with an older saved band and the rule on starts a new learning</td>
+</tr>
+<tr>
+<td>Data port line</td>
+<td><code>IMPACT &lt;z&gt;</code> and <code>IMPACT OFF</code>, same as on the shell, answered with the settings notice</td>
+</tr>
+<tr>
+<td>Band header STATUS</td>
+<td>State bit 7: impact rule on. Layout version stays 1</td>
+</tr>
+<tr>
+<td>Channel STATUS</td>
+<td>Offsets 48 to 59, reserved today: body trigger (<code>f32</code>, 48), body end (<code>f32</code>, 52), cluster size (<code>u16</code>, 56, 0 without a cluster), run (<code>u8</code>, 58), longest run (<code>u8</code>, 59). The split is not sent: it is <code>center + 6 × spread</code>, and both are in the frame. Trigger and end at offsets 4 and 8 keep reporting the lines that judged the window; during a sustained-rise event the end line of its channel is the body end.</td>
+</tr>
+<tr>
+<td>EVENT</td>
+<td>Flag bit 7 (128): started by a sustained rise. The threshold field then carries the body trigger</td>
+</tr>
+<tr>
+<td><code>capture_xyz.py verify</code></td>
+<td>Decode the new fields. Ordering check: <code>body end ≤ body trigger ≤ trigger</code> and <code>center + 6 × spread ≤ end</code> for an active cluster</td>
+</tr>
+<tr>
+<td><code>events.py check</code></td>
+<td>Model the rule as the reference: cluster statistics from the same learned set, and the sustained-rise counter with its event end rule. Old recordings (state bit 7 clear) keep the stage A model</td>
+</tr>
+<tr>
+<td>Live view</td>
+<td>Draw the body trigger as a second line when a cluster is active, and mark sustained-rise events</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>The rule is independent of the presets. Decide per preset after field data whether it is on</td>
+</tr>
+<tr>
+<td>Rhythm mode</td>
+<td>Unchanged. With <code>trigger rhythm</code> on, peak and kurtosis are handled by the rhythm mode as today, and the impact lines apply to RMS only</td>
+</tr>
+</tbody>
+</table></div>
+<p>The meaning of <code>k</code> and <code>quantile</code> does not change. <code>quantile</code> now also sets how frequent impact windows must be to count as a cluster.</p>
+<h2 id="10-firmware-work-package">10. Firmware work package</h2>
+<p><strong>Goal:</strong> the impact cluster lines and the sustained-rise test (<code>cluster_z4_run_v2</code>) in the firmware and in <code>events.py</code>, off by default until the bench acceptance, then on with <code>z</code> = 4. The anchor <code>R</code> and the learning of recurring impact levels are <strong>not</strong> part of the package.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Content</th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>monitor_learned_set</code>: extend <code>Stats</code> by the rank count above the split, the quantiles A, B, C and body hi, on the exact and the hybrid path. Host unit tests against <code>rules.fit_channel</code></td>
+<td>1 day</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>monitor.cpp</code>: lines per channel, saturating run counter with the longest run per hour block, sustained-rise start and end, EVENT flag, band hold, fixed mode. Fast path keeps reading the cached peak trigger</td>
+<td>2 days</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Settings, shell, data port line, saved band and its version, setup protocol field</td>
+<td>1 day</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Frames: header bit, channel fields, <code>frame_builder</code>, <code>capture_xyz.py</code>, protocol documentation, live view lines</td>
+<td>1.5 days</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>events.py</code>: reference model, replay of old and new recordings, tests and a recorded fixture</td>
+<td>1.5 days</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bench acceptance by the protocol below, band task time and late-band count on the ESP32-S3, documentation and changelog</td>
+<td>1 day</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>8 days</strong></td>
+</tr>
+<tr>
+<td>Optional</td>
+<td>Gap gate: table, expected flag at the window start so that the fast path can use it, frames and reference model</td>
+<td>2 days</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dependencies: none on stage B for this package. The estimate is 0.5 days below that of the earlier version of this note, which included the pending impact values. A learning of impact levels would depend on stage B parts that the firmware does not have: a pending buffer, the pending verdict (<code>verdict_pending</code> is marked as stage B in <a href="../../source/main/monitor.hpp.html"><code>monitor.hpp</code></a>) and a notice. None of that is in the 8 days, and it should not be built before the follow-up study of <a href="#67-review-of-the-third-version">section 6.7</a>.</p>
+<p><strong>Acceptance:</strong> <code>events.py check</code> accepts every new recording. The knock check of the design (knock every 3 s, 2 min of learning, 2 min armed) gives no event. The checks A to D of the protocol below meet their expectations. <strong>A4 and A7 are not pass or fail for this package.</strong> They measure the documented limit and the detection of a growing fault, and they are the gate for any later learning of impact levels: at most three events per channel for a new group, and a growing fault must not stay silent.</p>
+<h2 id="11-measurement-protocol-for-new-recordings">11. Measurement protocol for new recordings</h2>
+<p>All recordings: full profile with raw data, band groups and events (<code>capture_xyz.py record</code>), sensor mounted as in the knock check, range noted. Write down the knock tool, the place and the times of every deliberate single impact. Recordings stay under <code>docs/lokal/aufnahmen/</code> and out of Git. Long runs go to evenings or weekends as usual. Replay each recording with <code>study.py</code> (add it to <code>RECORDINGS</code>) before and after the firmware change, and with <code>events.py check</code> after it.</p>
+<p>How long a run must be: a run with no event bounds the rate at 3 / duration with 95 % confidence. 10 min bound it at 18 events per hour, 1 h at 3 per hour. The two-minute knock check cannot show a rate below 90 per hour.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Recording</th>
+<th>Settings</th>
+<th>Expectation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Knock by hand every 3 s, <strong>soft</strong>, 2 min learning, 10 min armed</td>
+<td><code>trigger learn 2m</code>, continuous</td>
+<td>No event. Cluster size and lines plausible in the band group</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>As A1, <strong>hard</strong> knocks</td>
+<td></td>
+<td>No event</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>As A1, strength <strong>varied on purpose</strong> between soft and hard</td>
+<td></td>
+<td>No event. This is the case of the failed check</td>
+</tr>
+<tr>
+<td>A4</td>
+<td><strong>New strength group.</strong> Knock every 3 s with one tool for the learning time and 5 min more, then add a clearly harder knock with a steel tool about every 20th knock for 20 min. Repeat with 2 min and with 10 min of learning</td>
+<td><code>trigger learn 2m</code>, <code>trigger learn 10m</code></td>
+<td>With the recommended rule an event at most hard knocks, without end: count them. This is the documented limit and the case that failed twice in the study (<a href="#62-second-round-review-and-second-revision">section 6.2</a>). Gate for a later learning of impact levels: at most 3 events per channel, each reported</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Knock every 8 to 10 s, varied, 5 min learning, 20 min armed</td>
+<td><code>trigger learn 5m</code></td>
+<td>No event. Small cluster at arming</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Mechanical knocker (solenoid or cam) for 1 to 2 h</td>
+<td>default learning</td>
+<td>At most 1 event. Gives the first real strength distribution over more than 1,000 impacts</td>
+</tr>
+<tr>
+<td>A7</td>
+<td><strong>Growing fault.</strong> As A1 with 10 min of learning, then add one knock per minute with a second tool that starts as hard as the others and grows a little every minute to clearly harder over 30 min</td>
+<td><code>trigger learn 10m</code></td>
+<td>Events from the growing knock once it is clearly above the learned ones, and they continue. Note at which strength the first one comes. Gate for a later learning of impact levels: this must not stay silent (<a href="#67-review-of-the-third-version">section 6.7</a>)</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>Quiet sensor, reference impacts of graded size: steel ball dropped on the mounting plate from 1, 2, 5, 10 and 20 cm, 10 times each</td>
+<td>learned quiet</td>
+<td>Detection per height. Gives the quiet sensitivity in physical terms and maps it to the 0.4 m/s² of the replay</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>As A3, and from minute 5 the same reference impacts between the knocks and together with them</td>
+<td></td>
+<td>Detection per height in the learned impact state. Compare with <a href="#65-weak-single-impacts">section 6.5</a></td>
+</tr>
+<tr>
+<td>C1</td>
+<td>Hammer on metal near the sensor: 20 blows at three strengths, 30 s apart</td>
+<td>learned quiet</td>
+<td>Every blow is an event. Check clipping at the chosen range and how many windows the ring-down fills</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Hammer blow every 5 s for 2 min of learning and 10 min armed</td>
+<td></td>
+<td>No event. Checks the cluster with a ring-down that crosses window edges</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>Steady vibration above the floors (fan or motor with unbalance, RMS above 0.2 m/s²), 1 h at each of two levels</td>
+<td>default</td>
+<td>Count the events. The Gaussian model expects about 1 to 2 per hour and level from the peak channel with stage A alone (<a href="#66-load-change-and-steady-vibration">section 6.6</a>)</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>As D1 with knocks every 3 s on top</td>
+<td></td>
+<td>No event from the knocks</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>As D2, then raise the level by about 50 % and by 100 %</td>
+<td></td>
+<td>A sustained-rise event within 6 s of each step, then one event after another while the level stays</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>As D1, stop the vibration for 5 s</td>
+<td></td>
+<td>One drop event that ends (open stage A check)</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>Knocks faster than every 2 s for 5 min</td>
+<td></td>
+<td>Maps the <a href="#7-limits-and-assumptions">dense limit</a>. Events are expected</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>A1, then <code>store</code>, restart, 5 min armed</td>
+<td></td>
+<td>The restored band has the same lines. No event</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12-what-the-historical-data-must-show">12. What the historical data must show</h2>
+<p>The synthetic impacts follow assumed laws. The <a href="../../TODO.html">historical acceleration data</a> of about ten years can replace the assumptions if they contain raw data or window statistics at a known rate:</p>
+<ul>
+<li><strong>Strength distribution of recurring impacts</strong> on real machines: is the upper tail log-normal, lighter or heavier? The margin <code>z</code> = 4 stands for 1 impact in 30,000 above the line only if the log-normal tail holds. With a log-Student-t tail the study gives 2.3 to 7.8 events per hour.</li>
+<li><strong>Several strength groups</strong>, how rare the hardest group is and how often a new group appears. The recommended rule gives an event at every impact of a group that was not learned or that is rarer than about 2 % of the impacts, so this decides how much the open question 3 of <a href="#decision-needed">Decision needed</a> matters in practice.</li>
+<li><strong>Stability over hours and days:</strong> does the strength drift with load, temperature or wear? This decides the horizon and whether the sustained-rise test fires on normal operation.</li>
+<li><strong>Impact rates:</strong> how many impact windows per minute occur, and how often more than every second window has one (the dense limit).</li>
+<li><strong>Quiet-body statistics above the floors:</strong> how often does a peak exceed <code>Q99 + 3 × spread</code> on a healthy machine? This checks the 1 to 2 events per hour that the Gaussian model gives for stage A itself.</li>
+<li><strong>Labelled damage:</strong> how strong were impacts from documented faults compared with the normal process impacts? This sets whether <code>z</code> = 4 leaves enough sensitivity or whether a lower <code>z</code> with more events is the better trade.</li>
+</ul>
+<p>Needed per data set: sample rate and bandwidth, sensor and mounting, range and clipping, speed and load if available, and dates of damage or bearing changes. Data sampled below 10 kHz can be used for the distribution questions after converting to 1 s window statistics; the absolute thresholds do not transfer.</p>
+<h2 id="13-reproduce">13. Reproduce</h2>
+<p>From the repository root, with the project environment (NumPy; SciPy is not needed):</p>
+<div class="code"><pre tabindex="0"><code><span class="nv">$py</span> <span class="p">=</span> <span class="s2">&quot;&lt;main checkout&gt;\.venv\Scripts\python.exe&quot;</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">-m</span> <span class="n">unittest</span> <span class="n">discover</span> <span class="n">-s</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span>     <span class="c"># 42 tests</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">study</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-confirm</span> <span class="p">&lt;</span><span class="n">recordings</span><span class="p">&gt;</span>             <span class="c"># validation.csv, recordings.csv</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">study</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-histogram</span>        <span class="c"># histogram.csv</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">study</span><span class="p">.</span><span class="n">py</span>                    <span class="c"># selection.csv</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">study</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-confirm</span> <span class="p">&lt;</span><span class="n">recordings</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-round</span> <span class="n">1</span>   <span class="c"># validation_round1.csv</span>
+<span class="p">&amp;</span> <span class="nv">$py</span> <span class="n">-B</span> <span class="n">tools</span><span class="p">/</span><span class="n">research</span><span class="p">/</span><span class="n">impact_threshold</span><span class="p">/</span><span class="n">study</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-confirm</span> <span class="p">&lt;</span><span class="n">recordings</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-round</span> <span class="n">2</span>   <span class="c"># validation_round2.csv</span>
+</code></pre></div>
+<p><code>&lt;recordings&gt;</code> is the local folder with the <code>.xyz</code> files. Each run also writes a <code>_detail</code> file per scenario. The runs use all cores (<code>--workers</code> limits them). On a 16-thread PC that was busy with other work the third round took 21 min, and the selection and the rounds 1 and 2 about 6 min each.</p>
+<p>The CSV files in <span class="repo" title="Only in the repository: tools/research/impact_threshold"><code>tools/research/impact_threshold/</code></span> are the committed results; every number in this note comes from them, except the reviewer's tables in sections 6.2 and 6.7. The recommended rule is the column <code>cluster_z4_run_v2</code> in every file; <code>FROZEN</code> in <code>study.py</code> still names the third version, because the code was not changed after the runs. <code>runs.csv</code> lists when each file was written and the hashes of the code. Columns: <code>events</code> and <code>per_hour</code> over the armed <code>windows</code>, <code>ev_rms</code>, <code>ev_peak</code>, <code>ev_kurt</code> and <code>ev_run</code> by the channel that started the event (<code>ev_run</code> = sustained rise), <code>worst_run</code> = most events in one run, <code>step_found</code> = level rises found of all rises, <code>events_after_step</code> = events from the first rise to the end of the run, <code>min95</code> as defined above and <code>min95_late</code> for the last 30 min, <code>found_at_0.5</code> and <code>found_at_2</code> = share of the probes detected at 0.5 and 2 m/s², <code>expected_share</code> = share of the probes judged against the impact lines. The selection file holds all 16 rules of <code>rules.RULES</code>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/impact-threshold-study.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="impact-threshold-explained.html"><span>Previous</span>Recurring impacts, explained</a><a rel="next" href="../research/hybrid-lernset.html"><span>Next</span>Learned set, explained</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#decision-needed">Decision needed</a></li><li class="l2"><a href="#1-problem-and-targets">1. Problem and targets</a></li><li class="l2"><a href="#2-method">2. Method</a></li><li class="l2"><a href="#3-candidates">3. Candidates</a></li><li class="l2"><a href="#4-selection">4. Selection</a></li><li class="l2"><a href="#5-the-recommended-rule">5. The recommended rule</a></li><li class="l2"><a href="#6-confirmation">6. Confirmation</a></li><li class="l2"><a href="#7-limits-and-assumptions">7. Limits and assumptions</a></li><li class="l2"><a href="#8-memory-and-compute-on-the-node">8. Memory and compute on the node</a></li><li class="l2"><a href="#9-shell-settings-and-data-port">9. Shell, settings and data port</a></li><li class="l2"><a href="#10-firmware-work-package">10. Firmware work package</a></li><li class="l2"><a href="#11-measurement-protocol-for-new-recordings">11. Measurement protocol for new recordings</a></li><li class="l2"><a href="#12-what-the-historical-data-must-show">12. What the historical data must show</a></li><li class="l2"><a href="#13-reproduce">13. Reproduce</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html" aria-current=page>Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

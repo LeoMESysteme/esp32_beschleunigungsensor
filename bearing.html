@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bearing diagnosis · Vibration sensor node</title>
+<link rel="icon" href="theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="theme/camera.js?a4530fc9" defer blocking="render"></script><script src="theme/site.js?6752620e" defer blocking="render"></script><script src="tools/diagnosis-data.js?4c43aebe" defer blocking="render"></script><script src="theme/bearing-rules.js?400a5d15" defer blocking="render"></script><script src="theme/bearing.js?13150860" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-wide" data-root="">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html">Board</a><a href="energy.html">Energy</a><a href="bearing.html" aria-current=true>Bearing</a><a href="tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<main id="main" class="bearing">
+  <header class="page-head"><div>
+    <h1>Bearing diagnosis</h1>
+    <p>A damaged spot is hit in a fixed rhythm per shaft revolution. The rhythm depends only on the geometry of the bearing, so it names the damaged part. This is research; nothing of it is in the firmware yet.</p>
+  </div></header>
+  <div class="bench turn">
+    <section class="view" aria-label="Turning bearing">
+      <div id="ring" class="ring"></div>
+      <div id="trace" class="trace"></div>
+      <div class="view-foot"><button type="button" class="plain" id="play">Pause</button><label class="slide speed"><span>Shaft speed</span><output id="rpm-out"></output><input type="range" id="rpm" min="60" max="3600" step="30"></label></div>
+    </section>
+    <form class="panel" onsubmit="return false" aria-label="Damage and geometry">
+      <fieldset><legend>Damaged part</legend><div class="parts-list" id="which" role="radiogroup" aria-label="Damaged part"></div></fieldset>
+      <p id="why" aria-live="polite"></p>
+      <fieldset><legend>Bearing</legend>
+        <label class="pick"><span class="vh">Example</span><select id="preset"></select></label>
+        <label class="num"><span>Balls</span><input type="text" inputmode="numeric" autocomplete="off" id="balls" aria-describedby="bad"></label>
+        <label class="num"><span>Ball diameter, mm</span><input type="text" inputmode="decimal" autocomplete="off" id="ball_mm" aria-describedby="bad"></label>
+        <label class="num"><span>Pitch diameter, mm</span><input type="text" inputmode="decimal" autocomplete="off" id="pitch_mm" aria-describedby="bad"></label>
+        <label class="num"><span>Contact angle, °</span><input type="text" inputmode="decimal" autocomplete="off" id="angle_deg" aria-describedby="bad"></label>
+        <p class="danger" id="bad" role="status" hidden></p>
+      </fieldset>
+    </form>
+  </div>
+  <section class="orders">
+    <h2>Where each part puts its line</h2>
+    <p class="hint">Orders are events per shaft revolution. Smooth shaft faults and looseness sit on whole numbers. A bearing order close to one of them is hard to tell apart.</p>
+    <div class="chart still" id="orders"></div>
+    <p id="near" class="near"></p>
+  </section>
+  <section class="demo">
+    <h2>What the node would report</h2>
+    <p>The 3D demonstration steps through a healthy bearing, a growing fault on the outer race and the verdict. The data is generated, not measured.</p>
+    <div class="demo-frame" id="demo"><button type="button" id="demo-start"><span class="duo"><img class="day" src="theme/shots/demo.webp" srcset="theme/shots/demo.webp 800w, theme/shots/demo-1600.webp 1600w, theme/shots/demo-2400.webp 2400w, theme/shots/demo-3200.webp 3200w" sizes="(min-width: 1300px) 1240px, 95vw" width="1200" height="750" alt="" loading="lazy" decoding="async"><img class="night" src="theme/shots/demo.dark.webp" srcset="theme/shots/demo.dark.webp 800w, theme/shots/demo.dark-1600.webp 1600w, theme/shots/demo.dark-2400.webp 2400w, theme/shots/demo.dark-3200.webp 3200w" sizes="(min-width: 1300px) 1240px, 95vw" width="1200" height="750" alt="" loading="lazy" decoding="async"></span><span class="plain">Start the 3D demonstration</span></button></div>
+    <p class="fine"><a href="tools/diagnosis-demo.html?lang=en">Open it in full size</a> · <a href="docs/diagnosis-demo.html">About the 3D demonstration</a> · <a href="docs/bearing-diagnosis.html#3-how-accurate-is-it">How accurate is the diagnosis?</a></p>
+  </section>
+  <p class="fine">The drawing is a schematic: slow motion, equal impacts, no noise and no slip. Formulas and names follow <a href="docs/bearing-diagnosis.html#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit">bearing diagnosis at a glance</a>; example bearings are those of the <a href="docs/firmware/order-analysis-explained.html#71-other-geometries">geometry study</a>.</p>
+</main>
+
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="README.html">Documentation</a><a href="board.html">Board</a><a href="energy.html">Energy</a><a href="bearing.html" aria-current=true>Bearing</a><a href="tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"></nav></dialog>
+</body>
+</html>

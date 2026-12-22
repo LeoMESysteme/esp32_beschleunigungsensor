@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rev A wiring check · Vibration sensor node</title>
+<link rel="icon" href="../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html" aria-current=page>Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="rev-a-wiring-check">Rev A wiring check</h1>
+<p class="related"><a href="../README.html">Hardware overview</a> · <a href="../carrier/carrier.pdf" download>Carrier schematic</a> · <a href="../carrier/bom.csv" download>Bill of materials</a> · <a href="p4-sensoranschluss.html">M8 harness</a> · <a href="README.html">Verification</a></p>
+<p>This page answers two questions. Does every pad on the board carry the net that the schematic gives it? And which net is on a given pin? Use it to trace a signal, to probe a board or to write a pin table.</p>
+<p><strong>Result: no mismatch.</strong> Every numbered pad of both boards has the net of its schematic pin. The <a href="../../../source/hardware/v1/tools/build.ps1.html">board build</a> runs the check and writes this page. A mismatch stops the build.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Board</th>
+<th style="text-align:right">Parts in the schematic</th>
+<th style="text-align:right">Numbered pads compared</th>
+<th style="text-align:right">Nets</th>
+<th style="text-align:right">Pads left open on purpose</th>
+<th style="text-align:right">Mismatches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carrier Rev A</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">290</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Vibration board (archived)</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The carrier is the current design. The vibration board belongs to the earlier two-board design and has no connector on Rev A. It is checked on its own and kept for reference.</p>
+<h2 id="how-the-check-works">How the check works</h2>
+<ol>
+<li>KiCad exports the netlist of the schematic: part, pin number, pin name, net.</li>
+<li><a href="../../../source/hardware/v1/verification/wiring/dump_pads.py.html">dump_pads.py</a> reads every pad from the board file: part, pad number, net, side, position.</li>
+<li><a href="../../../source/hardware/v1/verification/wiring/wiring_check.py.html">wiring_check.py</a> compares both lists by part and pad number, in both directions. A pin without a pad, a pad without a pin and a different net all count as a mismatch.</li>
+<li>The script also compares the six contacts of P4 with the harness table below.</li>
+</ol>
+<p>Pads without a number have no pin in the schematic and are not compared. They are mounting holes and the split solder-paste areas under U2 and U3 (number of pads in brackets). Carrier Rev A: H1 (1), H2 (1), U2 (4), U3 (4); Vibration board (archived): H1 (1), H2 (1).</p>
+<h2 id="what-the-check-cannot-detect">What the check cannot detect</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Not covered</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A wrong pin assignment that the schematic and the board share, for example a pin read wrongly from a datasheet</td>
+<td><a href="README.html#circuit-review-of-2026-12-22">Circuit review</a> and the datasheets</td>
+</tr>
+<tr>
+<td>Missing or broken copper: the check reads the net assigned to a pad, not the tracks</td>
+<td>KiCad design rule check (DRC) in the <a href="README.html#carrier-rev-a">board build</a></td>
+</tr>
+<tr>
+<td>Wrong part values and a wrong population. R36 and R40 must never be fitted together, but both are correct in the netlist</td>
+<td><a href="../carrier/bom.csv" download>Bill of materials</a>, columns <code>Assembly</code> and <code>DMS assembly</code></td>
+</tr>
+<tr>
+<td>The real cable: contact order, wire colours, a battery plug in P1 instead of P2</td>
+<td>Continuity test and the <a href="../README.html#connectors">warning on P1 and P2</a></td>
+</tr>
+<tr>
+<td>Footprint geometry and electrical behaviour</td>
+<td><a href="README.html">Verification overview</a> and tests on the first board</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="find-a-pin-or-a-net">Find a pin or a net</h2>
+<ul>
+<li><strong>You know the net:</strong> search for it in the <a href="#net-index-of-the-carrier">net index</a>. It lists all pads as <code>part.pad</code>, for example <code>U1.10</code>.</li>
+<li><strong>You know the part:</strong> search for the reference and the pad, for example <code>U12.27</code>, or open the <a href="#connectors">connectors</a>, the <a href="#ics-and-modules">ICs and modules</a> or the <a href="#two-pad-parts">two-pad parts</a>.</li>
+<li><strong>You have a board in front of you:</strong> the test points are listed <a href="#test-points">here</a>.</li>
+</ul>
+<p>&quot;Fitted in&quot; and the note at each part name the build. The SPI build takes the external IIS3DWB, the DMS build a strain-gauge bridge. Both use the same board and the same nets. Parts marked &quot;not fitted&quot; are options (R1, and the open-collector pull-ups of the speed inputs). &quot;open&quot; means that the pin has no net on purpose.</p>
+<h2 id="binder-m8-to-p4-contact-number-to-contact-number">Binder M8 to P4 (contact number to contact number)</h2>
+<p>Match the M8 contact and the P4 hole by number. The wire colours are those of the Binder socket. Check the actual cable for continuity before power-up.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Contact</th>
+<th>Binder wire</th>
+<th>Carrier net</th>
+<th>SPI build (IIS3DWB)</th>
+<th>DMS build (strain-gauge bridge)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>brown</td>
+<td><code>SENSOR_1</code></td>
+<td>MOSI</td>
+<td>+Ud</td>
+</tr>
+<tr>
+<td>2</td>
+<td>white</td>
+<td><code>SENSOR_2</code></td>
+<td>CS</td>
+<td>-Ud</td>
+</tr>
+<tr>
+<td>3</td>
+<td>blue</td>
+<td><code>SENSOR_3</code></td>
+<td>SCK</td>
+<td>open</td>
+</tr>
+<tr>
+<td>4</td>
+<td>black</td>
+<td><code>GND</code></td>
+<td>GND</td>
+<td>-Us</td>
+</tr>
+<tr>
+<td>5</td>
+<td>grey</td>
+<td><code>SENSOR_5</code></td>
+<td>MISO</td>
+<td>open</td>
+</tr>
+<tr>
+<td>6</td>
+<td>pink</td>
+<td><code>SENSOR_6</code></td>
+<td>3.3 V</td>
+<td>+Us</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="net-index-of-the-carrier">Net index of the carrier</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Net</th>
+<th>Pads (part.pad)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADC_A0</code></td>
+<td>U2.7, U12.8</td>
+</tr>
+<tr>
+<td><code>ADC_A1</code></td>
+<td>U2.8, U12.7</td>
+</tr>
+<tr>
+<td><code>ADC_DOUT</code></td>
+<td>U1.16, U12.28</td>
+</tr>
+<tr>
+<td><code>ADC_PD</code></td>
+<td>R13.1, U2.9, U12.26</td>
+</tr>
+<tr>
+<td><code>ADC_SCLK</code></td>
+<td>U1.15, U12.27</td>
+</tr>
+<tr>
+<td><code>AINN</code></td>
+<td>C22.2, R42.2, U12.12</td>
+</tr>
+<tr>
+<td><code>AINP</code></td>
+<td>C22.1, R41.2, U12.11</td>
+</tr>
+<tr>
+<td><code>AVDD</code></td>
+<td>C24.1, R46.2, U12.22</td>
+</tr>
+<tr>
+<td><code>BAT_IN</code></td>
+<td>D1.2, P2.2</td>
+</tr>
+<tr>
+<td><code>BAT_PROT</code></td>
+<td>C1.1, C2.1, F1.2, R2.1, R3.1, TP4.1, U3.5, U3.6</td>
+</tr>
+<tr>
+<td><code>BAT_RECT</code></td>
+<td>D1.1, F1.1</td>
+</tr>
+<tr>
+<td><code>CAP_N</code></td>
+<td>C21.2, U12.10</td>
+</tr>
+<tr>
+<td><code>CAP_P</code></td>
+<td>C21.1, U12.9</td>
+</tr>
+<tr>
+<td><code>ENC_3V3</code></td>
+<td>C14.1, P1.1, U4.5, U4.6</td>
+</tr>
+<tr>
+<td><code>EN_E</code></td>
+<td>R10.1, U2.3, U4.3</td>
+</tr>
+<tr>
+<td><code>EN_HEAD</code></td>
+<td>R8.1, U2.5, U8.3</td>
+</tr>
+<tr>
+<td><code>EN_SD</code></td>
+<td>R9.1, U2.4, U9.3</td>
+</tr>
+<tr>
+<td><code>EXC_3V3</code></td>
+<td>C26.1, R40.1, U13.5, U13.6</td>
+</tr>
+<tr>
+<td><code>EXC_EN</code></td>
+<td>R12.1, U2.10, U13.3</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td>C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, C7.2, C8.2, C9.2, C10.2, C11.2, C12.2, C13.2, C14.2, C15.2, C16.2, C24.2, C25.2, C26.2, D2.3, D2.8, D4.2, D5.2, D6.2, D7.2, P1.2, P2.4, P4.4, P5.3, R4.2, R8.2, R9.2, R10.2, R12.2, R13.2, R18.2, R19.2, R45.1, TP1.1, TP5.1, U1.13, U2.6, U2.16, U2.17, U3.3, U3.7, U3.9, U3.11, U4.2, U5.3, U6.3, U7.4, U8.2, U9.2, U12.2, U12.3, U12.5, U12.6, U12.21, U12.25, U13.2</td>
+</tr>
+<tr>
+<td><code>HEAD_3V3</code></td>
+<td>C8.1, R31.1, R36.1, U8.5, U8.6</td>
+</tr>
+<tr>
+<td><code>HEAD_CS</code></td>
+<td>R15.1, U1.4</td>
+</tr>
+<tr>
+<td><code>IN_A</code></td>
+<td>C10.1, D6.1, R16.2, R18.1, U5.2</td>
+</tr>
+<tr>
+<td><code>IN_B</code></td>
+<td>C11.1, D7.1, R17.2, R19.1, U6.2</td>
+</tr>
+<tr>
+<td><code>IOX_RST</code></td>
+<td>R5.2, U2.1</td>
+</tr>
+<tr>
+<td><code>MISO</code></td>
+<td>R14.1, R25.2, U1.10</td>
+</tr>
+<tr>
+<td><code>MOSI</code></td>
+<td>R24.1, R30.1, U1.11</td>
+</tr>
+<tr>
+<td><code>OC_5V</code></td>
+<td>R20.1, R21.1, R22.2</td>
+</tr>
+<tr>
+<td><code>PULSE_A</code></td>
+<td>D4.1, D8.1, P1.3, R16.1</td>
+</tr>
+<tr>
+<td><code>PULSE_B</code></td>
+<td>D5.1, D9.1, P1.4, R17.1</td>
+</tr>
+<tr>
+<td><code>PU_A</code></td>
+<td>D8.2, R20.2</td>
+</tr>
+<tr>
+<td><code>PU_B</code></td>
+<td>D9.2, R21.2</td>
+</tr>
+<tr>
+<td><code>REFN</code></td>
+<td>C23.2, R45.2, U12.19</td>
+</tr>
+<tr>
+<td><code>REFP</code></td>
+<td>C23.1, R44.2, U12.20</td>
+</tr>
+<tr>
+<td><code>RPM_A</code></td>
+<td>U1.1, U5.4</td>
+</tr>
+<tr>
+<td><code>RPM_B</code></td>
+<td>U1.2, U6.4</td>
+</tr>
+<tr>
+<td><code>RX</code></td>
+<td>P5.2, U1.8</td>
+</tr>
+<tr>
+<td><code>SCK</code></td>
+<td>R23.1, R29.1, U1.9</td>
+</tr>
+<tr>
+<td><code>SCL</code></td>
+<td>R7.2, U1.6, U2.12</td>
+</tr>
+<tr>
+<td><code>SDA</code></td>
+<td>R6.2, U1.5, U2.13</td>
+</tr>
+<tr>
+<td><code>SD_3V3</code></td>
+<td>C15.1, C16.1, R26.1, R27.1, R28.1, U7.8, U9.5, U9.6</td>
+</tr>
+<tr>
+<td><code>SD_CS</code></td>
+<td>R26.2, U1.17, U7.2</td>
+</tr>
+<tr>
+<td><code>SD_DI</code></td>
+<td>R24.2, R27.2, U7.5</td>
+</tr>
+<tr>
+<td><code>SD_DO</code></td>
+<td>R25.1, R28.2, U7.6</td>
+</tr>
+<tr>
+<td><code>SD_SCK</code></td>
+<td>R23.2, U7.3</td>
+</tr>
+<tr>
+<td><code>SENSOR_1</code></td>
+<td>D2.1, P4.1, R30.2, R41.1</td>
+</tr>
+<tr>
+<td><code>SENSOR_2</code></td>
+<td>D2.2, P4.2, R15.2, R31.2, R42.1</td>
+</tr>
+<tr>
+<td><code>SENSOR_3</code></td>
+<td>D2.4, P4.3, R29.2</td>
+</tr>
+<tr>
+<td><code>SENSOR_5</code></td>
+<td>D2.5, P4.5, R14.2</td>
+</tr>
+<tr>
+<td><code>SENSOR_6</code></td>
+<td>P4.6, R36.2, R40.2, R44.1</td>
+</tr>
+<tr>
+<td><code>SW1</code></td>
+<td>L1.2, U3.4</td>
+</tr>
+<tr>
+<td><code>SW2</code></td>
+<td>L1.1, U3.2</td>
+</tr>
+<tr>
+<td><code>TX</code></td>
+<td>P5.1, U1.7</td>
+</tr>
+<tr>
+<td><code>V3</code></td>
+<td>C7.1, C9.1, C12.1, C13.1, C25.1, R1.2, R5.1, R6.1, R7.1, R46.1, TP2.1, U1.12, U2.14, U2.15, U4.1, U5.5, U6.5, U8.1, U9.1, U12.1, U12.23, U12.24, U13.1</td>
+</tr>
+<tr>
+<td><code>VBAT_ADC</code></td>
+<td>C6.1, R3.2, R4.1, U1.3</td>
+</tr>
+<tr>
+<td><code>VBUCK</code></td>
+<td>C3.1, C4.1, R1.1, U3.1, U3.10</td>
+</tr>
+<tr>
+<td><code>VBUS</code></td>
+<td>R22.1, TP3.1, U1.14</td>
+</tr>
+<tr>
+<td><code>VINA</code></td>
+<td>C5.1, R2.2, U3.8</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pad-coordinates-relative-to-the-kicad-auxiliary-origin-100-80-mm">Pad coordinates relative to the KiCad auxiliary origin (100, 80 mm)</h2>
+<p>The tables show one net per pad, because schematic and board agree. x and y are pad centres in millimetres, seen from the top for both sides: x grows towards USB, y away from the cable wall. The origin is that of the <a href="../fit.html#datum-and-outline">enclosure fit</a>, so the left edge of the carrier is at x = 7. The vibration board has its own frame.</p>
+<h3 id="carrier-pin-map">Carrier pin map</h3>
+<p>The GPIO names of U1 come from the <a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a>. TP3 to TP5 in the U1 table are pads on the underside of the XIAO, not the test points of the carrier.</p>
+<h4 id="connectors">Connectors</h4>
+<h5 id="p1-53398-0571-speed">P1: 53398-0571 SPEED</h5>
+<p>Footprint PicoBlade5, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1.1</td>
+<td>VENC</td>
+<td><code>ENC_3V3</code></td>
+<td>29.300, 9.100</td>
+</tr>
+<tr>
+<td>P1.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>29.300, 7.850</td>
+</tr>
+<tr>
+<td>P1.3</td>
+<td>A</td>
+<td><code>PULSE_A</code></td>
+<td>29.300, 6.600</td>
+</tr>
+<tr>
+<td>P1.4</td>
+<td>B</td>
+<td><code>PULSE_B</code></td>
+<td>29.300, 5.350</td>
+</tr>
+<tr>
+<td>P1.5</td>
+<td>AUX</td>
+<td>open</td>
+<td>29.300, 4.100</td>
+</tr>
+<tr>
+<td>P1.6</td>
+<td>TAB_L</td>
+<td>open</td>
+<td>32.050, 11.650</td>
+</tr>
+<tr>
+<td>P1.7</td>
+<td>TAB_R</td>
+<td>open</td>
+<td>32.050, 1.550</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="p2-53398-0571-bat">P2: 53398-0571 BAT</h5>
+<p>Footprint PicoBlade5, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P2.1</td>
+<td>NC1</td>
+<td>open</td>
+<td>18.050, 4.400</td>
+</tr>
+<tr>
+<td>P2.2</td>
+<td>BAT</td>
+<td><code>BAT_IN</code></td>
+<td>19.300, 4.400</td>
+</tr>
+<tr>
+<td>P2.3</td>
+<td>NC3</td>
+<td>open</td>
+<td>20.550, 4.400</td>
+</tr>
+<tr>
+<td>P2.4</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>21.800, 4.400</td>
+</tr>
+<tr>
+<td>P2.5</td>
+<td>NC5</td>
+<td>open</td>
+<td>23.050, 4.400</td>
+</tr>
+<tr>
+<td>P2.6</td>
+<td>TAB_L</td>
+<td>open</td>
+<td>15.500, 7.150</td>
+</tr>
+<tr>
+<td>P2.7</td>
+<td>TAB_R</td>
+<td>open</td>
+<td>25.600, 7.150</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="p4-m8-leads-6x-awg26-solder">P4: M8 LEADS 6x AWG26 SOLDER</h5>
+<p>Footprint Leads6, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P4.1</td>
+<td>MOSI_OR_SIGP</td>
+<td><code>SENSOR_1</code></td>
+<td>14.900, 19.600</td>
+</tr>
+<tr>
+<td>P4.2</td>
+<td>CS_OR_SIGN</td>
+<td><code>SENSOR_2</code></td>
+<td>14.900, 17.600</td>
+</tr>
+<tr>
+<td>P4.3</td>
+<td>SCK</td>
+<td><code>SENSOR_3</code></td>
+<td>14.900, 15.600</td>
+</tr>
+<tr>
+<td>P4.4</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>14.900, 13.600</td>
+</tr>
+<tr>
+<td>P4.5</td>
+<td>MISO</td>
+<td><code>SENSOR_5</code></td>
+<td>14.900, 11.600</td>
+</tr>
+<tr>
+<td>P4.6</td>
+<td>SUPPLY</td>
+<td><code>SENSOR_6</code></td>
+<td>14.900, 9.600</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="p5-uart-3v3">P5: UART 3V3</h5>
+<p>Footprint UART_3, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P5.1</td>
+<td>TX</td>
+<td><code>TX</code></td>
+<td>21.730, 11.000</td>
+</tr>
+<tr>
+<td>P5.2</td>
+<td>RX</td>
+<td><code>RX</code></td>
+<td>23.000, 11.000</td>
+</tr>
+<tr>
+<td>P5.3</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>24.270, 11.000</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="ics-and-modules">ICs and modules</h4>
+<h5 id="d2-tpd4e05u06dqar">D2: TPD4E05U06DQAR</h5>
+<p>Footprint USON10_DQA, front side, SPI build.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D2.1</td>
+<td>IO1</td>
+<td><code>SENSOR_1</code></td>
+<td>8.865, 15.000</td>
+</tr>
+<tr>
+<td>D2.2</td>
+<td>IO2</td>
+<td><code>SENSOR_2</code></td>
+<td>8.865, 15.500</td>
+</tr>
+<tr>
+<td>D2.3</td>
+<td>GND1</td>
+<td><code>GND</code></td>
+<td>8.865, 16.000</td>
+</tr>
+<tr>
+<td>D2.4</td>
+<td>IO3</td>
+<td><code>SENSOR_3</code></td>
+<td>8.865, 16.500</td>
+</tr>
+<tr>
+<td>D2.5</td>
+<td>IO4</td>
+<td><code>SENSOR_5</code></td>
+<td>8.865, 17.000</td>
+</tr>
+<tr>
+<td>D2.6</td>
+<td>NC6</td>
+<td>open</td>
+<td>9.635, 17.000</td>
+</tr>
+<tr>
+<td>D2.7</td>
+<td>NC7</td>
+<td>open</td>
+<td>9.635, 16.500</td>
+</tr>
+<tr>
+<td>D2.8</td>
+<td>GND2</td>
+<td><code>GND</code></td>
+<td>9.635, 16.000</td>
+</tr>
+<tr>
+<td>D2.9</td>
+<td>NC9</td>
+<td>open</td>
+<td>9.635, 15.500</td>
+</tr>
+<tr>
+<td>D2.10</td>
+<td>NC10</td>
+<td>open</td>
+<td>9.635, 15.000</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u1-xiao-esp32s3-standard">U1: XIAO ESP32S3 Standard</h5>
+<p>Footprint XIAO_S3, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1.1</td>
+<td>D0_IO1 = D0 / GPIO1</td>
+<td><code>RPM_A</code></td>
+<td>51.832, 7.395</td>
+</tr>
+<tr>
+<td>U1.2</td>
+<td>D1_IO2 = D1 / GPIO2</td>
+<td><code>RPM_B</code></td>
+<td>49.292, 6.880</td>
+</tr>
+<tr>
+<td>U1.3</td>
+<td>D2_IO3 = D2 / GPIO3</td>
+<td><code>VBAT_ADC</code></td>
+<td>46.752, 6.670</td>
+</tr>
+<tr>
+<td>U1.4</td>
+<td>D3_IO4 = D3 / GPIO4</td>
+<td><code>HEAD_CS</code></td>
+<td>44.212, 6.670</td>
+</tr>
+<tr>
+<td>U1.5</td>
+<td>D4_IO5 = D4 / GPIO5</td>
+<td><code>SDA</code></td>
+<td>41.672, 6.670</td>
+</tr>
+<tr>
+<td>U1.6</td>
+<td>D5_IO6 = D5 / GPIO6</td>
+<td><code>SCL</code></td>
+<td>39.132, 6.670</td>
+</tr>
+<tr>
+<td>U1.7</td>
+<td>D6_TX = D6 / GPIO43 (U0TXD)</td>
+<td><code>TX</code></td>
+<td>36.592, 6.670</td>
+</tr>
+<tr>
+<td>U1.8</td>
+<td>D7_RX = D7 / GPIO44 (U0RXD)</td>
+<td><code>RX</code></td>
+<td>36.592, 22.830</td>
+</tr>
+<tr>
+<td>U1.9</td>
+<td>D8_IO7 = D8 / GPIO7</td>
+<td><code>SCK</code></td>
+<td>39.132, 22.830</td>
+</tr>
+<tr>
+<td>U1.10</td>
+<td>D9_IO8 = D9 / GPIO8</td>
+<td><code>MISO</code></td>
+<td>41.672, 22.830</td>
+</tr>
+<tr>
+<td>U1.11</td>
+<td>D10_IO9 = D10 / GPIO9</td>
+<td><code>MOSI</code></td>
+<td>44.212, 22.830</td>
+</tr>
+<tr>
+<td>U1.12</td>
+<td>3V3 = 3V3</td>
+<td><code>V3</code></td>
+<td>46.752, 22.830</td>
+</tr>
+<tr>
+<td>U1.13</td>
+<td>GND = GND</td>
+<td><code>GND</code></td>
+<td>49.292, 22.620</td>
+</tr>
+<tr>
+<td>U1.14</td>
+<td>5V = 5V</td>
+<td><code>VBUS</code></td>
+<td>51.832, 22.105</td>
+</tr>
+<tr>
+<td>U1.15</td>
+<td>TP5_IO39 = TP5 / GPIO39</td>
+<td><code>ADC_SCLK</code></td>
+<td>47.707, 16.020</td>
+</tr>
+<tr>
+<td>U1.16</td>
+<td>TP4_IO40 = TP4 / GPIO40</td>
+<td><code>ADC_DOUT</code></td>
+<td>52.787, 16.020</td>
+</tr>
+<tr>
+<td>U1.17</td>
+<td>TP3_IO41 = TP3 / GPIO41</td>
+<td><code>SD_CS</code></td>
+<td>52.787, 13.480</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u2-tca6408argtr">U2: TCA6408ARGTR</h5>
+<p>Footprint QFN16_RGT, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U2.1</td>
+<td>RESET</td>
+<td><code>IOX_RST</code></td>
+<td>28.037, 14.050</td>
+</tr>
+<tr>
+<td>U2.2</td>
+<td>P0</td>
+<td>open</td>
+<td>28.037, 14.550</td>
+</tr>
+<tr>
+<td>U2.3</td>
+<td>P1</td>
+<td><code>EN_E</code></td>
+<td>28.037, 15.050</td>
+</tr>
+<tr>
+<td>U2.4</td>
+<td>P2</td>
+<td><code>EN_SD</code></td>
+<td>28.037, 15.550</td>
+</tr>
+<tr>
+<td>U2.5</td>
+<td>P3</td>
+<td><code>EN_HEAD</code></td>
+<td>28.750, 16.263</td>
+</tr>
+<tr>
+<td>U2.6</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>29.250, 16.263</td>
+</tr>
+<tr>
+<td>U2.7</td>
+<td>P4</td>
+<td><code>ADC_A0</code></td>
+<td>29.750, 16.263</td>
+</tr>
+<tr>
+<td>U2.8</td>
+<td>P5</td>
+<td><code>ADC_A1</code></td>
+<td>30.250, 16.263</td>
+</tr>
+<tr>
+<td>U2.9</td>
+<td>P6</td>
+<td><code>ADC_PD</code></td>
+<td>30.963, 15.550</td>
+</tr>
+<tr>
+<td>U2.10</td>
+<td>P7</td>
+<td><code>EXC_EN</code></td>
+<td>30.963, 15.050</td>
+</tr>
+<tr>
+<td>U2.11</td>
+<td>INT</td>
+<td>open</td>
+<td>30.963, 14.550</td>
+</tr>
+<tr>
+<td>U2.12</td>
+<td>SCL</td>
+<td><code>SCL</code></td>
+<td>30.963, 14.050</td>
+</tr>
+<tr>
+<td>U2.13</td>
+<td>SDA</td>
+<td><code>SDA</code></td>
+<td>30.250, 13.338</td>
+</tr>
+<tr>
+<td>U2.14</td>
+<td>VCCP</td>
+<td><code>V3</code></td>
+<td>29.750, 13.338</td>
+</tr>
+<tr>
+<td>U2.15</td>
+<td>VCCI</td>
+<td><code>V3</code></td>
+<td>29.250, 13.338</td>
+</tr>
+<tr>
+<td>U2.16</td>
+<td>ADDR</td>
+<td><code>GND</code></td>
+<td>28.750, 13.338</td>
+</tr>
+<tr>
+<td>U2.17</td>
+<td>EP</td>
+<td><code>GND</code></td>
+<td>29.500, 14.800</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u3-tps63031dskr">U3: TPS63031DSKR</h5>
+<p>Footprint WSON10_DSK, front side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3.1</td>
+<td>VOUT</td>
+<td><code>VBUCK</code></td>
+<td>43.213, 27.650</td>
+</tr>
+<tr>
+<td>U3.2</td>
+<td>L2</td>
+<td><code>SW2</code></td>
+<td>43.213, 27.150</td>
+</tr>
+<tr>
+<td>U3.3</td>
+<td>PGND</td>
+<td><code>GND</code></td>
+<td>43.213, 26.650</td>
+</tr>
+<tr>
+<td>U3.4</td>
+<td>L1</td>
+<td><code>SW1</code></td>
+<td>43.213, 26.150</td>
+</tr>
+<tr>
+<td>U3.5</td>
+<td>VIN</td>
+<td><code>BAT_PROT</code></td>
+<td>43.213, 25.650</td>
+</tr>
+<tr>
+<td>U3.6</td>
+<td>EN</td>
+<td><code>BAT_PROT</code></td>
+<td>40.787, 25.650</td>
+</tr>
+<tr>
+<td>U3.7</td>
+<td>PS_SYNC</td>
+<td><code>GND</code></td>
+<td>40.787, 26.150</td>
+</tr>
+<tr>
+<td>U3.8</td>
+<td>VINA</td>
+<td><code>VINA</code></td>
+<td>40.787, 26.650</td>
+</tr>
+<tr>
+<td>U3.9</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>40.787, 27.150</td>
+</tr>
+<tr>
+<td>U3.10</td>
+<td>FB</td>
+<td><code>VBUCK</code></td>
+<td>40.787, 27.650</td>
+</tr>
+<tr>
+<td>U3.11</td>
+<td>EP</td>
+<td><code>GND</code></td>
+<td>42.000, 26.650</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u4-tps22919dckr">U4: TPS22919DCKR</h5>
+<p>Footprint SC70_6, back side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U4.1</td>
+<td>VIN</td>
+<td><code>V3</code></td>
+<td>15.950, 3.850</td>
+</tr>
+<tr>
+<td>U4.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>15.950, 4.500</td>
+</tr>
+<tr>
+<td>U4.3</td>
+<td>ON</td>
+<td><code>EN_E</code></td>
+<td>15.950, 5.150</td>
+</tr>
+<tr>
+<td>U4.4</td>
+<td>NC</td>
+<td>open</td>
+<td>14.050, 5.150</td>
+</tr>
+<tr>
+<td>U4.5</td>
+<td>QOD</td>
+<td><code>ENC_3V3</code></td>
+<td>14.050, 4.500</td>
+</tr>
+<tr>
+<td>U4.6</td>
+<td>VOUT</td>
+<td><code>ENC_3V3</code></td>
+<td>14.050, 3.850</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u5-74lvc1g17gw">U5: 74LVC1G17GW</h5>
+<p>Footprint SC70_5, back side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U5.1</td>
+<td>NC</td>
+<td>open</td>
+<td>11.350, 12.050</td>
+</tr>
+<tr>
+<td>U5.2</td>
+<td>A</td>
+<td><code>IN_A</code></td>
+<td>11.350, 12.700</td>
+</tr>
+<tr>
+<td>U5.3</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>11.350, 13.350</td>
+</tr>
+<tr>
+<td>U5.4</td>
+<td>Y</td>
+<td><code>RPM_A</code></td>
+<td>9.450, 13.350</td>
+</tr>
+<tr>
+<td>U5.5</td>
+<td>VCC</td>
+<td><code>V3</code></td>
+<td>9.450, 12.050</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u6-74lvc1g17gw">U6: 74LVC1G17GW</h5>
+<p>Footprint SC70_5, back side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U6.1</td>
+<td>NC</td>
+<td>open</td>
+<td>18.300, 12.050</td>
+</tr>
+<tr>
+<td>U6.2</td>
+<td>A</td>
+<td><code>IN_B</code></td>
+<td>18.300, 12.700</td>
+</tr>
+<tr>
+<td>U6.3</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>18.300, 13.350</td>
+</tr>
+<tr>
+<td>U6.4</td>
+<td>Y</td>
+<td><code>RPM_B</code></td>
+<td>16.400, 13.350</td>
+</tr>
+<tr>
+<td>U6.5</td>
+<td>VCC</td>
+<td><code>V3</code></td>
+<td>16.400, 12.050</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u7-csnp4gcr01-dpw">U7: CSNP4GCR01-DPW</h5>
+<p>Footprint SD_NAND, back side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U7.1</td>
+<td>DAT2</td>
+<td>open</td>
+<td>37.715, 23.490</td>
+</tr>
+<tr>
+<td>U7.2</td>
+<td>CS</td>
+<td><code>SD_CS</code></td>
+<td>36.445, 23.490</td>
+</tr>
+<tr>
+<td>U7.3</td>
+<td>CLK</td>
+<td><code>SD_SCK</code></td>
+<td>35.175, 23.490</td>
+</tr>
+<tr>
+<td>U7.4</td>
+<td>VSS</td>
+<td><code>GND</code></td>
+<td>33.905, 23.490</td>
+</tr>
+<tr>
+<td>U7.5</td>
+<td>DI</td>
+<td><code>SD_DI</code></td>
+<td>33.905, 16.510</td>
+</tr>
+<tr>
+<td>U7.6</td>
+<td>DO</td>
+<td><code>SD_DO</code></td>
+<td>35.175, 16.510</td>
+</tr>
+<tr>
+<td>U7.7</td>
+<td>DAT1</td>
+<td>open</td>
+<td>36.445, 16.510</td>
+</tr>
+<tr>
+<td>U7.8</td>
+<td>VCC</td>
+<td><code>SD_3V3</code></td>
+<td>37.715, 16.510</td>
+</tr>
+<tr>
+<td>U7.9</td>
+<td>MP</td>
+<td>open</td>
+<td>33.285, 20.047</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u8-tps22919dckr">U8: TPS22919DCKR</h5>
+<p>Footprint SC70_6, front side, SPI build.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8.1</td>
+<td>VIN</td>
+<td><code>V3</code></td>
+<td>17.950, 16.350</td>
+</tr>
+<tr>
+<td>U8.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>17.950, 17.000</td>
+</tr>
+<tr>
+<td>U8.3</td>
+<td>ON</td>
+<td><code>EN_HEAD</code></td>
+<td>17.950, 17.650</td>
+</tr>
+<tr>
+<td>U8.4</td>
+<td>NC</td>
+<td>open</td>
+<td>19.850, 17.650</td>
+</tr>
+<tr>
+<td>U8.5</td>
+<td>QOD</td>
+<td><code>HEAD_3V3</code></td>
+<td>19.850, 17.000</td>
+</tr>
+<tr>
+<td>U8.6</td>
+<td>VOUT</td>
+<td><code>HEAD_3V3</code></td>
+<td>19.850, 16.350</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u9-tps22919dckr">U9: TPS22919DCKR</h5>
+<p>Footprint SC70_6, back side, both builds.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U9.1</td>
+<td>VIN</td>
+<td><code>V3</code></td>
+<td>36.950, 10.350</td>
+</tr>
+<tr>
+<td>U9.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>36.950, 11.000</td>
+</tr>
+<tr>
+<td>U9.3</td>
+<td>ON</td>
+<td><code>EN_SD</code></td>
+<td>36.950, 11.650</td>
+</tr>
+<tr>
+<td>U9.4</td>
+<td>NC</td>
+<td>open</td>
+<td>35.050, 11.650</td>
+</tr>
+<tr>
+<td>U9.5</td>
+<td>QOD</td>
+<td><code>SD_3V3</code></td>
+<td>35.050, 11.000</td>
+</tr>
+<tr>
+<td>U9.6</td>
+<td>VOUT</td>
+<td><code>SD_3V3</code></td>
+<td>35.050, 10.350</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u12-ads1234ipw">U12: ADS1234IPW</h5>
+<p>Footprint TSSOP28, front side, DMS build.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U12.1</td>
+<td>DVDD</td>
+<td><code>V3</code></td>
+<td>27.138, 18.225</td>
+</tr>
+<tr>
+<td>U12.2</td>
+<td>DGND</td>
+<td><code>GND</code></td>
+<td>27.138, 18.875</td>
+</tr>
+<tr>
+<td>U12.3</td>
+<td>CLKIN</td>
+<td><code>GND</code></td>
+<td>27.138, 19.525</td>
+</tr>
+<tr>
+<td>U12.4</td>
+<td>XTAL2</td>
+<td>open</td>
+<td>27.138, 20.175</td>
+</tr>
+<tr>
+<td>U12.5</td>
+<td>DGND2</td>
+<td><code>GND</code></td>
+<td>27.138, 20.825</td>
+</tr>
+<tr>
+<td>U12.6</td>
+<td>DGND3</td>
+<td><code>GND</code></td>
+<td>27.138, 21.475</td>
+</tr>
+<tr>
+<td>U12.7</td>
+<td>A1</td>
+<td><code>ADC_A1</code></td>
+<td>27.138, 22.125</td>
+</tr>
+<tr>
+<td>U12.8</td>
+<td>A0</td>
+<td><code>ADC_A0</code></td>
+<td>27.138, 22.775</td>
+</tr>
+<tr>
+<td>U12.9</td>
+<td>CAP1</td>
+<td><code>CAP_P</code></td>
+<td>27.138, 23.425</td>
+</tr>
+<tr>
+<td>U12.10</td>
+<td>CAP2</td>
+<td><code>CAP_N</code></td>
+<td>27.138, 24.075</td>
+</tr>
+<tr>
+<td>U12.11</td>
+<td>AINP1</td>
+<td><code>AINP</code></td>
+<td>27.138, 24.725</td>
+</tr>
+<tr>
+<td>U12.12</td>
+<td>AINN1</td>
+<td><code>AINN</code></td>
+<td>27.138, 25.375</td>
+</tr>
+<tr>
+<td>U12.13</td>
+<td>AINP3</td>
+<td>open</td>
+<td>27.138, 26.025</td>
+</tr>
+<tr>
+<td>U12.14</td>
+<td>AINN3</td>
+<td>open</td>
+<td>27.138, 26.675</td>
+</tr>
+<tr>
+<td>U12.15</td>
+<td>AINN4</td>
+<td>open</td>
+<td>32.863, 26.675</td>
+</tr>
+<tr>
+<td>U12.16</td>
+<td>AINP4</td>
+<td>open</td>
+<td>32.863, 26.025</td>
+</tr>
+<tr>
+<td>U12.17</td>
+<td>AINN2</td>
+<td>open</td>
+<td>32.863, 25.375</td>
+</tr>
+<tr>
+<td>U12.18</td>
+<td>AINP2</td>
+<td>open</td>
+<td>32.863, 24.725</td>
+</tr>
+<tr>
+<td>U12.19</td>
+<td>REFN</td>
+<td><code>REFN</code></td>
+<td>32.863, 24.075</td>
+</tr>
+<tr>
+<td>U12.20</td>
+<td>REFP</td>
+<td><code>REFP</code></td>
+<td>32.863, 23.425</td>
+</tr>
+<tr>
+<td>U12.21</td>
+<td>AGND</td>
+<td><code>GND</code></td>
+<td>32.863, 22.775</td>
+</tr>
+<tr>
+<td>U12.22</td>
+<td>AVDD</td>
+<td><code>AVDD</code></td>
+<td>32.863, 22.125</td>
+</tr>
+<tr>
+<td>U12.23</td>
+<td>GAIN0</td>
+<td><code>V3</code></td>
+<td>32.863, 21.475</td>
+</tr>
+<tr>
+<td>U12.24</td>
+<td>GAIN1</td>
+<td><code>V3</code></td>
+<td>32.863, 20.825</td>
+</tr>
+<tr>
+<td>U12.25</td>
+<td>SPEED</td>
+<td><code>GND</code></td>
+<td>32.863, 20.175</td>
+</tr>
+<tr>
+<td>U12.26</td>
+<td>PDWN</td>
+<td><code>ADC_PD</code></td>
+<td>32.863, 19.525</td>
+</tr>
+<tr>
+<td>U12.27</td>
+<td>SCLK</td>
+<td><code>ADC_SCLK</code></td>
+<td>32.863, 18.875</td>
+</tr>
+<tr>
+<td>U12.28</td>
+<td>DOUT</td>
+<td><code>ADC_DOUT</code></td>
+<td>32.863, 18.225</td>
+</tr>
+</tbody>
+</table></div>
+<h5 id="u13-tps22919dckr">U13: TPS22919DCKR</h5>
+<p>Footprint SC70_6, front side, DMS build.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U13.1</td>
+<td>VIN</td>
+<td><code>V3</code></td>
+<td>16.050, 25.500</td>
+</tr>
+<tr>
+<td>U13.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>16.050, 26.150</td>
+</tr>
+<tr>
+<td>U13.3</td>
+<td>ON</td>
+<td><code>EXC_EN</code></td>
+<td>16.050, 26.800</td>
+</tr>
+<tr>
+<td>U13.4</td>
+<td>NC</td>
+<td>open</td>
+<td>17.950, 26.800</td>
+</tr>
+<tr>
+<td>U13.5</td>
+<td>QOD</td>
+<td><code>EXC_3V3</code></td>
+<td>17.950, 26.150</td>
+</tr>
+<tr>
+<td>U13.6</td>
+<td>VOUT</td>
+<td><code>EXC_3V3</code></td>
+<td>17.950, 25.500</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="two-pad-parts">Two-pad parts</h4>
+<p>Diodes: pad 1 is the cathode (K), pad 2 the anode (A).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Value</th>
+<th>Footprint</th>
+<th>Pad 1 net</th>
+<th>Pad 2 net</th>
+<th>Side</th>
+<th>Pad 1 x, y</th>
+<th>Pad 2 x, y</th>
+<th>Fitted in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>100u 6.3V X5R</td>
+<td>C1206</td>
+<td><code>BAT_PROT</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>23.900, 1.500</td>
+<td>26.700, 1.500</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>10u</td>
+<td>C0603</td>
+<td><code>BAT_PROT</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>39.375, 25.350</td>
+<td>37.825, 25.350</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>10u</td>
+<td>C0603</td>
+<td><code>VBUCK</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>39.375, 28.000</td>
+<td>37.825, 28.000</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>10u</td>
+<td>C0603</td>
+<td><code>VBUCK</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>34.250, 26.925</td>
+<td>34.250, 25.375</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>VINA</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>39.500, 26.670</td>
+<td>38.500, 26.670</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>VBAT_ADC</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>39.400, 3.350</td>
+<td>39.400, 2.350</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>100n</td>
+<td>C0603</td>
+<td><code>V3</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>25.025, 14.300</td>
+<td>26.575, 14.300</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C8</td>
+<td>1u</td>
+<td>C0603</td>
+<td><code>HEAD_3V3</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>18.125, 19.300</td>
+<td>19.675, 19.300</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>C9</td>
+<td>100n</td>
+<td>C0603</td>
+<td><code>V3</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>19.725, 21.200</td>
+<td>21.275, 21.200</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>100p C0G</td>
+<td>C0402</td>
+<td><code>IN_A</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>13.450, 15.200</td>
+<td>12.450, 15.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C11</td>
+<td>100p C0G</td>
+<td>C0402</td>
+<td><code>IN_B</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>20.400, 15.200</td>
+<td>19.400, 15.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C12</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>V3</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>12.950, 13.200</td>
+<td>12.950, 12.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C13</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>V3</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>19.900, 13.200</td>
+<td>19.900, 12.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C14</td>
+<td>1u</td>
+<td>C0603</td>
+<td><code>ENC_3V3</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>13.200, 8.225</td>
+<td>13.200, 6.675</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C15</td>
+<td>1u</td>
+<td>C0603</td>
+<td><code>SD_3V3</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>34.075, 14.400</td>
+<td>35.625, 14.400</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C16</td>
+<td>100n</td>
+<td>C0603</td>
+<td><code>SD_3V3</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>38.875, 14.400</td>
+<td>37.325, 14.400</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>C21</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>CAP_P</code></td>
+<td><code>CAP_N</code></td>
+<td>front</td>
+<td>23.550, 21.500</td>
+<td>24.550, 21.500</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>C22</td>
+<td>10n C0G</td>
+<td>C0402</td>
+<td><code>AINP</code></td>
+<td><code>AINN</code></td>
+<td>front</td>
+<td>22.600, 20.400</td>
+<td>23.600, 20.400</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>C23</td>
+<td>10n C0G</td>
+<td>C0402</td>
+<td><code>REFP</code></td>
+<td><code>REFN</code></td>
+<td>front</td>
+<td>23.650, 25.850</td>
+<td>24.650, 25.850</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>C24</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>AVDD</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>31.700, 28.100</td>
+<td>32.700, 28.100</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>C25</td>
+<td>100n</td>
+<td>C0402</td>
+<td><code>V3</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>25.800, 26.500</td>
+<td>25.800, 25.500</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>C26</td>
+<td>1u</td>
+<td>C0402</td>
+<td><code>EXC_3V3</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>16.800, 24.050</td>
+<td>17.800, 24.050</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>PMEG1020EH</td>
+<td>SOD123F</td>
+<td><code>BAT_RECT</code></td>
+<td><code>BAT_IN</code></td>
+<td>front</td>
+<td>19.150, 1.700</td>
+<td>22.250, 1.700</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>TSD36DYFR</td>
+<td>SOD323</td>
+<td><code>PULSE_A</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>11.450, 8.600</td>
+<td>9.350, 8.600</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>TSD36DYFR</td>
+<td>SOD323</td>
+<td><code>PULSE_B</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>18.400, 8.000</td>
+<td>16.300, 8.000</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>BZX384-C5V1</td>
+<td>SOD323</td>
+<td><code>IN_A</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>11.450, 17.000</td>
+<td>9.350, 17.000</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>BZX384-C5V1</td>
+<td>SOD323</td>
+<td><code>IN_B</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>18.400, 17.000</td>
+<td>16.300, 17.000</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>1N4148WS OC only</td>
+<td>SOD323</td>
+<td><code>PULSE_A</code></td>
+<td><code>PU_A</code></td>
+<td>back</td>
+<td>11.450, 19.100</td>
+<td>9.350, 19.100</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>1N4148WS OC only</td>
+<td>SOD323</td>
+<td><code>PULSE_B</code></td>
+<td><code>PU_B</code></td>
+<td>back</td>
+<td>18.400, 19.100</td>
+<td>16.300, 19.100</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>1206L110TH or 0R</td>
+<td>R1206</td>
+<td><code>BAT_RECT</code></td>
+<td><code>BAT_PROT</code></td>
+<td>front</td>
+<td>14.700, 1.700</td>
+<td>17.500, 1.700</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>1.5uH XFL2520-152</td>
+<td>L2520</td>
+<td><code>SW2</code></td>
+<td><code>SW1</code></td>
+<td>front</td>
+<td>45.400, 27.380</td>
+<td>45.400, 25.420</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>0R BAT MODE</td>
+<td>R0805</td>
+<td><code>VBUCK</code></td>
+<td><code>V3</code></td>
+<td>back</td>
+<td>49.000, 21.525</td>
+<td>49.000, 19.475</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>100R</td>
+<td>R0402</td>
+<td><code>BAT_PROT</code></td>
+<td><code>VINA</code></td>
+<td>front</td>
+<td>36.450, 26.130</td>
+<td>36.450, 25.170</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>1M 0.1%</td>
+<td>R0402</td>
+<td><code>BAT_PROT</code></td>
+<td><code>VBAT_ADC</code></td>
+<td>front</td>
+<td>40.600, 3.230</td>
+<td>40.600, 2.270</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>1M 0.1%</td>
+<td>R0402</td>
+<td><code>VBAT_ADC</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>39.220, 4.350</td>
+<td>40.180, 4.350</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>10k</td>
+<td>R0402</td>
+<td><code>V3</code></td>
+<td><code>IOX_RST</code></td>
+<td>front</td>
+<td>25.770, 15.650</td>
+<td>26.730, 15.650</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>4k7</td>
+<td>R0402</td>
+<td><code>V3</code></td>
+<td><code>SDA</code></td>
+<td>front</td>
+<td>25.920, 12.600</td>
+<td>26.880, 12.600</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>4k7</td>
+<td>R0402</td>
+<td><code>V3</code></td>
+<td><code>SCL</code></td>
+<td>front</td>
+<td>22.500, 18.280</td>
+<td>22.500, 17.320</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>100k</td>
+<td>R0402</td>
+<td><code>EN_HEAD</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>23.520, 17.350</td>
+<td>24.480, 17.350</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>100k</td>
+<td>R0402</td>
+<td><code>EN_SD</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>23.920, 18.400</td>
+<td>24.880, 18.400</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>100k</td>
+<td>R0402</td>
+<td><code>EN_E</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>18.920, 11.400</td>
+<td>19.880, 11.400</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>100k</td>
+<td>R0402</td>
+<td><code>EXC_EN</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>32.300, 16.730</td>
+<td>32.300, 15.770</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>100k</td>
+<td>R0402</td>
+<td><code>ADC_PD</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>25.900, 18.930</td>
+<td>25.900, 17.970</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>0R HEAD SOURCE 33R</td>
+<td>R0402</td>
+<td><code>MISO</code></td>
+<td><code>SENSOR_5</code></td>
+<td>front</td>
+<td>13.400, 24.280</td>
+<td>13.400, 23.320</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>82R</td>
+<td>R0402</td>
+<td><code>HEAD_CS</code></td>
+<td><code>SENSOR_2</code></td>
+<td>front</td>
+<td>13.400, 7.180</td>
+<td>13.400, 6.220</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>22k 1%</td>
+<td>R0603</td>
+<td><code>PULSE_A</code></td>
+<td><code>IN_A</code></td>
+<td>back</td>
+<td>11.225, 10.200</td>
+<td>9.575, 10.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>22k 1%</td>
+<td>R0603</td>
+<td><code>PULSE_B</code></td>
+<td><code>IN_B</code></td>
+<td>back</td>
+<td>18.175, 10.200</td>
+<td>16.525, 10.200</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>33k 1%</td>
+<td>R0603</td>
+<td><code>IN_A</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>11.225, 15.100</td>
+<td>9.575, 15.100</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R19</td>
+<td>33k 1%</td>
+<td>R0603</td>
+<td><code>IN_B</code></td>
+<td><code>GND</code></td>
+<td>back</td>
+<td>18.175, 15.100</td>
+<td>16.525, 15.100</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R20</td>
+<td>2k2 OC only</td>
+<td>R0402</td>
+<td><code>OC_5V</code></td>
+<td><code>PU_A</code></td>
+<td>back</td>
+<td>13.350, 19.580</td>
+<td>13.350, 18.620</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>R21</td>
+<td>2k2 OC only</td>
+<td>R0402</td>
+<td><code>OC_5V</code></td>
+<td><code>PU_B</code></td>
+<td>back</td>
+<td>19.850, 19.630</td>
+<td>19.850, 18.670</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>R22</td>
+<td>0R USB 5V OC only</td>
+<td>R0402</td>
+<td><code>VBUS</code></td>
+<td><code>OC_5V</code></td>
+<td>back</td>
+<td>21.000, 18.230</td>
+<td>21.000, 17.270</td>
+<td>not fitted</td>
+</tr>
+<tr>
+<td>R23</td>
+<td>33R</td>
+<td>R0402</td>
+<td><code>SCK</code></td>
+<td><code>SD_SCK</code></td>
+<td>back</td>
+<td>35.280, 25.250</td>
+<td>34.320, 25.250</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R24</td>
+<td>33R</td>
+<td>R0402</td>
+<td><code>MOSI</code></td>
+<td><code>SD_DI</code></td>
+<td>back</td>
+<td>31.400, 17.880</td>
+<td>31.400, 16.920</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R25</td>
+<td>33R</td>
+<td>R0402</td>
+<td><code>SD_DO</code></td>
+<td><code>MISO</code></td>
+<td>back</td>
+<td>31.400, 20.130</td>
+<td>31.400, 19.170</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R26</td>
+<td>10k</td>
+<td>R0402</td>
+<td><code>SD_3V3</code></td>
+<td><code>SD_CS</code></td>
+<td>back</td>
+<td>37.480, 25.250</td>
+<td>36.520, 25.250</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R27</td>
+<td>47k</td>
+<td>R0402</td>
+<td><code>SD_3V3</code></td>
+<td><code>SD_DI</code></td>
+<td>back</td>
+<td>31.400, 15.680</td>
+<td>31.400, 14.720</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R28</td>
+<td>47k</td>
+<td>R0402</td>
+<td><code>SD_3V3</code></td>
+<td><code>SD_DO</code></td>
+<td>back</td>
+<td>31.400, 22.330</td>
+<td>31.400, 21.370</td>
+<td>both builds</td>
+</tr>
+<tr>
+<td>R29</td>
+<td>82R</td>
+<td>R0402</td>
+<td><code>SCK</code></td>
+<td><code>SENSOR_3</code></td>
+<td>front</td>
+<td>29.720, 28.050</td>
+<td>30.680, 28.050</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R30</td>
+<td>82R</td>
+<td>R0402</td>
+<td><code>MOSI</code></td>
+<td><code>SENSOR_1</code></td>
+<td>front</td>
+<td>36.250, 28.280</td>
+<td>36.250, 27.320</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R31</td>
+<td>10k</td>
+<td>R0402</td>
+<td><code>HEAD_3V3</code></td>
+<td><code>SENSOR_2</code></td>
+<td>front</td>
+<td>8.020, 20.100</td>
+<td>8.980, 20.100</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R36</td>
+<td>0R SPI supply</td>
+<td>R0402</td>
+<td><code>HEAD_3V3</code></td>
+<td><code>SENSOR_6</code></td>
+<td>front</td>
+<td>18.720, 14.750</td>
+<td>19.680, 14.750</td>
+<td>SPI build</td>
+</tr>
+<tr>
+<td>R40</td>
+<td>0R BRIDGE</td>
+<td>R0402</td>
+<td><code>EXC_3V3</code></td>
+<td><code>SENSOR_6</code></td>
+<td>front</td>
+<td>20.720, 25.600</td>
+<td>21.680, 25.600</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R41</td>
+<td>100R</td>
+<td>R0402</td>
+<td><code>SENSOR_1</code></td>
+<td><code>AINP</code></td>
+<td>front</td>
+<td>21.620, 22.600</td>
+<td>22.580, 22.600</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R42</td>
+<td>100R</td>
+<td>R0402</td>
+<td><code>SENSOR_2</code></td>
+<td><code>AINN</code></td>
+<td>front</td>
+<td>21.620, 23.800</td>
+<td>22.580, 23.800</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R44</td>
+<td>100R</td>
+<td>R0402</td>
+<td><code>SENSOR_6</code></td>
+<td><code>REFP</code></td>
+<td>front</td>
+<td>23.520, 23.000</td>
+<td>24.480, 23.000</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R45</td>
+<td>100R</td>
+<td>R0402</td>
+<td><code>GND</code></td>
+<td><code>REFN</code></td>
+<td>front</td>
+<td>23.520, 24.400</td>
+<td>24.480, 24.400</td>
+<td>DMS build</td>
+</tr>
+<tr>
+<td>R46</td>
+<td>600R@100MHz FB</td>
+<td>R0402</td>
+<td><code>V3</code></td>
+<td><code>AVDD</code></td>
+<td>front</td>
+<td>33.720, 28.300</td>
+<td>34.680, 28.300</td>
+<td>DMS build</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="test-points">Test points</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Net</th>
+<th>Side</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP1</td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>20.600, 12.900</td>
+</tr>
+<tr>
+<td>TP2</td>
+<td><code>V3</code></td>
+<td>front</td>
+<td>21.800, 14.300</td>
+</tr>
+<tr>
+<td>TP3</td>
+<td><code>VBUS</code></td>
+<td>front</td>
+<td>42.000, 4.200</td>
+</tr>
+<tr>
+<td>TP4</td>
+<td><code>BAT_PROT</code></td>
+<td>front</td>
+<td>27.050, 3.800</td>
+</tr>
+<tr>
+<td>TP5</td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>8.000, 22.200</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="vibration-pin-map">Vibration pin map</h3>
+<p>This is the archived sensor board with the Hirose DF40 plug J1. Its nets are independent of the carrier.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Net</th>
+<th>Pads (part.pad)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CS1</code></td>
+<td>J1.9, R1.1, U1.12</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td>C1.2, C2.2, C3.2, J1.2, J1.12, TP1.1, U1.2, U1.3, U1.6, U1.7</td>
+</tr>
+<tr>
+<td><code>INT1</code></td>
+<td>J1.11, U1.4</td>
+</tr>
+<tr>
+<td><code>INT2</code></td>
+<td>J1.8, U1.9</td>
+</tr>
+<tr>
+<td><code>MISO</code></td>
+<td>J1.5, U1.1</td>
+</tr>
+<tr>
+<td><code>MOSI</code></td>
+<td>J1.3, U1.14</td>
+</tr>
+<tr>
+<td><code>SCK</code></td>
+<td>J1.7, U1.13</td>
+</tr>
+<tr>
+<td><code>V3</code></td>
+<td>J1.1, R2.2</td>
+</tr>
+<tr>
+<td><code>VS</code></td>
+<td>C1.1, C2.1, C3.1, R1.2, R2.1, TP2.1, U1.5, U1.8</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="vibration-board-connectors">Vibration board, connectors</h4>
+<h5 id="vibration-board-j1-sensor">Vibration board, J1: SENSOR</h5>
+<p>Footprint DF40_Plug_12, back side, fitted.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J1.1</td>
+<td>3V3</td>
+<td><code>V3</code></td>
+<td>13.445, 15.800</td>
+</tr>
+<tr>
+<td>J1.2</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>16.155, 15.800</td>
+</tr>
+<tr>
+<td>J1.3</td>
+<td>SDI</td>
+<td><code>MOSI</code></td>
+<td>13.445, 15.400</td>
+</tr>
+<tr>
+<td>J1.4</td>
+<td>SDA</td>
+<td>open</td>
+<td>16.155, 15.400</td>
+</tr>
+<tr>
+<td>J1.5</td>
+<td>SDO</td>
+<td><code>MISO</code></td>
+<td>13.445, 15.000</td>
+</tr>
+<tr>
+<td>J1.6</td>
+<td>SCL</td>
+<td>open</td>
+<td>16.155, 15.000</td>
+</tr>
+<tr>
+<td>J1.7</td>
+<td>SCK</td>
+<td><code>SCK</code></td>
+<td>13.445, 14.600</td>
+</tr>
+<tr>
+<td>J1.8</td>
+<td>INT2</td>
+<td><code>INT2</code></td>
+<td>16.155, 14.600</td>
+</tr>
+<tr>
+<td>J1.9</td>
+<td>CS</td>
+<td><code>CS1</code></td>
+<td>13.445, 14.200</td>
+</tr>
+<tr>
+<td>J1.10</td>
+<td>CS2</td>
+<td>open</td>
+<td>16.155, 14.200</td>
+</tr>
+<tr>
+<td>J1.11</td>
+<td>INT1</td>
+<td><code>INT1</code></td>
+<td>13.445, 13.800</td>
+</tr>
+<tr>
+<td>J1.12</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>16.155, 13.800</td>
+</tr>
+<tr>
+<td>J1.13</td>
+<td>MP1</td>
+<td>open</td>
+<td>13.445, 16.275</td>
+</tr>
+<tr>
+<td>J1.14</td>
+<td>MP2</td>
+<td>open</td>
+<td>16.155, 16.275</td>
+</tr>
+<tr>
+<td>J1.15</td>
+<td>MP3</td>
+<td>open</td>
+<td>13.445, 13.325</td>
+</tr>
+<tr>
+<td>J1.16</td>
+<td>MP4</td>
+<td>open</td>
+<td>16.155, 13.325</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="vibration-board-ics-and-modules">Vibration board, ICs and modules</h4>
+<h5 id="vibration-board-u1-iis3dwbtr">Vibration board, U1: IIS3DWBTR</h5>
+<p>Footprint LGA14, front side, fitted.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part.pad</th>
+<th>Pin</th>
+<th>Net</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1.1</td>
+<td>SDO</td>
+<td><code>MISO</code></td>
+<td>9.237, 9.750</td>
+</tr>
+<tr>
+<td>U1.2</td>
+<td>RES</td>
+<td><code>GND</code></td>
+<td>9.237, 10.250</td>
+</tr>
+<tr>
+<td>U1.3</td>
+<td>RES</td>
+<td><code>GND</code></td>
+<td>9.237, 10.750</td>
+</tr>
+<tr>
+<td>U1.4</td>
+<td>INT1</td>
+<td><code>INT1</code></td>
+<td>9.237, 11.250</td>
+</tr>
+<tr>
+<td>U1.5</td>
+<td>VDDIO</td>
+<td><code>VS</code></td>
+<td>9.900, 11.412</td>
+</tr>
+<tr>
+<td>U1.6</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>10.400, 11.412</td>
+</tr>
+<tr>
+<td>U1.7</td>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>10.900, 11.412</td>
+</tr>
+<tr>
+<td>U1.8</td>
+<td>VDD</td>
+<td><code>VS</code></td>
+<td>11.562, 11.250</td>
+</tr>
+<tr>
+<td>U1.9</td>
+<td>INT2</td>
+<td><code>INT2</code></td>
+<td>11.562, 10.750</td>
+</tr>
+<tr>
+<td>U1.10</td>
+<td>RES</td>
+<td>open</td>
+<td>11.562, 10.250</td>
+</tr>
+<tr>
+<td>U1.11</td>
+<td>RES</td>
+<td>open</td>
+<td>11.562, 9.750</td>
+</tr>
+<tr>
+<td>U1.12</td>
+<td>CS</td>
+<td><code>CS1</code></td>
+<td>10.900, 9.588</td>
+</tr>
+<tr>
+<td>U1.13</td>
+<td>SPC</td>
+<td><code>SCK</code></td>
+<td>10.400, 9.588</td>
+</tr>
+<tr>
+<td>U1.14</td>
+<td>SDI</td>
+<td><code>MOSI</code></td>
+<td>9.900, 9.588</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="vibration-board-two-pad-parts">Vibration board, two-pad parts</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Value</th>
+<th>Footprint</th>
+<th>Pad 1 net</th>
+<th>Pad 2 net</th>
+<th>Side</th>
+<th>Pad 1 x, y</th>
+<th>Pad 2 x, y</th>
+<th>Fitted in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>100n</td>
+<td>C0603</td>
+<td><code>VS</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>9.475, 12.950</td>
+<td>11.025, 12.950</td>
+<td>fitted</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>100n</td>
+<td>C0603</td>
+<td><code>VS</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>13.150, 11.025</td>
+<td>13.150, 9.475</td>
+<td>fitted</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>1u</td>
+<td>C0603</td>
+<td><code>VS</code></td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>9.425, 15.000</td>
+<td>10.975, 15.000</td>
+<td>fitted</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>10k</td>
+<td>R0603</td>
+<td><code>CS1</code></td>
+<td><code>VS</code></td>
+<td>front</td>
+<td>12.675, 7.550</td>
+<td>14.325, 7.550</td>
+<td>fitted</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>4R7</td>
+<td>R0603</td>
+<td><code>VS</code></td>
+<td><code>V3</code></td>
+<td>front</td>
+<td>13.675, 19.250</td>
+<td>15.325, 19.250</td>
+<td>fitted</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="vibration-board-test-points">Vibration board, test points</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Net</th>
+<th>Side</th>
+<th>x, y (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP1</td>
+<td><code>GND</code></td>
+<td>front</td>
+<td>11.000, 18.000</td>
+</tr>
+<tr>
+<td>TP2</td>
+<td><code>VS</code></td>
+<td>front</td>
+<td>9.000, 18.000</td>
+</tr>
+</tbody>
+</table></div>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/wiring.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="README.html"><span>Previous</span>Verification overview</a><a rel="next" href="signal-integrity.html"><span>Next</span>Signal integrity</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../../../board.html">Board overview</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#how-the-check-works">How the check works</a></li><li class="l2"><a href="#what-the-check-cannot-detect">What the check cannot detect</a></li><li class="l2"><a href="#find-a-pin-or-a-net">Find a pin or a net</a></li><li class="l2"><a href="#binder-m8-to-p4-contact-number-to-contact-number">Binder M8 to P4 (contact number to contact number)</a></li><li class="l2"><a href="#net-index-of-the-carrier">Net index of the carrier</a></li><li class="l2"><a href="#pad-coordinates-relative-to-the-kicad-auxiliary-origin-100-80-mm">Pad coordinates relative to the KiCad auxiliary origin (100, 80 mm)</a></li><li class="l3"><a href="#carrier-pin-map">Carrier pin map</a></li><li class="l3"><a href="#vibration-pin-map">Vibration pin map</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../README.html" aria-current=true>Documentation</a><a href="../../../board.html">Board</a><a href="../../../energy.html">Energy</a><a href="../../../bearing.html">Bearing</a><a href="../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../README.html">Project overview</a></li><li><a href="../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../docs/live-view.html">About the live view</a></li><li><a href="../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../README.html">Carrier Rev A</a></li><li><a href="../fit.html">Enclosure fit</a></li><li><a href="../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="README.html">Verification overview</a></li><li><a href="wiring.html" aria-current=page>Net and wiring check</a></li><li><a href="signal-integrity.html">Signal integrity</a></li><li><a href="spice.html">SPICE simulation</a></li><li><a href="p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="outline-study/outline-study.html">Outline study</a></li><li><a href="../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../docs/config.html">Pins and settings</a></li><li><a href="../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../TODO.html">Backlog</a></li><li><a href="../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

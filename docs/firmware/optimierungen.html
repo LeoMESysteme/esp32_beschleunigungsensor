@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimisation catalogue · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html" aria-current=page>Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Firmware</p><article><h1 id="optimisation-catalogue">Optimisation catalogue</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="ressourcen-und-optimierung.html">Resources and optimisation</a> · <a href="modularitaet.html">Modularity</a> · <a href="einsatzprofile.html">Deployment profiles</a> · <a href="sensorknoten-konzept.html#12-open-points">Concept</a></p>
+<p>This page lists every optimisation of the firmware that is still open, what it would bring and what it costs, and records what is already done. The measurements behind it are on <a href="ressourcen-und-optimierung.html">Resources and latency</a>.</p>
+<p><strong>Status 2026-12-22:</strong> seven steps are open. Two of them matter most for a node in the field:</p>
+<ul>
+<li><strong><a href="#larger-capture-ring">Larger capture ring</a></strong> (small change). It bridges longer pauses of the Wi-Fi link, which ended 87 captures in the one-hour run over TCP.</li>
+<li><strong><a href="#recover-from-a-fifo-overrun">Recover from a FIFO overrun</a></strong> (large change). Today a single delay ends the measurement until a receiver reconnects.</li>
+</ul>
+<p>CPU and memory are not the bottleneck: full-rate TCP uses 22.8 % of core 1 and leaves 166 KiB of internal heap and 5,074 KiB of PSRAM (measured 2026-12-16).</p>
+<figure><span class="fig" style="--w:848;--h:450"><img class="day" src="../assets/opt-catalogue.svg" width="848" height="450" alt="Matrix of the open optimisations by effort and benefit. Small effort, high benefit: larger capture ring. Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: measuring the band task. Medium effort, medium benefit: half-size real FFT and spectrum as fp16." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="../assets/opt-catalogue.dark.svg" width="848" height="450" alt="Matrix of the open optimisations by effort and benefit. Small effort, high benefit: larger capture ring. Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: measuring the band task. Medium effort, medium benefit: half-size real FFT and spectrum as fp16." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p>Benefit means benefit for a field node on Wi-Fi, by judgement, not by measurement. The chart is generated by <a href="../../source/scripts/generate_performance_charts.py.html"><code>scripts/generate_performance_charts.py</code></a> from the <code>CATALOGUE</code> table.</p>
+<h2 id="open-optimisations">Open optimisations</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Frees or improves</th>
+<th>Effort</th>
+<th>Benefit</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#larger-capture-ring">Larger capture ring</a></td>
+<td>bridges longer Wi-Fi pauses</td>
+<td>small</td>
+<td>high</td>
+<td>open</td>
+</tr>
+<tr>
+<td><a href="#recover-from-a-fifo-overrun">Recover from a FIFO overrun</a></td>
+<td>robustness</td>
+<td>large</td>
+<td>high</td>
+<td>open</td>
+</tr>
+<tr>
+<td><a href="#half-size-real-fft">Half-size real FFT</a></td>
+<td>about 24 KiB of internal RAM, about 1 point of core 1</td>
+<td>medium</td>
+<td>medium</td>
+<td>open</td>
+</tr>
+<tr>
+<td><a href="#measure-the-band-task">Measure the band task</a></td>
+<td>knowledge of core 0 load</td>
+<td>small</td>
+<td>medium</td>
+<td>open</td>
+</tr>
+<tr>
+<td><a href="#spectrum-as-fp16">Spectrum as fp16</a></td>
+<td>half the spectrum bandwidth and buffer</td>
+<td>medium</td>
+<td>medium</td>
+<td>open, needs the gateway</td>
+</tr>
+<tr>
+<td><a href="#int1-back">INT1 back</a></td>
+<td>about 3.6 ms for the oldest sample of a block, 4 ms more room in the FIFO (model)</td>
+<td>large</td>
+<td>medium</td>
+<td>blocked by the SPI fault</td>
+</tr>
+<tr>
+<td><a href="#usb-task-notification">USB task notification</a></td>
+<td>up to 1 ms latency, idle wake-ups</td>
+<td>small</td>
+<td>low</td>
+<td>open</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="larger-capture-ring">Larger capture ring</h3>
+<details>
+<summary>48 KiB of PSRAM for every 307 ms that the receiver may pause</summary>
+<p>The capture ring holds 128 blocks and bridges 307 ms at full rate. Over USB that is plenty: the highest level in one hour was 17 blocks. Over Wi-Fi it is not: in the one-hour run of 2026-12-16 the network paused longer 87 times, and each time the recording stopped.</p>
+<ul>
+<li><strong>Change:</strong> raise <code>ring_blocks</code> in <a href="../../source/main/xyz_capture.hpp.html">xyz_capture.hpp</a>. Use a power of two, so the slots stay correct when the counters wrap. <code>ring_us</code> grows by 8 bytes per block in internal RAM.</li>
+<li><strong>Room:</strong> 5,074 KiB of PSRAM are free. 1024 blocks would take 384 KiB and bridge 2.5 s.</li>
+<li><strong>Also change:</strong> the node closes a TCP connection when a frame waits longer than 0.5 s (<code>SEND_DEADLINE_US</code> in <a href="../../source/main/tcp_port.cpp.html">tcp_port.cpp</a>). A larger ring only helps when this limit grows with it.</li>
+<li><strong>Check:</strong> repeat the one-hour full-rate run over TCP (<a href="../wifi-tcp.html#stability-at-full-rate">test log</a>).</li>
+</ul>
+<p>Try the effect of 256 or 512 blocks in the <a href="datenpfad-und-verarbeitung.html#31-the-capture-ring">interactive figure of the ring</a> on the website. Outages of many seconds need the send buffer of stage 4 instead: 30 s of the full stream take about 5.8 MiB, more than the 5,074 KiB that are free today.</p>
+</details>
+<h3 id="recover-from-a-fifo-overrun">Recover from a FIFO overrun</h3>
+<details>
+<summary>A field node must not stop when the capture task is held up once</summary>
+<p>Today a FIFO overrun ends the capture session with an error. In the lab that is the right signal. In the field the node would stop measuring until a gateway reconnects. The room is small: when a spectrum is due, about 6 ms of delay are enough (<a href="ressourcen-und-optimierung.html#3-latency">computed</a>).</p>
+<ul>
+<li><strong>Change:</strong> on an overrun, reset the FIFO, record the missing sample range as a gap (like the event raw data already do), report it in a periodic STATUS and continue. The sample index jumps, so the gateway sees the gap.</li>
+<li><strong>Why it matters now:</strong> NVS writes no longer stall the capture (see <a href="#done">done</a>), but Wi-Fi interrupts, a long log line or a future feature still can.</li>
+<li><strong>Effort:</strong> large, because the resampler, the window statistics and the spectrum must restart cleanly at a gap, and the reference models must replay it.</li>
+</ul>
+</details>
+<h3 id="half-size-real-fft">Half-size real FFT</h3>
+<details>
+<summary>24 KiB internal RAM and about 1 point of core 1</summary>
+<p>The Welch spectrum uses a 4096-point complex FFT for real input. A 4096-point real FFT can be computed through a 2048-point complex FFT plus a split step. That halves the 32 KiB work buffer and the 16 KiB twiddle table, 24 KiB together. The copy of the bit-reversal table that ESP-DSP keeps on the heap would shrink from 8 to 4 KiB as well.</p>
+<ul>
+<li><strong>Check:</strong> <code>window_stats.py check</code> on a full-profile recording and the <code>stats</code> split before and after.</li>
+</ul>
+</details>
+<h3 id="measure-the-band-task">Measure the band task</h3>
+<details>
+<summary>The band recomputation on core 0 is not measured yet</summary>
+<p>Every 10 learned windows the band task computes the band of 9 channels from up to one exact hour and 23 hourly histograms each. It runs at priority 1 on core 0, below Wi-Fi, the data port and the shell. The result must be ready two windows later; the counter <code>late</code> in the shell command <code>events</code> shows when it was not. Add its duration to the shell command <code>baseline</code> (last and longest job in ms) and measure it with a 24 h set. If it is long, compute one channel per call.</p>
+</details>
+<h3 id="spectrum-as-fp16">Spectrum as fp16</h3>
+<details>
+<summary>Half the spectrum bandwidth over Wi-Fi</summary>
+<p>A spectrum of 3 × 2049 float32 bins is about 25 KB. fp16 or dB in <code>uint16</code> halves it, which saves about 12 KiB/s of the 196.6 KiB/s at full rate. The frame format changes, so agree it with the gateway side first.</p>
+</details>
+<h3 id="int1-back">INT1 back</h3>
+<details>
+<summary>About 3.6 ms less for the oldest sample of a block, blocked by the SPI fault</summary>
+<p>The capture reads the FIFO on a timer because the INT1 output switching during a burst corrupted the FIFO tags. With INT1 the task woke as soon as 64 samples were there. The oldest sample then waited about 2.4 ms, against about 6 ms on average today (model). See <a href="datenpfad-und-verarbeitung.html#why-int1-is-off">why INT1 is off</a>. Only worth it once the fault is understood.</p>
+</details>
+<h3 id="usb-task-notification">USB task notification</h3>
+<details>
+<summary>Up to 1 ms latency and fewer idle wake-ups on core 0</summary>
+<p>The data task polls with <code>vTaskDelay(1)</code>. A task notification from the capture task would wake it exactly when a frame is ready.</p>
+</details>
+<h2 id="done">Done</h2>
+<p>The numbers are those measured right after each step.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+<th>Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interrupt/DMA SPI burst</td>
+<td>core 1 57.4 → 29.5 %</td>
+<td>2026-12-04</td>
+</tr>
+<tr>
+<td>Large buffers to PSRAM</td>
+<td>free heap 98 → 199 KiB</td>
+<td>2026-12-03</td>
+</tr>
+<tr>
+<td><code>-O2</code></td>
+<td>1.3 points</td>
+<td>2026-12-04</td>
+</tr>
+<tr>
+<td>ESP-DSP resampler</td>
+<td>resampler 96 → 39 ms per window</td>
+<td>2026-12-04</td>
+</tr>
+<tr>
+<td><strong>Hybrid learned set</strong> (<a href="#learned-set-as-fp16">why not fp16</a>)</td>
+<td>about 485 KiB PSRAM for nine channels including scratch, down from about 3.3 MiB. The run time of the band task is not measured yet</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td><strong>8 MB flash, two OTA slots</strong></td>
+<td>room for Wi-Fi and updates. The app fills 29.5 % of its 3 MiB slot (2026-12-16, Wi-Fi included)</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td><strong>Capture ring to PSRAM</strong> (<code>EXT_RAM_BSS_ATTR</code>), Wi-Fi and lwIP buffers in PSRAM (<code>CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP</code>)</td>
+<td>free heap after a capture 135 → 183 KiB, largest block 92 → 136 KiB, ring peak 16 of 128 blocks over USB as before, no FIFO error. Core 1 19.2 → 19.6 %. With Wi-Fi connected and the full stream over TCP: 103 KiB free, ring peak 48 to 51 blocks, 193.4 KiB/s</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td><strong>Smaller Wi-Fi and TinyUSB buffers</strong>: static receive buffers and window 16 → 6, static transmit buffers 16 → 8, TinyUSB buffers 4 → 2 KB, Wi-Fi driver code out of IRAM</td>
+<td>with Wi-Fi connected and the full stream over TCP: free heap 103 → 166 KiB, largest block 60 → 124 KiB. Core 1 22.1 → 22.8 %, about 64 KB more PSRAM. No FIFO, SPI or tag error. The one-hour TCP run did not pass because of link stalls, which also hit the old setting (<a href="../wifi-tcp.html#stability-at-full-rate">runs</a>)</td>
+<td>2026-12-16</td>
+</tr>
+<tr>
+<td><strong>Code executing from PSRAM</strong> (<code>CONFIG_SPIRAM_XIP_FROM_PSRAM</code>)</td>
+<td>flash writes no longer stall the capture: 64 sector erases of up to 15.7 ms during a full-rate capture, no FIFO error. Core 1 22.4 → 18.9 %. Costs about 270 KB of PSRAM</td>
+<td>2026-12-11</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>Why code in PSRAM matters for saving settings</summary>
+<p>A flash write or erase normally disables the cache on both cores, so every task that runs code from flash stops until it ends (<a href="https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_flash/spi_flash_concurrency.html" class="out" rel="noopener">ESP-IDF, concurrency constraints for flash</a>). A sector erase of the GD25Q64 on the XIAO took up to 15.7 ms, longer than the 12 ms the sensor FIFO can bridge. With instructions and read-only data copied to PSRAM at boot, ESP-IDF keeps the cache enabled during flash operations (<code>SPI_FLASH_CACHE_NO_DISABLE</code> in <code>spi_flash_os_func_app.c</code>), and the capture task keeps running. The alternative, flash auto-suspend, needs a flash chip that is known to support it; the GD25Q64 series on the board could not be identified.</p>
+</details>
+<h3 id="learned-set-as-fp16">Learned set as fp16</h3>
+<details>
+<summary>Considered and replaced by the hybrid learned set</summary>
+<p>The original stage A kept up to 24 h of window values for 9 channels as float32 in PSRAM (86,400 × 9 × 4 bytes = 3.1 MB). That left too little PSRAM for a replay buffer.</p>
+<ul>
+<li><strong>fp16:</strong> 1.6 MB. The first expectation was: window values have 11 significant bits, about 0.05 % resolution, well below the spread of a real machine. The quantiles move by less than one fp16 step.</li>
+<li><strong>Histogram:</strong> as proposed in the <a href="baseline-v2-design.html#9-stages-and-acceptance">design note</a>, a few KB per channel, but the quantiles become approximate and the horizon needs a sliding histogram.</li>
+<li><strong>Cost:</strong> <code>events.py</code> must round the values the same way. The comparison stays exact if the model also stores fp16 (numpy has <code>float16</code>).</li>
+<li><strong>Check:</strong> unit tests of the quantiles against float64, a replay of the 70 min recording.</li>
+<li><strong>Finding (2026-12-11, <a href="../research/compact-learned-set.html">compact learned set</a>):</strong> fp16 moves the spread by up to 10 % on the bench's RMS channels and fails for values below 6·10⁻⁵ such as band energies. Built instead: the newest hour stays float32 (exact, so horizons up to 1 h stay bit-identical) and every older hour is kept as a sparse histogram with 256 log bins per octave from the float32 bits. That needs 49 KiB per channel for 24 h instead of 337.5 KiB. Center, lo and hi stay within 0.3 %, and 10 of 4.7 million decisions changed in the replays.</li>
+</ul>
+</details>
+<p><a id="measured-starting-point-2026-12-11"></a></p>
+<h2 id="history-of-load-and-memory">History of load and memory</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>Core 1 busy</th>
+<th>SPI</th>
+<th>Monitor per window</th>
+<th>Free heap while recording</th>
+<th>PSRAM free</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before stage A (2026-12-04)</td>
+<td>23.0 %</td>
+<td>4.5 %</td>
+<td>25.2 ms</td>
+<td>194 KiB</td>
+<td>about 6.5 MB</td>
+</tr>
+<tr>
+<td>Stage A, code in flash</td>
+<td>22.4 %</td>
+<td>3.2 %</td>
+<td>29.0 ms</td>
+<td>184 KiB</td>
+<td>3.1 MB</td>
+</tr>
+<tr>
+<td>Stage A + NVS store, code in PSRAM</td>
+<td>18.9 %</td>
+<td>2.6 %</td>
+<td>–</td>
+<td>172 KiB</td>
+<td>2.9 MB</td>
+</tr>
+<tr>
+<td>+ Wi-Fi code, Wi-Fi off, capture over USB</td>
+<td>19.2 %</td>
+<td>–</td>
+<td>–</td>
+<td>135 KiB, largest block 92 KiB</td>
+<td>2363 KiB</td>
+</tr>
+<tr>
+<td>+ capture ring in PSRAM, Wi-Fi off, capture over USB</td>
+<td><strong>19.6 %</strong></td>
+<td>–</td>
+<td>–</td>
+<td><strong>183 KiB</strong>, largest block 136 KiB</td>
+<td>2315 KiB</td>
+</tr>
+<tr>
+<td>Same, Wi-Fi connected, monitoring profile over TCP</td>
+<td>13.5 %</td>
+<td>–</td>
+<td>–</td>
+<td>103 KiB, largest block 62 KiB</td>
+<td>2250 KiB</td>
+</tr>
+<tr>
+<td>Same, Wi-Fi connected, full-rate profile over TCP</td>
+<td>22.2 %</td>
+<td>–</td>
+<td>–</td>
+<td>103 KiB, largest block 62 KiB</td>
+<td>2250 KiB</td>
+</tr>
+<tr>
+<td>+ smaller Wi-Fi and TinyUSB buffers (<strong>2026-12-16</strong>), same load, hybrid learned set</td>
+<td>22.8 %</td>
+<td>–</td>
+<td>–</td>
+<td><strong>166 KiB</strong>, largest block 124 KiB</td>
+<td>5074 KiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stage A added the learned set (3.1 MB PSRAM) and 3.8 ms of monitor work per window. Executing from PSRAM took 3.5 points off core 1: on this board the octal PSRAM serves cache misses faster than the quad flash. The store task, its stack and NVS cost about 12 KiB of internal heap.</p>
+<p>The four rows before the last run main with the Wi-Fi code plus the capture ring move (<code>feature/psram-buffers</code>), measured with <code>status</code> after 30 s (before the move) or 60 s (after it) of full-rate capture over USB, and during the TCP captures. Without the Wi-Fi code the same capture left 172 KiB, so the Wi-Fi code alone costs about 37 KiB even with Wi-Fi off. The connected station takes about 80 KiB more. Over TCP the ring peak reached 48 to 51 of 128 blocks at full rate (16 over USB), and both recordings had correct CRC and sequence with no dropped block. Details are on the <a href="../wifi-tcp.html#memory">Wi-Fi page</a>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/optimierungen.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="ressourcen-und-optimierung.html"><span>Previous</span>Resources and latency</a><a rel="next" href="gsvmulti.html"><span>Next</span>GSVmulti</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#open-optimisations">Open optimisations</a></li><li class="l3"><a href="#larger-capture-ring">Larger capture ring</a></li><li class="l3"><a href="#recover-from-a-fifo-overrun">Recover from a FIFO overrun</a></li><li class="l3"><a href="#half-size-real-fft">Half-size real FFT</a></li><li class="l3"><a href="#measure-the-band-task">Measure the band task</a></li><li class="l3"><a href="#spectrum-as-fp16">Spectrum as fp16</a></li><li class="l3"><a href="#int1-back">INT1 back</a></li><li class="l3"><a href="#usb-task-notification">USB task notification</a></li><li class="l2"><a href="#done">Done</a></li><li class="l3"><a href="#learned-set-as-fp16">Learned set as fp16</a></li><li class="l2"><a href="#history-of-load-and-memory">History of load and memory</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html" aria-current=page>Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

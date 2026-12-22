@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualisation brief · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html" aria-current=page>Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="vibration-fault-detection-on-the-esp32-s3-and-can-edge">Visualisation brief</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../fault-detection.html">How fault detection works</a> · <a href="../firmware/ereigniserkennung.html">Event detection</a> · <a href="../firmware/detection-architecture.html">Detection architecture</a></p>
+<p><strong>Status: snapshot of 2026-12-16.</strong> The <a href="../fault-detection.html">overview of fault detection</a> is the current page. This brief stays because it holds the results of the two long bench runs (<a href="#3-current-limits-and-bench-results">section 3</a>).</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>What changed since</p>
+<p>Since 2026-12-18 the target is <a href="../firmware/intervallbetrieb-und-betriebsarten.html">interval mode</a>: the node reads speed and load itself and diagnoses bearings itself. The paragraph &quot;Architecture decision&quot; below describes the state before that. The <a href="../firmware/detection-architecture.html#the-decision-of-2026-12-21">split between node and gateway</a> was decided on 2026-12-21.</p>
+</aside>
+<p>This brief describes the IIS3DWB sensor node, the proposed extension for gradual wear and early bearing damage, and the measurements and limits that should appear in a visualization. Labels for a German visualization are suggested at the end.</p>
+<p><strong>Architecture decision.</strong> The current ESP node uses only its local IIS3DWB. It performs local acquisition, feature extraction and first-level diagnosis from that signal. Speed, load and other measurements come from independent sources and are joined on CAN Edge. They may strengthen or disambiguate a diagnosis at the gateway. Local detection has no dependency on that external context. Future sensor types should use the same detection architecture through sensor-specific acquisition and configuration, including when a different sensor is used as the local source on a future node.</p>
+<h2 id="1-repository-snapshot-and-evidence">1. Repository snapshot and evidence</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Revision</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor firmware</td>
+<td><code>main</code> at <code>71a6a4f</code></td>
+<td>Baseline v2 Stage A, the hybrid learned set, 100 ms peak path, event clips, USB/TCP output and XYZ Live are integrated. The revision is the inspected checkout. The exact image flashed on the board was outside this review.</td>
+</tr>
+<tr>
+<td>Fixed health reference, Stage C</td>
+<td><code>research/stage-c-prototype</code> at <code>5d3e0c3</code></td>
+<td>Python prototype and offline replays. The ESP firmware implementation is proposed.</td>
+</tr>
+<tr>
+<td>Frequency bands</td>
+<td><code>research/band-energy-shadow</code> at <code>984759e</code></td>
+<td>Python prototype for four bands on each axis. Firmware telemetry and scoring are proposed.</td>
+</tr>
+<tr>
+<td>CAN Edge ESP input</td>
+<td>ESP input branch at <code>f2f06ba</code>, CAN Edge PR #3</td>
+<td>Read-only USB/TCP input with offline replay. The inspected decoder handles baseline v1 and skips the current v2 band group. Live acceptance on the Pi is open in the repository documentation.</td>
+</tr>
+<tr>
+<td>Smaller Wi-Fi configuration</td>
+<td><code>feature/wifi-memory</code> worktree, based on <code>cf7306e</code></td>
+<td>Local test builds and an intermediate hardware report. The four settings below are experimental.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All repository references are paths from the repository root or relative links. The two prototype reports are on their respective branches. The 24 h and 20.13 h measurements below come from the local bench log <code>docs/lokal/autonom-status.md</code>, which is outside the online repository. Their relevant results are transcribed here so the visualization can stand on its own. Use the evidence labels <strong>board measurement</strong>, <strong>offline replay</strong>, <strong>calculated estimate</strong>, <strong>manufacturer reference</strong>, and <strong>proposal</strong>.</p>
+<p>See the <a href="../firmware/detection-architecture.html">detection architecture</a>, <a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#upstream-review-2026-12-16">CAN Edge integration status</a> and <span class="repo" title="Only in the repository: a page on the internal server">CAN Edge PR #3</span>.</p>
+<h2 id="2-current-signal-and-event-path">2. Current signal and event path</h2>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:791px"><svg style="font-size-adjust:.507" id="mb706d18949e6" width="791.0416870117188" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="720" viewBox="4 4 791.0416870117188 720" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mb706d18949e6{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#mb706d18949e6 .error-icon{fill:var(--fill);}#mb706d18949e6 .error-text{fill:var(--ink);stroke:var(--ink);}#mb706d18949e6 .edge-thickness-normal{stroke-width:1px;}#mb706d18949e6 .edge-thickness-thick{stroke-width:3.5px;}#mb706d18949e6 .edge-pattern-solid{stroke-dasharray:0;}#mb706d18949e6 .edge-thickness-invisible{stroke-width:0;fill:none;}#mb706d18949e6 .edge-pattern-dashed{stroke-dasharray:3;}#mb706d18949e6 .edge-pattern-dotted{stroke-dasharray:2;}#mb706d18949e6 .marker{fill:var(--soft);stroke:var(--soft);}#mb706d18949e6 .marker.cross{stroke:var(--soft);}#mb706d18949e6 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#mb706d18949e6 p{margin:0;}#mb706d18949e6 .label{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);}#mb706d18949e6 .cluster-label text{fill:var(--ink);}#mb706d18949e6 .cluster-label span{color:var(--ink);}#mb706d18949e6 .cluster-label span p{background-color:transparent;}#mb706d18949e6 .label text,#mb706d18949e6 span{fill:var(--ink);color:var(--ink);}#mb706d18949e6 .node rect,#mb706d18949e6 .node circle,#mb706d18949e6 .node ellipse,#mb706d18949e6 .node polygon,#mb706d18949e6 .node path{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#mb706d18949e6 .rough-node .label text,#mb706d18949e6 .node .label text,#mb706d18949e6 .image-shape .label,#mb706d18949e6 .icon-shape .label{text-anchor:middle;}#mb706d18949e6 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mb706d18949e6 .rough-node .label,#mb706d18949e6 .node .label,#mb706d18949e6 .image-shape .label,#mb706d18949e6 .icon-shape .label{text-align:center;}#mb706d18949e6 .node.clickable{cursor:pointer;}#mb706d18949e6 .root .anchor path{fill:var(--soft)!important;stroke-width:0;stroke:var(--soft);}#mb706d18949e6 .edgePaths .path{stroke:var(--soft);stroke-width:1px;}#mb706d18949e6 .flowchart-link{stroke:var(--soft);fill:none;}#mb706d18949e6 .edgeLabel{background-color:var(--paper);text-align:center;}#mb706d18949e6 .edgeLabel p{background-color:var(--paper);}#mb706d18949e6 .edgeLabel rect{background-color:var(--paper);fill:var(--paper);}#mb706d18949e6 .labelBkg{background-color:rgba(250, 251, 1, 0.5);}#mb706d18949e6 .cluster rect{fill:var(--paper);stroke:var(--line);stroke-width:1px;}#mb706d18949e6 .cluster text{fill:var(--ink);}#mb706d18949e6 .cluster span{color:var(--ink);}#mb706d18949e6 .node .collapsed-indicator{fill:var(--line);stroke:none;opacity:0.6;}#mb706d18949e6 .node .collapsed-separator{stroke:var(--line);stroke-width:0.75px;}#mb706d18949e6 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--ink);}#mb706d18949e6 rect.text{fill:none;stroke-width:0;}#mb706d18949e6 .icon-shape,#mb706d18949e6 .image-shape{background-color:var(--paper);text-align:center;}#mb706d18949e6 .icon-shape p,#mb706d18949e6 .image-shape p{background-color:var(--paper);padding:2px;}#mb706d18949e6 .icon-shape .label rect,#mb706d18949e6 .image-shape .label rect{background-color:var(--paper);fill:var(--paper);}#mb706d18949e6 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mb706d18949e6 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mb706d18949e6 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}</style><g><marker id="mb706d18949e6_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mb706d18949e6_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mb706d18949e6_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mb706d18949e6_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mb706d18949e6_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mb706d18949e6_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mb706d18949e6_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mb706d18949e6_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mb706d18949e6_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mb706d18949e6_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mb706d18949e6_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mb706d18949e6_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M424.41719563802087,67.5L424.41719563802087,103.5" id="mb706d18949e6-L_S_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_S_A_0" data-points="W3sieCI6NDI0LjQxNzE5NTYzODAyMDg3LCJ5Ijo2Ny41fSx7IngiOjQyNC40MTcxOTU2MzgwMjA4NywieSI6MTA3LjV9XQ==" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M424.41719563802087,146.5L424.41719563802087,182.5" id="mb706d18949e6-L_A_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_R_0" data-points="W3sieCI6NDI0LjQxNzE5NTYzODAyMDg3LCJ5IjoxNDYuNX0seyJ4Ijo0MjQuNDE3MTk1NjM4MDIwODcsInkiOjE4Ni41fV0=" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M378.56172688802087,225.5L378.56172688802087,238.42893218813452Q378.56172688802087,245.5 371.4906590761554,245.5L154.93093109311548,245.5Q147.85986328125,245.5 147.85986328125,252.57106781186548L147.85986328125,261.5" id="mb706d18949e6-L_R_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_R_T_0" data-points="W3sieCI6Mzc4LjU2MTcyNjg4ODAyMDg3LCJ5IjoyMjUuNX0seyJ4IjozNzguNTYxNzI2ODg4MDIwODcsInkiOjI0NS41fSx7IngiOjE0Ny44NTk4NjMyODEyNSwieSI6MjQ1LjV9LHsieCI6MTQ3Ljg1OTg2MzI4MTI1LCJ5IjoyNjUuNX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M424.41719563802087,225.5L424.41719563802087,238.76454671223956Q424.41719563802087,245.5 417.68174235026044,245.5L417.68174235026044,245.5Q410.9462890625,245.5 410.9462890625,252.23545328776044L410.9462890625,261.5" id="mb706d18949e6-L_R_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_R_F_0" data-points="W3sieCI6NDI0LjQxNzE5NTYzODAyMDg3LCJ5IjoyMjUuNX0seyJ4Ijo0MjQuNDE3MTk1NjM4MDIwODcsInkiOjI0NS41fSx7IngiOjQxMC45NDYyODkwNjI1LCJ5IjoyNDUuNX0seyJ4Ijo0MTAuOTQ2Mjg5MDYyNSwieSI6MjY1LjV9XQ==" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M470.27266438802087,225.5L470.27266438802087,238.42893218813452Q470.27266438802087,245.5 477.34373219988635,245.5L659.0877863548012,245.5Q666.1588541666666,245.5 666.1588541666666,252.57106781186548L666.1588541666666,285L666.1588541666666,340.5" id="mb706d18949e6-L_R_P_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_R_P_0" data-points="W3sieCI6NDcwLjI3MjY2NDM4ODAyMDg3LCJ5IjoyMjUuNX0seyJ4Ijo0NzAuMjcyNjY0Mzg4MDIwODcsInkiOjI0NS41fSx7IngiOjY2Ni4xNTg4NTQxNjY2NjY2LCJ5IjoyNDUuNX0seyJ4Ijo2NjYuMTU4ODU0MTY2NjY2NiwieSI6Mjg1fSx7IngiOjY2Ni4xNTg4NTQxNjY2NjY2LCJ5IjozNDQuNX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M189.81315104166669,304.5L189.81315104166669,317.4289321881345Q189.81315104166669,324.5 196.88421885353216,324.5L319.5454686464679,324.5Q326.61653645833337,324.5 326.61653645833337,331.5710678118655L326.61653645833337,340.5" id="mb706d18949e6-L_T_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_T_B_0" data-points="W3sieCI6MTg5LjgxMzE1MTA0MTY2NjY5LCJ5IjozMDQuNX0seyJ4IjoxODkuODEzMTUxMDQxNjY2NjksInkiOjMyNC41fSx7IngiOjMyNi42MTY1MzY0NTgzMzMzNywieSI6MzI0LjV9LHsieCI6MzI2LjYxNjUzNjQ1ODMzMzM3LCJ5IjozNDQuNX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M410.9462890625,304.5L410.9462890625,340.5" id="mb706d18949e6-L_F_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_F_B_0" data-points="W3sieCI6NDEwLjk0NjI4OTA2MjUsInkiOjMwNC41fSx7IngiOjQxMC45NDYyODkwNjI1LCJ5IjozNDQuNX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M410.9462890625,400L410.9462890625,412.9289321881345Q410.9462890625,420 418.0173568743655,420L577.6777928652177,420Q584.7488606770833,420 584.7488606770833,427.0710678118655L584.7488606770833,436" id="mb706d18949e6-L_B_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_B_E_0" data-points="W3sieCI6NDEwLjk0NjI4OTA2MjUsInkiOjQwMH0seyJ4Ijo0MTAuOTQ2Mjg5MDYyNSwieSI6NDIwfSx7IngiOjU4NC43NDg4NjA2NzcwODMzLCJ5Ijo0MjB9LHsieCI6NTg0Ljc0ODg2MDY3NzA4MzMsInkiOjQ0MH1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M666.1588541666666,400L666.1588541666666,436" id="mb706d18949e6-L_P_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_P_E_0" data-points="W3sieCI6NjY2LjE1ODg1NDE2NjY2NjYsInkiOjQwMH0seyJ4Ijo2NjYuMTU4ODU0MTY2NjY2NiwieSI6NDQwfV0=" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M105.90657552083334,304.5L105.90657552083336,372.25L105.90657552083336,459.5L105.90657552083336,491.9289321881345Q105.90657552083336,499 112.97764333269883,499L280.3865330995929,499Q287.45760091145837,499 287.45760091145837,506.0710678118655L287.45760091145837,515" id="mb706d18949e6-L_T_X_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_T_X_0" data-points="W3sieCI6MTA1LjkwNjU3NTUyMDgzMzM0LCJ5IjozMDQuNX0seyJ4IjoxMDUuOTA2NTc1NTIwODMzMzYsInkiOjM3Mi4yNX0seyJ4IjoxMDUuOTA2NTc1NTIwODMzMzYsInkiOjQ1OS41fSx7IngiOjEwNS45MDY1NzU1MjA4MzMzNiwieSI6NDk5fSx7IngiOjI4Ny40NTc2MDA5MTE0NTgzNywieSI6NDk5fSx7IngiOjI4Ny40NTc2MDA5MTE0NTgzNywieSI6NTE5fV0=" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M326.61653645833337,400L326.61653645833337,459.5L326.61653645833337,515" id="mb706d18949e6-L_B_X_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_B_X_0" data-points="W3sieCI6MzI2LjYxNjUzNjQ1ODMzMzM3LCJ5Ijo0MDB9LHsieCI6MzI2LjYxNjUzNjQ1ODMzMzM3LCJ5Ijo0NTkuNX0seyJ4IjozMjYuNjE2NTM2NDU4MzMzMzcsInkiOjUxOX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M625.453857421875,479L625.453857421875,491.9289321881345Q625.453857421875,499 618.3827896100095,499L372.84653981707385,499Q365.77547200520837,499 365.77547200520837,506.0710678118655L365.77547200520837,515" id="mb706d18949e6-L_E_X_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_E_X_0" data-points="W3sieCI6NjI1LjQ1Mzg1NzQyMTg3NSwieSI6NDc5fSx7IngiOjYyNS40NTM4NTc0MjE4NzUsInkiOjQ5OX0seyJ4IjozNjUuNzc1NDcyMDA1MjA4MzcsInkiOjQ5OX0seyJ4IjozNjUuNzc1NDcyMDA1MjA4MzcsInkiOjUxOX1d" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M300.51057942708337,558L300.51057942708337,570.9289321881345Q300.51057942708337,578 293.4395116152179,578L230.27704111915716,578Q223.20597330729169,578 223.20597330729169,585.0710678118655L223.20597330729169,594" id="mb706d18949e6-L_X_V_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_X_V_0" data-points="W3sieCI6MzAwLjUxMDU3OTQyNzA4MzM3LCJ5Ijo1NTh9LHsieCI6MzAwLjUxMDU3OTQyNzA4MzM3LCJ5Ijo1Nzh9LHsieCI6MjIzLjIwNTk3MzMwNzI5MTY5LCJ5Ijo1Nzh9LHsieCI6MjIzLjIwNTk3MzMwNzI5MTY5LCJ5Ijo1OTh9XQ==" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M223.20597330729169,637L223.20597330729169,673" id="mb706d18949e6-L_V_L_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_V_L_0" data-points="W3sieCI6MjIzLjIwNTk3MzMwNzI5MTY5LCJ5Ijo2Mzd9LHsieCI6MjIzLjIwNTk3MzMwNzI5MTY5LCJ5Ijo2Nzd9XQ==" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path><path d="M352.72249348958337,558L352.72249348958337,570.9289321881345Q352.72249348958337,578 359.79356130144885,578L474.03627268292615,578Q481.10734049479163,578 481.10734049479163,585.0710678118655L481.10734049479163,594" id="mb706d18949e6-L_X_U_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_X_U_0" data-points="W3sieCI6MzUyLjcyMjQ5MzQ4OTU4MzM3LCJ5Ijo1NTh9LHsieCI6MzUyLjcyMjQ5MzQ4OTU4MzM3LCJ5Ijo1Nzh9LHsieCI6NDgxLjEwNzM0MDQ5NDc5MTYzLCJ5Ijo1Nzh9LHsieCI6NDgxLjEwNzM0MDQ5NDc5MTYzLCJ5Ijo1OTh9XQ==" data-look="classic" marker-end="url(#mb706d18949e6_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"></g><g class="nodes"><g class="node default" id="mb706d18949e6-flowchart-S-0" data-look="classic" transform="translate(424.41719563802087, 39.75)"><rect class="basic label-container" style="" x="-111.6484375" y="-27.75" width="223.296875" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">IIS3DWB</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> XYZ</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 26.667</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> kHz</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">nominal</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-A-1" data-look="classic" transform="translate(424.41719563802087, 127)"><rect class="basic label-container" style="" x="-110.49365234375" y="-19.5" width="220.9873046875" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Sensor</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> FIFO</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> SPI</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> DMA</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-R-3" data-look="classic" transform="translate(424.41719563802087, 206)"><rect class="basic label-container" style="" x="-101.7109375" y="-19.5" width="203.421875" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Resampler</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 10</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> kHz</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> XYZ</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-T-5" data-look="classic" transform="translate(147.85986328125, 285)"><rect class="basic label-container" style="" x="-135.85986328125" y="-19.5" width="271.7197265625" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">1</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> s</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> windows</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> RMS,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> peak,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> kurtosis</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-F-7" data-look="classic" transform="translate(410.9462890625, 285)"><rect class="basic label-container" style="" x="-87.2265625" y="-19.5" width="174.453125" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">100</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ms</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> peak</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> check</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-P-9" data-look="classic" transform="translate(666.1588541666666, 372.25)"><rect class="basic label-container" style="" x="-120.8828125" y="-27.75" width="241.765625" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Event</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> raw</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ring</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> about</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 26</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> s</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> in</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">PSRAM</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-B-11" data-look="classic" transform="translate(368.78141276041663, 372.25)"><rect class="basic label-container" style="" x="-136.49462890625" y="-27.75" width="272.9892578125" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Stage</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> A</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ·</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> learned</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> limits</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> event</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">decision</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-E-15" data-look="classic" transform="translate(625.453857421875, 459.5)"><rect class="basic label-container" style="" x="-132.114990234375" y="-19.5" width="264.22998046875" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Event</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> metadata</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> clip</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> request</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-X-19" data-look="classic" transform="translate(326.61653645833337, 538.5)"><rect class="basic label-container" style="" x="-88.31787109375" y="-19.5" width="176.6357421875" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">USB</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> TCP</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> stream</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-V-25" data-look="classic" transform="translate(223.20597330729169, 617.5)"><rect class="basic label-container" style="" x="-133.9013671875" y="-19.5" width="267.802734375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Recorder</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> CAN</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Edge</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ESP</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> input</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-L-27" data-look="classic" transform="translate(223.20597330729169, 696.5)"><rect class="basic label-container" style="" x="-102.3046875" y="-19.5" width="204.609375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Saved</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> files</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> for</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> XYZ</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Live</tspan></tspan></text></g></g></g><g class="node default" id="mb706d18949e6-flowchart-U-29" data-look="classic" transform="translate(481.10734049479163, 617.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">XYZ</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Live</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> via</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> USB</tspan></tspan></text></g></g></g></g></g></g></svg>
+</figure>
+<ul>
+<li><strong>Nine channels.</strong> Each 1 s window supplies RMS, peak and kurtosis on X, Y and Z. RMS describes the overall vibration level after removing the window mean. Peak is the largest deviation from the mean. Kurtosis describes how strongly isolated spikes stand out.</li>
+<li><strong>Learned band.</strong> For each channel, <code>center</code> is the median, <code>spread</code> is the median absolute deviation multiplied by 1.4826, and <code>lo</code> and <code>hi</code> are the 1st and 99th percentiles at the default setting. The usual trigger multiplier <code>k</code> is 3. The upper trigger is <code>max(hi + k × spread, floor)</code>. The lower trigger is <code>lo − k × spread</code> when drop detection is enabled and the center is at least the positive floor for the channel. The default floors are 0.1 m/s² RMS, 0.5 m/s² peak and 6 for kurtosis. Presets can override these values.</li>
+<li><strong>Learning and release.</strong> After initial learning, <code>continuous</code> accepts values inside the release bounds and <code>fixed</code> freezes its band. The event holds the band. Release uses narrower bounds than the trigger and requires consecutive quiet windows. With the default settings, two quiet windows end the event. An applicable maximum length or a session end can also close it. A saved compatible band can arm from the first window after restart.</li>
+<li><strong>Fast path.</strong> At the end of each 100 ms block, compare the largest positive or negative excursion from the previous window mean with the peak threshold. This path detects upward peak excursions. Its 100 ms cadence is a device decision cadence. End-to-end notification time includes processing, transport and gateway handling and has yet to be verified on a common timebase.</li>
+<li><strong>Evidence.</strong> An event includes its axis, feature, measured value, band and threshold, as well as a raw sample range. The 10 kHz clip includes 2 s pre-trigger by default, configurable up to 10 s. XYZ Live can draw the limits actually used by the firmware from the current v2 band STATUS group.</li>
+<li><strong>Optional rhythm mode.</strong> The opt-in mode can learn a regular impact process and flag extra, missing or abnormal-strength strikes. It is separate from the proposed diagnosis of rotating bearings.</li>
+</ul>
+<p>The protocol and decision rules are documented in <a href="../firmware/ereigniserkennung.html">event detection</a>, the <a href="../../source/main/monitor.cpp.html">firmware decision code</a>, the <a href="../../source/scripts/events.py.html">reference replay</a> and the <a href="../usb-schnittstellen.html#baseline-status">frame format</a>.</p>
+<h2 id="3-current-limits-and-bench-results">3. Current limits and bench results</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Supported limit or meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-trigger-learn">
+<td><code>trigger learn</code></td>
+<td>1 h</td>
+<td>30 s to 7 days. The target is counted in accepted nominal 1 s windows before a freshly learned band can arm.</td>
+</tr>
+<tr id="term-trigger-horizon">
+<td><code>trigger horizon</code></td>
+<td>1 h</td>
+<td>1 min to 24 h in continuous mode, up to 86,400 accepted windows per channel. If windows are excluded, they can span more calendar time.</td>
+</tr>
+<tr id="term-band-in-fixed-mode">
+<td>Band in <code>fixed</code> mode</td>
+<td>Based on <code>learn</code></td>
+<td>The effective history is capped at 86,400 windows even if <code>learn</code> is set to seven days. The longer setting delays arming while the history capacity stays the same.</td>
+</tr>
+<tr id="term-exact-history">
+<td>Exact history</td>
+<td>Latest 3,600 accepted values per channel</td>
+<td>The latest hour at one accepted value/s is exact. Older data use sparse hourly log-bin summaries. Expiry within the oldest hour is approximate.</td>
+</tr>
+<tr id="term-baseline-recomputation">
+<td>Baseline recomputation</td>
+<td>Every 10 learned windows</td>
+<td>Low-priority task on core 0. The expected result is applied two windows after the request, or later if the task misses that deadline.</td>
+</tr>
+<tr id="term-pre-trigger--quiet-post-trigger">
+<td>Pre-trigger / quiet post-trigger</td>
+<td>2 s / 2 quiet windows</td>
+<td>Pre-trigger 0–10 s. Quiet post-trigger 1–60 windows.</td>
+</tr>
+<tr id="term-max-event-length">
+<td>Max event length</td>
+<td>30 s</td>
+<td>1–600 s. Long clips stream while acquisition continues. The raw ring holds about 26.2 s, so it cannot retain the whole longer event at once.</td>
+</tr>
+<tr id="term-sample-rates">
+<td>Sample rates</td>
+<td>26.667 kHz native, 10 kHz processed</td>
+<td>The 10 kHz path has a 4.5 kHz filter pass edge and a 5 kHz Nyquist frequency. Check the native signal if the usable resonance is above the pass edge.</td>
+</tr>
+</tbody>
+</table></div>
+<p>See the <a href="../../source/main/monitor.cpp.html">limits in the firmware</a>, <a href="../../source/main/monitor_learned_set.hpp.html">learned-set layout</a>, <a href="compact-learned-set.html">hybrid learned-set research</a> and <a href="../firmware/datenpfad-und-verarbeitung.html#5-resampling-from-26667-khz-to-10-khz">resampling</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Observed result</th>
+<th>Interpretation for the visualization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 h board run, <code>machine</code>, 1 h horizon</td>
+<td>86,741 band groups agreed with the replay. No capture gaps or restarts and no FIFO, SPI, tag or dropped-block errors in the recorded checks. Twelve peak events clustered outside nighttime.</td>
+<td>Agreement checks the firmware logic against its model. Cause labels for those peak events were unavailable. The 1 h horizon exercised the exact part of the learned history.</td>
+</tr>
+<tr>
+<td>20.13 h board run, planned for 26 h with a 24 h horizon</td>
+<td>72,474 band groups agreed with the replay. Ten event starts and ends, eight from window checks and two from the fast path. No reported FIFO, SPI, tag or dropped-block errors in 119 shell snapshots.</td>
+<td>The histogram path was exercised. The test stopped before the 24 h wrap, so the first expiry of an old hour remains unverified on hardware. Fast-path decisions are limited by the raw data available in a monitoring recording.</td>
+</tr>
+<tr>
+<td>CITEF bearing rig, offline replay</td>
+<td>Stage A time features flagged 4/28 weak-fault and 2/28 larger-fault windows. Carrier-band energy flagged 28/28 in each file.</td>
+<td>These are flagged <strong>windows</strong> in two files with seeded defects already present. They establish sensitivity on this rig. Field recall and warning lead time require separately labelled runs.</td>
+</tr>
+<tr>
+<td>Changing load, semi-synthetic replay</td>
+<td>Idle-only reference gave 22 unmatched episodes in 4,036 s of healthy changes. Combining idle and high load in one reference gave zero unmatched episodes but missed all four small high-load faults. One reference per supplied state flagged all four and gave five unmatched episodes.</td>
+<td>Operating context changes the trade-off. This replay used supplied state labels and an injected +8% RMS change.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The board results come from the local bench log <code>docs/lokal/autonom-status.md</code>. See the online report for the <a href="detection-improvements.html#baseline-and-evaluation">replay conventions, bearing tests and operating-state comparison</a>.</p>
+<h2 id="4-proposed-implementation-order">4. Proposed implementation order</h2>
+<h3 id="a-esp--detect-gradual-wear-against-an-approved-reference">A. ESP — detect gradual wear against an approved reference</h3>
+<ol>
+<li>Reuse the Stage C prototype and the existing nine 1 Hz features. Capture median, spread and percentiles at the end of a confirmed healthy run. Store the frozen reference and its version in NVS and keep the adaptive Stage A alarm band running in parallel. On a reboot, restore the compatible frozen reference and warm up the trend state.</li>
+<li>Score each new window against the frozen reference. Use <strong>EWMA</strong>, an average that weights recent windows more heavily, for slow growth. <strong>CUSUM</strong> sums persistent small deviations and can flag a level shift. The prototype calculates both. For the pilot, publish the score, feature, axis, direction, time, reference version and notice start/end. Send clips through the existing trigger path or the proposed control-clip schedule.</li>
+<li>Use a single repeatable operating state for the first ESP implementation. Keep reference approval explicit. Then evaluate whether the vibration signal alone separates recurring operating patterns, for example resting, steady running or transition. Candidate inputs are overall level, ratios between frequency bands and the stability of dominant peaks. These are vibration patterns. Independently measured speed and load remain CAN Edge inputs. Use separate healthy references only for stable patterns the vibration data can distinguish under held-out tests. During a transition or an unfamiliar pattern, retain rapid event detection and label the trend comparison uncertain. Keep unconfirmed data out of the frozen health reference.</li>
+</ol>
+<p>Representative replay points for the visualization:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Input on recorded or resampled quiet backgrounds</th>
+<th>Stage C result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+30% step in RMS and peak</td>
+<td>First notice in 56–60 s</td>
+<td>Offline replay, CUSUM</td>
+</tr>
+<tr>
+<td>Linear increase to 2× in 24 h</td>
+<td>First notice in 2.9–4.8 h</td>
+<td>Offline replay</td>
+</tr>
+<tr>
+<td>Growing resonance on Y, RMS reaches 2× in 12 h</td>
+<td>First notice in 5.5–6.8 h</td>
+<td>Offline replay</td>
+</tr>
+<tr>
+<td>Quiet data and block bootstrap</td>
+<td>0 notices in about 51 h of combined exposure</td>
+<td>Includes resampled historical blocks and bench traces. A field false-alarm rate remains unmeasured.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 20% prototype threshold is a bench starting point for the time channels. Quiet RMS itself moved by about +9% on X and +12% on Y in one day. Gate comparison by operating state and test natural variation before exposing notices to operators. See branch <code>research/stage-c-prototype</code> at <code>5d3e0c3</code>, <code>docs/research/stage-c-prototype.md</code> and <code>scripts/research/stage_c.py</code>.</p>
+<h3 id="b-esp--collect-evidence-for-early-bearing-damage">B. ESP — collect evidence for early bearing damage</h3>
+<ol>
+<li>Reuse the Welch FFT to accumulate only the selected bands, independently of transmission of the full spectrum. <code>machine</code> starting bands are <strong>10–200, 200–1,000, 1,000–2,400 and 2,400–4,500 Hz</strong> on each of X, Y and Z. These twelve transmitted values express band RMS in m/s². Confirm the useful bands at the actual mounting point.</li>
+<li>Publish the values at 1 Hz in shadow mode. CAN Edge stores the series and helps choose a useful axis and resonance band. Once chosen, the ESP can filter that band, form an envelope and track peaks, their spacing and persistence. A stable shaft-related peak and its harmonics can support an estimated repetition rate from vibration. Such an estimate can be ambiguous, for example when a harmonic or a different shaft dominates. Use an explicit reason and source flag for any estimated speed and fall back to a general vibration or bearing-pattern notice if it is ambiguous. With a configured bearing type and a credible shaft-speed estimate, the ESP can report a specific fault hypothesis with supporting peaks and clip. The gateway can corroborate it with measured speed. A quiet Y band in the 200–1,000 Hz range changed by 22% and 31% in two recordings, so a threshold chosen for broadband RMS cannot be carried over directly. The prototype's 40% band threshold is also a lab candidate.</li>
+<li>Provide periodic control clips independent of all triggers and keep the existing event clips. A starting budget is 4 s per 10 min for a steady machine, then adapt length to the shaft speed so enough revolutions fit in the clip. At 10 kHz XYZ int16, a 4 s clip carries 240 kB of sample payload and averages <strong>400 B/s of sample payload</strong> over ten minutes. With existing RAW framing the average is about <strong>405 B/s</strong>. Try nominal 26.7 kHz raw clips as a short diagnostic mode when the useful resonance is above 4.5 kHz. A 2 s native XYZ int16 buffer requires about 320 kB of sample storage.</li>
+</ol>
+<p>The prototype report and code are <code>docs/research/band-energy-shadow.md</code> and <code>scripts/research/band_energy.py</code> on <code>research/band-energy-shadow</code> at <code>984759e</code>. See also the <a href="../firmware/detection-architecture.html#37-periodic-control-clips">control-clip budget</a> and <a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#f-extract-more-diagnostic-information-from-the-sensor">native sample experiment</a>.</p>
+<h3 id="c-can-edge--put-the-evidence-in-operational-context">C. CAN Edge — put the evidence in operational context</h3>
+<ol>
+<li>Extend the ESP input to decode the current v2 band group and future versioned health and band values. Join by device, acquisition session, sample/window index and measurement time. Preserve reference version, units, validity and sample gaps. The same fixture should give the same analysis through replay, USB and TCP. Distinguish a same-boot STOP/START from a continuing acquisition because its indices can restart.</li>
+<li>Join each measurement with independently measured shaft speed and load from CAN, PLC or other gateway inputs when available. Join by measurement time and asset, retain source and age, and flag missing or stale signals. Keep the seconds-level evidence and store longer trends and reference revisions on the gateway or its time-series backend.</li>
+<li>Run <strong>envelope analysis</strong> on the control and event clips to validate the local diagnosis, search alternative bands and axes and examine repeated patterns. With the bearing geometry/type and measured shaft speed, test the expected outer-race, inner-race, rolling-element and cage frequencies and their harmonics. For variable speeds, order tracking compares repetition per revolution. Where the external context is missing or stale, keep the local decision with its original evidence and apply a lower confidence to a cause that depends on that context.</li>
+<li>For continuous service, decouple capture from TCP and introduce a bounded queue and reconnect/replay if the pilot needs outage coverage. In the current firmware a TCP disconnect ends acquisition, and reconnect starts fresh indices. The existing pre-trigger ring cannot act as durable delivery storage. Define which metadata and clips to preserve, report gaps explicitly and test deduplication.</li>
+</ol>
+<p>See the <a href="../firmware/detection-architecture.html">gateway split and identity requirements</a>, <a href="../wifi-tcp.html#select-tcp">current TCP session behaviour</a> and <a href="https://evolution.skf.com/us/vibrations-help-find-faulty-components-3/" class="out" rel="noopener">SKF on bearing frequencies and enveloped acceleration</a>.</p>
+<h3 id="d-reuse-acquisition-features-and-detectors-across-sensor-profiles">D. Reuse acquisition, features and detectors across sensor profiles</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor adapter</td>
+<td>Read native samples and provide timestamps or sample indices, channel mapping, units, sample rate, range and quality flags. Keep the sensor-specific driver and transport here.</td>
+<td>IIS3DWB supplies three acceleration axes. A future adapter may supply a single vibration channel or slow temperature measurements.</td>
+</tr>
+<tr>
+<td>Feature extraction</td>
+<td>Transform supported channels into named, timestamped features. Configure feature-specific sample rate, window and frequency bands.</td>
+<td>RMS/peak on acceleration, envelope peaks on a suitably sampled vibration channel, or mean and rate of change on temperature.</td>
+</tr>
+<tr>
+<td>Detectors</td>
+<td>Evaluate named features and carry detector state. Reuse comparable algorithms such as thresholds, EWMA, CUSUM and persistence across compatible modalities. Keep modality-specific analysis in its own feature or detector module.</td>
+<td><code>EWMA</code> can evaluate band RMS or temperature with different references and thresholds. Bearing frequencies require a suitable vibration feature.</td>
+</tr>
+<tr>
+<td>Sensor and application profile</td>
+<td>Declare source capabilities and select channels, features, detector parameters and clip policy. Validate unit, sample rate and passband on load. Keep the sensor, mount and feature configuration attached to each reference version.</td>
+<td><code>vibration-bearing</code> selects one envelope band and a reference. A temperature profile selects a slow trend and a high-temperature limit.</td>
+</tr>
+<tr>
+<td>Result and transport</td>
+<td>Emit a versioned result with asset, source, acquisition session, sample/window time, feature and unit, reference, reason, quality, diagnostic confidence and optional clip reference.</td>
+<td>The gateway can associate an outside bearing hypothesis with a later, synchronized speed measurement without changing the original local result.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Start with existing boundaries rather than a new generic runtime. <code>main/iis3dwb.cpp</code> and <code>main/xyz_capture.cpp</code> own hardware acquisition. <code>main/processing.cpp</code> and <code>main/spectrum.cpp</code> supply features. <code>main/monitor.cpp</code> contains the existing decision logic, and <code>main/presets.cpp</code> already holds profile settings. Introduce the modular boundary at the feature-to-detector handoff first. Keep scheduling bounded and verify one other source or replay fixture before expanding the abstraction. If units, sensor range, mounting or feature extraction change materially, invalidate or explicitly recalibrate the affected reference. An invalid sample, clipped signal or unfamiliar operating pattern must remain distinguishable from a healthy reading.</p>
+<h2 id="5-resource-budget-for-a-visualization">5. Resource budget for a visualization</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Memory</th>
+<th>CPU</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage A history, 9 channels</td>
+<td>~485 KiB PSRAM including shared scratch and snapshot margin</td>
+<td>~30 ms per recompute at 1 h, ~100 ms at 24 h, core 0 after every 10 learned windows</td>
+<td>Memory from layout, CPU estimate</td>
+</tr>
+<tr>
+<td>Current event raw ring</td>
+<td>1.50 MiB PSRAM, 262,144 × 3 × int16</td>
+<td>Separate monitor CPU value unavailable for this ring alone</td>
+<td>Calculated from firmware declarations</td>
+</tr>
+<tr>
+<td>History and event ring together</td>
+<td>~1.97 MiB PSRAM</td>
+<td>—</td>
+<td>Calculated subtotal, excludes other firmware buffers, tasks and stacks</td>
+</tr>
+<tr>
+<td>Current monitor work on the acquisition core</td>
+<td>—</td>
+<td>29 ms per 1 s window in a 11 December Stage A measurement with code in flash</td>
+<td>Board measurement of one configuration</td>
+</tr>
+<tr>
+<td>Whole monitoring pipeline over TCP</td>
+<td>—</td>
+<td>13.5% of core 1 in the 11 December benchmark</td>
+<td>Board measurement of the entire pipeline</td>
+</tr>
+<tr>
+<td>Whole full-rate pipeline over TCP</td>
+<td>—</td>
+<td>22.2% of core 1 in the same benchmark</td>
+<td>Board measurement of the entire pipeline</td>
+</tr>
+<tr>
+<td>Stage C on the 9 time channels</td>
+<td>~468 B state RAM, ~248 B reference data including header before NVS storage overhead</td>
+<td>~1.5 µs per 1 s window for all channels at 240 MHz</td>
+<td>Prototype estimate</td>
+</tr>
+<tr>
+<td>Sum 12 bands using the Welch bins</td>
+<td>Small accumulators. The existing FFT workspace is already in the firmware layout. Measure heap after enabling the FFT in monitoring.</td>
+<td>0.5–1.2 ms per 1 s window for band sums. The Welch transform cost another 58 ms per window in the earlier full-spectrum measurement.</td>
+<td>Sum estimated, FFT measured on 4 December</td>
+</tr>
+<tr>
+<td>12 extra adaptive histories on ESP, optional</td>
+<td>~588 KiB PSRAM for histories with shared scratch</td>
+<td>~40 ms at 1 h or ~133 ms at 24 h per recompute on core 0, on top of the time-channel job estimate</td>
+<td>Prototype estimate. First pilot can keep this history on CAN Edge.</td>
+</tr>
+<tr>
+<td>CAN Edge envelope, order tracking and storage</td>
+<td>Scales with number of nodes, clip lengths and retention</td>
+<td>Pi CPU cost and maximum number of nodes remain open</td>
+<td>Benchmark with concurrent clips and reconnections before setting a fleet limit.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep the core 0 and core 1 figures separate. Show full-pipeline percentages separately from the cost of individual components. The 11 December workload and the later hybrid bench tests have different firmware and settings. In the later 20.13 h bench run, the log recorded <strong>127 KB</strong> free internal RAM, an <strong>88 KB</strong> largest block and <strong>5,139 KB</strong> free PSRAM. That run does not establish available RAM under full-rate Wi-Fi. The real-time limit is also about <strong>bursts</strong>. The acquisition notes estimate about 12 ms of FIFO reserve after a typical timed wake, so spread heavier work across blocks and check FIFO, SPI, tag, late-band and dropped-block counters along with average CPU load. <a href="../firmware/ressourcen-und-optimierung.html">Resource measurements</a> · <a href="../wifi-tcp.html#memory">Wi-Fi measurements</a> · <a href="compact-learned-set.html#recommendation">hybrid layout</a>.</p>
+<h2 id="6-transport-and-power-context">6. Transport and power context</h2>
+<h3 id="data-rates-and-wlan-settings">Data rates and WLAN settings</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Traffic</th>
+<th>Rate</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monitoring over TCP, no events</td>
+<td>~1.0 KiB/s</td>
+<td>Board measurement, 1,017 B/s for 1 h and 1,020 B/s for a 60 s run</td>
+</tr>
+<tr>
+<td>12 diagnostic band channels with the proposed telemetry layout</td>
+<td>~190 B/s additional</td>
+<td>Calculated including proposed metadata frames</td>
+</tr>
+<tr>
+<td>10 kHz event RAW while transmitting</td>
+<td>~60.7 kB/s</td>
+<td>Calculated including framing, 60 kB/s payload</td>
+</tr>
+<tr>
+<td>Full-rate TCP</td>
+<td>~193–195 KiB/s while connected, ~1.6 Mbit/s</td>
+<td>Documented board test and the later Wi-Fi memory comparison</td>
+</tr>
+</tbody>
+</table></div>
+<p>Further WLAN memory trials used <code>origin/main</code> as their reference. The interim report measured these values at full data rate. The table keeps the report's <code>KB</code> unit. Firmware sizes calculated in binary units elsewhere in this brief use <code>KiB</code> or <code>MiB</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Changes</th>
+<th style="text-align:right">Free internal heap</th>
+<th style="text-align:right">Largest free block</th>
+<th>Capture ring peak out of 128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference</td>
+<td>—</td>
+<td style="text-align:right">103 KB</td>
+<td style="text-align:right">60 KB</td>
+<td>32–39, one overflow</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Static receive buffers 16 → 6, RX aggregation window 16 → 6</td>
+<td style="text-align:right">119 KB</td>
+<td style="text-align:right">76 KB</td>
+<td>56</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Wi-Fi transmit/general and receive IRAM speed options disabled</td>
+<td style="text-align:right">120 KB</td>
+<td style="text-align:right">76 KB</td>
+<td>112</td>
+</tr>
+<tr>
+<td>C</td>
+<td>TinyUSB receive and transmit buffers, each 4 → 2 KiB</td>
+<td style="text-align:right">119 KB</td>
+<td style="text-align:right">76 KB</td>
+<td>80</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Static transmit buffers 16 → 8</td>
+<td style="text-align:right">116 KB</td>
+<td style="text-align:right">72 KB</td>
+<td>39</td>
+</tr>
+<tr>
+<td>A–D</td>
+<td>All four changes</td>
+<td style="text-align:right">166 KB</td>
+<td style="text-align:right">124 KB</td>
+<td>28 before a later overflow</td>
+</tr>
+</tbody>
+</table></div>
+<p>The combined build gained <strong>63 KB free heap</strong> and <strong>64 KB contiguous allocation capacity</strong> in this comparison. Both the reference and the combined build saw an overflow. The full-rate data path still reached about 195 KiB/s while connected, and the combination passed a 120 s USB test. The result of a one-hour full-rate run with all four changes is still unverified in the sources used here. The earlier capture-ring and dynamic Wi-Fi/lwIP PSRAM moves were already part of the reference. <a href="../wifi-tcp.html#memory">PSRAM baseline and measured rates</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/kconfig-reference.html#wi-fi" class="out" rel="noopener">ESP32-S3 buffer options</a>.</p>
+<h3 id="power-references">Power references</h3>
+<p>No project current measurements were found for the XIAO with IIS3DWB and the tested firmware. Seeed measured the bare standard XIAO ESP32-S3 at 3.7 V battery input, without external loads, at 25 °C:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Manufacturer test condition</th>
+<th style="text-align:right">Current</th>
+<th style="text-align:right">Power at 3.7 V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU active at 240 MHz, RF off</td>
+<td style="text-align:right">61.52 mA</td>
+<td style="text-align:right">0.228 W</td>
+</tr>
+<tr>
+<td>Wi-Fi receiving/listening</td>
+<td style="text-align:right">92.83 mA</td>
+<td style="text-align:right">0.343 W</td>
+</tr>
+<tr>
+<td>Wi-Fi transmitting at maximum configured RF power in the 802.11b test</td>
+<td style="text-align:right">167.72 mA</td>
+<td style="text-align:right">0.621 W</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are different test states. The full node's average current depends on the radio duty cycle, traffic, signal conditions, processing and sensor supply. The firmware explicitly disables Wi-Fi modem sleep, so the receiver stays active even during low-traffic monitoring. The freed RAM in the buffer trials provides no measured energy saving. Keep the manufacturer numbers in a separate panel from the project's CPU and throughput metrics. <a href="https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf#page=48" class="out" rel="noopener">Seeed board datasheet, table 4-6</a> · <a href="../../source/components/wifi/wifi_station.cpp.html">Wi-Fi power setting in the firmware</a>.</p>
+<h2 id="7-pilot-and-acceptance">7. Pilot and acceptance</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Evidence to collect</th>
+<th>Decision enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One motor, one mounting position, repeatable speed/load</td>
+<td>Approved healthy reference, periodic clips, time features and band RMS values. Take native-rate clips to check the chosen resonance.</td>
+<td>Choose usable band edges and healthy operating states.</td>
+</tr>
+<tr>
+<td>Sensor-only diagnostic acceptance</td>
+<td>Evaluate the same independently labelled healthy and fault runs with external signals hidden from the ESP. Include load changes, transitions, clipping, and mounts or runs held out from tuning. Compare local decisions with the same records enriched on CAN Edge.</td>
+<td>Quantify what the local algorithm can distinguish on its own and how much measured speed/load improves diagnosis.</td>
+</tr>
+<tr>
+<td>Run Stage C and bands alongside Stage A</td>
+<td>Replay the existing quiet, tap, drift and bearing fixtures, then collect healthy field runs and independently confirmed fault examples. Keep evaluation runs distinct from calibration.</td>
+<td>Estimate false notices per operating hour, detection lead time and missed cases by state.</td>
+</tr>
+<tr>
+<td>Add stream and CPU stress</td>
+<td>Run monitoring with bands for at least 1 h with concurrent clip transfer, a slow receiver and a Wi-Fi interruption. Record worst observed processing time, band result delay, ring occupancy, minimum free internal heap and data gaps.</td>
+<td>Verify that early-warning work fits the capture deadline and transport budget.</td>
+</tr>
+<tr>
+<td>Verify the ESP input on the Pi</td>
+<td>Compare USB, live TCP and replay records with the same configuration. Include a same-boot STOP/START and duplicate playback. Measure Pi CPU, clip backlog and disk use.</td>
+<td>Demonstrate correct session handling and size the next pilot.</td>
+</tr>
+<tr>
+<td>Enable operator notices</td>
+<td>Use an agreed limit for false notices and useful lead time on the tested state and mounting position.</td>
+<td>Promote the supported indicators from observation to maintenance notices.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-suggested-visual-treatment">8. Suggested visual treatment</h2>
+<ul>
+<li><strong>Overview flow</strong> (<code>ESP heute</code>, <code>ESP geplant</code>, <code>CAN Edge geplant</code>). Show the signal path in section 2. Add the proposed health reference, vibration-only pattern and band extractor as local branches. Draw separate external speed and load arrows entering only CAN Edge. Show the difference between the local hypothesis and its subsequent assessment with measured context. Label current TCP session behavior where the connection is drawn.</li>
+<li><strong>Modularity diagram</strong> (<code>Sensoradapter</code>, <code>Merkmale</code>, <code>Detektoren</code>, <code>Profil</code>, <code>Diagnosedaten</code>). Show vibration and slow temperature as example profiles. Connect only compatible features to their detectors. Reuse the trend detector in both paths and show bearing analysis only in the vibration path. Use a caption to mark the alternative sensor as a future source, separate from the current IIS3DWB node.</li>
+<li><strong>Drift illustration</strong> (<code>Adaptives Alarmband</code> and <code>Feste Gesundreferenz</code>). Plot a synthetic rising signal over a moving band and against a fixed line. Label it <em>schematic</em>, since exact original time series are not embedded here. In an adjacent table or chart, use the Stage C replay ranges in section 4A verbatim. Keep seconds and hours as distinct axes or separate panels.</li>
+<li><strong>Early bearing evidence</strong> (<code>Zeitmerkmale</code> and <code>Frequenzband</code>). Plot the four CITEF counts as fractions by fault file, with 28 evaluated windows per series. Use the axis label <code>Markierte Fehlerfenster von 28</code>. Add an envelope-spectrum sketch with shaft speed, a candidate defect frequency and harmonics, clearly marked as schematic.</li>
+<li><strong>Resource view</strong> (<code>Interner RAM</code>, <code>PSRAM</code>, <code>Kern 0</code>, <code>Kern 1</code>). Keep allocated memory separate from measured free heap. Show the PSRAM subtotal, optional shadow histories, and the small Stage C allocation. Distinguish one-time <code>ms per recomputation</code>, <code>ms per 1 s window</code> and measured core utilization. Avoid stacking estimates and measurements from different builds as a measured total.</li>
+<li><strong>Limits timeline</strong> (<code>Lernzeit</code>, <code>Lernhorizont</code>, <code>Rohdaten</code>). Use separate scales for storage duration and learning. Place 100 ms and 1 s on the processing scale, up to 10 s pre-trigger and 26.2 s ring retention on the raw scale, and 1 h exact history, 24 h maximum history and 7 days maximum configurable learning on the model scale. Indicate the 20.13 h endurance test and the untested 24 h wrap.</li>
+<li><strong>Optional transport and power panel.</strong> Show <code>~1 KiB/s Monitoring</code>, <code>+190 B/s Bandwerte</code>, <code>~60.7 kB/s Ereignisclip</code> and <code>~195 KiB/s Full Rate</code> as distinct modes. Treat the radio current values as manufacturer's reference states, not measured current of the sensor node.</li>
+</ul>
+<p>Use the numbers from the tables as data for the visuals. Where the online repository contains only a prototype branch or the source was a local bench log, retain that provenance in the caption or legend.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/research/fault-detection-visualization-brief.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="detection-architecture-brief.html"><span>Previous</span>Architecture brief</a><a rel="next" href="../diagnostics/spi-fifo-debugging.html"><span>Next</span>SPI and FIFO debugging</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-repository-snapshot-and-evidence">1. Repository snapshot and evidence</a></li><li class="l2"><a href="#2-current-signal-and-event-path">2. Current signal and event path</a></li><li class="l2"><a href="#3-current-limits-and-bench-results">3. Current limits and bench results</a></li><li class="l2"><a href="#4-proposed-implementation-order">4. Proposed implementation order</a></li><li class="l3"><a href="#a-esp--detect-gradual-wear-against-an-approved-reference">A. ESP — detect gradual wear against an approved reference</a></li><li class="l3"><a href="#b-esp--collect-evidence-for-early-bearing-damage">B. ESP — collect evidence for early bearing damage</a></li><li class="l3"><a href="#c-can-edge--put-the-evidence-in-operational-context">C. CAN Edge — put the evidence in operational context</a></li><li class="l3"><a href="#d-reuse-acquisition-features-and-detectors-across-sensor-profiles">D. Reuse acquisition, features and detectors across sensor profiles</a></li><li class="l2"><a href="#5-resource-budget-for-a-visualization">5. Resource budget for a visualization</a></li><li class="l2"><a href="#6-transport-and-power-context">6. Transport and power context</a></li><li class="l3"><a href="#data-rates-and-wlan-settings">Data rates and WLAN settings</a></li><li class="l3"><a href="#power-references">Power references</a></li><li class="l2"><a href="#7-pilot-and-acceptance">7. Pilot and acceptance</a></li><li class="l2"><a href="#8-suggested-visual-treatment">8. Suggested visual treatment</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html" aria-current=page>Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baseline v2: adjustable learning, adaptive band and health reference · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html" aria-current=page>Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="baseline-v2-adjustable-learning-adaptive-band-and-health-reference">Baseline v2: adjustable learning, adaptive band and health reference</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="ereigniserkennung.html">Event detection</a> · <a href="../usb-schnittstellen.html#baseline-status">USB interfaces, baseline STATUS</a> · <a href="../live-view.html">Live view</a> · <a href="sensorknoten-konzept.html">Concept</a></p>
+<p><strong>Status, 2026-12-22: stage A is in the firmware. Stages B and C are planned.</strong> Proposal of 2026-12-09, stage A implemented on 2026-12-11.</p>
+<p>This is the specification of the learned band: definitions, learning rules, frame layouts and acceptance criteria. It is written for whoever changes the firmware, the live view (<a href="../../tools/xyz-live.html">xyz-live.html</a>) or the reference model (<a href="../../source/scripts/events.py.html">events.py</a>). To learn how the detection works today, read <a href="ereigniserkennung.html">event detection</a> instead.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part of this specification</th>
+<th>State on <code>main</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window values, band and thresholds (<a href="#4-definitions">section 4</a>), both modes, adjustable learning time and horizon (<a href="#3-learning-modes-and-the-learning-time">section 3</a>)</td>
+<td><strong>In the firmware</strong></td>
+</tr>
+<tr>
+<td>Band group after every window (<a href="#81-frames-per-window">section 8.1</a>), <code>K</code> and <code>RESET</code> from the data port (<a href="#84-settings-from-the-viewer">section 8.4</a>)</td>
+<td><strong>In the firmware</strong></td>
+</tr>
+<tr>
+<td><code>LEARN</code>, <code>MODE</code> and <code>HORIZON</code> from the data port (<a href="#84-settings-from-the-viewer">section 8.4</a>)</td>
+<td><strong>Not usable on <code>main</code></strong>: the port drops lines longer than 8 characters. The fix is on branch <code>feature/xyz-setup</code>. Use the shell</td>
+</tr>
+<tr>
+<td>Saved band and settings in NVS</td>
+<td><strong>In the firmware</strong>, ahead of stage C (<a href="einsatzprofile.html#3-saved-settings-and-band">details</a>)</td>
+</tr>
+<tr>
+<td>Hybrid learned set instead of the full float32 ring</td>
+<td><strong>In the firmware</strong> (<a href="../research/hybrid-lernset.html">explained</a>)</td>
+</tr>
+<tr>
+<td>Pending buffer and adoption of a new level (<a href="#5-learning-rules">section 5</a>, rules 3 to 5)</td>
+<td>Planned, stage B</td>
+</tr>
+<tr>
+<td>Notice frames (<a href="#81-frames-per-window">section 8.1</a>), <code>trigger adopt</code></td>
+<td>Planned, stage B</td>
+</tr>
+<tr>
+<td>Reference, health ratio and levels (<a href="#6-reference-and-health">section 6</a>), <code>baseline accept</code>, <code>health</code></td>
+<td>Planned, stage C. A Python prototype is on branch <code>research/stage-c-prototype</code></td>
+</tr>
+<tr>
+<td>Rule for recurring impacts (<a href="#known-limit-recurring-impacts-of-varying-strength">known limit</a>)</td>
+<td>Chosen on 2026-12-18, on branch <code>feature/impact-rule-b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Acceptance:</strong> passed on the bench with a still sensor. The knock check of 2026-12-16 failed, and the stop check is still open (<a href="#9-stages-and-acceptance">section 9</a>).</p>
+<h2 id="1-why">1. Why</h2>
+<p>This section describes the baseline <strong>before</strong> v2, called stage 3 (<a href="sensorknoten-konzept.html#53-baseline-and-trigger">concept 5.3</a>). It worked on the bench, but the detection demo in the live view showed these problems:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem</th>
+<th>Cause in stage 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>The band is too tight. Normal windows touch the end lines and false events are frequent</td>
+<td>The spread is the MAD of the <strong>minute medians</strong>. A median of 60 windows scatters far less than single windows, so <code>k × sigma</code> covers much less than it seems</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>A slow recurring pattern, such as a knock every 3 s, triggers on every occurrence and is never learned</td>
+<td>The median ignores the minority of windows that contain the knock, and windows of an event are not learned</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>A lasting change of level, for example a new load, gives endless events, and the band stops adapting</td>
+<td>Event windows are not learned. The event ends at <code>max_s</code>, and the next window triggers again</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>Simply learning everything would let a slowly failing bearing become the new normal</td>
+<td>There is only one baseline, and it is meant to adapt</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>Learning takes at least 2 min and is always built from 60-window minutes</td>
+<td>Fixed two-stage median (minute median, then a ring of 1440 minutes)</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>Every formula change breaks the viewer</td>
+<td>The viewer recomputes the thresholds from median, MAD, <code>k</code> and the floors</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>The lower half of the band hardly follows the data</td>
+<td>The drop thresholds are capped at ½ and ¾ of the median. On a narrow band the cap always wins, so the drop lines sit at fixed fractions of the median</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>The band looks loose: the trigger sits far above the normal swing</td>
+<td><code>k = 6</code> times a spread that is measured on minute medians. Lowering <code>k</code> alone makes the crests of a normal swing trigger, because that spread underestimates how far single windows scatter</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-dynamic-means-here">What &quot;dynamic&quot; means here</h3>
+<p>The band is <strong>not</strong> a curve that follows the signal. It describes the level and spread of the normal values over a memory horizon and is re-estimated as new windows come in. A slow cyclic change, for example a load cycle, must lie <strong>inside</strong> the band, between its lower and upper edge. A band that traced the curve would also trace a fault and never trigger. Machines whose normal behaviour depends on the operating state (idle, running, different products) need one band per state. That is an open point (section 11), not part of v2.</p>
+<h3 id="phase-reference-in-the-simulator">Phase reference in the simulator</h3>
+<details>
+<summary>Simulator only: a load-cycle model that is not planned for the firmware in this form</summary>
+<p>The <a href="../../TODO.html">project TODO</a> lists why this model must be rethought before it goes into the firmware.</p>
+<p>The simulator can detect a change in timing even when the signal still has its usual amplitude. It estimates the load period from the 1 s RMS windows, searching for periods of at least 12 s with at least two observed cycles. It fits an offset and a sine to each channel with a clear cycle after trimming extreme learning samples and refitting without large residuals. The expected range at each time comes from the fitted sine and the 98th percentile of the absolute, median-centered residuals. The usual symmetric <code>k</code> margin applies outside that range. A channel with insufficient evidence of a cycle uses a fixed normal range. After arming, the reference and learned spread are frozen and the band moves with the predicted phase, including during an event. <strong>Phase shift</strong> advances the simulated load by one quarter of a cycle to test this detector.</p>
+</details>
+<h2 id="2-concept-two-baselines-with-different-jobs">2. Concept: two baselines with different jobs</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Adaptive band</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Did something change <strong>suddenly</strong>?</td>
+<td>Is the machine still as <strong>healthy</strong> as when it was accepted?</td>
+</tr>
+<tr>
+<td>Learns</td>
+<td>Continuously over a memory horizon (continuous mode) or once (fixed mode)</td>
+<td>Once, at the end of the first learning, or when an operator runs <code>baseline accept</code></td>
+</tr>
+<tr>
+<td>Adapts to lasting changes</td>
+<td>Yes, by a visible adoption rule (section 5)</td>
+<td>Never by itself</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>EVENT frames with raw data, as today</td>
+<td>Health ratio per channel, health notices</td>
+</tr>
+</tbody>
+</table></div>
+<p>A failing bearing can become normal for the adaptive band, but it keeps rising against the reference. Nothing goes silent, because every adoption is reported and the reference never moves on its own.</p>
+<h2 id="3-learning-modes-and-the-learning-time">3. Learning modes and the learning time</h2>
+<ul>
+<li><strong><code>fixed</code></strong>: learn for the learning time, then freeze the band. The band is also the reference. Suitable for short bench tests and for machines with a single, steady state.</li>
+<li><strong><code>continuous</code></strong> (default): learn for the learning time before arming, then keep learning without end over the horizon. Lasting changes are adopted by the rule in section 5. The reference is captured when learning first completes.</li>
+</ul>
+<p>The learning time is adjustable: <code>30s</code>, <code>1m</code>, <code>2m</code>, <code>10m</code>, <code>1h</code> or any value between 30 s and 7 days. The device may arm only after the learning time <strong>and</strong> at least 30 learned windows. The 2-minute minimum goes away.</p>
+<p>The horizon (continuous mode) is the memory of the band: 1 min to 24 h, default 1 h. Windows older than the horizon drop out of the statistics.</p>
+<h2 id="4-definitions">4. Definitions</h2>
+<p>All three implementations (firmware, <code>events.py</code>, viewer text) must use these definitions. Only the firmware computes them; the viewer receives the results (section 8).</p>
+<p><strong>Window values.</strong> <code>v[c]</code> is the value of channel <code>c</code> (X, Y, Z × RMS, peak, kurtosis) of one 1 s window, as in STATS today.</p>
+<p><strong>Learned set.</strong> For each channel, the window values that the learning rules (section 5) accepted within the horizon. In fixed mode the horizon is the learning time.</p>
+<p><strong>Band statistics over the learned set</strong>, per channel:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>center</code></td>
+<td>Median</td>
+</tr>
+<tr>
+<td><code>spread</code></td>
+<td><code>1.4826 × MAD</code> of the window values (not of minute medians). This fixes P1</td>
+</tr>
+<tr>
+<td><code>hi</code></td>
+<td>Quantile <code>q</code> (default 0.99)</td>
+</tr>
+<tr>
+<td><code>lo</code></td>
+<td>Quantile <code>1 − q</code> (default 0.01)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quantiles use the numpy <code>linear</code> definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. <code>events.py</code> uses the same bins. The <a href="../research/compact-learned-set.html#recommendation">hybrid learned set</a> keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below <code>0x00800000</code>) expand to exactly 0 in the firmware and in <code>learned_set.py</code>, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (<code>snapshot_margin</code>, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load of the <code>band</code> task (target below 1 % of core 0, where it runs).</p>
+<p><em>History:</em> the first version of stage A kept float32 values (3.3 MiB including scratch) and selected the quantiles exactly. The hybrid needs about 485 KiB including scratch. Its computing time on the board has not been measured (<a href="optimierungen.html#learned-set-as-fp16">optimisation catalogue</a>).</p>
+<p><strong>Thresholds:</strong></p>
+<div class="code"><pre tabindex="0"><code>trigger    = max(hi + k × spread, floor)
+end        = max(hi + k/2 × spread, 0.8 × floor)
+drop       = lo − k × spread                         if drops are on and center ≥ floor &gt; 0
+drop end   = lo − k/2 × spread                       else −infinity for both
+</code></pre></div>
+<p>The band is symmetric: the lower half follows the learned data exactly like the upper half (P7). The fixed ½ and ¾ caps of v1 go away. They were a guard against triggering on small dips of a too-narrow band, and the window spread now provides that.</p>
+<p><strong>Band width (P8).</strong> With <code>hi</code> and <code>lo</code> the band starts at the edges of the normal swing, not at its middle. <code>k</code> only adds a margin outside them. With the default <code>k = 3</code> and a curve that swings ±8 %, the trigger sits about 3 spreads above the highest normal windows, close to the curve but above its crests. In v1 the trigger was <code>k = 6</code> spreads above the middle. The <a href="../live-view.html#try-a-trigger-without-hardware">live view simulator</a> shows the learned normal range and offers <strong>Margin k</strong> presets of 0.5, 1, 3 and 6.</p>
+<p><code>k</code> is now a margin beyond the normal range, not a distance from the median. The default becomes <strong>3</strong>. The quantiles already contain recurring patterns that occur in at least <code>1 − q</code> of the windows. A knock every 3 s sits in about a third of the windows, so <code>hi</code> lies among the learned knocks. This fixes P2 only for patterns that repeat with nearly the same strength; hand knocks still trigger (<a href="#known-limit-recurring-impacts-of-varying-strength">known limit</a>). A pattern rarer than 1 % of the windows still triggers. For precise checks of regular impacts, the impact rhythm mode stays.</p>
+<p><strong>Phase:</strong> <code>off</code> (triggers off), <code>learning</code>, <code>armed</code>, <code>event</code>, plus a new flag <code>holding</code> (section 5) that the viewer shows.</p>
+<p><strong>Example</strong> with the numbers of the live view demo (X RMS, <code>center</code> 0.326, <code>spread</code> 0.018, <code>lo</code> 0.29, <code>hi</code> 0.36, <code>k</code> 3, floor 0.1): trigger 0.414, end 0.387, drop end 0.263, drop 0.236. All four lines move when <code>lo</code>, <code>hi</code> or the spread move.</p>
+<h2 id="5-learning-rules">5. Learning rules</h2>
+<p><strong>In the firmware: rules 1, 2 and 6.</strong> Values outside the end lines are left out and not kept. Rules 3 to 5 are stage B, rule 7 is stage C. Until then a lasting new level gives one event after another.</p>
+<ol>
+<li><strong>Learning phase:</strong> every finite window is learned. Nothing triggers.</li>
+<li><strong>Armed, continuous mode:</strong> a channel learns its value when that value lies inside its own end lines. Each channel is judged alone. Fixed mode learns nothing while armed.</li>
+<li><strong>Window outside the end lines</strong> (in or near an event): goes into a <strong>pending</strong> buffer per channel instead of the learned set. In fixed mode the pending buffer is not used.</li>
+<li><strong>Adoption</strong> (continuous mode only). This is a majority rule with a time scale:
+<ul>
+<li>If more than <code>share</code> (default 50 %) of the windows of the last <code>adopt window</code> (default 10 min) were outside the end lines of the same channel in the same direction, <strong>or</strong> if <code>adopt count</code> (default 3) events in a row on that channel reached <code>max_s</code>,</li>
+<li>then the pending windows of that channel are learned. The band moves to the new level. The device sends an <strong>adopted</strong> notice with the old and new center.</li>
+</ul>
+</li>
+<li>Short, isolated events never reach the adoption rule. Their pending windows expire after the <code>adopt window</code> without being learned, as today.</li>
+<li>During an event the band is <strong>held</strong>: thresholds stay as they were when the event started. The viewer shows this as &quot;holding&quot;, with the reason.</li>
+<li><strong>The reference never learns.</strong> Adoption changes only the adaptive band.</li>
+</ol>
+<p>The adoption rule is what lets the band follow P3 instead of producing endless events. The notice and the reference prevent P4.</p>
+<h2 id="6-reference-and-health">6. Reference and health</h2>
+<p><strong>Planned, stage C.</strong> Until then the health field of the channel frame is 255 (no reference), and reference center and ratio are NaN.</p>
+<ul>
+<li><strong>Capture:</strong> at the end of the first learning, and with <code>baseline accept</code> (operator confirms a good state, for example after maintenance). The reference stores <code>center</code>, <code>spread</code>, <code>lo</code> and <code>hi</code> per channel and the time it was taken.</li>
+<li><strong>Persistence:</strong> reference and adaptive band go to NVS. Write the reference when it changes, and the adaptive band at most every 10 minutes (flash wear). <em>Implemented for the adaptive band on 2026-12-11</em> (<a href="einsatzprofile.html#3-saved-settings-and-band">saved settings</a>); the reference follows with stage C.</li>
+<li><strong>Health ratio:</strong> <code>ratio = center / reference center</code> per channel, sent every window.</li>
+<li><strong>Health levels:</strong> per feature, a warn and an alarm ratio. Defaults: RMS 2.0 and 4.0 (+6 dB and +12 dB), peak 2.0 and 4.0, kurtosis 1.5 and 2.5. A level change (ok → warn → alarm and back) is sent as a health notice. The ratio has a hysteresis of 10 %, so the level does not chatter.</li>
+<li><strong>Trends over days and weeks</strong> belong on the gateway and in Grafana, where there is storage. The device only supplies the ratio and the notices.</li>
+</ul>
+<h2 id="7-settings-and-shell-commands">7. Settings and shell commands</h2>
+<p>The rows with <code>adopt</code>, <code>baseline accept</code>, <code>baseline reset all</code> and <code>health</code> are planned. The commands that exist are listed in <a href="../usb-schnittstellen.html#shell-commands">USB interfaces</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-trigger-mode-fixedcontinuous">
+<td><code>trigger mode fixed|continuous</code></td>
+<td>Learning mode, section 3</td>
+<td><code>continuous</code></td>
+</tr>
+<tr id="term-trigger-learn-duration">
+<td><code>trigger learn &lt;duration&gt;</code></td>
+<td>Learning time before arming, 30 s to 7 d. Accepts <code>s</code>, <code>m</code>, <code>h</code>, <code>d</code> suffixes, a plain number is seconds</td>
+<td><code>1h</code></td>
+</tr>
+<tr id="term-trigger-horizon-duration">
+<td><code>trigger horizon &lt;duration&gt;</code></td>
+<td>Memory of the continuous band, 1 min to 24 h</td>
+<td><code>1h</code></td>
+</tr>
+<tr id="term-trigger-k-x">
+<td><code>trigger k &lt;x&gt;</code></td>
+<td>Margin beyond the normal range in spreads, 0.5 to 20</td>
+<td>3</td>
+</tr>
+<tr id="term-trigger-quantile-p">
+<td><code>trigger quantile &lt;p&gt;</code></td>
+<td>Upper quantile in percent, 90 to 99.9. The lower one is <code>100 − p</code></td>
+<td>99</td>
+</tr>
+<tr id="term-trigger-adopt-noff">
+<td><code>trigger adopt &lt;n&gt;|off</code></td>
+<td>Max-length events in a row that adopt a new level, 1 to 20</td>
+<td>3</td>
+</tr>
+<tr id="term-trigger-adopt-share-percent-duration">
+<td><code>trigger adopt share &lt;percent&gt; &lt;duration&gt;</code></td>
+<td>Share of outside windows and the window for adoption</td>
+<td>50 %, 10 min</td>
+</tr>
+<tr id="term-trigger-drop-onoff-floor-pre-post-max-rhythm-accept">
+<td><code>trigger drop on|off</code>, <code>floor</code>, <code>pre</code>, <code>post</code>, <code>max</code>, <code>rhythm</code>, <code>accept</code></td>
+<td>Unchanged</td>
+<td></td>
+</tr>
+<tr id="term-baseline-accept">
+<td><code>baseline accept</code></td>
+<td>Capture the reference now</td>
+<td></td>
+</tr>
+<tr id="term-baseline-reset">
+<td><code>baseline reset</code></td>
+<td>Forget the adaptive band and start learning. Keeps the reference</td>
+<td></td>
+</tr>
+<tr id="term-baseline-reset-all">
+<td><code>baseline reset all</code></td>
+<td>Forget band and reference</td>
+<td></td>
+</tr>
+<tr id="term-health-rmspeakkurt-warn-alarm">
+<td><code>health &lt;rms|peak|kurt&gt; &lt;warn&gt; &lt;alarm&gt;</code></td>
+<td>Health ratios</td>
+<td>see section 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same settings can also be changed from the data port (section 8.4), so the live view can offer them for a real sensor as it does for the simulator.</p>
+<p><code>events</code> and <code>baseline</code> print the new fields: mode, learning progress, horizon fill, holding, pending windows, adoptions, reference age, ratios and health levels. Note in the changelog that <code>k</code> changed its meaning.</p>
+<h2 id="8-data-for-the-live-view">8. Data for the live view</h2>
+<p>The live view must show real sensor data the same way it shows the simulator: the values, the band that judged each window, the state, the events and the notices. The simulator in the page will produce exactly these frames, so the demo and the device stay identical.</p>
+<p>The viewer only reads the data port, apart from the settings commands in section 8.4. It must draw exactly what the device decided, so these rules apply:</p>
+<ol>
+<li><strong>The device sends every number the viewer draws.</strong> The viewer never recomputes thresholds. This fixes P6 and allows later formula changes.</li>
+<li><strong>The frames of window <em>i</em> carry the thresholds that judged window <em>i</em></strong> (v1 sent the thresholds for the next window). The viewer draws them over window <em>i</em> without shifting.</li>
+<li><strong>The frames stay readable by the current tools.</strong> <code>capture_xyz.py</code> and the viewer of today skip a non-final STATUS frame with a body of 41 to 104 bytes. Every new frame below fits. EVENT frames keep their kinds 1 and 2, because older <code>capture_xyz.py</code> versions reject other kinds.</li>
+</ol>
+<h3 id="81-frames-per-window">8.1 Frames per window</h3>
+<p>After the STATS frame and the EVENT frames of a window, the device sends one group of <strong>ten non-final STATUS frames</strong>: one header and nine channel frames, all with the window's first 10 kHz sample as the frame index and the window's completion time as the timestamp. The group replaces the v1 baseline STATUS (flags 2). If the PC falls behind, skip whole groups, never single frames of a group. Health and adoption notices follow as separate STATUS frames when they occur.</p>
+<p>All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41 bytes are padded with zeros to 41 bytes.</p>
+<p><strong>Band header STATUS</strong> (flags byte = 4), 48 bytes:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Flags <code>4</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Phase: 0 off, 1 learning, 2 armed, 3 event</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>State bits: 0 holding, 1 fixed mode, 2 reference valid, 3 drops on, 4 rhythm mode, 5 band restored after a restart, 6 hybrid learned set (clear on older exact-set recordings)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>Version of this layout, <code>1</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>Learned windows since reset (<code>u32</code>)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>Learning time in windows (<code>u32</code>)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>Horizon in windows (<code>u32</code>, fixed mode: = learning time)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>Values in the smallest learned set of the band in use (<code>u32</code>), 0 before the first band. Shows how full the horizon is, up to about 12 windows late</td>
+</tr>
+<tr>
+<td>20</td>
+<td>4</td>
+<td><code>k</code> (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>4</td>
+<td>Upper quantile <code>q</code> (<code>f32</code>, 0.99)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>12</td>
+<td>Floors RMS, peak, kurtosis (<code>f32</code> each)</td>
+</tr>
+<tr>
+<td>40</td>
+<td>4</td>
+<td>Adoptions since reset (<code>u32</code>)</td>
+</tr>
+<tr>
+<td>44</td>
+<td>4</td>
+<td>Age of the reference in s (<code>u32</code>, 0 when none)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Channel STATUS</strong> (flags byte = 8), 60 bytes, nine per window:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Flags <code>8</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Channel 0 to 8 (X RMS, X peak, X kurtosis, Y RMS, …)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>Verdict bits for this window: 0 above trigger, 1 below drop, 2 outside the end lines, 3 learned, 4 pending, 5 ignored (not finite)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>Health: 0 ok, 1 warn, 2 alarm, 255 no reference</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>Trigger (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>End (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>Drop end (<code>f32</code>, −infinity when none)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>Drop trigger (<code>f32</code>, −infinity when none)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>4</td>
+<td>Center (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>4</td>
+<td>Spread (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>4</td>
+<td><code>lo</code> (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>32</td>
+<td>4</td>
+<td><code>hi</code> (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>36</td>
+<td>4</td>
+<td>Reference center (<code>f32</code>, NaN when none)</td>
+</tr>
+<tr>
+<td>40</td>
+<td>4</td>
+<td>Health ratio (<code>f32</code>, NaN when none)</td>
+</tr>
+<tr>
+<td>44</td>
+<td>4</td>
+<td>Pending windows (<code>u32</code>)</td>
+</tr>
+<tr>
+<td>48</td>
+<td>12</td>
+<td>Reserved, zero</td>
+</tr>
+</tbody>
+</table></div>
+<p>The window value itself stays in STATS.</p>
+<p><strong>Notice STATUS</strong> (flags byte = 16), 44 bytes, only when something happens:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Flags <code>16</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>Reason: 1 adopted a new level, 2 health level changed, 3 reference captured, 4 baseline reset, 5 settings changed</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>Channel (255 = all)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>New health level (reason 2), else 0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>Notice ID (<code>u32</code>, counts up from boot)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>Old value (<code>f32</code>: old center, old ratio)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>New value (<code>f32</code>)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>8</td>
+<td>First 10 kHz sample of the window it refers to (<code>u64</code>)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>20</td>
+<td>Reserved, zero</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>EVENT frames</strong> stay as they are. Median and MAD carry <code>center</code> and <code>spread / 1.4826</code>. Threshold carries the threshold that started or ended the event. A drop event keeps flag 64.</p>
+<h3 id="82-order-and-alignment">8.2 Order and alignment</h3>
+<p>For window <em>i</em> the data port sends, in this order:</p>
+<ol>
+<li><strong>STATS</strong> of window <em>i</em> (frame index = first 10 kHz sample of the window).</li>
+<li><strong>EVENT</strong> start or end frames that window <em>i</em> caused.</li>
+<li><strong>Band group</strong> of window <em>i</em>: header, then channels 0 to 8, all with the <strong>same frame index as the STATS frame</strong>.</li>
+<li><strong>Notices</strong> caused by window <em>i</em>, with the same frame index.</li>
+</ol>
+<p>Further rules:</p>
+<ul>
+<li><strong>Matching:</strong> the viewer matches a band group to its STATS frame by the frame index, not by arrival time. A group without a STATS frame, or a STATS frame without a group, is drawn as a gap. The viewer never interpolates a band and never reuses the previous one.</li>
+<li><strong>Joining mid-session:</strong> a viewer can connect at any time. Every header carries all settings and the learning state, so the first complete group is enough to draw. There is no history: the plot starts at the first group.</li>
+<li><strong>Special values:</strong> −infinity means &quot;this channel cannot drop&quot; (no line). NaN means &quot;no reference&quot; (no health). Values are in m/s² for RMS and peak; kurtosis has no unit.</li>
+<li><strong>Event spans:</strong> an event spans from the START frame index to the END frame index. The END raw end is where its raw data stops.</li>
+<li><strong>Session stop:</strong> the final STATUS (flags 1) ends the session as today. Band groups stop with it.</li>
+</ul>
+<h3 id="83-what-the-viewer-draws-field-by-field">8.3 What the viewer draws, field by field</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Drawn element</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot of a window</td>
+<td>STATS value of the channel at the window's index</td>
+</tr>
+<tr>
+<td>Red ring</td>
+<td>Channel verdict bit 0 or 1</td>
+</tr>
+<tr>
+<td>Hollow dot (pending) / filled dot (learned)</td>
+<td>Channel verdict bits 4 and 3</td>
+</tr>
+<tr>
+<td>Trigger, end, drop end, drop lines</td>
+<td>Channel fields at 4, 8, 12, 16, drawn as a step over window <em>i</em></td>
+</tr>
+<tr>
+<td>Center line and normal range</td>
+<td>Channel <code>center</code>, <code>lo</code> and <code>hi</code></td>
+</tr>
+<tr>
+<td>Tinted trigger zones</td>
+<td>Above trigger and below drop, only while the phase is armed or event</td>
+</tr>
+<tr>
+<td>Tinted learning stretch</td>
+<td>Header phase = learning</td>
+</tr>
+<tr>
+<td>&quot;Band held&quot; stretch</td>
+<td>Header state bit 0</td>
+</tr>
+<tr>
+<td>Status strip Learning → Armed → Event</td>
+<td>Header phase, learned windows / learning time</td>
+</tr>
+<tr>
+<td>Horizon fill (&quot;learned from 42 min of data&quot;)</td>
+<td>Header windows in the learned set / horizon</td>
+</tr>
+<tr>
+<td>Mode and settings line</td>
+<td>Header state bit 1, <code>k</code>, <code>q</code>, floors, learning time, horizon</td>
+</tr>
+<tr>
+<td>Event spans and list</td>
+<td>EVENT frames, as today</td>
+</tr>
+<tr>
+<td>Notice marks on the time axis</td>
+<td>Notice frames: reason, channel, old and new value</td>
+</tr>
+<tr>
+<td>Health per channel</td>
+<td>Channel health level and ratio, reference center as a dashed line</td>
+</tr>
+<tr>
+<td>Rule text under the plot</td>
+<td>Header and channel fields; the text names the numbers, the viewer computes nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>A viewer that receives a v1 baseline STATUS (flags 2) instead keeps drawing it as today. A viewer that receives neither shows the values without a band.</p>
+<h3 id="84-settings-from-the-viewer">8.4 Settings from the viewer</h3>
+<p>The live view writes text lines to the data port today (<code>MONITOR</code>, <code>FULL</code>, <code>START</code>, <code>STOP</code>). The firmware already ignores unknown lines, so new commands are safe with older firmware. v2 adds:</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>On `main`, use the shell for these settings</p>
+<p>The data port keeps at most 8 characters of a line, a carriage return included, and drops longer lines <strong>without an answer</strong>. <code>K 3</code> and <code>RESET</code> work, and so does <code>LEARN 60</code> when it ends with LF alone. <code>MODE FIXED</code>, <code>MODE CONTINUOUS</code>, <code>LEARN</code> with three or more digits and every valid <code>HORIZON</code> have no effect (<a href="../usb-schnittstellen.html#42-control-commands-on-the-data-port">list</a>). The fix is on branch <code>feature/xyz-setup</code>.</p>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Same as on the shell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LEARN &lt;seconds&gt;</code></td>
+<td><code>trigger learn</code> (a new value restarts learning, like <code>baseline reset</code>)</td>
+</tr>
+<tr>
+<td><code>MODE FIXED</code> / <code>MODE CONTINUOUS</code></td>
+<td><code>trigger mode</code></td>
+</tr>
+<tr>
+<td><code>HORIZON &lt;seconds&gt;</code></td>
+<td><code>trigger horizon</code></td>
+</tr>
+<tr>
+<td><code>K &lt;x&gt;</code></td>
+<td><code>trigger k</code> (takes effect at the next window, the learned data stays)</td>
+</tr>
+<tr>
+<td><code>RESET</code></td>
+<td><code>baseline reset</code></td>
+</tr>
+<tr>
+<td><code>ACCEPT</code></td>
+<td><code>baseline accept</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Allowed at any time</strong>, also during a session. The next band header shows the new values. Planned with stage B: the device also answers with a notice (reason 5, settings changed, or 4, baseline reset).</li>
+<li><strong>Invalid values</strong> give the ERROR frame <code>error setting out of range, see the shell trigger command</code>.</li>
+<li>The viewer shows the settings controls only after it has seen a v2 header, so it never offers them to firmware that cannot apply them.</li>
+</ul>
+<h3 id="85-checks-in-the-tools">8.5 Checks in the tools</h3>
+<ul>
+<li><strong><code>capture_xyz.py verify</code></strong>:
+<ul>
+<li>Decodes the three STATUS layouts, checks that every window has a complete group, and checks the ordering <code>drop trigger ≤ drop end ≤ lo ≤ center ≤ hi ≤ end ≤ trigger</code> where values are finite.</li>
+<li>Reports <code>band_groups</code>, <code>notices</code> and missing groups.</li>
+<li>Keeps accepting v1 recordings.</li>
+</ul>
+</li>
+<li><strong><code>events.py check</code></strong>:
+<ul>
+<li>Models section 4 and 5 and compares thresholds, verdict bits, events and adoptions, within the documented histogram tolerance.</li>
+<li>Keeps the v1 model for old recordings, chosen by the STATUS layout found in the file.</li>
+</ul>
+</li>
+</ul>
+<h2 id="9-stages-and-acceptance">9. Stages and acceptance</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Content</th>
+<th>Accepted when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 🔧 (still sensor accepted)</td>
+<td>Window-value statistics (section 4), modes and adjustable learning time and horizon, frames of section 8 except notices, the data-port settings of 8.4, <code>events.py</code> and <code>capture_xyz.py</code></td>
+<td>Bench, still sensor: no event in 1 h. Knock every 3 s (simulated or tapped): no event after learning (❌ failed 2026-12-16, <a href="#known-limit-recurring-impacts-of-varying-strength">known limit</a>). Stop for 5 s (open): one drop event that ends. <code>trigger learn 30s</code> arms after 30 s</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Pending buffer, adoption, notices</td>
+<td>Lasting RMS step of +50 %: events, then one adoption notice after the third max-length event, then quiet. The new level shows in the band</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Reference, health ratio and levels, NVS persistence</td>
+<td>Slowly rising RMS (1 % per minute): the adaptive band follows with adoption notices, the health ratio passes 2.0 and a warn notice arrives. After a restart, reference and band are back</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every stage keeps the formatting and build check (<code>scripts/check.ps1</code>), the unit tests and a recording that <code>capture_xyz.py verify</code> and <code>events.py check</code> accept.</p>
+<h3 id="known-limit-recurring-impacts-of-varying-strength">Known limit: recurring impacts of varying strength</h3>
+<p><strong>Stage A does not reliably learn recurring impacts whose strength varies.</strong> In the bench check of 2026-12-16, a person knocked every 3 s during 2 min of learning and 2 min armed (<code>k</code> 3, quantile 99 %, full profile). The node started 14 events after arming. <code>events.py check</code> accepted the recording, so the firmware follows the specification. The limit is in the threshold rule:</p>
+<ul>
+<li><code>hi</code> is the 99 % quantile. With 120 learned windows it lies just below the strongest learned knock, so a slightly harder knock exceeds it.</li>
+<li><code>spread</code> is the MAD over all windows. Two thirds of them are quiet, so <code>k × spread</code> is small compared with the variation between knocks. The knock peaks varied by 33 to 65 % (standard deviation over mean, per axis).</li>
+</ul>
+<p>A replay of the same recording with other settings, window checks only:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Quantile</th>
+<th><code>k</code></th>
+<th>Kurtosis trigger</th>
+<th>Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99 %</td>
+<td>3</td>
+<td>on</td>
+<td>14</td>
+</tr>
+<tr>
+<td>99 %</td>
+<td>10 to 200</td>
+<td>on</td>
+<td>11 to 12</td>
+</tr>
+<tr>
+<td>99.9 %</td>
+<td>3</td>
+<td>on</td>
+<td>6</td>
+</tr>
+<tr>
+<td>99.9 %</td>
+<td>10</td>
+<td>on</td>
+<td>4, all kurtosis</td>
+</tr>
+<tr>
+<td>99.9 %</td>
+<td>3</td>
+<td>off</td>
+<td>3</td>
+</tr>
+<tr>
+<td>99.9 %</td>
+<td>10</td>
+<td>off</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>These settings were chosen after the fact on one recording with hand knocks, so they are no recommendation. Higher thresholds also miss weaker real impacts. The defaults stay unchanged.</p>
+<p><strong>What follows:</strong> a study compared new rules, and rule B was chosen on 2026-12-18 (<a href="impact-threshold-explained.html">explained</a>). It is not on <code>main</code> yet. For a regular impact process, use the <a href="ereigniserkennung.html#8-optional-impact-rhythm-mode">impact rhythm mode</a>.</p>
+<h2 id="10-bandwidth-and-memory">10. Bandwidth and memory</h2>
+<ul>
+<li>Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.</li>
+<li>Learned set for 24 h and nine channels: about 485 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to <code>adopt window</code> (10 min) × 9 × 4 bytes ≈ 22 KB.</li>
+</ul>
+<h2 id="11-open-points">11. Open points</h2>
+<ul>
+<li><strong>Operating states:</strong> one band per state (idle, running, product A/B), selected by RMS level or by a signal from the gateway. This is the clean answer for machines with cyclic or switched operation.</li>
+<li><strong>Severity in velocity:</strong> ISO 20816 zones need vibration velocity in mm/s (integrated acceleration, 10 Hz to 1 kHz). A later STATS field.</li>
+<li><strong>Kurtosis health:</strong> a ratio against the reference may be too coarse. Compare with recordings before fixing the defaults.</li>
+<li><strong>Who changes settings in production:</strong> the shell, the data-port lines of section 8.4 and the presets. With the gateway, a settings frame from the gateway to the device is needed.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/baseline-v2-design.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="ereigniserkennung.html"><span>Previous</span>Event detection</a><a rel="next" href="impact-threshold-explained.html"><span>Next</span>Recurring impacts, explained</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-why">1. Why</a></li><li class="l3"><a href="#what-dynamic-means-here">What &quot;dynamic&quot; means here</a></li><li class="l3"><a href="#phase-reference-in-the-simulator">Phase reference in the simulator</a></li><li class="l2"><a href="#2-concept-two-baselines-with-different-jobs">2. Concept: two baselines with different jobs</a></li><li class="l2"><a href="#3-learning-modes-and-the-learning-time">3. Learning modes and the learning time</a></li><li class="l2"><a href="#4-definitions">4. Definitions</a></li><li class="l2"><a href="#5-learning-rules">5. Learning rules</a></li><li class="l2"><a href="#6-reference-and-health">6. Reference and health</a></li><li class="l2"><a href="#7-settings-and-shell-commands">7. Settings and shell commands</a></li><li class="l2"><a href="#8-data-for-the-live-view">8. Data for the live view</a></li><li class="l3"><a href="#81-frames-per-window">8.1 Frames per window</a></li><li class="l3"><a href="#82-order-and-alignment">8.2 Order and alignment</a></li><li class="l3"><a href="#83-what-the-viewer-draws-field-by-field">8.3 What the viewer draws, field by field</a></li><li class="l3"><a href="#84-settings-from-the-viewer">8.4 Settings from the viewer</a></li><li class="l3"><a href="#85-checks-in-the-tools">8.5 Checks in the tools</a></li><li class="l2"><a href="#9-stages-and-acceptance">9. Stages and acceptance</a></li><li class="l3"><a href="#known-limit-recurring-impacts-of-varying-strength">Known limit: recurring impacts of varying strength</a></li><li class="l2"><a href="#10-bandwidth-and-memory">10. Bandwidth and memory</a></li><li class="l2"><a href="#11-open-points">11. Open points</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html">Event detection</a></li><li><a href="baseline-v2-design.html" aria-current=page>Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

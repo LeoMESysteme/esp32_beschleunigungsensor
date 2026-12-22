@@ -1,0 +1,2138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout study: ESP32-S3 carrier without the Wio-SX1262 · Vibration sensor node</title>
+<link rel="icon" href="../../../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../README.html">Carrier Rev A</a></li><li><a href="../../fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../README.html">Verification overview</a></li><li><a href="../wiring.html">Net and wiring check</a></li><li><a href="../signal-integrity.html">Signal integrity</a></li><li><a href="../spice.html">SPICE simulation</a></li><li><a href="../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study.html" aria-current=page>Layout study</a></li><li><a href="../outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Hardware</p><article><h1 id="layout-study-esp32-s3-carrier-without-the-wio-sx1262">Layout study: ESP32-S3 carrier without the Wio-SX1262</h1>
+<p class="related"><a href="../../README.html">Hardware overview</a> · <a href="../../fit.html">Enclosure fit of Rev A</a> · <a href="../outline-study/outline-study.html">Outline study</a> · <a href="../p4-sensoranschluss.html">P4 wiring</a> · <a href="../README.html">Verification</a></p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Design history of 2026-12-21, compared with Rev A on 2026-12-22</p>
+<p>This study prepared <a href="../../README.html">carrier Rev A</a>. Rev A took over most of it and changed the antenna, the cable entries and the load interface. For the present board use the hardware overview and the enclosure fit. This page explains why the board looks the way it does.</p>
+</aside>
+<p>The question was: can the carrier drop the stacked radio module Wio-SX1262 and use an ESP32-S3 module &quot;between the columns&quot; of the case? The carrier also had to take a soldered SD NAND (a flash memory chip that behaves like an SD card), cables through the four Ø4.9 mm wall holes of the machining drawing, and a 2.4 GHz antenna inside the case.</p>
+<p>The answer was yes, with the XIAO ESP32S3 pushed against the USB end wall. All dimensions come from the case and part models unless a line says &quot;physical test&quot;. Radio behaviour was never measured here, only judged from distances.</p>
+<h2 id="result-and-what-rev-a-does">Result and what Rev A does</h2>
+<p>&quot;Holds&quot; means that the built design follows the study.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Result of the study</th>
+<th>Rev A</th>
+<th>Holds?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>XIAO ESP32S3, no Wio</td>
+<td>XIAO ESP32S3 Standard</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>XIAO position</td>
+<td>PCB end 0.10 mm from the inner USB end wall, centre at x = 44.21</td>
+<td>Centre at (44.212, 14.75)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>USB-C</td>
+<td>Cut that passes only the receptacle shell, silicone cap</td>
+<td>9.2 × 3.5 mm cut with cap, about 1.05 mm higher than drawn (<a href="../../fit.html#usb-c-access">fit</a>)</td>
+<td>Yes, size and height corrected</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>1310 mm²: left edge at x = 7, USB tab to x = 54.5, lower edge cut back 0.6 mm for the antenna</td>
+<td>About 1332 mm² (computed from the outline, coax slot not subtracted): same left edge and tab, tab corners R1.5, lower edge straight at y = 29.5</td>
+<td>Partly</td>
+</tr>
+<tr>
+<td>Antenna A-02</td>
+<td>Bent into an L on the long wall</td>
+<td>Flat on the case floor under the carrier, one corner of 7.8 × 3.1 mm cut off (<a href="../../fit.html#antenna">fit</a>)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Vibration sensor</td>
+<td>External IIS3DWB head, M8 6-pin socket opposite USB-C, 4-wire SPI</td>
+<td>The same</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>M8 leads to P4</td>
+<td>PicoBlade header or six solder pads</td>
+<td>Six plated solder holes</td>
+<td>Yes, second option</td>
+</tr>
+<tr>
+<td>Series resistors for the sensor cable</td>
+<td>33 Ω at both ends</td>
+<td>82 Ω for SCK, MOSI and CS on the carrier, 33 Ω for MISO at the head (<a href="../README.html#spi-and-power-estimates">simulation</a>)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Cables through the long wall</td>
+<td>P1 speed, P2 battery, P3 load, hole 4 for a vent</td>
+<td>P2 battery at x = 21.40, P1 speed at x = 33.10. The two outer holes are not used</td>
+<td>Partly</td>
+</tr>
+<tr>
+<td>Load interface J2</td>
+<td>P3 for a digital GSV-pico or an analog bridge</td>
+<td>P3 and the digital interface removed. The bridge uses P4 instead of the vibration sensor</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Power path</td>
+<td>PMEG1020EH, PTC or 0 Ω, TPS63031, XIAO 3V3 pad</td>
+<td>The same, with the open link R1 before the 3V3 pad</td>
+<td>Yes, back-feed test open</td>
+</tr>
+<tr>
+<td>Speed inputs</td>
+<td>Two Schmitt-trigger channels on the underside</td>
+<td>The same</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>I/O expander</td>
+<td>TCA6408A, eight ports assigned</td>
+<td>The same ports P1 to P7. P0 is unused</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>SD NAND</td>
+<td>Underside, chip select on GPIO41</td>
+<td>The same, now under the XIAO</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>SX1262 module as an option on the underside</td>
+<td>No LoRa module</td>
+<td>No</td>
+</tr>
+<tr>
+<td>IIS3DWB on the carrier</td>
+<td>Optional footprint</td>
+<td>Removed</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="variants-compared">Variants compared</h2>
+<p>First round, before the feedback. Areas in mm². &quot;Free&quot; is the area left on top after all blocks and kept parts.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>A: XIAO ESP32S3 (chosen)</th>
+<th>B: ESP32-S3-WROOM-1U</th>
+<th>C: ESP32-S3-MINI-1U</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module size</td>
+<td>17.78 × 20.96 mm</td>
+<td>18.0 × 19.2 mm</td>
+<td>15.4 × 15.4 mm</td>
+</tr>
+<tr>
+<td>Where it fits</td>
+<td>At the USB end</td>
+<td>Only in the middle of the board</td>
+<td>Between the columns, but its antenna plug competes with USB-C. Drawn in the middle</td>
+</tr>
+<tr>
+<td>Board area / free area</td>
+<td>1408 / 500</td>
+<td>1455 / 538</td>
+<td>1455 / 621</td>
+</tr>
+<tr>
+<td>Earlier parts to place again</td>
+<td>31</td>
+<td>53</td>
+<td>46</td>
+</tr>
+<tr>
+<td>For</td>
+<td>Regulator, charger, USB-C and buttons are on the module. No new USB or boot circuit</td>
+<td>8 MB PSRAM as on the XIAO, many free pins</td>
+<td>Smallest module, most free area</td>
+</tr>
+<tr>
+<td>Against</td>
+<td>Tight between the columns. The solder joints take the plug force</td>
+<td>Needs its own USB-C, regulator and boot circuit</td>
+<td>As B. Only 2 MB PSRAM, the firmware needs more. Solder joints hidden below the module</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Chosen, later moved to the wall</td>
+<td>Dropped</td>
+<td>Dropped</td>
+</tr>
+</tbody>
+</table></div>
+<figure><span class="fig" style="--w:1531;--h:549"><img class="day" src="overview.svg" width="1531" height="549" alt="Variants A, B and C in the case, seen from above" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="overview.dark.svg" width="1531" height="549" alt="Variants A, B and C in the case, seen from above" decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p>The five USB-C options are compared in <a href="#five-usb-c-options-at-the-end-wall">section 3</a> and the eight antenna placements in <a href="#14-antenna-a-02-systematic-fit">section 14</a>.</p>
+<h2 id="where-to-find-what">Where to find what</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What you find there</th>
+<th>Still valid for Rev A?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-which-module-fits-between-the-columns">1</a></td>
+<td>Clear width between the USB-end columns, by height</td>
+<td>Yes, model values. The real case is at least 0.04 mm wider at the XIAO</td>
+</tr>
+<tr>
+<td><a href="#2-xiao-against-the-end-wall">2</a></td>
+<td>XIAO moved towards the wall step by step</td>
+<td>Table yes. Conclusion replaced by section 12</td>
+</tr>
+<tr>
+<td><a href="#3-usb-c-cutout-in-the-end-wall">3</a></td>
+<td>Cut sizes and five USB-C options</td>
+<td>Option A chosen. The mating estimate was too pessimistic</td>
+</tr>
+<tr>
+<td><a href="#4-variants">4</a></td>
+<td>Variants A, B and C in detail</td>
+<td>History</td>
+</tr>
+<tr>
+<td><a href="#5-free-pins-and-sd-nand-chip-select">5</a></td>
+<td>Pins of the first round</td>
+<td>No, see the <a href="../../README.html#mcu-pin-map">pin map</a></td>
+</tr>
+<tr>
+<td><a href="#6-cable-entries-picoblade">6</a></td>
+<td>Wall holes, PicoBlade ratings, cable voltage drop</td>
+<td>Ratings and voltage drop yes. Hole use no</td>
+</tr>
+<tr>
+<td><a href="#7-power-input-path">7</a></td>
+<td>Power input of the first round</td>
+<td>No, see section 16</td>
+</tr>
+<tr>
+<td><a href="#8-carrier-underside">8</a></td>
+<td>Free height below the board, keepouts</td>
+<td>Yes: 4.0 mm to the floor. The antenna now takes part of it</td>
+</tr>
+<tr>
+<td><a href="#9-antenna">9</a></td>
+<td>Antenna data, lid position</td>
+<td>Data yes. Lid position no</td>
+</tr>
+<tr>
+<td><a href="#10-conflicts">10</a>, <a href="#11-open-questions-for-the-owner">11</a></td>
+<td>Conflicts and questions of the first round</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td><a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">12</a></td>
+<td>Physical test of the XIAO at the wall</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="#13-carrier-block-plan-after-the-feedback">13</a></td>
+<td>Block plan, expander ports, pin map</td>
+<td>Ports and pins yes, except P0, GPIO42 and J2. Placement no</td>
+</tr>
+<tr>
+<td><a href="#14-antenna-a-02-systematic-fit">14</a></td>
+<td>Eight placements of the uncut antenna</td>
+<td>Yes for the uncut film. Rev A cuts one corner</td>
+</tr>
+<tr>
+<td><a href="#15-external-iis3dwb-head">15</a></td>
+<td>M8 link, clock limits, sensor head</td>
+<td>Socket and contacts yes. Resistor values no. The head is <a href="../p4-sensoranschluss.html">still a proposal</a></td>
+</tr>
+<tr>
+<td><a href="#16-power-path">16</a></td>
+<td>Power parts, back-feed question</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="#17-j2-digital-gsv-pico-or-analog-bridge">17</a></td>
+<td>Digital or analog load interface</td>
+<td>Analog part yes, now on P4</td>
+</tr>
+<tr>
+<td><a href="#18-lora-option">18</a></td>
+<td>Why the Wio-SX1262 does not fit below the XIAO</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="#19-parts-shared-with-the-gsv-6pico-or-gsv-pico-and-new">19</a></td>
+<td>Parts by origin</td>
+<td>Partly, use the <a href="../../carrier/bom.csv" download>BOM</a></td>
+</tr>
+<tr>
+<td><a href="#20-conflicts-and-open-questions-after-the-feedback">20</a></td>
+<td>Conflicts and questions with their state in Rev A</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a href="#21-decisions-after-the-study">21</a></td>
+<td>Decisions right after the study</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="feedback-that-changed-the-study">Feedback that changed the study</h2>
+<p>The first round (sections 1 to 11) assumed that the case floor faces the machine. The project owner then answered, all on 2026-12-21. Where the rounds disagree, sections 12 to 21 win.</p>
+<ol>
+<li>USB-C is only for setup and readout. USB option A (shell-only cut) is chosen, with the silicone dust cap of option C in the renders.</li>
+<li>The lid faces the machine: the node is bolted to the machine by its lid flanges.</li>
+<li>The physical test beats the model. A real XIAO with its PCB end against the inner wall fits between the columns, its receptacle sits in the milled 9 × 3.4 mm cut, and a cable plugs in fully with play.</li>
+<li>Check systematically whether the supplied 37.4 × 17.5 mm antenna fits anywhere.</li>
+<li>The IIS3DWB moves outside onto the machine: external head, cable of at most 30 cm through a wall hole.</li>
+<li>LoRa may come back: keep room for it.</li>
+<li>Reuse the GSV-pico parts and the GSV-6pico schematic where possible.</li>
+<li>Decisions: PMEG1020EH reverse-polarity Schottky ahead of the TPS63031; J2 for both the digital GSV-pico and an analog full bridge (ADS1234 option); a PTC footprint in the battery path, bridgeable with 0 Ω, for 0.5 A peaks.</li>
+<li>Decisions: speed inputs with the Schmitt-trigger topology of <a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html#1-speed-input-per-channel-d4">V1.1 parts, section 1</a>; I/O expander TCA6408ARGTR instead of the TCA9536DGKR.</li>
+</ol>
+<figure><span class="fig" style="--w:991;--h:694"><img class="day" src="A-v11-top.svg" width="991" height="694" alt="Variant A after the feedback from above: XIAO at the USB wall, M8 port at the opposite end, cable connectors along the long edge" decoding="async" loading="lazy"><img class="night" src="A-v11-top.dark.svg" width="991" height="694" alt="Variant A after the feedback from above: XIAO at the USB wall, M8 port at the opposite end, cable connectors along the long edge" decoding="async" loading="lazy"></span></figure>
+<p><a id="recommendation-current"></a></p>
+<h2 id="recommendation-of-2026-12-21-after-the-feedback">Recommendation of 2026-12-21, after the feedback</h2>
+<p>This is the state at the end of the study. The <a href="#result-and-what-rev-a-does">comparison with Rev A</a> shows what changed the day after.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Recommendation</th>
+<th>Key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>A: XIAO ESP32S3 with its PCB end 0.10 mm from the inner USB end wall (dx = +3.512 mm from V1)</td>
+<td>PCB x 33.73–54.69. Confirmed by the physical test. The model shows 0.02 mm overlap per side with the columns, so the STEP case is at least 0.02 mm per side too narrow. <a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">Section 12</a></td>
+</tr>
+<tr>
+<td>USB-C</td>
+<td>Option A: a shell-only cut, 9.2 × 3.5 mm in Rev A and about 1.05 mm higher than on the machining drawing (<a href="../../fit.html#usb-c-access">fit</a>), silicone dust cap</td>
+<td>Receptacle front 56.22: 1.43 mm in the wall, 0.79 mm behind the outer face. Carrier goes in tilted, USB end first.</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>F2W (USB tab to x 54.5), left tab removed for the M8 socket (x &lt; 7), lower long edge cut back 0.6 mm over x 8–46.4 for the antenna</td>
+<td>1310 mm² (F2W 1455)</td>
+</tr>
+<tr>
+<td>Antenna</td>
+<td>Supplied A-02 as a long-wall L on the y = 29.79 wall: vertical leg 0.3 mm off the wall, R3 bend, 2.76 mm flap under the lid lip</td>
+<td>Fits in FreeCAD (case 0.19, lid 1.28, gasket 2.45 mm). 6.1 mm from the steel at the flap, 0.5 mm from the carrier edge (edge-on). Cable about 36 of 63 mm. RF is a compromise; measure RSSI. <a href="#14-antenna-a-02-systematic-fit">Section 14</a></td>
+</tr>
+<tr>
+<td>Vibration sensor</td>
+<td>External IIS3DWB head on the machine; M8 6-pin flange socket (GSV-pico part) in the end wall opposite USB-C; 4-wire SPI at 4–5 MHz over ≤ 30 cm of 6 × 0.25 mm² shielded cable</td>
+<td>Read margin +26 ns at 5 MHz with 33 Ω, use 4 MHz with the 100 Ω of the GSV-6pico. Wall 2.22 mm is below Binder's 2.5 mm minimum: ask Binder. <a href="#15-external-iis3dwb-head">Section 15</a></td>
+</tr>
+<tr>
+<td>Wall holes (y = 0 wall)</td>
+<td>1 speed (P1), 2 battery (P2), 3 load J2 (P3), 4 vent (DAE) or plug</td>
+<td>Hole 4 cannot take a header (boss and XIAO). PicoBlade housings do not pass Ø4.9: thread, then crimp; seal with a grommet.</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>External battery box → P2 → PMEG1020EH → PTC 1206L110 (0 Ω option) → TPS63031 → XIAO 3V3 pad. XIAO BAT pad open. Vbat divider 2 × 1 MΩ 0.1 % + 100 nF on GPIO3.</td>
+<td>Back-feeding the XIAO 3V3 pin is not documented by Seeed or in the SGM6029 datasheet: bench-test it. TPS63031 Iq about 29 µA = 0.25 Ah per year. <a href="#16-power-path">Section 16</a></td>
+</tr>
+<tr>
+<td>J2</td>
+<td>P3 serves the digital GSV-pico (I²C through the TCA9517 of decision D5) or, with the ADC block fitted, a full bridge (ADS1234 option, 13 × 11 mm area)</td>
+<td>ADS1234 control lines A0, A1, PDWN, EXC_EN on TCA6408A ports; SCLK and DOUT on GPIO39/40. <a href="#17-j2-digital-gsv-pico-or-analog-bridge">Section 17</a></td>
+</tr>
+<tr>
+<td>Speed inputs</td>
+<td>Two Schmitt-trigger channels (74LVC1G17GW, TSD36DYFR, BZX384-C5V1, divider by population, 100 pF C0G, 100 nF) on the underside below P1</td>
+<td>12.8 × 8.3 mm block.</td>
+</tr>
+<tr>
+<td>LoRa</td>
+<td>The Wio-SX1262 cannot stack on a XIAO soldered flat (its B2B socket is on the XIAO underside). Assembly option: SX1262 module on the carrier underside under the XIAO</td>
+<td>Excludes the ADS1234 option (pins and expander ports). Needs its own sub-GHz antenna. <a href="#18-lora-option">Section 18</a></td>
+</tr>
+<tr>
+<td>Underside</td>
+<td>Speed inputs, SD NAND, SD load switch, LoRa option</td>
+<td>4.0 mm free to the floor, parts ≤ 3.0 mm.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="first-round-recommendation-superseded">First-round recommendation (superseded)</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Recommendation</th>
+<th>Key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>A: XIAO ESP32S3 without the Wio, moved +1.80 mm toward the USB end</td>
+<td>PCB x 32.02–52.98. Clearance to the corner columns: 0.26 mm per side in the model, about 0.16 mm in the real case. PCB end 1.81 mm from the inner wall face.</td>
+</tr>
+<tr>
+<td>End wall against the XIAO</td>
+<td>Does not fit as asked (PCB end 0.1 mm from the wall)</td>
+<td>The XIAO PCB is 17.78 mm wide; the columns leave 17.74 mm at PCB height (model) and about 17.54 mm in the real case. <a href="#2-xiao-against-the-end-wall">Section 2</a></td>
+</tr>
+<tr>
+<td>USB-C cutout</td>
+<td>13.0 × 7.0 mm through-cut (minimum 12.5 × 6.7), centred at y 14.75, z 4.45: option B of five</td>
+<td>A shell-only cut (9.5 × 3.8) lets standard plugs fall short. An IP67 panel-mount part does not fit the wall. With no hole, programming goes through pogo pads. <a href="#3-usb-c-cutout-in-the-end-wall">Section 3</a></td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>F2 unchanged for A</td>
+<td>The XIAO overhangs the tab end by 0.38 mm. All 14 castellated pads stay on the carrier. Extending the tab to x 54.5 is optional for A and required for B and C.</td>
+</tr>
+<tr>
+<td>IIS3DWB U5</td>
+<td>Top side at (14.40, 24.75), next to the H2 screw</td>
+<td>4.65 mm from the H2 screw axis, 15.5 mm from the board centre, 17.7 mm from the XIAO</td>
+</tr>
+<tr>
+<td>SD NAND U6</td>
+<td>Top at (17.3, 18.1), or on the underside</td>
+<td>CS on GPIO3 (D2). Load switch TPS22919, enabled by TCA9536 P2.</td>
+</tr>
+<tr>
+<td>Cable entries</td>
+<td>P1 speed (hole 1, behind the H1 screw), P2 Vbat in (hole 2), P3 I²C or bridge (hole 3). Hole 4 is blocked.</td>
+<td>PicoBlade 53398-0571. 1 A per contact against a 0.36–0.5 A Wi-Fi peak.</td>
+</tr>
+<tr>
+<td>Antenna</td>
+<td>Lid inside, radiator at x 6.2–43.6, y 6.0–23.5, long axis along x. No PCB cutout needed.</td>
+<td>8.1 mm to the XIAO shield, 10.1 mm to the XIAO PCB, 11.4 mm to the carrier. Cable 52 mm needed of 63 mm. Only valid if the case floor faces the machine. <a href="#9-antenna">Section 9</a></td>
+</tr>
+<tr>
+<td>Underside</td>
+<td>Move the SD NAND, load switch, power-in protection and speed front end down</td>
+<td>4.0 mm free to the floor; parts up to 3.0 mm high. Frees 298 mm² on top. <a href="#8-carrier-underside">Section 8</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="method-and-frame">Method and frame</h2>
+<ul>
+<li>
+<p><strong>Reference.</strong> &quot;V1&quot; is the carrier before this study, with the outline F2, the DF40 connector and the Wio radio. &quot;V1 fit check&quot; is the <a href="../../fit.html">fit page</a> of that revision (<code>8a80281</code>). The present fit page describes Rev A.</p>
+</li>
+<li>
+<p><strong>Frame.</strong> Carrier coordinates in mm, as in the <a href="../outline-study/outline-study.html">outline study</a> and the <a href="../../fit.html">fit page</a>:</p>
+<ul>
+<li>origin at the upper left corner in top view, x to the right (USB end at +x), y down;</li>
+<li>z = 0 at the boss seat (the carrier underside), carrier top at z = 1.6.</li>
+<li>The FreeCAD scripts use y_model = −y.</li>
+</ul>
+</li>
+<li>
+<p><strong><a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/layout_study.py.html">layout_study.py</a></strong> uses the Python standard library only. It reuses the helpers of <a href="../../../../source/hardware/v1/verification/outline-study/study.py.html">study.py</a>: the F2 outline from <code>pcb.py</code>, the V1 courtyards from <code>carrier.kicad_pcb</code> and the case columns from <code>columns.json</code>. For each variant it:</p>
+<ul>
+<li>places the blocks;</li>
+<li>computes their clearances to the outline, the columns and the walls;</li>
+<li>finds overlaps between blocks and with the screw-head and spacer keepouts;</li>
+<li>lists the V1 parts that have to move;</li>
+<li>computes the area budget, the USB position table, the pad landing of the XIAO footprint and the cable voltage drop.
+It writes <code>placement.json</code> and all SVGs.</li>
+</ul>
+</li>
+<li>
+<p><strong>FreeCAD 26.3 scripts</strong> (<code>freecadcmd &lt;script&gt;</code>). They read the case STEP parts in <code>hardware/v1/3d/enclosure</code> and the Seeed XIAO STEP with the transform of <code>assign_models.py</code>.</p>
+<ul>
+<li><a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/xiao_wall_fit.py.html">xiao_wall_fit.py</a> moves the XIAO in +x in steps and measures each XIAO solid against the case. It also slices the column gap at several heights. Output: <code>xiao_wall.json</code>.</li>
+<li><a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/underside_fit.py.html">underside_fit.py</a> casts rays from the carrier underside to the floor on a 0.5 mm grid. Output: <code>underside.json</code>.</li>
+<li><a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_fit.py.html">antenna_fit.py</a> searches the radiator positions on the lid, builds the cable as a chain of Ø1.13 mm cylinders, checks it in 3D, and tests the floor and wall positions. Output: <code>antenna.json</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Reproduce it.</strong> The V1 parts come from <code>carrier.kicad_pcb</code>, which now holds Rev A, so the scripts need a copy of the earlier revision. With it they redraw every sketch on this page unchanged (checked on 2026-12-22; the FreeCAD scripts were not run again):</p>
+<div class="code"><pre tabindex="0"><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/v1<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>archive<span class="w"> </span>8a80281<span class="w"> </span>hardware/v1/tools<span class="w"> </span>hardware/v1/carrier<span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-x<span class="w"> </span>-C<span class="w"> </span>/tmp/v1
+<span class="nv">PCB_V1_OUTPUT</span><span class="o">=</span>/tmp/v1/hardware/v1<span class="w"> </span>python<span class="w"> </span>hardware/v1/verification/layout-study-esp32s3/layout_study.py
+</code></pre></div>
+</li>
+<li>
+<p><strong>Run order:</strong></p>
+<ol>
+<li><code>python layout_study.py</code> writes <code>placement.json</code>.</li>
+<li><code>freecadcmd xiao_wall_fit.py</code>, <code>freecadcmd underside_fit.py</code> and <code>freecadcmd antenna_fit.py</code>.</li>
+<li><code>python layout_study.py</code> again to draw the results.</li>
+</ol>
+</li>
+<li>
+<p><strong>Model and real case.</strong> At the USB end the real columns stand about 0.2 mm closer together than in the model (measured on 2026-12-18, V1 fit check). &quot;Real&quot; values subtract 0.1 mm per side from the model clearance. This turned out wrong for the case used later: the physical test (section 12) shows the real case is at least 0.02 mm per side wider than the model at the XIAO.</p>
+</li>
+</ul>
+<h2 id="1-which-module-fits-between-the-columns">1. Which module fits &quot;between the columns&quot;</h2>
+<p>Clear width between the two USB-end columns, from <code>xiao_wall.json</code>:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>z (mm)</th>
+<th>x = 52.0</th>
+<th>x = 52.5</th>
+<th>x = 53.0</th>
+<th>x = 53.5</th>
+<th>x = 54.0</th>
+<th>x = 54.5 (wall fillet)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.62 (XIAO PCB underside)</td>
+<td>17.93</td>
+<td>17.76</td>
+<td>17.71</td>
+<td>17.71</td>
+<td>17.67</td>
+<td>17.11</td>
+</tr>
+<tr>
+<td>2.23 (XIAO PCB middle)</td>
+<td>17.95</td>
+<td>17.78</td>
+<td>17.74</td>
+<td>17.74</td>
+<td>17.70</td>
+<td>17.19</td>
+</tr>
+<tr>
+<td>2.83 (XIAO PCB top)</td>
+<td>17.97</td>
+<td>17.80</td>
+<td>17.76</td>
+<td>17.76</td>
+<td>17.72</td>
+<td>17.24</td>
+</tr>
+<tr>
+<td>4.85 (shield top)</td>
+<td>18.04</td>
+<td>17.88</td>
+<td>17.83</td>
+<td>17.83</td>
+<td>17.81</td>
+<td>17.39</td>
+</tr>
+<tr>
+<td>6.00 (receptacle top)</td>
+<td>18.08</td>
+<td>17.92</td>
+<td>17.87</td>
+<td>17.87</td>
+<td>17.86</td>
+<td>17.48</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Width</th>
+<th>Fits fully between the USB-end columns?</th>
+<th>Where it fits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XIAO ESP32S3</td>
+<td>17.78 (STEP); corners rounded, 17.34 at 1 mm from the end</td>
+<td>No. The model leaves −0.02 mm per side at PCB height, the real case about −0.12 mm.</td>
+<td>With its end up to x ≈ 53.0 (A)</td>
+</tr>
+<tr>
+<td>ESP32-S3-WROOM-1U</td>
+<td>18.0 × 19.2 × 3.2</td>
+<td>No, −0.13 mm per side in the model</td>
+<td>In the central field x 6.92–47.58 (B)</td>
+</tr>
+<tr>
+<td>ESP32-S3-MINI-1U</td>
+<td>15.4 × 15.4 × 2.4</td>
+<td>Yes, +1.1 mm per side. But its U.FL and the USB receptacle then compete for the same end.</td>
+<td>In the central field (C)</td>
+</tr>
+</tbody>
+</table></div>
+<p>So &quot;between the columns&quot; holds only for the MINI-1U. The XIAO fits with its rounded end reaching a little way into the column zone, which is what variant A uses.</p>
+<h2 id="2-xiao-against-the-end-wall">2. XIAO against the end wall</h2>
+<blockquote>
+<p><strong>Superseded by <a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">section 12</a>:</strong> the physical test shows that the XIAO fits with its PCB end 0.1 mm from the wall. The model numbers below are at least 0.02 mm per side too pessimistic.</p>
+</blockquote>
+<p><code>xiao_wall_fit.py</code> moves the XIAO from the V1 position (PCB x 30.22–51.18, receptacle front 52.71) in +x:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Shift dx</th>
+<th>PCB end</th>
+<th>Gap to the inner wall</th>
+<th>PCB to columns (model)</th>
+<th>Real (−0.1)</th>
+<th>Receptacle front</th>
+<th>Drops in vertically?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (V1)</td>
+<td>51.18</td>
+<td>3.61</td>
+<td>0.99</td>
+<td>0.89</td>
+<td>52.71</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>1.50</td>
+<td>52.68</td>
+<td>2.11</td>
+<td>0.35</td>
+<td>0.25</td>
+<td>54.21</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>1.80 (recommended)</td>
+<td>52.98</td>
+<td>1.81</td>
+<td>0.26</td>
+<td>0.16</td>
+<td>54.51 (0.28 behind the wall)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>2.00</td>
+<td>53.18</td>
+<td>1.61</td>
+<td>0.20</td>
+<td>0.10</td>
+<td>54.71 (0.08 behind)</td>
+<td>only just</td>
+</tr>
+<tr>
+<td>2.42</td>
+<td>53.60</td>
+<td>1.19</td>
+<td>0.10</td>
+<td>0.00</td>
+<td>55.13 (0.34 into the wall)</td>
+<td>no: tilt in, receptacle first</td>
+</tr>
+<tr>
+<td>3.00</td>
+<td>54.18</td>
+<td>0.61</td>
+<td>0.01</td>
+<td>−0.09</td>
+<td>55.71</td>
+<td>no</td>
+</tr>
+<tr>
+<td>3.51 (owner, 0.1 mm gap)</td>
+<td>54.69</td>
+<td>0.10</td>
+<td>contact, 0.008 mm³ overlap per side</td>
+<td>about −0.12</td>
+<td>56.22</td>
+<td>no</td>
+</tr>
+<tr>
+<td>3.61 (PCB on the wall)</td>
+<td>54.79</td>
+<td>0</td>
+<td>contact</td>
+<td>about −0.12</td>
+<td>56.32</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The asked position does not fit.</strong> At 0.1 mm from the wall the XIAO PCB touches both column flanks over x 52.5–54.5. In the real case it would interfere by about 0.1 mm per side, more with the PCB width tolerance. The other XIAO parts (shield, buttons, receptacle) keep at least 0.2 mm from the case up to dx 3.51 (0.11 mm at 3.61); only the PCB edge collides.</li>
+<li><strong>The closest working position is dx = 1.80</strong> (PCB end 52.98, centre (42.50, 14.75)):
+<ul>
+<li>0.26 mm per side to the columns (model), about 0.16 mm real;</li>
+<li>the receptacle stays 0.28 mm behind the inner wall face, so the carrier still drops straight onto the bosses with the screw-hole play;</li>
+<li>every position further out needs the board tilted in receptacle first. With dx ≥ 1.0 and the 0.29 mm left-end gap of F2, a straight slide is not possible.</li>
+</ul>
+</li>
+<li><strong>Outline at the USB end.</strong>
+<ul>
+<li>With F2 unchanged the XIAO PCB overhangs the tab end (x 52.6) by 0.38 mm. In y it already overhangs the R4 notch corners by 0.54 mm, as in V1.</li>
+<li><strong>All 14 castellated pads stay fully on the carrier</strong> at dx 1.80. At dx 3.51 pads 1 (RPM_A), 14 (VBUS), 2 (IRQ) and 13 (GND) would sit only 82–88 % on F2.</li>
+<li>A re-cut USB end (&quot;F2W&quot;, blue dashed in the sketches) runs the tab to x 54.5 and lets the notches follow the columns at 0.30 mm (R4.72 about (53, 1.5) and (53, 28)). It adds 46.5 mm² and supports the XIAO fully. It is optional for A and needed for B and C.</li>
+</ul>
+</li>
+<li><strong>Mechanical support.</strong> The XIAO is held only by its 14 castellations. A Type-C plug needs up to about 20 N to insert, which loads them in shear. The receptacle does not bear on the wall in the 13 × 7 cut. Underfill or epoxy staking at the four corner pads, or the F2W tab, are worth considering. USB is setup-only, so few mating cycles are expected.</li>
+<li><strong>Antenna cable.</strong> The U.FL moves with the XIAO to (33.75, 10.02). Section 9 is computed for this position.</li>
+<li><strong>What the shift frees.</strong> A strip of x 30.05–31.85 over y 5–24.5 (about 35 mm²) to the left of the XIAO. The P3 header still touches the XIAO edge (0.01 mm), because hole 3 fixes its x position.</li>
+</ul>
+<h2 id="3-usb-c-cutout-in-the-end-wall">3. USB-C cutout in the end wall</h2>
+<blockquote>
+<p><strong>Superseded:</strong> option A with the 9 × 3.4 mm cut is chosen and confirmed by the physical test (<a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">section 12</a>). The mating estimate below was at least 0.49 mm too pessimistic.</p>
+</blockquote>
+<p>Inputs:</p>
+<ul>
+<li>end wall 2.22 mm thick (x 54.79–57.01);</li>
+<li>Type-C plug shell 8.25 × 2.40 mm, about 6.6 mm long in front of the overmold;</li>
+<li>largest overmold allowed by the Type-C specification 12.35 × 6.5 mm, the value of the V1 fit check;</li>
+<li>XIAO receptacle 8.94 × 3.26 mm (typical shell height; the later Rev A check uses 3.21 mm), 1.53 mm beyond the XIAO PCB end;</li>
+<li>full mating needs the overmold face to come within about 0.3 mm of the receptacle front.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Cutout</th>
+<th>Plug shell passes</th>
+<th>Overmold enters</th>
+<th>Result with the XIAO at dx 1.80 (recess 2.50 mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9 × 3.4 (handwritten)</td>
+<td>yes, 0.38 / 0.50 mm per side</td>
+<td>no</td>
+<td>Plug stops about 2.2 mm short. Full mating would need the PCB end at x 55.18, inside the wall.</td>
+</tr>
+<tr>
+<td>12.5 × 6.7 (minimum)</td>
+<td>yes</td>
+<td>yes, 0.08 / 0.10 mm per side</td>
+<td>Mates, with the overmold 2.2 mm inside the cut. No tolerance left for position or for a fatter overmold.</td>
+</tr>
+<tr>
+<td>13.0 × 7.0 (recommended)</td>
+<td>yes</td>
+<td>yes, 0.33 / 0.25 mm per side</td>
+<td>Mates, the same depth as in the V1 fit check.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Size.</strong> Through-cut 13.0 × 7.0 mm, corner radius ≤ 0.5 mm, centred at y = 14.75 (board centre line) and z = 4.45 (receptacle centre: 4.45 mm above the boss seat, about 10.65 mm above the case floor underside).</li>
+<li><strong>Height.</strong> The cut must sit on the receptacle centre within about ±0.25 mm.</li>
+<li><strong>The XIAO does not have to move for USB.</strong> With a 13 × 7 cut, V1's 4.30 mm recess already mates (the V1 fit check gives 4.41 mm). The shift only shortens the plug path, centres the receptacle in the opening and frees room at the left of the XIAO.</li>
+<li><strong>Variants B and C</strong> put a mid-mount receptacle on the carrier with its front at the F2W tab end (x 54.5). That gives a recess of 2.51 mm, and the same 13 × 7 cut works.</li>
+</ul>
+<figure><span class="fig" style="--w:1208;--h:450"><img class="day" src="usb-cutout.svg" width="1208" height="450" alt="Section through the end wall at the USB-C receptacle with the possible cutout sizes" decoding="async" loading="lazy"><img class="night" src="usb-cutout.dark.svg" width="1208" height="450" alt="Section through the end wall at the USB-C receptacle with the possible cutout sizes" decoding="async" loading="lazy"></span></figure>
+<h3 id="five-usb-c-options-at-the-end-wall">Five USB-C options at the end wall</h3>
+<p>The owner asked for one sketch per option with the XIAO PCB end against the inner wall face (gap 0.1 mm: receptacle front at x 56.22, 0.79 mm behind the outer face). Section 2 shows that this XIAO position touches the corner columns. The numbers for the recommended dx = 1.80 are added in the last column.</p>
+<p>Sketches: <a href="usb-options.svg" data-zoom="">usb-options.svg</a> (all five), <a href="usb-A.svg" data-zoom="">A</a>, <a href="usb-B.svg" data-zoom="">B</a>, <a href="usb-C.svg" data-zoom="">C</a>, <a href="usb-D.svg" data-zoom="">D</a>, <a href="usb-E.svg" data-zoom="">E</a>. They come from <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/usb_options.py.html">usb_options.py</a>.</p>
+<p><strong>Dimensions used:</strong></p>
+<ul>
+<li>receptacle 8.94 × 3.26 mm (width from the Seeed STEP, typical height);</li>
+<li>plug shell 8.25 × 2.40 mm, 6.65 mm long in front of the overmold. This is the mating envelope on connector makers' drawings, for example <a href="https://www.mouser.com/catalog/specsheets/GCT_USB4720_revB.pdf" class="out" rel="noopener">GCT USB4720</a>; the USB-IF text itself was not checked.</li>
+<li>overmold at most 12.35 × 6.5 mm (Type-C specification, as in the V1 fit check); typical cables are 10–13 × 5–7 mm. One recessed-port product limits the overmold length to 12.5 mm (<a href="https://forum.digikey.com/t/overmold-size-of-the-usb-c-male-end/70874" class="out" rel="noopener">DigiKey forum</a>).</li>
+<li>full mating assumed when the overmold face gets within 0.3 mm of the receptacle front;</li>
+<li>IP67 panel-mount USB-C needs a cutout of about 16 mm (<a href="https://uk.rs-online.com/web/p/products/2317890" class="out" rel="noopener">RS PRO 2317890</a>), plus a rear nut.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Cutout: minimum / recommended</th>
+<th>Sealing</th>
+<th>Cable compatibility</th>
+<th>Cost</th>
+<th>What has to move</th>
+<th>At dx = 1.80</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Shell-only cut</td>
+<td>9.1 × 3.4 / 9.5 × 3.8, R1 corners. The receptacle enters the wall by 1.43 mm, so the cut must pass the receptacle, not just the shell.</td>
+<td>None (open)</td>
+<td>Standard cables do not mate fully: the overmold stops at the outer face, 0.49 mm short. Only extended-tip cables (shell ≥ about 7.2 mm).</td>
+<td>One milling step</td>
+<td>XIAO against the wall: the columns collide (relieve the flanks by about 0.15 mm). The receptacle sits in the wall, so the carrier must tilt in.</td>
+<td>Does not work: 2.2 mm short</td>
+</tr>
+<tr>
+<td>B Overmold cut</td>
+<td>12.5 × 6.7 / 13.0 × 7.0, R ≤ 0.5</td>
+<td>None (open, about 90 mm²)</td>
+<td>Any cable up to the largest allowed overmold. Mates with the overmold 0.49 mm inside the cut.</td>
+<td>One milling step</td>
+<td>At the wall, same column issue as A. At dx 1.80, nothing.</td>
+<td>Works, overmold 2.2 mm inside the cut; carrier drops in vertically</td>
+</tr>
+<tr>
+<td>C A plus silicone dust cap</td>
+<td>as A</td>
+<td>Dust and splash, not rated. The cap stem sits in the receptacle; 12 × 6.4 mm flange outside, tether.</td>
+<td>as A</td>
+<td>Cap about 1 €, plus a tether anchor</td>
+<td>as A</td>
+<td>as A. A cap fitting the 13 × 7 cut of B is the better combination.</td>
+</tr>
+<tr>
+<td>D IP67 panel-mount receptacle plus a short cable to the XIAO</td>
+<td>Ø16 round cut plus a nut of about Ø20</td>
+<td>IP67 (mated or capped)</td>
+<td>Any cable</td>
+<td>Connector 10–25 € plus an internal cable and assembly</td>
+<td>Does not fit: the end wall offers 13.8 mm from floor to lid lip and 17.66 mm between the columns. The rear body (about 15 mm) needs the XIAO about 18 mm further from the wall.</td>
+<td>Does not fit either</td>
+</tr>
+<tr>
+<td>E No hole, USB with the lid off</td>
+<td>none</td>
+<td>Wall intact</td>
+<td>No plug can enter: the wall stands in front of the receptacle. Program over four carrier pads (VBUS, D−, D+, GND, from the XIAO bottom pads TP7/TP8) with a pogo adapter, or unscrew H1/H2 and lift the carrier.</td>
+<td>4 pads; pogo adapter once (about 40 €)</td>
+<td>The receptacle must stay at least 0.3 mm inside the wall (dx ≤ 1.98). The XIAO bottom pads need reflow. Every setup means opening the lid (4 screws, gasket).</td>
+<td>Works the same way</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recommendation:</strong></p>
+<ul>
+<li><strong>B at dx = 1.80</strong> with a 13.0 × 7.0 mm cut, plus a silicone cap sized for that cut if dust matters.</li>
+<li>If the wall must stay closed, use <strong>E</strong>.</li>
+<li>A and C only work with extended-tip cables.</li>
+<li>D does not fit the 1551 end wall.</li>
+</ul>
+<figure><span class="fig" style="--w:1060;--h:724"><img class="day" src="usb-options.svg" width="1060" height="724" alt="Five USB-C options A to E at the end wall, each from outside and as a section" decoding="async" loading="lazy"><img class="night" src="usb-options.dark.svg" width="1060" height="724" alt="Five USB-C options A to E at the end wall, each from outside and as a section" decoding="async" loading="lazy"></span></figure>
+<h2 id="4-variants">4. Variants</h2>
+<blockquote>
+<p><strong>A is chosen.</strong> The on-carrier IIS3DWB U5 is replaced by the external head (<a href="#15-external-iis3dwb-head">section 15</a>); the current blocks are in <a href="#13-carrier-block-plan-after-the-feedback">section 13</a>.</p>
+</blockquote>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>A: XIAO ESP32S3</th>
+<th>B: ESP32-S3-WROOM-1U-N4R8</th>
+<th>C: ESP32-S3-MINI-1U-N4R2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module position</td>
+<td>PCB 32.02–52.98 × 5.86–23.64</td>
+<td>23.2–42.4 × 11.15–29.15, U.FL end toward −x</td>
+<td>26.9–42.3 × 13.75–29.15</td>
+</tr>
+<tr>
+<td>To columns / walls / board edge</td>
+<td>0.26 / 1.72 / −0.66 (overhang as in section 2)</td>
+<td>5.64 / 2.75 / +0.35</td>
+<td>5.74 / 2.84 / +0.35</td>
+</tr>
+<tr>
+<td>USB-C access</td>
+<td>XIAO receptacle, front 54.51; 13 × 7 cut</td>
+<td>Carrier receptacle 47.15–54.50, needs F2W; 13 × 7 cut</td>
+<td>as B</td>
+</tr>
+<tr>
+<td>Extra parts</td>
+<td>none (XIAO has regulator, charger, boot/reset)</td>
+<td>USB-C + ESD + CC resistors, 3V3 LDO ≥ 0.5 A with bulk capacitance, BOOT/RESET, EN RC. No charger.</td>
+<td>as B</td>
+</tr>
+<tr>
+<td>IIS3DWB U5</td>
+<td>(14.40, 24.75), 4.65 mm from H2, 17.7 mm from the module</td>
+<td>same, 8.8 mm from the module</td>
+<td>same, 12.5 mm from the module</td>
+</tr>
+<tr>
+<td>SD NAND U6</td>
+<td>13.7–20.9 × 13.6–22.6 (or underside)</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Free pins / SD CS</td>
+<td>see <a href="#5-free-pins-and-sd-nand-chip-select">section 5</a></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>V1 parts removed</td>
+<td>J1, J2, J3, R9, R15, R35, U1</td>
+<td>also U2, C1</td>
+<td>also U2, C1</td>
+</tr>
+<tr>
+<td>V1 parts to re-place</td>
+<td>31</td>
+<td>53</td>
+<td>46</td>
+</tr>
+<tr>
+<td>Board / new blocks / kept V1 / to re-place / free (mm²)</td>
+<td>1408 / 701 / 154 / 159 / 500</td>
+<td>1455 / 818 / 45 / 240 / 538</td>
+<td>1455 / 710 / 70 / 215 / 621</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>F2 unchanged</td>
+<td>F2W (USB end to x 54.5)</td>
+<td>F2W</td>
+</tr>
+<tr>
+<td>Risks</td>
+<td>Columns only 0.16 mm real; P3 touches the XIAO; castellations carry the plug force</td>
+<td>Module 3.2 mm high; temperature range of N8R8/N16R8 only to 65 °C (N4R8 to 85 °C); more parts and a new USB/boot design</td>
+<td>2 MB quad PSRAM is below today's need (8 MB, about 2.3 MB free); LGA pads need X-ray or careful reflow</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sketches: <a href="A-xiao.svg" data-zoom="">A</a>, <a href="B-wroom1u.svg" data-zoom="">B</a>, <a href="C-mini1u.svg" data-zoom="">C</a>.</p>
+<figure><span class="fig" style="--w:810;--h:847"><img class="day" src="A-xiao.svg" width="810" height="847" alt="Variant A of the first round from above: XIAO at the USB end, PicoBlade headers along the hole wall, SD NAND and IIS3DWB at the left" decoding="async" loading="lazy"><img class="night" src="A-xiao.dark.svg" width="810" height="847" alt="Variant A of the first round from above: XIAO at the USB end, PicoBlade headers along the hole wall, SD NAND and IIS3DWB at the left" decoding="async" loading="lazy"></span></figure>
+<p><strong>Common blocks, all variants:</strong></p>
+<ul>
+<li><strong>U5 IIS3DWB</strong> (LGA-14 2.5 × 3, courtyard 3.6 × 3.1) at (14.40, 24.75), with C9/C10 and its pull-ups at x 16.4–19.6.
+<ul>
+<li>It sits next to the screwed boss H2, which is the stiffest mounting point, far from the board centre and from the module's heat.</li>
+<li>The H2 screw-head keepout (r 2.75) leaves 0.10 mm.</li>
+</ul>
+</li>
+<li><strong>U6 SD NAND</strong> (CS SD NAND, LGA-8, 6 × 8 mm; courtyard 7.2 × 9.0) at (17.3, 18.1).</li>
+<li><strong>U7</strong> TPS22919 load switch plus SD pull-ups at 16.0–21.9 × 8.2–12.8.</li>
+<li><strong>PWR</strong> power-in protection at 22.2–29.8 × 6.1–9.6 (<a href="#7-power-input-path">section 7</a>).</li>
+<li><strong>P1–P3</strong> PicoBlade headers (<a href="#6-cable-entries-picoblade">section 6</a>).</li>
+<li><strong>Speed front end</strong> (D3–D7, R16–R26 and the DNP options) re-placed in the zone 0.6–13.4 × 13.6–21.9 below P1.</li>
+<li><strong>Lid press spacers</strong> at the right bosses (decision D2): at most <strong>Ø2.2 mm</strong> when centred on the boss, because the XIAO PCB edge is at y 5.86. The study uses Ø2.0. A Ø4 spacer would cover the XIAO edge by 0.9 mm.</li>
+</ul>
+<h2 id="5-free-pins-and-sd-nand-chip-select">5. Free pins and SD NAND chip select</h2>
+<blockquote>
+<p><strong>Updated pin map:</strong> <a href="#13-carrier-block-plan-after-the-feedback">section 13</a>.</p>
+</blockquote>
+<p>Seeed's pages show the Wio-SX1262 pin map only as images, and no copy is in the repo. The study takes NSS = GPIO41 from the brief. BUSY, DIO1, RESET and the RF switch are assumed to be GPIO40, GPIO39, GPIO42 and GPIO38, which is not verified.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>A: XIAO</th>
+<th>B / C: module on the carrier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Used</td>
+<td>D0 GPIO1 RPM_A, D1 GPIO2 IRQ, D3 GPIO4 CS1 (IIS3DWB), D4/D5 GPIO5/6 I²C, D6/D7 GPIO43/44 UART0, D8–D10 GPIO7/8/9 SPI</td>
+<td>Same functions on free pins. GPIO19/20 USB, GPIO43/44 UART0.</td>
+</tr>
+<tr>
+<td>Freed</td>
+<td>D2 GPIO3: CS2 of J1/J2 disappears, castellated pad. GPIO39–42 (former Wio DIO1, BUSY, NSS, RESET) on the XIAO bottom test pads TP5, TP4, TP3, TP2 (<span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic, page 4</span>). GPIO38 (RF switch) is only on the B2B socket and cannot be reached.</td>
+<td>GPIO1–18, 21, 38–42, 47, 48. GPIO35–37 are taken by the octal PSRAM of the N4R8 and free on the MINI-1U-N4R2. Strapping pins 0, 3, 45, 46.</td>
+</tr>
+<tr>
+<td>SD NAND CS</td>
+<td>GPIO3 (D2) with a 10 kΩ pull-up to 3V3. GPIO3 is a strapping pin only for the JTAG source, and only when that eFuse is burnt. Alternative: GPIO41 (bottom pad TP3, the former Wio NSS).</td>
+<td>Own SPI3 bus on GPIO38–41 (SCK, MOSI, MISO, CS), or a CS such as GPIO10 on the shared bus</td>
+</tr>
+<tr>
+<td>SD load switch enable</td>
+<td>TCA9536 P2 (free today; P0 EN_M, P1 EN_E) or GPIO40</td>
+<td>a GPIO, for example GPIO42. The TCA9536 is no longer needed.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Risks:</strong></p>
+<ul>
+<li><strong>Shared bus latency.</strong> On the shared SPI bus, SD NAND busy times and long writes delay the IIS3DWB FIFO reads. A separate SPI3 bus or SDMMC 1-bit on GPIO39–42 avoids that, but on the XIAO it needs the bottom pads soldered by reflow.</li>
+<li><strong>Back-powering.</strong> With the load switch off, the SD NAND's I/O clamps are powered from SCK, MOSI and CS. Tri-state the lines or drive them low before switching off.</li>
+</ul>
+<h2 id="6-cable-entries-picoblade">6. Cable entries: PicoBlade</h2>
+<blockquote>
+<p><strong>Updated hole use:</strong> 1 speed, 2 battery, 3 load J2, 4 vent or plug; the sensor enters through an M8 socket in the end wall (<a href="#13-carrier-block-plan-after-the-feedback">sections 13</a> and <a href="#15-external-iis3dwb-head">15</a>). P1 moves right to x 7.3–18.9 because the left board tab is removed.</p>
+</blockquote>
+<p><strong>Holes (machining drawing).</strong></p>
+<ul>
+<li>Four Ø4.9 mm holes in one long wall at 11.7 mm pitch, symmetric about the case centre, at carrier <strong>x = 9.70, 21.40, 33.10, 44.80</strong>.</li>
+<li>Hole centre at z ≈ 6.2 (4.5 mm below the box rim); the hole spans z 3.75–8.65.</li>
+<li>The bottom view and section B-B disagree on which long wall carries the holes. The study assumes the <strong>y = 0 wall</strong> (top edge in the sketches); see the open questions.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Hole</th>
+<th>Courtyard (11.6 × 5.6)</th>
+<th>Use</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>1, x 9.70</td>
+<td>3.9–15.5 × 7.75–13.35</td>
+<td>Speed input (replaces J3)</td>
+<td>Must sit behind the H1 screw head. The wires pass over the screw. Speed front end goes below it.</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>2, x 21.40</td>
+<td>15.6–27.2 × 0.25–5.85</td>
+<td>Power input Vbat</td>
+<td>Fits at the edge. Displaces U4, C4–C6, R2, R4, R21, R28.</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>3, x 33.10</td>
+<td>27.3–38.9 × 0.25–5.85</td>
+<td>Load/bridge or external I²C (replaces J2)</td>
+<td>Touches the XIAO PCB edge (0.01 mm). Offset it about 0.3 mm toward −x or use a right-angle header.</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>4, x 44.80</td>
+<td>39.0–50.6</td>
+<td>none</td>
+<td>Blocked: leaves the outline beyond x 47.5, covers the right boss and the XIAO. Use the hole for a pressure-compensation element (DAE M6 in the V1.1 accessories list) or plug it.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Spacing.</strong> At 11.7 mm pitch, neighbouring 11.6 mm courtyards leave only 0.1 mm (P2/P3). The land pattern itself is 11.4 mm wide.</p>
+<p><strong>Ratings.</strong></p>
+<ul>
+<li><strong>Current.</strong> PicoBlade 53047 is rated 1.0 A per contact, 125 V, −40 to +85 °C, 30 mating cycles, mated height 5.20 mm (<code>Z:\Elektronik\GSVpico\Steckverbinder\Molex-Picoblade-5-pol-stiftwanne-0900766b813c4436.pdf</code>). The SMD header 53398-0571 is drawing SD-53398-032; that file is an image PDF, <code>MOLEX_53398XXXX_DB_EN.pdf</code>.</li>
+<li><strong>Peak load.</strong> The Wi-Fi TX peak is 355 mA at 3.3 V (<a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf" class="out" rel="noopener">WROOM-1U datasheet, table &quot;RF current consumption&quot;</a>). Through the XIAO buck from a 3.0–4.2 V cell that is about 0.3–0.4 A at the battery; the study designs with 0.5 A. That is half the contact rating.</li>
+<li><strong>Cable assembly.</strong> 218112-0504 uses <strong>AWG28</strong> discrete wire, 425 mm long, not AWG30. The ME cable Tensility 30-01129 (5 × AWG30, shielded, OD 3.0 mm) needs PicoBlade crimp terminals for AWG30, which is to be checked. The 3.0 mm jacket passes the Ø4.9 hole with 0.95 mm per side for a seal or grommet. Inside, the jacket ends and the discrete wires bend down into the vertical plug, about 1.5 mm bend radius.</li>
+</ul>
+<p><strong>AWG30 voltage drop</strong> (0.385 Ω/m per conductor, owner's value; loop = 2 conductors):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Cable length</th>
+<th>Loop resistance</th>
+<th>Drop at 0.355 A</th>
+<th>Drop at 0.5 A</th>
+<th>0.5 A with two contacts per rail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2 m</td>
+<td>0.15 Ω</td>
+<td>0.05 V</td>
+<td>0.08 V</td>
+<td>0.04 V</td>
+</tr>
+<tr>
+<td>0.5 m</td>
+<td>0.39 Ω</td>
+<td>0.14 V</td>
+<td>0.19 V</td>
+<td>0.10 V</td>
+</tr>
+<tr>
+<td>1.0 m</td>
+<td>0.77 Ω</td>
+<td>0.27 V</td>
+<td>0.39 V</td>
+<td>0.19 V</td>
+</tr>
+<tr>
+<td>2.0 m</td>
+<td>1.54 Ω</td>
+<td>0.55 V</td>
+<td>0.77 V</td>
+<td>0.39 V</td>
+</tr>
+<tr>
+<td>3.0 m</td>
+<td>2.31 Ω</td>
+<td>0.82 V</td>
+<td>1.16 V</td>
+<td>0.58 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a 1S Li-ion source (3.0–4.2 V) the drop limits the cable to about 0.5 m. Longer runs need bulk capacitance at P2 (it covers the short TX bursts, not the average), two contacts per rail, or a higher battery voltage with a regulator on the carrier.</p>
+<p><strong>Replacing J2, J3 and J4.</strong></p>
+<ul>
+<li><strong>J3 (speed) → P1.</strong> Five pins cover encoder supply, GND and up to three signals. The encoder pinout is still open (V1 review checklist).</li>
+<li><strong>J2 (load) → P3</strong>, if the load card is the digital GSV-pico. The pin sheet's digital row is VCC 3.3, Vbat, SCL, GND, SDA, which maps directly onto the I²C bus.</li>
+<li><strong>The analog bridge row</strong> (1 +Us red, 2 +Ud blue, 3 −Ud yellow, 4 −Us black, 5 QB white) would need a bridge ADC and excitation on the carrier, which V1 does not have.</li>
+<li><strong>J4 (debug UART)</strong> needs no wall hole. A 3-pin PicoBlade 53398-0371 or test pads are enough.</li>
+</ul>
+<h2 id="7-power-input-path">7. Power input path</h2>
+<blockquote>
+<p><strong>Superseded by <a href="#16-power-path">section 16</a>:</strong> PMEG1020EH, PTC 1206L110 (0 Ω option), TPS63031 to the XIAO 3V3 pad.</p>
+</blockquote>
+<p>Order, from the wall:</p>
+<ol>
+<li><strong>P2 PicoBlade</strong> (pin 2 Vbat, pin 4 GND per the digital pin sheet).</li>
+<li><strong>PTC or fuse</strong>, about 0.75 A hold.</li>
+<li><strong>Reverse-polarity protection and reverse-current blocking:</strong> an ideal-diode controller or a P-FET with reverse blocking.
+<ul>
+<li>Blocking matters with the XIAO. Its charger SGM40567 (110 mA) charges whatever sits on BAT whenever USB is plugged in (<span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic, page 4</span>). With a primary lithium cell that is a hazard.</li>
+</ul>
+</li>
+<li><strong>TVS</strong> for the cable.</li>
+<li><strong>Bulk capacitor</strong> of 100–470 µF low-ESR for the TX bursts.</li>
+<li><strong>Destination:</strong>
+<ul>
+<li><strong>A:</strong> the XIAO BAT+ pad on its underside (the carrier needs a pad there).</li>
+<li><strong>B and C:</strong> a 3V3 LDO or buck rated ≥ 0.5 A.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Input range.</strong> 1S Li-ion 3.0–4.2 V or Li-SOCl₂ 3.6 V; the repo's battery chemistry is not chosen. The XIAO buck SGM6029 needs about 3.3 V plus dropout at 0.5 A, so allow for the cable drop above.</p>
+<p><strong>Size and placement.</strong> About 7.6 × 3.5 mm on top (block PWR), or on the underside (<a href="#8-carrier-underside">section 8</a>).</p>
+<h2 id="8-carrier-underside">8. Carrier underside</h2>
+<blockquote>
+<p><strong>Current underside blocks:</strong> <a href="#13-carrier-block-plan-after-the-feedback">section 13</a>. The free-height figures below still hold.</p>
+</blockquote>
+<p><code>underside_fit.py</code> (0.5 mm grid over the board):</p>
+<ul>
+<li><strong>Free height: 4.0 mm</strong> from the carrier underside to the floor top over 5156 of the grid points inside the cavity.</li>
+<li><strong>Lower spots:</strong>
+<ul>
+<li>3.9 mm over raised floor marks (0.1 mm high) at x 24.6–29.9, y 8.1–21.3;</li>
+<li>3.5–3.9 mm along the floor-to-wall fillets within 0.5 mm of the long edges.</li>
+</ul>
+</li>
+<li><strong>Bosses:</strong> Ø4.76 at the seat, Ø4.9 at the floor, with their Ø1.9 screw holes.</li>
+<li><strong>No ribs.</strong> No screw heads or nuts below the board: the H1/H2 screws come from above into the bosses.</li>
+<li><strong>The antenna cable stays above the board</strong> with the lid route.</li>
+</ul>
+<p><strong>Underside keepouts.</strong></p>
+<ul>
+<li>Boss contact areas Ø5.8 (boss Ø4.78 plus 0.5 mm): 105 mm².</li>
+<li>A 0.5 mm edge band: 76 mm².</li>
+<li>Usable underside: <strong>1227 mm²</strong>.</li>
+</ul>
+<p><strong>What can move down</strong> (component height ≤ 3.0 mm, keeping 1 mm to the floor for board bow and vibration):</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>To the underside</th>
+<th>Size</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SD NAND U6</td>
+<td>7.2 × 9.0, 0.8 mm high</td>
+<td>Under the area between P2 and the XIAO, close to the SPI pads</td>
+</tr>
+<tr>
+<td>U7 load switch, SD pull-ups</td>
+<td>6.0 × 4.6</td>
+<td>Next to U6</td>
+</tr>
+<tr>
+<td>Power-in protection (TVS, PTC, FET)</td>
+<td>13 × 3.8</td>
+<td>Right under P2</td>
+</tr>
+<tr>
+<td>Speed front end D3–D7, R16–R26</td>
+<td>12.6 × 12.4</td>
+<td>Under P1; keeps clear of the H1/H2 boss keepouts</td>
+</tr>
+<tr>
+<td>Sum freed on top</td>
+<td>298 mm²</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What must stay on top:</strong></p>
+<ul>
+<li>the module (heat, U.FL and the USB receptacle facing the wall cut);</li>
+<li>the IIS3DWB U5 and its decoupling, for the shortest path to the H2 screw and the board top;</li>
+<li>the PicoBlade headers P1–P3, because the wall holes are at z 3.75–8.65, above the board;</li>
+<li>test pads used with the board in the case.</li>
+</ul>
+<p><strong>Costs.</strong></p>
+<ul>
+<li>A second reflow side, or selective soldering.</li>
+<li>Two-sided AOI or inspection.</li>
+<li>Bottom parts must survive the second reflow: all candidates are small and light.</li>
+<li>Parts limited to 3.0 mm.</li>
+<li>Bottom test points are reachable only with the board out of the case.</li>
+<li>The carrier under the XIAO also needs pads for the XIAO bottom pads (BAT, TP1–TP8) if those are used.</li>
+</ul>
+<figure><span class="fig" style="--w:809;--h:603"><img class="day" src="A-underside.svg" width="809" height="603" alt="Underside of variant A in the first round with speed front end, input protection, SD NAND and keepouts around the screw bosses" decoding="async" loading="lazy"><img class="night" src="A-underside.dark.svg" width="809" height="603" alt="Underside of variant A in the first round with speed front end, input protection, SD NAND and keepouts around the screw bosses" decoding="async" loading="lazy"></span></figure>
+<h2 id="9-antenna">9. Antenna</h2>
+<blockquote>
+<p><strong>Superseded by <a href="#14-antenna-a-02-systematic-fit">section 14</a>:</strong> the lid faces the machine, so the lid position below is 2.5 mm from steel and unusable.</p>
+</blockquote>
+<h3 id="dimensions-and-sources">Dimensions and sources</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Seeed 2.4 GHz FPC antenna A-02 (SKU 318020968)</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Radiator</td>
+<td>37.4 ± 0.2 × 17.5 ± 0.2 mm. Thickness not stated; 0.2 mm FPC on the sister part A-01, about 0.3 mm with adhesive assumed.</td>
+<td><a href="https://files.seeedstudio.com/Bazaar/product_pdf/318020968.pdf" class="out" rel="noopener">Datasheet 318020968, drawing on page 5</a></td>
+</tr>
+<tr>
+<td>Cable</td>
+<td>65 ± 2 mm, Ø1.13 ± 0.1 mm coax, I-PEX 1 (U.FL compatible)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Feed</td>
+<td>Solder point about 11.5 mm from one short end and 6.9 mm from one long edge. The cable runs over the radiator to the far end with a tape strain relief about 8 mm after the feed.</td>
+<td>same, drawing</td>
+</tr>
+<tr>
+<td>Electrical</td>
+<td>2400–2500 MHz, linear polarisation, 0.32 dBi at 2450 MHz, 1.16 dBi at 2500 MHz, efficiency up to 61.8 %, VSWR ≤ 4.5</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Mounting</td>
+<td>3M adhesive backing</td>
+<td><a href="https://www.seeedstudio.com/2-4GHz-FPC-Antenna-1-16dBi-for-XIAO-ESP32S3-p-6440.html" class="out" rel="noopener">product page</a>, photos</td>
+</tr>
+<tr>
+<td>Shipped with the XIAO</td>
+<td>The XIAO page lists &quot;Antenna ×1&quot; (<a href="https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html" class="out" rel="noopener">XIAO ESP32S3</a>). The FCC filing describes a 40 × 20 mm FPC with a 1.13 × 80 mm cable (<a href="https://fcc.report/FCC-ID/Z4T-XIAOESP32S3/6487266.pdf" class="out" rel="noopener">FCC Z4T-XIAOESP32S3</a>). A forum post reports 39 × 19.</td>
+<td>Measure the antenna in hand.</td>
+</tr>
+<tr>
+<td>U.FL on the XIAO</td>
+<td>Top side at the end away from USB-C, on the D0–D6 side: centre (31.95, 10.02) in V1, (33.75, 10.02) after the +1.80 mm shift, body z 2.85–4.10 (Seeed STEP). The Seeed wiki puts it at the &quot;bottom left of the front&quot;.</td>
+<td><a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/" class="out" rel="noopener">Seeed wiki</a></td>
+</tr>
+<tr>
+<td>Cable bend radius</td>
+<td>4.5 mm minimum (<a href="https://www.farnell.com/datasheets/2921254.pdf" class="out" rel="noopener">Multicomp Pro Mini-1.13</a>); about 5 × OD (<a href="https://www.data-alliance.net/blog/bend-radiuses-of-ufl-cables-coax-types-113-132-137-rg174-rg178-/" class="out" rel="noopener">Data-Alliance</a>); 6.8 mm (Samtec MH113). Study: R = 5 mm, checked again with 7 mm.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="positions-checked-in-freecad">Positions checked in FreeCAD</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Position</th>
+<th>Fits</th>
+<th>Cable needed / available</th>
+<th>Clearances</th>
+<th>Distance to ground and sensor</th>
+<th>RF assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lid inside, radiator flat on the lid underside (z 12.99–13.29), long axis along x</td>
+<td>yes: x 6.2–43.6, y 6.0–23.5</td>
+<td>52.0 mm of 63 (65 − 2); 61.7 mm with R = 7</td>
+<td>0.70 mm to the lid lip and corner posts and to the Ø2 press spacers. 6.2 mm to the PicoBlade plugs. Cable ≥ 0.31 mm from every solid in 3D.</td>
+<td>8.1 mm to the XIAO shield top, 10.1 to the XIAO PCB, 11.4 to the carrier top copper, 10.6 to the IIS3DWB</td>
+<td>Meets the 10 mm rule to the ground planes but not 15 mm. The shield at 8.1 mm is closer. Expect some detuning toward lower frequency and lost efficiency. Plastic lid on one side; linear polarisation along x.</td>
+</tr>
+<tr>
+<td>Floor under the board</td>
+<td>no: every position overlaps a boss by ≥ 1.21 mm</td>
+<td>—</td>
+<td>The bosses leave 30.2 × 15.2 mm between them. Only a radiator up to 33.7 × 15.7 mm fits.</td>
+<td>4.0 mm under the carrier copper</td>
+<td>Worst position: a ground plane 4 mm above. If the floor sits on the machine, steel is about 2.2 mm below.</td>
+</tr>
+<tr>
+<td>Long side wall above the board</td>
+<td>no: hits the lid (67 mm³)</td>
+<td>—</td>
+<td>Only z 1.6–9.8 (8.2 mm) is free above the board, against 17.5 mm needed. The board edge is 0.29 mm from the wall.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Long side wall from the floor</td>
+<td>no: case, lid and board</td>
+<td>—</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>End wall opposite USB-C, standing or lying</td>
+<td>no</td>
+<td>—</td>
+<td>15.66 mm between the column fillets against 17.5 mm; 13.8 mm height</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cable path (lid).</strong></p>
+<ol>
+<li>The U.FL plug exits toward +y.</li>
+<li>An S-curve rises from the plug axis (z 4.5) to the lid with R 5: 78°, 9.8 mm run.</li>
+<li>In the lid plane a turn-straight-turn path leads to the tape point: L 8.1 mm, straight 4.8 mm, L 15.5 mm.</li>
+<li>The last 8.1 mm run over the radiator to the feed at (32.1, 16.6).</li>
+</ol>
+<p>The remaining 11 mm is slack for lifting the lid. <strong>The lid cannot be opened fully with the U.FL plugged in</strong>: unplug it first, or use the 80 mm cable version if it exists.</p>
+<p><strong>No PCB cutout is needed</strong> for the lid route. The owner's idea of passing the cable under the board applies only to a floor antenna. For a smaller FPC (≤ 33.7 × 15.7 mm) on the floor:</p>
+<ul>
+<li>the cable would cross the board through a 4.0 × 2.5 mm slot (R1.25 ends) at about (27.4, 10.0);</li>
+<li>that slot collides with the PWR block, so the PWR block would have to move.</li>
+</ul>
+<figure><span class="fig" style="--w:929;--h:1023"><img class="day" src="antenna.svg" width="929" height="1023" alt="Antenna A-02 on the inside of the lid with the cable path, top view and section" decoding="async" loading="lazy"><img class="night" src="antenna.dark.svg" width="929" height="1023" alt="Antenna A-02 on the inside of the lid with the cable path, top view and section" decoding="async" loading="lazy"></span></figure>
+<h3 id="antenna-recommendation">Antenna recommendation</h3>
+<ul>
+<li><strong>If the case floor sits on the machine:</strong> use the <strong>lid inside</strong>, radiator at x 6.2–43.6, y 6.0–23.5.
+<ul>
+<li>The radiator is then about 19 mm above the steel (lid at z 13.0, floor underside at z −6.2).</li>
+<li>The lid underside is flat over x 2–52, so the adhesive takes the whole radiator.</li>
+<li>Keep the lid press spacers at the right bosses ≤ Ø2.2 mm; the sweep allows up to Ø4 for the antenna alone.</li>
+</ul>
+</li>
+<li><strong>If the node is mounted by the lid flanges, so the lid faces the steel:</strong> do not use the lid. The radiator would be about 2.5 mm from metal. Options:
+<ul>
+<li>an FPC ≤ 33 × 15 mm on the floor, which is RF-poor with the board 4 mm above;</li>
+<li>an external antenna through a wall bushing, which needs a larger hole (SMA bulkhead about Ø6.4) than the Ø4.9 holes.</li>
+</ul>
+</li>
+</ul>
+<p><strong>What only a measurement shows.</strong></p>
+<ul>
+<li>An RSSI or throughput test in the closed, mounted case at the real installation, against a reference XIAO with its antenna in free air.</li>
+<li>A VNA check of the antenna's match on the lid, if one is available.</li>
+<li>The polarisation loss against the access point's antenna.</li>
+</ul>
+<h2 id="10-conflicts">10. Conflicts</h2>
+<blockquote>
+<p>First-round list. Current list: <a href="#20-conflicts-and-open-questions-after-the-feedback">section 20</a>.</p>
+</blockquote>
+<ol>
+<li><strong>XIAO against the wall:</strong> does not fit in the model (it does in reality, <a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">section 12</a>). The PCB touches the columns at dx ≥ 3.0 in the model and at dx ≥ about 2.4 in the real case. Recommended dx 1.80.</li>
+<li><strong>9 × 3.4 cutout:</strong> the plug cannot mate, because the overmold cannot enter. Use 13 × 7, minimum 12.5 × 6.7.</li>
+<li><strong>Receptacle in the wall:</strong> any position with the receptacle front past the inner wall face (dx &gt; 2.08) prevents dropping the carrier in. The board would have to tilt in, and a straight slide is impossible with 0.29 mm at the left end.</li>
+<li><strong>Lid press spacers:</strong> must be ≤ Ø2.2 mm when centred on the right bosses (XIAO edge at y 5.86). Larger spacers also shrink the antenna window (Ø4 leaves 0.33 mm, Ø5 none).</li>
+<li><strong>P3 touches the XIAO edge</strong> (0.01 mm). P2/P3 have 0.10 mm between courtyards.</li>
+<li><strong>Hole 4 cannot take a header</strong> (outline, right boss, XIAO).</li>
+<li><strong>P1 has to sit behind the H1 screw head</strong>, so its cable crosses the screw. J3 and the speed front end move.</li>
+<li><strong>IIS3DWB U5</strong> is 0.10 mm outside the assumed H2 screw-head keepout (r 2.75). It depends on the screw and washer chosen.</li>
+<li><strong>AWG30 cable:</strong> more than about 0.5 m of cable drops too much at 0.5 A from a 1S cell.</li>
+<li><strong>The 218112-0504 assembly is AWG28,</strong> not AWG30 like the ME cable.</li>
+<li><strong>The XIAO charger charges the BAT pad from USB:</strong> the power input needs reverse-current blocking.</li>
+<li><strong>Antenna on the lid:</strong> 8.1 mm to the XIAO shield, under the 10–15 mm guideline.</li>
+<li><strong>The U.FL must be unplugged</strong> before the lid is opened fully.</li>
+<li><strong>Variant C's 2 MB PSRAM</strong> is below the firmware's current use.</li>
+</ol>
+<h2 id="11-open-questions-for-the-owner">11. Open questions for the owner</h2>
+<p>First-round list with the answers up to Rev A.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Mounting: does the floor or the flanged lid face the machine? It decides the antenna position</td>
+<td>The lid</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Hole wall: which long wall carries the four holes? The bottom view and section B-B of the drawing disagree. Is the hole centre about 4.5 mm below the rim right?</td>
+<td>Rev A uses the wall y = 0 and z = 6.20. Confirm it on the drawing before machining</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Antenna: which one ships with the XIAO, A-02 (37.4 × 17.5, 65 mm) or 40 × 20 with 80 mm?</td>
+<td>A-02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>XIAO position: is dx = 1.80 acceptable? Closer needs the column flanks relieved by about 0.15 mm at z 1.5–3.0 and the board tilted in</td>
+<td>At the wall, dx = 3.51, without machining the columns (<a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">section 12</a>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>USB cut: 13 × 7 mm at y 14.75, z 4.45? Does it need a cover, since USB is only for setup?</td>
+<td>Shell-only cut with a silicone cap</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Lid press spacers at the right bosses: a pin of at most Ø2.2, a foam pad, or pressing elsewhere?</td>
+<td>Open. In Rev A only H1 and H2 hold the carrier</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Power cable: which length and battery chemistry? They decide whether AWG30 over P2 is enough</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>8</td>
+<td>J2: digital GSV-pico over I²C, or the analog bridge with its own ADC?</td>
+<td>First both, then only the analog bridge, on P4</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Variant C: is 2 MB PSRAM acceptable?</td>
+<td>Not needed, A was chosen</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Wio pin map: confirm GPIO38–42</td>
+<td>Not needed, Rev A has no Wio</td>
+</tr>
+<tr>
+<td>11</td>
+<td>XIAO bottom pads (GPIO39–42, BAT, USB D±): use them? That means reflow of the XIAO and pads below it</td>
+<td>Yes, three of them: TP3 to TP5 (GPIO41, 40, 39)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Underside: may the carrier use both sides (second reflow, 3.0 mm height limit)?</td>
+<td>Yes, 32 parts are on the back</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12-xiao-at-the-wall-confirmed-by-the-physical-test">12. XIAO at the wall, confirmed by the physical test</h2>
+<p>The owner put a real XIAO ESP32S3 against the inner wall of a real 1551WHFL: it fits between the corner columns, its receptacle sits in the milled 9 × 3.4 mm cut, and a standard USB-C cable plugs in fully, with play.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Model (STEP case, Seeed STEP XIAO)</th>
+<th>Physical test</th>
+<th>Model pessimism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XIAO PCB between the USB-end columns at PCB height (z 2.23)</td>
+<td>0.019 mm (upper) and 0.020 mm (lower) overlap per side, 0.016 mm³ in total (<a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/xiao_wall_top_fit.py.html">xiao_wall_top_fit.py</a>)</td>
+<td>fits</td>
+<td>≥ 0.02 mm per side (≥ 0.04 mm over the width)</td>
+</tr>
+<tr>
+<td>Column spacing at the PCB end</td>
+<td>17.74 mm (STEP), against a 17.78 mm PCB</td>
+<td>the PCB passes</td>
+<td>the STEP spacing is at least 0.04 mm too small</td>
+</tr>
+<tr>
+<td>Plug mating through a shell-only cut</td>
+<td>plug stops 0.49 mm short (shell 6.65 mm in front of the overmold, full mating within 0.3 mm)</td>
+<td>mates fully, with play</td>
+<td>≥ 0.49 mm too pessimistic</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The V1 fit check had measured the real columns 0.2 mm narrower than the model. That does not hold for this case.</li>
+<li><strong>Position:</strong> dx = +3.512 mm from V1: PCB x 33.73–54.69 (end 0.10 mm from the inner wall), receptacle front at x 56.22, U.FL at (35.46, 10.02). The 8.94 × 3.26 receptacle shell leaves only 0.03 mm at the sides and 0.07 mm above and below in the 9 × 3.4 cut (computed). An earlier text gave 1.15 mm: that is <code>usb_dist</code> in <code>xiao_wall_top.json</code>, which cannot be the gap of the shell.</li>
+<li><strong>Assembly:</strong> the receptacle enters the wall by 1.43 mm, so the carrier goes in tilted, USB end first, then drops onto the bosses.</li>
+<li><strong>Outline:</strong> F2W is needed. On F2, pads 1 and 14 would sit only 82 % and pads 2 and 13 only 88 % on the carrier.</li>
+<li><strong>Open:</strong> measure the real cut (width, height, corner radius, position) and the plug play, and put them on the machining drawing.</li>
+</ul>
+<figure><span class="fig" style="--w:914;--h:894"><img class="day" src="xiao-wall-top.svg" width="914" height="894" alt="XIAO seen from above between the two case columns at the USB end, pushed against the inner wall" decoding="async" loading="lazy"><img class="night" src="xiao-wall-top.dark.svg" width="914" height="894" alt="XIAO seen from above between the two case columns at the USB end, pushed against the inner wall" decoding="async" loading="lazy"></span></figure>
+<figure><span class="fig" style="--w:1049;--h:584"><img class="day" src="usb-confirmed.svg" width="1049" height="584" alt="The USB-C arrangement confirmed by the physical test: receptacle in the 9 × 3.4 mm cut with the cable plugged in" decoding="async" loading="lazy"><img class="night" src="usb-confirmed.dark.svg" width="1049" height="584" alt="The USB-C arrangement confirmed by the physical test: receptacle in the 9 × 3.4 mm cut with the cable plugged in" decoding="async" loading="lazy"></span></figure>
+<p>The column-milling and wall-pocket variants of section 2 and the cut sizes of section 3 are dropped.</p>
+<h2 id="13-carrier-block-plan-after-the-feedback">13. Carrier block plan after the feedback</h2>
+<p><a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/variant_a_v11.py.html">variant_a_v11.py</a> places courtyard blocks on the new outline and checks edge clearance, overlaps and the screw-head, spacer and boss keepouts. Output: <code>variant_a_v11.json</code>, <a href="A-v11-top.svg" data-zoom="">A-v11-top.svg</a>, <a href="A-v11-underside.svg" data-zoom="">A-v11-underside.svg</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Side</th>
+<th>x × y (mm)</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>top</td>
+<td>33.73–54.69 × 5.86–23.64</td>
+<td>XIAO ESP32S3</td>
+</tr>
+<tr>
+<td>P1 / P2 / P3</td>
+<td>top</td>
+<td>holes 1–3, 11.6 × 5.6 each</td>
+<td>PicoBlade 53398-0571: speed, battery, load J2</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>top</td>
+<td>7.3–20.2 × 14.0–19.6</td>
+<td>PicoBlade 53398-0671 6-pin for the M8 leads, or six solder pads</td>
+</tr>
+<tr>
+<td>HEAD</td>
+<td>top</td>
+<td>12.7–20.2 × 19.9–24.6</td>
+<td>TPD4E05U06, 4 × 33 Ω, TPS22919 for the head supply</td>
+</tr>
+<tr>
+<td>U5o</td>
+<td>top</td>
+<td>16.4–20.0 × 25.0–28.3</td>
+<td>IIS3DWB footprint as a DNP option, on the same SPI bus and CS</td>
+</tr>
+<tr>
+<td>PROT</td>
+<td>top</td>
+<td>19.2–29.6 × 6.1–8.9</td>
+<td>PMEG1020EH, PTC 1206 or 0 Ω, TVS (DNP), 100 µF</td>
+</tr>
+<tr>
+<td>BB</td>
+<td>top</td>
+<td>34.0–43.4 × 23.9–28.6</td>
+<td>TPS63031 + L1 1.5 µH + caps, Vbat divider; next to the XIAO 3V3 pad</td>
+</tr>
+<tr>
+<td>ADC</td>
+<td>top, option</td>
+<td>20.5–33.4 × 17.6–28.6</td>
+<td>ADS1234, input and REF filters, TPS22919 excitation switch</td>
+</tr>
+<tr>
+<td>IOX</td>
+<td>top</td>
+<td>26.8–31.6 × 12.9–17.3</td>
+<td>TCA6408ARGTR with RESET pull-up</td>
+</tr>
+<tr>
+<td>J2B</td>
+<td>top</td>
+<td>26.8–33.4 × 9.3–12.6</td>
+<td>TCA9517DGKR J2 bus buffer (decision D5 still open)</td>
+</tr>
+<tr>
+<td>DBG</td>
+<td>top</td>
+<td>19.5–26.4 × 9.3–13.7</td>
+<td>UART0 and boot test pads</td>
+</tr>
+<tr>
+<td>FE</td>
+<td>underside</td>
+<td>7.6–20.4 × 8.0–16.3</td>
+<td>speed inputs × 2</td>
+</tr>
+<tr>
+<td>U6 / U7</td>
+<td>underside</td>
+<td>21.0–28.2 × 15.6–24.6 / 21.0–27.0 × 10.2–14.8</td>
+<td>SD NAND, its load switch and pull-ups</td>
+</tr>
+<tr>
+<td>LORA</td>
+<td>underside, option</td>
+<td>35.0–47.6 × 8.6–21.0</td>
+<td>SX1262 module + U.FL</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Checks:</strong> no block overlaps except U1/P3 (0.01 mm gap) and P2/P3 (0.10 mm), both known from section 6. The lid press spacers at the right bosses stay 0.11 mm from the XIAO edge (Ø2.0). Top blocks use 975 mm² of 1310 mm², the underside 355 mm². Free on top: about 6 × 3 mm at x 20.5–26.4, y 14.0–17.3.</p>
+<p><strong>TCA6408A ports:</strong> P0 EN_M (J2 supply), P1 EN_E (encoder supply), P2 SD NAND power, P3 head supply, P4 ADS1234 A0, P5 A1, P6 PDWN, P7 EXC_EN. With the LoRa option instead of the ADC, P4 becomes the SX1262 RESET. Address 0x20 (ADDR low); check it against the I²C address of the GSV-pico. The TCA6408A has no internal port pull-ups: the enables need pull-downs so the loads stay off until the expander is configured.</p>
+<p><strong>Pin map (variant A, after the feedback):</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>XIAO pad</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>D0</td>
+<td>speed A (74LVC1G17 output)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>D1</td>
+<td>speed B (bridge R33, as in the V1.1 parts plan). The external head has no INT1.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>D2</td>
+<td>Vbat sense, ADC1_CH2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>D3</td>
+<td>head CS (and the U5o option)</td>
+</tr>
+<tr>
+<td>5 / 6</td>
+<td>D4 / D5</td>
+<td>I²C: TCA6408A, J2 through the TCA9517</td>
+</tr>
+<tr>
+<td>7 / 8 / 9</td>
+<td>D8 / D9 / D10</td>
+<td>SPI SCK / MISO / MOSI: head, SD NAND</td>
+</tr>
+<tr>
+<td>43 / 44</td>
+<td>D6 / D7</td>
+<td>UART0 logs</td>
+</tr>
+<tr>
+<td>39 / 40</td>
+<td>bottom pads TP5 / TP4</td>
+<td>ADS1234 SCLK / DOUT-DRDY, or SX1262 BUSY / DIO1</td>
+</tr>
+<tr>
+<td>41</td>
+<td>bottom pad TP3</td>
+<td>SD NAND CS</td>
+</tr>
+<tr>
+<td>42</td>
+<td>bottom pad TP2</td>
+<td>SX1262 CS (LoRa option)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The bottom pads need carrier pads under the XIAO and reflow of the XIAO. The SD NAND shares the SPI bus with the head, so long SD writes delay FIFO reads. The study assumed a tolerance of about 16 ms. The FIFO holds about 19 ms, and the firmware has <a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">about 12 ms of slack on average</a>.</p>
+<figure><span class="fig" style="--w:991;--h:643"><img class="day" src="A-v11-underside.svg" width="991" height="643" alt="Underside of variant A after the feedback with the speed inputs, the SD NAND, its load switch and room for an optional LoRa module" decoding="async" loading="lazy"><img class="night" src="A-v11-underside.dark.svg" width="991" height="643" alt="Underside of variant A after the feedback with the speed inputs, the SD NAND, its load switch and room for an optional LoRa module" decoding="async" loading="lazy"></span></figure>
+<h2 id="14-antenna-a-02-systematic-fit">14. Antenna A-02: systematic fit</h2>
+<p>Inputs: radiator 37.4 ± 0.2 × 17.5 ± 0.2 mm, cable 65 mm Ø1.13 with I-PEX 1 (<a href="https://files.seeedstudio.com/Bazaar/product_pdf/318020968.pdf" class="out" rel="noopener">Seeed 318020968, page 5</a>), 0.3 mm thick with adhesive (assumed). The datasheet gives no bend radius; it asks not to crease the FPC sharply and to keep it away from metal and large ground planes. The study bends with an inner radius of 3 mm (10 × thickness) and also checks 1 mm. The lid outer face (z 15.8) is the steel.</p>
+<p>Scripts: <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_fit.py.html">antenna_a02_fit.py</a> (flat planes over all angles and centres, bent and folded shapes as 3D solids against the case, lid, gasket and screws, carrier and XIAO) → <code>antenna_a02.json</code>; <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_diag.py.html">antenna_a02_diag.py</a> (where the overlaps sit, small corrections, and the low flat planes again with every obstacle point, because the coarse grid of the first script seeded from every fourth point and misfired there) → <code>antenna_a02_diag.json</code>; sketch <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_sketch.py.html">antenna_a02_sketch.py</a>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Placement</th>
+<th>Fits</th>
+<th>Margin / collision</th>
+<th>Cable needed (of 63 mm)</th>
+<th>Distance to copper</th>
+<th>Distance to the machine</th>
+<th>RF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Long-wall L at y = 29.79: vertical leg 0.3 mm off the wall from z −3.4, R3, 2.76 mm flap under the lid lip at z 9.55; x 8.5–45.9</td>
+<td>yes, with the carrier edge cut back 0.6 mm (y 28.9) over x 8–46.4</td>
+<td>case 0.19, lid 1.28, gasket/screws 2.45 mm. With 0.03 mm to the wall the drafted wall overlaps 2.3 mm³ (z −3.4 to −1.25).</td>
+<td>about 36 (U.FL → left of the XIAO → along the board edge; feed at about z 3.5)</td>
+<td>carrier edge 0.5 (edge-on), XIAO 5.3</td>
+<td>6.1 (flap) to 19 (bottom of the leg)</td>
+<td>best of the fitting placements: beside the ground plane rather than over it, most of the radiator 10–19 mm from the steel</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Floor channel between the boss rows, edges bent up with R3 (plan 14.4 wide, 3.2 high), any x0 from 0.4 to 16</td>
+<td>yes, if raised 0.15 mm</td>
+<td>the only overlap (1.65 mm³) is the 0.1 mm raised floor marking at x 24.6–29.9; R1 (16.6 wide) hits the boss feet</td>
+<td>about 30, through a 3.5 × 2.6 mm carrier slot at about (31.9, 10.0)</td>
+<td>carrier underside 0.78 above, XIAO 2.4</td>
+<td>16.6</td>
+<td>poor: the radiator lies under the carrier ground plane; no underside parts above it</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Flat on spacers at mid height (z 8.45)</td>
+<td>yes</td>
+<td>margin 2.34 mm at (25.75, 15.5), 11°</td>
+<td>about 25</td>
+<td>6.85 above the carrier copper, 3.6 above the XIAO shield (from the middle of the film)</td>
+<td>7.2</td>
+<td>poor to fair: whole radiator parallel to both the board and the steel; needs standoffs or a foam block</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Flat under the lid (first-round position)</td>
+<td>yes</td>
+<td>margin 2.97 mm</td>
+<td>52</td>
+<td>shield 8.1</td>
+<td>2.5</td>
+<td>unusable with the lid on steel</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Flat on the floor, on spacers at z −2.0, or stuck to the carrier underside, all angles including diagonal</td>
+<td>no</td>
+<td>best −1.20 / −1.01 / −1.00 mm (bosses); only a radiator up to 33.7 × 15.7 fits. Rev A cuts off one corner of 7.8 × 3.1 mm, which clears the boss</td>
+<td>—</td>
+<td>—</td>
+<td>16–19</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>U across the floor and up both long walls</td>
+<td>no as checked</td>
+<td>needs both long carrier edges cut back 0.6 mm; 2.2 mm³ left against the case (not resolved)</td>
+<td>—</td>
+<td>under the carrier</td>
+<td>14.4</td>
+<td>as 2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>End-wall L at x = 0 (opposite USB-C), flap over the carrier</td>
+<td>geometrically yes (0.003 mm³)</td>
+<td>the M8 socket uses this wall</td>
+<td>about 45</td>
+<td>carrier 0.7 (edge cut to x 1.6)</td>
+<td>6.1</td>
+<td>only if the M8 moved to the y = 29.79 wall, which removes 1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Flat on a wall, standing or lying; folded along the wall–floor corner; plate leaning on the long wall</td>
+<td>no / no / see 1 / top 2.55 mm from the steel</td>
+<td>walls: 17.5 &gt; 13.8 mm floor-to-lip height; 15.66 mm between the end-wall column fillets</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recommendation of the study.</strong> Rev A uses the floor instead (<a href="../../fit.html#antenna">fit</a>). Use the supplied A-02 as the long-wall L (1). It needs a 0.6 mm cut-back of the lower long carrier edge over x 8–46.4, a copper-free strip of about 2 mm along that edge, and the antenna formed with an R3 bend before it is stuck to the wall. The flap rests under the lid lip; the lid does not touch it (1.28 mm).</p>
+<p><strong>Risks and checks.</strong> Folding the radiator changes its tuning; Seeed gives no data for bent use. Measure RSSI or throughput in the closed case bolted to a steel plate, against a reference XIAO with its antenna in free air. Fallbacks, in order: the mid-height flat position (3); a narrower FPC standing flat on the long wall (Kyocera AVX W1F35X8 35.2 × 8.5, TE 2344657 35 × 8; 45 mm parts such as Linx ANT-2.4-FPC-LV 45.2 × 7.2 are marginal along the 43–46 mm free wall length; not re-checked in this round); an external antenna through an SMA bulkhead, which needs a Ø6.4 hole.</p>
+<figure><span class="fig" style="--w:886;--h:1343"><img class="day" src="antenna-a02.svg" width="886" height="1343" alt="Sections through the case with the placements tried for the uncut A-02 antenna" decoding="async" loading="lazy"><img class="night" src="antenna-a02.dark.svg" width="886" height="1343" alt="Sections through the case with the placements tried for the uncut A-02 antenna" decoding="async" loading="lazy"></span></figure>
+<h2 id="15-external-iis3dwb-head">15. External IIS3DWB head</h2>
+<p><strong>Decision of the project lead:</strong> the IIS3DWB moves onto the machine on a cable of at most 30 cm. The carrier loses U5 and its decoupling; the footprint can stay as a DNP option (U5o).</p>
+<p><strong>Connector: M8 6-pin (recommended)</strong>, because it reuses GSV-pico parts and keeps 4-wire SPI without a firmware change:</p>
+<ul>
+<li>Socket Binder 76 6018 0111 00006-0200: front mount, potted, IP67/IP69K, unshielded, 6 × AWG26 leads 0.2 m, 1.5 A, 30 V; mating thread M8 × 1, mounting thread M8 × 0.5, flange Ø11.5. Panel hole Ø8.1 (D-flat 7.1), <strong>wall 2.5–3.5 mm; our wall is 2.22 mm</strong>: ask Binder, or use a washer on the inside. Tightening torque 1 Nm.</li>
+<li>Position: end wall opposite USB-C, centre y 14.75, z 2.9 (body z −1.1 to 6.9 inside floor −4.0 and lid lip 9.8; the flange sits under the lid flange with about 5 mm to spare). The nut and thread tail reach about x 6.5, so the left board tab (x &lt; 7) is removed. Bond the brass housing to GND with a ring lug under the nut.</li>
+<li>Cable plug Binder 77 3505 0000 50706-0500: 6 × 0.25 mm², shielded (shield on the housing), PUR, Ø5.6, plug Ø10.8 × 39.2, 5 m. Cut it to 0.3 m or order the short version. Minimum bend radius 28 mm (5 × Ø).</li>
+<li>Pinout: 1 MOSI, 2 CS, 3 SCK, 4 GND, 5 MISO, 6 VDD; pairs SCK–GND, MISO–VDD, MOSI–CS.</li>
+<li>Inside, shorten the six leads, crimp them into a PicoBlade 6-pin housing on P4, or solder them to six pads.</li>
+</ul>
+<p><strong>Alternative: PicoBlade 5-pin with 3-wire SPI</strong> through a Ø4.9 hole and a gland: pins 1 VDD, 2 SCK, 3 GND, 4 SDIO, 5 CS; Tensility 30-01129 (5 × AWG30, spiral shield, Ø3.0). Firmware: write CTRL3_C = 0x4C (SIM) blind, then the I2C disable bit in CTRL4_C, then WHO_AM_I; SIM resets with SW_RESET. ESP-IDF 6.0.2 on the S3 supports <code>SPI_DEVICE_3WIRE | SPI_DEVICE_HALFDUPLEX</code> with a command phase plus a read phase. It needs a free wall hole (all four are taken) and frees GPIO8.</p>
+<p><strong>Link numbers:</strong></p>
+<ul>
+<li>Clock: read-timing budget about 74 ns (89 ns pessimistic). At 5 MHz the margin is +26 ns (+11 ns) with 33 Ω series resistors at both ends; 8 MHz fails. The 100 Ω of the GSV-6pico cost about 10 ns, so use 4 MHz with them. Bus duty at 26.7 kHz ODR: 2 MHz 75 %, 4 MHz 37 %, 5 MHz 30 %.</li>
+<li>ESD: TPD4E05U06 (0.5 pF, Vclamp 10 V) at both ends; 10 kΩ CS pull-up at the head; head supply filter 22 Ω + 10 µF + 100 nF; shield to GND at the node only.</li>
+<li>Voltage drop: negligible (IIS3DWB 1.3 mA max, <span class="repo" title="Only in the repository: docs/referenz/pdf/ST_IIS3DWB_Datenblatt.pdf">datasheet, page 6</span>: 0.30 mV over 30 cm of AWG30 at 0.385 Ω/m).</li>
+<li>Head supply switched by a TPS22919 from TCA6408A P3, so the head can be power-cycled after a fault.</li>
+</ul>
+<p><strong>Head:</strong> PCB Ø14 × 1.0 with the IIS3DWB on the stud axis; aluminium or 316L puck Ø20–22 × 16, hex 19, M6 or 1/4-28 stud; rigid epoxy potting; cable soldered and potted, radial exit with strain relief. Usable bandwidth: stud mount above 6 kHz, thin rigid adhesive 2.5–5 kHz, magnet about 2 kHz.</p>
+<p><strong>Vibration path:</strong> with the sensor on the machine, the path machine → lid → gasket → case → carrier no longer affects the measurement. The carrier only has to survive the vibration.</p>
+<figure><span class="fig" style="--w:1158;--h:552"><img class="day" src="external-sensor.svg" width="1158" height="552" alt="External IIS3DWB head on its cable and the connector block on the carrier" decoding="async" loading="lazy"><img class="night" src="external-sensor.dark.svg" width="1158" height="552" alt="External IIS3DWB head on its cable and the connector block on the carrier" decoding="async" loading="lazy"></span></figure>
+<p><strong>M8 against PicoBlade through Ø4.9 + gland:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>M8 6-pin</th>
+<th>PicoBlade 5-pin + gland</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sealing</td>
+<td>IP67/IP69K mated</td>
+<td>depends on the gland or grommet</td>
+</tr>
+<tr>
+<td>Field service</td>
+<td>plug and unplug</td>
+<td>open the case, crimp inside</td>
+</tr>
+<tr>
+<td>Wall</td>
+<td>Ø8.1 hole in the end wall, 2.22 mm wall below Binder's 2.5 mm</td>
+<td>Ø4.9, from the drawing</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td>4-wire, firmware unchanged</td>
+<td>3-wire, SIM bit and half-duplex driver</td>
+</tr>
+<tr>
+<td>Parts</td>
+<td>in stock (GSV-pico)</td>
+<td>in stock (GSV-pico); the gland is new</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="16-power-path">16. Power path</h2>
+<p><strong>Decided parts:</strong> reverse-polarity Schottky Nexperia <strong>PMEG1020EH</strong> in series with the battery input, ahead of the <strong>TPS63031</strong> buck-boost; a <strong>PTC</strong> footprint in the battery path, bridgeable with 0 Ω, for 0.5 A peaks. No ideal-diode IC.</p>
+<p>Chain: battery box → P2 (pin 2 Vbat, pin 4 GND) → PMEG1020EH → PTC 1206 (or 0 Ω) → 100 µF → TPS63031 (VIN 1.8–5.5 V, 3.3 V fixed, L1 1.5 µH Isat ≥ 1.5 A) → XIAO 3V3 pad.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Values used</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PMEG1020EH, SOD123F</td>
+<td>10 V, 2 A. VF 100/130 mV at 10 mA, 170/200 mV at 0.1 A, 350/460 mV at 2 A (typ/max). IR 0.7/2 mA at 5 V, 25 °C, much higher at 85 °C. Listed application: inverse polarity protection.</td>
+<td>PartsPlan 4d028e9a… (Nexperia, Rev. 04)</td>
+</tr>
+<tr>
+<td>PTC Littelfuse 1206L110TH (recommended)</td>
+<td>Ihold 1.10 A at 20 °C, 0.52 A at 85 °C, Itrip 2.20 A, Vmax 8 V, R 0.040–0.210 Ω (0.1 V at 0.5 A worst case)</td>
+<td>PartsPlan 09cba505…, pages 1–2</td>
+</tr>
+<tr>
+<td>PTC 1206L075/13.2 (if the node stays ≤ 60 °C)</td>
+<td>Ihold 0.75 A at 20 °C, 0.54 A at 60 °C, 0.41 A at 85 °C, Vmax 13.2 V, R 0.09–0.35 Ω</td>
+<td>same</td>
+</tr>
+<tr>
+<td>TPS63031DSK, VSON-10 2.5 × 2.5</td>
+<td>800 mA at 3.3 V in buck mode (VIN 3.6–5.5), up to 500 mA in boost mode (VIN &gt; 2.4); Iq 25/35 µA (VIN) + 4/6 µA (VOUT); switch limit 900–1300 mA; power save with PS/SYNC low</td>
+<td>PartsPlan 7332b6b3… (SLVS696D)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Wi-Fi TX peak of about 355 mA at 3.3 V stays below the 500 mA boost-mode limit; the PTC sees the short peaks only through their heating, and the average current is tens of milliamps.</p>
+<p><strong>Where the 3.3 V goes.</strong> XIAO schematic, page 4: VBAT reaches VIN through the P-FET Q1 (LP0404N3T5G), VBUS through the Schottky D2; the buck SGM6029 (EN tied to VIN, 600 mA) makes VCC_3V3, which is the 3V3 pad; the charger SGM40567 (110 mA, R10 220 kΩ) charges BAT from VBUS (<span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic, page 4</span>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pro</th>
+<th>Con</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPS63031 → 3V3 pad, BAT open (recommended)</td>
+<td>full use of the cell down to about 2 V; the XIAO charger has no battery to charge</td>
+<td>Back-feeding the 3V3 pin is not documented. The SGM6029 datasheet describes 100 % duty mode and a 120 nA shutdown current but says nothing about reverse current (PartsPlan 79d7e25a…, page 16; &quot;reverse&quot; and &quot;body diode&quot; not found). Without USB, VIN rises through the high-side switch or its body diode. With USB plugged, the two regulators run in parallel.</td>
+</tr>
+<tr>
+<td>Raw pack → PMEG → PTC → BAT pad</td>
+<td>no regulator on the carrier</td>
+<td>the PMEG drop (0.2–0.3 V) plus the SGM6029 dropout brown out a Li-ion cell at about 3.4–3.5 V; the charger pushes into the pack through the PMEG leakage (mA) when USB is plugged</td>
+</tr>
+<tr>
+<td>TPS63030 (adjustable, new part) at 3.6 V → BAT</td>
+<td>XIAO regulator stays in charge</td>
+<td>charger pushes 110 mA against the TPS63030 output with USB plugged; new part</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bench test before the layout:</strong> feed 3.3 V into the 3V3 pad of a XIAO with BAT and USB open; measure the current at rest and in deep sleep and check the 5V pad for back-feed. Then plug USB with the supply on and measure both currents. If either is unacceptable, put a Schottky or a load switch between the TPS63031 and the 3V3 pad, or take the TPS63030 route.</p>
+<p><strong>XIAO BAT pad and charger:</strong> leave the BAT pad unconnected. The battery is external and is not charged by the node.</p>
+<p><strong>Battery monitor:</strong> 2 × 1 MΩ 0.1 % plus 100 nF (GSV-6pico) on GPIO3 (ADC1_CH2), after the PTC. It draws 2.1 µA at 4.2 V, about 18 mAh per year.</p>
+<p><strong>Energy budget:</strong> the TPS63031 quiescent current of about 29 µA is about 0.25 Ah per year, 3.6 % of a 7 Ah pack. Add it to the <a href="../../../../docs/firmware/interval-energy-budget.html">energy budget</a>.</p>
+<p><strong>Battery box.</strong> The BOX4U 6U-060604 (outside 59.9 × 59.9 × 40.1 mm, inside about 52–53 mm with corner posts) cannot take an 18650 (65 mm). A cell of at most 50 mm length (18500, ER14505 AA, ER26500 C) might fit; check with the box drawing. With AWG30 and a 1S cell, keep the battery cable at or below about 0.5 m (section 6); the buck-boost tolerates the drop better than the XIAO buck did.</p>
+<h2 id="17-j2-digital-gsv-pico-or-analog-bridge">17. J2: digital GSV-pico or analog bridge</h2>
+<ul>
+<li><strong>Digital (default):</strong> P3 carries the digital row of the GSV-pico pin sheet (VCC 3.3, Vbat, SCL, GND, SDA). The bus goes through the TCA9517 of the V1.1 plan (decision D5).</li>
+<li><strong>Analog full bridge (assembly option):</strong> P3 carries +Us, +Ud, −Ud, −Us, shield (QB) as on the GSV-pico pin sheet. The GSV-6pico front end fits as the ADC block (20.5–33.4 × 17.6–28.6, 142 mm²):
+<ul>
+<li>ADS1234IPW (TSSOP-28) on AIN1; 100 Ω / 10 nF C0G input filter; REF filter; ratiometric reference from the excitation;</li>
+<li>excitation +Us switched by a TPS22919 (EXC_EN on TCA6408A P7); A0, A1, PDWN on P4–P6; GAIN and SPEED strapped by resistors;</li>
+<li>SCLK and DOUT/DRDY on GPIO39/40. The ADS1234 drives DOUT continuously, so it cannot share MISO with the head and the SD NAND.</li>
+<li>In the digital build, the ADC block is not fitted, and the TCA9517 is fitted; in the analog build, the reverse.</li>
+</ul>
+</li>
+<li><strong>Not checked:</strong> the routing of the ADC block, the AVDD supply (3.3 V from the TPS63031 or a separate LDO for low noise), and the bridge excitation current from the TPS63031 (about 9.4 mA for 350 Ω at 3.3 V).</li>
+</ul>
+<h2 id="18-lora-option">18. LoRa option</h2>
+<ul>
+<li><strong>The Wio-SX1262 cannot stack.</strong> The XIAO B2B socket J3 (Hirose DF40C-30DP-0.4V) sits on the XIAO underside. The Wio STEP (downloaded) gives a 17.78 × 21.44 × 1.6 mm PCB, an 11 × 11.6 × 2.2 mm SX1262 module on one side and a 3.5 mm B2B connector on the other: 7.3 mm below the XIAO underside.
+<ul>
+<li>XIAO soldered flat: the module reaches z −5.7, 1.7 mm into the floor, and the carrier would need a full XIAO-size hole under the castellations. Does not fit.</li>
+<li>XIAO raised on headers over the Wio: the receptacle centre rises to z 11.9, above the rim and the lid lip, and its top at 13.7 hits the lid plate (13.3). Does not fit.</li>
+<li>A forum post says the plain XIAO ESP32S3 does not populate the B2B socket at all (only the Sense and Plus versions and the kit); check on a board.</li>
+</ul>
+</li>
+<li><strong>Option instead:</strong> an SX1262 module (about 11 × 11.6 × 2.2 mm) on the carrier underside under the XIAO (block LORA), on the shared SPI bus with CS on GPIO42, BUSY and DIO1 on GPIO39/40 and RESET on TCA6408A P4. It excludes the ADS1234 option (same pins and ports).</li>
+<li><strong>Antenna:</strong> an 868 MHz antenna is much larger than the 2.4 GHz one and the case is bolted to steel. Plan an SMA bulkhead (Ø6.4 hole, a fifth hole) with an external antenna; an internal chip antenna would be very inefficient.</li>
+</ul>
+<figure><span class="fig" style="--w:1137;--h:447"><img class="day" src="wio-stack.svg" width="1137" height="447" alt="Sections of the stack with the Wio-SX1262 below the XIAO, showing that the height is missing" decoding="async" loading="lazy"><img class="night" src="wio-stack.dark.svg" width="1137" height="447" alt="Sections of the stack with the Wio-SX1262 below the XIAO, showing that the height is missing" decoding="async" loading="lazy"></span></figure>
+<h2 id="19-parts-shared-with-the-gsv-6pico-or-gsv-pico-and-new">19. Parts: shared with the GSV-6pico or GSV-pico, and new</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Part</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buck-boost</td>
+<td>TPS63031DSK, L1 1.5 µH (Isat ≥ 1.5 A)</td>
+<td>GSV-6pico</td>
+</tr>
+<tr>
+<td>Load switches (head, SD NAND, J2/encoder supply, bridge excitation)</td>
+<td>TPS22919DCKR</td>
+<td>GSV-6pico</td>
+</tr>
+<tr>
+<td>Passives</td>
+<td>0603: 10/22 µF 10 V X7R, 1 µF, 100 nF, 10 nF C0G, 100k, 10k, 100R; FB 600 Ω at 100 MHz; 1 MΩ 0.1 % × 2</td>
+<td>GSV-6pico</td>
+</tr>
+<tr>
+<td>Bridge ADC (option)</td>
+<td>ADS1234IPW with the 100 Ω / 10 nF C0G filters</td>
+<td>GSV-6pico</td>
+</tr>
+<tr>
+<td>Cable entries</td>
+<td>Molex PicoBlade 53398-0571 SMD, 53047-0510 THT, housings, pre-made cables; Tensility 30-01129</td>
+<td>GSV-pico</td>
+</tr>
+<tr>
+<td>Sensor connector</td>
+<td>Binder M8 6-pin socket 76 6018 0111 00006-0200, cable plug 77 3505 0000 50706-0500</td>
+<td>GSV-pico</td>
+</tr>
+<tr>
+<td>Reverse polarity</td>
+<td>Nexperia PMEG1020EH</td>
+<td>new (owner decision)</td>
+</tr>
+<tr>
+<td>PTC</td>
+<td>Littelfuse 1206L110TH (or 1206L075/13.2), 1206 0 Ω</td>
+<td>new</td>
+</tr>
+<tr>
+<td>I/O expander</td>
+<td>TI TCA6408ARGTR (replaces the TCA9536DGKR)</td>
+<td>new (owner decision)</td>
+</tr>
+<tr>
+<td>J2 bus buffer</td>
+<td>TI TCA9517DGKR</td>
+<td>new (V1.1 plan, D5)</td>
+</tr>
+<tr>
+<td>Speed inputs × 2</td>
+<td>74LVC1G17GW, TSD36DYFR, BZX384-C5V1, 100 pF C0G, 1 % dividers, 1N4148W (OC option)</td>
+<td>new (owner decision, V1.1 parts plan)</td>
+</tr>
+<tr>
+<td>Head link ESD</td>
+<td>TI TPD4E05U06 × 2; 33 Ω × 8 if 5 MHz is wanted</td>
+<td>new</td>
+</tr>
+<tr>
+<td>Sensor head</td>
+<td>Ø14 × 1.0 PCB, IIS3DWB, puck, M6 stud, epoxy</td>
+<td>new (IIS3DWB from stock)</td>
+</tr>
+<tr>
+<td>SD NAND</td>
+<td>CS SD NAND, LGA-8 6 × 8</td>
+<td>new (V1.1 plan)</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>PicoBlade 53398-0671 6-pin, 51021-0600 housing, crimps for AWG26 (or solder pads)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>Case parts</td>
+<td>M8 nut and ring lug (check what comes with the socket), three grommets or glands for Ø4.9, DAE vent or plug for hole 4, silicone USB-C dust cap</td>
+<td>new</td>
+</tr>
+<tr>
+<td>LoRa (option)</td>
+<td>SX1262 module, U.FL, sub-GHz antenna, SMA bulkhead</td>
+<td>new</td>
+</tr>
+<tr>
+<td>Not suitable</td>
+<td>ESP32-S3-MINI-1-N8 of the GSV-6pico (no PSRAM; the firmware uses about 5.7 MB of the XIAO's 8 MB); Conec HD D-sub 15 (too tall for the 13.8 mm wall)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The GSV-6pico has no reverse-polarity, TVS or ESD parts; its README says to charge externally and never connect USB 5 V to VBAT.</p>
+<h2 id="20-conflicts-and-open-questions-after-the-feedback">20. Conflicts and open questions after the feedback</h2>
+<p><strong>Conflicts:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Conflict</th>
+<th>State in Rev A (2026-12-22)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The M8 needs a 2.5–3.5 mm wall; the 1551 wall is 2.22 mm</td>
+<td>A 0.50 mm washer under the nut. Confirm sealing on a sample</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The end-wall antenna L and the M8 compete for the same wall</td>
+<td>The M8 has the wall</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The long-wall antenna needs the lower long carrier edge cut back 0.6 mm and a copper-free edge strip; BB and the ADC block end 0.3 mm inside the new edge</td>
+<td>Gone. The antenna lies on the floor and the edge is straight</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Back-feeding the XIAO 3V3 pad is undocumented</td>
+<td>Open. R1 stays open until the bench test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>LoRa and the ADS1234 option exclude each other (GPIO39/40, TCA6408A P4)</td>
+<td>Gone. No LoRa module</td>
+</tr>
+<tr>
+<td>6</td>
+<td>All four wall holes are used; a PicoBlade sensor entry or an SMA bulkhead needs a fifth hole</td>
+<td>Two holes are used</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The SD NAND shares the SPI bus with the head</td>
+<td>Still so. Test the bus timing during SD access</td>
+</tr>
+<tr>
+<td>8</td>
+<td>P2/P3 courtyards 0.10 mm apart, P3/XIAO 0.01 mm</td>
+<td>Gone. P3 was removed</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Questions:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>State in Rev A (2026-12-22)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Measure the milled USB cut and the plug play for the drawing</td>
+<td>A 9.2 × 3.5 mm cut is proposed. Test it with the soldered carrier</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Is the long-wall L acceptable, with a test of the received signal strength on a steel plate before release? Or fund an external antenna now?</td>
+<td>Replaced by the floor position. The radio test is still open</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Is the M8 × 0.5 socket allowed on a 2.22 mm wall, and what comes with it (nut, O-ring)?</td>
+<td>See conflict 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>M8 leads into P4 (PicoBlade 6-pin) or soldered to pads?</td>
+<td>Soldered into six plated holes</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Which cell fits the battery box BOX4U 6U-060604, and which cable length?</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Run the 3V3 back-feed bench test, or design in the TPS63030 → BAT alternative?</td>
+<td>Test planned</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GSV-pico I²C address, to check against the TCA6408A (0x20/0x21)</td>
+<td>Not needed, the digital interface was removed</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Does the plain XIAO ESP32S3 have the B2B socket fitted? It matters only for a future stack</td>
+<td>Open</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="files">Files</h2>
+<p><strong>Current (after the feedback):</strong></p>
+<ul>
+<li>Scripts, standard library: <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/variant_a_v11.py.html">variant_a_v11.py</a> (block plan, checks), <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/wall_sketches.py.html">wall_sketches.py</a> (XIAO at the wall, USB-C, external head, Wio stack), <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_sketch.py.html">antenna_a02_sketch.py</a>.</li>
+<li>Scripts, FreeCAD (<code>freecadcmd &lt;script&gt;</code>): <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/xiao_wall_top_fit.py.html">xiao_wall_top_fit.py</a>, <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_fit.py.html">antenna_a02_fit.py</a>, <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_a02_diag.py.html">antenna_a02_diag.py</a> (run after the fit).</li>
+<li>Data: <code>variant_a_v11.json</code>, <code>xiao_wall_top.json</code>, <code>antenna_a02.json</code>, <code>antenna_a02_diag.json</code>.</li>
+<li>Sketches: <a href="A-v11-top.svg" data-zoom="">A-v11-top.svg</a>, <a href="A-v11-underside.svg" data-zoom="">A-v11-underside.svg</a>, <a href="xiao-wall-top.svg" data-zoom="">xiao-wall-top.svg</a>, <a href="usb-confirmed.svg" data-zoom="">usb-confirmed.svg</a>, <a href="antenna-a02.svg" data-zoom="">antenna-a02.svg</a>, <a href="external-sensor.svg" data-zoom="">external-sensor.svg</a>, <a href="wio-stack.svg" data-zoom="">wio-stack.svg</a>.</li>
+</ul>
+<p><strong>First round (history):</strong></p>
+<ul>
+<li>Scripts: <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/layout_study.py.html">layout_study.py</a>; <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/xiao_wall_fit.py.html">xiao_wall_fit.py</a>, <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/underside_fit.py.html">underside_fit.py</a>, <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/antenna_fit.py.html">antenna_fit.py</a> for FreeCAD; <a href="../../../../source/hardware/v1/verification/layout-study-esp32s3/usb_options.py.html">usb_options.py</a>.</li>
+<li>Data: <code>placement.json</code>, <code>xiao_wall.json</code>, <code>underside.json</code>, <code>antenna.json</code>.</li>
+<li>Sketches: <a href="overview.svg" data-zoom="">overview.svg</a>; <a href="A-xiao.svg" data-zoom="">A-xiao.svg</a>, <a href="B-wroom1u.svg" data-zoom="">B-wroom1u.svg</a>, <a href="C-mini1u.svg" data-zoom="">C-mini1u.svg</a>; <a href="A-underside.svg" data-zoom="">A-underside.svg</a>; <a href="antenna.svg" data-zoom="">antenna.svg</a>; <a href="usb-cutout.svg" data-zoom="">usb-cutout.svg</a>; <a href="usb-options.svg" data-zoom="">usb-options.svg</a> and <code>usb-A.svg</code> to <code>usb-E.svg</code>. They still show dx 1.80, the on-carrier IIS3DWB and the lid antenna.</li>
+</ul>
+<p><strong>Sources:</strong></p>
+<ul>
+<li>Downloaded only to the session scratchpad, not to the repo: Seeed A-02 antenna <code>318020968.pdf</code>; Espressif ESP32-S3-WROOM-1/1U datasheet v1.8; Espressif ESP32-S3-MINI-1/1U datasheet v1.7; Seeed <code>Wio-SX1262_for_XIAO_3D_file.step</code> (3.75 MB).</li>
+<li>PartsPlan (doc hash, pages): PMEG1020EH 4d028e9a…; TPS63031 7332b6b3… (SLVS696D); SGM6029 79d7e25a…, page 16; ADS1234 1fa87dc2… (SBAS350H); Littelfuse 1206L 09cba505…, pages 1–2.</li>
+<li>Company share, read only: <code>Z:\Elektronik\GSVpico\</code> (Binder, Tensility, Molex, BOX4U 6U-060604, Hammond 1551, Conec, pin sheet <code>Belegung-Picoblade.pdf</code>, machining drawing <code>Gehaeuse-Bearbeitung.pdf</code>); GSV-6pico <code>README.txt</code> and <code>BOM.csv</code>.</li>
+<li>Repo: <span class="repo" title="Only in the repository: docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf">XIAO schematic, pages 3–4</span>; <a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">V1.1 parts plan</a>.</li>
+</ul>
+<h2 id="21-decisions-after-the-study">21. Decisions after the study</h2>
+<p>Taken with the project lead on 2026-12-21, if no other date is given.</p>
+<ul>
+<li><strong>External sensor connector, update the same day:</strong> the project lead prefers the 6-pin Binder M8 (series 718, flange socket 76 6018 0111 00006-0200 in the end wall, as in section 15) over a PicoBlade cable entry. The sensor head plugs in with a 6-core M8 cable; inside, the socket's six AWG26 leads go to the carrier, preferably through a 6-pin PicoBlade header with AWG26 crimp contacts (soldered pads as the alternative). Still open: Binder's confirmation for the 2.22 mm wall. Rev A solders the leads into six holes and puts a 0.50 mm washer under the nut.</li>
+<li><strong>External sensor link (earlier the same day, superseded at the wall by the M8 decision above):</strong> a 6-core cable and a 6-pin Molex PicoBlade header on the carrier, 4-wire SPI as today (CS, SCK, MOSI, MISO, 3V3, GND). This replaces the M8 recommendation of section 15 and the 5-core Tensility 30-01129 / 3-wire SPI alternative. Still to choose: the 6-core cable (shielded, temperature rating at the bearing housing; the Tensility cable is rated only to 70 °C), the cable entry (gland in a wall hole) and the matching PicoBlade housing and crimp contacts for the chosen gauge.</li>
+<li><strong>Speed inputs:</strong> Schmitt-trigger channels with the 74LVC1G17 (D4 answered); the MMBT3904 / NSBC114ED transistor stage is dropped.</li>
+<li><strong>I/O expander:</strong> TCA6408A replaces the TCA9536.</li>
+<li><strong>Reverse polarity:</strong> PMEG1020EH; PTC footprint with 0 Ω option.</li>
+<li><strong>3V3 back-feed of the XIAO:</strong> stays an open question with a planned bench test; keep room for the fallback. Rev A has the open link R1 for this.</li>
+<li><strong>Antenna:</strong> the A-02 radiator may be trimmed outside its copper traces (owner); Rev A uses the flat floor placement since 2026-12-22 with one corner of 7.8 × 3.1 mm cut off (<a href="../../fit.html#antenna">fit</a>). Trimming the long sides would cut traces. The long-wall L remains the fallback.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>hardware/v1/verification/layout-study-esp32s3/layout-study.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../p4-sensoranschluss.html"><span>Previous</span>Sensor port P4</a><a rel="next" href="../outline-study/outline-study.html"><span>Next</span>Outline study</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#result-and-what-rev-a-does">Result and what Rev A does</a></li><li class="l2"><a href="#variants-compared">Variants compared</a></li><li class="l2"><a href="#where-to-find-what">Where to find what</a></li><li class="l2"><a href="#feedback-that-changed-the-study">Feedback that changed the study</a></li><li class="l2"><a href="#recommendation-of-2026-12-21-after-the-feedback">Recommendation of 2026-12-21, after the feedback</a></li><li class="l2"><a href="#first-round-recommendation-superseded">First-round recommendation (superseded)</a></li><li class="l2"><a href="#method-and-frame">Method and frame</a></li><li class="l2"><a href="#1-which-module-fits-between-the-columns">1. Which module fits &quot;between the columns&quot;</a></li><li class="l2"><a href="#2-xiao-against-the-end-wall">2. XIAO against the end wall</a></li><li class="l2"><a href="#3-usb-c-cutout-in-the-end-wall">3. USB-C cutout in the end wall</a></li><li class="l2"><a href="#4-variants">4. Variants</a></li><li class="l2"><a href="#5-free-pins-and-sd-nand-chip-select">5. Free pins and SD NAND chip select</a></li><li class="l2"><a href="#6-cable-entries-picoblade">6. Cable entries: PicoBlade</a></li><li class="l2"><a href="#7-power-input-path">7. Power input path</a></li><li class="l2"><a href="#8-carrier-underside">8. Carrier underside</a></li><li class="l2"><a href="#9-antenna">9. Antenna</a></li><li class="l2"><a href="#10-conflicts">10. Conflicts</a></li><li class="l2"><a href="#11-open-questions-for-the-owner">11. Open questions for the owner</a></li><li class="l2"><a href="#12-xiao-at-the-wall-confirmed-by-the-physical-test">12. XIAO at the wall, confirmed by the physical test</a></li><li class="l2"><a href="#13-carrier-block-plan-after-the-feedback">13. Carrier block plan after the feedback</a></li><li class="l2"><a href="#14-antenna-a-02-systematic-fit">14. Antenna A-02: systematic fit</a></li><li class="l2"><a href="#15-external-iis3dwb-head">15. External IIS3DWB head</a></li><li class="l2"><a href="#16-power-path">16. Power path</a></li><li class="l2"><a href="#17-j2-digital-gsv-pico-or-analog-bridge">17. J2: digital GSV-pico or analog bridge</a></li><li class="l2"><a href="#18-lora-option">18. LoRa option</a></li><li class="l2"><a href="#19-parts-shared-with-the-gsv-6pico-or-gsv-pico-and-new">19. Parts: shared with the GSV-6pico or GSV-pico, and new</a></li><li class="l2"><a href="#20-conflicts-and-open-questions-after-the-feedback">20. Conflicts and open questions after the feedback</a></li><li class="l2"><a href="#files">Files</a></li><li class="l2"><a href="#21-decisions-after-the-study">21. Decisions after the study</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../../../README.html" aria-current=true>Documentation</a><a href="../../../../board.html">Board</a><a href="../../../../energy.html">Energy</a><a href="../../../../bearing.html">Bearing</a><a href="../../../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../../../README.html">Project overview</a></li><li><a href="../../../../docs/setup.html">Set up the PC</a></li><li><a href="../../../../docs/hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../../../../docs/hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../../../../docs/hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../../../../docs/quickstart.html">Quickstart: flash, record</a></li><li><a href="../../../../docs/live-view.html">About the live view</a></li><li><a href="../../../../docs/glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details open><summary>Hardware</summary><ul><li><a href="../../README.html">Carrier Rev A</a></li><li><a href="../../fit.html">Enclosure fit</a></li><li><a href="../../../../docs/hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../README.html">Verification overview</a></li><li><a href="../wiring.html">Net and wiring check</a></li><li><a href="../signal-integrity.html">Signal integrity</a></li><li><a href="../spice.html">SPICE simulation</a></li><li><a href="../p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="layout-study.html" aria-current=page>Layout study</a></li><li><a href="../outline-study/outline-study.html">Outline study</a></li><li><a href="../../../../docs/referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../../../../docs/firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../../../../docs/usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../../../../docs/wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../../../../docs/config.html">Pins and settings</a></li><li><a href="../../../../docs/firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../../../../docs/firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../../../../docs/firmware-tour.html">About the firmware tour</a></li><li><a href="../../../../docs/firmware/modularitaet.html">Module structure</a></li><li><a href="../../../../docs/firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../../../../docs/firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../../../../docs/firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../../../../docs/fault-detection.html">How fault detection works</a></li><li><a href="../../../../docs/firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../../../../docs/firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../../../../docs/firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../../../../docs/firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="../../../../docs/research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../../../../docs/research/compact-learned-set.html">Compact learned set</a></li><li><a href="../../../../docs/firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../../../../docs/firmware/detection-architecture.html">Detection architecture</a></li><li><a href="../../../../docs/research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../../../../docs/bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../../../../docs/firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../../../../docs/firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="../../../../docs/research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../../../../docs/research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../../../../docs/diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../../../../docs/diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../../../../docs/diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../../../../docs/diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../../../../docs/firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../../../../docs/firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../../../../docs/firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../../../../docs/firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../../../../docs/firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../../../../docs/competitor-comparison.html">Competitor comparison</a></li><li><a href="../../../../docs/research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../../../../docs/firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../../../TODO.html">Backlog</a></li><li><a href="../../../../CHANGELOG.html">Changelog</a></li><li><a href="../../../../docs/website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../../../../docs/todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../../../../docs/todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../../../../docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../../../../docs/research/detection-architecture-review.html">Architecture review</a></li><li><a href="../../../../docs/research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../../../../docs/research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../../../../docs/diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../../../../docs/diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../../../../docs/research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event detection: band, triggers and events · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html" aria-current=page>Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="event-detection-band-triggers-and-events">Event detection: band, triggers and events</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../fault-detection.html">How fault detection works</a> · <a href="datenpfad-und-verarbeitung.html">Data path and processing</a> · <a href="../usb-schnittstellen.html#shell-commands">Shell commands</a> · <a href="baseline-v2-design.html">Baseline v2 design</a> · <a href="einsatzprofile.html">Deployment profiles</a> · <a href="../live-view.html">Live view</a></p>
+<p><strong>Status: in the firmware on <code>main</code>, checked against the code on 2026-12-22.</strong> This is baseline v2, stage A, with settings and band saved in flash.</p>
+<p>This page is the reference for what the node does today: which values it computes, how it learns what is normal, when it reports an event and what an event contains. For the wider picture, including what is only planned, start with <a href="../fault-detection.html">how fault detection works</a>.</p>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>In short</p>
+<p></p>
+<ul>
+<li>The node judges <strong>nine values per second</strong>: RMS, peak and kurtosis on each of the three axes. Each of them is called a <strong>channel</strong>.</li>
+<li>It <strong>learns a band</strong> per channel: a center, a spread and a normal range from <code>lo</code> to <code>hi</code>.</li>
+<li>A value above the <strong>trigger</strong> or below the <strong>drop trigger</strong> starts an <strong>event</strong>. The event sends the raw signal at 10 kHz, from up to 10 s before the trigger.</li>
+<li>By default the band keeps learning. In <code>fixed</code> mode it stays frozen after the learning time.</li>
+<li>An event says &quot;unusual for this machine&quot;. It does not say what is broken.</li>
+</ul>
+</aside>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What do RMS, peak and kurtosis show?</td>
+<td><a href="#1-the-nine-channels">1. The nine channels</a></td>
+</tr>
+<tr>
+<td>When does the node learn and when does it report?</td>
+<td><a href="#2-phases">2. Phases</a>, <a href="#4-learning-modes">4. Learning modes</a></td>
+</tr>
+<tr>
+<td>How are the limits computed?</td>
+<td><a href="#3-the-band-and-its-thresholds">3. The band and its thresholds</a></td>
+</tr>
+<tr>
+<td>What does an event contain?</td>
+<td><a href="#5-events">5. Events</a></td>
+</tr>
+<tr>
+<td>An event was reported. What now?</td>
+<td><a href="#read-an-event">Read an event</a></td>
+</tr>
+<tr>
+<td>What survives a restart?</td>
+<td><a href="#6-after-a-restart">6. After a restart</a></td>
+</tr>
+<tr>
+<td>How do I check a recording?</td>
+<td><a href="#7-check-a-recording-against-the-reference-model">7. Reference model</a></td>
+</tr>
+<tr>
+<td>What does the detection miss?</td>
+<td><a href="#9-known-limits">9. Known limits</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-the-nine-channels">1. The nine channels</h2>
+<p>The node cuts the 10 kHz signal of every axis into windows of one second, 10,000 samples each. From each window it computes three values that the detection judges:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Formula</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-rms">
+<td><strong>RMS</strong></td>
+<td>√(Σ(y − μ)² / N)</td>
+<td>m/s²</td>
+</tr>
+<tr id="term-peak">
+<td><strong>Peak</strong></td>
+<td>max(y<sub>max</sub> − μ, μ − y<sub>min</sub>)</td>
+<td>m/s²</td>
+</tr>
+<tr id="term-kurtosis">
+<td><strong>Kurtosis</strong></td>
+<td>(Σ(y − μ)⁴ / N) / (Σ(y − μ)² / N)²</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>y</code> are the samples of one axis, <code>μ</code> is their mean and <code>N</code> = 10,000. Subtracting the mean removes gravity.</p>
+<figure><span class="widget" id="figure-signal-features" data-widget="signal-features" data-src="../../theme/widgets/signal-features.js?659e5667" style="--high:580;--middle:816;--tall:1072"><span class="fig" style="--w:877;--h:504"><img class="day" src="../assets/signal-features.svg" width="877" height="504" alt="Four synthetic windows of one second. A steady tone has RMS 0.50, peak 0.71 and kurtosis 1.5. Even noise of the same RMS has peak 2.09 and kurtosis 3.0. The same noise with ten short impacts has RMS 0.54, peak 4.87 and kurtosis 7.0. Twice the noise has RMS 1.00, peak 4.18 and kurtosis 3.0." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="../assets/signal-features.dark.svg" width="877" height="504" alt="Four synthetic windows of one second. A steady tone has RMS 0.50, peak 0.71 and kurtosis 1.5. Even noise of the same RMS has peak 2.09 and kurtosis 3.0. The same noise with ten short impacts has RMS 0.54, peak 4.87 and kurtosis 7.0. Twice the noise has RMS 1.00, peak 4.18 and kurtosis 3.0." decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<p><em>Synthetic signals, computed with the formulas above by <a href="../../source/scripts/generate_signal_feature_diagram.py.html"><code>generate_signal_feature_diagram.py</code></a>. The short impacts raise the RMS by only 8 %, but more than double peak and kurtosis.</em></p>
+<p><strong>What each value tells you:</strong></p>
+<ul>
+<li><strong>RMS is the strength of the vibration over the whole second.</strong> It rises with unbalance, looseness, wear or load. It falls when the machine stops. A short knock hardly changes it.</li>
+<li><strong>Peak is the largest single deflection.</strong> It rises with knocks and shocks. It also rises when the whole vibration gets stronger, so look at it together with the RMS.</li>
+<li><strong>Kurtosis is how spiky the signal is, whatever its strength.</strong> A pure sine has 1.5, even noise about 3, and separate short impacts give much more. Early bearing damage and loose parts that knock can show here first. When the impacts become so frequent that they overlap, kurtosis falls again.</li>
+</ul>
+<p>These causes are typical, not certain. The same value can have several causes, and none of the three names a part. A weak fault that rings in a narrow frequency band can hide from all three (<a href="fehlererkennung-verbessern.html#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis">research</a>).</p>
+<p><strong>Other values the node computes:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Unit</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-mean">
+<td>Mean</td>
+<td>μ, the static part: gravity, tilt and sensor offset</td>
+<td>m/s²</td>
+<td>Sent in STATS, reference for the 100 ms peak</td>
+</tr>
+<tr id="term-minimum-maximum">
+<td>Minimum, maximum</td>
+<td>Smallest and largest sample of the window</td>
+<td>m/s²</td>
+<td>Sent in STATS</td>
+</tr>
+<tr id="term-100-ms-peak">
+<td>100 ms peak</td>
+<td>Largest deviation of 1,000 samples from the mean of the last full window</td>
+<td>m/s²</td>
+<td><a href="#5-events">Fast path</a> for short impacts</td>
+</tr>
+<tr id="term-spectrum">
+<td>Spectrum</td>
+<td>Amplitude per 2.44 Hz bin, averaged with Welch's method</td>
+<td>m/s²</td>
+<td>Display and recording only, not judged (<a href="datenpfad-und-verarbeitung.html#7-welch-spectrum-and-fft">data path</a>)</td>
+</tr>
+<tr id="term-impact-strength">
+<td>Impact strength</td>
+<td>RMS of the second difference over the first 2 ms of an impact</td>
+<td>m/s²</td>
+<td>Only in the optional <a href="#8-optional-impact-rhythm-mode">rhythm mode</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>crest factor</strong>, peak divided by RMS, is common in vibration analysis. The node does not compute it, but you can get it from STATS. How the sums are formed on the ESP32 is described in the <a href="datenpfad-und-verarbeitung.html#6-window-statistics">data path, section 6</a>.</p>
+<h2 id="2-phases">2. Phases</h2>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:718px"><svg style="font-size-adjust:.507" id="m8e29e6a3b9c3" width="718.47900390625" xmlns="http://www.w3.org/2000/svg" class="statediagram" height="513" viewBox="4 4 718.47900390625 513" role="graphics-document document" aria-roledescription="stateDiagram"><style>#m8e29e6a3b9c3{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#m8e29e6a3b9c3 .error-icon{fill:var(--fill);}#m8e29e6a3b9c3 .error-text{fill:var(--ink);stroke:var(--ink);}#m8e29e6a3b9c3 .edge-thickness-normal{stroke-width:1px;}#m8e29e6a3b9c3 .edge-thickness-thick{stroke-width:3.5px;}#m8e29e6a3b9c3 .edge-pattern-solid{stroke-dasharray:0;}#m8e29e6a3b9c3 .edge-thickness-invisible{stroke-width:0;fill:none;}#m8e29e6a3b9c3 .edge-pattern-dashed{stroke-dasharray:3;}#m8e29e6a3b9c3 .edge-pattern-dotted{stroke-dasharray:2;}#m8e29e6a3b9c3 .marker{fill:var(--soft);stroke:var(--soft);}#m8e29e6a3b9c3 .marker.cross{stroke:var(--soft);}#m8e29e6a3b9c3 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#m8e29e6a3b9c3 p{margin:0;}#m8e29e6a3b9c3 defs [id$="-barbEnd"]{fill:var(--soft);stroke:var(--soft);}#m8e29e6a3b9c3 g.stateGroup text{fill:var(--ink);stroke:none;font-size:10px;}#m8e29e6a3b9c3 g.stateGroup text{fill:var(--ink);stroke:none;font-size:10px;}#m8e29e6a3b9c3 g.stateGroup .state-title{font-weight:bolder;fill:var(--ink);}#m8e29e6a3b9c3 g.stateGroup rect{fill:var(--paper);stroke:var(--ink);}#m8e29e6a3b9c3 g.stateGroup line{stroke:var(--soft);stroke-width:1;}#m8e29e6a3b9c3 .transition{stroke:var(--soft);stroke-width:1;fill:none;}#m8e29e6a3b9c3 .stateGroup .composit{fill:var(--paper);border-bottom:1px;}#m8e29e6a3b9c3 .stateGroup .alt-composit{fill:var(--line);border-bottom:1px;}#m8e29e6a3b9c3 .state-note{stroke:var(--line);fill:var(--fill);}#m8e29e6a3b9c3 .state-note text{fill:var(--ink);stroke:none;font-size:10px;}#m8e29e6a3b9c3 .stateLabel .box{stroke:none;stroke-width:0;fill:var(--paper);}#m8e29e6a3b9c3 .edgeLabel .label rect{fill:var(--paper);}#m8e29e6a3b9c3 .edgeLabel{background-color:var(--paper);text-align:center;}#m8e29e6a3b9c3 .edgeLabel p{background-color:var(--paper);}#m8e29e6a3b9c3 .edgeLabel rect{background-color:var(--paper);fill:var(--paper);}#m8e29e6a3b9c3 .edgeLabel .label text{fill:var(--ink);}#m8e29e6a3b9c3 .label div .edgeLabel{color:var(--ink);}#m8e29e6a3b9c3 .stateLabel text{fill:var(--ink);font-size:10px;font-weight:bold;}#m8e29e6a3b9c3 .node circle.state-start{fill:var(--soft);stroke:var(--soft);}#m8e29e6a3b9c3 .node .fork-join{fill:var(--soft);stroke:var(--soft);}#m8e29e6a3b9c3 .node circle.state-end{fill:var(--ink);stroke:var(--paper);stroke-width:1.5;}#m8e29e6a3b9c3 .end-state-inner{fill:var(--paper);stroke-width:1.5;}#m8e29e6a3b9c3 .node rect{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#m8e29e6a3b9c3 .node polygon{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#m8e29e6a3b9c3 [id$="-barbEnd"]{fill:var(--soft);}#m8e29e6a3b9c3 .statediagram-cluster rect{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#m8e29e6a3b9c3 .cluster-label,#m8e29e6a3b9c3 .nodeLabel{color:var(--ink);}#m8e29e6a3b9c3 .statediagram-cluster rect.outer{rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-state .divider{stroke:var(--ink);}#m8e29e6a3b9c3 .statediagram-state .title-state{rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-cluster.statediagram-cluster .inner{fill:var(--paper);}#m8e29e6a3b9c3 .statediagram-cluster.statediagram-cluster-alt .inner{fill:var(--fill);}#m8e29e6a3b9c3 .statediagram-cluster .inner{rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-state rect.basic{rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-state rect.divider{stroke-dasharray:10,10;fill:var(--fill);}#m8e29e6a3b9c3 .note-edge{stroke-dasharray:5;}#m8e29e6a3b9c3 .statediagram-note rect{fill:var(--fill);stroke:var(--line);stroke-width:1px;rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-note rect{fill:var(--fill);stroke:var(--line);stroke-width:1px;rx:0;ry:0;}#m8e29e6a3b9c3 .statediagram-note text{fill:var(--ink);}#m8e29e6a3b9c3 .statediagram-note .nodeLabel{color:var(--ink);}#m8e29e6a3b9c3 .statediagram .edgeLabel{color:red;}#m8e29e6a3b9c3 [id$="-dependencyStart"],#m8e29e6a3b9c3 [id$="-dependencyEnd"]{fill:var(--soft);stroke:var(--soft);stroke-width:1;}#m8e29e6a3b9c3 .statediagramTitleText{text-anchor:middle;font-size:18px;fill:var(--ink);}#m8e29e6a3b9c3 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}</style><g><defs><marker id="m8e29e6a3b9c3_stateDiagram-barbEnd" refX="19" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M 19,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M287.20838216145836,26L287.20838216145836,58.928932188134524Q287.20838216145836,66 280.1373143495929,66L203.7794499733239,66Q196.70838216145842,66 196.70838216145842,73.07106781186548L196.70838216145842,145" id="m8e29e6a3b9c3-edge0" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge0" data-points="W3sieCI6Mjg3LjIwODM4MjE2MTQ1ODM2LCJ5IjoyNn0seyJ4IjoyODcuMjA4MzgyMTYxNDU4MzYsInkiOjY2fSx7IngiOjE5Ni43MDgzODIxNjE0NTg0MiwieSI6NjZ9LHsieCI6MTk2LjcwODM4MjE2MTQ1ODQyLCJ5IjoxNDV9XQ==" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M285.20838216145836,25.708197593688965L285.20838216145836,26L285.20838216145836,38.928932188134524Q285.20838216145836,46 292.27944997332384,46L405.5270767193846,46Q412.59814453125006,46 412.59814453125006,53.071067811865476L412.59814453125006,95.5L412.59814453125006,233.75L412.59814453125006,264.4289321881345Q412.59814453125006,271.5 405.5270767193846,271.5L393.65098317644885,271.5Q386.57991536458337,271.5 386.57991536458337,278.5710678118655L386.57991536458337,291.5" id="m8e29e6a3b9c3-edge1" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge1" data-points="W3sieCI6Mjg1LjIwODM4MjE2MTQ1ODM2LCJ5IjoyNS43MDgxOTc1OTM2ODg5NjV9LHsieCI6Mjg1LjIwODM4MjE2MTQ1ODM2LCJ5IjoyNn0seyJ4IjoyODUuMjA4MzgyMTYxNDU4MzYsInkiOjQ2fSx7IngiOjQxMi41OTgxNDQ1MzEyNTAwNiwieSI6NDZ9LHsieCI6NDEyLjU5ODE0NDUzMTI1MDA2LCJ5Ijo5NS41fSx7IngiOjQxMi41OTgxNDQ1MzEyNTAwNiwieSI6MjMzLjc1fSx7IngiOjQxMi41OTgxNDQ1MzEyNTAwNiwieSI6MjcxLjV9LHsieCI6Mzg2LjU3OTkxNTM2NDU4MzM3LCJ5IjoyNzEuNX0seyJ4IjozODYuNTc5OTE1MzY0NTgzMzcsInkiOjI5MS41fV0=" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M216.0417154947918,176L216.0417154947918,188.92893218813452Q216.0417154947918,196 223.11278330665726,196L280.34218088605127,196Q287.41324869791674,196 287.41324869791674,203.07106781186548L287.41324869791674,264.4289321881345Q287.41324869791674,271.5 294.4843165097822,271.5L340.8421808860512,271.5Q347.9132486979167,271.5 347.9132486979167,278.5710678118655L347.9132486979167,291.5" id="m8e29e6a3b9c3-edge2" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge2" data-points="W3sieCI6MjE2LjA0MTcxNTQ5NDc5MTgsInkiOjE3Nn0seyJ4IjoyMTYuMDQxNzE1NDk0NzkxOCwieSI6MTk2fSx7IngiOjI4Ny40MTMyNDg2OTc5MTY3NCwieSI6MTk2fSx7IngiOjI4Ny40MTMyNDg2OTc5MTY3NCwieSI6MjcxLjV9LHsieCI6MzQ3LjkxMzI0ODY5NzkxNjcsInkiOjI3MS41fSx7IngiOjM0Ny45MTMyNDg2OTc5MTY3LCJ5IjoyOTEuNX1d" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M378.84658203125,322.5L378.84658203125,355.4289321881345Q378.84658203125,362.5 385.9176498431155,362.5L436.7790298443846,362.5Q443.85009765625006,362.5 443.85009765625006,369.5710678118655L443.85009765625006,430.9289321881345Q443.85009765625006,438 450.92116546811553,438L556.8777277610511,438Q563.9487955729167,438 563.9487955729167,445.0710678118655L563.9487955729167,478" id="m8e29e6a3b9c3-edge3" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge3" data-points="W3sieCI6Mzc4Ljg0NjU4MjAzMTI1LCJ5IjozMjIuNX0seyJ4IjozNzguODQ2NTgyMDMxMjUsInkiOjM2Mi41fSx7IngiOjQ0My44NTAwOTc2NTYyNTAwNiwieSI6MzYyLjV9LHsieCI6NDQzLjg1MDA5NzY1NjI1MDA2LCJ5Ijo0Mzh9LHsieCI6NTYzLjk0ODc5NTU3MjkxNjcsInkiOjQzOH0seyJ4Ijo1NjMuOTQ4Nzk1NTcyOTE2NywieSI6NDc4fV0=" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M602.6154622395834,478L602.6154622395834,445.0710678118655Q602.6154622395834,438 609.6865300514489,438L610.7516860943845,438Q617.82275390625,438 617.82275390625,430.9289321881345L617.82275390625,349.5710678118655Q617.82275390625,342.5 610.7516860943845,342.5L409.11764984311554,342.5Q402.04658203125007,342.5 402.04658203125007,335.4289321881345L402.04658203125007,322.5" id="m8e29e6a3b9c3-edge4" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge4" data-points="W3sieCI6NjAyLjYxNTQ2MjIzOTU4MzQsInkiOjQ3OH0seyJ4Ijo2MDIuNjE1NDYyMjM5NTgzNCwieSI6NDM4fSx7IngiOjYxNy44MjI3NTM5MDYyNSwieSI6NDM4fSx7IngiOjYxNy44MjI3NTM5MDYyNSwieSI6MzQyLjV9LHsieCI6NDAyLjA0NjU4MjAzMTI1MDA3LCJ5IjozNDIuNX0seyJ4Ijo0MDIuMDQ2NTgyMDMxMjUwMDcsInkiOjMyMi41fV0=" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M332.44658203125005,322.5L332.44658203125005,335.4289321881345Q332.44658203125005,342.5 325.37551421938457,342.5L165.57106781186553,342.5Q158.50000000000006,342.5 158.50000000000006,349.5710678118655L158.50000000000006,430.9289321881345Q158.50000000000006,438 165.57106781186553,438L203.00046539125958,438Q210.07153320312506,438 210.07153320312506,445.0710678118655L210.07153320312506,478" id="m8e29e6a3b9c3-edge5" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge5" data-points="W3sieCI6MzMyLjQ0NjU4MjAzMTI1MDA1LCJ5IjozMjIuNX0seyJ4IjozMzIuNDQ2NTgyMDMxMjUwMDUsInkiOjM0Mi41fSx7IngiOjE1OC41MDAwMDAwMDAwMDAwNiwieSI6MzQyLjV9LHsieCI6MTU4LjUwMDAwMDAwMDAwMDA2LCJ5Ijo0Mzh9LHsieCI6MjEwLjA3MTUzMzIwMzEyNTA2LCJ5Ijo0Mzh9LHsieCI6MjEwLjA3MTUzMzIwMzEyNTA2LCJ5Ijo0Nzh9XQ==" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M181.07153320312506,478L181.07153320312506,465.0710678118655Q181.07153320312506,458 174.00046539125958,458L108.57106781186553,458Q101.50000000000006,458 101.50000000000006,450.9289321881345L101.50000000000006,400.25L101.50000000000006,233.75L101.50000000000006,203.07106781186548Q101.50000000000006,196 108.57106781186553,196L170.30398101625963,196Q177.3750488281251,196 177.3750488281251,188.92893218813452L177.3750488281251,176" id="m8e29e6a3b9c3-edge6" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge6" data-points="W3sieCI6MTgxLjA3MTUzMzIwMzEyNTA2LCJ5Ijo0Nzh9LHsieCI6MTgxLjA3MTUzMzIwMzEyNTA2LCJ5Ijo0NTh9LHsieCI6MTAxLjUwMDAwMDAwMDAwMDA2LCJ5Ijo0NTh9LHsieCI6MTAxLjUwMDAwMDAwMDAwMDA2LCJ5Ijo0MDAuMjV9LHsieCI6MTAxLjUwMDAwMDAwMDAwMDA2LCJ5IjoyMzMuNzV9LHsieCI6MTAxLjUwMDAwMDAwMDAwMDA2LCJ5IjoxOTZ9LHsieCI6MTc3LjM3NTA0ODgyODEyNTEsInkiOjE5Nn0seyJ4IjoxNzcuMzc1MDQ4ODI4MTI1MSwieSI6MTc2fV0=" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path><path d="M239.07153320312506,478L239.07153320312506,445.0710678118655Q239.07153320312506,438 246.14260101499053,438L283.5719985943846,438Q290.64306640625006,438 290.64306640625006,430.9289321881345L290.64306640625006,369.5710678118655Q290.64306640625006,362.5 297.71413421811553,362.5L348.57551421938456,362.5Q355.64658203125003,362.5 355.64658203125003,355.4289321881345L355.64658203125003,322.5" id="m8e29e6a3b9c3-edge7" class="edge-thickness-normal edge-pattern-solid transition" style="fill:none;;;fill:none" data-edge="true" data-et="edge" data-id="edge7" data-points="W3sieCI6MjM5LjA3MTUzMzIwMzEyNTA2LCJ5Ijo0Nzh9LHsieCI6MjM5LjA3MTUzMzIwMzEyNTA2LCJ5Ijo0Mzh9LHsieCI6MjkwLjY0MzA2NjQwNjI1MDA2LCJ5Ijo0Mzh9LHsieCI6MjkwLjY0MzA2NjQwNjI1MDA2LCJ5IjozNjIuNX0seyJ4IjozNTUuNjQ2NTgyMDMxMjUwMDMsInkiOjM2Mi41fSx7IngiOjM1NS42NDY1ODIwMzEyNTAwMywieSI6MzIyLjV9XQ==" data-look="classic" marker-end="url(#m8e29e6a3b9c3_stateDiagram-barbEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(196.69519856770842, 95.5)"><g class="label" data-id="edge0" transform="translate(-0.04931640625, -10.5)"><g><rect class="background" style="" x="-92.4375" y="1" width="184.9736328125" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">first</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> start</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> learning</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> reset</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(412.21533203125006, 160.5)"><g class="label" data-id="edge1" transform="translate(0, -10.5)"><g><rect class="background" style="" x="-70.6171875" y="1" width="141.234375" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">saved</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> band</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> restored</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(287.26481119791674, 233.75)"><g class="label" data-id="edge2" transform="translate(0, -18.75)"><g><rect class="background" style="" x="-70.8515625" y="1" width="141.703125" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">learning</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> time</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 30</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">windows</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(443.83642578125006, 400.25)"><g class="label" data-id="edge3" transform="translate(-0.298828125, -10.5)"><g><rect class="background" style="" x="-56.6875" y="1" width="113.97265625" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">beyond</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> a</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> trigger</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(617.65087890625, 400.25)"><g class="label" data-id="edge4" transform="translate(0, -18.75)"><g><rect class="background" style="" x="-96.828125" y="1" width="193.65625" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">quiet,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> max</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> length</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> session</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">end</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(158.32153320312506, 400.25)"><g class="label" data-id="edge5" transform="translate(-0.118408203125, -10.5)"><g><rect class="background" style="" x="-35.703125" y="1" width="71.64306640625" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">trigger</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> off</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(101.09570312500006, 307)"><g class="label" data-id="edge6" transform="translate(-0.376953125, -10.5)"><g><rect class="background" style="" x="-88.71875" y="1" width="178.19140625" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">trigger</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> on,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> band</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> not</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ready</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(290.49658203125006, 400.25)"><g class="label" data-id="edge7" transform="translate(-0.376953125, -10.5)"><g><rect class="background" style="" x="-75.9765625" y="1" width="152.70703125" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">trigger</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> on,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> band</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ready</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default" id="m8e29e6a3b9c3-state-root_start-1" data-look="classic" transform="translate(287.20838216145836, 19)"><circle class="state-start" r="7" width="14" height="14"></circle></g><g class="node  statediagram-state" id="m8e29e6a3b9c3-state-learning-6" data-look="classic" transform="translate(196.70838216145842, 160.5)"><rect class="basic label-container" style="" rx="0" ry="0" x="-68" y="-15.5" width="136" height="31"></rect><g class="label" style="text-anchor:middle" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">learning</tspan></tspan></text></g></g></g><g class="node  statediagram-state" id="m8e29e6a3b9c3-state-armed-7" data-look="classic" transform="translate(367.24658203125, 307)"><rect class="basic label-container" style="" rx="0" ry="0" x="-68" y="-15.5" width="136" height="31"></rect><g class="label" style="text-anchor:middle" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">armed</tspan></tspan></text></g></g></g><g class="node  statediagram-state" id="m8e29e6a3b9c3-state-event-4" data-look="classic" transform="translate(583.28212890625, 493.5)"><rect class="basic label-container" style="" rx="0" ry="0" x="-68" y="-15.5" width="136" height="31"></rect><g class="label" style="text-anchor:middle" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">event</tspan></tspan></text></g></g></g><g class="node  statediagram-state" id="m8e29e6a3b9c3-state-off-7" data-look="classic" transform="translate(210.07153320312506, 493.5)"><rect class="basic label-container" style="" rx="0" ry="0" x="-68" y="-15.5" width="136" height="31"></rect><g class="label" style="text-anchor:middle" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">off</tspan></tspan></text></g></g></g></g></g></g></svg>
+</figure>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Learns</th>
+<th>Reports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>learning</code></td>
+<td>Every finite window value</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td><code>armed</code></td>
+<td>Continuous mode: every value inside the end lines. Fixed mode: nothing</td>
+<td>Events</td>
+</tr>
+<tr>
+<td><code>event</code></td>
+<td>Nothing. Band and thresholds are <strong>held</strong> (<code>holding</code>)</td>
+<td>The running event</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>Every finite window value, also in fixed mode</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>`trigger off` does not pause learning</p>
+<p>While triggers are off, the node learns everything, faults included, and even a frozen band changes. After <code>trigger on</code> it can be armed at once with what it saw meanwhile. Run <code>baseline reset</code> before you rely on the band again.</p>
+</aside>
+<p>The shell command <code>events</code> shows the phase, the learning progress and the active event. The <a href="../live-view.html">live view</a> shows the same information from the data port.</p>
+<h2 id="3-the-band-and-its-thresholds">3. The band and its thresholds</h2>
+<figure><span class="widget" id="figure-learned-band" data-widget="learned-band" data-src="../../theme/widgets/learned-band.js?a65b9c50" style="--high:641;--middle:918;--tall:1162"><span class="fig" style="--w:878;--h:482"><img class="day" src="../assets/band-thresholds.svg" width="878" height="482" alt="One channel over 60 windows. A slow load cycle stays inside the normal range between lo and hi and is learned. Two windows above the trigger start an event, which ends after two quiet windows. The four threshold lines sit k spreads or k/2 spreads outside lo and hi." decoding="async" loading="lazy"><img class="night" src="../assets/band-thresholds.dark.svg" width="878" height="482" alt="One channel over 60 windows. A slow load cycle stays inside the normal range between lo and hi and is learned. Two windows above the trigger start an event, which ends after two quiet windows. The four threshold lines sit k spreads or k/2 spreads outside lo and hi." decoding="async" loading="lazy"></span></span></figure>
+<p><em>Example levels, not a measurement. The lines follow the rule of the firmware. Drawn by <a href="../../source/scripts/generate_band_diagram.py.html"><code>generate_band_diagram.py</code></a> with the numbers of the <a href="baseline-v2-design.html#4-definitions">design note</a>.</em></p>
+<p>From the learned values of a channel the firmware computes four numbers:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-center">
+<td><code>center</code></td>
+<td>Median</td>
+<td>The usual level</td>
+</tr>
+<tr id="term-lo">
+<td><code>lo</code></td>
+<td>Quantile <code>1 − q</code>, by default 1 %</td>
+<td>Lower edge of the normal range</td>
+</tr>
+<tr id="term-hi">
+<td><code>hi</code></td>
+<td>Quantile <code>q</code>, by default 99 %</td>
+<td>Upper edge of the normal range</td>
+</tr>
+<tr id="term-spread">
+<td><code>spread</code></td>
+<td>1.4826 × MAD</td>
+<td>How much the values scatter</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>MAD</strong> (median absolute deviation) is the median distance of the values from their center. The factor 1.4826 makes it equal to the standard deviation for normally distributed values. A few outliers hardly change it.</p>
+<p>The four lines follow from these numbers and three settings:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Formula</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-trigger">
+<td>Trigger</td>
+<td><code>max(hi + k × spread, floor)</code></td>
+<td>A value above it starts an event</td>
+</tr>
+<tr id="term-end">
+<td>End</td>
+<td><code>max(hi + k/2 × spread, 0.8 × floor)</code></td>
+<td>Values below it are quiet again</td>
+</tr>
+<tr id="term-drop-end">
+<td>Drop end</td>
+<td><code>lo − k/2 × spread</code></td>
+<td>Values above it are quiet again</td>
+</tr>
+<tr id="term-drop-trigger">
+<td>Drop trigger</td>
+<td><code>lo − k × spread</code></td>
+<td>A value below it starts a drop event</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default (<code>machine</code>)</th>
+<th>Range</th>
+<th>Shell</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-margin-k">
+<td>Margin <code>k</code></td>
+<td>3 spreads</td>
+<td>0.5 to 20</td>
+<td><code>trigger k 3</code></td>
+</tr>
+<tr id="term-quantile-q">
+<td>Quantile <code>q</code></td>
+<td>99 %</td>
+<td>90 to 99.9 %</td>
+<td><code>trigger quantile 99</code></td>
+</tr>
+<tr id="term-floor-rms">
+<td>Floor RMS</td>
+<td>0.1 m/s²</td>
+<td>0 or more</td>
+<td><code>trigger floor rms 0.1</code></td>
+</tr>
+<tr id="term-floor-peak">
+<td>Floor peak</td>
+<td>0.5 m/s²</td>
+<td>0 or more</td>
+<td><code>trigger floor peak 0.5</code></td>
+</tr>
+<tr id="term-floor-kurtosis">
+<td>Floor kurtosis</td>
+<td>6</td>
+<td>0 or more</td>
+<td><code>trigger floor kurt 6</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The settings <code>pre</code>, <code>post</code> and <code>max</code> shape an event, not the band. They follow in <a href="#5-events">section 5</a>.</p>
+<ul>
+<li><strong>The band starts at the edges of the normal swing.</strong> A slow load cycle lies inside it and is learned instead of reported. <code>k</code> only adds a margin outside.</li>
+<li><strong>The floor is the lowest possible trigger.</strong> It keeps a very quiet machine from reporting tiny changes. On the quiet bench the floor decides, not the band.</li>
+<li><strong>Drops</strong> catch a machine that stops or runs empty. A channel can only drop when drops are on (default) and its center is at or above a floor greater than zero. Otherwise both drop lines are −infinity.</li>
+<li><strong>During learning nothing is reported.</strong> The lines you see from about 12 s on are provisional. They count once the node is armed.</li>
+<li><strong>Presets</strong> set all of this for a mounting position (<a href="einsatzprofile.html#1-presets">table</a>).</li>
+</ul>
+<details>
+<summary>How and when the band is recomputed</summary>
+<ul>
+<li>The firmware keeps the newest 3,600 accepted values per channel exactly. Older hours are kept as histograms. With a horizon above 3,600 values, only the current, unfinished block is read exactly; all finished blocks come from their histograms (<a href="../research/hybrid-lernset.html">the learned set, explained</a>).</li>
+<li>After every 10 learned windows a low-priority <code>band</code> task on core 0 computes a new band. In continuous mode it uses the last <code>horizon</code> values, in fixed mode the values of the learning time, in both cases at most 24 h.</li>
+<li>A result applies exactly two windows after the request, so <code>events.py</code> can replay it window by window. A late result applies when it arrives and counts as <code>late</code> in <code>events</code>.</li>
+<li>During an event a new band waits and applies at the first window after the event.</li>
+</ul>
+</details>
+<h2 id="4-learning-modes">4. Learning modes</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behaviour</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>continuous</code> (default)</td>
+<td>Learns for the learning time, then keeps learning every value inside the end lines</td>
+<td>Machines whose normal level drifts slowly</td>
+</tr>
+<tr>
+<td><code>fixed</code></td>
+<td>Learns for the learning time, then freezes the band</td>
+<td>Bench tests and machines with one steady state</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Learning time:</strong> 30 s to 7 days, default 1 h (<code>trigger learn 10m</code>). The node arms after the learning time <strong>and</strong> at least 30 learned windows. The learning time should cover everything that is normal, for example several full load cycles.</li>
+<li><strong>Horizon:</strong> how far the continuous band looks back, 1 min to 24 h, default 1 h (<code>trigger horizon 6h</code>). It counts accepted values, so it covers more clock time when windows are left out.</li>
+<li><strong>Start again:</strong> <code>baseline reset</code> starts learning anew. So does a <strong>new</strong> value of <code>trigger learn</code> or <code>trigger mode</code>; the same value again does nothing.</li>
+<li><strong>Use the shell for these settings.</strong> The data port has commands for them too, but the firmware on <code>main</code> drops every line longer than 8 characters without an answer. <code>MODE</code>, <code>HORIZON</code> and long <code>LEARN</code> lines therefore have no effect (<a href="../usb-schnittstellen.html#42-control-commands-on-the-data-port">which ones work</a>). The fix is on branch <code>feature/xyz-setup</code>.</li>
+</ul>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>A continuous band follows a slow fault</p>
+<p>A value that creeps up stays inside the end lines, is learned and moves the trigger up with it. In a replay the band took in 83 to 100 % of a slow rise and reported nothing (<a href="fehlererkennung-verbessern.html#2-does-a-slowly-worsening-machine-look-normal">research</a>). Choose &quot;Slow rise&quot; in the figure of section 3 on the website to see it. The planned answer is a <a href="baseline-v2-design.html#6-reference-and-health">fixed health reference</a>, which is not in the firmware.</p>
+</aside>
+<h2 id="5-events">5. Events</h2>
+<ol>
+<li><strong>Start.</strong> A window value beyond its trigger or drop trigger starts an event. If several channels cross at once, the one that lies the most spreads beyond its threshold names the event.</li>
+<li><strong>Fast path.</strong> Every 100 ms the node also compares the peak of the last 1,000 samples with the peak trigger. This reports a short impact without waiting for the end of the second. It only looks for rises.</li>
+<li><strong>During the event</strong> band and thresholds are held. Every window with a value outside the end lines restarts the count of quiet windows.</li>
+<li><strong>End.</strong> The event ends as soon as one of these is true:
+<ul>
+<li><code>post</code> windows in a row (default 2, 1 to 60) had every channel between its end lines and no 100 ms peak above the peak end line.</li>
+<li>The event has lasted <code>max</code> seconds (default 30, 1 to 600). This is checked at the end of each window.</li>
+<li>The recording stopped.</li>
+</ul>
+</li>
+<li><strong>Raw data.</strong> The node keeps the last 26 s of the 10 kHz signal in memory. An event sends it from <code>pre</code> seconds before the trigger (default 2, at most 10) to the end of the event, as RAW stream 1. Consecutive events never send the same sample twice.</li>
+</ol>
+<p><strong>How long is a clip?</strong> With the defaults an event from a window check lasts at least 5 s: 2 s before, the second that triggered and two quiet seconds. An event from the fast path lasts at least 4.1 to 5 s, depending on when in its second the impact came.</p>
+<p>The EVENT frame carries the channel, the value, the band center and MAD, the threshold and the raw range (<a href="../usb-schnittstellen.html#41-raw-mode-frame-format-v1">frame layout</a>). After every window the data port also sends the band that judged it (<a href="../usb-schnittstellen.html#baseline-status">band group</a>), so a viewer draws exactly the lines the node used.</p>
+<h3 id="read-an-event">Read an event</h3>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Not tried on a real machine yet</p>
+<p>The table follows from the formulas and from bench recordings with knocks. The causes are typical ones, not a diagnosis.</p>
+</aside>
+<ol>
+<li>
+<p><strong>Find the event.</strong> In the <a href="../live-view.html#what-you-see">live view</a> the panel <strong>Events</strong> lists channel, reason, value against threshold, duration and why it ended. For a recorded file use <strong>Open recording</strong> there. On the shell, <code>events</code> only counts them.</p>
+</li>
+<li>
+<p><strong>Read channel and reason:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>The event shows</th>
+<th>It says</th>
+<th>Check first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RMS</strong> above its trigger</td>
+<td>The vibration was stronger for the whole second</td>
+<td>Did speed, load, tool or material change? If not, unbalance, looseness and wear are typical</td>
+</tr>
+<tr>
+<td><strong>Peak</strong>, RMS as usual</td>
+<td>One or a few short knocks</td>
+<td>Was somebody at the machine, did a part fall? Does it come back?</td>
+</tr>
+<tr>
+<td><strong>Peak</strong> and RMS both high</td>
+<td>The whole vibration is stronger, and the peak rises with it</td>
+<td>As for RMS</td>
+</tr>
+<tr>
+<td><strong>Kurtosis</strong></td>
+<td>Short impacts stand out from an otherwise even signal</td>
+<td>Measure the time between the impacts in the clip. An even spacing points to something that turns or cycles</td>
+</tr>
+<tr>
+<td>Any channel <strong>below its drop trigger</strong></td>
+<td>The vibration is weaker than ever learned</td>
+<td>Does the machine stand or run empty? Is the sensor still fixed? If stops are normal: <code>trigger drop off</code></td>
+</tr>
+<tr>
+<td>It ended at the <strong>maximum length</strong>, and the next one follows</td>
+<td>A new level that stays. The node does not learn it by itself</td>
+<td>Step 5</td>
+</tr>
+<tr>
+<td>The same kind <strong>again and again</strong> on a machine that knocks</td>
+<td>Probably the <a href="#9-known-limits">known limit</a> for impacts of varying strength</td>
+<td>Compare the clips. If they look like normal operation, it is a false event</td>
+</tr>
+</tbody>
+</table></div>
+<p>An event names only the channel that lies furthest outside. <strong>Trigger lines per channel</strong> in the live view shows the others.</p>
+</li>
+<li>
+<p><strong>Open the clip.</strong> Select the event: <strong>Signal</strong> shows the raw data from before the trigger to the end.</p>
+</li>
+<li>
+<p><strong>Compare it</strong> with the clip of another event or with a recording from normal operation under the same speed and load.</p>
+</li>
+<li>
+<p><strong>Decide:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The cause is known and over</td>
+<td>Nothing. The windows of an event are not learned</td>
+</tr>
+<tr>
+<td>The machine now runs differently for good, and a fault is ruled out</td>
+<td><code>baseline reset</code> while it runs normally, then keep the node running until it is <a href="einsatzprofile.html#first-day-on-a-machine">armed and the band is saved</a></td>
+</tr>
+<tr>
+<td>It comes back, and nobody knows why</td>
+<td>Record one minute at full rate, keep the files and have the machine inspected</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ol>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Do not learn a fault away</p>
+<p>After <code>baseline reset</code> the node takes the present state for normal. If the cause is a fault, it stays silent from then on.</p>
+</aside>
+<p>An event never names a part. For bearings the <a href="../bearing-diagnosis.html">bearing diagnosis</a> is in development and not in the firmware.</p>
+<h2 id="6-after-a-restart">6. After a restart</h2>
+<p>Settings and the learned band are saved in flash (<a href="einsatzprofile.html#3-saved-settings-and-band">details</a>):</p>
+<ul>
+<li>A saved band is restored only if range, learning time, mode, horizon and quantile are unchanged. The node is then armed from the first window, and the band header sets state bit 5 (value 32).</li>
+<li>In continuous mode learning goes on in the background. A new band replaces the restored one after a full new learning time. In fixed mode the restored band stays until learning is started anew.</li>
+<li><code>store forget</code> erases settings and band; the defaults apply after the next restart. <strong>Restart right after it:</strong> a running node can save its band again.</li>
+</ul>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>A learning reset does not erase the saved band</p>
+<p><code>baseline reset</code> discards the band in use. The copy in flash is replaced only when the node has armed again and saves the new band. If the node restarts before that with unchanged settings, the <strong>old band is back and armed</strong>. After a reset, keep the node running until <code>events</code> shows the phase <code>armed</code> and <code>store</code> a new write of the band. This was read in the code (<a href="../../source/main/node_store.cpp.html">node_store.cpp</a>), not tested on the board.</p>
+</aside>
+<h2 id="7-check-a-recording-against-the-reference-model">7. Check a recording against the reference model</h2>
+<p><a href="../../source/scripts/events.py.html"><code>scripts/events.py</code></a> is a second implementation of the same rules in Python. It replays the STATS frames of a recording and compares every event, threshold and band with what the device sent.</p>
+<ol>
+<li>
+<p>On the shell, set the learning time, for example <code>trigger learn 2m</code>, then start anew with <code>baseline reset</code>. The model assumes that learning started with the recording.</p>
+</li>
+<li>
+<p>Record:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">scripts</span><span class="p">\</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COM12</span> <span class="n">events</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">300</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">monitoring</span>
+</code></pre></div>
+</li>
+<li>
+<p>Check. The command ends with an error if an event, a limit or a learned window differs:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">scripts</span><span class="p">\</span><span class="n">events</span><span class="p">.</span><span class="n">py</span> <span class="n">check</span> <span class="n">events</span><span class="p">.</span><span class="n">xyz</span>
+</code></pre></div>
+</li>
+</ol>
+<ul>
+<li><code>pre</code>, <code>post</code> and <code>max</code> must have their defaults, or pass the same values as options. The band settings come from the recording.</li>
+<li>A monitoring recording has no sensor raw stream, so its fast path and event raw data are reported as unchecked.</li>
+<li>Decisions within 0.5 mm/s² of a threshold count as ambiguous instead of failing, because the reference resampler runs in float64 and the ESP32 in float32.</li>
+<li>The setup of the <code>.venv</code> with numpy is in <a href="../usb-schnittstellen.html#44-statistics-and-spectra-at-10-khz">USB interfaces, section 4.4</a>.</li>
+</ul>
+<h2 id="8-optional-impact-rhythm-mode">8. Optional impact rhythm mode</h2>
+<p><strong>Experimental, off by default and in every preset.</strong> It watches a regular impact, such as a press stroke, for extra, missing or changed impacts.</p>
+<details>
+<summary>How to use it and what it does</summary>
+<ol>
+<li>Start a capture with only the expected impacts present.</li>
+<li>Enable the mode with <code>trigger rhythm &lt;value&gt;</code>. The value is a second-difference threshold in m/s² that detects the expected impacts above the background noise. <code>0</code> turns the mode off.</li>
+<li>Once <code>events</code> shows at least ten training impacts, confirm the good run with <code>trigger accept</code>. If the last impact is too old or the intervals are unstable, <code>events</code> shows <code>training rejected</code>.</li>
+</ol>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value in <a href="../../source/main/impact_rhythm.cpp.html">impact_rhythm.cpp</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interval that can be learned</td>
+<td>100 ms to 300 s, from the last 64 impacts at most</td>
+</tr>
+<tr>
+<td>Scatter allowed while learning</td>
+<td>25 ms or 10 % of the interval, whichever is smaller</td>
+</tr>
+<tr>
+<td>Time tolerance afterwards</td>
+<td>Learned scatter + 3 ms, at least 12 ms</td>
+</tr>
+<tr>
+<td>Impact strength</td>
+<td>RMS of the second difference over the first 2 ms after the detector crosses its threshold</td>
+</tr>
+<tr>
+<td>Strength tolerance</td>
+<td>Learned scatter + 0.03 m/s², at least 0.12 m/s²</td>
+</tr>
+<tr>
+<td>Strength alarm</td>
+<td>One deviation beyond twice the tolerance, or two small ones in a row</td>
+</tr>
+<tr>
+<td>End of an &quot;extra impact&quot; incident</td>
+<td>No extra impact for 10 s or three intervals, whichever is longer</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>An impact is matched by time first, then by strength. Only accepted normal impacts update the learned rhythm, and only within narrow limits around the confirmed reference.</li>
+<li>An extra impact increments the <code>extra</code> counter and never becomes part of the reference.</li>
+<li>The mode replaces the peak and kurtosis triggers. RMS monitoring continues.</li>
+<li>The confirmed rhythm holds for the current capture. After a new capture, <code>baseline reset</code> or a new threshold, confirm a new good run. The threshold itself is saved with the settings.</li>
+</ul>
+<p>On the data port:</p>
+<ul>
+<li>EVENT flags 8 = extra impact, 16 = missing impact, 32 = strength alarm. The start index is the detected peak sample, or the predicted sample for a missing impact. The baseline, MAD and threshold fields are zero.</li>
+<li>A further reason during an open clip is added to its end flags.</li>
+<li>The band header sets state bit 4 while the mode is on.</li>
+<li><code>capture_xyz.py verify</code> checks frame and sample integrity. <code>events.py check</code> models only the ordinary triggers.</li>
+</ul>
+</details>
+<h2 id="9-known-limits">9. Known limits</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>What happens</th>
+<th>Planned answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recurring impacts of varying strength</td>
+<td>Every impact a little harder than the learned ones is an event: 14 events in 135 armed seconds in the bench check (<a href="baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">details</a>)</td>
+<td><a href="impact-threshold-explained.html">Rule B</a>, chosen on 2026-12-18, on a branch</td>
+</tr>
+<tr>
+<td>Slow growth</td>
+<td>The continuous band learns it</td>
+<td><a href="baseline-v2-design.html#6-reference-and-health">Fixed health reference</a> (stage C)</td>
+</tr>
+<tr>
+<td>Lasting new level</td>
+<td>One event of <code>max</code> length after another, because event windows are not learned. It stops only when learning is started again (<code>baseline reset</code>)</td>
+<td><a href="baseline-v2-design.html#5-learning-rules">Adoption with a notice</a> (stage B)</td>
+</tr>
+<tr>
+<td>Several normal states, for example idle and load</td>
+<td>One band covers all of them and becomes wide</td>
+<td>One band per operating state (<a href="einsatzprofile.html#4-planned-operating-states-and-context">plan</a>)</td>
+</tr>
+<tr>
+<td>Cause of the event</td>
+<td>Not answered</td>
+<td><a href="../bearing-diagnosis.html">Bearing diagnosis</a>, research</td>
+</tr>
+</tbody>
+</table></div>
+<p>How often the detection reported without a known cause, and what it found so far, is collected in <a href="../fault-detection.html#how-good-is-it">how good is it</a>.</p>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="../usb-schnittstellen.html#shell-commands">Shell commands</a>: every <code>trigger</code>, <code>baseline</code> and <code>events</code> command with its range</li>
+<li><a href="einsatzprofile.html">Deployment profiles</a>: presets with their <code>k</code>, quantile, floors and horizon</li>
+<li><a href="../live-view.html">Live view</a>: the <strong>Detection</strong> panel draws the band, and a simulator demonstrates triggers without hardware</li>
+<li><a href="baseline-v2-design.html">Baseline v2 design</a>: the specification, the frame layouts and the planned stages B and C</li>
+<li><a href="../research/hybrid-lernset.html">The learned set, explained</a>: how 24 h of learned values fit into memory</li>
+<li><a href="fehlererkennung-verbessern.html">Improving fault detection</a>: what the research found and what the project adopts next</li>
+<li><a href="detection-architecture.html">Detection architecture</a>: how node, gateway and server share the work</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/firmware/ereigniserkennung.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../fault-detection.html"><span>Previous</span>How fault detection works</a><a rel="next" href="baseline-v2-design.html"><span>Next</span>Baseline v2</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-learned-band">What does the node learn, and when does it report?</a></li><li><a href="#figure-signal-features">Change the signal and watch the three features</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-the-nine-channels">1. The nine channels</a></li><li class="l2"><a href="#2-phases">2. Phases</a></li><li class="l2"><a href="#3-the-band-and-its-thresholds">3. The band and its thresholds</a></li><li class="l2"><a href="#4-learning-modes">4. Learning modes</a></li><li class="l2"><a href="#5-events">5. Events</a></li><li class="l3"><a href="#read-an-event">Read an event</a></li><li class="l2"><a href="#6-after-a-restart">6. After a restart</a></li><li class="l2"><a href="#7-check-a-recording-against-the-reference-model">7. Check a recording against the reference model</a></li><li class="l2"><a href="#8-optional-impact-rhythm-mode">8. Optional impact rhythm mode</a></li><li class="l2"><a href="#9-known-limits">9. Known limits</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="einsatzprofile.html">Deployment profiles</a></li><li><a href="datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="modularitaet.html">Module structure</a></li><li><a href="ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="optimierungen.html">Optimisation catalogue</a></li><li><a href="gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="ereigniserkennung.html" aria-current=page>Event detection</a></li><li><a href="baseline-v2-design.html">Baseline v2</a></li><li><a href="impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="impact-threshold-study.html">Impact threshold study</a></li><li><a href="../research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="../research/compact-learned-set.html">Compact learned set</a></li><li><a href="fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="detection-architecture.html">Detection architecture</a></li><li><a href="../research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="order-analysis-explained.html">Order analysis, explained</a></li><li><a href="order-analysis-design.html">Order analysis design</a></li><li><a href="../research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="../research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="interval-energy-explained.html">Battery life, explained</a></li><li><a href="intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="interval-energy-budget.html">Energy and compute budget</a></li><li><a href="energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="../research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="../research/detection-architecture-review.html">Architecture review</a></li><li><a href="../research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="../research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="../research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

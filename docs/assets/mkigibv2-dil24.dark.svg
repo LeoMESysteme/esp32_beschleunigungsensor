@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="352" viewBox="27 54 936 352" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  
+  <title id="title">STEVAL-MKIGIBV2 DIL24 pinout</title>
+  <desc id="description">Horizontal component view. JP2 runs from 24 to 13 across the top. JP1 runs from 1 to 12 across the bottom. The square pad marks pin 1. 3V3: XIAO 3V3 to MKIGIBV2 JP1/1 + 2. GND: XIAO GND to MKIGIBV2 JP2/13. CS: XIAO D3 / GPIO4 to MKIGIBV2 JP2/19. SCK: XIAO D8 / GPIO7 to MKIGIBV2 JP2/20. MOSI: XIAO D10 / GPIO9 to MKIGIBV2 JP2/21. MISO: XIAO D9 / GPIO8 to MKIGIBV2 JP2/22. INT1: XIAO D1 / GPIO2 to MKIGIBV2 JP2/14 (not used, may stay open)</desc>
+  <g>
+    <rect x="1" y="1" width="988" height="425" fill="#15181b" stroke="#15181b" style="fill:#15181b;stroke:none" />
+    <text x="29" y="68" font-size="15" font-weight="400" fill="#a7b0b7" text-anchor="start">Component side · square pin 1 at the lower left</text>
+    <rect x="29" y="92" width="931" height="281" fill="#15181b" stroke="#5a646c" />
+    <rect x="53" y="215" width="308" height="37" fill="#a7b0b7" stroke="none" />
+    <text x="70" y="239" font-size="15" font-weight="600" fill="#15181b" text-anchor="start">J1 · ribbon cable to the sensor</text>
+    <text x="44" y="111" font-size="13" font-weight="600" fill="#e6e9eb" text-anchor="start">JP2</text>
+    <text x="44" y="360" font-size="13" font-weight="600" fill="#e6e9eb" text-anchor="start">JP1</text>
+    <rect x="64" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="82" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">24</text>
+    <rect x="139" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="157" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">23</text>
+    <rect x="214" y="121" width="36" height="30" fill="#15181b" stroke="#fea9fc" />
+    <text x="232" y="141" font-size="15" font-weight="600" fill="#fea9fc" text-anchor="middle">22</text>
+    <text x="232" y="176" font-size="14" font-weight="600" fill="#fea9fc" text-anchor="middle">MISO</text>
+    <text x="232" y="195" font-size="13" font-weight="400" fill="#fea9fc" text-anchor="middle">D9</text>
+    <rect x="289" y="121" width="36" height="30" fill="#15181b" stroke="#5293cc" />
+    <text x="307" y="141" font-size="15" font-weight="600" fill="#5293cc" text-anchor="middle">21</text>
+    <text x="307" y="176" font-size="14" font-weight="600" fill="#5293cc" text-anchor="middle">MOSI</text>
+    <text x="307" y="195" font-size="13" font-weight="400" fill="#5293cc" text-anchor="middle">D10</text>
+    <rect x="364" y="121" width="36" height="30" fill="#15181b" stroke="#d26e4e" />
+    <text x="382" y="141" font-size="15" font-weight="600" fill="#d26e4e" text-anchor="middle">20</text>
+    <text x="382" y="176" font-size="14" font-weight="600" fill="#d26e4e" text-anchor="middle">SCK</text>
+    <text x="382" y="195" font-size="13" font-weight="400" fill="#d26e4e" text-anchor="middle">D8</text>
+    <rect x="439" y="121" width="36" height="30" fill="#15181b" stroke="#8a4fbb" />
+    <text x="457" y="141" font-size="15" font-weight="600" fill="#a268d6" text-anchor="middle">19</text>
+    <text x="457" y="176" font-size="14" font-weight="600" fill="#a268d6" text-anchor="middle">CS</text>
+    <text x="457" y="195" font-size="13" font-weight="400" fill="#a268d6" text-anchor="middle">D3</text>
+    <rect x="514" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="532" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">18</text>
+    <rect x="589" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="607" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">17</text>
+    <rect x="664" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="682" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">16</text>
+    <rect x="739" y="121" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="757" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">15</text>
+    <text x="757" y="176" font-size="14" font-weight="600" fill="#a7b0b7" text-anchor="middle">INT2</text>
+    <text x="757" y="195" font-size="13" font-weight="400" fill="#a7b0b7" text-anchor="middle">open</text>
+    <rect x="814" y="121" width="36" height="30" fill="#15181b" stroke="#7c868e" />
+    <text x="832" y="141" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">14</text>
+    <text x="832" y="176" font-size="14" font-weight="600" fill="#a7b0b7" text-anchor="middle">INT1</text>
+    <text x="832" y="195" font-size="13" font-weight="400" fill="#a7b0b7" text-anchor="middle">D1</text>
+    <rect x="889" y="121" width="36" height="30" fill="#15181b" stroke="#e6e9eb" />
+    <text x="907" y="141" font-size="15" font-weight="600" fill="#e6e9eb" text-anchor="middle">13</text>
+    <text x="907" y="176" font-size="14" font-weight="600" fill="#e6e9eb" text-anchor="middle">GND</text>
+    <text x="907" y="195" font-size="13" font-weight="400" fill="#e6e9eb" text-anchor="middle">GND</text>
+    <rect x="64" y="311" width="36" height="30" fill="#15181b" stroke="#58c69b" />
+    <text x="82" y="331" font-size="15" font-weight="600" fill="#58c69b" text-anchor="middle">1</text>
+    <text x="82" y="285" font-size="14" font-weight="600" fill="#58c69b" text-anchor="middle">VDD</text>
+    <text x="82" y="304" font-size="13" font-weight="400" fill="#58c69b" text-anchor="middle">3V3</text>
+    <rect x="139" y="311" width="36" height="30" fill="#15181b" stroke="#58c69b" />
+    <text x="157" y="331" font-size="15" font-weight="600" fill="#58c69b" text-anchor="middle">2</text>
+    <text x="157" y="285" font-size="14" font-weight="600" fill="#58c69b" text-anchor="middle">VDDIO</text>
+    <text x="157" y="304" font-size="13" font-weight="400" fill="#58c69b" text-anchor="middle">3V3</text>
+    <rect x="214" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="232" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">3</text>
+    <rect x="289" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="307" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">4</text>
+    <rect x="364" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="382" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">5</text>
+    <rect x="439" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="457" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">6</text>
+    <rect x="514" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="532" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">7</text>
+    <rect x="589" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="607" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">8</text>
+    <rect x="664" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="682" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">9</text>
+    <rect x="739" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="757" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">10</text>
+    <rect x="814" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="832" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">11</text>
+    <rect x="889" y="311" width="36" height="30" fill="#15181b" stroke="#a7b0b7" />
+    <text x="907" y="331" font-size="15" font-weight="600" fill="#a7b0b7" text-anchor="middle">12</text>
+    <text x="29" y="401" font-size="14" font-weight="400" fill="#a7b0b7" text-anchor="start">VDD and VDDIO share XIAO 3V3. Leave INT1 and INT2 open for the first SPI test.</text>
+  </g>
+</svg>

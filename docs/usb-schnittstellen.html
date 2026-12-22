@@ -1,0 +1,2519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB interfaces: ports, shell, logs and data formats · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script><script src="../theme/widgets.js?7aea65c3" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html" aria-current=page>USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Firmware</p><article><h1 id="usb-interfaces-ports-shell-logs-and-data-formats">USB interfaces: ports, shell, logs and data formats</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="quickstart.html">Quickstart</a> · <a href="setup.html">Setup</a> · <a href="wifi-tcp.html">Wi-Fi and TCP</a> · <a href="config.html">Configuration</a> · <a href="firmware/gsvmulti.html">GSVmulti</a> · <a href="live-view.html">Live view</a> · <a href="glossar-fehlersuche.html">Troubleshooting</a></p>
+<p>This is the reference for everything that talks to the node from a PC: the ports, every shell command and every byte on the data port. Section 4 is complete enough to write a decoder in any language, and it comes with example frames to test it.</p>
+<p><strong>Status 2026-12-22:</strong> describes the firmware in <code>main</code> (baseline v2, stage A). The frame layouts were checked against <code>main/frame_builder.cpp</code> and against recordings from the board.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li>One USB-C cable gives two COM ports: the <strong>data port</strong> (<code>MI_00</code>) for measurements and the <strong>shell port</strong> (<code>MI_02</code>) for typed commands.</li>
+<li>Opening the data port in <code>raw</code> or <code>monitor</code> mode starts a recording. Never open it in a plain terminal.</li>
+<li>Settings changed on the shell are saved in flash and survive a restart. <code>store</code> shows them, <code>store forget</code> returns to the defaults at the next restart.</li>
+<li>Firmware logs go to the UART0 pads, not to USB.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>I want to …</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find out which COM port is which</td>
+<td><a href="#2-recognise-the-ports">2. Recognise the ports</a></td>
+</tr>
+<tr>
+<td>Look up a command</td>
+<td><a href="#shell-commands">Shell commands</a></td>
+</tr>
+<tr>
+<td>Understand a reply such as <code>busy …</code></td>
+<td><a href="#replies">Replies</a></td>
+</tr>
+<tr>
+<td>Decode a recording or the live stream</td>
+<td><a href="#41-raw-mode-frame-format-v1">4.1 Frame format</a> and <a href="#46-write-a-decoder">4.6 Write a decoder</a></td>
+</tr>
+<tr>
+<td>Control a recording from a program</td>
+<td><a href="#42-control-commands-on-the-data-port">4.2 Control commands</a></td>
+</tr>
+<tr>
+<td>Read the firmware logs</td>
+<td><a href="#5-reading-the-firmware-logs">5. Firmware logs</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-the-big-picture">1. The big picture</h2>
+<p>The XIAO has <strong>one</strong> USB-C connector, but the firmware turns it into <strong>two virtual COM ports</strong>. Firmware log messages use a third, separate path.</p>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:668px"><svg style="font-size-adjust:.507" id="m8fb0b5edcf00" width="668" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="497" viewBox="4 4 668 497" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#m8fb0b5edcf00{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#m8fb0b5edcf00 .error-icon{fill:var(--fill);}#m8fb0b5edcf00 .error-text{fill:var(--ink);stroke:var(--ink);}#m8fb0b5edcf00 .edge-thickness-normal{stroke-width:1px;}#m8fb0b5edcf00 .edge-thickness-thick{stroke-width:3.5px;}#m8fb0b5edcf00 .edge-pattern-solid{stroke-dasharray:0;}#m8fb0b5edcf00 .edge-thickness-invisible{stroke-width:0;fill:none;}#m8fb0b5edcf00 .edge-pattern-dashed{stroke-dasharray:3;}#m8fb0b5edcf00 .edge-pattern-dotted{stroke-dasharray:2;}#m8fb0b5edcf00 .marker{fill:var(--soft);stroke:var(--soft);}#m8fb0b5edcf00 .marker.cross{stroke:var(--soft);}#m8fb0b5edcf00 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#m8fb0b5edcf00 p{margin:0;}#m8fb0b5edcf00 .label{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);}#m8fb0b5edcf00 .cluster-label text{fill:var(--ink);}#m8fb0b5edcf00 .cluster-label span{color:var(--ink);}#m8fb0b5edcf00 .cluster-label span p{background-color:transparent;}#m8fb0b5edcf00 .label text,#m8fb0b5edcf00 span{fill:var(--ink);color:var(--ink);}#m8fb0b5edcf00 .node rect,#m8fb0b5edcf00 .node circle,#m8fb0b5edcf00 .node ellipse,#m8fb0b5edcf00 .node polygon,#m8fb0b5edcf00 .node path{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#m8fb0b5edcf00 .rough-node .label text,#m8fb0b5edcf00 .node .label text,#m8fb0b5edcf00 .image-shape .label,#m8fb0b5edcf00 .icon-shape .label{text-anchor:middle;}#m8fb0b5edcf00 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#m8fb0b5edcf00 .rough-node .label,#m8fb0b5edcf00 .node .label,#m8fb0b5edcf00 .image-shape .label,#m8fb0b5edcf00 .icon-shape .label{text-align:center;}#m8fb0b5edcf00 .node.clickable{cursor:pointer;}#m8fb0b5edcf00 .root .anchor path{fill:var(--soft)!important;stroke-width:0;stroke:var(--soft);}#m8fb0b5edcf00 .edgePaths .path{stroke:var(--soft);stroke-width:1px;}#m8fb0b5edcf00 .flowchart-link{stroke:var(--soft);fill:none;}#m8fb0b5edcf00 .edgeLabel{background-color:var(--paper);text-align:center;}#m8fb0b5edcf00 .edgeLabel p{background-color:var(--paper);}#m8fb0b5edcf00 .edgeLabel rect{background-color:var(--paper);fill:var(--paper);}#m8fb0b5edcf00 .labelBkg{background-color:rgba(250, 251, 1, 0.5);}#m8fb0b5edcf00 .cluster rect{fill:var(--paper);stroke:var(--line);stroke-width:1px;}#m8fb0b5edcf00 .cluster text{fill:var(--ink);}#m8fb0b5edcf00 .cluster span{color:var(--ink);}#m8fb0b5edcf00 .node .collapsed-indicator{fill:var(--line);stroke:none;opacity:0.6;}#m8fb0b5edcf00 .node .collapsed-separator{stroke:var(--line);stroke-width:0.75px;}#m8fb0b5edcf00 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--ink);}#m8fb0b5edcf00 rect.text{fill:none;stroke-width:0;}#m8fb0b5edcf00 .icon-shape,#m8fb0b5edcf00 .image-shape{background-color:var(--paper);text-align:center;}#m8fb0b5edcf00 .icon-shape p,#m8fb0b5edcf00 .image-shape p{background-color:var(--paper);padding:2px;}#m8fb0b5edcf00 .icon-shape .label rect,#m8fb0b5edcf00 .image-shape .label rect{background-color:var(--paper);fill:var(--paper);}#m8fb0b5edcf00 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#m8fb0b5edcf00 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#m8fb0b5edcf00 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}</style><g><marker id="m8fb0b5edcf00_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="m8fb0b5edcf00_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="m8fb0b5edcf00_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="m8fb0b5edcf00_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="m8fb0b5edcf00_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="m8fb0b5edcf00_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="m8fb0b5edcf00_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"><g class="cluster" id="m8fb0b5edcf00-XIAO" data-look="classic"><rect style="" x="12" y="12" width="652" height="300"></rect><g class="cluster-label" transform="translate(289.64111328125, 12)"><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">XIAO</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> ESP32S3</tspan></tspan></text></g></g></g></g><g class="edges edgePaths"><path d="M338,109.5L338,129.5" id="m8fb0b5edcf00-L_S_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_S_C_0" data-points="W3sieCI6MzM4LCJ5IjoxMDkuNX0seyJ4IjozMzgsInkiOjEzMy41fV0=" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M301.4,172.5L301.4,195.42893218813452Q301.4,202.5 294.3289321881345,202.5L127.07106781186546,202.5Q119.99999999999999,202.5 119.99999999999999,209.57106781186548L119.99999999999999,228.5" id="m8fb0b5edcf00-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MzAxLjQsInkiOjE3Mi41fSx7IngiOjMwMS40LCJ5IjoyMDIuNX0seyJ4IjoxMTkuOTk5OTk5OTk5OTk5OTksInkiOjIwMi41fSx7IngiOjExOS45OTk5OTk5OTk5OTk5OSwieSI6MjMyLjV9XQ==" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M338,172.5L338,228.5" id="m8fb0b5edcf00-L_C_L_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_C_L_0" data-points="W3sieCI6MzM4LCJ5IjoxNzIuNX0seyJ4IjozMzgsInkiOjIzMi41fV0=" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M374.59999999999997,172.5L374.59999999999997,195.42893218813452Q374.59999999999997,202.5 381.67106781186544,202.5L548.9289321881345,202.5Q556,202.5 556,209.57106781186548L556,228.5" id="m8fb0b5edcf00-L_C_U_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_C_U_0" data-points="W3sieCI6Mzc0LjU5OTk5OTk5OTk5OTk3LCJ5IjoxNzIuNX0seyJ4IjozNzQuNTk5OTk5OTk5OTk5OTcsInkiOjIwMi41fSx7IngiOjU1NiwieSI6MjAyLjV9LHsieCI6NTU2LCJ5IjoyMzIuNX1d" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M119.99999999999999,288L120,322L120,433.5" id="m8fb0b5edcf00-L_D_P1_0" class="edge-thickness-thick edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D_P1_0" data-points="W3sieCI6MTE5Ljk5OTk5OTk5OTk5OTk5LCJ5IjoyODh9LHsieCI6MTIwLCJ5IjozMjJ9LHsieCI6MTIwLCJ5Ijo0MzcuNX1d" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M338,288L338,322L338,433.5" id="m8fb0b5edcf00-L_L_P2_0" class="edge-thickness-thick edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_L_P2_0" data-points="W3sieCI6MzM4LCJ5IjoyODh9LHsieCI6MzM4LCJ5IjozMjJ9LHsieCI6MzM4LCJ5Ijo0MzcuNX1d" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path><path d="M556,288L556,322L556,433.5" id="m8fb0b5edcf00-L_U_P3_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_U_P3_0" data-points="W3sieCI6NTU2LCJ5IjoyODh9LHsieCI6NTU2LCJ5IjozMjJ9LHsieCI6NTU2LCJ5Ijo0MzcuNX1d" data-look="classic" marker-end="url(#m8fb0b5edcf00_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(119.687255859375, 379.75)"><g class="label" data-id="L_D_P1_0" transform="translate(-0.046630859375, -18.75)"><g><rect class="background" style="" x="-56.640625" y="1" width="113.37451171875" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">binary</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> frames</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> GSVmulti</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> text</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(337.6259765625, 379.75)"><g class="label" data-id="L_L_P2_0" transform="translate(-0.1103515625, -18.75)"><g><rect class="background" style="" x="-59.015625" y="1" width="118.251953125" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">typed</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> commands</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> replies</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(555.59716796875, 379.75)"><g class="label" data-id="L_U_P3_0" transform="translate(-0.10498046875, -18.75)"><g><rect class="background" style="" x="-48.4921875" y="1" width="97.1943359375" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">log</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> messages</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">115200</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> baud</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default" id="m8fb0b5edcf00-flowchart-S-0" data-look="classic" transform="translate(338, 81.75)"><rect class="basic label-container" style="" x="-84" y="-27.75" width="168" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">IIS3DWB</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> sensor</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">via</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> SPI</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-C-1" data-look="classic" transform="translate(338, 153)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Capture</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> task</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-D-3" data-look="classic" transform="translate(120, 260.25)"><rect class="basic label-container" style="" x="-84" y="-27.75" width="168" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">USB</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> CDC</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 0</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">data</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-L-5" data-look="classic" transform="translate(338, 260.25)"><rect class="basic label-container" style="" x="-84" y="-27.75" width="168" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">USB</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> CDC</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> 1</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">shell</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-U-7" data-look="classic" transform="translate(556, 260.25)"><rect class="basic label-container" style="" x="-84" y="-27.75" width="168" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">UART0</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> pads</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">D6</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> /</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> D7</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-P1-9" data-look="classic" transform="translate(120, 465.25)"><rect class="basic label-container" style="" x="-88.5625" y="-27.75" width="177.125" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Recorder,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> live</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> view,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">GSVmulti</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-P2-11" data-look="classic" transform="translate(338, 465.25)"><rect class="basic label-container" style="" x="-84" y="-27.75" width="168" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Terminal</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(miniterm,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> PuTTY)</tspan></tspan></text></g></g></g><g class="node default" id="m8fb0b5edcf00-flowchart-P3-13" data-look="classic" transform="translate(556, 465.25)"><rect class="basic label-container" style="" x="-87.89208984375" y="-27.75" width="175.7841796875" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">USB-UART</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> adapter</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(optional)</tspan></tspan></text></g></g></g></g></g></g></svg>
+</figure>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Carries</th>
+<th>Used by</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-data-port-cdc-0">
+<td><strong>Data port</strong> (CDC 0)</td>
+<td>Measurements</td>
+<td><code>capture_xyz.py</code>, live view, GSVmulti</td>
+<td>Nothing else</td>
+</tr>
+<tr id="term-shell-port-cdc-1">
+<td><strong>Shell port</strong> (CDC 1)</td>
+<td>Text commands and answers</td>
+<td>You, in a terminal</td>
+<td>A terminal program</td>
+</tr>
+<tr id="term-uart0-pads">
+<td><strong>UART0 pads</strong></td>
+<td>Firmware log messages</td>
+<td>You, for debugging</td>
+<td>USB-UART adapter</td>
+</tr>
+<tr id="term-flash-port-rom">
+<td><strong>Flash port</strong> (ROM)</td>
+<td>Firmware upload</td>
+<td><code>idf.py flash</code></td>
+<td>Only visible before the firmware runs, after the shell command <code>download</code>, or after BOOT + RESET</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same binary frames can go over <a href="wifi-tcp.html">Wi-Fi and TCP</a> instead of the data port. The shell always stays on USB.</p>
+<h2 id="2-recognise-the-ports">2. Recognise the ports</h2>
+<p>Windows gives the ports arbitrary numbers such as <code>COM10</code> and <code>COM12</code>. The numbers can change when you use another USB socket. Identify the role by the USB interface number:</p>
+<ol>
+<li>Open <strong>Device Manager</strong> and expand <strong>Ports (COM &amp; LPT)</strong>.</li>
+<li>Double-click one port, open the <strong>Details</strong> tab and select the property <strong>Hardware Ids</strong>.</li>
+<li>Look for the text after <code>MI_</code>:</li>
+</ol>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Hardware ID contains</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MI_00</code></td>
+<td><strong>Data port</strong></td>
+</tr>
+<tr>
+<td><code>MI_02</code></td>
+<td><strong>Shell port</strong></td>
+</tr>
+<tr>
+<td><code>VID_303A</code> without <code>MI_</code> (flash mode)</td>
+<td>ROM flash port</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout tip">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 11.5h5M6.3 14h3.4M8 1.8a4.6 4.6 0 0 1 2.6 8.4H5.4A4.6 4.6 0 0 1 8 1.8z"/></svg>Tip</p>
+<p>Write both numbers on a sticky note. Every example in this documentation uses <strong><code>COM12</code> for data</strong> and <strong><code>COM10</code> for the shell</strong>. Replace them with yours.</p>
+</aside>
+<p><strong>Without Device Manager.</strong> This command lists the ports and opens none of them:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-m</span> <span class="n">serial</span><span class="p">.</span><span class="n">tools</span><span class="p">.</span><span class="n">list_ports</span> <span class="n">-v</span>
+</code></pre></div>
+<p>A node shows <code>VID:PID=303A:4002</code> with <code>LOCATION=…x.0</code> for the data port and <code>…x.2</code> for the shell.</p>
+<p><strong>Several nodes on one PC.</strong> Each node has its own pair of ports. <code>SER=</code> in the same list is the MAC address of the board. Its last six digits are those of the network name <code>iis3dwb-xxxxxx.local</code>, so you can tell the nodes apart. Start one recorder per node. A recording does <strong>not</strong> contain which node made it: put the six digits into the file name. <em>Read from a list with one node, not tried with two at once.</em></p>
+<p><strong>In a program.</strong> The baud rate has no effect on USB, but the DTR line does: the firmware treats a port as open while DTR is set. <code>pyserial</code> sets DTR by itself. Some libraries do not, for example .NET, where <code>SerialPort.DtrEnable</code> is <code>false</code> by default. Without DTR the data port sends nothing and the shell does not answer.</p>
+<h2 id="3-open-the-shell">3. Open the shell</h2>
+<p>The shell is a small command prompt on the XIAO. Reading commands such as <code>status</code> never disturb a recording, so you can use the shell while data flows.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-m</span> <span class="n">serial</span><span class="p">.</span><span class="n">tools</span><span class="p">.</span><span class="n">miniterm</span> <span class="n">COM10</span> <span class="n">115200</span> <span class="p">-</span><span class="n">-eol</span> <span class="n">CRLF</span> <span class="p">-</span><span class="n">-filter</span> <span class="n">direct</span>
+</code></pre></div>
+<p><strong>Expected result:</strong> a greeting and the prompt.</p>
+<div class="code"><pre tabindex="0"><code>IIS3DWB vibration logger - XIAO ESP32S3, data on the other USB port
+Type help for commands.
+iis3dwb&gt;
+</code></pre></div>
+<p>Press <strong>Ctrl+]</strong> to leave miniterm. For any other terminal program (PuTTY, Tera Term) use <strong>115200 baud, 8 data bits, no parity, 1 stop bit, no flow control</strong>, local echo <strong>off</strong>, line ending <strong>CR+LF</strong>. In PuTTY choose <em>Connection type: Serial</em>.</p>
+<p><strong>Colours.</strong> The shell sends plain text, so every terminal shows it cleanly. <code>color on</code> turns on ANSI colours for the current connection. Your terminal must then process ANSI codes: in miniterm add <code>--filter direct</code>, otherwise it shows codes such as <code>␛[1m</code> as text.</p>
+<p><strong>Echo and editing.</strong> The shell sends every typed character back. With local echo on you see each character twice.</p>
+<ul>
+<li><strong>Backspace</strong> or <strong>Delete</strong> erases the last character, <strong>Ctrl+U</strong> the whole line.</li>
+<li><strong>Enter</strong> (CR, LF or CR+LF) echoes one line end before the reply.</li>
+<li>A tab is echoed as one space, so backspace stays in step.</li>
+<li>Escape sequences such as arrow keys are dropped without echo.</li>
+<li>A line holds at most 224 characters. A longer one is rejected with <code>error command too long</code>.</li>
+<li>In <code>wifi set &lt;ssid&gt; &lt;password&gt;</code> the password is echoed as <code>*</code>, once the SSID is complete. A quoted SSID is complete at its closing quote, a plain one at the first space.</li>
+</ul>
+<p><strong>Scripts</strong> read up to the prompt <code>iis3dwb&gt; </code>, which ends every reply. The echoed command line comes first. <code>shell_exchange()</code> in <a href="../source/scripts/capture_xyz.py.html">capture_xyz.py</a> shows how to drop it.</p>
+<h3 id="shell-commands">Shell commands</h3>
+<p>Commands are lower case. The column <strong>Saved</strong> says whether the setting is in flash about 2 s after the change and applies again after a restart (<a href="firmware/einsatzprofile.html#3-saved-settings-and-band">saved settings</a>). A board that was used before may therefore not run the defaults: check with <code>store</code>.</p>
+<h4 id="look-at-the-node">Look at the node</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-help">
+<td><code>help</code></td>
+<td>All commands, except the diagnostic command <code>store stress</code></td>
+</tr>
+<tr id="term-status">
+<td><code>status</code></td>
+<td>Sensor ID and range, capture state, sample rate, samples of the session, ring buffer, error counters, output mode, free memory and core 1 load</td>
+</tr>
+<tr id="term-sample">
+<td><code>sample</code></td>
+<td>The latest X, Y and Z in mg</td>
+</tr>
+<tr id="term-stats">
+<td><code>stats</code></td>
+<td>The last complete 1 s window at 10 kHz: mean, RMS, peak and kurtosis per axis, and the processing time by part</td>
+</tr>
+<tr id="term-spectrum">
+<td><code>spectrum</code></td>
+<td>Spectrum interval, configuration number and the strongest frequency per axis. Ignores the two lowest bins, which hold gravity</td>
+</tr>
+<tr id="term-events-or-trigger">
+<td><code>events</code> or <code>trigger</code></td>
+<td>Phase, learning progress, event count and all trigger settings</td>
+</tr>
+<tr id="term-baseline">
+<td><code>baseline</code></td>
+<td>Center, spread, normal range and thresholds of all nine channels, with the last value</td>
+</tr>
+<tr id="term-range-spi-mode-output-preset-store-wifi-status">
+<td><code>range</code>, <code>spi</code>, <code>mode</code>, <code>output</code>, <code>preset</code>, <code>store</code>, <code>wifi status</code></td>
+<td>The current value of the settings below</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>stats</code>, <code>spectrum</code> and <code>baseline</code> need a running or finished capture.</p>
+<div class="code"><pre tabindex="0"><code>iis3dwb&gt; status
+  Sensor   id 0x7B, +/-2 g
+  State    recording
+  Rate     26667 Hz nominal, 26787.00 Hz estimated
+  Samples  1609216
+  Buffer   1/128 blocks, peak 4
+  Errors   fifo 0, spi 0, tag 0, dropped 0
+  Output   mode raw, stream off, missed ticks 0
+  Memory   166 KB free, largest block 124 KB, PSRAM 5074 KB free
+  Core 1   22.8 % busy, SPI 3.0 % (72 us per block)
+</code></pre></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Line of <code>status</code></th>
+<th>Healthy</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sensor</code></td>
+<td><code>id 0x7B</code></td>
+<td>Check the <a href="hardware/verdrahtung.html">wiring</a></td>
+</tr>
+<tr>
+<td><code>State</code></td>
+<td><code>idle</code> without a capture, <code>recording</code> during one. <code>initialising</code>, <code>starting</code> and <code>finished</code> pass within moments</td>
+<td><code>finished</code> stays: a program holds the port but no longer reads. <code>unavailable</code> with an ID other than <code>0x7B</code>: check the <a href="hardware/verdrahtung.html">wiring</a>. <code>unavailable</code> with <code>0x7B</code>: a later setup step failed, or the FIFO could not be stopped after a recording. Restart the node, and shorten the wires if it returns</td>
+</tr>
+<tr>
+<td><code>Buffer</code></td>
+<td>A peak far below 128</td>
+<td>At 128 the capture ends: the receiver is too slow</td>
+</tr>
+<tr>
+<td><code>Errors</code></td>
+<td>All 0</td>
+<td>The capture ended with this error, see <a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></td>
+</tr>
+<tr>
+<td><code>Core 1</code></td>
+<td>Well below 100 %</td>
+<td><code>no figures, start a capture</code> before the first capture</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre tabindex="0"><code>iis3dwb&gt; stats
+  Window   from 40 s at 10000 Hz, 10000 samples, 0 dropped
+  DSP      143.5 ms per window, 14.4 % of core 1
+  Split    resampler 39.1 (dsp), statistics 10.5, spectrum 58.3, monitor 25.2 ms
+  Axis        mean m/s2    rms m/s2   peak m/s2   kurtosis
+  x         -0.00003     0.42261     1.40788      1.574
+  y         -0.00032     0.24878     1.15028      1.697
+  z         +9.80778     0.27787     4.63950     46.320
+iis3dwb&gt; spectrum
+  Interval 1 s, config 1
+  Period   from 40 s, 1 s, 5 segments, 0 dropped
+  Axis   strongest Hz   amplitude m/s2
+  x            119.6          0.58705
+  y            239.3          0.32757
+  z            119.6          0.29520
+iis3dwb&gt; baseline
+  Channel       center     spread         lo         hi    trigger        end  drop trig   drop end       last
+  x rms       0.42678    0.01707    0.40903    0.44221    0.49342    0.46782    0.35782    0.38342    0.42261
+  x peak      0.70788    0.02249    0.68190    0.76685    0.83433    0.80059    0.61442    0.64816    1.40788
+  x kurt      1.51901    0.00125    1.51376    1.52298    6.00000    4.80000       -inf       -inf    1.57380
+  ...
+  z peak      0.40962    0.01071    0.38874    0.43750    0.50000    0.45356       -inf       -inf    4.63950
+iis3dwb&gt; events
+  Phase    event
+  Baseline continuous, 40 windows learned of 30 s, set 30 of 3600 windows, q 0.990, holding, late 0
+  Events   1 since boot, active 1, 0 frames dropped
+  Trigger  k 3.0, floor rms 0.100 peak 0.500 kurtosis 6.0, drops on
+  Raw      pre 2 s, post 2 s, max 30 s
+  Rhythm   off, threshold 0.000, learned 0, period 0.00 ms +/- 0.00 ms
+  Impacts  normal 0, extra 0, missing 0, strength notes 0, strength alarms 0
+  Extra    closed, incidents 0, last sample 0
+</code></pre></div>
+<p>The layouts are those of the firmware. The numbers of <code>stats</code>, <code>spectrum</code>, <code>baseline</code> and <code>events</code> belong to the simulated session of the <a href="#46-write-a-decoder">example frames</a>, those of <code>status</code> and the time split are typical values. In <code>baseline</code>, <code>nan</code> and <code>inf</code> stand there until the first band is computed, and <code>-inf</code> marks a channel that cannot drop. <code>late</code> in <code>events</code> should stay 0.</p>
+<h4 id="sensor-spectrum-and-spi">Sensor, spectrum and SPI</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Default</th>
+<th>Effect</th>
+<th>Applies from</th>
+<th>Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-range-24816">
+<td><code>range 2|4|8|16</code></td>
+<td>2</td>
+<td>Full scale of the sensor in g. INFO carries the range and the gain, so the tools follow it</td>
+<td>Next capture</td>
+<td>Yes</td>
+</tr>
+<tr id="term-spectrum-s">
+<td><code>spectrum &lt;s&gt;</code></td>
+<td>1</td>
+<td>Averages spectra over 0 to 3600 s. <code>0</code> turns them off</td>
+<td>Next 1 s window</td>
+<td>Yes</td>
+</tr>
+<tr id="term-spi-clock-mhz">
+<td><code>spi clock &lt;MHz&gt;</code></td>
+<td>5</td>
+<td>SPI clock, 1 to 10 MHz. <strong>Use at least 2 MHz</strong>: at 1 MHz every recording ends with <code>fifo 1</code> (<a href="config.html#lowest-spi-clock">calculation</a>). 10 MHz has no timing margin, see the <a href="firmware/sensorknoten-konzept.html#93-spi-clock-and-dma-burst-2026-12-04">concept</a>. Only while no capture runs</td>
+<td>Next capture</td>
+<td>Yes</td>
+</tr>
+<tr id="term-spi-polldma">
+<td><code>spi poll|dma</code></td>
+<td><code>dma</code></td>
+<td>Reads the FIFO by polling or by DMA with interrupt. Only while no capture runs</td>
+<td>Next capture</td>
+<td>Yes</td>
+</tr>
+<tr id="term-resampler-plaindsp">
+<td><code>resampler plain|dsp</code></td>
+<td><code>dsp</code></td>
+<td>Resampler as plain loop or with ESP-DSP, for A/B measurements, see the <a href="firmware/sensorknoten-konzept.html#94-compiler-optimisation-and-esp-dsp-2026-12-04">concept</a></td>
+<td>Next capture</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>spi</code> without an argument shows the next setting and, for the last capture, the actual clock, the burst mode and <code>register check 0 mismatches</code> when the clock change was clean.</p>
+<h4 id="learning-triggers-and-events">Learning, triggers and events</h4>
+<p><a href="firmware/ereigniserkennung.html">Event detection</a> explains what these settings do. All <code>trigger</code> settings apply from the next 1 s window and are saved.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Default</th>
+<th>Range</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-trigger-onoff">
+<td><code>trigger on|off</code></td>
+<td>on</td>
+<td></td>
+<td>Enables triggers. Learning continues while off</td>
+</tr>
+<tr id="term-trigger-mode-fixedcontinuous">
+<td><code>trigger mode fixed|continuous</code></td>
+<td>continuous</td>
+<td></td>
+<td><code>fixed</code> freezes the band after the learning time. <strong>Starts learning anew</strong></td>
+</tr>
+<tr id="term-trigger-learn-time">
+<td><code>trigger learn &lt;time&gt;</code></td>
+<td>1h</td>
+<td>30 s to 7 d</td>
+<td>Learning time before the first trigger. <strong>Starts learning anew</strong>. At least 30 learned windows are always needed</td>
+</tr>
+<tr id="term-trigger-horizon-time">
+<td><code>trigger horizon &lt;time&gt;</code></td>
+<td>1h</td>
+<td>1 min to 24 h</td>
+<td>Memory of the continuous band</td>
+</tr>
+<tr id="term-trigger-k-x">
+<td><code>trigger k &lt;x&gt;</code></td>
+<td>3</td>
+<td>0.5 to 20</td>
+<td>Margin beyond the normal range, in spreads. The end threshold uses half of it</td>
+</tr>
+<tr id="term-trigger-quantile-p">
+<td><code>trigger quantile &lt;p&gt;</code></td>
+<td>99</td>
+<td>90 to 99.9</td>
+<td>Upper quantile of the normal range in percent. The lower one is <code>100 − p</code></td>
+</tr>
+<tr id="term-trigger-floor-rms-x">
+<td><code>trigger floor rms &lt;x&gt;</code></td>
+<td>0.1</td>
+<td>0 or more</td>
+<td>Lowest trigger level of the RMS channels, m/s²</td>
+</tr>
+<tr id="term-trigger-floor-peak-x">
+<td><code>trigger floor peak &lt;x&gt;</code></td>
+<td>0.5</td>
+<td>0 or more</td>
+<td>Lowest trigger level of the peak channels, m/s²</td>
+</tr>
+<tr id="term-trigger-floor-kurt-x">
+<td><code>trigger floor kurt &lt;x&gt;</code></td>
+<td>6</td>
+<td>0 or more</td>
+<td>Lowest trigger level of the kurtosis channels</td>
+</tr>
+<tr id="term-trigger-drop-onoff">
+<td><code>trigger drop on|off</code></td>
+<td>on</td>
+<td></td>
+<td>A value far below the band also starts an event</td>
+</tr>
+<tr id="term-trigger-pre-s">
+<td><code>trigger pre &lt;s&gt;</code></td>
+<td>2</td>
+<td>0 to 10</td>
+<td>Raw data kept before the trigger</td>
+</tr>
+<tr id="term-trigger-post-s">
+<td><code>trigger post &lt;s&gt;</code></td>
+<td>2</td>
+<td>1 to 60</td>
+<td>Quiet windows in a row that end an event</td>
+</tr>
+<tr id="term-trigger-max-s">
+<td><code>trigger max &lt;s&gt;</code></td>
+<td>30</td>
+<td>1 to 600</td>
+<td>Longest event</td>
+</tr>
+<tr id="term-trigger-rhythm-x">
+<td><code>trigger rhythm &lt;x&gt;</code></td>
+<td>0 (off)</td>
+<td>0 to 100</td>
+<td>Second-difference threshold in m/s² of the experimental <a href="firmware/ereigniserkennung.html#8-optional-impact-rhythm-mode">impact rhythm mode</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>A time takes the suffix <code>s</code>, <code>m</code>, <code>h</code> or <code>d</code>: <code>30s</code>, <code>10m</code>, <code>1h</code>. A plain number is seconds.</p>
+<p>Two commands act once and save nothing:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-baseline-reset">
+<td><code>baseline reset</code></td>
+<td>Forgets the band at the next window and starts learning again</td>
+</tr>
+<tr id="term-trigger-accept">
+<td><code>trigger accept</code></td>
+<td>Confirms the impact rhythm that was measured during known-good operation. Needs <code>trigger rhythm</code> and at least 10 training impacts. Check with <code>events</code> that the rhythm is armed</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="presets-and-stored-settings">Presets and stored settings</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-preset">
+<td><code>preset</code></td>
+<td>Lists the presets, marks the one that matches the current settings and names the last one applied</td>
+</tr>
+<tr id="term-preset-name">
+<td><code>preset &lt;name&gt;</code></td>
+<td>Applies <code>machine</code>, <code>rail-carbody</code>, <code>rail-bogie</code> or <code>rail-axlebox</code>: range, trigger, learning and spectrum in one step. See <a href="firmware/einsatzprofile.html">deployment profiles</a></td>
+</tr>
+<tr id="term-store">
+<td><code>store</code></td>
+<td>Shows whether settings and band are saved, the write and error counts, the use of NVS and whether the band in use was restored</td>
+</tr>
+<tr id="term-store-forget">
+<td><code>store forget</code></td>
+<td>Erases the saved settings and the saved band. The running settings stay until the restart. <strong>Restart the node right after it</strong>: any change before that saves all settings again, and an armed node saves its band again within 10 minutes</td>
+</tr>
+<tr id="term-store-stress-n">
+<td><code>store stress &lt;n&gt;</code></td>
+<td>Diagnostic: erases and writes 1 to 64 flash sectors of the storage partition and reports the longest erase. Run it during a capture, then check <code>status</code> for FIFO errors</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre tabindex="0"><code>iis3dwb&gt; store
+  Settings saved, 1 writes, loaded at boot
+  Band     saved, 2 writes, last at 4212 s uptime
+  In use   band restored after the restart
+  NVS      37 of 2016 entries used, 0 errors
+</code></pre></div>
+<h4 id="data-port-transport-and-wi-fi">Data port, transport and Wi-Fi</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Default</th>
+<th>Effect</th>
+<th>Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-mode-raw">
+<td><code>mode raw</code></td>
+<td>yes</td>
+<td>Binary frames, a session starts in the full-rate profile</td>
+<td>Yes</td>
+</tr>
+<tr id="term-mode-monitor">
+<td><code>mode monitor</code></td>
+<td></td>
+<td>Binary frames, a session starts in the monitoring profile</td>
+<td>Yes</td>
+</tr>
+<tr id="term-mode-gsvmulti">
+<td><code>mode gsvmulti</code></td>
+<td></td>
+<td>10 Hz text for <a href="firmware/gsvmulti.html">GSVmulti</a>, USB only</td>
+<td>Yes</td>
+</tr>
+<tr id="term-stream-onoff">
+<td><code>stream on|off</code></td>
+<td>off</td>
+<td>Starts or stops the GSVmulti text while the data port is open</td>
+<td>No</td>
+</tr>
+<tr id="term-output-usbtcp">
+<td><code>output usb|tcp</code></td>
+<td>usb</td>
+<td>Sends the frames to the USB data port or to <a href="wifi-tcp.html">TCP port 5001</a></td>
+<td>Yes</td>
+</tr>
+<tr id="term-wifi-set-ssid-password">
+<td><code>wifi set &lt;ssid&gt; &lt;password&gt;</code></td>
+<td>none</td>
+<td>Saves the credentials and connects. <a href="wifi-tcp.html#join-a-network">Quoting rules</a></td>
+<td>Yes, separately</td>
+</tr>
+<tr id="term-wifi-forget">
+<td><code>wifi forget</code></td>
+<td></td>
+<td>Erases the credentials and stops Wi-Fi</td>
+<td></td>
+</tr>
+<tr id="term-wifi-or-wifi-status">
+<td><code>wifi</code> or <code>wifi status</code></td>
+<td></td>
+<td>Connection state, name, address, signal strength and TCP port</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>mode</code> and <code>output</code> need a closed data connection: close the recorder or disconnect the TCP client first.</p>
+<div class="code"><pre tabindex="0"><code>iis3dwb&gt; wifi status
+wifi connected iis3dwb-1a2b3c.local (192.0.2.17), RSSI -65 dBm, TCP port 5001
+</code></pre></div>
+<h4 id="terminal-and-flashing">Terminal and flashing</h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+<th>Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-color-onoff">
+<td><code>color on|off</code></td>
+<td>ANSI colours for this connection</td>
+<td>No, off after every reconnect</td>
+</tr>
+<tr id="term-download">
+<td><code>download</code></td>
+<td>Restarts into the ROM download mode after 0.3 s. Both COM ports disappear and the ROM flash port appears within a few seconds, without BOOT or RESET. Flash with <code>--after watchdog-reset</code>, because the ROM port cannot start the application with a plain hard reset</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="replies">Replies</h3>
+<p>Replies to commands that change something start with <code>ok</code>, <code>busy</code> or <code>error</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Reply</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-busy-close-data-port-before-switching">
+<td><code>busy close data port before switching</code></td>
+<td><code>mode …</code> while a program has the data port open</td>
+<td>Close it, then repeat</td>
+</tr>
+<tr id="term-busy-close-data-connection-and-wait-for-capture-to-stop">
+<td><code>busy close data connection and wait for capture to stop</code></td>
+<td><code>output …</code> while a client is connected or a capture runs</td>
+<td>Close the port or socket, then repeat</td>
+</tr>
+<tr id="term-busy-capture-active">
+<td><code>busy capture active</code></td>
+<td><code>mode …</code> while a recording or stream runs</td>
+<td><code>stream off</code>, or close the recorder</td>
+</tr>
+<tr id="term-busy-stream-active">
+<td><code>busy stream active</code></td>
+<td><code>stream on</code> twice</td>
+<td>Nothing</td>
+</tr>
+<tr id="term-busy-stop-the-capture-first">
+<td><code>busy stop the capture first</code></td>
+<td><code>spi …</code> while the state is not <code>idle</code></td>
+<td>Close the data port, then repeat. With <code>State unavailable</code> restart the node</td>
+</tr>
+<tr id="term-error-select-gsvmulti-first">
+<td><code>error select gsvmulti first</code></td>
+<td><code>stream …</code> outside GSVmulti mode</td>
+<td>Run <code>mode gsvmulti</code></td>
+</tr>
+<tr id="term-error-data-port-closed">
+<td><code>error data port closed</code></td>
+<td><code>stream on</code> without an open data port</td>
+<td>Open the data port in GSVmulti first</td>
+</tr>
+<tr id="term-error-select-usb-for-gsvmulti">
+<td><code>error select USB for GSVmulti</code></td>
+<td><code>mode gsvmulti</code> or <code>stream …</code> while the output is TCP</td>
+<td>Run <code>output usb</code></td>
+</tr>
+<tr id="term-error-select-raw-or-monitor-for-tcp">
+<td><code>error select raw or monitor for TCP</code></td>
+<td><code>output tcp</code> in GSVmulti mode</td>
+<td>Run <code>mode raw</code> or <code>mode monitor</code></td>
+</tr>
+<tr id="term-error-sensor-unavailable-or-not-ready">
+<td><code>error sensor unavailable or not ready</code></td>
+<td><code>stream on</code>, but the sensor did not answer or its setup failed</td>
+<td>Read the lines <code>Sensor</code> and <code>State</code> of <a href="#look-at-the-node"><code>status</code></a></td>
+</tr>
+<tr id="term-error-no-sample-yet-error-no-complete-window-yet-start-a-cap">
+<td><code>error no sample yet</code>, <code>error no complete window yet, start a capture</code></td>
+<td>No capture since the start</td>
+<td>Open the data port with a recorder</td>
+</tr>
+<tr id="term-error-use">
+<td><code>error use …</code></td>
+<td>An argument is missing or out of range. The text names the valid ones</td>
+<td>Check the tables above</td>
+</tr>
+<tr id="term-error-unknown-preset-type-preset-for-the-list">
+<td><code>error unknown preset, type preset for the list</code></td>
+<td>Misspelt preset name</td>
+<td>Run <code>preset</code></td>
+</tr>
+<tr id="term-error-wifi-set-esp_err_invalid_arg">
+<td><code>error wifi set: ESP_ERR_INVALID_ARG</code></td>
+<td>Network name or password has an invalid length or character</td>
+<td>See <a href="wifi-tcp.html#join-a-network">Join a network</a></td>
+</tr>
+<tr id="term-error-unknown-command-type-help">
+<td><code>error unknown command, type help</code></td>
+<td>Misspelt or upper-case command</td>
+<td>Run <code>help</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are the common ones. <a href="glossar-fehlersuche.html#replies-of-the-shell">Troubleshooting</a> lists every reply with cause and fix.</p>
+<h2 id="4-the-data-port">4. The data port</h2>
+<p>The data port has three modes. Switch with the shell (section 3). <code>raw</code> and <code>monitor</code> send the same kinds of binary frames and differ only in the <strong>profile</strong> a session starts with. The PC can choose the profile for every session (<a href="#42-control-commands-on-the-data-port">section 4.2</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Output</th>
+<th>Rate</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw</code> (default)</td>
+<td>Binary frames, <strong>full-rate profile</strong></td>
+<td>Every sample, 26,667 Hz, plus statistics, spectra and events: 201 kB/s</td>
+<td>Recordings, live view</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>Binary frames, <strong>monitoring profile</strong></td>
+<td>1 s statistics, band and events: 1.0 kB/s. Raw data at 10 kHz only around an event</td>
+<td>What the CAN Edge gateway receives, long unattended runs</td>
+</tr>
+<tr>
+<td><code>gsvmulti</code></td>
+<td>Text lines</td>
+<td>10 per second: 0.35 kB/s</td>
+<td>Monitoring in GSVmulti</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both profiles run the sensor at full rate and compute the same statistics, bands and triggers. The monitoring profile leaves out the sensor samples (RAW stream 0) and the spectra, which it does not even compute. The final STATUS still counts every sensor sample of the session.</p>
+<figure><span class="widget" id="figure-data-rate" data-widget="data-rate" data-src="../theme/widgets/data-rate.js?1ea187b5" style="--high:588;--middle:732;--tall:971"><span class="fig" style="--w:788;--h:398"><img class="day" src="assets/interfaces/data-rate.svg" width="788" height="398" alt="Average data rate of the output modes against the number of events per hour" decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="assets/interfaces/data-rate.dark.svg" width="788" height="398" alt="Average data rate of the output modes against the number of events per hour" decoding="async" loading="lazy" fetchpriority="high"></span></span></figure>
+<p><em>How events change the data rate. Lines computed from the frame sizes, points measured.</em></p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Opening the port starts a recording</p>
+<p>In <code>raw</code> and <code>monitor</code> mode <strong>opening the data port starts a recording by itself</strong>. Never open it in a plain terminal: you get unreadable characters, and the capture runs until you close the port. Closing the port stops the recording.</p>
+</aside>
+<h3 id="41-raw-mode-frame-format-v1">4.1 Raw mode: frame format v1</h3>
+<p>The data port sends binary frames modelled on the GSV-32 protocol of ME-Meßsysteme. The format is the same in both profiles, over USB and over TCP. All numbers are <strong>big-endian</strong> (highest byte first). <code>f32</code> is an IEEE 754 float.</p>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:495px"><svg style="font-size-adjust:.507" id="m39dfdc4123d2" width="495" xmlns="http://www.w3.org/2000/svg" height="609" viewBox="-50 -10 495 609" role="graphics-document document" aria-roledescription="sequence"><g><line id="actor1" x1="300" y1="44" x2="300" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="ESP" data-et="life-line" data-id="ESP"></line><g id="root-1" data-et="participant" data-type="participant" data-id="ESP"><rect x="205" y="0" fill="#eaeaea" stroke="#666" width="190" height="44" name="ESP" rx="0" ry="0" class="actor actor-top"></rect><text x="300" y="22" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 15px; font-weight: 400; font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="300" dy="0">XIAO</tspan></text></g></g><g><line id="actor0" x1="95" y1="44" x2="95" y2="2000" class="actor-line 200" stroke-width="0.5px" stroke="#999" name="PC" data-et="life-line" data-id="PC"></line><g id="root-0" data-et="participant" data-type="participant" data-id="PC"><rect x="0" y="0" fill="#eaeaea" stroke="#666" width="190" height="44" name="PC" rx="0" ry="0" class="actor actor-top"></rect><text x="95" y="22" dominant-baseline="central" alignment-baseline="central" class="actor actor-box" style="text-anchor: middle; font-size: 15px; font-weight: 400; font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;"><tspan x="95" dy="0">PC program</tspan></text></g></g><style>#m39dfdc4123d2{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#m39dfdc4123d2 .error-icon{fill:var(--fill);}#m39dfdc4123d2 .error-text{fill:var(--ink);stroke:var(--ink);}#m39dfdc4123d2 .edge-thickness-normal{stroke-width:1px;}#m39dfdc4123d2 .edge-thickness-thick{stroke-width:3.5px;}#m39dfdc4123d2 .edge-pattern-solid{stroke-dasharray:0;}#m39dfdc4123d2 .edge-thickness-invisible{stroke-width:0;fill:none;}#m39dfdc4123d2 .edge-pattern-dashed{stroke-dasharray:3;}#m39dfdc4123d2 .edge-pattern-dotted{stroke-dasharray:2;}#m39dfdc4123d2 .marker{fill:var(--soft);stroke:var(--soft);}#m39dfdc4123d2 .marker.cross{stroke:var(--soft);}#m39dfdc4123d2 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#m39dfdc4123d2 p{margin:0;}#m39dfdc4123d2 .actor{stroke:var(--ink);fill:var(--paper);stroke-width:1;}#m39dfdc4123d2 text.actor&gt;tspan{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .actor-line{stroke:var(--line);}#m39dfdc4123d2 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#m39dfdc4123d2 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:var(--ink);}#m39dfdc4123d2 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:var(--ink);}#m39dfdc4123d2 [id$="-arrowhead"] path{fill:var(--ink);stroke:var(--ink);}#m39dfdc4123d2 .sequenceNumber{fill:var(--paper);}#m39dfdc4123d2 [id$="-sequencenumber"]{fill:var(--ink);}#m39dfdc4123d2 [id$="-crosshead"] path{fill:var(--ink);stroke:var(--ink);}#m39dfdc4123d2 .messageText{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .labelBox{stroke:var(--line);fill:var(--fill);filter:none;}#m39dfdc4123d2 .labelText,#m39dfdc4123d2 .labelText&gt;tspan{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .loopText,#m39dfdc4123d2 .loopText&gt;tspan{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .sectionTitle,#m39dfdc4123d2 .sectionTitle&gt;tspan{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:var(--line);fill:var(--line);}#m39dfdc4123d2 .note{stroke:var(--line);fill:var(--fill);}#m39dfdc4123d2 .noteText,#m39dfdc4123d2 .noteText&gt;tspan{fill:var(--ink);stroke:none;}#m39dfdc4123d2 .activation0{fill:var(--fill);stroke:var(--soft);}#m39dfdc4123d2 .activation1{fill:var(--fill);stroke:var(--soft);}#m39dfdc4123d2 .activation2{fill:var(--fill);stroke:var(--soft);}#m39dfdc4123d2 .actorPopupMenu{position:absolute;}#m39dfdc4123d2 .actorPopupMenuPanel{position:absolute;fill:var(--paper);box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#m39dfdc4123d2 .actor-man circle,#m39dfdc4123d2 line{fill:var(--paper);stroke-width:2px;}#m39dfdc4123d2 g rect.rect{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));stroke:var(--ink);}#m39dfdc4123d2 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}</style><g></g><defs><symbol id="m39dfdc4123d2-computer" width="24" height="24"><path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"></path></symbol></defs><defs><symbol id="m39dfdc4123d2-database" fill-rule="evenodd" clip-rule="evenodd"><path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"></path></symbol></defs><defs><symbol id="m39dfdc4123d2-clock" width="24" height="24"><path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"></path></symbol></defs><defs><marker id="m39dfdc4123d2-arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker id="m39dfdc4123d2-crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5"><path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"></path></marker></defs><defs><marker id="m39dfdc4123d2-filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker id="m39dfdc4123d2-sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto"><circle cx="15" cy="15" r="6"></circle></marker></defs><defs><marker id="m39dfdc4123d2-solidTopArrowHead" refX="7.9" refY="7.25" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 8 L 0 8 z"></path></marker></defs><defs><marker id="m39dfdc4123d2-solidBottomArrowHead" refX="7.9" refY="0.75" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 10 0 L 0 8 z"></path></marker></defs><defs><marker id="m39dfdc4123d2-stickTopArrowHead" refX="7.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 0 L 7 7" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><defs><marker id="m39dfdc4123d2-stickBottomArrowHead" refX="7.5" refY="0" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0 7 L 7 0" stroke="black" stroke-width="1.5" fill="none"></path></marker></defs><g data-et="note" data-id="i1"><rect x="205" y="98" fill="#EDF2AE" stroke="#666" width="190" height="50" class="note"></rect><text x="300" y="103" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;"><tspan x="300">waits 350 ms for a</tspan></text><text x="300" y="118" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="noteText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;"><tspan x="300">command</tspan></text></g><g data-et="control-structure" data-id="i5"><line x1="84" y1="202" x2="311" y2="202" class="loopLine"></line><line x1="311" y1="202" x2="311" y2="318" class="loopLine"></line><line x1="84" y1="318" x2="311" y2="318" class="loopLine"></line><line x1="84" y1="202" x2="84" y2="318" class="loopLine"></line><polygon points="84,202 134,202 134,215 125.6,222 84,222" class="labelBox"></polygon><text x="109" y="215" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="labelText" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">loop</text><text x="222.5" y="220" text-anchor="middle" class="loopText" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;"><tspan x="222.5">[about 417 times per</tspan></text><text x="222.5" y="235" text-anchor="middle" class="loopText" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;"><tspan x="222.5">second, full rate only]</tspan></text></g><text x="196" y="59" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">open data port (DTR on)</text><line x1="96" y1="88" x2="296" y2="88" class="messageLine0" data-et="message" data-id="i0" data-from="PC" data-to="ESP" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="163" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">INFO (sensor, rates, gain)</text><line x1="299" y1="192" x2="99" y2="192" class="messageLine0" data-et="message" data-id="i2" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="262" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">RAW stream 0 (64 samples at</text><text x="199" y="277" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">26.7 kHz)</text><line x1="299" y1="308" x2="99" y2="308" class="messageLine0" data-et="message" data-id="i4" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="333" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">every 1 s: STATS, then the band</text><text x="199" y="348" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">group</text><line x1="299" y1="379" x2="99" y2="379" class="messageLine0" data-et="message" data-id="i6" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="394" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">SPECTRUM per interval, full rate</text><text x="199" y="409" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">only</text><line x1="299" y1="440" x2="99" y2="440" class="messageLine0" data-et="message" data-id="i7" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="455" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">when triggered: EVENT and</text><text x="199" y="470" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">RAW stream 1</text><line x1="299" y1="501" x2="99" y2="501" class="messageLine0" data-et="message" data-id="i8" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="196" y="516" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">STOP + LF</text><line x1="96" y1="545" x2="296" y2="545" class="messageLine0" data-et="message" data-id="i9" data-from="PC" data-to="ESP" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line><text x="199" y="560" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-family: Bahnschrift, &quot;DIN Alternate&quot;, Inter, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 15px; font-weight: 400;">final STATUS (counters)</text><line x1="299" y1="589" x2="99" y2="589" class="messageLine0" data-et="message" data-id="i10" data-from="ESP" data-to="PC" stroke-width="2" stroke="none" marker-end="url(#m39dfdc4123d2-arrowhead)" style="fill: none;"></line></svg>
+</figure>
+<p><strong>Envelope.</strong> Every frame starts and ends the same way:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>Prefix</td>
+<td><code>0xAA</code></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>Type</td>
+<td>See the table of types below</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td>Payload length</td>
+<td>Bytes of the payload P (<code>u16</code>): common header plus body. At most 4096</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">P</td>
+<td>Payload</td>
+<td>Common header, then the body of the type</td>
+</tr>
+<tr>
+<td style="text-align:right">4 + P</td>
+<td style="text-align:right">2</td>
+<td>CRC</td>
+<td><a href="#crc-check">CRC-16/MODBUS</a> over type, length and payload (<code>u16</code>)</td>
+</tr>
+<tr>
+<td style="text-align:right">6 + P</td>
+<td style="text-align:right">1</td>
+<td>Suffix</td>
+<td><code>0x85</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common header.</strong> Every payload starts with these 24 bytes:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>Configuration number</td>
+<td><code>u32</code></td>
+<td>Announced by the last INFO frame. It goes up by one when the active spectrum interval changes, which includes a change between the two profiles. All frames up to the next INFO carry the same number</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">4</td>
+<td>Sequence</td>
+<td><code>u32</code></td>
+<td>0 for the first frame of a session, then +1 per frame of any type. A gap means a lost frame</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">8</td>
+<td>Sample index</td>
+<td><code>u64</code></td>
+<td>Position in the signal. <strong>Two clocks:</strong> RAW stream 0 and the final STATUS count sensor samples at 26.7 kHz, everything else counts 10 kHz samples</td>
+</tr>
+<tr>
+<td style="text-align:right">20</td>
+<td style="text-align:right">8</td>
+<td>Timestamp</td>
+<td><code>u64</code></td>
+<td>Uptime of the node in µs, not clock time. What it marks depends on the <a href="#frame-timestamps">type</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Types.</strong> The body starts at offset 28. The size is that of the whole frame:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Frame size</th>
+<th>Sent</th>
+<th>Sample index</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0xE0</code></td>
+<td><a href="#info-frame">INFO</a></td>
+<td>59 or 60</td>
+<td>First in every session, and after a configuration change</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>0xE1</code></td>
+<td><a href="#raw-frame">RAW</a></td>
+<td>35 + 6 per sample</td>
+<td>Stream 0: 417 per second at full rate. Stream 1: around an event</td>
+<td>First sample of the frame</td>
+</tr>
+<tr>
+<td><code>0xE2</code></td>
+<td><a href="#stats-frame">STATS</a></td>
+<td>115</td>
+<td>Every 1 s</td>
+<td>First 10 kHz sample of the window</td>
+</tr>
+<tr>
+<td><code>0xE3</code></td>
+<td><a href="#spectrum-frame">SPECTRUM</a></td>
+<td>53 + 4 per bin</td>
+<td>Nine frames per spectrum interval, full rate only</td>
+<td>First 10 kHz sample of the averaging period</td>
+</tr>
+<tr>
+<td><code>0xE4</code></td>
+<td><a href="#status-frame">STATUS</a></td>
+<td>72 + text, 79 or 91</td>
+<td>Band group of ten frames every 1 s, final STATUS at the end</td>
+<td>Band: first 10 kHz sample of the window. Final: sensor samples of the session</td>
+</tr>
+<tr>
+<td><code>0xE5</code></td>
+<td><a href="#error-frame">ERROR</a></td>
+<td>31 + text</td>
+<td>When a session cannot start or a setting is refused</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>0xE6</code></td>
+<td><a href="#event-frame">EVENT</a></td>
+<td>71</td>
+<td>Start and end of an event</td>
+<td>See the frame</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="frame-timestamps"></a></p>
+<p><strong>What the timestamp marks:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAW stream 0</td>
+<td>The block was read from the sensor</td>
+</tr>
+<tr>
+<td>STATS, band group</td>
+<td>The window was complete</td>
+</tr>
+<tr>
+<td>SPECTRUM</td>
+<td>The last window of the averaging period was complete</td>
+</tr>
+<tr>
+<td>EVENT</td>
+<td>The node decided. For the start this is up to about 0.1 s (100 ms path) or 1 s after the sample index of the frame</td>
+</tr>
+<tr>
+<td>INFO, RAW stream 1, final STATUS, ERROR</td>
+<td>The frame was built</td>
+</tr>
+</tbody>
+</table></div>
+<p>The node has no clock. A receiver that needs the time of day maps the uptime to its own clock when a frame arrives. The uptime starts at 0 after every restart.</p>
+<p>The type numbers are provisional: they have not been agreed with the owners of the GSV-32 protocol yet (<a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html#b-first-gateway-slice-from-a-recording">plan</a>).</p>
+<figure><span class="widget" id="figure-frame-explorer" data-widget="frame-explorer" data-src="../theme/widgets/frame-explorer.js?e2cc0e9d" style="--high:620;--middle:692;--tall:926"><span class="fig" style="--w:837;--h:657"><img class="day" src="assets/interfaces/frame-info.svg" width="837" height="657" alt="One INFO frame with the offset, bytes, type and value of every field" decoding="async" loading="lazy"><img class="night" src="assets/interfaces/frame-info.dark.svg" width="837" height="657" alt="One INFO frame with the offset, bytes, type and value of every field" decoding="async" loading="lazy"></span></span></figure>
+<p><em>An INFO frame of the simulated example session. The figure on the website starts with a STATS frame; choose any frame type there and point at its bytes.</em></p>
+<p>The offsets in the following tables count from the prefix <code>0xAA</code>. The examples are the <a href="#46-write-a-decoder">example frames</a> of a simulated session, in which a machine vibrates at 120 Hz and something knocks on it after 40 s.</p>
+<p><a id="info-frame"></a></p>
+<h4 id="info-0xe0">INFO <code>0xE0</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Protocol version</td>
+<td><code>u8</code></td>
+<td></td>
+<td>1 = full rate, 2 = monitoring</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Sensor ID</td>
+<td><code>u8</code></td>
+<td></td>
+<td>WHO_AM_I, 0x7B for the IIS3DWB</td>
+<td>0x7B</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td>Range</td>
+<td><code>u8</code></td>
+<td>g</td>
+<td>full scale, 2, 4, 8 or 16</td>
+<td>2</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">1</td>
+<td>Frequency trim</td>
+<td><code>i8</code></td>
+<td></td>
+<td>INTERNAL_FREQ_FINE, 0.15 % of the rate per step</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">4</td>
+<td>Sensor rate</td>
+<td><code>u32</code></td>
+<td>Hz</td>
+<td>nominal rate of RAW stream 0</td>
+<td>26667</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">4</td>
+<td>Output rate</td>
+<td><code>u32</code></td>
+<td>Hz</td>
+<td>rate of the resampled signal</td>
+<td>10000</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">4</td>
+<td>Window samples</td>
+<td><code>u32</code></td>
+<td>samples</td>
+<td>length of a STATS window at the output rate</td>
+<td>10000</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">2</td>
+<td>FFT size</td>
+<td><code>u16</code></td>
+<td>samples</td>
+<td>length of a spectrum segment</td>
+<td>4096</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">2</td>
+<td>FFT hop</td>
+<td><code>u16</code></td>
+<td>samples</td>
+<td>advance between two segments</td>
+<td>2048</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">4</td>
+<td>Spectrum interval</td>
+<td><code>u32</code></td>
+<td>s</td>
+<td>0 = no spectra, always 0 in monitoring</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">4</td>
+<td>Gain</td>
+<td><code>f32</code></td>
+<td>m/s² per count</td>
+<td>factor from raw counts to acceleration</td>
+<td>0.0005982057</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the monitoring profile the protocol version is 2, the spectrum interval 0, and one byte follows at offset 56: the profile (<code>u8</code>, 1 = monitoring). Estimated sensor rate = 26,667 Hz × (1 + 0.0015 × trim).</p>
+<p>The range is fixed for a session. A changed <code>range</code> therefore shows in the first INFO of the next session, with an unchanged configuration number.</p>
+<p><a id="raw-frame"></a></p>
+<h4 id="raw-0xe1">RAW <code>0xE1</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Stream</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 = sensor samples, 1 = 10 kHz samples of an event</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Axes</td>
+<td><code>u8</code></td>
+<td></td>
+<td>always 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">2</td>
+<td>Samples</td>
+<td><code>u16</code></td>
+<td></td>
+<td>XYZ samples in this frame</td>
+<td>64</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">6 × n</td>
+<td>X, Y, Z per sample</td>
+<td><code>i16</code></td>
+<td>counts</td>
+<td>x, y, z of the first sample, then of the next</td>
+<td>-650, -617, 16771, …</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Stream 0</strong> carries every sensor sample at about 26,667 Hz, 64 per frame. The sample index of a frame is that of the previous one plus 64.</li>
+<li><strong>Stream 1</strong> carries the 10 kHz signal around an event, 1 to 500 samples per frame. Stored samples from before the trigger come in frames of 500, live samples mostly in frames of 24. The timestamp is the time the frame was built, so compute the time of a sample from its index.</li>
+<li>The samples of an event cover <code>first raw sample</code> to <code>end of raw samples</code> of its <a href="#event-frame">EVENT frame</a> without overlap. They may arrive before or after the end frame. A gap in the index means that samples were overwritten in the 26 s ring before the PC collected them.</li>
+</ul>
+<p><strong>Convert raw counts to acceleration</strong> with the gain in INFO. The table shows the same factor in mg:</p>
+<div class="code"><pre tabindex="0"><code>acceleration in m/s² = count × gain
+acceleration in mg   = count × 0.061 × (range in g / 2)
+</code></pre></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Range</th>
+<th>mg per count</th>
+<th>m/s² per count</th>
+<th>Largest value, about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>±2 g (default)</td>
+<td>0.061</td>
+<td>0.000598</td>
+<td>±1999 mg</td>
+</tr>
+<tr>
+<td>±4 g</td>
+<td>0.122</td>
+<td>0.001196</td>
+<td>±3998 mg</td>
+</tr>
+<tr>
+<td>±8 g</td>
+<td>0.244</td>
+<td>0.002393</td>
+<td>±7995 mg</td>
+</tr>
+<tr>
+<td>±16 g</td>
+<td>0.488</td>
+<td>0.004786</td>
+<td>±15991 mg</td>
+</tr>
+</tbody>
+</table></div>
+<p>At ±2 g a sensor lying flat reads about +1000 mg (count about 16,400) on the vertical axis and near 0 on the others.</p>
+<p><strong>Sample spacing.</strong> A RAW frame carries the read time of its block, not of each sample. Use the sample index and the measured rate to compute the time of a sample. <code>capture_xyz.py verify</code> prints the measured rate.</p>
+<p><a id="stats-frame"></a></p>
+<h4 id="stats-0xe2">STATS <code>0xE2</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">4</td>
+<td>Window samples</td>
+<td><code>u32</code></td>
+<td>samples</td>
+<td>length of the window</td>
+<td>10000</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">4</td>
+<td>Processing time</td>
+<td><code>u32</code></td>
+<td>µs</td>
+<td>CPU time spent on this window</td>
+<td>143548</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">4</td>
+<td>Dropped windows</td>
+<td><code>u32</code></td>
+<td></td>
+<td>windows lost since the session began</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then 18 <code>f32</code> values follow, six per axis:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset X</th>
+<th style="text-align:right">Offset Y</th>
+<th style="text-align:right">Offset Z</th>
+<th>Field</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example, Z axis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">88</td>
+<td>mean</td>
+<td>m/s²</td>
+<td>average, contains gravity</td>
+<td>9.807784</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">92</td>
+<td>min</td>
+<td>m/s²</td>
+<td>smallest value</td>
+<td>6.141615</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">96</td>
+<td>max</td>
+<td>m/s²</td>
+<td>largest value</td>
+<td>14.44728</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">100</td>
+<td>RMS</td>
+<td>m/s²</td>
+<td>root mean square after removing the mean</td>
+<td>0.2778742</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">104</td>
+<td>peak</td>
+<td>m/s²</td>
+<td>largest distance from the mean</td>
+<td>4.639496</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">84</td>
+<td style="text-align:right">108</td>
+<td>kurtosis</td>
+<td></td>
+<td>3 for a normal distribution, NaN without variance</td>
+<td>46.31986</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="#44-statistics-and-spectra-at-10-khz">Section 4.4</a> defines the values.</p>
+<p><a id="spectrum-frame"></a></p>
+<h4 id="spectrum-0xe3">SPECTRUM <code>0xE3</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Axis</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 = X, 1 = Y, 2 = Z</td>
+<td>2</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Kind</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 = peak amplitude</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">2</td>
+<td>First bin</td>
+<td><code>u16</code></td>
+<td></td>
+<td>bin of the first value in this frame</td>
+<td>2000</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">2</td>
+<td>Bins</td>
+<td><code>u16</code></td>
+<td></td>
+<td>values in this frame, at most 1000</td>
+<td>49</td>
+</tr>
+<tr>
+<td style="text-align:right">34</td>
+<td style="text-align:right">2</td>
+<td>Total bins</td>
+<td><code>u16</code></td>
+<td></td>
+<td>values of the whole spectrum</td>
+<td>2049</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">2</td>
+<td>Segments</td>
+<td><code>u16</code></td>
+<td></td>
+<td>averaged FFT segments</td>
+<td>5</td>
+</tr>
+<tr>
+<td style="text-align:right">38</td>
+<td style="text-align:right">4</td>
+<td>Period samples</td>
+<td><code>u32</code></td>
+<td>samples</td>
+<td>length of the averaging period</td>
+<td>10000</td>
+</tr>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">4</td>
+<td>Bin width</td>
+<td><code>f32</code></td>
+<td>Hz</td>
+<td>frequency of bin n = n × bin width</td>
+<td>2.441406</td>
+</tr>
+<tr>
+<td style="text-align:right">46</td>
+<td style="text-align:right">4</td>
+<td>Dropped spectra</td>
+<td><code>u32</code></td>
+<td></td>
+<td>spectra lost since the session began</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td style="text-align:right">4 × n</td>
+<td>Amplitudes</td>
+<td><code>f32</code></td>
+<td>m/s²</td>
+<td>peak amplitude per bin</td>
+<td>0.00074009, 0.0010178, 0.0011887, …</td>
+</tr>
+</tbody>
+</table></div>
+<p>One spectrum takes nine frames: bins 0 to 999, 1000 to 1999 and 2000 to 2048 for each axis. Join the frames by sample index and axis. The averaging period in seconds is <code>period samples / 10000</code>.</p>
+<p><a id="status-frame"></a></p>
+<h4 id="status-0xe4">STATUS <code>0xE4</code></h4>
+<p>STATUS has three layouts. <strong>The flags byte at offset 28 selects the layout</strong>, not the type or the length. Skip a STATUS whose flags you do not know.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Flags</th>
+<th>Layout</th>
+<th>Sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><a href="#final-status">Final STATUS</a></td>
+<td>Once, as the last frame of a session</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><a href="#baseline-status">Band header</a></td>
+<td>Every 1 s</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><a href="#baseline-status">Band channel</a></td>
+<td>Nine times after each band header</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>Old baseline layout, body of 101 bytes</td>
+<td>Only by firmware before baseline v2. <code>capture_xyz.py</code> and the live view still decode it</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="final-status"></a></p>
+<p><strong>Final STATUS, flags 1:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Flags</td>
+<td><code>u8</code></td>
+<td></td>
+<td>1 = final STATUS</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">8</td>
+<td>First block time</td>
+<td><code>u64</code></td>
+<td>µs</td>
+<td>uptime when the first block was read</td>
+<td>12002389</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">8</td>
+<td>Last block time</td>
+<td><code>u64</code></td>
+<td>µs</td>
+<td>uptime when the last block was read</td>
+<td>55854106</td>
+</tr>
+<tr>
+<td style="text-align:right">45</td>
+<td style="text-align:right">4</td>
+<td>FIFO overruns</td>
+<td><code>u32</code></td>
+<td></td>
+<td>0 in a sound recording</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td style="text-align:right">4</td>
+<td>SPI errors</td>
+<td><code>u32</code></td>
+<td></td>
+<td>0 in a sound recording</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td style="text-align:right">4</td>
+<td>Tag errors</td>
+<td><code>u32</code></td>
+<td></td>
+<td>0 in a sound recording</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">57</td>
+<td style="text-align:right">4</td>
+<td>Dropped blocks</td>
+<td><code>u32</code></td>
+<td></td>
+<td>0 in a sound recording</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">61</td>
+<td style="text-align:right">4</td>
+<td>Ring high-water mark</td>
+<td><code>u32</code></td>
+<td>blocks</td>
+<td>of 128, 0 in monitoring</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td style="text-align:right">4</td>
+<td>FIFO wake-ups</td>
+<td><code>u32</code></td>
+<td></td>
+<td>timed wake-ups that read at least one block</td>
+<td>18355</td>
+</tr>
+<tr>
+<td style="text-align:right">69</td>
+<td style="text-align:right">0 to 63</td>
+<td>Diagnostic</td>
+<td><code>text</code></td>
+<td></td>
+<td>up to 63 ASCII characters, usually empty</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table></div>
+<p>The session is complete when this frame has arrived and the four error counters are 0. A FIFO, SPI, tag or ring error ends the capture; the diagnostic text then says more, for example <code>FIFO burst error=0x107</code>. Over TCP this frame is missing when the client closes the socket.</p>
+<h4 id="baseline-status">Baseline STATUS</h4>
+<p>After every 1 s window, in both profiles, the node sends one <strong>band group</strong> of ten frames: a header and one frame per channel in the order X RMS, X peak, X kurtosis, Y RMS, …, Z kurtosis. The group tells what the node has learned and how it judged this window.</p>
+<ul>
+<li>All ten frames carry the first 10 kHz sample of the window as their index. Match the group to its STATS frame by this index.</li>
+<li>The thresholds are those that judged <strong>that</strong> window. A viewer draws them over the window and never recomputes them.</li>
+<li>A started group is finished before the next STATS frame. If the PC falls behind, whole groups are skipped, never single frames.</li>
+</ul>
+<p><strong>Band header, flags 4:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Flags</td>
+<td><code>u8</code></td>
+<td></td>
+<td>4 = band header</td>
+<td>4</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Phase</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 off, 1 learning, 2 armed, 3 event</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td>State</td>
+<td><code>u8</code></td>
+<td></td>
+<td>bit field, see the table of state bits</td>
+<td>73</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">1</td>
+<td>Layout</td>
+<td><code>u8</code></td>
+<td></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">4</td>
+<td>Learned windows</td>
+<td><code>u32</code></td>
+<td>windows</td>
+<td>since the last reset</td>
+<td>40</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">4</td>
+<td>Learning time</td>
+<td><code>u32</code></td>
+<td>windows</td>
+<td>needed before the first trigger</td>
+<td>30</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">4</td>
+<td>Horizon</td>
+<td><code>u32</code></td>
+<td>windows</td>
+<td>memory of the band</td>
+<td>3600</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">4</td>
+<td>Set size</td>
+<td><code>u32</code></td>
+<td>windows</td>
+<td>smallest learned set of the band in use</td>
+<td>30</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">4</td>
+<td>k</td>
+<td><code>f32</code></td>
+<td></td>
+<td>margin beyond the normal range, in spreads</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">4</td>
+<td>Quantile</td>
+<td><code>f32</code></td>
+<td></td>
+<td>upper quantile q of the normal range</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">4</td>
+<td>RMS floor</td>
+<td><code>f32</code></td>
+<td>m/s²</td>
+<td>lowest trigger level</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">4</td>
+<td>Peak floor</td>
+<td><code>f32</code></td>
+<td>m/s²</td>
+<td>lowest trigger level</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">4</td>
+<td>Kurtosis floor</td>
+<td><code>f32</code></td>
+<td></td>
+<td>lowest trigger level</td>
+<td>6</td>
+</tr>
+<tr>
+<td style="text-align:right">68</td>
+<td style="text-align:right">4</td>
+<td>Adoptions</td>
+<td><code>u32</code></td>
+<td></td>
+<td>always 0, reserved for stage B</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">72</td>
+<td style="text-align:right">4</td>
+<td>Reference age</td>
+<td><code>u32</code></td>
+<td>s</td>
+<td>always 0, reserved for stage C</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>In fixed mode the horizon field holds the learning time, at most 24 h.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">State bit</th>
+<th style="text-align:right">Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>Thresholds held, because an event is active</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td>Fixed mode</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>Reserved for the health reference (stage C), always 0</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td>Drops on</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td>Impact rhythm mode on</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">32</td>
+<td>The band was restored after a restart</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">64</td>
+<td>Hybrid learned set, always 1 in the present firmware (<a href="research/hybrid-lernset.html">explained</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Band channel, flags 8:</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Flags</td>
+<td><code>u8</code></td>
+<td></td>
+<td>8 = band channel</td>
+<td>8</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Channel</td>
+<td><code>u8</code></td>
+<td></td>
+<td>axis × 3 + feature, 0 = X RMS to 8 = Z kurtosis</td>
+<td>7</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td>Verdict</td>
+<td><code>u8</code></td>
+<td></td>
+<td>bit field, see the table of verdict bits</td>
+<td>5</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">1</td>
+<td>Health</td>
+<td><code>u8</code></td>
+<td></td>
+<td>255 = no reference</td>
+<td>255</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">4</td>
+<td>Trigger</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>a value above it starts an event</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">4</td>
+<td>End</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>an event ends at or below it</td>
+<td>0.4535609</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">4</td>
+<td>Drop end</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>a drop event ends at or above it</td>
+<td>-inf</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">4</td>
+<td>Drop trigger</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>a value below it starts a drop event</td>
+<td>-inf</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">4</td>
+<td>Center</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>median of the learned values</td>
+<td>0.4096247</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">4</td>
+<td>Spread</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>1.4826 × MAD of the learned values</td>
+<td>0.01070782</td>
+</tr>
+<tr>
+<td style="text-align:right">56</td>
+<td style="text-align:right">4</td>
+<td>lo</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>quantile 1 − q</td>
+<td>0.3887394</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">4</td>
+<td>hi</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>quantile q</td>
+<td>0.4374992</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">4</td>
+<td>Reference center</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>always NaN, reserved for stage C</td>
+<td>NaN</td>
+</tr>
+<tr>
+<td style="text-align:right">68</td>
+<td style="text-align:right">4</td>
+<td>Health ratio</td>
+<td><code>f32</code></td>
+<td></td>
+<td>always NaN, reserved for stage C</td>
+<td>NaN</td>
+</tr>
+<tr>
+<td style="text-align:right">72</td>
+<td style="text-align:right">4</td>
+<td>Pending windows</td>
+<td><code>u32</code></td>
+<td></td>
+<td>always 0, reserved for stage B</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">76</td>
+<td style="text-align:right">4</td>
+<td>Reserved 1</td>
+<td><code>u32</code></td>
+<td></td>
+<td>always 0</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">80</td>
+<td style="text-align:right">4</td>
+<td>Reserved 2</td>
+<td><code>u32</code></td>
+<td></td>
+<td>always 0</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">84</td>
+<td style="text-align:right">4</td>
+<td>Reserved 3</td>
+<td><code>u32</code></td>
+<td></td>
+<td>always 0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unit of the channel is m/s² for RMS and peak; kurtosis has none.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Verdict bit</th>
+<th style="text-align:right">Value</th>
+<th>Meaning for this window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>Above the trigger</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td>Below the drop trigger</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>Outside the end lines</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td>Learned into the set</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td>Reserved (stage B), always 0</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">32</td>
+<td>Value not finite, ignored</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Special values.</strong> Before the first band, center, spread, <code>lo</code> and <code>hi</code> are NaN, trigger and end are +∞, and both drop lines are −∞. Later, −∞ in the drop lines means that the channel cannot drop. Where values are finite, this order holds: drop trigger ≤ drop end ≤ <code>lo</code> ≤ center ≤ <code>hi</code> ≤ end ≤ trigger. The <a href="firmware/baseline-v2-design.html#8-data-for-the-live-view">baseline v2 design, section 8</a> gives the reasoning.</p>
+<p><a id="error-frame"></a></p>
+<h4 id="error-0xe5">ERROR <code>0xE5</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">n</td>
+<td>Message</td>
+<td><code>text</code></td>
+<td></td>
+<td>ASCII, at most 64 bytes</td>
+<td>sensor unavailable</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sensor-unavailable">
+<td><code>sensor unavailable</code></td>
+<td>The sensor did not answer or its setup failed. There is no session</td>
+</tr>
+<tr id="term-sensor-not-ready">
+<td><code>sensor not ready</code></td>
+<td>A start command came before the sensor was set up</td>
+</tr>
+<tr id="term-error-setting-out-of-range-see-the-shell-trigger-command">
+<td><code>error setting out of range, see the shell trigger command</code></td>
+<td>A <a href="#42-control-commands-on-the-data-port">setting command</a> with an invalid value. The session goes on. The frame is left out while another one is still being sent</td>
+</tr>
+</tbody>
+</table></div>
+<p>An ERROR can be the first frame on a connection, without an INFO before it.</p>
+<p><a id="event-frame"></a></p>
+<h4 id="event-0xe6">EVENT <code>0xE6</code></h4>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Offset</th>
+<th style="text-align:right">Size</th>
+<th>Field</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1</td>
+<td>Kind</td>
+<td><code>u8</code></td>
+<td></td>
+<td>1 = start, 2 = end</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td>Flags</td>
+<td><code>u8</code></td>
+<td></td>
+<td>bit field, see the table of event flags</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1</td>
+<td>Axis</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 = X, 1 = Y, 2 = Z</td>
+<td>2</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">1</td>
+<td>Feature</td>
+<td><code>u8</code></td>
+<td></td>
+<td>0 = RMS, 1 = peak, 2 = kurtosis</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">4</td>
+<td>Event ID</td>
+<td><code>u32</code></td>
+<td></td>
+<td>counts from 1 since boot</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">36</td>
+<td style="text-align:right">4</td>
+<td>Value</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>start: triggering value, end: extreme value</td>
+<td>4.639778</td>
+</tr>
+<tr>
+<td style="text-align:right">40</td>
+<td style="text-align:right">4</td>
+<td>Median</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>center of the band</td>
+<td>0.4096247</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">4</td>
+<td>MAD</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>spread of the band / 1.4826</td>
+<td>0.007222325</td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td style="text-align:right">4</td>
+<td>Threshold</td>
+<td><code>f32</code></td>
+<td>unit of the channel</td>
+<td>start: trigger, end: end line</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td style="text-align:right">52</td>
+<td style="text-align:right">8</td>
+<td>First raw sample</td>
+<td><code>u64</code></td>
+<td>samples</td>
+<td>10 kHz index where the event raw data starts</td>
+<td>383000</td>
+</tr>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">8</td>
+<td>End of raw samples</td>
+<td><code>u64</code></td>
+<td>samples</td>
+<td>one past the last one, 0 in the start frame</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>In the start frame</th>
+<th>In the end frame</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sample-index-header">
+<td>Sample index (header)</td>
+<td>First 10 kHz sample of the triggering window or 100 ms chunk</td>
+<td>First 10 kHz sample after the event</td>
+</tr>
+<tr id="term-value">
+<td>Value</td>
+<td>The value that triggered</td>
+<td>The largest value of that channel, the smallest for a drop</td>
+</tr>
+<tr id="term-threshold">
+<td>Threshold</td>
+<td>Trigger, or drop trigger for a drop</td>
+<td>End line, or drop end for a drop</td>
+</tr>
+<tr id="term-end-of-raw-samples">
+<td>End of raw samples</td>
+<td>0</td>
+<td>One past the last raw sample</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Flag bit</th>
+<th style="text-align:right">Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>Found by the 100 ms path, not by the 1 s window</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td>Ended because it reached the maximum length</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>Ended because the session stopped</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td>Impact rhythm: extra impact</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td>Impact rhythm: missing impact</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">32</td>
+<td>Impact rhythm: impact of unusual strength</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">64</td>
+<td>Drop: the value fell below the band</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bits 1 and 2 appear in the end frame only. Events of the impact rhythm mode (bits 3 to 5) carry the impact strength as value, feature 1 and zeros for median, MAD and threshold. Median and MAD belong to the band: center and spread / 1.4826.</p>
+<p><a id="crc-check"></a></p>
+<h4 id="crc">CRC</h4>
+<p>CRC-16/MODBUS: start value <code>0xFFFF</code>, reflected polynomial <code>0xA001</code>, no final inversion. The text <code>123456789</code> gives <code>0x4B37</code>. The CRC covers everything from the type byte (offset 1) to the last byte of the payload, without the prefix.</p>
+<div class="code"><pre tabindex="0"><code>crc = 0xFFFF
+for each byte b from offset 1 to 3 + P:
+    crc = crc xor b
+    repeat 8 times:
+        if crc is odd: crc = (crc &gt;&gt; 1) xor 0xA001
+        else:          crc = crc &gt;&gt; 1
+</code></pre></div>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Byte order of the CRC</p>
+<p>The frame sends the <strong>high byte first</strong>, like all its numbers. Modbus RTU sends the low byte first, so a ready-made Modbus function may give you the two bytes swapped.</p>
+</aside>
+<h3 id="42-control-commands-on-the-data-port">4.2 Control commands on the data port</h3>
+<p>In <code>raw</code> and <code>monitor</code> mode the PC can send ASCII lines to the USB data port. A line ends with LF; a CR before it is ignored. Over TCP the node discards everything it receives.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-stop">
+<td><code>STOP</code></td>
+<td>Ends the running session after the last complete block</td>
+<td>Frames still queued, then the final STATUS</td>
+</tr>
+<tr id="term-full">
+<td><code>FULL</code></td>
+<td>Begins a session in the full-rate profile</td>
+<td>INFO version 1</td>
+</tr>
+<tr id="term-monitor">
+<td><code>MONITOR</code></td>
+<td>Begins a session in the monitoring profile</td>
+<td>INFO version 2</td>
+</tr>
+<tr id="term-start">
+<td><code>START</code></td>
+<td>Begins a session in the profile of the shell mode (<code>raw</code> = full rate, <code>monitor</code> = monitoring)</td>
+<td>INFO</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>After the port opens, the node waits <strong>350 ms</strong> for one of these lines. Then it starts the profile of the shell mode by itself.</li>
+<li>A line that would begin a session is ignored while one runs. After a final STATUS you can begin the next session on the same connection. Its sequence starts at 0 again.</li>
+<li>A session that cannot begin gives an <a href="#error-frame">ERROR frame</a>.</li>
+<li>Unknown lines are ignored without an answer.</li>
+<li>Programs that must also work with older firmware send <code>FULL</code> followed by <code>START</code>. Newer firmware starts full rate and ignores the <code>START</code>; older firmware ignores the unknown first line. The version in INFO reveals which profile runs.</li>
+</ul>
+<p>The band settings can be changed at any time, with the same ranges as on the shell (<a href="firmware/baseline-v2-design.html#84-settings-from-the-viewer">design, section 8.4</a>). There is no confirmation, and a refused value does not always give an ERROR frame. Check the next band header: it shows the values in use.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Same as on the shell</th>
+<th>Works in the present firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-k-x">
+<td><code>K &lt;x&gt;</code></td>
+<td><code>trigger k</code></td>
+<td>Yes, up to 6 characters for the number, 5 with CR LF</td>
+</tr>
+<tr id="term-reset">
+<td><code>RESET</code></td>
+<td><code>baseline reset</code></td>
+<td>Yes</td>
+</tr>
+<tr id="term-learn-seconds">
+<td><code>LEARN &lt;seconds&gt;</code></td>
+<td><code>trigger learn</code>, starts learning anew</td>
+<td>Only <code>LEARN 30</code> to <code>LEARN 99</code>, ended by LF without CR</td>
+</tr>
+<tr id="term-mode-fixed-mode-continuous">
+<td><code>MODE FIXED</code>, <code>MODE CONTINUOUS</code></td>
+<td><code>trigger mode</code></td>
+<td><strong>No</strong></td>
+</tr>
+<tr id="term-horizon-seconds">
+<td><code>HORIZON &lt;seconds&gt;</code></td>
+<td><code>trigger horizon</code></td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Known limit: lines longer than 8 characters are lost</p>
+<p>The data port keeps at most 8 characters of a line, and a CR counts. It drops a longer line without any answer. So <code>LEARN 3600</code>, <code>MODE FIXED</code>, <code>MODE CONTINUOUS</code> and every valid <code>HORIZON</code> have no effect. This was read in the code (<code>line_</code> in <a href="../source/main/data_stream.cpp.html">data_stream.cpp</a>), not tested on the board. A correction exists on a branch and is not in <code>main</code> (state of 2026-12-22).</p>
+<p><strong>Use the shell port instead</strong>, also while a recording runs. Its lines may have 224 characters:</p>
+<ul>
+<li><code>trigger learn 3600</code> or <code>trigger learn 1h</code></li>
+<li><code>trigger mode fixed</code> or <code>trigger mode continuous</code></li>
+<li><code>trigger horizon 7200</code> or <code>trigger horizon 2h</code></li>
+</ul>
+</aside>
+<h3 id="43-gsvmulti-mode-the-text-format">4.3 GSVmulti mode: the text format</h3>
+<p>In <code>gsvmulti</code> mode each line has a fixed length of 35 characters, including the line end:</p>
+<div class="code"><pre tabindex="0"><code>%+00000.061;-00000.122;+00999.424
+</code></pre></div>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Position</th>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td><code>%</code></td>
+<td>Start marker</td>
+</tr>
+<tr>
+<td style="text-align:right">1 to 10</td>
+<td><code>+00000.061</code></td>
+<td>X in <strong>mg</strong>: sign, five digits, point, three digits</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>;</code></td>
+<td>Separator</td>
+</tr>
+<tr>
+<td style="text-align:right">12 to 21</td>
+<td><code>-00000.122</code></td>
+<td>Y in mg</td>
+</tr>
+<tr>
+<td style="text-align:right">22</td>
+<td><code>;</code></td>
+<td>Separator</td>
+</tr>
+<tr>
+<td style="text-align:right">23 to 32</td>
+<td><code>+00999.424</code></td>
+<td>Z in mg</td>
+</tr>
+<tr>
+<td style="text-align:right">33, 34</td>
+<td>CR, LF</td>
+<td>Line end</td>
+</tr>
+</tbody>
+</table></div>
+<p>The values follow the sensor range: −1998.848 to +1998.787 mg at ±2 g, −15990.784 to +15990.296 mg at ±16 g. The node sends the line 10 times per second. It is a <strong>snapshot</strong> of the latest sample, not the full waveform. A tick without a fresh sample sends no line and counts as <code>missed ticks</code> in <code>status</code>. The setup of the program is in <a href="firmware/gsvmulti.html">GSVmulti</a>.</p>
+<h3 id="44-statistics-and-spectra-at-10-khz">4.4 Statistics and spectra at 10 kHz</h3>
+<p>While a capture runs, the firmware resamples the stream to 10 kHz, computes statistics per 1 s window and averages amplitude spectra. <a href="firmware/datenpfad-und-verarbeitung.html">Data path and processing</a> explains the steps with figures. For a reader of the frames these definitions matter:</p>
+<ul>
+<li><strong>Resampler:</strong> interpolation 3 and decimation 8, so 26,666.67 Hz × 3 / 8 = 10,000 Hz relative to the sensor clock. If the sensor runs 0.5 % fast, so does the 10 kHz signal. 0 to 4.5 kHz is free of aliases: 0.002 dB passband ripple, 80 dB attenuation from 5.5 kHz, with 405 taps. Before the first sample the filter repeats that sample, so it starts without a step.</li>
+<li><strong>Statistics:</strong> RMS is the RMS of the AC part, peak is <code>max(|x − mean|)</code>, kurtosis is the Pearson kurtosis <code>m4 / m2²</code> (3 for a normal distribution). CAN Edge uses the same definitions.</li>
+<li><strong>Spectrum:</strong> Welch method. Segments of 4096 samples (0.41 s) with a periodic Hann window advance by 2048 samples. The power is averaged over all segments that end inside the averaging period, then converted to peak amplitude: <code>sqrt(mean |X|²) / sum(hann)</code>, doubled except at DC and 5 kHz. A sine of amplitude a shows as a. The bin width is 10,000 / 4096 = 2.44 Hz. A 1 s period averages 4 to 5 segments, 3 in the first second. The DC bin holds gravity and leaks into bin 1.</li>
+<li><strong>Slow receivers:</strong> if the PC does not collect a spectrum before the next one is ready, the newer one is dropped and counted in the next SPECTRUM frame.</li>
+</ul>
+<p><strong>Check a recording against the reference model.</strong> <a href="../source/scripts/window_stats.py.html"><code>scripts/window_stats.py</code></a> recomputes every window and every spectrum from the raw samples and compares them with the frames. It needs numpy. Create the project environment <code>.venv</code> once as described under <a href="setup.html#check-that-it-works">Setup</a>, then:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">scripts</span><span class="p">\</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">record</span> <span class="n">COM12</span> <span class="n">test</span><span class="p">.</span><span class="n">xyz</span> <span class="p">-</span><span class="n">-seconds</span> <span class="n">60</span>
+<span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">scripts</span><span class="p">\</span><span class="n">window_stats</span><span class="p">.</span><span class="n">py</span> <span class="n">check</span> <span class="n">test</span><span class="p">.</span><span class="n">xyz</span>
+</code></pre></div>
+<p>If the filter design changes, run <code>window_stats.py taps</code>. It regenerates <a href="../source/main/resampler_taps.hpp.html"><code>main/resampler_taps.hpp</code></a> and formats it with clang-format.</p>
+<h3 id="45-baseline-triggers-and-events">4.5 Baseline, triggers and events</h3>
+<p><a href="firmware/ereigniserkennung.html">Event detection</a> explains the band, the thresholds, the phases and the optional impact rhythm mode. On the data port this means:</p>
+<ul>
+<li><strong>Order on the wire.</strong> When several frames wait, the node sends in this order: INFO, the rest of a started band group, STATS, EVENT, the next band group, SPECTRUM, RAW stream 0, RAW stream 1. The final STATUS comes last.</li>
+<li><strong>EVENT frames</strong> follow the STATS frame of the window that caused them. An event found by the 100 ms path arrives before that STATS frame.</li>
+<li><strong>RAW stream 1</strong> uses the bandwidth that is left. It reaches from <code>pre</code> seconds before the trigger to the end of the event, or less when the previous event or the start of the session is closer.</li>
+<li><strong>Check a recording</strong> with <code>events.py check</code>. It replays the STATS frames through the reference model and compares every event and band (<a href="firmware/ereigniserkennung.html#7-check-a-recording-against-the-reference-model">how</a>).</li>
+</ul>
+<h3 id="46-write-a-decoder">4.6 Write a decoder</h3>
+<ol>
+<li><strong>Open the port</strong> with DTR set, or connect to <a href="wifi-tcp.html#select-tcp">TCP port 5001</a>. Send <code>FULL</code> or <code>MONITOR</code> within 350 ms if you want to choose the profile (USB only).</li>
+<li><strong>Find a frame.</strong> Read until <code>0xAA</code>, then type and length. Reject a length below 24 or above 4096. Read the rest and check suffix and CRC. If one is wrong, go on searching one byte after this prefix. The value <code>0xAA</code> also occurs inside frames, so the CRC decides.</li>
+<li><strong>Expect INFO first.</strong> Take range, gain and rates from it. Only an ERROR may come earlier. Reset your state at every INFO with sequence 0: it begins a new session.</li>
+<li><strong>Check the sequence.</strong> It goes up by one per frame. After a gap, frames are missing; the sample index tells how much of the signal is lost.</li>
+<li><strong>Dispatch by type</strong>, and for STATUS by the flags byte. Skip types and flags you do not know, using the length. This keeps a decoder working when frames are added.</li>
+<li><strong>Keep the two sample clocks apart</strong> (table of the common header). Expect NaN and infinity in band frames and NaN in the kurtosis. JSON has no notation for them.</li>
+<li><strong>End</strong> at the final STATUS. Over TCP the stream simply stops, possibly inside a frame.</li>
+</ol>
+<p><strong>Test it with known frames.</strong> <a href="../source/docs/assets/interfaces/example-frames.json.html">example-frames.json</a> holds one frame of every kind: 12 frames with their bytes in hexadecimal and, for each field, offset, size, type, unit and value. The bytes come from a simulated session of 44 s that <code>capture_xyz.py verify</code>, <code>window_stats.py check</code> and <code>events.py check</code> accept. They are not a measurement.</p>
+<p>The first frame, INFO, 59 bytes:</p>
+<div class="code"><pre tabindex="0"><code>  0  AA E0 00 34 00 00 00 01 00 00 00 00 00 00 00 00
+ 16  00 00 00 00 00 00 00 00 00 B7 1B 00 01 7B 02 03
+ 32  00 00 68 2B 00 00 27 10 00 00 27 10 10 00 08 00
+ 48  00 00 00 01 3A 1C D0 E7 07 C3 85
+</code></pre></div>
+<p>The start of the event, 71 bytes. Offset 28 begins the body: kind 1 (start), flags 1 (100 ms path), axis 2 (Z), feature 1 (peak):</p>
+<div class="code"><pre tabindex="0"><code>  0  AA E6 00 40 00 00 00 01 00 00 44 E2 00 00 00 00
+ 16  00 06 26 38 00 00 00 00 03 1C D0 C9 01 01 02 01
+ 32  00 00 00 01 40 94 79 0F 3E D1 BA 54 3B EC A9 40
+ 48  3F 00 00 00 00 00 00 00 00 05 D8 18 00 00 00 00
+ 64  00 00 00 00 AF 29 85
+</code></pre></div>
+<p>Decode a frame with the reference parser, from the root of the repository:</p>
+<div class="code"><pre tabindex="0"><code><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">-c</span> <span class="s2">&quot;from scripts import capture_xyz as c; s = c.Session(); s.feed(bytes.fromhex(&#39;aae00034000000010000000000000000000000000000000000b71b00017b02030000682b000027100000271010000800000000013a1cd0e707c385&#39;)); print(s.info)&quot;</span>
+</code></pre></div>
+<p><strong>Expected result:</strong></p>
+<div class="code"><pre tabindex="0"><code>{&#x27;version&#x27;: 1, &#x27;sensor_id&#x27;: 123, &#x27;full_scale_g&#x27;: 2, &#x27;frequency_trim&#x27;: 3, &#x27;sensor_rate_hz&#x27;: 26667, &#x27;output_rate_hz&#x27;: 10000, &#x27;window_samples&#x27;: 10000, &#x27;fft_size&#x27;: 4096, &#x27;fft_hop&#x27;: 2048, &#x27;spectrum_interval_s&#x27;: 1, &#x27;m_s2_per_count&#x27;: 0.0005982056609354913, &#x27;config&#x27;: 1, &#x27;from_sample&#x27;: 0}
+</code></pre></div>
+<p><strong>Reference code.</strong> <a href="../source/scripts/capture_xyz.py.html"><code>scripts/capture_xyz.py</code></a> is a complete parser in Python. In the firmware, <a href="../source/main/frames.hpp.html"><code>main/frames.hpp</code></a> defines the envelope and the CRC, <a href="../source/main/frame_builder.cpp.html"><code>main/frame_builder.cpp</code></a> the payload of every type and <a href="../source/main/data_stream.cpp.html"><code>main/data_stream.cpp</code></a> the order. An <code>.xyz</code> file is the byte stream as it arrived, without any extra header.</p>
+<p><strong>Versioning.</strong> The protocol version is in INFO: 1 for full rate, 2 for monitoring. New content came as new STATUS flags and new types so far, without a new version. The band header carries its own layout number, 1.</p>
+<p>After a change of a frame, run <code>scripts/generate_interface_diagrams.py</code>. It rebuilds the example frames and the figures of this page and stops if one of the three tools rejects the session.</p>
+<h3 id="47-turn-a-recording-into-a-table">4.7 Turn a recording into a table</h3>
+<p>You have an <code>.xyz</code> file and want the values in Excel, MATLAB or Python. The parser of the repository keeps the samples, so a short script is enough. It needs a <strong>full-rate</strong> recording: a monitoring recording has no sensor samples, only event clips.</p>
+<ol>
+<li>
+<p>Save this as <code>to_table.py</code> in the root of the repository. It needs no extra package:</p>
+<div class="code"><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scripts</span><span class="w"> </span><span class="kn">import</span> <span class="n">capture_xyz</span>
+
+<span class="n">session</span> <span class="o">=</span> <span class="n">capture_xyz</span><span class="o">.</span><span class="n">Session</span><span class="p">(</span><span class="n">keep_samples</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">recording</span><span class="p">:</span>
+    <span class="k">while</span> <span class="n">chunk</span> <span class="o">:=</span> <span class="n">recording</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">):</span>
+        <span class="n">session</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+<span class="n">rate</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">report</span><span class="p">()[</span><span class="s2">&quot;measured_hz&quot;</span><span class="p">]</span>  <span class="c1"># checks the file, too</span>
+<span class="n">gain</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">&quot;m_s2_per_count&quot;</span><span class="p">]</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">table</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="s2">&quot;time_s&quot;</span><span class="p">,</span> <span class="s2">&quot;x_m_s2&quot;</span><span class="p">,</span> <span class="s2">&quot;y_m_s2&quot;</span><span class="p">,</span> <span class="s2">&quot;z_m_s2&quot;</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">xyz</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">iter_unpack</span><span class="p">(</span><span class="s2">&quot;&gt;3h&quot;</span><span class="p">,</span> <span class="n">session</span><span class="o">.</span><span class="n">raw</span><span class="p">)):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">count</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">gain</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">xyz</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">rate</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="p">])</span>
+</code></pre></div>
+</li>
+<li>
+<p>Run it with the recording and the name of the new table:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">to_table</span><span class="p">.</span><span class="n">py</span> <span class="n">smoke</span><span class="p">.</span><span class="n">xyz</span> <span class="n">smoke</span><span class="p">.</span><span class="n">csv</span>
+</code></pre></div>
+<p><strong>Expected result:</strong> no message, and a file with one row per sample. With the board lying flat it begins like this:</p>
+<div class="code"><pre tabindex="0"><code>time_s,x_m_s2,y_m_s2,z_m_s2
+0.000000,0.69392,-0.59701,10.11985
+0.000037,0.88953,-0.46181,10.00918
+</code></pre></div>
+</li>
+</ol>
+<ul>
+<li><strong>Excel</strong> holds 1,048,576 rows, which is about 39 s. An Excel with a decimal comma needs the import <em>Data → From Text/CSV</em> with an English locale.</li>
+<li><strong>Size and time:</strong> a recording of one minute gave 1.6 million rows and 58 MB, in 18 s.</li>
+<li><strong>TCP recording:</strong> write <code>session.report(tcp=True)</code>, because the final STATUS is missing.</li>
+<li><strong>Event clips</strong> at 10 kHz are in <code>session.event_raw</code>, as pairs of the first 10 kHz sample and the raw bytes.</li>
+</ul>
+<p><strong>With numpy</strong> you need no table. Run the script with the <a href="setup.html#check-that-it-works">project environment</a> and replace the part from <code>with open(sys.argv[2]</code> on by:</p>
+<div class="code"><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">raw</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;&gt;i2&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">xyz</span> <span class="o">=</span> <span class="n">counts</span> <span class="o">*</span> <span class="n">gain</span>  <span class="c1"># m/s², columns X, Y, Z</span>
+<span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xyz</span><span class="p">))</span> <span class="o">/</span> <span class="n">rate</span>  <span class="c1"># s</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;largest value, m/s2:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">clipped</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;i4&quot;</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="mi">32760</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;samples at the limit:&quot;</span><span class="p">,</span> <span class="n">clipped</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</code></pre></div>
+<p>The last line counts clipped samples. In our recording of hard taps at ±2 g the sensor stopped at ±32,764 counts, not at 32,767.</p>
+<p><strong>Memory for one hour:</strong> about 0.8 GB for the recording and 2.3 GB more for <code>xyz</code>. Reading it takes about 4.5 minutes (all scaled from a recording of 5 minutes). <code>counts.astype(&quot;f4&quot;) * gain</code> halves the 2.3 GB.</p>
+<p><em>Tested on 2026-12-22 with recordings of 1 and 5 minutes. The means agree with the STATS frames of the device. <a href="../source/tests/test_doc_snippets.py.html"><code>test_doc_snippets.py</code></a> runs both scripts from this page.</em></p>
+<h2 id="5-reading-the-firmware-logs">5. Reading the firmware logs</h2>
+<p>The firmware also prints diagnostic messages, for example <code>WHO_AM_I = 0x7B</code> at start-up or <code>Sensor setup failed</code>. They do <strong>not</strong> appear on a USB port. They go out on the chip's <strong>UART0</strong>, which is reachable on two XIAO pads:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>XIAO pad</th>
+<th>GPIO</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-d6">
+<td><code>D6</code></td>
+<td>GPIO43</td>
+<td>UART0 <strong>TX</strong>, firmware → PC</td>
+</tr>
+<tr id="term-d7">
+<td><code>D7</code></td>
+<td>GPIO44</td>
+<td>UART0 RX, PC → firmware (unused)</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>
+<p>Get a <strong>3.3 V</strong> USB-UART adapter (CP2102, CH340, FT232 …). A 5 V level can damage the XIAO.</p>
+</li>
+<li>
+<p>Connect adapter <strong>RX</strong> to XIAO <strong>D6</strong>, adapter <strong>GND</strong> to XIAO <strong>GND</strong>. Leave the other wires open.</p>
+</li>
+<li>
+<p>Plug in the adapter and find its COM port in Device Manager.</p>
+</li>
+<li>
+<p>Open it at <strong>115200 baud</strong>:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">-m</span> <span class="n">serial</span><span class="p">.</span><span class="n">tools</span><span class="p">.</span><span class="n">miniterm</span> <span class="n">COMx</span> <span class="n">115200</span>
+</code></pre></div>
+</li>
+<li>
+<p>Press the <strong>RESET</strong> button on the XIAO. The start-up messages appear.</p>
+</li>
+</ol>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Note</p>
+<p>This path is derived from the project configuration (<code>CONFIG_ESP_CONSOLE_UART_DEFAULT</code> in <a href="../source/sdkconfig.defaults.html"><code>sdkconfig.defaults</code></a>) and the <a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a>. It has not been tried on hardware. An older local <code>sdkconfig</code> can still point the console to USB-Serial/JTAG. See <a href="config.html#the-local-sdkconfig-trap">Configuration</a>.</p>
+</aside>
+<p>For normal work you need no log cable. The shell command <code>status</code> shows the sensor ID and all error counters.</p>
+<h2 id="6-which-program-may-use-which-port">6. Which program may use which port?</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Data port</th>
+<th>Shell port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capture_xyz.py record</code></td>
+<td>Yes</td>
+<td>Optional, at the same time</td>
+</tr>
+<tr>
+<td><a href="live-view.html">Live view</a></td>
+<td>Yes</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td>GSVmulti</td>
+<td>Yes (<code>gsvmulti</code> mode)</td>
+<td>Used to switch mode</td>
+</tr>
+<tr>
+<td>Terminal (miniterm, PuTTY)</td>
+<td><strong>No</strong> (starts a recording, shows garbage)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>idf.py flash</code></td>
+<td>No</td>
+<td>No (use the flash port)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Only one program can hold a COM port at a time.</strong> If a tool reports &quot;access denied&quot; or &quot;port busy&quot;, another program (or an old terminal window) still has it open.</p>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="wifi-tcp.html">Wi-Fi and TCP</a>: the same frames over the network</li>
+<li><a href="firmware/einsatzprofile.html">Deployment profiles</a>: presets and what is saved in flash</li>
+<li><a href="firmware/ereigniserkennung.html">Event detection</a>: how the node decides</li>
+<li><a href="firmware/datenpfad-und-verarbeitung.html">Data path and processing</a>: from the sensor to the frames</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/usb-schnittstellen.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="firmware/erste-inbetriebnahme.html"><span>Previous</span>First sensor checks</a><a rel="next" href="wifi-tcp.html"><span>Next</span>Wi-Fi and TCP</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="#figure-data-rate">How much data does the node send?</a></li><li><a href="#figure-frame-explorer">Read a frame byte by byte</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-the-big-picture">1. The big picture</a></li><li class="l2"><a href="#2-recognise-the-ports">2. Recognise the ports</a></li><li class="l2"><a href="#3-open-the-shell">3. Open the shell</a></li><li class="l3"><a href="#shell-commands">Shell commands</a></li><li class="l3"><a href="#replies">Replies</a></li><li class="l2"><a href="#4-the-data-port">4. The data port</a></li><li class="l3"><a href="#41-raw-mode-frame-format-v1">4.1 Raw mode: frame format v1</a></li><li class="l3"><a href="#42-control-commands-on-the-data-port">4.2 Control commands on the data port</a></li><li class="l3"><a href="#43-gsvmulti-mode-the-text-format">4.3 GSVmulti mode: the text format</a></li><li class="l3"><a href="#44-statistics-and-spectra-at-10-khz">4.4 Statistics and spectra at 10 kHz</a></li><li class="l3"><a href="#45-baseline-triggers-and-events">4.5 Baseline, triggers and events</a></li><li class="l3"><a href="#46-write-a-decoder">4.6 Write a decoder</a></li><li class="l3"><a href="#47-turn-a-recording-into-a-table">4.7 Turn a recording into a table</a></li><li class="l2"><a href="#5-reading-the-firmware-logs">5. Reading the firmware logs</a></li><li class="l2"><a href="#6-which-program-may-use-which-port">6. Which program may use which port?</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html" aria-current=page>USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

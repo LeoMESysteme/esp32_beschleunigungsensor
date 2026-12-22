@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the live view · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html" aria-current=page>About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Get started</p><article><h1 id="live-view-in-the-browser">About the live view</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="quickstart.html">Quickstart</a> · <a href="usb-schnittstellen.html">USB interfaces</a> · <a href="firmware/ereigniserkennung.html">Event detection</a> · <a href="glossar-fehlersuche.html">Troubleshooting</a></p>
+<p><code>tools/xyz-live.html</code> is one offline web page that shows the vibration data of the node while they arrive: signal, spectrum, learned band, trigger lines and events. It also replays <code>.xyz</code> recordings, and its simulator works without hardware. This page explains how to start it, what each panel shows and what to do when nothing appears.</p>
+<p><strong>Status, 2026-12-22:</strong> checked with recordings and the simulator. The check of the band display, the profile switch and the shell panel on the real board is still open (<a href="../TODO.html">backlog</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>I want to …</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See my board</td>
+<td><a href="#start-it">Start it</a></td>
+</tr>
+<tr>
+<td>Try it without hardware</td>
+<td><a href="#try-a-trigger-without-hardware">Simulator</a></td>
+</tr>
+<tr>
+<td>Look at a recording</td>
+<td><a href="#replay-a-recording">Replay a recording</a></td>
+</tr>
+<tr>
+<td>Understand a panel</td>
+<td><a href="#what-you-see">What you see</a></td>
+</tr>
+<tr>
+<td>Fix a problem</td>
+<td><a href="#if-it-does-not-work">If it does not work</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="start-it">Start it</h2>
+<ol>
+<li>
+<p>Use a current <strong>Chrome or Edge on a desktop computer</strong>. The page needs Web Serial, a browser function for COM ports. It tells you when your browser lacks it.</p>
+</li>
+<li>
+<p>Double-click <code>tools/xyz-live.html</code> (or drag it into the browser).
+<strong>Expected result:</strong> the page opens without internet and shows no data yet.</p>
+</li>
+<li>
+<p>Close every other program that uses the data port (recorder, GSVmulti, terminals).</p>
+</li>
+<li>
+<p>If the device was in GSVmulti mode, enter <code>mode raw</code> on the shell port while the data port is closed.</p>
+</li>
+<li>
+<p>Click <strong>Connect</strong> and select the XIAO <strong>data port</strong> (<code>MI_00</code>, see <a href="usb-schnittstellen.html#2-recognise-the-ports">recognise the ports</a>). The list shows only devices from Espressif. The firmware starts streaming when the port opens.</p>
+<p><strong>Expected result:</strong> within a second the values move. <strong>Profile</strong> in the header shows <strong>Full rate</strong>, unless you set <code>mode monitor</code> on the shell before.</p>
+</li>
+<li>
+<p>To see the learned band and its trigger lines in detail, click <strong>Switch to monitoring</strong>.</p>
+</li>
+<li>
+<p>End with <strong>Stop</strong> before you unplug. <strong>Start</strong> begins another session.</p>
+</li>
+</ol>
+<h2 id="monitoring-and-full-rate">Monitoring and full rate</h2>
+<p>The node knows two profiles. <strong>Profile</strong> in the header shows the one that the device reported in its INFO frame, never a guess.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Monitoring</th>
+<th>Full rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What arrives</strong></td>
+<td>Statistics per 1 s window, the learned band, events with their 10 kHz raw clip</td>
+<td>All of that, plus every sensor sample and the spectra</td>
+</tr>
+<tr>
+<td><strong>Panels only here</strong></td>
+<td>All channels</td>
+<td>Orientation, Spectrum, Waterfall, the live waveform</td>
+</tr>
+<tr>
+<td><strong>Data rate</strong></td>
+<td>About 1 kB/s</td>
+<td>About 201 kB/s</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>When you connect,</strong> the firmware starts at once with the profile that is set on the shell, by default full rate (<code>mode raw</code>). The page cannot choose it at this moment.</li>
+<li><strong>The list beside Profile</strong> (<em>Start in monitoring</em>, <em>Start in full rate</em>) counts for <strong>Start</strong>, that is for a new session after <strong>Stop</strong>.</li>
+<li><strong>During a session</strong> click <strong>Switch to monitoring</strong> or <strong>Switch to full rate</strong>. The page sends <code>STOP</code>, waits for the final STATUS, requests the other profile and confirms the switch only when the new INFO frame reports it. The switch ends a recording that is running.</li>
+<li><strong>To start in monitoring every time,</strong> type <code>mode monitor</code> on the shell while the data port is closed.</li>
+</ul>
+<p>The page is a bench and demonstration tool. For operation the gateway is planned to pass the same frames on to dashboards.</p>
+<h2 id="what-you-see">What you see</h2>
+<p>The page reads the profile from the INFO frame and shows only panels that have data in it.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Orientation</strong></td>
+<td>Full rate only. A 3D board that tilts like the sensor. Drag to rotate. <em>Set level</em> treats the current pose as flat.</td>
+</tr>
+<tr>
+<td><strong>Live signal</strong>, <strong>Device measurements</strong></td>
+<td>Per-axis values with X, Y and Z as columns, and stream health. The device's own 1 s statistics in m/s² appear in both profiles. An RMS, peak or kurtosis value outside its end lines turns orange, past a trigger red, with an arrow for above or below; the verdict is the device's own. Click such a value to <a href="#explanations-and-linked-plots">find its window in the plots</a>. <strong>On-device processing</strong> shows the XIAO's 1 s statistics windows, spectra, DSP load and the strongest frequency per axis</td>
+</tr>
+<tr>
+<td><strong>Detector state</strong></td>
+<td>From the latest band header: phase, learning mode (continuous or fixed), whether the band was learned since start or restored from flash, learned windows of the learning time, set size against the horizon, k, quantile, floors, drop triggers, rhythm mode and holding. <strong>Late updates</strong> come from the shell. The heading names the source of most values; a value from elsewhere names its own (<em>stream</em> or <em>shell</em>)</td>
+</tr>
+<tr>
+<td><strong>Node settings and health</strong></td>
+<td>Read from the shell port (see below): preset, output USB or TCP, Wi-Fi, core 1 load, free memory, ring buffer fill, error counters (FIFO, SPI, tag, dropped), raw clip pre/post/max, whether settings are saved and whether the band was restored or learned, events since boot and sensor state. In a replay it shows what the stream carries: errors from the final STATUS, DSP load from STATS and the profile from INFO</td>
+</tr>
+<tr>
+<td><strong>Spectrum</strong></td>
+<td>Full rate only. Which frequencies are present (up to about 13 kHz), computed in the browser from the raw samples (FFT over 8,192 samples, Hann window). <strong>Lin f/Log f</strong> and <strong>Log/Lin</strong> switch the axes, <strong>Average</strong> smooths, <strong>|XYZ|</strong> shows the length of the vector. The spectra of the device are only counted, and their strongest frequency is shown</td>
+</tr>
+<tr>
+<td><strong>Waterfall</strong></td>
+<td>Full rate only. The spectrum over the last 20 seconds, newest on top</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td>Both profiles, as soon as the device has sent a band. The header shows the detector state as three steps: <strong>Learning baseline</strong> (with progress), <strong>Armed</strong> and <strong>Event</strong>. Pick a feature (RMS, peak, kurtosis), an axis and a span of 1 min, 10 min or 1 h. Every 1 s window of that channel is a dot, at 1 h only a line is drawn. A red ring marks a window beyond <strong>Trigger</strong> or <strong>Drop trigger</strong>. The band is drawn per window as the device computed it: <strong>Trigger</strong> and <strong>Drop trigger</strong> (red, the tinted zones start an event), <strong>End</strong> and <strong>Drop end</strong> (dashed, the event ends once every channel is back between them) the edges of the learned normal range <strong>Normal high</strong> and <strong>Normal low</strong> (dotted) and the <strong>Median</strong> (grey). The learning stretch is tinted; its lines are grey and dotted because they cannot trigger yet. Beside the plot, <strong>Spread</strong> shows how the values in view are distributed, and labels name the current levels and the newest value. Below, two lines explain the feature and the rule with the numbers of the current band. Firmware without the baseline STATUS frame shows the values without a band</td>
+</tr>
+<tr>
+<td><strong>Trigger lines per channel</strong></td>
+<td>One row per channel (X, Y, Z × RMS, peak, kurtosis) and one cell per 1 s window, coloured by the verdict the device sent: above the trigger, below the drop trigger, outside the end lines only, learned into the set, or ignored. Event spans run across the top with their number; a 100 ms fast-path start is marked at its exact time. Hover over a cell for the value and the lines. Click it to keep that card, show the channel in <strong>Detection</strong> and, for a window of an event, open the raw data in <strong>Signal</strong></td>
+</tr>
+<tr>
+<td><strong>All channels</strong></td>
+<td>Monitoring only. The selected feature for X, Y and Z in one lane each, with the same band lines, zones and event spans, over the same span</td>
+</tr>
+<tr>
+<td><strong>Events</strong></td>
+<td>One row per event, newest first, the last 100: start time, channel, reason (above trigger, below drop trigger, rhythm), path (100 ms fast path or 1 s window), value against threshold, duration, why it ended and the raw clip (pre, post, samples). Select a row to see its raw data in <strong>Signal</strong></td>
+</tr>
+<tr>
+<td><strong>Signal</strong></td>
+<td>The live waveform (full rate only) for X, Y and Z. Windows of 20 ms, 200 ms and 2 s. AC removes gravity, DC keeps it. Select an event to see its 10 kHz raw clip: the pre-trigger part is shaded, the trigger instant is a line at 0 s and the post time before the end is marked. For peak events the window threshold is drawn on the triggering axis. Missing samples of a clip appear as gaps. <strong>Back to live signal</strong> returns from a clip.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="explanations-and-linked-plots">Explanations and linked plots</h3>
+<ul>
+<li>
+<p><strong>Info icons.</strong> The small <em>i</em> beside a heading or label explains the value and, where there is one, the expected range. Hover to read it, click to keep it open. The card closes with its <strong>x</strong>, with Esc or with a click elsewhere.</p>
+</li>
+<li>
+<p><strong>Windows.</strong> Hovering over <strong>Detection</strong>, <strong>Trigger lines per channel</strong> or <strong>All channels</strong> shows a card for that 1 s window and marks the same window in all three plots. A click pins the card and the mark. If the window belongs to an event, <strong>Signal</strong> opens its raw data; the button in the card scrolls there. With the keyboard, focus the matrix: up and down choose the channel, Enter pins the newest window, left and right step through the windows.</p>
+</li>
+<li>
+<p><strong>Marked values.</strong> Hovering over an orange or red value in <strong>Device measurements</strong> switches <strong>Detection</strong> to that channel and rings the window. The plots return to the previous channel afterwards; a click keeps the mark. Changing the time span does not clear it.</p>
+</li>
+<li>
+<p><strong>Automatic zoom.</strong> The value axes of <strong>Detection</strong> and <strong>All channels</strong> frame the values in view, so they usually do not start at zero. Band lines are included when they are close. A trigger line further away is named at the edge with an arrow and its value. The axis widens as soon as a value leaves the frame. <strong>Signal</strong> scales each axis to its own signal.</p>
+</li>
+<li>
+<p><strong>Zoom.</strong> <strong>Reset view</strong> or a double click returns to the full view.</p>
+</li>
+</ul>
+<h3 id="load-and-memory-at-a-glance">Load and memory at a glance</h3>
+<p>Under <strong>Health</strong>, a small bar shows how much is used and a notch marks where the warning starts. Normal values stay black. A value that needs attention turns orange with a triangle or red with an octagon, its row is tinted, and the heading counts them. <em>All normal</em> appears only while the shell is connected. CRC errors and index gaps turn red too, but the heading does not count them. In full rate the received rate turns orange when it is more than 5 % below the sensor rate for longer than 4 s.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Orange</th>
+<th>Red</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core 1</strong>, <strong>DSP load</strong></td>
+<td>from 70 %</td>
+<td>from 90 %</td>
+</tr>
+<tr>
+<td><strong>Internal RAM</strong>, free</td>
+<td>up to 80 KB</td>
+<td>up to 40 KB</td>
+</tr>
+<tr>
+<td><strong>Internal RAM</strong>, largest block</td>
+<td>up to 40 KB</td>
+<td>up to 20 KB</td>
+</tr>
+<tr>
+<td><strong>PSRAM</strong>, free</td>
+<td>up to 1,024 KB</td>
+<td>up to 256 KB</td>
+</tr>
+<tr>
+<td><strong>Ring buffer</strong>, peak</td>
+<td>from 50 % of the blocks</td>
+<td>from 90 %</td>
+</tr>
+<tr>
+<td><strong>Errors</strong>, dropped event frames</td>
+<td>–</td>
+<td>any</td>
+</tr>
+<tr>
+<td><strong>Late updates</strong></td>
+<td>any</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Wi-Fi</strong>, <strong>Sensor</strong></td>
+<td>–</td>
+<td>Wi-Fi failed, sensor unavailable</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are display limits of the page (<code>LIMITS</code> in <code>tools/xyz-live.html</code>), chosen with room above the <a href="firmware/ressourcen-und-optimierung.html#bench-results">bench results</a>; the firmware does not know them. The RAM bars relate the free memory to the chip's 512 KB SRAM and the board's 8 MB PSRAM, so code and static data count as used.</p>
+<h2 id="shell-port">Shell port</h2>
+<p><strong>Connect shell</strong> opens the second XIAO port (<code>MI_02</code>, see <a href="usb-schnittstellen.html#2-recognise-the-ports">recognise the ports</a>) beside the data port. The page only reads: it sends <code>status</code>, <code>trigger</code>, <code>store</code>, <code>wifi status</code>, <code>preset</code> and <code>output</code> when you press <strong>Refresh</strong> and every 5 s or 15 s (<strong>Off</strong> stops it). It never sends settings, <code>download</code>, <code>mode</code> or <code>wifi set</code>; change settings in a terminal. Replies are read up to the <code>iis3dwb&gt; </code> prompt, with or without the echo of the typed command. If the greeting and prompt do not appear within 2 s, the page says that this is not the shell port. <strong>Last reply</strong> shows the raw text. With the simulator, <strong>Connect simulated shell</strong> answers with template text.</p>
+<h2 id="replay-a-recording">Replay a recording</h2>
+<p><strong>Open recording</strong> plays an <code>.xyz</code> file (from <strong>Record</strong> or <code>capture_xyz.py record</code>) through the same parser as live data. The strip below the header has <strong>Play</strong>/<strong>Pause</strong>, the speed (1×, 10×, 60×, Max), a position bar to seek, <strong>Restart</strong> and <strong>Close recording</strong>. Timing follows the frame timestamps. Recordings from firmware without the band group show values without thresholds. A file without a final STATUS, normal for TCP captures, ends with a note. <strong>Open recording</strong> is off while a port is connected. For tests, <code>xyz-live.html?replay=&lt;url&gt;&amp;speed=max</code> loads a recording from a local web server (<code>speed</code> 1, 10, 60 or max, default 10), and <code>xyz-live.html#demo</code> opens the simulator.</p>
+<h2 id="try-a-trigger-without-hardware">Try a trigger without hardware</h2>
+<ol>
+<li>Click <strong>Simulate</strong>, select <strong>Monitoring</strong>, then click <strong>Start</strong>. With <strong>Machine</strong> set to <strong>Healthy</strong>, the demo learns from 1 s windows and arms after 2 min by default.</li>
+<li>Select <strong>Z</strong> and <strong>RMS</strong> in <strong>Detection</strong>. After learning, the normal range and the four thresholds move with the expected load cycle.</li>
+<li>Select <strong>Phase shift</strong> under <strong>Simulator</strong>. The machine starts running a quarter of a cycle ahead, and windows outside the predicted band are marked in red. Select <strong>Healthy</strong> to restore the original phase.</li>
+<li>Click <strong>Impact</strong> for a short X-axis peak event. Select its row in <strong>Events</strong> to open the 10 kHz clip. The event lists its duration and pre-trigger time.</li>
+</ol>
+<p><strong>Simulator</strong> controls the demo machine. <strong>Learning</strong> and <strong>Margin k</strong> act only in monitoring.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-learning-2-min-5-min-10-min">
+<td><strong>Learning</strong> 2 min, 5 min, 10 min</td>
+<td>Time spent learning before the trigger arms. Changing it restarts learning</td>
+</tr>
+<tr id="term-margin-k-05-1-3-6">
+<td><strong>Margin k</strong> 0.5, 1, 3, 6</td>
+<td>Extra distance beyond the two edges of the normal range, in learned spreads. The default is 3. Smaller margins move both trigger lines closer to the dotted <strong>Normal high</strong> and <strong>Normal low</strong> lines and make events more sensitive to normal variation. The change takes effect on the next window once any active event has ended</td>
+</tr>
+<tr id="term-machine-healthy">
+<td><strong>Machine: Healthy</strong></td>
+<td>Normal operation with a repeating load cycle</td>
+</tr>
+<tr id="term-machine-phase-shift">
+<td><strong>Machine: Phase shift</strong></td>
+<td>The load cycle runs a quarter of a cycle earlier at the same amplitude</td>
+</tr>
+<tr id="term-machine-overload">
+<td><strong>Machine: Overload</strong></td>
+<td>The motor works 60 % harder and raises RMS and peak against the learned band</td>
+</tr>
+<tr id="term-machine-bearing-damage">
+<td><strong>Machine: Bearing damage</strong></td>
+<td>A defect grows over 3 minutes: knocks at 7.3 Hz raise the kurtosis first, then a louder bearing tone lifts the RMS. In full rate the bearing tone at 3.2 kHz grows in the spectrum</td>
+</tr>
+<tr id="term-impact">
+<td><strong>Impact</strong></td>
+<td>One strong knock on X: a 100 ms peak trigger with a raw clip of up to 4 s, 2 s before and 2 s after</td>
+</tr>
+<tr id="term-stop-for-5-s">
+<td><strong>Stop for 5 s</strong></td>
+<td>The machine stops: its RMS falls below the drop trigger, and the event is listed as a drop. It ends when the machine runs again</td>
+</tr>
+</tbody>
+</table></div>
+<p>The simulator estimates a cycle period from the RMS learning data. Each channel with a clear cycle gets a fitted sine and a normal range based on its differences from that sine. <strong>Normal low</strong> and <strong>Normal high</strong> move with the predicted phase. Both trigger lines use the same extra margin when the upper floor allows it and the channel can trigger on a drop. The model stays fixed after learning, including during events. Channels with no clear cycle use a fixed normal range. This load-cycle model exists only in the simulator. The firmware learns one band per channel without a phase (<a href="firmware/ereigniserkennung.html">event detection</a>).</p>
+<h2 id="try-a-trigger-with-the-firmware">Try a trigger with the firmware</h2>
+<ol>
+<li>On the <a href="usb-schnittstellen.html#2-recognise-the-ports">shell port</a>, enter <code>trigger on</code> and <code>trigger learn 2m</code> to use a two-minute learning period for this bench test.</li>
+<li>Start the raw session in the browser. Keep the sensor still, and use <code>events</code> on the shell to check for <code>armed</code>.</li>
+<li>Tap the sensor mount lightly. Watch <strong>Trigger lines per channel</strong> and <strong>Events</strong> for the trigger, compare its peak with the threshold, and wait for the duration and 10 kHz sample count.</li>
+</ol>
+<p>The firmware defaults to one hour of learning. The node saves the bench setting in flash, so enter <code>trigger learn 1h</code> after the test, or <code>preset machine</code> for the default range, trigger, learning and spectrum settings.</p>
+<h2 id="record-from-the-browser">Record from the browser</h2>
+<ol>
+<li>
+<p>If the firmware started streaming when you connected, press <strong>Stop</strong>.</p>
+</li>
+<li>
+<p>Press <strong>Record</strong>, then <strong>Start</strong>. The browser asks where to save the file, or downloads it when the session ends. The suggested name starts with <code>xyz-</code> for hardware or <code>xyz-demo-</code> for simulation.</p>
+</li>
+<li>
+<p>End with <strong>Stop</strong>, not with <strong>Disconnect</strong>. Only then does the file end with the final STATUS, which the check needs. Switching the profile also ends the recording.</p>
+</li>
+<li>
+<p>Verify the file with the <code>capture_xyz.py</code> of the same firmware revision, because older versions reject newer frames such as EVENT:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">capture_xyz</span><span class="p">.</span><span class="n">py</span> <span class="n">verify</span> <span class="n">my-recording</span><span class="p">.</span><span class="n">xyz</span>
+</code></pre></div>
+<p><strong>Expected result:</strong> a report in JSON format and no error line.</p>
+</li>
+</ol>
+<p><strong>Record</strong> stays switched on, so the next <strong>Start</strong> records again.</p>
+<h2 id="keys">Keys</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Where</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Space</td>
+<td>Full rate</td>
+<td><strong>Hold</strong>: freezes spectrum, waterfall, orientation, waveform and the live values. Recording goes on</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Everywhere</td>
+<td>Closes an open card</td>
+</tr>
+<tr>
+<td>Up, Down</td>
+<td>Trigger lines per channel</td>
+<td>Choose the channel</td>
+</tr>
+<tr>
+<td>Enter, Left, Right</td>
+<td>Trigger lines per channel</td>
+<td>Pin the newest window, step through the windows</td>
+</tr>
+<tr>
+<td>Up, Down, Enter</td>
+<td>Events</td>
+<td>Choose an event and open its raw data</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-this-browser-has-no-web-serial">
+<td><code>This browser has no Web Serial…</code></td>
+<td>Use Chrome or Edge on a desktop computer</td>
+</tr>
+<tr id="term-the-port-list-is-empty">
+<td>The port list is empty</td>
+<td>No XIAO found: charge-only cable, no USB, or the board is off. The list shows only Espressif devices</td>
+</tr>
+<tr id="term-no-port-chosen">
+<td><code>No port chosen…</code></td>
+<td>The selection was closed. Click <strong>Connect</strong> again</td>
+</tr>
+<tr id="term-could-not-open-the-port--close-other-programs-using-it">
+<td><code>Could not open the port: … Close other programs using it.</code></td>
+<td>Recorder, GSVmulti, a terminal or a second tab holds the port. See <a href="usb-schnittstellen.html#6-which-program-may-use-which-port">which program may use which port</a></td>
+</tr>
+<tr id="term-this-is-the-xiaos-status-port-disconnect-and-choose-the-othe">
+<td><code>This is the XIAO's status port. Disconnect and choose the other XIAO port.</code></td>
+<td>You chose the shell port. Take the other one</td>
+</tr>
+<tr id="term-no-data-after-start-check-the-data-port-raw-mode-and-the-sen">
+<td><code>No data after START. Check the data port, raw mode and the sensor wiring.</code></td>
+<td>On the shell: <code>mode raw</code>, <code>output usb</code>, <code>status</code>. With <code>output tcp</code> the USB data port stays silent</td>
+</tr>
+<tr id="term-esp32-reported">
+<td><code>ESP32 reported: …</code></td>
+<td>The node refused or ended the session. Search the text in the <a href="glossar-fehlersuche.html#recording-and-verification">troubleshooting tables</a></td>
+</tr>
+<tr id="term-the-device-did-not-start-monitoring-older-firmware-has-full">
+<td><code>The device did not start Monitoring. Older firmware has full rate only.</code></td>
+<td>Flash the current firmware</td>
+</tr>
+<tr id="term-device-did-not-confirm-the-switch">
+<td><code>Device did not confirm the switch</code></td>
+<td>Press <strong>Stop</strong>, then <strong>Start</strong>. With older firmware choose <em>Start in full rate</em></td>
+</tr>
+<tr id="term-connection-lost--reconnect-the-xiao">
+<td><code>Connection lost: … Reconnect the XIAO.</code></td>
+<td>Cable pulled or board restarted. Connect again</td>
+</tr>
+<tr id="term-session-ended-with-device-errors-see-the-device-report">
+<td><code>Session ended with device errors. See the device report.</code></td>
+<td>One of the four counters is not 0. See <a href="glossar-fehlersuche.html#start-with-status">Start with <code>status</code></a></td>
+</tr>
+<tr id="term-holds-no-valid-frames">
+<td><code>… holds no valid frames…</code></td>
+<td>The opened file is not a recording in frame format v1</td>
+</tr>
+<tr id="term-shell-panel-this-is-not-the-shell-port-pick-the-other-xiao-p">
+<td>Shell panel: <code>This is not the shell port. Pick the other XIAO port (MI_02).</code></td>
+<td>You chose the data port for the shell</td>
+</tr>
+<tr id="term-shell-panel-no-reply-to--within-3-s">
+<td>Shell panel: <code>No reply to &quot;…&quot; within 3 s</code></td>
+<td>Press <strong>Refresh</strong>. If it stays, disconnect the shell and connect it again</td>
+</tr>
+<tr id="term-triggers-are-off-shell-trigger-on">
+<td><code>Triggers are off (shell: trigger on)</code></td>
+<td>Type <code>trigger on</code> on the shell</td>
+</tr>
+<tr id="term-data-arrive-but-no-events">
+<td>Data arrive, but no events</td>
+<td>The detector is still learning, one hour by default. See <a href="glossar-fehlersuche.html#events-and-learning">Events and learning</a></td>
+</tr>
+<tr id="term-many-crc-errors-or-index-gaps">
+<td>Many CRC errors or index gaps</td>
+<td>Weak USB cable or hub. Use a short cable directly at the PC</td>
+</tr>
+<tr id="term-nothing-happens-with-an-older-firmware">
+<td>Nothing happens with an older firmware</td>
+<td>The page reads frame format v1. Flash the current firmware</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="firmware-versions">Firmware versions</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>Live view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline v2 stage A (current)</td>
+<td>Everything on this page</td>
+</tr>
+<tr>
+<td>Stage 3 with the monitoring profile (INFO v2)</td>
+<td>Both profiles. Without the band group the page shows values without a band</td>
+</tr>
+<tr>
+<td>Stage 3, frame format v1</td>
+<td>Full rate with trigger details and 10 kHz event waveforms</td>
+</tr>
+<tr>
+<td>Stage 2, frame format v1</td>
+<td>Waveform and browser plots, statistics and spectra of the device, no events</td>
+</tr>
+<tr>
+<td>Older firmware with <code>XYZ1</code></td>
+<td>Use the live view of the same revision, or flash the current firmware</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="related-pages">Related pages</h2>
+<ul>
+<li><a href="firmware/ereigniserkennung.html">Event detection</a>: what band, trigger and end line mean</li>
+<li><a href="usb-schnittstellen.html">USB interfaces</a>: the frames behind this page</li>
+<li><a href="diagnosis-demo.html">Diagnosis demo</a>: the planned bearing diagnosis with a 3D bearing</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/live-view.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="quickstart.html"><span>Previous</span>Quickstart: flash, record</a><a rel="next" href="glossar-fehlersuche.html"><span>Next</span>Troubleshooting, glossary</a></nav></footer></main><div class="aside"><nav class="live" aria-label="Interactive"><p>Interactive</p><ul><li><a href="../tools/xyz-live.html">Live view</a></li></ul></nav><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#start-it">Start it</a></li><li class="l2"><a href="#monitoring-and-full-rate">Monitoring and full rate</a></li><li class="l2"><a href="#what-you-see">What you see</a></li><li class="l3"><a href="#explanations-and-linked-plots">Explanations and linked plots</a></li><li class="l3"><a href="#load-and-memory-at-a-glance">Load and memory at a glance</a></li><li class="l2"><a href="#shell-port">Shell port</a></li><li class="l2"><a href="#replay-a-recording">Replay a recording</a></li><li class="l2"><a href="#try-a-trigger-without-hardware">Try a trigger without hardware</a></li><li class="l2"><a href="#try-a-trigger-with-the-firmware">Try a trigger with the firmware</a></li><li class="l2"><a href="#record-from-the-browser">Record from the browser</a></li><li class="l2"><a href="#keys">Keys</a></li><li class="l2"><a href="#if-it-does-not-work">If it does not work</a></li><li class="l3"><a href="#firmware-versions">Firmware versions</a></li><li class="l2"><a href="#related-pages">Related pages</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details open><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html" aria-current=page>About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

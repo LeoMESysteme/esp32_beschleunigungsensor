@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed on 2026-12-18 · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script><script src="../../theme/figures.js?6002d134" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html" aria-current=page>Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Archive · Plans and reviews</p><article><h1 id="what-changed-on-2026-12-18">What changed on 2026-12-18</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="../../TODO.html">Backlog</a> · <a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode and operating modes</a> · <a href="detection-architecture-review.html">Detection architecture review</a> · <a href="../../hardware/v1/README.html">Hardware V1</a></p>
+<blockquote>
+<p><strong>Archive.</strong> A snapshot of one day, written on 2026-12-18 at 23:00. Read it for how decisions came about. The table below says what has changed since; the rest of the text is left as it was.</p>
+</blockquote>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>On 2026-12-18</th>
+<th>Since then (as of 2026-12-22)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branches</td>
+<td>most work not on <code>main</code></td>
+<td>order analysis, impact threshold, interval energy and diagnosis demo are merged. <code>feature/xyz-setup</code> and the cycle result are still separate</td>
+</tr>
+<tr>
+<td><a href="#3-interval-energy-budget">Energy</a></td>
+<td>first version of the model</td>
+<td>updated on 2026-12-20. Current numbers: <a href="../firmware/interval-energy-explained.html">interval energy, explained</a></td>
+</tr>
+<tr>
+<td><a href="#8-hardware-v1">Hardware</a></td>
+<td>V1 carrier with vibration board, J1 to J4 and LoRa kit</td>
+<td>replaced by <a href="../../hardware/v1/README.html">carrier Rev A</a>: external sensor head, battery input, no LoRa module</td>
+</tr>
+<tr>
+<td><a href="#2-stage-a-impact-threshold-study">Impact rule</a></td>
+<td>four options</td>
+<td>option B chosen; the firmware is on a branch</td>
+</tr>
+<tr>
+<td><a href="#1-bearing-diagnosis-by-order-analysis">Bearing rules</a></td>
+<td>revision (package R) required</td>
+<td>done in the study; tested on public recordings and <a href="../diagnostics/shaker-results.html">on a shaker</a>. See <a href="../bearing-diagnosis.html">bearing diagnosis</a></td>
+</tr>
+<tr>
+<td><a href="#7-detection-architecture-review-and-competitor-analysis">Architecture</a></td>
+<td>open</td>
+<td>option A chosen: the node evaluates, CAN Edge monitors remotely (<a href="detection-architecture-review.html#6-recommended-decision">review</a>)</td>
+</tr>
+<tr>
+<td><a href="#5-setup-work-f3-and-f4">Survey of setup panels</a></td>
+<td>not started</td>
+<td>exists on the branch <code>research/setup-panel-survey</code> (<code>ffb952f</code>), not in <code>main</code></td>
+</tr>
+<tr>
+<td><a href="#7-detection-architecture-review-and-competitor-analysis">Competitors</a></td>
+<td>first survey</td>
+<td>extended in the <a href="../competitor-comparison.html">competitor comparison</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Written on 2026-12-18.</strong> Overview for the project owner and the hardware lead. It collects the work of one day from about ten branches so that nobody has to read them. Facts come from <code>git log</code> and the documents named in each section. Most of the work is <strong>not on <code>main</code> yet</strong>: documents that exist only on a branch are named as code text with their branch, not linked, because links on this page must work on <code>main</code>.</p>
+<p><strong>In short:</strong></p>
+<ul>
+<li><strong>Bearing diagnosis on the node is feasible on paper.</strong> A Python study names the damaged bearing part from one axis and a speed pulse. It finds weak simulated faults in every valid 10.65 s window, with no false alarm on bench noise. The decision rules must be revised before firmware work, because they mix up parts on other bearing types.</li>
+<li><strong>The knock problem of stage A has a candidate fix.</strong> A new &quot;impact cluster&quot; rule cut false events from 40–143 per hour to 0.015 per hour in a simulation, but single impacts must then be 5–20 times the usual impact to be noticed. The owner has to choose between four options.</li>
+<li><strong>Battery life is estimated, not measured:</strong> about 4 months at a 10 min interval with today's firmware and Wi-Fi, up to 3.6 years at 1 h with tuned firmware and LoRa on 7 Ah.</li>
+<li><strong>Firmware:</strong> settings now survive power cuts, the node can start monitoring by itself after power-up, and a setup tool can watch live data without disturbing it (branch <code>feature/xyz-setup</code>, board-checked). The &quot;cycle result&quot;, the record each interval-mode cycle will produce, exists as a draft with PC replay tests.</li>
+<li><strong>Hardware:</strong> the V1 carrier and vibration board CAD draft is on <code>main</code>. Today's USB-C work (<code>68e6cdc</code>) fits the USB-C plug through a 13 × 7 mm opening in the enclosure.</li>
+<li><strong>Decisions waiting:</strong> the impact rule, the learning rule 5, the order of the bearing rule revision, the merge order of the branches and four V1.1 hardware questions (<a href="#9-decisions-waiting-for-the-owner">section 9</a>).</li>
+</ul>
+<figure><span class="fig" style="--w:972;--h:503"><img class="day" src="figures/2026-12-18/branch-timeline.svg" width="972" height="503" alt="Timeline of the commits of 2026-12-18 by branch. main has four pushed commits and uncommitted hardware edits. feature/xyz-setup has 24 own commits, 10 pushed and 14 local, plus 13 commits merged from the D2, D3, D4 and stage A branches. The replay branch, interval energy, order analysis, diagnosis demo and impact threshold branches are local only." decoding="async" loading="lazy" fetchpriority="high"><img class="night" src="figures/2026-12-18/branch-timeline.dark.svg" width="972" height="503" alt="Timeline of the commits of 2026-12-18 by branch. main has four pushed commits and uncommitted hardware edits. feature/xyz-setup has 24 own commits, 10 pushed and 14 local, plus 13 commits merged from the D2, D3, D4 and stage A branches. The replay branch, interval energy, order analysis, diagnosis demo and impact threshold branches are local only." decoding="async" loading="lazy" fetchpriority="high"></span></figure>
+<p><em>Figure 1. Commits of the day by branch. Blue: on the Forgejo server. Orange: only on the developer PC. Only the <code>main</code> row is merged.</em></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Branch</th>
+<th>Commits</th>
+<th>Where it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-bearing-diagnosis-by-order-analysis">Bearing diagnosis by order analysis</a></td>
+<td><code>research/order-analysis</code></td>
+<td><code>06a1181</code>, <code>81dbbb8</code>, <code>5aeff7d</code>, <code>2132f32</code>, <code>e8998db</code></td>
+<td>merged into main (<code>4f9336a</code>)</td>
+</tr>
+<tr>
+<td><a href="#2-stage-a-impact-threshold-study">Impact threshold study</a></td>
+<td><code>research/impact-threshold</code></td>
+<td><code>407862b</code>, <code>2b91f76</code>, <code>29bbc84</code>, <code>5b16c55</code></td>
+<td>merged into main (<code>930d2d0</code>)</td>
+</tr>
+<tr>
+<td><a href="#3-interval-energy-budget">Interval energy budget</a></td>
+<td><code>research/interval-energy</code></td>
+<td><code>707407a</code>, <code>86068b3</code>, <code>4654a40</code></td>
+<td>merged into main (<code>0502c96</code>)</td>
+</tr>
+<tr>
+<td><a href="#4-diagnosis-demo-web-panel">Diagnosis demo</a></td>
+<td><code>feature/diagnosis-demo</code></td>
+<td><code>8e2589b</code>, <code>b245837</code>, <code>f2af7d5</code>, <code>62dbb53</code></td>
+<td>merged into main (<code>fb4d3f9</code>)</td>
+</tr>
+<tr>
+<td><a href="#5-setup-work-f3-and-f4">Setup page and F4</a></td>
+<td><code>feature/xyz-setup</code></td>
+<td>24 own commits and 13 merged from the D2, D3, D4 and stage A branches, <code>34b82ed</code> to <code>b23f487</code></td>
+<td>23 pushed up to <code>5207591</code>, 14 local</td>
+</tr>
+<tr>
+<td><a href="#6-cycle-result-and-pc-replay">Cycle result and replay</a></td>
+<td>cycle result branch</td>
+<td><code>8db1230</code>, <code>7880257</code>, <code>7ad4969</code>, <code>6300808</code>, <code>3cdabb0</code></td>
+<td>local only</td>
+</tr>
+<tr>
+<td><a href="#7-detection-architecture-review-and-competitor-analysis">Detection architecture review, competitor analysis</a></td>
+<td><code>main</code></td>
+<td><code>d8f062a</code>, <code>bd93cdb</code>, <code>5bb4c18</code></td>
+<td>merged and pushed</td>
+</tr>
+<tr>
+<td><a href="#8-hardware-v1">Hardware V1</a></td>
+<td><code>main</code></td>
+<td><code>bb59130</code>, <code>68e6cdc</code></td>
+<td>merged and pushed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-bearing-diagnosis-by-order-analysis">1. Bearing diagnosis by order analysis</h2>
+<p><strong>Branch</strong> <code>research/order-analysis</code>, merged into main as <code>4f9336a</code>, 5 commits (<code>06a1181</code> … <code>e8998db</code>). <strong>Document</strong> <a href="../firmware/order-analysis-design.html">docs/firmware/order-analysis-design.md</a>; a detailed explainer <a href="../firmware/order-analysis-explained.html">docs/firmware/order-analysis-explained.md</a> explains it with figures.</p>
+<p><strong>What was done.</strong> A Python prototype names the suspected damaged part of a rolling bearing (outer race, inner race, rolling element or cage) from one vibration axis and the shaft speed, also while the speed changes. The method: time-stamp the pulses of a speed sensor, convert time to shaft angle, sample the vibration envelope at equal angle steps and look for lines at the &quot;bearing orders&quot;, the multiples of the shaft speed at which each damaged part produces impacts. It was tested on <strong>simulated</strong> bearing impacts laid over a real recording of a still sensor on the bench, not on a machine or a damaged bearing.</p>
+<p><strong>Results:</strong></p>
+<ul>
+<li>With the default cycle window of 10.65 s, outer race, inner race and rolling element impacts of 0.02 g were found in every valid window. Cage faults needed 0.08 g. A 5 s window missed a quarter to half of the weak rolling element faults; 1–2 s windows find only strong faults.</li>
+<li>No false alarm in 464 healthy windows (largest score 12.3 dB against the 16 dB threshold), on bench noise only.</li>
+<li>One pulse per revolution is enough. The study writes down what the speed sensor on J3 must deliver.</li>
+<li><strong>On four other bearing geometries the rules mixed up parts</strong> in up to half of the windows of single cases, and raised bearing suspects on a shaft without a bearing fault. A rule revision, package R, is required before the firmware gets the bearing indicators.</li>
+<li>Cost on the ESP32-S3, estimated: about 0.9 s of computing and 0.6 MiB of PSRAM per axis and cycle.</li>
+<li>Without a speed sensor, the phase of the once-per-turn line can replace the pulses, but only as a fallback.</li>
+</ul>
+<p><strong>What it means for the node:</strong> a speed input on J3 (track A to GPIO1, one pulse per revolution, hardware time stamps); a cycle window of 10.65 s; one axis per cycle, the one in the load direction; an optional bearing section of about 60 bytes in the cycle result. The C++ work is estimated at about 34 days in ten packages plus R, starting after the cycle result branch is merged. The result format <code>bearing/1</code> (one JSON record per cycle: speed, geometry, quality and a score per part) is what the <a href="#4-diagnosis-demo-web-panel">diagnosis demo</a> displays.</p>
+<h2 id="2-stage-a-impact-threshold-study">2. Stage A impact threshold study</h2>
+<p><strong>Branch</strong> <code>research/impact-threshold</code>, merged into main as <code>930d2d0</code>, 4 commits (<code>407862b</code> … <code>5b16c55</code>). <strong>Document</strong> <a href="../firmware/impact-threshold-study.html">docs/firmware/impact-threshold-study.md</a>; a detailed explainer <a href="../firmware/impact-threshold-explained.html">docs/firmware/impact-threshold-explained.md</a> explains it with figures.</p>
+<p><strong>The problem.</strong> Stage A of the event detection raises an event whenever a window exceeds its learned band. When impacts of varying strength recur, as with the hand knocks every 3 s on 2026-12-16, it fires at almost every knock: 14 events in 2 min (<a href="../firmware/baseline-v2-design.html#known-limit-recurring-impacts-of-varying-strength">known limit</a>).</p>
+<p><strong>What was done.</strong> The stage A monitor was replayed in Python on synthetic 1 s window values and on four bench recordings, and 16 candidate rules were compared. Simply raising the quantile or the margin, or fitting an extreme-value model, still left 2 to 100 false events per hour. What worked is an <strong>impact cluster line</strong>: the strengths of the learned impacts are modelled, and the trigger lies <code>z</code> = 4 standard deviations above their median. A <strong>sustained-rise test</strong> keeps load changes detectable under the impacts. The rule was frozen three times; each version later failed a confirmation round or a review. The recommendation goes back to the second version, <code>cluster_z4_run_v2</code>, because its known failure is visible, while the third version silently learned a growing fault.</p>
+<p><strong>What it means for the node:</strong> the false events of a learned impact process disappear (0.015 per hour in the simulation, 0 instead of 14 on the knock recording). In exchange, while impacts are part of the learned state, a single impact must be 5 to 20 times the mean learned impact to be noticed, and a rare or new group of harder impacts triggers at every impact, without end. On a quiet machine nothing changes. The firmware package is 8 days, off by default until a bench acceptance; it needs no new learned data and about 0.6 KiB of state.</p>
+<p><strong>Owner decision table.</strong> The study's &quot;Decision needed&quot; section offers four options:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>In one line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Stage A as today</td>
+<td>most sensitive (1.5–3 m/s²), 61–62 false events per hour with recurring impacts</td>
+</tr>
+<tr>
+<td>B. Recommended rule, <code>z</code> = 4</td>
+<td>0–0.06 false events per hour, single impacts from 5 to 20 m/s² in the learned impact state</td>
+</tr>
+<tr>
+<td>C. Same rule, <code>z</code> = 3</td>
+<td>about a third more sensitive, about one false event every two hours</td>
+</tr>
+<tr>
+<td>D. Settings only, <code>quantile 99.9</code>, <code>k</code> 10</td>
+<td>no code change, 6.87–7.3 false events per hour; the setting for machines with an impact in most windows</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full table with learning times and spreads is in the section &quot;Decision needed&quot; of <a href="../firmware/impact-threshold-study.html">docs/firmware/impact-threshold-study.md</a>.</p>
+<h2 id="3-interval-energy-budget">3. Interval energy budget</h2>
+<p><strong>Branch</strong> <code>research/interval-energy</code>, merged into main as <code>0502c96</code>, 3 commits (<code>707407a</code>, <code>86068b3</code>, <code>4654a40</code>). <strong>Documents</strong>: <a href="../firmware/interval-energy-budget.html">docs/firmware/interval-energy-budget.md</a> (the budget), <a href="../firmware/interval-energy-sources.html">docs/firmware/interval-energy-sources.md</a> (every datasheet value marked verified or assumed) and the new explainer <a href="../firmware/interval-energy-explained.html">docs/firmware/interval-energy-explained.md</a> with four figures. The model is <code>tools/research/interval_energy/budget.py</code>.</p>
+<p><strong>What was done.</strong> A model splits each interval-mode cycle into boot, recording, computing, radio and sleep, gives each phase a duration and a battery current from manufacturer documents, and computes the runtime for 2.6, 3.5 and 7 Ah. No current was measured on the board; the only board measurements behind it are CPU times.</p>
+<figure><span class="fig" style="--w:869;--h:430" data-figure="docs/research/figures/2026-12-18/energy-charge-per-cycle.svg" data-live="figures/2026-12-18/energy-charge-per-cycle.live.js"><img class="day" src="figures/2026-12-18/energy-charge-per-cycle.svg" width="869" height="430" alt="Charge per cycle by phase. Baseline Wi-Fi 0.310 mAh, with a 32 s CAN Edge wait 1.223 mAh, LoRa SF7 0.247, LoRa SF12 0.348; tuned Wi-Fi 0.170, with the wait in power save 0.191, LoRa SF7 0.083, LoRa SF12 0.160 mAh." decoding="async" loading="lazy"><img class="night" src="figures/2026-12-18/energy-charge-per-cycle.dark.svg" width="869" height="430" alt="Charge per cycle by phase. Baseline Wi-Fi 0.310 mAh, with a 32 s CAN Edge wait 1.223 mAh, LoRa SF7 0.247, LoRa SF12 0.348; tuned Wi-Fi 0.170, with the wait in power save 0.191, LoRa SF7 0.083, LoRa SF12 0.160 mAh." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 2. Where the charge of one cycle goes, copied from the branch. &quot;Baseline&quot; is today's firmware ported unchanged; &quot;tuned&quot; sleeps while recording and while the radio is on air.</em></p>
+<figure><span class="fig" style="--w:951;--h:537" data-figure="docs/research/figures/2026-12-18/energy-runtime-vs-interval.svg" data-live="figures/2026-12-18/energy-runtime-vs-interval.live.js"><img class="day" src="figures/2026-12-18/energy-runtime-vs-interval.svg" width="951" height="537" alt="Runtime on 7 Ah against the interval from 5 to 120 min. Tuned LoRa SF7: 406, 908 and 1332 days at 10, 30 and 60 min. Baseline Wi-Fi: 126, 339 and 592 days." decoding="async" loading="lazy"><img class="night" src="figures/2026-12-18/energy-runtime-vs-interval.dark.svg" width="951" height="537" alt="Runtime on 7 Ah against the interval from 5 to 120 min. Tuned LoRa SF7: 406, 908 and 1332 days at 10, 30 and 60 min. Baseline Wi-Fi: 126, 339 and 592 days." decoding="async" loading="lazy"></span></figure>
+<p><em>Figure 3. Battery life on 7 Ah against the measurement interval, copied from the branch.</em></p>
+<p><strong>Results:</strong> today's firmware, ported unchanged, costs about 0.31 mAh per cycle with Wi-Fi: about 4 months at 10 min and 15–19 months at 1 h on 7 Ah. Tuned firmware with LoRa SF7 reaches 11–13 months at 10 min and 2.2–3.6 years at 1 h. The ranges come from the assumed self-discharge of the cell. Half of today's cycle goes into recording, because the processor stays fully awake while it waits for sensor data.</p>
+<p><strong>What it means for the node:</strong> never wait for CAN Edge with the radio fully on (a 32 s wait makes the cycle four times as expensive); always use deep sleep between cycles and check the sleep floor for stray loads (the XIAO user LED alone can cost 30–82 % of the runtime); sleep while recording; compute at 240 MHz and then sleep. Nine firmware work packages (WP1–WP9) and a current-analyser protocol are proposed. The most uncertain inputs are the extra computing for bearing diagnosis, the cell's self-discharge and its usable share in the cold.</p>
+<h2 id="4-diagnosis-demo-web-panel">4. Diagnosis demo web panel</h2>
+<p><strong>Branch</strong> <code>feature/diagnosis-demo</code>, merged into main as <code>fb4d3f9</code>, 4 commits (<code>8e2589b</code>, <code>b245837</code>, <code>f2af7d5</code>, <code>62dbb53</code>). <strong>Files</strong>: <a href="../diagnosis-demo.html">docs/diagnosis-demo.md</a>, <a href="../../tools/diagnosis-demo.html">tools/diagnosis-demo.html</a>, <code>tools/diagnosis-data.js</code>, examples and tests.</p>
+<p><strong>What it is.</strong> A single web page for demonstrations that opens offline by double-click. It shows a 3D ball bearing in a housing with the sensor node on its side, a quarter cut away so that balls and cage are visible. It reads <code>bearing/1</code> records and colours the suspected part red, stronger with higher confidence. It does not diagnose anything itself and follows strict rules: it never marks a spot on a part, never says &quot;healthy&quot; (only &quot;no suspect component&quot;), and leaves invalid cycles uncoloured. Inputs are 8 built-in examples, a file dropped onto the page, a 24-cycle demo of a growing outer race defect, and Web Serial for a future firmware. The evening commits added (i) info cards that explain each value, balls cut by the same section planes as the rings, and a two-page A4 print view.</p>
+<p><strong>What it means for the node:</strong> nothing yet; no board is needed. It becomes live when the firmware sends <code>bearing/1</code>, which follows from <a href="#1-bearing-diagnosis-by-order-analysis">section 1</a>. Its parser mirrors the format of the order analysis branch, so its final form waits for package R.</p>
+<h2 id="5-setup-work-f3-and-f4">5. Setup work, F3 and F4</h2>
+<p><strong>Branch</strong> <code>feature/xyz-setup</code>. Today: 24 own commits (<code>34b82ed</code> … <code>b23f487</code>) plus 13 commits merged into it from the D2, D3, D4 and stage A branches. Pushed up to <code>5207591</code> (23 of the day's commits); the last 14, all F4 work, the saved autostart and the P1 preview, are local only. Not merged into <code>main</code>. The plan is <a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">docs/superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md</a>: <strong>F1–F4</strong> are firmware steps, <strong>P1–P4</strong> steps of the setup page.</p>
+<p><strong>What was done, by theme:</strong></p>
+<ol>
+<li><strong>Settings survive power cuts (F3).</strong> Every change is written as a numbered revision to the spare of two storage slots, read back, and only then switched to. A power cut leaves either the complete old or the complete new settings.</li>
+<li><strong>Profiles applied as a whole (F3).</strong> An <code>apply</code> command checks a complete settings package and saves it; during a measurement it takes effect at the next safe boundary. Board check: all 9 checks passed.</li>
+<li><strong>Merged work of the D2, D3, D4 and stage A branches:</strong> the stage A threshold replay, the D3 band values (opt-in, board-checked: all 12 values within 6·10⁻⁸ m/s² of the reference), the D2 fixed health reference and the D4 envelope analysis. Apart from the opt-in band values, none of them is wired into live monitoring yet.</li>
+<li><strong>Preview separated from autonomous capture (F4).</strong> The firmware tracks who owns a measurement (classic program, autonomous detection or preview) and queues up to four commands. A preview belongs only to the connection that presents a secret token. Board checks found three defects, all fixed and re-checked, among them a full-rate preview that lost a block because its first frame waited 350 ms while the 128-block buffer holds only about 0.31 s.</li>
+<li><strong>Saved autonomous start.</strong> With <code>acquisition autostart on</code> the node starts monitoring by itself after power-up. Board-checked, including a power cut during learning.</li>
+<li><strong>Setup page preview (P1).</strong> The setup page can start a live preview over USB with the token. Its decoder passed against the board through a test bridge; the manual browser check is still open.</li>
+</ol>
+<p>A side finding: free PSRAM fell by 65 KB because the program code crossed a 64 KB page boundary and now occupies 12 instead of 11 pages in PSRAM.</p>
+<p><strong>What it means for the node:</strong> it can be configured as a whole, keeps its settings through power cuts, starts monitoring without a PC, and a setup tool can watch it without disturbing detection. Still open: an autonomous event during a Wi-Fi link loss and the browser check of P1.</p>
+<p>The <a href="../../TODO.html">backlog item</a> about the setup page asks first for a survey of how competitors build their setup panels. That survey has not started; the <a href="#7-detection-architecture-review-and-competitor-analysis">competitor analysis</a> covers the products, not their setup panels.</p>
+<h2 id="6-cycle-result-and-pc-replay">6. Cycle result and PC replay</h2>
+<p><strong>Branch</strong> of the cycle result, 5 commits (<code>8db1230</code> … <code>3cdabb0</code>), local only. <strong>Document</strong> <code>docs/firmware/zyklusergebnis.md</code> on that branch.</p>
+<p><strong>What was done.</strong> The <strong>cycle result</strong> is the one record a node produces at the end of each interval-mode cycle of 10.65 s: quality, RMS, peak, kurtosis, spectrum summary, bands and configuration, as a draft frame of 327 bytes, plus a 45-byte compact form for LoRa. Values the node cannot compute yet (speed, load, health, envelope, verdict) are marked missing. The firmware compiles the new code but does not send the frame yet. The computation code is now <strong>portable</strong>: the same C++ runs on the node and on a PC. A replay tool recomputes recorded sessions on the PC; four full-rate recordings of 60–300 s matched what the device computed, with the largest deviation at 7 % of the tolerance. Golden tests now run in <code>scripts/check.ps1</code>, and with it in the pre-push hook.</p>
+<p><strong>What it means for the node:</strong> steps 1 and 2 of the <a href="../firmware/intervallbetrieb-und-betriebsarten.html#10-order">interval mode order</a> are drafted, and every later calculation (bearing indicators, impact rule) can be tested on the PC against real recordings before it goes on the board. The format still needs the agreement of the gateway owner. One cycle processor would need about 890 KB of PSRAM on the node. Every machine that pushes will need Visual Studio's clang++ for the host tests.</p>
+<h2 id="7-detection-architecture-review-and-competitor-analysis">7. Detection architecture review and competitor analysis</h2>
+<p>Both are on <code>main</code> (commit <code>5bb4c18</code>, pushed).</p>
+<p><strong><a href="detection-architecture-review.html">Detection architecture review</a>.</strong> The review checked the detection architecture report (commit <code>82de94a</code>), which asked how node, CAN Edge gateway and server should share fault detection, baselines and raw data (<a href="../firmware/detection-architecture.html">problem page</a>). Its numbers are correct, but it was designed for continuous streaming, while the target agreed on 2026-12-18 is interval mode on a bearing housing. Data volume then drops to about 0.1–0.6 GB per year; the real limits are battery charge per cycle and radio airtime. The <a href="detection-architecture-review.html#6-recommended-decision">recommended decision</a>: <strong>the node diagnoses</strong>, CAN Edge archives, approves references and shows the fleet; interval mode is the product and continuous mode stays for bench and training runs.</p>
+<p><em>What it means for the node:</em> the budget unit changes from gigabytes to mAh and airtime, which is what the <a href="#3-interval-energy-budget">energy budget</a> delivers; the cycle result becomes the common format with CAN Edge.</p>
+<p><strong><a href="competitor-analysis-sensor-node.html">Competitor analysis</a>.</strong> About 50 products in three groups: wireless condition-monitoring nodes (SKF, Schaeffler, ABB, Siemens and others), wired sensors and reference designs, and compact measuring amplifiers including ME's own GSV family. The claim &quot;smallest measuring amplifier&quot; does not hold; at least ten housed products are smaller, three of them ME's own. A narrower claim probably holds: the smallest node that measures 3-axis vibration to 6 kHz together with shaft speed and load. <a href="competitor-analysis-sensor-node.html#41-differentiators-to-build-on">Strengths</a> are speed and load inputs on the node, an open data path without subscription, and low parts cost; <a href="competitor-analysis-sensor-node.html#42-gaps-against-the-competition">gaps</a> are sealing, the 65 °C temperature limit, mounting, battery operation and certification.</p>
+<p><em>What it means for the node:</em> V1.1 should add a temperature sensor, make the speed input a headline feature and plan a sealing concept (<a href="competitor-analysis-sensor-node.html#5-priorities-for-v11-and-v2">priorities</a>).</p>
+<h2 id="8-hardware-v1">8. Hardware V1</h2>
+<p><strong>Committed</strong> on <code>main</code> in <code>bb59130</code> (pushed): the <a href="../../hardware/v1/README.html">V1 CAD draft</a>, an engineering draft not released for manufacture. Two KiCad 8.0.9 boards: a <strong>carrier</strong> for the XIAO ESP32S3 and the Wio-SX1262 LoRa radio, and a screw-mounted <strong>vibration daughterboard</strong> with the IIS3DWB. They connect through a <strong>Hirose DF40</strong> board-to-board pair with 12 contacts at <strong>1.5 mm stack height</strong> (decision D3). The boards have black solder mask, white silkscreen, ENIG finish and the ME logo in bare gold-plated copper (decision D6).</p>
+<figure><picture><source type="image/avif" srcset="../../renders/assembly-rear-900.avif 900w, ../../renders/assembly-rear-1800.avif 1800w, ../../renders/assembly-rear-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/assembly-rear-1800.webp" srcset="../../renders/assembly-rear-900.webp 900w, ../../renders/assembly-rear-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Rendered stack seen from the speed connector end: the black vibration daughterboard with the gold ME logo sits 1.5 mm above the carrier, the XIAO behind it." loading="lazy" decoding="async" data-full="../../renders/assembly-rear.avif"></picture></figure>
+<p><em>Figure 4. Carrier and daughterboard stacked on the DF40 connector (render of the working tree; a render job was updating these images on the evening of 2026-12-18).</em></p>
+<figure><picture><source type="image/avif" srcset="../../renders/logo-900.avif 900w, ../../renders/logo-1800.avif 1800w, ../../renders/logo-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/logo-1800.webp" srcset="../../renders/logo-900.webp 900w, ../../renders/logo-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="2400" height="1500" alt="Close-up of the gold-plated ME logo on the black daughterboard." loading="lazy" decoding="async" data-full="../../renders/logo.avif"></picture></figure>
+<p><em>Figure 5. Logo in bare ENIG copper on black solder mask.</em></p>
+<p><strong>Uncommitted</strong> in the working tree on <code>main</code> (<code>git diff</code>), from the fit of the physical enclosure, a <strong>Hammond 1551WH</strong>:</p>
+<ul>
+<li><strong>USB-C opening 13 × 7 mm</strong> with 3 mm corner radius milled into the end wall of the case model, so that the plug overmold reaches the receptacle with 0.25 mm clearance per side (<a href="../../hardware/v1/fit.html#usb-c-access">USB-C access</a>).</li>
+<li><strong>XIAO moved 2.3 mm back</strong> from the end wall (footprint x from 42.983 to 40.70 mm): the two corner columns that carry the lid screws measure about 17.6 mm apart in the physical case, narrower than the 17.8 mm XIAO ESP32S3 board.</li>
+<li><strong>Carrier tab 1.9 mm shorter</strong>, ending at x = 52.60 mm just behind the USB-C receptacle, so that the plug does not land on the board. The carrier is now 52.6 mm long.</li>
+<li><strong>Router switched to negotiated congestion routing</strong> (the PathFinder method: every pass reroutes all nets and makes shared spots more expensive until no conflict remains). Under the stricter V1.1 layout rules the old router left four to nine nets unconnected; the new one connects all of them in a router-only test, but 14 of 64 carrier signal vias still lack a ground via beside them. The full build with design-rule check under these rules is still to run.</li>
+</ul>
+<figure><picture><source type="image/avif" srcset="../../renders/enclosure-open-900.avif 900w, ../../renders/enclosure-open-1800.avif 1800w, ../../renders/enclosure-open-2700.avif 2400w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"><img src="../../renders/enclosure-open-1800.webp" srcset="../../renders/enclosure-open-900.webp 900w, ../../renders/enclosure-open-1800.webp 1800w" sizes="(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw" width="1800" height="1125" alt="Rendered open enclosure with the boards inside and the rounded USB-C opening in the end wall." loading="lazy" decoding="async" data-full="../../renders/enclosure-open.avif"></picture></figure>
+<p><em>Figure 6. Open enclosure with the USB-C opening (render of the working tree).</em></p>
+<p><strong>What it means for the node:</strong> the V1 boards can go to the company Altium import and review. Before release, the USB-C opening must be checked with the cables in use, the J3 speed pin assignment confirmed and the shock spectrum at the bearing housing measured (<a href="../../TODO.html">backlog</a>).</p>
+<h2 id="9-decisions-waiting-for-the-owner">9. Decisions waiting for the owner</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Options and recommendation</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Impact threshold option</strong></td>
+<td><strong>Decided 2026-12-18: B as default</strong> (slowly developing damage), with rule and parameters configurable per preset so other applications can use A, C' or D. A, B, C or D (<a href="#2-stage-a-impact-threshold-study">section 2</a>); the study recommends <strong>B</strong> (<code>z</code> = 4) and D for machines with an impact in most windows. Also: <code>z</code> = 4 or 3</td>
+<td><a href="../firmware/impact-threshold-study.html">docs/firmware/impact-threshold-study.md</a>, &quot;Decision needed&quot;</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Learning rule 5</strong> for a strength group the learned set does not hold</td>
+<td>&quot;Not learned&quot; (recommended for now: visible events without end), &quot;learned after three events&quot; (hides a growing fault, not recommended) or &quot;learned with a guard&quot; (not built, needs a new study). Rule 5 is in the <a href="../firmware/baseline-v2-design.html#5-learning-rules">baseline v2 learning rules</a>: short, isolated events expire without being learned. The question is raised by the impact threshold study, not by the order analysis</td>
+<td>same, question 3</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Package R before firmware package 6</strong></td>
+<td>R is a 5-day Python revision of the bearing rules and a new study on two other geometries. It is required before package 6 (bearing indicators) and before the demo's parser is called final. It depends on nothing and can start at once</td>
+<td><a href="../firmware/order-analysis-design.html">docs/firmware/order-analysis-design.md</a>, section 11</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Order-analysis choices</strong></td>
+<td>speed sensor type and pulses per revolution; track B or INT1 on D1; envelope rate (highest speed 2000 or about 5600 rpm); read cage and rolling element as one group; cycle window 10.65 s or shorter; one axis or three</td>
+<td>same, sections 1 and 13</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Merge order of the branches</strong></td>
+<td>Proposal from the branch notes: first <code>feature/xyz-setup</code> (push its 14 local commits; it brings D2–D4 and the settings work), then the cycle result branch, commit <code>3cdabb0</code> (both create <code>scripts/check_setup.ps1</code> and touch <code>main/processing.cpp</code>, <code>main/CMakeLists.txt</code>, <code>.gitattributes</code> and <code>CHANGELOG.md</code>, so a conflict is certain), then the three research branches (documents and Python only; each adds one CHANGELOG line), then <code>feature/diagnosis-demo</code> after <code>research/order-analysis</code>, whose format it uses. The review also recommends merging the detection architecture branch (commit <code>82de94a</code>) as a research record without its rewrite of the problem page</td>
+<td>the plan check in <a href="../firmware/intervallbetrieb-und-betriebsarten.html">docs/firmware/intervallbetrieb-und-betriebsarten.md</a> on the replay branch (&quot;Bring <code>feature/xyz-setup</code> to <code>main</code> before step 3&quot;); <a href="detection-architecture-review.html#3-wrong-or-outdated-assumptions">review</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>V1.1 hardware D1, D4, D5, D7</strong></td>
+<td>D1: the PCB generator stays the master until the layout is frozen (recommended, open). D4: speed input with a 74LVC1G17 Schmitt buffer, divider by population and TSD36 TVS (parts proposed, open). D5: J2 bus protection with a TCA9517 buffer (parts proposed, open). D7: what to do if the enclosure exceeds 65 °C; needs the temperature measurement (open)</td>
+<td><a href="../todo/modular-sensor-pcb-v1.1.html#2-decisions-before-the-rework">V1.1 plan, decisions</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Detection architecture</strong></td>
+<td>adopt the <a href="detection-architecture-review.html#6-recommended-decision">recommended decision</a> or another; answer the <a href="detection-architecture-review.html#5-open-questions">open questions</a>, six for the owner and six for the hardware lead (radio setup, what the customer must see per cycle, steady speed for 10 s, bearing geometry per measuring point)</td>
+<td>review on <code>main</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Energy-relevant choices</strong></td>
+<td>whether the node connects out to CAN Edge or waits in Wi-Fi power save; LoRa or Wi-Fi; the battery cell</td>
+<td><a href="../firmware/interval-energy-budget.html">docs/firmware/interval-energy-budget.md</a>, section 8</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-how-good-is-fault-detection-now">10. How good is fault detection now</h2>
+<p>All figures below are from <strong>simulations</strong> over quiet bench data or from 4 min of hand knocks. None comes from a machine, a damaged bearing or the historical data of the hardware lead. The values were checked against the result tables of the two branches (<code>tools/research/order_analysis/*.csv</code> and <code>tools/research/impact_threshold/*.csv</code>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weak bearing faults found?</td>
+<td>Outer race, inner race, rolling element at 0.02 g: <strong>17 of 17</strong> valid 10.65 s windows each, steady and with a speed ramp</td>
+<td><code>trials.csv</code>, 20 seeds per case, 3 of 20 windows invalid</td>
+</tr>
+<tr>
+<td>With a 5 s window?</td>
+<td>outer and inner race 20 of 20; rolling element only <strong>15 and 11 of 20</strong></td>
+<td><code>trials.csv</code></td>
+</tr>
+<tr>
+<td>Smallest cage fault</td>
+<td><strong>0.08 g</strong> (17 of 17); 0.04 g found in 0 and 3 of 17</td>
+<td><code>trials.csv</code></td>
+</tr>
+<tr>
+<td>Rolling element fault in a 120° load zone</td>
+<td>needs <strong>0.08 g</strong>; at 0.04 g 1 of 19</td>
+<td><code>signatures.csv</code></td>
+</tr>
+<tr>
+<td>Wrong bearing part named, default geometry</td>
+<td><strong>0 of 1,064</strong> held-out windows; 3 of 9,300 in the other tables</td>
+<td><code>signatures.csv</code> and other tables</td>
+</tr>
+<tr>
+<td>Wrong bearing part named, four other geometries</td>
+<td>3, 16, 41 and 0 of 288 windows; looseness without a bearing fault gave suspects in 36 to 72 of 72</td>
+<td><code>geometries.csv</code>; the reason for package R</td>
+</tr>
+<tr>
+<td>False bearing alarms on healthy data</td>
+<td><strong>0 of 464</strong> windows, largest score 12.3 dB against 16 dB</td>
+<td><code>healthy.csv</code>, bench noise only</td>
+</tr>
+<tr>
+<td>False impact events, recurring impacts</td>
+<td>recommended rule <strong>0.015 per hour</strong> (10 in 666 run-hours); stage A 40 to 143 per hour</td>
+<td><code>validation.csv</code>, synthetic, 3 channels</td>
+</tr>
+<tr>
+<td>Knock recording of 2026-12-16</td>
+<td>stage A 14 events, recommended rule <strong>0</strong> in 135 armed windows</td>
+<td><code>recordings.csv</code>, the only real impact data</td>
+</tr>
+<tr>
+<td>Rare or new group of harder impacts</td>
+<td>recommended rule <strong>0 to 38</strong> events per hour, without end</td>
+<td><code>validation.csv</code>, a documented limit</td>
+</tr>
+<tr>
+<td>Smallest single impact, quiet machine</td>
+<td><strong>0.4 m/s²</strong>, unchanged by the new rule</td>
+<td><code>recordings.csv</code>, <code>validation_detail.csv</code></td>
+</tr>
+<tr>
+<td>Smallest single impact while impacts are learned</td>
+<td>recommended rule <strong>5 to 20 m/s²</strong> (learned impacts 1 m/s²); stage A 1.5 to 3 m/s²</td>
+<td><code>validation_detail.csv</code>, 1 h learning</td>
+</tr>
+<tr>
+<td>Load change under impacts</td>
+<td>found in <strong>24 of 24</strong> runs; step test 30 of 30 (stage A 28 of 30)</td>
+<td><code>validation.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>In plain words:</strong> on paper the node can find weak outer race, inner race and rolling element faults with a speed pulse and a 10.65 s window, and it no longer raises an event at every knock. It cannot yet be trusted on other bearing types (package R), it becomes much less sensitive to single impacts on machines that knock all the time, and nothing has been confirmed on a real machine. The next real evidence will come from a test rig with a shaft and bearings and from the historical data.</p>
+<h2 id="11-loose-ends-found-while-writing-this-page">11. Loose ends found while writing this page</h2>
+<ul>
+<li>The order analysis and the energy budget use different cycle windows: 10.65 s recommended against 10 s in the energy model (4 % less runtime).</li>
+<li>On <code>feature/xyz-setup</code> the board defects of F4 are called D1–D3, the same names as the detection packages D1–D5.</li>
+<li>The replay branch and its plan check say that <code>research/stage-c-prototype</code> is merged into <code>feature/xyz-setup</code>; only its <code>stage_c.py</code> was copied there.</li>
+<li>The <a href="../../TODO.html">backlog</a> item on the stage A threshold still lists the old candidates (higher quantile, wider margin), which the study found insufficient.</li>
+<li>The <a href="../todo/modular-sensor-pcb-v1.1.html">V1.1 plan</a> still says that nothing is committed, although <code>bb59130</code> committed the draft, and still speaks of a &quot;USB-C wall relief&quot;. The <a href="competitor-analysis-sensor-node.html#31-our-dimensions-measured">competitor analysis</a> still gives the carrier as 54.5 mm long; with the shorter tab it is 52.6 mm.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/research/2026-12-18-changes.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../diagnostics/usb-rohdaten-int1-hypothese.html"><span>Previous</span>INT1 hypothesis</a><a rel="next" href="../../tools/research/order_analysis/contract.html"><span>Next</span>Bearing projection v1</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#1-bearing-diagnosis-by-order-analysis">1. Bearing diagnosis by order analysis</a></li><li class="l2"><a href="#2-stage-a-impact-threshold-study">2. Stage A impact threshold study</a></li><li class="l2"><a href="#3-interval-energy-budget">3. Interval energy budget</a></li><li class="l2"><a href="#4-diagnosis-demo-web-panel">4. Diagnosis demo web panel</a></li><li class="l2"><a href="#5-setup-work-f3-and-f4">5. Setup work, F3 and F4</a></li><li class="l2"><a href="#6-cycle-result-and-pc-replay">6. Cycle result and PC replay</a></li><li class="l2"><a href="#7-detection-architecture-review-and-competitor-analysis">7. Detection architecture review and competitor analysis</a></li><li class="l2"><a href="#8-hardware-v1">8. Hardware V1</a></li><li class="l2"><a href="#9-decisions-waiting-for-the-owner">9. Decisions waiting for the owner</a></li><li class="l2"><a href="#10-how-good-is-fault-detection-now">10. How good is fault detection now</a></li><li class="l2"><a href="#11-loose-ends-found-while-writing-this-page">11. Loose ends found while writing this page</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html">Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive" open><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html" aria-current=page>Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

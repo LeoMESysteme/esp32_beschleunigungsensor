@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this website · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html" aria-current=page>About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Product and planning</p><article><h1 id="about-this-website">About this website</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="live-view.html">Live view</a> · <a href="../TODO.html">Backlog</a></p>
+<p>The website shows the Markdown pages of this repository with navigation, search and interactive pages. This page explains how to build it, change it, add an interactive figure and publish it.</p>
+<p>The Markdown files stay the only source of the texts: a change there appears after the next build, and the site adds no copies to Git.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>I want to</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See the site on my PC</td>
+<td><a href="#build-and-preview">Build and preview</a></td>
+</tr>
+<tr>
+<td>Change a text, a name or the look</td>
+<td><a href="#change-something">Change something</a></td>
+</tr>
+<tr>
+<td>Make a term or a page easier to find</td>
+<td><a href="#search">Search</a></td>
+</tr>
+<tr>
+<td>Turn a figure into one that can be operated</td>
+<td><a href="#interactive-figures">Interactive figures</a></td>
+</tr>
+<tr>
+<td>Put a new version online</td>
+<td><a href="#publish">Publish</a></td>
+</tr>
+<tr>
+<td>Understand an error of the check</td>
+<td><a href="#what-the-check-covers">What the check covers</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="build-and-preview">Build and preview</h2>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">site</span><span class="p">\</span><span class="n">build</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Serve</span>
+</code></pre></div>
+<p>This builds <code>site/dist</code>, checks it and shows it on <a href="http://127.0.0.1:8321" class="out" rel="noopener">http://127.0.0.1:8321</a> until you press Ctrl+C. Without <code>-Serve</code> it only builds and checks. A good run ends with <code>Scripts: … tests passed</code> and prints no line that starts with <code>ERROR</code>.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Time on the development PC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First build, which converts the pictures and restyles every figure</td>
+<td>About 1 min</td>
+</tr>
+<tr>
+<td>Later builds</td>
+<td>15 to 30 s</td>
+</tr>
+<tr>
+<td>Check</td>
+<td>20 to 30 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>A PC that is busy with other work takes two to three times as long. Finished pictures, figures and code views stay in <code>site/cache</code>, named by everything they depend on (<code>site/store.py</code>). You can delete the folder at any time; the next build fills it again.</p>
+<p>Nothing has to be installed on a PC with the project tools. The generator uses <code>markdown-it-py</code>, <code>mdit-py-plugins</code> and <code>Pygments</code> from the ESP-IDF 6.0.2 Python environment, Pillow from KiCad 10 and Node.js for the checks.</p>
+<p><code>site/dist</code> is a folder of static files with relative links. It runs from any web server and also from a double click on <code>index.html</code>. It loads nothing from other hosts.</p>
+<h3 id="look-at-a-page">Look at a page</h3>
+<p><code>site/look.mjs</code> opens a built page in a headless Edge, takes a picture and reports what is wrong: console errors, requests to other hosts, a page wider than the window and interactive figures whose reserved height does not fit.</p>
+<div class="code"><pre tabindex="0"><code><span class="n">node</span> <span class="n">site</span><span class="p">/</span><span class="n">look</span><span class="p">.</span><span class="n">mjs</span> <span class="n">docs</span><span class="p">/</span><span class="n">config</span><span class="p">.</span><span class="n">html</span> <span class="p">-</span><span class="n">-out</span> <span class="n">page</span><span class="p">.</span><span class="n">png</span>
+<span class="n">node</span> <span class="n">site</span><span class="p">/</span><span class="n">look</span><span class="p">.</span><span class="n">mjs</span> <span class="n">docs</span><span class="p">/</span><span class="n">firmware</span><span class="p">/</span><span class="n">datenpfad-und-verarbeitung</span><span class="p">.</span><span class="n">html</span> <span class="p">-</span><span class="n">-at</span> <span class="s2">&quot;.widget&quot;</span> <span class="p">-</span><span class="n">-dark</span> <span class="p">-</span><span class="n">-width</span> <span class="n">390</span> <span class="p">-</span><span class="n">-height</span> <span class="n">844</span> <span class="p">-</span><span class="n">-out</span> <span class="n">phone</span><span class="p">.</span><span class="n">png</span>
+<span class="n">node</span> <span class="n">site</span><span class="p">/</span><span class="n">look</span><span class="p">.</span><span class="n">mjs</span> <span class="n">docs</span><span class="p">/</span><span class="n">usb-schnittstellen</span><span class="p">.</span><span class="n">html</span> <span class="p">-</span><span class="n">-fit</span>
+</code></pre></div>
+<p><code>--fit</code> measures the heights that the interactive figures of the page need in all their settings and writes them into the first lines of their files. Build again afterwards. <code>--at</code> takes only one element. <code>--do &quot;javascript&quot;</code> runs something first, for example a click. <code>--print</code> shows the page as it goes to paper. Every run uses its own browser, so several can run at once.</p>
+<h2 id="change-something">Change something</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text of a page</td>
+<td>The Markdown file</td>
+</tr>
+<tr>
+<td>Landing page: tasks, entries by role</td>
+<td><code>site/pages/home.html</code>. The introduction is the first paragraph of the README</td>
+</tr>
+<tr>
+<td>Navigation, names of the pages (<code>TITLES</code>), archive, tools, downloads, replaced words</td>
+<td><code>site/config.py</code></td>
+</tr>
+<tr>
+<td>New Markdown page</td>
+<td>Appears under &quot;More pages&quot;, before the archive, until it is added to <code>NAV</code> in <code>site/config.py</code></td>
+</tr>
+<tr>
+<td>Words the search knows</td>
+<td><code>SYNONYMS</code> and <code>TERM_TABLES</code> in <code>site/config.py</code>, see <a href="#search">Search</a></td>
+</tr>
+<tr>
+<td>Ranking of the search results</td>
+<td><code>site/theme/search.js</code></td>
+</tr>
+<tr>
+<td>Look of the figures</td>
+<td><code>site/figure_style.py</code>: <code>GREYS</code>, <code>HUES</code>, <code>KINDS</code>, <code>EXCEPTIONS</code>. Afterwards run <code>site/mermaid.py --all</code>, because the diagrams use the same colours</td>
+</tr>
+<tr>
+<td>Interactive figure</td>
+<td><code>site/theme/widgets/</code>, see <a href="#interactive-figures">Interactive figures</a></td>
+</tr>
+<tr>
+<td>Look and behaviour</td>
+<td><code>site/theme/</code></td>
+</tr>
+<tr>
+<td>Look of the adopted tools</td>
+<td><code>site/theme/adopted.css</code>; buttons, switches, sliders and fields come from <code>site/theme/site.css</code>. Headings and replaced words: <code>site/tool_edits.json</code></td>
+</tr>
+<tr>
+<td>Text of the board overview</td>
+<td><code>site/board.py</code></td>
+</tr>
+<tr>
+<td>Renders and part outlines after a change of the board</td>
+<td><code>hardware/v1/tools/render_blender.py</code> for the GLB export, then <code>site/render.py</code> (about two hours without a graphics card; <code>--shapes</code> renews only the outlines in a minute)</td>
+</tr>
+<tr>
+<td>New or changed Mermaid diagram</td>
+<td><code>site/mermaid.py</code> draws it with the Mermaid copy of VS Code and Edge. The build names pages with missing drawings</td>
+</tr>
+<tr>
+<td>Preview pictures of the interactive pages</td>
+<td><code>site/shots.py</code> after a build, then build again</td>
+</tr>
+<tr>
+<td>Widths of the pictures</td>
+<td><code>WIDTHS</code>, <code>SHOT_WIDTHS</code> and <code>DOCS</code> in <code>site/build.py</code>, rendered widths in <code>site/render.py</code></td>
+</tr>
+<tr>
+<td>Characters missing in the font</td>
+<td><code>site/font.py</code> with the Python of FreeCAD</td>
+</tr>
+</tbody>
+</table></div>
+<p>The body font is a subset of <a href="https://rsms.me/inter/" class="out" rel="noopener">Inter</a> under the SIL Open Font License (<code>site/theme/fonts/OFL.txt</code>). Headings use Bahnschrift where Windows provides it; its file is not shipped.</p>
+<h2 id="search">Search</h2>
+<p>The button in the header, <code>/</code> or Ctrl+K opens the search. It looks for names first, then for titles, headings and text. Archive, changelog and backlog come last.</p>
+<ul>
+<li><strong>Terms, commands, counters, error texts.</strong> A table whose first column is called &quot;Term&quot;, &quot;Symptom&quot;, &quot;Command&quot;, &quot;Counter&quot; or another word of <code>TERM_TABLES</code> explains what stands in that column. Each row can be found by its name and has its own address, for example <code>#term-tag_errors</code>. To make something findable, give it a row in such a table.</li>
+<li><strong>Questions.</strong> Small words are ignored, so &quot;what does tag_errors mean&quot; finds the same as &quot;tag_errors&quot; or &quot;tag errors&quot;. When no section has all words, the search shows those with the most of them.</li>
+<li><strong>German and other words.</strong> <code>SYNONYMS</code> lists what colleagues type and the word of the docs, for example &quot;Akku&quot; for &quot;battery&quot;. The search looks up both, keeps room for up to 12 results of the second word and says so above the results. The check fails when a word of the docs in this list finds nothing.</li>
+<li><strong>Board.</strong> Connectors, parts and nets lead to their place in the board overview.</li>
+</ul>
+<h2 id="interactive-figures">Interactive figures</h2>
+<p>An interactive figure (in the code: widget) takes the place of an SVG figure in a Markdown page. The reader changes a value and sees the result. The SVG stays the version for the Markdown view, for print, for browsers without scripts and for the case that the script fails. It therefore has to tell the story on its own.</p>
+<p>The first one is on the page <a href="firmware/datenpfad-und-verarbeitung.html#22-one-block-step-by-step">Data path</a>: it shows how long the receiver may pause before the capture ring is full.</p>
+<h3 id="add-one">Add one</h3>
+<ol>
+<li>
+<p>Put the SVG figure into the Markdown page as usual, in a paragraph of its own.</p>
+</li>
+<li>
+<p>Write <code>site/theme/widgets/&lt;name&gt;.js</code>. <code>capture-ring.js</code> there is the pattern. The first line names the figure and the heights in pixels that the page keeps free for the finished box, so that nothing moves when it appears. There is one height for each arrangement, see step 6:</p>
+<div class="code"><pre tabindex="0"><code><span class="err">/* figure: docs/assets/chain-capture-ring.svg, height 443, middle 615, phone 784</span>
+</code></pre></div>
+</li>
+<li>
+<p>Keep the model apart from the page. Without a page the file only sets <code>globalThis.WidgetModel</code>, so that a test can calculate with it. With a page it calls <code>Widget(&quot;&lt;name&gt;&quot;, (host, kit) =&gt; { … })</code>.</p>
+</li>
+<li>
+<p>Write <code>site/widget-tests/&lt;name&gt;.mjs</code>. Compare the model with the <strong>source</strong> of its numbers, that is the firmware, a CSV file or a table of the docs, not with copies of the numbers. <code>load.mjs</code> has <code>model(name)</code> and <code>source(path)</code> for this.</p>
+</li>
+<li>
+<p>Build and check. The check fails when no page shows the figure, the test is missing or a test fails.</p>
+</li>
+<li>
+<p>Measure the heights with <code>node site/look.mjs &lt;page&gt; --fit</code>, build again and look at it in both themes at 1440, 1280 and 390 px (<a href="#look-at-a-page">Look at a page</a>). The room that the page gives to the figure decides the arrangement, not the window:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Width of the figure</th>
+<th>Arrangement</th>
+<th>Height</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>More than 740 px</td>
+<td>Controls beside the picture</td>
+<td><code>height</code></td>
+</tr>
+<tr>
+<td>441 to 740 px</td>
+<td>Controls in two columns above the picture</td>
+<td><code>middle</code></td>
+</tr>
+<tr>
+<td>Up to 440 px</td>
+<td>Everything in one column</td>
+<td><code>phone</code></td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ol>
+<p>The figure then appears by itself on the page &quot;Tools&quot;, beside its docs page under &quot;Interactive&quot; and in the search, under the title given to <code>kit.layout()</code>. When a figure stands on several pages, &quot;Tools&quot; lists it once with links to all of them. <code>WIDGET_HOME</code> in <code>site/config.py</code> names the page that comes first if it is not the first in the navigation.</p>
+<h3 id="what-the-kit-offers">What the kit offers</h3>
+<p>The kit is <code>site/theme/widgets.js</code> with <code>widgets.css</code>. It makes the controls work with mouse, finger, keyboard and screen reader.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Part of <code>kit</code></th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slider</code>, <code>choice</code>, <code>toggle</code></td>
+<td>Controls with <code>label</code>, <code>value</code> and <code>input(value)</code>. <code>.value</code> reads and sets them</td>
+</tr>
+<tr>
+<td><code>facts()</code></td>
+<td>Results as rows of name, value and note. Screen readers hear what changed</td>
+</tr>
+<tr>
+<td><code>plot({ label, height, options })</code></td>
+<td>Chart that reads its values under the pointer, on a tap and with the keys. Arrow keys move by 1 %, with Shift or Page Up and Page Down by 10 %, Home and End go to the ends</td>
+</tr>
+<tr>
+<td><code>legend</code>, <code>layout</code></td>
+<td>Legend, and the usual arrangement of title, controls, picture, results and note</td>
+</tr>
+<tr>
+<td><code>el</code>, <code>svg</code>, <code>number</code>, <code>clamp</code>, <code>calm()</code></td>
+<td>Small helpers. <code>calm()</code> is true when the reader wants no motion</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules that keep the figures alike:</p>
+<ul>
+<li>Colours only as tokens: <code>var(--blue)</code>, <code>vermilion</code>, <code>teal</code>, <code>ochre</code>, <code>violet</code>, <code>rose</code>, <code>stone</code> and <code>mid</code> for marks, <code>alert</code> for limits, <code>ink</code> and <code>soft</code> for text. The hues have less contrast than text needs, so words stay <code>ink</code>, <code>soft</code> or <code>alert</code>.</li>
+<li>The note says whether the values are measured, simulated or computed, and from what.</li>
+<li>Nothing moves until the reader starts it.</li>
+<li>An error in a control or while drawing brings the picture back and shows up in the console.</li>
+</ul>
+<h2 id="interactive-pages">Interactive pages</h2>
+<p>These pages are built from the data of the repository. The page &quot;Tools&quot; lists them together with all interactive figures and the pages with live charts.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Data from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board overview</td>
+<td>Tables of the <a href="../hardware/v1/README.html">hardware page</a>, nets and pads of <code>carrier.kicad_pcb</code>, <code>bom.csv</code>, wire colours of <code>3d/wire_shapes.py</code>, label positions of <code>renders/photo-overview.json</code>, outlines from the Blender scene (<code>site/renders/shapes.json</code>)</td>
+</tr>
+<tr>
+<td>Energy calculator</td>
+<td>Model block of <code>tools/energy-calculator.html</code>, taken over unchanged. It starts with today's firmware and Wi-Fi; &quot;All inputs&quot; passes the settings on in the address. Data volume as in the <a href="research/detection-architecture-review.html#41-yearly-data-volume">architecture review</a></td>
+</tr>
+<tr>
+<td>Bearing diagnosis</td>
+<td><code>orders()</code> of <code>tools/diagnosis-data.js</code>; examples and warnings of the <a href="firmware/order-analysis-explained.html#71-other-geometries">geometry study</a></td>
+</tr>
+<tr>
+<td>Copper layers</td>
+<td>Tracks, pads, vias and planes of the <code>.kicad_pcb</code> files, letters and outlines of <code>hardware/v1/layout.html</code></td>
+</tr>
+<tr>
+<td>Learned set</td>
+<td>Numbers and logic of <code>docs/research/hybrid-lernset.html</code>, memory sizes of <a href="research/hybrid-lernset.html">Learned set, explained</a></td>
+</tr>
+<tr>
+<td>Other tools</td>
+<td>The offline pages in <code>tools/</code>. The build adds the header, the headings, type and controls of the site and the dark theme (<code>site/tool_pages.py</code>, <code>site/theme/adopted.css</code>). Changed words are listed in <code>site/tool_edits.json</code>; the files in the repository stay standalone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-it-behaves">How it behaves</h2>
+<ul>
+<li><strong>Loading.</strong> The first paint waits for the scripts and the main picture of a page, so nothing jumps or fades in piece by piece, also after a reload. The bearing turns on from where it was, and an open 3D demonstration stays open.</li>
+<li><strong>Both themes.</strong> Renders have a transparent background with a shadow and lie directly on the page. Every SVG figure is brought into the design of the site at build time, in a light and a dark version; the source files stay as they are. <code>site/figure_style.py</code> holds the rules for lettering, boxes, colours and titles and a short list of exceptions. New figures need no entry. Only the visible version is loaded. A few older photos and KiCad pictures have a light background of their own; they are dimmed in the dark theme.</li>
+<li><strong>Live charts.</strong> Figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys: 45 of the 134 figures on 2026-12-22, the check prints the present number. Pointing at a legend entry fades the other series, a click keeps it. <code>python site/charts.py [part of a path]</code> prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.</li>
+<li><strong>Interactive figures.</strong> Some figures can be operated instead: change a value and see what follows. See <a href="#interactive-figures">Interactive figures</a>.</li>
+<li><strong>Zoom.</strong> The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys <code>+</code>, <code>-</code>, <code>0</code> and the arrows. The wheel scrolls the page when everything is already in view.</li>
+<li><strong>Sharp pictures.</strong> Every picture is stored in several widths, up to what its source has, and the browser loads the one that fits the screen. Zooming ends where a picture has no more detail. <code>node site/sharp.mjs</code> opens all pages on four screens up to 4K and names each picture that has fewer pixels than are shown.</li>
+<li><strong>Board overview.</strong> Pointing at a part or at its line in the list brings out both: the part with its pads stays sharp, everything around it becomes soft and a little darker, without a drawn line. The shape comes from the 3D scene. A chosen part does the same more strongly, and a part under the pointer joins it. A net brings out its pads instead, on the side of the board where they can be seen. The back button returns to the part or net chosen before. The picture changes only when the pointer rests for a moment; the name of the part shows at once. Zooming with the wheel brings up the part next to the pointer. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.</li>
+<li><strong>From page to page.</strong> Header, side navigation and board picture stay, the rest fades. Pages behind a link are prepared when the pointer rests on it. This needs a web server; from disk the pages change without a fade.</li>
+<li><strong>Previews.</strong> Resting on a link shows title, first sentences and picture of the target, for a part its place on the board.</li>
+<li><strong>Reduced motion.</strong> With &quot;reduce motion&quot; in the system settings nothing moves.</li>
+<li><strong>Paper.</strong> A page prints in the light theme without navigation. Live charts and interactive figures print as their pictures.</li>
+</ul>
+<h2 id="what-the-check-covers">What the check covers</h2>
+<p><code>site/check.py</code> runs its parts at the same time and stops with an error for:</p>
+<ul>
+<li>a dead link, anchor, picture or search result on any page</li>
+<li>a request to another host</li>
+<li>a figure with something the rules do not know: a character without a width, an unknown element, text that leaves its box or lies on other text, two colours that become one, or a colour word without that colour</li>
+<li>names, account folders, internal server addresses, manufacturer documents, STEP or GLB files in the output</li>
+<li>board data that differs from the README, the circuit board or the bill of materials, or a part outline more than 0.35 mm beside its pads</li>
+<li>interactive pages that differ from their source, through <code>site/check.mjs</code>, <code>site/check_tools.mjs</code> and the tests of the energy and bearing models</li>
+<li>an interactive figure without a page, without a test or with a model that differs from its source</li>
+<li>a value read from a chart that differs from the number printed in the figure, its CSV file or the SPICE result</li>
+</ul>
+<p>A line that starts with <code>note</code> does not stop anything. It names a heading that skips a level, an anchor that stands twice on a page or a picture without a description.</p>
+<p>The build replaces names and internal addresses (<code>REDACT</code> in <code>site/config.py</code>) and leaves out <code>docs/lokal/</code>. Links to files that are not part of the site appear as plain text with the note &quot;Only in the repository&quot;.</p>
+<h2 id="publish">Publish</h2>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">site</span><span class="p">\</span><span class="n">build</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Publish</span>
+</code></pre></div>
+<p>This builds, checks and puts the site on the local branch <code>pages</code>. <code>-Push &lt;remote&gt;</code> also replaces that branch on the remote. The branch holds one commit without history, so its 45 MB do not pile up.</p>
+<p><strong>Host: internal, from Forgejo</strong> (decided on 2026-12-22). Forgejo serves no pages itself, so <code>site/server/</code> has a small Docker setup for the internal server. One container fetches the branch <code>pages</code> every minute with a read-only key, the other one is nginx and serves it. Every push of the branch is online a minute later.</p>
+<p>Set up once, by the administrator of the server:</p>
+<ol>
+<li>Copy the folder <code>site/server/</code> to the server.</li>
+<li>Create a key in it: <code>ssh-keygen -t ed25519 -N &quot;&quot; -f deploy_key</code>.</li>
+<li>In Forgejo, open <strong>Settings → Deploy keys</strong> of the repository and add the content of <code>deploy_key.pub</code> <strong>without</strong> write access.</li>
+<li>Copy <code>env.example</code> to <code>.env</code> and enter the SSH address of the repository and a free port.</li>
+<li>Start it with <code>docker compose up -d</code>. <code>docker compose logs fetch</code> shows the published commit.</li>
+</ol>
+<p>Then publish from the development PC:</p>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">site</span><span class="p">\</span><span class="n">build</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Push</span> <span class="n">origin</span>
+</code></pre></div>
+<p>The website is at <code>http://&lt;server&gt;:8088</code>. <strong>Everyone who reaches the server can read it</strong>, also people without access to the repository. The fetch script is tested against a local repository; the containers have not run yet.</p>
+<p>Two other ways were considered:</p>
+<ul>
+<li><a href="https://codeberg.org/git-pages/git-pages" class="out" rel="noopener">git-pages</a> works like GitHub Pages for many repositories. It proves who may publish through DNS records or a wildcard domain, and its README does not say how it reads private repositories. Forgejo documents a <a href="https://codeberg.org/forgejo/docs/src/branch/next/docs/user/repository/git-pages-webhook.md" class="out" rel="noopener">webhook</a> for it from version 18; the server ran 15.0.6 on 2026-12-22. Worth it when more projects want pages.</li>
+<li>GitHub Pages is <a href="https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site" class="out" rel="noopener">readable for everyone</a> unless the organisation has Enterprise Cloud. <strong>Do not put the full site there:</strong> it contains planning, the competitor analysis and research for internal use, and results from the Paderborn bearing data are for non-commercial use only.</li>
+</ul>
+<h2 id="speed">Speed</h2>
+<p><code>node site/measure.mjs</code> measures page weight, load time, frame times and console errors in a headless Edge. The table shows the run of 2026-12-22 on the development PC, from the local preview at 1440 × 900 with an empty cache.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Measured</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data sent per page, compressed</td>
+<td>150 to 280 kB for most pages, 614 kB (landing page), 855 kB (tools, with the pictures of all interactive figures), 903 kB (board with all contact and outline data)</td>
+</tr>
+<tr>
+<td>First paint, finished page</td>
+<td>0.1 to 0.3 s, nothing moves afterwards (layout shift 0)</td>
+</tr>
+<tr>
+<td>Scrolling the landing page, processor slowed down 4 times</td>
+<td>57 frames per second</td>
+</tr>
+<tr>
+<td>Scrolling a docs page with many figures, slowed down 4 times</td>
+<td>53 frames per second</td>
+</tr>
+<tr>
+<td>Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times</td>
+<td>57 to 59 frames per second</td>
+</tr>
+<tr>
+<td>Wheel zoom on the copper layers, slowed down 4 times</td>
+<td>60 frames per second</td>
+</tr>
+<tr>
+<td>Turning bearing, slowed down 4 times</td>
+<td>60 frames per second</td>
+</tr>
+<tr>
+<td>Dragging the interval in the energy calculator, slowed down 4 times</td>
+<td>55 frames per second</td>
+</tr>
+<tr>
+<td>Console errors, also when opened from disk</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Requests to other hosts</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 3D bearing demonstration is not part of these numbers. It loads only on request.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/website.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="../CHANGELOG.html"><span>Previous</span>Changelog</a><a rel="next" href="todo/modular-sensor-pcb.html"><span>Next</span>PCB plan</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#build-and-preview">Build and preview</a></li><li class="l3"><a href="#look-at-a-page">Look at a page</a></li><li class="l2"><a href="#change-something">Change something</a></li><li class="l2"><a href="#search">Search</a></li><li class="l2"><a href="#interactive-figures">Interactive figures</a></li><li class="l3"><a href="#add-one">Add one</a></li><li class="l3"><a href="#what-the-kit-offers">What the kit offers</a></li><li class="l2"><a href="#interactive-pages">Interactive pages</a></li><li class="l2"><a href="#how-it-behaves">How it behaves</a></li><li class="l2"><a href="#what-the-check-covers">What the check covers</a></li><li class="l2"><a href="#publish">Publish</a></li><li class="l2"><a href="#speed">Speed</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html">Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details open><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html" aria-current=page>About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

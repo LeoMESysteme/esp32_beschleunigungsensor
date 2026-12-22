@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration: where settings live and how to change them · Vibration sensor node</title>
+<link rel="icon" href="../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html" aria-current=page>Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Firmware</p><article><h1 id="configuration-where-settings-live-and-how-to-change-them">Configuration: where settings live and how to change them</h1>
+<p class="related"><a href="../README.html">Project overview</a> · <a href="setup.html">Setup</a> · <a href="quickstart.html">Quickstart</a> · <a href="usb-schnittstellen.html">USB interfaces</a> · <a href="firmware/einsatzprofile.html">Deployment profiles</a> · <a href="glossar-fehlersuche.html">Troubleshooting</a></p>
+<p>This page answers three questions: where a setting is stored, what its default and range are, and what you have to do after a change. Settings of the running node need no rebuild. Settings of the firmware build do.</p>
+<p><strong>Status 2026-12-22:</strong> checked against <code>sdkconfig.defaults</code>, <code>partitions.csv</code> and the sources in <code>main/</code>.</p>
+<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:1064px"><svg style="font-size-adjust:.507" id="m6e9ab3adf6e5" width="1064.478515625" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="404" viewBox="4.5 4 1064.478515625 404" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#m6e9ab3adf6e5{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;fill:var(--ink);}#m6e9ab3adf6e5 .error-icon{fill:var(--fill);}#m6e9ab3adf6e5 .error-text{fill:var(--ink);stroke:var(--ink);}#m6e9ab3adf6e5 .edge-thickness-normal{stroke-width:1px;}#m6e9ab3adf6e5 .edge-thickness-thick{stroke-width:3.5px;}#m6e9ab3adf6e5 .edge-pattern-solid{stroke-dasharray:0;}#m6e9ab3adf6e5 .edge-thickness-invisible{stroke-width:0;fill:none;}#m6e9ab3adf6e5 .edge-pattern-dashed{stroke-dasharray:3;}#m6e9ab3adf6e5 .edge-pattern-dotted{stroke-dasharray:2;}#m6e9ab3adf6e5 .marker{fill:var(--soft);stroke:var(--soft);}#m6e9ab3adf6e5 .marker.cross{stroke:var(--soft);}#m6e9ab3adf6e5 svg{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;}#m6e9ab3adf6e5 p{margin:0;}#m6e9ab3adf6e5 .label{font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);}#m6e9ab3adf6e5 .cluster-label text{fill:var(--ink);}#m6e9ab3adf6e5 .cluster-label span{color:var(--ink);}#m6e9ab3adf6e5 .cluster-label span p{background-color:transparent;}#m6e9ab3adf6e5 .label text,#m6e9ab3adf6e5 span{fill:var(--ink);color:var(--ink);}#m6e9ab3adf6e5 .node rect,#m6e9ab3adf6e5 .node circle,#m6e9ab3adf6e5 .node ellipse,#m6e9ab3adf6e5 .node polygon,#m6e9ab3adf6e5 .node path{fill:var(--paper);stroke:var(--ink);stroke-width:1px;}#m6e9ab3adf6e5 .rough-node .label text,#m6e9ab3adf6e5 .node .label text,#m6e9ab3adf6e5 .image-shape .label,#m6e9ab3adf6e5 .icon-shape .label{text-anchor:middle;}#m6e9ab3adf6e5 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#m6e9ab3adf6e5 .rough-node .label,#m6e9ab3adf6e5 .node .label,#m6e9ab3adf6e5 .image-shape .label,#m6e9ab3adf6e5 .icon-shape .label{text-align:center;}#m6e9ab3adf6e5 .node.clickable{cursor:pointer;}#m6e9ab3adf6e5 .root .anchor path{fill:var(--soft)!important;stroke-width:0;stroke:var(--soft);}#m6e9ab3adf6e5 .edgePaths .path{stroke:var(--soft);stroke-width:1px;}#m6e9ab3adf6e5 .flowchart-link{stroke:var(--soft);fill:none;}#m6e9ab3adf6e5 .edgeLabel{background-color:var(--paper);text-align:center;}#m6e9ab3adf6e5 .edgeLabel p{background-color:var(--paper);}#m6e9ab3adf6e5 .edgeLabel rect{background-color:var(--paper);fill:var(--paper);}#m6e9ab3adf6e5 .labelBkg{background-color:rgba(250, 251, 1, 0.5);}#m6e9ab3adf6e5 .cluster rect{fill:var(--paper);stroke:var(--line);stroke-width:1px;}#m6e9ab3adf6e5 .cluster text{fill:var(--ink);}#m6e9ab3adf6e5 .cluster span{color:var(--ink);}#m6e9ab3adf6e5 .node .collapsed-indicator{fill:var(--line);stroke:none;opacity:0.6;}#m6e9ab3adf6e5 .node .collapsed-separator{stroke:var(--line);stroke-width:0.75px;}#m6e9ab3adf6e5 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--ink);}#m6e9ab3adf6e5 rect.text{fill:none;stroke-width:0;}#m6e9ab3adf6e5 .icon-shape,#m6e9ab3adf6e5 .image-shape{background-color:var(--paper);text-align:center;}#m6e9ab3adf6e5 .icon-shape p,#m6e9ab3adf6e5 .image-shape p{background-color:var(--paper);padding:2px;}#m6e9ab3adf6e5 .icon-shape .label rect,#m6e9ab3adf6e5 .image-shape .label rect{background-color:var(--paper);fill:var(--paper);}#m6e9ab3adf6e5 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#m6e9ab3adf6e5 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#m6e9ab3adf6e5 :root{--mermaid-font-family:Bahnschrift,'DIN Alternate',Inter,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}</style><g><marker id="m6e9ab3adf6e5_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="m6e9ab3adf6e5_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="m6e9ab3adf6e5_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="m6e9ab3adf6e5_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="m6e9ab3adf6e5_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="m6e9ab3adf6e5_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="m6e9ab3adf6e5_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M175.4016860765405,142.54915364583334L247.1025390625,142.54915364583334L260.0314712506345,142.54915364583334Q267.1025390625,142.54915364583334 267.1025390625,135.47808583396787L267.1025390625,46.821067811865476Q267.1025390625,39.75 274.1736068743655,39.75L541.0244140625,39.75" id="m6e9ab3adf6e5-L_Q_S_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_S_0" data-points="W3sieCI6MTc1LjQwMTY4NjA3NjU0MDUsInkiOjE0Mi41NDkxNTM2NDU4MzMzNH0seyJ4IjoyNDcuMTAyNTM5MDYyNSwieSI6MTQyLjU0OTE1MzY0NTgzMzM0fSx7IngiOjI2Ny4xMDI1MzkwNjI1LCJ5IjoxNDIuNTQ5MTUzNjQ1ODMzMzR9LHsieCI6MjY3LjEwMjUzOTA2MjUsInkiOjM5Ljc1fSx7IngiOjU0NS4wMjQ0MTQwNjI1LCJ5IjozOS43NX1d" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M211.25205651670694,178.39957682291669L247.1025390625,178.39957682291669L280.0314712506345,178.39957682291669Q287.1025390625,178.39957682291669 287.1025390625,171.3285090110512L287.1025390625,134.07106781186548Q287.1025390625,127 294.1736068743655,127L565.117919921875,127" id="m6e9ab3adf6e5-L_Q_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_A_0" data-points="W3sieCI6MjExLjI1MjA1NjUxNjcwNjk0LCJ5IjoxNzguMzk5NTc2ODIyOTE2Njl9LHsieCI6MjQ3LjEwMjUzOTA2MjUsInkiOjE3OC4zOTk1NzY4MjI5MTY2OX0seyJ4IjoyODcuMTAyNTM5MDYyNSwieSI6MTc4LjM5OTU3NjgyMjkxNjY5fSx7IngiOjI4Ny4xMDI1MzkwNjI1LCJ5IjoxMjd9LHsieCI6NTY5LjExNzkxOTkyMTg3NSwieSI6MTI3fV0=" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M247.1025390625,214.25L552.7861328125,214.25" id="m6e9ab3adf6e5-L_Q_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_B_0" data-points="W3sieCI6MjQ3LjEwMjUzOTA2MjUsInkiOjIxNC4yNX0seyJ4Ijo1NTYuNzg2MTMyODEyNSwieSI6MjE0LjI1fV0=" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M211.25205651670694,250.10042317708334L247.1025390625,250.10042317708334L280.0314712506345,250.10042317708334Q287.1025390625,250.10042317708334 287.1025390625,257.1714909889488L287.1025390625,294.4289321881345Q287.1025390625,301.5 294.1736068743655,301.5L541.0244140625,301.5" id="m6e9ab3adf6e5-L_Q_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_C_0" data-points="W3sieCI6MjExLjI1MjA1NjUxNjcwNjk0LCJ5IjoyNTAuMTAwNDIzMTc3MDgzMzR9LHsieCI6MjQ3LjEwMjUzOTA2MjUsInkiOjI1MC4xMDA0MjMxNzcwODMzNH0seyJ4IjoyODcuMTAyNTM5MDYyNSwieSI6MjUwLjEwMDQyMzE3NzA4MzM0fSx7IngiOjI4Ny4xMDI1MzkwNjI1LCJ5IjozMDEuNX0seyJ4Ijo1NDUuMDI0NDE0MDYyNSwieSI6MzAxLjV9XQ==" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M175.4016860765405,285.9508463541667L247.1025390625,285.9508463541667L260.0314712506345,285.9508463541667Q267.1025390625,285.9508463541667 267.1025390625,293.02191416603216L267.1025390625,373.4289321881345Q267.1025390625,380.5 274.1736068743655,380.5L541.0244140625,380.5" id="m6e9ab3adf6e5-L_Q_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_D_0" data-points="W3sieCI6MTc1LjQwMTY4NjA3NjU0MDUsInkiOjI4NS45NTA4NDYzNTQxNjY3fSx7IngiOjI0Ny4xMDI1MzkwNjI1LCJ5IjoyODUuOTUwODQ2MzU0MTY2N30seyJ4IjoyNjcuMTAyNTM5MDYyNSwieSI6Mjg1Ljk1MDg0NjM1NDE2Njd9LHsieCI6MjY3LjEwMjUzOTA2MjUsInkiOjM4MC41fSx7IngiOjU0NS4wMjQ0MTQwNjI1LCJ5IjozODAuNX1d" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M763.1103515625,39.75L799.1103515625,39.75" id="m6e9ab3adf6e5-L_S_R0_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_S_R0_0" data-points="W3sieCI6NzYzLjExMDM1MTU2MjUsInkiOjM5Ljc1fSx7IngiOjgwMy4xMTAzNTE1NjI1LCJ5IjozOS43NX1d" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M739.016845703125,127L799.1103515625,127" id="m6e9ab3adf6e5-L_A_R_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_R_0" data-points="W3sieCI6NzM5LjAxNjg0NTcwMzEyNSwieSI6MTI3fSx7IngiOjgwMy4xMTAzNTE1NjI1LCJ5IjoxMjd9XQ==" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path><path d="M751.3486328125,214.25L799.1103515625,214.25" id="m6e9ab3adf6e5-L_B_R2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_B_R2_0" data-points="W3sieCI6NzUxLjM0ODYzMjgxMjUsInkiOjIxNC4yNX0seyJ4Ijo4MDMuMTEwMzUxNTYyNSwieSI6MjE0LjI1fV0=" data-look="classic" marker-end="url(#m6e9ab3adf6e5_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(406.0634765625, 39.25)"><g class="label" data-id="L_Q_S_0" transform="translate(0, -27)"><g><rect class="background" style="" x="-86.4296875" y="1" width="172.859375" height="52"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Range,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> triggers,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> learning,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">spectrum,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> SPI</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> clock,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="2.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">transport</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(406.0634765625, 126.5)"><g class="label" data-id="L_Q_A_0" transform="translate(0, -27)"><g><rect class="background" style="" x="-98.9609375" y="1" width="197.921875" height="52"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">USB,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> console,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> memory,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> flash,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Wi-Fi</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="2.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(IDF</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> settings)</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(406.0634765625, 213.5)"><g class="label" data-id="L_Q_B_0" transform="translate(0, -18.75)"><g><rect class="background" style="" x="-79.3828125" y="1" width="158.765625" height="35.5"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Sensor</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> pins,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">sample</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> rate,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> block</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> size</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(406.0634765625, 301)"><g class="label" data-id="L_Q_C_0" transform="translate(0, -10.5)"><g><rect class="background" style="" x="-36.9609375" y="1" width="73.921875" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Code</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> style</tspan></tspan></text></g></g></g><g class="edgeLabel" transform="translate(406.0634765625, 380)"><g class="label" data-id="L_Q_D_0" transform="translate(0, -10.5)"><g><rect class="background" style="" x="-40.0703125" y="1" width="80.140625" height="19"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">IDF</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> version</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default" id="m6e9ab3adf6e5-flowchart-Q-0" data-look="classic" transform="translate(129.55126953125, 214.25)"><polygon points="117.55126953125,0 235.1025390625,-117.55126953125 117.55126953125,-235.1025390625 0,-117.55126953125" class="label-container" transform="translate(-117.05126953125, 117.55126953125)"></polygon><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">What</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> do</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> you</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> want</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> to</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> change?</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-S-2" data-look="classic" transform="translate(654.0673828125, 39.75)"><rect class="basic label-container" style="" x="-109.04296875" y="-19.5" width="218.0859375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Shell</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> command</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> preset</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-A-4" data-look="classic" transform="translate(654.0673828125, 127)"><rect class="basic label-container" style="" x="-84.949462890625" y="-19.5" width="169.89892578125" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">sdkconfig.defaults</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-B-6" data-look="classic" transform="translate(654.0673828125, 214.25)"><rect class="basic label-container" style="" x="-97.28125" y="-27.75" width="194.5625" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">main/iis3dwb.cpp</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">main/xyz_capture.hpp</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-C-8" data-look="classic" transform="translate(629.0244140625, 301.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">.clang-format</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-D-10" data-look="classic" transform="translate(629.0244140625, 380.5)"><rect class="basic label-container" style="" x="-84" y="-19.5" width="168" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">build.yml</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> +</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> docs</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-R0-12" data-look="classic" transform="translate(897.1884765625, 39.75)"><rect class="basic label-container" style="" x="-94.078125" y="-27.75" width="188.15625" height="55.5"></rect><g class="label" style="" transform="translate(0, -15.75)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Saved</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> in</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> flash</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> (NVS),</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">no</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> rebuild</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-R-14" data-look="classic" transform="translate(928.3525390625, 127)"><rect class="basic label-container" style="" x="-125.2421875" y="-19.5" width="250.484375" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Delete</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> local</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> sdkconfig,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> rebuild</tspan></tspan></text></g></g></g><g class="node default" id="m6e9ab3adf6e5-flowchart-R2-16" data-look="classic" transform="translate(932.04443359375, 214.25)"><rect class="basic label-container" style="" x="-128.93408203125" y="-19.5" width="257.8681640625" height="39"></rect><g class="label" style="" transform="translate(0, -7.5)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Rebuild</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> update</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> wiring</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> docs</tspan></tspan></text></g></g></g></g></g></g></svg>
+</figure>
+<h2 id="overview">Overview</h2>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>File</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Settings of the running node</td>
+<td>Shell commands, saved in flash (NVS)</td>
+<td>See <a href="#runtime-settings">runtime settings</a></td>
+</tr>
+<tr>
+<td>Presets</td>
+<td><a href="../source/main/presets.cpp.html"><code>main/presets.cpp</code></a></td>
+<td>One table row per deployment. See <a href="firmware/einsatzprofile.html">deployment profiles</a></td>
+</tr>
+<tr>
+<td>Shared ESP-IDF settings</td>
+<td><a href="../source/sdkconfig.defaults.html"><code>sdkconfig.defaults</code></a></td>
+<td>Target chip, console, USB ports, memory, Wi-Fi. Committed to Git</td>
+</tr>
+<tr>
+<td><strong>Your</strong> full configuration</td>
+<td><code>sdkconfig</code></td>
+<td>Generated by the build, <strong>not</strong> in Git. <a href="#the-local-sdkconfig-trap">Overrides the defaults</a></td>
+</tr>
+<tr>
+<td>Sensor pins</td>
+<td><a href="../source/main/iis3dwb.cpp.html"><code>main/iis3dwb.cpp</code></a></td>
+<td><code>PIN_CS</code>, <code>PIN_SCK</code>, <code>PIN_MISO</code>, <code>PIN_MOSI</code>, <code>PIN_INT1</code> (kept as an unused input)</td>
+</tr>
+<tr>
+<td>Default SPI clock and range</td>
+<td><a href="../source/main/iis3dwb.hpp.html"><code>main/iis3dwb.hpp</code></a></td>
+<td><code>default_clock_hz</code> (5 MHz), <code>default_range_g</code> (±2 g)</td>
+</tr>
+<tr>
+<td>Sample rate, buffers</td>
+<td><a href="../source/main/xyz_capture.hpp.html"><code>main/xyz_capture.hpp</code></a></td>
+<td><code>nominal_rate_hz</code> (26,667), <code>samples_per_block</code> (64), <code>ring_blocks</code> (128)</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td><a href="../source/partitions.csv.html"><code>partitions.csv</code></a></td>
+<td>See <a href="#flash-layout">flash layout</a></td>
+</tr>
+<tr>
+<td>Code formatting</td>
+<td><a href="../source/.clang-format.html"><code>.clang-format</code></a></td>
+<td>Checked by the push hook and CI</td>
+</tr>
+<tr>
+<td>ESP-IDF version</td>
+<td><a href="../source/.forgejo/workflows/build.yml.html"><code>.forgejo/workflows/build.yml</code></a></td>
+<td>Image tag <code>espressif/idf:v6.0.2</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="runtime-settings">Runtime settings</h2>
+<p>You change these on the <a href="usb-schnittstellen.html#shell-commands">shell</a>. The node checks the range, applies the value and saves it in flash about 2 s after the last change. They apply again after a restart.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Range</th>
+<th>Command</th>
+<th>Applies from</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-sensor-range">
+<td>Sensor range</td>
+<td>±2 g</td>
+<td>2, 4, 8, 16 g</td>
+<td><code>range</code></td>
+<td>Next capture</td>
+</tr>
+<tr id="term-spectrum-interval">
+<td>Spectrum interval</td>
+<td>1 s</td>
+<td>0 (off) to 3600 s</td>
+<td><code>spectrum</code></td>
+<td>Next 1 s window</td>
+</tr>
+<tr id="term-spi-clock">
+<td>SPI clock</td>
+<td>5 MHz</td>
+<td>1 to 10 MHz, <a href="#lowest-spi-clock">usable from 2 MHz</a></td>
+<td><code>spi clock</code></td>
+<td>Next capture</td>
+</tr>
+<tr id="term-spi-burst-mode">
+<td>SPI burst mode</td>
+<td>DMA</td>
+<td>DMA or polling</td>
+<td><code>spi dma</code>, <code>spi poll</code></td>
+<td>Next capture</td>
+</tr>
+<tr id="term-resampler">
+<td>Resampler</td>
+<td>ESP-DSP</td>
+<td>ESP-DSP or plain loop</td>
+<td><code>resampler</code></td>
+<td>Next capture</td>
+</tr>
+<tr id="term-triggers">
+<td>Triggers</td>
+<td>on</td>
+<td>on, off</td>
+<td><code>trigger on</code>, <code>trigger off</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-learning-mode">
+<td>Learning mode</td>
+<td>continuous</td>
+<td>continuous, fixed</td>
+<td><code>trigger mode</code></td>
+<td>Next window, learns anew</td>
+</tr>
+<tr id="term-learning-time">
+<td>Learning time</td>
+<td>3600 s</td>
+<td>30 s to 7 days</td>
+<td><code>trigger learn</code></td>
+<td>Next window, learns anew</td>
+</tr>
+<tr id="term-horizon">
+<td>Horizon</td>
+<td>3600 s</td>
+<td>60 s to 24 h</td>
+<td><code>trigger horizon</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-margin-k">
+<td>Margin k</td>
+<td>3</td>
+<td>0.5 to 20</td>
+<td><code>trigger k</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-quantile">
+<td>Quantile</td>
+<td>99 %</td>
+<td>90 to 99.9 %</td>
+<td><code>trigger quantile</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-floors">
+<td>Floors</td>
+<td>0.1 m/s², 0.5 m/s², 6</td>
+<td>0 or more</td>
+<td><code>trigger floor</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-drop-triggers">
+<td>Drop triggers</td>
+<td>on</td>
+<td>on, off</td>
+<td><code>trigger drop</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-raw-data-before-the-trigger">
+<td>Raw data before the trigger</td>
+<td>2 s</td>
+<td>0 to 10 s</td>
+<td><code>trigger pre</code></td>
+<td>Next event</td>
+</tr>
+<tr id="term-quiet-time-that-ends-an-event">
+<td>Quiet time that ends an event</td>
+<td>2 s</td>
+<td>1 to 60 s</td>
+<td><code>trigger post</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-longest-event">
+<td>Longest event</td>
+<td>30 s</td>
+<td>1 to 600 s</td>
+<td><code>trigger max</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-impact-rhythm-threshold">
+<td>Impact rhythm threshold</td>
+<td>0 (off)</td>
+<td>0 to 100 m/s²</td>
+<td><code>trigger rhythm</code></td>
+<td>Next window</td>
+</tr>
+<tr id="term-data-port-mode">
+<td>Data port mode</td>
+<td>raw</td>
+<td>raw, monitor, gsvmulti</td>
+<td><code>mode</code></td>
+<td>At once, data connection closed</td>
+</tr>
+<tr id="term-data-output">
+<td>Data output</td>
+<td>USB</td>
+<td>USB, TCP</td>
+<td><code>output</code></td>
+<td>At once, data connection closed</td>
+</tr>
+<tr id="term-wi-fi-credentials">
+<td>Wi-Fi credentials</td>
+<td>none</td>
+<td>one network</td>
+<td><code>wifi set</code></td>
+<td>At once</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="lowest-spi-clock"></a></p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>At 1 MHz no recording is possible</p>
+<p>The shell accepts <code>spi clock 1</code>, but the bus is then too slow for the sensor, in both profiles:</p>
+<ul>
+<li>A block of 64 samples needs 1 + 64 × 7 = 449 bytes, that is 3592 bits.</li>
+<li>The sensor fills a block every 64 / 26,667 Hz = 2.40 ms.</li>
+<li>3592 bits / 2.40 ms = 1.5 MHz is the lowest clock that keeps up at all, without any pause between blocks.</li>
+</ul>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th style="text-align:right">Clock</th>
+<th style="text-align:right">Time per block</th>
+<th style="text-align:right">Share of the 2.40 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1 MHz</td>
+<td style="text-align:right">3.59 ms</td>
+<td style="text-align:right">150 %, the sensor FIFO overruns</td>
+</tr>
+<tr>
+<td style="text-align:right">2 MHz</td>
+<td style="text-align:right">1.80 ms</td>
+<td style="text-align:right">75 %</td>
+</tr>
+<tr>
+<td style="text-align:right">3 MHz</td>
+<td style="text-align:right">1.20 ms</td>
+<td style="text-align:right">50 %</td>
+</tr>
+<tr>
+<td style="text-align:right">5 MHz (default)</td>
+<td style="text-align:right">0.72 ms</td>
+<td style="text-align:right">30 %</td>
+</tr>
+<tr>
+<td style="text-align:right">10 MHz</td>
+<td style="text-align:right">0.36 ms</td>
+<td style="text-align:right">15 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>To test long or doubtful wires, use <code>spi clock 3</code>. Computed from the burst length in <code>main/iis3dwb.hpp</code>, not measured on the board. The first check of the sensor ID runs at 1 MHz without a problem, because it reads single registers.</p>
+</aside>
+<p>Not saved: <code>color</code>, <code>stream</code> and the confirmation of an impact rhythm (<code>trigger accept</code>).</p>
+<ul>
+<li><strong>Several at once.</strong> A <code>preset</code> sets the sensor range, the spectrum interval and all trigger and learning settings. <code>preset machine</code> returns them to the defaults. It leaves SPI, resampler, mode and output alone.</li>
+<li><strong>Show and reset.</strong> <code>store</code> shows what is saved. <code>store forget</code> erases settings and band; the defaults apply after the next restart. The Wi-Fi credentials stay until <code>wifi forget</code>.</li>
+<li><strong>Reflashing keeps the settings.</strong> <code>idf.py flash</code> does not touch the NVS partition. New firmware ignores a record whose layout it does not know and uses the defaults.</li>
+</ul>
+<p><strong>Storage format.</strong> NVS holds packed binary records: <code>settings</code> and <code>band</code> in the namespace <code>node</code>, <code>credentials</code> in the namespace <code>station</code>. Settings and band start with a layout tag (<code>0x4E530002</code>, layout 2, for the settings). The field order is defined only in <a href="../source/main/node_store.cpp.html"><code>main/node_store.cpp</code></a>. There is no export or import. A readable JSON format, a settings table as the only source and a configuration ID are planned, see <a href="firmware/intervallbetrieb-und-betriebsarten.html#8-configuration">interval mode and operating modes, section 8</a>.</p>
+<aside class="callout warning">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/></svg>Security</p>
+<p>The Wi-Fi password lies unencrypted in flash. The project does not turn on NVS or flash encryption. Whoever holds the board can read it.</p>
+</aside>
+<h2 id="the-settings-in-sdkconfigdefaults">The settings in <code>sdkconfig.defaults</code></h2>
+<p>After a change here, delete your local <code>sdkconfig</code> and rebuild (<a href="#the-local-sdkconfig-trap">why</a>). The defaults named below are those of ESP-IDF 6.0.2.</p>
+<p><strong>Chip, console and timing</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_idf_targetesp32s3">
+<td><code>CONFIG_IDF_TARGET=&quot;esp32s3&quot;</code></td>
+<td>Builds for the ESP32-S3</td>
+</tr>
+<tr id="term-config_esp_console_uart_defaulty">
+<td><code>CONFIG_ESP_CONSOLE_UART_DEFAULT=y</code></td>
+<td>Firmware log messages go to UART0 (see <a href="usb-schnittstellen.html#5-reading-the-firmware-logs">reading logs</a>)</td>
+</tr>
+<tr id="term-config_esp_console_secondary_noney">
+<td><code>CONFIG_ESP_CONSOLE_SECONDARY_NONE=y</code></td>
+<td>No second console on USB. The USB port belongs to the two CDC ports</td>
+</tr>
+<tr id="term-config_freertos_hz1000">
+<td><code>CONFIG_FREERTOS_HZ=1000</code></td>
+<td>1 ms task timing. The capture task polls the sensor FIFO in this grid</td>
+</tr>
+<tr id="term-config_esp_default_cpu_freq_mhz_240y">
+<td><code>CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y</code></td>
+<td>240 MHz instead of 160 MHz, which leaves headroom for the 10 kHz signal processing</td>
+</tr>
+<tr id="term-config_compiler_optimization_perfy">
+<td><code>CONFIG_COMPILER_OPTIMIZATION_PERF=y</code></td>
+<td><code>-O2</code> instead of the debug default <code>-Og</code>. Assertions stay enabled</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>USB</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_tinyusb_cdc_enabledy">
+<td><code>CONFIG_TINYUSB_CDC_ENABLED=y</code></td>
+<td>USB serial ports from TinyUSB</td>
+</tr>
+<tr id="term-config_tinyusb_cdc_count2">
+<td><code>CONFIG_TINYUSB_CDC_COUNT=2</code></td>
+<td>Two virtual COM ports: data and shell</td>
+</tr>
+<tr id="term-config_tinyusb_cdc_tx_bufsize2048">
+<td><code>CONFIG_TINYUSB_CDC_TX_BUFSIZE=2048</code></td>
+<td>Transmit buffer per port in internal RAM. 2048 bytes carried the full-rate stream without dropped blocks (<a href="wifi-tcp.html#memory">measurement</a>)</td>
+</tr>
+<tr id="term-config_tinyusb_cdc_rx_bufsize2048">
+<td><code>CONFIG_TINYUSB_CDC_RX_BUFSIZE=2048</code></td>
+<td>Receive buffer per port</td>
+</tr>
+<tr id="term-config_tinyusb_cdc_ep_bufsize2048">
+<td><code>CONFIG_TINYUSB_CDC_EP_BUFSIZE=2048</code></td>
+<td>Buffer of the USB endpoint</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>PSRAM</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_spiramy">
+<td><code>CONFIG_SPIRAM=y</code></td>
+<td>Uses the 8 MB PSRAM. Without it the firmware does not link, because the event ring alone needs 1.5 MB</td>
+</tr>
+<tr id="term-config_spiram_mode_octy">
+<td><code>CONFIG_SPIRAM_MODE_OCT=y</code></td>
+<td>The PSRAM of the XIAO ESP32S3 has eight data lines</td>
+</tr>
+<tr id="term-config_spiram_speed_80my">
+<td><code>CONFIG_SPIRAM_SPEED_80M=y</code></td>
+<td>PSRAM clock 80 MHz</td>
+</tr>
+<tr id="term-config_spiram_use_caps_allocy">
+<td><code>CONFIG_SPIRAM_USE_CAPS_ALLOC=y</code></td>
+<td>Normal <code>malloc</code> stays in internal RAM. PSRAM is used only when asked for with <code>MALLOC_CAP_SPIRAM</code></td>
+</tr>
+<tr id="term-config_spiram_allow_bss_seg_external_memoryy">
+<td><code>CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y</code></td>
+<td>Allows static buffers in PSRAM, marked with <code>EXT_RAM_BSS_ATTR</code></td>
+</tr>
+<tr id="term-config_spiram_xip_from_psramy">
+<td><code>CONFIG_SPIRAM_XIP_FROM_PSRAM=y</code></td>
+<td>Code and constants execute from PSRAM. Flash writes (NVS) then leave the cache on, so the capture keeps reading the sensor (<a href="firmware/optimierungen.html#done">why</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Flash</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_esptoolpy_flashsize_8mby">
+<td><code>CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y</code></td>
+<td>Flash size of the XIAO ESP32S3</td>
+</tr>
+<tr id="term-config_partition_table_customy">
+<td><code>CONFIG_PARTITION_TABLE_CUSTOM=y</code></td>
+<td>Uses the project's own partition table</td>
+</tr>
+<tr id="term-config_partition_table_custom_filenamepartitionscsv">
+<td><code>CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=&quot;partitions.csv&quot;</code></td>
+<td>Names it, see <a href="#flash-layout">flash layout</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Network</strong></p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-config_esp_wifi_task_pinned_to_core_0y">
+<td><code>CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y</code></td>
+<td>Keeps the Wi-Fi task off core 1, which belongs to the capture</td>
+</tr>
+<tr id="term-config_lwip_tcpip_task_affinity_cpu0y">
+<td><code>CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y</code></td>
+<td>Does the same for the TCP/IP task</td>
+</tr>
+<tr id="term-config_esp_wifi_softap_supportn">
+<td><code>CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n</code></td>
+<td>The node is only a station. Leaves out the access point code</td>
+</tr>
+<tr id="term-config_spiram_try_allocate_wifi_lwipy">
+<td><code>CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y</code></td>
+<td>Wi-Fi and lwIP take their dynamic buffers from PSRAM where they can, so the capture keeps internal RAM</td>
+</tr>
+<tr id="term-config_esp_wifi_static_rx_buffer_num6">
+<td><code>CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6</code></td>
+<td>Static receive buffers of about 1.6 KB each in internal RAM. The setting above would raise them from 10 to 16. The node receives little more than TCP acknowledgements</td>
+</tr>
+<tr id="term-config_esp_wifi_rx_ba_win6">
+<td><code>CONFIG_ESP_WIFI_RX_BA_WIN=6</code></td>
+<td>Receive window. Raised to 16 for the same reason if not set. 6 is <a href="wifi-tcp.html#memory">below the recommendation</a> for Wi-Fi memory in PSRAM</td>
+</tr>
+<tr id="term-config_esp_wifi_static_tx_buffer_num8">
+<td><code>CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8</code></td>
+<td>Static transmit buffers of about 1.6 KB each, instead of 16</td>
+</tr>
+<tr id="term-config_esp_wifi_iram_optn">
+<td><code>CONFIG_ESP_WIFI_IRAM_OPT=n</code></td>
+<td>Runs the Wi-Fi driver code from PSRAM instead of internal RAM</td>
+</tr>
+<tr id="term-config_esp_wifi_rx_iram_optn">
+<td><code>CONFIG_ESP_WIFI_RX_IRAM_OPT=n</code></td>
+<td>Does the same for the receive path. Together the two freed 17 KB of heap (<a href="wifi-tcp.html#memory">measurement</a>)</td>
+</tr>
+<tr id="term-config_mdns_enable_console_clin">
+<td><code>CONFIG_MDNS_ENABLE_CONSOLE_CLI=n</code></td>
+<td>No mDNS commands for the ESP-IDF console. The project has its own shell</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="flash-layout">Flash layout</h2>
+<p><a href="../source/partitions.csv.html"><code>partitions.csv</code></a> divides the 8 MB flash:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Partition</th>
+<th>Offset</th>
+<th style="text-align:right">Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nvs</code></td>
+<td><code>0x009000</code></td>
+<td style="text-align:right">64 KB</td>
+<td>Settings, saved band, Wi-Fi credentials</td>
+</tr>
+<tr>
+<td><code>otadata</code></td>
+<td><code>0x019000</code></td>
+<td style="text-align:right">8 KB</td>
+<td>Which app slot starts</td>
+</tr>
+<tr>
+<td><code>phy_init</code></td>
+<td><code>0x01B000</code></td>
+<td style="text-align:right">4 KB</td>
+<td>Radio calibration data</td>
+</tr>
+<tr>
+<td><code>fctry</code></td>
+<td><code>0x01C000</code></td>
+<td style="text-align:right">16 KB</td>
+<td>Reserved for the device identity. The firmware does not use it yet</td>
+</tr>
+<tr>
+<td><code>ota_0</code></td>
+<td><code>0x020000</code></td>
+<td style="text-align:right">3 MB</td>
+<td>Firmware</td>
+</tr>
+<tr>
+<td><code>ota_1</code></td>
+<td><code>0x320000</code></td>
+<td style="text-align:right">3 MB</td>
+<td>Second slot for updates over the network, which are planned</td>
+</tr>
+<tr>
+<td><code>storage</code></td>
+<td><code>0x620000</code></td>
+<td style="text-align:right">1.9 MB</td>
+<td>Free, for example for an event log. Used only by the diagnostic command <code>store stress</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-local-sdkconfig-trap">The local <code>sdkconfig</code> trap</h2>
+<p><code>sdkconfig.defaults</code> is only read when <code>sdkconfig</code> is <strong>created</strong>. If an older <code>sdkconfig</code> exists in your folder, it wins, and new defaults are silently ignored. A typical symptom is a missing second COM port or no log output after you pulled an update.</p>
+<p>To apply the defaults again:</p>
+<div class="code"><pre tabindex="0"><code><span class="nb">Remove-Item</span> <span class="n">sdkconfig</span><span class="p">,</span> <span class="n">sdkconfig</span><span class="p">.</span><span class="n">old</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<span class="n">idf</span><span class="p">.</span><span class="n">py</span> <span class="n">build</span>
+</code></pre></div>
+<p>If you made local changes with <code>idf.py menuconfig</code>, note them first. They are lost when you delete <code>sdkconfig</code>. Put changes everyone needs into <code>sdkconfig.defaults</code> instead.</p>
+<h2 id="change-the-sensor-pins">Change the sensor pins</h2>
+<ol>
+<li>Edit the <code>PIN_*</code> constants in <a href="../source/main/iis3dwb.cpp.html"><code>main/iis3dwb.cpp</code></a>. The numbers are <strong>chip GPIO numbers</strong>, not XIAO pad names (pad <code>D8</code> is <code>GPIO7</code>). See the <a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a>.</li>
+<li>Keep GPIO19 and GPIO20 free. They belong to USB.</li>
+<li>Update the documentation in the same change:
+<ul>
+<li>the pin tables in <a href="hardware/verdrahtung.html">Wiring and electrical checks</a>, the <a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a> and <a href="quickstart.html">Quickstart</a></li>
+<li><code>CONNECTIONS</code> in <a href="../source/scripts/generate_wiring_diagrams.py.html"><code>scripts/generate_wiring_diagrams.py</code></a>, then regenerate the pictures (<a href="hardware/anschlussbilder.html#regenerate-the-diagrams">instructions</a>)</li>
+</ul>
+</li>
+<li>Rebuild and flash.</li>
+<li>Run <code>status</code> in the <a href="usb-schnittstellen.html#3-open-the-shell">shell</a>. <strong>Expected result:</strong> <code>Sensor id 0x7B</code>.</li>
+</ol>
+<h2 id="change-the-sensor-settings">Change the sensor settings</h2>
+<p>The sensor range is a <a href="#runtime-settings">runtime setting</a>. INFO carries the range and the gain in m/s² per count, so <code>capture_xyz.py</code>, the live view, GSVmulti and the reference models follow it.</p>
+<p>The sample rate and the block size are fixed in the code: 26.667 kHz (<code>CTRL1_XL</code> = <code>0xA0</code> plus the range bits) in <a href="../source/main/iis3dwb.cpp.html"><code>main/iis3dwb.cpp</code></a> and blocks of 64 samples. <code>capture_xyz.py verify</code> rejects a recording with another nominal rate. If you change them, update:</p>
+<ul>
+<li><code>nominal_rate_hz</code> and <code>samples_per_block</code> in <a href="../source/main/xyz_capture.hpp.html"><code>main/xyz_capture.hpp</code></a></li>
+<li>the resampler: its 3/8 ratio and taps assume 26.667 kHz (<code>window_stats.py taps</code>, <a href="firmware/datenpfad-und-verarbeitung.html#5-resampling-from-26667-khz-to-10-khz">data path, section 5</a>)</li>
+<li>the checks in <a href="../source/scripts/capture_xyz.py.html"><code>scripts/capture_xyz.py</code></a> and the <a href="usb-schnittstellen.html#41-raw-mode-frame-format-v1">USB documentation</a></li>
+</ul>
+<h2 id="change-the-esp-idf-version">Change the ESP-IDF version</h2>
+<p>Update these together, then run <code>scripts\check.ps1</code>:</p>
+<ol>
+<li>the image tag in <code>.forgejo/workflows/build.yml</code></li>
+<li>local build instructions outside Git that name the version</li>
+<li>the version text in <a href="setup.html">Setup</a> and the <a href="../README.html">README</a></li>
+</ol>
+<h2 id="after-every-change">After every change</h2>
+<div class="code"><pre tabindex="0"><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="o">-File</span> <span class="n">scripts</span><span class="p">\</span><span class="n">check</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p>This checks the formatting and builds the firmware, exactly like the push hook. <strong>Expected result:</strong> the last line is <code>check: OK</code>. Add a line under <code>## [Unreleased]</code> in the <a href="../CHANGELOG.html">changelog</a>.</p>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/config.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="wifi-tcp.html"><span>Previous</span>Wi-Fi and TCP</a><a rel="next" href="firmware/einsatzprofile.html"><span>Next</span>Deployment profiles</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l2"><a href="#runtime-settings">Runtime settings</a></li><li class="l2"><a href="#the-settings-in-sdkconfigdefaults">The settings in sdkconfig.defaults</a></li><li class="l2"><a href="#flash-layout">Flash layout</a></li><li class="l2"><a href="#the-local-sdkconfig-trap">The local sdkconfig trap</a></li><li class="l2"><a href="#change-the-sensor-pins">Change the sensor pins</a></li><li class="l2"><a href="#change-the-sensor-settings">Change the sensor settings</a></li><li class="l2"><a href="#change-the-esp-idf-version">Change the ESP-IDF version</a></li><li class="l2"><a href="#after-every-change">After every change</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../README.html" aria-current=true>Documentation</a><a href="../board.html">Board</a><a href="../energy.html">Energy</a><a href="../bearing.html">Bearing</a><a href="../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../README.html">Project overview</a></li><li><a href="setup.html">Set up the PC</a></li><li><a href="hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="quickstart.html">Quickstart: flash, record</a></li><li><a href="live-view.html">About the live view</a></li><li><a href="glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="referenz/quellen.html">Manufacturer references</a></li></ul></details><details open><summary>Firmware</summary><ul><li><a href="firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="config.html" aria-current=page>Pins and settings</a></li><li><a href="firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="firmware-tour.html">About the firmware tour</a></li><li><a href="firmware/modularitaet.html">Module structure</a></li><li><a href="firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details><summary>Fault detection</summary><ul><li><a href="fault-detection.html">How fault detection works</a></li><li><a href="firmware/ereigniserkennung.html">Event detection</a></li><li><a href="firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="research/hybrid-lernset.html">Learned set, explained</a></li><li><a href="research/compact-learned-set.html">Compact learned set</a></li><li><a href="firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="firmware/detection-architecture.html">Detection architecture</a></li><li><a href="research/detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="research/real-bearing-data.html">Real damaged bearings</a></li><li><a href="research/bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="diagnostics/shaker-results.html">Shaker results</a></li><li><a href="diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="competitor-comparison.html">Competitor comparison</a></li><li><a href="research/competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../TODO.html">Backlog</a></li><li><a href="../CHANGELOG.html">Changelog</a></li><li><a href="website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="research/detection-architecture-review.html">Architecture review</a></li><li><a href="research/detection-architecture-brief.html">Architecture brief</a></li><li><a href="research/fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="research/2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

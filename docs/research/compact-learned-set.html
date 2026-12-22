@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compact learned set · Vibration sensor node</title>
+<link rel="icon" href="../../theme/icon.svg" type="image/svg+xml">
+<script>if(location.protocol!="file:"){var f=document.createElement("link");f.rel="preload";f.href="../../theme/fonts/inter-latin.woff2?f0b0ca38";f.as="font";f.type="font/woff2";f.crossOrigin="";document.head.append(f)}</script>
+<link rel="stylesheet" href="../../theme/site.css?76c25708">
+<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
+<script src="../../theme/camera.js?a4530fc9" defer blocking="render"></script><script src="../../theme/site.js?6752620e" defer blocking="render"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*tools/*"}},{"not":{"selector_matches":"[download],[data-zoom]"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="is-docs" data-root="../../">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="mark" href="../../index.html">Vibration sensor node</a>
+  <nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav>
+  <button type="button" class="find" id="find" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tone" id="tone" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+  <button type="button" class="menu" id="menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/></svg></button>
+</header>
+<div class="docs"><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html" aria-current=page>Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav><script>{let n=document.currentScript.previousElementSibling,h=n.querySelector('[aria-current]');try{let[t,o]=JSON.parse(sessionStorage.side);o.forEach((v,i)=>{if(v)n.children[i].open=true});n.scrollTop=t}catch(e){}let y=h?h.getBoundingClientRect().top-n.getBoundingClientRect().top:0;if(h&&(y<20||y>n.clientHeight-60))n.scrollTop+=y-n.clientHeight/2}</script><main id="main"><p class="where">Fault detection</p><article><h1 id="compact-learned-set">Compact learned set</h1>
+<p class="related"><a href="../../README.html">Project overview</a> · <a href="hybrid-lernset.html">The same idea, explained with pictures</a> · <a href="../firmware/ereigniserkennung.html">Event detection</a> · <a href="../firmware/baseline-v2-design.html#4-definitions">Baseline v2 design</a></p>
+<p><strong>Status, 2026-12-22: finished, and the recommended hybrid is in the firmware on <code>main</code>.</strong> &quot;Today&quot; and &quot;stage A&quot; in this report mean the firmware before that change, which kept all 24 h as float32 values.</p>
+<p>Can a much smaller structure replace the 3.3 MiB learned set (scratch included) of baseline v2 and still give the same band? This report compares the candidates, gives their errors and explains the choice. The prototype and its evaluation are in <a href="../../source/scripts/research/compact_learned_set.py.html"><code>scripts/research/compact_learned_set.py</code></a>, with unit tests in <a href="../../source/tests/test_compact_learned_set.py.html"><code>tests/test_compact_learned_set.py</code></a>. The recommendation is implemented in <a href="../../source/main/monitor_learned_set.cpp.html">the firmware</a> and <a href="../../source/scripts/learned_set.py.html">the replay</a>. The measurements and CPU estimates below describe the prototype.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Research layout</th>
+<th>Firmware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per channel, 24 h</td>
+<td>44.1 KiB</td>
+<td>49.0 KiB with 600 spare values and two spare blocks</td>
+</tr>
+<tr>
+<td>Nine channels</td>
+<td>397 KiB</td>
+<td>441 KiB, plus 44 KiB shared scratch: <strong>485 KiB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<ul>
+<li><strong>Recommendation: a hybrid.</strong> Keep the newest hour exactly as float32 values (3,600 values, 14 KiB). Summarise every older hour as a sparse histogram with log-spaced bins, 256 per octave, taken straight from the float32 bit pattern. That is <strong>44 KiB per channel</strong> for a 24 h horizon instead of 375 KiB (ring plus scratch share), so <strong>about 400 KiB for 9 channels instead of 3.3 MiB</strong>.</li>
+<li><strong>Horizons up to 1 h</strong> (the default horizon, and fixed mode with up to 1 h of learning) <strong>stay bit-identical</strong> to stage A, because the raw hour is the exact set.</li>
+<li><strong>Longer horizons:</strong> across 4.7 million judged windows (real recordings and synthetic 24 h series), the hybrid changed <strong>10 decisions with the default floors</strong> and 67 with the floors set to zero. Center, lo and hi stay within 0.3 % of the exact float64 values. The spread is at most 3.8 % off, typically 0.3 %. The trigger line moved by at most 0.83 spreads, and that happened only where <code>hi</code> sat in a heavy impact tail.</li>
+<li><strong>fp16 is not the safe choice it looked like.</strong> The RMS channels of the bench spread over only about 0.7 % of their value, so one fp16 step is about 1/8 of a spread. The spread was up to 10 % off on real data. Values below 6·10⁻⁵, such as band energies, fall into fp16's subnormal range: the spread was then up to 207 % off and 7,722 decisions changed.</li>
+<li><strong>Rank sketches are out.</strong> Block summaries that keep order statistics and interpolate between them, a KLL or t-digest style, invent values in the gap between two machine states or between the quiet body and impacts. On the bimodal series the center moved by up to 108 %, and in the impact tail <code>hi</code> moved by up to 149 %.</li>
+<li><strong>The 24 h numbers are synthetic.</strong> They come from series built from the 70 min and 120 min quiet recordings.</li>
+</ul>
+<aside class="callout note">
+<p class="callout-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/></svg>Checked later on the bench</p>
+<p>In a run with a horizon of 24 h, which uses the hour blocks, device and replay agreed in all 72,474 windows, but it stopped after 20.13 h. A 24 h run with a horizon of 1 h, which uses only the exact values, agreed in all 86,741 windows (<a href="fault-detection-visualization-brief.html#3-current-limits-and-bench-results">log</a>). A completely full 24 h horizon has not been checked on the board.</p>
+</aside>
+<h2 id="what-the-learned-set-must-deliver">What the learned set must deliver</h2>
+<p><a href="../firmware/baseline-v2-design.html#4-definitions">Section 4 of the design</a> defines the band per channel over the learned set: <code>center</code> = median, <code>spread</code> = 1.4826 × MAD, and <code>lo</code>/<code>hi</code> = numpy <code>linear</code> quantiles at 1 − q and q, with q between 0.9 and 0.999. The set is the last <code>horizon</code> accepted values. The horizon runs from 60 s to 24 h; in fixed mode it is the learning time. The design already allows a histogram with &quot;fixed, documented bins with at most 0.5 % relative error&quot; if <code>events.py</code> uses the same bins.</p>
+<p>Stage A stores 9 × 86,400 float32 values in PSRAM (<code>learned_ring</code>, 3.1 MB) plus <code>band_scratch</code> (337 KiB). Every 10 learned windows the band task copies up to 86,400 values per channel and selects four quantiles with <code>nth_element</code>.</p>
+<p>The <strong>spread is the hard part</strong>. On the quiet bench the window values vary very little:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Channel (v2a-quiet-70min, X axis)</th>
+<th>center</th>
+<th>spread</th>
+<th>spread / center</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RMS</td>
+<td>0.0494 m/s²</td>
+<td>0.00036 m/s²</td>
+<td>0.72 %</td>
+</tr>
+<tr>
+<td>peak</td>
+<td>0.198 m/s²</td>
+<td>0.0137 m/s²</td>
+<td>6.9 %</td>
+</tr>
+<tr>
+<td>kurtosis</td>
+<td>3.006</td>
+<td>0.049</td>
+<td>1.6 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>A structure with 0.1 % relative resolution therefore resolves the RMS spread in only about 7 steps. The MAD is the median of <code>|x − center|</code>, so any rounding of x and of the center goes straight into it.</p>
+<h2 id="candidates">Candidates</h2>
+<p>All candidates define the learned set as a list of float32 values. The firmware and <code>events.py</code> can rebuild that list from integer state (counts, ranks, bin numbers) with the same float32 arithmetic. The band is then <code>events.band_stats</code> of that list, the same function as today. For speed, the firmware may select from the compact state directly without building the list (see the <a href="#firmware-and-replay">firmware implementation</a>).</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>How it stores a value</th>
+<th>Expiry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>float32 ring (stage A)</td>
+<td>4 bytes, exact</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>fp16 ring</td>
+<td>2 bytes, IEEE half (numpy <code>float16</code>)</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Log bins with an index ring</td>
+<td>2-byte bin number in a ring plus a count per bin</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Log-bin blocks</td>
+<td>sparse (bin, count) list per block of 600 values</td>
+<td>whole blocks, the oldest thinned</td>
+</tr>
+<tr>
+<td>Rank blocks</td>
+<td>K order statistics per block, linear in rank between them</td>
+<td>whole blocks, the oldest thinned</td>
+</tr>
+<tr>
+<td><strong>Hybrid</strong></td>
+<td>newest 3,600 values exact, older hours as sparse log-bin lists</td>
+<td>exact up to 1 h, then whole hours, the oldest thinned</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Log bins.</strong> A positive float32 is 1.m × 2^e. Shifting its bits right by <code>23 − b</code> keeps the exponent and the top <code>b</code> mantissa bits. That gives 2^b bins per octave, each at most 2^−b of its lower edge wide. The index needs no <code>log()</code>, is identical in C and NumPy, covers the whole float range and fits in 16 bits for <code>b ≤ 8</code>. With <code>b = 8</code> a bin is at most 0.39 % wide, so every quantile is within 0.39 % of the exact one. That is inside the design's 0.5 % limit. This is the mapping of a DDSketch with relative accuracy 0.2 %. The same mapping with <code>b = 10</code> would be fp16's own resolution.</p>
+<p><strong>Values inside a bin.</strong> A bin with n values stands for the values <code>lower + width × (2j + 1) / 2n</code>, j = 0 … n − 1, spread evenly over the bin. Putting all n values at the bin middle instead makes the MAD jump in whole bin widths: the spread was then up to 34 % off. Spreading the values brings that down to 4 %. Because the k-th value has a closed form, the firmware can select it without building the list (<code>kth_from_bins</code>, tested against the full list).</p>
+<p><strong>Thinning the oldest block.</strong> If the horizon ends inside a summarised block, the set takes <code>needed</code> of its values at ranks <code>(2i + 1) × n / (2 × needed)</code> (integer arithmetic). The set then holds exactly <code>horizon</code> values, as today, so <code>set_size</code> in the band group does not change.</p>
+<p><strong>Rank blocks.</strong> Every block of B values is sorted and K order statistics are kept at fixed ranks. The ranks follow a Chebyshev spacing, dense in both tails where <code>lo</code> and <code>hi</code> live, for example <code>0, 2, 6, 14, …, 585, 593, 597, 599</code> for K = 32 and B = 600. Values are linear in rank between them. These blocks are bounded and data-independent, but see the results.</p>
+<h2 id="method">Method</h2>
+<ul>
+<li>
+<p><strong>Data.</strong> Real window values come from <code>v2a-quiet-70min.xyz</code> (4,216 windows) and <code>prov-quiet-default-120min.xyz</code> (7,228 windows), read with the STATS decoder of <code>window_stats.py</code>. The provisional recording carries an EVENT kind that the stage A parser rejects, so a lenient session skips those frames. The recordings stay in <code>docs/lokal/aufnahmen</code>.</p>
+</li>
+<li>
+<p><strong>Synthetic 24 h series</strong> (86,400 windows, built from 10 min chunks of the quiet recordings in random order):</p>
+<ul>
+<li>tiled quiet</li>
+<li>slow drift: RMS and peak +30 % over the day</li>
+<li>step: RMS and peak +50 % at 12 h</li>
+<li>bimodal: idle and running (RMS and peak × 3, kurtosis + 0.3) in stretches of 20 to 60 min</li>
+<li>heavy tails: 2 % of the windows replaced by impact windows from <code>stage3-tap-20261204.xyz</code>. That recording only has 14 such windows, so the same values recur</li>
+<li>tiny energies: x² / 1000, about 10⁻⁶, like the planned frequency-band energies</li>
+</ul>
+</li>
+<li>
+<p><strong>Replay.</strong> Each channel is replayed on its own. Every 60 windows (real data) or 900 windows (synthetic data), each candidate computes its band from the same learned set, and the following windows are judged with it. On the real recordings, values are admitted by the stage A rules with the exact band: all values while learning (10 min), then only values inside the end lines. In the synthetic series every value is learned, as if stage B adoption had taken each change. Horizons are 1 h and &quot;everything&quot; on the real data and 24 h on the synthetic data. k = 3, and q = 0.99 unless stated otherwise.</p>
+</li>
+<li>
+<p><strong>Errors</strong> are measured against float64 (<code>np.median</code>, <code>np.quantile</code>) over the exact set. The maximum is taken over all channels, checks and cases; the typical value is the largest per-case median.</p>
+</li>
+<li>
+<p><strong>Decisions</strong> are compared with stage A (float32 exact selection): trigger (<code>value &gt; on</code>) and drop (<code>value &lt; drop</code>). This is done twice:</p>
+<ul>
+<li>with the default floors (0.1, 0.5, 6.0)</li>
+<li>with all floors at 0, so that only the band decides</li>
+</ul>
+<p>On the quiet bench the floors dominate: the RMS floor of 0.1 m/s² lies far above the learned band. The zero-floor count is the stricter test.</p>
+</li>
+<li>
+<p><strong>CPU</strong> is estimated from element operations per recompute, at 20 cycles per operation on PSRAM data and 240 MHz. It is <strong>not measured</strong>. The ratios between candidates matter more than the absolute numbers.</p>
+</li>
+</ul>
+<h2 id="results">Results</h2>
+<p>q = 0.99, all cases (4,655,592 judged windows per candidate). Memory is the allocation per channel for a 24 h horizon; for stage A it includes a ninth of the shared scratch buffer.</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>KiB per channel</th>
+<th>Recompute, 9 ch (est.)</th>
+<th>center max / typ</th>
+<th>spread max / typ</th>
+<th>lo max / typ</th>
+<th>hi max / typ</th>
+<th>max shift of trigger / drop line</th>
+<th>changed decisions, floors</th>
+<th>changed decisions, band only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>float32 ring (stage A)</td>
+<td>375</td>
+<td>~650 ms</td>
+<td>6e-6 % / 0</td>
+<td>0.001 % / 0</td>
+<td>6e-6 % / 0</td>
+<td>6e-6 % / 0</td>
+<td>0 / 0 spreads</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>fp16 ring</td>
+<td>188</td>
+<td>~710 ms</td>
+<td>1.5 % / 0.03 %</td>
+<td>207 % / 1.4 %</td>
+<td>1.5 % / 0.05 %</td>
+<td>1.2 % / 0.03 %</td>
+<td>6.5 / 7.2</td>
+<td>8</td>
+<td>7,722</td>
+</tr>
+<tr>
+<td>log bins 2^8, index ring, middle</td>
+<td>185</td>
+<td>~50 ms</td>
+<td>0.19 % / 0.11 %</td>
+<td>34 % / 6.0 %</td>
+<td>0.19 % / 0.08 %</td>
+<td>0.19 % / 0.09 %</td>
+<td>1.2 / 1.2</td>
+<td>29</td>
+<td>287</td>
+</tr>
+<tr>
+<td>log bins 2^8, index ring, spread</td>
+<td>185</td>
+<td>~50 ms</td>
+<td>0.23 % / 0.01 %</td>
+<td>4.3 % / 0.55 %</td>
+<td>0.20 % / 0.02 %</td>
+<td>0.30 % / 0.05 %</td>
+<td>0.84 / 0.22</td>
+<td>10</td>
+<td>67</td>
+</tr>
+<tr>
+<td>log bins 2^7, index ring, spread</td>
+<td>177</td>
+<td>~40 ms</td>
+<td>0.25 % / 0.03 %</td>
+<td>12 % / 1.2 %</td>
+<td>0.27 % / 0.06 %</td>
+<td>0.58 % / 0.13 %</td>
+<td>2.8 / 0.62</td>
+<td>28</td>
+<td>289</td>
+</tr>
+<tr>
+<td>log-bin blocks 2^8, 600 values</td>
+<td>355 bound (130 used)</td>
+<td>~50 ms</td>
+<td>0.14 % / 0.01 %</td>
+<td>4.7 % / 0.59 %</td>
+<td>0.30 % / 0.03 %</td>
+<td>0.75 % / 0.07 %</td>
+<td>0.78 / 0.23</td>
+<td>9</td>
+<td>51</td>
+</tr>
+<tr>
+<td>rank blocks 32 of 600, raw 3,600</td>
+<td>31</td>
+<td>~170 ms</td>
+<td><strong>108 %</strong> / 0.11 %</td>
+<td><strong>2,180 %</strong> / 0.89 %</td>
+<td>0.30 % / 0.02 %</td>
+<td><strong>149 %</strong> / 3.9 %</td>
+<td>180 / 65</td>
+<td>260</td>
+<td>565</td>
+</tr>
+<tr>
+<td>rank blocks 64 of 1,200, raw 1,200</td>
+<td>23</td>
+<td>~95 ms</td>
+<td>94 % / 0.07 %</td>
+<td>2,050 % / 0.66 %</td>
+<td>0.49 % / 0.02 %</td>
+<td>47 % / 1.9 %</td>
+<td>129 / 62</td>
+<td>152</td>
+<td>462</td>
+</tr>
+<tr>
+<td>rank blocks 16 of 600, raw 600</td>
+<td>11</td>
+<td>~120 ms</td>
+<td>96 % / 0.37 %</td>
+<td>2,150 % / 3.9 %</td>
+<td>0.89 % / 0.20 %</td>
+<td>1,130 % / 442 %</td>
+<td>734 / 65</td>
+<td>2,043</td>
+<td>3,394</td>
+</tr>
+<tr>
+<td><strong>hybrid 2^8, raw 3,600, hourly blocks, cap 320</strong></td>
+<td><strong>44</strong></td>
+<td><strong>~100 ms</strong></td>
+<td>0.14 % / 0.01 %</td>
+<td>3.8 % / 0.26 %</td>
+<td>0.15 % / 0.01 %</td>
+<td>0.27 % / 0.04 %</td>
+<td>0.83 / 0.17</td>
+<td><strong>10</strong></td>
+<td><strong>67</strong></td>
+</tr>
+<tr>
+<td>hybrid 2^7, cap 192</td>
+<td>32</td>
+<td>~85 ms</td>
+<td>0.26 % / 0.03 %</td>
+<td>12 % / 0.80 %</td>
+<td>0.23 % / 0.04 %</td>
+<td>0.54 % / 0.11 %</td>
+<td>2.6 / 0.54</td>
+<td>22</td>
+<td>255</td>
+</tr>
+</tbody>
+</table></div>
+<p>Error in spreads of the exact band (largest over all cases): hybrid 2^8: center 0.02, lo 0.09, hi 0.82. fp16: center 1.03, lo 0.95, hi 0.81.</p>
+<h3 id="per-case-hybrid-28-against-fp16">Per case, hybrid 2^8 against fp16</h3>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Hybrid: spread max</th>
+<th>Hybrid: band-only changes</th>
+<th>fp16: spread max</th>
+<th>fp16: band-only changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real, horizon 1 h</td>
+<td>0 (exact)</td>
+<td>0</td>
+<td>10 %</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Real, horizon all</td>
+<td>2.8 %</td>
+<td>0</td>
+<td>10 %</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tiled quiet</td>
+<td>3.3 %</td>
+<td>5</td>
+<td>7.3 %</td>
+<td>16</td>
+</tr>
+<tr>
+<td>slow drift</td>
+<td>1.3 %</td>
+<td>2</td>
+<td>5.0 %</td>
+<td>4</td>
+</tr>
+<tr>
+<td>step +50 %</td>
+<td>3.3 %</td>
+<td>34</td>
+<td>7.9 %</td>
+<td>46</td>
+</tr>
+<tr>
+<td>bimodal</td>
+<td>3.8 %</td>
+<td>1</td>
+<td>4.6 %</td>
+<td>1</td>
+</tr>
+<tr>
+<td>heavy tails</td>
+<td>3.2 %</td>
+<td>19</td>
+<td>9.7 %</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tiny energies</td>
+<td>2.1 %</td>
+<td>6</td>
+<td>207 %</td>
+<td>7,655</td>
+</tr>
+</tbody>
+</table></div>
+<p>The changed decisions cluster in the step series, right after the step, where many windows sit just at a line, and in the heavy-tail series, where the same 14 impact values recur close to the trigger line. A changed decision means the value lay within a fraction of a spread of the line under both bands.</p>
+<h3 id="other-quantiles">Other quantiles</h3>
+<p>With q = 0.9, the hybrid is better: <code>hi</code> is at most 0.06 % off and 7 decisions change with the floors. With q = 0.999 on the heavy-tail series, <code>hi</code> sits among the impact values, for example a kurtosis of 100. A 0.2 % bin error there is about 8 spreads of the quiet body. 383 of 745,200 windows changed with the floors, all of them impact values within 0.25 % of the trigger line. They recur because the series repeats only 14 distinct impact windows. Stage A has the same sensitivity to the next impact value. Relative to the threshold, the change stays below the design's 0.5 %.</p>
+<h3 id="why-the-rank-sketches-fail">Why the rank sketches fail</h3>
+<p>A rank sketch keeps the rank error small, about 1/K of a block. But it fills the ranks between two kept order statistics with values on a straight line. If a block contains a state change, or 12 impacts among 588 quiet windows, that line runs through a value range where no window ever was. The center of the bimodal series and the <code>hi</code> of the impact series then land in that invented range. Log bins only ever put a value into the bin where a real value was, so their error stays below one bin width.</p>
+<h3 id="why-fp16-is-worse-than-its-005--suggests">Why fp16 is worse than its 0.05 % suggests</h3>
+<p>fp16 has 1,024 steps per octave, finer than 2^8 bins. But all values of a step collapse onto one number. The MAD then picks from a coarse grid of deviations: at 0.065 m/s² one step is 6·10⁻⁵ m/s², and the spread is 4.7·10⁻⁴. Log bins with evenly spread values avoid that, which is why 2^8 bins beat fp16 on the spread. Below 2^−14 ≈ 6·10⁻⁵ fp16 loses precision (subnormals), and below 6·10⁻⁸ every value becomes 0. RMS in m/s² is safe, but band energies in (m/s²)² are not.</p>
+<h2 id="recommendation">Recommendation</h2>
+<p>Use the <strong>hybrid</strong> with these parameters:</p>
+<div class="table" tabindex="0" role="group" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr id="term-raw-ring">
+<td>Raw ring</td>
+<td>3,600 float32 values per channel (14.1 KiB), exact</td>
+</tr>
+<tr id="term-block">
+<td>Block</td>
+<td>3,600 learned values (1 h at one value per window)</td>
+</tr>
+<tr id="term-bin">
+<td>Bin</td>
+<td><code>bits(x) &gt;&gt; 15</code> of the float32 value: 256 bins per octave, ≤ 0.39 % wide. Values ≤ 0 go to bin 0. NaN is never learned</td>
+</tr>
+<tr id="term-block-list">
+<td>Block list</td>
+<td>up to 320 entries of (uint16 bin, uint16 count), 1.25 KiB per block. The largest block seen held 306 entries, and no block had to be coarsened. A block with more bins drops one sub-bin bit (<code>bin &gt;&gt; 1</code>) until it fits and stores that shift</td>
+</tr>
+<tr id="term-blocks">
+<td>Blocks</td>
+<td>24 per channel for 24 h (30 KiB)</td>
+</tr>
+<tr id="term-values-in-a-bin">
+<td>Values in a bin</td>
+<td><code>lower + width × (2j + 1) / 2n</code> in float32</td>
+</tr>
+<tr id="term-oldest-block">
+<td>Oldest block</td>
+<td>thinned to ranks <code>(2i + 1) × n / (2 × needed)</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Memory:</strong> 44.1 KiB per channel for 24 h, 397 KiB for 9 channels, against 3.3 MiB today, scratch included. This frees about 3 MB of PSRAM for Wi-Fi and replay buffers.</li>
+<li><strong>New channels:</strong> 12 frequency-band energies cost another 530 KiB. They need no new bin layout, because the float bit mapping covers every magnitude.</li>
+<li><strong>Shared scratch:</strong> 14 KiB for sorting the raw hour plus 30 KiB for merging the block lists, used one channel at a time.</li>
+<li><strong>CPU (estimate, every 10 learned windows, 9 channels):</strong>
+<ul>
+<li>Horizon ≤ 1 h: about 30 ms, the stage A path on 3,600 values.</li>
+<li>24 h: about 100 ms, against about 650 ms today. That is roughly 1 % of core 0 instead of 6.5 %.</li>
+<li>Per window: one store and one shift.</li>
+<li>Per hour and channel: one sort of 3,600 values.</li>
+</ul>
+</li>
+<li><strong>Accuracy:</strong>
+<ul>
+<li><strong>Up to a 1 h horizon:</strong> exactly stage A.</li>
+<li><strong>Beyond:</strong> center, lo and hi within 0.3 %, typically 0.01 % to 0.04 %. The spread is within 4 %, typically 0.3 %. Decisions changed in about 2 of a million windows with the floors, and 14 of a million with zero floors.</li>
+</ul>
+</li>
+</ul>
+<p>The plain log-bin index ring (185 KiB) is as accurate and exact at the horizon edge. Keep it as the fallback if exact expiry beyond 1 h turns out to matter. The 2^7 variants save little memory and triple the changed decisions.</p>
+<h3 id="firmware-and-replay">Firmware and replay</h3>
+<p>The capture task appends to the exact ring and accumulates the histogram as values arrive. Completed blocks are immutable until their slots are reused. The band task copies the requested state in bounded chunks and computes the quantiles from ranks in the raw values and histograms. It counts distances on either side of the center for the MAD. It never expands the full 24 h set. A band header state bit identifies the hybrid algorithm so <code>events.py</code> selects the matching model. Older recordings retain the exact replay. The saved band format is unchanged.</p>
+<p>Two details differ from the prototype:</p>
+<ul>
+<li><strong>Snapshot margin.</strong> The band task runs at low priority and copies one channel after the other while the capture task keeps learning. The exact ring therefore holds 3,600 + 600 slots per channel (<code>snapshot_margin</code>, 600 values or 10 min). If the copy of a channel is delayed by more than 600 new values, the writer may have reused slots, so the band task discards the job and requests it again. The extra slots add about 21 KiB for nine channels: about 441 KiB for the histories plus 44 KiB shared scratch, <strong>about 485 KiB</strong> in total.</li>
+<li><strong>Tiny values.</strong> A bin whose lower edge lies below the smallest normal float32 (bit pattern below <code>0x00800000</code>) expands to exactly 0, both in the firmware and in <a href="../../source/scripts/learned_set.py.html"><code>learned_set.py</code></a>. The result therefore does not depend on how the FPU handles subnormal numbers.</li>
+</ul>
+<h2 id="risks-and-open-questions">Risks and open questions</h2>
+<ul>
+<li><strong>Synthetic 24 h data.</strong> The drift, step, two-state and impact patterns are plausible but invented. Record a real 24 h run, evenings or a weekend as usual, and repeat the comparison: <code>--recordings</code> with the new file.</li>
+<li><strong>The horizon edge beyond 1 h</strong> is approximate. The oldest hour is thinned evenly, not by arrival time. A distribution that changes within that hour moves the band slightly. The effect is included in the numbers above.</li>
+<li><strong>Uneven bins.</strong> The bin layout assumes the values are evenly spread within a bin. A channel with very few distinct values, such as a quantised or saturated value, would make the MAD differ from stage A by up to one bin width.</li>
+<li><strong>Coarsening never happened</strong> in the data here (maximum 306 of 320 entries). A machine with a very wide value range in one hour would lose one sub-bin bit for that hour, doubling its error to 0.78 %.</li>
+<li><strong>The CPU numbers are estimates.</strong> Measure the band task as planned in the <a href="../firmware/optimierungen.html#measure-the-band-task">optimisation catalogue</a>, before and after.</li>
+<li><strong>q = 0.999 with impacts in the learned set</strong> puts <code>hi</code> in a sparse tail. There a 0.2 % bin error is several spreads of the quiet body, which is acceptable relative to the threshold. Revisit this if the impact rhythm mode or stage B adoption learns impacts deliberately.</li>
+<li><strong>Pending buffers (stage B)</strong> are short (10 min) and can stay as float32.</li>
+</ul>
+</article><footer class="page-end"><p>Changed 2026-12-22 · Source <code>docs/research/compact-learned-set.md</code></p><nav class="steps" aria-label="Neighbouring pages"><a rel="prev" href="hybrid-lernset.html"><span>Previous</span>Learned set, explained</a><a rel="next" href="../firmware/fehlererkennung-verbessern.html"><span>Next</span>Improving fault detection</a></nav></footer></main><div class="aside"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-short">In short</a></li><li class="l2"><a href="#what-the-learned-set-must-deliver">What the learned set must deliver</a></li><li class="l2"><a href="#candidates">Candidates</a></li><li class="l2"><a href="#method">Method</a></li><li class="l2"><a href="#results">Results</a></li><li class="l3"><a href="#per-case-hybrid-28-against-fp16">Per case, hybrid 2^8 against fp16</a></li><li class="l3"><a href="#other-quantiles">Other quantiles</a></li><li class="l3"><a href="#why-the-rank-sketches-fail">Why the rank sketches fail</a></li><li class="l3"><a href="#why-fp16-is-worse-than-its-005--suggests">Why fp16 is worse than its 0.05 % suggests</a></li><li class="l2"><a href="#recommendation">Recommendation</a></li><li class="l3"><a href="#firmware-and-replay">Firmware and replay</a></li><li class="l2"><a href="#risks-and-open-questions">Risks and open questions</a></li></ul></nav></div></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><form method="dialog"><button>Close</button></form><nav class="main" aria-label="Main"><a href="../../README.html" aria-current=true>Documentation</a><a href="../../board.html">Board</a><a href="../../energy.html">Energy</a><a href="../../bearing.html">Bearing</a><a href="../../tools.html">Tools</a></nav><nav class="side" aria-label="Documentation"><details><summary>Get started</summary><ul><li><a href="../../README.html">Project overview</a></li><li><a href="../setup.html">Set up the PC</a></li><li><a href="../hardware/anschlussbilder.html">Wiring diagrams</a></li><li><a href="../hardware/verdrahtung.html">Pin table, electrical checks</a></li><li><a href="../hardware/xiao-esp32s3-pinout.html">XIAO pinout</a></li><li><a href="../quickstart.html">Quickstart: flash, record</a></li><li><a href="../live-view.html">About the live view</a></li><li><a href="../glossar-fehlersuche.html">Troubleshooting, glossary</a></li></ul></details><details><summary>Hardware</summary><ul><li><a href="../../hardware/v1/README.html">Carrier Rev A</a></li><li><a href="../../hardware/v1/fit.html">Enclosure fit</a></li><li><a href="../hardware/traegerplatine-anforderungen.html">Carrier requirements</a></li><li><a href="../../hardware/v1/verification/README.html">Verification overview</a></li><li><a href="../../hardware/v1/verification/wiring.html">Net and wiring check</a></li><li><a href="../../hardware/v1/verification/signal-integrity.html">Signal integrity</a></li><li><a href="../../hardware/v1/verification/spice.html">SPICE simulation</a></li><li><a href="../../hardware/v1/verification/p4-sensoranschluss.html">Sensor port P4</a></li><li><a href="../../hardware/v1/verification/layout-study-esp32s3/layout-study.html">Layout study</a></li><li><a href="../../hardware/v1/verification/outline-study/outline-study.html">Outline study</a></li><li><a href="../referenz/quellen.html">Manufacturer references</a></li></ul></details><details><summary>Firmware</summary><ul><li><a href="../firmware/erste-inbetriebnahme.html">First sensor checks</a></li><li><a href="../usb-schnittstellen.html">USB, shell commands, formats</a></li><li><a href="../wifi-tcp.html">Wi-Fi and TCP</a></li><li><a href="../config.html">Pins and settings</a></li><li><a href="../firmware/einsatzprofile.html">Deployment profiles</a></li><li><a href="../firmware/datenpfad-und-verarbeitung.html">Data path</a></li><li><a href="../firmware-tour.html">About the firmware tour</a></li><li><a href="../firmware/modularitaet.html">Module structure</a></li><li><a href="../firmware/ressourcen-und-optimierung.html">Resources and latency</a></li><li><a href="../firmware/optimierungen.html">Optimisation catalogue</a></li><li><a href="../firmware/gsvmulti.html">GSVmulti</a></li></ul></details><details open><summary>Fault detection</summary><ul><li><a href="../fault-detection.html">How fault detection works</a></li><li><a href="../firmware/ereigniserkennung.html">Event detection</a></li><li><a href="../firmware/baseline-v2-design.html">Baseline v2</a></li><li><a href="../firmware/impact-threshold-explained.html">Recurring impacts, explained</a></li><li><a href="../firmware/impact-threshold-study.html">Impact threshold study</a></li><li><a href="hybrid-lernset.html">Learned set, explained</a></li><li><a href="compact-learned-set.html" aria-current=page>Compact learned set</a></li><li><a href="../firmware/fehlererkennung-verbessern.html">Improving fault detection</a></li><li><a href="../firmware/detection-architecture.html">Detection architecture</a></li><li><a href="detection-improvements.html">Detection research report</a></li></ul></details><details><summary>Bearing diagnosis</summary><ul><li><a href="../bearing-diagnosis.html">Bearing diagnosis at a glance</a></li><li><a href="../firmware/order-analysis-explained.html">Order analysis, explained</a></li><li><a href="../firmware/order-analysis-design.html">Order analysis design</a></li><li><a href="real-bearing-data.html">Real damaged bearings</a></li><li><a href="bearing-detection-improvements.html">Accuracy improvements</a></li><li><a href="../diagnostics/shaker-replay.html">Shaker replay</a></li><li><a href="../diagnostics/shaker-results.html">Shaker results</a></li><li><a href="../diagnostics/artificial-damage.html">Artificial damage</a></li><li><a href="../diagnosis-demo.html">About the 3D demonstration</a></li></ul></details><details><summary>Battery operation</summary><ul><li><a href="../firmware/interval-energy-explained.html">Battery life, explained</a></li><li><a href="../firmware/intervallbetrieb-und-betriebsarten.html">Interval mode</a></li><li><a href="../firmware/interval-energy-budget.html">Energy and compute budget</a></li><li><a href="../firmware/energiesparmodus-und-sleep.html">Power saving and sleep</a></li><li><a href="../firmware/interval-energy-sources.html">Sources of the energy model</a></li></ul></details><details><summary>Product and planning</summary><ul><li><a href="../competitor-comparison.html">Competitor comparison</a></li><li><a href="competitor-analysis-sensor-node.html">Competitor analysis</a></li><li><a href="../firmware/sensorknoten-konzept.html">Sensor node concept</a></li><li><a href="../../TODO.html">Backlog</a></li><li><a href="../../CHANGELOG.html">Changelog</a></li><li><a href="../website.html">About this website</a></li></ul></details><details class="archive"><summary>Archive</summary><p>Plans and reviews</p><ul><li><a href="../todo/modular-sensor-pcb.html">PCB plan</a></li><li><a href="../todo/modular-sensor-pcb-review.html">PCB plan review</a></li><li><a href="../todo/modular-sensor-pcb-v1.1.html">PCB V1.1 rework</a></li><li><a href="../todo/modular-sensor-pcb-v1.1-parts.html">PCB V1.1 parts</a></li><li><a href="../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.html">Latency and CAN Edge</a></li><li><a href="../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.html">XYZ setup and detection</a></li><li><a href="detection-architecture-review.html">Architecture review</a></li><li><a href="detection-architecture-brief.html">Architecture brief</a></li><li><a href="fault-detection-visualization-brief.html">Visualisation brief</a></li><li><a href="../diagnostics/spi-fifo-debugging.html">SPI and FIFO debugging</a></li><li><a href="../diagnostics/usb-rohdaten-int1-hypothese.html">INT1 hypothesis</a></li><li><a href="2026-12-18-changes.html">Changes of 2026-12-18</a></li></ul><p>Study files</p><ul><li><a href="../../tools/research/order_analysis/contract.html">Bearing projection v1</a></li><li><a href="../../tools/research/order_analysis/inputs.html">Order analysis inputs</a></li><li><a href="../../tools/research/order_analysis/real_data/README.html">Real data results</a></li><li><a href="../../tools/research/bearing_model/PROTOCOL.html">Artificial damage protocol</a></li><li><a href="../../tools/research/impact_threshold/datasets.html">Impact study inputs</a></li><li><a href="../../tools/research/interval_energy/bench.html">PC timing bench</a></li><li><a href="../../tools/research/detection_improvements/results/review_findings.html">Review findings</a></li><li><a href="../../tools/research/detection_improvements/results/features_findings.html">Feature findings</a></li><li><a href="../../tools/research/detection_improvements/results/relative_findings.html">Relative alarm findings</a></li><li><a href="../../tools/research/detection_improvements/results/rules_findings.html">Rule findings</a></li><li><a href="../../tools/research/detection_improvements/results/speed_findings.html">Speed findings</a></li><li><a href="../../tools/research/detection_improvements/results/window_findings.html">Window findings</a></li><li><a href="../../tools/research/detection_improvements/results/ext_findings.html">Extension findings</a></li><li><a href="../../hardware/v1/verification/si/out/tables.html">Signal integrity tables</a></li></ul></details></nav></dialog>
+</body>
+</html>

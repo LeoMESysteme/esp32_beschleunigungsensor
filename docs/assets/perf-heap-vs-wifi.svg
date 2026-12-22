@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="790" height="766" viewBox="23 19 790 766" role="img" aria-labelledby="title description" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#15191d">
+  
+  <title id="title">Free heap and Wi-Fi demand</title>
+  <desc id="description">Free heap fell from 274 to 98 KiB in stage 2. The forecast for PSRAM was about 261 KiB, stage 3 measured 199 KiB. After DMA, -O2 and ESP-DSP 194 KiB were free, with baseline v2 stage A, code in PSRAM and the NVS store 172 KiB while recording. The Wi-Fi code lowered it to 135 KiB, the capture ring in PSRAM raised it to 183 KiB. With Wi-Fi connected and the full stream over TCP 103 KiB stayed free, largest block 62 KiB. Smaller Wi-Fi and TinyUSB buffers raised that to 166 KiB, largest block 124 KiB. The default Wi-Fi buffers were estimated at about 116 KiB, the station measured about 80 KiB.</desc>
+  <style>
+      .bg{fill:#fcfcfd}
+      .card{fill:#fcfcfd;stroke:#d9dde0}
+      .ink{fill:#15191d}
+      .ink2{fill:#4f585f}
+      .grid{stroke:#d9dde0}
+      .axis{stroke:#9aa2a8}
+      .rule{stroke:#15191d}
+      .gap{stroke:#fcfcfd}
+      .hatchline{stroke:#fcfcfd}
+      .halo{stroke:#fcfcfd;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#d9dde0}
+      .other{fill:#9aa2a8}
+      .deep{fill:#15191d}
+      .s1{fill:#707275}
+      .s2{fill:#b04a28}
+      .s3{fill:#009c8a}
+      .s4{fill:#b98a12}
+      .s5{fill:#840a4a}
+      .s6{fill:#009c8a}
+      .s7{fill:#9c7ed3}
+      .t-track{stroke:#d9dde0}
+      .t-other{stroke:#9aa2a8}
+      .t-deep{stroke:#15191d}
+      .t-s1{stroke:#707275}
+      .t-s2{stroke:#b04a28}
+      .t-s3{stroke:#009c8a}
+      .t-s4{stroke:#b98a12}
+      .t-s5{stroke:#840a4a}
+      .t-s6{stroke:#009c8a}
+      .t-s7{stroke:#9c7ed3}
+      
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5" />
+    </pattern>
+  </defs>
+  <g>
+    <rect class="card" x="0.5" y="0.5" width="879" height="793" style="fill:#fcfcfd;stroke:none" />
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start" style="font-size:16.27px">Free internal heap against the Wi-Fi demand</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start">With Wi-Fi connected and TCP streaming, 166 KiB stay free, up from 103 KiB.</text>
+    <rect class="s1" x="24.0" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="42.0" y="88.0" font-size="12" font-weight="400" text-anchor="start">Free heap</text>
+    <rect class="deep" x="124.5" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="142.5" y="88.0" font-size="12" font-weight="400" text-anchor="start">Largest free block</text>
+    <rect class="s1" x="285.4" y="78.0" width="12.0" height="12.0" />
+    <rect fill="url(#hatch)" x="285.4" y="78.0" width="12.0" height="12.0" />
+    <text class="ink2" x="303.4" y="88.0" font-size="12" font-weight="400" text-anchor="start">Hatched: forecast or projection</text>
+    <line class="grid" x1="230.0" y1="124.0" x2="230.0" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="230.0" y="742.0" font-size="12" font-weight="400" text-anchor="middle">0</text>
+    <line class="grid" x1="308.3" y1="124.0" x2="308.3" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="308.3" y="742.0" font-size="12" font-weight="400" text-anchor="middle">50</text>
+    <line class="grid" x1="386.7" y1="124.0" x2="386.7" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="386.7" y="742.0" font-size="12" font-weight="400" text-anchor="middle">100</text>
+    <line class="grid" x1="465.0" y1="124.0" x2="465.0" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="465.0" y="742.0" font-size="12" font-weight="400" text-anchor="middle">150</text>
+    <line class="grid" x1="543.3" y1="124.0" x2="543.3" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="543.3" y="742.0" font-size="12" font-weight="400" text-anchor="middle">200</text>
+    <line class="grid" x1="621.7" y1="124.0" x2="621.7" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="621.7" y="742.0" font-size="12" font-weight="400" text-anchor="middle">250</text>
+    <line class="grid" x1="700.0" y1="124.0" x2="700.0" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="700.0" y="742.0" font-size="12" font-weight="400" text-anchor="middle">300</text>
+    <line class="axis" x1="230.0" y1="124.0" x2="230.0" y2="724.0" stroke-width="1" />
+    <text class="ink2" x="465.0" y="762.0" font-size="12" font-weight="400" text-anchor="middle">Internal heap in KiB</text>
+    <line class="rule" x1="411.1" y1="118.0" x2="411.1" y2="724.0" stroke-width="2" />
+    <text class="ink halo" x="417.1" y="120.0" font-size="13" font-weight="600" text-anchor="start">Wi-Fi driver peak ≈ 116 KiB (estimate)</text>
+    <text class="ink" x="24.0" y="148.0" font-size="14" font-weight="600" text-anchor="start">Stage 1</text>
+    <text class="ink2" x="24.0" y="165.0" font-size="12" font-weight="400" text-anchor="start">measured</text>
+    <path class="s1" d="M230 136H657.3V162H230Z" />
+    <path class="deep" d="M230 145H578.9V153H230Z" />
+    <text class="ink halo" x="667.3" y="154.0" font-size="13" font-weight="600" text-anchor="start">274 KiB · largest 224 KiB</text>
+    <text class="ink" x="24.0" y="198.0" font-size="14" font-weight="600" text-anchor="start">Stage 2</text>
+    <text class="ink2" x="24.0" y="215.0" font-size="12" font-weight="400" text-anchor="start">measured</text>
+    <path class="s1" d="M230 186H381.5V212H230Z" />
+    <path class="deep" d="M230 195H309.5V203H230Z" />
+    <text class="ink halo" x="391.5" y="204.0" font-size="13" font-weight="600" text-anchor="start">98 KiB · largest 52 KiB</text>
+    <text class="ink" x="24.0" y="248.0" font-size="14" font-weight="600" text-anchor="start">Stage 2 + PSRAM</text>
+    <text class="ink2" x="24.0" y="265.0" font-size="12" font-weight="400" text-anchor="start">forecast in stage 2</text>
+    <path class="s1" d="M230 236H637V262H230Z" />
+    <path fill="url(#hatch)" d="M230 236H637V262H230Z" />
+    <text class="ink halo" x="647.0" y="254.0" font-size="13" font-weight="600" text-anchor="start">261 KiB</text>
+    <text class="ink" x="24.0" y="298.0" font-size="14" font-weight="600" text-anchor="start">Stage 3 with PSRAM</text>
+    <text class="ink2" x="24.0" y="315.0" font-size="12" font-weight="400" text-anchor="start">measured</text>
+    <path class="s1" d="M230 286H539.8V312H230Z" />
+    <path class="deep" d="M230 295H466.1V303H230Z" />
+    <text class="ink halo" x="549.8" y="304.0" font-size="13" font-weight="600" text-anchor="start">199 KiB · largest 152 KiB</text>
+    <text class="ink" x="24.0" y="348.0" font-size="14" font-weight="600" text-anchor="start">DMA, -O2, ESP-DSP</text>
+    <text class="ink2" x="24.0" y="365.0" font-size="12" font-weight="400" text-anchor="start">measured, 2026-12-04</text>
+    <path class="s1" d="M230 336H531.9V362H230Z" />
+    <path class="deep" d="M230 345H453.6V353H230Z" />
+    <text class="ink halo" x="541.9" y="354.0" font-size="13" font-weight="600" text-anchor="start">194 KiB · largest 144 KiB</text>
+    <text class="ink" x="24.0" y="398.0" font-size="14" font-weight="600" text-anchor="start">Stage A</text>
+    <text class="ink2" x="24.0" y="415.0" font-size="12" font-weight="400" text-anchor="start">measured, while recording</text>
+    <path class="s1" d="M230 386H516.3V412H230Z" />
+    <path class="deep" d="M230 395H441.1V403H230Z" />
+    <text class="ink halo" x="526.3" y="404.0" font-size="13" font-weight="600" text-anchor="start">184 KiB · largest 136 KiB</text>
+    <text class="ink" x="24.0" y="448.0" font-size="14" font-weight="600" text-anchor="start">+ PSRAM code, NVS</text>
+    <text class="ink2" x="24.0" y="465.0" font-size="12" font-weight="400" text-anchor="start">measured, while recording</text>
+    <path class="s1" d="M230 436H497.5V462H230Z" />
+    <path class="deep" d="M230 445H428.5V453H230Z" />
+    <text class="ink halo" x="507.5" y="454.0" font-size="13" font-weight="600" text-anchor="start">172 KiB · largest 128 KiB</text>
+    <text class="ink" x="24.0" y="498.0" font-size="14" font-weight="600" text-anchor="start">+ Wi-Fi code</text>
+    <text class="ink2" x="24.0" y="515.0" font-size="12" font-weight="400" text-anchor="start">measured, after recording</text>
+    <path class="s1" d="M230 486H439.5V512H230Z" />
+    <path class="deep" d="M230 495H372.1V503H230Z" />
+    <text class="ink halo" x="449.5" y="504.0" font-size="13" font-weight="600" text-anchor="start">135 KiB · largest 92 KiB</text>
+    <text class="ink" x="24.0" y="548.0" font-size="14" font-weight="600" text-anchor="start">Ring in PSRAM</text>
+    <text class="ink2" x="24.0" y="565.0" font-size="12" font-weight="400" text-anchor="start">measured, 2026-12-11</text>
+    <path class="s1" d="M230 536H514.7V562H230Z" />
+    <path class="deep" d="M230 545H441.1V553H230Z" />
+    <text class="ink halo" x="524.7" y="554.0" font-size="13" font-weight="600" text-anchor="start">183 KiB · largest 136 KiB</text>
+    <text class="ink" x="24.0" y="598.0" font-size="14" font-weight="600" text-anchor="start">Wi-Fi on, TCP stream</text>
+    <text class="ink2" x="24.0" y="615.0" font-size="12" font-weight="400" text-anchor="start">measured, 2026-12-11</text>
+    <path class="s1" d="M230 586H389.4V612H230Z" />
+    <path class="deep" d="M230 595H325.1V603H230Z" />
+    <text class="ink halo" x="399.4" y="604.0" font-size="13" font-weight="600" text-anchor="start">103 KiB · largest 62 KiB</text>
+    <text class="ink" x="24.0" y="648.0" font-size="14" font-weight="600" text-anchor="start">Now: small buffers</text>
+    <text class="ink2" x="24.0" y="665.0" font-size="12" font-weight="400" text-anchor="start">Wi-Fi on, TCP, 2026-12-16</text>
+    <path class="s1" d="M230 636H488.1V662H230Z" />
+    <path class="deep" d="M230 645H422.3V653H230Z" />
+    <text class="ink halo" x="498.1" y="654.0" font-size="13" font-weight="600" text-anchor="start">166 KiB · largest 124 KiB</text>
+    <text class="ink" x="24.0" y="698.0" font-size="14" font-weight="600" text-anchor="start">Planned RAM steps</text>
+    <text class="ink2" x="24.0" y="715.0" font-size="12" font-weight="400" text-anchor="start">projection, Wi-Fi on</text>
+    <path class="s1" d="M230 686H525.7V712H230Z" />
+    <path fill="url(#hatch)" d="M230 686H525.7V712H230Z" />
+    <text class="ink halo" x="535.7" y="704.0" font-size="13" font-weight="600" text-anchor="start">190 KiB</text>
+    <text class="ink2" x="24.0" y="780.0" font-size="12" font-weight="400" text-anchor="start">Estimate: 10 static RX + 32 dynamic RX + 32 dynamic TX buffers of 1600 bytes (IDF defaults). Planned: real FFT.</text>
+  </g>
+</svg>

@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1019" height="599" viewBox="22 45 1019 599" role="img" aria-labelledby="matrix-title matrix-desc" style="font-family:Bahnschrift, 'DIN Alternate', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size-adjust:.507;text-rendering:geometricPrecision" fill="#e6e9eb">
+  <title id="matrix-title">What our node and the competitors offer</title>
+  <desc id="matrix-desc">Matrix of Us, SKF Axios, IMx-1, Schaeffler OPTIME, ABB, Siemens, Emerson AMS Wireless, Banner QM30VT3, ifm VVB30x, Augury, Petasense, Wired: ifm VSE, SKF IMx-8. Bandwidth of 5 kHz or more: Us yes, SKF Axios, IMx-1 yes, Schaeffler OPTIME partly, ABB, Siemens partly, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 yes; Range of 16 g or more: Us yes, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 partly; Three axes: Us yes, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 partly; Learns normal behaviour on the device: Us yes, SKF Axios, IMx-1 no, Schaeffler OPTIME no, ABB, Siemens no, Emerson AMS Wireless unknown, Banner QM30VT3 yes, ifm VVB30x partly, Augury, Petasense partly, Wired: ifm VSE, SKF IMx-8 unknown; Raw data around an event: Us yes, SKF Axios, IMx-1 partly, Schaeffler OPTIME partly, ABB, Siemens unknown, Emerson AMS Wireless partly, Banner QM30VT3 unknown, ifm VVB30x yes, Augury, Petasense partly, Wired: ifm VSE, SKF IMx-8 partly; Names the damaged bearing part: Us research, SKF Axios, IMx-1 partly, Schaeffler OPTIME partly, ABB, Siemens partly, Emerson AMS Wireless partly, Banner QM30VT3 partly, ifm VVB30x partly, Augury, Petasense partly, Wired: ifm VSE, SKF IMx-8 yes; Physical speed input: Us planned, SKF Axios, IMx-1 no, Schaeffler OPTIME no, ABB, Siemens no, Emerson AMS Wireless no, Banner QM30VT3 no, ifm VVB30x unknown, Augury, Petasense no, Wired: ifm VSE, SKF IMx-8 yes; Load input: Us planned, SKF Axios, IMx-1 no, Schaeffler OPTIME no, ABB, Siemens no, Emerson AMS Wireless no, Banner QM30VT3 no, ifm VVB30x no, Augury, Petasense no, Wired: ifm VSE, SKF IMx-8 partly; Temperature: Us no, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens partly, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 unknown; Runs on a battery: Us planned, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 partly, ifm VVB30x no, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 no; Wireless link: Us yes, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 partly, ifm VVB30x no, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 no; Data access without vendor cloud: Us yes, SKF Axios, IMx-1 no, Schaeffler OPTIME no, ABB, Siemens no, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense no, Wired: ifm VSE, SKF IMx-8 yes; Settings per application: Us yes, SKF Axios, IMx-1 unknown, Schaeffler OPTIME unknown, ABB, Siemens unknown, Emerson AMS Wireless unknown, Banner QM30VT3 unknown, ifm VVB30x partly, Augury, Petasense unknown, Wired: ifm VSE, SKF IMx-8 unknown; Sealed housing, IP65 or better: Us no, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 partly, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 no; Approval for explosive areas: Us no, SKF Axios, IMx-1 partly, Schaeffler OPTIME unknown, ABB, Siemens partly, Emerson AMS Wireless yes, Banner QM30VT3 unknown, ifm VVB30x unknown, Augury, Petasense partly, Wired: ifm VSE, SKF IMx-8 unknown; Product on sale: Us no, SKF Axios, IMx-1 yes, Schaeffler OPTIME yes, ABB, Siemens yes, Emerson AMS Wireless yes, Banner QM30VT3 yes, ifm VVB30x yes, Augury, Petasense yes, Wired: ifm VSE, SKF IMx-8 yes.</desc>
+  <style>
+    text {  fill: #e6e9eb; }
+    .heading { font-size: 22px; font-weight:600; }
+    .subtitle { font-size: 14px; fill: #a7b0b7; }
+    .panel { font-size: 15px; font-weight:600; }
+    .tick { font-size: 12px; fill: #a7b0b7; }
+    .axis { font-size: 13px; fill: #a7b0b7; }
+    .label { font-size: 13px; }
+    .value { font-size: 12px; font-weight:600; }
+    .note { font-size: 12px; fill: #a7b0b7; }
+    .grid { stroke: #30373c; stroke-width: 1; }
+    .base { stroke: #a7b0b7; stroke-width: 1; }
+  </style>
+  <rect width="1058" height="662" fill="#15181b" style="fill:#15181b;stroke:none" />
+  <text x="24.0" y="60.0" class="subtitle" text-anchor="start" style="font-size:16.1px">Vendors' statements, survey of 2026-12-21; our node as of 2026-12-22. A column stands for one or two products, see the tables.</text>
+  <circle cx="32.0" cy="84.0" r="8" fill="#e6e9eb" />
+  <text x="46.0" y="88.0" class="tick" text-anchor="start">stated by the vendor</text>
+  <circle cx="188.0" cy="84.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M188.0 76.0A8 8 0 0 0 188.0 92.0Z" fill="#e6e9eb" />
+  <text x="202.0" y="88.0" class="tick" text-anchor="start">partly, or only some products</text>
+  <path d="M393.9 79.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="412.9" y="88.0" class="tick" text-anchor="start">no</text>
+  <text x="445.1" y="89.0" class="axis" text-anchor="middle">?</text>
+  <text x="459.1" y="88.0" class="tick" text-anchor="start">not found</text>
+  <circle cx="534.0" cy="84.0" r="8" fill="#d26e4e" />
+  <text x="548.0" y="88.0" class="tick" text-anchor="start">ours, built (bench)</text>
+  <circle cx="683.9" cy="84.0" r="8" fill="none" stroke="#d26e4e" stroke-width="2" stroke-dasharray="3 2.3" />
+  <text x="697.9" y="88.0" class="tick" text-anchor="start">ours, planned or research</text>
+  <rect x="266.00" y="104.00" width="96.00" height="538.00" fill="#1f2428" />
+  <text x="314.0" y="147.0" class="value" text-anchor="middle">Us</text>
+  <text x="408.0" y="132.0" class="value" text-anchor="middle">SKF Axios,</text>
+  <text x="408.0" y="147.0" class="value" text-anchor="middle">IMx-1</text>
+  <text x="492.0" y="132.0" class="value" text-anchor="middle">Schaeffler</text>
+  <text x="492.0" y="147.0" class="value" text-anchor="middle">OPTIME</text>
+  <text x="576.0" y="132.0" class="value" text-anchor="middle">ABB,</text>
+  <text x="576.0" y="147.0" class="value" text-anchor="middle">Siemens</text>
+  <text x="660.0" y="132.0" class="value" text-anchor="middle">Emerson AMS</text>
+  <text x="660.0" y="147.0" class="value" text-anchor="middle">Wireless</text>
+  <text x="744.0" y="132.0" class="value" text-anchor="middle">Banner</text>
+  <text x="744.0" y="147.0" class="value" text-anchor="middle">QM30VT3</text>
+  <text x="828.0" y="147.0" class="value" text-anchor="middle">ifm VVB30x</text>
+  <text x="912.0" y="132.0" class="value" text-anchor="middle">Augury,</text>
+  <text x="912.0" y="147.0" class="value" text-anchor="middle">Petasense</text>
+  <text x="996.0" y="117.0" class="value" text-anchor="middle">Wired: ifm</text>
+  <text x="996.0" y="132.0" class="value" text-anchor="middle">VSE, SKF</text>
+  <text x="996.0" y="147.0" class="value" text-anchor="middle">IMx-8</text>
+  <line x1="24.0" y1="188.0" x2="1038.0" y2="188.0" class="grid" />
+  <text x="24.0" y="178.0" class="label" text-anchor="start">Bandwidth of 5 kHz or more</text>
+  <circle cx="280.0" cy="173.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="177.0" class="note" text-anchor="start">built</text>
+  <circle cx="408.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="173.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M492.0 165.0A8 8 0 0 0 492.0 181.0Z" fill="#e6e9eb" />
+  <circle cx="576.0" cy="173.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M576.0 165.0A8 8 0 0 0 576.0 181.0Z" fill="#e6e9eb" />
+  <circle cx="660.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <circle cx="996.0" cy="173.0" r="8" fill="#e6e9eb" />
+  <line x1="24.0" y1="218.0" x2="1038.0" y2="218.0" class="grid" />
+  <text x="24.0" y="208.0" class="label" text-anchor="start">Range of 16 g or more</text>
+  <circle cx="280.0" cy="203.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="207.0" class="note" text-anchor="start">built</text>
+  <circle cx="408.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="203.0" r="8" fill="#e6e9eb" />
+  <circle cx="996.0" cy="203.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M996.0 195.0A8 8 0 0 0 996.0 211.0Z" fill="#e6e9eb" />
+  <line x1="24.0" y1="248.0" x2="1038.0" y2="248.0" class="grid" />
+  <text x="24.0" y="238.0" class="label" text-anchor="start">Three axes</text>
+  <circle cx="280.0" cy="233.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="237.0" class="note" text-anchor="start">built</text>
+  <circle cx="408.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="233.0" r="8" fill="#e6e9eb" />
+  <circle cx="996.0" cy="233.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M996.0 225.0A8 8 0 0 0 996.0 241.0Z" fill="#e6e9eb" />
+  <line x1="24.0" y1="278.0" x2="1038.0" y2="278.0" class="grid" />
+  <text x="24.0" y="268.0" class="label" text-anchor="start">Learns normal behaviour on the device</text>
+  <circle cx="280.0" cy="263.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="267.0" class="note" text-anchor="start">built</text>
+  <path d="M403.0 258.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M487.0 258.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M571.0 258.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="660.0" y="268.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="744.0" cy="263.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="263.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M828.0 255.0A8 8 0 0 0 828.0 271.0Z" fill="#e6e9eb" />
+  <circle cx="912.0" cy="263.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M912.0 255.0A8 8 0 0 0 912.0 271.0Z" fill="#e6e9eb" />
+  <text x="996.0" y="268.0" class="axis" text-anchor="middle">?</text>
+  <line x1="24.0" y1="308.0" x2="1038.0" y2="308.0" class="grid" />
+  <text x="24.0" y="298.0" class="label" text-anchor="start">Raw data around an event</text>
+  <circle cx="280.0" cy="293.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="297.0" class="note" text-anchor="start">built</text>
+  <circle cx="408.0" cy="293.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M408.0 285.0A8 8 0 0 0 408.0 301.0Z" fill="#e6e9eb" />
+  <circle cx="492.0" cy="293.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M492.0 285.0A8 8 0 0 0 492.0 301.0Z" fill="#e6e9eb" />
+  <text x="576.0" y="298.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="660.0" cy="293.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M660.0 285.0A8 8 0 0 0 660.0 301.0Z" fill="#e6e9eb" />
+  <text x="744.0" y="298.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="828.0" cy="293.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="293.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M912.0 285.0A8 8 0 0 0 912.0 301.0Z" fill="#e6e9eb" />
+  <circle cx="996.0" cy="293.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M996.0 285.0A8 8 0 0 0 996.0 301.0Z" fill="#e6e9eb" />
+  <line x1="24.0" y1="338.0" x2="1038.0" y2="338.0" class="grid" />
+  <text x="24.0" y="328.0" class="label" text-anchor="start">Names the damaged bearing part</text>
+  <circle cx="280.0" cy="323.0" r="8" fill="none" stroke="#d26e4e" stroke-width="2" stroke-dasharray="3 2.3" />
+  <text x="294.0" y="327.0" class="note" text-anchor="start">research</text>
+  <circle cx="408.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M408.0 315.0A8 8 0 0 0 408.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="492.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M492.0 315.0A8 8 0 0 0 492.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="576.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M576.0 315.0A8 8 0 0 0 576.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="660.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M660.0 315.0A8 8 0 0 0 660.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="744.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M744.0 315.0A8 8 0 0 0 744.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="828.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M828.0 315.0A8 8 0 0 0 828.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="912.0" cy="323.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M912.0 315.0A8 8 0 0 0 912.0 331.0Z" fill="#e6e9eb" />
+  <circle cx="996.0" cy="323.0" r="8" fill="#e6e9eb" />
+  <line x1="24.0" y1="368.0" x2="1038.0" y2="368.0" class="grid" />
+  <text x="24.0" y="358.0" class="label" text-anchor="start">Physical speed input</text>
+  <circle cx="280.0" cy="353.0" r="8" fill="none" stroke="#d26e4e" stroke-width="2" stroke-dasharray="3 2.3" />
+  <text x="294.0" y="357.0" class="note" text-anchor="start">planned</text>
+  <path d="M403.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M487.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M571.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M655.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M739.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="828.0" y="358.0" class="axis" text-anchor="middle">?</text>
+  <path d="M907.0 348.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="996.0" cy="353.0" r="8" fill="#e6e9eb" />
+  <line x1="24.0" y1="398.0" x2="1038.0" y2="398.0" class="grid" />
+  <text x="24.0" y="388.0" class="label" text-anchor="start">Load input</text>
+  <circle cx="280.0" cy="383.0" r="8" fill="none" stroke="#d26e4e" stroke-width="2" stroke-dasharray="3 2.3" />
+  <text x="294.0" y="387.0" class="note" text-anchor="start">planned</text>
+  <path d="M403.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M487.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M571.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M655.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M739.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M823.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M907.0 378.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="996.0" cy="383.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M996.0 375.0A8 8 0 0 0 996.0 391.0Z" fill="#e6e9eb" />
+  <line x1="24.0" y1="428.0" x2="1038.0" y2="428.0" class="grid" />
+  <text x="24.0" y="418.0" class="label" text-anchor="start">Temperature</text>
+  <path d="M275.0 408.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="294.0" y="417.0" class="note" text-anchor="start">missing</text>
+  <circle cx="408.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="413.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M576.0 405.0A8 8 0 0 0 576.0 421.0Z" fill="#e6e9eb" />
+  <circle cx="660.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="413.0" r="8" fill="#e6e9eb" />
+  <text x="996.0" y="418.0" class="axis" text-anchor="middle">?</text>
+  <line x1="24.0" y1="458.0" x2="1038.0" y2="458.0" class="grid" />
+  <text x="24.0" y="448.0" class="label" text-anchor="start">Runs on a battery</text>
+  <circle cx="280.0" cy="443.0" r="8" fill="none" stroke="#d26e4e" stroke-width="2" stroke-dasharray="3 2.3" />
+  <text x="294.0" y="447.0" class="note" text-anchor="start">planned</text>
+  <circle cx="408.0" cy="443.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="443.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="443.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="443.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="443.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M744.0 435.0A8 8 0 0 0 744.0 451.0Z" fill="#e6e9eb" />
+  <path d="M823.0 438.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="912.0" cy="443.0" r="8" fill="#e6e9eb" />
+  <path d="M991.0 438.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <line x1="24.0" y1="488.0" x2="1038.0" y2="488.0" class="grid" />
+  <text x="24.0" y="478.0" class="label" text-anchor="start">Wireless link</text>
+  <circle cx="280.0" cy="473.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="477.0" class="note" text-anchor="start">built</text>
+  <circle cx="408.0" cy="473.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="473.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="473.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="473.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="473.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M744.0 465.0A8 8 0 0 0 744.0 481.0Z" fill="#e6e9eb" />
+  <path d="M823.0 468.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="912.0" cy="473.0" r="8" fill="#e6e9eb" />
+  <path d="M991.0 468.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <line x1="24.0" y1="518.0" x2="1038.0" y2="518.0" class="grid" />
+  <text x="24.0" y="508.0" class="label" text-anchor="start">Data access without vendor cloud</text>
+  <circle cx="280.0" cy="503.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="507.0" class="note" text-anchor="start">built</text>
+  <path d="M403.0 498.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M487.0 498.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <path d="M571.0 498.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="660.0" cy="503.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="503.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="503.0" r="8" fill="#e6e9eb" />
+  <path d="M907.0 498.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <circle cx="996.0" cy="503.0" r="8" fill="#e6e9eb" />
+  <line x1="24.0" y1="548.0" x2="1038.0" y2="548.0" class="grid" />
+  <text x="24.0" y="538.0" class="label" text-anchor="start">Settings per application</text>
+  <circle cx="280.0" cy="533.0" r="8" fill="#d26e4e" />
+  <text x="294.0" y="537.0" class="note" text-anchor="start">built</text>
+  <text x="408.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <text x="492.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <text x="576.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <text x="660.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <text x="744.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="828.0" cy="533.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M828.0 525.0A8 8 0 0 0 828.0 541.0Z" fill="#e6e9eb" />
+  <text x="912.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <text x="996.0" y="538.0" class="axis" text-anchor="middle">?</text>
+  <line x1="24.0" y1="578.0" x2="1038.0" y2="578.0" class="grid" />
+  <text x="24.0" y="568.0" class="label" text-anchor="start">Sealed housing, IP65 or better</text>
+  <path d="M275.0 558.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="294.0" y="567.0" class="note" text-anchor="start">missing</text>
+  <circle cx="408.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="563.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M744.0 555.0A8 8 0 0 0 744.0 571.0Z" fill="#e6e9eb" />
+  <circle cx="828.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="563.0" r="8" fill="#e6e9eb" />
+  <path d="M991.0 558.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <line x1="24.0" y1="608.0" x2="1038.0" y2="608.0" class="grid" />
+  <text x="24.0" y="598.0" class="label" text-anchor="start">Approval for explosive areas</text>
+  <path d="M275.0 588.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="294.0" y="597.0" class="note" text-anchor="start">missing</text>
+  <circle cx="408.0" cy="593.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M408.0 585.0A8 8 0 0 0 408.0 601.0Z" fill="#e6e9eb" />
+  <text x="492.0" y="598.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="576.0" cy="593.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M576.0 585.0A8 8 0 0 0 576.0 601.0Z" fill="#e6e9eb" />
+  <circle cx="660.0" cy="593.0" r="8" fill="#e6e9eb" />
+  <text x="744.0" y="598.0" class="axis" text-anchor="middle">?</text>
+  <text x="828.0" y="598.0" class="axis" text-anchor="middle">?</text>
+  <circle cx="912.0" cy="593.0" r="8" fill="none" stroke="#e6e9eb" stroke-width="2" />
+  <path d="M912.0 585.0A8 8 0 0 0 912.0 601.0Z" fill="#e6e9eb" />
+  <text x="996.0" y="598.0" class="axis" text-anchor="middle">?</text>
+  <line x1="24.0" y1="638.0" x2="1038.0" y2="638.0" class="grid" />
+  <text x="24.0" y="628.0" class="label" text-anchor="start">Product on sale</text>
+  <path d="M275.0 618.0l10 10m0 -10l-10 10" fill="none" stroke="#a7b0b7" stroke-width="1.6" />
+  <text x="294.0" y="627.0" class="note" text-anchor="start">missing</text>
+  <circle cx="408.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="492.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="576.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="660.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="744.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="828.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="912.0" cy="623.0" r="8" fill="#e6e9eb" />
+  <circle cx="996.0" cy="623.0" r="8" fill="#e6e9eb" />
+</svg>
