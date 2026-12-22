@@ -185,4 +185,4 @@ powershell -ExecutionPolicy Bypass -File hardware/v1/sensor-head/tools/build.ps1
 .venv\Scripts\python.exe hardware/v1/sensor-head/tools/render.py
 ```
 
-`build.ps1` writes the board, runs all checks and exports drawing, STEP files and figures in about 8 minutes. `-Quick` stops after the board. Change dimensions in [params.py](tools/params.py) and the circuit in [board.py](tools/board.py), not in the generated files. The project stays in KiCad 8 format for the company's Altium import.
+`build.ps1` writes the board, runs all checks and exports drawing, STEP files and figures in a few minutes. `-Quick` stops after the board. Change dimensions in [params.py](tools/params.py) and the circuit in [board.py](tools/board.py), not in the generated files. The project stays in KiCad 8 format for the company's Altium import.
