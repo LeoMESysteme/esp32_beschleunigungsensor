@@ -9,7 +9,7 @@ V1.1 was the plan of 2026-12-18 to rework the two-board design V1 into something
 
 | Finding or decision | Outcome in Rev A |
 | --- | --- |
-| R1, R2, D4: speed inputs | Done: Schmitt triggers and 36 V TVS. The fitted divider suits [5 V and open-collector encoders](../../hardware/v1/verification/README.md#which-encoder-fits-the-speed-input) |
+| R1, R2, D4: speed inputs | Done: Schmitt triggers and 36 V TVS. The fitted divider suits [5 V push-pull encoders](../../hardware/v1/verification/README.md#which-encoder-fits-the-speed-input) |
 | R3, D5: bus to the load card | Not needed, the card port is gone |
 | R4, R5: ground planes and speed tracks | In1 is one plane. In2 has [two areas and 61 track segments](../../hardware/v1/verification/README.md#routing-and-return-paths). No critical neighbour of the speed tracks found |
 | R6, R8, D3: daughterboard and DF40 | Gone, the sensor moves outside |

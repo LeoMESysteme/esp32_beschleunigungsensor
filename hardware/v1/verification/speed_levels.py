@@ -19,7 +19,7 @@ RISE, FALL = (tuple(map(float, re.search(rf"\| {name} \| (\d\.\d+)–(\d\.\d+) V
 FITTED = tuple(float(next(r for r in csv.DictReader((HERE.parent / "carrier/bom.csv").open(encoding="utf8")) if r["Reference"] == ref)["Value or candidate"].split("k")[0]) for ref in ("R16", "R18"))
 DIVIDERS = [(22, 100, "22 kΩ / 100 kΩ"), (22, 33, "22 kΩ / 33 kΩ"), (39, 10, "39 kΩ / 10 kΩ")]
 VBUS_MIN, DIODE, PULLUP = 4.4, .75, 2.2             # open collector: USB 5 V at its lowest, D8 or D9, R20 or R21 in kOhm
-ENCODERS = [("3.3 V push-pull", 2.9, .4), ("5 V push-pull", 4.0, .5), ("Open collector, pulled up to USB 5 V", None, .5), ("24 V HTL", 20.0, 2.0)]
+ENCODERS = [("3.3 V push-pull", 2.9, .4), ("5 V push-pull", 4.0, .5), ("Open collector, pulled up to USB 5 V (R20 to R22, D8, D9 added)", None, .5), ("24 V HTL", 20.0, 2.0)]
 
 
 def thresholds(rs, rb):
@@ -38,7 +38,7 @@ def draw():
     ink, soft, ok, bad = "#191919", "#666666", "#257de0", "#d63031"
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="system-ui, -apple-system, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif" font-size="13">',
          "<title>Encoder levels against the switching thresholds of the speed input</title>",
-         "<desc>Computed for three dividers. The fitted divider 22 kΩ / 33 kΩ suits 5 V and open-collector encoders. 3.3 V encoders miss its upper threshold by 0.19 V, 24 V HTL encoders its "
+         "<desc>Computed for three dividers. The fitted divider 22 kΩ / 33 kΩ suits 5 V encoders, and open-collector encoders once the pull-up parts are added. 3.3 V encoders miss its upper threshold by 0.19 V, 24 V HTL encoders its "
          "lower one by 0.40 V. 22 kΩ / 100 kΩ suits 3.3 V, 5 V and open-collector encoders, 39 kΩ / 10 kΩ suits 24 V HTL.</desc>",
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          f'<text x="24" y="30" font-size="17" font-weight="600" fill="{ink}">Which encoder fits which divider at the speed input</text>',
@@ -55,7 +55,7 @@ def draw():
                 o.append(f'<circle cx="{X(v):.1f}" cy="{yy}" r="5.5" fill="{ok if fits else bad}"/>')
             o.insert(-2, f'<path d="M{X(bottom):.1f} {yy}H{X(top):.1f}" stroke="{soft}" stroke-width="1.5" fill="none"/>')
             margin = min(low - bottom, top - up)
-            o.append(f'<text x="{L-14}" y="{yy+4}" text-anchor="end" fill="{ink}">{encoder.replace(", pulled up to USB 5 V", ", USB 5 V")}</text>')
+            o.append(f'<text x="{L-14}" y="{yy+4}" text-anchor="end" fill="{ink}">{encoder.replace(", pulled up to USB 5 V (R20 to R22, D8, D9 added)", ", USB 5 V")}</text>')
             o.append(f'<text x="{R+18}" y="{yy+4}" fill="{ink if margin >= 0 else bad}">{"fits, " + format(margin, ".2f") + " V to spare" if margin >= 0 else "does not fit, " + format(-margin, ".2f") + " V missing"}</text>')
     y = 74 + 2 * 164 + 136
     for v in (.5, 1, 2, 5, 10, 20):

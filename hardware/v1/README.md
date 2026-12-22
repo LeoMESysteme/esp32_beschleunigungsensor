@@ -17,7 +17,7 @@ Carrier Rev A is the circuit board of the sensor node. It carries a **Seeed XIAO
 | Enclosure | Hammond 1551WHFL with its machined openings, see [enclosure fit](fit.md) |
 | Processor | XIAO ESP32S3 Standard, soldered |
 | Sensor | One external sensor on a six-pole M8 connection: IIS3DWB over SPI (standard build) **or** a strain-gauge bridge (DMS build) |
-| Speed | Two inputs for an encoder, fitted for 5 V signals. [Other levels need other resistors](verification/README.md#which-encoder-fits-the-speed-input) |
+| Speed | Two inputs, fitted for 5 V signals from an encoder with its own supply. [An encoder fed with 3.3 V by the board needs other resistors](verification/README.md#which-encoder-fits-the-speed-input) |
 | Memory | SD NAND on the SPI bus of the sensor, with its own chip select |
 | Supply | USB-C on the bench. The battery path is fitted but separated by the open link R1 |
 | Radio | Wi-Fi of the XIAO with an antenna on the case floor. No LoRa module |
@@ -137,7 +137,7 @@ The DMS build has no ESD protection at P4, because D2 belongs to the SPI build. 
 Details behind the [power path](#power-path) and the [signal paths](#signal-paths).
 
 - **USB on the bench.** Leave R1 open and P2 disconnected. Before R1 is fitted for battery operation, check regulation, sleep current and back-feed. Never connect USB while R1 is fitted: two regulators would drive the same rail. The underside carries the note "R1 BAT ONLY: NO USB".
-- **Speed.** U4 supplies the encoder with 3.3 V. U5 and U6 are Schmitt triggers: they switch at two different voltages, so noise on a slow edge does not cause extra pulses. For open-collector encoders fit R20 to R22 and D8, D9; the pull-up then uses USB 5 V. [Which encoder fits](verification/README.md#which-encoder-fits-the-speed-input)
+- **Speed.** U4 supplies the encoder with 3.3 V at contact 1 of P1. This contact is an output without protection: never connect an external encoder supply to it. U5 and U6 are Schmitt triggers: they switch at two different voltages, so noise on a slow edge does not cause extra pulses. For open-collector encoders fit R20 to R22 and D8, D9; the pull-up then uses USB 5 V, so it does not work on battery. [Which encoder fits](verification/README.md#which-encoder-fits-the-speed-input)
 - **I²C.** Ports P1 to P3 of the expander U2 (TCA6408A) switch encoder, SD NAND and sensor. Ports P4 to P7 set address A0 and A1, power-down and bridge supply of the DMS build. These port names are not the connectors P1 to P5.
 - **SPI.** U7 (SD NAND) and the external sensor share SCK, MOSI and MISO. R15, R29 and R30 have 82 Ω for the [simulated 30 cm cable](verification/README.md#spi-and-power-estimates). Check the chip selects during startup and power cycling, and the timing on the real cable.
 - **DMS.** U12 (ADS1234) uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return of the board. [Check offset and span](verification/README.md#dms-configuration-and-bench-checks) with the actual cable.

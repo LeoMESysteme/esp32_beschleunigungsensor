@@ -47,13 +47,14 @@ def dashed(dash):
 
 
 class Drawing:
-    def __init__(self, width, height, title, desc):
+    def __init__(self, width, height, title, desc, larger=0):
+        self.larger = larger                            # added to every font size
         self.head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="{FONT}">\n<title>{title}</title>\n<desc>{desc}</desc>\n<rect width="{width}" height="{height}" fill="{PAPER}"/>'
         self.o = []
 
     def text(self, x, y, t, size=13, colour=INK, anchor="start", weight=None):
         extra = f' font-weight="{weight}"' if weight else ""
-        self.o.append(f'<text x="{x:g}" y="{y:g}" font-size="{size}" fill="{colour}" text-anchor="{anchor}"{extra}>{str(t).replace("&", "&amp;").replace("<", "&lt;")}</text>')
+        self.o.append(f'<text x="{x:g}" y="{y:g}" font-size="{size + self.larger:g}" fill="{colour}" text-anchor="{anchor}"{extra}>{str(t).replace("&", "&amp;").replace("<", "&lt;")}</text>')
 
     def path(self, d, colour=INK, width=2, dash=None, fill="none"):
         self.o.append(f'<path d="{d}" fill="{fill}" stroke="{colour}" stroke-width="{width}"{dashed(dash)}/>')
@@ -204,9 +205,9 @@ def signals():
     d = Drawing(1180, 850, "Signal paths of carrier Rev A",
                 "Every signal between the XIAO, the parts on the board and the connectors P1, P4 and P5, with GPIO number, contact and series resistors. The sensor at P4 and "
                 "the SD NAND share SCK, MOSI and MISO and have separate chip selects on GPIO4 and GPIO41. The DMS build uses contacts 1 and 2 of P4 for the bridge signal. "
-                "All connections are taken from the board file.")
+                "All connections are taken from the board file.", larger=3)
     d.text(30, 34, "Signal paths of carrier Rev A", 18, weight=600)
-    d.text(30, 55, "Traced through the pads of the board file. Green: speed. Blue: sensor and SD NAND on SPI. Violet: DMS build only. Grey: service and control", 13, SOFT)
+    d.text(30, 60, "Traced through the pads of the board file. Green: speed. Blue: sensor and SD NAND on SPI. Violet: DMS build only. Grey: service and control", 13, SOFT)
     left, right = 210, 960
     XIAO = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 43, "8": 44, "9": 7, "10": 8, "11": 9, "15": 39, "16": 40, "17": 41}
 
@@ -222,9 +223,9 @@ def signals():
     d.box(70, 84, left - 70, 736, LINE, FILL)
     d.text(86, 108, "U1 XIAO", 15, weight=600)
     # speed
-    d.box(right, 96, 190, 104, GREEN)
+    d.box(right, 96, 190, 146, GREEN)
     d.text(right + 95, 117, "P1 speed", 14, anchor="middle", weight=600)
-    for i, (pad, ch, contact, y) in enumerate((("1", "A", "3", 140), ("2", "B", "4", 184))):
+    for i, (pad, ch, contact, y) in enumerate((("1", "A", "3", 154), ("2", "B", "4", 214))):
         tvs, rs, rb, clamp, cap, gate = f"D{4+i}", f"R{16+i}", f"R{18+i}", f"D{6+i}", f"C{10+i}", f"U{5+i}"
         joined(f"PULSE_{ch}", ("P1", contact), (tvs, "1"))
         through(rs, f"PULSE_{ch}", f"IN_{ch}")
@@ -234,16 +235,16 @@ def signals():
         pin(pad, f"RPM_{ch}", y, GREEN)
         d.path(f"M{left} {y}H{right}", GREEN, 2.5)
         d.path(f"M392 {y-15}L360 {y}L392 {y+15}Z", GREEN, 2, fill=PAPER)
-        d.text(376, y - 19, f"{gate} Schmitt trigger", 12, anchor="middle")
-        d.text(500, y - 8, f"{rb} {value(rb).split()[0].replace('k', ' k')}Ω, {clamp}, {cap} to GND", 12, SOFT, "middle")
-        d.dot(500, y, GREEN, 3.5)
+        d.text(350, y - 20, f"{gate} Schmitt trigger", 12, anchor="middle")
+        d.text(530, y - 9, f"{rb} {value(rb).split()[0].replace('k', ' k')}Ω, {clamp}, {cap} to GND", 12, SOFT, "middle")
+        d.dot(530, y, GREEN, 3.5)
         part(680, y, rs, f"{value(rs).split()[0].replace('k', ' k')}Ω")
         d.dot(820, y, GREEN, 3.5)
         d.text(820, y - 8, f"{tvs} TVS to GND", 12, SOFT, "middle")
         d.arrow(left + 8, y, GREEN, "left")
         d.text(right + 12, y + 5, f"{contact} {ch}", 13)
     # battery voltage
-    y = 236
+    y = 270
     pin("3", "VBAT_ADC", y, LINE)
     d.path(f"M{left} {y}H{520}", LINE, 2)
     d.arrow(left + 8, y, LINE, "left")
@@ -256,8 +257,8 @@ def signals():
     d.text(660, 606, "U7 SD NAND", 14, anchor="middle", weight=600)
     d.text(660, 625, value("U7"), 12, SOFT, "middle")
     d.text(660, 643, "own supply through U9", 12, SOFT, "middle")
-    rows = (("9", "SCK", "R29", "3", "R23", "SD_SCK", "3", "SCK / open", 326, 380), ("11", "MOSI", "R30", "1", "R24", "SD_DI", "5", "MOSI / +Ud", 374, 455),
-            ("10", "MISO", "R14", "5", "R25", "SD_DO", "6", "MISO / open", 422, 530))
+    rows = (("9", "SCK", "R29", "3", "R23", "SD_SCK", "3", "SCK / open", 326, 350), ("11", "MOSI", "R30", "1", "R24", "SD_DI", "5", "MOSI / +Ud", 374, 445),
+            ("10", "MISO", "R14", "5", "R25", "SD_DO", "6", "MISO / open", 422, 540))
     for k, (pad, net, series, contact, branch, sd, sdpin, label, y, bx) in enumerate(rows):
         through(series, net, f"SENSOR_{contact}")
         joined(f"SENSOR_{contact}", ("P4", contact))

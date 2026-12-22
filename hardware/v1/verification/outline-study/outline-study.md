@@ -37,7 +37,7 @@ The answer: F2 has only 90° corners, keeps at least 0.50 mm to the columns in t
 | Column data and case frame | Section 1 | Still valid |
 
 > [!WARNING] Tight spot in Rev A
-> The two board corners at (48.28, 0) and (48.28, 29.5) lie almost on the rounded transition between column and side wall. Computed with the case slices of this study, the gap is 0.007 mm at the boss seat and 0.05 mm at the top of the board. The leg at x = 47.5 in options B to F2 avoided this. Check the fit on a sample, or cut these corners back.
+> The two board corners at (48.28, 0) and (48.28, 29.5) lie almost on the rounded transition between column and side wall. In the case model the gap is less than 0.01 mm at the boss seat and 0.05 mm at the top of the board. The leg at x = 47.5 in options B to F2 avoided this. Check the fit on a sample, or cut these corners back.
 
 ## Where to find what
 
