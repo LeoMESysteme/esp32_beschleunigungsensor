@@ -279,10 +279,10 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
 
 /* Landing page */
 .hero { position: relative; background: var(--render); border-bottom: 1px solid var(--line); }
-.hero .stage { max-height: calc(100vh - var(--bar) - 40px); width: 100%; aspect-ratio: auto; height: min(62.5vw, calc(100vh - var(--bar) - 40px)); }
-.hero .scene { left: 50%; top: 50%; right: auto; bottom: auto; width: max(100%, calc((100vh - var(--bar) - 40px) * 1.6)); aspect-ratio: 16 / 10; translate: -50% -50%; }
+.hero .stage { max-height: calc(100vh - var(--bar) - 84px); width: 100%; aspect-ratio: auto; height: min(62.5vw, calc(100vh - var(--bar) - 84px)); }
+.hero .scene { left: 50%; top: 50%; right: auto; bottom: auto; width: max(100%, calc(min(62.5vw, 100vh - var(--bar) - 84px) * 1.6)); aspect-ratio: 16 / 10; translate: -50% -50%; }
 .hero h1 { position: absolute; z-index: 2; left: 24px; top: 34px; width: min-content; font-size: clamp(34px, 3.6vw, 58px); font-weight: 300; line-height: 1.06; }
-.hero-note { position: absolute; right: 24px; bottom: 16px; width: min(24vw, 330px); margin: 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
+.hero-note { margin: 0; padding: 12px 24px 14px; text-align: right; font-size: 13px; line-height: 1.5; color: var(--soft); }
 .home section:not(.hero) { max-width: 1240px; margin: 0 auto; padding: 64px 24px 0; }
 .home section:last-child { padding-bottom: 90px; }
 .ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr); gap: 20px 56px; align-items: start; }
@@ -349,9 +349,9 @@ dialog::backdrop { transition: background-color .2s, overlay .2s allow-discrete,
   #closer, #wider { display: none; }
   .hero .stage { height: 74vw; max-height: none; }
   .hero .scene { width: 150%; left: 51%; }
-  .hero h1, .hero-note { position: static; width: auto; }
+  .hero h1 { position: static; width: auto; }
   .hero h1 { padding: 24px 16px 6px; font-size: 36px; }
-  .hero-note { padding: 12px 16px 18px; }
+  .hero-note { padding: 12px 16px 18px; text-align: left; }
   .stage .leaders { display: none; }
   .pin:not(.quiet) .tag { left: 22px !important; right: auto !important; top: 1px !important; padding: 3px 5px; background: color-mix(in srgb, var(--render) 90%, transparent); border-radius: 3px; }
   .pin:not(.quiet) .tag b { font-size: 13px; }

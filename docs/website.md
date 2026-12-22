@@ -101,12 +101,13 @@ The build replaces names and internal addresses (`REDACT` in `site/config.py`) a
 
 | Measured | Result |
 | --- | --- |
-| Data sent per page, compressed | 113 kB (energy) to 377 kB (tools page) |
-| First paint | 0.1 to 0.3 s |
+| Data sent per page, compressed | 130 to 240 kB for most pages, 418 kB (tools), 504 kB (landing page), 816 kB (board with all contact and outline data) |
+| First paint | 0.1 to 0.4 s |
 | Scrolling the landing page, processor slowed down 4 times | 60 frames per second |
-| Scrolling a docs page with many figures, slowed down 4 times | 45 to 50 frames per second |
-| Turning bearing, slowed down 4 times | 60 frames per second |
-| Dragging the interval, slowed down 4 times | 27 to 36 frames per second |
+| Scrolling a docs page with many figures, slowed down 4 times | 56 frames per second |
+| Board: wheel zoom, change of the view, pointing at parts, zoom to a part, slowed down 4 times | 55 to 58 frames per second |
+| Wheel zoom on the copper layers, slowed down 4 times | 59 frames per second |
+| Turning bearing and dragging the interval, slowed down 4 times | 60 frames per second |
 | Console errors, also when opened from disk | 0 |
 | Requests to other hosts | 0 |
 
