@@ -84,6 +84,112 @@ int16_t scaled_i16(float value, float step)
     return scaled >= 32766.0f ? 32766 : static_cast<int16_t>(scaled);
 }
 
+// Every value that is not finite goes out as the same NaN.
+float wire(float value)
+{
+    return std::isfinite(value) ? value : not_available;
+}
+
+void put_bearing(frames::Writer &w, const BearingSection &b)
+{
+    const size_t axes = b.axis_count <= b.axes.size() ? b.axis_count : b.axes.size();
+    w.put(section_id::bearing);
+    w.put(bearing_section_version);
+    w.put(static_cast<uint16_t>(bearing_section_bytes(axes) - section_header_bytes));
+
+    w.put(static_cast<uint8_t>(bearing_head_bytes));
+    w.put(static_cast<uint8_t>(bearing_axis_bytes));
+    w.put(static_cast<uint8_t>(bearing_line_bytes));
+    w.put(static_cast<uint8_t>(axes));
+    w.put(static_cast<uint8_t>(bearing_components));
+    w.put(b.number);
+    w.put(b.method);
+    w.put(b.rules_revision);
+    w.put(b.pulses_per_rev);
+    w.put(b.rolling_elements);
+    w.put(b.band_low_hz);
+    w.put(b.band_high_hz);
+    w.put(static_cast<uint16_t>(0));
+    w.put(wire(b.ball_mm));
+    w.put(wire(b.pitch_mm));
+    w.put(wire(b.angle_deg));
+    for (size_t i = 0; i < axes; ++i) {
+        const BearingAxis &a = b.axes[i];
+        w.put(a.axis);
+        w.put(a.state);
+        w.put(a.reason);
+        w.put(a.signal_problems);
+        w.put(a.revolutions);
+        w.put(a.repaired_pulses);
+        for (size_t component = 0; component < bearing_components; ++component) {
+            const BearingLine &line = a.lines[component];
+            w.put(static_cast<uint8_t>(component));
+            w.put(line.status);
+            w.put(line.owner);
+            w.put(line.confidence_pct);
+            w.put(wire(line.order));
+            w.put(wire(line.score_db));
+        }
+    }
+}
+
+// Decodes the data of a bearing section, version 1. `size` is its length.
+bool get_bearing(Reader &in, size_t size, BearingSection &b)
+{
+    const size_t head = in.get<uint8_t>();
+    const size_t axis_bytes = in.get<uint8_t>();
+    const size_t line_bytes = in.get<uint8_t>();
+    const size_t axes = in.get<uint8_t>();
+    const size_t lines = in.get<uint8_t>();
+    if (!in.ok() || head < bearing_head_bytes || axis_bytes < bearing_axis_bytes ||
+        line_bytes < bearing_line_bytes || axes == 0 || axes > b.axes.size() ||
+        size != head + axes * (axis_bytes + lines * line_bytes)) {
+        return false;
+    }
+    b.number = in.get<uint8_t>();
+    b.method = in.get<uint16_t>();
+    b.rules_revision = in.get<uint16_t>();
+    b.pulses_per_rev = in.get<uint16_t>();
+    b.rolling_elements = in.get<uint16_t>();
+    b.band_low_hz = in.get<uint16_t>();
+    b.band_high_hz = in.get<uint16_t>();
+    in.skip(2);
+    b.ball_mm = in.get<float>();
+    b.pitch_mm = in.get<float>();
+    b.angle_deg = in.get<float>();
+    in.skip(head - bearing_head_bytes);
+    b.axis_count = static_cast<uint8_t>(axes);
+    unsigned seen = 0;
+    for (size_t i = 0; i < axes; ++i) {
+        BearingAxis &a = b.axes[i];
+        a.axis = in.get<uint8_t>();
+        if (a.axis >= b.axes.size() || (seen & (1U << a.axis)) != 0) {
+            return false;
+        }
+        seen |= 1U << a.axis;
+        a.state = in.get<uint8_t>();
+        a.reason = in.get<uint8_t>();
+        a.signal_problems = in.get<uint8_t>();
+        a.revolutions = in.get<uint16_t>();
+        a.repaired_pulses = in.get<uint16_t>();
+        in.skip(axis_bytes - bearing_axis_bytes);
+        for (size_t n = 0; n < lines; ++n) {
+            const uint8_t component = in.get<uint8_t>();
+            BearingLine line;
+            line.status = in.get<uint8_t>();
+            line.owner = in.get<uint8_t>();
+            line.confidence_pct = in.get<uint8_t>();
+            line.order = in.get<float>();
+            line.score_db = in.get<float>();
+            in.skip(line_bytes - bearing_line_bytes);
+            if (component < bearing_components) {
+                a.lines[component] = line;
+            }
+        }
+    }
+    return in.ok();
+}
+
 }  // namespace
 
 size_t encode_frame(const Result &r, uint8_t *buffer, size_t capacity)
@@ -171,6 +277,11 @@ size_t encode_frame(const Result &r, uint8_t *buffer, size_t capacity)
     for (const auto &axis : r.band_rms) {
         for (size_t band = 0; band < count; ++band) {
             w.put(axis[band]);
+        }
+    }
+    for (size_t i = 0; i < r.bearing_count && i < max_bearings; ++i) {
+        if (r.bearings[i].axis_count > 0) {
+            put_bearing(w, r.bearings[i]);
         }
     }
     return w.finish();
@@ -293,6 +404,26 @@ DecodeError decode_frame(const uint8_t *frame, size_t size, Result &out)
     }
     if (!in.ok()) {
         return DecodeError::length;
+    }
+
+    while (in.offset() < payload) {
+        const uint8_t id = in.get<uint8_t>();
+        const uint8_t version = in.get<uint8_t>();
+        const size_t length = in.get<uint16_t>();
+        if (!in.ok() || length > payload - in.offset()) {
+            return DecodeError::section;
+        }
+        if (id == section_id::bearing && version == bearing_section_version &&
+            r.bearing_count < max_bearings) {
+            Reader section(frame + 4 + in.offset(), length);
+            if (!get_bearing(section, length, r.bearings[r.bearing_count])) {
+                return DecodeError::section;
+            }
+            ++r.bearing_count;
+        } else if (r.skipped_sections < 255) {
+            ++r.skipped_sections;
+        }
+        in.skip(length);
     }
     out = r;
     return DecodeError::none;

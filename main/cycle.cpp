@@ -172,4 +172,26 @@ void Processor::finish(Result &out) const
     }
 }
 
+void mark_not_measured(Result &result, bool sensor_failed)
+{
+    result.window_samples = 0;
+    result.flags &= static_cast<uint16_t>(~flag::window_short);
+    result.quality = sensor_failed ? quality::capture_error : 0;
+    result.clipped_samples = 0;
+    result.segments = 0;
+    for (AxisFeatures &axis : result.axis) {
+        axis = {not_available, not_available, not_available, not_available,
+                not_available, not_available, 0,             not_available};
+    }
+    result.deviation.fill(not_available);
+    result.envelope_rms = not_available;
+    result.repetition_hz = not_available;
+    result.evidence = 0;
+    result.verdict = 0;
+    for (auto &axis : result.band_rms) {
+        axis.fill(not_available);
+    }
+    result.bearing_count = 0;
+}
+
 }  // namespace cycle

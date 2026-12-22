@@ -77,8 +77,62 @@ struct AxisFeatures {
     float strongest_amplitude;
 };
 
-// One cycle result, sections A to G of the documentation plus the common frame header.
-// The processor fills the window, quality counters of the samples, features, spectrum and
+// Optional section 1, "bearing": the diagnosis of one bearing from this window. Plain values as
+// they are on the wire; add_bearing() in cycle_bearing.hpp fills them from the bearing core.
+inline constexpr size_t max_bearings = 2;
+inline constexpr size_t bearing_components = 4;  // BPFO, BPFI, BSF, FTF
+inline constexpr uint16_t bearing_rules_revision = 1;
+
+namespace line_status {
+inline constexpr uint8_t not_scored = 0;
+inline constexpr uint8_t clear = 1;
+inline constexpr uint8_t hint = 2;     // rolling element or cage: worth a look, never an alarm
+inline constexpr uint8_t suspect = 3;  // outer or inner race
+}  // namespace line_status
+
+namespace bearing_method {
+inline constexpr uint16_t shaft_locked_removed = 1U << 0;
+}  // namespace bearing_method
+
+inline constexpr uint8_t owner_none = 255;
+inline constexpr uint8_t owner_shaft = 254;
+inline constexpr uint8_t confidence_unknown = 255;
+
+struct BearingLine {
+    float order = not_available;  // in shaft orders
+    float score_db = not_available;
+    uint8_t confidence_pct = confidence_unknown;
+    uint8_t status = line_status::not_scored;
+    uint8_t owner = owner_none;  // component or owner_shaft whose pattern the line belongs to
+};
+
+struct BearingAxis {
+    uint8_t axis = 0;             // 0 X, 1 Y, 2 Z
+    uint8_t state = 2;            // bearing::State: 0 ok, 1 degraded, 2 invalid
+    uint8_t reason = 0;           // bearing::Reason
+    uint8_t signal_problems = 0;  // bits of signal_check::problem
+    uint16_t revolutions = 0;
+    uint16_t repaired_pulses = 0;
+    std::array<BearingLine, bearing_components> lines{};
+};
+
+struct BearingSection {
+    uint8_t number = 0;  // which bearing of the measuring point
+    uint16_t method = 0;
+    uint16_t rules_revision = bearing_rules_revision;
+    uint16_t pulses_per_rev = 0;
+    uint16_t rolling_elements = 0;
+    uint16_t band_low_hz = 0;
+    uint16_t band_high_hz = 0;
+    float ball_mm = not_available;
+    float pitch_mm = not_available;
+    float angle_deg = not_available;
+    uint8_t axis_count = 0;
+    std::array<BearingAxis, 3> axes{};
+};
+
+// One cycle result, sections A to G of the documentation plus the common frame header and the
+// optional sections. The processor fills the window, quality counters of the samples, features, spectrum and
 // bands; the caller fills identity, time, operating state and the references.
 struct Result {
     // Common header.
@@ -96,6 +150,8 @@ struct Result {
     uint32_t boot_id = 0;
     uint32_t cycle_number = 0;
     uint32_t config_id = 0;
+    // Window start. With flag::utc_valid UTC, otherwise the node's own clock since power-on,
+    // which runs on in deep sleep; 0 without either.
     uint32_t utc_s = 0;
     uint32_t utc_age_s = 0xFFFFFFFF;
     uint32_t window_samples = 0;
@@ -143,7 +199,18 @@ struct Result {
     // G. Bands, band RMS in m/s^2 per axis.
     BandSet bands{};
     std::array<std::array<float, max_bands>, 3> band_rms{};
+
+    // Optional sections. Without a bearing the frame ends after the bands.
+    uint8_t bearing_count = 0;
+    std::array<BearingSection, max_bearings> bearings{};
+    // Decoder only: sections with an unknown ID or version that were skipped.
+    uint8_t skipped_sections = 0;
 };
+
+// Turns `result` into the report of a cycle without a measurement: no window and every
+// measured value not available. sensor_failed sets quality::capture_error, otherwise the
+// machine was not in its operating range. Identity, time and operating state stay.
+void mark_not_measured(Result &result, bool sensor_failed);
 
 // Allocates about 890 KB on construction, most of it for the 16384-point velocity Welch sum,
 // and runs the FFTs inside feed(). On the node it needs PSRAM and a task without a real-time
@@ -176,8 +243,8 @@ public:
     {
         return window_first_;
     }
-    // Fitness of one axis for a diagnosis, over the sensor samples of the window. Not part of
-    // the cycle result yet. reference_rms_counts: learned healthy RMS in the same range, or 0.
+    // Fitness of one axis for a diagnosis, over the sensor samples of the window. Its problem
+    // bits go into the bearing section. reference_rms_counts: learned healthy RMS in the same range, or 0.
     signal_check::Report signal_report(size_t axis, double reference_rms_counts = 0.0) const
     {
         return signal_[axis].finish(reference_rms_counts);
