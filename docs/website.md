@@ -22,7 +22,7 @@ Nothing has to be installed on a PC with the project tools. The generator uses `
 powershell -ExecutionPolicy Bypass -File site\build.ps1 -Publish
 ```
 
-This builds, checks and puts the site on the local branch `pages`. `-Push <remote>` also replaces that branch on the remote. The branch holds one commit without history, so the 30 MB do not pile up.
+This builds, checks and puts the site on the local branch `pages`. `-Push <remote>` also replaces that branch on the remote. The branch holds one commit without history, so the 40 MB do not pile up.
 
 **Host: internal, from Forgejo** (user, 2026-12-22). Forgejo serves no pages itself, so `site/server/` has a small Docker setup for the internal server. One container fetches the branch `pages` every minute with a read-only key, the other one is nginx and serves it. Every push of the branch is online a minute later.
 
