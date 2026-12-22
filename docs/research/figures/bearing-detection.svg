@@ -16,7 +16,7 @@
   </style>
   <rect x="1" y="1" width="1038" height="436" rx="16" fill="#f3f8fb" stroke="#d7e3eb"/>
   <text class="heading" x="30" y="43">Bearing replay · persistent faults and onset</text>
-  <text class="label" x="30" y="69">Two experiments with one-second windows and limits fitted on separate healthy data</text>
+  <text class="label" x="30" y="69">One-second windows. Limits: left from separate healthy recordings, right from the first 30 clean windows of the same recording</text>
   <rect x="28" y="93" width="482" height="285" rx="12" fill="#fff" stroke="#d7e3eb"/>
   <rect x="530" y="93" width="482" height="285" rx="12" fill="#fff" stroke="#d7e3eb"/>
   <text class="section" x="48" y="126">CITEF bearing rig</text>

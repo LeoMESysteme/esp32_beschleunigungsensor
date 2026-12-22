@@ -2,7 +2,11 @@
 
 [Project overview](../README.md) · [Data path and processing](firmware/datenpfad-und-verarbeitung.md) · [Wiring](hardware/verdrahtung.md) · [USB interfaces](usb-schnittstellen.md)
 
-`tools/firmware-tour.html` is an interactive walkthrough of the firmware for developers who are new to the project. It shows a top view of the boards and wires. Step by step, it lights up the parts a function uses and pins the exact source lines to that part of the drawing. A small diagram under each text shows where the step sits on the way from the sensor to the PC. The fields on the right show the device state after each step: capture state, detector, tasks per core, FIFO and ring, ports, saved data, sensor registers and log.
+`tools/firmware-tour.html` is an interactive walkthrough of the firmware for developers who are new to the project. Read this page to learn how to open and steer it, what it shows, and how to keep it in step with the code.
+
+**Status 2026-12-22:** the tour matches the firmware on `main`. `scripts/generate_firmware_tour.py --check` passes.
+
+The tour shows a top view of the boards and wires. Step by step, it lights up the parts a function uses and pins the exact source lines to that part of the drawing. A small diagram under each text shows where the step sits on the way from the sensor to the PC. The fields on the right show the device state after each step: capture state, detector, tasks per core, FIFO and ring, ports, saved data, sensor registers and log.
 
 The walkthrough is a simulation. It does not connect to the board. Code, pins and register values are the real ones. Counters, the detector chart and the IP address are made up.
 
@@ -30,7 +34,7 @@ Each step has its own address, for example `firmware-tour.html#who-am-i`, so you
 2. **Boot:** `app_main`, the settings store in NVS, two USB ports, Wi-Fi, the tasks on two cores and the buffers in PSRAM.
 3. **Sensor init:** SPI bus, `WHO_AM_I`, 5 MHz, register configuration with INT1 off. Saved settings take effect.
 4. **Session:** the PC opens the data port, full-rate and monitoring profile, FIFO in continuous mode.
-5. **Block loop:** timed wake, FIFO status, 448-byte DMA burst, tag check, capture ring, processing, handover to core 0.
+5. **Block loop:** timed wake, FIFO status, DMA burst of 448 data bytes, tag check, capture ring, processing, handover to core 0.
 6. **Data out:** frame order, RAW frame, CRC, USB.
 7. **Detector:** nine channels per second, learned set, band, thresholds, events and their raw data.
 8. **Shell & settings:** `status`, the UART0 log, presets, and how settings and band are saved.

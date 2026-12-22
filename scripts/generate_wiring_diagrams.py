@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the three wiring SVGs in docs/assets without third-party packages."""
+"""Generate the wiring and axis SVGs in docs/assets without third-party packages."""
 
 import argparse
 from dataclasses import dataclass
@@ -299,6 +299,79 @@ def adapter_pinout():
     return drawing.output()
 
 
+def arrow(drawing, start, end, color):
+    """A line with a head, along one of the two directions of the drawing."""
+    (x0, y0), (x1, y1) = start, end
+    length = abs(x1 - x0) + abs(y1 - y0)
+    dx, dy = (x1 - x0) / length, (y1 - y0) / length
+    drawing.path([start, (x1 - 14 * dx, y1 - 14 * dy)], color, 4)
+    corners = ((x1, y1), (x1 - 16 * dx + 8 * dy, y1 - 16 * dy + 8 * dx), (x1 - 16 * dx - 8 * dy, y1 - 16 * dy - 8 * dx))
+    drawing.shape("polygon", points=" ".join(f"{x:g},{y:g}" for x, y in corners), fill=color)
+
+
+def sensor_axes():
+    """Axis directions on the sensor board. Datasheet figure 1: seen from above, the pin 1 mark sits at the -X/+Y corner."""
+    drawing = Drawing(
+        800, 440, "Axis directions of the sensor board",
+        "STEVAL-MKI208V1 from above with J1 at the top: X points down, away from J1, Y to the right, Z towards the "
+        "viewer. The pin 1 mark of the IIS3DWB is at its upper right corner. From the left edge: J1 left, Z up, X right.",
+    )
+    x_color, y_color, z_color = "#f47230", "#00b894", "#257de0"  # as in tools/xyz-live.html
+    drawing.text(36, 42, "Axis directions of the sensor board", size=20, weight=750)
+    drawing.text(36, 76, "From above", weight=750)
+    drawing.text(470, 76, "From the left edge, not to scale", weight=750)
+
+    # The photo in the kit data brief shows the board of 25 mm with 591 pixels.
+    def at(x, y):
+        return round(36 + x * 330 / 591, 1), round(90 + y * 330 / 591, 1)
+
+    def part(x0, y0, x1, y1, fill, stroke="none", radius=2):
+        (left, top), (right, bottom) = at(x0, y0), at(x1, y1)
+        drawing.box(left, top, round(right - left, 1), round(bottom - top, 1), fill, stroke, radius=radius)
+
+    part(0, 0, 591, 591, BOARD_BLUE, "#8caacd", radius=6)
+    for x in (54, 537):
+        for y in (54, 537):
+            drawing.dot(*at(x, y), radius=13)
+    part(136, 26, 477, 148, "#364650")
+    for column in range(6):
+        for y in (68, 101):
+            part(224 + 31 * column, y - 5, 234 + 31 * column, y + 5, WHITE, radius=0)
+    drawing.text(*at(180, 95), "J1", size=15, weight=750, fill=WHITE, anchor="middle")
+    drawing.text(*at(295, 566), "STEVAL-MKI208V1", size=13, anchor="middle", fill=MUTED)
+    part(258, 254, 333, 339, "#244361")
+    drawing.dot(*at(345, 242), INK, INK, radius=4)
+    drawing.text(*at(362, 236), "pin 1 mark", size=13)
+
+    center = at(295.5, 296.5)
+    arrow(drawing, center, at(295.5, 500), x_color)
+    arrow(drawing, center, at(520, 296.5), y_color)
+    drawing.dot(*center, WHITE, z_color, radius=10)
+    drawing.dot(*center, z_color, z_color, radius=3)
+    drawing.text(*at(318, 494), "X", size=20, weight=750, fill=x_color)
+    drawing.text(*at(534, 308), "Y", size=20, weight=750, fill=y_color)
+    drawing.text(*at(236, 308), "Z", size=20, weight=750, fill=z_color, anchor="end")
+    drawing.text(*at(236, 340), "towards you", size=13, anchor="end")
+
+    # Seen from the left edge, Y points away from the viewer.
+    drawing.box(470, 300, 290, 16, BOARD_BLUE, "#8caacd", radius=1)
+    drawing.box(488, 244, 60, 56, "#364650", radius=2)
+    drawing.text(518, 278, "J1", size=15, weight=750, fill=WHITE, anchor="middle")
+    drawing.box(596, 288, 38, 12, "#244361", radius=1)
+    arrow(drawing, (615, 294), (615, 160), z_color)
+    arrow(drawing, (615, 294), (736, 294), x_color)
+    drawing.dot(615, 294, WHITE, y_color, radius=10)
+    drawing.path([(610, 289), (620, 299)], y_color, 2.5)
+    drawing.path([(610, 299), (620, 289)], y_color, 2.5)
+    drawing.text(630, 178, "Z", size=20, weight=750, fill=z_color)
+    drawing.text(742, 284, "X", size=20, weight=750, fill=x_color)
+    drawing.text(615, 344, "Y", size=20, weight=750, fill=y_color, anchor="middle")
+    drawing.text(615, 364, "away from you", size=13, anchor="middle")
+    drawing.text(470, 404, "At rest, an axis that points up reads", size=13)
+    drawing.text(470, 420, "about +1000 mg.", size=13)
+    return drawing.output()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if any SVG needs regeneration.")
@@ -307,6 +380,7 @@ def main():
         "iis3dwb-xiao-wiring.svg": overview(),
         "xiao-esp32s3-pinout.svg": xiao_pinout(),
         "mkigibv2-dil24.svg": adapter_pinout(),
+        "sensor-axes.svg": sensor_axes(),
     }
     stale = []
     for name, content in outputs.items():

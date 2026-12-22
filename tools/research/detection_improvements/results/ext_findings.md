@@ -1,17 +1,32 @@
 # Extensions around the bearing diagnosis: findings
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Window, band, axes](window_findings.md) · [Relative alarm](relative_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Which checks around the bearing diagnosis are worth adding: rejecting unusable cycles, detecting wheel flats, a severity trend, unbalance? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC); damaged cycles and wheel impacts were added artificially; some cycles are simulated |
+| Result | The rejection rule discards 0 of 172 clean test records and 97 to 100 % of cycles with strong clipping, a detached sensor, dropouts or a strong knock |
+| Outcome | Unusable-cycle rejection **recommended for adoption**; wheel flat, trend and unbalance only after a test on machine data |
+| Rebuild | `ext_reject.py`, `ext_wheel.py`, `ext_trend.py`, `ext_cost.py` ([commands](#reproduce)) |
+| Corrected 2026-12-22 | share of rejected cycles in the first table, range of bearings that rise again in section 3 |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). A *cycle* is one measurement of the node, about 10.65 s long.
+
 Detection improvement study, prefix `ext_`, 2026-12-21. Code: `ext_checks.py` (pure functions), tests in `test_ext.py` (20 tests, pass). None of the extensions changes `analysis.py` or the package R rules, so the bearing verdicts of the baseline stay exactly as they are and the cached simulated regression (`sim_cache.compare`) is unaffected by construction. All Paderborn numbers are **Paderborn (CC BY-NC; clarify with KAt before product use)**; this also applies to the Paderborn rows of every `ext_*.csv`.
 
 **In short**
 
 | # | Extension | Result on the test part | Node cost per axis and cycle | Verdict |
 | --- | --- | --- | --- | --- |
-| 1 | **Unusable-cycle rejection** `usable_cycle()` | rejects 0 of 172 clean test records [0-2.2 %] and 0 of 365 valid clean records in all; rejects 99-100 % of clipped (from half the peak), detached, dropout and strong-knock cycles, which lose up to 85 of 172 verdicts when not rejected | about 22 ms, under 1 KiB, 388 to 386 days | **adopt** |
+| 1 | **Unusable-cycle rejection** `usable_cycle()` | rejects 0 of 172 clean test records [0-2.2 %] and 0 of 365 valid clean records in all; rejects 97-100 % of clipped (from half the peak), detached, dropout and strong-knock cycles, which lose up to 85 of 172 verdicts when not rejected | about 22 ms, under 1 KiB, 388 to 386 days | **adopt** |
 | 2 | **Wheel flat detector** `once_per_rev()` | 0 false calls on 53 healthy test records [0-7 %] and 0 of 60 bench windows; finds injected once-per-revolution impacts in 41 of 53 records at 4 times and 52 of 53 at 8 times the band RMS; the order-1 line of the existing spectrum gives 15 of 53 false calls | about 5 ms, 0.5 KiB | **try on machine data** (no rail data) |
 | 3 | **Severity / trend** `trend_quantities()` | UORED, same bearings: RMS in 2-4 kHz rises healthy to faulty in 20 of 20 bearings, Spearman 0.74 [0.71, 0.79] (test part 0.83 [0.79, 0.93]); the score in dB does not follow the stage (0.27 [0.01, 0.51]) | about 1 ms, 20 bytes plus the learned values | **try on machine data**; report amplitudes, not only scores |
 | 4 | **Unbalance / misalignment** `shaft_lines()` | no labelled fault exists; healthy spread only: 1x repeats within 2 to 9 dB (5th to 95th percentile), 2x within 3 to 11 dB | none | **try on machine data** |
 
-Battery days: tuned firmware, LoRa SF7, 7 Ah, 10 min interval, `interval_energy/budget.py`; all four checks together cost about 28 ms and change 388 days to 386 (1296 to 1293 at 1 h). CPU times use the per-operation times of `order_analysis/budget.py`; the operation counts are assumed, nothing was measured on the board (`ext_cost.py`, `ext_cost.csv`).
+Battery days: tuned firmware, LoRa SF7, 7 Ah, 10 min interval, `interval_energy/budget.py`; all four checks together cost about 28 ms and change 388 days to 386 (1296 to 1293 at 1 h). *Note of 2026-12-22:* these days come from the energy model of 2026-12-21. The [present model](../../../../docs/firmware/interval-energy-budget.md) gives 434 days for the same case; the difference between the variants matters here, not the total. CPU times use the per-operation times of `order_analysis/budget.py`; the operation counts are assumed, nothing was measured on the board (`ext_cost.py`, `ext_cost.csv`).
 
 ## 1. Unusable-cycle rejection
 
@@ -166,7 +181,7 @@ Paderborn (CC BY-NC), three different bearings with damage extent 0 (K001), 1 (K
 ### What it means
 
 - **There is evidence that amplitudes follow the damage on one bearing, and that the score does not.** The step from healthy to damaged is large and nearly always present (line amplitude and band RMS); the score in dB saturates or falls because the floor rises with the damage.
-- **Developing to faulty is not resolved.** Only 9 to 14 of 20 bearings rise again from `_1` to `_2` (10 of 20 by chance). The quantities separate "healthy" from "damaged", not two damage stages. A severity scale cannot be built from these records.
+- **Developing to faulty is not resolved.** Only 7 to 14 of 20 bearings rise again from `_1` to `_2` (10 of 20 by chance). The quantities separate "healthy" from "damaged", not two damage stages. A severity scale cannot be built from these records.
 - **Across different bearings there is no evidence** that any quantity orders the damage extent (Paderborn).
 - The band RMS is not specific to a bearing fault: anything that raises the vibration in 2-4 kHz raises it. It is a trend value, not a diagnosis.
 
@@ -215,7 +230,7 @@ The line amplitudes are already computed; the band RMS is one multiply-add per 1
 ## Reproduce
 
 ```powershell
-$py = "C:/Users/PaulBrand/Desktop/esp32-s3_stevalmki_project/.venv/Scripts/python.exe"
+$py = "../../../.venv/Scripts/python.exe"   # from the script folder
 cd tools/research/detection_improvements
 & $py -I test_ext.py
 & $py -I ext_reject.py features --cache <cache>

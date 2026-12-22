@@ -2,12 +2,10 @@
 
 [Project overview](../README.md) · **Next:** [Quickstart](quickstart.md) · [USB interfaces](usb-schnittstellen.md) · [Troubleshooting](glossar-fehlersuche.md)
 
-This page takes you from a fresh Windows PC to a working build environment.
+This page takes you from a fresh Windows PC to a working build environment. You do it once per computer. It takes about 30 minutes, most of it download time. At the end the firmware builds on your PC and the recorder is ready.
 
-> [!NOTE]
-> **In short**
+> [!NOTE] In short
 >
-> - Do it once per computer. It takes about 30 minutes, most of it download time.
 > - Install Git for Windows and ESP-IDF **6.0.2** with the Espressif Installation Manager (EIM), including the `esp-clang` tool.
 > - Clone the repository and run `scripts\setup.ps1` once. It ends with `setup: done`.
 > - Activate ESP-IDF in every new PowerShell window before you use `idf.py`.
@@ -19,7 +17,10 @@ This page takes you from a fresh Windows PC to a working build environment.
 | Windows 10 or 11 | All scripts and instructions assume Windows and PowerShell | Linux and macOS are untested |
 | Seeed Studio **XIAO ESP32S3** | The microcontroller board | Needs a USB-C **data** cable. Charge-only cables show no COM port. |
 | **STEVAL-MKI208V1** + **STEVAL-MKIGIBV2** | The IIS3DWB sensor board and its adapter | Connected with the original ribbon cable |
-| 6 jumper wires | Wiring between adapter and XIAO | See the [wiring diagram](hardware/anschlussbilder.md) |
+| Jumper wires for six signals | Wiring between adapter and XIAO | 3V3 goes to two contacts, so it needs a split wire or a small breadboard. See the [wiring diagram](hardware/anschlussbilder.md) |
+| Internet access | Installation, and the first build, which downloads three components | A company proxy can block it |
+| Optional: Chrome or Edge | The [live view](live-view.md) in the browser | The recorder does not need it |
+| Optional: multimeter | [Electrical checks](hardware/verdrahtung.md) of the wiring | Recommended for the first build |
 | Optional: USB-UART adapter (3.3 V) | Only to read firmware log messages | See [reading logs](usb-schnittstellen.md#5-reading-the-firmware-logs) |
 
 ## Install the software
@@ -28,7 +29,7 @@ This page takes you from a fresh Windows PC to a working build environment.
 flowchart LR
     A[Git for Windows] --> B[Espressif Installation Manager]
     B --> C[ESP-IDF 6.0.2 + esp-clang]
-    C --> D[Python packages]
+    C --> D[Check pyserial]
     D --> E[Clone the repository]
     E --> F[scripts/setup.ps1]
     F --> G[Ready]
@@ -62,7 +63,7 @@ flowchart LR
    powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
    ```
 
-   The script ends with `setup: done`. The first run builds the firmware once and takes about 2–3 minutes.
+   **Expected result:** `setup: pre-push check enabled …`, then `check: OK` and at the end `setup: done. Every git push now checks formatting and the firmware build.` The first run builds the firmware and takes about 2 to 3 minutes. The script finds ESP-IDF by itself, so a normal PowerShell window is enough.
 
 ## Open an ESP-IDF shell
 
@@ -73,15 +74,33 @@ A normal PowerShell window does not know the command `idf.py`. Activate ESP-IDF 
 idf.py --version
 ```
 
-The expected output is `ESP-IDF v6.0.2`. EIM also creates an "ESP-IDF 6.0.2 PowerShell" shortcut in the Start menu that does the same.
+**Expected result:** `ESP-IDF v6.0.2`. The installer also puts a shortcut on the desktop (`IDF_v6.0.2_Powershell` on our PC) that opens such a window.
+
+If PowerShell answers `running scripts is disabled on this system`, allow scripts for this window first:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+```
 
 ## Check that it works
 
 | Check | Command | Expected result |
 | --- | --- | --- |
 | ESP-IDF version | `idf.py --version` | `ESP-IDF v6.0.2` |
-| Formatting and build | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | Ends without errors |
-| Unit tests for the recorder | `python -B -m unittest discover -s tests -v` | `OK` |
+| Formatting and build | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | Ends with `check: OK` |
+| Recorder | `python -B -m unittest discover -s tests -p "test_capture_xyz.py"` | `Ran 40 tests` and `OK` (2026-12-22) |
+
+Run the commands in an ESP-IDF shell in the project folder.
+
+**All Python tests** also cover the reference models and need `numpy` and `scipy`. Put them into an environment of their own, not into the one of ESP-IDF, which contains another package named `tests` and stops the full run with an import error. Create it once in an ESP-IDF shell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install numpy scipy pyserial==3.5
+.venv\Scripts\python -B -m unittest discover -s tests
+```
+
+**Expected result:** `OK` at the end, after more than 100 tests. Later test runs need only the last line. You need this environment only to change the recorder or to work with the reference models.
 
 ## Common problems
 
@@ -91,8 +110,9 @@ The expected output is `ESP-IDF v6.0.2`. EIM also creates an "ESP-IDF 6.0.2 Powe
 | `setup.ps1` cannot find ESP-IDF | Installed outside the default paths or another version | Reinstall with EIM and choose **v6.0.2** |
 | `git clone` asks for a password or fails | SSH key missing for the Forgejo server | Ask the project owner to register your key |
 | Script is blocked from running | PowerShell execution policy | Use the full command with `-ExecutionPolicy Bypass` as shown |
+| The first build cannot fetch components | No internet access or a proxy | Connect the PC and build again |
 
-More help: [Troubleshooting](glossar-fehlersuche.md). Continue with the [Quickstart](quickstart.md).
+More help: [Build and flash](glossar-fehlersuche.md#build-and-flash) in the troubleshooting tables. Continue with the [Quickstart](quickstart.md).
 
 ## Related pages
 

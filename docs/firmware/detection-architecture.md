@@ -1,16 +1,32 @@
 # Detection architecture: baselines, triggers and data volume
 
-[Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Improving fault detection](fehlererkennung-verbessern.md) · [Concept](sensorknoten-konzept.md#12-open-points)
+[Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Improving fault detection](fehlererkennung-verbessern.md) · [Concept](sensorknoten-konzept.md#12-open-points)
 
-This page describes an **open architecture question**: how the node, the gateway (CAN Edge on the Raspberry Pi) and the server should share fault detection, where baselines and history live, and when a trigger may cause raw data. Nothing here is decided or implemented. The page collects the problem, what exists, the options and a data budget, so that the decision can be prepared. A [brief for a deeper analysis](../research/detection-architecture-brief.md) hands the research questions on.
+**Status: decided on 2026-12-21, not yet built.** The node evaluates everything itself (option A, with remote maintenance).
 
-**In short:**
+This page explains how the node, the gateway (CAN Edge on the Raspberry Pi) and the server share fault detection, and why. You find the decision first, then the problem behind it, the options and a data budget for continuous monitoring.
+
+## The decision of 2026-12-21
+
+| Part | Job |
+| --- | --- |
+| **Sensor node** | Measures, learns, evaluates and decides locally. It keeps working when the link is down |
+| **CAN Edge and InfluxDB** | Remote monitoring and long-term evaluation: history, trends, dashboards |
+| **Return channel, new** | Configuration, approvals and firmware updates over Wi-Fi. LoRa only for small configuration messages |
+| **Limits computed by the gateway** (option B) | Not now. Only if rail applications need them later |
+
+**Next step:** find out how much CAN Edge has to change for the return channel, the cycle result, the reference versions and the delivery of updates ([backlog](../../TODO.md)). The [review](../research/detection-architecture-review.md#6-recommended-decision) gives the reasons for the decision.
+
+> [!NOTE] Written for continuous monitoring
+> Sections 1 to 4 are the analysis of 2026-12-11. They assume a node that sends all day, for example on a train. The target application since 2026-12-18 is [interval mode](intervallbetrieb-und-betriebsarten.md): the node measures every 10 min to 1 h and produces about 0.1 to 0.6 GB per year ([calculated in the review](../research/detection-architecture-review.md#41-yearly-data-volume)). There, energy and radio time are the limits, not data volume.
+
+**The analysis in short:**
 
 - **The dilemma.** Detection must be sensitive enough to see damage early, quiet enough not to flood the server with raw data on a running train, and configurable for very different mounts (machine, car body, bogie, axlebox). Today one adaptive band per channel does all of this at once, and it cannot.
-- **A trigger is a reason to record, not a confirmed fault.** Separating the two is the core idea: the node decides quickly what raw data to keep, and the gateway decides slowly what is a fault.
-- **Proposed shape (from the draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and gateway diagnosis against a fixed health reference.
+- **A trigger is a reason to record, not a confirmed fault.** Separating the two is the core idea: the node decides quickly what raw data to keep, and a slower diagnosis decides what is a fault. In this analysis the gateway did that; since 2026-12-21 it is the node's job.
+- **Proposed shape (from the draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and diagnosis against a fixed health reference (drafted for the gateway, decided for the node).
 - **Data volume is dominated by raw data.** Monitoring costs about 21 GB per year and sensor at 16 h/day in today's frames. Every raw second costs 60 times a monitoring second, so the raw share, not the trigger count, sets the budget.
-- **Open:** where the long history lives, how operating states reach the node, how a trigger storm is limited, and which numbers a real vehicle recording gives.
+- **Still open:** how a trigger storm is limited, and which numbers a real vehicle recording gives ([section 5](#5-open-questions)).
 
 ## 1. The dilemma
 
@@ -42,10 +58,10 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 | Event raw data at 10 kHz from a 26 s PSRAM ring (262,144 samples, 1.5 MiB), pre 0–10 s, post in quiet windows, max length | Implemented; consecutive events never resend a sample | [Events](ereigniserkennung.md#5-events) |
 | Presets `machine`, `rail-carbody`, `rail-bogie`, `rail-axlebox` | Implemented, rail thresholds not yet from vehicle data | [Presets](einsatzprofile.md#1-presets) |
 | Learned band saved in NVS, armed again after restart | Implemented | [Saved settings](einsatzprofile.md#3-saved-settings-and-band) |
-| Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB | Being merged | [Compact learned set](../research/compact-learned-set.md#recommendation) |
+| Learned set: hybrid of the newest hour exact plus hourly log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.3 MiB (both with scratch) | Implemented | [Compact learned set](../research/compact-learned-set.md#recommendation) |
 | Adoption of lasting changes and notices | Stage B, planned | [Learning rules](baseline-v2-design.md#5-learning-rules) |
 | Fixed health reference and health ratio | Stage C, planned | [Reference and health](baseline-v2-design.md#6-reference-and-health) |
-| Frequency-band energies in shadow mode | Recommended, not started | [Our assessment](fehlererkennung-verbessern.md#our-assessment) |
+| Frequency-band energies in shadow mode | Prototype on branches, not on `main` | [Our assessment](fehlererkennung-verbessern.md#our-assessment) |
 | Operating-state context from the gateway, one band per state | Planned, no protocol yet | [Operating states and context](einsatzprofile.md#4-planned-operating-states-and-context) |
 | Wi-Fi station and TCP port 5001, live only, no replay | Implemented | [Wi-Fi and TCP](../wifi-tcp.md#select-tcp) |
 | Send buffer, replay and gap reporting | Planned | [Transport and loss protection](sensorknoten-konzept.md#7-transport-and-loss-protection), [plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay) |
@@ -54,6 +70,8 @@ Operating states make both worse: at standstill, at 40 km/h and at 160 km/h the 
 In short: the node has one decision path. A crossing of the adaptive band both **keeps raw data** and **means "unusual"**. Nothing records raw data without a trigger, and nothing keeps a reference that does not move.
 
 ## 3. The design space
+
+*Options as collected on 2026-12-11. Option A of [section 3.2](#32-where-state-lives) was chosen.*
 
 ### 3.1 The tiers
 
@@ -96,11 +114,14 @@ The important property: **tiers 1 and 2 keep diagnostic evidence even when tier 
 | Operating state | Receives it | Derives it from vehicle bus or PLC | – |
 | Maintenance labels | – | – | Yes |
 
-**Option A, autonomous node:** the node keeps its 24 h band and a local reference; the gateway only stores. Simple and robust when the link drops, but the node cannot know the operating state or the track.
+**Option A, autonomous node (chosen on 2026-12-21, extended by a return channel):** the node keeps its 24 h band and a local reference; the gateway only stores. Simple and robust when the link drops, but the node cannot know the track, and it knows the operating state only from its own speed and load inputs.
 
 **Option B, gateway-managed node:** the gateway computes limits per operating state from a long history and sends them to the node with a version and a time to live. The node keeps a short local fallback band for the time without gateway. More accurate, but needs a **configuration protocol from the gateway to the node**, which the read-only GSV-32 convention does not have today. [Open points of the design](baseline-v2-design.md#11-open-points)
 
 ### 3.3 Trigger means "record", not "fault"
+
+> [!NOTE] Since the decision of 2026-12-21
+> The separation stays, but the node makes the diagnosis itself. Sections 3.3 to 3.5 give the reasoning of 2026-12-11, in which the gateway did it. Gateway limits come back only if rail needs them.
 
 Separate three outcomes, because they need different reactions:
 
@@ -119,7 +140,7 @@ The two baselines have different jobs ([design, section 2](baseline-v2-design.md
 - The **adaptive band** follows normal change so that it does not trigger forever. It must absorb drift; that is its job.
 - The **fixed health reference** never learns on its own. It is taken from an approved healthy state, per operating state, and only replaced on purpose (after maintenance). A slow drift shows as a rising health ratio or an EWMA or CUSUM statistic against it.
 
-Open: whether the reference lives on the node (fast, works offline) or on the gateway (has states and history), or both with the gateway as owner.
+This was open on 2026-12-11: node (fast, works offline), gateway (has states and history), or both. **Decided on 2026-12-21:** on the node, with approval over the return channel ([section 5](#5-open-questions)).
 
 ### 3.5 Operating-state context
 
@@ -131,7 +152,7 @@ Several triggers close together must not send the same samples twice. Each trigg
 
 Example from the draft concept: triggers at 12, 15 and 24 s with pre = post = 10 s request [2, 22), [5, 25) and [14, 34). Merged, that is [2, 34): 32 s instead of 60 s, 1.92 MB instead of 3.60 MB of 10 kHz XYZ int16 payload.
 
-The firmware already never resends a sample across consecutive events ([events](ereigniserkennung.md#5-events)). What is missing: control clips through the same planner, explicit gap records, and an event that outlasts the 26 s ring must stream continuously instead of being held.
+The firmware already never resends a sample across consecutive events ([events](ereigniserkennung.md#5-events)). Long events already stream while they run. If the link is too slow, overwritten samples show as a gap in the sample index. What is missing: control clips through the same planner and explicit gap records.
 
 ### 3.7 Periodic control clips
 
@@ -148,7 +169,7 @@ A train that triggers at every joint would fill the link. Options, none implemen
 
 ### 3.9 Offline queue
 
-Today the 26 s ring is an acquisition buffer, not a queue, and TCP has no replay ([Wi-Fi page](../wifi-tcp.md#select-tcp)). A field node needs a bounded queue that keeps event metadata before clips, stable device, session and event IDs for deduplication on the gateway, and explicit gap records. PSRAM limits it: about 2.3 MB are free today, and the hybrid learned set frees about 3 MB more. [Plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay)
+Today the 26 s ring is an acquisition buffer, not a queue, and TCP has no replay ([Wi-Fi page](../wifi-tcp.md#select-tcp)). A field node needs a bounded queue that keeps event metadata before clips, stable device, session and event IDs for deduplication on the gateway, and explicit gap records. PSRAM limits it: 5,074 KiB were free on 2026-12-16. [Plan, package D](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#d-autonomous-acquisition-wi-fi-and-replay)
 
 ## 4. Data budget
 
@@ -188,6 +209,7 @@ Assumptions: 16 operating hours per day, 365 days, no control clips, decimal GB,
 | 30 | 3.28 % | 63.1 | 43.5 | 15.4 % | 217 | 196 |
 | 120 | 12.5 % | 181 | 160 | 48.7 % | 642 | 616 |
 
+- **Take the 2 + 2 s columns as a lower limit.** The table uses clips of 4 s. With these settings the firmware's clips last about 5 s at least, because the second that triggered counts too ([events](ereigniserkennung.md#5-events)).
 - **Control clips** of 4 s every 10 min add `d` = 0.67 %. With 6 triggers per hour at 2 + 2 s that gives 38.2 GB today or 18.8 GB compact.
 - **A continuous 10 kHz raw stream** would be 1.26 TB per year at 16 h/day and 1.89 TB at 24 h/day.
 - **One spectrum set per minute** adds 8.8 GB per year at 16 h/day.
@@ -196,6 +218,18 @@ Assumptions: 16 operating hours per day, 365 days, no control clips, decimal GB,
 The calculation is reproducible: the [brief](../research/detection-architecture-brief.md) asks for a calculator script.
 
 ## 5. Open questions
+
+The decision of 2026-12-21 answers some of the questions of 2026-12-11. The numbers stay, because other pages refer to them.
+
+| Question | State on 2026-12-22 |
+| --- | --- |
+| 1 History | **Decided:** long history in CAN Edge and InfluxDB |
+| 2 Ownership of limits | **Decided:** the node (option A) |
+| 3 Gateway to node protocol | **Decided that it comes**, over Wi-Fi. The protocol is open |
+| 4 Operating states | For machines from the node's own speed and load inputs (planned). Open for rail |
+| 7 Health reference | On the node, with approval over the return channel. The statistic is open |
+| 12 Rate of 14.1 KiB/s | Closed on 2026-12-13 |
+| 5, 6, 8 to 11 | Open |
 
 1. **History:** does the long feature history live only on the gateway, with the node keeping 24 h (hybrid set), or does the node also keep longer summaries?
 2. **Ownership of limits:** autonomous node (option A) or gateway-managed limits with a version and time to live (option B)? What does the node do when the limits expire?

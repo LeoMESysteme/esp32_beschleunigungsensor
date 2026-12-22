@@ -1,17 +1,28 @@
 # Data path and processing
 
-[Project overview](../../README.md) · [Firmware tour](../firmware-tour.md) · [Event detection](ereigniserkennung.md) · [Resources and optimisation](ressourcen-und-optimierung.md) · [Concept](sensorknoten-konzept.md)
+[Project overview](../../README.md) · [Firmware tour](../firmware-tour.md) · [Event detection](ereigniserkennung.md) · [Resources and latency](ressourcen-und-optimierung.md) · [Module structure](modularitaet.md) · [Glossary](../glossar-fehlersuche.md#glossary)
 
-This page follows a sample from the IIS3DWB through the firmware to the PC. The [firmware tour](../firmware-tour.md) shows the path step by step on the bench. For measured CPU load, memory and throughput, see [Resources and optimisation](ressourcen-und-optimierung.md).
+This page follows one sample from the vibration sensor to the PC. You learn which task on which core touches it, where it waits, how much time each step may take, how the chain can fail, and which function to open for each step.
+
+**Status 2026-12-22:** describes the firmware on `main`. The code has not changed since the build of 2026-12-16 (`c264d27`). It measures without a break. The product is planned to measure in intervals and sleep between them ([interval mode](intervallbetrieb-und-betriebsarten.md)); that is not built yet.
 
 **In short:**
 
-- The sensor samples at **26.667 kHz** into its own FIFO. The capture task on **core 1** checks the FIFO **every 4 ms** and reads each complete block of 64 in one SPI burst **by DMA**, while it processes the previous block.
-- The raw blocks go into a **ring of 128 blocks** in PSRAM (48 KiB, about 307 ms of samples). The data task on **core 0** sends them over USB or TCP.
-- The capture task also **resamples** every block to exactly **10 kHz**, computes **statistics per 1 s window** and a **Welch spectrum** with a 4096-point FFT.
-- The **monitor** learns a band of RMS, peak and kurtosis, triggers **events** on outliers and keeps 26 s of 10 kHz raw data, so an event can carry the time before its trigger ([event detection](ereigniserkennung.md)).
-- **PSRAM** holds the large buffers that only the CPU touches: the capture ring, spectrum buffers, the learned set of the band and the event raw ring. Since 2026-12-11 the firmware code also executes from PSRAM, and Wi-Fi and lwIP take dynamic buffers from PSRAM where they can. DMA buffers and the FFT work buffer stay in internal RAM.
-- Measurements are never stored on the ESP. A recording only exists once a PC program writes it to disk. Only the settings and the learned band are saved in flash ([saved settings](einsatzprofile.md#3-saved-settings-and-band)).
+- The IIS3DWB samples three axes at **26.667 kHz** into its own FIFO of 512 entries. The `capture` task on core 1 waits 4 ms, reads every complete block of 64 samples by DMA and processes one block while the next one arrives.
+- Each block takes two ways. The **raw samples** go into a ring of 128 blocks in PSRAM (307 ms). The **processing** turns them into 10 kHz data, statistics per second, a spectrum and events.
+- The `data_stream` task on core 0 packs both into frames and sends them over USB or TCP. A slow receiver fills the ring; it never delays a sensor read.
+- The firmware **never skips a sample silently**. When it cannot keep up, the recording stops and the last frame names the reason.
+- The node stores no measurements. A recording exists only once a PC program writes it to disk.
+
+| Question | Section |
+| --- | --- |
+| Which task does what, and when? | [1. Overview](#1-overview) |
+| How does a block get from the sensor into RAM? | [2. From the sensor to the ESP](#2-from-the-sensor-to-the-esp) |
+| What stops a recording, and what gets lost? | [2.3](#23-when-a-recording-stops-by-itself), [9.2](#92-what-is-dropped-when-the-receiver-is-slow) |
+| Where does data wait, and how much fits? | [3. Where the data is kept](#3-where-the-data-is-kept) |
+| What do the resampler, the statistics and the spectrum compute? | [4](#4-processing-overview) to [8](#8-baseline-triggers-and-events) |
+| What goes over the cable? | [9. From the ESP to the PC](#9-from-the-esp-to-the-pc) |
+| Why is a buffer in PSRAM or in internal RAM? | [10. Understanding PSRAM](#10-understanding-psram) |
 
 ## 1. Overview
 
@@ -20,190 +31,219 @@ flowchart LR
     subgraph SENSOR["IIS3DWB"]
         A["ADC<br/>26.667 kHz"] --> FIFO["FIFO<br/>512 entries"]
     end
-    TIMER["4 ms wait timeout"] -->|"wake"| CAP
-    FIFO -->|"SPI burst by DMA, 448 bytes<br/>5 MHz, two buffers"| CAP
+    FIFO -->|"SPI burst by DMA<br/>64 entries, 5 MHz"| CAP
     subgraph CORE1["Core 1"]
-        CAP["capture task<br/>priority 8"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
-        PROC --> MON["monitor<br/>baseline, triggers"]
+        CAP["capture task<br/>waits 4 ms, then reads"] --> PROC["processing::feed()<br/>resampler, statistics, Welch"]
+        PROC --> MON["monitor<br/>band, triggers"]
+        USB["TinyUSB task<br/>USB device stack"]
     end
-    CAP --> RING[("capture ring<br/>128 × 384 bytes, PSRAM")]
+    CAP --> RING[("capture ring<br/>128 blocks")]
     PROC --> QS[("statistics queue<br/>8 windows")]
-    PROC --> SLOT[("spectrum slot<br/>1 spectrum, PSRAM")]
-    MON --> EQ[("event queue<br/>16 frames")]
-    MON --> RAW[("event raw ring<br/>26 s at 10 kHz, PSRAM")]
+    PROC --> SLOT[("spectrum slot<br/>1 spectrum")]
+    MON --> EQ[("event queue<br/>16 events")]
+    MON --> RAW[("event raw ring<br/>26 s at 10 kHz")]
     subgraph CORE0["Core 0"]
-        OUT["data_stream task<br/>priority 4"]
-        SH["shell task<br/>priority 3"]
-        ST["store task<br/>priority 2, NVS"]
-        BT["band task<br/>priority 1"]
+        OUT["data_stream task<br/>builds frames"]
+        SH["shell task"]
+        NET["Wi-Fi and lwIP"]
     end
-    MON -.->|"band request"| BT
     RING --> OUT
     QS --> OUT
     SLOT --> OUT
     EQ --> OUT
     RAW --> OUT
-    OUT -->|"USB CDC MI_00 or TCP port 5001"| PC["PC"]
-    SH -->|"status, stats, events<br/>USB CDC MI_02"| PC
+    OUT --> USB
+    OUT --> NET
+    SH --> USB
+    USB -->|"data MI_00, shell MI_02"| PC["PC"]
+    NET -->|"TCP port 5001"| PC
 ```
 
-Five tasks share the work ([main.cpp](../../main/main.cpp), [monitor.cpp](../../main/monitor.cpp)):
+### 1.1 The tasks
 
-| Task | Core | Priority | Job |
-| --- | --- | --- | --- |
-| `capture` | 1 | 8 | Reads the sensor, fills the ring, runs all signal processing and the monitor |
-| `data_stream` | 0 | 4 | Builds frames and sends them on the data port |
-| `shell` | 0 | 3 | Answers shell commands such as `status`, `stats`, `spectrum` and `events` |
-| `store` | 0 | 2 | Saves changed settings and the learned band in NVS ([node_store.cpp](../../main/node_store.cpp)) |
-| `band` | 0 | 1 | Recomputes the band from the learned set every 10 learned windows |
+A higher number means a higher priority. The task with the highest priority that is ready runs on its core.
 
-The capture task runs on core 1. USB and Wi-Fi run on core 0.
+| Task | Core | Priority | Stack | Wakes | Job |
+| --- | ---: | ---: | ---: | --- | --- |
+| `capture` | 1 | 8 | 4096 bytes | after 4 ms, or when a burst ends | Reads the sensor, fills the ring, runs all signal processing and the monitor |
+| TinyUSB | 1 | 5 | 4096 bytes | on USB events | Moves the bytes of both USB ports |
+| `data_stream` | 0 | 4 | 4096 bytes | every 1 ms while idle | Builds frames and sends them on the data port, reads `START`, `STOP` and settings |
+| `shell` | 0 | 3 | 4096 bytes | every 5 ms while idle | Answers commands such as `status`, `stats` and `events` |
+| `store` | 0 | 2 | 4096 bytes | in the background | Saves changed settings and the learned band in flash ([node_store.cpp](../../main/node_store.cpp)) |
+| `band` | 0 | 1 | 3072 bytes | every 10 learned windows | Recomputes the band from the learned set ([monitor.cpp](../../main/monitor.cpp)) |
 
-**Modules on core 0.** The data stream uses the port selected by `output usb` or `output tcp`. The shell stays on USB. Both use the same port interface. [Wi-Fi and TCP setup](../wifi-tcp.md#select-tcp)
+[main.cpp](../../main/main.cpp) starts `capture`, `data_stream`, `shell` and `store`. The monitor starts `band` at its first window. The TinyUSB task comes from the driver's default configuration, which places it on core 1 (`TINYUSB_DEFAULT_CONFIG()` in esp_tinyusb 3.0.1). It has a lower priority than `capture`, so it runs in the gaps while `capture` waits.
 
-| Module | Job |
-| --- | --- |
-| [transport.hpp](../../main/transport.hpp) | The `Port` interface: connected, write, read, clear |
-| [usb_cdc.cpp](../../main/usb_cdc.cpp) | TinyUSB setup and the two CDC ports. The only module that uses TinyUSB. |
-| [tcp_port.cpp](../../main/tcp_port.cpp) | TCP connection for the binary data stream |
-| [frames.hpp](../../main/frames.hpp) | Frame envelope and CRC of format v1 |
-| [frame_builder.cpp](../../main/frame_builder.cpp) | Payload of every frame type, no I/O |
-| [data_stream.cpp](../../main/data_stream.cpp) | Session, frame order, raw and GSVmulti mode on one port |
-| [gsvmulti_stream.cpp](../../main/gsvmulti_stream.cpp) | 10 Hz text lines for GSVmulti |
-| [shell_commands.cpp](../../main/shell_commands.cpp) | Commands and replies of one shell connection, no I/O |
-| [shell.cpp](../../main/shell.cpp) | Line input, greeting and reply output on one port |
+Wi-Fi adds system tasks. `sdkconfig.defaults` pins the Wi-Fi driver and lwIP to core 0, away from the capture.
 
-The statistics queue, the spectrum slot, the event queue, the event raw ring and the capture ring each have exactly one reader. Two ports with the same data at the same time, for example USB and TCP, therefore need a fan-out or the send buffer planned in the [sensor node concept](sensorknoten-konzept.md#3-data-flow).
+> [!NOTE] What the load figure covers
+> The line `Core 1` in `status` counts the time in which the capture task does not wait. Work of the TinyUSB task in those waits does not show there.
+
+### 1.2 One block, function by function
+
+Open the function in the last column to read the code of a step.
+
+| # | Step | Task | Function |
+| ---: | --- | --- | --- |
+| 1 | Set up the sensor once at boot | `capture` | `iis3dwb::init()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) |
+| 2 | Start a session: range, clock check, FIFO on | `capture` | `capture::run()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
+| 3 | Wait, read the FIFO level, start and collect bursts | `capture` | `acquire()` in [xyz_capture.cpp](../../main/xyz_capture.cpp), `start_burst()`, `finish_burst()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) |
+| 4 | Check the tags, copy the samples into the ring | `capture` | `validate_and_unpack_fifo_block()`, `store()` in [xyz_capture.cpp](../../main/xyz_capture.cpp) |
+| 5 | Resample to 10 kHz, add up the statistics | `capture` | `feed()`, `push_input()`, `finish_window()` in [processing.cpp](../../main/processing.cpp) |
+| 6 | Collect segments, run one FFT per block | `capture` | `welch::push()`, `welch::step()`, `finish()` in [spectrum.cpp](../../main/spectrum.cpp) |
+| 7 | Learn, judge, record event data | `capture` | `monitor::push()`, `monitor::window()` in [monitor.cpp](../../main/monitor.cpp) |
+| 8 | Publish the block | `capture` | end of `store()`: `write_block` + 1 |
+| 9 | Choose the next frame | `data_stream` | `RawStream::next_frame()` in [data_stream.cpp](../../main/data_stream.cpp) |
+| 10 | Build the frame with sequence number and CRC | `data_stream` | `frames::Builder` in [frame_builder.cpp](../../main/frame_builder.cpp), `Writer::finish()` in [frames.hpp](../../main/frames.hpp) |
+| 11 | Hand the bytes to USB or TCP | `data_stream` | `CdcPort::write()` in [usb_cdc.cpp](../../main/usb_cdc.cpp), `TcpPort::write()` in [tcp_port.cpp](../../main/tcp_port.cpp) |
+
+Frames and transport are separate: both ports implement the interface `transport::Port`, so the data stream does not know which one it uses. `output usb` or `output tcp` selects it. The shell always stays on USB. [Which module uses which](modularitaet.md#1-todays-structure)
 
 ## 2. From the sensor to the ESP
 
 ### 2.1 The sensor keeps sampling on its own
 
-The IIS3DWB runs its ADC at a fixed **26.667 kHz** for all three axes. It does not wait for the ESP. Each sample goes into the sensor's own **FIFO**, which holds up to 512 entries. One entry is 7 bytes: a tag byte, then X, Y and Z as 16-bit little-endian values. [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=31)
+The IIS3DWB samples all three axes at a fixed **26.667 kHz** and does not wait for the ESP. The bench sensor really runs at 26,759 Hz (one-hour run of 2026-12-09). Each sample goes into the sensor's **FIFO**. One entry has 7 bytes: a tag byte, then X, Y and Z as 16-bit little-endian values. The FIFO holds 512 entries, about 19 ms. [AN5444, page 22](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=22)
 
-`iis3dwb::init()` in [iis3dwb.cpp](../../main/iis3dwb.cpp) sets the sensor up once at boot:
+`iis3dwb::init()` sets the sensor up once at boot:
 
 | Register | Value | Meaning |
 | --- | --- | --- |
 | `WHO_AM_I` (`0x0F`) | read `0x7B` | Checked at 1 MHz and again at the capture clock before anything else |
 | `CTRL3_C` (`0x12`) | `0x44` | Block data update and address auto-increment |
-| `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries |
+| `CTRL6_C` (`0x15`) | `0x00` | All three axes on |
+| `FIFO_CTRL1/2` (`0x07`, `0x08`) | 64 | FIFO watermark at 64 entries. Only a flag inside the sensor uses it |
 | `FIFO_CTRL3` (`0x09`) | `0x0A` | Store accelerometer data in the FIFO at the full rate |
 | `INT1_CTRL` (`0x0D`) | `0x00` | INT1 output off. A switching INT1 output corrupted FIFO bursts ([why](#why-int1-is-off)) |
 | `CTRL1_XL` (`0x10`) | `0xA0`, `0xA8`, `0xAC` or `0xA4` | Accelerometer on, 26.667 kHz, ±2, 4, 8 or 16 g (`range`, set at every capture start) |
 | `FIFO_CTRL4` (`0x0A`) | `0x06` / `0x00` | Continuous FIFO mode while recording, bypass otherwise |
 
+Registers and values: [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=26).
+
 ### 2.2 One block, step by step
 
-The ESP does not poll the sensor 26 667 times per second. It waits until 64 samples have collected and then fetches all of them at once. That is one **block**, every 2.4 ms, about 417 times per second.
+The ESP does not ask the sensor 26,667 times per second. It lets samples collect and fetches **blocks** of 64. The sensor fills one block every 2.4 ms, about 417 per second.
 
-```mermaid
-sequenceDiagram
-    participant S as IIS3DWB FIFO
-    participant C as capture task (core 1)
-    participant R as capture ring
-    participant U as data_stream task (core 0)
-    S->>S: about 197 samples collected (7.4 ms on average)
-    C->>C: wait timeout ends (FIFO_POLL_TICKS)
-    C->>S: read FIFO_STATUS1/2 (fill level, overrun)
-    C->>S: start_burst(slot): DMA from 0x78, 64 × 7 bytes
-    Note over C: meanwhile the previous block (pending)
-    C->>C: check tags, drop tag bytes
-    C->>R: write block at write_block % 128
-    C->>C: processing::feed(block)
-    C->>R: write_block + 1 (release)
-    S-->>C: finish_burst(): DMA done, block becomes pending
-    U->>R: front(): next block available?
-    U->>U: build RAW frame, send over USB
-    U->>R: pop(): read_block + 1
-```
+![Computed time line over 40 ms. The FIFO level rises while the capture task waits and falls while it reads blocks. The three FFTs of a spectrum segment let it rise further, here to 350 of 512 entries. Published blocks are picked up by data_stream at its next 1 ms tick.](../assets/chain-cycle.svg)
 
-What each step does, in [xyz_capture.cpp](../../main/xyz_capture.cpp):
+The time line comes from a model of the loop, not from a recording. With the measured step times it gives 134 wakes per second with 3.1 blocks each. The board measured 136 and 3.1 in one hour. The picture shows the spectrum segment with the highest FIFO level in a minute.
 
-1. **Timed wake.** The capture task waits 4 ms on its task notification. The sensor's INT1 output stays off, because an INT1 edge during a burst corrupted the FIFO data ([why](#why-int1-is-off)). The task reads and processes every complete block before it waits again, so one cycle takes 4 ms plus that work. In the 1-hour acceptance run a wake came every 7.4 ms on average and read 3.1 blocks.
-2. **FIFO status.** The task reads the fill level and the overrun flags. It reads blocks while at least 64 entries are waiting. With fewer, it first processes the pending block, if there is one, and then waits for the next timed wake.
-3. **SPI burst by DMA.** `start_burst()` queues one SPI transaction of 448 bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes in the command phase, so the DMA buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag register, so one long read returns 64 complete entries. The transfer takes about 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
-4. **Work on the previous block meanwhile.** While the DMA runs, the task handles the *pending* block from the last burst, steps 5 to 7. `finish_burst()` then waits only for the rest of the transfer, and the new burst becomes the pending block. The two buffers alternate. Status reads use polling transactions, so they only start after the queued burst has been collected; the ESP-IDF SPI driver does not allow both kinds to overlap on one device.
-5. **Check and unpack.** `validate_and_unpack_fifo_block()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity bit must be correct, and the 2-bit slot counter must count 0, 1, 2, 3, 0 and so on without a gap. It then copies only the 6 data bytes into the ring. A block of 64 samples is 384 bytes.
-6. **Processing.** `processing::feed()` runs the resampler, the statistics, a part of the FFT and the monitor on the block (sections 4 to 8).
-7. **Publish.** Only now does the task advance `write_block`. From this moment the USB task may read the block.
+One pass of the loop in `acquire()`:
 
-Before the DMA burst the CPU waited for every transfer with `spi_device_polling_transmit`, about 34 % of core 1. Now it waits about 5 %. The shell commands `spi poll|dma` and `spi clock <MHz>` switch the variant for the next capture; the default is DMA at 5 MHz ([concept, section 9.3](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)). Every capture start reads four registers with known values 256 times at the chosen clock and stops with an SPI error on any mismatch.
+1. **Timed wake.** The task waits 4 ticks of 1 ms on its notification (`FIFO_POLL_TICKS`). `STOP` ends the wait early.
+2. **FIFO status.** It reads the fill level and the overrun flags. While at least 64 entries are waiting, it reads blocks. With fewer, it processes the block that is still pending and waits again.
+3. **SPI burst by DMA.** `start_burst()` queues one transaction of 448 data bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes first, as one byte in the command phase. So 449 bytes cross the bus, and the buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag, so one long read returns 64 complete entries. It takes 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
+4. **Work on the previous block meanwhile.** While the DMA runs, the task handles the *pending* block of the last burst (steps 5 to 7). Then `finish_burst()` waits for the rest of the transfer, and the new burst becomes the pending block. The two buffers alternate. A status read uses a polling transaction, and the SPI driver does not allow one while a queued burst is open on the same device.
+5. **Check and unpack.** `validate_and_unpack_fifo_block()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity must be right, and the 2-bit slot counter must count 0, 1, 2, 3, 0 without a gap. Then it copies the 6 data bytes. A block of 64 samples is 384 bytes.
+6. **Processing.** `processing::feed()` runs the resampler, the statistics, a part of the FFT and the monitor (sections 4 to 8).
+7. **Publish.** Only now does the task advance `write_block`. From this moment `data_stream` may read the block.
 
-![A FIFO entry of 7 bytes, the tag is checked and dropped, 6 bytes go into the ring block. Below, the 128-block ring with the queued blocks between read_block and write_block.](../assets/chain-capture-ring.svg)
+Before a session starts, `set_clock()` reads five registers with known values 256 times at the chosen clock. Any mismatch ends the session with an SPI error.
+
+**The time budget of the loop:**
+
+| Step | Time | How it is known |
+| --- | --- | --- |
+| Block arrives in the FIFO | 2.4 ms | 64 samples at 26.667 kHz |
+| SPI burst, CPU free | 0.72 ms | computed: 449 bytes at 5 MHz |
+| CPU time in SPI driver calls | 0.07 ms per block | measured 2026-12-09, status reads included |
+| Tag check, copy and bookkeeping | about 0.09 ms per block | computed: what remains of the measured busy time |
+| Resampler, statistics and monitor | about 0.24 ms per block | measured 2026-12-04, average |
+| One FFT axis | at most 4.0 ms, in 3 of about 85 blocks | upper limit from the measured spectrum time (58.3 ms per second for 14.6 transforms) |
+| Whole cycle from wake to wake | 7.4 ms, 3.1 blocks | measured 2026-12-09 over 1 h |
+| Entries waiting at a wake | about 165 of 512 on average. A whole cycle reads 197, because more arrive during the reading | model; 197 from the measured cycle |
+| Highest FIFO level in normal operation | about 350 of 512, 6 ms left | model, with the upper limit for the FFT |
+
+A polling burst would keep the CPU busy during the transfer. `spi poll|dma` and `spi clock <MHz>` switch the variant for the next capture. DMA at 5 MHz is the default ([measurements](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)).
+
+> [!NOTE] One open detail
+> Four ticks should end the wait after 3 to 4 ms. The model needs 4 to 5 ms to reproduce the measured 136 wakes per second; with 3 to 4 ms it gives 178. The reason for the extra tick is not known. `python scripts/capture_cycle.py` prints both.
 
 ### 2.3 When a recording stops by itself
 
 The capture loop never skips data silently. It ends the recording and reports the reason in the final STATUS frame and in `status`:
 
-| Counter | Cause |
-| --- | --- |
-| `fifo_overruns` | The sensor FIFO overflowed, because the ESP read too late. The FIFO holds 512 entries, about 19 ms. A wake finds about 197 entries on average, so about 12 ms of slack are left. |
-| `dropped_blocks` | The ring was full, because USB did not take blocks out fast enough |
-| `tag_errors` | A tag byte was wrong: wrong sensor, parity or slot sequence |
-| `spi_errors` | An SPI transaction failed or timed out, the register check at capture start found a mismatch, or the FIFO did not reach 64 entries for 100 ms |
+| Counter | Cause | What to check |
+| --- | --- | --- |
+| `fifo_overruns` | The sensor FIFO overflowed because the ESP read too late. From an average wake, about 13 ms of delay are enough, during a spectrum about 6 ms (model) | New work on core 1, an SPI clock below about 1.6 MHz (model) |
+| `dropped_blocks` | The ring was full because the receiver did not read for about 0.3 s | PC program, Wi-Fi link ([TCP stability](../wifi-tcp.md#stability-at-full-rate)) |
+| `tag_errors` | A tag byte was wrong: sensor ID, parity or slot sequence | [SPI and FIFO diagnosis](../diagnostics/spi-fifo-debugging.md) |
+| `spi_errors` | A transaction failed or timed out (10 ms), the register check found a mismatch, or the FIFO did not reach 64 entries for 100 ms | Wiring, supply, SPI clock |
+
+The STATUS frame also carries a text of up to 63 characters, for example `tag=0x00 slot=0 expected=1 entry=5`. If the FIFO cannot be switched off at the end, the sensor counts as unavailable until the next restart.
 
 <a id="why-int1-is-off"></a>
 ### 2.4 Why INT1 is off
 
-Until 2026-12-09 the sensor raised INT1 at the 64-entry watermark and the interrupt woke the capture task. From 2026-12-04 on, the bench returned corrupt FIFO tags within seconds to minutes. The fault always sat a few entries into a burst, at the point where the FIFO level fell below the watermark while the burst read it, which is when the INT1 output switches back. With the SPI clock changed, the fault moved with that point: entries 7-9 at 2.5 MHz, 4-5 at 5 MHz, 4 at 10 MHz.
+Until 2026-12-09 the sensor raised its INT1 output at the 64-entry watermark, and the interrupt woke the capture task. From 2026-12-04 on, the bench returned corrupt FIFO tags within seconds. The fault sat a few entries into a burst, where the level falls below the watermark and the INT1 output switches back.
 
-With `INT1_CTRL` = `0x00` and the FIFO read on a 4 ms timer, every test run was clean, while every alternating run with INT1 on failed. The sensor's internal watermark flag kept switching in both cases, so the INT1 output, not the watermark logic, is the trigger. The fault also happened with nothing connected to INT1 at the XIAO. Why the output disturbs the SPI read inside the sensor is not known.
+With `INT1_CTRL` = `0x00` and the FIFO read on a timer, every test run was clean. The sensor's internal watermark flag kept switching in both cases, so the output is the trigger, not the watermark logic. The fault also happened with nothing connected to INT1. Why the output disturbs the SPI read is not known. The [diagnosis](../diagnostics/spi-fifo-debugging.md) has the proof, all 173 runs and what remains open.
 
 | Item | INT1 interrupt (before) | Timed reads (now) |
 | --- | --- | --- |
-| Wake-ups | about 417 per second | 136 per second, 3.1 blocks each (measured, 1 h) |
-| Oldest sample in the FIFO at a wake | about 2.4 ms | about 7.4 ms on average |
-| Slack before a FIFO overrun | about 17 ms | about 12 ms on average |
-| RAM | | unchanged |
+| Wakes | about 417 per second | 136 per second, 3.1 blocks each (measured, 1 h) |
+| Oldest sample in the FIFO at a wake | about 2.4 ms | about 6 ms on average (model) |
+| Room before a FIFO overrun at a wake | about 17 ms | about 13 ms on average (model) |
 
-Acceptance on 2026-12-09: a 1-hour full-rate capture with `status` polled on the shell port every 10 s recorded 96,335,808 samples without a FIFO, SPI, tag or dropped-block error. The ring peaked at 17 of 128 blocks. The full test log is in the [SPI and FIFO diagnosis](../diagnostics/spi-fifo-debugging.md), section 16, runs 139-173. The STATUS frame's last counter now counts FIFO wake-ups instead of INT1 interrupts, so its format is unchanged.
+Acceptance on 2026-12-09: a 1-hour full-rate capture recorded 96,335,808 samples without a FIFO, SPI, tag or dropped-block error, with `status` polled every 10 s. The ring peaked at 17 of 128 blocks. The last counter of the STATUS frame has counted FIFO wakes instead of INT1 interrupts since then; the format is unchanged.
 
 ## 3. Where the data is kept
 
 ### 3.1 The capture ring
 
-The capture ring is the buffer between the capture task and the USB task. It decouples two speeds: the sensor delivers at a fixed rate, while USB sends in bursts and sometimes pauses, for example while a SPECTRUM frame of several kilobytes goes out.
+The capture ring sits between the capture task and `data_stream`. The sensor delivers at a fixed rate, while a receiver reads in bursts and sometimes pauses.
+
+![A FIFO entry of 7 bytes, the tag is checked and dropped, 6 bytes go into the ring block. Below, the 128-block ring with the queued blocks between read_block and write_block.](../assets/chain-capture-ring.svg)
 
 It is a **single-producer, single-consumer ring** without a lock:
 
-- `ring` is an array of 128 blocks. `ring_us` keeps the uptime at which each block was read.
-- `write_block` counts the blocks written so far. Only the capture task changes it.
-- `read_block` counts the blocks taken out. Only the USB task changes it.
-- The slot of a block is `counter % 128`. Both counters only grow. Because 128 divides 2³², the slots stay correct when the counters wrap after about 119 days.
+- `ring` holds 128 blocks. `ring_us` holds the time at which each block was read.
+- `write_block` counts the blocks written. Only `capture` changes it. `read_block` counts the blocks taken out. Only `data_stream` changes it.
+- The slot of a block is `counter % 128`. The counters only grow. Because 128 divides 2³², the slots stay correct when a counter wraps after about 119 days.
 - `write_block − read_block` is the number of queued blocks. 0 means empty, 128 means full.
 
-Why no mutex is needed: each counter has exactly one writer. The capture task first writes the block data and then stores `write_block` with *release* order. The USB task loads `write_block` with *acquire* order before it reads the block. That pairing guarantees that the USB task never sees the new counter before the block data. In the other direction, `pop()` releases the slot only after the frame has been built.
+No lock is needed, because each counter has one writer. The capture task writes the block first and then stores `write_block` with *release* order. `data_stream` loads it with *acquire* order before it reads the block. This pairing guarantees that core 0 never sees the new counter before the data. In the other direction, `pop()` frees the slot only after the frame holds its own copy.
 
-128 blocks hold about 307 ms of data. In the 1 h run of stage 2 the ring needed at most 44 blocks, in the 1 h run of stage 3 with the DMA burst 16 blocks, so there is enough headroom ([Resources, section 3](ressourcen-und-optimierung.md#3-latency)). Over TCP at full rate the peak reached 48 to 51 blocks (2026-12-11). If the ring does fill up, the recording stops with `dropped_blocks` instead of overwriting old data.
+128 blocks last about 307 ms. The highest levels measured so far:
 
-The block data live in PSRAM since 2026-12-11: each slot is written once and read once, in order, which suits the PSRAM cache. The counters and `ring_us` stay in internal RAM (see the atomics note in [section 10.1](#101-two-kinds-of-ram)).
+| Run | Highest level | Time bridged |
+| --- | ---: | ---: |
+| USB, full rate, 1 h, 2026-12-09 | 17 of 128 | 41 ms |
+| USB, full rate, 1 h, 2026-12-02, before the DMA burst | 44 of 128 | 106 ms |
+| TCP, full rate, 2026-12-11 | 51 of 128 | 122 ms |
+| TCP, full rate, 1 h, 2026-12-16 | full, 87 aborted captures | over 307 ms |
+
+A larger ring in PSRAM is an open step in the [catalogue](optimierungen.md#larger-capture-ring).
 
 ### 3.2 All buffers at a glance
 
-Every buffer is a static array. Nothing is allocated at run time. Buffers that only the CPU touches and that are accessed mostly in order live in PSRAM ([section 10](#10-understanding-psram)).
+Large buffers are static arrays, so their place and size are fixed at build time. Two tables of the FFT library, 16 KiB of twiddle factors and 8 KiB for the bit reversal, come from the internal heap at the first full-rate session. Buffers that only the CPU touches, mostly in order, live in PSRAM ([section 10](#10-understanding-psram)).
 
 | Buffer | Size | Where | Holds | Writer → reader |
-| --- | --- | --- | --- | --- |
-| SPI burst buffers | 2 × 448 bytes | internal | Two FIFO bursts, DMA targets | SPI DMA → capture task |
-| Capture ring | 48 KiB | PSRAM | 128 raw blocks at 26.667 kHz | capture task → data_stream |
-| Resampler history | 3 × 412 floats, 4.8 KiB | internal | The last 135 input samples per axis, doubled and padded | capture task |
-| Resampler taps, aligned | 6.6 KiB | internal | Every phase four times, shifted for ESP-DSP | constant after start |
-| Statistics queue | 8 windows | internal | `WindowStats` per 1 s | capture task → data_stream |
-| Spectrum ring | 51 KiB | PSRAM | 4352 output samples per axis at 10 kHz | capture task |
-| FFT work buffer | 32 KiB | internal | One complex 4096-point FFT | capture task |
-| Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | capture task |
-| Spectrum slot | 24 KiB | PSRAM | One finished spectrum, 3 × 2049 bins | capture task → data_stream |
-| Hann window | 16 KiB | PSRAM | 4096 window weights | constant after start |
-| Learned set | 441 KiB | PSRAM | Exact float32 ring (3,600 + 600 slots) and sparse hour summaries, up to 86,400 accepted values per channel | capture task → band task |
-| Band scratch | 44 KiB | PSRAM | One channel's raw values and histograms for quantile selection | band task |
-| Event raw ring | 1.5 MB | PSRAM | 2^18 samples per axis at 10 kHz in counts, 26 s | capture task → data_stream |
-| Event queue | 16 events | internal | EVENT frames, start and end | capture task → data_stream |
-| Frame buffer | about 4 KiB | internal | The frame being sent | data_stream |
+| --- | ---: | --- | --- | --- |
+| Sensor FIFO | 512 entries, 19 ms | sensor | Samples with tags | sensor → SPI DMA |
+| SPI burst buffers `bursts` | 2 × 448 bytes | internal | Two FIFO bursts | SPI DMA → `capture` |
+| Capture ring `ring` | 48 KiB, 307 ms | PSRAM | 128 raw blocks at 26.667 kHz | `capture` → `data_stream` |
+| Resampler history | 4.8 KiB | internal | The last 135 input samples per axis, stored twice | `capture` |
+| Resampler taps, aligned | 6.6 KiB | internal | Every filter phase four times, shifted | constant |
+| Statistics queue | 8 windows, 8 s | internal | `WindowStats` per second | `capture` → `data_stream` |
+| Spectrum ring | 51 KiB, 435 ms | PSRAM | 4352 samples per axis at 10 kHz | `capture` |
+| FFT work buffer | 32 KiB | internal | One complex 4096-point FFT | `capture` |
+| Power sums | 24 KiB | PSRAM | Sum of \|X\|² per bin and axis | `capture` |
+| Spectrum slot | 24 KiB, 1 spectrum | PSRAM | 3 × 2049 amplitudes | `capture` → `data_stream` |
+| Hann window | 16 KiB | PSRAM | 4096 weights | constant after start |
+| Learned set | 441 KiB, up to 24 h | PSRAM | Per channel one exact hour and hourly histograms | `capture` → `band` |
+| Band scratch | 44 KiB | PSRAM | One channel's copy for the quantiles | `band` |
+| Event raw ring | 1.5 MiB, 26 s | PSRAM | 2^18 samples per axis at 10 kHz, in counts | `capture` → `data_stream` |
+| Event queue | 16 events | internal | Starts and ends of events | `capture` → `data_stream` |
+| Frame buffer | 4,053 bytes | internal | The frame being sent | `data_stream` |
+| TinyUSB buffers, both ports | 16.5 KiB | internal | 2 KiB per direction and port, plus endpoint buffers | `data_stream`, `shell` ↔ TinyUSB |
 
-The statistics queue and the spectrum slot are lock-free in the same way as the capture ring. The spectrum slot holds a single spectrum. If the USB task has not sent the previous one when the next is ready, the new one is counted in `dropped` and only its summary is kept for the shell.
+The sizes are those of the linked firmware (`nm` on the build of `c264d27`, 2026-12-16).
 
-**Measurements are stored on the PC.** `scripts/capture_xyz.py record` or the [live view](../live-view.md) writes the frames to a file. The ESP forgets the measurements when a recording ends or the board restarts. It keeps only its settings and the learned band in NVS ([saved settings](einsatzprofile.md#3-saved-settings-and-band)).
+Every queue between the cores has exactly one reader. Sending the same data over USB and TCP at once would need a second set of read positions or a send buffer ([concept](sensorknoten-konzept.md#3-data-flow)).
+
+**Measurements are stored on the PC.** `scripts/capture_xyz.py record` or the [live view](../live-view.md) writes the frames to a file. The node keeps only its settings and the learned band in flash ([saved settings](einsatzprofile.md#3-saved-settings-and-band)).
 
 ## 4. Processing overview
 
@@ -225,15 +265,17 @@ flowchart LR
     MO --> EV["EVENT frames<br/>and event raw data"]
 ```
 
-The shell command `stats` shows the time per 1 s window and splits it with the CPU cycle counter. Measured on 2026-12-04 with `-O2` and ESP-DSP, before baseline v2 (stage A measured 29.0 ms for the monitor on 2026-12-11):
+The shell command `stats` shows the time per 1 s window and splits it with the CPU cycle counter. The last split on record is from 2026-12-04, with `-O2` and ESP-DSP:
 
-| Part | Time per window | Share of core 1 |
+| Part | Time per 1 s window | Share of core 1 |
 | --- | --- | --- |
 | Resampler | 39.1 ms | 3.9 % |
 | Statistics | 10.5 ms | 1.1 % |
 | Welch spectrum | 58.3 ms | 5.8 % |
 | Monitor | 25.2 ms | 2.5 % |
 | `DSP` total, including per-block overhead | 156.7 ms | 15.7 % |
+
+Two things have changed since then: baseline v2 raised the monitor to 29.0 ms, and executing the code from PSRAM lowered the load of core 1 (both 2026-12-11). [All load figures](ressourcen-und-optimierung.md#2-cpu-time-on-core-1)
 
 `scripts/window_stats.py` is the reference model in Python. `window_stats.py check` recomputes statistics and spectra from a recording with numpy and compares them with the values from the ESP.
 
@@ -248,10 +290,26 @@ The sensor rate is fixed at 26.667 kHz and cannot be set to 10 kHz. The rest of 
 Conceptually, the resampler does three things:
 
 1. **Upsample by 3.** Insert two zeros after every input sample. The signal now has 80 kHz.
-2. **Low-pass filter at 80 kHz.** A FIR filter removes everything above 5 kHz. 5 kHz is the Nyquist frequency of the target rate. The sensor still passes signal up to about 6.3 kHz, and without the filter it would fold back into the 0 to 5 kHz range as aliasing.
+2. **Low-pass filter at 80 kHz.** A FIR filter removes what lies above 5 kHz, half the target rate. The sensor itself still passes vibration up to about 6.3 kHz (−3 dB, typical; [datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). Without the filter, that part would fold back and appear as a false line below 5 kHz. This is called **aliasing**.
 3. **Downsample by 8.** Keep every 8th sample. 80 kHz / 8 = 10 kHz.
 
 The filter is a Kaiser-windowed sinc with **405 taps** at 80 kHz: passband up to 4.5 kHz, stopband from 5.5 kHz, about **80 dB** attenuation. `window_stats.py taps` designs it and generates [resampler_taps.hpp](../../main/resampler_taps.hpp). The taps sum to 3, which compensates for the zeros inserted in step 1. The filter delays the signal by (405 − 1) / 2 samples at 80 kHz, which is **2.53 ms**.
+
+![Gain of the resampler over the vibration frequency. Up to 4.5 kHz a vibration passes unchanged, at 5 kHz half of the amplitude remains, from 5.5 kHz on it is removed by at least 80 dB. Below, the frequency at which a vibration would appear in the 10 kHz data.](../assets/chain-response.svg)
+
+| Vibration at the sensor | In the 10 kHz data |
+| --- | --- |
+| up to 4.5 kHz | unchanged, true frequency |
+| 4.5 to 5 kHz | true frequency, amplitude falls to one half |
+| 5 to 5.5 kHz | folds back to 5 to 4.5 kHz, amplitude from one half down to 0.0001 |
+| above 5.5 kHz | removed, at most 0.0001 of the amplitude |
+
+So treat lines between 4.5 and 5 kHz with care: they can be too small, or come from just above 5 kHz. The raw data at 26.667 kHz are not filtered by the ESP.
+
+> [!NOTE] The frequency axis follows the sensor clock
+> All frequencies assume exactly 26,667 samples per second. The sensor clock may be off by ±1 % (typical) and ±2 % (maximum) at 25 °C ([datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). The bench sensor runs 0.35 % fast, so a line shown at 1,000 Hz is really at 1,003.5 Hz, and a window of "1 s" lasts 0.997 s. This matters when you compare a line with a shaft speed from another clock.
+>
+> To correct a line, multiply it by the measured rate divided by 26,667 Hz. `capture_xyz.py verify` prints the measured rate as `measured_hz`. Do not use the estimate in `status`: it comes from the factory trim value and reads 26,627 Hz on the bench sensor, where 26,761 Hz were measured.
 
 ### 5.3 The polyphase trick
 
@@ -308,6 +366,8 @@ Each finished window goes into the statistics queue for STATS frames, into a cop
 
 ## 7. Welch spectrum and FFT
 
+The spectrum exists only in the full-rate profile. The monitoring profile switches it off.
+
 ### 7.1 What the FFT computes
 
 The **FFT** (fast Fourier transform) takes N time samples and returns how strongly each frequency is present. Here:
@@ -332,6 +392,12 @@ A single FFT of a noisy signal gives a noisy spectrum. Welch's method splits a l
 
 ![Segments of 4096 samples with a Hann shape, starting every 2048 samples. Period 1 gets 3 segments, periods 2 and 3 get 5 each.](../assets/chain-welch.svg)
 
+Window and averaging together decide what you can see. The example has a strong line and one that is 100 times weaker:
+
+![Three spectra of the same synthetic signal. Without a window the strong line leaks over its neighbours and hides the weak one. With the Hann window the peak is narrow, but the noise floor is rough. After averaging 48 segments the weak line stands out.](../assets/chain-leakage.svg)
+
+A line that lies between two bins reads up to 15 % too low with the Hann window, because its energy is shared by both bins.
+
 ### 7.4 From power sums to amplitude
 
 At the end of a period, [spectrum.cpp](../../main/spectrum.cpp) turns the summed power into an amplitude per bin:
@@ -342,21 +408,21 @@ amplitude[b] = √( Σ|X[b]|² / segments ) / Σ hann · (2 except at 0 Hz and 5
 
 - Dividing by Σ hann removes the gain of the FFT and the window.
 - The factor 2 adds the mirrored negative frequencies back.
-- The result is a **peak amplitude in m/s²**: a sine of amplitude a shows as a peak of height a.
+- The result is a **peak amplitude in m/s²**: a sine of amplitude a on a bin shows as a peak of height a.
 
 The shell command `spectrum` shows the strongest bin of each axis. It skips bins 0 and 1, so the static 1 g and very slow drift do not count as a peak.
 
 ### 7.5 Spreading the work
 
-Window, FFT and power sums of one axis take about 2.5 ms. Three axes at once would block the capture task for too long and risk a FIFO overrun. The work is therefore spread:
+Window, FFT and power sums of one axis take up to 4.0 ms (upper limit from the measured spectrum time). Three axes at once would hold the capture task up for 12 ms, about the whole room in the sensor FIFO. The work is therefore spread:
 
 1. `welch::push()` writes every 10 kHz output into the spectrum ring. It has 256 spare samples beyond the 4096 of a segment.
 2. When a segment is complete, `push()` only notes where it starts.
-3. `welch::step()` runs once per block and transforms **one axis**: window, FFT, add |X|² to the power sums. After three blocks, about 7 ms, the segment is done.
+3. `welch::step()` runs once per block and transforms **one axis**: window, FFT, add |X|² to the power sums. After three blocks the segment is done.
 4. Meanwhile new samples keep arriving. The 256 spare samples ensure they do not overwrite the segment before its last axis is transformed.
 5. If a period ends while a segment is still being transformed, `finish_pending` delays the final step until the segment is complete.
 
-The finished spectrum goes into the spectrum slot. The USB task sends it as SPECTRUM frames of up to 1000 bins, three frames per axis.
+The finished spectrum goes into the spectrum slot. `data_stream` sends it as SPECTRUM frames of up to 1000 bins, three frames per axis. If the slot is still full when the next spectrum is ready, the new one is counted in `dropped` and only its summary is kept for the shell.
 
 ## 8. Baseline, triggers and events
 
@@ -369,24 +435,54 @@ The monitor in [monitor.cpp](../../main/monitor.cpp) runs in the capture task af
 
 ## 9. From the ESP to the PC
 
-The USB data task loops on core 0. Each pass sends the next piece of the current frame as far as the USB buffer has room. When a frame is complete, it chooses the next one in this order:
+### 9.1 Which frame goes next
+
+`data_stream` loops on core 0. Each pass sends the next piece of the current frame as far as the port has room. When a pass sends nothing, the task sleeps for 1 ms. When a frame is complete, `next_frame()` chooses the next one in this order:
 
 1. **INFO** at the start and after every configuration change
-2. **STATS**, when a window is in the statistics queue
-3. **EVENT**, when the event queue holds a start or end
-4. **Band group**, ten STATUS frames with the band that judged the last window ([layout](../usb-schnittstellen.md#baseline-status)). A started group is finished before the next STATS frame
-5. **SPECTRUM**, in pieces of up to 1000 bins, when the spectrum slot is full
-6. **RAW**, the next block from the capture ring
-7. **RAW stream 1**, event raw data from the event raw ring, when nothing else is waiting
-8. **STATUS** with the final flag, once the recording has ended and all blocks have been sent
+2. The rest of a **band group** that has started
+3. **STATS**, when a window is in the statistics queue
+4. **EVENT**, when the event queue holds a start or end
+5. A new **band group**, ten STATUS frames with the band that judged the last window ([layout](../usb-schnittstellen.md#baseline-status))
+6. **SPECTRUM**, in pieces of up to 1000 bins, full-rate profile only
+7. **RAW**, the next block from the capture ring, full-rate profile only
+8. **RAW stream 1**, raw data of an event from the event raw ring, when nothing else is waiting
+9. **STATUS** with the final flag, once the recording has ended and everything is sent
 
-Statistics, events, bands and spectra go first because they are rare, while raw blocks can wait in the capture ring. Event raw data goes last: the 26 s ring gives it time, and samples overwritten before they were sent show as a gap in the sample index. A spectrum of nine frames, about 36 KB, delays the raw data by about 40 ms. That is why the ring needs headroom. The frame layout is described in [USB interfaces, frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1).
+Rare frames go first, because raw blocks can wait in the capture ring. The frame layout is in [USB interfaces, frame format v1](../usb-schnittstellen.md#41-raw-mode-frame-format-v1).
+
+What this adds up to per second, computed from the frame sizes in [frame_builder.cpp](../../main/frame_builder.cpp):
+
+| Frame | Size | Per second | Full rate | Monitoring |
+| --- | ---: | ---: | ---: | ---: |
+| RAW, 64 samples | 419 bytes | 418 | 175.2 kB/s | – |
+| SPECTRUM, 9 frames | 25,065 bytes | 1 | 25.1 kB/s | – |
+| STATS | 115 bytes | 1 | 0.1 kB/s | 0.1 kB/s |
+| Band group, 10 frames | 898 bytes | 1 | 0.9 kB/s | 0.9 kB/s |
+| **Sum** | | | **201.3 kB/s = 196.6 KiB/s** | **1,013 bytes/s** |
+| **Measured over TCP** | | | **196.6 KiB/s** (2026-12-16) | **1,017 bytes/s** (2026-12-12) |
+
+One spectrum needs at least 21 ms on a USB full-speed bus. During that time no raw block leaves the ring. The highest ring levels over USB, 14 to 19 blocks or 34 to 46 ms, fit this.
+
+### 9.2 What is dropped when the receiver is slow
+
+Only a full capture ring ends the recording. Everything else is counted, and the gap is visible to the receiver:
+
+| Buffer full or late | Effect | Where it shows |
+| --- | --- | --- |
+| Capture ring, 307 ms | The recording stops | `dropped_blocks` in the final STATUS |
+| Statistics queue, 8 windows | The new window is not sent | `dropped` in the next STATS frame |
+| Spectrum slot, 1 spectrum | The new spectrum is not sent | `dropped` in the next SPECTRUM frame |
+| Event queue, 16 events | The EVENT frame is lost | `frames dropped` in the shell command `events` |
+| Event raw ring, 26 s | Overwritten samples are skipped | gap in the sample index |
+| Band group not sent within 1 s | The whole group is skipped, never single frames of it | next group has a later sample index |
+| TCP frame not sent within 0.5 s | The node closes the connection and the session ends | UART0 log: `frame send deadline exceeded` |
 
 ## 10. Understanding PSRAM
 
 ### 10.1 Two kinds of RAM
 
-The ESP32-S3 has about **512 KiB of internal SRAM** on the chip. Code that must run fast, the stacks, the heap and all static buffers live there. The XIAO ESP32S3 also has **8 MB of PSRAM** (pseudo-static RAM). That is a separate memory chip, connected through the same fast SPI interface as the flash.
+The ESP32-S3 has about **512 KiB of internal SRAM** on the chip. The stacks, the heap, DMA buffers and time-critical data live there. The XIAO ESP32S3 also has **8 MB of PSRAM** (pseudo-static RAM). That is a separate memory chip, connected through the same fast SPI interface as the flash.
 
 ```mermaid
 flowchart LR
@@ -408,11 +504,11 @@ For the program, PSRAM looks like normal memory. The MMU maps it into the addres
 
 ### 10.2 Why the project needs it
 
-After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The table shows the stage 2 plan; stage 3 moved all candidates except the capture ring, which followed on 2026-12-11:
+After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and the Wi-Fi driver alone may need more at peak. Buffers that are only touched by the CPU and accessed mostly in order are good candidates for PSRAM. The result:
 
 | Buffer | Size | PSRAM? | Why |
 | --- | --- | --- | --- |
-| Capture ring | 48 KiB | yes, since 2026-12-11 | Written and read in order, once per block |
+| Capture ring | 48 KiB | yes | Written and read in order, once per block |
 | Spectrum ring | 51 KiB | yes | Written in order, read once per segment |
 | Power sums | 24 KiB | yes | Touched once per segment and axis |
 | Spectrum slot | 24 KiB | yes | Written once per period, then sent |
@@ -420,15 +516,17 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | SPI burst buffers | 2 × 448 bytes | no | DMA targets |
 | TinyUSB buffers | 16.5 KiB (32.5 KiB before 2026-12-16) | no | DMA target |
 
-Together that would free about 147 KiB of internal RAM. Stage 3 moved the spectrum ring, power sums, spectrum slot and the Hann window, and free heap rose from 98 to 199 KiB. The capture ring followed on 2026-12-11: free heap after a full-rate capture rose from 135 to 183 KiB with the Wi-Fi code included, and with Wi-Fi connected and streaming over TCP 103 KiB stayed free. Smaller Wi-Fi and TinyUSB buffers raised that to 166 KiB on 2026-12-16 ([Resources, section 4](ressourcen-und-optimierung.md#4-memory)). The 8 MB also give room for the stage 3 and 4 buffers that would never fit internally: a pre-trigger ring of 10 s at 10 kHz, about 600 KB, and a send buffer for network outages of up to 3.6 MB.
+Stage 3 (2026-12-03) moved the spectrum ring, power sums, spectrum slot and Hann window. The capture ring followed on 2026-12-11. With Wi-Fi connected and the full stream over TCP, 166 KiB of internal heap stay free ([history of every step](ressourcen-und-optimierung.md#42-free-heap-and-wi-fi)). PSRAM also made room for buffers that never fit internally: the 1.5 MiB event raw ring and the learned set. 5,074 KiB of PSRAM were still free on 2026-12-16. A send buffer for network outages is planned. The free PSRAM would hold about 25 s of the full stream ([concept](sensorknoten-konzept.md#11-stages)).
 
 ### 10.3 How a buffer gets into PSRAM
 
-Stage 3 did this in three steps (2026-12-03):
+Three steps, as done in stage 3 (2026-12-03):
 
 1. **Enable PSRAM** in `sdkconfig.defaults`: `CONFIG_SPIRAM=y`, octal mode for the 8 MB version (`CONFIG_SPIRAM_MODE_OCT=y`) at 80 MHz, and `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`. PSRAM is not added to the normal heap, so `malloc` never returns it by surprise. Only buffers that are placed there on purpose live in PSRAM.
-2. **Place the buffers.** With `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, a static array goes into PSRAM with `EXT_RAM_BSS_ATTR`. `spectrum.cpp` places the spectrum ring, Hann window, power sums and spectrum slot there, `monitor.cpp` the learned set (stage 3: the baseline rings) and the 1.5 MB event raw ring. The FFT work buffer and the DMA buffers stay internal. On 2026-12-11 `xyz_capture.cpp` moved the capture ring there as well, and `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` lets Wi-Fi and lwIP allocate their dynamic buffers from PSRAM. A buffer can also be allocated at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`.
-3. **Measure again.** Static internal RAM dropped from 300 to about 200 KiB and free heap rose from 98 to 199 KiB. The tap test and later the 1 h run with the DMA burst showed no errors and a ring peak of at most 24 of 128 blocks. The current figures, the forecast against the measurement and the next candidates are on the [resources page](ressourcen-und-optimierung.md#4-memory).
+2. **Place the buffer.** With `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y`, a static array goes into PSRAM with `EXT_RAM_BSS_ATTR`. A buffer can also be allocated at start with `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`. Keep DMA targets, atomics and the FFT work buffer internal.
+3. **Measure again.** Compare free heap, core 1 load and the ring peak in `status` before and after ([how to measure](ressourcen-und-optimierung.md#7-measure-again)). In stage 3 static internal RAM fell from 300 to 204 KiB and free heap rose from 98 to 199 KiB.
+
+`CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y` additionally lets Wi-Fi and lwIP take their dynamic buffers from PSRAM.
 
 ## Related pages
 

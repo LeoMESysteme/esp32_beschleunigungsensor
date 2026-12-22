@@ -1,12 +1,22 @@
 # Making the bearing diagnosis more accurate: what the public data can prove
 
-[Bearing diagnosis on real damaged bearings](real-bearing-data.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Contract](../../tools/research/order_analysis/contract.md) · [Interval energy budget](../firmware/interval-energy-budget.md)
+[Bearing diagnosis at a glance](../bearing-diagnosis.md) · [First test on real damaged bearings](real-bearing-data.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Contract](../../tools/research/order_analysis/contract.md) · [Interval energy budget](../firmware/interval-energy-budget.md)
 
-> **In short**
+> **Status, 2026-12-22.** Study of 2026-12-21 on public recordings from lab test rigs and on simulations, evaluated on the PC. None of the changes is in the firmware on `main`. The branch `feature/bearing-core` has two of them in C++: shaft lines removed and unusable measurements rejected. Reporting ball and cage only as hints is still to do there.
+
+The first test on real bearings accused many healthy ones and missed most ball and cage faults. This page tests the proposed fixes and says which to adopt, which to try on a machine and which to drop.
+
+| Decision | Proposals |
+| --- | --- |
+| **Adopt** | take the shaft lines out of the envelope; reject unusable measurements; report ball and cage only as hints; require an exact speed |
+| **Try on machine data** | alarm on a rise over the learned healthy level; mains mask; corrected outer race order; speed from the vibration signal; 5 s window; wheel flat and trend |
+| **Drop** | sidebands of shaft ± cage, wider sidebands, cepstrum, band per record, harmonic sums, band up to 6 kHz, averaging two cycles, comparing with other bearings |
+
+> **In detail**
 >
-> - **One change is worth adopting for accuracy now: remove the shaft-locked part of the envelope before its spectrum** (`analyse(..., whole_orders="remove")`). It takes lines at whole shaft orders (shaft harmonics, and a mains harmonic that happens to sit on one) out of the bearing windows. In simulation, over 11,340 windows on ten bearing types, windows with a wrong part fall from 339 to 75 and missed faults from 871 to 828. On held-out real records it removes the Paderborn false calls (18 of 40 → 0 of 40, CC BY-NC) and the extra outer race suspect on the inner ring fault (alone 30 → 35 of 40) and loses nothing. It costs under 1 ms per cycle.
+> - **One change is worth adopting for accuracy now: remove the shaft-locked part of the envelope before its spectrum** (`analyse(..., whole_orders="remove")`). It takes lines at whole shaft orders (shaft harmonics, and a mains harmonic that happens to sit on one) out of the bearing windows. In simulation, over 11,340 windows on nine bearing types, windows with a wrong part fall from 339 to 75 and missed faults from 871 to 828. On held-out real records it removes the Paderborn false calls (18 of 40 → 0 of 40, CC BY-NC) and the extra outer race suspect on the inner ring fault (alone 30 → 35 of 40) and loses nothing. It costs under 1 ms per cycle.
 > - **The real-data gain is narrower than it looks.** All 18 Paderborn false calls are one line, at 100 Hz (twice the mains), on one healthy bearing. It sits at order 4.000 only because 1500 rpm is mains-synchronous. Every fix that removes whole-order lines removes it. Its "held-out" result was also already published before this study fixed its split. The independent real-data evidence is one bearing (KI18) where an extra suspect at order 3.000 disappears.
-> - **Healthy false calls elsewhere are not solved.** UORED (7 of 8 false on held-out bearings) and the CWRU normal file keep their false calls, and the cause on UORED is mostly the data: half of its file speeds are off by more than 3 %.
+> - **Healthy false calls elsewhere are not solved.** UORED (7 of 8 false on held-out bearings) and the CWRU normal file keep their false calls. On UORED they stay with the speed read from the signal too (8 of 8): the sources are lines tied to the mains and a line near 3.09 orders. The wrong file speeds of that set affect its inner race result instead ([section 2.7](#27-speed-handling)).
 > - **The two-step verdict "rise over the learned healthy level, and the pattern names the part" is the right design, but the public data cannot prove it.** It cut Paderborn false calls to 0 too (the same line), and silenced all four Ottawa outer race alarms. The UORED and CWRU numbers compare pieces of one 10 s record with each other and carry no evidence. **Try on machine data.**
 > - **Adopt two safety rules that do not change accuracy on clean data:** reject unusable cycles (clipping, dropout, a detached sensor, a single knock; 0 of 172 clean held-out records rejected, about 22 ms per cycle), and report rolling element and cage only at low confidence, never as an alarm on their own (ball found 3 of 10, cage 0 of 4 on held-out records, against 27 healthy false calls of 53).
 > - **Explained:** the Ottawa outer race fault lies at 3.33 to 3.45 orders, below the window around the kinematic 3.572, which is why it was never found. **Dropped:** shaft ± cage family rule, wider sideband range, cepstrum whitening, per-record band choice, harmonic sums, a faster chain with bands up to 6 kHz, two-cycle averaging, a population reference.
@@ -37,7 +47,7 @@ Per record: **found** (the damaged part is a suspect; **alone** when it is the o
 
 ### 1.3 Simulated regression set
 
-Every rule change was also re-scored on the package R geometry runs: ten bearing types with single faults, faults modulated at the shaft order, two faults at once, and healthy shafts with looseness. Two seed sets of 5,670 windows each: `confirm` (the final package R run) and `fresh` (new for this study). Re-scoring the cached spectra with package R reproduces `geometries_confirm.csv` exactly ([sim_cache.py](../../tools/research/detection_improvements/sim_cache.py)).
+Every rule change was also re-scored on the package R geometry runs: nine bearing types with single faults, faults modulated at the shaft order, two faults at once, and healthy shafts with looseness. Two seed sets of 5,670 windows each: `confirm` (the final package R run) and `fresh` (new for this study). Re-scoring the cached spectra with package R reproduces `geometries_confirm.csv` exactly ([sim_cache.py](../../tools/research/detection_improvements/sim_cache.py)).
 
 ### 1.4 Independent review
 
@@ -62,7 +72,7 @@ Package R, 2–4 kHz band, main speed path:
 | 2 | Unusable-cycle rejection | clean records rejected 0 of 172; corrupted cycles 90–100 % rejected | 0 of 200 rejected | ≈ 22 ms, < 1 KiB | **adopt** |
 | 3 | Rolling element and cage at low confidence | healthy false calls from these parts removed; 3 found ball faults become "noted" | ball and cage become "noted" | none | **adopt** as reporting policy (product decision) |
 | 4 | Two-step verdict: rise over learned healthy level and pattern | Paderborn (CC BY-NC) false 18 → 0 of 40 (same line as 1); Ottawa outer race alarms 4 → 0 of 4 | no change | 40 bytes per speed band, < 1 ms | **try on machine data** |
-| 5 | Mains harmonic mask (configured mains) | Paderborn (CC BY-NC) false 18 → 0 of 40 (same line); UORED 8 → 7 of 8 (noise) | worst case missed +31 and +42 | < 0.1 ms | **option, try on machine data** |
+| 5 | Mains harmonic mask (configured mains) | Paderborn (CC BY-NC) false 18 → 0 of 40 (same line); UORED 8 → 7 of 8 (noise) | worst case missed +88 and +78 | < 0.1 ms | **option, try on machine data** |
 | 6 | Outer race order tolerance (Ottawa) | with the order at 3.40: outer race 0 → 4 of 4 (same bearing as tuning) | not run | none | **try on machine data** |
 | 7 | Speed: accuracy requirement, ratio limit, comb check, tracker | see section 2.7 | — | 0 to 150 ms | adopt the requirement and the limit; **try** the tracker |
 | 8 | Window length 5 s | races 21 of 21 at 5 s and at full length | weak outer race 8 of 9 → 0 of 10 at 5 s | −0.53 s | **keep 10.65 s**; try 5 s on machine data |
@@ -92,7 +102,7 @@ Package R, 2–4 kHz band, main speed path:
 - **Measured speed:** with the Paderborn speed channel instead of the condition speed the result is the same (false 21 → 0 of 40).
 - **UORED does not change**, because its file speeds are off and its lines are not on whole orders of the file speed.
 
-**Simulation.** All ten geometries, both seed sets ([whole_order_sim.csv](../../tools/research/detection_improvements/results/whole_order_sim.csv)):
+**Simulation.** All nine geometries, both seed sets ([whole_order_sim.csv](../../tools/research/detection_improvements/results/whole_order_sim.csv)):
 
 ![Grouped bars per bearing geometry, confirm and fresh seed sets added, for package R, the spectrum notch and the shaft-locked envelope removed. Windows with a wrong part fall most on the geometries with a whole-order warning: 12 balls at 15 degrees from 146 to 5, 6309-like from 91 to 13, 6203-like from 71 to 10. 13 balls at 25 degrees rises from 1 to 14. Missed faults fall slightly overall.](figures/detection-improvements/simulated-wrong-missed.svg)
 
@@ -130,7 +140,7 @@ Package R, 2–4 kHz band, main speed path:
 
 **Evidence.** Clean records rejected: 0 of 172 held-out (0–2.2 %), 0 of 365 valid records overall. Corrupted held-out cycles rejected: clipping from half the peak 99–100 %, a detached sensor 97 %, dropouts of 5 to 500 ms 100 %, a single knock of 10 × the peak 100 % and of 5 × 90 %. Without the rule, corrupted cycles mostly lose faults (about 300 lost detections on the held-out part) rather than invent them (2 new false calls). **Gap:** a knock up to 3 × the record's peak changes 13 to 51 of 172 verdicts and is rejected in at most 12 %; a suspect that must repeat over cycles (section 2.4) covers that better. The corruption tests are synthetic and were designed by the rule's author; the knock and level limits were set on the tuning part.
 
-**Node cost.** About 22 ms per axis and cycle, under 1 KiB; battery 388 → 386 days (tuned firmware, 10 min interval, [energy model](../firmware/interval-energy-budget.md)).
+**Node cost.** About 22 ms per axis and cycle, under 1 KiB; about 0.5 % of the battery life: 388 → 386 days in the energy model of 2026-12-21, 434 → 432 in the [present one](../firmware/interval-energy-budget.md) (tuned firmware, LoRa SF7, 7 Ah, 10 min interval).
 
 **Recommendation: adopt.** It makes no clean detection more accurate; it stops silent wrong "healthy" reports. On the node the clipping and dropout tests belong on the raw counts before the resampler, with the sensor's full scale.
 
@@ -177,7 +187,7 @@ The threshold was chosen on the tuning parts and frozen before any held-out scor
 
 *Figure 3. The Paderborn false calls are a 100 Hz line (twice the 50 Hz mains). Non-commercial data (CC BY-NC 4.0).*
 
-**Evidence.** It removes the same 18 Paderborn (CC BY-NC) false calls as section 2.1, for the right reason; UORED 8 → 7 of 8 is noise. Its held-out result is not blind either (the line was known). In simulation, where no mains line exists, the worst case (mask on every second order at a mains-synchronous speed) costs 31 and 42 more missed windows of 5,670 on the geometries with a `whole` warning.
+**Evidence.** It removes the same 18 Paderborn (CC BY-NC) false calls as section 2.1, for the right reason; UORED 8 → 7 of 8 is noise. Its held-out result is not blind either (the line was known). In simulation, where no mains line exists, the worst case (mask on every second order at a mains-synchronous speed) costs 88 and 78 more missed windows of 5,670 in the two seed sets, all on the geometries with a `whole` warning ([speed findings, section 5](../../tools/research/detection_improvements/results/speed_findings.md)). A narrower mask of one spectrum bin costs 31 and 42.
 
 **Node cost.** Under 0.1 ms.
 
@@ -195,10 +205,10 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 
 ### 2.7 Speed handling
 
-- **Accuracy requirement (adopt):** package R survives a constant speed error of ± 2 %; the whole-order removal (section 2.1) needs **± 0.5 %** at about 100 revolutions, and drift within the cycle costs 1 to 3 dB at 0.5 % and 4 to 10 dB at 2 %. Specify the speed input to ± 0.5 % mean and under 0.5 % drift, or pulses.
+- **Accuracy requirement (adopt):** with a constant speed error of ± 2 % package R still names most damaged races (Paderborn, CC BY-NC, held out: 73 of 80 at 0 %, 76 at −2 and +2 %), but rarely alone (inner ring 30 of 40 at 0 %, 8 at −2 %, 7 at +2 %), and at +2 % it accuses 26 instead of 18 of 40 healthy records. The whole-order removal (section 2.1) needs **± 0.5 %** at about 100 revolutions, about ± 0.2 % at the 266 revolutions of a full cycle at 1500 rpm (*computed*), and drift within the cycle costs 1 to 3 dB at 0.5 % and 4 to 10 dB at 2 %. Specify the speed input to ± 0.5 % mean and under 0.5 % drift, or pulses.
 - **Ratio limit (adopt):** the limit of 2.4 within a window comes from the 32-order low-pass; 48 orders allow 3.6. Raise the cutoff only when the ratio needs it and only at 128 points per revolution. Three tuning records recovered, nothing changed on held-out records.
 - **Speed check `comb_speed` (adopt as a check):** nominal speed ± 3 %, bearing-free shaft orders, mains masked, rejects ambiguous estimates. CWRU 7 of 8 valid with at most 0.055 % error; Paderborn (CC BY-NC) 79 of 120 valid with at most 0.60 %. About 30 ms and 64 KiB. Use it to confirm the configured or measured speed, not as a substitute: on UORED it called a foreign line valid in 6 of 30 cases.
-- **Why the tacholess estimates failed:** the shaft line is weak against the band noise (Paderborn), 2× is as strong as 1× (Ottawa), or the reference itself is wrong (UORED: 31 of 60 file speeds more than 3 % off, test bearing 19 by 35 %). The UORED inner race "found" is partly a speed artefact; its false calls are not.
+- **Why the tacholess estimates failed:** the shaft line is weak against the band noise (Paderborn), 2× is as strong as 1× (Ottawa), or the reference itself is wrong (UORED: 31 of 60 file speeds more than 3 % off, test bearing 19 by 35 %). With the speed read from the signal, the UORED inner race is found in 1 of 10 records instead of 10, so its "found" is a speed artefact; its false calls are not (20 of 20).
 - **Sensorless fallback `track_speed` (try on machine data):** valid in 16 of 20 Ottawa windows against 8 for the old tracker, speed error 0.26–0.45 %, but it once locked onto 0.8 × the speed and called it valid. About 150 ms per cycle (about 3 % battery). The speed input stays mandatory for diagnosis.
 
 ### 2.8 Window length, sampling rate and axes
@@ -206,7 +216,7 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 - **Window length:** a longer window raises every stable line, the machine's own included, so it moves along the trade-off between finding and false calls instead of improving both. Race faults: 21 of 21 at 5 s and at full length. Simulation: a weak outer race fault (0.014 g) 0 of 10 at 5 s against 8 of 9 at 10.65 s. A 5 s cycle would cost 386 instead of 913 ms. **Keep 10.65 s**; try 5 s on machines with strong faults or at short intervals.
 - **Two cycles accumulated:** Paderborn (CC BY-NC) false calls down, but inner ring detections down too (36 of 40 → 14 of 20). **Drop.**
 - **Sampling rate and band:** a chain at 13.33 or 26.67 kHz with the 2–4 kHz band gives the same results as 10 kHz. Bands up to 6 kHz trade false calls for detections (2–6 kHz: Paderborn inner 34 → 38 of 40, healthy false 18 → 30 of 40), at 0.24 to 0.84 s more CPU. **Drop**; keep 10 kHz and 2–4 kHz.
-- **Three axes:** no data set has several axes at one bearing. CWRU's other measuring points added no found fault, only extra suspects. Three axes would need about 2.7 s per cycle, over the 2 s allowance (308 instead of 388 days). **Keep one axis**; the profile setting stays open for machine data.
+- **Three axes:** no data set has several axes at one bearing. CWRU's other measuring points added no found fault, only extra suspects. Three axes would need about 2.7 s per cycle, over the 2 s allowance, and about a fifth of the battery life (308 instead of 388 days; 337 instead of 434 in the present energy model). **Keep one axis**; the profile setting stays open for machine data.
 
 ### 2.9 Extensions
 
@@ -233,7 +243,7 @@ With the outer race order set to the tuning median 3.400, the held-out trial fin
 
 ## 3. Node cost and battery
 
-Constants of [budget.py](../../tools/research/order_analysis/budget.py) (measured tap and FFT times; PSRAM and interpolation assumed) and the [interval energy model](../firmware/interval-energy-budget.md). Today's order analysis: about 0.91 s per axis and cycle at 1500 rpm and 10.65 s; interval-mode allowance about 2 s; the battery figures are the tuned firmware, LoRa SF7, 7 Ah, 10 min interval (388 days today). None of these numbers has been measured on the board.
+Constants of [budget.py](../../tools/research/order_analysis/budget.py) (measured tap and FFT times; PSRAM and interpolation assumed) and the [interval energy model](../firmware/interval-energy-budget.md). Today's order analysis: about 0.91 s per axis and cycle at 1500 rpm and 10.65 s; interval-mode allowance about 2 s; the battery figures are the tuned firmware, LoRa SF7, 7 Ah, 10 min interval in the model of 2026-12-21 (388 days). The [present model](../firmware/interval-energy-budget.md#compute-levers) gives 434 days for the same case; the relative cost is unchanged. None of these numbers has been measured on the board.
 
 | Adopted or to try | Extra time per axis and cycle | Memory | Battery, 10 min interval |
 | --- | ---: | ---: | --- |
@@ -247,12 +257,12 @@ Constants of [budget.py](../../tools/research/order_analysis/budget.py) (measure
 | `track_speed` fallback | ≈ 150 ms | 117 KiB PSRAM | about −2.8 % |
 | **Adopted set together** | **≈ 25 ms** (0.91 → 0.94 s) | **< 2 KiB** | **≈ 386 days** |
 
-All adopted changes fit the 2 s allowance and the > 365-day target.
+All adopted changes fit the 2 s allowance. In this LoRa case they also keep the target of more than 365 days; carrier Rev A has no LoRa ([what the target needs](../firmware/interval-energy-explained.md#4-what-a-year-of-battery-life-needs)).
 
 ## 4. What needs machine data
 
 1. **The healthy reference and its threshold** (2.4): healthy cycles of the same machine over weeks, across speed bands and a remounted sensor. Herr Kabelitz's historical data can give the spread of healthy line levels and the false call rate of "rise and pattern" against package R; a prototype on a machine gives the drift over weeks.
-2. **False calls on a real machine** with 2.1 adopted: none of the public rigs is the target machine, and the UORED false calls remain unexplained beyond its wrong speeds.
+2. **False calls on a real machine** with 2.1 adopted: none of the public rigs is the target machine, and the UORED false calls stay with the corrected speed too ([speed findings, section 3](../../tools/research/detection_improvements/results/speed_findings.md)).
 3. **Ball and cage**: a test rig with seeded ball and cage faults, before they can raise an alarm.
 4. **Mains and other fixed-frequency lines** (2.5) on mains-driven machines.
 5. **The outer race order under light load** (2.6): one confirmed outer race fault on a machine.

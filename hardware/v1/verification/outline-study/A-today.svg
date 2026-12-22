@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 847" width="888" height="847" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>A  Today (reference)</title>
+<desc>Top view of the V1 carrier of 2026-12-21 in the Hammond case. Concave arcs follow the four corner columns with 0.56 mm clearance.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <defs>
 <pattern id="Arem" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d1495b" fill-opacity="0.15"/><line x1="0" y1="0" x2="0" y2="5" stroke="#d1495b" stroke-width="1.6"/></pattern>

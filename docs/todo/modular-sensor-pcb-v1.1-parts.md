@@ -1,6 +1,27 @@
 # Modular sensor PCB: V1.1 part selection for the speed inputs and J2
 
-**Status:** proposal of 2026-12-18 for decisions D4 and D5 of the [V1.1 rework plan](modular-sensor-pcb-v1.1.md#2-decisions-before-the-rework). An independent review on the same day found no blocker; its corrections are in [section 4](#4-review-corrections) and take precedence over sections 1 to 3. Datasheet references use the format `[doc-prefix p.N]`; the full hashes are listed under Sources.
+[Carrier Rev A, the current design](../../hardware/v1/README.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md) · [Verification](../../hardware/v1/verification/README.md)
+
+This page chose the parts for two circuits of the planned V1.1 board on 2026-12-18: the speed inputs and the protection of the I²C bus to a load card. The speed inputs live on in carrier Rev A. The load card does not.
+
+| Section | Still valid for Rev A? |
+| --- | --- |
+| [1. Speed input per channel](#1-speed-input-per-channel-d4) | Yes. Rev A uses the chosen parts in variant (a), 22k / 33k. The part references differ, see below |
+| [2. J2 I²C isolation](#2-j2-i2c-isolation-d5) | No. Rev A has no port J2 |
+| [3. Open risks](#3-open-risks) | Points 1 to 5 and 7 yes |
+| [4. Review corrections](#4-review-corrections) | Points 2 and 3 yes. Rev A has no resistor in the buffer outputs, because each output has its own GPIO |
+
+| Function | On this page (channel A / B) | Rev A (channel A / B) |
+| --- | --- | --- |
+| Input TVS TSD36 | D5 / D6 | D4 / D5 |
+| Series resistor Rs | R17 / R26 | R16 / R17 |
+| Resistor to ground Rb | R19 / R28 | R18 / R19 |
+| Clamp BZX384-C5V1 | D9 / D10 | D6 / D7 |
+| Filter capacitor 100 pF | C6 / C8 | C10 / C11 |
+| Schmitt buffer 74LVC1G17 | U5 / U6 | U5 / U6 |
+| Open-collector pull-up and diode | R21, D2 / R30, D8 | R20, D8 / R21, D9 |
+
+An independent review on the same day found no blocker. Its corrections in [section 4](#4-review-corrections) take precedence over sections 1 to 3. For the margins of each encoder type see [which encoder fits](../../hardware/v1/verification/README.md#which-encoder-fits-the-speed-input). Datasheet references use the format `[doc-prefix p.N]`; the full hashes are listed under Sources.
 
 ## 1. Speed input per channel (D4)
 

@@ -1,35 +1,65 @@
 # Event detection: band, triggers and events
 
-[Project overview](../../README.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Live view](../live-view.md)
+[Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Data path and processing](datenpfad-und-verarbeitung.md) · [Shell commands](../usb-schnittstellen.md#shell-commands) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Live view](../live-view.md)
 
-This page explains how the node decides that something unusual happened. It describes the firmware as of baseline v2 stage A with saved settings (2026-12-11). The [baseline v2 design](baseline-v2-design.md) is the specification, [monitor.cpp](../../main/monitor.cpp) the implementation and [`scripts/events.py`](../../scripts/events.py) the reference model.
+**Status: in the firmware on `main`, checked against the code on 2026-12-22.** This is baseline v2, stage A, with settings and band saved in flash.
 
-> [!NOTE]
-> **In short**
+This page is the reference for what the node does today: which values it computes, how it learns what is normal, when it reports an event and what an event contains. For the wider picture, including what is only planned, start with [how fault detection works](../fault-detection.md).
+
+> [!NOTE] In short
 >
-> - The node watches **nine channels**: RMS, peak and kurtosis of each axis, one value per 1 s window.
-> - It **learns a band** per channel from these window values: a center, a spread and a normal range from `lo` to `hi`.
-> - A window value **above the trigger** or **below the drop trigger** starts an **event**. The event sends raw data at 10 kHz, including up to 10 s before the trigger.
-> - The band keeps learning in the default `continuous` mode and stays frozen in `fixed` mode. During an event it is held.
-> - Settings and the learned band are **saved in flash**, so a restarted node is armed again at once.
+> - The node judges **nine values per second**: RMS, peak and kurtosis on each of the three axes. Each of them is called a **channel**.
+> - It **learns a band** per channel: a center, a spread and a normal range from `lo` to `hi`.
+> - A value above the **trigger** or below the **drop trigger** starts an **event**. The event sends the raw signal at 10 kHz, from up to 10 s before the trigger.
+> - By default the band keeps learning. In `fixed` mode it stays frozen after the learning time.
+> - An event says "unusual for this machine". It does not say what is broken.
 
-| Section | Read it to … |
+| Question | Section |
 | --- | --- |
-| [1. The nine channels](#1-the-nine-channels) | Know what RMS, peak and kurtosis show |
-| [2. Phases](#2-phases) and [4. Learning modes](#4-learning-modes) | Know when the node learns and when it triggers |
-| [3. The band and its thresholds](#3-the-band-and-its-thresholds) | Understand the four threshold lines |
-| [5. Events](#5-events) and [6. After a restart](#6-after-a-restart) | Know what an event sends and what survives a restart |
-| [7. Check a recording](#7-check-a-recording-against-the-reference-model) | Replay a recording through the reference model |
+| What do RMS, peak and kurtosis show? | [1. The nine channels](#1-the-nine-channels) |
+| When does the node learn and when does it report? | [2. Phases](#2-phases), [4. Learning modes](#4-learning-modes) |
+| How are the limits computed? | [3. The band and its thresholds](#3-the-band-and-its-thresholds) |
+| What does an event contain? | [5. Events](#5-events) |
+| An event was reported. What now? | [Read an event](#read-an-event) |
+| What survives a restart? | [6. After a restart](#6-after-a-restart) |
+| How do I check a recording? | [7. Reference model](#7-check-a-recording-against-the-reference-model) |
+| What does the detection miss? | [9. Known limits](#9-known-limits) |
 
 ## 1. The nine channels
 
-| Feature | What it shows | Typical change |
-| --- | --- | --- |
-| **RMS** | The vibration level of a window: the root of the mean squared acceleration after the mean (gravity) is removed. It follows the overall vibration energy | Rises with imbalance, looseness or wear. Falls when the machine stops |
-| **Peak** | The largest deviation from the mean within the window | A short knock hardly moves the RMS of a whole second but shows clearly here |
-| **Kurtosis** | How spiky the signal is, independent of its level. About 3 for random noise, 1.5 for a pure sine, much higher when short impacts stand out. No unit | Bearing damage often shows here first |
+The node cuts the 10 kHz signal of every axis into windows of one second, 10,000 samples each. From each window it computes three values that the detection judges:
 
-The formulas are in [data path, section 6](datenpfad-und-verarbeitung.md#6-window-statistics). Each channel is judged on its own; the event names the channel that triggered.
+| Term | Formula | Unit |
+| --- | --- | --- |
+| **RMS** | √(Σ(y − μ)² / N) | m/s² |
+| **Peak** | max(y<sub>max</sub> − μ, μ − y<sub>min</sub>) | m/s² |
+| **Kurtosis** | (Σ(y − μ)⁴ / N) / (Σ(y − μ)² / N)² | none |
+
+`y` are the samples of one axis, `μ` is their mean and `N` = 10,000. Subtracting the mean removes gravity.
+
+![Four synthetic windows of one second. A steady tone has RMS 0.50, peak 0.71 and kurtosis 1.5. Even noise of the same RMS has peak 2.09 and kurtosis 3.0. The same noise with ten short impacts has RMS 0.54, peak 4.87 and kurtosis 7.0. Twice the noise has RMS 1.00, peak 4.18 and kurtosis 3.0.](../assets/signal-features.svg)
+
+*Synthetic signals, computed with the formulas above by [`generate_signal_feature_diagram.py`](../../scripts/generate_signal_feature_diagram.py). The short impacts raise the RMS by only 8 %, but more than double peak and kurtosis.*
+
+**What each value tells you:**
+
+- **RMS is the strength of the vibration over the whole second.** It rises with unbalance, looseness, wear or load. It falls when the machine stops. A short knock hardly changes it.
+- **Peak is the largest single deflection.** It rises with knocks and shocks. It also rises when the whole vibration gets stronger, so look at it together with the RMS.
+- **Kurtosis is how spiky the signal is, whatever its strength.** A pure sine has 1.5, even noise about 3, and separate short impacts give much more. Early bearing damage and loose parts that knock can show here first. When the impacts become so frequent that they overlap, kurtosis falls again.
+
+These causes are typical, not certain. The same value can have several causes, and none of the three names a part. A weak fault that rings in a narrow frequency band can hide from all three ([research](fehlererkennung-verbessern.md#1-can-a-bearing-fault-hide-from-rms-peak-and-kurtosis)).
+
+**Other values the node computes:**
+
+| Term | Definition | Unit | Used for |
+| --- | --- | --- | --- |
+| Mean | μ, the static part: gravity, tilt and sensor offset | m/s² | Sent in STATS, reference for the 100 ms peak |
+| Minimum, maximum | Smallest and largest sample of the window | m/s² | Sent in STATS |
+| 100 ms peak | Largest deviation of 1,000 samples from the mean of the last full window | m/s² | [Fast path](#5-events) for short impacts |
+| Spectrum | Amplitude per 2.44 Hz bin, averaged with Welch's method | m/s² | Display and recording only, not judged ([data path](datenpfad-und-verarbeitung.md#7-welch-spectrum-and-fft)) |
+| Impact strength | RMS of the second difference over the first 2 ms of an impact | m/s² | Only in the optional [rhythm mode](#8-optional-impact-rhythm-mode) |
+
+The **crest factor**, peak divided by RMS, is common in vibration analysis. The node does not compute it, but you can get it from STATS. How the sums are formed on the ESP32 is described in the [data path, section 6](datenpfad-und-verarbeitung.md#6-window-statistics).
 
 ## 2. Phases
 
@@ -46,49 +76,65 @@ stateDiagram-v2
     off --> armed: trigger on, band ready
 ```
 
-| Phase | Learns | Triggers |
+| Phase | Learns | Reports |
 | --- | --- | --- |
-| `learning` | Every finite window value | No |
-| `armed` | Continuous mode: every value inside the end lines. Fixed mode: nothing | Yes |
-| `event` | Nothing. The band and thresholds are **held** (`holding`) | Extends the event |
-| `off` | Learning continues | No |
+| `learning` | Every finite window value | Nothing |
+| `armed` | Continuous mode: every value inside the end lines. Fixed mode: nothing | Events |
+| `event` | Nothing. Band and thresholds are **held** (`holding`) | The running event |
+| `off` | Every finite window value, also in fixed mode | Nothing |
 
-The shell command `events` shows the phase, the learning progress and the active event. The header of every band group on the data port carries the same information for the [live view](../live-view.md).
+> [!WARNING] `trigger off` does not pause learning
+> While triggers are off, the node learns everything, faults included, and even a frozen band changes. After `trigger on` it can be armed at once with what it saw meanwhile. Run `baseline reset` before you rely on the band again.
+
+The shell command `events` shows the phase, the learning progress and the active event. The [live view](../live-view.md) shows the same information from the data port.
 
 ## 3. The band and its thresholds
 
 ![One channel over 60 windows. A slow load cycle stays inside the normal range between lo and hi and is learned. Two windows above the trigger start an event, which ends after two quiet windows. The four threshold lines sit k spreads or k/2 spreads outside lo and hi.](../assets/band-thresholds.svg)
 
-The figure is generated by [`scripts/generate_band_diagram.py`](../../scripts/generate_band_diagram.py) from the example of the [design note](baseline-v2-design.md#4-definitions).
+*Example levels, not a measurement. The lines follow the rule of the firmware. Drawn by [`generate_band_diagram.py`](../../scripts/generate_band_diagram.py) with the numbers of the [design note](baseline-v2-design.md#4-definitions).*
 
-Over the learned window values of a channel the firmware computes:
+From the learned values of a channel the firmware computes four numbers:
 
-| Value | Definition | Default |
+| Term | Definition | Meaning |
 | --- | --- | --- |
-| `center` | Median | |
-| `spread` | 1.4826 × MAD (median absolute deviation) | |
-| `hi`, `lo` | Quantiles `q` and `1 − q` (numpy `linear`) | `q` = 0.99 (`trigger quantile 99`) |
-| `k` | Margin beyond `lo` and `hi`, in spreads | 3 (`trigger k 3`) |
-| `floor` | Lowest trigger per feature | RMS 0.1 m/s², peak 0.5 m/s², kurtosis 6 |
+| `center` | Median | The usual level |
+| `lo` | Quantile `1 − q`, by default 1 % | Lower edge of the normal range |
+| `hi` | Quantile `q`, by default 99 % | Upper edge of the normal range |
+| `spread` | 1.4826 × MAD | How much the values scatter |
 
-From these the four thresholds follow:
+The **MAD** (median absolute deviation) is the median distance of the values from their center. The factor 1.4826 makes it equal to the standard deviation for normally distributed values. A few outliers hardly change it.
 
-| Line | Formula | Meaning |
+The four lines follow from these numbers and three settings:
+
+| Term | Formula | Meaning |
 | --- | --- | --- |
 | Trigger | `max(hi + k × spread, floor)` | A value above it starts an event |
-| End | `max(hi + k/2 × spread, 0.8 × floor)` | The event can end once values are back below it |
-| Drop end | `lo − k/2 × spread` | The drop event can end once values are back above it |
-| Drop trigger | `lo − k × spread` | A value below it starts a drop event (EVENT flag 64) |
+| End | `max(hi + k/2 × spread, 0.8 × floor)` | Values below it are quiet again |
+| Drop end | `lo − k/2 × spread` | Values above it are quiet again |
+| Drop trigger | `lo − k × spread` | A value below it starts a drop event |
 
-- **Why `hi` and `lo`.** The band starts at the edges of the normal swing. A slow load cycle lies inside it and is learned instead of triggering. `k` only adds a margin. Frequent knocks of varying strength still trigger, because the margin follows the spread of the mostly quiet windows ([known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)).
-- **Drops.** A drop catches a machine that stops or runs empty. It applies only when drops are on (`trigger drop on`, default) and the channel's center is at or above a positive floor. Otherwise both drop lines are −infinity.
-- **Before the first band** the thresholds are infinite, so nothing triggers.
+| Setting | Default (`machine`) | Range | Shell |
+| --- | --- | --- | --- |
+| Margin `k` | 3 spreads | 0.5 to 20 | `trigger k 3` |
+| Quantile `q` | 99 % | 90 to 99.9 % | `trigger quantile 99` |
+| Floor RMS | 0.1 m/s² | 0 or more | `trigger floor rms 0.1` |
+| Floor peak | 0.5 m/s² | 0 or more | `trigger floor peak 0.5` |
+| Floor kurtosis | 6 | 0 or more | `trigger floor kurt 6` |
+
+The settings `pre`, `post` and `max` shape an event, not the band. They follow in [section 5](#5-events).
+
+- **The band starts at the edges of the normal swing.** A slow load cycle lies inside it and is learned instead of reported. `k` only adds a margin outside.
+- **The floor is the lowest possible trigger.** It keeps a very quiet machine from reporting tiny changes. On the quiet bench the floor decides, not the band.
+- **Drops** catch a machine that stops or runs empty. A channel can only drop when drops are on (default) and its center is at or above a floor greater than zero. Otherwise both drop lines are −infinity.
+- **During learning nothing is reported.** The lines you see from about 12 s on are provisional. They count once the node is armed.
+- **Presets** set all of this for a mounting position ([table](einsatzprofile.md#1-presets)).
 
 <details>
 <summary>How and when the band is recomputed</summary>
 
-- The firmware keeps the newest 3,600 accepted values per channel in PSRAM as float32. Longer horizons use hourly log-bin summaries. The oldest included summary contributes evenly spaced ranks when the horizon ends partway through it. See [the hybrid learned set](../research/compact-learned-set.md#recommendation).
-- A low-priority `band` task on core 0 recomputes the band after every 10 learned windows over the last `horizon` values (fixed mode: the learning time).
+- The firmware keeps the newest 3,600 accepted values per channel exactly. Older hours are kept as histograms. With a horizon above 3,600 values, only the current, unfinished block is read exactly; all finished blocks come from their histograms ([the learned set, explained](../research/hybrid-lernset.md)).
+- After every 10 learned windows a low-priority `band` task on core 0 computes a new band. In continuous mode it uses the last `horizon` values, in fixed mode the values of the learning time, in both cases at most 24 h.
 - A result applies exactly two windows after the request, so `events.py` can replay it window by window. A late result applies when it arrives and counts as `late` in `events`.
 - During an event a new band waits and applies at the first window after the event.
 
@@ -98,65 +144,123 @@ From these the four thresholds follow:
 
 | Mode | Behaviour | Use for |
 | --- | --- | --- |
-| `continuous` (default) | Learns for the learning time, then keeps learning every value inside the end lines over the horizon | Machines whose normal level drifts slowly |
+| `continuous` (default) | Learns for the learning time, then keeps learning every value inside the end lines | Machines whose normal level drifts slowly |
 | `fixed` | Learns for the learning time, then freezes the band | Bench tests and machines with one steady state |
 
-- **Learning time:** 30 s to 7 days, default 1 h (`trigger learn 10m`). The node arms only after the learning time **and** at least 30 learned windows.
-- **Horizon:** the memory of the continuous band, 1 min to 24 h, default 1 h (`trigger horizon 6h`).
-- `trigger learn`, `trigger mode` and `baseline reset` start learning anew. The data port offers the same settings as `LEARN`, `MODE`, `HORIZON`, `K` and `RESET` ([data port commands](../usb-schnittstellen.md#42-control-commands-on-the-data-port)).
-- Not yet implemented: adoption of lasting changes and a fixed health reference (stages B and C of the [design](baseline-v2-design.md#9-stages-and-acceptance)). Without the reference, the continuous band can learn a slowly growing fault as normal ([research](fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)).
-- Open: where baselines and history should live in the long run, and how triggers stay within a data budget on a running train. See [detection architecture](detection-architecture.md).
+- **Learning time:** 30 s to 7 days, default 1 h (`trigger learn 10m`). The node arms after the learning time **and** at least 30 learned windows. The learning time should cover everything that is normal, for example several full load cycles.
+- **Horizon:** how far the continuous band looks back, 1 min to 24 h, default 1 h (`trigger horizon 6h`). It counts accepted values, so it covers more clock time when windows are left out.
+- **Start again:** `baseline reset` starts learning anew. So does a **new** value of `trigger learn` or `trigger mode`; the same value again does nothing.
+- **Use the shell for these settings.** The data port has commands for them too, but the firmware on `main` drops every line longer than 8 characters without an answer. `MODE`, `HORIZON` and long `LEARN` lines therefore have no effect ([which ones work](../usb-schnittstellen.md#42-control-commands-on-the-data-port)). The fix is on branch `feature/xyz-setup`.
+
+> [!WARNING] A continuous band follows a slow fault
+> A value that creeps up stays inside the end lines, is learned and moves the trigger up with it. In a replay the band took in 83 to 100 % of a slow rise and reported nothing ([research](fehlererkennung-verbessern.md#2-does-a-slowly-worsening-machine-look-normal)). Choose "Slow rise" in the figure of section 3 on the website to see it. The planned answer is a [fixed health reference](baseline-v2-design.md#6-reference-and-health), which is not in the firmware.
 
 ## 5. Events
 
-1. **Start.** A window value beyond its trigger or drop trigger starts an event. If several channels cross at once, the channel that lies the most spreads beyond its threshold names the event.
-2. **Fast path.** Every 100 ms chunk is also checked: its peak, relative to the mean of the previous window, against the peak trigger. It catches short impacts that a 1 s window smooths out. It only looks for rises.
-3. **During the event** the band is held, and a new crossing extends the event.
-4. **End.** After `post` windows in a row (default 2) where every channel is between its end lines and no 100 ms chunk exceeded the peak end threshold. Or at `max` seconds (default 30), or when the session stops.
-5. **Raw data.** The firmware keeps the last 26 s of the 10 kHz signal in a PSRAM ring. An event sends `pre` seconds before the trigger (default 2, at most 10) up to its end as RAW stream 1. Consecutive events never send the same sample twice.
+1. **Start.** A window value beyond its trigger or drop trigger starts an event. If several channels cross at once, the one that lies the most spreads beyond its threshold names the event.
+2. **Fast path.** Every 100 ms the node also compares the peak of the last 1,000 samples with the peak trigger. This reports a short impact without waiting for the end of the second. It only looks for rises.
+3. **During the event** band and thresholds are held. Every window with a value outside the end lines restarts the count of quiet windows.
+4. **End.** The event ends as soon as one of these is true:
+   - `post` windows in a row (default 2, 1 to 60) had every channel between its end lines and no 100 ms peak above the peak end line.
+   - The event has lasted `max` seconds (default 30, 1 to 600). This is checked at the end of each window.
+   - The recording stopped.
+5. **Raw data.** The node keeps the last 26 s of the 10 kHz signal in memory. An event sends it from `pre` seconds before the trigger (default 2, at most 10) to the end of the event, as RAW stream 1. Consecutive events never send the same sample twice.
 
-The EVENT frame carries the channel, the value, the band center and spread, the threshold and the raw range ([frame layout](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)). The data port sends the band of every window as a [band group](../usb-schnittstellen.md#baseline-status), so a viewer draws exactly the lines that judged that window.
+**How long is a clip?** With the defaults an event from a window check lasts at least 5 s: 2 s before, the second that triggered and two quiet seconds. An event from the fast path lasts at least 4.1 to 5 s, depending on when in its second the impact came.
+
+The EVENT frame carries the channel, the value, the band center and MAD, the threshold and the raw range ([frame layout](../usb-schnittstellen.md#41-raw-mode-frame-format-v1)). After every window the data port also sends the band that judged it ([band group](../usb-schnittstellen.md#baseline-status)), so a viewer draws exactly the lines the node used.
+
+### Read an event
+
+> [!NOTE] Not tried on a real machine yet
+> The table follows from the formulas and from bench recordings with knocks. The causes are typical ones, not a diagnosis.
+
+1. **Find the event.** In the [live view](../live-view.md#what-you-see) the panel **Events** lists channel, reason, value against threshold, duration and why it ended. For a recorded file use **Open recording** there. On the shell, `events` only counts them.
+2. **Read channel and reason:**
+
+   | The event shows | It says | Check first |
+   | --- | --- | --- |
+   | **RMS** above its trigger | The vibration was stronger for the whole second | Did speed, load, tool or material change? If not, unbalance, looseness and wear are typical |
+   | **Peak**, RMS as usual | One or a few short knocks | Was somebody at the machine, did a part fall? Does it come back? |
+   | **Peak** and RMS both high | The whole vibration is stronger, and the peak rises with it | As for RMS |
+   | **Kurtosis** | Short impacts stand out from an otherwise even signal | Measure the time between the impacts in the clip. An even spacing points to something that turns or cycles |
+   | Any channel **below its drop trigger** | The vibration is weaker than ever learned | Does the machine stand or run empty? Is the sensor still fixed? If stops are normal: `trigger drop off` |
+   | It ended at the **maximum length**, and the next one follows | A new level that stays. The node does not learn it by itself | Step 5 |
+   | The same kind **again and again** on a machine that knocks | Probably the [known limit](#9-known-limits) for impacts of varying strength | Compare the clips. If they look like normal operation, it is a false event |
+
+   An event names only the channel that lies furthest outside. **Trigger lines per channel** in the live view shows the others.
+3. **Open the clip.** Select the event: **Signal** shows the raw data from before the trigger to the end.
+4. **Compare it** with the clip of another event or with a recording from normal operation under the same speed and load.
+5. **Decide:**
+
+   | Finding | Do |
+   | --- | --- |
+   | The cause is known and over | Nothing. The windows of an event are not learned |
+   | The machine now runs differently for good, and a fault is ruled out | `baseline reset` while it runs normally, then keep the node running until it is [armed and the band is saved](einsatzprofile.md#first-day-on-a-machine) |
+   | It comes back, and nobody knows why | Record one minute at full rate, keep the files and have the machine inspected |
+
+> [!WARNING] Do not learn a fault away
+> After `baseline reset` the node takes the present state for normal. If the cause is a fault, it stays silent from then on.
+
+An event never names a part. For bearings the [bearing diagnosis](../bearing-diagnosis.md) is in development and not in the firmware.
 
 ## 6. After a restart
 
-Settings and the learned band are saved in NVS ([details](einsatzprofile.md#3-saved-settings-and-band)):
+Settings and the learned band are saved in flash ([details](einsatzprofile.md#3-saved-settings-and-band)):
 
 - A saved band is restored only if range, learning time, mode, horizon and quantile are unchanged. The node is then armed from the first window, and the band header sets state bit 5 (value 32).
-- Learning continues in the background. A new band replaces the restored one only after a full new learning time.
-- A learning reset (`baseline reset`, `trigger learn`, `trigger mode`) also erases the saved band. `store forget` erases settings and band; the defaults apply after the next restart.
+- In continuous mode learning goes on in the background. A new band replaces the restored one after a full new learning time. In fixed mode the restored band stays until learning is started anew.
+- `store forget` erases settings and band; the defaults apply after the next restart. **Restart right after it:** a running node can save its band again.
+
+> [!WARNING] A learning reset does not erase the saved band
+> `baseline reset` discards the band in use. The copy in flash is replaced only when the node has armed again and saves the new band. If the node restarts before that with unchanged settings, the **old band is back and armed**. After a reset, keep the node running until `events` shows the phase `armed` and `store` a new write of the band. This was read in the code ([node_store.cpp](../../main/node_store.cpp)), not tested on the board.
 
 ## 7. Check a recording against the reference model
 
-[`scripts/events.py`](../../scripts/events.py) replays the STATS frames of a recording through the same model and checks every EVENT frame: thresholds, triggering channel, missed triggers, end and raw range. It compares the event raw data with the resampled reference within one count. For a recording with band groups it also compares every window's band, thresholds, verdict bits, learned windows and set size with what the device sent, and it takes the band settings and learned-set format from the header.
+[`scripts/events.py`](../../scripts/events.py) is a second implementation of the same rules in Python. It replays the STATS frames of a recording and compares every event, threshold and band with what the device sent.
 
-```powershell
-# shell: trigger learn 2m
-.venv\Scripts\python scripts\capture_xyz.py record COM12 events.xyz --seconds 300 --profile monitoring
-.venv\Scripts\python scripts\events.py check events.xyz
-```
+1. On the shell, set the learning time, for example `trigger learn 2m`, then start anew with `baseline reset`. The model assumes that learning started with the recording.
+2. Record:
 
-- The model assumes learning started with the recording (`trigger learn`, `trigger mode` or `baseline reset` just before) and default `pre`, `post` and `max`, or the same values as options.
+   ```powershell
+   .venv\Scripts\python scripts\capture_xyz.py record COM12 events.xyz --seconds 300 --profile monitoring
+   ```
+
+3. Check. The command ends with an error if an event, a limit or a learned window differs:
+
+   ```powershell
+   .venv\Scripts\python scripts\events.py check events.xyz
+   ```
+
+- `pre`, `post` and `max` must have their defaults, or pass the same values as options. The band settings come from the recording.
 - A monitoring recording has no sensor raw stream, so its fast path and event raw data are reported as unchecked.
 - Decisions within 0.5 mm/s² of a threshold count as ambiguous instead of failing, because the reference resampler runs in float64 and the ESP32 in float32.
 - The setup of the `.venv` with numpy is in [USB interfaces, section 4.4](../usb-schnittstellen.md#44-statistics-and-spectra-at-10-khz).
 
 ## 8. Optional impact rhythm mode
 
+**Experimental, off by default and in every preset.** It watches a regular impact, such as a press stroke, for extra, missing or changed impacts.
+
 <details>
-<summary>Experimental: watch a regular impact, such as a press stroke, for extra, missing or weaker impacts</summary>
+<summary>How to use it and what it does</summary>
 
 1. Start a capture with only the expected impacts present.
 2. Enable the mode with `trigger rhythm <value>`. The value is a second-difference threshold in m/s² that detects the expected impacts above the background noise. `0` turns the mode off.
-3. Once `events` shows at least ten training impacts, confirm the good run with `trigger accept`.
+3. Once `events` shows at least ten training impacts, confirm the good run with `trigger accept`. If the last impact is too old or the intervals are unstable, `events` shows `training rejected`.
 
-What the mode does:
+| Rule | Value in [impact_rhythm.cpp](../../main/impact_rhythm.cpp) |
+| --- | --- |
+| Interval that can be learned | 100 ms to 300 s, from the last 64 impacts at most |
+| Scatter allowed while learning | 25 ms or 10 % of the interval, whichever is smaller |
+| Time tolerance afterwards | Learned scatter + 3 ms, at least 12 ms |
+| Impact strength | RMS of the second difference over the first 2 ms after the detector crosses its threshold |
+| Strength tolerance | Learned scatter + 0.03 m/s², at least 0.12 m/s² |
+| Strength alarm | One deviation beyond twice the tolerance, or two small ones in a row |
+| End of an "extra impact" incident | No extra impact for 10 s or three intervals, whichever is longer |
 
-- It learns one stable interval from 100 ms to 300 s, with a strength range. The next impact is assigned by time first.
-- The impact strength is the RMS of the second difference over the first 2 ms after the detector crosses its threshold. The peak sample still determines the timing.
-- A small isolated strength deviation counts as a note. Two consecutive small deviations or one large deviation raise a strength alarm. Only accepted normal impacts update the estimate within the confirmed reference.
-- A persistent extra impact increments the `extra` counter without becoming part of the reference. `events` shows whether its incident is open, also after the raw clip ends. The incident closes after the greater of 10 s and three learned periods without an extra impact.
-- Rhythm mode handles impacts in place of the peak and kurtosis triggers. RMS monitoring continues.
-- If the calibration rhythm is stale or its intervals are unstable, `events` shows `training rejected`.
+- An impact is matched by time first, then by strength. Only accepted normal impacts update the learned rhythm, and only within narrow limits around the confirmed reference.
+- An extra impact increments the `extra` counter and never becomes part of the reference.
+- The mode replaces the peak and kurtosis triggers. RMS monitoring continues.
 - The confirmed rhythm holds for the current capture. After a new capture, `baseline reset` or a new threshold, confirm a new good run. The threshold itself is saved with the settings.
 
 On the data port:
@@ -168,12 +272,24 @@ On the data port:
 
 </details>
 
+## 9. Known limits
+
+| Limit | What happens | Planned answer |
+| --- | --- | --- |
+| Recurring impacts of varying strength | Every impact a little harder than the learned ones is an event: 14 events in 135 armed seconds in the bench check ([details](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength)) | [Rule B](impact-threshold-explained.md), chosen on 2026-12-18, on a branch |
+| Slow growth | The continuous band learns it | [Fixed health reference](baseline-v2-design.md#6-reference-and-health) (stage C) |
+| Lasting new level | One event of `max` length after another, because event windows are not learned. It stops only when learning is started again (`baseline reset`) | [Adoption with a notice](baseline-v2-design.md#5-learning-rules) (stage B) |
+| Several normal states, for example idle and load | One band covers all of them and becomes wide | One band per operating state ([plan](einsatzprofile.md#4-planned-operating-states-and-context)) |
+| Cause of the event | Not answered | [Bearing diagnosis](../bearing-diagnosis.md), research |
+
+How often the detection reported without a known cause, and what it found so far, is collected in [how good is it](../fault-detection.md#how-good-is-it).
+
 ## Related pages
 
 - [Shell commands](../usb-schnittstellen.md#shell-commands): every `trigger`, `baseline` and `events` command with its range
-- [Deployment profiles](einsatzprofile.md): presets with tuned `k`, quantile, floors and horizon
-- [Live view](../live-view.md): the **Detection** panel draws the band groups, and a simulator demonstrates triggers
+- [Deployment profiles](einsatzprofile.md): presets with their `k`, quantile, floors and horizon
+- [Live view](../live-view.md): the **Detection** panel draws the band, and a simulator demonstrates triggers without hardware
 - [Baseline v2 design](baseline-v2-design.md): the specification, the frame layouts and the planned stages B and C
-- [Improving fault detection](fehlererkennung-verbessern.md): what the detection research found, which faults the band can miss and what the project adopts next
-- [Detection architecture](detection-architecture.md): open question how node, gateway and server share baselines, triggers and raw data without flooding the server
-- [Impact threshold study](impact-threshold-study.md) ([explained](impact-threshold-explained.md)): the rule for recurring impacts of varying strength, decided on 2026-12-18 as option B and not yet in the firmware
+- [The learned set, explained](../research/hybrid-lernset.md): how 24 h of learned values fit into memory
+- [Improving fault detection](fehlererkennung-verbessern.md): what the research found and what the project adopts next
+- [Detection architecture](detection-architecture.md): how node, gateway and server share the work

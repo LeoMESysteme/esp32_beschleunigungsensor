@@ -87,7 +87,7 @@ class Sketch:
         F, S = self.F, self.S
         self.raw('<text x="10" y="24" font-size="17" font-weight="700" fill="%s">%s</text>' % (COL['text'], os_.esc(opt['title'])))
         self.raw('<text x="10" y="44" font-size="11.5" fill="%s">%s</text>' % (COL['dim'], os_.esc(
-            'XIAO PCB end %.2f mm from the inner wall (owner request; collides with the corner columns, see section 2), receptacle front x %.2f, %.2f mm behind the outer face' % (GAP, FRONT, WO - FRONT))))
+            'XIAO PCB end %.2f mm from the inner wall (touches the columns in the model, fits in the physical test, section 12), receptacle front x %.2f, %.2f mm behind the outer face' % (GAP, FRONT, WO - FRONT))))
         self.raw('<text x="%.1f" y="62" font-size="11" fill="%s">end wall from outside (y-z)</text>' % (self.fx0, COL['dim']))
         self.raw('<text x="%.1f" y="62" font-size="11" fill="%s">section at y = 14.75 (x-z)</text>' % (self.sx0, COL['dim']))
         # ---------- face view: wall between the columns, floor, lid
@@ -192,12 +192,16 @@ class Sketch:
 
 
 SUMMARY = {
-    'A': 'cut 9.5 x 3.8 (min 9.1 x 3.4); overmold stays outside; plug %.2f mm short: does not mate fully with standard cables',
-    'B': 'cut 13.0 x 7.0 (min 12.5 x 6.7); overmold enters %.2f mm; mates with any cable',
+    'A': 'Cut 9.5 x 3.8 (min 9.1 x 3.4); overmold stays outside; plug %.2f mm short: does not mate fully with standard cables',
+    'B': 'Cut 13.0 x 7.0 (min 12.5 x 6.7); overmold enters %.2f mm; mates with any cable',
     'C': 'A plus silicone cap; same mating limit as A; dust and splash only',
     'D': 'IP67 panel-mount: Ø16 + nut does not fit the 13.8 mm wall height; body needs ~15 mm inside',
-    'E': 'no opening; receptacle must stay inside the wall; program by pogo pads or by lifting the carrier',
+    'E': 'No opening; receptacle must stay inside the wall; program by pogo pads or by lifting the carrier',
 }
+
+
+def summary_args(key, m):
+    return (m['shortfall'],) if key == 'A' else (WO - m['overmold_face'],) if key == 'B' else ()
 
 
 def main():
@@ -205,7 +209,7 @@ def main():
     for key in OPTIONS:
         body, w, h = Sketch(key).build()
         m = mating(OPTIONS[key])
-        (HERE / ('usb-%s.svg' % key)).write_text(os_.svg_doc(body, w, h), encoding='utf8', newline='\n')
+        (HERE / ('usb-%s.svg' % key)).write_text(os_.svg_doc(body, w, h, OPTIONS[key]['title'], SUMMARY[key] % summary_args(key, m) + '. End wall from outside and section, computed from the case model.'), encoding='utf8', newline='\n')
         panels.append((key, body, w, h))
         print(key, OPTIONS[key]['title'], {k: round(v, 2) for k, v in m.items()})
     # overview: 2 columns, scaled 0.55
@@ -220,9 +224,10 @@ def main():
     x, y = 10 + (i % 2) * (cw + 20), 40 + (i // 2) * (ch + 10)
     for j, key in enumerate(OPTIONS):
         m = mating(OPTIONS[key])
-        t = SUMMARY[key] % ((m['shortfall'],) if key == 'A' else (WO - m['overmold_face'],) if key == 'B' else ())
+        t = SUMMARY[key] % summary_args(key, m)
         out.append('<text x="%.1f" y="%.1f" font-size="10" fill="%s"><tspan font-weight="700">%s</tspan>  %s</text>' % (x, y + 30 + 22 * j, COL['text'], key, os_.esc(t)))
-    (HERE / 'usb-options.svg').write_text(os_.svg_doc('\n'.join(out), 20 + 2 * cw + 20, 40 + 3 * (ch + 10)), encoding='utf8', newline='\n')
+    (HERE / 'usb-options.svg').write_text(os_.svg_doc('\n'.join(out), 20 + 2 * cw + 20, 40 + 3 * (ch + 10), 'Five USB-C options at the end wall',
+        'Outside view and section for A shell-only cut, B overmold cut, C cut with dust cap, D sealed panel connector and E no hole. Option A with the cap of C was chosen after a physical test.'), encoding='utf8', newline='\n')
     print('wrote usb-A..E.svg and usb-options.svg')
 
 

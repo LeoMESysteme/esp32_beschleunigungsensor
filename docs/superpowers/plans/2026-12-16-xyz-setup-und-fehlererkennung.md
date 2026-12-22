@@ -1,113 +1,233 @@
-# XYZ Setup und lokale Fehlererkennung – Umsetzungsplan
+# XYZ setup and local fault detection: implementation plan of 2026-12-16
 
-> Die Checkboxen markieren zukünftige Arbeiten.
+[Event detection](../../firmware/ereigniserkennung.md) · [USB interfaces](../../usb-schnittstellen.md) · [Wi-Fi and TCP](../../wifi-tcp.md) · [CAN Edge integration plan of 2026-12-04](2026-12-04-sensor-node-latency-and-can-edge.md) · [Live view](../../live-view.md)
 
-**Ziel** Ein Monteur kann einen ESP mit eigenem Sensor vor Ort über USB oder WLAN einrichten, prüfen und dessen Einstellungen auf weitere passende Geräte übertragen. Der ESP überwacht die Maschine selbstständig. CAN Edge ergänzt den Befund durch unabhängige Messungen.
+<a id="xyz-setup-und-lokale-fehlererkennung--umsetzungsplan"></a>
 
-**Architektur** Die Firmware besitzt die verbindlichen Einstellungen und prüft Änderungen aus Panel und Shell gemeinsam. Das zweite Panel nutzt die Messdarstellung von XYZ Live und hält Änderungen bis zur Bestätigung als Entwurf. Die Messung im autonomen Betrieb läuft unabhängig von Vorschau und Gateway.
+**Status 2026-12-22:** archived plan. No task is complete in `main`. Large parts of the setup work exist on a branch, see [What became of it](#what-became-of-it-2026-12-22).
 
-**Technik** XIAO ESP32-S3, IIS3DWB, ESP-IDF 6.0.2, C++, bestehende XYZ-Frames, HTML/JavaScript, lokales Python-Werkzeug für die WLAN-Einrichtung, CAN Edge auf dem Raspberry Pi.
+> [!NOTE] Archive
+> This is a plan of 2026-12-16, translated from German on 2026-12-22 and kept for its reasoning. It does not describe the present firmware: `main` has none of the setup service, no setup page and none of the detectors D2 to D4. For the current facts, read [event detection](../../firmware/ereigniserkennung.md), the [shell commands](../../usb-schnittstellen.md#shell-commands), the [saved settings](../../firmware/einsatzprofile.md#3-saved-settings-and-band), the [Wi-Fi and TCP behaviour](../../wifi-tcp.md) and [how fault detection works](../../fault-detection.md).
 
-**Grundlage** Stand 16.12.2026, Firmware `main` bei `612d729`. Anforderungen aus der lokalen Ideensammlung `docs/lokal/denkansaetze-xyz-setup-panel.md` sind hier für Leser des Online-Repos enthalten. Die [Erkennungsarchitektur](../../firmware/detection-architecture.md), das [Ereignismodell](../../firmware/ereigniserkennung.md) und der [bisherige Integrationsplan](2026-12-04-sensor-node-latency-and-can-edge.md) liefern den technischen Kontext. Neue Dateinamen, Formate, Transportwege und Abnahmewerte sind Entwurfsentscheidungen. Die Projektdateien für die Umsetzung entstehen erst in den jeweiligen Aufgaben.
+**Goal.** An installer can set up and check an ESP with its own sensor on site, over USB or Wi-Fi, and transfer its settings to further matching devices. The ESP monitors the machine on its own. CAN Edge adds independent measurements to the finding.
 
-## Übergreifende Anforderungen
+**Architecture.** The firmware owns the binding settings and checks changes from the panel and the shell in the same way. The second panel uses the measurement display of XYZ Live and holds changes as a draft until they are confirmed. In autonomous operation the measurement runs independently of preview and gateway.
 
-- **Eine lokale Messquelle pro ESP.** Beim heutigen Aufbau sind es die drei Achsen des IIS3DWB. Extern gemessene Drehzahl, Last, Temperatur oder Position gehen ausschließlich an CAN Edge. Ein neuer Sensortyp kann später die lokale Quelle eines anderen Knotens bilden.
-- **Herkunft sichtbar halten.** „Automatisch vom ESP“ gilt für eigene Geräteinformationen, direkte Messungen und klar bezeichnete Schätzungen aus dem lokalen Signal. Vorgaben, Dateiwerte, Katalogdaten, Eingaben des Monteurs und Messungen von CAN Edge bekommen eigene Herkunftsangaben.
-- **Zwei gleichwertige Bedienwege.** Das neue Panel und die Shell bedienen dieselben Gerätefunktionen. Hilfetexte und weiche Warnungen gehören ins Panel. Verbindliche Grenzen und die Prüfung auf gleichzeitige Änderungen liegen im Gerät.
-- **Verbindung, Datenvorschau und Überwachung haben getrennte Zustände.** Verbinden und Status lesen starten keinen Messstream. Vorschau erfordert Moduswahl und Start. Ein aktivierter autonomer Betrieb misst auch bei geschlossener Oberfläche. Bestehende Aufnahmewerkzeuge behalten ihren bisherigen Startpfad im klassischen Betrieb.
-- **Kompatibilität.** Bestehendes XYZ Live, alte Aufnahmen, gespeicherte Einstellungen, USB-Shell, bisherige TCP-Clients und GSVmulti bleiben Teil der Regression. Neue Diagnosen laufen zunächst im Beobachtungsmodus. Eine veränderte Warnregel darf das bisherige Alarmverhalten erst nach nachvollziehbarer Freigabe verändern.
+**Technology.** XIAO ESP32-S3, IIS3DWB, ESP-IDF 6.0.2, C++, the existing XYZ frames, HTML/JavaScript, a local Python tool for the Wi-Fi setup, CAN Edge on the Raspberry Pi.
 
-## Reihenfolge und Arbeitsteilung
+**Basis.** State of 2026-12-16, firmware `main` at `612d729`. The requirements come from a local collection of ideas (not in the repository) and are included here for readers of the online repository. The [detection architecture](../../firmware/detection-architecture.md), the [event model](../../firmware/ereigniserkennung.md) and the [earlier integration plan](2026-12-04-sensor-node-latency-and-can-edge.md) give the technical context. New file names, formats, transport paths and acceptance values are design decisions. The project files for the implementation are created only in the respective tasks.
 
-Die Kapitel sind nach Zuständigkeit geordnet. Diese Tabelle legt fest, was zuerst umgesetzt und wann etwas freigegeben wird.
+## What became of it (2026-12-22)
 
-| Etappe | Aufgaben und Abhängigkeiten | Nachweis zum Abschluss |
+The state comes from the Git history of 2026-12-22. "On a branch" means that the work is not in `main`; none of these branches will be merged before January 2027. An integration branch (commit `d66c8af`) already combines `feature/xyz-setup` with other open branches.
+
+The checkboxes below are those of the original plan. They stay open because no item is complete in `main`. The copy of this plan on `feature/xyz-setup` ticks the items done there. The checks are recorded in `docs/validation/xyz-setup.md` on that branch.
+
+| Task | State | Evidence | Note |
+| --- | --- | --- | --- |
+| M0 Baseline | On a branch, partly open | `feature/xyz-setup`: `5112828`, `8b46ded`, `8926a17`; `tests/fixtures/xyz_setup/` | Baseline, recordings and reference calculations are there. Mounting, power supply and a recording with real rhythm events are missing |
+| T1 Control and preview | On a branch, partly open | `feature/xyz-setup`: `6383c15`, `6a8bacd`, `834aeb4`, `2c97c7a`; `docs/xyz-setup-protocol.md` | JSON protocol, USB adapter and simulated adapter work. The adapter does not send long requests yet. The extra actions for acquisition, reference and network do not exist |
+| T2 Wi-Fi control channel | Open, superseded in part | No branch contains `main/setup_server.cpp` or `scripts/xyz_setup_bridge.py` | The decision of 2026-12-21 plans a return channel over Wi-Fi for configuration, approvals and firmware updates ([backlog](../../../TODO.md)). A page served by the node is [under consideration](../../firmware/intervallbetrieb-und-betriebsarten.md#9-web-interface-from-the-node-consideration) |
+| F1 Shared device state | On a branch, checked on the board | `feature/xyz-setup`: `6383c15`; `main/setup_service.cpp` | `describe`, `read` and `status` |
+| F2 One check for all writes | On a branch, checked on the board | `feature/xyz-setup`: `0203e07`; `main/setup_validation.cpp` | `validate`, the shell and the data port use the same rules |
+| F3 Atomic profiles | On a branch, checked on the board | `feature/xyz-setup`: `8411af4`, `92c1cf8`; `main/settings_slots.cpp` | Two storage slots with revisions, and `apply`. A cut in the middle of a flash write is covered only by the host test |
+| F4 Preview and autonomous capture | On a branch, partly open | `feature/xyz-setup`: `00e62e7`, `708fb1b`, `f314e02`; `main/acquisition.cpp` | Checked on the board, including the saved autonomous start. An event during a lost Wi-Fi link is untested |
+| P1 Connect and preview | On a branch, partly open | `feature/xyz-setup`: `ea60cdd`, `22759d1`, `2c97c7a`; `tools/xyz-setup.html` | USB only. The manual browser check of the preview is open. The page shows values, not yet time plots and spectra |
+| P2 Fields and help | On a branch, partly open | `feature/xyz-setup`: `22759d1`; `tools/xyz-setup-model.js` | Fields and limits come from the device, with info cards. Suggestions from a test run, site data and bearing data are missing |
+| P3 Profile transfer | Open, groundwork on a branch | `feature/xyz-setup`: `22759d1` (page), `92c1cf8` (`apply`) | The page plans and validates changes, then gives out shell commands. It does not send `apply` and has no profile files |
+| P4 Conflicts and on-site check | Open, groundwork on a branch | `feature/xyz-setup`: `22759d1`; `research/setup-panel-survey`: `ffb952f` | The page explains some conflicts, such as a post-trigger longer than the event limit. Rule fixture, test clip check and acceptance report are missing. The survey of competitor panels proposes the next steps |
+| D1 Feature contract | Open, superseded in part | No branch contains `main/detection.hpp`; draft cycle result on a branch (commit `3cdabb0`) | In interval mode the cycle result becomes the [common contract](../../firmware/intervallbetrieb-und-betriebsarten.md) for learning, trends and gateway |
+| D2 Fixed health reference | On a branch, not integrated | `feature/xyz-setup`: `f47bac1`, `3ebf584`; prototype `research/stage-c-prototype`: `5d3e0c3` | The C++ module matches the prototype in host tests. It is not connected to monitoring, shell or storage |
+| D3 Bands and control clips | Bands on a branch, control clips open | `feature/xyz-setup`: `a820abb`, `9368625`; prototype `research/band-energy-shadow`: `984759e` | Twelve band values as a build option, checked on the board, not used for detection. Interval mode plans [reduced control clips](../../firmware/intervallbetrieb-und-betriebsarten.md#6-data-tiers-and-transmission) |
+| D4 Envelope | On a branch, not integrated; superseded in part | `feature/xyz-setup`: `af07b51`, `51c4616`; `main/envelope.cpp` | Compiled, but not fed with captures. [Order analysis](../../firmware/order-analysis-design.md) now covers bearing faults; its C++ core is on `feature/bearing-core` (`2745a7a`) |
+| D5 Comparison on CAN Edge | Open, superseded in part | Protocol and reader on `feature/can-edge-protocol`: `6821020` | On 2026-12-21 the project chose local evaluation on the node; CAN Edge does remote monitoring and long-term evaluation ([review](../../research/detection-architecture-review.md#6-recommended-decision)). The [read-only ESP input](2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16) was not merged on 2026-12-16 |
+| A1 Two devices | Open | No record in `main` or on a branch | Needs a second board, T2 and P3 |
+| A2 Resources | Open | Single measurements only: [Wi-Fi runs](../../wifi-tcp.md#stability-at-full-rate) in `main`, band values and F4 memory on `feature/xyz-setup` | `docs/validation/xyz-resources.md` does not exist. Current at the supply input is not measured |
+| A3 Benefit and approval | Open | No branch contains `scripts/research/evaluate_xyz_setup.py` | Separate studies are in `main`: [impact threshold](../../firmware/impact-threshold-study.md) and [real damaged bearings](../../research/real-bearing-data.md). They do not replace the comparison planned here |
+
+**Later decisions that change the plan:**
+
+- **Interval mode (2026-12-18).** The target application measures at intervals and sleeps in between. Continuous measurement stays for bench setups and training runs. [Interval mode](../../firmware/intervallbetrieb-und-betriebsarten.md)
+- **Speed and load on the node.** The plan sends external speed and load only to CAN Edge. The interval mode concept gives the node its own [speed, load and torque input](../../firmware/intervallbetrieb-und-betriebsarten.md#1-requirements).
+- **Local evaluation with remote maintenance (2026-12-21).** The node evaluates everything itself. A return channel for configuration, approvals and updates over the air is planned, not implemented. [Backlog](../../../TODO.md)
+
+<a id="übergreifende-anforderungen"></a>
+
+## General requirements
+
+- **One local measurement source per ESP.** In today's setup these are the three axes of the IIS3DWB. Externally measured speed, load, temperature or position go only to CAN Edge. A new sensor type can later be the local source of another node.
+- **Keep the origin visible.** "Automatic from the ESP" applies to the device's own information, direct measurements and clearly labelled estimates from the local signal. Defaults, file values, catalogue data, entries by the installer and measurements from CAN Edge get their own origin labels.
+- **Two equal ways to operate.** The new panel and the shell use the same device functions. Help texts and soft warnings belong in the panel. Binding limits and the check for simultaneous changes are in the device.
+- **Connection, data preview and monitoring have separate states.**
+  - Connecting and reading the status start no measurement stream.
+  - The preview requires a choice of mode and a start.
+  - Once activated, autonomous operation measures even when the user interface is closed.
+  - Existing recording tools keep their present start path in classic operation.
+- **Compatibility.** The existing XYZ Live, old recordings, saved settings, the USB shell, present TCP clients and GSVmulti stay part of the regression. New diagnoses run in observation mode first. A changed warning rule may change the present alarm behaviour only after a traceable approval.
+
+<a id="reihenfolge-und-arbeitsteilung"></a>
+
+## Order and division of work
+
+The chapters are ordered by responsibility. This table defines what is implemented first and when something is approved.
+
+| Step | Tasks and dependencies | Proof at completion |
 | --- | --- | --- |
-| 0 · Ausgangsstand sichern | M0. Vertrag und Beispieldaten aus T1 vorziehen, WLAN-Ressourcentest aus T2 früh durchführen | Reproduzierbare Vergleichsläufe, gleicher Gerätevertrag für alle Beteiligten |
-| 1 · Nur lesen | F1, USB-Teil T1, Gerüst P1 mit simuliertem Gerät. Parallel D1 mit bisherigen Testaufnahmen | Identischer Status in Panel und Shell, null unbeabsichtigte Streams oder Schreibvorgänge |
-| 2 · Einrichten über USB | F2 → F3 → F4, T1 fertigstellen, P1 → P2 → P3, heutige Regeln aus P4 | A1 mit zwei Geräten und USB, bisherige Ereignisse in D1 unverändert, erstes vor Ort nutzbares Zwischenprodukt |
-| 3 · WLAN und autonomer Betrieb | T2 mit F4 integrieren, A1 über WLAN wiederholen. Parallel D2 auf Basis von D1 und F3 | Beide Wege richten dasselbe Gerät ein. Verbindungsverlust unterbricht die lokale Überwachung in A2 nicht |
-| 4 · Verschleiß und frühe Schäden | D2 und D3 getrennt messen, dann gemeinsam prüfen. D4 auf geprüften Signalpfad aufsetzen. P2 und P4 jeweils um neue Fähigkeiten ergänzen | Vergleich von Zeitmerkmalen, Drift, Bandenergie und Hüllkurve in A3. Funktionen einzeln abschaltbar |
-| 5 · CAN Edge und Pilot | D5 kann ab dem Befundformat D1 mit Testdaten beginnen. A1–A3 mit der fertigen Kombination wiederholen | Freigabematrix je Sensortyp, Montage, Betriebsbereich, Bedienweg und Diagnoseverfahren mit offenen Einschränkungen |
+| 0 · Secure the baseline | M0. Bring forward the contract and example data from T1, run the Wi-Fi resource test from T2 early | Reproducible comparison runs, the same device contract for everyone involved |
+| 1 · Read only | F1, USB part of T1, skeleton of P1 with a simulated device. In parallel D1 with existing test recordings | Identical status in panel and shell, zero unintended streams or writes |
+| 2 · Set up over USB | F2 → F3 → F4, complete T1, P1 → P2 → P3, today's rules from P4 | A1 with two devices and USB, existing events unchanged in D1, first intermediate product usable on site |
+| 3 · Wi-Fi and autonomous operation | Integrate T2 with F4, repeat A1 over Wi-Fi. In parallel D2 based on D1 and F3 | Both ways set up the same device. A lost connection does not interrupt local monitoring in A2 |
+| 4 · Wear and early damage | Measure D2 and D3 separately, then check them together. Build D4 on the checked signal path. Extend P2 and P4 with each new capability | Comparison of time features, drift, band energy and envelope in A3. Functions can be switched off one by one |
+| 5 · CAN Edge and pilot | D5 can start with test data once the finding format of D1 exists. Repeat A1 to A3 with the finished combination | Approval matrix per sensor type, mounting, operating range, way of operation and diagnosis method, with open restrictions |
 
-**Verteilung bei der Umsetzung.** Der Bereich Firmware umfasst F1–F4 und die Integration von T1/T2 am Gerät. Der Bereich Panel umfasst Brücke, Browseradapter und P1–P4. Der Bereich Diagnose liefert D1–D5 mit Referenzdaten und separaten Änderungen im Gateway-Repo. Bei gemeinsam genutzten Dateien integriert jeweils ein Verantwortlicher die Änderungen nacheinander. Die Koordination entscheidet über Protokolländerungen, strittige Messbefunde und Freigaben. Hardwareläufe auf demselben Board erfolgen nacheinander.
+**Distribution during implementation.**
 
-### M0 – Ausgangsstand und Testmaterial sichern
+- The firmware area covers F1 to F4 and the integration of T1/T2 on the device.
+- The panel area covers the bridge, the browser adapter and P1 to P4.
+- The diagnosis area delivers D1 to D5 with reference data and separate changes in the gateway repository.
+- For shared files, one responsible person integrates the changes one after the other.
+- The coordination decides on protocol changes, disputed measurement findings and approvals.
+- Hardware runs on the same board take place one after the other.
 
-- [ ] In `docs/validation/xyz-setup.md` die Stände beider Repos, Buildvarianten, Board, Sensor, Montage, Stromversorgung, Netzbedingungen, wirksames Preset und Lernstand festhalten. Mit den bestehenden Prüfungen aus A3 starten. Fehler schon im Ausgangsstand separat protokollieren.
-- [ ] Je eine kurze Referenzaufnahme für Monitoring, Vollrate, ein normales Ereignis und einen Rhythmusfall über `scripts/capture_xyz.py` oder vorhandene Aufnahmen sichern. Eine Unterbrechung und einen Neustart im selben Boot ergänzen. Zu jedem Fall Sollwerte, Herkunft, Nutzungsrechte, Prüfsumme und Reproduktionsweg unter `tests/fixtures/xyz_setup/` ablegen. Große oder vertrauliche Messreihen lokal halten und einen kleinen reproduzierbaren Ersatz für die automatischen Tests liefern.
-- [ ] Die Beispieldaten aus beiden Forschungszweigen mit Commit-ID und Erzeugungsskript festhalten. Referenzrechnungen in den Umsetzungszweig übernehmen oder als versionierte Ein-/Ausgaben beilegen. Die späteren Tests müssen ohne ausgecheckte Forschungszweige funktionieren. Vergleichsprotokoll und freigegebene Testdaten gemeinsam committen.
+<a id="m0--ausgangsstand-und-testmaterial-sichern"></a>
 
-### Was heute begrenzt ist
+### M0: Secure the baseline and test material
 
-| Messgröße | Ausgangsstand | Folgerung für das Panel und die Tests |
+- [ ] Record the baseline in `docs/validation/xyz-setup.md`.
+  - Contents: the states of both repositories, build variants, board, sensor, mounting, power supply, network conditions, active preset and learning state.
+  - Start with the existing checks from A3.
+  - Log faults that already exist in the baseline separately.
+- [ ] Secure reference recordings with `scripts/capture_xyz.py` or from existing recordings.
+  - One short recording each for monitoring, full rate, a normal event and a rhythm case.
+  - Add an interruption and a restart within the same boot.
+  - For each case, store expected values, origin, usage rights, checksum and the way to reproduce it under `tests/fixtures/xyz_setup/`.
+  - Keep large or confidential measurement series local and supply a small reproducible substitute for the automatic tests.
+- [ ] Record the example data from both research branches with commit ID and generator script.
+  - Take the reference calculations over into the implementation branch or add them as versioned inputs and outputs.
+  - The later tests must work without checked-out research branches.
+  - Commit the comparison log and the approved test data together.
+
+<a id="was-heute-begrenzt-ist"></a>
+
+### What is limited today (state of 2026-12-16)
+
+All values in this table are the state of 2026-12-16. Checked on 2026-12-22: the firmware in `main` has not changed since `612d729`, so the limits and sizes still apply. The memory, load and Wi-Fi figures are measurements of 2026-12-16; the learning history size is a model value.
+
+| Quantity | Baseline | Consequence for the panel and the tests |
 | --- | --- | --- |
-| Lernen und Gedächtnis | Lernzeit 30 s bis 7 Tage, mindestens 30 gelernte Fenster. Gleitender Horizont 60 s bis 24 h. Beide standardmäßig 1 h | Fortschritt in gültigen Fenstern und tatsächliche Bereitschaft anzeigen. Auch ein festes Band nutzt höchstens 86.400 Werte je Kanal. Bei längerer Lernzeit erklären, welcher Anteil in die Berechnung eingeht |
-| Signalanalyse | Nativ rund 26,67 kHz, verarbeitet 10 kHz, FFT mit 4.096 Punkten, Linienabstand ca. 2,44 Hz | Feste Werte anzeigen. Ausgabeintervall 0 bis 3.600 s getrennt von FFT-Größe und intern benötigter Analyse behandeln. 0 schaltet die Spektrumausgabe ab |
-| Ereignis | Vorlauf 0–10 s, Nachlauf 1–60 ruhige Sekundenfenster, Ereignislimit 1–600 s | Das Limit begrenzt die Laufzeit. Den gesamten Clip beim Ende aus dem Ring zu lesen funktioniert bei langen Ereignissen nicht. Während des Ereignisses fortlaufend abführen |
-| Speicher | Rund 397 KiB für neun hybride Lernhistorien laut Modell. Separater XYZ-Ring mit 262.144 Sätzen à 6 Byte, 1,5 MiB für rund 26 s bei 10 kHz | Jede neue Merkmalsgruppe separat budgetieren. Für den Trend zunächst feste Referenz und laufende Summen verwenden. Eine weitere 24-h-Historie pro Merkmal nur nach Messung einplanen |
-| Gesamtsystem mit WLAN bei Vollrate | Im Vergleichslauf 166 KiB interner Heap frei, größter Block 124 KiB, 5.074 KiB PSRAM frei, Kern 1 zu 22,8 % ausgelastet | Die Anteile einzelner Detektoren und die Reserven bei TLS-Verbindungsaufbau sind noch zu messen |
-| Übertragung | 87 abgebrochene Aufnahmen in 1 h bei Ø 156,5 KiB/s über TCP. Auch frühere Einstellungen hatten Abbrüche | Offene Abnahme für lückenlose WLAN-Vollrate. Lokale Erfassung, Monitoring und Vorschau getrennt messen |
+| Learning and memory | Learning time 30 s to 7 days, at least 30 learned windows. Sliding horizon 60 s to 24 h. Both 1 h by default | Show progress in valid windows and the actual readiness. A fixed band also uses at most 86,400 values per channel. For a longer learning time, explain which part enters the calculation |
+| Signal analysis | Native about 26.67 kHz, processed 10 kHz, FFT with 4,096 points, line spacing about 2.44 Hz | Show fixed values. Treat the output interval of 0 to 3,600 s separately from the FFT size and the analysis needed internally. 0 switches the spectrum output off |
+| Event | Pre-trigger 0–10 s, post-trigger 1–60 quiet one-second windows, event limit 1–600 s | The limit bounds the duration. Reading the whole clip from the ring at the end does not work for long events. Send it continuously during the event |
+| Memory | About 397 KiB for nine hybrid learning histories according to the model. Separate XYZ ring with 262,144 records of 6 bytes, 1.5 MiB for about 26 s at 10 kHz | Budget every new feature group separately. For the trend, first use a fixed reference and running sums. Plan another 24 h history per feature only after a measurement |
+| Whole system with Wi-Fi at full rate | In the comparison run 166 KiB of internal heap free, largest block 124 KiB, 5,074 KiB of PSRAM free, core 1 at 22.8 % load | The shares of the individual detectors and the reserves during a TLS connection setup still have to be measured |
+| Transmission | 87 aborted captures in 1 h at an average of 156.5 KiB/s over TCP. Earlier settings also had aborts | Gap-free full rate over Wi-Fi is not accepted yet. Measure local acquisition, monitoring and preview separately |
 
-Quellen im Projekt sind die [Grenzprüfung und Bandberechnung](../../../main/monitor.cpp), der [Signalpfad](../../../main/processing.hpp), die [Lernhistorie](../../research/compact-learned-set.md), die [Ressourcenmessungen](../../firmware/optimierungen.md) und der [WLAN-Dauertest](../../wifi-tcp.md#stability-at-full-rate).
+Sources in the project are the [limit check and band calculation](../../../main/monitor.cpp), the [signal path](../../../main/processing.hpp), the [learning history](../../research/compact-learned-set.md), the [resource measurements](../../firmware/optimierungen.md) and the [long Wi-Fi test](../../wifi-tcp.md#stability-at-full-rate).
 
-## Prüfschwerpunkte
+<a id="prüfschwerpunkte"></a>
 
-| Fehlersituation | Erwartetes Verhalten | Zuständigkeit |
+## Main points to test
+
+| Fault situation | Expected behaviour | Responsibility |
 | --- | --- | --- |
-| Falsches Gerät oder geänderte Shell-Einstellung seit dem Lesen | Anwendung bricht vor dem Schreiben ab und zeigt den neuen Stand | Firmware, Profilimport, Abnahme A1 |
-| Verbindung oder Strom fällt beim Speichern aus | Nach erneutem Lesen ist eine vollständige alte oder neue Revision sichtbar. Kein doppeltes Ausführen | Firmware, Transport, A1 |
-| Der Empfänger stockt, startet neu oder ist bereits durch CAN Edge belegt | Lokale Überwachung bleibt aktiv, Konflikte und Lücken werden sichtbar | Firmware, Transport, A2 |
-| Gesunde Lastwechsel, Montagewechsel oder bereits geschädigter Lernlauf | Keine stillschweigende Freigabe als neue Gesundreferenz | Panel, Detektoren, A3 |
-| Schwacher, wiederkehrender Schaden ohne Zeittrigger, fehlende Drehzahl oder abgeschnittene Spitzen | Kontrollclips und Qualitätsangaben bleiben verfügbar, Ursachenangabe nur bei ausreichenden Belegen | Detektoren, CAN Edge, A3 |
+| Wrong device, or a shell setting changed since the last read | Applying stops before writing and shows the new state | Firmware, profile import, acceptance A1 |
+| Connection or power fails while saving | After reading again, a complete old or new revision is visible. Nothing is executed twice | Firmware, transport, A1 |
+| The receiver stalls, restarts or is already occupied by CAN Edge | Local monitoring stays active, conflicts and gaps become visible | Firmware, transport, A2 |
+| Healthy load changes, a change of mounting or a learning run on an already damaged machine | No silent approval as a new healthy reference | Panel, detectors, A3 |
+| Weak recurring damage without a time trigger, missing speed or clipped peaks | Control clips and quality information stay available, a cause is stated only with sufficient evidence | Detectors, CAN Edge, A3 |
 
-## Zielbild für den Monteur
+<a id="zielbild-für-den-monteur"></a>
 
-1. **Verbinden.** USB oder WLAN wählen, Gerät und Montagepunkt abgleichen, Sensorzustand und aktive Profilversion prüfen. Bei laufender Überwachung die Zuordnung zum richtigen Knoten bestätigen.
-2. **Konfiguration vorbereiten.** Bestehendes Profil vom Gerät als Datei exportieren, fremde Profildatei als Entwurf öffnen oder mit einem passenden Preset beginnen. Änderungen und Auswirkungen auf die Referenz ansehen.
-3. **Prüfen.** Messvorschau gezielt starten, Signalqualität, Messbereich und tatsächliche Schwellen prüfen. Eine Vorschau des Entwurfs verwendet Replay oder simulierte Daten und trägt eine eigene Kennzeichnung. Eine reale Vorschau zeigt die gerade wirksame Gerätekonfiguration.
-4. **Anwenden.** Zielgerät, Änderungen und Warnungen prüfen, bestätigen, Ergebnis erneut lesen. Erforderlichen Messneustart bewusst auslösen. Übernommene Parameter und noch ausstehende Wirkung getrennt anzeigen.
-5. **Einmessen.** Repräsentativen gesunden Betrieb samt Übergängen erfassen. Referenz prüfen und freigeben, Testfall wiedergeben und Befund kontrollieren. Fehlende Betriebszustände als ausstehend protokollieren. Ein geprüfter Signalweg, eine freigegebene Referenz und ein nachgewiesener Erkennungsnutzen sind drei verschiedene Ergebnisse.
-6. **Übergeben.** Gewählten Betriebsmodus aktivieren, Wiederanlauf prüfen, Profil und Abnahmebericht lokal exportieren. Bei einer Störung eine frühere vollständige Konfiguration als neuen geprüften Entwurf einspielen. Bei einem neuen Einbau die Referenz erneut bewerten.
+## Target workflow for the installer
 
-## Entscheidungen an den Schnittstellen
+1. **Connect.** Choose USB or Wi-Fi, compare device and mounting point, check the sensor state and the active profile version. If monitoring is running, confirm that this is the right node.
+2. **Prepare the configuration.** Export an existing profile from the device as a file, open another profile file as a draft or start with a suitable preset. View the changes and their effects on the reference.
+3. **Check.** Start the measurement preview deliberately, check signal quality, measuring range and actual thresholds. A preview of the draft uses replay or simulated data and carries its own label. A real preview shows the device configuration that is active at that moment.
+4. **Apply.** Check target device, changes and warnings, confirm, read the result again. Trigger a required measurement restart deliberately. Show accepted parameters and effects still pending separately.
+5. **Calibrate on the machine.** Record representative healthy operation including transitions. Check and approve the reference, replay a test case and check the finding. Log missing operating states as pending. A checked signal path, an approved reference and a proven detection benefit are three different results.
+6. **Hand over.** Activate the chosen operating mode, check the restart, export profile and acceptance report locally. After a problem, load an earlier complete configuration as a new, checked draft. After a new installation, assess the reference again.
 
-### Bedienung über USB und WLAN
+<a id="entscheidungen-an-den-schnittstellen"></a>
 
-Ein normaler Browser kann den vorhandenen rohen TCP-Port nicht direkt wie ein Messclient verwenden. Zudem startet Port 5001 heute beim Verbinden die Aufnahme und verwirft eingehende Befehle. Daher ist für WLAN eine lokale Brücke auf dem Einrichtungsrechner vorgesehen. Sie stellt die zweite Seite samt lokalen Ressourcen bereit und übersetzt zwischen Browser und einem eigenen, geschützten TCP-Einrichtungskanal des ESP. Das funktioniert im lokalen Netz ohne laufendes CAN Edge. Für USB nutzt die Seite wie XYZ Live die vom Benutzer gewählten seriellen Ports. [Browsergrenzen bei TCP](https://developer.chrome.com/docs/iwa/direct-sockets) · [Portauswahl](https://developer.mozilla.org/en-US/docs/Web/API/Serial/requestPort) · [Heutiges TCP-Verhalten](../../wifi-tcp.md#select-tcp)
+## Decisions at the interfaces
 
-| Funktion | USB | WLAN |
+<a id="bedienung-über-usb-und-wlan"></a>
+
+### Operation over USB and Wi-Fi
+
+A normal browser cannot use the existing raw TCP port directly like a measurement client. In addition, port 5001 today starts the capture on connection and discards incoming commands. For Wi-Fi, a local bridge on the setup computer is therefore planned. It serves the second page with its local resources and translates between the browser and a separate, protected TCP setup channel of the ESP. This works in the local network without a running CAN Edge. For USB, the page uses the serial ports chosen by the user, like XYZ Live. [Browser limits with TCP](https://developer.chrome.com/docs/iwa/direct-sockets) · [Port selection](https://developer.mozilla.org/en-US/docs/Web/API/Serial/requestPort) · [Today's TCP behaviour](../../wifi-tcp.md#select-tcp)
+
+| Function | USB | Wi-Fi |
 | --- | --- | --- |
-| Status und Einstellungen | Shell-Port MI_02 mit maschinenlesbarer Sitzung | Lokale Brücke, geschützter Einrichtungskanal, separate Berechtigung pro Zielgerät |
-| Vorschau | MI_00 erst nach Start öffnen, vorab Modus reservieren | Brücke reicht explizit angeforderte Binärframes aus dem Einrichtungskanal an dieselbe Anzeige weiter |
-| Dauerbetrieb | Shell bleibt bedienbar, sofern der Anschluss frei ist | CAN Edge bleibt lesender Messclient. Kein Konfigurationsschreiben auf Port 5001 |
+| Status and settings | Shell port MI_02 with a machine-readable session | Local bridge, protected setup channel, separate permission per target device |
+| Preview | Open MI_00 only after the start, reserve the mode beforehand | The bridge passes explicitly requested binary frames from the setup channel to the same display |
+| Continuous operation | The shell stays usable if the port is free | CAN Edge stays a reading measurement client. No configuration writes on port 5001 |
 
-**Erstzugang.** Für fabrikneue Geräte ohne WLAN-Zugangsdaten ist die Ersteinrichtung per USB oder eine vorbereitete Provisionierung vorgesehen. Bereits eingebuchte, gekoppelte Geräte lassen sich vor Ort allein über WLAN vollständig einrichten. Soll schon der allererste Kontakt kabellos funktionieren, braucht das Produkt zusätzlich einen Weg zur Erstanmeldung. Dieser Wunsch ist vor der WLAN-Freigabe zu klären. Der Profilimport kopiert keine Kopplung.
+**First access.**
 
-### T1 – Steuerung und Vorschau auf einem gemeinsamen Gerätevertrag
+- Factory-new devices without Wi-Fi credentials are set up first over USB or by prepared provisioning.
+- Paired devices that are already in the network can be set up completely on site over Wi-Fi alone.
+- If even the very first contact is to work without a cable, the product also needs a way to register for the first time. This wish must be clarified before Wi-Fi is approved.
+- The profile import does not copy a pairing.
 
-**Dateien** Neu `docs/xyz-setup-protocol.md`, `tests/fixtures/xyz_setup_v1.json`, `tests/test_xyz_setup_contract.py`, `tools/xyz-setup-transport.js` und `tests/test_xyz_setup_transport.mjs`. Integrationspunkte `main/shell.cpp`, `main/data_stream.cpp`, `main/frames.hpp` und `scripts/capture_xyz.py`.
+<a id="t1--steuerung-und-vorschau-auf-einem-gemeinsamen-gerätevertrag"></a>
 
-- [ ] Vor dem Gerätecode Vertragsbeispiele anlegen. Ein reines `describe → read → status` ergibt null Messframes. Eine zweite Statusabfrage während der Vorschau darf die binären Frames nicht beschädigen. Falsche Geräte-ID, veraltete Revision und ein wiederholtes Startkommando mit gleicher Kennung gezielt testen.
-- [ ] `SetupTransport.request(message) → Promise<reply>`, `onFrame(bytes)` und `close()` festlegen. Geräteoperationen sind `describe`, `read`, `status`, `validate`, `apply`, `preview.start` und `preview.stop`. Das Panel ordnet Antworten über `requestId` zu. Ein Sitzungswechsel verwirft ausstehende Aktionen. Die Firmware meldet bei Moduskonflikten den aktiven Besitzer und eine erlaubte nächste Aktion.
-- [ ] Die bestehende Shell hat 224 Byte Zeilenpuffer. Für längere Konfigurationen einen eigenen begrenzten, fragmentierbaren Maschinenmodus mit Vollständigkeitsprüfung verwenden. Abriss oder Übergröße vor der vollständigen Validierung verwerfen. Ein Wechsel zurück ins Terminal stellt Prompt und Echo wieder her. Datenport-Befehle bleiben dem bisherigen Aufnahmeprotokoll vorbehalten.
-- [ ] Das Öffnen des Datenports im Setup-Modus muss den bisherigen Autostart für die reservierte Sitzung unterdrücken. Reservierung mit Ablaufzeit und expliziter Freigabe versehen. Prüfen, dass abgebrochene Portwahl, gleichzeitig laufender Recorder und ein irrtümlich gewählter Anschluss keine neue Konfiguration oder dauerhafte Sperre auslösen.
-- [ ] `python -B -m unittest discover -s tests -p test_xyz_setup_contract.py -v` und `node --test tests/test_xyz_setup_transport.mjs` erst gegen die fehlende Implementierung und dann gegen beide Adapter ausführen. Gültige Sequenzen ergeben dieselben Antworten. Fehler erzeugen keine Nebeneffekte. Vertragsbeispiele und Adapter zusammen committen.
+### T1: Control and preview on a shared device contract
 
-### T2 – WLAN-Steuerkanal und Live-Vorschau
+**Files.** New: `docs/xyz-setup-protocol.md`, `tests/fixtures/xyz_setup_v1.json`, `tests/test_xyz_setup_contract.py`, `tools/xyz-setup-transport.js` and `tests/test_xyz_setup_transport.mjs`. Integration points: `main/shell.cpp`, `main/data_stream.cpp`, `main/frames.hpp` and `scripts/capture_xyz.py`.
 
-**Dateien** Neu `scripts/xyz_setup_bridge.py`, `main/setup_server.cpp`, `main/setup_server.hpp`, `tests/test_xyz_setup_bridge.py`. Einbinden über `main/main.cpp`, `main/CMakeLists.txt` und `components/wifi/wifi_station.cpp`. Den Einrichtungsstart samt Abhängigkeiten in `docs/setup.md` dokumentieren.
+- [ ] Create contract examples before the device code.
+  - A plain `describe → read → status` yields zero measurement frames.
+  - A second status request during the preview must not damage the binary frames.
+  - Test a wrong device ID, an outdated revision and a repeated start command with the same identifier specifically.
+- [ ] Define `SetupTransport.request(message) → Promise<reply>`, `onFrame(bytes)` and `close()`.
+  - Device operations are `describe`, `read`, `status`, `validate`, `apply`, `preview.start` and `preview.stop`.
+  - The panel assigns replies by `requestId`. A change of session discards pending actions.
+  - On mode conflicts the firmware reports the active owner and an allowed next action.
+- [ ] Add a machine mode for long configurations. The existing shell has a line buffer of 224 bytes.
+  - Use a separate, bounded machine mode that can split messages into fragments and checks completeness.
+  - Discard an abort or an oversized message before the full validation.
+  - A change back to the terminal restores prompt and echo.
+  - Data port commands stay reserved for the present recording protocol.
+- [ ] Opening the data port in setup mode must suppress the present automatic start for the reserved session.
+  - Give the reservation an expiry time and an explicit release.
+  - Check that a cancelled port selection, a recorder running at the same time and a wrongly chosen port cause no new configuration and no permanent lock.
+- [ ] Run `python -B -m unittest discover -s tests -p test_xyz_setup_contract.py -v` and `node --test tests/test_xyz_setup_transport.mjs` first against the missing implementation and then against both adapters.
+  - Valid sequences give the same replies. Errors cause no side effects.
+  - Commit contract examples and adapters together.
 
-- [ ] Mit einem simulierten ESP zunächst Tests für falsche Kopplung, abgebrochene Anwendung, unerlaubte Browserherkunft, zu große Nachrichten, langsame Vorschau und erneutes Verbinden schreiben. Ein Statusabruf darf dabei nie eine Verbindung zum klassischen Datenport aufbauen.
-- [ ] Als frühen Machbarkeitstest eine per USB vorab eingerichtete gegenseitige Geräte- und Clientauthentisierung über TLS auf einem separaten TCP-Port prüfen. Gerätezertifikat an die Geräte-ID binden. Kopplung und Widerruf lokal ermöglichen. Bei fehlgeschlagener Prüfung geschlossen bleiben. Den Test mit realem Heap-Tiefstand, größtem freien Block, Flash-Belegung und laufender Erfassung bewerten, bevor der WLAN-Weg verbindlich wird. [TLS-Empfehlungen](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html)
-- [ ] Die Brücke nur an Loopback binden, lokal ausgelieferte Seite, Origin-Prüfung und sitzungsgebundene Freigabe verwenden. Nur gekoppelte Ziele und definierte Setup-Operationen zulassen. Rohdaten und Antworten längenbegrenzt und eindeutig typisiert übertragen. Steuerantworten vor Vorschauframes bedienen. Bei überlasteter Vorschau die Lücke zählen, melden und bei Bedarf die Vorschau beenden. Zugangsdaten aus Logs, Exporten und Vorschau ausschließen. [WebSocket-Prüfungen](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html)
-- [ ] WLAN-Änderungen als separate bestätigte Aktion behandeln. Zuletzt erreichbare Netzkonfiguration bis zur erfolgreichen Wiederverbindung mit demselben Gerät behalten. Fehlgeschlagene Übernahme zurücknehmen, USB-Wiederherstellung testen. Bei unklarer Antwort auf `apply` zuerst Gerät und Revision erneut lesen.
-- [ ] `python -B -m unittest discover -s tests -p test_xyz_setup_bridge.py -v` muss alle Negativfälle und die Parität zu T1 bestätigen. Anschließend auf dem Board Verbindungsaufbau unter Last, Status ohne Stream und expliziten Start/Stopp beider Modi prüfen. Erst mit bestandenen Ressourcen- und Zugriffstests den Adapter freigeben und committen.
+<a id="t2--wlan-steuerkanal-und-live-vorschau"></a>
 
-### Gemeinsame Regeln für zustandsändernde Aktionen
+### T2: Wi-Fi control channel and live preview
 
-Für die erste Vertragsversion genügen wenige klar getrennte Aktionen. Diese Beispiele sind zukünftige Nachrichten im Steuerkanal. Das Profil auf der Festplatte enthält nur die übertragbaren Parameter und die zugehörigen Metadaten.
+**Files.** New: `scripts/xyz_setup_bridge.py`, `main/setup_server.cpp`, `main/setup_server.hpp`, `tests/test_xyz_setup_bridge.py`. Integrate through `main/main.cpp`, `main/CMakeLists.txt` and `components/wifi/wifi_station.cpp`. Document how to start the setup, with its dependencies, in `docs/setup.md`.
+
+- [ ] First write tests with a simulated ESP for wrong pairing, aborted apply, forbidden browser origin, oversized messages, slow preview and reconnection. A status request must never open a connection to the classic data port.
+- [ ] As an early feasibility test, check mutual device and client authentication over TLS on a separate TCP port, prepared over USB.
+  - Bind the device certificate to the device ID. Allow pairing and revocation locally.
+  - Stay closed when a check fails.
+  - Before the Wi-Fi path becomes binding, assess the test with the real heap minimum, the largest free block, flash use and a running acquisition.
+  - [TLS recommendations](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html)
+- [ ] Bind the bridge to loopback only and use a locally served page, an origin check and a session-bound permission.
+  - Allow only paired targets and defined setup operations.
+  - Transfer raw data and replies with a length limit and a clear type.
+  - Serve control replies before preview frames.
+  - If the preview is overloaded, count and report the gap and end the preview if necessary.
+  - Keep credentials out of logs, exports and the preview.
+  - [WebSocket checks](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html)
+- [ ] Treat Wi-Fi changes as a separate, confirmed action.
+  - Keep the last reachable network configuration until the same device has reconnected successfully.
+  - Undo a failed change and test the recovery over USB.
+  - After an unclear reply to `apply`, read device and revision again first.
+- [ ] `python -B -m unittest discover -s tests -p test_xyz_setup_bridge.py -v` must confirm all negative cases and the parity with T1.
+  - Then check on the board: connection setup under load, status without a stream, and explicit start and stop of both modes.
+  - Approve and commit the adapter only after the resource and access tests have passed.
+
+<a id="gemeinsame-regeln-für-zustandsändernde-aktionen"></a>
+
+### Shared rules for actions that change the state
+
+A few clearly separated actions are enough for the first version of the contract. These examples are future messages in the control channel. The profile on disk contains only the transferable parameters and their metadata.
 
 ```json
 {"op":"validate","requestId":"q101","deviceId":"esp-B","baseRev":7,"changes":{"range_g":8,"monitor.pre_s":3}}
@@ -116,185 +236,412 @@ Für die erste Vertragsversion genügen wenige klar getrennte Aktionen. Diese Be
 {"requestId":"q102","ok":true,"configRev":8,"activeRev":7,"effect":"nextCapture"}
 ```
 
-- [ ] In T1 zusätzlich `preview.reserve` und `preview.release` für USB sowie `acquisition.start/stop`, `reference.capture/approve/discard`, `rhythm.accept` und `network.stage/confirm` als getrennte, fähigkeitsabhängige Aktionen spezifizieren. Ein Messstopp bei autonomem Betrieb erfordert einen eigenen ausdrücklichen Auftrag. Eine geänderte Referenz wird an Geräte-ID, Montageversion, wirksames Profil und konkrete Lauf-ID gebunden. Ein veralteter Vorschlag kann keine neue Referenz freigeben.
-- [ ] In F1–F3 auch für das Terminal eine einfache Folge zum Lesen, Vormerken, Prüfen, Übernehmen und Verwerfen vorsehen. Beispielsweise öffnet `setup begin` einen Entwurf zur aktuellen Revision, `setup set monitor.pre_s 3` ändert ihn, `setup check` prüft ihn, `setup apply` bestätigt und `setup read` zeigt das Ergebnis. Für den Dateitransfer das gleiche Profilformat über ein lokales Hilfsprogramm nutzbar machen. Einzelne bisherige Shell-Befehle als vollständige Einzeländerung behandeln. Fehlercode, Feld, Wertebereich und Wirkung reichen als Rückmeldung.
-- [ ] In F4 und D1 den Konflikt zwischen Monitoring und klassischer Aufnahme eindeutig behandeln. Neue Messstarts erhöhen eine Aufnahmeepoche, auch nach Stopp und Start innerhalb desselben Boots. Ein Vorschauwechsel erhöht sie bei weiterlaufender Messung nie. Für autonome Daten nach Wiederverbindung einen versionierten Beginn mit Gerät, Boot-ID, Epoche und laufendem Index ausgeben. Klassische Clients bekommen im klassischen Modus das alte Verhalten.
-- [ ] Im autonomen Modus eine begrenzte Warteschlange für Befunde und Clipteile mit separaten Zählern für Erfassungs-, Speicher- und Transportverluste vorsehen. Bei Platzmangel zuerst Vorschau und Kontrollclips verwerfen. Ein fehlender Clip bleibt am Befund erkennbar. Für das Nachliefern über einen eigenen, versionierten Gateway-Kanal eindeutige Schlüssel aus Gerät, Boot, Epoche, Datentyp und Index verwenden. D5 quittiert erst nach dauerhafter Ablage und entfernt Duplikate. Port 5001 bleibt unverändert. Ohne Quittierung oder nach Verlust flüchtiger Daten keine vollständige Zustellung zusichern.
+- [ ] In T1, additionally specify separate actions that depend on the capabilities of the device.
+  - These are `preview.reserve` and `preview.release` for USB, and `acquisition.start/stop`, `reference.capture/approve/discard`, `rhythm.accept` and `network.stage/confirm`.
+  - Stopping the measurement during autonomous operation requires its own explicit order.
+  - A changed reference is bound to device ID, mounting version, active profile and the specific run ID.
+  - An outdated proposal cannot approve a new reference.
+- [ ] In F1 to F3, also provide a simple sequence for the terminal to read, stage, check, apply and discard.
+  - For example, `setup begin` opens a draft on the current revision, `setup set monitor.pre_s 3` changes it, `setup check` checks it, `setup apply` confirms it and `setup read` shows the result.
+  - Make the same profile format usable for file transfer through a local helper program.
+  - Treat single existing shell commands as a complete single change.
+  - Error code, field, value range and effect are enough as feedback.
+- [ ] In F4 and D1, handle the conflict between monitoring and classic capture unambiguously.
+  - New measurement starts increase an acquisition epoch, also after stop and start within the same boot.
+  - A change of preview never increases it while the measurement continues.
+  - For autonomous data after a reconnection, output a versioned start with device, boot ID, epoch and running index.
+  - Classic clients get the old behaviour in classic mode.
+- [ ] In autonomous mode, provide a bounded queue for findings and clip parts, with separate counters for acquisition, storage and transport losses.
+  - When space is short, discard preview and control clips first. A missing clip stays recognisable at the finding.
+  - For later delivery over a separate, versioned gateway channel, use unique keys from device, boot, epoch, data type and index.
+  - D5 acknowledges only after permanent storage and removes duplicates.
+  - Port 5001 stays unchanged.
+  - Do not promise complete delivery without an acknowledgement or after a loss of volatile data.
 
 ## Firmware
 
-### F1 – Gemeinsamen Gerätezustand für Shell und Panel definieren
+<a id="f1--gemeinsamen-gerätezustand-für-shell-und-panel-definieren"></a>
 
-- [ ] **Test zuerst.** In `tests/setup_service_test.cpp` zwei simulierte Builds und einen unbekannten Sensor abfragen. Shell und Panel müssen bei gleichem Zustand dieselben Werte und Grenzen liefern. Kein Lesezugriff startet die Aufnahme, verändert Lernwerte oder schreibt Flash.
-- [ ] **Umsetzung.** In `main/setup_service.{hpp,cpp}` einen transportunabhängigen Dienst für `describe`, `read`, `validate`, `apply`, `preview.start`, `preview.stop` und `status` anlegen. In `main/CMakeLists.txt` einbinden. `main/shell_commands.cpp` bietet dieselben Daten in lesbarer Form an. Protokollversion, Einstellungsformat und Firmwarestand getrennt ausweisen. Stabile `deviceId` des ESP von der Sensor-Typkennung unterscheiden. Antworten über `requestId` zuordnen.
-- [ ] `describe` meldet pro unterstütztem Feld Schlüssel, Typ, Einheit, Grenzen oder Auswahl, Schreibrecht, Übertragbarkeit und frühesten Wirkzeitpunkt. Quellen sind `main/iis3dwb.hpp`, `main/processing.hpp`, `main/monitor.hpp` und `main/presets.cpp`. Feste FFT-Größe und Abtastraten bleiben lesbar. Bei fehlender Sensorerkennung Befund melden und sensorabhängige Aktionen sperren.
-- [ ] `read` liefert einen konsistenten Stand mit `configRev` des gespeicherten Solls, wirksamer Revision, Soll- und Istwerten, Herkunft, ausstehenden Änderungen und tatsächlicher Preset-Übereinstimmung. `status` liefert Aufnahme, Vorschau, Sensorfehler, Datenverluste, Lernphase, Bandherkunft und Auslösegrund mit Messzeitpunkt. Fehlende Messwerte ausdrücklich kennzeichnen.
-- [ ] **Verifikation.** In `scripts/check_setup.ps1` die neuen C++-Hosttests mit simuliertem Sensor und Speicher einbinden und nach jeder Aufgabe zusätzlich zu `scripts/check.ps1` ausführen. Antworten auf Zugangsdaten prüfen. **Danach committen** als `feat: expose versioned node capabilities and state`.
+### F1: Define a shared device state for shell and panel
 
-### F2 – Alle Schreibwege gleich prüfen
+- [ ] **Test first.** In `tests/setup_service_test.cpp`, query two simulated builds and an unknown sensor. For the same state, shell and panel must deliver the same values and limits. No read access starts the capture, changes learned values or writes flash.
+- [ ] **Implementation.** In `main/setup_service.{hpp,cpp}`, create a transport-independent service for `describe`, `read`, `validate`, `apply`, `preview.start`, `preview.stop` and `status`.
+  - Include it in `main/CMakeLists.txt`. `main/shell_commands.cpp` offers the same data in readable form.
+  - Report protocol version, settings format and firmware version separately.
+  - Distinguish the stable `deviceId` of the ESP from the sensor type ID.
+  - Assign replies by `requestId`.
+- [ ] `describe` reports key, type, unit, limits or options, write permission, transferability and earliest time of effect for every supported field.
+  - Sources are `main/iis3dwb.hpp`, `main/processing.hpp`, `main/monitor.hpp` and `main/presets.cpp`.
+  - The fixed FFT size and sample rates stay readable.
+  - If the sensor is not detected, report the finding and block actions that depend on the sensor.
+- [ ] `read` delivers a consistent state with the `configRev` of the stored set values, the active revision, set and actual values, origin, pending changes and the actual match with a preset.
+  - `status` delivers capture, preview, sensor errors, data losses, learning phase, origin of the band and trigger reason with the measurement time.
+  - Mark missing measured values explicitly.
+- [ ] **Verification.** Include the new C++ host tests with a simulated sensor and storage in `scripts/check_setup.ps1` and run it after every task in addition to `scripts/check.ps1`. Check replies for credentials. **Then commit** as `feat: expose versioned node capabilities and state`.
 
-- [ ] **Test zuerst.** In `tests/setup_validation_test.cpp` gültige Grenzwerte und jeweils den ersten ungültigen Wert über Shell, Profil und USB-Datenbefehle prüfen. Ein ungültiges Feld in einem sonst gültigen Paket lässt sämtliche Werte, Lernzustand, Revision und Flash unverändert.
-- [ ] **Umsetzung.** In `main/setup_validation.{hpp,cpp}` die Regeln aus `main/monitor.cpp`, `main/processing.cpp` und `main/xyz_capture.cpp` als gemeinsame Quelle für Prüfung und Beschreibung bündeln. `validate` bildet aus dem letzten Soll und `changes` einen vollständigen Kandidaten. Presets zuerst auflösen. Unbekannte, doppelte, schreibgeschützte oder falsch typisierte Felder, Überläufe vor Typumwandlung, nicht endliche Zahlen und unzulässige Kombinationen ablehnen. Feld, Fehlercode und zulässige Werte zurückgeben.
-- [ ] Messbereich ±2/4/8/16 g, Quantil 0,9–0,999, Vorlauf höchstens 10 s, Spektrum 0–3600 s und GSVmulti nur über USB abdecken. Geräteidentität, Zugangsdaten, Standort, Transport und gelernte Daten vom Profiltransfer ausschließen. `main/shell_commands.cpp`, `main/data_stream.cpp` und `main/presets.cpp` dürfen diese Prüfung bei Änderungen derselben Einstellungen nicht umgehen.
-- [ ] **Verifikation.** Alle eingebauten Presets prüfen, Fehlercodes zwischen Bedienwegen vergleichen und wiederholtes `validate` ohne Nebenwirkungen nachweisen. **Danach committen** als `feat: validate complete node settings consistently`.
+<a id="f2--alle-schreibwege-gleich-prüfen"></a>
 
-### F3 – Profile atomar speichern und Wirkung nachweisen
+### F2: Check all write paths in the same way
 
-- [ ] **Test zuerst.** In `tests/setup_transaction_test.cpp` parallele Änderungen mit gleicher `baseRev`, verlorene Antwort, Neustart nach jedem Speicherschritt, vollen Flash und defekte Datensätze simulieren. Es gilt stets vollständig der alte oder neue Stand. Genau eine konkurrierende Änderung gewinnt.
-- [ ] **Umsetzung.** Schreibzugriffe in `main/setup_service.cpp` serialisieren. `apply` prüft `deviceId`, erkennt Wiederholungen anhand gespeicherter `requestId` und Inhaltsprüfsumme vor dem Vergleich `baseRev == configRev` und validiert erneut. Letzte identische Anfrage erhält dasselbe Ergebnis, abweichender Inhalt mit gleicher ID einen Konflikt. Veraltete Anfragen erfordern erneutes Lesen. Identische Sollwerte lösen keinen Schreibvorgang aus.
-- [ ] In `main/node_store.cpp` verzögertes Einsammeln einzelner Einstellungen durch zwei versionierte NVS-Speicherplätze mit Länge, Prüfsumme, Revision und letztem Auftrag ersetzen. Inaktiven Platz schreiben, zurücklesen, prüfen und erst dann per dauerhaftem Auswahlvermerk freigeben. Bei unklarem Schreibausgang Auswahl erneut lesen. Erfolg erst nach bestätigter Speicherung melden. `main/main.cpp` sperrt Änderungen und Messstarts bis zum Abschluss der Wiederherstellung.
-- [ ] Bestehende `node/settings` v1 (USB als Standard) und v2 einschließlich lokaler Einstellungen vollständig prüfen und einmalig migrieren. Unlesbare oder neuere Formate diagnostizieren, automatische Löschung der NVS-Partition verhindern. `node/band` v1 separat auf Kompatibilität prüfen. Adaptives Band und künftig freigegebene Gesundreferenz unterscheiden. Bei geänderten Sensor-, Montage-, Messbereichs- oder Merkmalsdaten veraltete Lernstände auch nach Neustart sperren. Fehlende Herkunft kennzeichnen.
-- [ ] Gesamten Kandidaten an der spätesten erforderlichen Grenze aktivieren, etwa beim nächsten Fenster oder Messstart. Keinen automatischen Neustart auslösen. Erst nach geprüfter Hardwareübernahme als wirksam melden. Bei Fehler Messung mit gemischten Werten verhindern und Fehler samt ausstehendem Soll über `read` ausweisen.
-- [ ] **Verifikation.** Nach Antwortverlust und Neustart Soll, Ist, Revisionen und Bandgültigkeit am Gerät vergleichen. Im selben Startzyklus genau einen Schreibvorgang pro wirksamer Solländerung am logischen Schreibzähler nachweisen. **Danach committen** als `feat: persist and activate node profiles atomically`.
+- [ ] **Test first.** In `tests/setup_validation_test.cpp`, check valid limit values and in each case the first invalid value through shell, profile and USB data commands. One invalid field in an otherwise valid package leaves all values, the learning state, the revision and the flash unchanged.
+- [ ] **Implementation.** In `main/setup_validation.{hpp,cpp}`, gather the rules from `main/monitor.cpp`, `main/processing.cpp` and `main/xyz_capture.cpp` as the common source for check and description.
+  - `validate` forms a complete candidate from the last set values and `changes`. Resolve presets first.
+  - Reject unknown, duplicate, write-protected or wrongly typed fields, overflows before type conversion, non-finite numbers and forbidden combinations.
+  - Return field, error code and allowed values.
+- [ ] Cover the measuring range ±2/4/8/16 g, quantile 0.9–0.999, pre-trigger of at most 10 s, spectrum 0–3600 s and GSVmulti over USB only.
+  - Exclude device identity, credentials, location, transport and learned data from the profile transfer.
+  - `main/shell_commands.cpp`, `main/data_stream.cpp` and `main/presets.cpp` must not bypass this check when they change the same settings.
+- [ ] **Verification.** Check all built-in presets, compare error codes between the ways of operation and prove that repeated `validate` has no side effects. **Then commit** as `feat: validate complete node settings consistently`.
 
-### F4 – Vorschau und autonome Aufnahme trennen
+<a id="f3--profile-atomar-speichern-und-wirkung-nachweisen"></a>
 
-- [ ] **Test zuerst.** In `tests/preview_session_test.cpp` Verbinden, Start, Doppelstart, Fremdstopp, Abbruch, Rückstau und Wiederverbinden aus Ruhe und während autonomer Erkennung durchspielen. Ohne Vorschau fließen im Setup keine Messdaten. Eine autonome Messung behält Samplefolge, Lernstand und offenes Ereignis.
-- [ ] **Umsetzung.** In `main/data_stream.cpp` und `main/xyz_capture.cpp` Aufnahmebesitz und Ausgabe getrennt führen. `preview.start` prüft Modus und verfügbare Daten, startet bei Bedarf eine eigene Aufnahme oder hängt sich an eine kompatible laufende an. Unvereinbare Wünsche mit `busy` ablehnen. `preview.stop` und Verbindungsende lösen nur die eigene Vorschau und beenden ausschließlich eine allein dafür gestartete Aufnahme.
-- [ ] Das einzelne Kommando- und Antwortfach in `main/data_stream.cpp` durch eine begrenzte Warteschlange mit eindeutiger Antwortzuordnung ersetzen. In `main/processing.cpp` und `main/monitor.cpp` Ausgabewarteschlangen auch ohne Empfänger bedienen oder deaktivieren. Verluste zählen. Autonomen Start nach Wiederherstellung ausdrücklich aktivierbar machen.
-- [ ] In `main/tcp_port.cpp` Port 5001 weiter rein lesend lassen. Im bisherigen TCP-Betrieb startet der erste Client die Aufnahme, Abbruch beendet sie, Wiederverbindung beginnt mit INFO und neuen Indizes. Bestehende USB-Automatik außerhalb des Setups erhalten.
-- [ ] **Verifikation.** Mit `scripts/capture_xyz.py` Altbetrieb und am Board die autonome Erkennung mit Testereignis während Netzausfall prüfen. FIFO-, SPI- und Verlustzähler vergleichen. **Danach committen** als `feat: separate preview lifetime from acquisition`.
+### F3: Store profiles atomically and prove their effect
 
-## Einrichtung
+- [ ] **Test first.** In `tests/setup_transaction_test.cpp`, simulate parallel changes with the same `baseRev`, a lost reply, a restart after every storage step, a full flash and damaged records. The state is always completely the old or the new one. Exactly one of the competing changes wins.
+- [ ] **Implementation.** Serialise write accesses in `main/setup_service.cpp`.
+  - `apply` checks `deviceId`, recognises repetitions by the stored `requestId` and content checksum before it compares `baseRev == configRev`, and validates again.
+  - The last identical request gets the same result. Different content with the same ID gets a conflict.
+  - Outdated requests require another read.
+  - Identical set values trigger no write.
+- [ ] In `main/node_store.cpp`, replace the delayed collection of single settings with two versioned NVS slots that hold length, checksum, revision and last request.
+  - Write the inactive slot, read it back, check it and only then release it with a permanent selection record.
+  - If the outcome of a write is unclear, read the selection again.
+  - Report success only after the storage is confirmed.
+  - `main/main.cpp` blocks changes and measurement starts until the restore is complete.
+- [ ] Check existing `node/settings` v1 (USB as default) and v2, including local settings, completely and migrate them once.
+  - Diagnose unreadable or newer formats and prevent the automatic erasure of the NVS partition.
+  - Check `node/band` v1 separately for compatibility.
+  - Distinguish the adaptive band from a healthy reference approved in future.
+  - When sensor, mounting, measuring range or feature data have changed, block outdated learning states, also after a restart.
+  - Mark a missing origin.
+- [ ] Activate the whole candidate at the latest boundary it requires, for example at the next window or measurement start.
+  - Trigger no automatic restart.
+  - Report it as active only after the hardware has demonstrably taken it over.
+  - After an error, prevent a measurement with mixed values and report the error and the pending set values through `read`.
+- [ ] **Verification.** After a lost reply and a restart, compare set values, actual values, revisions and band validity on the device. Within the same boot, prove with the logical write counter that there is exactly one write per effective change of the set values. **Then commit** as `feat: persist and activate node profiles atomically`.
 
-### P1 – Gerät verbinden und Vorschau gezielt starten
+<a id="f4--vorschau-und-autonome-aufnahme-trennen"></a>
 
-- [ ] **Test zuerst.** In `tests/test_xyz_setup.mjs` USB und WLAN mit simuliertem Gerät durchspielen. Verbinden liest nur `describe`, `read` und `status`. Erst „Vorschau starten“ sendet `preview.start`. „Vorschau stoppen“ sendet `preview.stop`. Eine laufende autonome Erkennung bleibt aktiv. Bei fehlender Steuerfähigkeit bleibt Start gesperrt.
-- [ ] **Umsetzung.** `tools/xyz-setup.html` als zweite Offline-Seite neben `tools/xyz-live.html` bereitstellen. `scripts/build_xyz_setup.py` setzt `tools/xyz-setup.template.html` mit markierten, gemeinsam genutzten Abschnitten aus XYZ Live zusammen. Frame-Auswertung (`ingest`, `onFrame`), Datenhaltung, Status und Plots (`drawTime`, `drawMonitorTrend`, `drawSpectrum`, `drawEvent`) von transportspezifischer Bedienung trennen. Die bisherige Start-/STOP-Logik bleibt in XYZ Live. Fehlende Abschnittsmarken müssen den Bau abbrechen.
-- [ ] **Bedienung.** Kopfzeile mit Transport, Zielgerät, Sensorzustand, aktivem Profil samt Version, Messbereich, Datenqualität und Lernstatus. Gewünschten und bestätigten Vorschaumodus unterscheiden. Monitoring zeigt Fensterwerte, Lernband, Auslösegrund und Ereignisclip. Fortlaufende XYZ-Kurven und Spektrum nur mit passender Datenquelle anbieten. Lücken markieren. Bei Abbruch letzte Daten als veraltet kennzeichnen. Beim Gerätewechsel Puffer leeren.
-- [ ] **Verifikation.** Beide Seiten offline mit denselben Testframes vergleichen. `node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs` ausführen und reproduzierbare Seitenerzeugung prüfen.
-- [ ] **Commit nach bestandener Prüfung** – zweite Ansicht und gemeinsame Messdarstellung.
+### F4: Separate preview and autonomous capture
 
-### P2 – Felder aus Gerätefähigkeiten ableiten und erklären
+- [ ] **Test first.** In `tests/preview_session_test.cpp`, play through connection, start, double start, stop by another client, abort, backpressure and reconnection, from idle and during autonomous detection. Without a preview, no measurement data flow in the setup. An autonomous measurement keeps its sample sequence, learning state and open event.
+- [ ] **Implementation.** Keep capture ownership and output separate in `main/data_stream.cpp` and `main/xyz_capture.cpp`.
+  - `preview.start` checks mode and available data, starts its own capture if needed or joins a compatible running one.
+  - Reject incompatible requests with `busy`.
+  - `preview.stop` and the end of the connection release only the own preview and end only a capture that was started solely for it.
+- [ ] Replace the single command and reply slot in `main/data_stream.cpp` with a bounded queue that assigns replies unambiguously.
+  - In `main/processing.cpp` and `main/monitor.cpp`, serve or disable the output queues also without a receiver. Count losses.
+  - Make an autonomous start after the restore an explicit option.
+- [ ] Keep port 5001 in `main/tcp_port.cpp` read-only.
+  - In present TCP operation, the first client starts the capture, a disconnect ends it, and a reconnection begins with INFO and new indices.
+  - Keep the existing USB automatic start outside the setup.
+- [ ] **Verification.** Check classic operation with `scripts/capture_xyz.py`, and on the board the autonomous detection with a test event during a network failure. Compare FIFO, SPI and loss counters. **Then commit** as `feat: separate preview lifetime from acquisition`.
 
-- [ ] **Test zuerst.** In `tests/test_xyz_setup.mjs` zwei Gerätebeschreibungen mit festen und wählbaren Parametern prüfen. Nur unterstützte Schreibfelder gelangen in `changes`. Unbekannter Sensor, fehlende Werte und unbestätigte Vorschläge erzeugen keine erfundenen Standardwerte.
-- [ ] **Umsetzung.** In `tools/xyz-setup.template.html` pro Feld Schlüssel, Gruppe, Bezeichnung, Hilfe und Darstellung hinterlegen. Schreibrecht, Wertebereich, Einheit, Optionen und Wirksamkeit aus dem Gerätevertrag übernehmen. Einstieg mit Profil, Messbereich, Lernstatus und Testaufnahme. Expertenansicht für Schwellen, Filter, FFT, Zeiten und Rohdatenbudget.
+<a id="einrichtung"></a>
 
-| Herkunft | Beispiele | Bedienung |
+## Setup
+
+<a id="p1--gerät-verbinden-und-vorschau-gezielt-starten"></a>
+
+### P1: Connect the device and start the preview deliberately
+
+- [ ] **Test first.** In `tests/test_xyz_setup.mjs`, play through USB and Wi-Fi with a simulated device.
+  - Connecting reads only `describe`, `read` and `status`.
+  - Only "Start preview" sends `preview.start`. "Stop preview" sends `preview.stop`.
+  - A running autonomous detection stays active.
+  - Without the control capability, the start stays blocked.
+- [ ] **Implementation.** Provide `tools/xyz-setup.html` as a second offline page next to `tools/xyz-live.html`.
+  - `scripts/build_xyz_setup.py` assembles `tools/xyz-setup.template.html` with marked, shared sections from XYZ Live.
+  - Separate frame evaluation (`ingest`, `onFrame`), data storage, status and plots (`drawTime`, `drawMonitorTrend`, `drawSpectrum`, `drawEvent`) from the operation that depends on the transport.
+  - The present start and STOP logic stays in XYZ Live.
+  - Missing section markers must abort the build.
+- [ ] **Operation.** The header shows transport, target device, sensor state, active profile with version, measuring range, data quality and learning status.
+  - Distinguish the requested from the confirmed preview mode.
+  - Monitoring shows window values, learning band, trigger reason and event clip.
+  - Offer continuous XYZ curves and spectrum only with a suitable data source.
+  - Mark gaps. After an abort, mark the last data as outdated. Empty the buffers when the device changes.
+- [ ] **Verification.** Compare both pages offline with the same test frames. Run `node --test tests/test_xyz_live_events.mjs tests/test_xyz_setup.mjs` and check that the page can be built reproducibly.
+- [ ] **Commit after the check has passed**: second view and shared measurement display.
+
+<a id="p2--felder-aus-gerätefähigkeiten-ableiten-und-erklären"></a>
+
+### P2: Derive fields from the device capabilities and explain them
+
+- [ ] **Test first.** In `tests/test_xyz_setup.mjs`, check two device descriptions with fixed and selectable parameters. Only supported writable fields get into `changes`. An unknown sensor, missing values and unconfirmed suggestions create no invented default values.
+- [ ] **Implementation.** In `tools/xyz-setup.template.html`, store key, group, label, help and presentation per field.
+  - Take write permission, value range, unit, options and effect from the device contract.
+  - The entry view has profile, measuring range, learning status and test capture.
+  - The expert view has thresholds, filters, FFT, times and the raw data budget.
+
+| Origin | Examples | Operation |
 |---|---|---|
-| Gerät | Sensortypkennung, Bus, Firmware, aktive Rate, feste FFT, Fehlerzähler | Nur anzeigen, unbekannte Angaben offenlassen |
-| Testlauf | Gemessene Rate, Spitzen, Streuung, dominante Achse, geschätzter Takt | Quelle und Messzeit zeigen, Kandidaten einzeln in den Entwurf übernehmen |
-| Geräteoptionen | Profil, Bereich, Modus, wählbarer Ausgabeweg, Analyseverfahren | Nur gemeldete Alternativen anbieten |
-| Monteur | Anlage, Messpunkt, Orientierung, Lagerbezeichnung, Lernzeit, Schwellen | Standortdaten getrennt halten, Grenzen und Einheiten am Feld zeigen |
-| Katalog oder CAN Edge | Lagerordnungen, Drehzahl, Last | Externe Herkunft ausweisen, allgemeine Überwachung ohne Lagerdaten zulassen |
+| Device | Sensor type ID, bus, firmware, active rate, fixed FFT, error counters | Display only, leave unknown information open |
+| Test run | Measured rate, peaks, spread, dominant axis, estimated beat | Show source and measurement time, take candidates into the draft one by one |
+| Device options | Profile, range, mode, selectable output path, analysis method | Offer only the alternatives the device reports |
+| Installer | Plant, measuring point, orientation, bearing designation, learning time, thresholds | Keep site data separate, show limits and units at the field |
+| Catalogue or CAN Edge | Bearing orders, speed, load | Show the external origin, allow general monitoring without bearing data |
 
-- [ ] **Hilfe und Verifikation.** Info-Schaltfläche erklärt Wirkung, Einheit, Auswahl und Abhängigkeiten bei Hover oder Fokus. Klick, Touch oder Enter hält sie offen. Außenklick, Schließen und Esc schließen sie. Tastaturfokus nach Esc prüfen. Im Browser ein bereits unterstütztes Feld allein durch seine Beschreibung ergänzen und testen.
-- [ ] **Commit nach bestandener Prüfung** – Feldmatrix und Bedienhilfen.
+- [ ] **Help and verification.** An info button explains effect, unit, options and dependencies on hover or focus.
+  - Click, touch or Enter keeps it open. A click outside, Close and Esc close it.
+  - Check the keyboard focus after Esc.
+  - In the browser, add an already supported field through its description alone and test it.
+- [ ] **Commit after the check has passed**: field matrix and operating help.
 
-### P3 – Profil übertragen, Unterschiede prüfen und Anwendung bestätigen
+<a id="p3--profil-übertragen-unterschiede-prüfen-und-anwendung-bestätigen"></a>
 
-- [ ] **Test zuerst.** In `tests/test_xyz_setup.mjs` einen Export von Gerät A auf B importieren. Entwurf, Zugangsdaten, IDs, Standort, gelernte Bänder und Gesundreferenz fehlen im Export. Defektes JSON, unbekannte Formatversion, falscher Sensortyp und fehlende Fähigkeiten dürfen keine unbemerkte Teilübernahme bewirken. Import löst kein `apply` aus.
-- [ ] **Umsetzung.** Profilformat in `docs/xyz-setup.md` festhalten. Nur frisch ausgelesene wirksame, freigegebene Parameter samt Einheiten, Profilname, Profilversion, Formatversion, Sensortyp und erforderlichen Fähigkeiten exportieren. In `tools/xyz-setup.template.html` Import und manuelle Einrichtung zum selben Entwurf führen. Je Feld Istwert, gespeicherten Wert soweit bekannt, Entwurf, Quelle, Konflikt und nötige Zuordnung zeigen. Übernehmen, korrigieren oder verwerfen lassen. Verbindungsänderungen separat mit möglichem Verbindungsverlust prüfen.
-- [ ] **Prüfung und Bestätigung.** `validate` für die Änderungen am gewählten `deviceId` mit `baseRev` aus `configRev` ausführen. Antworten per `requestId` zuordnen. Jede Änderung entwertet die Prüfung. Erst nach ausdrücklicher Bestätigung des geprüften Unterschieds `apply` senden. Anschließend `read` und `status` abgleichen. Sofort wirksam, nächstes Fenster, nächster Messstart, abgelehnt und ungeklärt getrennt anzeigen.
-- [ ] **Verifikation.** Zwischen Prüfung und Bestätigung per Shell ändern, Ziel wechseln oder Antwort verlieren. Keine veraltete Bestätigung oder blinde Wiederholung zulassen. Erneut lesen und Unterschiede prüfen.
-- [ ] **Commit nach bestandener Prüfung** – Profiltransfer und Bestätigungsdialog.
+### P3: Transfer a profile, check differences and confirm the change
 
-### P4 – Konflikte erklären und Vor-Ort-Prüfung unterstützen
+- [ ] **Test first.** In `tests/test_xyz_setup.mjs`, import an export of device A into B.
+  - Draft, credentials, IDs, location, learned bands and healthy reference are missing from the export.
+  - Damaged JSON, an unknown format version, a wrong sensor type and missing capabilities must not cause an unnoticed partial import.
+  - The import does not trigger `apply`.
+- [ ] **Implementation.** Record the profile format in `docs/xyz-setup.md`.
+  - Export only freshly read, active, approved parameters with units, profile name, profile version, format version, sensor type and required capabilities.
+  - In `tools/xyz-setup.template.html`, lead import and manual setup to the same draft.
+  - Per field, show the actual value, the stored value if known, the draft, source, conflict and required assignment. Let the user accept, correct or discard it.
+  - Check connection changes separately, with the possible loss of the connection.
+- [ ] **Check and confirmation.** Run `validate` for the changes on the chosen `deviceId` with `baseRev` from `configRev`.
+  - Assign replies by `requestId`. Every change invalidates the check.
+  - Send `apply` only after an explicit confirmation of the checked difference.
+  - Then compare `read` and `status`.
+  - Show effective at once, next window, next measurement start, rejected and unclear separately.
+- [ ] **Verification.** Between check and confirmation, change a value by shell, change the target or lose the reply. Allow no outdated confirmation and no blind repetition. Read again and check the differences.
+- [ ] **Commit after the check has passed**: profile transfer and confirmation dialog.
 
-- [ ] **Test zuerst.** In `tests/test_xyz_setup.mjs` Fälle aus `main/monitor.cpp`, `main/shell_commands.cpp` und `main/node_store.cpp` abdecken. Die Beispiele gelten für den heutigen Stand. Maßgeblich bleiben Zielgerät und Firmwareprüfung.
+<a id="p4--konflikte-erklären-und-vor-ort-prüfung-unterstützen"></a>
 
-| Fall | Erwartete Reaktion |
+### P4: Explain conflicts and support the on-site check
+
+- [ ] **Test first.** In `tests/test_xyz_setup.mjs`, cover cases from `main/monitor.cpp`, `main/shell_commands.cpp` and `main/node_store.cpp`. The examples apply to the state of 2026-12-16. The target device and the firmware check remain authoritative.
+
+| Case | Expected reaction |
 |---|---|
-| Vorlauf 11 s bei maximal 10 s oder 6 g bei 2/4/8/16 g | Fehler sperrt Anwendung, gültige Auswahl zeigen |
-| Nachlauf 10 s bei maximal 5 s Ereignisdauer | Warnung, Zeitlimit beendet Clip vor zehn ruhigen Fenstern. Maximum erhöhen oder Nachlauf kürzen |
-| Rhythmus aktiv | Hinweis, Rhythmus ersetzt Peak- und Kurtosis-Auslösung, RMS bleibt aktiv. Normalen Hub bestätigen |
-| Bereich wechselt von 2 auf 8 g | Nächsten Messstart anzeigen, bisheriges Band auf Gültigkeit prüfen und gegebenenfalls neu lernen |
+| Pre-trigger 11 s with a maximum of 10 s, or 6 g with 2/4/8/16 g | An error blocks the change, show valid options |
+| Post-trigger 10 s with a maximum event duration of 5 s | Warning: the time limit ends the clip before ten quiet windows. Raise the maximum or shorten the post-trigger |
+| Rhythm active | Note: the rhythm replaces the peak and kurtosis triggers, RMS stays active. Confirm the normal stroke |
+| Range changes from 2 to 8 g | Show the next measurement start, check whether the present band is still valid and learn again if necessary |
 
-- [ ] **Umsetzung.** In `tools/xyz-setup.template.html` Meldungen am Feld und in einer verlinkten Übersicht mit Folge und Abhilfe darstellen. Warnungen erlauben gültige Änderungen. Bei Sättigung oder Datenlücken Referenzprüfung zurückstellen. Testclip mit Vorlauf, Schwellen und Auslösegrund prüfen. Beobachtungsmodus nur bei verfügbarer Vergleichsauswertung anbieten. Gesunden Lauf am Montagepunkt separat bestätigen.
-- [ ] **Systematische Diagnose.** In `docs/xyz-setup.md` je Sensor, Signalpfad, Merkmal und Detektor Regeln mit Quelle, Betriebszustand, Wirksamkeitszeitpunkt, Schweregrad und Grenztests führen. Bandbreite und Fensterauflösung, Puffer und Transportspitzen, mittleres Datenvolumen, Referenzgültigkeit sowie Fehlhinweise bei Lastwechseln mit Messläufen prüfen. Unsichere Befunde kennzeichnen.
-- [ ] **Fehlersuche.** Bei fehlendem Clip Schritt für Schritt Sensorstatus, FIFO-/SPI-Fehler seit Testbeginn, Lernzustand, aktive Auslöser, Ereignisflags, Puffer und Übertragung prüfen. Je Schritt Soll, Ist und nächste Prüfung zeigen. Bei langsamem Verschleiß später feste Gesundreferenz, adaptives Band und Driftverlauf trennen. Bei Lagerverdacht Achse, Resonanzband, wiederkehrende Impulse und externe Drehzahl mit ihrer Herkunft anzeigen. Bei widersprüchlichen Daten bleibt die Ursache offen.
-- [ ] **Verifikation.** Normalbetrieb, Lastwechsel, Teststoß und fehlerhafte Aufnahme wiedergeben. Erwartete Warnungen, Clipvollständigkeit und Freigabestatus prüfen. Lagerverdacht separat mit unabhängig bestätigten Fehlerfällen untersuchen.
-- [ ] **Commit nach bestandener Prüfung** – Diagnosemeldungen und Vor-Ort-Prüfung.
+- [ ] **Implementation.** In `tools/xyz-setup.template.html`, show messages at the field and in a linked overview, with consequence and remedy.
+  - Warnings allow valid changes.
+  - On saturation or data gaps, postpone the check of the reference.
+  - Check the test clip with pre-trigger, thresholds and trigger reason.
+  - Offer observation mode only when a comparison evaluation is available.
+  - Confirm a healthy run at the mounting point separately.
+- [ ] **Systematic diagnosis.** In `docs/xyz-setup.md`, keep rules per sensor, signal path, feature and detector, with source, operating state, time of effect, severity and limit tests.
+  - With measurement runs, check bandwidth and window resolution, buffers and transport peaks, average data volume, validity of the reference and false notices during load changes.
+  - Mark uncertain findings.
+- [ ] **Troubleshooting.** If a clip is missing, check step by step: sensor status, FIFO and SPI errors since the start of the test, learning state, active triggers, event flags, buffers and transmission.
+  - For each step, show the expected value, the actual value and the next check.
+  - For slow wear, later separate the fixed healthy reference, the adaptive band and the drift curve.
+  - For a suspected bearing fault, show axis, resonance band, recurring impulses and external speed with their origin.
+  - If the data contradict each other, the cause stays open.
+- [ ] **Verification.** Replay normal operation, a load change, a test impact and a faulty capture. Check expected warnings, completeness of the clip and approval status. Examine suspected bearing faults separately with independently confirmed fault cases.
+- [ ] **Commit after the check has passed**: diagnosis messages and on-site check.
 
-### Ergänzungen zur Feldmatrix und Diagnose
+<a id="ergänzungen-zur-feldmatrix-und-diagnose"></a>
 
-**Automatik aus dem ESP.** Die Typkennung `WHO_AM_I = 0x7B` ist beim [IIS3DWB](../../../main/iis3dwb.cpp) kein individueller Gerätenachweis. Den konfigurierten Bus, die erfolgreiche Sensorantwort und die bekannte Anschlussbelegung getrennt ausweisen. Ein physisch getauschter baugleicher Sensor kann unbemerkt bleiben. Deshalb gibt es die Aktion „Sensor oder Montage geändert“, die den bisherigen Vergleich sperrt. Bei unklarer Achslage oder fehlendem Takt bleibt das Feld offen.
+### Additions to the field matrix and diagnosis
 
-**Angaben zum Lager.** Hersteller, vollständige Bezeichnung, Innen- und Außendurchmesser und innere Lagergeometrie lassen sich aus den XYZ-Daten allein nicht zuverlässig bestimmen. Der Monteur kann Bezeichnung oder bekannte Fehlerordnungen eintragen. Das Panel darf passende Katalogdaten samt Quelle vorschlagen und bestätigen lassen. Die Abmessungen allein genügen für die Zuordnung eines Schadens nicht. Externe Last und Drehzahl werden ausschließlich in CAN Edge zugeordnet. Ein lokal geschätzter Takt bleibt auch nach Bestätigung als Schätzung gekennzeichnet.
+**Automatic values from the ESP.** The type ID `WHO_AM_I = 0x7B` of the [IIS3DWB](../../../main/iis3dwb.cpp) does not identify an individual device. Report the configured bus, the successful sensor reply and the known pin assignment separately. A physically swapped sensor of the same type can go unnoticed. That is why there is an action "Sensor or mounting changed", which blocks the present comparison. If the orientation of the axes is unclear or the beat is missing, the field stays open.
 
-**Wartbarkeit.** Das Panel legt Einheitenformat, Gruppen, Texte, Sichtbarkeit, Vorschläge und Beispiele in einer deklarativen Beschreibung ab. Ein generisches Feld kann bereits gemeldete Fähigkeiten anzeigen. Unbekannte Typen bleiben schreibgeschützt. Für eine andere Anordnung oder zusätzliche Erklärung eines unterstützten Parameters genügt eine Änderung der Panel-Quelle. Ein neuer Buszugriff, ein neuer Parameter mit Gerätewirkung oder ein neuer Algorithmus benötigt einen Firmware-Adapter samt verbindlicher Prüfung. Den Unterschied mit einem simulierten zweiten Sensortyp testen.
+**Information about the bearing.** Manufacturer, full designation, inner and outer diameter and internal bearing geometry cannot be determined reliably from the XYZ data alone. The installer can enter the designation or known fault orders. The panel may suggest matching catalogue data with their source and have them confirmed. The dimensions alone are not enough to assign a damage. External load and speed are assigned only in CAN Edge. A locally estimated beat stays marked as an estimate even after confirmation.
 
-- [ ] Die Regelmatrix aus P4 in `tests/fixtures/xyz_setup_rules.json` mit stabilem Regelcode, Herkunft im Code oder Messbericht, Eingaben, erwarteter Reaktion und Abhilfe abbilden. Für jedes Zahlenfeld beide Grenzen sowie knapp darunter und darüber prüfen. Alle Gerätevorgaben vollständig testen. Für größere Kombinationen alle Wertepaare abdecken und kritische Dreiergruppen gezielt ergänzen.
-- [ ] Kritische Gruppen sind Lernzeit × Horizont × festes Band, Spektrumausgabe × Banddetektor × Rechenlast, Vorlauf × Folgeereignis × stockender Empfänger sowie Messbereich × Sättigung × Referenzwechsel. Nicht unterstützte Kombinationen blockieren. Bei lediglich schlechter Auflösung, ungeprüfter Empfindlichkeit oder hohem Datenvolumen warnen und die nächste geeignete Prüfung anbieten.
-- [ ] Den Vorschlag zum Messbereich aus Spitzen und Sättigungsanteil eines repräsentativen Laufs ableiten. Bei abgeschnittenen Spitzen keine tatsächliche Spitzenhöhe extrapolieren. Nach Bereichswechsel erneut messen. Den Vorschlag zum Clipintervall aus Datenbudget und gewünschter Beobachtungsdauer ableiten. Bei unbekannter Drehzahl keine Mindestzahl erfasster Umdrehungen versprechen.
-- [ ] In P4 einen lokalen Abnahmebericht mit Zeitpunkt, Gerät, Montage, Soll/Ist, Referenzversion, Testfällen, festgestellten Lücken und offenen Warnungen exportieren. Bericht, Profildatei und Rohclips bleiben getrennt. Das Panel kennzeichnet Ergebnisse aus Live-Betrieb, Replay und simuliertem Entwurf jeweils eindeutig.
+**Maintainability.** The panel keeps unit format, groups, texts, visibility, suggestions and examples in a declarative description. A generic field can show capabilities that the device already reports. Unknown types stay read-only. For another arrangement or an additional explanation of a supported parameter, a change of the panel source is enough. A new bus access, a new parameter that affects the device or a new algorithm needs a firmware adapter with a binding check. Test the difference with a simulated second sensor type.
 
-## Fehlererkennung
+- [ ] Map the rule matrix from P4 in `tests/fixtures/xyz_setup_rules.json` with a stable rule code, the origin in code or measurement report, inputs, expected reaction and remedy.
+  - For every numeric field, check both limits and values just below and above them.
+  - Test all device defaults completely.
+  - For larger combinations, cover all pairs of values and add critical groups of three deliberately.
+- [ ] Treat the following groups as critical: learning time × horizon × fixed band, spectrum output × band detector × computing load, pre-trigger × following event × stalling receiver, and measuring range × saturation × change of reference.
+  - Block unsupported combinations.
+  - If only the resolution is poor, the sensitivity unchecked or the data volume high, warn and offer the next suitable check.
+- [ ] Derive the suggestion for the measuring range from the peaks and the saturated share of a representative run.
+  - With clipped peaks, do not extrapolate the actual peak height. Measure again after a change of range.
+  - Derive the suggestion for the clip interval from the data budget and the desired observation time.
+  - If the speed is unknown, promise no minimum number of recorded revolutions.
+- [ ] In P4, export a local acceptance report with time, device, mounting, set and actual values, reference version, test cases, gaps found and open warnings. Report, profile file and raw clips stay separate. The panel labels results from live operation, replay and simulated draft clearly.
 
-Der ESP bewertet ausschließlich seinen eigenen Sensor. D1–D4 müssen bei getrennter Verbindung funktionieren. Nur CAN Edge führt externe Messreihen zeitlich zusammen. Neue Verfahren laufen zunächst im Beobachtungsmodus. Das Panel zeigt den tatsächlichen Befund des Geräts samt Begründung und Grenzen der Aussage. Die genannten Schnittstellen und neuen Dateinamen sind Vorschläge.
+<a id="fehlererkennung"></a>
 
-### D1 – Merkmale, Detektoren und Sensorprofile trennen
+## Fault detection
 
-- [ ] **Test zuerst.** In `tests/detection_contract_test.cpp` gespeicherte XYZ-Fenster und eine simulierte langsame Temperaturreihe einspeisen. Soll für XYZ sind unveränderte Ereignisse einschließlich Achse, Grund, Grenzen, Auslöseindex und Clipbereich. Temperatur erlaubt einen Trend in °C, verweigert aber eine Vibrationshüllkurve. Lücke und Sättigung dürfen nie als gesunder Zustand erscheinen.
-- [ ] **Umsetzung.** Sensorzugriff in `main/iis3dwb.cpp` und `main/xyz_capture.cpp` belassen. In `main/detection.hpp` die Übergabe von `main/processing.cpp` an `main/monitor.cpp` als `FeatureWindow` mit Zeitbereich, Kanal, Merkmal, Wert, Einheit und Qualität definieren. `main/presets.cpp` prüft Sensorfähigkeiten, Abtastrate, Nutzband und Einheiten gegen die gewählten Verfahren. Neue Quellen erhalten eigene Adapter. Detektoren verarbeiten passende Merkmale mit begrenztem Speicher.
-- [ ] **Verifikation.** `tests/test_events.py`, `tests/test_band_v2.py` und den Rhythmustest mit dem neuen Vertrag ausführen. 100-ms-Peak, 1-s-Fenster, optionale Abfallerkennung und bestätigter Hubrhythmus behalten die bisherigen Abhängigkeiten aus P4. Versionierten `Finding` für Panel, Shell und Speicherung prüfen, einschließlich Gerät, Messpunkt, Aufnahmeepoche, Fensterindex, Messzeit, Profil, Referenz, Messwert, wirksamer Schwelle, Richtung, Beginn/Ende, Grund, Qualität, Aussagesicherheit und optionaler Clip-ID.
-- [ ] **Commit** für Merkmalsvertrag und Regressionstests erstellen.
+The ESP evaluates only its own sensor. D1 to D4 must work with the connection cut. Only CAN Edge brings external measurement series together in time. New methods run in observation mode first. The panel shows the actual finding of the device with its reasons and the limits of the statement. The interfaces and new file names given here are proposals.
 
-### D2 – Schleichende Änderungen gegen eine feste Gesundreferenz erkennen
+<a id="d1--merkmale-detektoren-und-sensorprofile-trennen"></a>
 
-- [ ] **Test zuerst.** In `tests/test_health_reference.py` Vergleichsfolgen aus `scripts/research/stage_c.py` auf `research/stage-c-prototype` (`5d3e0c3`) sichern. Ruhe, Sprung, langsame Rampe, Rückkehr und Neustart prüfen. Soll sind dieselben Hinweisfenster und Richtungen wie im Prototyp, eine unveränderte Referenz trotz nachlaufendem Alarmband und kein Drifturteil ohne Freigabe.
-- [ ] **Umsetzung.** Für zunächst einen reproduzierbaren Betriebszustand je Achse RMS, Peak und Kurtosis eines geprüften gesunden Laufs erfassen. Median, robuste Streuung und Quantile erst nach ausdrücklicher Freigabe versioniert über `main/node_store.cpp` sichern. In `main/health_trend.cpp` Abweichungen normieren, per EWMA glätten und per CUSUM getrennt für Anstieg und Abfall aufsummieren. Schwellen, Mindestdauer, Rückkehrbedingung und optional einmaligen Clip zum Hinweisbeginn konfigurieren. Stage A läuft parallel.
-- [ ] **Verifikation.** Nach Neustart kompatible Referenz laden und Trend neu einlaufen lassen. Änderungen an Sensor, Einbau, Bereich oder Merkmalsdefinition sperren betroffene Vergleiche bis zur erneuten Freigabe. Ungültige Fenster sperren Lernen und Trendfortschreibung. Lastwechsel und unbekannte Muster als unsicher markieren. Weitere Referenzen erst zulassen, wenn Pegel, Bandverhältnisse und stabile Spitzen die Muster in unabhängigen Läufen zuverlässig trennen.
-- [ ] **Commit** für Referenzverwaltung und Trenddetektoren erstellen.
+### D1: Separate features, detectors and sensor profiles
 
-### D3 – Frequenzbänder und regelmäßige XYZ-Kontrollclips bereitstellen
+- [ ] **Test first.** In `tests/detection_contract_test.cpp`, feed in stored XYZ windows and a simulated slow temperature series.
+  - The target for XYZ is unchanged events including axis, reason, limits, trigger index and clip range.
+  - Temperature allows a trend in °C but refuses a vibration envelope.
+  - A gap or saturation must never appear as a healthy state.
+- [ ] **Implementation.** Leave the sensor access in `main/iis3dwb.cpp` and `main/xyz_capture.cpp`.
+  - In `main/detection.hpp`, define the handover from `main/processing.cpp` to `main/monitor.cpp` as a `FeatureWindow` with time range, channel, feature, value, unit and quality.
+  - `main/presets.cpp` checks sensor capabilities, sample rate, usable band and units against the chosen methods.
+  - New sources get their own adapters. Detectors process matching features with bounded memory.
+- [ ] **Verification.** Run `tests/test_events.py`, `tests/test_band_v2.py` and the rhythm test with the new contract.
+  - 100 ms peak, 1 s window, optional drop detection and confirmed stroke rhythm keep the present dependencies from P4.
+  - Check a versioned `Finding` for panel, shell and storage. It includes device, measuring point, acquisition epoch, window index, measurement time, profile, reference, measured value, effective threshold, direction, start/end, reason, quality, confidence of the statement and an optional clip ID.
+- [ ] **Commit** the feature contract and regression tests.
 
-- [ ] **Test zuerst.** In `tests/test_band_energy.py` Sinus je Achse, Bandgrenzen, Rauschen und Stille gegen `scripts/research/band_energy.py` auf `research/band-energy-shadow` (`984759e`) prüfen. Soll sind zwölf Band-RMS-Werte pro Sekunde in m/s² ohne doppelte Grenzlinien, auch bei abgeschalteter Spektrumausgabe.
-- [ ] **Umsetzung.** In `main/spectrum.cpp` die Berechnung der Welch-Leistungen von der Spektrumausgabe entkoppeln. Für die Bandanalyse pro Sekunde und Achse die Leistungen korrekt normieren, summieren und die Wurzel ziehen. Startbänder liegen bei 10–200, 200–1.000, 1.000–2.400 und 2.400–4.500 Hz. In `main/monitor.cpp` unabhängig von Alarmen zunächst alle zehn Minuten vier Sekunden XYZ bei 10 kHz anfordern. Länge bei verlässlich geschätztem Takt und ausreichendem Budget an die erforderliche Umdrehungszahl anpassen. Ereignisclips priorisieren, verschobene oder fehlende Kontrollclips kennzeichnen.
-- [ ] **Verifikation.** 40.000 XYZ-Sätze pro vollständigem Standardclip und korrekte Zeitzuordnung bei Überschneidung prüfen. Blocklaufzeiten, FIFO-Fehler, Rückstau und freien Speicher erfassen. Pro Montagepunkt und Band gesunde Streuung separat bestimmen, dann D2 auf freigegebene Bänder anwenden. Resonanzen oberhalb des Nutzbands mit kurzen nativen Aufnahmen untersuchen.
-- [ ] **Commit** für Bandwerte und Kontrollclip-Anforderungen erstellen.
+<a id="d2--schleichende-änderungen-gegen-eine-feste-gesundreferenz-erkennen"></a>
 
-### D4 – Schwache periodische Schäden lokal untersuchen
+### D2: Detect creeping changes against a fixed healthy reference
 
-- [ ] **Test zuerst.** In `tests/test_envelope.py` die Modulationsrampe aus `scripts/research/replay.py::narrowband_trials` nachbilden. Soll im Referenzlauf bei 0,012 m/s² sind im speziellen Replay-Band 2.400–3.200 Hz ein Hinweis nach 23 s und bei der Hüllkurve im Bereich 102–108 Hz ein Hinweis nach 25 s trotz ausbleibendem Stage-A-Ereignis. Bei 0,005 m/s² traf nur das vorab bekannte schmale Trägerband, bei 0,002 m/s² kein Verfahren. Das breitere Standardband aus D3 getrennt bewerten. Diese Grenze aus `docs/research/detection-improvements.md` dokumentieren. Nullprobe, Einzelstoß und Drehzahlwechsel ergänzen. Ein Einzelstoß genügt keinem Wiederholungsnachweis.
-- [ ] **Umsetzung.** Achsen und Resonanzbänder über separate Kalibrierclips vergleichen und Auswahl bestätigen. In `main/envelope.cpp` zunächst eine Achse bandfiltern, gleichrichten, tiefpassfiltern und die Abtastrate reduzieren. Spitzen, Abstand, Stärke, Harmonische und Beständigkeit auswerten. Schmale Frequenzbänder parallel prüfen, um schwache Linien zu finden, die im breiten Band untergehen.
-- [ ] **Verifikation.** Gegen `scripts/research/detection.py` vergleichen, insbesondere Aliasing, Filteranlauf und mehrdeutige Oberwellen. Wiederholrate und mögliche Wellendrehzahl getrennt als Schätzungen kennzeichnen. Nur mit plausibler Drehzahlschätzung und bestätigten Lagerordnungen eine konkrete Fehlerhypothese anzeigen. Sonst je nach Evidenz „Auffälligkeit“ oder „Lagerverdacht“ mit offener Ursache, Frequenz und Clip ausgeben. Synthetische Treffer belegen keine Feldempfindlichkeit.
-- [ ] **Commit** für lokale Hüllkurvenanalyse und Grenzfälle erstellen.
+- [ ] **Test first.** In `tests/test_health_reference.py`, secure comparison sequences from `scripts/research/stage_c.py` on `research/stage-c-prototype` (`5d3e0c3`).
+  - Check quiet operation, a step, a slow ramp, a return and a restart.
+  - The target is the same notice windows and directions as in the prototype, an unchanged reference although the alarm band follows, and no drift verdict without approval.
+- [ ] **Implementation.** For one reproducible operating state at first, record RMS, peak and kurtosis per axis from a checked healthy run.
+  - Save median, robust spread and quantiles with a version through `main/node_store.cpp` only after explicit approval.
+  - In `main/health_trend.cpp`, normalise deviations, smooth them with an EWMA and accumulate them with a CUSUM, separately for rise and fall.
+  - Make thresholds, minimum duration, return condition and an optional single clip at the start of a notice configurable.
+  - Stage A runs in parallel.
+- [ ] **Verification.** After a restart, load a compatible reference and let the trend settle again.
+  - Changes of sensor, installation, range or feature definition block the affected comparisons until a new approval.
+  - Invalid windows block learning and the update of the trend.
+  - Mark load changes and unknown patterns as uncertain.
+  - Allow further references only when level, band ratios and stable peaks separate the patterns reliably in independent runs.
+- [ ] **Commit** reference management and trend detectors.
 
-### D5 – Lokale Befunde auf CAN Edge mit Betriebsdaten vergleichen
+<a id="d3--frequenzbänder-und-regelmäßige-xyz-kontrollclips-bereitstellen"></a>
 
-- [ ] **Test zuerst.** Im CAN-Edge-Repository `tests/test_esp_context.py` mit identischen Befunden und zeitversetzten, veralteten, fehlenden oder anlagenfremden Drehzahl-, Last- und Positionsdaten anlegen. Soll sind unveränderte ESP-Befunde und ausschließlich zeitlich belastbare Zuordnungen zur richtigen Anlage.
-- [ ] **Umsetzung.** Den aktuellen lesenden ESP-Eingang mit dem bisherigen Entwurf (`f2f06ba` im CAN-Edge-Repo) abgleichen. Baseline-v2-Kopf und Kanäle sowie neue Merkmale, Referenzversionen und Befunde zusammenführen. In `src/can_edge/esp_context.py` Messzeit und gemeinsame Zeitbasis mit dokumentierter Toleranz verwenden. Quelle, Alter, Zeitunsicherheit und fehlenden Kontext speichern. Sekundenwerte und Langzeittrends nach Anlage, Gerät und Aufnahmeepoche getrennt halten.
-- [ ] **Verifikation.** In `src/can_edge/esp_diagnosis.py` Kontroll- und Ereignisclips auf weiteren Achsen und Bändern auswerten. Mit gemessener Drehzahl und bestätigten Lagerdaten Außenring-, Innenring-, Wälzkörper- und Käfigordnungen einschließlich Harmonischer prüfen. Bei Drehzahlwechseln pro Umdrehung vergleichen. Gleiche Läufe mit und ohne Kontext gegenüberstellen. Widersprüche und unsichere Synchronisation müssen im separaten Gateway-Befund sichtbar bleiben.
-- [ ] **Commit** im CAN-Edge-Repository für Kontextzuordnung und Vergleichsdiagnose erstellen.
+### D3: Provide frequency bands and regular XYZ control clips
 
-### Welche Aussagen die Erkennung tragen soll
+- [ ] **Test first.** In `tests/test_band_energy.py`, check a sine per axis, band edges, noise and silence against `scripts/research/band_energy.py` on `research/band-energy-shadow` (`984759e`). The target is twelve band RMS values per second in m/s² without double-counted edge lines, also with the spectrum output switched off.
+- [ ] **Implementation.** In `main/spectrum.cpp`, decouple the calculation of the Welch powers from the spectrum output.
+  - For the band analysis, normalise the powers correctly per second and axis, sum them and take the square root.
+  - The starting bands are 10–200, 200–1,000, 1,000–2,400 and 2,400–4,500 Hz.
+  - In `main/monitor.cpp`, request four seconds of XYZ at 10 kHz every ten minutes at first, independent of alarms.
+  - Adapt the length to the required number of revolutions when the beat is estimated reliably and the budget is sufficient.
+  - Give event clips priority, mark postponed or missing control clips.
+- [ ] **Verification.** Check 40,000 XYZ records per complete standard clip and the correct assignment in time when clips overlap.
+  - Record block run times, FIFO errors, backlog and free memory.
+  - Determine the healthy spread separately per mounting point and band, then apply D2 to approved bands.
+  - Examine resonances above the usable band with short native captures.
+- [ ] **Commit** band values and control clip requests.
 
-| Beobachtung | ESP ohne Zusatzdaten | Mehrwert von CAN Edge und Aussagegrenze |
+<a id="d4--schwache-periodische-schäden-lokal-untersuchen"></a>
+
+### D4: Examine weak periodic damage locally
+
+- [ ] **Test first.** In `tests/test_envelope.py`, reproduce the modulation ramp from `scripts/research/replay.py::narrowband_trials`.
+  - The target in the reference run at 0.012 m/s² is a notice after 23 s in the special replay band 2,400–3,200 Hz and a notice after 25 s from the envelope in the range 102–108 Hz, although no stage A event occurs.
+  - At 0.005 m/s², only the narrow carrier band known in advance responded. At 0.002 m/s², no method did.
+  - Assess the wider standard band from D3 separately.
+  - Document this limit from [`docs/research/detection-improvements.md`](../../research/detection-improvements.md).
+  - Add a zero sample, a single impact and a speed change. A single impact is not enough as proof of repetition.
+- [ ] **Implementation.** Compare axes and resonance bands with separate calibration clips and confirm the choice.
+  - In `main/envelope.cpp`, first band-pass one axis, rectify it, low-pass it and reduce the sample rate.
+  - Evaluate peaks, spacing, strength, harmonics and persistence.
+  - Check narrow frequency bands in parallel to find weak lines that disappear in the wide band.
+- [ ] **Verification.** Compare with `scripts/research/detection.py`, especially aliasing, filter start-up and ambiguous harmonics.
+  - Mark repetition rate and possible shaft speed separately as estimates.
+  - Show a specific fault hypothesis only with a plausible speed estimate and confirmed bearing orders.
+  - Otherwise, depending on the evidence, output "anomaly" or "suspected bearing fault" with open cause, frequency and clip.
+  - Synthetic hits do not prove sensitivity in the field.
+- [ ] **Commit** the local envelope analysis and edge cases.
+
+<a id="d5--lokale-befunde-auf-can-edge-mit-betriebsdaten-vergleichen"></a>
+
+### D5: Compare local findings with operating data on CAN Edge
+
+- [ ] **Test first.** In the CAN Edge repository, create `tests/test_esp_context.py` with identical findings and speed, load and position data that are shifted in time, outdated, missing or from another plant. The target is unchanged ESP findings and only assignments to the right plant that hold up in time.
+- [ ] **Implementation.** Compare the current reading ESP input with the present draft (`f2f06ba` in the CAN Edge repository).
+  - Merge the baseline v2 header and channels with new features, reference versions and findings.
+  - In `src/can_edge/esp_context.py`, use the measurement time and a common time base with a documented tolerance.
+  - Store source, age, time uncertainty and missing context.
+  - Keep second values and long-term trends separate by plant, device and acquisition epoch.
+- [ ] **Verification.** In `src/can_edge/esp_diagnosis.py`, evaluate control and event clips on further axes and bands.
+  - With measured speed and confirmed bearing data, check outer race, inner race, rolling element and cage orders including harmonics.
+  - When the speed changes, compare per revolution.
+  - Compare the same runs with and without context.
+  - Contradictions and uncertain synchronisation must stay visible in the separate gateway finding.
+- [ ] **Commit** context assignment and comparison diagnosis in the CAN Edge repository.
+
+<a id="welche-aussagen-die-erkennung-tragen-soll"></a>
+
+### Which statements the detection should support
+
+| Observation | ESP without additional data | Added value of CAN Edge and limit of the statement |
 | --- | --- | --- |
-| Einzelstoß, hoher Pegel, deutlicher Abfall | Stage A meldet Achse, Grenzwert, Verlauf und ggf. Clip | Betriebsdaten können einen geplanten Stopp erklären. Ein Pegelabfall allein beweist keinen Maschinenstillstand |
-| Fehlender oder zusätzlicher Hub | Optionaler Rhythmusvergleich nach Bestätigung eines stabilen Takts | Betriebsphase hilft zwischen normaler Pause und Störung zu unterscheiden |
-| Schleichender Anstieg oder Rückgang | D2 meldet länger anhaltende Abweichung gegenüber dem freigegebenen Zustand | Gleiche Last- und Drehzahlbereiche vergleichen. Geänderte Montage und Prozesswechsel als Alternativen prüfen |
-| Neue Geräuschanteile, periodische Impulse | D3/D4 zeigen Band, Wiederholrate, Beständigkeit und Aussagequalität | Bestätigte Lagerdaten und synchronisierte Drehzahl stützen eine Schadenshypothese. Eine eindeutige Bauteilzuordnung kann trotzdem offenbleiben |
-| Unwucht, Lockerung, Getriebe oder wechselnde Last | Auffällige Schwingung kann erfasst werden. Ursachen können ähnlich aussehen | Separate mechanische Modelle und Vergleichsfälle erforderlich. Keine allgemeine Zusage für Schadensart, Restlebensdauer oder sichere Abschaltung |
-| Lücke, Sensorfehler, Übersteuerung oder unbekannter Betrieb | Qualitätsmeldung mit betroffenen Zeiträumen. Unbrauchbare Daten bleiben aus der Referenz ausgeschlossen | Datenquelle, Transport und Betriebswechsel unterscheiden. Eine fehlende Bewertung zählt nie als gesunder Zeitraum |
+| Single impact, high level, clear drop | Stage A reports axis, limit, course and a clip where available | Operating data can explain a planned stop. A drop in level alone does not prove that the machine stands still |
+| Missing or additional stroke | Optional rhythm comparison after a stable beat has been confirmed | The operating phase helps to tell a normal pause from a fault |
+| Creeping rise or fall | D2 reports a longer lasting deviation from the approved state | Compare the same load and speed ranges. Check changed mounting and process changes as alternatives |
+| New noise components, periodic impulses | D3/D4 show band, repetition rate, persistence and quality of the statement | Confirmed bearing data and synchronised speed support a damage hypothesis. The part can still not always be named clearly |
+| Imbalance, looseness, gears or changing load | Conspicuous vibration can be recorded. Causes can look similar | Separate mechanical models and comparison cases are required. No general promise of damage type, remaining life or safe shutdown |
+| Gap, sensor fault, overload or unknown operation | Quality message with the affected periods. Unusable data stay excluded from the reference | Distinguish data source, transport and change of operation. A missing assessment never counts as a healthy period |
 
-## Abnahme und Übergabe
+<a id="abnahme-und-übergabe"></a>
 
-Alle nachfolgenden Prüfungen sind geplant. Zu jedem Ergebnis gehören Softwarestand, Gerät, Parameter, Referenz, Datensatz, erwartetes und beobachtetes Verhalten sowie ein Link auf den Messbericht. Fehler bekommen einen reproduzierbaren Testfall.
+## Acceptance and handover
 
-### A1 – Einrichtung auf zwei Geräten reproduzieren
+All checks below are planned. Every result includes the software version, device, parameters, reference, data set, expected and observed behaviour and a link to the measurement report. Faults get a reproducible test case.
 
-- [ ] Mit Gerät A über USB beginnen. Im zugelassenen Betriebszustand ein Profil einrichten, Testlauf auswerten, Referenz freigeben, Messung neu starten und das wirksame Profil exportieren. Auf Gerät B über WLAN importieren. Vor der Bestätigung dürfen weder Revision noch aktive Einstellungen wechseln. Danach müssen die übertragbaren Werte passen. B behält Identität, Kopplung und Netz. Seine Referenz ist separat zu prüfen.
-- [ ] Den Ablauf mit vertauschten Transporten sowie über die Shell wiederholen. Einen unbekannten Sensor, falschen Import, eine veraltete Revision, einen Portkonflikt, fehlerhafte WLAN-Daten, Verlust der Antwort und einen Stromausfall am Prüfgerät während der Speicherung abdecken. Nach Wiederanlauf muss ein vollständiger gültiger Stand oder eine eindeutige Wiederherstellungsdiagnose vorliegen. Eine versehentliche Freigabe mit Werkseinstellungen ist ein Abbruchkriterium.
-- [ ] Beobachtungsmodus, Lernfortschritt, widerrufene Referenz, Messneustart und tatsächliche Grenzlinien mit dem Geräteprotokoll vergleichen. Mit Tastatur, Maus und Touch prüfen. Einen alten Client mit alter Aufnahme und neuer Firmware im bisherigen Betriebsmodus testen. Alte Firmware ohne Einrichtungskanal muss im neuen Panel eindeutig als inkompatibel erkennbar sein.
-- [ ] Ergebnis mit Vergleich der Profile und bereinigtem Abnahmebericht in `docs/validation/xyz-setup.md` festhalten und die automatisierbaren Fälle als Regressionen committen.
+<a id="a1--einrichtung-auf-zwei-geräten-reproduzieren"></a>
 
-### A2 – Laufzeit, Speicher, Strom und Datenverluste getrennt messen
+### A1: Reproduce the setup on two devices
 
-- [ ] Auf derselben Hardware nacheinander Erfassung allein, heutige Erkennung, D2, D3, D4 und die gesamte Kombination prüfen. Jeweils dieselbe Eingabefolge und dieselben Transportbedingungen verwenden. Rechenzeit pro Block, 1-s-Fenster und Bandberechnung als Median, 99. Perzentil und Maximum erfassen. Beide Kerne, Stackreserven, internen Heap-Tiefstand, größten freien Block, PSRAM, Flash, FIFO, SPI, Tags, Ringfüllstand und Verlustzähler in `docs/validation/xyz-resources.md` protokollieren. Die Differenz zur jeweiligen Kontrollmessung ist der Mehrbedarf.
-- [ ] Am Versorgungseingang mit externer Messtechnik Spannung und Strom gemeinsam erfassen. Messgrenze einschließlich Sensor und gegebenenfalls Regler angeben. WLAN aus, eingebucht ohne Stream, Monitoring, Vollrate, Kopplung und Wiederverbindung vergleichen. Mittel- und Spitzenstrom, mittlere Leistung und Wh pro Betriebsstunde aus der Messreihe berichten. Ohne Messung bleibt der Verbrauch offen.
-- [ ] Als Budgetbeispiel ergeben 4 s × 10.000 XYZ-Sätze/s × 6 Byte genau 240.000 Byte pro Kontrollclip. Alle 10 min sind das 34,56 MB pro Tag ohne Header. Das Panel addiert die gemessene Grunddatenrate, Ereignisclips, Protokollaufwand und Wiederholungen getrennt. Für längere Ausfälle mit realem Rückstau testen. Ein Vollratenpuffer für 30 s bei 195 KiB/s würde bereits rund 5,7 MiB erfordern.
-- [ ] Je 1 h autonomes Monitoring über USB und TCP mit regelmäßigen Statusabfragen, Ereignissen, Kontrollclips und zeitweiser Vorschau prüfen. Einen separaten Störlauf mit 30 s Verbindungsunterbrechung, erneutem TLS-Aufbau, Gateway-Neustart und einem bekannten Ereignis im Ausfall durchführen. Lokale Epochen, Indizes, Lernstand und Ereignisse vergleichen. Auch Stopp/Start im selben Boot und erneute Zustellung nach verlorener Quittung testen.
-- [ ] Die Freigabe der lokalen Überwachung verlangt null unerklärte Erfassungslücken, null FIFO-, SPI- und Tag-Fehler, keine verlorenen Testbefunde innerhalb des ausgewiesenen Puffers und erkennbare Verluste darüber hinaus. Blockierte Ausgaben dürfen die Messung nicht anhalten. Im Vergleichslauf ohne künstliche Störungen je 1 h USB- und WLAN-Vollrate separat prüfen. Nur bei durchgängiger Samplefolge ohne Abbruch als lückenlos freigeben. Bei erneutem WLAN-Fehler das Panel auf die belegten Modi hinweisen und Vollrate als experimentell kennzeichnen.
-- [ ] Über mindestens 26 h den Übergang der kompakten Historie nach 1 h und das Herausfallen alter Werte nach 24 h mit Referenzrechnung vergleichen. Die Grenze bei sieben Tagen in beschleunigten Fensterfolgen testen. Für ein Profil mit sieben Tagen Lernzeit zusätzlich einen realen Lauf bis zur Scharfschaltung dokumentieren, bevor dieser Einsatz als langzeitgeprüft gilt. Prüfwerkzeuge und Messergebnisse committen.
+- [ ] Start with device A over USB.
+  - In the permitted operating state, set up a profile, evaluate a test run, approve the reference, restart the measurement and export the active profile.
+  - Import it on device B over Wi-Fi. Before the confirmation, neither the revision nor active settings may change. Afterwards the transferable values must match.
+  - B keeps its identity, pairing and network. Its reference has to be checked separately.
+- [ ] Repeat the procedure with swapped transports and over the shell.
+  - Cover an unknown sensor, a wrong import, an outdated revision, a port conflict, wrong Wi-Fi data, loss of the reply and a power failure at the test device while saving.
+  - After the restart there must be a complete valid state or a clear recovery diagnosis.
+  - An accidental approval with factory settings is a reason to stop.
+- [ ] Compare observation mode, learning progress, a revoked reference, a measurement restart and the actual limit lines with the device log.
+  - Check with keyboard, mouse and touch.
+  - Test an old client with an old recording and new firmware in the present operating mode.
+  - The new panel must clearly show old firmware without a setup channel as incompatible.
+- [ ] Record the result in `docs/validation/xyz-setup.md` with a comparison of the profiles and a cleaned acceptance report, and commit the cases that can be automated as regressions.
 
-### A3 – Nutzen belegen und Freigabe festhalten
+<a id="a2--laufzeit-speicher-strom-und-datenverluste-getrennt-messen"></a>
 
-- [ ] In `scripts/research/evaluate_xyz_setup.py` und `tests/test_xyz_setup_evaluation.py` die gleichen markierten Läufe stufenweise auswerten. Vergleichsgruppen sind Stage A, zusätzlich D2, zusätzlich D3, zusätzlich D4 sowie die Kombination mit D5. Für jede Gruppe die Gründe einzelner Treffer ausgeben. Parameter nur an Kalibrierläufen wählen. Für die Schlussprüfung andere Läufe und nach Möglichkeit andere Maschinen verwenden.
-- [ ] Vor Auswertung mit dem Betreiber zulässige Fehlhinweise pro gesunder Betriebsstunde, maximal verpasste bestätigte Fehler, nötigen Warnvorlauf und Mindestabdeckung pro Betriebszustand festhalten. Zusammenhängende Hinweise als eine Episode zählen und die Zuordnung zum bestätigten Fehler vorab definieren. Unbekannte oder ungültige Phasen mit Dauer separat ausweisen. Ein verpasstes Ereignis hat keinen gemessenen Vorlauf.
-- [ ] Normales Anfahren, Auslaufen, Lastwechsel, Montageänderung, Stöße, langsame Drift und bestätigte Lagerschäden getrennt betrachten. Mit einem bereits auffälligen Lernlauf die Grenzen der Kalibrierung dokumentieren. Ohne belastbare Fehlerfälle oder vereinbarte Zielwerte bleiben neue Schadensklassen im Beobachtungsmodus. Eine Freigabe erfolgt pro Montage und Betriebsbereich. Bestehende Alarmregeln bleiben bis dahin erhalten.
-- [ ] Vor jeder Freigabe im Firmware-Repo die folgenden Prüfungen ausführen. Die neuen Testdateien und das neue Hosttest-Skript entstehen in den Aufgaben oben. Die Gateway-Tests laufen separat im CAN-Edge-Repo.
+### A2: Measure run time, memory, current and data losses separately
+
+- [ ] On the same hardware, check acquisition alone, today's detection, D2, D3, D4 and the whole combination one after the other.
+  - Use the same input sequence and the same transport conditions each time.
+  - Record the computing time per block, 1 s window and band calculation as median, 99th percentile and maximum.
+  - Log both cores, stack reserves, internal heap minimum, largest free block, PSRAM, flash, FIFO, SPI, tags, ring level and loss counters in `docs/validation/xyz-resources.md`.
+  - The difference from the respective control measurement is the additional demand.
+- [ ] Record voltage and current together at the supply input with external measuring equipment.
+  - State the measuring boundary, including the sensor and a regulator if present.
+  - Compare Wi-Fi off, connected without a stream, monitoring, full rate, pairing and reconnection.
+  - Report mean and peak current, mean power and Wh per operating hour from the measurement series. Without a measurement, the consumption stays open.
+- [ ] Check the data budget. As an example, 4 s × 10,000 XYZ records/s × 6 bytes give exactly 240,000 bytes per control clip.
+  - Every 10 min, that is 34.56 MB per day without headers.
+  - The panel adds the measured basic data rate, event clips, protocol overhead and repetitions separately.
+  - Test longer outages with a real backlog. A full-rate buffer for 30 s at 195 KiB/s would already need about 5.7 MiB.
+- [ ] Check 1 h each of autonomous monitoring over USB and TCP with regular status requests, events, control clips and a temporary preview.
+  - Do a separate disturbance run with a 30 s connection loss, a new TLS setup, a gateway restart and a known event during the outage.
+  - Compare local epochs, indices, learning state and events.
+  - Also test stop/start within the same boot and repeated delivery after a lost acknowledgement.
+- [ ] Approve local monitoring only with zero unexplained acquisition gaps, zero FIFO, SPI and tag errors, no lost test findings within the stated buffer and recognisable losses beyond it.
+  - Blocked outputs must not stop the measurement.
+  - In the comparison run without artificial disturbances, check 1 h of full rate over USB and over Wi-Fi separately. Approve it as gap-free only with a continuous sample sequence and no abort.
+  - If the Wi-Fi fault occurs again, let the panel point to the proven modes and label full rate as experimental.
+- [ ] Over at least 26 h, compare the transition of the compact history after 1 h and the removal of old values after 24 h with a reference calculation.
+  - Test the limit at seven days with accelerated window sequences.
+  - For a profile with seven days of learning, also document a real run until the detection is armed before this use counts as tested over a long time.
+  - Commit test tools and measurement results.
+
+<a id="a3--nutzen-belegen-und-freigabe-festhalten"></a>
+
+### A3: Prove the benefit and record the approval
+
+- [ ] In `scripts/research/evaluate_xyz_setup.py` and `tests/test_xyz_setup_evaluation.py`, evaluate the same labelled runs step by step.
+  - The comparison groups are stage A, additionally D2, additionally D3, additionally D4, and the combination with D5.
+  - For every group, output the reasons for individual hits.
+  - Choose parameters only on calibration runs. For the final check, use other runs and, where possible, other machines.
+- [ ] Before the evaluation, agree the targets with the operator: permitted false notices per healthy operating hour, the maximum number of missed confirmed faults, the required warning time and the minimum coverage per operating state.
+  - Count connected notices as one episode and define the assignment to the confirmed fault in advance.
+  - Report unknown or invalid phases separately with their duration.
+  - A missed event has no measured warning time.
+- [ ] Look separately at normal start-up, run-down, load change, change of mounting, impacts, slow drift and confirmed bearing damage.
+  - With a learning run that is already conspicuous, document the limits of the calibration.
+  - Without reliable fault cases or agreed targets, new damage classes stay in observation mode.
+  - Approval is given per mounting and operating range. Existing alarm rules stay in place until then.
+- [ ] Before every approval, run the following checks in the firmware repository. The new test files and the new host test script are created in the tasks above. The gateway tests run separately in the CAN Edge repository.
 
 ```powershell
 python -B -m unittest discover -s tests -v
@@ -303,6 +650,9 @@ powershell -ExecutionPolicy Bypass -File scripts\check_setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 
-- [ ] In `docs/xyz-setup.md` die Schrittfolge für Monteure, Shell-Beispiele, Profilformat, Problembehebung und Rückkehr zur vorherigen Konfiguration zusammenführen. In `docs/validation/xyz-detection.md` die Freigabematrix mit den Zuständen „geprüft“, „nur Beobachtung“, „gesperrt“ und „offen“ veröffentlichen. Pro Eintrag Beleg, Grenzen und nächsten Prüfbedarf nennen. Testergebnisse, Anleitungen und Rückfallverfahren zusammen committen.
+- [ ] Write the user documentation and publish the approvals.
+  - In `docs/xyz-setup.md`, bring together the sequence of steps for installers, shell examples, profile format, troubleshooting and the return to the previous configuration.
+  - In `docs/validation/xyz-detection.md`, publish the approval matrix with the states "checked", "observation only", "blocked" and "open". For every entry, name evidence, limits and the next check needed.
+  - Commit test results, instructions and fallback procedures together.
 
-**Abschlusskriterium.** Ein Monteur kann einen zweiten Aufbau ohne Entwicklerhilfe einrichten, seine wirksamen Einstellungen nachweisen und vor Ort erkennen, ob der Knoten zuverlässig misst, noch lernt oder eine Meldung begründet hat. Für jeden freigegebenen Detektor ist nachvollziehbar, welche Fehlerfälle er im zulässigen Betrieb erkannt oder übersehen hat und was CAN Edge zusätzlich beiträgt.
+**Completion criterion.** An installer can set up a second installation without help from a developer, prove its active settings and recognise on site whether the node measures reliably, is still learning or has given reasons for a message. For every approved detector it is traceable which fault cases it detected or missed in permitted operation, and what CAN Edge contributes in addition.

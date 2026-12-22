@@ -1,5 +1,20 @@
 # Rule-level changes on the envelope order spectrum (prefix `rules_`)
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Signal features](features_findings.md) · [Speed](speed_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Can changed scoring rules on the finished spectrum remove false calls and extra suspects? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC); 14,196 simulated windows |
+| Result | The whole-order notch cuts the Paderborn false calls from 18 to 0 of 40 and the simulated windows with a wrong part from 339 to 89 of 11,340, with 34 more missed |
+| Outcome | Notch **not adopted**: the [envelope average removal](features_findings.md#2-envelope-average-removed-adopt) replaced it (same result on real data, fewer simulated misses). Mains mask: option, try on machine data. The other rules were dropped |
+| Rebuild | `python -I rules_score.py --cache <record cache> --simcache <sim cache> --alt`; both caches: [summary, section 6](../../../../docs/research/bearing-detection-improvements.md#6-reproduce) |
+| Corrected 2026-12-22 | low band result of the product version in section 1 |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). The *notch* skips lines at whole multiples of the shaft speed. *BPFO* and *BPFI* are the outer and inner race orders. `confirm` and `fresh` are two simulated sets with different random seeds.
+
 All variants are options of `rules_variant.indicators_r2()`. They work on the cached envelope order spectrum alone, so every record and every simulated window was re-scored. Numbers are from `rules_score.py` (`rules_records.csv`, `rules_per_record.csv`, `rules_sim.csv`, `rules_alt.csv`).
 
 > Paderborn numbers are **CC BY-NC; clarify with KAt before product use**.
@@ -98,7 +113,7 @@ Windows with a wrong component / with a missed component, package R → recommen
 
 - **Fewer lost faults in simulation:** 11 and 23 more missed windows against 62 and 97. A fault line one bin beside the whole order is kept.
 - **Measured speed** (Paderborn speed channel, test part): healthy 21 → 0 of 40, inner ring 36 (32) → 36 (36), outer ring 38 of 39 valid unchanged. The exact-bin test holds with a measured speed.
-- **Low band** (0.5–1.5 kHz, test part, see the note above on when it was looked at): prototype inner ring alone 30 → 20 of 40; product version 30 → 40 of 40, healthy 30 → 0 of 40.
+- **Low band** (0.5–1.5 kHz, test part, see the note above on when it was looked at): prototype inner ring alone 30 → 20 of 40; product version 30 → 40 of 40, healthy 30 → 1 of 40 (0 with the mains mask added).
   - The extras of the prototype are not skirts of the shaft line. They are the inner race sideband BPFI − 1 at 3.94, inside the window of twice the rolling element order. Package R never scores it, because the shaft comb owns the rolling element through its line at 2.000. The measured width alone did not help (19 of 40 alone on the tune part). Keeping the comb's ownership did (40 of 40).
 
 **Limits:**

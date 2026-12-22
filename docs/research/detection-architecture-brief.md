@@ -2,9 +2,17 @@
 
 [Detection architecture](../firmware/detection-architecture.md) · [Event detection](../firmware/ereigniserkennung.md) · [Research report](detection-improvements.md) · [Project TODO](../../TODO.md)
 
-This is a self-contained work brief for a deeper analysis, research and solution search. It describes the goal, the context, the constraints, the questions and what to deliver. The problem page is [detection architecture](../firmware/detection-architecture.md); read it first.
+**Status: historical brief of 2026-12-11, completed.** The report was written on a branch, [reviewed on 2026-12-18](detection-architecture-review.md), and the [architecture was decided on 2026-12-21](../firmware/detection-architecture.md#the-decision-of-2026-12-21).
 
-**Hand over the draft concept alongside this brief.** It is not in the repository: `C:\Users\PaulBrand\Downloads\langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
+This work brief asked for the analysis behind that decision: goal, context, constraints, questions and what to deliver. Read it to see what the report was asked to answer.
+
+> [!NOTE] Facts that changed since
+>
+> - The hybrid learned set is in the firmware, and 5,074 KiB of PSRAM are free (2026-12-16).
+> - The 14.1 KiB/s of section 3 is explained: monitoring without events sends about 1 KiB/s ([measurement](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp)).
+> - The target is [interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) since 2026-12-18, not continuous monitoring.
+
+**Hand over the draft concept alongside this brief.** It is not in the repository; ask the project owner for `langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
 
 ## 1. Goal
 
@@ -30,7 +38,7 @@ Read these files in the repository:
 | Presets for machine and rail, sensor limits, planned operating states | [docs/firmware/einsatzprofile.md](../firmware/einsatzprofile.md) |
 | Research summary and the project's assessment | [docs/firmware/fehlererkennung-verbessern.md](../firmware/fehlererkennung-verbessern.md) |
 | Full detection research with replays | [docs/research/detection-improvements.md](detection-improvements.md) |
-| Hybrid learned set (newest hour exact, older hours as log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB; being merged) | [docs/research/compact-learned-set.md](compact-learned-set.md) |
+| Hybrid learned set (newest hour exact, older hours as log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.3 MiB, both with scratch; being merged) | [docs/research/compact-learned-set.md](compact-learned-set.md) |
 | Node concept: tiers, transport, send buffer, gateway side | [docs/firmware/sensorknoten-konzept.md](../firmware/sensorknoten-konzept.md) |
 | Memory and CPU, open optimisations | [docs/firmware/optimierungen.md](../firmware/optimierungen.md) |
 | Wi-Fi, TCP port 5001, no replay yet, measured memory | [docs/wifi-tcp.md](../wifi-tcp.md) |

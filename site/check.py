@@ -4,7 +4,7 @@
     python site/check.py
 
 Links, anchors and files of every page; no request to another host; no names, internal addresses, manufacturer documents
-or 3D models; no assistant named; board data against README, circuit board and bill of materials; picture calibration of the board views;
+or 3D models; no assistant named; order of the headings, double anchors and pictures without a description (only a note); board data against README, circuit board and bill of materials; picture calibration of the board views;
 scripts against their sources (check.mjs) and the two node tests of the shared models.
 """
 import json
@@ -13,7 +13,7 @@ import posixpath
 import re
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -31,13 +31,14 @@ KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\py
 LOADS = {("link", "href"), ("script", "src"), ("img", "src"), ("source", "srcset"), ("img", "srcset"), ("iframe", "src"), ("object", "data")}
 # The assistants that no file of the site may name, written so that this file does not name them either.
 ASSISTANTS = re.compile(rb"cl[a]ude|cod[e]x", re.I)
-errors = []
+errors, notes = [], []            # notes are printed, but do not stop the publication
 
 
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.ids, self.links, self.loads, self.styles, self.inside = set(), [], [], [], ""
+        self.double, self.levels, self.unnamed = [], [], []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -45,7 +46,13 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         for key in ("id", "name"):
             if attrs.get(key):
+                if key == "id" and attrs[key] in self.ids:
+                    self.double.append(attrs[key])
                 self.ids.add(attrs[key])
+        if re.fullmatch("h[1-6]", tag):
+            self.levels.append(int(tag[1]))
+        if tag == "img" and "alt" not in attrs:
+            self.unnamed.append(attrs.get("src", ""))
         if attrs.get("style"):
             self.styles.append(attrs["style"])
         for key, value in attrs.items():
@@ -66,9 +73,14 @@ def check_pages():
     files = {p.relative_to(DIST).as_posix() for p in DIST.rglob("*") if p.is_file()}
     pages = {name: Page((DIST / name).read_text("utf8")) for name in files if name.endswith(".html")}
     links = anchors = 0
+    docs = {source[:-3] + ".html" for _, listed in config.NAV for source, _ in listed}
     boards = set(board_data()["parts"]) | {i["id"] for i in board_data()["items"]}
     for name, page in pages.items():
         here = posixpath.dirname(name)
+        if name in docs:
+            notes.extend(f"{name}: a level {b} heading follows level {a}" for a, b in zip(page.levels, page.levels[1:]) if b > a + 1)
+            notes.extend(f"{name}: anchor {anchor} stands twice" for anchor in page.double)
+        notes.extend(f"{name}: picture without a description: {src}" for src in page.unnamed)
         styles = [u for css in page.styles for u in re.findall(r"url\(['\"]?([^)'\"]+)", css)]
         for url in page.loads + styles:
             if url.startswith(("data:", "#")):
@@ -104,7 +116,7 @@ def check_pages():
 def search_targets():
     text = (DIST / "search-index.js").read_text("utf8")
     data = json.loads(text.partition("=")[2])
-    return [(data["pages"][row[0]][1], row[1]) for row in data["rows"]]
+    return [(data["pages"][row[0]][1], row[1]) for row in data["rows"]] + [tuple(p[4].split("#")) for p in data["places"] if p[0] == "term"]
 
 
 def check_content():
@@ -227,8 +239,16 @@ def check_views():
 
 
 def check_scripts():
+    pages = "".join(p.read_text("utf8") for p in (DIST / "docs").rglob("*.html")) + "".join(p.read_text("utf8") for p in [*DIST.glob("*.html"), *(DIST / "hardware").rglob("*.html")])
+    for figure, (name, *_) in config.WIDGETS.items():
+        if f'data-widget="{name}"' not in pages:
+            errors.append(f"interactive figure {name}: no page shows {figure}")
+        for file in (f"theme/widgets/{name}.js", f"widget-tests/{name}.mjs"):
+            if not (HERE / file).exists():
+                errors.append(f"interactive figure {name}: site/{file} is missing")
     environment = {**os.environ, "PYTHON": sys.executable}
-    done = subprocess.run(["node", "--test", "site/check.mjs", "site/check_tools.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs"], cwd=ROOT, env=environment,
+    done = subprocess.run(["node", "--test", "site/check.mjs", "site/check_tools.mjs", "tests/test_energy_calculator.mjs", "tests/test_diagnosis_data.mjs",
+                           *(f"site/widget-tests/{name}.mjs" for name in sorted({w[0] for w in config.WIDGETS.values()}))], cwd=ROOT, env=environment,
                           capture_output=True, text=True, encoding="utf8", stdin=subprocess.DEVNULL)
     if done.returncode:
         errors.append("node tests failed:\n" + done.stdout[-3000:])
@@ -236,11 +256,23 @@ def check_scripts():
     return f"{passed[1] if passed else 0} tests passed"
 
 
+CHECKS = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Assistants": check_assistants, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
+
+
+def run(name):
+    """One check in a process of its own: (what it covered, its errors, its notes)."""
+    errors.clear(), notes.clear()
+    return CHECKS[name](), list(errors), list(notes)
+
+
 if __name__ == "__main__":
-    checks = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Assistants": check_assistants, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
-    with ThreadPoolExecutor() as pool:
-        for name, result in zip(checks, [pool.submit(f) for f in checks.values()]):
-            print(f"{name}: {result.result()}")
-    for error in errors:
+    found = []
+    with ProcessPoolExecutor(len(CHECKS)) as pool:
+        for name, (covered, wrong, remarks) in zip(CHECKS, pool.map(run, CHECKS)):
+            print(f"{name}: {covered}")
+            for remark in remarks:
+                print("  note", remark)
+            found += wrong
+    for error in found:
         print("ERROR", error)
-    sys.exit(bool(errors))
+    sys.exit(bool(found))

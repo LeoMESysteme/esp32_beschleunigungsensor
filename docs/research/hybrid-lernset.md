@@ -1,12 +1,20 @@
 # The hybrid learned set, explained with pictures
 
-For each of X, Y and Z, the ESP32-S3 learns three features from every one-second window. The learned set holds the accepted feature values. The high-rate raw data for events lives in a separate buffer.
+[Project overview](../../README.md) · [Event detection](../firmware/ereigniserkennung.md) · [How fault detection works](../fault-detection.md) · [Research report](compact-learned-set.md) · [Interactive figures](hybrid-lernset.html)
+
+**Status, 2026-12-22: in the firmware on `main`** ([source](../../main/monitor_learned_set.hpp)).
+
+To know what is normal, the node remembers up to 24 hours of values. This page shows how it does that in 485 KiB instead of 3.3 MiB, scratch memory included, and what the shortcut costs in accuracy.
+
+**The idea:** the newest hour is kept exactly. Every older hour is reduced to a table that says how often each value occurred. The band computed from both differs very little from the exact one: 10 of 4.7 million decisions changed in the replay.
+
+For each of X, Y and Z, the node learns three features from every one-second window ([what they mean](../firmware/ereigniserkennung.md#1-the-nine-channels)). The learned set holds the accepted feature values. The high-rate raw data for events lives in a separate buffer.
 
 ![A schematic acceleration signal and the features computed from it: RMS, peak and kurtosis.](../assets/hybrid-merkmale.svg)
 
 ## Exact ring and hour blocks
 
-For each channel, the microcontroller keeps the newest 3,600 accepted values as float32. A learning horizon of up to 3,600 values reads directly from this ring. A longer horizon adds histograms of the older blocks. Up to 86,400 accepted values per channel go into the statistics. If a channel skips values during an event, a block can last longer than one clock hour.
+For each channel, the microcontroller keeps the newest 3,600 accepted values as float32. A learning horizon of up to 3,600 values reads directly from this ring. With a longer horizon only the current, unfinished block is read exactly; all finished blocks come from their histograms. Up to 86,400 accepted values per channel go into the statistics. If a channel skips values during an event, a block can last longer than one clock hour.
 
 The ring has 600 spare slots per channel (`snapshot_margin`, 10 min). The band task runs at low priority and copies one channel at a time while new values keep arriving. If a copy is delayed by more than those 600 values, the task discards it and tries again, so it never mixes old and new values.
 
@@ -30,16 +38,22 @@ For four values in one bin, the hybrid evaluation uses four evenly spaced stand-
 
 ## From the learned set to the trigger line
 
-`center` is the median. `spread` is the median absolute deviation from the median, scaled by 1.4826. `lo` and `hi` bound the normal range, by default at 1 % and 99 %. The upper trigger threshold is `max(hi + k × spread, floor)`.
+`center` is the median. `spread` is the median absolute deviation from the median, scaled by 1.4826. `lo` and `hi` bound the normal range, by default at 1 % and 99 %. The upper trigger threshold is `max(hi + k × spread, floor)` ([all lines](../firmware/ereigniserkennung.md#3-the-band-and-its-thresholds)).
 
-![Distribution of the learned values with lo, median, hi and the upper trigger line.](../assets/hybrid-lernverteilung.svg)
+![Histogram of 3,600 simulated RMS values in 17 bins, with lo 0.0497, center 0.0503, hi 0.0509 and the trigger at 0.0517 m/s², three spreads above hi.](../assets/hybrid-lernverteilung.svg)
+
+*Simulated hour of a quiet sensor, computed with the bins and band functions of the replay ([generator](../../scripts/generate_learned_set_diagrams.py)). The minimum threshold is left out; at 0.1 m/s² it would replace this trigger.*
 
 ## Memory and replay results
 
-The old float32 ring needed almost 3 MiB without scratch. For nine channels the hybrid firmware needs about 441 KiB for the histories, including the 600 spare slots, plus 44 KiB of shared scratch for the evaluation: about 485 KiB in total. That leaves room for more features, such as the twelve proposed frequency-band energies. The run time on the board still has to be measured. The figure below shows the research layout without the 600 spare slots, so its 0.41 MiB is about 21 KiB lower than the firmware.
+The figure compares the hybrid with the alternatives that were tested.
+
+The old float32 ring needed 3.3 MiB: 2.97 MiB for the values and 0.33 MiB of scratch. For nine channels the hybrid firmware needs about 441 KiB for the histories, including the 600 spare slots, plus 44 KiB of shared scratch for the evaluation: about 485 KiB in total. That leaves room for more features, such as the twelve proposed frequency-band energies. The run time on the board still has to be measured.
 
 ![Largest spread deviation in the replay, and the computed history memory for nine and 21 channels.](../assets/hybrid-vergleich.svg)
 
-With `q = 0.99`, 10 of 4,655,592 decisions changed with the default minimum thresholds. With the minimum thresholds set to zero, 67 changed. The long series in the replay were built synthetically from shorter recordings.
+With `q = 0.99`, 10 of 4,655,592 decisions changed with the default minimum thresholds. With the minimum thresholds set to zero, 67 changed. The long series in that replay were built from shorter recordings. Later, a bench run of 20 h with a horizon of 24 h used the hour blocks on the real node: device and replay agreed in all 72,474 windows ([log](fault-detection-visualization-brief.md#3-current-limits-and-bench-results)).
 
-The figures follow examples from an external discussion. Parameters, tests and limits are in the [research report](compact-learned-set.md).
+**Not checked yet:** the computing time on the board, and a horizon of 24 h that is completely full.
+
+Parameters, tests and limits are in the [research report](compact-learned-set.md).

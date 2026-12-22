@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="324" viewBox="0 0 820 324" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">
+<title>Speed input A: no hysteresis, open-collector edge on 3 nF cable with 200 mV / 100 kHz ground noise</title>
+<desc>Simulated. The slow input edge carries a visible 100 kHz ripple, but the GPIO changes only once per input edge.</desc>
 <rect width="820" height="324" fill="#ffffff"/>
 <text x="78" y="22" font-size="15" font-weight="600" fill="#191919">Speed input A: no hysteresis, open-collector edge on 3 nF cable with 200 mV / 100 kHz ground noise</text>
 <text x="78" y="40" font-size="12" fill="#666666">4k7 + D2 to 5 V, 3 nF (about 30 m) cable, 25 °C, nominal parts; noise between sensor ground and node ground</text>

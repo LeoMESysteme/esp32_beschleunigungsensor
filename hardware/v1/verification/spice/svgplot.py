@@ -36,15 +36,36 @@ def fmt(v):
     return f"{v:g}"
 
 
+def thin(ys, limit=1500):
+    """Indices to draw: every n-th point, plus the peaks between them. Without the peaks a
+    ringing of a few samples is drawn too small."""
+    step = max(1, len(ys) // limit)
+    keep = set(range(0, len(ys), step))
+    if step > 1:
+        tol = 1e-3 * (max(ys) - min(ys))
+        for a in range(0, len(ys) - 1, step):
+            b = min(a + step, len(ys) - 1)
+            block = range(a, b + 1)
+            lo, hi = min(block, key=ys.__getitem__), max(block, key=ys.__getitem__)
+            if ys[lo] < min(ys[a], ys[b]) - tol:
+                keep.add(lo)
+            if ys[hi] > max(ys[a], ys[b]) + tol:
+                keep.add(hi)
+    return sorted(keep)
+
+
 def panels(path, title, xlabel, plots, width=820, panel_h=230, xlog=False, xlim=None,
-           subtitle=None):
+           subtitle=None, desc="", right=190):
     """plots: list of dicts with keys series=[dict(x, y, label, colour, dash, width)],
-    ylabel, hlines=[(y, label)], vlines=[(x, label)], ylim, ylog, bands=[(x, ylo, yhi, colour)]."""
-    left, right, top = 78, 190, 58 if subtitle else 44
+    ylabel, hlines=[(y, label)], vlines=[(x, label) or (x, label, row)], ylim, ylog,
+    bands=[(x, ylo, yhi, colour)]. desc: the message of the figure for screen readers."""
+    left, top = 78, 58 if subtitle else 44
     gap, bottom = 34, 46
     h = top + len(plots) * panel_h + (len(plots) - 1) * gap + bottom
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" '
            f'viewBox="0 0 {width} {h}" font-family="{FONT}" font-size="12">',
+           f'<title>{esc(title)}</title>',
+           f'<desc>{esc(desc or subtitle or title)}</desc>',
            f'<rect width="{width}" height="{h}" fill="#ffffff"/>',
            f'<text x="{left}" y="22" font-size="15" font-weight="600" fill="{INK}">{esc(title)}</text>']
     if subtitle:
@@ -95,18 +116,18 @@ def panels(path, title, xlabel, plots, width=820, panel_h=230, xlog=False, xlim=
                 y = ty(yv)
                 out.append(f'<line x1="{left}" x2="{left + pw}" y1="{y:.1f}" y2="{y:.1f}" stroke="{INK2}" stroke-dasharray="5 4"/>')
                 out.append(f'<text x="{left + pw - 4}" y="{y - 4:.1f}" text-anchor="end" fill="{INK2}" font-size="11">{esc(lab)}</text>')
-        for xv, lab in p.get("vlines", []):
+        for xv, lab, *row in p.get("vlines", []):
             if x0 <= xv <= x1:
                 x = tx(xv)
                 out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{py0}" y2="{py0 + panel_h}" stroke="{INK2}" stroke-dasharray="5 4"/>')
-                out.append(f'<text x="{x + 4:.1f}" y="{py0 + 14}" fill="{INK2}" font-size="11">{esc(lab)}</text>')
+                out.append(f'<text x="{x + 4:.1f}" y="{py0 + 14 + 14 * (row[0] if row else 0)}" fill="{INK2}" font-size="11">{esc(lab)}</text>')
         out.append(f'<clipPath id="c{k}"><rect x="{left}" y="{py0}" width="{pw}" height="{panel_h}"/></clipPath>')
         ly = py0 + 10
         for i, s in enumerate(p["series"]):
             col = s.get("colour", COLOURS[i % len(COLOURS)])
             pts = []
-            step = max(1, len(s["x"]) // 1500)
-            for xv, yv in list(zip(s["x"], s["y"]))[::step]:
+            for i_pt in thin(list(s["y"])):
+                xv, yv = s["x"][i_pt], s["y"][i_pt]
                 if x0 <= xv <= x1 and (not ylog or yv > 0):
                     pts.append(f"{tx(xv):.1f},{ty(yv):.1f}")
             dash = f' stroke-dasharray="{s["dash"]}"' if s.get("dash") else ""

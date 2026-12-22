@@ -9,8 +9,55 @@
     <p class="hero-note">Carrier Rev A in the open case. CAD render of an engineering draft, not yet manufactured. Each label opens its contacts in the <a href="board.html">board overview</a>.</p>
   </section>
   <section class="ways">
-    <p>{{intro}}</p>
-    <div><h2>Find your way</h2>{{ways}}</div>
+    <div>
+      <p>{{intro}}</p>
+      <button type="button" class="ask" data-find aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 4 4"/></svg>Search a command, an error, a pin, a part</button>
+    </div>
+    <div><h2>Find your way</h2>
+      <div class="table"><table>
+        <thead><tr><th>I want to</th><th>Go to</th></tr></thead>
+        <tbody>
+          <tr><td>Set up a PC and record the first data</td><td>[[doc docs/setup.md|Set up the PC]] · [[doc docs/quickstart.md|Quickstart]]</td></tr>
+          <tr><td>Flash the board, also when it already runs</td><td>[[doc docs/quickstart.md#3-flash-the-xiao|First flash]] · [[doc docs/quickstart.md#3b-reflashing-after-the-first-flash|Reflash]]</td></tr>
+          <tr><td>Look up a pin or a wire</td><td>[[doc docs/hardware/verdrahtung.md#4-wire-spi-pin-assignments|Bench pin table]] · <a href="board.html">Carrier contacts and nets</a></td></tr>
+          <tr><td>Fix an error or understand a term</td><td>[[doc docs/glossar-fehlersuche.md#troubleshooting|Troubleshooting]] · [[doc docs/glossar-fehlersuche.md#glossary|Glossary]]</td></tr>
+          <tr><td>Use the shell or read the data format</td><td>[[doc docs/usb-schnittstellen.md#shell-commands|Shell commands]] · [[doc docs/usb-schnittstellen.md#41-raw-mode-frame-format-v1|Frame format]]</td></tr>
+          <tr><td>Understand how the node detects a fault</td><td>[[doc docs/fault-detection.md|How fault detection works]]</td></tr>
+          <tr><td>Judge how good the bearing diagnosis is</td><td>[[doc docs/bearing-diagnosis.md#3-how-accurate-is-it|How accurate is it?]]</td></tr>
+          <tr><td>Estimate how long the battery lasts</td><td><a href="energy.html">Energy calculator</a> · [[doc docs/firmware/interval-energy-explained.md|Battery life, explained]]</td></tr>
+          <tr><td>See what is open and what changed</td><td>[[doc TODO.md|Backlog]] · [[doc CHANGELOG.md|Changelog]]</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+  <section class="roles">
+    <h2>Start with your work</h2>
+    <div>
+      <div><h3>New to the project</h3><ul>
+        <li>[[doc README.md|Project overview]]</li>
+        <li>[[doc docs/fault-detection.md|How fault detection works]]</li>
+        <li>[[doc docs/quickstart.md|Quickstart: your first recording]]</li>
+        <li>[[doc docs/glossar-fehlersuche.md#glossary|Glossary]]</li>
+      </ul></div>
+      <div><h3>Firmware</h3><ul>
+        <li>[[doc docs/firmware/datenpfad-und-verarbeitung.md|Data path from sensor to PC]]</li>
+        <li><a href="tools/firmware-tour.html">Firmware tour through the code</a></li>
+        <li>[[doc docs/config.md|Pins and settings]]</li>
+        <li>[[doc docs/firmware/ereigniserkennung.md|Event detection]]</li>
+      </ul></div>
+      <div><h3>Hardware</h3><ul>
+        <li>[[doc hardware/v1/README.md|Carrier Rev A]]</li>
+        <li><a href="hardware/v1/layout.html">Copper layers and nets</a></li>
+        <li>[[doc hardware/v1/verification/README.md|What is verified]]</li>
+        <li>[[doc hardware/v1/fit.md|Enclosure fit]]</li>
+      </ul></div>
+      <div><h3>Product</h3><ul>
+        <li>[[doc docs/competitor-comparison.md|Comparison with competitors]]</li>
+        <li>[[doc docs/bearing-diagnosis.md|Bearing diagnosis at a glance]]</li>
+        <li>[[doc docs/firmware/interval-energy-budget.md|Energy budget]]</li>
+        <li>[[doc docs/firmware/sensorknoten-konzept.md|Sensor node concept]]</li>
+      </ul></div>
+    </div>
   </section>
   <section class="try">
     <h2>Work with it</h2>
@@ -19,6 +66,6 @@
       <a class="try-item" href="energy.html"><img src="theme/shots/energy.webp" sizes="(min-width: 1700px) 613px, (min-width: 861px) 38vw, 94vw" width="800" height="500" alt="" loading="lazy" decoding="async"><b>Energy calculator</b><span>Battery runtime and data volume for your interval, radio and battery.</span></a>
       <a class="try-item" href="bearing.html"><img src="theme/shots/bearing.webp" sizes="(min-width: 1700px) 613px, (min-width: 861px) 38vw, 94vw" width="800" height="500" alt="" loading="lazy" decoding="async"><b>Bearing diagnosis</b><span>Why a damaged part has its own rhythm, and how the node names it.</span></a>
     </div>
-    <p><a href="tools.html">All tools</a>, among them the live view and the firmware tour.</p>
+    <p><a href="tools.html">All tools</a>, among them the live view and the firmware tour, and all interactive figures of the docs.</p>
   </section>
 </main>
