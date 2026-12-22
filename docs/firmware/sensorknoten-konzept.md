@@ -96,8 +96,8 @@ IIS3DWB 26.667 kHz ─► FIFO / SPI DMA ─► resampler 3/8 ─► 10 kHz XYZ
 ```
 
 **Core assignment:**
-- Core 1: acquisition, resampling, statistics, FFT and triggering. The capture task already runs there.
-- Core 0: Wi-Fi, TCP, USB and the shell.
+- Core 1: acquisition, resampling, statistics, FFT and triggering in the capture task (priority 8), and below it the TinyUSB task (priority 5).
+- Core 0: Wi-Fi, TCP, the data stream task that builds and sends the frames, the shell, and saving to flash.
 
 ## 4. Signal chain: 26.667 kHz to 10 kHz
 
@@ -317,9 +317,9 @@ Live check: a 5.5 s raw recording on the data port while the shell ran `stats` a
 
 Latency on the device:
 
-- **Raw data:** about 3 to 10 ms. That is up to about 7.4 ms in the sensor FIFO until the next timed wake (4 ms wait plus the work of about three blocks since the INT1 fix), 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.
+- **Raw data:** about 3 to 10 ms. The oldest sample in the sensor FIFO is about 6 ms old on average when the capture task wakes (*model*; the wakes are 7.4 ms apart on average since the INT1 fix). Then come 0.74 ms SPI, about 0.3 ms DSP per block, up to 1 ms tick of the USB task and up to 1 ms USB frame. Host drivers add more.
 - **STATS:** the 1 s window plus 2.5 ms group delay of the resampler (405 taps at 80 kHz).
-- **Headroom:** the sensor FIFO holds 512 entries, about 19 ms. With timed reads about 12 ms are left on average. The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
+- **Headroom:** the sensor FIFO holds 512 entries, about 19 ms. With timed reads about 13 ms are left on average (*model*). The capture task must never block longer than that, including FFT work in stage 2. The RAM ring buffers about 307 ms towards USB.
 
 `spi_device_polling_transmit` busy-spins until the transaction ends ([ESP-IDF SPI master, polling transactions](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/spi_master.html), section "Polling Transactions"). The DMA therefore saved no CPU time in this version, and the 31 % is a calculation. [Section 9.3](#93-spi-clock-and-dma-burst-2026-12-04) measures and removes this wait.
 
@@ -411,7 +411,7 @@ The projected gains and a suggested order of the optimisations are shown in [Res
 
 **Open:**
 
-- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: learned set as fp16, recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
+- **To do: further optimisations.** Internal RAM is still tighter than CPU. The [optimisation catalogue](optimierungen.md) lists every open step with effort and benefit: a larger capture ring, recovery from a FIFO overrun, half-size real FFT, a task notification for the USB data task and spectra as fp16. Measure the heap again with a real gateway connection over one hour and before adding an HTTP server.
 - **Idea for stage 6: web dashboard on the ESP.** A variant of `tools/xyz-live.html` served by the ESP itself. Details in [Resources, section 6](ressourcen-und-optimierung.md#idea-web-dashboard-on-the-esp).
 - Frame type numbers and the GSV-32 type table
 - Loss protection option A or B, to be decided with the CAN Edge maintainer
