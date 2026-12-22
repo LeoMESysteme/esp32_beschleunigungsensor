@@ -31,12 +31,12 @@ The guide opens by itself on a node that has never measured and has nothing save
 | Step | Done when |
 | --- | --- |
 | Check the signal | A capture runs, values arrive, and there are no errors, losses or deflections at the measuring range |
-| Choose a preset | The chosen preset is in the node and its measuring range is in use |
+| Choose a preset | The chosen preset is in the node and its measuring range is in use. Own changes after it are fine |
 | Learn normal operation | The node is armed, and you confirmed that the machine ran normally and without a known fault |
 | Test with a knock | The node reported an event after it became ready. The page cannot tell your knock from another event |
-| Hand over | Copy the summary: node, preset, learned range, knock test, start after a power cut |
+| Hand over | The node starts by itself after a power cut and you copied the summary: node, preset, learned range, knock test, saved settings |
 
-The page writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. After a restart of the node the knock test starts over.
+The page writes nothing. A step that needs a change shows the shell commands for it: copy them, disconnect, paste them into a terminal on the shell port and connect again. The guide continues with the same node until you close the page. A restart of the node and a new learning run ask for the confirmation and the knock again.
 
 ## Preview over USB
 

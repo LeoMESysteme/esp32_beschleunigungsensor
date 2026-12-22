@@ -841,7 +841,7 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "copyGuide") copyCommands(button, $("guideCommands"));
-  if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n"));
+  if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n")).then(() => { guide.choices = { ...guide.choices, copied: true }; if (session.node) renderGuide(session.node); });
   if (act === "closeGuide") { guide.open = false; renderGuide(session.node); $("btnGuide").focus({ preventScroll: true }); }
   if (button.dataset.step) { guide.view = button.dataset.step; renderGuide(session.node); }
 });
@@ -909,19 +909,21 @@ function renderGuide(node) {
   el.hidden = !guide.open;
   $("btnGuide").setAttribute("aria-expanded", String(guide.open));
   if (!guide.open) return;
-  guide.choices = armKnockTest(node, guide.choices);
+  guide.choices = followNode(node, guide.choices);
+  const inside = !!el.querySelector(".step")?.contains(document.activeElement);
   const steps = guideSteps(node, guide.choices), now = steps.find((s) => !s.done) ?? steps.at(-1);
   const step = steps.find((s) => s.id === guide.view) ?? now, count = steps.filter((s) => s.done).length;
   const list = steps.map((s, i) => `<li data-key="${s.id}"${s.done ? ' class="done"' : ""}><button type="button" data-step="${s.id}"${s === step ? ' aria-current="step"' : ""}>`
     + `<i>${s.done ? CHECK : i + 1}</i>${s.title}${s.done ? '<span class="sr">, done</span>' : ""}</button></li>`).join("");
   const picks = !step.choose ? "" : `<fieldset class="picks" data-key="picks" aria-label="Preset">${presetView(node).list.map((p) => `<label data-key="${esc(p.name)}"><input type="radio" name="guidePreset" data-pick="${esc(p.name)}"${guide.choices.preset === p.name ? " checked" : ""}>`
     + `<span><b>${esc(p.name)}</b>${p.use ? `${esc(p.use)}. ` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</span></label>`).join("")}</fieldset><p data-key="speed">${SPEED_NOTE}</p>`;
+  guide.shown = step.id;
   const waits = step.confirm && !guide.choices.healthy;
   const commands = step.commands.length ? step.commands : step.again && !step.done ? [step.again] : [];
   const lead = "Copy, select <b>Disconnect</b>, paste into a terminal on the shell port, then connect again. The guide continues where you were.";
   const again = step.commands.length ? "" : '<p data-key="again">Did the machine stand still or run with a fault since the learning began? Then let the node learn again:</p>';
   morph(el, `<div class="guide-top" data-key="top"><h2>First start: ${count} of ${steps.length} steps done</h2><button type="button" class="link" data-act="closeGuide">Close guide</button></div>`
-    + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3>${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
+    + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3 tabindex="-1">${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
@@ -929,6 +931,8 @@ function renderGuide(node) {
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);
   // Attributes do not reach a box that was used.
   for (const box of el.querySelectorAll("input")) box.checked = box.dataset.pick ? guide.choices.preset === box.dataset.pick : guide.choices.healthy;
+  // The next step takes the place of the one that had the focus.
+  if (inside && !el.querySelector(".step").contains(document.activeElement)) el.querySelector(".step h3").focus({ preventScroll: true });
 }
 $("btnGuide").addEventListener("click", () => {
   guide.open = !guide.open;
@@ -937,11 +941,10 @@ $("btnGuide").addEventListener("click", () => {
 });
 $("guide").addEventListener("change", (e) => {
   const { pick, confirm } = e.target.dataset;
-  if (pick) guide.choices = { ...guide.choices, preset: pick };
-  // A new learning run needs a new confirmation, and the knock test starts over.
-  if (confirm) guide.choices = { ...guide.choices, healthy: e.target.checked, events: null };
+  if (pick) guide.choices = { ...guide.choices, preset: pick, healthy: false, copied: false, events: null };
+  if (confirm) guide.choices = { ...guide.choices, healthy: e.target.checked, copied: false, events: null };
   // The guide goes on when this finished its step, and stays otherwise.
-  const id = pick ? "preset" : "learn";
+  const id = guide.shown;
   guide.view = guideSteps(session.node, guide.choices).find((s) => s.id === id).done ? null : id;
   renderGuide(session.node);
 });

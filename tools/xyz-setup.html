@@ -1622,7 +1622,7 @@ const hex = (id) => `0x${id.toString(16).toUpperCase().padStart(2, "0")}`;
 export function summary({ describe, read, status }) {
   const { sensor, learning, acquisition, trigger, events } = status;
   const [sensorText, sensorLevel] = SENSOR_STATES[sensor.state] ?? [sensor.state, "warn"];
-  const problems = quality(status);
+  const problems = quality(status), frames = lostFrames(status);
   const [phase, phaseLevel] = PHASES[learning.phase] ?? [learning.phase, "warn"];
   const band = learning.bandSource === "restored" ? "Band restored after restart" : learning.bandSource ? "Band learned since start" : "";
   const progress = `${n(learning.learnedWindows)} of ${n(learning.learnWindows)} windows`, limit = clipping({ read, status });
@@ -1641,9 +1641,9 @@ export function summary({ describe, read, status }) {
         : running ? PROFILES[acquisition.profile] ?? acquisition.profile ?? "" : "No measurement runs",
     },
     {
-      group: NODE, label: "Data quality", level: problems.length ? "bad" : limit ? "warn" : acquisition.samples ? "ok" : "",
-      value: problems.length ? problems.join(", ") : limit ? `${limit.axes} at the range limit` : acquisition.samples ? "No errors" : "No capture yet",
-      detail: acquisition.samples ? (running ? "Current capture" : "Last capture") : "Counted during a capture",
+      group: NODE, label: "Data quality", level: problems.length ? "bad" : limit || frames ? "warn" : acquisition.samples ? "ok" : "",
+      value: problems.length ? problems.join(", ") : limit ? `${limit.axes} at the range limit` : frames || (acquisition.samples ? "No errors" : "No capture yet"),
+      detail: frames && !problems.length && !limit ? "Since the node started" : acquisition.samples ? (running ? "Current capture" : "Last capture") : "Counted during a capture",
     },
     // Without a capture the phase is the one of the last capture, and nothing is monitored.
     !measured ? { group: MACHINE, label: "Monitoring", value: "Not started", level: "", detail: band || "Starts with a capture" }
@@ -1696,6 +1696,11 @@ const RHYTHM = {
   rhythmMissing: "An impact of the learned rhythm did not come.", rhythmExtra: "An additional impact came between those of the learned rhythm.",
   rhythmStrength: "The regular impacts have changed their strength.",
 };
+// Operating time behind the normal range. A continuous band uses only the windows of its memory.
+function bandBasis({ read, status: { learning } }) {
+  const windows = inUse(read, "monitor.mode") === "fixed" ? learning.bandWindows : Math.min(learning.bandWindows, inUse(read, "monitor.horizon_s") / windowSeconds(read) || Infinity);
+  return windows ? `${rough(windows * windowSeconds(read))} of operation` : "";
+}
 export function explainTrigger({ read, status: { trigger, learning } }) {
   if (!trigger) return null;
   const { axis, feature, value, threshold, reason: why } = trigger;
@@ -1710,7 +1715,7 @@ export function explainTrigger({ read, status: { trigger, learning } }) {
   if (why === "above" && floor > 0 && Math.abs(threshold - floor) <= 1e-4 * floor) {
     lines.push("This is the lowest trigger from the settings, the learned range lies below it.");
   } else if (learning.bandSource) {
-    const basis = learning.bandWindows ? `, from ${rough(learning.bandWindows * windowSeconds(read))} of operation` : "";
+    const time = bandBasis({ read, status: { learning } }), basis = time && `, from ${time}`;
     lines.push(learning.bandSource === "restored" ? `The normal range was learned before the last restart${basis}.` : `The normal range was learned since the start${basis}.`);
   }
   return lines.join(" ");
@@ -1732,6 +1737,7 @@ export function findings(node) {
     add("bad", "Event active", `${explainTrigger(node)} It started ${since(status, trigger)}.${problems.length ? " Data is missing in this capture, so check the node before the machine." : ""}`, "Trigger");
   }
   if (problems.length) add("bad", problems.join(", "), `Data of the ${acquisition.state === "recording" ? "current" : "last"} capture is missing or damaged. This is a fault of the node or its connection, not of the machine.`);
+  if (lostFrames(status)) add("warn", lostFrames(status), "Since the node started, the receiver was too slow for some raw data of events. Those recordings have gaps.");
   if (limit) add("warn", `${limit.axes} at the range limit`, `The last second reached ±${n(limit.range)} g. Stronger shocks are cut off. Choose a larger measuring range.`, "Measurement");
   if (learning.phase === "learning" && acquisition.state === "recording") {
     add("", "Learning what is normal", `${leftText(node)}. The node reports no events yet. Keep the machine in normal operation. A fault that is present now would be learned as normal.`, "Learning");
@@ -1754,10 +1760,12 @@ export function findings(node) {
   return list;
 }
 
+// Of the capture. The node counts lost event frames since its start instead, so they stay apart.
+const lostFrames = ({ losses }) => (losses.eventFrames ? `${n(losses.eventFrames)} lost event frame${losses.eventFrames === 1 ? "" : "s"}` : "");
 function quality({ errors, losses }) {
   return [
     [errors.fifoOverruns, "FIFO overrun"], [errors.spi, "SPI error"], [errors.tag, "tag error"],
-    [losses.blocks, "lost block"], [losses.windows, "lost window"], [losses.eventFrames, "lost event frame"],
+    [losses.blocks, "lost block"], [losses.windows, "lost window"],
   ].filter(([count]) => count).map(([count, name]) => `${n(count)} ${name}${count === 1 ? "" : "s"}`);
 }
 
@@ -1857,13 +1865,19 @@ export function reviewDraft(node, draft) {
   if (want("monitor.rhythm_threshold") > 0 && has("monitor.rhythm_threshold")) {
     note("monitor.rhythm_threshold", "", "The impact rhythm replaces the peak and kurtosis triggers. RMS stays active. Confirm the normal rhythm with trigger accept.");
   }
-  if (changes.some(({ key }) => /^(data\.|sensor\.spi_)/.test(key)) && status.acquisition.state === "recording") {
-    note("", "warn", "Data format, data output and SPI change only without a capture. Close the program that receives the measurement first.");
+  const stops = changes.some(({ key }) => /^(data\.|sensor\.spi_)/.test(key)) && status.acquisition.state === "recording";
+  const own = stops && status.acquisition.owner === "autonomous"; // the shell can stop only this one
+  if (stops) {
+    note("", "warn", `Data format, data output and SPI change only without a capture. ${own ? "The commands stop the capture of the node first." : "Close the program that receives the measurement first."}`);
   }
   // GSVmulti needs USB at every moment, so the output changes first towards USB and last away from it.
   const first = want("data.output") === "usb" ? "data.output" : "data.mode", last = first === "data.mode" ? "data.output" : "data.mode";
   const order = (key) => (key === first ? -2 : key === last ? -1 : 0);
   const commands = [...changes].sort((a, b) => order(a.key) - order(b.key)).map((c) => c.command).filter(Boolean);
+  if (own) {
+    commands.unshift("acquisition stop");
+    if (want("data.mode") !== "gsvmulti") commands.push("acquisition start"); // GSVmulti refuses it
+  }
   return { changes, notes, commands, relearns, available: describe.operations?.validate === true };
 }
 
@@ -1900,55 +1914,65 @@ export async function checkDraft(request, node, draft) {
 
 /* First start: the way from a connected node to one that watches its machine. The page writes
    nothing, so a step that needs a change shows the shell commands for it.
-   choices: { preset, healthy, bootId, events }, what the person chose or confirmed and the event
-   count when the knock test began.
-   [{ id, title, done, text, commands, note }]. The first step that is not done is the current one. */
-export const GUIDE_START = { preset: null, healthy: false, bootId: null, events: null };
+   choices: preset, healthy and copied are what the person chose, confirmed and took along. bootId
+   and learned recognise a new learning run. events is the count when the knock test began.
+   [{ id, title, done, text, commands, ... }]. The first step that is not done is the current one. */
+export const GUIDE_START = { preset: null, healthy: false, copied: false, bootId: null, learned: 0, events: null };
 export function guideSteps(node, choices) {
   const { describe, read, status } = node, { sensor, acquisition, learning, window, events, trigger } = status;
   const running = acquisition.state === "recording", problems = quality(status), limit = clipping(node);
   const sensorProblem = findings(node).find(({ title }) => /^(Unsupported sensor|Sensor )/.test(title));
-  // Only a capture of the node itself can be restarted from the shell.
-  const foreign = running && acquisition.owner !== "autonomous", restart = foreign ? [] : ["acquisition stop", "acquisition start"];
-  const close = foreign ? " Another program runs this capture. Close it first, then the node can start its own." : "";
-  const gsv = read.fields["data.mode"]?.set === "gsvmulti" ? ["mode monitor"] : [];
+  const start = [...(read.fields["data.mode"]?.set === "gsvmulti" ? ["mode monitor"] : []), "acquisition start"];
+  // The shell stops only a capture of the node itself. One of a program or of the preview ends there.
+  const preview = running && acquisition.owner === "preview", foreign = running && !preview && acquisition.owner !== "autonomous";
+  const restart = !running || preview ? start : foreign ? [] : ["acquisition stop", ...start];
+  const close = foreign ? " Another program runs this capture. Close it first, then the node can start its own."
+    : preview ? " The USB preview runs this capture. Stop the preview first." : "";
 
   const signal = { id: "signal", title: "Check the signal", done: false, commands: [] };
   if (sensorProblem) signal.text = `${sensorProblem.title}. ${sensorProblem.text}`;
-  else if (!running || !window) {
-    signal.text = running ? "The capture has started. The first values arrive within a few seconds." : "Start a measurement in the node, so that values arrive.";
-    if (!running) signal.commands = [...gsv, "acquisition start"];
-  } else if (problems.length) signal.text = `${problems.join(", ")} in this capture. Check cable, wiring and power, then start a new capture.${close}`;
-  else if (limit) signal.text = `${limit.axes} reached ±${n(limit.range)} g in the last second. Choose a larger measuring range or a preset for stronger vibration.`;
+  else if (!running) { signal.text = "Start a measurement in the node, so that values arrive."; signal.commands = start; }
+  else if (!window) signal.text = "The capture has started. The first values arrive within a few seconds.";
+  else if (problems.length) {
+    signal.text = `${problems.join(", ")} in this capture. Check cable, wiring and power, then start a new capture.${close}`;
+    signal.commands = restart;
+  } else if (limit) signal.text = `${limit.axes} reached ±${n(limit.range)} g in the last second. Choose a larger measuring range or a preset for stronger vibration.`;
   else {
     signal.done = true;
     signal.text = `Values arrive without errors. RMS X ${window.rms[0].toFixed(3)}, Y ${window.rms[1].toFixed(3)}, Z ${window.rms[2].toFixed(3)} m/s².`;
   }
-  if (problems.length && running && !sensorProblem) signal.commands = restart;
 
-  const applied = read.preset.matches, waits = read.pending.includes("range_g");
+  // Own changes after the preset are allowed, or a larger range would lead back to the preset.
+  const { matches, lastApplied } = read.preset, chosen = choices.preset;
   const preset = { id: "preset", title: "Choose a preset", done: false, commands: [], choose: true };
-  if (!choices.preset) preset.text = "Choose what the node is mounted on. The preset sets measuring range, learning and triggers.";
-  else if (applied !== choices.preset) {
-    preset.text = `${choices.preset} is not in the node yet.${close}`;
-    preset.commands = foreign ? [`preset ${choices.preset}`] : [...(running ? ["acquisition stop"] : []), `preset ${choices.preset}`, "acquisition start"];
-  } else if (running && waits) {
+  if (!chosen) preset.text = "Choose what the node is mounted on. The preset sets measuring range, learning and triggers.";
+  else if (matches !== chosen && lastApplied !== chosen) {
+    const values = describe.presets?.[chosen]?.values;
+    preset.text = `${chosen} is not in the node yet.${close}`;
+    preset.commands = [...(running && !foreign && !preview ? ["acquisition stop"] : []), `preset ${chosen}`, ...(foreign ? [] : start)];
+    preset.confirm = !values || RELEARN.some((key) => Object.hasOwn(values, key) && values[key] !== read.fields[key]?.set);
+  } else if (running && read.pending.includes("range_g")) {
     preset.text = `The preset is set. Its measuring range applies from the next capture.${close}`;
     preset.commands = restart;
-  } else { preset.done = true; preset.text = `${applied} is in the node.`; }
+  } else {
+    const own = matches === chosen ? [] : presetView(node).changed.map((row) => row.label.toLowerCase());
+    preset.done = true;
+    preset.text = `${chosen} is in the node${own.length ? `, with own values for ${own.join(", ")}` : ""}.`;
+  }
 
-  const triggersOff = read.fields["monitor.enabled"]?.set === false;
-  const ready = running && (learning.phase === "armed" || learning.phase === "event");
+  const ready = running && !preview && (learning.phase === "armed" || learning.phase === "event");
   const learn = { id: "learn", title: "Learn normal operation", done: ready && choices.healthy, commands: [], confirm: true };
   if (learn.done) learn.text = "The node knows the normal range and watches for unusual windows.";
-  else if (triggersOff) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; }
-  else if (!running) { learn.text = "No capture runs. The node learns only while it measures."; learn.commands = [...gsv, "acquisition start"]; }
-  else if (ready) learn.text = `The node already has a normal range${learning.bandSource === "restored" ? " from before the last restart" : ""}. Confirm it, or let the node learn again.`;
+  else if (read.fields["monitor.enabled"]?.set === false) { learn.text = "Event triggers are off, so the node would never report an event."; learn.commands = ["trigger on"]; learn.confirm = false; }
+  else if (!running || preview) { learn.text = `The node learns only while its own capture runs.${close}`; learn.commands = start; }
   else {
-    learn.text = `${leftText(node)}. ${foreign ? "Another program runs this capture. Keep it open until the node is ready." : "You can close this page meanwhile. Unplug the computer only if the node has its own supply."}`;
-    learn.progress = learned(learning);
+    learn.again = "baseline reset";
+    if (ready) learn.text = `The node already has a normal range${learning.bandSource === "restored" ? " from before the last restart" : ""}. Confirm it, or let the node learn again.`;
+    else {
+      learn.text = `${leftText(node)}. ${foreign ? "Another program runs this capture. Keep it open until the node is ready." : "You can close this page meanwhile. Unplug the computer only if the node has its own supply."}`;
+      learn.progress = learned(learning);
+    }
   }
-  if (running && !triggersOff && !learn.done) learn.again = "baseline reset";
 
   const tested = choices.bootId === describe.bootId && choices.events !== null && events > choices.events;
   const knock = {
@@ -1957,28 +1981,33 @@ export function guideSteps(node, choices) {
       : "Knock once, firmly, on the machine near the sensor. An event should appear here within about 10 s. If nothing comes, knock harder: usual impacts of the machine stay below the trigger.",
   };
 
-  const autostart = read.fields["acquisition.autostart"]?.set, unsaved = !read.stored.settings || read.stored.unsavedChanges;
-  const hand = {
-    id: "hand", title: "Hand over", done: false, commands: autostart === false ? ["acquisition autostart on"] : [],
-    text: autostart === false ? "The node does not start by itself after a power cut. Turn that on before you leave." : "The node is ready. Copy the summary for your records.",
-    summary: [
-      ["Node", describe.deviceId], ["Firmware", describe.firmware.version], ["Preset", applied ?? "Own settings"],
-      ["Sensor", sensor.type ?? UNKNOWN], ["Normal range", learning.bandWindows ? `Learned from ${rough(learning.bandWindows * windowSeconds(read))} of operation` : "Not learned"],
-      ["Healthy run confirmed", choices.healthy ? "Yes" : "No"], ["Knock test", tested ? "Event reported" : "Not done"],
-      ["Starts by itself", autostart === undefined ? UNKNOWN : autostart ? "Yes" : "No"], ["Settings", unsaved ? "Not saved yet" : "Saved"],
-    ],
-  };
+  const steps = [signal, preset, learn, knock];
   // A step counts only after the ones before it.
-  const steps = [signal, preset, learn, knock, hand];
   for (let i = 1; i < steps.length; ++i) steps[i].done &&= steps[i - 1].done;
+  const autostart = read.fields["acquisition.autostart"]?.set, all = knock.done, { stored } = read;
+  steps.push({
+    id: "hand", title: "Hand over", done: all && autostart !== false && choices.copied, commands: autostart === false ? ["acquisition autostart on"] : [],
+    text: [all ? "The node is ready." : "The steps before this one are not finished. The summary shows the state now.",
+      autostart === false ? "It does not start by itself after a power cut. Turn that on before you leave." : "Copy the summary for your records."].join(" "),
+    summary: [
+      ["Node", describe.deviceId], ["Firmware", describe.firmware.version], ["Preset", matches ?? (lastApplied ? `${lastApplied}, changed` : "Own settings")],
+      ["Sensor", sensor.type ?? UNKNOWN], ["Normal range", !learning.bandSource ? "Not learned" : learning.phase === "learning" ? "Still learning" : `Learned from ${bandBasis(node)}`],
+      ["Healthy run confirmed", choices.healthy ? "Yes" : "No"], ["Knock test", knock.done ? "Event reported" : "Not done"],
+      ["Starts by itself", autostart === undefined ? UNKNOWN : autostart ? "Yes" : "No"],
+      ["Settings", stored.unsavedChanges ? "Not saved yet" : stored.settings ? "Saved" : "Defaults"],
+    ],
+  });
   return steps;
 }
 
-// The knock test counts events from the moment the node is ready, and again after a restart.
-export function armKnockTest(node, choices) {
-  const [, , learn] = guideSteps(node, choices), { bootId } = node.describe;
-  if (!learn.done || (choices.bootId === bootId && choices.events !== null)) return choices;
-  return { ...choices, bootId, events: node.status.events };
+// Follows the node after a reading. A restart or a new learning run needs a new confirmation and a
+// new knock test, which counts the events from the moment the node is ready.
+export function followNode(node, choices) {
+  const { bootId } = node.describe, { events, learning } = node.status;
+  let next = { ...choices, bootId, learned: learning.learnedWindows };
+  if (choices.bootId !== null && (choices.bootId !== bootId || learning.learnedWindows < choices.learned)) next = { ...next, healthy: false, copied: false, events: null };
+  if (next.events === null && guideSteps(node, next)[2].done) next.events = events;
+  return next;
 }
 
 // A node that has never measured and has nothing saved.
@@ -2733,7 +2762,7 @@ document.addEventListener("click", (e) => {
   if (act === "review") { reviewing = !reviewing; renderChanges(session.node); if (reviewing) askNode(); }
   if (act === "copy") copyCommands(button);
   if (act === "copyGuide") copyCommands(button, $("guideCommands"));
-  if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n"));
+  if (act === "copyRecord") copyCommands(button, $("record"), [...$("record").children].map((row) => [...row.children].map((c) => c.textContent).join(": ")).join("\n")).then(() => { guide.choices = { ...guide.choices, copied: true }; if (session.node) renderGuide(session.node); });
   if (act === "closeGuide") { guide.open = false; renderGuide(session.node); $("btnGuide").focus({ preventScroll: true }); }
   if (button.dataset.step) { guide.view = button.dataset.step; renderGuide(session.node); }
 });
@@ -2801,19 +2830,21 @@ function renderGuide(node) {
   el.hidden = !guide.open;
   $("btnGuide").setAttribute("aria-expanded", String(guide.open));
   if (!guide.open) return;
-  guide.choices = armKnockTest(node, guide.choices);
+  guide.choices = followNode(node, guide.choices);
+  const inside = !!el.querySelector(".step")?.contains(document.activeElement);
   const steps = guideSteps(node, guide.choices), now = steps.find((s) => !s.done) ?? steps.at(-1);
   const step = steps.find((s) => s.id === guide.view) ?? now, count = steps.filter((s) => s.done).length;
   const list = steps.map((s, i) => `<li data-key="${s.id}"${s.done ? ' class="done"' : ""}><button type="button" data-step="${s.id}"${s === step ? ' aria-current="step"' : ""}>`
     + `<i>${s.done ? CHECK : i + 1}</i>${s.title}${s.done ? '<span class="sr">, done</span>' : ""}</button></li>`).join("");
   const picks = !step.choose ? "" : `<fieldset class="picks" data-key="picks" aria-label="Preset">${presetView(node).list.map((p) => `<label data-key="${esc(p.name)}"><input type="radio" name="guidePreset" data-pick="${esc(p.name)}"${guide.choices.preset === p.name ? " checked" : ""}>`
     + `<span><b>${esc(p.name)}</b>${p.use ? `${esc(p.use)}. ` : ""}${esc(capital(p.summary))}.${p.warning ? `<span class="limit">${esc(capital(p.warning))}.</span>` : ""}</span></label>`).join("")}</fieldset><p data-key="speed">${SPEED_NOTE}</p>`;
+  guide.shown = step.id;
   const waits = step.confirm && !guide.choices.healthy;
   const commands = step.commands.length ? step.commands : step.again && !step.done ? [step.again] : [];
   const lead = "Copy, select <b>Disconnect</b>, paste into a terminal on the shell port, then connect again. The guide continues where you were.";
   const again = step.commands.length ? "" : '<p data-key="again">Did the machine stand still or run with a fault since the learning began? Then let the node learn again:</p>';
   morph(el, `<div class="guide-top" data-key="top"><h2>First start: ${count} of ${steps.length} steps done</h2><button type="button" class="link" data-act="closeGuide">Close guide</button></div>`
-    + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3>${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
+    + `<div class="guide-body" data-key="body"><ol class="steps">${list}</ol><div class="step" data-key="${step.id}"><h3 tabindex="-1">${step.title}</h3>${picks}<p data-key="text" role="status">${esc(step.text)}</p>`
     + `${step.progress == null ? "" : `<span class="progress" data-key="bar"><i style="transform: scaleX(${step.progress})"></i></span>`}`
     + `${step.confirm ? confirmHtml("guide", guide.choices.healthy) : ""}`
     + `${step.summary ? `<dl class="record" data-key="record" id="record">${step.summary.map(([name, value]) => `<div data-key="${name}"><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}`
@@ -2821,6 +2852,8 @@ function renderGuide(node) {
     + `${step.summary ? `<button type="button" class="btn" data-key="copyRecord" data-act="copyRecord">Copy summary</button>` : ""}</div></div>`);
   // Attributes do not reach a box that was used.
   for (const box of el.querySelectorAll("input")) box.checked = box.dataset.pick ? guide.choices.preset === box.dataset.pick : guide.choices.healthy;
+  // The next step takes the place of the one that had the focus.
+  if (inside && !el.querySelector(".step").contains(document.activeElement)) el.querySelector(".step h3").focus({ preventScroll: true });
 }
 $("btnGuide").addEventListener("click", () => {
   guide.open = !guide.open;
@@ -2829,11 +2862,10 @@ $("btnGuide").addEventListener("click", () => {
 });
 $("guide").addEventListener("change", (e) => {
   const { pick, confirm } = e.target.dataset;
-  if (pick) guide.choices = { ...guide.choices, preset: pick };
-  // A new learning run needs a new confirmation, and the knock test starts over.
-  if (confirm) guide.choices = { ...guide.choices, healthy: e.target.checked, events: null };
+  if (pick) guide.choices = { ...guide.choices, preset: pick, healthy: false, copied: false, events: null };
+  if (confirm) guide.choices = { ...guide.choices, healthy: e.target.checked, copied: false, events: null };
   // The guide goes on when this finished its step, and stays otherwise.
-  const id = pick ? "preset" : "learn";
+  const id = guide.shown;
   guide.view = guideSteps(session.node, guide.choices).find((s) => s.id === id).done ? null : id;
   renderGuide(session.node);
 });
