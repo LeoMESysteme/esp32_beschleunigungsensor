@@ -1,0 +1,42 @@
+{
+ "preload_N": 1554.0,
+ "cases": [
+  {
+   "web_mm": 0.8,
+   "head_height_mm": 13.5,
+   "strain_under_sensor_microstrain": 88.1,
+   "bow_over_3_mm_um": 0.046,
+   "strain_at_4.9_mm_off_axis_microstrain": 75.6
+  },
+  {
+   "web_mm": 1.2,
+   "head_height_mm": 13.9,
+   "strain_under_sensor_microstrain": 74.5,
+   "bow_over_3_mm_um": 0.036,
+   "strain_at_4.9_mm_off_axis_microstrain": 66.3
+  },
+  {
+   "web_mm": 1.6,
+   "head_height_mm": 14.3,
+   "strain_under_sensor_microstrain": 64.5,
+   "bow_over_3_mm_um": 0.028,
+   "strain_at_4.9_mm_off_axis_microstrain": 59.0
+  },
+  {
+   "web_mm": 2.4,
+   "head_height_mm": 15.1,
+   "strain_under_sensor_microstrain": 51.2,
+   "bow_over_3_mm_um": 0.021,
+   "strain_at_4.9_mm_off_axis_microstrain": 47.8
+  },
+  {
+   "web_mm": 3.2,
+   "head_height_mm": 15.9,
+   "strain_under_sensor_microstrain": 42.6,
+   "bow_over_3_mm_um": 0.017,
+   "strain_at_4.9_mm_off_axis_microstrain": 39.5
+  }
+ ],
+ "mesh_check_0.06_mm_microstrain": 88.9,
+ "strain_per_kelvin_microstrain": 8
+}
