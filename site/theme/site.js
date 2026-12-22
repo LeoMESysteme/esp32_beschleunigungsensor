@@ -220,8 +220,8 @@
     const query = input.value;
     at = 0; hits = search ? search.find(query) : [];
     const empty = !/[\p{L}\p{N}]/u.test(query);
-    note.hidden = hits.length > 0;
-    note.textContent = !search ? "Loading the index" : empty ? "Pages, parts and nets of the board, headings and text. Several words narrow the search." : "Nothing found. Try fewer or shorter words.";
+    note.hidden = hits.length > 0 && !hits.also;
+    note.textContent = !search ? "Loading the index" : hits.also ? `Also searched for: ${hits.also}` : empty ? "Pages, terms, commands and error texts, parts and nets of the board. Several words narrow the search." : "Nothing found. Try fewer or shorter words.";
     list.innerHTML = hits.map((h, i) => `<li><a id="hit${i}" role="option" aria-selected="${!i}" href="${esc(base + h.url)}"><b>${esc(h.ref)}${h.ref && h.name ? " " : ""}${esc(h.name)}</b><i>${esc(h.where)}</i><span></span></a></li>`).join("");
     list.scrollTop = 0;
     if (hits.length) input.setAttribute("aria-activedescendant", "hit0"); else input.removeAttribute("aria-activedescendant");
@@ -232,10 +232,9 @@
   }
   /* The line below a result, cut around the words that were searched. */
   function fill() {
-    const mark = search.marker(input.value);
     hits.forEach((h, i) => {
       const line = list.children[i].firstChild.lastChild, text = h.page === undefined ? h.text : texts[h.page]?.[h.section];
-      if (text && !line.firstChild) line.innerHTML = esc(search.extract(text, input.value).replace(mark, "\u0001$1\u0002")).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+      if (text && !line.firstChild) line.innerHTML = esc(search.extract(text, h.query).replace(search.marker(h.query), "\u0001$1\u0002")).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
     });
   }
   function fetchTexts(count) {
@@ -278,6 +277,7 @@
     input.select();
   }
   $("find").onclick = open;
+  for (const b of document.querySelectorAll("[data-find]")) b.onclick = open;
   addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
     if (e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); open(); }
