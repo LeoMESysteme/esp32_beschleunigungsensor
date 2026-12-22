@@ -63,7 +63,8 @@ node site/look.mjs docs/firmware/datenpfad-und-verarbeitung.html --at ".widget" 
 | Text of the board overview | `site/board.py` |
 | Renders and part outlines after a change of the board | `hardware/v1/tools/render_blender.py` for the GLB export, then `site/render.py` (about two hours without a graphics card; `--shapes` renews only the outlines in a minute) |
 | New or changed Mermaid diagram | `site/mermaid.py` draws it with the Mermaid copy of VS Code and Edge. The build names pages with missing drawings |
-| Preview pictures of the interactive pages | `site/shots.py` after a build |
+| Preview pictures of the interactive pages | `site/shots.py` after a build, then build again |
+| Widths of the pictures | `WIDTHS`, `SHOT_WIDTHS` and `DOCS` in `site/build.py`, rendered widths in `site/render.py` |
 | Characters missing in the font | `site/font.py` with the Python of FreeCAD |
 
 The body font is a subset of [Inter](https://rsms.me/inter/) under the SIL Open Font License (`site/theme/fonts/OFL.txt`). Headings use Bahnschrift where Windows provides it; its file is not shipped.
@@ -138,6 +139,7 @@ These pages are built from the data of the repository. The page "Tools" lists th
 - **Live charts.** Figures with measured or computed data show the exact values under the pointer, on a tap or with the arrow keys: 43 of the 111 figures on 2026-12-22, the check prints the present number. Pointing at a legend entry fades the other series, a click keeps it. `python site/charts.py [part of a path]` prints what is read from a figure. Drawings, matrices and charts that already print every value stay still.
 - **Interactive figures.** Some figures can be operated instead: change a value and see what follows. See [Interactive figures](#interactive-figures).
 - **Zoom.** The board, the copper layers and every enlarged picture use the same control: wheel or two fingers at the pointer, drag, double click, the keys `+`, `-`, `0` and the arrows. The wheel scrolls the page when everything is already in view.
+- **Sharp pictures.** Every picture is stored in several widths, up to what its source has, and the browser loads the one that fits the screen. Zooming ends where a picture has no more detail. `node site/sharp.mjs` opens all pages on four screens up to 4K and names each picture that has fewer pixels than are shown.
 - **Board overview.** Pointing at a part or at its line in the list brings out both: the part with its pads stays sharp, everything around it becomes soft and a little darker, without a drawn line. The shape comes from the 3D scene. A chosen part does the same more strongly, and a part under the pointer joins it. A net brings out its pads instead, on the side of the board where they can be seen. The back button returns to the part or net chosen before. The picture changes only when the pointer rests for a moment; the name of the part shows at once. Zooming with the wheel brings up the part next to the pointer. The views (case, top, underside, builds, bare board) fade into each other at the same place of the board.
 - **From page to page.** Header, side navigation and board picture stay, the rest fades. Pages behind a link are prepared when the pointer rests on it. This needs a web server; from disk the pages change without a fade.
 - **Previews.** Resting on a link shows title, first sentences and picture of the target, for a part its place on the board.

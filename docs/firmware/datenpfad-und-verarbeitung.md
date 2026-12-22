@@ -4,7 +4,7 @@
 
 This page follows one sample from the vibration sensor to the PC. You learn which task on which core touches it, where it waits, how much time each step may take, how the chain can fail, and which function to open for each step.
 
-**Status 2026-12-22:** describes the firmware on `main`. The code has not changed since the build of 2026-12-16 (`c264d27`).
+**Status 2026-12-22:** describes the firmware on `main`. The code has not changed since the build of 2026-12-16 (`c264d27`). It measures without a break. The product is planned to measure in intervals and sleep between them ([interval mode](intervallbetrieb-und-betriebsarten.md)); that is not built yet.
 
 **In short:**
 
@@ -124,15 +124,15 @@ Registers and values: [IIS3DWB register map](../referenz/pdf/ST_IIS3DWB_Datenbla
 
 The ESP does not ask the sensor 26,667 times per second. It lets samples collect and fetches **blocks** of 64. The sensor fills one block every 2.4 ms, about 417 per second.
 
-![Computed time line over 40 ms. The FIFO level rises while the capture task waits and falls while it reads blocks. Three FFTs in a row let it rise further. Published blocks are picked up by data_stream at its next 1 ms tick.](../assets/chain-cycle.svg)
+![Computed time line over 40 ms. The FIFO level rises while the capture task waits and falls while it reads blocks. The three FFTs of a spectrum segment let it rise further, here to 350 of 512 entries. Published blocks are picked up by data_stream at its next 1 ms tick.](../assets/chain-cycle.svg)
 
-The time line comes from a model of the loop, not from a recording. With the measured step times it gives 134 wakes per second with 3.1 blocks each. The board measured 136 and 3.1 in one hour.
+The time line comes from a model of the loop, not from a recording. With the measured step times it gives 134 wakes per second with 3.1 blocks each. The board measured 136 and 3.1 in one hour. The picture shows the spectrum segment with the highest FIFO level in a minute.
 
 One pass of the loop in `acquire()`:
 
 1. **Timed wake.** The task waits 4 ticks of 1 ms on its notification (`FIFO_POLL_TICKS`). `STOP` ends the wait early.
 2. **FIFO status.** It reads the fill level and the overrun flags. While at least 64 entries are waiting, it reads blocks. With fewer, it processes the block that is still pending and waits again.
-3. **SPI burst by DMA.** `start_burst()` queues one transaction of 448 data bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes in the command phase, so the buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag, so one long read returns 64 complete entries. It takes 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
+3. **SPI burst by DMA.** `start_burst()` queues one transaction of 448 data bytes at 5 MHz into one of two DMA buffers and returns at once. The register address `0x78` goes first, as one byte in the command phase. So 449 bytes cross the bus, and the buffer stays word-aligned. The sensor wraps its read address from the last data register back to the tag, so one long read returns 64 complete entries. It takes 0.72 ms. [AN5444, FIFO burst reads](../referenz/pdf/ST_AN5444_IIS3DWB.pdf#page=35)
 4. **Work on the previous block meanwhile.** While the DMA runs, the task handles the *pending* block of the last burst (steps 5 to 7). Then `finish_burst()` waits for the rest of the transfer, and the new burst becomes the pending block. The two buffers alternate. A status read uses a polling transaction, and the SPI driver does not allow one while a queued burst is open on the same device.
 5. **Check and unpack.** `validate_and_unpack_fifo_block()` checks every tag byte: the sensor ID must be the accelerometer (`0x02`), the parity must be right, and the 2-bit slot counter must count 0, 1, 2, 3, 0 without a gap. Then it copies the 6 data bytes. A block of 64 samples is 384 bytes.
 6. **Processing.** `processing::feed()` runs the resampler, the statistics, a part of the FFT and the monitor (sections 4 to 8).
@@ -147,10 +147,11 @@ Before a session starts, `set_clock()` reads five registers with known values 25
 | Block arrives in the FIFO | 2.4 ms | 64 samples at 26.667 kHz |
 | SPI burst, CPU free | 0.72 ms | computed: 449 bytes at 5 MHz |
 | CPU time in SPI driver calls | 0.07 ms per block | measured 2026-12-09, status reads included |
+| Tag check, copy and bookkeeping | about 0.09 ms per block | computed: what remains of the measured busy time |
 | Resampler, statistics and monitor | about 0.24 ms per block | measured 2026-12-04, average |
 | One FFT axis | at most 4.0 ms, in 3 of about 85 blocks | upper limit from the measured spectrum time (58.3 ms per second for 14.6 transforms) |
 | Whole cycle from wake to wake | 7.4 ms, 3.1 blocks | measured 2026-12-09 over 1 h |
-| Entries waiting at a wake | about 165 of 512 on average | model |
+| Entries waiting at a wake | about 165 of 512 on average. A whole cycle reads 197, because more arrive during the reading | model; 197 from the measured cycle |
 | Highest FIFO level in normal operation | about 350 of 512, 6 ms left | model, with the upper limit for the FFT |
 
 A polling burst would keep the CPU busy during the transfer. `spi poll|dma` and `spi clock <MHz>` switch the variant for the next capture. DMA at 5 MHz is the default ([measurements](sensorknoten-konzept.md#93-spi-clock-and-dma-burst-2026-12-04)).
@@ -164,7 +165,7 @@ The capture loop never skips data silently. It ends the recording and reports th
 
 | Counter | Cause | What to check |
 | --- | --- | --- |
-| `fifo_overruns` | The sensor FIFO overflowed because the ESP read too late. From an average wake, about 13 ms of delay are enough, during a spectrum about 6 ms (model) | New work on core 1, an SPI clock below 2 MHz |
+| `fifo_overruns` | The sensor FIFO overflowed because the ESP read too late. From an average wake, about 13 ms of delay are enough, during a spectrum about 6 ms (model) | New work on core 1, an SPI clock below about 1.6 MHz (model) |
 | `dropped_blocks` | The ring was full because the receiver did not read for about 0.3 s | PC program, Wi-Fi link ([TCP stability](../wifi-tcp.md#stability-at-full-rate)) |
 | `tag_errors` | A tag byte was wrong: sensor ID, parity or slot sequence | [SPI and FIFO diagnosis](../diagnostics/spi-fifo-debugging.md) |
 | `spi_errors` | A transaction failed or timed out (10 ms), the register check found a mismatch, or the FIFO did not reach 64 entries for 100 ms | Wiring, supply, SPI clock |
@@ -304,6 +305,11 @@ The filter is a Kaiser-windowed sinc with **405 taps** at 80 kHz: passband up to
 | above 5.5 kHz | removed, at most 0.0001 of the amplitude |
 
 So treat lines between 4.5 and 5 kHz with care: they can be too small, or come from just above 5 kHz. The raw data at 26.667 kHz are not filtered by the ESP.
+
+> [!NOTE] The frequency axis follows the sensor clock
+> All frequencies assume exactly 26,667 samples per second. The sensor clock may be off by ±1 % (typical) and ±2 % (maximum) at 25 °C ([datasheet, page 5](../referenz/pdf/ST_IIS3DWB_Datenblatt.pdf#page=5)). The bench sensor runs 0.35 % fast, so a line shown at 1,000 Hz is really at 1,003.5 Hz, and a window of "1 s" lasts 0.997 s. This matters when you compare a line with a shaft speed from another clock.
+>
+> To correct a line, multiply it by the measured rate divided by 26,667 Hz. `capture_xyz.py verify` prints the measured rate as `measured_hz`. Do not use the estimate in `status`: it comes from the factory trim value and reads 26,627 Hz on the bench sensor, where 26,761 Hz were measured.
 
 ### 5.3 The polyphase trick
 
@@ -510,7 +516,7 @@ After stage 2 internal RAM was almost full: only 98 KiB of heap remained, and th
 | SPI burst buffers | 2 × 448 bytes | no | DMA targets |
 | TinyUSB buffers | 16.5 KiB (32.5 KiB before 2026-12-16) | no | DMA target |
 
-Stage 3 (2026-12-03) moved the spectrum ring, power sums, spectrum slot and Hann window. The capture ring followed on 2026-12-11. With Wi-Fi connected and the full stream over TCP, 166 KiB of internal heap stay free ([history of every step](ressourcen-und-optimierung.md#42-free-heap-and-wi-fi)). PSRAM also made room for buffers that never fit internally: the 1.5 MiB event raw ring and the learned set. 5,074 KiB of PSRAM were still free on 2026-12-16. A send buffer for network outages of up to 3.6 MB is planned ([concept](sensorknoten-konzept.md#11-stages)).
+Stage 3 (2026-12-03) moved the spectrum ring, power sums, spectrum slot and Hann window. The capture ring followed on 2026-12-11. With Wi-Fi connected and the full stream over TCP, 166 KiB of internal heap stay free ([history of every step](ressourcen-und-optimierung.md#42-free-heap-and-wi-fi)). PSRAM also made room for buffers that never fit internally: the 1.5 MiB event raw ring and the learned set. 5,074 KiB of PSRAM were still free on 2026-12-16. A send buffer for network outages is planned. The free PSRAM would hold about 25 s of the full stream ([concept](sensorknoten-konzept.md#11-stages)).
 
 ### 10.3 How a buffer gets into PSRAM
 

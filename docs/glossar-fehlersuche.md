@@ -78,6 +78,7 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | Typed text is invisible | Firmware older than 2026-12-13, which had no echo | Flash the current firmware, or switch on local echo |
 | Every typed character appears twice | The shell and the terminal both echo | Switch off local echo (`--echo` in miniterm) |
 | Data port is open, but nothing arrives | The output is set to Wi-Fi | `output` shows it. Close the data port and type `output usb` |
+| A setting that a program sends on the data port, such as `MODE FIXED` or `LEARN 3600`, has no effect and gives no answer | The data port drops lines of more than 8 characters ([known limit](usb-schnittstellen.md#42-control-commands-on-the-data-port)) | Set it on the shell: `trigger mode fixed`, `trigger learn 1h` |
 | Range, mode or triggers differ from the defaults | Settings are saved in flash and survive a reflash | `store` shows them. `preset machine` sets range, triggers and spectrum back, `store forget` and a restart everything except Wi-Fi |
 
 ### Sensor and wiring
@@ -86,8 +87,8 @@ The firmware never skips samples silently. Any of the four counters **ends the r
 | --- | --- | --- |
 | <a id="sensor-id-is-not-0x7b"></a>Sensor ID is not `0x7B` (often `0x00` or `0xFF`), `State unavailable` | Wire, supply, pin order or a turned ribbon cable | Unplug USB. Check all signals with the [pin table](hardware/verdrahtung.md#4-wire-spi-pin-assignments) and follow each wire in the [wiring figure](hardware/anschlussbilder.md). Then measure 3.3 V at VDD and VDDIO. The ID is read once at start, so press **RESET** after every change |
 | <a id="sensor-unavailable"></a>`sensor unavailable`, `State unavailable` although the ID is `0x7B` | The ID was read at 1 MHz, but the setup at 5 MHz failed, or the FIFO could not be switched off after a recording | Press **RESET**. If it returns, shorten the jumpers and check the supply. INT1 must be low or open at power-up |
-| `State initialising` does not go away | The sensor setup did not finish | Press **RESET** and read the [firmware log](usb-schnittstellen.md#5-reading-the-firmware-logs) |
-| Recording works at 1 MHz but not at 5 MHz | Long or loose wires | Shorten them. `spi clock 1` keeps you working; `spi` shows the clock and the register check of the last recording |
+| `State initialising` or `starting` does not go away | Both normally pass within a moment: sensor setup after a restart, and the start of a recording | Press **RESET** and read the [firmware log](usb-schnittstellen.md#5-reading-the-firmware-logs) |
+| The ID is right, but recordings end with `spi 1` or `tag 1` | Long or loose wires | Shorten them. To test, use a slower clock such as `spi clock 3`; `spi` shows the clock and the register check of the last recording. Do not go below 2 MHz: at 1 MHz a block takes 3.6 ms to read, but a new one arrives every 2.4 ms, so the recording ends with `fifo 1` (computed) |
 | No axis shows about ±1000 mg on a still board | Wrong range in the evaluation, or the board is tilted | One axis must carry gravity. Compare `sample` on the shell with your program. Tools that ignore the gain in the INFO frame are wrong by 2, 4 or 8 above ±2 g |
 | Values are off by a few tens of mg | Zero-g offset of the sensor, ±60 mg typical | Normal. See [sensor accuracy](firmware/erste-inbetriebnahme.md#5-sensor-accuracy) |
 | Peaks are cut off flat | The signal exceeds the range | Choose a larger one, for example `range 8`, and record again |
@@ -101,7 +102,7 @@ The recorder prints one line and leaves the file as `<name>.partial`. A message 
 | Message | Likely cause | Fix |
 | --- | --- | --- |
 | <a id="fifo-overrun"></a>`FIFO overrun: 1` | The XIAO read the sensor more than about 19 ms too late | Record again. If it returns, report it with the reply of `status` and what ran at the time |
-| <a id="spi-errors"></a>`SPI errors: 1 (…)` | Reading the sensor failed. The text in brackets names the case, see the next table | Check supply and wires, shorten the jumpers, try `spi clock 1` |
+| <a id="spi-errors"></a>`SPI errors: 1 (…)` | Reading the sensor failed. The text in brackets names the case, see the next table | Check supply and wires, shorten the jumpers, test with `spi clock 3` |
 | <a id="fifo-tag-errors"></a>`FIFO tag errors: 1 (tag=… slot=… expected=… entry=…)` | A sample arrived with a wrong tag | Flash the current firmware: before 2026-12-09 the INT1 output caused this ([why INT1 is off](firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off)). Then check the SPI wires |
 | <a id="dropped-blocks"></a>`dropped blocks: 1` | The PC or the Wi-Fi took no data for more than about 307 ms | USB: no hub, close heavy programs. Wi-Fi: closer to the access point, or `mode monitor` |
 | `No FIFO reads: the device reported no FIFO wake-ups` | The recording ended before the first block | Check `status`, record again |
@@ -167,7 +168,7 @@ Learning and detection run **only while a recording runs**. Type `events` on the
 | Phase is `off` | Triggers are switched off | `trigger on` |
 | Learning starts again after a restart | Learning time, mode, horizon, quantile or range changed, so the saved band does not fit | Normal. Let it learn again |
 | Armed, but a knock gives no event | The knock stays below the trigger or the floor | Compare `last` with `trigger` in the reply of `baseline`. A smaller `trigger k` makes it more sensitive |
-| Events all the time | The band was learned in another state of the machine | `baseline reset` while the machine runs normally |
+| Events all the time | The band was learned in another state of the machine | `baseline reset` while the machine runs normally. Keep the node running until `events` shows `armed`, otherwise a restart [brings the old band back](firmware/einsatzprofile.md#3-saved-settings-and-band) |
 | Events on a machine that knocks regularly | Known limit of the present rule | [Known limit](firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength). A new rule is on a branch |
 | An event at every stop of the machine | Drop triggers are on | `trigger drop off` |
 | `training rejected` in the line `Rhythm` | The impacts were not regular enough | [Impact rhythm mode](firmware/ereigniserkennung.md#8-optional-impact-rhythm-mode) |
@@ -178,7 +179,7 @@ Learning and detection run **only while a recording runs**. Type `events` on the
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `wifi disabled` | No credentials are saved | `wifi set <ssid> <password>` |
-| `wifi connecting` does not end | Wrong password, 5 GHz network, WPA2 not offered, or too far away | The node needs 2.4 GHz with WPA2 or WPA3 Personal. The firmware log shows a reason: 201 no access point found, 202 or 15 usually a wrong password |
+| `wifi connecting` does not end | Wrong password, 5 GHz network, WPA2 not offered, or too far away | The node needs 2.4 GHz with WPA2 or WPA3 Personal. The firmware log shows a reason: 201 no access point found, 202 or 15 usually a wrong password, 210 or 211 the access point does not offer WPA2 or WPA3 |
 | `Cannot resolve …` | The PC does not resolve `.local` names | Use the IP address from `wifi status` |
 | `Cannot connect to …. Check wifi status and output tcp in the shell` | The output is USB, or the PC is in another network | `output tcp`, then `wifi status` |
 | `Expected tcp://host:port, got …` | Misspelt address | For example `tcp://192.0.2.10:5001` with the address of your node |
@@ -324,9 +325,9 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **CDC, COM port** | USB device that looks like a serial port to Windows | [Port overview](usb-schnittstellen.md#1-the-big-picture) |
 | **Data port, shell port** | The two COM ports of the running node: `MI_00` for measurements, `MI_02` for commands | [Recognise the ports](usb-schnittstellen.md#2-recognise-the-ports) |
 | **UART0** | Serial connection on two pads for the firmware log | [Reading the logs](usb-schnittstellen.md#5-reading-the-firmware-logs) |
-| **Frame, frame format v1** | Packet of the data port. It starts with `0xAA`, ends with `0x85` and follows the GSV-32 protocol | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
+| **Frame, frame format v1** | Packet of the data port. It starts with `0xAA`, ends with `0x85` and is modelled on the GSV-32 protocol | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
 | **INFO, RAW, STATS, SPECTRUM, STATUS, EVENT, ERROR** | The seven kinds of frames | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
-| **Final STATUS** | Last frame of a recording with its counters. TCP recordings have none | [Verify TCP files](wifi-tcp.md#verify-without-a-final-status) |
+| **Final STATUS** | Last frame of a recording with its counters. A TCP recording that the PC ends has none | [Verify TCP files](wifi-tcp.md#verify-without-a-final-status) |
 | **CRC** | Checksum (CRC-16/MODBUS). A wrong one means a damaged frame | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
 | **Sequence** | Frame counter from 0. A gap means a lost frame | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
 | **Sample index** | Counter from 0. Raw data of the sensor count at 26.667 kHz, statistics, spectra and events at 10 kHz | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |

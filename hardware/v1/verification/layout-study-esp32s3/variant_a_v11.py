@@ -276,7 +276,7 @@ def main():
                       'J2: P3 serves the digital GSV-pico (I2C through the TCA9517) or, with the ADC block fitted, a full bridge (ADS1234 SCLK/DOUT on GPIO39/40).',
                       'TCA6408A ports: P0 EN_M, P1 EN_E, P2 SD power, P3 head supply, P4 A0, P5 A1, P6 PDWN, P7 EXC_EN (ADS1234). Free: about 6 x 3 mm at x 20.5-26.4, y 14.0-17.3.']
         else:
-            lines += ['Underside: 4.0 mm free to the floor; parts up to 3.0 mm. The LoRa module needs its own sub-GHz antenna; see layout-study.md section 15.',
+            lines += ['Underside: 4.0 mm free to the floor; parts up to 3.0 mm. The LoRa module needs its own sub-GHz antenna; see layout-study.md section 18.',
                       'The case floor faces away from the machine: an antenna on the floor is the farthest from the steel but sits under the carrier copper.']
         first = lines[0].split(' Blocks on this side ')
         lines = [first[0], 'Blocks on this side ' + first[1]] + lines[1:]
@@ -285,7 +285,8 @@ def main():
         for i, ln in enumerate(lines):
             o.append('<text x="10" y="%.1f" font-size="11.5" fill="%s">%s</text>' % (ty + 17 * i, COL['text'], esc(ln)))
         W = int(P(58.5, 0)[0] + 30)
-        (HERE / fn).write_text(os_.svg_doc('\n'.join(o), W, ty + 17 * len(lines) + 10), encoding='utf8', newline='\n')
+        (HERE / fn).write_text(os_.svg_doc('\n'.join(o), W, ty + 17 * len(lines) + 10, 'Block plan of variant A after the feedback, ' + ('top' if side == 'top' else 'underside'),
+            'Courtyard blocks on the 1310 mm2 outline, %.0f mm2 used on this side. Plan of 2026-12-21, before Rev A; P3, the bus buffer and the long-wall antenna were dropped later.' % area(TOP if side == 'top' else BOTTOM)), encoding='utf8', newline='\n')
     print('wrote A-v11-top.svg, A-v11-underside.svg, variant_a_v11.json')
 
 

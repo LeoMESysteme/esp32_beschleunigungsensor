@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="904" height="913" viewBox="0 0 904 913" font-family="Segoe UI, Arial, sans-serif">
+<title>XIAO ESP32S3 between the corner columns at the USB end</title>
+<desc>Two top views of the case model. At +1.80 mm the XIAO board has 0.28 mm to the columns. At the wall the model shows 0.02 mm overlap per side, but a real XIAO fits a real case.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="20.0" y="26.0" font-size="15" text-anchor="start" fill="#333" font-weight="bold">XIAO ESP32S3 between the USB-end corner columns, top view, scale 26 px/mm</text>
 <text x="20.0" y="44.0" font-size="10.5" text-anchor="start" fill="#333" font-weight="normal">Grey: case section at PCB height (z 2.23); red dashed: at component height (z 4.85, shows the 9 x 3.4 cut); blue: XIAO PCB; light: USB-C receptacle; green dashed: carrier tab end (F2W, x 54.5).</text>

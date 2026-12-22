@@ -6,17 +6,24 @@ and vias from hardware/v1/carrier/carrier.kicad_pcb and the case columns from co
 
     python study.py            # prints the numbers and writes the SVG sketches here
 
+The study describes the V1 board with the DF40 connector J1. The files in hardware/v1 now hold Rev A, so
+point PCB_V1_OUTPUT at a copy of the earlier revision (tools/ and carrier/ are enough):
+
+    git archive ea5b0fd hardware/v1/tools hardware/v1/carrier | tar -x -C <dir>
+    PCB_V1_OUTPUT=<dir>/hardware/v1 python study.py
+
 Coordinates are carrier coordinates in mm: origin at the upper left bounding corner in top view,
 x right, y down, z = 0 at the boss seat (carrier underside).
 """
 import ast
 import json
 import math
+import os
 import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-V1 = HERE.parents[1]
+V1 = Path(os.environ.get('PCB_V1_OUTPUT', HERE.parents[1]))
 
 COPPER_EDGE = 0.25    # min_copper_edge_clearance of the V1 board rules (gen.py)
 COLUMN_TARGET = 0.30  # clearance target between board edge and case columns
@@ -359,6 +366,8 @@ def rot(dx, dy, ang):
 
 def load_board():
     root = sexpr((V1 / 'carrier' / 'carrier.kicad_pcb').read_text(encoding='utf8'))
+    if not any(e[2] == 'J1' for f in find(root, 'footprint') for e in find(f, 'property') if e[1] == 'Reference'):
+        raise SystemExit('%s is not the V1 board with J1. Set PCB_V1_OUTPUT, see the docstring of study.py.' % V1)
     nets = {e[1]: e[2].lstrip('/') for e in find(root, 'net')}
     parts, copper = {}, []
     for fpn in find(root, 'footprint'):
@@ -816,7 +825,7 @@ class Panel:
         out_lines = []
         for ln in lines:
             while len(ln) > wrap:
-                cut = ln.rfind(', ', 0, wrap) + 1 or wrap
+                cut = ln.rfind(', ', 0, wrap) + 1 or ln.rfind(' ', 0, wrap) + 1 or wrap
                 out_lines.append(ln[:cut])
                 ln = '    ' + ln[cut:].lstrip()
             out_lines.append(ln)
@@ -851,14 +860,22 @@ def legend(x, y, fs=11):
     return '\n'.join(o), y + len(items) * (fs + 7)
 
 
-def svg_doc(body, w, h):
+def svg_doc(body, w, h, title='', desc=''):
+    head = '<title>%s</title>\n<desc>%s</desc>\n' % (esc(title), esc(desc)) if title else ''
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" width="%.0f" height="%.0f" '
-            'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n<rect width="100%%" height="100%%" fill="white"/>\n%s\n</svg>\n'
-            % (w, h, w, h, body))
+            'font-family="Segoe UI, Helvetica, Arial, sans-serif">\n%s<rect width="100%%" height="100%%" fill="white"/>\n%s\n</svg>\n'
+            % (w, h, w, h, head, body))
 
 
 FILES = {'A': 'A-today.svg', 'B': 'B-90deg-notches.svg', 'C': 'C-rectangle-hammond.svg', 'D': 'D-rectangle-bopla.svg',
          'E': 'E-sensor-on-carrier.svg'}
+DESC = {
+    'A': 'Top view of the V1 carrier of 2026-12-21 in the Hammond case. Concave arcs follow the four corner columns with 0.56 mm clearance.',
+    'B': 'Top view with rectangular notches around the four columns. Clearance 0.55 mm left and 0.35 mm right in the model. Two XIAO pads and one via are too close to the new edge.',
+    'C': 'Top view of a rectangle from x = 7.0 to 47.5 mm with the USB tab. The connector J3 and its protection diodes lie in the removed area.',
+    'D': 'Top view of a plain 52.6 x 29.5 mm rectangle. It overlaps all four case columns, so it fits only a case without columns.',
+    'E': 'Top view of outline B with the IIS3DWB, its capacitors and a cable connector placed on the carrier near mounting hole H2.',
+}
 
 
 def write_svgs(data, parts, rings, res):
@@ -870,7 +887,7 @@ def write_svgs(data, parts, rings, res):
         for i, n in enumerate(note):
             body += '\n<text x="10" y="%.0f" font-size="10.5" fill="%s">%s</text>' % (h + 18 + i * 14, COL['dim'], esc(n))
         leg, ly = legend(w - 290, h + 70, 10.5)
-        (HERE / fn).write_text(svg_doc(body + '\n' + leg, w, ly + 4), encoding='utf8', newline='\n')
+        (HERE / fn).write_text(svg_doc(body + '\n' + leg, w, ly + 4, next(t for k, t, s in OPTIONS if k == key), DESC[key]), encoding='utf8', newline='\n')
     f1, w1, h1 = Panel('F1', data, parts, rings, res, 14, False, 'F1').build()
     f2, w2, h2 = Panel('F2', data, parts, rings, res, 14, False, 'F2').build()
     body = f1 + '\n<g transform="translate(0,%d)">%s</g>' % (h1 + 20, f2)
@@ -881,7 +898,8 @@ def write_svgs(data, parts, rings, res):
     for i, n in enumerate(note):
         body += '\n<text x="10" y="%.0f" font-size="10.5" fill="%s">%s</text>' % (h + 18 + i * 14, COL['dim'], esc(n))
     leg, ly = legend(max(w1, w2) - 290, h + 70, 10.5)
-    (HERE / 'F-max-90deg.svg').write_text(svg_doc(body + '\n' + leg, max(w1, w2), ly + 4), encoding='utf8', newline='\n')
+    (HERE / 'F-max-90deg.svg').write_text(svg_doc(body + '\n' + leg, max(w1, w2), ly + 4, 'F  Every corner at most 90 degrees: variants F1 and F2',
+        'Two top views. F1: cutouts concentric with the columns, tab tips 94 degrees. F2, the chosen one: R4 inside corners, straight tab edges, sharp 90 degree tips, 0.50 mm to the right columns.'), encoding='utf8', newline='\n')
     cells = [Panel(key, data, parts, rings, res, 7.0, True, 'o' + key).build() for key in ('A', 'B', 'C', 'D', 'E', 'F1', 'F2')]
     cw = max(c[1] for c in cells)
     ch = max(c[2] for c in cells) + 14
@@ -900,7 +918,8 @@ def write_svgs(data, parts, rings, res):
              'Hammond case.']
     for i, n in enumerate(notes):
         o.append('<text x="%d" y="%d" font-size="10.5" fill="%s">%s</text>' % (x + 10, ly + 10 + i * 15, COL['dim'], esc(n)))
-    (HERE / 'options.svg').write_text(svg_doc('\n'.join(o), 2 * cw + 10, 46 + 4 * ch), encoding='utf8', newline='\n')
+    (HERE / 'options.svg').write_text(svg_doc('\n'.join(o), 2 * cw + 10, 46 + 4 * ch, 'V1 carrier outline options A to F2',
+        'Seven small top views of the carrier in the case with area, column clearance and the parts that would have to move. F2 adds 17.5 mm2, moves no part and was chosen.'), encoding='utf8', newline='\n')
 
 
 def report(data, feats, parts, res, rings):

@@ -17,7 +17,7 @@ New to the topic? Start with [interval energy, explained](interval-energy-explai
 
 **Three limits of the model** to keep in mind with every number:
 
-- **Battery and supply.** The model feeds a XIAO at its battery pad. Carrier Rev A feeds it through a diode and a buck-boost converter instead, which costs another 7–9 % ([estimate](interval-energy-explained.md#4-what-a-year-of-battery-life-needs)).
+- **Battery and supply.** The model feeds a XIAO at its battery pad. Carrier Rev A feeds it through a diode and a buck-boost converter instead, which costs another 6–9 % of the runtime at 10 min and 10–16 % at 1 h over Wi-Fi ([estimate](interval-energy-explained.md#4-what-a-year-of-battery-life-needs)).
 - **Self-discharge** is an assumption: 2 % per month of the remaining charge gives the upper end of a range, 2 % of the nominal capacity for the whole life the lower end. Ageing of the cell is not modelled, so multi-year figures are optimistic.
 - **LoRa** rows describe a node with a Wio-SX1262. Rev A has no LoRa module.
 
@@ -293,7 +293,7 @@ The [PC benchmark](../../tools/research/interval_energy/bench.md) was repeated o
 
 | Step | What | Variants | Pass |
 | --- | --- | --- | --- |
-| 1 | Deep-sleep floor, average over ≥ 60 s at ≥ 1 kS/s | with and without Wio-SX1262 and sensor board; GPIO21 state | ≤ 40 µA for the whole node |
+| 1 | Deep-sleep floor, average over ≥ 60 s at ≥ 1 kS/s | with and without Wio-SX1262 and sensor board; GPIO21 state | ≤ 40 µA for a XIAO fed at its battery pads, ≤ 75 µA for carrier Rev A fed at P2 (computed: 33 and 64 µA) |
 | 2 | Wake to first SPI access | `CONFIG_SPIRAM_MEMTEST` on/off, `CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP`, log levels | duration and charge per variant |
 | 3 | Sensor start to first valid sample | sensor kept in power-down / supply switched | first valid sample against a continuously powered reference |
 | 4 | Recording 10.65 s | 240 MHz without PM; 80 MHz with DFS; light sleep between FIFO reads | no FIFO overrun, SPI or tag error (`capture_xyz.py verify` on a recorded clip); mean current |

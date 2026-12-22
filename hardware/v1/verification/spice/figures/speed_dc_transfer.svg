@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="334" viewBox="0 0 820 334" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">
+<title>Speed input A/B: DC transfer J3 input to RPM (GPIO)</title>
+<desc>Simulated. The input voltage at which the GPIO changes falls with temperature: midpoint 2.26 V at -40 °C, 1.87 V at 25 °C and 1.52 V at 85 °C. Over all parts and temperatures an input is only surely low below 1.355 V and surely high above 2.445 V.</desc>
 <rect width="820" height="334" fill="#ffffff"/>
 <text x="78" y="22" font-size="15" font-weight="600" fill="#191919">Speed input A/B: DC transfer J3 input to RPM (GPIO)</text>
 <text x="78" y="40" font-size="12" fill="#666666">Shaded: Monte Carlo envelope (300 runs + 2 corners, R ±1 %, hFE and VBE spread, V3 ±5 %), RPM scaled to 3.3 V</text>

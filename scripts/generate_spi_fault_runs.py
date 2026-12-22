@@ -73,11 +73,11 @@ def main():
         470,
         "Every bench run of the SPI fault",
         f"Time until the fault or the end of the run, logarithmic, for {len(data)} of 173 runs. With the INT1 output on, "
-        f"{failed_on} runs failed and {clean_on} ran clean to their planned end. With the output off, {clean_off} runs ran "
+        f"{failed_on + len(missing)} runs failed ({len(missing)} of them not drawn) and {clean_on} ran clean to their planned end. With the output off, {clean_off} runs ran "
         f"clean and {failed_off} failed, the last one for one hour.",
     )
     chart.heading(
-        f"INT1 output on: {failed_on} of {failed_on + clean_on} runs failed. Output off: {failed_off} of {failed_off + clean_off}.",
+        f"INT1 output on: {failed_on + len(missing)} of {failed_on + len(missing) + clean_on} runs failed. Output off: {failed_off} of {failed_off + clean_off}.",
         "Measured. Each mark is one capture on the bench. Height: time until the fault or until the planned end.",
     )
     x0, x1, top, bottom = 84, 856, 128, 372
@@ -111,7 +111,7 @@ def main():
     chart.text(252, ly, "INT1 output on, clean: little or no USB traffic", size=12, cls="ink2")
     chart.add(f'<circle class="s3" cx="560" cy="{ly - 4}" r="4.5"/>')
     chart.text(572, ly, "INT1 output off, clean", size=12, cls="ink2")
-    chart.text(24, 460, f"Not drawn, length not recorded: runs {', '.join(map(str, missing))}.", size=12, cls="ink2")
+    chart.text(24, 460, f"Not drawn, failed without a recorded length: runs {', '.join(map(str, missing))}.", size=12, cls="ink2")
     chart.save("spi-fault-runs.svg")
     print(f"Wrote spi-fault-runs.svg: {len(data)} runs, missing {missing}, on {failed_on}/{clean_on}, off {failed_off}/{clean_off}")
     return data

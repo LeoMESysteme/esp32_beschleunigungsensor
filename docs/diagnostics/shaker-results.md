@@ -10,7 +10,7 @@ A shaker is a loudspeaker for vibration: it moves a table exactly as a file tell
 >
 > - **The measuring chain works.** Sensor, node, USB and the diagnosis on the PC gave the same verdict as the original file for **34 of 36 recordings of real bearings**. The other two tipped at the 16 dB limit. The median of the largest score change was 0.66 dB.
 > - **Simulated damage from 0.05 g upwards was named correctly in 12 of 12 windows**, with no suspect in 10 windows of healthy bearings, unbalance and wheel flat.
-> - **7 of 8 pass criteria met.** The frequency response missed its limit: the set-up plays 2 to 4 kHz 3 to 7 dB too quietly, and no correction was applied.
+> - **7 of the 8 pass criteria that were checked are met.** The ninth, the blind test with 12 files, has not been done. The frequency response missed its limit: the set-up plays 2 to 4 kHz 3 to 7 dB too quietly, and no correction was applied.
 > - **This does not show that the node finds damage on a machine.** The real recordings only repeat what the diagnosis already says about their files, right or wrong.
 
 ![Three charts. Top: the outer race score over a file with growing damage follows the model and crosses 16 dB in window 7 by hand and window 8 in the quieter automatic run. Bottom left: 144 scores of 36 real recordings lie on the line of no change, three tipped at the limit. Bottom right: the table moves about 0 dB at 160 Hz and 3 to 7 dB less between 2 and 4 kHz.](shaker-results.svg)
@@ -44,6 +44,7 @@ The criteria are those of the [guide, section 7](shaker-replay.md#7-pass-criteri
 | Score against the model | within 6 dB | largest 5.4 dB, median 3.6 dB, always lower | pass |
 | `growth-outer` | none in the first three, outer race in the last four windows | none in 1 to 7, outer race in 8 to 11 | pass |
 | Real recordings | only borderline changes, median 1.5 dB | 34 same, 2 borderline, median 0.66 dB | pass |
+| Blind test, 12 files | all 12 verdicts right | – | **not done** |
 
 At 0.02 g the outer race stayed below the limit (13 and 15 dB), while the model finds it at 20 dB. In one window of `inner-0.25g` the model also names the rolling element, the measurement does not. The lower level in 2 to 4 kHz and the background explain that direction. This level was never part of the criteria.
 
@@ -102,3 +103,4 @@ python tools/research/shaker/results_figure.py tools/research/shaker/results/202
 1. Take the magnet off, put it back and repeat, to see how well the mount repeats. Then repeat with the board bonded to the table. The same files show directly what the magnet costs.
 2. Add the divider, set Windows to 0 dB and mark the knob.
 3. Put the clock tracking into `make_signals.py response`, correct the files and repeat the response check.
+4. Do the [blind test](shaker-replay.md#blind-test) with 12 files. A second person draws them and keeps the key.

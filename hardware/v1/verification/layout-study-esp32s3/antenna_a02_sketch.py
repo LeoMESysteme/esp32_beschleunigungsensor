@@ -130,6 +130,8 @@ def main():
     H = 90 + ((len(panels) + 1) // cols) * ph + 10
     W = 30 + cols * pw
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" %s>' % (W, H, W, H, FONT),
+           '<title>Eight placements of the antenna A-02 in the case</title>',
+           '<desc>Sections across the case with the lid on the machine. The long-wall L, the floor channel and the flat position at mid height fit. Flat on the floor the uncut radiator hits the screw bosses. Rev A later cut one corner and uses the floor.</desc>',
            '<rect width="100%" height="100%" fill="white"/>'] + o + ['</svg>']
     (HERE / 'antenna-a02.svg').write_text('\n'.join(out) + '\n', encoding='utf8', newline='\n')
     print('wrote antenna-a02.svg')

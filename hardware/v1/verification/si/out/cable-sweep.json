@@ -1,0 +1,436 @@
+{
+ "sensor_output_ns": 50,
+ "controller_worst_ns": 35,
+ "controller_best_ns": 0,
+ "overshoot_limit_V": 0.3,
+ "cable": {
+  "length_mm": "swept",
+  "z0_ohm": 100,
+  "delay_ps_mm": 5,
+  "sd_input_pF": 5,
+  "connector_pF": 1,
+  "esd_pF": 0.5,
+  "head_output_series_ohm": 33
+ },
+ "lengths_mm": [
+  100,
+  200,
+  300,
+  400,
+  500,
+  750,
+  1000
+ ],
+ "resistors_ohm": [
+  22,
+  33,
+  47,
+  68,
+  82,
+  100,
+  120
+ ],
+ "miso_ns": [
+  2.806,
+  3.33,
+  3.912,
+  4.416,
+  4.916,
+  6.168,
+  7.42
+ ],
+ "grid": [
+  {
+   "length_mm": 100,
+   "ohm": 22,
+   "sck_ns": 1.733,
+   "overshoot_nom_V": 0.629,
+   "overshoot_fast_V": 1.677,
+   "ringback_V": 0.406
+  },
+  {
+   "length_mm": 100,
+   "ohm": 33,
+   "sck_ns": 1.809,
+   "overshoot_nom_V": 0.321,
+   "overshoot_fast_V": 1.222,
+   "ringback_V": 0.639
+  },
+  {
+   "length_mm": 100,
+   "ohm": 47,
+   "sck_ns": 1.913,
+   "overshoot_nom_V": 0.074,
+   "overshoot_fast_V": 0.751,
+   "ringback_V": 0.777
+  },
+  {
+   "length_mm": 100,
+   "ohm": 68,
+   "sck_ns": 2.097,
+   "overshoot_nom_V": 0.011,
+   "overshoot_fast_V": 0.204,
+   "ringback_V": 0.556
+  },
+  {
+   "length_mm": 100,
+   "ohm": 82,
+   "sck_ns": 2.259,
+   "overshoot_nom_V": 0.004,
+   "overshoot_fast_V": 0.124,
+   "ringback_V": 0.769
+  },
+  {
+   "length_mm": 100,
+   "ohm": 100,
+   "sck_ns": 2.553,
+   "overshoot_nom_V": 0.002,
+   "overshoot_fast_V": 0.062,
+   "ringback_V": 0.836
+  },
+  {
+   "length_mm": 100,
+   "ohm": 120,
+   "sck_ns": 3.823,
+   "overshoot_nom_V": 0.002,
+   "overshoot_fast_V": 0.036,
+   "ringback_V": 0.867
+  },
+  {
+   "length_mm": 200,
+   "ohm": 22,
+   "sck_ns": 2.251,
+   "overshoot_nom_V": 0.951,
+   "overshoot_fast_V": 1.707,
+   "ringback_V": 0.334
+  },
+  {
+   "length_mm": 200,
+   "ohm": 33,
+   "sck_ns": 2.333,
+   "overshoot_nom_V": 0.651,
+   "overshoot_fast_V": 1.325,
+   "ringback_V": 0.583
+  },
+  {
+   "length_mm": 200,
+   "ohm": 47,
+   "sck_ns": 2.445,
+   "overshoot_nom_V": 0.324,
+   "overshoot_fast_V": 0.914,
+   "ringback_V": 0.676
+  },
+  {
+   "length_mm": 200,
+   "ohm": 68,
+   "sck_ns": 2.639,
+   "overshoot_nom_V": 0.066,
+   "overshoot_fast_V": 0.418,
+   "ringback_V": 0.629
+  },
+  {
+   "length_mm": 200,
+   "ohm": 82,
+   "sck_ns": 2.791,
+   "overshoot_nom_V": 0.027,
+   "overshoot_fast_V": 0.192,
+   "ringback_V": 0.805
+  },
+  {
+   "length_mm": 200,
+   "ohm": 100,
+   "sck_ns": 3.013,
+   "overshoot_nom_V": 0.011,
+   "overshoot_fast_V": 0.14,
+   "ringback_V": 0.745
+  },
+  {
+   "length_mm": 200,
+   "ohm": 120,
+   "sck_ns": 3.297,
+   "overshoot_nom_V": 0.009,
+   "overshoot_fast_V": 0.051,
+   "ringback_V": 0.783
+  },
+  {
+   "length_mm": 300,
+   "ohm": 22,
+   "sck_ns": 2.751,
+   "overshoot_nom_V": 1.033,
+   "overshoot_fast_V": 1.721,
+   "ringback_V": 0.119
+  },
+  {
+   "length_mm": 300,
+   "ohm": 33,
+   "sck_ns": 2.833,
+   "overshoot_nom_V": 0.741,
+   "overshoot_fast_V": 1.348,
+   "ringback_V": 0.416
+  },
+  {
+   "length_mm": 300,
+   "ohm": 47,
+   "sck_ns": 2.945,
+   "overshoot_nom_V": 0.42,
+   "overshoot_fast_V": 0.945,
+   "ringback_V": 0.635
+  },
+  {
+   "length_mm": 300,
+   "ohm": 68,
+   "sck_ns": 3.139,
+   "overshoot_nom_V": 0.096,
+   "overshoot_fast_V": 0.455,
+   "ringback_V": 0.634
+  },
+  {
+   "length_mm": 300,
+   "ohm": 82,
+   "sck_ns": 3.291,
+   "overshoot_nom_V": 0.063,
+   "overshoot_fast_V": 0.205,
+   "ringback_V": 0.534
+  },
+  {
+   "length_mm": 300,
+   "ohm": 100,
+   "sck_ns": 3.517,
+   "overshoot_nom_V": 0.019,
+   "overshoot_fast_V": 0.175,
+   "ringback_V": 0.785
+  },
+  {
+   "length_mm": 300,
+   "ohm": 120,
+   "sck_ns": 3.869,
+   "overshoot_nom_V": 0.014,
+   "overshoot_fast_V": 0.101,
+   "ringback_V": 0.722
+  },
+  {
+   "length_mm": 400,
+   "ohm": 22,
+   "sck_ns": 3.251,
+   "overshoot_nom_V": 1.052,
+   "overshoot_fast_V": 1.74,
+   "ringback_V": 0.145
+  },
+  {
+   "length_mm": 400,
+   "ohm": 33,
+   "sck_ns": 3.333,
+   "overshoot_nom_V": 0.758,
+   "overshoot_fast_V": 1.36,
+   "ringback_V": 0.411
+  },
+  {
+   "length_mm": 400,
+   "ohm": 47,
+   "sck_ns": 3.445,
+   "overshoot_nom_V": 0.438,
+   "overshoot_fast_V": 0.954,
+   "ringback_V": 0.621
+  },
+  {
+   "length_mm": 400,
+   "ohm": 68,
+   "sck_ns": 3.639,
+   "overshoot_nom_V": 0.113,
+   "overshoot_fast_V": 0.462,
+   "ringback_V": 0.634
+  },
+  {
+   "length_mm": 400,
+   "ohm": 82,
+   "sck_ns": 3.791,
+   "overshoot_nom_V": 0.086,
+   "overshoot_fast_V": 0.207,
+   "ringback_V": 0.535
+  },
+  {
+   "length_mm": 400,
+   "ohm": 100,
+   "sck_ns": 4.019,
+   "overshoot_nom_V": 0.034,
+   "overshoot_fast_V": 0.182,
+   "ringback_V": 0.769
+  },
+  {
+   "length_mm": 400,
+   "ohm": 120,
+   "sck_ns": 4.369,
+   "overshoot_nom_V": 0.023,
+   "overshoot_fast_V": 0.113,
+   "ringback_V": 0.724
+  },
+  {
+   "length_mm": 500,
+   "ohm": 22,
+   "sck_ns": 3.751,
+   "overshoot_nom_V": 1.054,
+   "overshoot_fast_V": 1.737,
+   "ringback_V": 0.125
+  },
+  {
+   "length_mm": 500,
+   "ohm": 33,
+   "sck_ns": 3.833,
+   "overshoot_nom_V": 0.761,
+   "overshoot_fast_V": 1.359,
+   "ringback_V": 0.4
+  },
+  {
+   "length_mm": 500,
+   "ohm": 47,
+   "sck_ns": 3.945,
+   "overshoot_nom_V": 0.441,
+   "overshoot_fast_V": 0.954,
+   "ringback_V": 0.615
+  },
+  {
+   "length_mm": 500,
+   "ohm": 68,
+   "sck_ns": 4.139,
+   "overshoot_nom_V": 0.117,
+   "overshoot_fast_V": 0.463,
+   "ringback_V": 0.634
+  },
+  {
+   "length_mm": 500,
+   "ohm": 82,
+   "sck_ns": 4.293,
+   "overshoot_nom_V": 0.093,
+   "overshoot_fast_V": 0.208,
+   "ringback_V": 0.535
+  },
+  {
+   "length_mm": 500,
+   "ohm": 100,
+   "sck_ns": 4.519,
+   "overshoot_nom_V": 0.041,
+   "overshoot_fast_V": 0.183,
+   "ringback_V": 0.769
+  },
+  {
+   "length_mm": 500,
+   "ohm": 120,
+   "sck_ns": 4.871,
+   "overshoot_nom_V": 0.027,
+   "overshoot_fast_V": 0.116,
+   "ringback_V": 0.725
+  },
+  {
+   "length_mm": 750,
+   "ohm": 22,
+   "sck_ns": 5.001,
+   "overshoot_nom_V": 1.054,
+   "overshoot_fast_V": 1.736,
+   "ringback_V": 0.122
+  },
+  {
+   "length_mm": 750,
+   "ohm": 33,
+   "sck_ns": 5.085,
+   "overshoot_nom_V": 0.762,
+   "overshoot_fast_V": 1.359,
+   "ringback_V": 0.398
+  },
+  {
+   "length_mm": 750,
+   "ohm": 47,
+   "sck_ns": 5.197,
+   "overshoot_nom_V": 0.442,
+   "overshoot_fast_V": 0.953,
+   "ringback_V": 0.614
+  },
+  {
+   "length_mm": 750,
+   "ohm": 68,
+   "sck_ns": 5.391,
+   "overshoot_nom_V": 0.118,
+   "overshoot_fast_V": 0.463,
+   "ringback_V": 0.635
+  },
+  {
+   "length_mm": 750,
+   "ohm": 82,
+   "sck_ns": 5.543,
+   "overshoot_nom_V": 0.095,
+   "overshoot_fast_V": 0.208,
+   "ringback_V": 0.536
+  },
+  {
+   "length_mm": 750,
+   "ohm": 100,
+   "sck_ns": 5.769,
+   "overshoot_nom_V": 0.038,
+   "overshoot_fast_V": 0.183,
+   "ringback_V": 0.769
+  },
+  {
+   "length_mm": 750,
+   "ohm": 120,
+   "sck_ns": 6.123,
+   "overshoot_nom_V": -0.028,
+   "overshoot_fast_V": 0.116,
+   "ringback_V": 0.725
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 22,
+   "sck_ns": 6.253,
+   "overshoot_nom_V": 1.054,
+   "overshoot_fast_V": 1.734,
+   "ringback_V": 0.123
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 33,
+   "sck_ns": 6.335,
+   "overshoot_nom_V": 0.761,
+   "overshoot_fast_V": 1.358,
+   "ringback_V": 0.399
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 47,
+   "sck_ns": 6.447,
+   "overshoot_nom_V": 0.441,
+   "overshoot_fast_V": 0.953,
+   "ringback_V": 0.615
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 68,
+   "sck_ns": 6.641,
+   "overshoot_nom_V": 0.111,
+   "overshoot_fast_V": 0.462,
+   "ringback_V": 0.635
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 82,
+   "sck_ns": 6.793,
+   "overshoot_nom_V": 0.092,
+   "overshoot_fast_V": 0.208,
+   "ringback_V": 0.536
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 100,
+   "sck_ns": 7.021,
+   "overshoot_nom_V": 0.037,
+   "overshoot_fast_V": 0.184,
+   "ringback_V": 0.908
+  },
+  {
+   "length_mm": 1000,
+   "ohm": 120,
+   "sck_ns": 7.375,
+   "overshoot_nom_V": -0.047,
+   "overshoot_fast_V": 0.117,
+   "ringback_V": 0.835
+  }
+ ]
+}

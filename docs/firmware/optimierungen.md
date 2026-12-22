@@ -24,7 +24,7 @@ Benefit means benefit for a field node on Wi-Fi, by judgement, not by measuremen
 | [Half-size real FFT](#half-size-real-fft) | about 24 KiB of internal RAM, about 1 point of core 1 | medium | medium | open |
 | [Measure the band task](#measure-the-band-task) | knowledge of core 0 load | small | medium | open |
 | [Spectrum as fp16](#spectrum-as-fp16) | half the spectrum bandwidth and buffer | medium | medium | open, needs the gateway |
-| [INT1 back](#int1-back) | about 2 ms latency, 4 ms more room in the FIFO | large | medium | blocked by the SPI fault |
+| [INT1 back](#int1-back) | about 3.6 ms for the oldest sample of a block, 4 ms more room in the FIFO (model) | large | medium | blocked by the SPI fault |
 | [USB task notification](#usb-task-notification) | up to 1 ms latency, idle wake-ups | small | low | open |
 
 ### Larger capture ring
@@ -39,7 +39,7 @@ The capture ring holds 128 blocks and bridges 307 ms at full rate. Over USB that
 - **Also change:** the node closes a TCP connection when a frame waits longer than 0.5 s (`SEND_DEADLINE_US` in [tcp_port.cpp](../../main/tcp_port.cpp)). A larger ring only helps when this limit grows with it.
 - **Check:** repeat the one-hour full-rate run over TCP ([test log](../wifi-tcp.md#stability-at-full-rate)).
 
-Try the effect of 256 or 512 blocks in the [interactive figure of the ring](datenpfad-und-verarbeitung.md#31-the-capture-ring) on the website. Outages of many seconds need the send buffer of stage 4 instead: 30 s of the full stream take about 5.8 MiB.
+Try the effect of 256 or 512 blocks in the [interactive figure of the ring](datenpfad-und-verarbeitung.md#31-the-capture-ring) on the website. Outages of many seconds need the send buffer of stage 4 instead: 30 s of the full stream take about 5.8 MiB, more than the 5,074 KiB that are free today.
 
 </details>
 
@@ -88,7 +88,7 @@ A spectrum of 3 × 2049 float32 bins is about 25 KB. fp16 or dB in `uint16` halv
 ### INT1 back
 
 <details>
-<summary>About 2 ms less latency, blocked by the SPI fault</summary>
+<summary>About 3.6 ms less for the oldest sample of a block, blocked by the SPI fault</summary>
 
 The capture reads the FIFO on a timer because the INT1 output switching during a burst corrupted the FIFO tags. With INT1 the task woke as soon as 64 samples were there. The oldest sample then waited about 2.4 ms, against about 6 ms on average today (model). See [why INT1 is off](datenpfad-und-verarbeitung.md#why-int1-is-off). Only worth it once the fault is understood.
 
@@ -137,7 +137,7 @@ The original stage A kept up to 24 h of window values for 9 channels as float32 
 - **Histogram:** as proposed in the [design note](baseline-v2-design.md#9-stages-and-acceptance), a few KB per channel, but the quantiles become approximate and the horizon needs a sliding histogram.
 - **Cost:** `events.py` must round the values the same way. The comparison stays exact if the model also stores fp16 (numpy has `float16`).
 - **Check:** unit tests of the quantiles against float64, a replay of the 70 min recording.
-- **Finding (2026-12-11, [compact learned set](../research/compact-learned-set.md)):** fp16 moves the spread by up to 10 % on the bench's RMS channels and fails for values below 6·10⁻⁵ such as band energies. Built instead: the newest hour stays float32 (exact, so horizons up to 1 h stay bit-identical) and every older hour is kept as a sparse histogram with 256 log bins per octave from the float32 bits. That needs 44 KiB per channel for 24 h instead of 375 KiB. Center, lo and hi stay within 0.3 %, and 10 of 4.7 million decisions changed in the replays.
+- **Finding (2026-12-11, [compact learned set](../research/compact-learned-set.md)):** fp16 moves the spread by up to 10 % on the bench's RMS channels and fails for values below 6·10⁻⁵ such as band energies. Built instead: the newest hour stays float32 (exact, so horizons up to 1 h stay bit-identical) and every older hour is kept as a sparse histogram with 256 log bins per octave from the float32 bits. That needs 49 KiB per channel for 24 h instead of 337.5 KiB. Center, lo and hi stay within 0.3 %, and 10 of 4.7 million decisions changed in the replays.
 
 </details>
 

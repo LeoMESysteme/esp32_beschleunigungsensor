@@ -42,7 +42,7 @@
             g.append(svg("path", { d: `M${X(0)} ${y}H${x}`, stroke: `var(--${PARTS[k][1]})`, "stroke-width": 2 }), svg("circle", { cx: x, cy: y, r: 6, fill: inside ? `var(--${PARTS[k][1]})` : "var(--paper)", stroke: `var(--${PARTS[k][1]})`, "stroke-width": 2 }),
               svg("text", { x: box.left + 2, y: y - 13, class: "name", style: "paint-order:stroke;stroke:var(--paper);stroke-width:3px" }, `${PARTS[k][0]}, expected ${number(expected, 3)}, found at ${number(seen, 3)}`));
           });
-          g.append(svg("path", { d: `M${X(0)} ${box.top}V${box.bottom}`, stroke: "var(--soft)", "stroke-dasharray": "3 4" }), svg("text", { x: X(2.5) + 5, y: box.top + 12 }, "searched ±2.5 %"));
+          g.append(svg("path", { d: `M${X(0)} ${box.top}V${box.bottom}`, stroke: "var(--soft)", "stroke-dasharray": "3 4" }), svg("text", { x: X(2.5) + 5, y: box.bottom - (found.BPFI.off > .02 ? 8 + (box.bottom - box.top) / 4 : 8) }, "searched ±2.5 %"));
         } };
     } });
     const effect = kit.plot({ label: "Measured effect of a wrong speed", height: 220, options: () => ({

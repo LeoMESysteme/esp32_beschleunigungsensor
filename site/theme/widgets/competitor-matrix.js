@@ -37,6 +37,7 @@
       return g;
     };
     const said = el("p", { "aria-live": "polite", tabindex: "0", style: "height:112px;overflow:auto;margin-top:10px;padding:8px 10px;border-left:3px solid var(--line);font-size:14px;overflow-wrap:anywhere" }), facts = kit.facts();
+    facts.element.style.minHeight = host.clientWidth < 500 ? "215px" : "130px";                 // room for three criteria, so that the page below stays put
     const heads = products.map((name, p) => el("span", { role: "columnheader", style: `writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;font:${p ? 500 : 700} 13px/1.1 var(--din);max-height:128px` }, name));
     const lines = rows.map((row, i) => {
       const pick = el("button", { type: "button", "aria-pressed": "false", style: `${PLAIN};text-align:left;font:14px/1.2 var(--din);padding:2px 6px`, click: () => { if (!needs.delete(i)) needs.add(i); draw(); } }, row.name);
@@ -67,7 +68,7 @@
         el("div", { style: "font-size:13.5px" }, [["yes", 0, "stated by the vendor"], ["partly", 0, "partly, or only some products"], ["no", 0, "no"], ["unknown", 0, "not found"], ["yes", 1, "ours, built (bench)"], ["planned", 1, "ours, planned or research"]].map(([s, own, words]) => el("div", { style: "display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center;min-height:24px" }, mark(s, own), words)))],
       picture: [el("div", { role: "table", "aria-label": "Criteria and products", style: "container-type:inline-size" }, el("div", { role: "row", style: `display:grid;${COLUMNS};align-items:end;min-height:134px;padding-bottom:5px` }, el("span", { role: "columnheader", style: "font:600 14px var(--din);padding:0 6px" }, "Criterion"), heads), lines.map((l) => l.line)), said],
       results: [facts.element],
-      note: "Read from the two tables of this page. Vendors' statements from public sources, survey of 2026-12-21, not tested by us; a column can stand for two products. “Not found” is not a no.",
+      note: "Read from the two tables of this page. Vendors' statements from public sources, survey of 2026-12-21, not tested by us; a column can stand for two products. A group counts when its products together offer the criteria; one product alone may not. “Not found” is not a no.",
     });
     draw();
   });

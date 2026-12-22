@@ -38,7 +38,7 @@ Read these files in the repository:
 | Presets for machine and rail, sensor limits, planned operating states | [docs/firmware/einsatzprofile.md](../firmware/einsatzprofile.md) |
 | Research summary and the project's assessment | [docs/firmware/fehlererkennung-verbessern.md](../firmware/fehlererkennung-verbessern.md) |
 | Full detection research with replays | [docs/research/detection-improvements.md](detection-improvements.md) |
-| Hybrid learned set (newest hour exact, older hours as log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.4 MB; being merged) | [docs/research/compact-learned-set.md](compact-learned-set.md) |
+| Hybrid learned set (newest hour exact, older hours as log-bin histograms, about 485 KiB PSRAM for nine channels instead of 3.3 MiB, both with scratch; being merged) | [docs/research/compact-learned-set.md](compact-learned-set.md) |
 | Node concept: tiers, transport, send buffer, gateway side | [docs/firmware/sensorknoten-konzept.md](../firmware/sensorknoten-konzept.md) |
 | Memory and CPU, open optimisations | [docs/firmware/optimierungen.md](../firmware/optimierungen.md) |
 | Wi-Fi, TCP port 5001, no replay yet, measured memory | [docs/wifi-tcp.md](../wifi-tcp.md) |

@@ -13,7 +13,9 @@
   // view: name of the layer. chosen: connection or part. net: every part on it.
   let view = "case", build = "spi", chosen = null, net = "", over = null, drawn = "", tagWidth = 0;
 
-  const cam = Camera(stage, scene, { max: 9, home: () => view === "case" && phone.matches ? [.494, .47, 1.5] : [.5, .5, 1], moved: (c, settled) => { place(); if (settled) { show.sharpen(view, c); later(); } } });
+  // As close as the picture stays clear on this screen, at most 9 times.
+  const closest = () => Math.max(2, Math.min(9, 1.6 * (views[view] || BOARD.scenes[+view.slice(5)]).px / (stage.clientWidth * devicePixelRatio || 1)));
+  const cam = Camera(stage, scene, { max: closest, home: () => view === "case" && phone.matches ? [.494, .47, 1.5] : [.5, .5, 1], moved: (c, settled) => { place(); if (settled) { show.sharpen(view, c); later(); } } });
   const title = (id) => id === "USB" ? "USB-C" : id;
   const shapesOf = (ref) => items.has(ref) ? items.get(ref).with : [ref];
   const own = (shape) => alias.get(shape) || shape;
@@ -34,7 +36,7 @@
     const [x, y] = flat(a.back, u, v), p = flat(b.to, x, y), wide = (m) => Math.hypot(flat(m, x + 1, y)[0] - flat(m, x, y)[0], (flat(m, x + 1, y)[1] - flat(m, x, y)[1]) / 1.6);
     return [p[0], p[1], g.z * wide(a.to) / wide(b.to)];
   }
-  const centre = ([u, v, z], ms) => cam.to(stage.clientWidth * (.5 - u * z), stage.clientHeight * (.5 - v * z), z, ms);
+  const centre = ([u, v, z], ms) => (z = Math.min(z, cam.most()), cam.to(stage.clientWidth * (.5 - u * z), stage.clientHeight * (.5 - v * z), z, ms));
   const HOME = [];                                                        // as a target: everything in view
   const go = (target, ms) => target === HOME ? cam.home(ms) : centre(target, ms);
 

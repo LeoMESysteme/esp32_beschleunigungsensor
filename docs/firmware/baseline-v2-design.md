@@ -9,7 +9,8 @@ This is the specification of the learned band: definitions, learning rules, fram
 | Part of this specification | State on `main` |
 | --- | --- |
 | Window values, band and thresholds ([section 4](#4-definitions)), both modes, adjustable learning time and horizon ([section 3](#3-learning-modes-and-the-learning-time)) | **In the firmware** |
-| Band group after every window ([section 8.1](#81-frames-per-window)), settings from the data port ([section 8.4](#84-settings-from-the-viewer)) except `ACCEPT` | **In the firmware** |
+| Band group after every window ([section 8.1](#81-frames-per-window)), `K` and `RESET` from the data port ([section 8.4](#84-settings-from-the-viewer)) | **In the firmware** |
+| `LEARN`, `MODE` and `HORIZON` from the data port ([section 8.4](#84-settings-from-the-viewer)) | **Not usable on `main`**: the port drops lines longer than 8 characters. The fix is on branch `feature/xyz-setup`. Use the shell |
 | Saved band and settings in NVS | **In the firmware**, ahead of stage C ([details](einsatzprofile.md#3-saved-settings-and-band)) |
 | Hybrid learned set instead of the full float32 ring | **In the firmware** ([explained](../research/hybrid-lernset.md)) |
 | Pending buffer and adoption of a new level ([section 5](#5-learning-rules), rules 3 to 5) | Planned, stage B |
@@ -86,9 +87,9 @@ All three implementations (firmware, `events.py`, viewer text) must use these de
 | `hi` | Quantile `q` (default 0.99) |
 | `lo` | Quantile `1 − q` (default 0.01) |
 
-Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. `events.py` uses the same bins. The [hybrid learned set](../research/compact-learned-set.md#recommendation) keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below `0x00800000`) expand to exactly 0 in the firmware and in `learned_set.py`, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (`snapshot_margin`, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load (target below 1 % of core 1).
+Quantiles use the numpy `linear` definition. The firmware may compute them from a histogram instead of sorting. The histogram uses documented bins with a target of 0.5 % relative quantisation error at full precision. `events.py` uses the same bins. The [hybrid learned set](../research/compact-learned-set.md#recommendation) keeps up to 3,600 recent values exactly and uses hourly log-bin summaries for longer horizons. An hour with more than 320 occupied bins is coarsened to fit, which can increase its quantisation error beyond 0.5 %. Bins below the smallest normal float32 (bit pattern below `0x00800000`) expand to exactly 0 in the firmware and in `learned_set.py`, so the result does not depend on the subnormal handling of the FPU. The exact ring has 600 extra slots per channel (`snapshot_margin`, 10 min): the low-priority band task copies channel by channel, and a copy delayed beyond that margin is discarded and retried. Recomputing every 10 windows is enough. Measure the load of the `band` task (target below 1 % of core 0, where it runs).
 
-*History:* the first version of stage A kept float32 values (3.1 MB) and selected the quantiles exactly. The hybrid needs about 485 KiB including scratch. Its computing time on the board has not been measured ([optimisation catalogue](optimierungen.md#learned-set-as-fp16)).
+*History:* the first version of stage A kept float32 values (3.3 MiB including scratch) and selected the quantiles exactly. The hybrid needs about 485 KiB including scratch. Its computing time on the board has not been measured ([optimisation catalogue](optimierungen.md#learned-set-as-fp16)).
 
 **Thresholds:**
 
@@ -114,7 +115,7 @@ The band is symmetric: the lower half follows the learned data exactly like the 
 **In the firmware: rules 1, 2 and 6.** Values outside the end lines are left out and not kept. Rules 3 to 5 are stage B, rule 7 is stage C. Until then a lasting new level gives one event after another.
 
 1. **Learning phase:** every finite window is learned. Nothing triggers.
-2. **Armed, window inside the end lines:** learned.
+2. **Armed, continuous mode:** a channel learns its value when that value lies inside its own end lines. Each channel is judged alone. Fixed mode learns nothing while armed.
 3. **Window outside the end lines** (in or near an event): goes into a **pending** buffer per channel instead of the learned set. In fixed mode the pending buffer is not used.
 4. **Adoption** (continuous mode only). This is a majority rule with a time scale:
    - If more than `share` (default 50 %) of the windows of the last `adopt window` (default 10 min) were outside the end lines of the same channel in the same direction, **or** if `adopt count` (default 3) events in a row on that channel reached `max_s`,
@@ -185,7 +186,7 @@ All fields are big-endian, as everywhere in the protocol. Bodies shorter than 41
 | 4 | 4 | Learned windows since reset (`u32`) |
 | 8 | 4 | Learning time in windows (`u32`) |
 | 12 | 4 | Horizon in windows (`u32`, fixed mode: = learning time) |
-| 16 | 4 | Windows in the learned set now (`u32`, shows how full the horizon is) |
+| 16 | 4 | Values in the smallest learned set of the band in use (`u32`), 0 before the first band. Shows how full the horizon is, up to about 12 windows late |
 | 20 | 4 | `k` (`f32`) |
 | 24 | 4 | Upper quantile `q` (`f32`, 0.99) |
 | 28 | 12 | Floors RMS, peak, kurtosis (`f32` each) |
@@ -274,17 +275,20 @@ A viewer that receives a v1 baseline STATUS (flags 2) instead keeps drawing it a
 
 The live view writes text lines to the data port today (`MONITOR`, `FULL`, `START`, `STOP`). The firmware already ignores unknown lines, so new commands are safe with older firmware. v2 adds:
 
+> [!WARNING] On `main`, use the shell for these settings
+> The data port keeps at most 8 characters of a line, a carriage return included, and drops longer lines **without an answer**. `K 3` and `RESET` work, and so does `LEARN 60` when it ends with LF alone. `MODE FIXED`, `MODE CONTINUOUS`, `LEARN` with three or more digits and every valid `HORIZON` have no effect ([list](../usb-schnittstellen.md#42-control-commands-on-the-data-port)). The fix is on branch `feature/xyz-setup`.
+
 | Line | Same as on the shell |
 | --- | --- |
-| `LEARN <seconds>` | `trigger learn` (restarts learning, like `baseline reset`) |
+| `LEARN <seconds>` | `trigger learn` (a new value restarts learning, like `baseline reset`) |
 | `MODE FIXED` / `MODE CONTINUOUS` | `trigger mode` |
 | `HORIZON <seconds>` | `trigger horizon` |
 | `K <x>` | `trigger k` (takes effect at the next window, the learned data stays) |
 | `RESET` | `baseline reset` |
 | `ACCEPT` | `baseline accept` |
 
-- **Allowed at any time**, also during a session. The device answers with a notice (reason 5, settings changed, or 4, baseline reset). The next band header shows the new values.
-- **Invalid values** give an ERROR frame with the same text as the shell.
+- **Allowed at any time**, also during a session. The next band header shows the new values. Planned with stage B: the device also answers with a notice (reason 5, settings changed, or 4, baseline reset).
+- **Invalid values** give the ERROR frame `error setting out of range, see the shell trigger command`.
 - The viewer shows the settings controls only after it has seen a v2 header, so it never offers them to firmware that cannot apply them.
 
 ### 8.5 Checks in the tools
@@ -332,7 +336,7 @@ These settings were chosen after the fact on one recording with hand knocks, so 
 ## 10. Bandwidth and memory
 
 - Ten STATUS frames per window, about 7 + 24 + 60 bytes each: about 0.9 KB/s. Uncritical over USB. Check against the CAN Edge budget before the gateway forwards them. A gateway that only needs Grafana values may forward the header and the health fields only.
-- Learned set for 24 h and nine channels: about 485 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.1 MB). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
+- Learned set for 24 h and nine channels: about 485 KiB of PSRAM including scratch. The proposal planned an fp16 ring (1.6 MB), and the first version of stage A used float32 (3.3 MiB including scratch). Pending buffers: up to `adopt window` (10 min) × 9 × 4 bytes ≈ 22 KB.
 
 ## 11. Open points
 

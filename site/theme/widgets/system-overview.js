@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const RATE = 26667, BLOCK = 64, FRAME = 31, LINE = 35;       // FRAME: 7 bytes of envelope and 24 bytes of common header; LINE: one text line for GSVmulti
-  const RAW = RATE / BLOCK * (FRAME + 4 + 6 * BLOCK), SPECTRA = 3 * (3 * (FRAME + 22) + 4 * 2049), VALUES = FRAME + 84 + FRAME + 48 + 9 * (FRAME + 60), EVENT = 20 * (FRAME + 4 + 6 * 500);
+  const RAW = RATE / BLOCK * (FRAME + 4 + 6 * BLOCK), SPECTRA = 3 * (3 * (FRAME + 22) + 4 * 2049), VALUES = FRAME + 84 + FRAME + 48 + 9 * (FRAME + 60), EVENT = 1e4 / 24 * (FRAME + 4 + 6 * 24);      // EVENT: live frames of one block, 24 samples at 10 kHz
   const model = {
     SPI: RATE * 7, RAW, SPECTRA, VALUES, EVENT,
     /* Bytes per second that leave the node. */
@@ -88,7 +88,7 @@
     function count() {
       const v = model.rate(state.output, state.event);
       facts.set([["Leaves the node", `${size(v)}/s`, state.output === "gsvmulti" ? "10 text lines per second" : state.event ? "while the event lasts" : "no event running"], ["Per hour", size(v * 3600), state.event && state.output !== "gsvmulti" ? "if the event lasted that long" : "size of a recording"],
-        ["Share of the sensor data", `${kit.number(v / model.SPI * 100, v / model.SPI < .1 ? 1 : 0)} %`, `${size(model.SPI)}/s arrive over SPI`]]);
+        ["Share of the sensor data", `${kit.number(v / model.SPI * 100, v / model.SPI < .1 ? 1 : 0)} %`, `${size(model.SPI)}/s arrive over SPI${state.output === "full" ? "; frame headers, values and spectra come on top" : ""}`]]);
     }
     function tell() {
       const b = BLOCKS[chosen], [page, anchor] = b.page.split("#");

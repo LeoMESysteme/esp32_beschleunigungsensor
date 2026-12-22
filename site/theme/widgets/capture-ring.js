@@ -41,7 +41,7 @@
       const { blocks, pause, speed } = state, limit = model.holds(blocks), lost = pause >= limit;
       facts.set([["Ring bridges", ms(limit), `${blocks} blocks, ${kit.number(model.bytes(blocks) / 1024)} KiB`],
         lost ? ["Recording", `stops after ${ms(limit)}`, "reason dropped_blocks", "bad"] : ["Highest level", `${kit.number(pause / BLOCK_MS)} blocks`, `${kit.number(pause / limit * 100)} % of the ring`],
-        lost ? ["Data lost before that", "none", "the capture never skips samples silently"] : ["Empty again after", ms(model.recovers(pause, speed)), "nothing lost"]]);
+        lost ? ["Data lost before that", "none", "up to the stop"] : ["Empty again after", ms(model.recovers(pause, speed)), "nothing lost"]]);
       plot.draw();
     }
     kit.layout(host, {

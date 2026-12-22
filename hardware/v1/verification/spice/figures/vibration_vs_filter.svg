@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="320" viewBox="0 0 820 320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">
+<title>Vibration board: V3 to VS supply filter (R2 4R7, C1/C2 100 nF, C3 1 µF)</title>
+<desc>Simulated. The filter passes slow changes and attenuates above its corner at 38 kHz: 28.6 dB at 1 MHz. Above 10 MHz the inductance of the capacitors limits the attenuation.</desc>
 <rect width="820" height="320" fill="#ffffff"/>
 <text x="78" y="22" font-size="15" font-weight="600" fill="#191919">Vibration board: V3 to VS supply filter (R2 4R7, C1/C2 100 nF, C3 1 µF)</text>
 <rect x="78" y="44" width="552" height="230" fill="none" stroke="#c2c2c2"/>

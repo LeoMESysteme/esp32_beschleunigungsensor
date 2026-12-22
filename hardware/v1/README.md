@@ -2,13 +2,81 @@
 
 [Project](../../README.md) · [Schematic PDF](carrier/carrier.pdf) · [BOM](carrier/bom.csv) · [Copper layers](layout.html) · [Fit](fit.md) · [Verification](verification/README.md) · [Renders](#renders)
 
-The four-layer carrier takes a **Seeed XIAO ESP32S3 Standard** and an external sensor head. Build it for either the **IIS3DWB over SPI** or an **analog strain-gauge bridge (DMS)** with an ADS1234 on the carrier. Both builds have a two-channel speed input, SD NAND and a service UART. **Engineering draft. Manufacturing release is pending.**
+Carrier Rev A is the circuit board of the sensor node. It carries a **Seeed XIAO ESP32S3 Standard**, connects one external sensor through an M8 cable, reads a speed encoder, stores recordings on a soldered SD NAND (flash memory that behaves like an SD card) and has a battery input. This page explains what the board does, how it is wired, what has been checked and what is still open before boards are ordered.
 
-![Carrier Rev A in the open enclosure with the external sensor connection](renders/photo-enclosure-open.jpg)
+> [!NOTE] Engineering draft, state of 2026-12-22
+> No board has been manufactured, so nothing about it has been measured. The design passed its automatic checks. The [list before ordering](#before-boards-are-ordered) is open. The firmware in this repository does not yet drive the parts that Rev A adds (I/O expander, SD NAND, bridge converter, speed inputs).
+
+![Render of carrier Rev A in the open enclosure: the metal M8 socket in the front wall feeds six coloured leads into the board, battery and speed cables enter through the long wall, the XIAO with its USB-C receptacle sits at the far end](renders/photo-enclosure-open.jpg)
+
+## The board in one minute
+
+| Property | Rev A |
+| --- | --- |
+| Size | 47.50 × 29.50 mm, four copper layers, parts on both sides |
+| Enclosure | Hammond 1551WHFL with its machined openings, see [enclosure fit](fit.md) |
+| Processor | XIAO ESP32S3 Standard, soldered |
+| Sensor | One external sensor on a six-pole M8 connection: IIS3DWB over SPI (standard build) **or** a strain-gauge bridge (DMS build) |
+| Speed | Two inputs, fitted for 5 V signals from an encoder with its own supply. [An encoder fed with 3.3 V by the board needs other resistors](verification/README.md#which-encoder-fits-the-speed-input) |
+| Memory | SD NAND on the SPI bus of the sensor, with its own chip select |
+| Supply | USB-C on the bench. The battery path is fitted but separated by the open link R1 |
+| Radio | Wi-Fi of the XIAO with an antenna on the case floor. No LoRa module |
+
+The parts on the board decide which sensor works. Changing the cable alone does not switch between the two builds.
+
+### Power path
+
+![Power path: battery P2, diode D1, fuse F1 and converter U3 lead to the open link R1. USB-C feeds the 3.3 V rail V3 through the XIAO. Four load switches supply encoder, SD NAND, sensor and bridge](verification/power-path.svg)
+
+Two sources can feed the 3.3 V rail `V3`: the regulator on the XIAO from USB, or the converter U3 from the battery. R1 keeps them apart. While R1 is open, the battery does not power the node. Every load that can be off between measurements has its own switch. The firmware sets the switches through the I/O expander U2.
+
+### Signal paths
+
+![Signal paths from the XIAO GPIOs to the connectors: speed inputs with Schmitt triggers, the SPI bus shared by the sensor at P4 and the SD NAND, and the bridge converter of the DMS build](verification/signal-paths.svg)
+
+The sensor and the SD NAND share clock and data lines. Each has its own chip select. The sensor connection has no interrupt line, so the firmware reads the sensor's buffer on a timer, as it does today.
+
+Both drawings are generated from the board file and the parts list by [carrier_map.py](verification/carrier_map.py).
 
 ## Verification status
 
-The [Rev A build](verification/README.md#carrier-rev-a) passed ERC, DRC and the 290-pad wiring check. In1 is the continuous ground plane. In2 also carries 61 track segments. Review the [SPI return paths](verification/README.md#routing-and-return-paths) and trial the [M8 socket and USB opening](fit.md) before release. The [circuit review](verification/README.md#circuit-review-of-2026-12-22) lists open points, among them the battery plug and the speed divider.
+| Question | State | Evidence |
+| --- | --- | --- |
+| Does the board match the schematic? | Checked: 290 pads, no difference. KiCad's rule checks (ERC and DRC) report no error | [Build](verification/README.md#carrier-rev-a), [wiring check](verification/wiring.md) |
+| Does SPI work over the 30 cm sensor cable? | Computed: 407.80 ns margin at 1 MHz, 7.80 ns at 5 MHz, none at 8 MHz | [SPI and power estimates](verification/README.md#spi-and-power-estimates) |
+| Do board, cables and antenna fit the case? | Computed with models in 138 pairs. Two board corners almost touch the case, the XIAO touches it slightly | [Enclosure fit](fit.md) |
+| Does the circuit agree with the datasheets? | Reviewed on paper. Seven points are open | [Circuit review](verification/README.md#circuit-review-of-2026-12-22) |
+| Does the battery supply work, and is it safe beside USB? | **Not verified** | Bench test on the first board |
+| How far does the radio reach with the antenna under the board? | **Not verified** | [Antenna](fit.md#antenna) |
+| How accurate is the DMS build, and does it survive ESD? | **Not verified** | [DMS checks](verification/README.md#dms-configuration-and-bench-checks) |
+| Is the case tight and does everything survive vibration? | **Not verified** | Trial assembly |
+
+In1 is the continuous ground plane. In2 also carries 61 track segments, see [return paths](verification/README.md#routing-and-return-paths).
+
+### Before boards are ordered
+
+1. Decide on the [open points of the circuit review](verification/README.md#circuit-review-of-2026-12-22), above all the speed divider and the back-feed through the SPI lines.
+2. Get the datasheet of the encoder and [check its levels](verification/README.md#which-encoder-fits-the-speed-input).
+3. Cut back or test the [two board corners](fit.md#datum-and-outline) that almost touch the case.
+4. Solder one M8 socket as [described](fit.md#cable-entries) and try it in the machined wall.
+5. Compare the [radio range](fit.md#antenna) of the cut antenna on the case floor with a free antenna, in the closed case on a steel plate.
+6. Measure the height of the USB receptacle and [correct the machining drawing](fit.md#usb-c-access).
+7. Confirm the underside pads of the exact XIAO revision (TP3 to TP5).
+8. Complete the Altium import and an independent electrical and mechanical review.
+
+### Decisions since the draft
+
+The board follows the decisions of 2026-12-21 and 2026-12-22 except where this table says otherwise. The [backlog](../../TODO.md) has the open questions.
+
+| Topic | Decision or open question | Effect on Rev A |
+| --- | --- | --- |
+| Vibration sensor | Moves out of the case onto the machine, cable of at most 30 cm | Done with P4. The [sensor head](verification/p4-sensoranschluss.md#external-sensor-head-proposal-of-2026-12-22-not-decided) is a proposal |
+| LoRa | Very low priority, no Wio-SX1262. A later note asks to keep room for it above the XIAO | No LoRa on Rev A. Nobody has checked the room above the XIAO yet |
+| Recordings | Soldered SD NAND as a ring buffer | Part and chip select are on the board. Firmware is missing |
+| Antenna | First planned through a cutout to the wall or lid, then moved to the case floor on 2026-12-22 | Coax slot is on the board. The radio test decides |
+| Battery plug | Keep the equal plugs of P1 and P2 and warn (2026-12-22) | See the [warning](#connectors) |
+| Battery type | Li-ion 18650 for tests; lithium thionyl chloride for a product is under discussion | Open. The input path was not checked for that cell |
+| Rail enclosure | The node must also fit a BOPLA case | Open: adapter panel or a [wider carrier](../../docs/todo/modular-sensor-pcb-v1.1.md#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) |
 
 ## Connectors
 
@@ -36,7 +104,7 @@ Render and label positions come from the same Blender scene. After a change of t
 
 ### Shared sensor port P4
 
-Each Binder lead is soldered into the hole with its contact number ([order of work](fit.md#cable-entries)). Component population selects the sensor. Changing the cable alone cannot switch modes. The separate P3 and the digital GSV-pico interface have been removed from the design.
+P4 is six solder holes, not a plug. Each lead of the Binder M8 socket goes into the hole with its contact number ([order of work](fit.md#cable-entries)). The earlier connector P3 and the digital GSV-pico interface have been removed.
 
 | M8 / P4 | Binder wire | SPI build (default) | DMS build |
 | --- | --- | --- | --- |
@@ -47,15 +115,32 @@ Each Binder lead is soldered into the hole with its contact number ([order of wo
 | 5 | Grey | MISO | Open |
 | 6 | Pink | Switched 3.3 V | +Us |
 
-The [BOM](carrier/bom.csv) uses `Assembly` for SPI and `DMS assembly` for the bridge build. Both start with USB power. `Side` identifies front (F) or back (B). For DMS, omit U8, D2, C8, C9, R14, R15, R29–R31 and R36. Fit U12, U13, R12, R13, R40–R42, R44–R46 and C21–C26. **R36 and R40 are mutually exclusive.** Review reference return routing, noise and ESD protection with the bridge connected. See the [German wiring and assembly notes](verification/p4-sensoranschluss.md).
+IIS3DWB signals: MOSI and MISO carry data to and from the sensor, SCK is the clock, CS selects the chip. Bridge signals: ±Us is the supply of the bridge, ±Ud its output.
+
+#### Two builds
+
+The [BOM](carrier/bom.csv) has one column per build. `Side` says front (F) or back (B). Both builds start with USB power.
+
+| | SPI build (`Assembly`) | DMS build (`DMS assembly`) |
+| --- | --- | --- |
+| Measures | Vibration with an external IIS3DWB | Force or torque with a full strain-gauge bridge |
+| Only in this build | U8, D2, C8, C9, R14, R15, R29–R31, R36 | U12, U13, R12, R13, R40–R42, R44–R46, C21–C26 |
+| Link for contact 6 | R36 | R40 |
+
+> [!WARNING] R36 and R40 are mutually exclusive
+> Both feed contact 6. Fit exactly one of them.
+
+The DMS build has no ESD protection at P4, because D2 belongs to the SPI build. Check ESD, noise and the ground return with the bridge connected. More in [sensor port P4](verification/p4-sensoranschluss.md).
 
 ## Power and control
 
-- **USB bench setup.** Leave R1 open and P2 disconnected. R1 separates the TPS63031 output from the XIAO 3.3 V rail. The battery input runs through D1 and F1 to U3. Check regulation, sleep current and back-feed before fitting R1 for standalone battery operation. Keep USB and battery tests separate until the power paths have been validated.
-- **Speed.** U4 powers the encoder. U5 and U6 are Schmitt triggers. The optional open-collector pull-ups use R20–R22 and D8/D9 with USB 5 V. Confirm the encoder levels, edge timing and power source before fitting this option.
-- **I²C.** U2 (TCA6408A) controls encoder, SD and sensor power on P1–P3 of the expander. Its P4–P7 control ADC address A0/A1, power-down and bridge excitation. These port numbers are local to U2.
-- **SPI.** U7 (SD NAND) and the external acceleration sensor share SCK, MOSI and MISO. Verify chip-select states during startup and power cycling. R15, R29 and R30 use 82 Ω for the [simulated 30 cm harness](verification/README.md#carrier-rev-a). The six-wire sensor connection has no interrupt line. Check FIFO polling and bus timing on the actual cable.
-- **DMS.** U12 uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return. [Check offset and span](verification/README.md#dms-configuration-and-bench-checks) with the actual cable.
+Details behind the [power path](#power-path) and the [signal paths](#signal-paths).
+
+- **USB on the bench.** Leave R1 open and P2 disconnected. Before R1 is fitted for battery operation, check regulation, sleep current and back-feed. Never connect USB while R1 is fitted: two regulators would drive the same rail. The underside carries the note "R1 BAT ONLY: NO USB".
+- **Speed.** U4 supplies the encoder with 3.3 V at contact 1 of P1. This contact is an output without protection: never connect an external encoder supply to it. U5 and U6 are Schmitt triggers: they switch at two different voltages, so noise on a slow edge does not cause extra pulses. For open-collector encoders fit R20 to R22 and D8, D9; the pull-up then uses USB 5 V, so it does not work on battery. [Which encoder fits](verification/README.md#which-encoder-fits-the-speed-input)
+- **I²C.** Ports P1 to P3 of the expander U2 (TCA6408A) switch encoder, SD NAND and sensor. Ports P4 to P7 set address A0 and A1, power-down and bridge supply of the DMS build. These port names are not the connectors P1 to P5.
+- **SPI.** U7 (SD NAND) and the external sensor share SCK, MOSI and MISO. R15, R29 and R30 have 82 Ω for the [simulated 30 cm cable](verification/README.md#spi-and-power-estimates). Check the chip selects during startup and power cycling, and the timing on the real cable.
+- **DMS.** U12 (ADS1234) uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return of the board. [Check offset and span](verification/README.md#dms-configuration-and-bench-checks) with the actual cable.
 
 ## MCU pin map
 
@@ -69,7 +154,9 @@ The [BOM](carrier/bom.csv) uses `Assembly` for SPI and `DMS assembly` for the br
 | D8–D10 | 7, 8, 9 | SCK, MISO, MOSI |
 | Module underside TP5, TP4, TP3 | 39, 40, 41 | ADC_SCLK, ADC_DOUT, SD_CS |
 
-Confirm the underside pad positions on the exact XIAO revision. The carrier's own TP1–TP5 are separate test points for GND, V3, VBUS, BAT_PROT and GND respectively. The [layout study, section 18](verification/layout-study-esp32s3/layout-study.md#18-lora-option) ruled out the Wio underside stack at this mounting height. Rev A has no LoRa module. GPIO41 belongs to SD_CS.
+D2 (GPIO3) is a strapping pin: the ESP32-S3 reads its level at reset. Confirm the underside pad positions on the exact XIAO revision.
+
+The carrier has its own test points with similar names: TP1 GND, TP2 V3, TP3 VBUS, TP4 BAT_PROT, TP5 GND. GPIO41 was once planned for a LoRa module; that module [does not fit below the XIAO](verification/layout-study-esp32s3/layout-study.md#18-lora-option).
 
 ## Design files
 
@@ -77,8 +164,9 @@ Confirm the underside pad positions on the exact XIAO revision. The carrier's ow
 | --- | --- |
 | [KiCad 8 project](carrier/carrier.kicad_pro) · [Schematic](carrier/carrier.kicad_sch) · [Board](carrier/carrier.kicad_pcb) | Electrical and layout review |
 | [Carrier STEP](carrier/carrier.step) · [Assembly STEP](assembly.step) | Mechanical review with [model limitations](fit.md) |
-| [Layout study](verification/layout-study-esp32s3/layout-study.md) | Design alternatives and original assumptions. The connector arrangement above supersedes the earlier four-port proposal. |
+| [Layout study](verification/layout-study-esp32s3/layout-study.md) | Design alternatives and original assumptions. A table says what Rev A kept. |
 | [Verification](verification/README.md) | Current checks and historical results for the earlier DF40 design |
+| [Requirements of 2026-12-18](../../docs/hardware/traegerplatine-anforderungen.md) and [PCB plans](../../docs/todo/modular-sensor-pcb.md) | How the design came about. History |
 
 ### J1 contacts
 
@@ -90,15 +178,15 @@ The assembly views show the SPI build with the M8 socket, harnesses, antenna and
 
 | Carrier | Assembly |
 | --- | --- |
-| ![Front](renders/photo-carrier-front.jpg) | ![Harness](renders/photo-assembly-front.jpg) |
-| ![Bottom](renders/photo-carrier-bottom.jpg) | ![Top](renders/photo-assembly-top.jpg) |
-| ![M8 leads at P4](renders/photo-p4-detail.jpg) | ![Rear](renders/photo-assembly-rear.jpg) |
-| ![Top routing](renders/photo-layout-top.jpg) | ![Bottom routing](renders/photo-layout-bottom.jpg) |
-| ![SPI build, top](renders/photo-carrier-top.jpg) | ![DMS build, top](renders/photo-carrier-dms-top.jpg) |
-| ![Open enclosure](renders/photo-enclosure-open.jpg) | ![Open enclosure from above](renders/photo-enclosure-top.jpg) |
-| ![Antenna on the case floor](renders/photo-enclosure-floor.jpg) | ![Antenna cut line](renders/antenna-cut.jpg) |
-| ![M8 socket](renders/photo-m8-socket.jpg) | ![Closed enclosure with M8 cable](renders/photo-enclosure-closed.jpg) |
-| ![USB-C opening](renders/photo-enclosure-usb.jpg) | ![USB-C opening with cap](renders/photo-enclosure-usb-cap.jpg) |
+| ![Carrier in the SPI build at an angle: XIAO with USB-C at the near end, white connectors P1 and P2 at the long edge](renders/photo-carrier-front.jpg) | ![Carrier with M8 socket, battery and speed cables and antenna cable, without the case](renders/photo-assembly-front.jpg) |
+| ![Underside of the carrier with the SD NAND, both speed input circuits, the note R1 BAT ONLY: NO USB and the boxes to tick for the build](renders/photo-carrier-bottom.jpg) | ![Carrier with M8 socket and all cables straight from above](renders/photo-assembly-top.jpg) |
+| ![Close-up of the six coloured M8 leads in the numbered solder holes of P4](renders/photo-p4-detail.jpg) | ![Carrier with all cables from the M8 end, the antenna film visible below the board](renders/photo-assembly-rear.jpg) |
+| ![Bare board from above with visible copper tracks](renders/photo-layout-top.jpg) | ![Bare board from below with visible copper tracks](renders/photo-layout-bottom.jpg) |
+| ![SPI build from above. The pads of U12 are empty](renders/photo-carrier-top.jpg) | ![DMS build from above with the converter U12 fitted](renders/photo-carrier-dms-top.jpg) |
+| ![Carrier in the open enclosure, seen at an angle](renders/photo-enclosure-open.jpg) | ![Carrier in the open enclosure straight from above](renders/photo-enclosure-top.jpg) |
+| ![Antenna film with its coax on the case floor between the screw bosses, carrier removed](renders/photo-enclosure-floor.jpg) | ![Photo of the antenna film, cable side: only the marked corner of 7.8 × 3.1 mm beside the text 2.4G A-02 is cut off](renders/antenna-cut.jpg) |
+| ![Six-pole M8 socket in the end wall of the case, seen from outside](renders/photo-m8-socket.jpg) | ![Closed case with the M8 sensor cable and the battery and speed cables](renders/photo-enclosure-closed.jpg) |
+| ![USB-C receptacle in the opening of the case wall](renders/photo-enclosure-usb.jpg) | ![The USB-C opening in the case wall closed with a silicone cap](renders/photo-enclosure-usb-cap.jpg) |
 
 KiCad views · [Front](renders/carrier-front.jpg) · [Rear](renders/carrier-rear.jpg) · [SPI top](renders/carrier-top.jpg) · [DMS top](renders/carrier-dms-top.jpg) · [Bottom](renders/carrier-bottom.jpg) · [Open enclosure](renders/enclosure-open.jpg) · [All images](renders/)
 

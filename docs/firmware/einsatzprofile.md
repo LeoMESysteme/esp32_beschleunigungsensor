@@ -8,7 +8,7 @@ The node is meant for rail vehicles first, and for stationary machines such as p
 
 **In short:**
 
-- `preset` lists the presets, `preset rail-bogie` applies one. The range and the spectrum interval take effect at the next capture, the trigger settings at the next window.
+- `preset` lists the presets, `preset rail-bogie` applies one. The range takes effect at the next capture, the spectrum interval and the trigger settings at the next 1 s window. (The reply of the firmware names the next capture for the spectrum too.)
 - Settings are saved in NVS about 2 s after any change. The learned band is saved when the monitor arms and then at most every 10 minutes. After a restart with unchanged settings the node is armed again from the first window.
 - **The rail presets are starting points.** Their ranges follow the EN 61373 mounting categories; their thresholds are not yet based on recordings from a vehicle. Tune them from the first recordings at the real position.
 - **The IIS3DWB covers car body and bogie, not the axle box.** Axle box shocks reach far beyond its ±16 g.
@@ -93,7 +93,7 @@ sequenceDiagram
 - **Commands:** `store` shows what is saved, `store forget` erases it. Restart the node right after `store forget`: until then a changed setting or an armed monitor saves its record again.
 
 > [!WARNING] An old band can come back
-> `baseline reset` forgets the band in use, not the saved one. If the node restarts before the new band is learned and saved, it restores the old band and is armed with it. After a change at the machine keep the node running until `events` shows the phase `armed` and `store` a new write of the band. (Read from `main/node_store.cpp`, not tried on the board.)
+> `baseline reset` forgets the band in use, not the saved one, except when an event is active at that moment. If the node restarts before the new band is learned and saved, it restores the old band and is armed with it. After a change at the machine keep the node running until `events` shows the phase `armed` and `store` a new write of the band. (Read from `main/node_store.cpp`, not tried on the board.)
 
 ## 4. Planned: operating states and context
 

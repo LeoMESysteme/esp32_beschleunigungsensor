@@ -4,7 +4,8 @@ Reads out/boards.json (written by extract_boards.py) and writes
   out/results.json   all numbers
   out/tables.md      the tables used in ../signal-integrity.md
   figures/*.svg      reference-plane maps and simulated waveforms
-Run through run.py. Inputs that are assumptions, not datasheet values, are collected in
+Run this file directly to repeat the archived DF40 analysis from the saved out/boards.json. run.py
+models Rev A instead and uses the functions here. Inputs that are assumptions, not datasheet values, are collected in
 ASSUME below and printed into tables.md.
 """
 import heapq
@@ -858,12 +859,13 @@ def analog_victims(xt):
 COL = {'solid': '#1a9850', 'edge': '#fdae61', 'far': '#d73027', 'none': '#7f0000', 'in2': '#7b3294', 'antipad': '#80cdc1'}
 
 
-def svg_board(board, nets, fname, title):
+def svg_board(board, nets, fname, title, desc):
     D = B[board]
     x0, y0, x1, y1 = D['edge_bbox']
     s = 14 if board == 'carrier' else 30  # px per mm
     W, H = max((x1 - x0) * s + 300, 760), max((y1 - y0) * s + 70, 300)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" viewBox="0 0 {W:.0f} {H:.0f}" font-family="sans-serif" font-size="11">',
+         f'<title>{title}</title><desc>{desc}</desc>',
          f'<rect width="100%" height="100%" fill="white"/><text x="10" y="18" font-size="13" font-weight="bold">{title}</text>']
     tx = lambda x: (x - x0) * s + 10
     ty = lambda y: (y - y0) * s + 40
@@ -896,11 +898,11 @@ def svg_board(board, nets, fname, title):
         o.append(f'<circle cx="{tx(v["at"][0]):.1f}" cy="{ty(v["at"][1]):.1f}" r="{v["size"] / 2 * s:.1f}" fill="{fill}" stroke="{col}"/>')
     for p in D['pads']:
         if p['ref'] in ('U1', 'J1', 'J2', 'R6', 'R7', 'R8') and p['pad'] in ('1',):
-            o.append(f'<text x="{tx(p["at"][0]) + 4:.1f}" y="{ty(p["at"][1]) - 4:.1f}" fill="#333">{p["ref"]}</text>')
+            o.append(f'<text x="{tx(p["at"][0]) + 4:.1f}" y="{ty(p["at"][1]) - 4:.1f}" fill="#111" font-size="13" font-weight="bold" stroke="white" stroke-width="3" paint-order="stroke">{p["ref"]}</text>')
     ly = 40
     lx = (x1 - x0) * s + 30
-    for k, lab in (('solid', 'adjacent GND plane, +-3h covered'), ('edge', 'plane under centre, edge within 3h'), ('far', 'adjacent plane missing, far plane only'),
-                   ('none', 'no plane'), ('antipad', 'via or hole clearance (under 1 mm)'), ('in2', 'track on In2 (In1 1.04 mm away)')):
+    for k, lab in (('solid', 'solid: GND plane below and beside the track'), ('edge', 'edge: plane below, its edge within 0.6 mm'), ('far', 'gap: no plane on the next layer'),
+                   ('none', 'no plane on either inner layer'), ('antipad', 'antipad: clearance of a via or hole'), ('in2', 'In2: track runs in the plane layer')):
         o.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 22}" y2="{ly}" stroke="{COL[k]}" stroke-width="4"/><text x="{lx + 28}" y="{ly + 4}">{lab}</text>')
         ly += 18
     o.append(f'<text x="{lx}" y="{ly + 6}">dashed = B.Cu, solid = F.Cu/In2</text>')
@@ -910,44 +912,46 @@ def svg_board(board, nets, fname, title):
     o.append(f'<text x="{lx}" y="{ly + 84}">light grey = other nets on F.Cu/B.Cu</text>')
     o.append(f'<text x="{lx}" y="{ly + 100}">dark grey = other nets on In2</text>')
     o.append('</svg>')
-    (FIG / fname).write_text('\n'.join(o), encoding='utf-8')
+    (FIG / fname).write_text('\n'.join(o) + '\n', encoding='utf-8', newline='\n')
 
 
-def svg_waves(cases, fname, title):
-    W, H, ml, mt, pw, ph = 980, 300 * len(cases), 60, 30, 380, 220
+def svg_waves(cases, fname, title, desc):
+    """One row per case: the whole 30 ns and the edge. cases: (label, result, [(level V, text)])."""
+    W, H, ml, mt, pw, ph, gap = 1080, 300 * len(cases) + 20, 50, 60, 380, 220, 50
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="sans-serif" font-size="11">',
-         '<rect width="100%" height="100%" fill="white"/>']
+         f'<title>{title}</title><desc>{desc}</desc>',
+         f'<rect width="100%" height="100%" fill="white"/><text x="10" y="18" font-size="13" font-weight="bold">{title}</text>']
     cols = ['#1b9e77', '#d95f02', '#7570b3', '#e7298a']
-    for row, (lab, res) in enumerate(cases):
+    for row, (lab, res, levels) in enumerate(cases):
         t, w, names = res['_wave']
         t = np.array(t) * 1e9
         w = np.array(w)
-        for colno, (t0, t1) in enumerate(((0, 30), (1.5, 6.5))):
-            X = ml + colno * (pw + 110)
-            Y = mt + row * 300
-            o.append(f'<text x="{X}" y="{Y - 10}" font-weight="bold">{lab}{" (zoom)" if colno else ""}</text>')
+        Y = mt + row * 300
+        for colno, (t0, t1, dt) in enumerate(((0, 30, 5), (1, 7, 1))):
+            X = ml + colno * (pw + gap)
+            o.append(f'<text x="{X}" y="{Y - 10}" font-weight="bold">{lab}{" (the edge enlarged)" if colno else ""}</text>')
             o.append(f'<rect x="{X}" y="{Y}" width="{pw}" height="{ph}" fill="none" stroke="#999"/>')
             vmin, vmax = -0.5, 4.3
             fx = lambda x: X + (x - t0) / (t1 - t0) * pw
             fy = lambda v: Y + ph - (v - vmin) / (vmax - vmin) * ph
             for v in (0, 1, 2, 3, 4):
-                o.append(f'<line x1="{X}" y1="{fy(v):.1f}" x2="{X + pw}" y2="{fy(v):.1f}" stroke="#eee"/><text x="{X - 28}" y="{fy(v) + 4:.1f}">{v} V</text>')
-            for v, lab2 in ((0.7 * VDD, 'VIH IIS3DWB'), (0.3 * VDD, 'VIL IIS3DWB')):
-                o.append(f'<line x1="{X}" y1="{fy(v):.1f}" x2="{X + pw}" y2="{fy(v):.1f}" stroke="#aaa" stroke-dasharray="3 3"/><text x="{X + pw + 3}" y="{fy(v) + 4:.1f}" fill="#888">{lab2}</text>')
-            nt = 6
-            for i in range(nt + 1):
-                tt = t0 + (t1 - t0) * i / nt
-                o.append(f'<text x="{fx(tt) - 8:.1f}" y="{Y + ph + 14}">{tt:.1f}</text>')
-            o.append(f'<text x="{X + pw / 2 - 10}" y="{Y + ph + 28}">t / ns</text>')
+                o.append(f'<line x1="{X}" y1="{fy(v):.1f}" x2="{X + pw}" y2="{fy(v):.1f}" stroke="#eee"/><text x="{X - 6}" y="{fy(v) + 4:.1f}" text-anchor="end">{v} V</text>')
+            for v, text in levels:
+                o.append(f'<line x1="{X}" y1="{fy(v):.1f}" x2="{X + pw}" y2="{fy(v):.1f}" stroke="#aaa" stroke-dasharray="3 3"/>')
+                if colno == 0:
+                    o.append(f'<text x="{X + pw - 4}" y="{fy(v) - 4:.1f}" text-anchor="end" fill="#666">{text}</text>')
+            for tt in range(t0, t1 + 1, dt):
+                o.append(f'<text x="{fx(tt):.1f}" y="{Y + ph + 14}" text-anchor="middle">{tt}</text>')
+            o.append(f'<text x="{X + pw / 2}" y="{Y + ph + 28}" text-anchor="middle">Time (ns)</text>')
             m = (t >= t0) & (t <= t1)
             for k in range(w.shape[1]):
                 pts = ' '.join(f'{fx(a):.1f},{fy(b):.1f}' for a, b in zip(t[m], w[m, k]))
                 o.append(f'<polyline points="{pts}" fill="none" stroke="{cols[k]}" stroke-width="1.4"/>')
-            if colno == 0:
-                for k, nm in enumerate(names):
-                    o.append(f'<line x1="{X + 10}" y1="{Y + 14 + 14 * k}" x2="{X + 28}" y2="{Y + 14 + 14 * k}" stroke="{cols[k]}" stroke-width="2"/><text x="{X + 32}" y="{Y + 18 + 14 * k}">{nm}</text>')
+        lx = ml + 2 * pw + gap + 16
+        for k, nm in enumerate(names):
+            o.append(f'<line x1="{lx}" y1="{Y + 14 + 18 * k}" x2="{lx + 22}" y2="{Y + 14 + 18 * k}" stroke="{cols[k]}" stroke-width="2"/><text x="{lx + 28}" y="{Y + 18 + 18 * k}">{nm}</text>')
     o.append('</svg>')
-    (FIG / fname).write_text('\n'.join(o), encoding='utf-8')
+    (FIG / fname).write_text('\n'.join(o) + '\n', encoding='utf-8', newline='\n')
 
 
 # --- Markdown tables ---------------------------------------------------------------------
@@ -975,13 +979,21 @@ def main():
     R['timing'] = timing(sim)
     R['power'] = power()
     R['via_cap_pF'] = round(via_cap_pF(), 3)
-    svg_waves([('SCK, ESP32-S3 drive 20 mA (33 Ohm), tr 1 ns', sim['SCK_nom']), ('SCK, drive 40 mA (16.5 Ohm), tr 0.5 ns', sim['SCK_fast']),
-               ('MISO, IIS3DWB SDO (50 Ohm), tr 2 ns', sim['MISO'])], 'spi-waveforms.svg', 'SPI waveforms')
-    svg_board('carrier', {'SCK', 'SCK_IO', 'MOSI', 'MOSI_IO', 'MISO', 'CS1', 'CS1_IO', 'INT1', 'INT2', 'SDA', 'SCL'}, 'carrier-reference.svg',
-              'Carrier: reference plane under SPI, interrupt and I2C tracks (V1, committed)')
+    peak = {k: sim[k]['probes']['IIS3DWB pin']['overshoot_V'] for k in ('SCK_nom', 'SCK_fast')}
+    iis = [(0.7 * VDD, 'VIH IIS3DWB'), (0.3 * VDD, 'VIL IIS3DWB'), (VDD + 0.3, 'IIS3DWB limit 3.6 V')]
+    esp = [(DS['esp_vih'] * VDD, 'VIH ESP32-S3'), (DS['esp_vil'] * VDD, 'VIL ESP32-S3')]
+    svg_waves([('SCK, drive 20 mA (33 Ohm), edge 1 ns', sim['SCK_nom'], iis), ('SCK, drive 40 mA (16.5 Ohm), edge 0.5 ns', sim['SCK_fast'], iis),
+               ('MISO, sensor output 50 Ohm, edge 2 ns', sim['MISO'], esp)], 'spi-waveforms.svg', 'Simulated SPI edges of the archived DF40 design',
+              f'Simulated. At the default drive the clock at the sensor overshoots by {1e3 * peak["SCK_nom"]:.0f} mV. At 40 mA and a 0.5 ns edge it overshoots by '
+              f'{peak["SCK_fast"]:.2f} V and passes the limit of 3.6 V. MISO rises without ringing. The driver starts at 2 ns.')
+    svg_board('carrier', {'SCK', 'SCK_IO', 'MOSI', 'MOSI_IO', 'MISO', 'CS1', 'CS1_IO', 'INT1', 'INT2', 'IRQ', 'DRDY', 'SDA', 'SCL'}, 'carrier-reference.svg',
+              'Archived F2 carrier: reference plane under the SPI, interrupt and I2C tracks',
+              'Top view of the routed board. Most of the tracks run over a solid GND plane. Around J1 and J2 the In2 plane is cut by tracks, and CS1, INT1, INT2, '
+              'DRDY and SCK cross the gaps. SDA runs on In2 for most of its length.')
     svg_board('vibration', {'SCK', 'MOSI', 'MISO', 'CS1', 'INT1', 'INT2', 'VS', 'V3'}, 'vibration-reference.svg',
-              'Vibration board: reference plane under the sensor nets (V1, committed)')
-    (OUT / 'results.json').write_text(json.dumps(R, indent=1, default=float), encoding='utf-8')
+              'Archived vibration board: reference plane under the sensor tracks',
+              'Top view of the routed board. The INT2 track on In2 cuts the plane, and SCK and CS1 cross that cut near J1. A second short gap of CS1 lies near the sensor U1.')
+    (OUT / 'results.json').write_text(json.dumps(R, indent=1, default=float), encoding='utf-8', newline='\n')
 
     # tables.md
     T = []
@@ -1044,7 +1056,7 @@ def main():
     T.append('\n```\n' + json.dumps({k: P[k] for k in ('carrier_V3_branches', 'decoupling', 'df40', 'i2c')}, indent=1) + '\n```')
     T.append('\n## Assumptions\n')
     T.append(md_table(['Name', 'Value'], [[k, v] for k, v in ASSUME.items()]))
-    (OUT / 'tables.md').write_text('\n'.join(T) + '\n', encoding='utf-8')
+    (OUT / 'tables.md').write_text('\n'.join(T) + '\n', encoding='utf-8', newline='\n')
     print('wrote', OUT / 'results.json', OUT / 'tables.md', 'and figures')
 
 

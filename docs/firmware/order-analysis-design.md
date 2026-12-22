@@ -11,7 +11,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 | Window and axes | 10.65 s, one axis | recommendation |
 | Weakest race or ball impact found in every window | 0.02 g, default bearing, impacts at 3 kHz | simulated |
 | Wrong part, default bearing | 0 of 1,064 windows | simulated |
-| Wrong part, nine other geometries with random slip | 166 of 5,670 windows | simulated |
+| Wrong part, nine geometries with random slip (the default is one of them) | 166 of 5,670 windows | simulated |
 | False alarms on the noise of a still sensor | 0 of 464 windows | simulated on a bench recording |
 | False alarms on healthy bearings of public test rigs | **61 of 113 recordings** | [measured by others](../research/real-bearing-data.md) |
 | Speed range | 96 to 2000 rpm with the present envelope module | computed |

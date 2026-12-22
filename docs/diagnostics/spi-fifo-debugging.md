@@ -6,7 +6,7 @@ From the afternoon of 2026-12-04 to 2026-12-09, full-rate recordings stopped wit
 
 **Status: fixed on 2026-12-09.** The trigger is the INT1 output of the IIS3DWB. The firmware on `main` keeps it off and reads the FIFO on a timer. A one-hour recording passed without an error. Why the output disturbs the SPI transfer inside the sensor is still unknown.
 
-![Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 141 of 155 runs failed, mostly within a second. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour.](../assets/spi-fault-runs.svg)
+![Time until the fault or the end of each run on a logarithmic scale. With the INT1 output on, 150 of 164 runs failed, mostly within a second; nine of them are not drawn, because their length was not recorded. The 14 clean ones had little or no USB traffic. With the output off, all 9 runs were clean, the last one for one hour.](../assets/spi-fault-runs.svg)
 
 ## In short
 
@@ -1195,6 +1195,8 @@ The wake period is 7.4 ms on average, not 4 ms: the task reads and processes eve
 | FIFO headroom | 512 entries are about 19 ms. A wake finds about 197 entries on average, so about 12 ms are left, against about 17 ms with the watermark interrupt | run 173 |
 | Capture ring | high water 14-15 of 128 blocks in the full profile | runs 168 and 170 |
 | Wake-ups | 136 timer wakes per second with 3.1 blocks each, instead of about 417 watermark interrupts (forecast was about 250) | run 173 |
+
+*Corrected on 2026-12-22: 7.4 ms and 197 entries belong to a whole cycle from wake to wake. When the wait ends, about 165 entries are waiting and the oldest is about 6 ms old, so about 13 ms are left ([model](../firmware/datenpfad-und-verarbeitung.md#22-one-block-step-by-step)).*
 
 **Production:** the fault also occurs without heavy USB traffic (runs 137, 139, 140, 151). The fix therefore matters for every profile, including monitoring over Wi-Fi or CAN, not only for the raw USB stream. For the 1 s windows, the 10 s event pre-trigger and the 10 Hz GSVmulti stream, 2-3 ms of extra latency are negligible.
 

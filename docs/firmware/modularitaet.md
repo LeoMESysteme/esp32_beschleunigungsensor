@@ -76,7 +76,7 @@ flowchart TB
 5. **Split the large files.** `monitor.cpp` into band, events, fast path and raw ring. `shell_commands.cpp` into one file per command group.
 6. **Host tests.** With the state behind small classes instead of namespace globals, the C++ modules can run on the PC. Today only the modules without globals and hardware do: `impact_rhythm`, `echo` and `wifi_arguments` have C++ tests under `tests/`.
 
-Suggested order: first the channel table in INFO, because the gateway and the protocol fix it for a long time; then the monitor over N channels; then the sensor interface when a second sensor is actually built.
+Suggested order: first the channel table in INFO, because the gateway and the protocol fix it for a long time; then the monitor over N channels; then the sensor interface when a second sensor is actually built. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) with order analysis on the node is a larger change of its own; its modules are not part of this list.
 
 ## 3. Costs of more modularity
 
@@ -84,7 +84,7 @@ Suggested order: first the channel table in INFO, because the gateway and the pr
 | --- | --- | --- |
 | **CPU per call.** A virtual call or `std::function` costs a few nanoseconds plus a lost inlining chance. | Harmless per block (417 per second, under 0.01 % of a core). Measurable per sample: 80,000 sensor values and 30,000 filter outputs per second. SIMD in this loop saved 57 ms per window. | Interfaces at block or window level only. Keep the resampler, statistics and FFT loops as typed, inlined code; select variants at compile time (templates) or at session start, not per sample. |
 | **Memory for flexible sizes.** Fixed arrays become sized at runtime. | The learned set grows with the channel count: 49 KiB per channel for up to 24 h since the hybrid set of 2026-12-11. 20 channels need about 1 MB. | Size buffers once at session start, from PSRAM. |
-| **Bandwidth for self-describing frames.** Channel IDs in every frame cost bytes. | A channel table in INFO costs nothing per frame. IDs in every STATS value would add about 10 % to STATS. | Describe channels once in INFO; keep fixed layouts per frame and session. |
+| **Bandwidth for self-describing frames.** Channel IDs in every frame cost bytes. | A channel table in INFO costs nothing per frame. One byte of ID for each of the 18 STATS values would add 16 % to the frame. | Describe channels once in INFO; keep fixed layouts per frame and session. |
 | **Timing becomes harder to see.** More layers hide what runs in the FIFO budget, which can shrink to [6 ms](ressourcen-und-optimierung.md#3-latency). | Capture task on core 1. | Keep the `stats` split counters per part and add one per sensor. |
 | **More code and more tests.** Every abstraction needs a reference model and a test. | Python models, unit tests. | Generalise only when a second user exists (sensor, channel or protocol field). |
 

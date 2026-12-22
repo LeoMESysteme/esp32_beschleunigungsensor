@@ -9,6 +9,11 @@ and adds block placements for three variants. Standard library only.
     freecadcmd antenna_fit.py           # antenna and cable fit in the case model -> antenna.json
     python layout_study.py              # again, to draw the antenna result into antenna.svg
 
+The V1 parts and the F2 outline come from the revision before Rev A. Set PCB_V1_OUTPUT to a copy of it:
+
+    git archive 8a80281 hardware/v1/tools hardware/v1/carrier | tar -x -C <dir>
+    PCB_V1_OUTPUT=<dir>/hardware/v1 python layout_study.py
+
 Coordinates: carrier frame in mm, origin at the upper left bounding corner in top view, x right (USB-C end at +x),
 y down, z = 0 at the boss seat (carrier underside), carrier top at z = 1.6.
 """
@@ -59,7 +64,7 @@ SCREW_HEAD_R = 2.75                      # keepout for an M2.5 pan head with was
 SPACER_R = 1.0                           # lid press spacer at the right bosses: <= 2.2 mm dia. to clear the XIAO edge
 CENTRE = (26.3, 14.75)                   # board centre (bounding box)
 
-# Herr Kabelitz's machining drawing (1551WHFL, handwritten): four 4.9 mm holes in one long wall at 11.7 mm pitch,
+# Machining drawing of the case (1551WHFL, handwritten): four 4.9 mm holes in one long wall at 11.7 mm pitch,
 # 10.7 / 22.4 / 34.1 / 45.8 mm from the 56.48 mm bottom-face edge, i.e. symmetric about the case centre
 # x = 27.25. Assumed wall: y = 0 (see layout-study.md, the drawing views disagree). Hole centre about 4.5 mm
 # below the box rim (z = 10.7) -> z = 6.2.
@@ -734,7 +739,8 @@ def antenna_svg(ant, data):
     o = []
     W = int(62 * k + 60)
     o.append('<text x="10" y="24" font-size="17" font-weight="700" fill="%s">Antenna: FPC A-02 on the lid, cable from the XIAO U.FL (variant A)</text>' % COL['text'])
-    o.append('<text x="10" y="44" font-size="12" fill="%s">FreeCAD check against the case model (antenna_fit.py); bend radius %.1f mm, cable %.2f mm; lid slice at the radiator height (white = free); press spacers Ø%.1f at the right bosses</text>' % (COL['dim'], ant['bend_r'], CABLE_D, ant.get('design_spacer_d', 2.0)))
+    o.append('<text x="10" y="44" font-size="12" fill="%s">FreeCAD check against the case model (antenna_fit.py); bend radius %.1f mm, cable %.2f mm;</text>' % (COL['dim'], ant['bend_r'], CABLE_D))
+    o.append('<text x="10" y="60" font-size="12" fill="%s">lid slice at the radiator height (white = free); press spacers Ø%.1f at the right bosses</text>' % (COL['dim'], ant.get('design_spacer_d', 2.0)))
     ox, oy = 30 + 3.4 * k, 66 + 4 * k
 
     def P(x, y):
@@ -817,7 +823,8 @@ def antenna_svg(ant, data):
         colr = COL['board_line'] if row['fits'] else COL['warn']
         o.append('<text x="10" y="%.1f" font-size="11" fill="%s">%s %s: %s</text>' % (ty + 18 * (i + 1), colr, '✓' if row['fits'] else '✗', os_.esc(row['name']), os_.esc(row['short'])))
     H = ty + 18 * (len(ant['candidates']) + 1) + 10
-    return os_.svg_doc('\n'.join(o), W, H)
+    return os_.svg_doc('<g transform="translate(45,0)">%s</g>' % '\n'.join(o), W + 60, H, 'Antenna A-02 on the inside of the lid (first round, superseded)',
+                       'Top view and section. The radiator fits at x 6.2 to 43.6 mm and y 6.0 to 23.5 mm and needs 52 of 63 mm cable. The five other positions collide. The lid later turned out to face the machine, which rules this position out.')
 
 
 def usb_svg():
@@ -895,7 +902,8 @@ def usb_svg():
                                    ('#455a64', 'grey: overmold 12.35 x 6.5, receptacle 8.94 x 3.26, plug shell 8.25 x 2.4'))):
         o.append('<text x="%.1f" y="%.1f" font-size="10.5" fill="%s">%s</text>' % (fx0, y0 + 15 * i, colr, os_.esc(t)))
     H = y0 + 15 * 4 + 10
-    return os_.svg_doc('\n'.join(o), F(25.5, 0)[0] + 20, H)
+    return os_.svg_doc('\n'.join(o), max(F(25.5, 0)[0] + 20, fx0 + 480), H, 'USB-C plug through a 13 x 7 mm cut (first round, superseded)',
+                       'Section and outside view of the end wall. With the XIAO 1.81 mm from the wall the plug overmold enters a 13.0 x 7.0 mm cut by 2.2 mm. The 9 x 3.4 mm cut passes only the plug shell in this estimate.')
 
 
 # ----------------------------------------------------------------------------- underside (variant A)
@@ -1000,7 +1008,8 @@ def underside_svg(data, ant_under):
              'No screw heads or nuts below (screws come from above into the bosses); no ribs; antenna cable runs above the board (lid route)']
     for i, ln in enumerate(lines):
         o.append('<text x="10" y="%.1f" font-size="11.5" fill="%s"%s>%s</text>' % (ty + i * 17, COL['text'], ' font-weight="700"' if i == 1 else '', os_.esc(ln)))
-    return os_.svg_doc('\n'.join(o), W, ty + len(lines) * 17 + 10)
+    return os_.svg_doc('\n'.join(o), W, ty + len(lines) * 17 + 10, 'Variant A, carrier underside, first round',
+                       'Underside seen from above with the boss keepouts. 1227 mm2 are usable. SD NAND, its load switch, the power input protection and the speed inputs could move down and free 298 mm2 on top.')
 
 
 def write_svgs(data, parts, res, ant):
@@ -1009,7 +1018,7 @@ def write_svgs(data, parts, res, ant):
         pan = Panel(key, data, parts, res, pid=key.lower(), ant=ant)
         body, w, h = pan.build()
         leg, ly = legend(10, h + 26)
-        (HERE / fn).write_text(os_.svg_doc(body + '\n' + leg, w, ly + 4), encoding='utf8', newline='\n')
+        (HERE / fn).write_text(os_.svg_doc(body + '\n' + leg, w, ly + 4, VARIANTS[key]['title'], VARIANTS[key]['sub'] + '. Top view with block sizes, first round of the study.'), encoding='utf8', newline='\n')
     # overview: three compact panels side by side plus a legend
     out, x = [], 0
     ch = 0
@@ -1021,7 +1030,8 @@ def write_svgs(data, parts, res, ant):
         ch = max(ch, h)
     leg, ly = legend(12, ch + 22, 10)
     out.append(leg)
-    (HERE / 'overview.svg').write_text(os_.svg_doc('\n'.join(out), x, ly + 4), encoding='utf8', newline='\n')
+    (HERE / 'overview.svg').write_text(os_.svg_doc('\n'.join(out), x, ly + 4, 'Variants A, B and C side by side, first round',
+        'Three top views in the same case: XIAO ESP32S3 at the USB end, ESP32-S3-WROOM-1U and ESP32-S3-MINI-1U in the middle of the board with a separate USB-C receptacle. A was chosen.'), encoding='utf8', newline='\n')
     if ant:
         (HERE / 'antenna.svg').write_text(antenna_svg(ant, data), encoding='utf8', newline='\n')
     (HERE / 'usb-cutout.svg').write_text(usb_svg(), encoding='utf8', newline='\n')

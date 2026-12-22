@@ -166,7 +166,7 @@
         kit.toggle({ label: "Use the speed pulses", value: true, input: set("pulses") })],
       picture: [caption("1. Raw acceleration, first 80 ms"), signal.element, caption("2. Band-pass 2 to 4 kHz, height of the ringing"), height.element,
         caption("3. Spectrum of the envelope over shaft angle, 10.65 s"), orders.element], results: [facts.element, why],
-      note: "Simulated in this page: 3 kHz ringing, impacts of equal size, white noise of 11 mg, no load zone. Colours in step 3: where each part would put its line (±2.5 %). Verdict by the rules of the study. A real machine adds other sources.",
+      note: "Simulated in this page: 3 kHz ringing, impacts of equal size (a ball hits one race with full and the other with half strength), white noise of 11 mg, no load zone. Colours in step 3: where each part would put its line (±2.5 %). Verdict by the rules of the study. A real machine adds other sources.",
     });
     compute();
     if (!globalThis.DiagnosisData) document.head.append(el("script", { src: rules, load: compute, error: () => { why.textContent = "The rules could not be loaded; the three steps still work."; } }));

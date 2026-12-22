@@ -54,7 +54,7 @@ CONNECTIONS = [
     ("P4", "Sensor on M8", ["M8", "P4 1", "P4 6"], 1.8,
      ["The six leads of the M8 socket are soldered. The parts on the board decide which sensor fits: IIS3DWB over SPI or a strain-gauge bridge (DMS).",
       "Changing the cable alone cannot switch the mode."],
-     [(README + "#shared-sensor-port-p4", "Shared sensor port P4"), (FIT + "#cable-entries", "Soldering the leads"), (V1 + "verification/p4-sensoranschluss.md", "Wiring and assembly notes (German)")]),
+     [(README + "#shared-sensor-port-p4", "Shared sensor port P4"), (FIT + "#cable-entries", "Soldering the leads"), (V1 + "verification/p4-sensoranschluss.md", "Wiring and assembly notes")]),
     ("USB", "USB-C", ["USB"], 2.0,
      ["Supply, data and flashing on the bench. Keep USB and battery tests separate until the power paths are validated.",
       "The opening in the case wall has to match the height of the soldered receptacle."],
@@ -192,9 +192,15 @@ def outlines(boards, parts):
                 if boards[ref]["side"] == face:
                     shapes.setdefault(ref, pads[ref])
         mm = round((project(to, 31, 15)[0] - project(to, 30, 15)[0]) * UNITS)
-        out[name] = {"file": render, "alt": text, "face": face, "to": to, "back": inverse(to), "mm": mm,
+        out[name] = {"file": render, "px": pixels(render), "alt": text, "face": face, "to": to, "back": inverse(to), "mm": mm,
                      "pads": {k: d for k, d in pads.items() if shapes.get(k) != d}, "shapes": {k: [d, *bounds(d)] for k, d in shapes.items()}}
     return out
+
+
+def pixels(render):
+    """Width of a picture in site/renders, from the size box of the AVIF file."""
+    data = (Path(__file__).with_name("renders") / f"{render}.avif").read_bytes()[:4000]
+    return max(int.from_bytes(data[m.end() + 4:m.end() + 8], "big") for m in re.finditer(b"ispe", data))
 
 
 def collect(read):
@@ -227,7 +233,7 @@ def collect(read):
         pin = at["M8 left"] if ref == "P4" else at[targets[0]]
         items.append({"id": ref, "name": name, "x": round(x, 4), "y": round(y, 4), "pin": pin, "zoom": zoom, "words": words, "with": TOGETHER.get(ref, [ref]),
                       "links": [[page_link(t), label] for t, label in links], "table": tables.get(ref)})
-    scenes = [{"file": path.rsplit("photo-", 1)[1][:-4], "name": name, "text": text, "link": [page_link(t), label]} for path, name, text, t, label in SCENES]
+    scenes = [{"file": path.rsplit("photo-", 1)[1][:-4], "px": pixels(path.rsplit("photo-", 1)[1][:-4]), "name": name, "text": text, "link": [page_link(t), label]} for path, name, text, t, label in SCENES]
     return {"items": items, "parts": parts, "views": outlines(boards, parts), "scenes": scenes}
 
 
@@ -261,9 +267,13 @@ def film():
                    for i, (path, name, *_) in enumerate(SCENES))
 
 
-def stage(image_html, eager):
+HERO = ("(min-width: 1281px) min(84.4vw, 169vh - 230px, 1587px), (min-width: 861px) min(100vw, max(512px, 160vh - 435px)), "
+        "min(150vw, max(549px, 183vh - 238px))")               # width of the picture on the landing page, see --high in site.css
+
+
+def stage(image_html, eager, sizes="(min-width: 1100px) 70vw, 100vw"):
     return image_html(OVERVIEW, VIEWS["case"][3], "board.html",
-                      eager=eager, sizes="(min-width: 1100px) 68vw, 100vw")
+                      eager=eager, sizes=sizes)
 
 
 def warning(site):
