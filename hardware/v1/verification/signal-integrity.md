@@ -1,6 +1,8 @@
 # V1 signal and power integrity from the routed layout
 
-**Scope:** area C of the V1 verification, signal and power integrity of the committed V1 boards: the [carrier](../carrier/carrier.kicad_pcb) and the [vibration board](../vibration/vibration.kicad_pcb) on `main` (19d1b95), rerun on the same day after the carrier got the F2 outline and was routed again (working tree, not committed). Only MOSI, SCK and IRQ on the carrier changed, by at most 5 mm of track; no conclusion changed. The pinout review and the SPICE simulation of the circuits are separate parts. **Status:** calculation, 2026-12-21. Nothing was built or measured.
+> **Archived DF40 design.** The calculations below describe the internal daughterboard. For the external M8 connection, use the [Rev A SPI and power estimates](README.md#spi-and-power-estimates). The conservative read margin at 5 MHz is +7.88 ns in the 30 cm cable model.
+
+**Scope:** area C of the V1 verification, signal and power integrity of the committed V1 boards: the earlier F2 carrier and the [vibration board](../vibration/vibration.kicad_pcb) on `main` (19d1b95), rerun on the same day after the carrier got the F2 outline and was routed again (working tree, not committed). Only MOSI, SCK and IRQ on the carrier changed, by at most 5 mm of track; no conclusion changed. The pinout review and the SPICE simulation of the circuits are separate parts. **Status:** calculation, 2026-12-21. Nothing was built or measured.
 
 **Result in one paragraph.** The layout carries the SPI bus at the firmware default of 5 MHz with margin: +47 ns read margin if the ESP32-S3 adds no input delay, +12 ns with the pessimistic 25 ns GPIO-matrix synchronisation. Simulated overshoot at the IIS3DWB pins is 31 mV, and crosstalk stays at or below 2 % of the swing. At 10 MHz the read path has no guaranteed margin, and the layout is not the cause: the IIS3DWB's maximum SDO valid time of 50 ns alone fills the 50 ns half period, and the board adds only 2.6 ns. Power integrity is uncritical: the supply drop to the IIS3DWB is 6.5 mV, and 94 % of it is the intended 4.7 Ω filter resistor. The layout weaknesses are return-path problems that matter for EMC more than for timing:
 - In2 tracks cut the carrier's In2 plane.
@@ -13,13 +15,13 @@ The V1.1 layout rules remove the first problem and most of the second.
 
 ## 1. Method
 
-One command runs everything again (about 15 s; with `--resolve` about 1 min, because it repeats the field solutions):
+To reproduce the DF40 analysis, run the following command in a checkout of `6eedee6`, the last revision before the Rev A conversion. In the current checkout the same command models the M8 harness. Add `--resolve` to repeat the field solutions.
 
 ```powershell
-.venv\Scripts\python.exe hardware/v1/verification/si/run.py [--resolve]
+.venv\Scripts\python.exe hardware/v1/verification/si/run.py
 ```
 
-| Script | Task |
+| Script at `6eedee6` | Task |
 | --- | --- |
 | [si/extract_boards.py](si/extract_boards.py) | Runs under the KiCad 8.0.9 Python. It loads both boards with `pcbnew.LoadBoard`, never saves them, and writes tracks, vias, pads, filled zones and the stackup to `si/out/boards.json` |
 | [si/fieldsolve.py](si/fieldsolve.py) | 2D finite-difference Laplace solver for trace cross-sections, plus the closed-form Hammerstad–Jensen and IPC-2141 formulas for comparison |

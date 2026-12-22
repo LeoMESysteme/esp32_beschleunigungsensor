@@ -1,8 +1,10 @@
 # V1 SPICE verification: analog and interface circuits
 
+> **Archived circuit simulations.** These results cover the earlier transistor inputs and load-card bus. [Carrier Rev A](../README.md#power-and-control) uses Schmitt triggers and a shared M8 sensor port. The [Rev A verification report](README.md#carrier-rev-a) lists the outstanding bench checks.
+
 Area B of the V1 build check: ngspice simulations of the speed inputs, the I²C bus to the load card and the switched supplies on the carrier, plus the supply filter on the vibration board. The pinout review and the signal-integrity calculations are separate.
 
-Source of truth for parts, values and nets: [gen.py](../tools/gen.py). Nothing in the design was changed.
+For the circuit modeled here, use `hardware/v1/tools/gen.py` from commit `6eedee6`.
 
 ## Rerun
 

@@ -6,6 +6,10 @@ The four-layer carrier takes a **Seeed XIAO ESP32S3 Standard** and an external s
 
 ![Carrier Rev A in the open enclosure with the external sensor connection](renders/photo-enclosure-open.jpg)
 
+## Verification status
+
+The [Rev A build](verification/README.md#carrier-rev-a) passed ERC, DRC and the 292-pad wiring check. In1 is the continuous ground plane. In2 also carries 62 track segments. Review the [SPI return paths](verification/README.md#routing-and-return-paths) and trial the [M8 nut and USB opening](fit.md) before release.
+
 ## Connectors
 
 | Ref | Cable | Carrier contacts in numerical order |
@@ -40,6 +44,7 @@ The [BOM](carrier/bom.csv) uses `Assembly` for SPI and `DMS assembly` for the br
 - **Speed.** U4 powers the encoder. U5 and U6 are Schmitt triggers. The optional open-collector pull-ups use R20–R22 and D8/D9 with USB 5 V. Confirm the encoder levels, edge timing and power source before fitting this option.
 - **I²C.** U2 (TCA6408A) controls encoder, SD and sensor power on P1–P3 of the expander. Its P4–P7 control ADC address A0/A1, power-down and bridge excitation. These port numbers are local to U2.
 - **SPI.** U7 (SD NAND) and the external acceleration sensor share SCK, MOSI and MISO. Verify chip-select states during startup and power cycling. R15, R29 and R30 use 82 Ω for the [simulated 30 cm harness](verification/README.md#carrier-rev-a). The six-wire sensor connection has no interrupt line. Check FIFO polling and bus timing on the actual cable.
+- **DMS.** U12 uses channel 1 at gain 128 and 10 samples/s. The bridge shares the ground return. [Check offset and span](verification/README.md#dms-configuration-and-bench-checks) with the actual cable.
 
 ## MCU pin map
 

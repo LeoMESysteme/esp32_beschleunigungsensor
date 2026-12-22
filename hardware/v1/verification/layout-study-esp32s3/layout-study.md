@@ -1,5 +1,7 @@
 # Layout study: ESP32-S3 carrier without the Wio-SX1262
 
+> **Design history · 2026-12-21.** [Carrier Rev A](../../README.md) implements the later decisions. P4 serves either the SPI head or the analog bridge. P3 and the digital GSV-pico interface were removed. The [current enclosure plan](../../fit.md#cable-entries) uses two Ø4.90 mm cable entries for P1 and P2, plus the M8 opening. Use the [P4 wiring table](../p4-sensoranschluss.md) for assembly.
+
 **Question (owner, after talking to Herr Kabelitz, 2026-12-21):** drop the Wio-SX1262 and use a plain ESP32-S3 module "between the columns". Add a soldered SD NAND. Keep the F2 outline if possible. Bring the cables in through the four Ø4.9 mm wall holes of Herr Kabelitz's machining drawing on Molex PicoBlade headers, and put the XIAO's 2.4 GHz antenna somewhere in the case.
 
 **Owner feedback, same day, in order:**
