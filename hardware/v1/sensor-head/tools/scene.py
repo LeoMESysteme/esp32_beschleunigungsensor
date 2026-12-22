@@ -18,7 +18,7 @@ MECH = ('base', 'stud', 'glue', 'cap', 'clip', 'jacket', 'braid', 'strands', 'co
 VIEWS = {
     'board': (('board',), -110, 58, 52, (0, 0, .4), 90),
     'head-open': (('board', 'head', 'ground', 'solder', *MECH), 228, 58, 92, (3.0, 0, 7.5), 90),
-    'section': (('board', 'head_cut', 'ground', 'solder', *MECH), -72, 20, 104, (4.5, 0, 3.2), 90),
+    'section': (('cut-board', 'cut-head', 'ground', 'cut-solder', *('cut-' + k for k in MECH)), -80, 11, 100, (4.5, 0, 3.2), 120),
 }
 
 
@@ -48,6 +48,47 @@ def round_edge(o, radius=P.PCB_D / 2000):
     bm.free()
 
 
+# Colour of the cut faces: matt, so that the section plane reads at once. Other parts keep their own colour.
+CUT = {'head': (.115, .15, .18), 'base': (.045, .055, .068), 'stud': (.014, .018, .024), 'clip': (.02, .025, .03), 'glue': (.75, .27, .01), 'cap': (.05, .30, .55)}
+
+
+def face_cut(o, colour):
+    """Give the faces in the plane y = 0 a matt material."""
+    if colour is None:
+        colour = B.principled(o.data.materials[0]).inputs['Base Color'].default_value[:3]
+    name = 'cut ' + ' '.join(f'{v:.3f}' for v in colour)
+    o.data.materials.append(bpy.data.materials.get(name) or material(name, colour, 0, .8))
+    for f in o.data.polygons:
+        if abs(f.normal.y) > .99 and abs(f.center.y) < 1e-6:
+            f.material_index = 1
+
+
+def halve(objects):
+    """Copies cut at y = 0 with closed cut faces. The exported board is a set of closed meshes."""
+    out = []
+    for o in objects:
+        ys = [(o.matrix_world @ v.co).y for v in o.data.vertices]
+        if not ys or max(ys) < 0:
+            continue
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        if min(ys) < 0:
+            bm = bmesh.new()
+            bm.from_mesh(c.data)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-9)
+            inv = c.matrix_world.inverted()
+            origin, normal = inv @ Vector((0, 0, 0)), (inv.to_3x3() @ Vector((0, -1, 0))).normalized()
+            cut = bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=origin, plane_no=normal, clear_outer=True)['geom_cut']
+            edges = [e for e in cut if isinstance(e, bmesh.types.BMEdge)]
+            if edges:
+                bmesh.ops.triangle_fill(bm, edges=edges, use_beauty=True)
+            bm.to_mesh(c.data)
+            bm.free()
+        out.append(c)
+    return out
+
+
 def linear(c):
     return tuple(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c)
 
@@ -60,18 +101,22 @@ def main():
     metal = {'head': material('aluminium', (.80, .81, .83), 1, .30), 'base': material('magnet base', (.60, .60, .62), 1, .33), 'stud': material('stud', (.5, .5, .52), 1, .3),
              'clip': material('clip', (.72, .72, .72), 1, .22), 'glue': material('glue', (.75, .42, .06), 0, .4), 'jacket': material('jacket', (.012, .012, .014), 0, .55),
              'braid': material('braid', (.85, .62, .40), 1, .35), 'strands': material('tinned copper', (.86, .80, .72), 1, .28),
-             'cap': material('printed resin', (.62, .84, .95), 0, .15, .75), 'potting': material('potting', (.93, .84, .60), 0, .12, .82)}
+             'cap': material('printed resin', (.62, .84, .95), 0, .15, .75)}
     groups = {}
     for f in sorted(mesh.glob('*.stl')):
         bpy.ops.wm.stl_import(filepath=str(f), global_scale=.001)
         o = bpy.context.selected_objects[0]
-        key = 'cores' if f.stem.startswith('core') else 'stubs' if f.stem.startswith('stub') else f.stem
+        stem = f.stem.removeprefix('cut-')
+        kind = 'cores' if stem.startswith('core') else 'stubs' if stem.startswith('stub') else stem
+        key = 'cut-' + kind if stem != f.stem else kind
         o.data.materials.clear()
-        if key in ('cores', 'stubs'):
-            colour = f.stem.split('_')[1]
+        if kind in ('cores', 'stubs'):
+            colour = stem.split('_')[1]
             o.data.materials.append(bpy.data.materials.get(colour) or material(colour, linear(P.WIRE_RGB[colour]), 0, .38))
         else:
-            o.data.materials.append(metal[key.split('_')[0]])
+            o.data.materials.append(metal[kind])
+        if key != kind:
+            face_cut(o, CUT.get(kind))
         B.smooth([o])
         groups.setdefault(key, []).append(o)
     root, board = B.load('board')
@@ -104,13 +149,17 @@ def main():
         o.data.materials.append(metal['strands'])
         B.smooth([o])
         groups.setdefault('solder', []).append(o)
-    # Cut faces of the metal: matt and darker, so that the section plane reads at once
-    cut = material('cut face', (.20, .235, .27), 0, .75)
-    o = groups['head_cut'][0]
-    o.data.materials.append(cut)
-    for f in o.data.polygons:
-        if abs(f.normal.y) > .999 and abs(f.center.y) < 1e-6:
-            f.material_index = 1
+    bpy.context.view_layer.update()
+    groups['cut-board'], groups['cut-solder'] = halve(board), halve(groups['solder'])
+    # Cut face of the laminate as one plain rectangle: the exported body has too many holes to be closed edge by edge
+    lo, hi = B.bbox(body)
+    face = bpy.data.meshes.new('laminate cut')
+    face.from_pydata([(x, -2e-6, z) for x, z in ((lo.x, lo.z), (hi.x, lo.z), (hi.x, hi.z), (lo.x, hi.z))], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new('laminate cut', face)
+    bpy.context.scene.collection.objects.link(o)
+    o.data.materials.append(material('laminate cut', (.10, .16, .035), 0, .8))
+    o.parent, o.matrix_parent_inverse = root, root.matrix_world.inverted()
+    groups['cut-board'].append(o)
     bpy.ops.mesh.primitive_plane_add(size=2)
     floor = bpy.context.object
     floor.data.materials.append(B.plastic('floor', (.62, .64, .67, 1)))
@@ -137,7 +186,7 @@ def main():
         shown = [o for k in parts for o in groups[k]]
         for o in every:
             o.hide_render = o not in shown
-        assembled = 'head' in parts or 'head_cut' in parts
+        assembled = 'head' in parts or 'cut-head' in parts
         root.location.z += (h['floor'] + P.GLUE if assembled else 0) / 1000 - B.bbox(body)[0].z
         bpy.context.view_layer.update()
         floor.location = (0, 0, -.00686 - .0041 if assembled else -.0001)

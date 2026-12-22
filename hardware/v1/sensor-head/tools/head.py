@@ -197,6 +197,25 @@ def physics(s, h):
     return out
 
 
+def threaded(s, h):
+    """Head and stud with a real 10-32 helix, for the pictures only. The STEP files keep the plain core hole."""
+    p, rmin, rmaj = P.THREAD_PITCH, P.THREAD_MINOR / 2 + .1, P.THREAD_D / 2
+
+    def ridge(r0, r1, z0, z1):      # 60 degree ridge from radius r0 outwards to r1
+        helix = Part.makeHelix(p, z1 - z0, r0)
+        helix.translate(V(0, 0, z0))
+        w0, w1 = p * .44, p * .06
+        prof = Part.makePolygon([V(r0 - .05, 0, z0 - w0), V(r1, 0, z0 - w1), V(r1, 0, z0 + w1), V(r0 - .05, 0, z0 + w0), V(r0 - .05, 0, z0 - w0)])
+        return Part.Wire(helix.Edges).makePipeShell([prof], True, True)
+    deep = h['hole'] - P.THREAD_RUNOUT
+    body = s['head'].cut(ridge(rmin, rmaj, .1, deep - p / 2))
+    tip = h['stud']
+    limit = cyl(rmaj, 0, tip - .5).fuse(Part.makeCone(rmaj, rmin - .15, .5, V(0, 0, tip - .5)))
+    stud = cyl(rmin - .12, 0, tip).fuse(ridge(rmin - .12, rmaj - .07, .1, tip)).common(limit)
+    assert body.isValid() and stud.isValid() and body.isInside(V(.3, .3, h['floor'] - P.WEB / 2), 1e-4, True), 'thread model'
+    return body, stud
+
+
 # --------------------------------------------------------------------------------- drawing ----
 INK, DIM = '#1c2733', '#00706c'
 FILL = {'head': '#c3cad1', 'base': '#9aa4ae', 'stud': '#7d8893', 'glue': '#c98a1b', 'pcb': '#2f7d4f', 'parts': '#30363c', 'cap': '#8fd0ea', 'jacket': '#2b3036',
@@ -423,11 +442,14 @@ def main():
     drawing_svg(s, h, mech / 'drawing.svg')
     if a.mesh:
         a.mesh.mkdir(parents=True, exist_ok=True)
-        half = Part.makeBox(60, 60, 60, V(-30, -60, -20))        # removes the front half (y < 0)
-        quarter = {k: s[k].cut(half) for k in ('head', 'potting')}
-        items = {**{k: s[k] for k in ('base', 'stud', 'glue', 'cap', 'clip', 'jacket', 'braid', 'head')}, 'head_cut': quarter['head'], 'potting_cut': quarter['potting'],
+        # Section pictures: every part is cut in the same plane, y = 0, and the front is removed
+        half = Part.makeBox(120, 60, 60, V(-30, -60, -20))
+        body, stud = threaded(s, h)
+        items = {**{k: s[k] for k in ('base', 'glue', 'cap', 'clip', 'jacket', 'braid')}, 'head': body, 'stud': stud,
                  **{f'core{i}_{P.CONTACTS[i][1]}': q for i, q in s['cores'].items()}, **{f'stub{i}_{P.CONTACTS[i][1]}': q for i, q in s['stubs'].items()},
                  'strands': Part.makeCompound(list(s['copper'].values()))}
+        items.update({f'cut-{k}': q.cut(half) for k, q in items.items()})
+        items = {k: q for k, q in items.items() if q.Volume > 1e-3}
         import Mesh
         import MeshPart
         for name, q in items.items():

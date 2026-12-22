@@ -3,7 +3,7 @@
 FreeCAD meshes the mechanical parts (head.py --mesh), KiCad 10 exports the board with copper, mask and silkscreen,
 scene.py renders both with Blender Cycles.
 Usage: python hardware/v1/sensor-head/tools/render.py [view ...]     writes renders/*.jpg
-Environment: BLENDER, KICAD10_CLI, FREECADPY, RENDER_MESH=0 reuses the last meshes, RENDER_SAMPLES (96), RENDER_PERCENT (75).
+Environment: BLENDER, KICAD10_CLI, FREECADPY, RENDER_MESH=<folder> reuses the meshes of an earlier run, RENDER_SAMPLES (96), RENDER_PERCENT (75).
 """
 import os
 import subprocess
@@ -17,14 +17,13 @@ CLI = os.environ.get('KICAD10_CLI', r'C:\Program Files\KiCad\10.0\bin\kicad-cli.
 BLENDER = os.environ.get('BLENDER', str(Path.home() / 'Tools/blender-5.3.1-windows-x64/blender.exe'))
 FREECAD = os.environ.get('FREECADPY', str(LOCAL / 'FreeCAD 26.3/bin/python.exe'))
 MODELS = LOCAL / 'KiCad 8.0.9/share/kicad/3dmodels'
-MESH = Path(tempfile.gettempdir()) / 'sensor-head-mesh'
 
 if __name__ == '__main__':
-    MESH.mkdir(exist_ok=True)
+    reuse = os.environ.get('RENDER_MESH')
+    MESH = Path(reuse) if reuse else Path(tempfile.mkdtemp(prefix='sensor-head-mesh-'))    # new folder: no stale parts
+    print('meshes in', MESH, flush=True)
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
-    if os.environ.get('RENDER_MESH', '1') != '0':
-        for old in MESH.glob('*.stl'):
-            old.unlink()
+    if not reuse:
         subprocess.run([FREECAD, str(HEAD / 'tools/head.py'), '--mesh', str(MESH)], check=True, stdout=subprocess.DEVNULL)
         subprocess.run([CLI, 'pcb', 'export', 'glb', '--force', '--subst-models', '--user-origin', '100x100mm', '-D', f'KICAD8_3DMODEL_DIR={MODELS}',
                         '--include-tracks', '--include-pads', '--include-zones', '--include-silkscreen', '--include-soldermask',
