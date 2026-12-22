@@ -1,8 +1,15 @@
 # Compact learned set
 
-Research for baseline v2: can a much smaller structure replace the 3.4 MB learned set and still give the same band? The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
+[Project overview](../../README.md) · [The same idea, explained with pictures](hybrid-lernset.md) · [Event detection](../firmware/ereigniserkennung.md) · [Baseline v2 design](../firmware/baseline-v2-design.md#4-definitions)
 
-[Illustrated explanation with interactive examples](hybrid-lernset.md).
+**Status, 2026-12-22: finished, and the recommended hybrid is in the firmware on `main`.** "Today" and "stage A" in this report mean the firmware before that change, which kept all 24 h as float32 values.
+
+Can a much smaller structure replace the 3.4 MB learned set of baseline v2 and still give the same band? This report compares the candidates, gives their errors and explains the choice. The prototype and its evaluation are in [`scripts/research/compact_learned_set.py`](../../scripts/research/compact_learned_set.py), with unit tests in [`tests/test_compact_learned_set.py`](../../tests/test_compact_learned_set.py). The recommendation is implemented in [the firmware](../../main/monitor_learned_set.cpp) and [the replay](../../scripts/learned_set.py). The measurements and CPU estimates below describe the prototype.
+
+| | Research layout | Firmware |
+| --- | --- | --- |
+| Per channel, 24 h | 44.1 KiB | 49.0 KiB with 600 spare values and two spare blocks |
+| Nine channels | 397 KiB | 441 KiB, plus 44 KiB shared scratch: **485 KiB** |
 
 ## In short
 
@@ -11,7 +18,10 @@ Research for baseline v2: can a much smaller structure replace the 3.4 MB learne
 - **Longer horizons:** across 4.7 million judged windows (real recordings and synthetic 24 h series), the hybrid changed **10 decisions with the default floors** and 67 with the floors set to zero. Center, lo and hi stay within 0.3 % of the exact float64 values. The spread is at most 3.8 % off, typically 0.3 %. The trigger line moved by at most 0.83 spreads, and that happened only where `hi` sat in a heavy impact tail.
 - **fp16 is not the safe choice it looked like.** The RMS channels of the bench spread over only about 0.7 % of their value, so one fp16 step is about 1/8 of a spread. The spread was up to 10 % off on real data. Values below 6·10⁻⁵, such as band energies, fall into fp16's subnormal range: the spread was then up to 207 % off and 7,722 decisions changed.
 - **Rank sketches are out.** Block summaries that keep order statistics and interpolate between them, a KLL or t-digest style, invent values in the gap between two machine states or between the quiet body and impacts. On the bimodal series the center moved by up to 108 %, and in the impact tail `hi` moved by up to 149 %.
-- **No 24 h recording exists.** The 24 h numbers come from synthetic series built from the 70 min and 120 min quiet recordings. Repeat the check on a real 24 h run before relying on them.
+- **The 24 h numbers are synthetic.** They come from series built from the 70 min and 120 min quiet recordings.
+
+> [!NOTE] Checked later on the bench
+> In a run with a horizon of 24 h, which uses the hour blocks, device and replay agreed in all 72,474 windows, but it stopped after 20.13 h. A 24 h run with a horizon of 1 h, which uses only the exact values, agreed in all 86,741 windows ([log](fault-detection-visualization-brief.md#3-current-limits-and-bench-results)). A completely full 24 h horizon has not been checked on the board.
 
 ## What the learned set must deliver
 

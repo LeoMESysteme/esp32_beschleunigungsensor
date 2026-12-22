@@ -596,6 +596,49 @@ def fig_tradeoff():
     return printed
 
 
+def fig_learning_time():
+    """The same options with both learning times, the drawn version of the interactive figure."""
+    w, h = 980, 500
+    data = {mode: option_data(mode) for mode in ("cont3600", "cont120")}
+    said = "; ".join(
+        f"{name}: " + ", ".join(f"{opt} {fmt(round(events / hours, 2))} per hour"
+                                for opt, (_, events, hours, _) in data[mode].items())
+        for mode, name in (("cont3600", "1 h of learning"), ("cont120", "2 min of learning")))
+    svg = Svg(w, h, "Options A to D after 1 h and after 2 min of learning",
+              "Two panels with false events per hour against the smallest single impact that is "
+              f"found, both log. {said}.")
+    svg.heading("Short learning: more false events with A and D, less sensitivity with B",
+                "Simulated machine that knocks with 1 m/s² on average. Point: median of 18 cases. "
+                "Bar: all cases.")
+    printed = []
+    for p, (mode, title) in enumerate((("cont3600", "1 h of learning (default)"),
+                                       ("cont120", "2 min of learning"))):
+        x0 = 90 + p * 450
+        xa = Axis(0.01, 400, x0, x0 + 390, log=True)
+        ya = Axis(1, 40, 390, 110, log=True)
+        frame(svg, xa, ya, [0.01, 0.1, 1, 10, 100], [1, 2, 5, 10, 20, 40],
+              "false events per hour", "smallest impact found, m/s²" if p == 0 else None, grid_x=True)
+        svg.text(x0, 96, title, 13, "ink", weight=600)
+        for opt, (_, events, hours, cells) in data[mode].items():
+            slot, kind = OPTION_SLOTS[opt]
+            vals = sorted(v for cell in cells.values() for v in cell)
+            x, y = xa(max(events / hours, 0.01)), ya((vals[8] + vals[9]) / 2)
+            svg.line(x, ya(vals[0]), x, ya(vals[-1]), f"t-{slot}", 2.5)
+            svg.marker(x, y, kind, slot, 12)
+            left = opt in ("A", "C")
+            svg.text(x + (-11 if left else 11), y + 4, opt, 13, "ink", "end" if left else "start",
+                     600, halo=True)
+            printed.append((mode, opt, round(events / hours, 3), vals[0], vals[-1]))
+    lx = 90
+    for opt in ("A", "B", "C", "C'", "D"):
+        slot, kind = OPTION_SLOTS[opt]
+        svg.marker(lx + 6, 466, kind, slot, 9)
+        svg.text(lx + 18, 470, OPTION_LABELS[opt], 12, "ink")
+        lx += {"A": 150, "B": 200, "C": 180, "C'": 215}.get(opt, 0)
+    svg.save("trade-off-learning-time.svg")
+    return printed
+
+
 def _inject_option_c():
     import sys
     sys.path.insert(0, str(HERE))
@@ -931,6 +974,8 @@ if __name__ == "__main__":
         print("min95", *row)
     for row in fig_tradeoff():
         print("tradeoff", *row)
+    for row in fig_learning_time():
+        print("learning time", *row)
     if not args.csv_only:
         np, datasets, rules = study_code()
         events, lines = fig_knock(np, datasets, rules)

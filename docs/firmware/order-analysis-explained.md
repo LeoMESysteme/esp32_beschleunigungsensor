@@ -1,8 +1,12 @@
 # Bearing diagnosis by order analysis, explained with pictures
 
-[Project overview](../../README.md) · [Design note](order-analysis-design.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md) · [Figure generator](../../tools/research/order_analysis/figures.py)
+[Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Design note](order-analysis-design.md) · [Test on real bearings](../research/real-bearing-data.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-21.** The detection figures on this page come from simulated bearing impacts added to a quiet bench recording. The [public bearing recordings](../research/real-bearing-data.md) and [follow-up study](../research/bearing-detection-improvements.md) provide the lab-rig evidence. The [design for the firmware port](order-analysis-design.md#21-rules-for-the-firmware-port) calls for removing the shaft-locked part of the envelope, rejecting unusable cycles and treating rolling element and cage findings as low-confidence hints. For envelope correction, the [speed requirement](order-analysis-design.md#6-speed-sensor-requirements-for-j3) is a mean error within ±0.5 % and error drift below 0.5 % in the window. Firmware implementation and validation on the target machine are pending.
+> **Status, 2026-12-22: research.** The method runs in Python on the PC. A C++ version is on the branch `feature/bearing-core`, not in `main`. The detection figures on this page are **simulated**: computed impacts added to the noise of a sensor lying still. Nothing here was measured on a machine.
+
+This page explains with pictures how the diagnosis gets from a vibration signal and a speed pulse to the name of a bearing part, how good that is in simulation, and where it fails. If the topic is new to you, read the [overview](../bearing-diagnosis.md) first; it takes 10 minutes. For the results on real damaged bearings see the [public recordings](../research/real-bearing-data.md) and the [follow-up study](../research/bearing-detection-improvements.md).
+
+Three changes for the firmware came out of those tests ([design note, section 2.1](order-analysis-design.md#21-rules-for-the-firmware-port)): take the shaft lines out of the envelope, reject unusable measurements, and treat rolling element and cage findings as hints only.
 
 **In short:**
 
@@ -67,7 +71,7 @@ A window of 10.65 s at 1500 rpm holds 266 revolutions, so the spectrum step is 1
 
 For each component the detector takes the highest envelope line within ±2.5 % of its order (the *tolerance*, for slip, geometry error and clock error together). It divides that line by the median of the lines further out, up to 1.5 orders away, and expresses the ratio in dB. A clean line over noise gains about 3 dB per doubling of the window: an outer race fault of 0.02 g scores 12.0 dB in 1 s, 18.5 dB in 5 s and 22.5 dB in 10.65 s (`db_outer` in [trials.csv](../../tools/research/order_analysis/trials.csv), steady speed).
 
-**The rolling element is scored twice.** A spall on a ball hits the outer and the inner race once per spin each, so the impacts come at twice the spin order. With two equal hits per spin the line at the spin order itself disappears. The detector therefore takes the larger of the scores at 1× and 2× the spin order. This was a blocking review finding ([section 5](#6-what-changed-today-and-why)).
+**The rolling element is scored twice.** A spall on a ball hits the outer and the inner race once per spin each, so the impacts come at twice the spin order. With two equal hits per spin the line at the spin order itself disappears. The detector therefore takes the larger of the scores at 1× and 2× the spin order. This was a blocking review finding ([section 6](#6-what-the-two-reviews-changed)).
 
 ### 2.3 The pattern rules
 
@@ -109,6 +113,23 @@ Four rules run after the scores and decide whether a component's line belongs to
 | 5 s | 2 % | 72 % | 0.66 Hz | 0.33 Hz |
 
 With pulses the line is 1.6 spectrum steps wide at every ramp (0.00608 / 0.00376 at 10.65 s). At a fixed speed the line spreads over the speed change times the order, 14 to 18 Hz at a 60 % change for every window length (`fixed_width_hz`). A longer window then only loses more line height: 32 % at 1 s, 10 % at 10.65 s.
+
+### 3.1 How exact must speed and geometry be?
+
+The detector looks for each line in a window of ±2.5 % around the order that it computed from the geometry. The line leaves this window when the speed is wrong, when the cage slips, or when the entered geometry does not match the bearing. Then the fault is there and is not seen, or it is taken for another part.
+
+![Two charts. Top: how far lines lie from their expected order. A speed set 1 or 2 % too high and a contact angle of 25 degrees instead of 0 stay inside the window of ±2.5 %, a speed 5 % too high does not. In recordings, the CWRU outer race and Ottawa inner race lines lie within 0.5 %, the ten Ottawa outer race lines 3.4 to 6.7 % too low. Bottom: with package R, the share of damaged races named and healthy bearings accused changes little up to 2 % speed error; with whole orders masked, no healthy bearing is accused up to about 0.2 %, and the benefit is gone at 1 %.](figures/order-analysis/speed-error.svg)
+
+*Effect of a wrong speed or geometry. Top: computed, and measured in public recordings. Bottom: 120 held-out Paderborn recordings (CC BY-NC 4.0) evaluated again with a wrong speed. On the website you can set the errors yourself. Drawn by [score_figures.py](../../tools/research/order_analysis/score_figures.py) from the [speed study](../../tools/research/detection_improvements/results/speed_findings.md).*
+
+| Rule set | Speed may be wrong by | Why |
+| --- | --- | --- |
+| Package R | ±2 % | The line stays inside the window of ±2.5 % |
+| With the shaft lines taken out (planned for the node) | **±0.5 %** at about 100 revolutions in the window, about ±0.2 % at 266 (*computed*) | A shaft line must lie on a whole order to be removed. More revolutions make the lines narrower |
+
+One pulse per shaft turn meets both by itself. The numbers matter when the speed is typed in or comes from another device.
+
+**What real recordings add.** All ten usable Ottawa outer race lines lie 3.4 to 6.7 % below the computed order, probably because the cage of the lightly loaded bearing slips. The diagnosis missed all of them.
 
 ## 4. What "detected" means in `bearing/1`
 
@@ -231,9 +252,11 @@ An *estimate*, scaled from the measured resampler and Welch times on the board (
 - **Memory fits in PSRAM**: 0.6 MiB beside the 1,664 KiB raw XYZ capture. A C++ copy of the prototype's whole-window filters would need 0.4 to 0.8 MiB more ([design note, section 7](order-analysis-design.md#7-esp32-s3-estimate)).
 - Interval mode records first and computes afterwards, so there is no real-time limit.
 
-## 6. What changed today and why
+<a id="6-what-changed-today-and-why"></a>
 
-The work was written by one model and reviewed twice on 2026-12-18. The [design note](order-analysis-design.md) records the result; this section shows what changed.
+## 6. What the two reviews changed
+
+The first version was reviewed twice on 2026-12-18. Both reviews found errors in the rules. The [design note](order-analysis-design.md) records the result; this section shows what changed.
 
 ### 6.1 First review: two blocking findings
 

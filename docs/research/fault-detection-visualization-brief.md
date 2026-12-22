@@ -1,6 +1,13 @@
 # Vibration fault detection on the ESP32-S3 and CAN Edge
 
-Status as of 16 December 2026. This brief describes the IIS3DWB sensor node, the proposed extension for gradual wear and early bearing damage, and the measurements and limits that should appear in a visualization. Labels for a German visualization are suggested at the end.
+[Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](../firmware/ereigniserkennung.md) · [Detection architecture](../firmware/detection-architecture.md)
+
+**Status: snapshot of 2026-12-16.** The [overview of fault detection](../fault-detection.md) is the current page. This brief stays because it holds the results of the two long bench runs ([section 3](#3-current-limits-and-bench-results)).
+
+> [!NOTE] What changed since
+> Since 2026-12-18 the target is [interval mode](../firmware/intervallbetrieb-und-betriebsarten.md): the node reads speed and load itself and diagnoses bearings itself. The paragraph "Architecture decision" below describes the state before that. The [split between node and gateway](../firmware/detection-architecture.md#the-decision-of-2026-12-21) was decided on 2026-12-21.
+
+This brief describes the IIS3DWB sensor node, the proposed extension for gradual wear and early bearing damage, and the measurements and limits that should appear in a visualization. Labels for a German visualization are suggested at the end.
 
 **Architecture decision.** The current ESP node uses only its local IIS3DWB. It performs local acquisition, feature extraction and first-level diagnosis from that signal. Speed, load and other measurements come from independent sources and are joined on CAN Edge. They may strengthen or disambiguate a diagnosis at the gateway. Local detection has no dependency on that external context. Future sensor types should use the same detection architecture through sensor-specific acquisition and configuration, including when a different sensor is used as the local source on a future node.
 

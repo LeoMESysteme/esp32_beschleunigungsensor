@@ -1,5 +1,20 @@
 # Relative alarming: findings
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Independent review](review_findings.md) · [Signal features](features_findings.md) · [Rules](rules_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Is it better to alarm on a rise over the learned healthy level of the same bearing than on a fixed 16 dB threshold? |
+| Data | 368 [public lab recordings](../../../../docs/research/real-bearing-data.md#1-data): CWRU, Ottawa, UORED and Paderborn (CC BY-NC), partly cut into 2.5 s pieces; simulated windows of nine bearing geometries |
+| Result | The two-step verdict "rise and pattern" cuts the false calls from 25 to 0 of 53 healthy test cycles; 138 of 188 damaged cycles are found before and after |
+| Outcome | **Try on machine data**, not adopted. This record recommends "adopt"; the [review](review_findings.md#issues-ranked) showed that the UORED and CWRU part carries no evidence and that all four Ottawa outer race alarms of the test part fall silent |
+| Rebuild | `relative_features.py`, `relative_study.py`, `relative_sim.py` ([commands](#7-files)), `relative_combined.py` for section 8 |
+| Corrected 2026-12-22 | section 2.1, what the rule removed |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). *z* is the rise divided by the learned spread. *Stage A*, *stage C* and *rule B* belong to the [event detection](../../../../docs/firmware/baseline-v2-design.md).
+
 Topic: compare each cycle with a learned healthy level of the same bearing and operating state instead of the absolute 16 dB threshold, and the two-step verdict "rise against healthy" plus "pattern".
 
 > **Paderborn numbers are CC BY-NC 4.0 (non-commercial). Clarify with KAt before product use.** They are marked "Paderborn (CC BY-NC)" below.
@@ -96,7 +111,7 @@ Per fault type (test part, (i) → (iii)); found/n with interval of (iii):
 
 Reading:
 
-- **(iii) only removes suspects**, so it cannot find more than package R. On these data it removed exactly the healthy false calls and four wrong-part calls on the Ottawa outer race records (their inner race line is no stronger than on the healthy bearing), and nothing else.
+- **(iii) only removes suspects**, so it cannot find more than package R. On these data it removed exactly the healthy false calls, four wrong-part calls on the Ottawa outer race records (their inner race line is no stronger than on the healthy bearing) and one extra suspect on a UORED outer race cycle (alone 10 → 11), and nothing else.
 - **(ii) shows that the damage is visible where package R is blind**: UORED ball 16/16 and cage 12/16 against 0/16 and 3/16, CWRU ball 8/8 against 5/8. But "alone" drops to 1 of 64: on UORED the whole envelope spectrum rises with the damage (band level +2 to +38 dB on the tune part), so every component rises. This is a change alarm, not a diagnosis.
 - **Ottawa healthy, (ii): 2 of 4 false** with two learning cycles under a varying speed. Within noise for n = 4, but it agrees with section 3.1: the rise flag needs more learning cycles.
 - **CWRU gives no evidence on false calls** here: one held-out healthy sub-window, which the baseline does not flag either. The false call of the whole file 98 cannot be tested, because there is no second normal record at that speed.

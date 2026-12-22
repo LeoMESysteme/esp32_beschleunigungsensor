@@ -1,5 +1,19 @@
 # Independent review of the detection improvement study
 
+[Summary of the study](../../../../docs/research/bearing-detection-improvements.md) · [Signal features](features_findings.md) · [Relative alarm](relative_findings.md) · [Rules](rules_findings.md) · [Speed](speed_findings.md) · [Window, band, axes](window_findings.md) · [Extensions](ext_findings.md) · [Bearing diagnosis](../../../../docs/bearing-diagnosis.md) · [Glossary](../../../../docs/glossar-fehlersuche.md)
+
+> **Research record of 2026-12-21.** Nothing on this page is in the firmware.
+
+| | |
+| --- | --- |
+| Question | Do the numbers of the six work packages hold, and what are they evidence for? |
+| Data | The cached public recordings and simulated windows of the study, scored again independently |
+| Result | Every number that was run again matches. All 18 Paderborn false calls are one 100 Hz line on one bearing, so four proposals claim the same gain |
+| Outcome | The verdicts were taken over into the [summary](../../../../docs/research/bearing-detection-improvements.md). They overrule the recommendations in the other records, above all "adopt" for the relative alarm |
+| Rebuild | Not possible from the repository: the review scripts were not kept. The tables it checked are rebuilt by the scripts of the other records |
+
+Terms: *Tune part* and *test part* are the records used for choosing parameters and the records held out for scoring ([split](../../../../docs/research/bearing-detection-improvements.md#11-data-and-the-held-out-split)). *Found* means the damaged part is among the suspects, *alone* that it is the only suspect. *Package R* is the rule set that every variant is compared with ([rules](../../../../docs/firmware/order-analysis-design.md#39-other-geometries-and-the-package-r-rules)). The *notch* skips lines at whole multiples of the shaft speed ([rules](rules_findings.md)); *envelope mean removal* removes them before the spectrum ([signal features](features_findings.md)). *K001*, *KA04* and *KI18* are the healthy, outer ring and inner ring bearing of Paderborn.
+
 Reviewer pass, 2026-12-21. Read-only: no existing file was changed. Re-runs used the record cache and the simulated caches with `python -I`; the scratch scripts are outside Git (`scratchpad/review/a_relative.py`, `b_envmean.py`, `c_controls.py`, `d_sim.py`, `e_ottawa.py`, `f_uored.py`). Paderborn numbers are **Paderborn (CC BY-NC; clarify with KAt before product use)**.
 
 ## In short

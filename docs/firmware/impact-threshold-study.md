@@ -1,12 +1,25 @@
 # Stage A threshold rule for recurring impacts
 
-[Project overview](../../README.md) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Event detection](ereigniserkennung.md) · [Study code](../../tools/research/impact_threshold/study.py) · [Rules](../../tools/research/impact_threshold/rules.py) · [Inputs](../../tools/research/impact_threshold/datasets.md)
+[Project overview](../../README.md) · [The same study, explained with figures](impact-threshold-explained.md) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Event detection](ereigniserkennung.md) · [Study code](../../tools/research/impact_threshold/study.py) · [Rules](../../tools/research/impact_threshold/rules.py) · [Inputs](../../tools/research/impact_threshold/datasets.md)
 
-Research note of 2026-12-18, revised twice the same day after two independent reviews. Nothing in the firmware has changed. The study replays 1 s window values in Python; it used no board.
+**Status, 2026-12-22: finished on 2026-12-18, option B chosen the same day.** The firmware port is on branch `feature/impact-rule-b`, not on `main`. This note stays as the dated record.
 
-New to this study? The [illustrated explainer](impact-threshold-explained.md) tells it in order with figures and gives the source of every number.
+The study looks for a trigger rule that stays quiet on a machine that knocks during normal work and still finds real changes. It replays 1 s window values in Python; no board was used. This page is the full record with every candidate, round and limit. For a first reading take the [illustrated explainer](impact-threshold-explained.md).
 
 ## In short
+
+| Question | Stage A, today's rule | Rule B, chosen |
+| --- | --- | --- |
+| False events with recurring impacts of varying strength | 40 to 143 per hour | **0.015 per hour** (10 in 666 h) |
+| Knock recording from the bench, 135 armed windows | 14 events | **0 events** |
+| Smallest single impact found on a quiet machine | 0.4 m/s² | 0.4 m/s² |
+| Smallest single impact found after impacts of 1 m/s² were learned for 1 h | 1.5 to 3 m/s² | **5 to 20 m/s²** |
+| Rare group of harder impacts (1 to 5 %) | 42 to 102 events per hour | **0 to 38 events per hour**, a known limit |
+
+The knock recording is a bench measurement, everything else is synthetic. The runs replay three channels. A node has nine, so its rate of false events can be up to three times as high.
+
+<details>
+<summary>All findings with their conditions</summary>
 
 - **Recommendation after the second review:** keep the stage A band and add two things per channel ([section 5](#5-the-recommended-rule)):
   - an **impact cluster line**: windows more than 6 spreads above the center form the impact cluster, its strength is taken as log-normal, and the trigger lies `z` = 4 standard deviations above the cluster median;
@@ -29,16 +42,18 @@ New to this study? The [illustrated explainer](impact-threshold-explained.md) te
 - **History:** the rule was frozen three times. The first rule failed the first confirmation. The second passed the second confirmation and failed the review of it with rare hard groups. The third passed the third confirmation and failed the review of it with the silent learning. The recommendation goes back to the second rule with its known failure, because that failure produces events and the third one hides a fault. This choice was made after all results were seen. It is a judgment, not a confirmed result, and no further confirmation was run for it.
 - **Only assumed:** log-normal impact strengths, a Gaussian background, the pulse model of the generator, and CPU time. The only real impact data are 4 min of hand knocks. [Section 11](#11-measurement-protocol-for-new-recordings) lists the recordings that must follow; A4 and A7 are the cases for a new strength group and a growing fault.
 
+</details>
+
 ## Decision needed
 
 > **Decided on 2026-12-18 (owner):** option B is the default, because the target application is slowly developing damage. The rule and its parameters (rule choice, `z`, the run test) must stay configurable, for example per preset, so a node can switch to A, C' or D for applications where single impacts matter. Questions 3 and 4 below stay open.
 
-The owner has to accept a trade-off before the firmware work starts. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of row B in these cases. Row C was measured with the rejected third version at `z` = 3 (`cluster_z3_run`); the recommended rule at `z` = 3 gives 1.19 to 1.24 false events per hour with 1 h of learning and `min95` of 3 / 5 / 8 m/s², see [option C' in the explainer](impact-threshold-explained.md#8-the-decision-options-a-to-d).
+The table and the questions below are the basis of that decision. All numbers are from the third confirmation, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is the smallest single impact detected in 95 % of the probes, for spreads of 33 / 50 / 65 %. Both versions of the rule give the numbers of row B in these cases. Row C was measured with the rejected third version at `z` = 3 (`cluster_z3_run`); the recommended rule at `z` = 3 gives 1.19 to 1.24 false events per hour with 1 h of learning and `min95` of 3 / 5 / 8 m/s², see [option C' in the explainer](impact-threshold-explained.md#8-the-decision-options-a-to-d).
 
 | Option | False events per hour, 1 h learning | False events per hour, 2 min learning | `min95` in m/s², 1 h learning | `min95` in m/s², 2 min learning |
 | --- | ---: | ---: | ---: | ---: |
 | A. Stage A as today | 61 to 62 | 139.5 to 142.0 | 1.5 to 2 / 2 to 3 / 2 to 3 | 1.5 to 2 / 1.5 to 2 / 1.5 to 3 |
-| B. Recommended rule, `z` = 4 | 0 to 0.06 | 0 to 0.04 | 5 / 8 to 12 / 12 to 20 | 5 to 8 / 12 to 20 / 20 to 30 |
+| **B. Recommended rule, `z` = 4 (chosen)** | 0 to 0.06 | 0 to 0.04 | 5 / 8 to 12 / 12 to 20 | 5 to 8 / 12 to 20 / 20 to 30 |
 | C. Third version, `z` = 3 (see note above) | 0.44 to 0.56 | 0.5 to 0.8 | 3 to 5 / 5 to 8 / 8 to 12 | 3 to 5 / 5 to 8 / 8 to 12 |
 | D. Settings only: `quantile 99.9`, `k` 10 | 6.87 to 7.3 | 38.63 to 40.39 | 3 / 3 to 5 / 5 | 2 to 3 / 3 to 5 / 3 to 5 |
 
