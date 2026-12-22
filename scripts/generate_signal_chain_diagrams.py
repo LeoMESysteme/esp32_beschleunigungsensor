@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Generate the signal chain diagrams in docs/assets without third-party packages.
 
-The constants mirror the firmware (main/xyz_capture.hpp, main/processing.hpp). The page that
+The constants mirror the firmware (main/xyz_capture.hpp, main/processing.hpp), the filter taps are
+read from main/resampler_taps.hpp and the time line comes from capture_cycle.py. The page that
 explains the diagrams is docs/firmware/datenpfad-und-verarbeitung.md. Drawing helpers and
 colours come from generate_performance_charts.py, so both sets of figures look alike.
 """
 
 import argparse
+import cmath
 import math
+import random
+import re
 
+import capture_cycle as cycle
 from generate_performance_charts import ASSETS, Chart, inside_label
 
 # --- Firmware constants ----------------------------------------------------------------------
@@ -261,6 +266,245 @@ def welch():
     chart.save("chain-welch.svg")
 
 
+# --- One capture cycle ---------------------------------------------------------------------------
+
+
+def cycle_window():
+    """40 ms of the steady state with one Welch segment, starting shortly before a wake."""
+    probe = cycle.run(end=2600, window=(2000, 2600))
+    first_fft = next(a for kind, a, _ in probe["steps"] if kind == "fft")
+    wakes = [b for kind, _, b in probe["steps"] if kind == "wait" and b == int(b)]
+    start = max(w for w in wakes if w <= first_fft - 7) - 3
+    return start, start + 40
+
+
+def capture_cycle():
+    start, end = cycle_window()
+    result = cycle.run(end=end + 30, window=(start, end))
+    long_run = cycle.run()
+    x0, x1 = 176, 856
+    scale = (x1 - x0) / (end - start)
+    px = lambda t: x0 + (min(max(t, start), end) - start) * scale
+    chart = Chart(
+        880,
+        560,
+        "Capture cycle: sensor FIFO, SPI and the tasks over 40 ms",
+        "Computed time line of the capture loop. The task wakes every few ms, reads all complete "
+        "blocks and processes the previous block while the next burst runs. A Welch segment adds "
+        f"three FFTs in a row and lets the FIFO fill further. Over 60 s the model gives "
+        f"{long_run['wakes_per_s']:.0f} wakes per second with {long_run['blocks_per_wake']:.1f} "
+        f"blocks each, the board measured 136 and 3.1. The highest FIFO level is "
+        f"{long_run['max_level']} of 512 entries.",
+    )
+    chart.heading(
+        "40 ms of the capture loop",
+        "Computed from the constants of the firmware and measured step times, not recorded on the board.",
+    )
+
+    top, bottom, limit = 96, 256, 560
+    y = lambda entries: bottom - (bottom - top) * entries / limit
+    for entries in (0, 128, 256, 384):
+        chart.line(x0, y(entries), x1, y(entries), "grid")
+        chart.text(x0 - 8, y(entries) + 4, str(entries), size=12, cls="ink2", anchor="end")
+    chart.line(x0, y(512), x1, y(512), "t-s2", 2)
+    chart.text(x0 - 8, y(512) + 4, "512", size=12, cls="ink2", anchor="end")
+    chart.text(x1 - 4, y(512) + 16, "FIFO full: overrun, the recording stops", size=12, anchor="end", weight=600)
+    chart.text(24, top + 24, "Sensor FIFO", size=13, weight=600)
+    chart.text(24, top + 41, "entries waiting", size=12, cls="ink2")
+    curve = result["level"]
+
+    def at(t):
+        (ta, na), (tb, nb) = next((a, b) for a, b in zip(curve, curve[1:]) if a[0] <= t <= b[0])
+        return t, na + (nb - na) * (t - ta) / (tb - ta)
+
+    points = [at(start), *((t, n) for t, n in curve if start < t < end), at(end)]
+    line = " ".join(f"{px(t):.1f},{y(n):.1f}" for t, n in points)
+    chart.add(f'<polygon class="s1" fill-opacity="0.16" points="{px(points[0][0]):.1f},{bottom} {line} '
+              f'{px(points[-1][0]):.1f},{bottom}"/>')
+    chart.add(f'<polyline class="t-s1" fill="none" stroke-width="2" points="{line}"/>')
+
+    lanes = (
+        (292, "SPI bus", "DMA burst, 449 bytes"),
+        (340, "capture", "core 1, priority 8"),
+        (388, "Capture ring", "block published"),
+        (436, "data_stream", "core 0, priority 4"),
+    )
+    for lane_y, name, note in lanes:
+        chart.text(24, lane_y + 10, name, size=13, weight=600)
+        chart.text(24, lane_y + 27, note, size=12, cls="ink2")
+        chart.rect(x0, lane_y, x1 - x0, 26, "track")
+    published = []
+    for kind, a, b in result["steps"]:
+        left, width = px(a), max(px(b) - px(a), 0.8)
+        if kind == "burst":
+            chart.rect(left, 292, width - 1, 26, "s3")
+        elif kind == "process":
+            chart.rect(left, 340, width, 26, "s1")
+        elif kind == "fft":
+            chart.rect(left, 340, width - 1, 26, "s2")
+            inside_label(chart, left + 6, 357, "FFT", "s2")
+        elif kind == "spi":
+            chart.rect(left, 340, width, 26, "s3")
+        elif kind == "publish" and start <= a <= end:
+            published.append(a)
+            chart.rect(left - 1, 388, 2.4, 26, "s6")
+    for tick in range(int(start), int(end)):
+        chart.line(px(tick), 455, px(tick), 462, "axis")
+    for tick in sorted({math.floor(t) + 1 for t in published}):
+        if tick < end:
+            chart.rect(px(tick), 436, 3, 26, "s7")
+    chart.line(x0, 484, x1, 484, "axis")
+    for ms in range(0, 41, 5):
+        chart.line(px(start + ms), 484, px(start + ms), 489, "axis")
+        chart.text(px(start + ms), 504, f"{ms} ms", size=12, cls="ink2", anchor="middle")
+
+    x = 24
+    for cls, label in (("s3", "SPI burst and driver calls"), ("s1", "Unpack, resample, statistics, monitor"),
+                       ("s2", "One FFT axis"), ("track", "Waiting")):
+        x = chart.swatch(x, 528, cls, label)
+    x = chart.swatch(24, 548, "s6", "Block visible to core 0")
+    chart.swatch(x, 548, "s7", "data_stream finds blocks at its next 1 ms tick and sends them")
+    chart.save("chain-cycle.svg")
+
+
+# --- What the filter does to a frequency -----------------------------------------------------------
+
+
+def firmware_taps():
+    text = (cycle.MAIN / "resampler_taps.hpp").read_text(encoding="ascii")
+    values = [float(v) for v in re.findall(r"(-?\d[\d.]*(?:e-?\d+)?)f", text.split("resampler_taps{")[1])]
+    assert len(values) == INTERP * TAPS_PER_PHASE
+    return values
+
+
+def gain(taps, hz):
+    """Amplitude at the output for amplitude 1 at the input."""
+    turn = -2j * math.pi * hz / (OUTPUT_RATE_HZ * DECIM)
+    return abs(sum(tap * cmath.exp(turn * i) for i, tap in enumerate(taps))) / INTERP
+
+
+def landing(hz):
+    """Frequency at which a vibration appears after sampling at 10 kHz."""
+    rest = hz % OUTPUT_RATE_HZ
+    return min(rest, OUTPUT_RATE_HZ - rest)
+
+
+def response():
+    taps = firmware_taps()
+    chart = Chart(
+        880,
+        470,
+        "What the resampler lets through",
+        "Gain of the 405 filter taps in the firmware against the vibration frequency. Up to 4.5 kHz "
+        "the gain is 1, at 5 kHz it is one half, from 5.5 kHz on at most 0.0001. Below the curve: the "
+        "frequency at which a vibration appears in the 10 kHz data.",
+    )
+    chart.heading(
+        "What the resampler lets through",
+        "Computed from the 405 taps in main/resampler_taps.hpp. Without the sensor's own low-pass (−3 dB at 6.3 kHz, typical).",
+    )
+    x0, x1, top, bottom = 96, 856, 92, 262
+    fmax, low = 13333.0, -120.0
+    px = lambda hz: x0 + (x1 - x0) * hz / fmax
+    y = lambda db: top + (bottom - top) * (6 - db) / (6 - low)
+    chart.rect(px(4500), top, px(5500) - px(4500), bottom - top, "track")
+    for db in (0, -20, -40, -60, -80, -100, -120):
+        chart.line(x0, y(db), x1, y(db), "grid")
+        chart.text(x0 - 8, y(db) + 4, f"{db} dB".replace("-", "−"), size=12, cls="ink2", anchor="end")
+    points = []
+    for i in range(0, 1601):
+        hz = fmax * i / 1600
+        points.append(f"{px(hz):.1f},{y(max(low, 20 * math.log10(max(gain(taps, hz), 1e-9)))):.1f}")
+    chart.add(f'<polyline class="t-s1" fill="none" stroke-width="2" points="{" ".join(points)}"/>')
+    chart.text(px(4400), y(-20), "passes unchanged", size=13, weight=600, anchor="end")
+    chart.text(px(5650), y(-20), "removed, at least 80 dB", size=13, weight=600)
+    chart.text(px(5000), top - 6, "transition", size=12, cls="ink2", anchor="middle")
+
+    t2, b2 = 306, 420
+    chart.text(x0, t2 - 14, "Frequency in the 10 kHz data", size=13, weight=600)
+    y2 = lambda hz: b2 - (b2 - t2) * hz / 5000
+    for hz in (0, 2500, 5000):
+        chart.line(x0, y2(hz), x1, y2(hz), "grid")
+        chart.text(x0 - 8, y2(hz) + 4, f"{hz / 1000:g} kHz", size=12, cls="ink2", anchor="end")
+    chart.line(px(0), y2(0), px(5000), y2(5000), "t-s1", 3)
+    folded = " ".join(f"{px(hz):.1f},{y2(landing(hz)):.1f}" for hz in (5000, 10000, fmax))
+    chart.add(f'<polyline class="t-s2" fill="none" stroke-width="2" stroke-dasharray="6 5" points="{folded}"/>')
+    chart.text(px(7700), y2(3300), "folds back: 7 kHz would look like 3 kHz.", size=12)
+    chart.text(px(7700), y2(3300) + 16, "The filter above removes it first.", size=12, cls="ink2")
+    for khz in range(0, 14, 1):
+        chart.text(px(khz * 1000), b2 + 18, str(khz), size=12, cls="ink2", anchor="middle")
+    chart.text((x0 + x1) / 2, b2 + 38, "Frequency of the vibration at the sensor, kHz", size=12, cls="ink2", anchor="middle")
+    chart.save("chain-response.svg")
+
+
+# --- Leakage and averaging ---------------------------------------------------------------------------
+
+
+def fft(values):
+    n = len(values)
+    if n == 1:
+        return values
+    even, odd = fft(values[::2]), fft(values[1::2])
+    turned = [cmath.exp(-2j * math.pi * k / n) * odd[k] for k in range(n // 2)]
+    return [e + t for e, t in zip(even, turned)] + [e - t for e, t in zip(even, turned)]
+
+
+def leakage():
+    """A strong and a weak sine with noise, seen by one segment without a window, with Hann, and averaged."""
+    bin_hz = OUTPUT_RATE_HZ / FFT_SIZE
+    strong, weak, weak_a, noise = 410.5 * bin_hz, 430 * bin_hz, 0.01, 0.05
+    rng, segments = random.Random(1), 48
+    count = FFT_SIZE + (segments - 1) * FFT_HOP
+    signal = [math.sin(2 * math.pi * strong * i / OUTPUT_RATE_HZ) + rng.gauss(0, noise)
+              + weak_a * math.sin(2 * math.pi * weak * i / OUTPUT_RATE_HZ) for i in range(count)]
+    hann = [0.5 - 0.5 * math.cos(2 * math.pi * i / FFT_SIZE) for i in range(FFT_SIZE)]
+
+    def spectrum(window, number):
+        power = [0.0] * (FFT_SIZE // 2 + 1)
+        for s in range(number):
+            part = signal[s * FFT_HOP:s * FFT_HOP + FFT_SIZE]
+            for b, value in enumerate(fft([a * w for a, w in zip(part, window)])[:len(power)]):
+                power[b] += abs(value) ** 2
+        return [2 * math.sqrt(p / number) / sum(window) for p in power]
+
+    panels = (
+        ("No window, 1 segment", "leakage hides the weak line", spectrum([1.0] * FFT_SIZE, 1), "s2"),
+        ("Hann, 1 segment", "clear peak, rough noise floor", spectrum(hann, 1), "s1"),
+        ("Hann, 48 segments (10 s)", "the weak line stands out", spectrum(hann, segments), "s1"),
+    )
+    chart = Chart(
+        880,
+        340,
+        "Why a window and why averaging",
+        "Synthetic signal: a sine of 1 m/s² at 1002.2 Hz, a sine of 0.01 m/s² at 1049.8 Hz and white noise "
+        "of 0.05 m/s² RMS. Without a window the strong line leaks over its neighbours and hides the weak "
+        "one. With the Hann window it is a narrow peak. Averaging 48 segments smooths the noise floor.",
+    )
+    chart.heading(
+        "Why a window, and why averaging",
+        "Synthetic signal: 1 m/s² at 1002 Hz, 0.01 m/s² at 1050 Hz, noise 0.05 m/s² RMS. Same computation as the firmware.",
+    )
+    first, last, top, bottom = 380, 450, 112, 280
+    y = lambda a: bottom - (bottom - top) * (math.log10(max(a, 1e-4)) + 4) / 4.2
+    for index, (title, note, values, cls) in enumerate(panels):
+        x0 = 80 + index * 268
+        x1 = x0 + 240
+        px = lambda b: x0 + (x1 - x0) * (b - first) / (last - first)
+        chart.text(x0, top - 24, title, size=13, weight=600)
+        chart.text(x0, top - 8, note, size=12, cls="ink2")
+        for exponent in range(-4, 1):
+            chart.line(x0, y(10 ** exponent), x1, y(10 ** exponent), "grid")
+            if index == 0:
+                chart.text(x0 - 8, y(10 ** exponent) + 4, f"{10 ** exponent:g}", size=12, cls="ink2", anchor="end")
+        points = " ".join(f"{px(b):.1f},{y(values[b]):.1f}" for b in range(first, last + 1))
+        chart.add(f'<polyline class="t-{cls}" fill="none" stroke-width="2" stroke-linejoin="round" points="{points}"/>')
+        chart.line(px(430), bottom, px(430), bottom - 8, "rule", 2)
+        for hz in (950, 1000, 1050):
+            chart.text(px(hz / bin_hz), bottom + 18, str(hz), size=12, cls="ink2", anchor="middle")
+    chart.text(24, 322, "Amplitude in m/s² over the frequency in Hz. The tick at the bottom marks the weak line.", size=12, cls="ink2")
+    chart.save("chain-leakage.svg")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args()
@@ -268,7 +512,10 @@ def main():
     capture_ring()
     resampler()
     welch()
-    print(f"Wrote 3 diagrams to {ASSETS}")
+    capture_cycle()
+    response()
+    leakage()
+    print(f"Wrote 6 diagrams to {ASSETS}")
 
 
 if __name__ == "__main__":
