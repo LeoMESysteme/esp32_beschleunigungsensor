@@ -29,6 +29,7 @@ $root = Split-Path $PSScriptRoot -Parent
 # Test file and the firmware sources it links.
 $tests = [ordered]@{
     'bearing_test.cpp'        = @('bearing.cpp', 'bearing_rules.cpp')
+    'cycle_frames_test.cpp'   = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'cycle_bearing.cpp', 'bearing.cpp', 'bearing_rules.cpp', 'signal_check.cpp')
     'cycle_test.cpp'          = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'signal_check.cpp')
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
@@ -37,6 +38,7 @@ $tests = [ordered]@{
 }
 $arguments = @{
     'bearing_test.cpp'      = @(Join-Path $root 'tests\fixtures\bearing')
+    'cycle_frames_test.cpp' = @(Join-Path $root 'tests\fixtures\cycle_frames')
     'signal_check_test.cpp' = @(Join-Path $root 'tests\fixtures\signal')
 }
 

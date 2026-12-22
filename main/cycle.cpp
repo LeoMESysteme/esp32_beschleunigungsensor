@@ -180,8 +180,14 @@ void mark_not_measured(Result &result, bool sensor_failed)
     result.clipped_samples = 0;
     result.segments = 0;
     for (AxisFeatures &axis : result.axis) {
-        axis = {not_available, not_available, not_available, not_available,
-                not_available, not_available, 0,             not_available};
+        axis = {not_available,
+                not_available,
+                not_available,
+                not_available,
+                not_available,
+                not_available,
+                0,
+                not_available};
     }
     result.deviation.fill(not_available);
     result.envelope_rms = not_available;

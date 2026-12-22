@@ -195,6 +195,8 @@ Every payload starts with a 24-byte common header:
 | 8 | 8 | Sample index | See the table below |
 | 16 | 8 | Timestamp | Uptime of the XIAO in µs. For RAW the time the block was read from the sensor |
 
+Type `0xE7` is the draft of the [cycle result](firmware/can-edge-protocol.md) for CAN Edge. The firmware does not send it yet.
+
 Bodies after the common header:
 
 | Type | Body length | Content in wire order | Sample index |

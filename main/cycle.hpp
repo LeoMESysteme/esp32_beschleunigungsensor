@@ -132,8 +132,8 @@ struct BearingSection {
 };
 
 // One cycle result, sections A to G of the documentation plus the common frame header and the
-// optional sections. The processor fills the window, quality counters of the samples, features, spectrum and
-// bands; the caller fills identity, time, operating state and the references.
+// optional sections. The processor fills the window, quality counters of the samples, features,
+// spectrum and bands; the caller fills identity, time, operating state and the references.
 struct Result {
     // Common header.
     uint32_t config_number = 0;
@@ -244,7 +244,8 @@ public:
         return window_first_;
     }
     // Fitness of one axis for a diagnosis, over the sensor samples of the window. Its problem
-    // bits go into the bearing section. reference_rms_counts: learned healthy RMS in the same range, or 0.
+    // bits go into the bearing section. reference_rms_counts: learned healthy RMS in the same
+    // range, or 0.
     signal_check::Report signal_report(size_t axis, double reference_rms_counts = 0.0) const
     {
         return signal_[axis].finish(reference_rms_counts);

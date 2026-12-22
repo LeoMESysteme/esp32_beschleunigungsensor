@@ -819,6 +819,9 @@ void frame_round_trip()
     CHECK_EQ(f[1], 0xE7);
     CHECK_EQ((f[2] << 8) | f[3], 327 - 7);
     CHECK_EQ(f.back(), frames::suffix);
+    // CRC of this record from the encoder before the optional sections (commit 7e9ef76): the
+    // frame without a section keeps every byte.
+    CHECK_EQ((f[324] << 8) | f[325], 0xF5F3);
     CHECK_EQ(f[body + 0], cycle::layout_version);
     CHECK_EQ(f[body + 1], 3);
     CHECK_EQ((f[body + 2] << 8) | f[body + 3], 236);

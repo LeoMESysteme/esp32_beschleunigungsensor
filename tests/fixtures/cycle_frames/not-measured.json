@@ -1,0 +1,288 @@
+{
+  "frames": [
+    {
+      "header": {
+        "config_number": 0,
+        "sequence": 0,
+        "first_index": 64,
+        "done_us": 13204518
+      },
+      "layout": 1,
+      "kind": "interval",
+      "flags": [
+        "utc_valid",
+        "speed_valid"
+      ],
+      "algorithm": 1,
+      "node": "1a2b3c4d",
+      "firmware": "0.9.2",
+      "boot": "5eed0001",
+      "cycle": 48,
+      "config_id": 17,
+      "time": {
+        "utc_s": 1797962400,
+        "clock_s": null,
+        "sync_age_s": 3600
+      },
+      "window": {
+        "samples": 0,
+        "sensor_rate_hz": 26666.666,
+        "fft_size": 4096,
+        "velocity_fft_size": 16384,
+        "segments": 0,
+        "range_g": 8,
+        "quality": [],
+        "clipped_samples": 0,
+        "lost_blocks": 0,
+        "bus_errors": 0
+      },
+      "state": {
+        "speed_rpm": 0.0,
+        "speed_variation_pct": 0.0,
+        "load": null,
+        "load_unit": "none",
+        "class": 1,
+        "map_version": 1,
+        "temperature_c": 31.5,
+        "battery_mv": 3712,
+        "charge_pct": 78
+      },
+      "axes": {
+        "x": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        },
+        "y": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        },
+        "z": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        }
+      },
+      "health": {
+        "status": "none",
+        "notices": [],
+        "reference_revision": 0,
+        "baseline_revision": 0,
+        "deviation": {
+          "x_rms": null,
+          "x_peak": null,
+          "x_kurtosis": null,
+          "y_rms": null,
+          "y_peak": null,
+          "y_kurtosis": null,
+          "z_rms": null,
+          "z_peak": null,
+          "z_kurtosis": null
+        }
+      },
+      "envelope": {
+        "low_hz": 0,
+        "high_hz": 0,
+        "rms": null,
+        "repetition_hz": null,
+        "evidence": "none"
+      },
+      "verdict": "unknown",
+      "bands": {
+        "set": 1,
+        "edges_hz": [
+          10,
+          200,
+          1000,
+          2400,
+          4500
+        ],
+        "rms": {
+          "x": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "y": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "z": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "bearings": [],
+      "unknown_sections": []
+    },
+    {
+      "header": {
+        "config_number": 0,
+        "sequence": 1,
+        "first_index": 64,
+        "done_us": 13204518
+      },
+      "layout": 1,
+      "kind": "interval",
+      "flags": [
+        "utc_valid",
+        "speed_valid"
+      ],
+      "algorithm": 1,
+      "node": "1a2b3c4d",
+      "firmware": "0.9.2",
+      "boot": "5eed0001",
+      "cycle": 49,
+      "config_id": 17,
+      "time": {
+        "utc_s": 1797963000,
+        "clock_s": null,
+        "sync_age_s": 3600
+      },
+      "window": {
+        "samples": 0,
+        "sensor_rate_hz": 26666.666,
+        "fft_size": 4096,
+        "velocity_fft_size": 16384,
+        "segments": 0,
+        "range_g": 8,
+        "quality": [
+          "capture_error"
+        ],
+        "clipped_samples": 0,
+        "lost_blocks": 0,
+        "bus_errors": 0
+      },
+      "state": {
+        "speed_rpm": 1500.0,
+        "speed_variation_pct": 0.0,
+        "load": null,
+        "load_unit": "none",
+        "class": 1,
+        "map_version": 1,
+        "temperature_c": 31.5,
+        "battery_mv": 3712,
+        "charge_pct": 78
+      },
+      "axes": {
+        "x": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        },
+        "y": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        },
+        "z": {
+          "mean": null,
+          "rms": null,
+          "peak": null,
+          "crest": null,
+          "kurtosis": null,
+          "velocity_rms_mm_s": null,
+          "strongest_bin": 0,
+          "strongest_amplitude": null
+        }
+      },
+      "health": {
+        "status": "none",
+        "notices": [],
+        "reference_revision": 0,
+        "baseline_revision": 0,
+        "deviation": {
+          "x_rms": null,
+          "x_peak": null,
+          "x_kurtosis": null,
+          "y_rms": null,
+          "y_peak": null,
+          "y_kurtosis": null,
+          "z_rms": null,
+          "z_peak": null,
+          "z_kurtosis": null
+        }
+      },
+      "envelope": {
+        "low_hz": 0,
+        "high_hz": 0,
+        "rms": null,
+        "repetition_hz": null,
+        "evidence": "none"
+      },
+      "verdict": "unknown",
+      "bands": {
+        "set": 1,
+        "edges_hz": [
+          10,
+          200,
+          1000,
+          2400,
+          4500
+        ],
+        "rms": {
+          "x": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "y": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "z": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      },
+      "bearings": [],
+      "unknown_sections": []
+    }
+  ],
+  "stream": {
+    "bytes": 654,
+    "cycle_frames": 2,
+    "other_frames": 0,
+    "rejected_frames": 0,
+    "bad_frames": 0,
+    "discarded_bytes": 0
+  }
+}

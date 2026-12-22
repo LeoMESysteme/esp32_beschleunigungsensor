@@ -1,0 +1,200 @@
+{
+  "frames": [
+    {
+      "header": {
+        "config_number": 0,
+        "sequence": 0,
+        "first_index": 64,
+        "done_us": 13204518
+      },
+      "layout": 1,
+      "kind": "interval",
+      "flags": [],
+      "algorithm": 1,
+      "node": "1a2b3c4d",
+      "firmware": "0.9.2",
+      "boot": "5eed0001",
+      "cycle": 46,
+      "config_id": 17,
+      "time": {
+        "utc_s": null,
+        "clock_s": 27660,
+        "sync_age_s": null
+      },
+      "window": {
+        "samples": 106496,
+        "sensor_rate_hz": 26666.666,
+        "fft_size": 4096,
+        "velocity_fft_size": 16384,
+        "segments": 51,
+        "range_g": 8,
+        "quality": [],
+        "clipped_samples": 0,
+        "lost_blocks": 0,
+        "bus_errors": 0
+      },
+      "state": {
+        "speed_rpm": null,
+        "speed_variation_pct": null,
+        "load": null,
+        "load_unit": "none",
+        "class": null,
+        "map_version": 1,
+        "temperature_c": 31.5,
+        "battery_mv": 3712,
+        "charge_pct": 78
+      },
+      "axes": {
+        "x": {
+          "mean": 2.476099e-05,
+          "rms": 0.38017443,
+          "peak": 0.8972216,
+          "crest": 2.3600261,
+          "kurtosis": 1.9306906,
+          "velocity_rms_mm_s": 2.2118263,
+          "strongest_bin": 10,
+          "strongest_amplitude": 0.4729053
+        },
+        "y": {
+          "mean": 0.0002097841,
+          "rms": 0.37980458,
+          "peak": 0.87229156,
+          "crest": 2.2966852,
+          "kurtosis": 1.9289554,
+          "velocity_rms_mm_s": 2.2091987,
+          "strongest_bin": 10,
+          "strongest_amplitude": 0.47245783
+        },
+        "z": {
+          "mean": 9.80683,
+          "rms": 0.37970284,
+          "peak": 0.9000457,
+          "crest": 2.370395,
+          "kurtosis": 1.9313059,
+          "velocity_rms_mm_s": 2.2096448,
+          "strongest_bin": 10,
+          "strongest_amplitude": 0.47246578
+        }
+      },
+      "health": {
+        "status": "none",
+        "notices": [],
+        "reference_revision": 0,
+        "baseline_revision": 0,
+        "deviation": {
+          "x_rms": null,
+          "x_peak": null,
+          "x_kurtosis": null,
+          "y_rms": null,
+          "y_peak": null,
+          "y_kurtosis": null,
+          "z_rms": null,
+          "z_peak": null,
+          "z_kurtosis": null
+        }
+      },
+      "envelope": {
+        "low_hz": 0,
+        "high_hz": 0,
+        "rms": null,
+        "repetition_hz": null,
+        "evidence": "none"
+      },
+      "verdict": "unknown",
+      "bands": {
+        "set": 1,
+        "edges_hz": [
+          10,
+          200,
+          1000,
+          2400,
+          4500
+        ],
+        "rms": {
+          "x": [
+            0.34735295,
+            0.14160384,
+            0.036670744,
+            0.044989992
+          ],
+          "y": [
+            0.34699214,
+            0.14143921,
+            0.036560368,
+            0.04495729
+          ],
+          "z": [
+            0.34706748,
+            0.14152792,
+            0.03672348,
+            0.04503989
+          ]
+        }
+      },
+      "bearings": [
+        {
+          "number": 0,
+          "method": [
+            "shaft_locked_removed"
+          ],
+          "rules_revision": 1,
+          "pulses_per_rev": 1,
+          "rolling_elements": 9,
+          "band_low_hz": 2000,
+          "band_high_hz": 4000,
+          "ball_mm": 7.94,
+          "pitch_mm": 39.04,
+          "angle_deg": 0.0,
+          "axes": {
+            "x": {
+              "state": "invalid",
+              "reason": "pulse_train",
+              "signal_problems": [],
+              "revolutions": 0,
+              "repaired_pulses": 0,
+              "lines": {
+                "bpfo": {
+                  "status": "not_scored",
+                  "owner": null,
+                  "confidence_pct": null,
+                  "order": 3.584785,
+                  "score_db": null
+                },
+                "bpfi": {
+                  "status": "not_scored",
+                  "owner": null,
+                  "confidence_pct": null,
+                  "order": 5.415215,
+                  "score_db": null
+                },
+                "bsf": {
+                  "status": "not_scored",
+                  "owner": null,
+                  "confidence_pct": null,
+                  "order": 2.356748,
+                  "score_db": null
+                },
+                "ftf": {
+                  "status": "not_scored",
+                  "owner": null,
+                  "confidence_pct": null,
+                  "order": 0.398309,
+                  "score_db": null
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unknown_sections": []
+    }
+  ],
+  "stream": {
+    "bytes": 419,
+    "cycle_frames": 1,
+    "other_frames": 0,
+    "rejected_frames": 0,
+    "bad_frames": 0,
+    "discarded_bytes": 0
+  }
+}
