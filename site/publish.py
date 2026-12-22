@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the checked site from site/dist on the local branch "pages", as git-pages for Forgejo and GitHub Pages expect it.
+"""Put the checked site from site/dist on the local branch "pages", which site/server serves.
 
     python site/publish.py [--push REMOTE]
 

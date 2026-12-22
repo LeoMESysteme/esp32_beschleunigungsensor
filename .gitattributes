@@ -16,3 +16,4 @@ sdkconfig.defaults text eol=lf
 *.ucf -text
 *.js text eol=lf
 *.mjs text eol=lf
+site/server/* text eol=lf
