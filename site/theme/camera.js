@@ -7,6 +7,7 @@
    cam.x, cam.y, cam.z            place now; x and y in stage pixels, z = 1 shows the whole scene
    cam.to(x, y, z, ms)            fly there, cam.show(l, t, w, h, fill) fits a box given in 0..1 of the scene, cam.home()
    cam.by(factor, clientX, clientY)
+   max    largest zoom, or a function that gives it: no closer than the picture has pixels for; cam.most() is its value now
    home   middle and zoom of the first view, [.5, .5, 1] by default; cam.settle() ends a movement at once
 
    Wheel, pinch, drag, double click, and the keys + - 0 and the arrows when the stage has the focus. A page scroll that runs over
@@ -16,6 +17,7 @@ window.Camera = (stage, scene, { max = 8, moved = () => {}, home = () => [.5, .5
   const cam = { x: 0, y: 0, z: 1, goal: { x: 0, y: 0, z: 1 } };
   let size = 1, frame = 0, last = 0, flight = null, W = 1, H = 1;
 
+  cam.most = () => typeof max === "function" ? max() : max;
   const limit = (x, y, z) => ({ z, x: Math.min(0, Math.max(W - W * z, x)), y: Math.min(0, Math.max(H - H * z, y)) });
   function paint(settled) {
     scene.style.transform = cam.z === 1 ? "" : `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
@@ -53,19 +55,19 @@ window.Camera = (stage, scene, { max = 8, moved = () => {}, home = () => [.5, .5
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
   }
   cam.to = (x, y, z, ms = 480) => {
-    cam.goal = limit(x, y, Math.min(max, Math.max(1, z)));
+    cam.goal = limit(x, y, Math.min(cam.most(), Math.max(1, z)));
     flight = ms ? { from: { x: cam.x, y: cam.y, z: cam.z }, start: performance.now(), ms } : null;
     run();
   };
   cam.show = (l, t, w, h, fill = .5, ms) => {
-    const z = Math.min(max, Math.max(1, Math.min(fill / w, fill / h)));
+    const z = Math.min(cam.most(), Math.max(1, Math.min(fill / w, fill / h)));
     cam.to(W / 2 - (l + w / 2) * W * z, H / 2 - (t + h / 2) * H * z, z, ms);
   };
   cam.homeZ = () => home()[2];
   cam.home = (ms) => { const [u, v, z] = home(); cam.to(W * (.5 - u * z), H * (.5 - v * z), z, ms); };
   cam.settle = () => { flight = null; cancelAnimationFrame(frame); frame = 0; Object.assign(cam, cam.goal); paint(true); };
   cam.by = (factor, cx, cy, ms = 0) => {
-    const b = stage.getBoundingClientRect(), g = cam.goal, z = Math.min(max, Math.max(1, g.z * factor));
+    const b = stage.getBoundingClientRect(), g = cam.goal, z = Math.min(cam.most(), Math.max(1, g.z * factor));
     const px = cx === undefined ? W / 2 : cx - b.left, py = cy === undefined ? H / 2 : cy - b.top;
     cam.to(px - (px - g.x) * z / g.z, py - (py - g.y) * z / g.z, z, ms);
   };
