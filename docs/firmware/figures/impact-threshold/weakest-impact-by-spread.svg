@@ -197,7 +197,7 @@
     <rect class="f-s2 s-card" stroke-width="1.5" x="101.5" y="481.5" width="9.0" height="9.0" rx="1.5"/>
     <text class="ink" x="118.0" y="490.0" font-size="12" font-weight="400" text-anchor="start">A  stage A today</text>
     <circle class="f-s1 s-card" stroke-width="1.5" cx="256.0" cy="486.0" r="4.5"/>
-    <text class="ink" x="268.0" y="490.0" font-size="12" font-weight="400" text-anchor="start">B  v2, z = 4 (recommended)</text>
+    <text class="ink" x="268.0" y="490.0" font-size="12" font-weight="400" text-anchor="start">B  v2, z = 4 (chosen)</text>
     <polygon class="f-s3 s-card" stroke-width="1.5" points="456.0,480.8 451.1,489.6 460.9,489.6"/>
     <text class="ink" x="468.0" y="490.0" font-size="12" font-weight="400" text-anchor="start">C  z = 3, v3 form (files)</text>
     <polygon class="f-s3 s-card" stroke-width="1.5" points="636.0,491.2 631.0,482.4 641.0,482.4"/>

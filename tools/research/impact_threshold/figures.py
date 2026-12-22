@@ -70,7 +70,7 @@ RULE_STYLE = {  # rule: (label, colour slot, marker)
     "q999_k10": ("Q99.9, k = 10", "s7", "diamond"),
     "tail2": ("tail2", "s4", "triangle"),
     "cluster_z4_run_v1": ("v1 (first frozen)", "s5", "triangle_down"),
-    "cluster_z4_run_v2": ("v2, z = 4 (recommended)", "s1", "circle"),
+    "cluster_z4_run_v2": ("v2, z = 4 (chosen)", "s1", "circle"),
     "cluster_z4_run": ("v3 (rejected)", "s8", "cross"),
     "cluster_z3_run": ("v3 form, z = 3", "s3", "circle_open"),
 }
@@ -453,7 +453,7 @@ OPTION_C_V2 = {
                 {"0.33": [3, 5, 5, 3, 3, 5], "0.5": [5, 8, 8, 5, 8, 8],
                  "0.65": [8, 8, 12, 8, 12, 8]}),
 }
-OPTION_LABELS = {"A": "A  stage A today", "B": "B  v2, z = 4 (recommended)",
+OPTION_LABELS = {"A": "A  stage A today", "B": "B  v2, z = 4 (chosen)",
                  "C": "C  z = 3, v3 form (files)",
                  "C'": "C'  z = 3, v2 form (check run)", "D": "D  Q99.9, k = 10"}
 OPTION_SLOTS = {"A": ("s2", "square"), "B": ("s1", "circle"), "C": ("s3", "triangle"),

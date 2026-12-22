@@ -1,22 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="280" viewBox="0 0 800 280" role="img" aria-labelledby="title desc">
-<title id="title">Statistical learned band</title>
-<desc id="desc">Schematic distribution with lo, median, hi and the upper trigger line.</desc>
-<g font-family="system-ui, Segoe UI, sans-serif">
-<rect x="0" y="0" width="800" height="280" rx="0" fill="#ffffff"/>
-<text x="32" y="38" text-anchor="start" font-size="22" fill="#172b40" font-weight="650">Statistical learned band</text>
-<text x="32" y="66" text-anchor="start" font-size="16" fill="#53657b" font-weight="400">Schematic distribution with the floor not active</text>
-<rect x="168" y="200" width="411" height="22" rx="5" fill="#d0eee6"/>
-<polygon points="52,200 52,198.88 56,198.74 60,198.59 64,198.42 68,198.23 72,198.02 76,197.80 80,197.55 84,197.27 88,196.97 92,196.65 96,196.29 100,195.90 104,195.48 108,195.02 112,194.52 116,193.99 120,193.41 124,192.79 128,192.12 132,191.40 136,190.63 140,189.80 144,188.93 148,187.99 152,187.00 156,185.94 160,184.82 164,183.64 168,182.39 172,181.08 176,179.70 180,178.26 184,176.74 188,175.16 192,173.52 196,171.80 200,170.02 204,168.18 208,166.28 212,164.32 216,162.31 220,160.24 224,158.12 228,155.95 232,153.75 236,151.51 240,149.24 244,146.95 248,144.63 252,142.31 256,139.98 260,137.65 264,135.33 268,133.03 272,130.75 276,128.50 280,126.30 284,124.14 288,122.04 292,120.01 296,118.05 300,116.17 304,114.38 308,112.68 312,111.09 316,109.61 320,108.24 324,107.00 328,105.88 332,104.90 336,104.06 340,103.35 344,102.79 348,102.38 352,102.12 356,102.00 360,102.03 364,102.14 368,102.36 372,102.66 376,103.06 380,103.55 384,104.12 388,104.79 392,105.54 396,106.38 400,107.30 404,108.29 408,109.37 412,110.51 416,111.73 420,113.02 424,114.37 428,115.77 432,117.24 436,118.76 440,120.32 444,121.93 448,123.59 452,125.28 456,127.00 460,128.75 464,130.52 468,132.32 472,134.14 476,135.96 480,137.80 484,139.64 488,141.48 492,143.32 496,145.16 500,146.99 504,148.80 508,150.60 512,152.39 516,154.15 520,155.89 524,157.61 528,159.29 532,160.95 536,162.58 540,164.17 544,165.73 548,167.25 552,168.74 556,170.18 560,171.59 564,172.95 568,174.28 572,175.56 576,176.81 580,178.01 584,179.16 588,180.28 592,181.35 596,182.39 600,183.38 604,184.33 608,185.24 612,186.11 616,186.94 620,187.74 624,188.49 628,189.21 632,189.90 636,190.55 640,191.17 644,191.75 648,192.30 652,192.83 656,193.32 660,193.79 664,194.23 668,194.64 672,195.03 676,195.39 680,195.74 684,196.06 688,196.36 692,196.64 696,196.90 700,197.14 704,197.37 708,197.58 712,197.78 716,197.96 720,198.13 724,198.29 728,198.43 732,198.57 736,198.69 740,198.81 740,200" fill="#ecf6f3"/>
-<polyline points="52,198.88 56,198.74 60,198.59 64,198.42 68,198.23 72,198.02 76,197.80 80,197.55 84,197.27 88,196.97 92,196.65 96,196.29 100,195.90 104,195.48 108,195.02 112,194.52 116,193.99 120,193.41 124,192.79 128,192.12 132,191.40 136,190.63 140,189.80 144,188.93 148,187.99 152,187.00 156,185.94 160,184.82 164,183.64 168,182.39 172,181.08 176,179.70 180,178.26 184,176.74 188,175.16 192,173.52 196,171.80 200,170.02 204,168.18 208,166.28 212,164.32 216,162.31 220,160.24 224,158.12 228,155.95 232,153.75 236,151.51 240,149.24 244,146.95 248,144.63 252,142.31 256,139.98 260,137.65 264,135.33 268,133.03 272,130.75 276,128.50 280,126.30 284,124.14 288,122.04 292,120.01 296,118.05 300,116.17 304,114.38 308,112.68 312,111.09 316,109.61 320,108.24 324,107.00 328,105.88 332,104.90 336,104.06 340,103.35 344,102.79 348,102.38 352,102.12 356,102.00 360,102.03 364,102.14 368,102.36 372,102.66 376,103.06 380,103.55 384,104.12 388,104.79 392,105.54 396,106.38 400,107.30 404,108.29 408,109.37 412,110.51 416,111.73 420,113.02 424,114.37 428,115.77 432,117.24 436,118.76 440,120.32 444,121.93 448,123.59 452,125.28 456,127.00 460,128.75 464,130.52 468,132.32 472,134.14 476,135.96 480,137.80 484,139.64 488,141.48 492,143.32 496,145.16 500,146.99 504,148.80 508,150.60 512,152.39 516,154.15 520,155.89 524,157.61 528,159.29 532,160.95 536,162.58 540,164.17 544,165.73 548,167.25 552,168.74 556,170.18 560,171.59 564,172.95 568,174.28 572,175.56 576,176.81 580,178.01 584,179.16 588,180.28 592,181.35 596,182.39 600,183.38 604,184.33 608,185.24 612,186.11 616,186.94 620,187.74 624,188.49 628,189.21 632,189.90 636,190.55 640,191.17 644,191.75 648,192.30 652,192.83 656,193.32 660,193.79 664,194.23 668,194.64 672,195.03 676,195.39 680,195.74 684,196.06 688,196.36 692,196.64 696,196.90 700,197.14 704,197.37 708,197.58 712,197.78 716,197.96 720,198.13 724,198.29 728,198.43 732,198.57 736,198.69 740,198.81" fill="none" stroke="#00645c" stroke-width="2.5"/>
-<line x1="52" y1="200" x2="740" y2="200" stroke="#dbe4ed" stroke-width="1"/>
-<line x1="168" y1="95" x2="168" y2="222" stroke="#00645c" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="168" y="90" text-anchor="middle" font-size="17" fill="#00645c" font-weight="650">lo</text>
-<line x1="357" y1="95" x2="357" y2="222" stroke="#00645c" stroke-width="2"/>
-<text x="357" y="90" text-anchor="middle" font-size="17" fill="#00645c" font-weight="650">center</text>
-<line x1="579" y1="95" x2="579" y2="222" stroke="#00645c" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="579" y="90" text-anchor="middle" font-size="17" fill="#00645c" font-weight="650">hi</text>
-<line x1="700" y1="95" x2="700" y2="222" stroke="#b83245" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="700" y="90" text-anchor="middle" font-size="17" fill="#b83245" font-weight="650">Trigger</text>
-<text x="32" y="254" text-anchor="start" font-size="18" fill="#172b40" font-weight="400">Upper threshold = max(hi + k × spread, floor)</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-labelledby="title description">
+  <!-- Generated by scripts/generate_learned_set_diagrams.py -->
+  <title id="title">From one hour of learned values to the trigger line</title>
+  <desc id="description">Histogram of 3600 simulated RMS values of a quiet sensor in 17 bins. lo 0.0497, center 0.0503, hi 0.0509, spread 0.00025 and trigger 0.0517 m/s², without the floor.</desc>
+  <style>
+      .bg{fill:#f9f9f9}
+      .card{fill:#ffffff;stroke:#e7e7e7}
+      .ink{fill:#191919}
+      .ink2{fill:#666666}
+      .grid{stroke:#e7e7e7}
+      .axis{stroke:#c2c2c2}
+      .rule{stroke:#191919}
+      .gap{stroke:#ffffff}
+      .hatchline{stroke:#ffffff}
+      .halo{stroke:#ffffff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#efefef}
+      .other{fill:#a3a3a3}
+      .deep{fill:#1757ac}
+      .s1{fill:#257de0}
+      .s2{fill:#f47230}
+      .s3{fill:#00b894}
+      .s4{fill:#f2a600}
+      .s5{fill:#ee7fac}
+      .s6{fill:#008a17}
+      .s7{fill:#6a4ce2}
+      .t-track{stroke:#efefef}
+      .t-other{stroke:#a3a3a3}
+      .t-deep{stroke:#1757ac}
+      .t-s1{stroke:#257de0}
+      .t-s2{stroke:#f47230}
+      .t-s3{stroke:#00b894}
+      .t-s4{stroke:#f2a600}
+      .t-s5{stroke:#ee7fac}
+      .t-s6{stroke:#008a17}
+      .t-s7{stroke:#6a4ce2}
+      @media (prefers-color-scheme: dark) {
+      .bg{fill:#0b0b0b}
+      .card{fill:#191919;stroke:#303030}
+      .ink{fill:#efefef}
+      .ink2{fill:#9c9c9c}
+      .grid{stroke:#303030}
+      .axis{stroke:#474747}
+      .rule{stroke:#efefef}
+      .gap{stroke:#191919}
+      .hatchline{stroke:#191919}
+      .halo{stroke:#191919;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+      .track{fill:#2a2a2a}
+      .other{fill:#6b6b6b}
+      .deep{fill:#84b9f3}
+      .s1{fill:#338ced}
+      .s2{fill:#e76624}
+      .s3{fill:#00a888}
+      .s4{fill:#d28e05}
+      .s5{fill:#e24d8b}
+      .s6{fill:#0aac23}
+      .s7{fill:#9887ef}
+      .t-track{stroke:#2a2a2a}
+      .t-other{stroke:#6b6b6b}
+      .t-deep{stroke:#84b9f3}
+      .t-s1{stroke:#338ced}
+      .t-s2{stroke:#e76624}
+      .t-s3{stroke:#00a888}
+      .t-s4{stroke:#d28e05}
+      .t-s5{stroke:#e24d8b}
+      .t-s6{stroke:#0aac23}
+      .t-s7{stroke:#9887ef}
+      }
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6" stroke-width="2" stroke-opacity="0.5"/>
+    </pattern>
+  </defs>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect class="card" x="0.5" y="0.5" width="919" height="429" rx="12"/>
+    <text class="ink" x="24.0" y="34.0" font-size="17" font-weight="600" text-anchor="start">From one hour of learned values to the trigger line</text>
+    <text class="ink2" x="24.0" y="56.0" font-size="13" font-weight="400" text-anchor="start">3,600 simulated RMS values of a quiet sensor fill only 17 bins of the firmware.</text>
+    <rect class="track" x="263.9" y="110.0" width="319.9" height="220.0"/>
+    <rect class="s1" x="123.6" y="329.7" width="31.4" height="0.3"/>
+    <rect class="s1" x="188.4" y="329.2" width="31.4" height="0.8"/>
+    <rect class="s1" x="220.7" y="326.1" width="31.4" height="3.9"/>
+    <rect class="s1" x="253.1" y="311.8" width="31.4" height="18.2"/>
+    <rect class="s1" x="285.5" y="288.0" width="31.4" height="42.0"/>
+    <rect class="s1" x="317.9" y="225.9" width="31.4" height="104.1"/>
+    <rect class="s1" x="350.3" y="176.7" width="31.4" height="153.3"/>
+    <rect class="s1" x="382.7" y="130.0" width="31.4" height="200.0"/>
+    <rect class="s1" x="415.1" y="151.5" width="31.4" height="178.5"/>
+    <rect class="s1" x="447.5" y="201.3" width="31.4" height="128.7"/>
+    <rect class="s1" x="479.9" y="246.4" width="31.4" height="83.6"/>
+    <rect class="s1" x="512.3" y="278.5" width="31.4" height="51.5"/>
+    <rect class="s1" x="544.7" y="301.7" width="31.4" height="28.3"/>
+    <rect class="s1" x="577.1" y="321.0" width="31.4" height="9.0"/>
+    <rect class="s1" x="609.5" y="326.6" width="31.4" height="3.4"/>
+    <rect class="s1" x="641.8" y="328.6" width="31.4" height="1.4"/>
+    <rect class="s1" x="674.2" y="329.7" width="31.4" height="0.3"/>
+    <line class="axis" x1="70.0" y1="330.0" x2="890.0" y2="330.0" stroke-width="1"/>
+    <line class="axis" x1="71.5" y1="330.0" x2="71.5" y2="334.0" stroke-width="1"/>
+    <text class="ink2" x="71.5" y="348.0" font-size="12" font-weight="400" text-anchor="middle">0.049</text>
+    <line class="axis" x1="336.9" y1="330.0" x2="336.9" y2="334.0" stroke-width="1"/>
+    <text class="ink2" x="336.9" y="348.0" font-size="12" font-weight="400" text-anchor="middle">0.050</text>
+    <line class="axis" x1="602.2" y1="330.0" x2="602.2" y2="334.0" stroke-width="1"/>
+    <text class="ink2" x="602.2" y="348.0" font-size="12" font-weight="400" text-anchor="middle">0.051</text>
+    <line class="axis" x1="867.6" y1="330.0" x2="867.6" y2="334.0" stroke-width="1"/>
+    <text class="ink2" x="867.6" y="348.0" font-size="12" font-weight="400" text-anchor="middle">0.052</text>
+    <text class="ink2" x="480.0" y="368.0" font-size="12" font-weight="400" text-anchor="middle">RMS of one second, m/s²</text>
+    <line class="rule" x1="263.9" y1="106.0" x2="263.9" y2="330.0" stroke-width="2"/>
+    <text class="ink" x="263.9" y="84.0" font-size="13" font-weight="600" text-anchor="middle">lo</text>
+    <text class="ink2" x="263.9" y="100.0" font-size="12" font-weight="400" text-anchor="middle">0.0497</text>
+    <line class="rule" x1="411.1" y1="106.0" x2="411.1" y2="330.0" stroke-width="2"/>
+    <text class="ink" x="411.1" y="84.0" font-size="13" font-weight="600" text-anchor="middle">center</text>
+    <text class="ink2" x="411.1" y="100.0" font-size="12" font-weight="400" text-anchor="middle">0.0503</text>
+    <line class="rule" x1="583.8" y1="106.0" x2="583.8" y2="330.0" stroke-width="2"/>
+    <text class="ink" x="583.8" y="84.0" font-size="13" font-weight="600" text-anchor="middle">hi</text>
+    <text class="ink2" x="583.8" y="100.0" font-size="12" font-weight="400" text-anchor="middle">0.0509</text>
+    <line class="t-s2" x1="783.9" y1="106.0" x2="783.9" y2="330.0" stroke-width="2"/>
+    <text class="ink" x="783.9" y="84.0" font-size="13" font-weight="600" text-anchor="middle">Trigger</text>
+    <text class="ink2" x="783.9" y="100.0" font-size="12" font-weight="400" text-anchor="middle">0.0517</text>
+    <line class="t-s2" x1="583.8" y1="270.0" x2="783.9" y2="270.0" stroke-width="1.5"/>
+    <text class="ink" x="683.8" y="262.0" font-size="12" font-weight="400" text-anchor="middle">3 × spread</text>
+    <text class="ink2" x="24.0" y="398.0" font-size="12" font-weight="400" text-anchor="start">spread = 1.4826 × MAD = 0.00025 m/s². The floor of the machine preset, 0.1 m/s², lies far to the right and</text>
+    <text class="ink2" x="24.0" y="416.0" font-size="12" font-weight="400" text-anchor="start">replaces this trigger on such a quiet sensor. 17 bins take 68 bytes, the exact values 14,400 bytes.</text>
+  </g>
 </svg>
