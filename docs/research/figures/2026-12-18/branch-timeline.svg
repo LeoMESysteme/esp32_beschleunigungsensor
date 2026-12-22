@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="586" viewBox="0 0 1000 586" role="img" aria-labelledby="tl-title tl-desc">
   <title id="tl-title">Commits of 2026-12-18 by branch</title>
-  <desc id="tl-desc">Timeline of commits on 2026-12-18 from 09:00 to 23:00. main: 4 commits, pushed; hardware edits uncommitted, from 14:56 to 19:48; feature/xyz-setup: 24 own commits: 10 pushed, 14 local only, from 09:52 to 19:24; codex/* (D2, D3, D4, stage A): 13 commits, pushed only through the merges, from 09:27 to 10:33; claude/fw-cycle-result-replay-77256c: 5 commits, local only, from 16:22 to 16:32; research/interval-energy: 3 commits, local only, from 19:55 to 19:55; research/order-analysis: 5 commits, local only, from 21:54 to 21:54; feature/diagnosis-demo: 4 commits, local only, from 21:59 to 22:36; research/impact-threshold: 4 commits, local only, from 22:03 to 22:03.</desc>
+  <desc id="tl-desc">Timeline of commits on 2026-12-18 from 09:00 to 23:00. main: 4 commits, pushed; hardware edits uncommitted, from 14:56 to 19:48; feature/xyz-setup: 24 own commits: 10 pushed, 14 local only, from 09:52 to 19:24; D2, D3, D4 and stage A branches: 13 commits, pushed only through the merges, from 09:27 to 10:33; cycle result branch (3cdabb0): 5 commits, local only, from 16:22 to 16:32; research/interval-energy: 3 commits, local only, from 19:55 to 19:55; research/order-analysis: 5 commits, local only, from 21:54 to 21:54; feature/diagnosis-demo: 4 commits, local only, from 21:59 to 22:36; research/impact-threshold: 4 commits, local only, from 22:03 to 22:03.</desc>
   <style>
     text { font-family: "Segoe UI", Arial, sans-serif; fill: #191919; }
     .heading { font-size: 22px; font-weight: 700; }
@@ -81,7 +81,7 @@
   <circle cx="792.1" cy="191.5" r="4.5" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
   <circle cx="797.7" cy="177.5" r="4.5" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
   <rect x="16" y="214.0" width="968" height="52" fill="#f6f6f6"/>
-  <text x="24" y="237.0" class="label" font-weight="600">codex/* (D2, D3, D4, stage A)</text>
+  <text x="24" y="237.0" class="label" font-weight="600">D2, D3, D4 and stage A branches</text>
   <text x="24" y="253.0" class="note">13 commits, pushed only through the merges</text>
   <circle cx="321.5" cy="229.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
   <circle cx="332.7" cy="229.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
@@ -96,7 +96,7 @@
   <circle cx="371.0" cy="229.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
   <circle cx="373.4" cy="229.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
   <circle cx="374.2" cy="229.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
-  <text x="24" y="289.0" class="label" font-weight="600">claude/fw-cycle-result-replay-77256c</text>
+  <text x="24" y="289.0" class="label" font-weight="600">cycle result branch (3cdabb0)</text>
   <text x="24" y="305.0" class="note">5 commits, local only</text>
   <circle cx="652.5" cy="281.5" r="4.5" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
   <circle cx="652.5" cy="288.5" r="4.5" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>

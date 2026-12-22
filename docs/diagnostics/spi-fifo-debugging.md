@@ -317,7 +317,7 @@ The ESP was restarted by the flasher. The sensor stayed powered.
 | 4 | `nodma`, 5 MHz, sentinel on | 178.4 ms, 4672 good samples | `0xFF` from byte 104 to the end of that 63-byte read (entries 15-17). The next read delivers entry 14 again (`14 FE 04 D8 FA …`) | All registers correct, sentinel `0x20` |
 | 5 | `dma`, 5 MHz, sentinel on, **CS wire replaced** | 877.1 ms, 23296 good samples | Entry 43 turns to `0x00` at byte 303, inside the entry. All 140 bytes from entry 44 are `0x00`. FIFO level 93 | 00h-12h all `0x00`, sentinel `0x20`. The same pattern as runs 1 and 2 |
 
-Run 5 followed a replacement of the CS jumper wire while the board stayed powered. The user had found nothing wrong with the old wire.
+Run 5 followed a replacement of the CS jumper wire while the board stayed powered. Nothing wrong had been found with the old wire.
 
 After each fault, `spi check` and every later read were clean. `WHO_AM_I` never failed.
 
@@ -696,13 +696,13 @@ The adapter is ruled out as the sole cause.
 | 94 | Nearby devices switched off: oscilloscope, lamps, chargers, phone | 2240 samples, about 84 ms | `tag=0xFF` |
 | 95 | INT1 connected (D1 → `JP2/14`) | 5888 samples, about 220 ms | `tag=0x25 slot=2`. `0x25` is `0x12` shifted left by one bit, the shifted type of section 12.3 |
 
-`sample` on this firmware read x +81.7 mg, y −65.1 mg, z +1002.9 mg. The sensor lies flat, as before 2026-12-04. The user confirms that the orientation is unchanged.
+`sample` on this firmware read x +81.7 mg, y −65.1 mg, z +1002.9 mg. The sensor lies flat, as before 2026-12-04. It is confirmed that the orientation is unchanged.
 
 Result: the `568cb3b` build fails on today's hardware in the same way as the diagnostic firmware. The diagnostic additions are not the cause. Firmware older than `568cb3b`, such as `72c7738`, was not tested on today's hardware.
 
 ### 12.8 Verified history of 2026-12-04
 
-Checked from the Codex session logs of 2026-12-04. The four capture files were verified again on 2026-12-09 with `capture_xyz.py verify` from the stage3 worktree.
+Checked from the session logs of 2026-12-04. The four capture files were verified again on 2026-12-09 with `capture_xyz.py verify` from the stage3 worktree.
 
 | File (`%LOCALAPPDATA%\Temp\`) | Clock | Mode | Samples | Duration | Watermark interrupts | Errors |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1081,7 +1081,7 @@ It also explains the earlier findings. USB load, the USB gate and the quiet mode
 
 Full profile, INT1 off, planned for 3600 s, shell port open but idle. **Stopped on purpose after about 13 minutes** to run the acceptance on the fix firmware instead: `status` showed 20,861,696 samples, errors fifo 0, spi 0, tag 0, dropped 0, ring peak 16 of 128 blocks, core 1 22.2 % busy. The `.partial` file has no final STATUS because the recorder was stopped.
 
-**Run 173, acceptance on the fix firmware.** Branch `fix/int1-timed-fifo`, based on `codex/stage3-impact-rhythm` (`568cb3b`): `INT1_CTRL` = `0x00`, no GPIO interrupt, FIFO read after a 4 ms wait. Full profile, 3600 s, `status` on the shell port every 10 s. `capture_xyz.py verify` passed without any relaxed check:
+**Run 173, acceptance on the fix firmware.** Branch `fix/int1-timed-fifo`, based on the stage 3 impact rhythm branch (`568cb3b`): `INT1_CTRL` = `0x00`, no GPIO interrupt, FIFO read after a 4 ms wait. Full profile, 3600 s, `status` on the shell port every 10 s. `capture_xyz.py verify` passed without any relaxed check:
 
 | Item | Value |
 | --- | --- |

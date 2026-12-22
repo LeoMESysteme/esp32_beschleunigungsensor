@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: docker
     container:
-      # Match the local version in CLAUDE.md. Digest on 2026-12-02.
+      # Match the local version in docs/setup.md. Digest on 2026-12-02.
       # sha256:0d8c9773d48a327233f9c1d7c654ff0bcf133ae24503ea2e97a57cfe02b8cb67
       image: espressif/idf:v6.0.2
     steps:

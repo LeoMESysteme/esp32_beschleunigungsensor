@@ -1,8 +1,8 @@
-# Modular sensor PCB: Claude review
+# Modular sensor PCB: plan review
 
 [Plan under review](modular-sensor-pcb.md) · [Earlier Rev A requirements](../hardware/traegerplatine-anforderungen.md) · [Interval mode and operating modes](../firmware/intervallbetrieb-und-betriebsarten.md) · [XIAO schematic](../referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf) · [Current wiring](../hardware/verdrahtung.md)
 
-**Status: review of the plan as of 2026-12-18.** V1 can start with the working assumptions in [section 2](#2-working-assumptions-for-v1). The torque and load front end stays generic until the sensors are known. The agreed outcome is in the plan's [V1 draft decisions](modular-sensor-pcb.md#v1-draft-decisions-after-claude-review) and [review checklist](modular-sensor-pcb.md#review-checklist); later decisions are in the [V1.1 rework plan](modular-sensor-pcb-v1.1.md). This page stays as the review record.
+**Status: review of the plan as of 2026-12-18.** V1 can start with the working assumptions in [section 2](#2-working-assumptions-for-v1). The torque and load front end stays generic until the sensors are known. The agreed outcome is in the plan's [V1 draft decisions](modular-sensor-pcb.md#v1-draft-decisions-after-the-review) and [review checklist](modular-sensor-pcb.md#review-checklist); later decisions are in the [V1.1 rework plan](modular-sensor-pcb-v1.1.md). This page stays as the review record.
 
 ## 1. Context from 2026-12-18
 
@@ -114,7 +114,7 @@ Footprints for 22–33 Ω series resistors at the master end of SCK, MOSI and th
 
 ### F9. Keep firmware and documents aligned
 
-The firmware should get one board definition that lists every pin, used by the drivers and by the diagram generator. When the carrier's pin map is fixed, update the [wiring table](../hardware/verdrahtung.md), the [XIAO pinout](../hardware/xiao-esp32s3-pinout.md) and `CONNECTIONS` in the diagram generator together, as `CLAUDE.md` requires.
+The firmware should get one board definition that lists every pin, used by the drivers and by the diagram generator. When the carrier's pin map is fixed, update the [wiring table](../hardware/verdrahtung.md), the [XIAO pinout](../hardware/xiao-esp32s3-pinout.md) and `CONNECTIONS` in the diagram generator together, see [configuration](../config.md#change-the-sensor-pins).
 
 ### F10. Later battery variant (not V1)
 
@@ -134,7 +134,7 @@ No objection. The KiCad-to-Altium import test before the design is the right ord
 
 ## 6. Open questions that affect the board
 
-The user keeps the full question list for Herr Kabelitz. These answers change the board:
+The project owner keeps the full question list for Herr Kabelitz. These answers change the board:
 
 1. Speed sensor: datasheet, pinout of the 5-pin connector, level, channels, pulses per revolution, supply voltage. Known: own sensor, 5-pin connector, connected by cable.
 2. Torque and load sensor: type, output (bridge, voltage, current, digital), supply.

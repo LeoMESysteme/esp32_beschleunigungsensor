@@ -6,7 +6,7 @@ Design note, proposal of 2026-12-09. It changes the stage 3 monitor ([concept 5.
 
 **Status (2026-12-11):** stage A is implemented in the firmware, `capture_xyz.py` and `events.py`, and accepted on the bench with a still sensor. The knock check of 2026-12-16 failed ([known limit](#known-limit-recurring-impacts-of-varying-strength)), and the stop check is still open ([TODO](../../TODO.md)). The band is saved in NVS ahead of stage C. Stages B and C are not implemented. [Event detection](ereigniserkennung.md) describes what the firmware does today; this note remains the specification.
 
-Readers: whoever builds the firmware (Codex), the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
+Readers: whoever builds the firmware, the live view ([xyz-live.html](../../tools/xyz-live.html)) and the reference model ([events.py](../../scripts/events.py)).
 
 ## 1. Why
 

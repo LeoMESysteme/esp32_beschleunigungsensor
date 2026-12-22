@@ -18,11 +18,11 @@
 | Shaker | DynaLabs DYN-PM-100, SN A-10017, seven threads. A 10-32 stud slides in without gripping, so they are probably M6, not the M4 of the manual of 2019 |
 | Drive | headphone output of the PC (Realtek), mono plug to BNC, **no divider**. The files are 11 times quieter instead and silent on the right |
 | Level | Windows at −6 dB, digital gain 2.02, so that the 160 Hz tone gives 0.354 g RMS. Measured in the steady part: 0.351 g |
-| Sensor | STEVAL-MKI208V1, ±4 g, FULL profile, board on COM14 and COM15. **Held on the table by a magnet** (user, after the series). A plain disc magnet, about Ø 10 × 2 mm (measured from two photos against the 25 mm board, ±0.5 mm), is glued to the middle of the underside with a clear adhesive. The board touches the table only through this disc and stands free around it. It is **not** the PCB 080A27 planned for the sensor head. The magnet sat directly on the shaker table, which is therefore magnetic. Grade and holding force are not known |
+| Sensor | STEVAL-MKI208V1, ±4 g, FULL profile, board on COM14 and COM15. **Held on the table by a magnet** (noted after the series). A plain disc magnet, about Ø 10 × 2 mm (measured from two photos against the 25 mm board, ±0.5 mm), is glued to the middle of the underside with a clear adhesive. The board touches the table only through this disc and stands free around it. It is **not** the PCB 080A27 planned for the sensor head. The magnet sat directly on the shaker table, which is therefore magnetic. Grade and holding force are not known |
 | Series | 26 recordings, 16:23 to 16:44, 19 min of data, 30.7 million samples, no FIFO, SPI, tag or dropped-sample errors |
 | Drift | 160 Hz tone at the start and the end: 322.7 and 323.3 mg RMS including the fades, 0.2 % apart |
 
-Before it, the user played `growth-outer` by hand from VLC at 16:11. That run was about 9 dB stronger in 2 to 4 kHz. Player volume and knob position were not noted. Between the two runs the user turned the knob up and then back to about the old position, but cannot say whether it matches exactly. **The note in the log of the series, "knob unchanged since the user's run", is therefore wrong.** It does not affect the series: its level was set with the 160 Hz tone after that and held within 0.2 %. The two runs cannot be compared in level.
+Before it, `growth-outer` was played by hand from VLC at 16:11. That run was about 9 dB stronger in 2 to 4 kHz. Player volume and knob position were not noted. Between the two runs the knob was turned up and then back to about the old position, but it is not known whether it matches exactly. **The note in the log of the series that the knob was unchanged since the manual run is therefore wrong.** It does not affect the series: its level was set with the 160 Hz tone after that and held within 0.2 %. The two runs cannot be compared in level.
 
 ## 2. Pass criteria
 
@@ -79,7 +79,7 @@ The diagnosis itself is wrong for some of the originals, for example for all six
 
 ## 7. Trace and rebuild
 
-- **Raw data**, local only: `docs/lokal/shaker/messungen/2026-12-22/` (series), `2026-12-22-probe/` (five trial runs), `2026-12-22-hand/` (run of the user). Each `.xyz` has a `.json` with times, SHA-256 of file and recording, output level, node status before and after, and the script hash. `log.jsonl` holds the same, one line per recording.
+- **Raw data**, local only: `docs/lokal/shaker/messungen/2026-12-22/` (series), `2026-12-22-probe/` (five trial runs), `2026-12-22-hand/` (manual run). Each `.xyz` has a `.json` with times, SHA-256 of file and recording, output level, node status before and after, and the script hash. `log.jsonl` holds the same, one line per recording.
 - **Tables** in the repository: [runs](../../tools/research/shaker/results/2026-12-22/runs.csv) with all hashes, [windows](../../tools/research/shaker/results/2026-12-22/windows.csv), [records](../../tools/research/shaker/results/2026-12-22/records.csv), [events](../../tools/research/shaker/results/2026-12-22/events.csv), [summary](../../tools/research/shaker/results/2026-12-22/summary.json).
 - **Quiet files:** `docs/lokal/shaker/leise-mono/erzeugen.py` divides the left channel by 11 and silences the right one.
 

@@ -17,3 +17,10 @@ article .fig.fig.fig.fig img { position: absolute; inset: 0; width: 100%; min-wi
 .is-live img { visibility: hidden; }
 .live-chart:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media print { .is-live img { visibility: visible; } .live-chart { display: none; } }
+
+/* Mermaid diagrams: a little too wide, they shrink; wider ones scroll, and a line below says so. Its height is 0 unless the
+   smallest width of the drawing is more than the box. */
+.diagram { container-type: inline-size; scrollbar-width: auto; scrollbar-color: var(--line) var(--fill); }
+.diagram svg { min-width: calc(var(--w) * .7); }
+.diagram::after { content: "Scroll sideways to see the whole diagram"; display: block; position: sticky; left: 0; width: max-content; overflow: hidden; height: clamp(0px, (var(--w) * .7 - 100cqi) * 999, 22px); font: 14px/22px var(--din); color: var(--soft); }
+.diagram > button { opacity: 1; }

@@ -1,31 +1,32 @@
 /* Page around the energy model. EnergyModel is taken unchanged from tools/energy-calculator.html at build time. */
 (() => {
   "use strict";
-  const $ = (id) => document.getElementById(id), M = EnergyModel;
-  const MINUTES = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360], SECONDS = [2, 5, M.CONSTANTS.CYCLE_WINDOW_S, 15, 20, 30];
+  const $ = (id) => document.getElementById(id), M = EnergyModel, { START, SECONDS, withRadio } = EnergyInputs;
+  const MINUTES = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360];
   const TARGET = 365;     // battery target of the backlog, in days
   const RADIOS = { lora_wifi: "LoRa + Wi-Fi", lora: "LoRa", wifi: "Wi-Fi" };
-  const START = { radio: "lora_wifi", firmware: "tuned", minutes: 10, seconds: 2, axes: 1, mah: 7000, raw: 1, clips: 0, bytes: 50, sf: 7, wait: 0, leak: 2, cold: 60 };
   const NUMBERS = ["raw", "clips", "bytes", "sf", "wait", "leak", "cold", "mah"];
-  const state = { ...START };
-  for (const [k, v] of new URLSearchParams(location.search)) if (k in START) state[k] = typeof START[k] === "number" ? (Number.isFinite(+v) ? +v : START[k]) : v;
-  if (!RADIOS[state.radio]) state.radio = START.radio;
+  // Number fields are text fields: they take comma and point and show a point in every language of the browser.
+  const allowed = (id, text) => {
+    const [min, max, step] = $(id).dataset.range.split(" ").map(Number), v = /\d/.test(text) ? Number(text.trim().replace(",", ".")) : NaN;
+    return v >= min && v <= (id === "bytes" && state.radio !== "wifi" ? 222 : max) && (step % 1 || v % 1 === 0) ? v : null;
+  };
+  const state = { ...START }, asked = new Map([...new URLSearchParams(location.search)].filter(([k]) => Object.hasOwn(START, k)));
+  if (RADIOS[asked.get("radio")]) Object.assign(state, withRadio(state, asked.get("radio")));
+  if (asked.get("firmware") === "tuned") state.firmware = "tuned";
+  for (const k of ["minutes", "seconds", "axes"]) if (asked.has(k)) state[k] = +asked.get(k);
+  for (const k of NUMBERS) if (asked.has(k)) state[k] = allowed(k, asked.get(k)) ?? state[k];
+  if (![0, 1, 3].includes(state.axes)) state.axes = START.axes;
   if (!MINUTES.includes(state.minutes)) state.minutes = START.minutes;
   if (!SECONDS[state.seconds]) state.seconds = START.seconds;
 
-  const scenario = (o = {}) => {
-    const s = { ...state, ...o }, lora = s.radio !== "wifi";
-    return M.scenario({
-      ...(s.firmware === "tuned" ? M.TUNED : {}), radio: s.radio, interval_s: s.minutes * 60, measure_s: SECONDS[s.seconds],
-      compute_factor: s.axes ? M.orderComputeFactor(s.axes) : 1, wifi_raw_per_day: s.raw, clips_per_day: s.clips, clip_bytes: 12000,
-      lora_sf: s.sf, ...(lora ? { lora_payload: Math.min(s.bytes, 222) } : {}), wifi_wait_s: s.radio === "wifi" ? s.wait : 0, self_discharge_pct_month: s.leak,
-    });
-  };
+  const scenario = (o = {}) => EnergyInputs.scenario({ ...state, ...o });
   const days = (o = {}, usable) => {
     try { const s = scenario(o); return M.runtimeDays(usable === undefined ? s : { ...s, usable }, o.mah ?? state.mah); } catch (e) { return null; }
   };
   const span = (m) => m < 60 ? `${m} min` : `${m / 60} h`;
-  const whole = (v) => Math.round(v).toLocaleString("en");
+  const whole = (v) => Math.round(v).toLocaleString("en"), inDays = (v) => v < 10 ? v.toFixed(1) : whole(v);
+  const isToday = () => state.radio === "wifi" && state.firmware === "today";
 
   /* Runtime on a line from 0 to two years or more, with the target. */
   function ruler(normal, cold) {
@@ -33,7 +34,7 @@
     const years = Array.from({ length: Math.round(end / 365) + 1 }, (_, i) => i);
     const step = Math.ceil(years.length / 8);
     $("ruler").innerHTML = `<i class="run" style="width:${at(normal)}"></i><i class="cold" style="width:${at(cold)}"></i>` +
-      `<span style="left:0">Cold ${whole(cold)}</span>` +
+      `<span style="left:0">Cold ${inDays(cold)}</span>` +
       years.filter((y) => y % step === 0 || y === 1).map((y) => `<b style="left:${at(y * 365)}"${y === 1 ? ' class="target"' : ""}>${y === 0 ? "0" : y === 1 ? "1 year, target" : `${y} years`}</b>`).join("");
   }
 
@@ -59,13 +60,13 @@
     if (key === drawn) return mark(x, yAxis, h - b);
     drawn = key;
     const fine = Array.from({ length: 61 }, (_, i) => Math.exp(lo + (hi - lo) * i / 60));
-    const lines = Object.keys(RADIOS).map((radio) => ({ radio, pts: fine.map((m) => [m, days({ radio, minutes: m, bytes: radio === "wifi" ? 327 : Math.min(state.bytes, 222) })]).filter((p) => p[1] !== null) }));
+    const lines = Object.keys(RADIOS).map((radio) => ({ radio, pts: fine.map((m) => [m, days({ ...withRadio(state, radio), minutes: m })]).filter((p) => p[1] !== null) }));
     const seen = lines.flatMap((k) => k.pts.map((p) => p[1])), low = Math.log(Math.max(1, Math.min(100, ...seen) * .8)), high = Math.log(Math.max(1000, ...seen) * 1.15);
     const y = (d) => h - b - (Math.log(d) - low) / (high - low) * (h - t - b);
     let out = "";
     for (const d of [3, 10, 30, 100, 1000, 3000, 10000].filter((v) => Math.log(v) > low && Math.log(v) < high)) out += `<path class="grid" d="M${l} ${y(d)}H${w - r}"/><text x="${l - 8}" y="${y(d) + 4}" text-anchor="end">${whole(d)}</text>`;
     for (const m of w < 520 ? [1, 10, 60, 360] : [1, 2, 5, 10, 20, 30, 60, 120, 360]) out += `<path class="grid" d="M${x(m)} ${h - b}v5"/><text x="${x(m)}" y="${h - b + 20}" text-anchor="middle">${span(m)}</text>`;
-    out += `<path class="grid" d="M${l} ${h - b}H${w - r}"/><path class="aim" d="M${l} ${y(TARGET)}H${w - r}"/><text class="strong" x="${w - r}" y="${y(TARGET) - 6}" text-anchor="end">Target 365 days</text>`;
+    out += `<path class="grid" d="M${l} ${h - b}H${w - r}"/><path class="aim" d="M${l} ${y(TARGET)}H${w - r}"/><text class="strong" x="${l + 4}" y="${y(TARGET) - 6}">Target 365 days</text>`;
     const ends = [];
     for (const k of lines.sort((p, q) => (p.radio === state.radio) - (q.radio === state.radio))) {
       if (!k.pts.length) continue;
@@ -84,7 +85,7 @@
   }
   function mark(x, y, bottom) {
     const now = days(), at = x(state.minutes), left = state.minutes > 100;
-    $("mark").innerHTML = now === null ? "" : `<path class="now" d="M${at} ${bottom}V${y(now)}"/><circle cx="${at}" cy="${y(now)}" r="5"/><text class="strong" x="${at + (left ? -10 : 10)}" y="${y(now) + 20}" text-anchor="${left ? "end" : "start"}">${whole(now)} days at ${span(state.minutes)}</text>`;
+    $("mark").innerHTML = now === null ? "" : `<path class="now" d="M${at} ${bottom}V${y(now)}"/><circle cx="${at}" cy="${y(now)}" r="5"/><text class="strong" x="${at + (left ? -10 : 10)}" y="${y(now) + 20}" text-anchor="${left ? "end" : "start"}">${inDays(now)} days at ${span(state.minutes)}</text>`;
   }
   const pick = (e) => {
     const at = Math.exp(axis.lo + (e.clientX - curve.getBoundingClientRect().left - axis.l) / (axis.w - axis.l - axis.r) * (axis.hi - axis.lo));
@@ -111,11 +112,18 @@
     $("measure-out").textContent = `${SECONDS[state.seconds]} s`;
     $("interval").setAttribute("aria-valuetext", span(state.minutes));
     $("measure").setAttribute("aria-valuetext", `${SECONDS[state.seconds]} seconds`);
-    for (const id of NUMBERS) if (document.activeElement !== $(id)) $(id).value = state[id];
+    for (const id of NUMBERS) if (document.activeElement !== $(id)) { $(id).value = state[id]; $(id).removeAttribute("aria-invalid"); }
     for (const row of document.querySelectorAll("[data-for]")) row.hidden = !row.dataset.for.split(" ").includes(state.radio);
-    $("bytes").max = state.radio === "wifi" ? 4096 : 222;
-    $("radio-hint").textContent = { lora_wifi: "LoRa in every cycle, Wi-Fi for raw data and updates.", lora: "Cycle results only. Raw data stays on the node.", wifi: "One Wi-Fi contact in every cycle." }[state.radio];
+    $("radio-hint").textContent = { lora_wifi: "LoRa in every cycle, Wi-Fi for raw data and updates. Rev A has no LoRa module.", lora: "Cycle results only, raw data stays on the node. Rev A has no LoRa module.", wifi: "One Wi-Fi contact in every cycle." }[state.radio];
     $("firmware-hint").textContent = state.firmware === "tuned" ? "80 MHz with light sleep while recording, faster boot and compute. Planned." : "Today's firmware moved to interval mode without changes.";
+    $("all-inputs").href = "tools/energy-calculator.html" + EnergyInputs.address(state);
+    $("basis").innerHTML = `<b>Model, not measured.</b> ${state.firmware === "tuned" ? "Planned firmware" : "Today's firmware, moved to interval mode"}, ${
+      { lora_wifi: "LoRa in every cycle and Wi-Fi for raw data", lora: "LoRa only", wifi: "Wi-Fi in every cycle" }[state.radio]}. Measures ${SECONDS[state.seconds]} s every ${span(state.minutes)} from ${state.mah / 1000} Ah.`;
+    // Beside it the other end: the planned node, or what today's firmware does with Wi-Fi.
+    const other = { ...withRadio(state, isToday() ? "lora_wifi" : "wifi"), firmware: isToday() ? "tuned" : "today" }, theirs = days(other);
+    $("other-name").textContent = isToday() ? "Planned firmware, LoRa + Wi-Fi" : "Today's firmware, Wi-Fi";
+    $("other").textContent = theirs === null ? "–" : inDays(theirs);
+    $("other-note").textContent = theirs === null ? "Its cycle does not fit into this interval." : isToday() ? "Same interval and battery. Rev A has no LoRa module." : "Same interval and battery.";
     const normal = days(), failed = normal === null;
     $("error").hidden = !failed;
     for (const id of ["ruler", "summary"]) $(id).hidden = failed;
@@ -124,8 +132,8 @@
       $("days").textContent = "–"; $("bars").innerHTML = $("volume-table").innerHTML = $("day-hint").textContent = "";
     } else {
       const cold = days({}, state.cold / 100), s = scenario();
-      $("days").textContent = whole(normal);
-      $("summary").textContent = `${whole(cold)} days in the cold with ${state.cold} % usable charge. ${normal >= TARGET ? "Reaches" : "Misses"} the target of one year${normal >= TARGET && cold < TARGET ? ", but not in the cold" : ""}.`;
+      $("days").textContent = inDays(normal);
+      $("summary").textContent = `${inDays(cold)} days in the cold with ${state.cold} % usable charge. ${normal >= TARGET ? "Reaches" : "Misses"} the target of one year${normal >= TARGET && cold < TARGET ? ", but not in the cold" : ""}.`;
       ruler(normal, cold); bars(s); volume(s);
     }
     drawCurve();
@@ -140,9 +148,8 @@
     const b = e.target.closest(".seg button");
     if (!b) return;
     const name = b.parentNode.dataset.name;
-    state[name] = typeof START[name] === "number" ? +b.value : b.value;
-    if (name === "radio" && [50, 327].includes(state.bytes)) state.bytes = b.value === "wifi" ? 327 : 50;
-    if (name === "radio" && b.value !== "wifi") state.bytes = Math.min(state.bytes, 222);
+    if (name === "radio") Object.assign(state, withRadio(state, b.value));
+    else state[name] = typeof START[name] === "number" ? +b.value : b.value;
     draw();
   });
   // A slider sends many events between two steps.
@@ -150,9 +157,22 @@
   $("interval").oninput = (e) => step("minutes", MINUTES[+e.target.value]);
   $("measure").oninput = (e) => step("seconds", +e.target.value);
   for (const id of NUMBERS) {
-    $(id).oninput = (e) => { if (e.target.value !== "" && e.target.checkValidity()) { state[id] = +e.target.value; draw(); } };
-    $(id).onblur = draw;
+    const field = $(id);
+    field.oninput = () => {
+      const v = allowed(id, field.value);
+      field.setAttribute("aria-invalid", v === null);
+      if (v !== null) { state[id] = v; draw(); }
+    };
+    field.onkeydown = (e) => {
+      const by = { ArrowUp: 1, ArrowDown: -1 }[e.key], step = +field.dataset.range.split(" ")[2];
+      if (!by) return;
+      e.preventDefault();
+      const v = +(state[id] + by * step).toFixed(3);
+      if (allowed(id, String(v)) !== null) { field.value = v; field.oninput(); }
+    };
+    field.onblur = draw;
   }
+  $("swap").onclick = () => { Object.assign(state, withRadio(state, isToday() ? "lora_wifi" : "wifi"), { firmware: isToday() ? "tuned" : "today" }); draw(); };
   $("reset").onclick = () => { Object.assign(state, START); draw(); };
   new ResizeObserver(drawCurve).observe(curve);
   draw();

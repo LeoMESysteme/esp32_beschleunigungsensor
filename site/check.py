@@ -4,7 +4,7 @@
     python site/check.py
 
 Links, anchors and files of every page; no request to another host; no names, internal addresses, manufacturer documents
-or 3D models; board data against README, circuit board and bill of materials; picture calibration of the board views;
+or 3D models; no assistant named; board data against README, circuit board and bill of materials; picture calibration of the board views;
 scripts against their sources (check.mjs) and the two node tests of the shared models.
 """
 import json
@@ -25,9 +25,12 @@ sys.path.insert(0, str(HERE))
 import board    # noqa: E402
 import check_figures  # noqa: E402
 import config   # noqa: E402
+import layers   # noqa: E402
 
 KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
 LOADS = {("link", "href"), ("script", "src"), ("img", "src"), ("source", "srcset"), ("img", "srcset"), ("iframe", "src"), ("object", "data")}
+# The assistants that no file of the site may name, written so that this file does not name them either.
+ASSISTANTS = re.compile(rb"cl[a]ude|cod[e]x", re.I)
 errors = []
 
 
@@ -125,6 +128,19 @@ def check_content():
     return f"{scanned} text files without private data or requests to other hosts"
 
 
+def check_assistants():
+    """Contents and names of all files: pages, search index, source views, figures and pictures with their metadata."""
+    files = [p for p in DIST.rglob("*") if p.is_file()]
+    for path in files:
+        name = path.relative_to(DIST).as_posix()
+        if found := ASSISTANTS.search(name.encode()):
+            errors.append(f"{name}: file name contains {found[0].decode()!r}")
+        data = re.sub(rb"[A-Za-z0-9+/]{200,}", b"", path.read_bytes())      # embedded pictures and models can hold any letters
+        if found := ASSISTANTS.search(data):
+            errors.append(f"{name}: names an assistant: {data[max(0, found.start() - 40):found.end() + 40].decode('utf8', 'replace')!r}")
+    return f"{len(files)} files name no assistant"
+
+
 def board_data():
     return json.loads((DIST / "theme/board-data.js").read_text("utf8").partition("=")[2])
 
@@ -168,7 +184,11 @@ def check_board():
 
 def check_views():
     """Outlines of the renders against the pads of the circuit board: the middle of a fitted part lies over its pads."""
-    data, worst, count = board_data(), 0, 0
+    data, worst, count, pads = board_data(), 0, 0, 0
+    copper = json.loads((DIST / "theme/layers-data.js").read_text("utf8").partition("=")[2])["carrier"]
+    names, (dx, dy) = [n[0] for n in copper["nets"]], (100 - layers.SHIFT[0], 80 - layers.SHIFT[1])      # the two have different corners
+    if lost := {net for p in data["parts"].values() for _, net in p["pads"] if net} - set(names):
+        errors.append(f"board: nets without a place in the copper layers: {sorted(lost)}")
     for name, view in data["views"].items():
         if name == "case":                          # seen at an angle, leads and case hide parts
             continue
@@ -182,6 +202,18 @@ def check_views():
             worst, count = max(worst, off), count + 1
             if off > .35:
                 errors.append(f"board view {name}: outline of {ref} is {off:.2f} mm beside its pads")
+        # Pads by themselves, as a net shows them, against the pads of the copper layers, which come from KiCad's own reader.
+        for ref, part in data["parts"].items():
+            if part["side"] != view["face"] and not part.get("through"):
+                continue
+            drawn = (view["pads"].get(ref) or view["shapes"].get(ref, [""])[0]).split("z")
+            for i, (number, net) in enumerate(part["pads"]):
+                left, top, right, bottom = board.bounds(drawn[i] + "z") if i < len(drawn) and drawn[i] else (0, 0, 0, 0)
+                x, y = board.project(view["back"], (left + right) / 2 / board.UNITS, (top + bottom) / 2 / board.UNITS * 1.6)
+                near = min((max(abs(x - p[4] / 100 + dx), abs(y - p[5] / 100 + dy)) for p in copper["pads"] if p[0] == ref and p[1] == number and (p[2] < 0 or names[p[2]] == net)), default=99)
+                pads += 1
+                if near > .06:
+                    errors.append(f"board view {name}: pad {number} of {ref} on {net or 'no net'} is {near:.2f} mm beside the copper")
         missing = [r for r, p in data["parts"].items() if p["side"] == view["face"] and r not in view["shapes"] and not r.startswith("H")]
         if missing:
             errors.append(f"board view {name}: no outline for {missing}")
@@ -191,7 +223,7 @@ def check_views():
     for file in {v["file"] for v in data["views"].values()} | {s["file"] for s in data["scenes"]}:
         if not (HERE / f"renders/{file}.avif").exists():
             errors.append(f"site/renders/{file}.avif is missing, run site/render.py {file}")
-    return f"{count} outlines within {worst:.2f} mm of their pads"
+    return f"{count} outlines within {worst:.2f} mm of their pads, {pads} pads at their copper"
 
 
 def check_scripts():
@@ -205,7 +237,7 @@ def check_scripts():
 
 
 if __name__ == "__main__":
-    checks = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
+    checks = {"Figures": lambda: check_figures.run(DIST, errors), "Pages": check_pages, "Content": check_content, "Assistants": check_assistants, "Board data": check_board, "Board views": check_views, "Scripts": check_scripts}
     with ThreadPoolExecutor() as pool:
         for name, result in zip(checks, [pool.submit(f) for f in checks.values()]):
             print(f"{name}: {result.result()}")

@@ -575,7 +575,7 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
     "LoRa SF7, +22 dBm": { radio: "lora" },
     "LoRa SF12, +22 dBm": { radio: "lora", lora_sf: 12 },
   };
-  // Radio split and batched sending (user, 2026-12-21).
+  // Radio split and batched sending (decided on 2026-12-21).
   const RADIO_SPLIT = {
     "LoRa SF7 + Wi-Fi on demand": { radio: "lora_wifi" },
     "Wi-Fi, batched every 6th": { radio: "wifi", send_every: 6, alarms_per_day: 0.1 },
@@ -602,6 +602,28 @@ table.k td:first-child { font: 12px var(--mono); color: var(--ink); white-space:
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 
+<!-- Inputs in the address, for links that open the calculator with given values: ?interval_s=1800&radio=lora&capacity_ah=3.5
+     Names and units as in budget.py, plus capacity_ah and cold_usable. No DOM access, for the tests. -->
+<script id="energy-address">
+"use strict";
+const PAGE_DEFAULTS = { capacity_ah: 7, cold_usable: 0.60 };
+function fromAddress(search) {
+  const start = { ...EnergyModel.DEFAULTS, ...PAGE_DEFAULTS }, given = {};
+  for (const [key, text] of new URLSearchParams(search)) {
+    if (!Object.hasOwn(start, key) || text.trim() === "") continue;
+    const kind = typeof start[key], value = kind === "number" ? Number(text) : kind === "boolean" ? text === "true" : text;
+    if (kind !== "number" || (Number.isFinite(value) && value >= 0)) given[key] = value;
+  }
+  const { capacity_ah, cold_usable, ...scenario } = { ...start, ...given };
+  try {
+    // An impossible set of values opens the calculator as without an address; a cycle that is too long gets its message there.
+    const days = EnergyModel.runtimeDays({ ...scenario, interval_s: 1e9 }, capacity_ah * 1000 * cold_usable);
+    if (days > 0 && scenario.interval_s > 0) return { scenario, page: { capacity_ah, cold_usable } };
+  } catch (_) { /* below */ }
+  return { scenario: { ...EnergyModel.DEFAULTS }, page: { ...PAGE_DEFAULTS } };
+}
+</script>
+
 <script>
 "use strict";
 const M = EnergyModel;
@@ -613,7 +635,6 @@ const EST = '<span class="asm">estimate</span>';
 /* ------------------------------------------------------------------ */
 /* State                                                               */
 /* ------------------------------------------------------------------ */
-const PAGE_DEFAULTS = { capacity_ah: 7, cold_usable: 0.60 };
 const KEEP = ["interval_s"];          // a preset keeps these scenario fields
 const PRESETS = [];
 for (const [fw, extra] of [["Baseline", {}], ["Tuned", M.TUNED]]) {
@@ -621,13 +642,15 @@ for (const [fw, extra] of [["Baseline", {}], ["Tuned", M.TUNED]]) {
     PRESETS.push({ id: `${fw}|${name}`, fw, name, values: M.scenario({ ...radio, ...extra }) });
   }
 }
-let S = M.scenario({});
-let P = { ...PAGE_DEFAULTS };
+let { scenario: S, page: P } = fromAddress(location.search);
 let presetId = PRESETS[0].id;
 
 const near = (a, b) => (typeof a === "number" && typeof b === "number"
   ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) : a === b);
 const presetOf = () => PRESETS.find((p) => p.id === presetId);
+// Values from the address: the named scenario that differs in the fewest inputs.
+const differs = (p) => Object.keys(p.values).filter((k) => !KEEP.includes(k) && !near(S[k], p.values[k])).length;
+presetId = PRESETS.reduce((a, b) => (differs(b) < differs(a) ? b : a)).id;
 
 /* ------------------------------------------------------------------ */
 /* Inputs. to/from convert between the model unit and the shown unit.  */

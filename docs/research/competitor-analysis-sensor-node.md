@@ -2,7 +2,7 @@
 
 > **Update, 2026-12-21:** the plain-language [competitor comparison](../competitor-comparison.md) supersedes parts of this page. Known corrections: SKF Axios distributor prices are now €1,757 including a 5-year cloud subscription and €1,825 excluding VAT, not ≈US$1,250 per 5-pack; ifm also sells the 3-axis VVB30x with bearing analysis on the sensor, which weakens the claim that on-node diagnosis is rare; SKF IMx-1 records a waveform weekly and measures more often on alarm; partial data for Siemens SIMOTICS CONNECT 400 is now available (see the comparison's sources).
 
-**Status:** research report of 2026-12-18. [V1.1 rework plan, product goals](../todo/modular-sensor-pcb-v1.1.md#6-product-goals-user-2026-12-18) · [V1 CAD draft](../../hardware/v1/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Sensor node concept](../firmware/sensorknoten-konzept.md)
+**Status:** research report of 2026-12-18. [V1.1 rework plan, product goals](../todo/modular-sensor-pcb-v1.1.md#6-product-goals-2026-12-18) · [V1 CAD draft](../../hardware/v1/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Sensor node concept](../firmware/sensorknoten-konzept.md)
 
 ## Question and short answer
 
@@ -20,7 +20,7 @@
 - Prices are list or distributor prices at quantity 1, net where stated.
 - Temperature ranges with a negative lower limit are written "−40 to 85 °C"; other ranges use an en dash.
 
-The research was split across three research subagents and reviewed here. Values were not independently re-measured.
+The research was split into three parts and reviewed here. Values were not independently re-measured.
 
 ## 1. Our node
 

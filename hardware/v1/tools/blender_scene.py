@@ -34,7 +34,7 @@ VIEWS = {
     "carrier-top": ("c", -90, 89, 1.3, False, (W, H), 64, {}),
     "carrier-dms-top": ("d", -90, 89, 1.3, False, (W, H), 64, {}),
     "carrier-bottom": ("c", -90, 89, 1.3, True, (W, H), 64, {}),
-    "enclosure-open": ("cse", 140, 50, 1.45, False, (W, H), 40, {}),
+    "enclosure-open": ("cse", 140, 50, 1.22, False, (W, H), 40, {}),
     "enclosure-top": ("cse", -90, 89, 1.45, False, (W, H), 64, {}),
     "enclosure-floor": ("ame", -90, 89, 1.45, False, (W, H), 64, {}),
     "enclosure-closed": ("cselp", 128, 30, 1.75, False, (W, H), 40, {"target": (14, 12, 4)}),

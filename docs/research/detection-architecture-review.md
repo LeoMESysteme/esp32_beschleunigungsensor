@@ -1,10 +1,10 @@
-# Review: Codex detection architecture report
+# Review: detection architecture report
 
-[Detection architecture](../firmware/detection-architecture.md) · [Research brief](codex-brief-detection-architecture.md) · [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) · [Baseline v2 design](../firmware/baseline-v2-design.md) · [Competitor analysis](competitor-analysis-sensor-node.md) · [Project TODO](../../TODO.md)
+[Detection architecture](../firmware/detection-architecture.md) · [Research brief](detection-architecture-brief.md) · [Interval mode](../firmware/intervallbetrieb-und-betriebsarten.md) · [Baseline v2 design](../firmware/baseline-v2-design.md) · [Competitor analysis](competitor-analysis-sensor-node.md) · [Project TODO](../../TODO.md)
 
-**Status:** review of 2026-12-18 by Claude, read-only.
+**Status:** review of 2026-12-18, separate from the author of the report, read-only.
 
-**Subject:** commit `82de94a` on branch `codex/detection-architecture` (2026-12-11), worktree `C:/Users/PaulBrand/.codex/worktrees/detection-architecture/esp32-s3_stevalmki_project`. The branch:
+**Subject:** commit `82de94a` on the detection architecture branch (2026-12-11), read in its own worktree. The branch:
 
 - adds the report `docs/research/detection-architecture-report.md` and a pilot plan `docs/superpowers/plans/2026-12-11-detection-architecture-pilot.md`,
 - adds `scripts/research/data_budget.py`, `scripts/research/architecture_replay.py`, `tests/test_data_budget.py` and a budget figure,
@@ -25,15 +25,15 @@ These files are not in `main`, so this page names them by path instead of linkin
 
 | Check | Method | Result |
 | --- | --- | --- |
-| Calculator vs. [problem page table](../firmware/detection-architecture.md#43-one-sensor-for-a-year) | `python -B -m scripts.research.data_budget` in the Codex worktree | All 20 cells match (21.30–642.25 GB today, 2.10–615.90 GB compact) |
+| Calculator vs. [problem page table](../firmware/detection-architecture.md#43-one-sensor-for-a-year) | `python -B -m scripts.research.data_budget` in the report's worktree | All 20 cells match (21.30–642.25 GB today, 2.10–615.90 GB compact) |
 | Control clips example (6/h, 2 + 2 s, 4 s every 10 min) | `--triggers-per-hour 6 --pre 2 --post 2 --control-seconds 4` | 38.23 GB today, 18.84 GB compact, as on the problem page |
 | Interval-merge example (12, 15, 24 s, 10 + 10 s) | Unit test | [2, 34), 32 s |
 | Tests | `python -m unittest tests.test_data_budget` with NumPy 1.21 (Anaconda) | 11 tests OK. Without NumPy, 3 tests fail on import, as the brief allows |
-| Frame constants vs. current `main` | Imported the Codex calculator against `main`'s `scripts/capture_xyz.py` | Unchanged: monitoring 1,013 B/s, RAW 60,700 B/s, spectrum set 25,065 B, band group 898 B |
+| Frame constants vs. current `main` | Imported the report's calculator against `main`'s `scripts/capture_xyz.py` | Unchanged: monitoring 1,013 B/s, RAW 60,700 B/s, spectrum set 25,065 B, band group 898 B |
 | Bench replay | `python -m scripts.research.architecture_replay --recordings <main>/docs/lokal/aufnahmen`, 80 s | Every reported value reproduced: state limits 0.2894 / 0.1282 / 0.1000 m/s², episode hits 1/3, 3/3, 3/3, EWMA notice after 254 s, tone hit after 16 s with 13 windows, bucket 4/6/16.0 s and 48/112/15.2 s, cooldown 1/9/4.0 s, all compression ratios to 0.1 % |
 | Annual sizing table | Recomputed by hand | Bogie 21.510 GB, machine 17.548 GB, link equivalents 39.19 / 43.90 GB, 68.5 / 54.8 MB per day, Pi 2.14 / 2.00 GB, server 13.77 / 12.28 GB: all match |
 | Memory and queue figures | Recomputed | 148 KiB per 1 h nine-channel history, 1,808 KiB for four 24 h histories, 576 B reference payload, 1 MiB ≈ 17.3 s of RAW, 256 KiB ≈ 27 min of 160 B/s: all match |
-| Brief acceptance criteria | Read against [brief, section 7](codex-brief-detection-architecture.md#7-acceptance-criteria) | Met, with the link and freshness caveats in [section 3](#3-wrong-or-outdated-assumptions) |
+| Brief acceptance criteria | Read against [brief, section 7](detection-architecture-brief.md#7-acceptance-criteria) | Met, with the link and freshness caveats in [section 3](#3-wrong-or-outdated-assumptions) |
 
 The worktree was not modified: all runs used `-B` and `PYTHONDONTWRITEBYTECODE`, the replay read the recordings in place, and `git status` in the worktree stayed empty.
 
@@ -43,10 +43,10 @@ The report's [implementation stages](#reference-the-reports-stages) are judged a
 
 | Stage | Report's content | Verdict | Why |
 | --- | --- | --- | --- |
-| 0 Reference ingest and calibration | Read-only CAN Edge decode of v2 band groups, per-type byte metering, tap fixture import | **Accept, rescoped** | Still needed: CAN Edge PR #3 at `f2f06ba` decodes only the v1 STATUS ([upstream review](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16)). Drop the TCP-rate reconciliation (closed on 2026-12-13, [measurement](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp)). Add the cycle result frame (draft `0xE7`, 327 B, on `claude/fw-cycle-result-replay-77256c`) to the decoder scope, because it becomes the main product |
+| 0 Reference ingest and calibration | Read-only CAN Edge decode of v2 band groups, per-type byte metering, tap fixture import | **Accept, rescoped** | Still needed: CAN Edge PR #3 at `f2f06ba` decodes only the v1 STATUS ([upstream review](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md#upstream-review-2026-12-16)). Drop the TCP-rate reconciliation (closed on 2026-12-13, [measurement](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp)). Add the cycle result frame (draft `0xE7`, 327 B, on the cycle result branch, commit `3cdabb0`) to the decoder scope, because it becomes the main product |
 | 1 Budget, intervals and replay | Sample token bucket, exact interval union, 1 MiB PSRAM raw queue plus 256 KiB metadata, ACK and replay protocol | **Split** | Accept the interval union, gap records and stable keys (device, boot, acquisition epoch, index) now; they match F4 and the queue rules of the [XYZ setup plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#fehlererkennung). Defer the PSRAM replay queue and ACK protocol: in interval mode PSRAM is lost in deep sleep, so waiting clips go to the 1.9 MB `storage` flash partition and are announced and fetched ([data tiers](../firmware/intervallbetrieb-und-betriebsarten.md#6-data-tiers-and-transmission)). The token bucket stays for continuous and training mode |
-| 2 Context and health | Gateway-owned operating state with TTL, gateway-owned fixed reference and EWMA, short node fallback histories | **Revise** | For the machine product the node reads speed (J3) and load (J2) itself, so state needs no gateway message. The fixed reference lives on the node (D2 on `codex/d2-health-reference`, [interval mode, section 5](../firmware/intervallbetrieb-und-betriebsarten.md#5-learning)). Keep the report's rules: explicit approval, versioning, audit trail, rollback, freezing learning in unknown or transition windows, EWMA with dwell, CUSUM as challenger. CAN Edge archives reference versions and shows approvals. Gateway state messages remain the design for rail |
-| 3 Shadow energy and diagnostic keys | 4–6 band energies, reuse of Welch, envelope and order tracking on the gateway | **Accept bands, revise envelope** | Band energies are under way (`research/band-energy-shadow`, `codex/d3-band-values`). The band edges differ, see [section 3](#3-wrong-or-outdated-assumptions). Envelope and order analysis move to the node: interval mode has no real-time limit, and D4 runs there (`codex/d4-envelope`) |
+| 2 Context and health | Gateway-owned operating state with TTL, gateway-owned fixed reference and EWMA, short node fallback histories | **Revise** | For the machine product the node reads speed (J3) and load (J2) itself, so state needs no gateway message. The fixed reference lives on the node (D2 on the health reference branch, commit `3ebf584`, [interval mode, section 5](../firmware/intervallbetrieb-und-betriebsarten.md#5-learning)). Keep the report's rules: explicit approval, versioning, audit trail, rollback, freezing learning in unknown or transition windows, EWMA with dwell, CUSUM as challenger. CAN Edge archives reference versions and shows approvals. Gateway state messages remain the design for rail |
+| 3 Shadow energy and diagnostic keys | 4–6 band energies, reuse of Welch, envelope and order tracking on the gateway | **Accept bands, revise envelope** | Band energies are under way (`research/band-energy-shadow` and the D3 band values branch, commit `9368625`). The band edges differ, see [section 3](#3-wrong-or-outdated-assumptions). Envelope and order analysis move to the node: interval mode has no real-time limit, and D4 runs there (envelope branch, commit `51c4616`) |
 | 4 Pilot archive and tuning | Meter ingest against 25 GB (bogie) and 20 GB (machine) per sensor-year, retention ageing | **Revise** | The GB targets fit continuous and training mode only. For interval mode, set an energy budget (mAh per day) and an airtime budget per link instead, see [section 4](#4-budgets-for-interval-mode). The retention table stays useful for CAN Edge |
 
 **Report's architecture table (tiers 1–4):** accept tiers 1 and 3 as written for continuous mode. Tier 2 (control clips independent of triggers) is right in both modes; in interval mode a control clip is a reduced envelope clip or a stored full clip, not a 10 kHz stream. Tier 4 changes owner: the node diagnoses, CAN Edge corroborates with context it has and the node lacks (route position for rail, process data from a PLC) and keeps long-term history.
@@ -62,14 +62,14 @@ The report's [implementation stages](#reference-the-reports-stages) are judged a
 | 3 | Envelope and order tracking run on the gateway | Bearing diagnosis runs on the node, from PSRAM without time pressure; D4 envelope is implemented on a branch. [Measurement cycle](../firmware/intervallbetrieb-und-betriebsarten.md#3-the-measurement-cycle) | Stage 3 scope moves to firmware |
 | 4 | Raw data is 10 kHz XYZ at 60 kB/s | Interval clips are native 26.667 kHz (160 kB/s, 1.6 MB per 10 s), or a demodulated one-axis envelope at about 2 kHz (4–12 kB) | A raw second costs 2.7 times more; the reduced clip costs about 1/40 |
 | 5 | Replay queue in PSRAM (1.25 MiB) | PSRAM is lost in deep sleep; waiting clips go to the `storage` flash partition (1.9 MB) | One full clip slot; flash wear and write time need a check |
-| 6 | 2.25 MB PSRAM free | The hybrid learned set is merged, about 5 MB are free; the cycle processor on `claude/fw-cycle-result-replay-77256c` allocates about 890 kB and a 30 s XYZ capture about 4.8 MB | Memory plan has to be redone for interval capture, not for a queue |
+| 6 | 2.25 MB PSRAM free | The hybrid learned set is merged, about 5 MB are free; the cycle processor on the cycle result branch, commit `3cdabb0`, allocates about 890 kB and a 30 s XYZ capture about 4.8 MB | Memory plan has to be redone for interval capture, not for a queue |
 | 7 | The 14.1 KiB/s TCP rate is unreconciled | Closed on 2026-12-13: monitoring sends 1,020 B/s over TCP; the run contained event raw data or a full-rate stretch. [Measurement](../wifi-tcp.md#monitoring-rate-over-usb-and-tcp) | The report's open risk and its rewrite of problem-page question 12 are stale |
 | 8 | CAN Edge PR #3 could not be verified | Verified on 2026-12-16: `f2f06ba`, v1 STATUS only, v2 band frames skipped | Stage 0 premise confirmed |
 | 9 | Links are Wi-Fi/TCP only | The node has LoRa (SX1262) hardware; interval mode plans LoRa for status and small products | No airtime or duty-cycle budget in the report |
 | 10 | Compact seconds cost 160 B/s | The report's own measurement of on-change band groups plus STATS gives about 205 B/s | **Calculated:** +0.95 GB/year at 16 h/day, +1.42 GB at 24 h/day; still inside the 25 / 20 GB targets |
 | 11 | Machine bands 10–100, 100–500, 500–1800, 1800–4000 Hz | D3 in the [XYZ setup plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md#fehlererkennung) starts with 10–200, 200–1,000, 1,000–2,400, 2,400–4,500 Hz | Pick one set before band values reach the cycle result |
 | 12 | Gateway configuration over an opt-in authenticated session on the ESP link | The XYZ setup plan keeps CAN Edge a read-only client on port 5001; configuration goes through the JSON setup protocol (`describe`, `read`, `validate`, `apply`) on `feature/xyz-setup`; a separate versioned channel is planned only for replay ACKs | Same spirit, but configuration has another owner; do not design a second write path |
-| 13 | The limiter comparison on the 2026-12-04 tap recording (10 starts in 300 s) represents trigger load | Stage A fails the knock check: 14 events in 2 min of hand knocks, about 420 per hour. [Known limit](../firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) | Any bucket saturates on recurring impacts and then spends its raw allowance on the same knock. The budget protects the link; only the threshold work (`codex/stage-a-threshold`) fixes the cause |
+| 13 | The limiter comparison on the 2026-12-04 tap recording (10 starts in 300 s) represents trigger load | Stage A fails the knock check: 14 events in 2 min of hand knocks, about 420 per hour. [Known limit](../firmware/baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) | Any bucket saturates on recurring impacts and then spends its raw allowance on the same knock. The budget protects the link; only the threshold work (stage A threshold branch, commit `0e28c78`) fixes the cause |
 | 14 | Rail bogie is a primary sizing case | Rail is a training-run use for now; the [competitor analysis](competitor-analysis-sensor-node.md#41-differentiators-to-build-on) positions the node on machines with speed and load inputs | The rail sections (1, 3) stay valid as a later profile, not as the first pilot |
 
 **Merge risk.** The branch is 22 commits behind `main`. It rewrites section 5 of the [problem page](../firmware/detection-architecture.md#5-open-questions), which `main` changed after the branch point (question 12 closed). Its rewrite also turns open questions into answers that this review revises. Merge the report, the calculator, the tests, the figure and the pilot plan as a research record; do not merge the problem-page rewrite as it is.
@@ -78,7 +78,7 @@ The report's [implementation stages](#reference-the-reports-stages) are judged a
 
 ### 4.1 Yearly data volume
 
-**Calculated** with the Codex calculator (`--hours-per-day 24 --compact-bps 0.545 --pre 0 --post 10 --raw-factor 2.66667`) and checked by hand. One node, 365 days, a cycle every 10 min (52,560 cycles), the 327-byte draft cycle result per cycle, full native 10 s clips (1.6 MB) on suspicion.
+**Calculated** with the report's calculator (`--hours-per-day 24 --compact-bps 0.545 --pre 0 --post 10 --raw-factor 2.66667`) and checked by hand. One node, 365 days, a cycle every 10 min (52,560 cycles), the 327-byte draft cycle result per cycle, full native 10 s clips (1.6 MB) on suspicion.
 
 | Product | Per year |
 | --- | ---: |
@@ -120,13 +120,13 @@ In interval mode the report's raw-second budget becomes a budget of **clips per 
 
 ## 5. Open questions
 
-### For the user
+### For the project owner
 
 1. **Is continuous field monitoring still a product goal**, for example on a bogie, or only training runs and bench work? The answer decides whether the report's stages 1 and 2 (token bucket, PSRAM replay queue, gateway state messages, ACK protocol) are built now or parked.
 2. **Raw-data policy in interval mode:** how many full clips per node and week are acceptable, and is a reduced envelope clip over LoRa wanted at all, or only status and cycle result?
 3. **Band set:** the D3 bands or the report's machine bands ([assumption 11](#3-wrong-or-outdated-assumptions))?
 4. **Who approves a health reference**, and where: a shell or setup-page command on the node, or a button in CAN Edge that the node then applies?
-5. **Codex branch:** merge the report, calculator, tests and pilot plan as a research record with a status note pointing here, without the problem-page rewrite? The pilot plan overlaps with the [XYZ setup plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the [CAN Edge plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md); it should not become a third task list.
+5. **Branch of the report:** merge the report, calculator, tests and pilot plan as a research record with a status note pointing here, without the problem-page rewrite? The pilot plan overlaps with the [XYZ setup plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the [CAN Edge plan](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md); it should not become a third task list.
 6. **Retention on CAN Edge:** take over the report's table (30 days seconds, 12 months minutes, 1 year events on the server) for continuous and training data?
 
 ### For Herr Kabelitz
@@ -157,7 +157,7 @@ This keeps everything the report got right and moves only ownership and budget u
 
 ### Next three work packages
 
-1. **Cycle result as the common contract, decoded on CAN Edge.** Merge `claude/fw-cycle-result-replay-77256c` (cycle frame `0xE7`, processing core on the PC, replay tool, golden test), then add the cycle result and the v2 band group to the CAN Edge ESP decoder (report stage 0, rescoped). **Done when** a golden recording replays bit-exact on the PC, the device produces the same cycle result, and CAN Edge stores it from a fixture. [Order, steps 1–2](../firmware/intervallbetrieb-und-betriebsarten.md#10-order)
+1. **Cycle result as the common contract, decoded on CAN Edge.** Merge the cycle result branch, commit `3cdabb0` (cycle frame `0xE7`, processing core on the PC, replay tool, golden test), then add the cycle result and the v2 band group to the CAN Edge ESP decoder (report stage 0, rescoped). **Done when** a golden recording replays bit-exact on the PC, the device produces the same cycle result, and CAN Edge stores it from a fixture. [Order, steps 1–2](../firmware/intervallbetrieb-und-betriebsarten.md#10-order)
 2. **Raw-data and budget specification for both profiles.** Write the clip policy (suspicion, repeat, flash slot, announce, fetch; reduced envelope clip; continuous-mode interval union and token bucket with gap records, mirrored in `events.py`). Extend `data_budget.py` with an interval model: cycles per day, status and cycle-result bytes, clips per week at native rate, LoRa airtime per spreading factor and mAh per day. **Done when** its tests reproduce [interval mode, sections 6 and 7](../firmware/intervallbetrieb-und-betriebsarten.md#6-data-tiers-and-transmission) and the tables in [section 4](#4-budgets-for-interval-mode) of this page, and the SF12 factor and duty-cycle basis are settled.
 3. **Health reference, bands and envelope into the cycle result.** Integrate D2, D3 and D4 from their branches behind the cycle processor, with one band set and the report's approval, versioning and freeze rules. Validate on training recordings with shadow cycles. **Done when** the A3 comparison of the [XYZ setup plan](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) shows each method's hits and false notices on held-out runs, and PSRAM and core load in interval capture are measured.
 

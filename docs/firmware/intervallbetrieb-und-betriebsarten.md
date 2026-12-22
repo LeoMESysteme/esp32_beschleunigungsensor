@@ -178,7 +178,7 @@ The live view and the setup page could be served by the node over Wi-Fi. The bro
 
 Steps 1 to 4 pay off even without a battery: they make training data usable and algorithm changes testable.
 
-**Plan check, 2026-12-18,** before steps 1 and 2, against this page, [TODO.md](../../TODO.md), the [integration plan of 2026-12-04](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md), the [setup plan of 2026-12-16](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the open Codex and research branches:
+**Plan check, 2026-12-18,** before steps 1 and 2, against this page, [TODO.md](../../TODO.md), the [integration plan of 2026-12-04](../superpowers/plans/2026-12-04-sensor-node-latency-and-can-edge.md), the [setup plan of 2026-12-16](../superpowers/plans/2026-12-16-xyz-setup-und-fehlererkennung.md) and the open detection and research branches:
 
 - **Still holds:** the order, the cycle result as the common contract, one code path for all modes, and the processing core on the PC.
 - **Steps 1 and 2 are drafted:** the [cycle result](zyklusergebnis.md) with its frame layout, the portable processing core in `main/`, the replay tool and golden tests in `check.ps1`. The gateway owner has not agreed the format yet.
@@ -189,7 +189,7 @@ Steps 1 to 4 pay off even without a battery: they make training data usable and 
 
 ## 11. Open points
 
-- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The user keeps the question list.
+- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The project owner keeps the question list.
 - The basis for operating LoRa without a duty-cycle limit.
 - Who computes the remaining-time forecast: CAN Edge alone or also the node.
 - Receiving side for LoRa (gateway, network server, reassembly of fragments) and its link to CAN Edge.
