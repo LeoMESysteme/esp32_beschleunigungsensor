@@ -25,6 +25,7 @@
 
 #include "../tools/bearing_cases.hpp"
 #include "bearing.hpp"
+#include "signal_check.hpp"
 
 namespace {
 
@@ -284,6 +285,43 @@ void test_in_place_and_invalid_inputs()
           "small work buffer");
 }
 
+void test_configured_speed()
+{
+    // 1500 rpm. The pulse times are rounded, so the limits keep clear of the exact value.
+    const Signal s = modulated(20'000);
+    bearing_cases::Buffers buffers;
+    const auto reason = [&](double low, double high) {
+        bearing::Config config = kDefault;
+        config.min_rpm = low;
+        config.max_rpm = high;
+        return bearing::analyse(s.samples, s.pulses, config, buffers.work()).reason;
+    };
+    check(reason(1400, 1600) == bearing::Reason::kNone, "speed inside the configured range");
+    check(reason(1501, 0) == bearing::Reason::kConfiguredSpeed, "speed below the range");
+    check(reason(0, 1499) == bearing::Reason::kConfiguredSpeed, "speed above the range");
+}
+
+void test_unusable_signal_gets_no_diagnosis()
+{
+    // The samples alone would name the outer race.
+    const Signal s = modulated(20'000);
+    bearing_cases::Buffers buffers;
+    const uint8_t problems = signal_check::problem::clipped | signal_check::problem::knock;
+    const bearing::Result bad =
+        bearing::diagnose(problems, s.samples, s.pulses, kDefault, buffers.work());
+    check(bad.state == bearing::State::kInvalid && bad.reason == bearing::Reason::kSignal &&
+              bad.signal_problems == problems,
+          "unusable signal is invalid and says why");
+    for (const bearing::ComponentResult &part : bad.components) {
+        check(!part.suspect && part.score_db == 0.0f && part.order > 0.0,
+              "unusable signal has orders and no score");
+    }
+    const bearing::Result good =
+        bearing::diagnose(0, s.samples, s.pulses, kDefault, buffers.work());
+    check(good.state == bearing::State::kOk && good.components[bearing::kBpfo].suspect,
+          "usable signal is diagnosed");
+}
+
 }  // namespace
 
 int main(int argc, char **argv)
@@ -295,6 +333,8 @@ int main(int argc, char **argv)
     test_fft();
     test_modulated_carrier();
     test_in_place_and_invalid_inputs();
+    test_configured_speed();
+    test_unusable_signal_gets_no_diagnosis();
     test_golden_spectra(argv[1]);
     test_golden_cases(argv[1]);
     std::printf("%d checks, %d failures\n", checks, failures);

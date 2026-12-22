@@ -26,6 +26,9 @@ void Processor::begin(float m_s2_per_count, uint64_t first_input)
     window_first_ = resampler_.outputs() + config_.preroll_outputs;
     in_window_ = 0;
     clipped_ = 0;
+    for (auto &axis : signal_) {
+        axis.begin();
+    }
 }
 
 void Processor::push_output(const std::array<float, 3> &value)
@@ -57,8 +60,11 @@ void Processor::feed(const std::array<int16_t, 3> *samples, size_t count)
             xyz[axis] = raw;
         }
         // Sensor samples from the one that completes the window's first output on.
-        if (clipped && resampler_.outputs() >= window_first_) {
-            ++clipped_;
+        if (resampler_.outputs() >= window_first_) {
+            clipped_ += clipped;
+            for (size_t axis = 0; axis < signal_.size(); ++axis) {
+                signal_[axis].add(samples[i][axis]);
+            }
         }
         std::array<float, 3> output;
         if (!resampler_.push(xyz, output, processing::PlainDot{})) {

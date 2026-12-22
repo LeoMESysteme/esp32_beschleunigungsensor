@@ -635,6 +635,14 @@ void processor_end_to_end()
     CHECK_EQ(rc.segments, (in_window - 4096) / 2048 + 1);
     CHECK_EQ(rc.clipped_samples, 2);
     CHECK_EQ(rc.quality & cycle::quality::saturation, cycle::quality::saturation);
+    // The signal check sees the sensor samples of the window only, in counts.
+    for (size_t axis = 0; axis < 3; ++axis) {
+        const signal_check::Report check = c.signal_report(axis);
+        CHECK(check.samples > 0 && check.samples < fed);
+        CHECK_EQ(check.clipped, axis == 0 ? 0 : 1);
+        CHECK_EQ(check.problems & signal_check::problem::clipped, 0);  // 1 sample is allowed
+    }
+    CHECK_REL(c.signal_report(0).rms_counts * g, x_rms, 1e-2);
     // The short window still measures the same signal.
     CHECK_REL(rc.axis[0].rms, x_rms, 1e-2);
     CHECK_REL(rc.band_rms[0][0], x_rms, 2e-2);

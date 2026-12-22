@@ -450,6 +450,10 @@ const char *reason_text(Reason reason)
             return "Need 16 complete revolutions";
         case Reason::kSpeedRange:
             return "Speed range too wide for angular filter";
+        case Reason::kConfiguredSpeed:
+            return "Speed outside the configured range";
+        case Reason::kSignal:
+            return "Unusable signal";
         case Reason::kWorkBuffer:
             return "Work buffer too small";
     }
@@ -537,6 +541,24 @@ void real_fft(std::span<float> data, size_t n, std::span<const float> table)
     }
 }
 
+Result diagnose(uint8_t signal_problems, std::span<const float> samples,
+                std::span<const double> pulses, const Config &config, const Work &work)
+{
+    if (signal_problems == 0) {
+        return analyse(samples, pulses, config, work);
+    }
+    Result result;
+    result.reason = Reason::kSignal;
+    result.signal_problems = signal_problems;
+    std::array<double, kComponents> orders{};
+    if (fault_orders(config.geometry, orders)) {
+        for (size_t key = 0; key < kComponents; ++key) {
+            result.components[key].order = orders[key];
+        }
+    }
+    return result;
+}
+
 Result analyse(std::span<const float> samples, std::span<const double> pulses, const Config &config,
                const Work &work)
 {
@@ -574,6 +596,10 @@ Result analyse(std::span<const float> samples, std::span<const double> pulses, c
     const double covered = std::floor(track.turns_at((count - 1.0) / kRateHz) - start);
     if (covered < kMinRevolutions) {
         return invalid(Reason::kRevolutions);
+    }
+    if ((config.min_rpm > 0.0 && 60.0 * track.slowest() < config.min_rpm) ||
+        (config.max_rpm > 0.0 && 60.0 * track.fastest() > config.max_rpm)) {
+        return invalid(Reason::kConfiguredSpeed);
     }
     const double cutoff = std::min(kLowpassMaxHz, kLowpassOrders * track.slowest());
     const double highest =

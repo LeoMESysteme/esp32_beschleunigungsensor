@@ -43,6 +43,47 @@ Both sides get the same float32 samples and the same pulse times. The tolerances
 - **Band limits.** The core rejects an envelope band outside 500 to 4500 Hz. Python accepts any band below 5 kHz.
 - **Not computed:** the raw order spectrum, which is for display only.
 
+## Unusable measurements are rejected first
+
+`main/signal_check.cpp` looks at the raw counts of each axis at the sensor rate, before the resampler. `bearing::diagnose()` scores a window only when the check found nothing. Otherwise the result is `invalid`, names the problems and has no scores. The rules and limits are those of the [rejection study](../research/bearing-detection-improvements.md#22-unusable-cycle-rejection-adopt), unchanged:
+
+| Problem | Rule |
+| --- | --- |
+| Clipped | more than 0.05 % of the samples at 98 % of the full scale or above |
+| Dropout | the same value for 3 ms (80 samples) or longer |
+| Flat | not a single change in the window |
+| Far below the learned level | RMS below 0.3 times the learned healthy RMS, if there is one |
+| Single knock | the largest 50 ms peak is more than 6 times the median peak, and at most 3 blocks reach half of it |
+| Speed | the pulse check of the core fails, or the speed leaves the configured range (`min_rpm`, `max_rpm`) |
+
+**C++ against Python:** equal problems and equal counts in all 3,828 windows below. 27 golden cases sit on both sides of the limits. Seven deliberate faults in the code each made that test fail.
+
+**Do the limits hold at 26.67 kHz?** They were chosen at 10 kHz, and the raw counts also contain the band above 5 kHz. The criteria were written into [signal_check_compare.py](../../tools/research/order_analysis/signal_check_compare.py) before the first run.
+
+| Windows | Rejected | Criterion |
+| --- | ---: | --- |
+| Public recordings, healthy and damaged, unchanged | 0 of 361 | at most 2.2 %, met |
+| Own shaker recordings, all axes | 0 of 408 | |
+| Own recording of a still sensor | 0 of 15 | |
+| Clipped at half of the peak | 339 of 361 (94 %) | at least 90 %, met |
+| Detached sensor | 361 of 361 | at least 90 %, met |
+| Value held for 5, 20 or 100 ms | 361 of 361 each | at least 90 %, met |
+| One knock of 10 times the peak | 361 of 361 | at least 90 %, met |
+| One knock of 5 times the peak | 356 of 361 | reported only |
+
+The disturbances are artificial, except for two own recordings of taps: 9 of 84 and 30 of 72 axis windows were rejected.
+
+**What it does not catch or gets wrong:**
+
+- **Short clipping.** On the Ottawa recordings only 40 of 60 clipped windows were rejected, because few samples reach the rail. Whether those windows still give the right diagnosis was not tested.
+- **Small knocks.** The study found that a knock up to 3 times the peak can change the verdict and mostly passes.
+- **Regular impacts more than about 3 s apart look like a single knock.** A window of 10.65 s then holds three or fewer. In the tap recording with one knock every 3 s this rejected 30 of 72 axis windows. A machine that works in such strokes would often get no diagnosis. The node should therefore report a run of rejected cycles instead of staying silent.
+- **One axis at a time.** The caller passes the problems of the axis it diagnoses.
+
+**Cost:** 928 bytes per axis and about 0.9 KiB of stack. *Estimated* 20 to 50 ms per axis on the ESP32-S3, from about 15 integer operations per sample at 1 to 3 cycles each. It runs while the samples arrive.
+
+`cycle::Processor` feeds all three axes and offers `signal_report(axis)`. The cycle result frame is unchanged, because its layout is not agreed with the gateway owner yet.
+
 ## Memory
 
 The caller provides the buffers. The core allocates nothing.
@@ -84,6 +125,10 @@ python tools\research\order_analysis\bearing_core_cases.py --check
 # Random windows, and the public recordings outside Git
 python -I tools\research\order_analysis\bearing_core_compare.py --simulated 2000
 python -I tools\research\order_analysis\bearing_core_compare.py --datasets docs\lokal\datasets
+# Signal check: fixtures, public recordings, own recordings
+python tools\research\order_analysis\signal_check_cases.py --check
+python -I tools\research\order_analysis\signal_check_compare.py --datasets docs\lokal\datasets
+python -I tools\research\order_analysis\signal_check_compare.py --recordings docs\lokal\shaker\messungen
 ```
 
 The golden signals are simulated. No signal of a public data set is in Git.
@@ -92,7 +137,7 @@ The golden signals are simulated. No signal of a public data set is in Git.
 
 1. **Pulse times.** Package 1 (capture on GPIO1) and package 2 (pulse track in recordings) do not exist yet.
 2. **Samples at 10 kHz.** Someone has to resample the stored window of the chosen axis to 10 kHz in g. The core assumes exactly 10 kHz on the clock of the pulse times, so the measured sensor rate has to go in before.
-3. **Rejection of unusable cycles** ([design note, section 2.1](order-analysis-design.md#21-rules-for-the-firmware-port), rule 1): clipping, dropouts, a flat signal and single knocks. The core checks only for non-finite samples and bad pulses.
+3. **Learned healthy level.** The check for a detached sensor needs the learned RMS of the axis from the health reference. Without it that rule is off.
 4. **Rolling element and cage as hints** (section 2.1, rule 3). The core still returns `suspect` for both, like Python. The caller must not raise an alarm from them.
 5. **Result and settings:** the section in the cycle result, geometry, pulses per revolution and band in the settings (packages 7 and 8).
 6. **Measurement on the board:** time, PSRAM placement and stack (package 9).

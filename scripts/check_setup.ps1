@@ -29,18 +29,22 @@ $root = Split-Path $PSScriptRoot -Parent
 # Test file and the firmware sources it links.
 $tests = [ordered]@{
     'bearing_test.cpp'        = @('bearing.cpp', 'bearing_rules.cpp')
-    'cycle_test.cpp'          = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp')
+    'cycle_test.cpp'          = @('welch.cpp', 'cycle.cpp', 'cycle_record.cpp', 'signal_check.cpp')
     'echo_test.cpp'           = @()
     'impact_rhythm_test.cpp'  = @('impact_rhythm.cpp')
+    'signal_check_test.cpp'   = @('signal_check.cpp')
     'wifi_arguments_test.cpp' = @()
 }
-$arguments = @{ 'bearing_test.cpp' = @(Join-Path $root 'tests\fixtures\bearing') }
+$arguments = @{
+    'bearing_test.cpp'      = @(Join-Path $root 'tests\fixtures\bearing')
+    'signal_check_test.cpp' = @(Join-Path $root 'tests\fixtures\signal')
+}
 
 # Golden replays: clip, replay options, expected cycle results.
 $goldens = @(
     @{ Clip = 'tests\fixtures\cycle\knock-6s.xyz'; Options = @('--window', '2.4576'); Expected = 'tests\fixtures\cycle\knock-6s.csv' }
 )
-$replaySources = @('tools\xyz_replay.cpp', 'main\welch.cpp', 'main\cycle.cpp', 'main\cycle_record.cpp')
+$replaySources = @('tools\xyz_replay.cpp', 'main\welch.cpp', 'main\cycle.cpp', 'main\cycle_record.cpp', 'main\signal_check.cpp')
 
 function Find-HostClang {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -100,6 +104,13 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Write-Host 'FAILED  bearing_replay.cpp (build)' -ForegroundColor Red
         $failed += 'bearing_replay.cpp'
+    }
+
+    # Host tool for signal_check_compare.py.
+    & $clang @flags @('tools\signal_check_replay.cpp', 'main\signal_check.cpp' | ForEach-Object { Join-Path $root $_ }) -o (Join-Path $out 'signal_check_replay.exe')
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'FAILED  signal_check_replay.cpp (build)' -ForegroundColor Red
+        $failed += 'signal_check_replay.cpp'
     }
 
     $replay = Join-Path $out 'xyz_replay.exe'

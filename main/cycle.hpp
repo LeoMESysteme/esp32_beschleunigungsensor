@@ -8,6 +8,7 @@
 
 #include "moments.hpp"
 #include "resampler.hpp"
+#include "signal_check.hpp"
 #include "welch.hpp"
 
 // Cycle processor: raw sensor samples of one measurement cycle in, one cycle result out.
@@ -175,6 +176,12 @@ public:
     {
         return window_first_;
     }
+    // Fitness of one axis for a diagnosis, over the sensor samples of the window. Not part of
+    // the cycle result yet. reference_rms_counts: learned healthy RMS in the same range, or 0.
+    signal_check::Report signal_report(size_t axis, double reference_rms_counts = 0.0) const
+    {
+        return signal_[axis].finish(reference_rms_counts);
+    }
     // Fills the computed fields of `out`. Before complete() the window is marked short.
     void finish(Result &out) const;
 
@@ -186,6 +193,7 @@ private:
     processing::WelchAccumulator welch_;
     processing::WelchAccumulator velocity_welch_;
     std::array<processing::MomentAccumulator, 3> moments_{};
+    std::array<signal_check::AxisCheck, 3> signal_{};
     float scale_ = 0.0f;
     uint64_t window_first_ = 0;
     uint32_t in_window_ = 0;

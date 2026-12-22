@@ -42,6 +42,9 @@ struct Config {
     // The Hilbert filter is accurate from 500 to 4500 Hz, so the band must lie inside.
     double band_low_hz = 2'000.0;
     double band_high_hz = 4'000.0;
+    // Configured speed range of the machine, checked for every pulse interval. 0 for none.
+    double min_rpm = 0.0;
+    double max_rpm = 0.0;
 };
 
 enum class State : uint8_t { kOk, kDegraded, kInvalid };
@@ -58,6 +61,10 @@ enum class Reason : uint8_t {
     kSpeedStep,
     kRevolutions,
     kSpeedRange,
+    // speed_reasons() of ext_checks.py: the speed leaves the configured range.
+    kConfiguredSpeed,
+    // The raw samples are not fit for a diagnosis, see Result::signal_problems.
+    kSignal,
     // Not in Python: a work buffer is too small.
     kWorkBuffer,
 };
@@ -78,6 +85,7 @@ struct Result {
     State state = State::kInvalid;
     Reason reason = Reason::kNone;
     double speed_rpm = 0.0;
+    uint8_t signal_problems = 0;  // bits of signal_check::problem
     uint32_t repaired = 0;
     uint32_t revolutions = 0;  // the spectrum step is 1 / revolutions
     uint32_t fft_size = 0;
@@ -106,6 +114,12 @@ bool fault_orders(const Geometry &geometry, std::array<double, kComponents> &ord
 // overwritten and needs no second buffer. pulses: rising times in seconds, 0 at sample 0.
 Result analyse(std::span<const float> samples, std::span<const double> pulses, const Config &config,
                const Work &work);
+
+// The entry for the node: analyse() only when the raw samples passed the signal check
+// (signal_check::Report::problems of the same axis and window). Otherwise the result is invalid,
+// names the problems and carries the orders without a score.
+Result diagnose(uint8_t signal_problems, std::span<const float> samples,
+                std::span<const double> pulses, const Config &config, const Work &work);
 
 // Scores and pattern rules alone, from an envelope order spectrum with the lines at
 // i / revolutions. Fills everything in components except hz. scratch needs
