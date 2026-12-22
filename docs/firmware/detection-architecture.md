@@ -2,13 +2,13 @@
 
 [Project overview](../../README.md) · [Event detection](ereigniserkennung.md) · [Baseline v2 design](baseline-v2-design.md) · [Deployment profiles](einsatzprofile.md) · [Improving fault detection](fehlererkennung-verbessern.md) · [Concept](sensorknoten-konzept.md#12-open-points)
 
-This page describes an **open architecture question**: how the node, the gateway (CAN Edge on the Raspberry Pi) and the server should share fault detection, where baselines and history live, and when a trigger may cause raw data. Nothing here is decided or implemented. The page collects the problem, what exists, the options and a data budget, so that the decision can be prepared. A [brief for a deeper analysis](../research/codex-brief-detection-architecture.md) hands the research questions on.
+This page describes an **open architecture question**: how the node, the gateway (CAN Edge on the Raspberry Pi) and the server should share fault detection, where baselines and history live, and when a trigger may cause raw data. Nothing here is decided or implemented. The page collects the problem, what exists, the options and a data budget, so that the decision can be prepared. A [brief for a deeper analysis](../research/detection-architecture-brief.md) hands the research questions on.
 
 **In short:**
 
 - **The dilemma.** Detection must be sensitive enough to see damage early, quiet enough not to flood the server with raw data on a running train, and configurable for very different mounts (machine, car body, bogie, axlebox). Today one adaptive band per channel does all of this at once, and it cannot.
 - **A trigger is a reason to record, not a confirmed fault.** Separating the two is the core idea: the node decides quickly what raw data to keep, and the gateway decides slowly what is a fault.
-- **Proposed shape (from the user's draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and gateway diagnosis against a fixed health reference.
+- **Proposed shape (from the draft concept):** four tiers. Continuous compact features, periodic spectra and control clips independent of triggers, fast local events with merged pre/post intervals, and gateway diagnosis against a fixed health reference.
 - **Data volume is dominated by raw data.** Monitoring costs about 21 GB per year and sensor at 16 h/day in today's frames. Every raw second costs 60 times a monitoring second, so the raw share, not the trigger count, sets the budget.
 - **Open:** where the long history lives, how operating states reach the node, how a trigger storm is limited, and which numbers a real vehicle recording gives.
 
@@ -57,7 +57,7 @@ In short: the node has one decision path. A crossing of the adaptive band both *
 
 ### 3.1 The tiers
 
-The user's draft concept proposes four tiers. Each answers a different question and has its own time scale.
+The draft concept proposes four tiers. Each answers a different question and has its own time scale.
 
 ```mermaid
 flowchart TD
@@ -193,7 +193,7 @@ Assumptions: 16 operating hours per day, 365 days, no control clips, decimal GB,
 - **One spectrum set per minute** adds 8.8 GB per year at 16 h/day.
 - **Reading the table:** a train that triggers twice a minute with 10 + 10 s windows reaches hundreds of GB per sensor and year. That is the case to prevent. The compact archive only helps on disk; on the link the node still sends 1,013 B/s until a compact monitoring protocol exists.
 
-The calculation is reproducible: the [brief](../research/codex-brief-detection-architecture.md) asks for a calculator script.
+The calculation is reproducible: the [brief](../research/detection-architecture-brief.md) asks for a calculator script.
 
 ## 5. Open questions
 
@@ -230,5 +230,5 @@ This architecture is for condition monitoring and diagnosis. It is not a safety 
 
 **Outside the repository:**
 
-- The user's draft concept "Langzeitmonitoring und intelligente Rohdatenaufzeichnung" (German, 2026-12-11). It is the source of the four tiers, the interval-merge example, the Poisson formula and the budget table above. Its numbers were rechecked against the frame format for this page. It is not in the repository; ask the user for a copy.
+- The draft concept "Langzeitmonitoring und intelligente Rohdatenaufzeichnung" (German, 2026-12-11). It is the source of the four tiers, the interval-merge example, the Poisson formula and the budget table above. Its numbers were rechecked against the frame format for this page. It is not in the repository; ask the project owner for a copy.
 - CAN Edge pull request `m.ziebura/can_edge#3` on the project's Forgejo server: the ESP input for the gateway, work in progress.

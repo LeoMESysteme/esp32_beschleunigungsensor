@@ -4,7 +4,7 @@
 
 [Project overview](../../README.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1 PCB verification](../../hardware/v1/verification/README.md) · [Enclosure fit](../../hardware/v1/fit.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
-**Status:** draft plan of 2026-12-18. D2, D3, D4 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
+**Status:** draft plan of 2026-12-18. D2, D3, D4 and D6 are answered. D1 is assumed as recommended and package 1 is done on that basis. D5 and D7 are open. Work that did not depend on the open decisions has started, see [progress](#5-progress). [V1 plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Plan review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [Part selection](modular-sensor-pcb-v1.1-parts.md)
 
 **Goal:** Turn the V1 draft into a board that can be ordered as a small prototype batch: correct speed inputs, intact ground planes, a defined mechanical stack, fabrication data and a readable silkscreen.
 
@@ -14,7 +14,7 @@
 > **In short**
 >
 > - **Answered:** D2 (the lid presses the carrier onto the right bosses), D3 (Hirose DF40 at 1.5 mm stack height, converted on both boards) and D6 (black mask, white silkscreen, ENIG, ME logo). D1 is assumed as recommended.
-> - **D4 answered (user, 2026-12-21):** Schmitt-trigger speed inputs with the 74LVC1G17 as proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md#1-speed-input-per-channel-d4); the transistor stage (MMBT3904, or the NSBC114ED that was also considered) is dropped because it has no hysteresis and a drifting threshold. The TCA6408A (8 ports, VQFN-16) replaces the TCA9536 I/O expander, so its spare ports can serve the optional strain-gauge ADC.
+> - **D4 answered (2026-12-21):** Schmitt-trigger speed inputs with the 74LVC1G17 as proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md#1-speed-input-per-channel-d4); the transistor stage (MMBT3904, or the NSBC114ED that was also considered) is dropped because it has no hysteresis and a drifting threshold. The TCA6408A (8 ports, VQFN-16) replaces the TCA9536 I/O expander, so its spare ports can serve the optional strain-gauge ADC.
 > - **Open:** D5 (J2 bus protection) and D7 (temperature at the bearing housing). Parts for D5 are proposed.
 > - **Done or prepared:** package 1 (generator in the repository), R10, and the V1.1 layout rules behind `PCB_V11_LAYOUT=1`.
 > - **Next:** the layout (package 4) and the fit with the populated stack (package 5), then fabrication data, review and a prototype batch.
@@ -25,7 +25,7 @@
 | [2. Decisions](#2-decisions-before-the-rework) | D1–D7 with recommendation and answer |
 | [3. Work packages](#3-work-packages) and [4. Order](#4-order) | Eight packages, each with its check, and how they depend on each other |
 | [5. Progress](#5-progress) | What is done, with the decision material |
-| [6. Product goals](#6-product-goals-user-2026-12-18) and [7. Rail enclosure](#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) | Look, competitors and the BOPLA enclosure |
+| [6. Product goals](#6-product-goals-2026-12-18) and [7. Rail enclosure](#7-rail-enclosure-bopla-euromas-x-xt-090604-wl) | Look, competitors and the BOPLA enclosure |
 
 ![Blender render of the V1 assembly: carrier with XIAO footprint and USB-C socket, vibration daughterboard on the left](../../hardware/v1/renders/photo-assembly-front.jpg)
 
@@ -58,12 +58,12 @@ The schematic, netlist and the pinouts of the IIS3DWB, TPS22919, TCA9536, PESD24
 
 | # | Question | Recommendation | Status |
 | --- | --- | --- | --- |
-| D1 | Which source is the master for V1.1? | Keep Codex's generator: move `gen.py`, `pcb.py`, `route.cpp`, `check.py` and `view.py` from `%TEMP%\pcb-v1-cdx` to `hardware/v1/tools/`, so that agents can regenerate and check both boards. The KiCad files become the master once the layout is frozen for company review | Open. Package 1 is done assuming this recommendation |
+| D1 | Which source is the master for V1.1? | Keep the existing generator: move `gen.py`, `pcb.py`, `route.cpp`, `check.py` and `view.py` from the temporary folder of the V1 draft to `hardware/v1/tools/`, so that both boards can be regenerated and checked. The KiCad files become the master once the layout is frozen for company review | Open. Package 1 is done assuming this recommendation |
 | D2 | How is the right side of the carrier held? | Press the carrier onto the right bosses from the lid with two spacers or a foam pad, and check it in the FreeCAD fit. Bonding is the fallback. Screws are only possible after the XIAO moves, which is a V2 topic | **Answered:** the lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later |
 | D3 | Which board-to-board connector at J1, and which stack height? | Select the connector pair first, then set the spacer height to its mated height. Check a low-profile SMD pair such as Hirose DF40 against a 1.27 mm header and socket with a taller spacer. The lid clearance and the sensor coupling decide. Use metal spacers so that the screw stack couples the sensor rigidly | **Done:** Hirose DF40, 12 contacts, 1.5 mm stack height. Converted on both boards, see [progress](#5-progress) |
 | D4 | Which speed input topology? | A Schmitt-trigger buffer (single gate, 5.5 V tolerant input, 3.3 V supply) after a series resistor and a divider set by population: about 1:1 for 5 V signals and about 1:5 for 24 V signals, which puts the threshold near 8 V. TVS with at least 33 V standoff. Open-collector pull-up from 5 V only. Alternatives: a comparator with hysteresis and an adjustable threshold, or an optocoupler if the cable needs galvanic isolation | Open. Parts proposed in the [part selection](modular-sensor-pcb-v1.1-parts.md) |
 | D5 | How is the J2 bus protected? | An I²C buffer with enable between the MCU bus and J2, enabled by `VMEAS`. It disconnects an unpowered card and needs no extra pin. Fallback: require every J2 bus device to run from `VLOG` (J2 pin 1) and document that rule | Open. Parts proposed; the review moves EN to U2 P2 ([part selection, section 4](modular-sensor-pcb-v1.1-parts.md#4-review-corrections)) |
-| D6 | Silkscreen content | Board name, version and date, the ME-Meßsysteme logo and reference designators. The user provides the official logo file, preferably SVG | **Answered:** black solder mask, white silkscreen, ENIG, ME logo in bare gold-plated copper. Implemented, see [progress](#5-progress) |
+| D6 | Silkscreen content | Board name, version and date, the ME-Meßsysteme logo and reference designators. The official logo file is provided separately, preferably as SVG | **Answered:** black solder mask, white silkscreen, ENIG, ME logo in bare gold-plated copper. Implemented, see [progress](#5-progress) |
 | D7 | What if the enclosure exceeds 65 °C? | Measure first. Until then V1.1 keeps the XIAO. If needed, enable PSRAM ECC in firmware and size the capture buffer for the smaller usable PSRAM | Open: needs the temperature measurement (R12) |
 
 ## 3. Work packages
@@ -81,7 +81,7 @@ Each package ends with its check. Run `hardware/v1/3d/assign_models.py`, ERC, DR
    - Extend XIAO pads 1 and 14 to the module edge and resolve the outline overhang together with the USB-C access ([fit.md](../../hardware/v1/fit.md#usb-c-access): the XIAO now sits 2.3 mm back from the corner columns and the tab is 1.9 mm shorter). The carrier has the F2 outline (owner, 2026-12-21). Its R4 inside corners leave only 0.08 mm from extended pads to the edge; widen them to a 5.1 mm inside radius (0.51 mm), so the arc runs straight into the 90° tab tip ([outline study, section F](../../hardware/v1/verification/outline-study/outline-study.md#f-every-corner-at-most-90)).
    - *Check:* DRC with 0 violations, In1 and In2 each one filled polygon, and the coupling check with no sensitive pair under 0.5 mm over more than 2 mm.
 5. **Mechanics (R9, D2).** J1 is placed (D3). Add the spacers and the lid support for the right bosses. Repeat the FreeCAD fit with the populated STEP files, including the Wio-SX1262, antenna cable, connectors and the 1.5 mm stack. *Check:* the fit report in [fit.md](../../hardware/v1/fit.md) shows no collision and states the support at the right bosses.
-6. **Silkscreen and fabrication data (R11, D6).** Add reference designators, polarity marks, the board name, version, date and logo. Define the 4-layer 1.6 mm stackup. Export Gerber, drill, placement and BOM files. Run the Altium import test from the [V1 plan](modular-sensor-pcb.md#v1-draft-decisions-after-claude-review). *Check:* the Gerber viewer shows all layers and the import opens the schematic and PCB together.
+6. **Silkscreen and fabrication data (R11, D6).** Add reference designators, polarity marks, the board name, version, date and logo. Define the 4-layer 1.6 mm stackup. Export Gerber, drill, placement and BOM files. Run the Altium import test from the [V1 plan](modular-sensor-pcb.md#v1-draft-decisions-after-the-review). *Check:* the Gerber viewer shows all layers and the import opens the schematic and PCB together.
 7. **Independent review.** Review the reworked boards with a separate reviewer and `partsplan:circuit-review`. Record the outcome in the [review checklist](modular-sensor-pcb.md#review-checklist).
 8. **Prototype.** After company review, order a small batch, for example three to five boards. Bring them up following step 5 of the V1 plan, and measure the temperature at the bearing housing (R12).
 
@@ -118,7 +118,7 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 - **Carrier outline F2** (owner, 2026-12-21). Every corner of the carrier outline is exactly 90°: R5.5 quarter-arc cutouts about the left case columns with straight legs, R4 inside corners and a 16.7 mm USB tab with sharp tips on the right. Implemented in the generator and rerouted: ERC and DRC 0, coupling unchanged, 0.50 mm from the tab tips to the columns in the case model (about 0.40 mm physical). [Outline study](../../hardware/v1/verification/outline-study/outline-study.md#f-every-corner-at-most-90) · [Fit](../../hardware/v1/fit.md#outline-f2). R7 then needs a 5.1 mm inside radius, see package 4.
 
 - **D2.** The lid presses the carrier onto the right bosses as a start. Bonding or potting the enclosure can follow later.
-- **D3, Hirose DF40 at 1.5 mm stack height, 12 contacts** (user, 2026-12-18).
+- **D3, Hirose DF40 at 1.5 mm stack height, 12 contacts** (decided on 2026-12-18).
   - It leaves about 4.2 mm between the IIS3DWB and the lid.
   - Constraints from the [DF40 datasheet, page 5](https://partsplanai.com/d/431bf5260053f4fc60a099ed5d9f2bb60816155eb9184b8625264c6a887ddf0d?page=5): 0.3 A and 30 V per contact, operating temperature −35 to +85 °C, 30 mating cycles, vibration rating only 10–55 Hz at 0.75 mm. The screws and spacers must carry the daughterboard; the connector only carries signals. Only flat parts (0603 and smaller) may sit under the daughterboard, and its underside carries nothing but the connector.
   - The four extra contacts carry `SDA`, `SCL` (temperature sensor for D7, ID EEPROM) and `INT2`, `CS2`.
@@ -136,7 +136,7 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 - **R9, partly.** B.Cu tracks and vias keep 2.75 mm away from the right bosses. F.Cu was left for D2, because XIAO pads sit inside that circle. D2 is answered now; settle the F.Cu keepout in package 4.
 - **R10 done.** R33 is a fitted 0 Ω 0603 resistor. R14 and R15 stay open solder bridges.
 
-- **Soldered SD NAND, decided** (user and Herr Kabelitz, 2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.
+- **Soldered SD NAND, decided** (with Herr Kabelitz, 2026-12-21; PCB now, firmware later). 1–8 GB in LGA-8 on the sensor SPI bus with its own chip select and a load switch, for raw recordings on suspicion, one reference recording per day and a buffer during link outages. Run it as a ring buffer that deletes the oldest recordings when full. Find a free pin for the chip select.
 
 ### Decision material
 
@@ -144,7 +144,7 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 - **D6:** [colour variants](../../hardware/v1/renders/colour-variants.png).
 - Current KiCad and Blender renders: [V1 README](../../hardware/v1/README.md#renders).
 
-## 6. Product goals (user, 2026-12-18)
+## 6. Product goals (2026-12-18)
 
 - **Professional, high-quality look.** The boards should look tidy and deliberate: clear functional blocks, ordered connections, aligned parts and labels, consistent silkscreen. Check in package 4 how far this goes together with a small, efficient layout and the required functions and compatibility, and record the trade-offs. The KiCad renders (`render.py`) and the Blender renders (`render_blender.py`) show each layout round without opening KiCad or Altium.
 - **Competitor analysis.** Survey competing vibration sensor nodes and measuring amplifiers (wireless and wired condition monitoring nodes, compact strain gauge and IEPE amplifiers) and work out how this node can be the better product. The current unique selling point is that it would be the smallest measuring amplifier on the market; verify that claim with dimensions and add further differentiators (price, sampling rate and bandwidth, on-node diagnosis, interfaces, modularity, battery life, robustness). Report: [competitor analysis](../research/competitor-analysis-sensor-node.md).
@@ -152,9 +152,9 @@ State of 2026-12-18, evening. The V1 CAD draft is committed (bb59130); the USB-C
 
 ## 7. Rail enclosure: BOPLA Euromas X XT 090604 WL
 
-The larger boxes used for the rail measurements are the BOPLA Euromas X XT 090604 WL in RAL 7035 (user, 2026-12-18). The node must later be fitted to this enclosure as well: board mounting on its domes or a mounting plate, the battery connection and battery holder, cable entries and sealing. This is a separate work package after the GSV-32L4 enclosure fit.
+The larger boxes used for the rail measurements are the BOPLA Euromas X XT 090604 WL in RAL 7035 (noted on 2026-12-18). The node must later be fitted to this enclosure as well: board mounting on its domes or a mounting plate, the battery connection and battery holder, cable entries and sealing. This is a separate work package after the GSV-32L4 enclosure fit.
 
-**Sources:** [product page](https://www.bopla.de/en/enclosure-technology/euromas-x/abs-single-colour-with-wall-brackets/enclosure-abs-with-wall-brackets/xt-090604-wl-7035) (web research 2026-12-18), [article drawing 2K 5475.003.01](../referenz/pdf/BOPLA_EuromasX_XT090604WL_Zeichnung.pdf) (catalogue drawing, 2022-03-11) and the [series base drawing](../referenz/pdf/BOPLA_EuromasX_WL_Basiszeichnung.pdf) for the a/b/c legend. **The user will provide the STEP model**; BOPLA offers it only after a free registration with a confidentiality declaration ([3D data login](https://www.bopla.de/en/technical-data/3d-data-login)).
+**Sources:** [product page](https://www.bopla.de/en/enclosure-technology/euromas-x/abs-single-colour-with-wall-brackets/enclosure-abs-with-wall-brackets/xt-090604-wl-7035) (web research 2026-12-18), [article drawing 2K 5475.003.01](../referenz/pdf/BOPLA_EuromasX_XT090604WL_Zeichnung.pdf) (catalogue drawing, 2022-03-11) and the [series base drawing](../referenz/pdf/BOPLA_EuromasX_WL_Basiszeichnung.pdf) for the a/b/c legend. **The STEP model will be provided later**; BOPLA offers it only after a free registration with a confidentiality declaration ([3D data login](https://www.bopla.de/en/technical-data/3d-data-login)).
 
 | Item | Value |
 | --- | --- |
@@ -181,5 +181,5 @@ About 80 × 50 mm of floor leaves room for a battery beside the node; check the 
 - [V1 CAD draft](../../hardware/v1/README.md): the boards, pin map, renders and how to regenerate them
 - [V1 PCB verification](../../hardware/v1/verification/README.md): the checks on the V1 design and which findings this rework fixes
 - [Part selection](modular-sensor-pcb-v1.1-parts.md): parts proposed for D4 and D5
-- [Implementation plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Claude review](modular-sensor-pcb-review.md)
+- [Implementation plan and review checklist](modular-sensor-pcb.md#review-checklist) · [Plan review](modular-sensor-pcb-review.md)
 - [Enclosure fit](../../hardware/v1/fit.md) · [Competitor analysis](../research/competitor-analysis-sensor-node.md)

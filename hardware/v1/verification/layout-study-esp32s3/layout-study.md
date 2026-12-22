@@ -690,7 +690,7 @@ The GSV-6pico has no reverse-polarity, TVS or ESD parts; its README says to char
 - Company share, read only: `Z:\Elektronik\GSVpico\` (Binder, Tensility, Molex, BOX4U 6U-060604, Hammond 1551, Conec, pin sheet `Belegung-Picoblade.pdf`, machining drawing `Gehaeuse-Bearbeitung.pdf`); GSV-6pico `README.txt` and `BOM.csv`.
 - Repo: [XIAO schematic, pages 3–4](../../../../docs/referenz/pdf/Seeed_XIAO_ESP32S3_Schaltplan.pdf#page=4); [V1.1 parts plan](../../../../docs/todo/modular-sensor-pcb-v1.1-parts.md).
 
-## 21. Decisions after the study (user and Herr Kabelitz, 2026-12-21)
+## 21. Decisions after the study (with Herr Kabelitz, 2026-12-21)
 
 - **External sensor connector, update the same day:** Herr Kabelitz prefers the **6-pin Binder M8** (series 718, flange socket 76 6018 0111 00006-0200 in the end wall, as in section 15) over a PicoBlade cable entry. The sensor head plugs in with a 6-core M8 cable; inside, the socket's six AWG26 leads go to the carrier, preferably through a 6-pin PicoBlade header with AWG26 crimp contacts (soldered pads as the alternative). Still open: Binder's confirmation for the 2.22 mm wall.
 - **External sensor link (earlier the same day, superseded at the wall by the M8 decision above):** a 6-core cable and a 6-pin Molex PicoBlade header on the carrier, 4-wire SPI as today (CS, SCK, MOSI, MISO, 3V3, GND). This replaces the M8 recommendation of section 15 and the 5-core Tensility 30-01129 / 3-wire SPI alternative. Still to choose: the 6-core cable (shielded, temperature rating at the bearing housing; the Tensility cable is rated only to 70 °C), the cable entry (gland in a wall hole) and the matching PicoBlade housing and crimp contacts for the chosen gauge.

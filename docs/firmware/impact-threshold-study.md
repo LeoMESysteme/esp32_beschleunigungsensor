@@ -140,7 +140,7 @@ All candidates keep the stage A drop side and change only the rise lines. `cente
 | --- | --- |
 | `stage_a` | Today: `hi` = Q99, `k` = 3 |
 | `q999_k10` | Higher quantile and wider margin: `hi` = Q99.9, `k` = 10. The setting that gave no event in the [after-the-fact replay](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) with kurtosis off |
-| `tail2` | Spread of the upper edge: margin `3 × spread + 2 × (Q95 − Q80)` when `Q80 − center > 6 × spread`. The pilot rule proposed by the replay on branch `codex/stage-a-threshold` (document `docs/research/stage-a-threshold.md` on `feature/xyz-setup`) |
+| `tail2` | Spread of the upper edge: margin `3 × spread + 2 × (Q95 − Q80)` when `Q80 − center > 6 × spread`. The pilot rule proposed by the replay on the stage A threshold branch, commit `0e28c78` (document `docs/research/stage-a-threshold.md` on `feature/xyz-setup`) |
 | `gpd` | Extreme value model: generalised Pareto fit to the excesses over Q90 (method of moments), trigger at the level expected in 1 of 10,000 windows |
 | `cluster_*` | Statistic of the impact process: the windows more than 6 spreads above the center form the impact cluster. The impact strength is taken as log-normal and the trigger lies `z` standard deviations above the cluster median. Variants: `z` 3, 3.5, 4, 5; `raw` and `excess` fit the value or the part above the center for every feature; `v1` takes the spread from one quantile only (first frozen rule); `v2` takes the larger of two (second frozen rule) |
 | `*_run` | Adds the sustained-rise test: a channel that stays above its quiet-body trigger for longer than it ever did while learning triggers as well |
@@ -453,7 +453,7 @@ Round 3 (`validation.csv`, seeds 900 to 905) repeats all earlier cases and adds 
 
 `cluster_z4_run_v2`, the recommended rule, gives the same values as `cluster_z4_run` in all four rows: no event, and `min95` of 0.4, 0.4, 0.4 and 20 m/s².
 
-- **The replay model holds on real data.** For stage A it gives the 14 events that the device started (2 from peak and 12 from kurtosis at window level). `q999_k10` gives 4 events, all from kurtosis, as the [design note's replay](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) does for 99.9 % and `k` 10. `tail2` gives 4 events, 3 from RMS and 1 from kurtosis, as the replay on `codex/stage-a-threshold` reported.
+- **The replay model holds on real data.** For stage A it gives the 14 events that the device started (2 from peak and 12 from kurtosis at window level). `q999_k10` gives 4 events, all from kurtosis, as the [design note's replay](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) does for 99.9 % and `k` 10. `tail2` gives 4 events, 3 from RMS and 1 from kurtosis, as the replay on the stage A threshold branch (commit `0e28c78`) reported.
 - **The 70 min quiet recording confirms** that the rule does nothing without a cluster: no event and the same sensitivity. The two window-check recordings have 29 armed windows each and confirm almost nothing. None of the three says anything about the impact lines.
 - **The knock recording shows the fix, not more.** It is the recording that revealed the problem, its strength range set the generator's spreads, and it has 135 armed windows with about 45 knocks. Zero events there bound the rate at 80 per hour, not at 0.1. It also shows the price: with about 40 learned knocks (2 min, one every 3 s) the margin is `z_n` = 5.7 standard deviations, and a single impact on X needs 20 m/s² (8 m/s² with `z` = 3, 2 m/s² with stage A).
 

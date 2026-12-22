@@ -174,7 +174,7 @@ Steps 1 to 4 pay off even without a battery: they make training data usable and 
 
 ## 11. Open points
 
-- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The user keeps the question list.
+- Answers from Herr Kabelitz: speed sensor datasheet, torque and load signals, runtime, fixing to the bearing housing, radio infrastructure, expected results. The project owner keeps the question list.
 - The basis for operating LoRa without a duty-cycle limit.
 - Who computes the remaining-time forecast: CAN Edge alone or also the node.
 - Receiving side for LoRa (gateway, network server, reassembly of fragments) and its link to CAN Edge.

@@ -10,7 +10,7 @@
           "tools/xyz-live.html"
         ],
         "createdAt": "2026-12-02T14:45:40.317Z",
-        "reason": "Claude decided: .left column's border-right is the drawing-sheet field rule; 3D canvas and title-block cells fill the field edge to edge by design, and their text carries its own 10-12px padding"
+        "reason": "Decided: .left column's border-right is the drawing-sheet field rule; 3D canvas and title-block cells fill the field edge to edge by design, and their text carries its own 10-12px padding"
       },
       {
         "rule": "design-system-font",
@@ -34,7 +34,7 @@
           "site/theme/site.css"
         ],
         "createdAt": "2026-12-22T12:31:08.645Z",
-        "reason": "Claude decided: the task brief for the website names Inter as the open-licence font; DESIGN.md covers the live view tool"
+        "reason": "Decided: the task brief for the website names Inter as the open-licence font; DESIGN.md covers the live view tool"
       },
       {
         "rule": "overused-font",
@@ -43,7 +43,7 @@
           "site/theme/site.css"
         ],
         "createdAt": "2026-12-22T12:57:06.210Z",
-        "reason": "Claude decided: the task brief for the website names Inter as the open-licence font"
+        "reason": "Decided: the task brief for the website names Inter as the open-licence font"
       },
       {
         "rule": "design-system-font",

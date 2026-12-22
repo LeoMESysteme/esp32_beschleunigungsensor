@@ -4,7 +4,7 @@
 
 **Status: requirements, 2026-12-18.** Not designed, not reviewed against all datasheets. Items marked **verify** must be confirmed from the named source before the schematic is drawn.
 
-This document is the brief for whoever designs the board (a person, Claude or Codex). Section 9 lists the work in order.
+This document is the brief for whoever designs the board. Section 9 lists the work in order.
 
 ## 1. Purpose
 
@@ -22,10 +22,10 @@ The existing firmware must run **without changes** on Rev A. Pin assignment ther
 | Topic | Decision | Reason |
 | --- | --- | --- |
 | MCU | XIAO ESP32S3 on two 1×7 2.54 mm socket strips | Proven in this project; replaceable |
-| Supply | USB-C of the XIAO only. No own input stage, no battery | User decision 2026-12-18 |
-| Sensor supply | 3.3 V from the XIAO `3V3` pad, filtered locally. VDD and VDDIO on the same rail | [CLAUDE.md](../../CLAUDE.md), [wiring](verdrahtung.md) |
+| Supply | USB-C of the XIAO only. No own input stage, no battery | Decided on 2026-12-18 |
+| Sensor supply | 3.3 V from the XIAO `3V3` pad, filtered locally. VDD and VDDIO on the same rail | [Wiring](verdrahtung.md) |
 | 5 V | `VBUS` is **not** routed anywhere except one test point | Keep 5 V away from the sensor supply and signal pins |
-| Sensor location | Separate, on the ribbon cable | User decision 2026-12-18 |
+| Sensor location | Separate, on the ribbon cable | Decided on 2026-12-18 |
 | Sensor connector | Pin-compatible with ST `J1` of the STEVAL-MKI208V1 | Original ST cable fits; own sensor head later uses the same connector |
 | SPI | `SPI2_HOST`, mode 0, 1–10 MHz, today 5 MHz | Firmware default, sensor maximum 10 MHz |
 | USB pins | GPIO19 and GPIO20 stay with USB | XIAO native USB |

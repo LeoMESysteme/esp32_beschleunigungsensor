@@ -11,7 +11,7 @@
 | Evidence on 2026-12-04 | Planning consequence |
 | --- | --- |
 | Stage 3 reached `main` at `8d00984`. Its tap test produced 10 complete events and 524,000 event samples. The recorded one-hour, 96-million-sample run was Stage 2. | Keep these as separate baselines. Collect the 24-hour quiet result for Stage 3. |
-| Four 30-second captures at 5/10 MHz with polling/queued DMA passed the frame verifier. At 5 MHz, capture-task active time fell from 57.4% to 29.5%. At 10 MHz with DMA it was 28.7%. | Use 5 MHz DMA as the comparison setting. Check the owning agent's endurance result before booking the board. |
+| Four 30-second captures at 5/10 MHz with polling/queued DMA passed the frame verifier. At 5 MHz, capture-task active time fell from 57.4% to 29.5%. At 10 MHz with DMA it was 28.7%. | Use 5 MHz DMA as the comparison setting. Check the endurance result of the branch that owns it before booking the board. |
 | At 5 MHz DMA, consecutive FIFO reads were 2.399 ms apart at the median and 4.818 ms at p99. The current fast trigger decides every 100 ms. | Timestamp acquisition, decision and Pi receipt separately. FIFO-read spacing alone cannot establish alarm latency. |
 | The Stage 2 worktree splits USB, shell and framing into new modules. The DMA worktree extends Stage 3's older USB files with events and SPI commands. | Inspect both working trees before assigning firmware work. One owner should integrate these overlapping paths. |
 

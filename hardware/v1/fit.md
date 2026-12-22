@@ -53,14 +53,14 @@ The Seeed A-02 lies **flat on the case floor under the carrier**, cable side up.
 ![Cut line on the antenna](renders/antenna-cut.jpg)
 
 - **Cut off only this corner: 7.8 × 3.1**, on the side with the text "2.4G A-02". The cut starts 29.6 from the opposite short edge.
-- The copper ends at about 29.3, so **only about 0.3 of plastic remains.** The value comes from a photo of the user's antenna, scaled to the nominal film size, and may be off by 0.2. Hold the film against a light and cut outside the visible trace.
+- The copper ends at about 29.3, so **only about 0.3 of plastic remains.** The value comes from a photo of the antenna in hand, scaled to the nominal film size, and may be off by 0.2. Hold the film against a light and cut outside the visible trace.
 - **Do not trim the long sides.** An earlier version of this page proposed a width of 14.5. The traces reach the lower and the left film edge, so that cut would have damaged the antenna.
 
 ![Antenna on the case floor, carrier removed](renders/photo-enclosure-floor.jpg)
 
 The film covers x 4.6 to 42.0 and y 4.4 to 21.9, with the cut corner at the boss below H1. Seen from above with the M8 on the left, the printed text is upside down. It clears the bosses by 0.20. The raised floor marking (0.15) lies under it. The coax passes a **4.6 × 2.6 slot** at (16.70, 21.95), marked ANT, and runs over U12 to the XIAO with a bend radius of at least 5.0. A U.FL plug for 1.13 mm cable is 3.0 wide and 1.93 high (Hirose U.FL catalogue, page 9, U.FL-LP-068HF) and passes lengthwise with 0.21 at the corners. Measure the plug of the antenna in hand. Plug it in before P1: the U.FL plug is 1.34 from the P1 housing.
 
-**Radio is the open risk.** The film lies 3.5 below the carrier and its ground planes, and Seeed asks to keep it away from large ground planes. Expect detuning and less range. Before ordering boards, compare the signal strength of the floor and of a free antenna in the closed case on a steel plate, with a copper-clad board as the ground plane. The former edge recess at y = 28.90 for an upright antenna on the long wall is gone (user, 2026-12-22): the board edge is straight at y = 29.50. If the floor position fails the radio test, the antenna needs another place, for example outside the case.
+**Radio is the open risk.** The film lies 3.5 below the carrier and its ground planes, and Seeed asks to keep it away from large ground planes. Expect detuning and less range. Before ordering boards, compare the signal strength of the floor and of a free antenna in the closed case on a steel plate, with a copper-clad board as the ground plane. The former edge recess at y = 28.90 for an upright antenna on the long wall is gone (decided on 2026-12-22): the board edge is straight at y = 29.50. If the floor position fails the radio test, the antenna needs another place, for example outside the case.
 
 ## Board area beside the M8
 
