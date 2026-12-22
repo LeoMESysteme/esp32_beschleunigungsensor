@@ -206,10 +206,10 @@ The board is not the limit, the magnet is. Head and base weigh 29 g if the base 
 4. Solder the cores **by contact number**. Ring out all six contacts from plug to pad and test neighbouring pads for shorts.
 5. Plug the head into the carrier and read `WHO_AM_I` (`0x7B`). Record the self-test and the resting value of all three axes.
 6. Degrease the pocket. Mix 0.1 mm glass beads into a hard epoxy, so that the board cannot touch the metal, and spread it over the full floor, but keep it out of the hole of pin H1. Lower the board over both pins and press it flat with the [slotted tool](mechanics/press-tool.svg), **never on the cap**. Let it cure. Then fill the gap around pin H1 with conductive epoxy, without touching GND.
-7. Check with **at most 24 V** that the head has more than 100 MΩ to GND and to the braid. Check that pin H1 and its pad are connected to the head.
 
    ![Press tool with three feet on the free rim of the board and a slot for the cable](mechanics/press-tool.svg)
 
+7. Check with **at most 24 V** that the head has more than 100 MΩ to GND and to the braid. Check that pin H1 and its pad are connected to the head.
 8. Lay the cable into the slot and push the clip over the jacket. Repeat the readings of step 5. A shifted resting value shows stress in the board.
 9. Close the slot with tape and fill with a low-shrinkage hard epoxy to 0.2 mm below the rim. Cure at room temperature. Repeat the readings.
 10. **Put the magnet base on the machine first, then screw the head onto it.** Never let the magnet snap on with the head attached: the shock can exceed the 10,000 g the sensor survives. To move the complete head, tilt it on and off over one edge.
