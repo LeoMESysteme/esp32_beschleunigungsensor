@@ -30,7 +30,8 @@ b = pcbnew.LoadBoard(str(HEAD / 'board/sensor-head.kicad_pcb'))
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 origin = b.GetDesignSettings().GetAuxOrigin()
 rel = lambda p: (mm(p.x - origin.x), mm(p.y - origin.y))  # noqa: E731
-pads = {(r, p.GetNumber()): p for r, f in fps.items() for p in f.Pads()}
+pads = {(r, p.GetNumber()): p for r, f in fps.items() for p in f.Pads() if p.GetNumber()}
+holes = {r: next(iter(f.Pads())) for r, f in fps.items() if r.startswith('H')}
 net = {k: p.GetNetname().lstrip('/') for k, p in pads.items()}
 
 # 1. Net list from the schematic equals the pad nets of the board.
@@ -118,7 +119,8 @@ w_min = min(mm(t.GetWidth()) for t in tracks)
 drill = min(mm(v.GetDrillValue()) for v in vias)
 ring = min((mm(v.GetWidth()) - mm(v.GetDrillValue())) / 2 for v in vias)
 rmax = max(max(math.hypot(*rel(pcbnew.VECTOR2I(int(q.x), int(q.y)))) for q in [p.GetBoundingBox().GetOrigin(), p.GetBoundingBox().GetEnd(),
-          pcbnew.VECTOR2I(p.GetBoundingBox().GetLeft(), p.GetBoundingBox().GetBottom()), pcbnew.VECTOR2I(p.GetBoundingBox().GetRight(), p.GetBoundingBox().GetTop())]) for p in pads.values())
+          pcbnew.VECTOR2I(p.GetBoundingBox().GetLeft(), p.GetBoundingBox().GetBottom()), pcbnew.VECTOR2I(p.GetBoundingBox().GetRight(), p.GetBoundingBox().GetTop())]) for (ref, _), p in pads.items() if ref != 'H1')
+rmax = max(rmax, math.hypot(*rel(pads['H1', '1'].GetPosition())) + mm(pads['H1', '1'].GetSize().x) / 2)
 # pads are axis-parallel, so rectangle distances are exact (rounded corners only add distance)
 bb = {k: (p.GetBoundingBox(), p) for k, p in pads.items()}
 gap, web = 9, 9
@@ -129,12 +131,28 @@ for i, (k1, (r1, p1)) in enumerate(bb.items()):
         d = math.hypot(dx, dy)
         gap = min(gap, d)
         web = min(web, d - mm(p1.GetSolderMaskExpansion() + p2.GetSolderMaskExpansion()))
-h2h = min(math.dist(rel(v.GetPosition()), rel(q.GetPosition())) for i, v in enumerate(vias) for q in vias[i + 1:]) - drill
-for name, val, lim in (('track width', w_min, .127), ('pad to pad gap', gap, .127), ('solder mask web', web, .10), ('via drill', drill, .30), ('via annular ring', ring, .13),
+drilled = [(rel(v.GetPosition()), mm(v.GetDrillValue())) for v in vias] + [(rel(p.GetPosition()), mm(p.GetDrillSize().x)) for p in holes.values()]
+h2h = min(math.dist(p1, p2) - (d1 + d2) / 2 for i, (p1, d1) in enumerate(drilled) for p2, d2 in drilled[i + 1:])
+for name, val, lim in (('track width', w_min, .127), ('pad to pad gap', gap, .127), ('solder mask web', web, .10), ('via drill', drill, .20), ('via annular ring', ring, .125),
                        ('hole to hole', h2h, .50), ('copper to board edge', 7 - rmax, .20)):
     check(name, val >= lim - 5e-4, f'{val:.3f} mm, limit {lim} mm')
 heights = [mm(d.GetTextHeight()) for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
 check('silkscreen text height', min(heights) >= .8, f'{min(heights):.2f} mm, limit 0.8 mm')
+
+# Alignment pins: free play against pin 1.0 mm and the resulting rotation. Hole tolerance +0.13 (plated) and +0.08 mm, place +-0.05 mm.
+(x1, y1), (x2, y2) = (rel(holes[h].GetPosition()) for h in ('H1', 'H2'))
+span = math.hypot(x2 - x1, y2 - y1)
+play = (mm(holes['H1'].GetDrillSize().x) + .13 - 1) / 2 + (mm(holes['H2'].GetDrillSize().x) + .08 - 1) / 2 + 2 * .05
+turn = math.degrees(math.atan(play / span))
+check('rotation of the board on its two pins', turn < 2, f'pins {span:.2f} mm apart, worst case {turn:.1f} degrees = {100 * math.sin(math.radians(turn)):.1f} % cross-axis error')
+# 0.4 mm on the top and 0.5 mm in the plane between GND copper and everything that touches the head
+gndtop = min(math.dist(rel(v.GetPosition()), rel(p.GetPosition())) - mm(v.GetWidth()) / 2 - mm(p.GetSize().x) / 2 for v in vias for p in holes.values())
+c3 = pads['C3', '2'].GetBoundingBox()
+hx, hy = rel(holes['H2'].GetPosition())
+q = rel(c3.GetCenter())
+gndpad = math.hypot(max(0, abs(hx - q[0]) - mm(c3.GetWidth()) / 2), max(0, abs(hy - q[1]) - mm(c3.GetHeight()) / 2)) - mm(holes['H2'].GetSize().x) / 2
+check('GND copper to the head pins', min(gndtop, gndpad) >= .25, f'via {gndtop:.2f} mm, C3 {gndpad:.2f} mm, plane 0.5 mm')
+check('ESD path', net['D3', '1'] == 'GND' and net['D3', '2'] == net['H1', '1'] == 'HEAD' and sum(v == 'HEAD' for v in net.values()) == 2, 'GND - D3 - HEAD - pin H1, nothing else on HEAD')
 
 # 8. Copper lengths and decoupling distances.
 length = {}

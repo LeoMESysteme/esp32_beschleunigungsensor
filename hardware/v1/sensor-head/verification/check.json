@@ -3,7 +3,7 @@
   {
    "check": "schematic net list = board pads",
    "ok": true,
-   "detail": "48 pads, 0 differences "
+   "detail": "51 pads, 0 differences "
   },
   {
    "check": "U1 pins against the data sheet",
@@ -48,12 +48,12 @@
   {
    "check": "bottom side: GND only, no parts",
    "ok": true,
-   "detail": "87 track pieces on top, 8 GND vias"
+   "detail": "89 track pieces on top, 9 GND vias"
   },
   {
    "check": "bottom GND plane",
    "ok": true,
-   "detail": "133 mm2 filled of 154 mm2 board"
+   "detail": "126 mm2 filled of 154 mm2 board"
   },
   {
    "check": "track width",
@@ -73,12 +73,12 @@
   {
    "check": "via drill",
    "ok": true,
-   "detail": "0.300 mm, limit 0.3 mm"
+   "detail": "0.200 mm, limit 0.2 mm"
   },
   {
    "check": "via annular ring",
    "ok": true,
-   "detail": "0.150 mm, limit 0.13 mm"
+   "detail": "0.125 mm, limit 0.125 mm"
   },
   {
    "check": "hole to hole",
@@ -94,6 +94,21 @@
    "check": "silkscreen text height",
    "ok": true,
    "detail": "0.80 mm, limit 0.8 mm"
+  },
+  {
+   "check": "rotation of the board on its two pins",
+   "ok": true,
+   "detail": "pins 8.89 mm apart, worst case 2.0 degrees = 3.4 % cross-axis error"
+  },
+  {
+   "check": "GND copper to the head pins",
+   "ok": true,
+   "detail": "via 0.50 mm, C3 0.37 mm, plane 0.5 mm"
+  },
+  {
+   "check": "ESD path",
+   "ok": true,
+   "detail": "GND - D3 - HEAD - pin H1, nothing else on HEAD"
   },
   {
    "check": "decoupling within 1.6 mm of its pin",
@@ -161,7 +176,8 @@
   "3V3": 3.67,
   "CS": 6.36,
   "CS_U": 1.54,
-  "GND": 12.18,
+  "GND": 14.26,
+  "HEAD": 1.4,
   "MISO": 6.36,
   "MOSI": 4.46,
   "SCK": 4.46,

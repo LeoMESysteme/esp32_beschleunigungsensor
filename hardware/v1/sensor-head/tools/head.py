@@ -65,6 +65,19 @@ def core_path(i, h):
     return [(7.5, ys, zs), (6.0, ys, zs), (P.JACKET_END - .1, ys, zs)] + [(x, y, h['pcb_top'] + z) for x, y, z in LANES[i]] + [(xe + .9, -py, ze + (.7 if i == 6 else .1)), (xe, -py, ze)]
 
 
+def press_tool(top):
+    """Presses the board on its rim. Feet only where the rim is free, open towards the cable, high enough to stand out of the head."""
+    ring = lambda z0, z1: cyl(P.TOOL_RO, z0, z1).cut(cyl(P.TOOL_RI, z0 - 1, z1 + 1))  # noqa: E731
+    feet = [Part.makeCylinder(P.TOOL_RO, P.TOOL_FOOT, V(0, 0, top), V(0, 0, 1), b - a) for a, b in P.TOOL_FEET]
+    for f, (a, _) in zip(feet, P.TOOL_FEET):
+        f.rotate(V(0, 0, 0), V(0, 0, 1), a)
+    t = ring(top + P.TOOL_FOOT, top + P.TOOL_BODY)
+    for f in feet:
+        t = t.fuse(f.cut(cyl(P.TOOL_RI, top - 1, top + 4)))
+    t = t.cut(Part.makeBox(20, P.TOOL_SLOT, P.TOOL_BODY - 1.5, V(0, -P.TOOL_SLOT / 2, top)))
+    return t.fuse(cyl(P.TOOL_RO, top + P.TOOL_BODY, top + P.TOOL_BODY + 3).cut(cyl(2, top, top + 20))).removeSplitter()
+
+
 def build(h):
     H, fl, top, ax = h['height'], h['floor'], h['pcb_top'], h['axis']
     s = {}
@@ -79,7 +92,12 @@ def build(h):
     body = body.cut(mouth)
     hole = cyl(P.THREAD_MINOR / 2 + .1, -.01, h['hole'])
     hole = hole.fuse(Part.makeCone(P.COUNTERSINK / 2, P.THREAD_MINOR / 2, (P.COUNTERSINK - P.THREAD_MINOR) / 2, V(0, 0, 0)))
+    pins = [(x, -y) for x, y in P.PINS.values()]
+    for x, y in pins:
+        hole = hole.fuse(cyl(P.PIN_D / 2, fl - P.PIN_DEPTH, fl + .01, x, y))
     body = body.cut(hole).removeSplitter()
+    s['pins'] = Part.makeCompound([cyl(P.PIN_D / 2, fl - P.PIN_DEPTH, fl - P.PIN_DEPTH + P.PIN_LEN, x, y) for x, y in pins])
+    s['tool'] = press_tool(top)
     s['head'] = body
     s['thread'] = cyl(P.THREAD_D / 2, .15, h['hole'] - P.THREAD_RUNOUT).cut(cyl(P.THREAD_MINOR / 2 + .1, 0, h['hole']))
     # Magnet base 080A27: envelope and stud only, the magnet inside is not documented
@@ -133,12 +151,12 @@ def build(h):
 
 def fit(s, h):
     """Interference volumes and smallest distances. The clip squeezes the jacket on purpose."""
-    hard = {'head': s['head'], 'board': s['pcb'], 'parts': s['parts'], 'clip': s['clip'], 'jacket': s['jacket'], 'cap': s['cap']}
+    hard = {'head': s['head'], 'board': s['pcb'], 'parts': s['parts'], 'clip': s['clip'], 'jacket': s['jacket'], 'cap': s['cap'], 'pins': s['pins']}
     hard.update({f'core {i}': c for i, c in s['cores'].items()})
     names, bad, near = list(hard), {}, {}
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            if {a, b} in ({'board', 'parts'}, {'board', 'cap'}):
+            if {a, b} in ({'board', 'parts'}, {'board', 'cap'}, {'head', 'pins'}):
                 continue
             d = hard[a].distToShape(hard[b])[0]
             v = hard[a].common(hard[b]).Volume if d < 1e-4 else 0
@@ -147,7 +165,11 @@ def fit(s, h):
                 bad[both] = round(v, 3)
             elif d < .6:
                 near[both] = round(d, 2)
-    return {'overlap_mm3': bad, 'closest_mm': dict(sorted(near.items(), key=lambda q: q[1])),
+    copper = Part.makeCompound(list(s['copper'].values()))
+    tool = {k: round(s['tool'].distToShape(q)[0], 2) for k, q in {**hard, 'soldered strands': copper}.items() if k not in ('board', 'clip')}
+    clash = {k: round(s['tool'].common(q).Volume, 3) for k, q in {**hard, 'soldered strands': copper}.items() if k != 'clip'}
+    foot = s['tool'].common(cyl(P.PCB_D / 2, h['pcb_top'], h['pcb_top'] + .1)).Volume / .1
+    return {'press_tool': {'overlap_mm3': {k: v for k, v in clash.items() if v > .001}, 'distance_mm': tool, 'contact_area_mm2': round(foot, 1)}, 'overlap_mm3': bad, 'closest_mm': dict(sorted(near.items(), key=lambda q: q[1])),
             'stud_to_hole_bottom_mm': round(h['hole'] - h['stud'], 2), 'web_mm': round(h['floor'] - h['hole'], 2),
             'board_to_pocket_wall_mm': (P.POCKET - P.PCB_D) / 2, 'wall_at_flats_mm': (P.AF - P.POCKET) / 2,
             'jacket_below_rim_mm': round(h['height'] - h['axis'] - P.CABLE_D / 2, 2), 'clip_below_rim_mm': round(h['height'] - s['clip'].BoundBox.ZMax, 2),
@@ -401,6 +423,12 @@ def drawing_svg(s, h, out):
     d.dim_v(XX(P.AF / 2) + 40, YY(-P.SLOT / 2), YY(P.SLOT / 2), f'{P.SLOT:g} +0.1', XX(P.AF / 2), 1)
     d.dim_h(YY(-13) + 40, XX(-11), XX(11), f'{P.AF:g} -0.1', YY(-6.5))
     d.text(XX(-11), YY(12.2), 'From above', 15, INK, 'start', 600)
+    for (px, py), tx2, ty2 in ((P.PINS['H1'], XX(-7.2), YY(-9.6)), (P.PINS['H2'], XX(1.4), YY(5.6))):
+        d.o.append(f'<circle cx="{XX(px):.1f}" cy="{YY(-py):.1f}" r="{P.PIN_D / 2 * k:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>')
+        d.line(XX(px) - 18, YY(-py), XX(px) + 18, YY(-py), '#5a646e', .8), d.line(XX(px), YY(-py) - 18, XX(px), YY(-py) + 18, '#5a646e', .8)
+        d.text(tx2 if py > 0 else XX(px) - 24, YY(-py) + 5 if py > 0 else YY(-py) + 5, f'x {px:g}, y {-py:g}', 14, DIM, 'start' if py > 0 else 'end')
+    d.text(X(-11), Y(0) + 178, f'D   2 x Ø{P.PIN_D:g} H7, {P.PIN_DEPTH:g} deep from B, place within 0.02: pins ISO 2338 1 m6 x 4, pressed in.', 14)
+    d.text(X(-11), Y(0) + 198, '      No anodising in these holes: pin H1 (lower one) carries the ESD current into the head', 14)
     # Clip
     cx2, cz2 = 1050, 930
     U, Z = lambda y: cx2 + y * k, lambda z: cz2 - (z - h['pcb_top']) * k  # noqa: E731
@@ -415,6 +443,48 @@ def drawing_svg(s, h, out):
     d.text(U(P.CLIP_W / 2) + 110, Z(bb.ZMax) + 20, 'U clip', 15, weight=600)
     d.text(U(P.CLIP_W / 2) + 110, Z(bb.ZMax) + 42, f'1.4301 sheet, {P.CLIP_T:g} thick', 14)
     d.text(U(P.CLIP_W / 2) + 110, Z(bb.ZMax) + 62, 'laser cut, edges broken', 14)
+    d.save(out)
+
+
+def tool_svg(s, h, out):
+    """Press tool: feet over the board from above, and a section through the cable axis."""
+    k, top = 30, h['pcb_top']
+    d = Svg(1500, 860, 'Tool for pressing the board into the glue', 'Printed or turned from plastic. Three feet touch only the free rim. The slot passes the soldered cable. Dimensions in mm, drawn from the 3D model.')
+    cx, cy = 400, 480
+    X, Y = lambda x: cx + x * k, lambda y: cy - y * k  # noqa: E731
+    circle = lambda r, st, w=1.2, dash='', fill='none': d.o.append(f'<circle cx="{cx}" cy="{cy}" r="{r * k:.1f}" fill="{fill}" stroke="{st}" stroke-width="{w}"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')  # noqa: E731
+    circle(P.POCKET / 2, '#8b959e', 1.4, '8 5'), circle(P.PCB_D / 2, '#2f7d4f', 1.6, '', '#e9f2ec')
+    for q in s['parts'].Solids:
+        b = q.BoundBox
+        d.o.append(f'<rect x="{X(b.XMin):.1f}" y="{Y(b.YMax):.1f}" width="{b.XLength * k:.1f}" height="{b.YLength * k:.1f}" fill="#8b959e"/>')
+    for i, (x, y) in P.WIRE_PADS.items():
+        d.o.append(f'<rect x="{X(x - P.PAD_L / 2):.1f}" y="{Y(-y + P.PAD_W / 2):.1f}" width="{P.PAD_L * k:.1f}" height="{P.PAD_W * k:.1f}" fill="#d9a441"/>')
+        d.text(X(x), Y(-y) + 5, str(i), 15, INK, 'middle', 600)
+    b = [(X(a), Y(c)) for a, c in ((P.JACKET_END, P.CABLE_D / 2), (10.6, P.CABLE_D / 2), (10.6, -P.CABLE_D / 2), (P.JACKET_END, -P.CABLE_D / 2))]
+    d.path([b], '#4a5058', '#2b3036')
+    d.text(X(7.6), Y(0) + 5, 'cable', 15, '#ffffff', 'middle')
+    d.path([[(X(a), Y(c)) for a, c in lp] for lp in cut(s['tool'], 'z', top + .5)], '#e0793a', INK, 1.4)
+    for a, z in P.TOOL_FEET:
+        m, r = math.radians((a + z) / 2), P.PCB_D / 2 + 2.1
+        d.text(X(r * math.cos(m)), Y(r * math.sin(m)) + 5, f'{z - a}°', 16, DIM, 'middle', 600)
+    for x, y in P.PINS.values():
+        d.o.append(f'<circle cx="{X(x):.1f}" cy="{Y(-y):.1f}" r="{P.PIN_D / 2 * k:.1f}" fill="#ffffff" stroke="{INK}" stroke-width="1.2"/>')
+    d.text(cx, 118, 'Feet (orange) on the board, from above', 16, INK, 'middle', 600)
+    d.text(cx, 790, f'Feet from {" / ".join(f"{a} to {z}°" for a, z in P.TOOL_FEET)}, counted from the cable axis', 14, INK, 'middle')
+    # Section
+    cx2, zb, k2 = 1090, 640, 26
+    U, Z = lambda x: cx2 + x * k2, lambda z: zb - (z - top) * k2  # noqa: E731
+    d.path([[(U(a), Z(c)) for a, c in lp] for lp in cut(s['head'], 'y')], '#e3e7eb', '#8b959e', 1)
+    for part, c in (('pcb', '#2f7d4f'), ('parts', '#30363c'), ('cap', '#8fd0ea'), ('jacket', '#2b3036')):
+        d.path([[(U(min(a, 14)), Z(c2)) for a, c2 in lp] for lp in cut(s[part], 'y')], c, 'none')
+    d.path([[(U(a), Z(c)) for a, c in lp] for lp in cut(s['tool'], 'y')], '#e0793a', INK, 1.4)
+    L = U(-P.AF / 2)
+    d.dim_v(L - 26, Z(top), Z(top + P.TOOL_BODY + 3), f'{P.TOOL_BODY + 3:g}', U(-P.TOOL_RO))
+    d.dim_v(U(P.TOOL_RO) + 60, Z(top), Z(top + P.TOOL_BODY - 1.5), f'slot {P.TOOL_BODY - 1.5:g} high, {P.TOOL_SLOT:g} wide', U(P.TOOL_RO), 1)
+    d.dim_h(Z(top + P.TOOL_BODY + 3) - 22, U(-P.TOOL_RO), U(P.TOOL_RO), f'Ø{2 * P.TOOL_RO:g}', Z(top + P.TOOL_BODY + 3))
+    d.dim_h(Z(top + P.TOOL_BODY + 3) - 60, U(-P.TOOL_RI), U(P.TOOL_RI), f'Ø{2 * P.TOOL_RI:g} inside', Z(top + P.TOOL_BODY))
+    d.leader(U(-6.9), Z(top + 1.2), U(-13.5), Z(top - 9.2), f'Feet {P.TOOL_FOOT:g} high: relief over the solder joints')
+    d.text(cx2, 118, 'Section through the cable axis', 16, INK, 'middle', 600)
     d.save(out)
 
 
@@ -435,17 +505,19 @@ def main():
     s['head'].exportStep(str(mech / 'head.step'))
     s['clip'].exportStep(str(mech / 'clip.step'))
     s['cap'].exportStep(str(mech / 'cap.step'))
-    everything = [s[k] for k in ('head', 'base', 'stud', 'glue', 'pcb', 'parts', 'cap', 'clip', 'jacket', 'braid')] + list(s['cores'].values()) + list(s['copper'].values())
+    s['tool'].exportStep(str(mech / 'press-tool.step'))
+    everything = [s[k] for k in ('head', 'base', 'stud', 'glue', 'pins', 'pcb', 'parts', 'cap', 'clip', 'jacket', 'braid')] + list(s['cores'].values()) + list(s['copper'].values())
     Part.makeCompound(everything).exportStep(str(mech / 'assembly.step'))
     (HEAD / 'verification/fit.json').write_text(json.dumps(res, indent=1) + '\n', encoding='utf8', newline='\n')
     section_svg(s, h, mech / 'section.svg')
     drawing_svg(s, h, mech / 'drawing.svg')
+    tool_svg(s, h, mech / 'press-tool.svg')
     if a.mesh:
         a.mesh.mkdir(parents=True, exist_ok=True)
         # Section pictures: every part is cut in the same plane, y = 0, and the front is removed
         half = Part.makeBox(120, 60, 60, V(-30, -60, -20))
         body, stud = threaded(s, h)
-        items = {**{k: s[k] for k in ('base', 'glue', 'cap', 'clip', 'jacket', 'braid')}, 'head': body, 'stud': stud,
+        items = {**{k: s[k] for k in ('base', 'glue', 'pins', 'cap', 'clip', 'jacket', 'braid')}, 'head': body, 'stud': stud,
                  **{f'core{i}_{P.CONTACTS[i][1]}': q for i, q in s['cores'].items()}, **{f'stub{i}_{P.CONTACTS[i][1]}': q for i, q in s['stubs'].items()},
                  'strands': Part.makeCompound(list(s['copper'].values()))}
         items.update({f'cut-{k}': q.cut(half) for k, q in items.items()})

@@ -70,6 +70,16 @@
 <path d="M1372.0,716.0 L1363.0,713.0 L1363.0,719.0 Z" fill="#00706c"/>
 <text x="1130.0" y="710.0" font-size="14" fill="#00706c" text-anchor="middle" font-weight="400">22 -0.1</text>
 <text x="888.0" y="121.6" font-size="15" fill="#1c2733" text-anchor="start" font-weight="600">From above</text>
+<circle cx="1168.5" cy="513.2" r="11.0" fill="#ffffff" stroke="#1c2733" stroke-width="1.6"/>
+<line x1="1150.5" y1="513.2" x2="1186.5" y2="513.2" stroke="#5a646e" stroke-width="0.8"/>
+<line x1="1168.5" y1="495.2" x2="1168.5" y2="531.2" stroke="#5a646e" stroke-width="0.8"/>
+<text x="971.6" y="518.2" font-size="14" fill="#00706c" text-anchor="start" font-weight="400">x 1.75, y -5.6</text>
+<circle cx="1246.6" cy="333.9" r="11.0" fill="#ffffff" stroke="#1c2733" stroke-width="1.6"/>
+<line x1="1228.6" y1="333.9" x2="1264.6" y2="333.9" stroke="#5a646e" stroke-width="0.8"/>
+<line x1="1246.6" y1="315.9" x2="1246.6" y2="351.9" stroke="#5a646e" stroke-width="0.8"/>
+<text x="1222.6" y="338.9" font-size="14" fill="#00706c" text-anchor="end" font-weight="400">x 5.3, y 2.55</text>
+<text x="208.0" y="658.0" font-size="14" fill="#1c2733" text-anchor="start" font-weight="400">D   2 x Ø1 H7, 3.05 deep from B, place within 0.02: pins ISO 2338 1 m6 x 4, pressed in.</text>
+<text x="208.0" y="678.0" font-size="14" fill="#1c2733" text-anchor="start" font-weight="400">      No anodising in these holes: pin H1 (lower one) carries the ESD current into the head</text>
 <path d="M1149.00,787.00 L951.00,787.00 L951.00,923.40 L995.00,923.40 L995.00,864.00 L995.80,854.66 L998.17,845.60 L1002.04,837.07 L1007.31,829.32 L1013.82,822.58 L1021.37,817.04 L1029.76,812.86 L1038.73,810.17 L1048.03,809.04 L1050.00,809.00 L1059.34,809.80 L1068.40,812.17 L1076.93,816.04 L1084.68,821.31 L1091.42,827.82 L1096.96,835.37 L1101.14,843.76 L1103.83,852.73 L1104.96,862.03 L1105.00,864.00 L1105.00,923.40 L1149.00,923.40 L1149.00,787.00 Z" fill="#5f6b76" fill-rule="evenodd" stroke="#1c2733" stroke-width="1.4" stroke-linejoin="round"/>
 <line x1="951.0" y1="787.0" x2="951.0" y2="765.0" stroke="#00706c" stroke-width="0.7"/>
 <line x1="1149.0" y1="787.0" x2="1149.0" y2="765.0" stroke="#00706c" stroke-width="0.7"/>

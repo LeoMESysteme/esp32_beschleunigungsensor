@@ -97,7 +97,7 @@ def main():
     sch = HEAD / 'board/schematic.svg'
     if sch.exists():
         t = sch.read_text(encoding='utf8')
-        t = re.sub(r'width="[^"]*" height="[^"]*" viewBox="[^"]*"', 'viewBox="8 20 274 124"', t, count=1)
+        t = re.sub(r'width="[^"]*" height="[^"]*" viewBox="[^"]*"', 'viewBox="8 20 274 152"', t, count=1)
         sch.write_text(t, encoding='utf8', newline='\n')
     print('nets', sorted({p.GetNetname() for f in b.GetFootprints() for p in f.Pads()}))
 

@@ -14,7 +14,7 @@ import params as P  # noqa: E402
 
 W, H = 2400, 1500
 # parts, azimuth, elevation, distance in mm, target (head frame, mm), f-stop
-MECH = ('base', 'stud', 'glue', 'cap', 'clip', 'jacket', 'braid', 'strands', 'cores', 'stubs')
+MECH = ('base', 'stud', 'glue', 'pins', 'cap', 'clip', 'jacket', 'braid', 'strands', 'cores', 'stubs')
 VIEWS = {
     'board': (('board',), -110, 58, 52, (0, 0, .4), 90),
     'head-open': (('board', 'head', 'ground', 'solder', *MECH), 228, 58, 92, (3.0, 0, 7.5), 90),
@@ -98,7 +98,7 @@ def main():
     mesh = B.GLB
     h = json.loads((mesh / 'heights.json').read_text())
     B.world(next(Path(bpy.app.binary_path).parent.glob('*/datafiles/studiolights/world/studio.exr')))
-    metal = {'head': material('aluminium', (.80, .81, .83), 1, .30), 'base': material('magnet base', (.60, .60, .62), 1, .33), 'stud': material('stud', (.5, .5, .52), 1, .3),
+    metal = {'head': material('aluminium', (.80, .81, .83), 1, .30), 'base': material('magnet base', (.60, .60, .62), 1, .33), 'stud': material('stud', (.5, .5, .52), 1, .3), 'pins': material('dowel', (.7, .7, .72), 1, .2),
              'clip': material('clip', (.72, .72, .72), 1, .22), 'glue': material('glue', (.75, .42, .06), 0, .4), 'jacket': material('jacket', (.012, .012, .014), 0, .55),
              'braid': material('braid', (.85, .62, .40), 1, .35), 'strands': material('tinned copper', (.86, .80, .72), 1, .28),
              'cap': material('printed resin', (.62, .84, .95), 0, .15, .75)}
