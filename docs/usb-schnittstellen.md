@@ -576,7 +576,7 @@ The unit of the channel is m/s² for RMS and peak; kurtosis has none.
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 28 | n | Message | `text` |  | ASCII, at most 64 bytes | sensor unavailable |
 
-| Text | Cause |
+| Message | Cause |
 | --- | --- |
 | `sensor unavailable` | The sensor did not answer at start-up. There is no session |
 | `sensor not ready` | A start command came before the sensor was set up |
@@ -643,7 +643,7 @@ for each byte b from offset 1 to 3 + P:
 
 In `raw` and `monitor` mode the PC can send ASCII lines to the USB data port. A line ends with LF; a CR before it is ignored. Over TCP the node discards everything it receives.
 
-| Line | Effect | Answer |
+| Command | Effect | Answer |
 | --- | --- | --- |
 | `STOP` | Ends the running session after the last complete block | Frames still queued, then the final STATUS |
 | `FULL` | Begins a session in the full-rate profile | INFO version 1 |
@@ -658,7 +658,7 @@ In `raw` and `monitor` mode the PC can send ASCII lines to the USB data port. A 
 
 The band settings can be changed at any time, with the same ranges as on the shell ([design, section 8.4](firmware/baseline-v2-design.md#84-settings-from-the-viewer)). There is no confirmation: the next band header shows the new values.
 
-| Line | Same as on the shell | Works in the present firmware |
+| Command | Same as on the shell | Works in the present firmware |
 | --- | --- | --- |
 | `K <x>` | `trigger k` | Yes, up to 6 characters for the number |
 | `RESET` | `baseline reset` | Yes |
