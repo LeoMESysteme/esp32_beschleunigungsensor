@@ -33,7 +33,7 @@
   Widget("status-check", (host, kit) => {
     const { el } = kit, seen = { id: "0x7B", state: "recording", counter: "dropped" };
     const set = (key) => (v) => { seen[key] = v; draw(); };
-    const chain = el("ol", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin:0;padding:0;list-style:none" }), reply = el("div", { style: "margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);font:13.5px/1.6 var(--mono, ui-monospace, Consolas, monospace);white-space:pre;overflow-x:auto" });
+    const chain = el("ol", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin:0;padding:0;list-style:none" }), reply = el("div", { style: "margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);font:min(13.5px, 3vw)/1.6 var(--mono);white-space:pre;overflow-x:auto" });
     const verdict = el("div", { "aria-live": "polite", style: "margin-top:14px" });
     function draw() {
       const key = model.diagnose(seen), f = FINDINGS[key], bad = !f.ok;

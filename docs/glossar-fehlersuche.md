@@ -98,7 +98,7 @@ The recorder prints one line and leaves the file as `<name>.partial`. A message 
 
 **The node stopped the recording**
 
-| Message | Likely cause | Fix |
+| The recorder says | Likely cause | Fix |
 | --- | --- | --- |
 | <a id="fifo-overrun"></a>`FIFO overrun: 1` | The XIAO read the sensor more than about 19 ms too late | Record again. If it returns, report it with the reply of `status` and what ran at the time |
 | <a id="spi-errors"></a>`SPI errors: 1 (…)` | Reading the sensor failed. The text in brackets names the case, see the next table | Check supply and wires, shorten the jumpers, try `spi clock 1` |
@@ -276,7 +276,8 @@ Each entry says what the word means in this project. "More" leads to the page th
 | **Register** | Numbered memory cell in the sensor that holds a setting or a value | [Sensor setup](firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own) |
 | **WHO_AM_I** | Register with a fixed ID. `0x7B` proves that the wiring works | [Bring-up](firmware/erste-inbetriebnahme.md#2-verify-sensor-identity-and-acquisition) |
 | **BDU** | Block data update: a setting that keeps both bytes of a value from the same sample | [Sensor setup](firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own) |
-| **Sample rate, ODR** | Measurements per second (output data rate). The sensor runs at 26,667 Hz nominal, statistics, spectra and events use 10,000 Hz | [Signal chain](firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) |
+| **Sample rate** | Measurements per second. The sensor runs at 26,667 Hz nominal, statistics, spectra and events use 10,000 Hz | [Signal chain](firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) |
+| **ODR** | Output data rate, the word of the datasheet for the sample rate of the sensor | [Signal chain](firmware/sensorknoten-konzept.md#4-signal-chain-26667-khz-to-10-khz) |
 | **INTERNAL_FREQ_FINE, trim** | Register with the deviation of the sensor clock. `status` computes the estimated rate from it | [Frame format](usb-schnittstellen.md#41-raw-mode-frame-format-v1) |
 | **FIFO** | Queue in the sensor for 512 samples, about 19 ms. The XIAO empties it in blocks | [Sensor setup](firmware/datenpfad-und-verarbeitung.md#21-the-sensor-keeps-sampling-on-its-own) |
 | **Watermark** | Fill level of the FIFO at which the sensor sets a flag, here 64 | [Why INT1 is off](firmware/datenpfad-und-verarbeitung.md#24-why-int1-is-off) |
