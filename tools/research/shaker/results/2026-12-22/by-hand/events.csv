@@ -1,0 +1,4 @@
+recording,name,id,axis,feature,drop,recording_s,file_s,end_recording_s,value,threshold
+00-growth-outer-leise.xyz,growth-outer,12,X,rms,False,30.0,29.67,39.0,0.1284,0.1226
+00-growth-outer-leise.xyz,growth-outer,13,X,peak,False,97.5,96.79,100.0,0.6988,0.6771
+00-growth-outer-leise.xyz,growth-outer,14,X,rms,False,107.0,106.23,125.0,0.1312,0.1299

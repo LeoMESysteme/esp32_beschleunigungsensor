@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Bearing damage detection](../bearing-diagnosis.md) · [Order analysis design](../firmware/order-analysis-design.md) · [Wiring](../hardware/verdrahtung.md) · [Live view](../live-view.md) · [Scripts](../../tools/research/shaker/)
 
-> **Status, 2026-12-22: prepared, nothing measured.** The signals were checked in memory only: through a model of the sensor and the node's own 10 kHz resampler into the Python diagnosis. The shaker's response, its noise and its behaviour with our plate are unknown until [section 5](#5-measure-the-response-first) is done.
+> **Status, 2026-12-22: first series measured, 7 of 8 pass criteria met.** See the [results](shaker-results.md). They include the response, the noise and the level of our set-up. The predictions on this page come from a model of the sensor and the node's own 10 kHz resampler and were written before the measurement.
 
 **In short:**
 
@@ -191,7 +191,7 @@ python -I tools/research/shaker/make_signals.py evaluate rec.xyz --manifest <out
 
 - **Playback:** a separate USB sound card at 48 kHz, volume at maximum and fixed, all enhancements off, and **not** the default device, so that no system sound reaches the shaker.
 - **One recording per file,** started before playback and ended after it. For `growth-outer`, record 140 s.
-- **Stage A on the node:** set `trigger on` and `trigger learn 30s`, start a session in the monitoring profile, play `growth-outer` and enter `baseline reset` within 5 s after the start chirp. Learning then ends before the growth starts. The end chirp can raise an event of its own. *Not tried yet.*
+- **Stage A on the node:** set `trigger on` and `trigger learn 30s`, start a session in the monitoring profile, play `growth-outer` and enter `baseline reset` within 5 s after the start chirp. Learning then ends before the growth starts. Both chirps can raise events of their own. Tried on 2026-12-22, see the [results](shaker-results.md#4-events-on-the-node-stage-a).
 
 ### Replay recordings of real damage
 
@@ -235,6 +235,8 @@ Paderborn (CC BY-NC): 6 of 6 the same in the sound setup, median 0.4 dB. The sco
 4. Only then open the key and check its hash (`Get-FileHash`).
 
 ## 7. Pass criteria
+
+First measured on 2026-12-22: [results](shaker-results.md).
 
 *Proposed. Agree on them before the first run and do not change them afterwards.*
 
