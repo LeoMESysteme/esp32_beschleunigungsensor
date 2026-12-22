@@ -44,6 +44,12 @@
         ],
         "createdAt": "2026-12-22T12:57:06.210Z",
         "reason": "Claude decided: the task brief for the website names Inter as the open-licence font"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "inter stand-in",
+        "createdAt": "2026-12-22T15:08:03.069Z",
+        "reason": "Local Arial with the metrics of Inter, only shown until the site font has loaded"
       }
     ]
   }
