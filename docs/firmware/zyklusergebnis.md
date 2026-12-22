@@ -28,7 +28,7 @@ One measurement cycle ends with one cycle result. Every operating mode produces 
 | Mean, RMS, peak, kurtosis | As in STATS, over the whole window: RMS around the mean, peak = max(max − mean, mean − min), kurtosis = m4 / m2², not excess (Gaussian = 3), NaN without variance. Same moment sums as the firmware, flushed after every 64-sample block | m/s² |
 | Crest factor | Peak / RMS, NaN when RMS is 0 | – |
 | Welch spectrum | Periodic Hann, N = 4096, hop 2048, segments counted from the window's first sample. P̄k = mean of \|Xk\|² over the segments | – |
-| Band RMS | Band set `machine`: edges 10, 200, 1000, 2400, 4500 Hz, half-open. Bin of an edge = ceil(Hz · N / 10000), so bins 5, 82, 410, 984, 1844. RMS = sqrt(16 / (3N²) · Σ P̄k). Same edges and formula as the shadow band values of `codex/d3-band-values`. A line within one bin of an edge splits between two bands | m/s² |
+| Band RMS | Band set `machine`: edges 10, 200, 1000, 2400, 4500 Hz, half-open. Bin of an edge = ceil(Hz · N / 10000), so bins 5, 82, 410, 984, 1844. RMS = sqrt(16 / (3N²) · Σ P̄k). Same edges and formula as the shadow band values of the D3 branch (commit `9368625`). A line within one bin of an edge splits between two bands | m/s² |
 | Velocity RMS | 10–1000 Hz (ISO 20816 range), integrated in a second Welch sum with N = 16384 and hop 8192 (0.61 Hz bins): v² = 16 / (3N²) · Σ P̄k / (2π fk)² over bins 17 to 1638, × 1000 for mm/s. The finer bins keep the 1/f² weight accurate at shaft frequencies; with 2.44 Hz bins a line near 12 Hz would be off by about 20 % | mm/s |
 | Strongest line | Largest P̄k from bin 2 upwards (bins 0 and 1 ignored), as the firmware's spectrum summary. Amplitude as in SPECTRUM: sqrt(P̄k) / Σ hann, doubled except for DC and Nyquist. The bin can flip between two lines of nearly equal height | bin, m/s² |
 | Clipped samples | Sensor samples with at least one axis at −32768 or +32767, from the window's first output on | count |
@@ -127,15 +127,15 @@ The node ID comes from the LoRaWAN device address. 51 bytes is the LoRaWAN EU868
 
 ## 5. Relation to the open detection branches
 
-Checked on 2026-12-18 against the Codex and research branches. None is in `main`; all except `codex/detection-architecture` are merged into `feature/xyz-setup`.
+Checked on 2026-12-18 against the open detection branches. None is in `main`; all except the detection architecture branch (commit `82de94a`) are merged into `feature/xyz-setup`.
 
 | Branch | What the cycle result takes over |
 | --- | --- |
-| `codex/d3-band-values` | Band edges, bin rule and band RMS formula (section G). D3 sends 1 s values as STATUS flags 16, the cycle result the same quantity over the whole window |
-| `codex/d2-health-reference`, `research/stage-c-prototype` | Channel order X/Y/Z × RMS, peak, kurtosis, the quality causes and the reference revision (section E) |
-| `codex/d4-envelope` | Carrier band, evidence classes and repetition frequency (section F). D4 has its own FFT in `envelope.cpp`; unify it with `welch.cpp` when D4 lands |
-| `codex/stage-a-threshold` | Nothing: the trigger threshold belongs to the 1 s events, not to the cycle |
-| `codex/detection-architecture` | Boot ID, half-open sample ranges, versioned operating states |
+| D3 band values, commit `9368625` | Band edges, bin rule and band RMS formula (section G). D3 sends 1 s values as STATUS flags 16, the cycle result the same quantity over the whole window |
+| D2 health reference, commit `3ebf584`, and `research/stage-c-prototype` | Channel order X/Y/Z × RMS, peak, kurtosis, the quality causes and the reference revision (section E) |
+| D4 envelope, commit `51c4616` | Carrier band, evidence classes and repetition frequency (section F). D4 has its own FFT in `envelope.cpp`; unify it with `welch.cpp` when D4 lands |
+| Stage A threshold, commit `0e28c78` | Nothing: the trigger threshold belongs to the 1 s events, not to the cycle |
+| Detection architecture, commit `82de94a` | Boot ID, half-open sample ranges, versioned operating states |
 
 STATUS flags 16 is used twice on those branches (notice STATUS in the baseline v2 design, D3 band values), so the cycle result uses its own frame type.
 
