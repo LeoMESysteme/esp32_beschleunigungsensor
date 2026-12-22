@@ -18,7 +18,9 @@ namespace bearing {
 inline constexpr double kRateHz = 10'000.0;
 inline constexpr size_t kWindowSamples = 106'496;  // one cycle, 10.65 s
 inline constexpr size_t kMinSamples = 1'000;
-inline constexpr size_t kMinFft = 1'024;
+// The window edges disturb the removal of whole orders by about 1 / points. 4096 points keep
+// that below 0.1 dB at 21 revolutions, where 2048 points gave 0.17 dB.
+inline constexpr size_t kMinFft = 4'096;
 inline constexpr size_t kMaxFft = 65'536;  // real points
 
 enum Component : int8_t { kBpfo, kBpfi, kBsf, kFtf, kComponents };

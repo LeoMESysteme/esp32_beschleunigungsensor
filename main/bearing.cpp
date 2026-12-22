@@ -229,6 +229,7 @@ public:
 private:
     static constexpr size_t kSections = 4;
     static constexpr size_t kPad = 27;
+    static constexpr size_t kBlock = 512;
     using State = std::array<std::array<float, 2>, kSections>;
 
     struct Section {
@@ -258,22 +259,34 @@ private:
         return state;
     }
 
+    // All sections run over a block before the next one, so that the window passes through
+    // the cache of the PSRAM once per direction and not once per section.
     void filter(float *x, size_t count, std::ptrdiff_t step, State &state) const
     {
-        for (size_t s = 0; s < kSections; ++s) {
-            const Section c = sections_[s];
-            float z1 = state[s][0];
-            float z2 = state[s][1];
-            float *value = x;
-            for (size_t i = 0; i < count; ++i, value += step) {
-                const float in = *value;
-                const float out = c.b0 * in + z1;
-                z1 = c.b1 * in - c.a1 * out + z2;
-                z2 = c.b2 * in - c.a2 * out;
-                *value = out;
+        while (count > 0) {
+            const size_t block = std::min(count, kBlock);
+            for (size_t s = 0; s < kSections; ++s) {
+                run_section(sections_[s], x, block, step, state[s]);
             }
-            state[s] = {z1, z2};
+            x += static_cast<std::ptrdiff_t>(block) * step;
+            count -= block;
         }
+    }
+
+    static void run_section(const Section &c, float *x, size_t count, std::ptrdiff_t step,
+                            std::array<float, 2> &state)
+    {
+        const float b0 = c.b0, b1 = c.b1, b2 = c.b2, a1 = c.a1, a2 = c.a2;
+        float z1 = state[0];
+        float z2 = state[1];
+        for (size_t i = 0; i < count; ++i) {
+            const float in = x[static_cast<std::ptrdiff_t>(i) * step];
+            const float out = b0 * in + z1;
+            z1 = b1 * in - a1 * out + z2;
+            z2 = b2 * in - a2 * out;
+            x[static_cast<std::ptrdiff_t>(i) * step] = out;
+        }
+        state = {z1, z2};
     }
 
     std::array<Section, kSections> sections_{};
