@@ -1,12 +1,23 @@
 # Order analysis and bearing diagnosis on the node
 
-[Project overview](../../README.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
+[Illustrated explanation](order-analysis-explained.md) · [Bearing diagnosis at a glance](../bearing-diagnosis.md) · [Interval mode and operating modes](intervallbetrieb-und-betriebsarten.md) · [Resources, latency and optimisation](ressourcen-und-optimierung.md) · [Prototype](../../tools/research/order_analysis/) · [Result format](../../tools/research/order_analysis/contract.md)
 
-> **Status, 2026-12-21.** Package R and the subsequent tests on public bearing recordings are Python research. [Section 2.1](#21-rules-for-the-firmware-port) specifies the three changes selected for the firmware port. The C++ implementation and validation on the target machine are pending. Sections 3 and 4 report the earlier synthetic study. The [real-bearing test](../research/real-bearing-data.md) and the [improvement study](../research/bearing-detection-improvements.md) report the lab-rig results. [Reproduce the numbers](#12-reproduce-the-numbers)
+> **Status, 2026-12-22: design and study, not in the firmware.** `main` holds the Python prototype with the package R rules. A C++ core with fixed test data is on the branch `feature/bearing-core`; `main/` has no envelope, no speed input and no diagnosis. Nothing was validated on a target machine. Sections 3 and 4 report the earlier simulated study. The [real-bearing test](../research/real-bearing-data.md) and the [improvement study](../research/bearing-detection-improvements.md) report the results on public recordings. [Reproduce the numbers](#12-reproduce-the-numbers)
 
-**New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md): what the detector does, how good it is and what is still open.
+The node shall name the suspected bearing component from one vibration axis and the shaft speed, while the speed varies. This page is for whoever builds or reviews that function. It recommends a method, gives its limits and lists what the speed sensor, the board and the firmware need. **New to the topic?** Start with the [illustrated explanation](order-analysis-explained.md).
 
-The node shall name the suspected bearing component from one vibration axis and the shaft speed, while the speed varies. This page recommends a method, gives its limits and lists what the speed sensor, the board and the firmware need.
+| Key number | Value | Kind |
+| --- | --- | --- |
+| Window and axes | 10.65 s, one axis | recommendation |
+| Weakest race or ball impact found in every window | 0.02 g, default bearing, impacts at 3 kHz | simulated |
+| Wrong part, default bearing | 0 of 1,064 windows | simulated |
+| Wrong part, nine other geometries with random slip | 166 of 5,670 windows | simulated |
+| False alarms on the noise of a still sensor | 0 of 464 windows | simulated on a bench recording |
+| False alarms on healthy bearings of public test rigs | **61 of 113 recordings** | [measured by others](../research/real-bearing-data.md) |
+| Speed range | 96 to 2000 rpm with the present envelope module | computed |
+| Speed sensor | one pulse per revolution | simulated |
+| Speed error allowed with the shaft lines taken out | ±0.5 % at about 100 revolutions, about ±0.2 % at 266 | measured, computed |
+| Computing time per axis and window | about 0.9 s | estimated |
 
 **In short:**
 
@@ -20,7 +31,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 - **Speed sensor.** One pulse per revolution is enough. More pulses did not improve the result. Edge timing must stay within 1.5 % of the pulse interval (standard deviation), and at most 0.3 % of the pulses may be missing.
 - **Limits.** 17 revolutions per window: 96 rpm for 10.65 s. The highest speed depends on the envelope path: 2000 rpm with the present envelope module, about 5600 rpm with a 2.5 kHz envelope. Speed may change by a factor of 2.4 within the window. The sensor sample rate must be known to 0.3 %.
 - **Cost on the ESP32-S3.** About 0.9 s of computing per axis and window and 0.6 MiB of PSRAM beside the raw capture, for a streaming implementation (*estimate*).
-- **Speed accuracy for the firmware port.** For shaft-locked envelope removal, keep the mean speed error within ±0.5 % and the drift of that error below 0.5 % within the window. Use measured pulses on the node. The sensorless fallback remains a research option.
+- **Speed accuracy for the firmware port.** For shaft-locked envelope removal, keep the mean speed error within ±0.5 % and the drift of that error below 0.5 % within the window. That was tested at about 100 revolutions; at 266 (10.65 s at 1500 rpm) about ±0.2 % is needed. Use measured pulses on the node. The sensorless fallback remains a research option.
 
 ## 1. Recommendation
 
@@ -404,7 +415,7 @@ Input for the J3 pin assignment of the [modular sensor PCB](../todo/modular-sens
 | Pulses per revolution | **1** preferred, up to 12 accepted | Same scores, and one mark per turn has no spacing error. It also gives the absolute shaft angle |
 | High-resolution encoders | Divide in hardware to 1 to 12 pulses per revolution | 60 pulses at 1500 rpm fail at 20 µs timing noise. The MCPWM capture channel has an input prescaler (`prescale` in `mcpwm_capture_channel_config_t`). This was read from the ESP32-C6 page of the release-v6.0 documentation; support on the ESP32-S3 hardware is not confirmed ([ESP32-S3 page to check](https://docs.espressif.com/projects/esp-idf/en/release-v6.0/esp32s3/api-reference/peripherals/mcpwm.html)) |
 | Edge timing | Standard deviation at most 1.5 % of the pulse interval, including sensor, cable, input stage and uneven marks | 50 µs at 1500 rpm and 12 pulses, 600 µs at 1500 rpm and 1 pulse, 7.5 ms at 120 rpm and 1 pulse. Tested with up to 6,390 intervals per window ([section 3.6](#36-pulse-faults-slip-and-clock-error)) |
-| Speed accuracy for shaft-locked envelope removal | Mean speed error within ±0.5 % and drift of the speed error below 0.5 % within the window | The accuracy target comes from windows of about 100 revolutions. Drift refers to error against the true speed profile, so an actual speed ramp is allowed. The edge jitter and sample clock have separate limits. [Speed study](../research/bearing-detection-improvements.md#27-speed-handling) |
+| Speed accuracy for shaft-locked envelope removal | Mean speed error within ±0.5 % and drift of the speed error below 0.5 % within the window | The accuracy target comes from windows of about 100 revolutions and tightens in proportion to their number: about ±0.2 % at 266 revolutions (10.65 s at 1500 rpm), *computed*. Measured pulses meet it by themselves. Drift refers to error against the true speed profile, so an actual speed ramp is allowed. The edge jitter and sample clock have separate limits. [Speed study](../research/bearing-detection-improvements.md#27-speed-handling) |
 | Missing or extra pulses | Below 0.3 % | [Section 3.6](#36-pulse-faults-slip-and-clock-error). Extra pulses were not simulated and are rejected as bad spacing |
 | Speed range | From 96 rpm for the default window up to the limit of the envelope path: 2000 or about 5600 rpm | [Section 5](#5-limits) |
 | Time stamps | Hardware capture of the edge time, not a GPIO interrupt with a software clock | Interrupt latency would add to the timing noise. *Assumed* resolution of 1 µs or better |
@@ -439,7 +450,7 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 
 ## 8. Result format and the cycle result
 
-**For display:** the JSON projection `bearing/1` in [contract.md](../../tools/research/order_analysis/contract.md), with the examples [healthy](../../tools/research/order_analysis/examples/healthy.json), [BPFO](../../tools/research/order_analysis/examples/BPFO.json), [BPFI](../../tools/research/order_analysis/examples/BPFI.json), [BSF](../../tools/research/order_analysis/examples/BSF.json), [FTF](../../tools/research/order_analysis/examples/FTF.json), [degraded](../../tools/research/order_analysis/examples/degraded.json), [load_zone](../../tools/research/order_analysis/examples/load_zone.json) and [invalid](../../tools/research/order_analysis/examples/invalid.json). It carries, per component, the order, the frequency at the mean speed, the score, the confidence and the suspect flag, and also the shaft speed, the geometry, the data quality and both order spectra. The demo page of the branch `feature/diagnosis-demo` reads this format.
+**For display:** the JSON projection `bearing/1` in [contract.md](../../tools/research/order_analysis/contract.md), with the examples [healthy](../../tools/research/order_analysis/examples/healthy.json), [BPFO](../../tools/research/order_analysis/examples/BPFO.json), [BPFI](../../tools/research/order_analysis/examples/BPFI.json), [BSF](../../tools/research/order_analysis/examples/BSF.json), [FTF](../../tools/research/order_analysis/examples/FTF.json), [degraded](../../tools/research/order_analysis/examples/degraded.json), [load_zone](../../tools/research/order_analysis/examples/load_zone.json) and [invalid](../../tools/research/order_analysis/examples/invalid.json). It carries, per component, the order, the frequency at the mean speed, the score, the confidence and the suspect flag, and also the shaft speed, the geometry, the data quality and both order spectra. The [demo page](../diagnosis-demo.md) reads this format.
 
 - **Load zone.** The optional top-level field `load_zone_deg` is `[start, end]` in fixed housing degrees, both in [0, 360). A start above the end wraps through 0°, as in `[300, 60]`. It comes from the installation settings and is passed through. **Open:** the installation configuration must define where 0° lies and in which direction the angle counts.
 - **Scoring rules.** A reader that recomputes scores from the spectrum needs the rules in the [contract](../../tools/research/order_analysis/contract.md#scoring-rules). A component that belongs to the pattern of another one keeps its score and has `suspect` false and confidence 0.
