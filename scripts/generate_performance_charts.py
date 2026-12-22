@@ -10,6 +10,7 @@ import argparse
 from html import escape
 from pathlib import Path
 
+import capture_cycle as cycle
 
 ASSETS = Path(__file__).resolve().parents[1] / "docs" / "assets"
 KIB = 1024
@@ -23,8 +24,8 @@ SPI_PERCENT = (SPI_BURST_MS + SPI_POLL_OVERHEAD_MS) * BLOCKS_PER_S / 10  # calcu
 STATUS_PERCENT = 1.5  # one or two short polling transactions per block, calculated
 DSP_STAGE1_PERCENT = 11.44  # shell `stats`, 114.4 ms per 1 s window, measured
 WELCH_PERCENT = 16.4 - DSP_STAGE1_PERCENT  # stage 2 `stats`, 164 ms per window, measured
-WELCH_AXIS_MS = 2.5  # one FFT axis per feed() call, stage 2 estimate
-FIFO_HEADROOM_MS = (512 - 64) / 26.667  # FIFO entries left after the watermark
+USB_BYTES_PER_MS = 19 * 64  # full speed: at most 19 bulk packets of 64 bytes per 1 ms frame
+RAW_FRAME_BYTES = 7 + 24 + 4 + 384  # envelope, header, RAW head, block (main/frames.hpp)
 
 # Core 1 from the `Core 1` line of `status` (busy %, SPI %) and the `DSP` and `Split` lines of
 # `stats` (ms per 1 s window), stage 3 firmware at 5 MHz, measured on 2026-12-04.
@@ -51,15 +52,16 @@ DIRAM_TOTAL = 341760
 DIRAM_STAGE2 = 307007  # stage 2, d9787b9
 DIRAM_STAGE3 = 208763  # stage 3 with PSRAM, DMA, -O2 and ESP-DSP (11e416f)
 DIRAM_DEC11 = 205067  # capture ring in PSRAM, Wi-Fi code included (4fda08e, esp_idf_size)
-BUFFERS = (  # (label, bytes, class, in DIRAM in stage 2, in stage 3, on Dec 11)
-    ("Capture ring", 0xC000, "s1", True, True, False),
-    ("Spectrum ring", 0xCC00, "s2", True, False, False),
-    ("Spectrum slot", 0x6028, "s3", True, False, False),
-    ("Power sums", 0x600C, "s4", True, False, False),
-    ("Hann window", 0x4000, "s5", True, False, False),
-    ("FFT work buffer", 0x8000, "s6", True, True, True),
-    ("TinyUSB CDC buffers", 0x41E8 + 0x4000, "s7", True, True, True),
-    ("Resampler taps, aligned", 0x1A40, "deep", False, True, True),
+DIRAM_DEC16 = 170759  # smaller Wi-Fi and TinyUSB buffers, Wi-Fi code out of IRAM (c264d27, esp_idf_size)
+BUFFERS = (  # (label, class, bytes in DIRAM in stage 2, in stage 3, on Dec 11, on Dec 16), 0 = in PSRAM or not there
+    ("Capture ring", "s1", 0xC000, 0xC000, 0, 0),
+    ("Spectrum ring", "s2", 0xCC00, 0, 0, 0),
+    ("Spectrum slot", "s3", 0x6028, 0, 0, 0),
+    ("Power sums", "s4", 0x600C, 0, 0, 0),
+    ("Hann window", "s5", 0x4000, 0, 0, 0),
+    ("FFT work buffer", "s6", 0x8000, 0x8000, 0x8000, 0x8000),
+    ("TinyUSB CDC buffers", "s7", 0x81E8, 0x81E8, 0x81E8, 0x21E8 + 0x2000),
+    ("Resampler taps, aligned", "deep", 0, 0x1A40, 0x1A40, 0x1A40),
 )
 
 # Free internal heap from the `Memory` line of `status`, in KiB: (free, largest block).
@@ -98,6 +100,7 @@ HEAP_XIP = (172, 128)  # with XIP, NVS and the store task, while recording
 HEAP_WIFI_CODE = (135, 92)  # capture ring still internal, after 30 s
 HEAP_RING_PSRAM = (183, 136)  # capture ring in PSRAM (4fda08e), after 60 s
 HEAP_WIFI_TCP = (103, 62)  # same, Wi-Fi connected at -65 dBm, streaming over TCP
+TCP_BUSY = 22.8  # core 1 busy %, same run as HEAP_WIFI_SMALL
 HEAP_WIFI_SMALL = (166, 124)  # 2026-12-16: smaller Wi-Fi and TinyUSB buffers, no Wi-Fi IRAM code
 WIFI_STATION_KIB = HEAP_RING_PSRAM[0] - HEAP_WIFI_TCP[0]  # about 80, the connected station
 RAM_FORECAST_VS_ACTUAL += (
@@ -113,7 +116,8 @@ CATALOGUE = (
     ("Half-size real FFT", 1, 1, "s7", False),
     ("TinyUSB buffers 2 KB", 0, 1, "s7", True),
     ("USB task notification", 0, 0, "s2", False),
-    ("Learned set as fp16", 1, 2, "s5", False),
+    ("Hybrid learned set", 1, 2, "s5", True),
+    ("Larger capture ring", 0, 2, "s6", False),
     ("Spectrum as fp16", 1, 1, "s3", False),
     ("INT1 back (after SPI fix)", 2, 1, "s2", False),
     ("Band task cost measured", 0, 1, "s2", False),
@@ -372,8 +376,13 @@ def core_budget():
                 ("s3", STAGE_A_XIP[1], False, ""),
             ),
         ),
+        (
+            "Full rate over TCP",
+            "measured, 2026-12-16",
+            (("other", TCP_BUSY, False, "all parts 23 %"),),
+        ),
     )
-    height = 112 + len(rows) * 62 + 56
+    height = 112 + len(rows) * 62 + 72
     chart = Chart(
         880,
         height,
@@ -381,7 +390,8 @@ def core_budget():
         "Share of core 1 per 1 s window. Stage 1 and 2 were estimated at about 44 and 49 percent. "
         "Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, "
         "28 percent with -O2 and 23 percent with the ESP-DSP resampler. Baseline v2 stage A "
-        "measured 22 percent with the code in flash and 19 percent with the code in PSRAM.",
+        "measured 22 percent with the code in flash and 19 percent with the code in PSRAM. Full "
+        "rate over TCP measured 23 percent on 2026-12-16.",
     )
     chart.heading(
         "Core 1 time budget at 240 MHz",
@@ -427,143 +437,101 @@ def core_budget():
 
 
 def latency():
+    result = cycle.run()
+    pairs = cycle.sample_ages(result)
+    ages = [new + (old - new) * (i + 0.5) / 8 for old, new in pairs for i in range(8)]
+    median, most, longest = cycle.percentile(ages, 0.5), cycle.percentile(ages, 0.95), max(old for old, _ in pairs)
+    wake_level = sum(result["levels_at_wake"]) / len(result["levels_at_wake"])
+    wire = RAW_FRAME_BYTES / USB_BYTES_PER_MS
     chart = Chart(
         880,
-        470,
-        "Latency of one block",
-        "A 64-sample block needs 2.4 ms to fill the FIFO, 0.72 ms SPI by DMA, about 0.4 ms "
-        "processing, up to 1 ms until the USB task runs and up to 1 ms on the bus. The capture "
-        "task may block for at most 16.8 ms before the FIFO overruns.",
+        512,
+        "Age of a sample and room in the sensor FIFO",
+        f"Computed with the model of the capture loop. Half of all samples are younger than {median:.1f} ms "
+        f"when their block reaches the capture ring, 95 percent younger than {most:.1f} ms, the oldest "
+        f"{longest:.0f} ms. A wake finds {wake_level:.0f} FIFO entries on average. The FIFO fills up to "
+        f"{result['max_level']} of 512 entries.",
     )
     chart.heading(
-        "From the sensor to USB: 3 to 5.5 ms on the device",
-        "One 64-sample block. The newest sample leaves after about 3 ms, the oldest after about 5.5 ms.",
+        f"Half of the samples reach the capture ring within {median:.1f} ms",
+        "Computed from the model of the capture loop (scripts/capture_cycle.py), 60 s at full rate. Not a measured latency.",
     )
-    x0, x1, top = 230, 830, 84
-    maximum = 6
-    fill_ms = 64 / 26.667
-    t_dsp = fill_ms + SPI_BURST_MS
-    t_wait = t_dsp + DSP_BLOCK_MS
-    t_bus = t_wait + 1.0
-    lanes = (
-        ("Sensor FIFO", (("s5", 0, fill_ms, False, "64 samples fill · 2.4 ms"),)),
-        (
-            "Capture task · core 1",
-            (
-                ("s3", fill_ms, SPI_BURST_MS, True, ""),
-                ("s1", t_dsp, DSP_BLOCK_MS, False, ""),
-            ),
-        ),
-        ("USB task · core 0", (("s6", t_wait, 1.0, True, "≤ 1 ms tick"),)),
-        ("USB bus", (("s7", t_bus, 1.0, True, "≤ 1 ms frame"),)),
-    )
-    lane_height = 40
-    chart.axis(x0, x1, top, top + len(lanes) * lane_height + 4, maximum, range(0, 7), " ms")
-    scale = (x1 - x0) / maximum
-    for index, (name, bars) in enumerate(lanes):
-        y = top + 10 + index * lane_height
-        chart.text(24, y + 15, name, size=13, weight=600)
-        for cls, start, length, hatch, label in bars:
-            chart.rect(x0 + start * scale, y, length * scale - 2, 22, cls, hatch=hatch, rounded_end=True)
-            if label:
-                inside_label(chart, x0 + start * scale + 7, y + 15, label, cls)
-    capture_y = top + 10 + lane_height
+    x0, x1, top, bottom, width = 96, 856, 104, 240, 0.5
+    bins = [0] * 40
+    for age in ages:
+        bins[min(39, int(age / width))] += 1
+    share = [100 * n / len(ages) for n in bins]
+    px = lambda ms: x0 + (x1 - x0) * ms / 20
+    y = lambda percent: bottom - (bottom - top) * percent / 11
+    for percent in (0, 5, 10):
+        chart.line(x0, y(percent), x1, y(percent), "grid")
+        chart.text(x0 - 8, y(percent) + 4, f"{percent} %", size=12, cls="ink2", anchor="end")
+    for index, value in enumerate(share):
+        if value > 0.005:
+            chart.rect(px(index * width), y(value), px(width) - x0 - 2, bottom - y(value), "s1")
+    for value, label in ((median, f"median {median:.1f} ms"), (most, f"95 % within {most:.1f} ms"), (longest, f"oldest {longest:.0f} ms")):
+        chart.line(px(value), top - 12, px(value), bottom, "rule", 1.5)
+        chart.text(px(value) + 5, top - 6, label, size=12, weight=600)
+    for ms in range(0, 21, 2):
+        chart.text(px(ms), bottom + 18, f"{ms}", size=12, cls="ink2", anchor="middle")
+    chart.text((x0 + x1) / 2, bottom + 38, "Age of a sample when its block is published, ms (share of samples per 0.5 ms)", size=12, cls="ink2", anchor="middle")
     chart.text(
-        x0 + t_wait * scale + 8,
-        capture_y + 15,
-        f"SPI {SPI_BURST_MS:.2f} ms by DMA + processing {DSP_BLOCK_MS:.2f} ms",
-        size=12,
-        cls="ink2",
+        24, bottom + 62,
+        f"Then up to 1 ms until the next tick of data_stream, and at least {wire:.2f} ms on the USB bus for the {RAW_FRAME_BYTES} bytes of a RAW frame.",
+        size=12, cls="ink2",
     )
 
-    # Panel 2: blocking budget of the capture task.
-    top2 = 300
-    chart.text(24, top2, "How long may the capture task block?", size=15, weight=600)
-    chart.text(
-        24,
-        top2 + 20,
-        "After the watermark the FIFO holds 448 more samples. A longer stall loses data.",
-        size=12,
-        cls="ink2",
-    )
-    maximum2 = 18
-    bar_y = top2 + 46
-    chart.axis(x0, x1, bar_y - 8, bar_y + 34, maximum2, (0, 3, 6, 9, 12, 15, 18), " ms")
-    chart.text(24, bar_y + 16, "Worst block", size=13, weight=600)
-    end = stacked_row(
-        chart,
-        x0,
-        x0 + (x1 - x0) * FIFO_HEADROOM_MS / maximum2,
-        bar_y,
-        24,
-        FIFO_HEADROOM_MS,
-        (
-            ("s3", SPI_BURST_MS, True, ""),
-            ("s1", DSP_BLOCK_MS, False, ""),
-            ("s2", WELCH_AXIS_MS, True, "FFT"),
-        ),
-    )
-    limit_x = x0 + (x1 - x0) * FIFO_HEADROOM_MS / maximum2
-    chart.line(limit_x, bar_y - 12, limit_x, bar_y + 34, "rule", 2)
-    chart.text(
-        limit_x - 6,
-        bar_y - 14,
-        f"FIFO overrun at {FIFO_HEADROOM_MS:.1f} ms",
-        size=12,
-        weight=600,
-        anchor="end",
-        halo=True,
-    )
-    used = SPI_BURST_MS + DSP_BLOCK_MS + WELCH_AXIS_MS
-    chart.text(
-        end + 8,
-        bar_y + 17,
-        f"≈ {used:.1f} ms used · ≈ {FIFO_HEADROOM_MS - used:.0f} ms headroom",
-        size=12,
-        cls="ink2",
-    )
-
-    x = 24
-    for cls, label, hatch in (
-        ("s5", "FIFO fill", False),
-        ("s3", "SPI burst", True),
-        ("s1", "Processing", False),
-        ("s2", "Welch, one axis per call", True),
-        ("s6", "Wait for USB task", True),
-        ("s7", "USB transfer", True),
-    ):
-        x = chart.swatch(x, 452, cls, label, hatch=hatch)
+    top2 = 348
+    per_ms = cycle.RATE
+    chart.text(24, top2, "How long may the capture task be held up?", size=15, weight=600)
+    chart.text(24, top2 + 20, f"The FIFO holds 512 entries = {512 / per_ms:.1f} ms of samples. What is left when the task is late:", size=12, cls="ink2")
+    bar_y, left = top2 + 44, 230
+    scale = (x1 - left) / (512 / per_ms)
+    for row, (name, note, level, cls) in enumerate((
+        ("At a wake, on average", f"{wake_level:.0f} entries", wake_level, "s1"),
+        ("Highest level, FFT running", f"{result['max_level']} entries", result["max_level"], "s2"),
+    )):
+        yy = bar_y + row * 46
+        used = level / per_ms
+        chart.text(24, yy + 11, name, size=13, weight=600)
+        chart.text(24, yy + 28, note, size=12, cls="ink2")
+        chart.rect(left, yy, x1 - left, 26, "track")
+        chart.rect(left, yy, used * scale, 26, cls)
+        inside_label(chart, left + 8, yy + 17, f"{used:.1f} ms used", cls)
+        chart.text(left + used * scale + 10, yy + 17, f"{512 / per_ms - used:.1f} ms left", size=12, weight=600)
+    chart.text(24, 498, "The FFT time is an upper limit, so the second bar is on the safe side.", size=12, cls="ink2")
     chart.save("perf-latency.svg")
 
 
 def static_ram():
     total_kib = DIRAM_TOTAL / KIB
     rows = (
-        ("Stage 2", "d9787b9", DIRAM_STAGE2, 3),
-        ("Stage 3", "PSRAM, DMA, -O2, DSP", DIRAM_STAGE3, 4),
-        ("2026-12-11", "ring in PSRAM, with Wi-Fi", DIRAM_DEC11, 5),
+        ("Stage 2", "d9787b9", DIRAM_STAGE2, 2),
+        ("Stage 3", "PSRAM, DMA, -O2, DSP", DIRAM_STAGE3, 3),
+        ("2026-12-11", "ring in PSRAM, with Wi-Fi", DIRAM_DEC11, 4),
+        ("2026-12-16", "smaller buffers, current", DIRAM_DEC16, 5),
     )
     chart = Chart(
         880,
-        478,
+        518,
         "Static internal RAM",
         f"Static DIRAM: {DIRAM_STAGE2 / KIB:.0f} of {total_kib:.0f} KiB used after stage 2, "
-        f"{DIRAM_STAGE3 / KIB:.0f} KiB after stage 3 and {DIRAM_DEC11 / KIB:.0f} KiB on 2026-12-11. Spectrum "
-        "ring, spectrum slot, power sums and Hann window moved to PSRAM in stage 3, the capture "
-        "ring on 2026-12-11. Code added since stage 3, mostly Wi-Fi and lwIP, used most of what "
-        "the ring freed.",
+        f"{DIRAM_STAGE3 / KIB:.0f} KiB after stage 3, {DIRAM_DEC11 / KIB:.0f} KiB on 2026-12-11 and "
+        f"{DIRAM_DEC16 / KIB:.0f} KiB since 2026-12-16. Spectrum ring, spectrum slot, power sums and Hann "
+        "window moved to PSRAM in stage 3, the capture ring on 2026-12-11. On 2026-12-16 the TinyUSB "
+        "buffers were halved and the Wi-Fi driver code left the IRAM.",
     )
     chart.heading(
-        f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_DEC11 / KIB:.0f} of "
+        f"Static internal RAM: {DIRAM_STAGE2 / KIB:.0f} → {DIRAM_DEC16 / KIB:.0f} of "
         f"{total_kib:.0f} KiB",
-        "Stage 3 moved four buffers to PSRAM, the capture ring followed on 2026-12-11.",
+        "Five buffers moved to PSRAM. Since 2026-12-16 the Wi-Fi code runs from there too.",
     )
     x0, x1 = 230, 856
     for index, (name, note, used, column) in enumerate(rows):
         y = 92 + index * 58
         buffers = [b for b in BUFFERS if b[column]]
-        other = (used - sum(size for _, size, _, *_ in buffers)) / KIB
-        segments = [(cls, size / KIB, False, "") for _, size, cls, *_ in buffers]
+        other = (used - sum(b[column] for b in buffers)) / KIB
+        segments = [(b[1], b[column] / KIB, False, "") for b in buffers]
         segments.append(("other", other, False, ""))
         chart.text(24, y + 15, name, size=14, weight=600)
         chart.text(24, y + 32, note, size=12, cls="ink2")
@@ -572,34 +540,34 @@ def static_ram():
         chart.text(x1, y + 48, f"{used / KIB:.0f} KiB used · {free:.0f} KiB free", size=12,
                    weight=600, anchor="end")
 
-    legend_y = 296
+    legend_y = 354
     chart.text(24, legend_y - 22, "Buffer", size=12, cls="ink2")
     for offset in (0, 430):
         chart.text(24 + offset + 300, legend_y - 22, "Stage 2", size=12, cls="ink2", anchor="end")
-        chart.text(24 + offset + 390, legend_y - 22, "Dec 11", size=12, cls="ink2", anchor="end")
-    entries = [(cls, label, size / KIB, stage2, dec11) for label, size, cls, stage2, _, dec11 in BUFFERS]
-    for index, (cls, label, size, stage2, dec11) in enumerate(entries):
+        chart.text(24 + offset + 390, legend_y - 22, "Now", size=12, cls="ink2", anchor="end")
+    for index, (label, cls, stage2, _, _, now) in enumerate(BUFFERS):
         column, row = divmod(index, 4)
         lx = 24 + column * 430
         ly = legend_y + row * 26
         chart.rect(lx, ly - 11, 12, 12, cls)
         chart.text(lx + 20, ly, label, size=13)
-        chart.text(lx + 300, ly, f"{size:.1f} KiB" if stage2 else "–", size=13, weight=600,
+        chart.text(lx + 300, ly, f"{stage2 / KIB:.1f} KiB" if stage2 else "–", size=13, weight=600,
                    anchor="end")
-        chart.text(lx + 390, ly, f"{size:.1f} KiB" if dec11 else "PSRAM", size=13,
-                   weight=600 if dec11 else 400, cls="ink" if dec11 else "ink2", anchor="end")
+        chart.text(lx + 390, ly, f"{now / KIB:.1f} KiB" if now else "PSRAM", size=13,
+                   weight=600 if now else 400, cls="ink" if now else "ink2", anchor="end")
     chart.text(
         24,
-        420,
-        "Other: code in IRAM, driver data, stacks and small buffers. "
+        478,
+        "Other (grey): code in IRAM, driver data, stacks and small buffers. "
         "PSRAM also holds the learned set and event raw ring.",
         size=12,
         cls="ink2",
     )
     chart.text(
         24,
-        440,
-        "Source: build/esp32s3_iis3dwb.map, read with esp_idf_size and nm. 1 KiB = 1024 bytes.",
+        498,
+        "Source: build/esp32s3_iis3dwb.map of the builds named on the left, read with esp_idf_size and nm. "
+        "1 KiB = 1024 bytes.",
         size=12,
         cls="ink2",
     )
@@ -777,10 +745,9 @@ def gains():
     )
     chart.heading(
         "What is left to optimise",
-        "RAM: projections for the planned steps. CPU: measured split of today's 23 %.",
+        "RAM: projection for the planned step. CPU: measured split of the 23 % of 2026-12-04, the last split on record.",
     )
-    x = chart.swatch(24, 88, "s7", "Small change")
-    chart.swatch(x, 88, "s5", "Medium change")
+    chart.swatch(24, 88, "s5", "Medium change")
 
     # Left: planned RAM gains.
     left, top = 24, 142
@@ -799,7 +766,7 @@ def gains():
     left = 454
     x0, x1 = left + 180, left + 380
     maximum = 8
-    chart.text(left, top - 16, "Core 1 today (% of 1 s, measured)", size=14, weight=600)
+    chart.text(left, top - 16, "Core 1 on 2026-12-04 (% of 1 s, measured)", size=14, weight=600)
     chart.axis(x0, x1, top, top + len(parts) * 30, maximum, (0, 2, 4, 6, 8), "")
     scale = (x1 - x0) / maximum
     for index, (label, value, cls) in enumerate(parts):
@@ -818,7 +785,7 @@ def gains():
     chart.text(
         24,
         380,
-        "Spectrum is now the largest processing part. A real FFT would also roughly halve "
+        "The spectrum is the largest processing part. A real FFT would also roughly halve "
         "the FFT share of it (projection: about 1 point).",
         size=12,
         cls="ink2",
@@ -831,16 +798,15 @@ def catalogue():
         880,
         470,
         "Open optimisations by effort and benefit",
-        "Matrix of the open optimisations. Medium effort, high benefit: learned set as fp16. "
+        "Matrix of the open optimisations. Small effort, high benefit: larger capture ring. "
         "Large effort, high benefit: recover from a FIFO overrun. Small effort, medium benefit: "
-        "measuring the band task. The capture ring is in PSRAM since 2026-12-11. The page optimierungen.md explains each one.",
+        "measuring the band task. The page optimierungen.md explains each one.",
     )
     chart.heading(
         "Open optimisations: effort against benefit",
         "Benefit for a field node on Wi-Fi. Colour: what the step frees or improves.",
     )
     x = chart.swatch(24, 88, "s7", "Internal RAM")
-    x = chart.swatch(x, 88, "s5", "PSRAM")
     x = chart.swatch(x, 88, "s2", "Latency and CPU")
     x = chart.swatch(x, 88, "s3", "Bandwidth")
     chart.swatch(x, 88, "s6", "Robustness")
@@ -869,7 +835,7 @@ def catalogue():
         chart.add(f'<circle class="{cls}" cx="{x + 6:.1f}" cy="{y - 4:.1f}" r="6"/>')
         chart.text(x + 18, y, label, size=13)
     chart.text(24, top + 3 * cell_h + 52, "Projections, not measurements. Done: DMA SPI, PSRAM "
-               "buffers, -O2, ESP-DSP, 8 MB flash, XIP from PSRAM, capture ring in PSRAM, small buffers.",
+               "buffers, -O2, ESP-DSP, 8 MB flash, code in PSRAM, hybrid learned set, small buffers.",
                size=12, cls="ink2")
     chart.save("opt-catalogue.svg")
 
