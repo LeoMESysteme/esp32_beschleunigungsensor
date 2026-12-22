@@ -114,7 +114,7 @@ def footprints(text):
         if not ref or not at:
             continue
         x, y, turn = float(at[1]), float(at[2]), math.radians(float(at[3] or 0))
-        pads, box, outline = [], [], []
+        pads, box, outline, bare = [], [], [], []       # the outline has the numbered pads first, in the order of pads
         for pad in re.findall(r'\n\t\t\(pad .*?\n\t\t\)', block, re.S):
             number = re.match(r'\s*\(pad "([^"]*)"', pad)[1]
             px, py, pa = re.search(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", pad).groups()
@@ -126,13 +126,13 @@ def footprints(text):
             box += [(cx - w / 2, cy - h / 2), (cx + w / 2, cy + h / 2)]
             kind, ratio = re.search(r'\(pad "[^"]*" \w+ (\w+)', pad)[1], re.search(r"\(roundrect_rratio ([\d.]+)\)", pad)
             radius = min(w, h) * (.5 if kind in ("circle", "oval") else float(ratio[1]) if ratio else 0)
-            outline.append(rounded(cx - 100, cy - 80, w, h, radius))
+            (outline if number else bare).append(rounded(cx - 100, cy - 80, w, h, radius))
             net = re.search(r'\(net \d+ "([^"]*)"\)', pad)
             if number:
                 pads.append([number, "" if not net or net[1].startswith("unconnected") else net[1].lstrip("/")])
         if box:
             xs, ys = [p[0] - 100 for p in box], [p[1] - 80 for p in box]
-            out[ref[1]] = {"pads": pads, "outline": outline, "box": [round(v, 2) for v in (min(xs), min(ys), max(xs), max(ys))],
+            out[ref[1]] = {"pads": pads, "outline": outline + bare, "through": bool(re.search(r'\(pad "[^"]+" thru_hole', block)), "box": [round(v, 2) for v in (min(xs), min(ys), max(xs), max(ys))],
                            "side": "B" if '(layer "B.Cu")' in block[:400] else "F"}
     return out
 
@@ -178,7 +178,8 @@ def bounds(d):
 
 
 def outlines(boards, parts):
-    """For every view the visible outline of each part; where the part is not fitted, its pads."""
+    """For every view the visible outline of each part; where the part is not fitted, its pads. Pads are listed by themselves
+    when they are not the outline, also those that go through the board to this side."""
     traced, out = json.loads((HERE / "renders/shapes.json").read_text("utf8")), {}
     for name, (render, docs, face, text) in VIEWS.items():
         view = traced[render]
@@ -186,12 +187,13 @@ def outlines(boards, parts):
         shapes = {k: d for k, d in view["shapes"].items() if k not in ("board", "case", "screws")}
         pads = {}
         for ref in [*parts, *(["P4"] if name != "case" else [])]:      # in the case its holes are under the leads
-            if ref in boards and boards[ref]["side"] == face and not re.match(r"H\d", ref):
+            if ref in boards and (boards[ref]["side"] == face or boards[ref]["through"]) and not re.match(r"H\d", ref):
                 pads[ref] = "".join(path([(u, v * 5 / 8) for u, v in (project(to, x, y) for x, y in pad)]) for pad in boards[ref]["outline"])
-                shapes.setdefault(ref, pads[ref])
+                if boards[ref]["side"] == face:
+                    shapes.setdefault(ref, pads[ref])
         mm = round((project(to, 31, 15)[0] - project(to, 30, 15)[0]) * UNITS)
         out[name] = {"file": render, "alt": text, "face": face, "to": to, "back": inverse(to), "mm": mm,
-                     "pads": {k: d for k, d in pads.items() if shapes[k] != d and k != "U1"}, "shapes": {k: [d, *bounds(d)] for k, d in shapes.items()}}
+                     "pads": {k: d for k, d in pads.items() if shapes.get(k) != d}, "shapes": {k: [d, *bounds(d)] for k, d in shapes.items()}}
     return out
 
 
@@ -216,7 +218,7 @@ def collect(read):
         ref, found = row["Reference"], boards.get(row["Reference"])
         if found:
             parts[ref] = {"value": row["Value or candidate"], "side": row["Side"], "spi": row["Assembly"], "dms": row["DMS assembly"],
-                          "box": found["box"], "pads": found["pads"]}
+                          "box": found["box"], "pads": found["pads"], **({"through": True} if found["through"] else {})}
     for ref in ("U12", "U2", "U3"):
         tables[ref] = {"head": ["Pad", "Net"], "rows": [p for p in parts[ref]["pads"] if p[1]], "long": True}
     items = []

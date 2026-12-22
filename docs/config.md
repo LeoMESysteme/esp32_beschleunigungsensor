@@ -11,7 +11,7 @@ flowchart TD
     Q -->|"USB, console, memory, flash<br/>(IDF settings)"| A["sdkconfig.defaults"]
     Q -->|"Sensor pins,<br/>sample rate, block size"| B["main/iis3dwb.cpp<br/>main/xyz_capture.hpp"]
     Q -->|"Code style"| C[".clang-format"]
-    Q -->|"IDF version"| D["build.yml + docs + skill"]
+    Q -->|"IDF version"| D["build.yml + docs"]
     S --> R0["Saved in flash (NVS),<br/>no rebuild"]
     A --> R["Delete local sdkconfig, rebuild"]
     B --> R2["Rebuild and update wiring docs"]
@@ -101,7 +101,7 @@ The sample rate and the block size are fixed in the code: 26.667 kHz (`CTRL1_XL`
 Update these together, then run `scripts\check.ps1`:
 
 1. the image tag in `.forgejo/workflows/build.yml`
-2. `CLAUDE.md` and the build skill under `.claude/skills/idf-build-flash/`
+2. local build instructions outside Git that name the version
 3. the version text in [Setup](setup.md) and the [README](../README.md)
 
 ## After every change

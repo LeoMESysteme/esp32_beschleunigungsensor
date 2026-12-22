@@ -1,6 +1,6 @@
 // Compares the rebuilt tool pages with the pages they replace: every piece of copper and every stroke of the copper layers
 // with hardware/v1/layout.html, every reading of the learned set with docs/research/hybrid-lernset.html, and the pages from
-// tools/ with their sources, which may only differ in header, type and colours.
+// tools/ with their sources, which may only differ in header, colours and the words of site/tool_edits.json.
 // check.py starts it; alone: node --test site/check_tools.mjs
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -136,13 +136,22 @@ test("learned set shows the numbers of its source", () => {
 });
 
 test("pages from tools/ keep their markup and scripts", () => {
-    // Colours, fonts, links to pages of the site and the title are translated; everything else has to be the same.
-    const level = (t) => t.replace(/light-dark\((#[0-9a-f]{6}), #[0-9a-f]{6}\)/g, "#").replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, "#").replaceAll('"Inter Tool", ', "").replace(/\.py\.html(?=["'])/g, ".py")
+    // Colours, links to pages of the site and the title are translated, and the words of site/tool_edits.json are replaced once each;
+    // everything else has to be the same.
+    const edits = JSON.parse(readFileSync(new URL("tool_edits.json", import.meta.url), "utf8"));
+    const level = (t) => t.replace(/light-dark\((#[0-9a-f]{6}), #[0-9a-f]{6}\)/g, "#").replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, "#").replace(/\.py\.html(?=["'])/g, ".py")
         .replace(/((?:href=)?["'])[\w./-]*\/([\w.-]+)\.(?:md|py|html)((?:#[\w-]*)?["'])/g, "$1$2$3").replace('document.title = tr("title");', "").replace('<main id="main"', "<main").replace('<div id="main" class="sheet"', '<div class="sheet"');
+    const plain = (t) => t.replace(/\r\n/g, "\n");
+    for (const [path, pairs] of Object.entries(edits)) if (path.endsWith(".js")) assert.equal(plain(built(path)), plain(pairs.reduce((t, [from, to]) => t.replace(from, () => to), source(path))), path);
     for (const name of ["energy-calculator", "firmware-tour", "xyz-live", "diagnosis-demo"]) {
-        const old = source(`tools/${name}.html`), now = built(`tools/${name}.html`);
+        let old = source(`tools/${name}.html`);
+        const now = built(`tools/${name}.html`);
+        for (const [from, to] of edits[`tools/${name}.html`]) {
+            assert.equal(old.split(from).length, 2, `${name}: ${from}`);
+            old = old.replace(from, () => to);
+        }
         const body = (t) => t.slice(t.indexOf("</style>", t.lastIndexOf("@scope") > 0 ? t.lastIndexOf("@scope") : 0) + 8);
-        const [a, b] = [level(body(old)), level(body(now).replace(/^[\s\S]*?<\/script>\s*<script src="[^"]*theme\/site\.js[^"]*" defer><\/script>/, "").replace(/ data-root="[^"]*">\s*<div class="site-chrome">[\s\S]*?<\/dialog>\s*<\/div>/, ">"))];
+        const [a, b] = [level(body(old)), level(body(now).replace(/^[\s\S]*?<\/script>\s*<script src="[^"]*theme\/site\.js[^"]*" defer blocking="render"><\/script>/, "").replace("<i id=\"drawn\" hidden></i>\n", "").replace(new RegExp(` data-root="[^"]*" data-tool="${name}">\\s*<div class="site-chrome">[\\s\\S]*?</dialog>\\s*</div>`), ">"))];
         const at = [...a].findIndex((c, i) => c !== b[i]);
         assert.ok(at < 0 && a.length === b.length, `${name} differs: ${JSON.stringify(a.slice(at - 60, at + 60))} / ${JSON.stringify(b.slice(at - 60, at + 60))}`);
         assert.ok(now.includes('<header class="bar">') && now.includes(" · Vibration sensor node</title>"), name);

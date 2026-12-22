@@ -1,15 +1,17 @@
 """Figures of the site in both themes, and the data charts among them as live charts.
 
-The SVG files of the repository are drawn on white paper with fixed colours. build.py calls two functions from here:
+The SVG files of the repository are drawn on white paper, each generator with its own font, boxes and colours. figure_style.py
+brings them into the design of the site. build.py calls three functions from here:
 
+    read_pages(...)    tells which headings and captions stand beside a figure
     files(path, svg)   {file name: text}: the picture for each theme, and for a chart that charts.py can read a script with
                        the live version, whose colours follow the page
     html(...)          the figure in a page. The browser loads only the picture of the theme in use, and the live version
                        when the figure comes near the window (theme/figures.js)
 
-Colours: every colour goes through one function (dark()). Greys follow the greys of the site, so white paper becomes the
-dark paper, ink becomes light ink and a hairline stays a hairline. Data colours keep their hue. Every text is then compared
-with what lies below it and corrected until it is as readable as in the original.
+Two drawings have the look of the site already and keep their colours: the lettered render and the shaker set-up. For the dark
+theme every colour of the set-up goes through dark(). Greys follow the greys of the site, so white paper becomes the dark
+paper, ink becomes light ink and a hairline stays a hairline. Every text is then compared with what lies below it.
 
 Charts: see charts.py.
 """
@@ -17,12 +19,16 @@ import base64
 import html as markup
 import json
 import math
+import posixpath
 import re
+import sys
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import unquote
 
 import charts
+import figure_style
 
 NS = "{http://www.w3.org/2000/svg}"
 ET.register_namespace("", NS[1:-1])
@@ -35,12 +41,11 @@ GREYS = (PAPER, ("#eff1f2", "#1f2428"), ("#d9dde0", "#30373c"), ("#9aa2a8", "#5a
 # Renders with lettering: the picture without ground from site/renders takes the place of the one on the light ground. The
 # lettering lies partly on the case, so in the dark theme a line gets a dark rim that keeps it visible there.
 PHOTOS = {"hardware/v1/overview.svg": Path(__file__).parent / "renders/overview.avif"}
-# Drawings of real things keep the colour of a material in the dark theme: a blue board stays blue, a black part black.
+# A drawing in the style of the site. It keeps the colour of a material in the dark theme: a blue board stays blue, a black part black.
 BLACK, WHITE = "#0a0c0e", "#e6e9eb"
 MATERIALS = {
     "docs/diagnostics/shaker-setup.svg": {"#23458f": "#2c51a3", "#e8ecf5": "#e8ecf5", "#c9d3ea": "#a9b8de", "#22262a": BLACK, "#1a1d20": BLACK,
                                           "#1c1f22": BLACK, "#14232e": "#14232e", "#7fc4e8": "#7fc4e8"},
-    "hardware/v1/verification/sensorkopf.svg": {"#3a3f47": BLACK, "#222222": BLACK, "#2f7d4f": "#2f7d4f", "stroke:#ffffff": WHITE, "#f1dfae": "#75653a"},
 }
 # Captions that name a brightness, for the dark theme.
 WORDS = {"Darker = larger": "Brighter = larger", "Black dots": "White dots", "Dark dots": "Light dots", "Black tick": "White tick", "(white = free)": "(black = free)",
@@ -387,6 +392,11 @@ class Grounds:
         return now, later
 
 
+def paired(colours):
+    """Mark for text(): the colour of the light and of the dark picture, both as #rrggbb."""
+    return "\x01{}|{}\x02".format(*colours)
+
+
 # --- Two looks ------------------------------------------------------------------------
 
 class Themed:
@@ -394,10 +404,14 @@ class Themed:
 
     def __init__(self, source, path=""):
         self.path, self.figure = path, Figure(source)
-        self.low = []                                   # texts that are still hard to read, for check_figures.py
+        self.low, self.look = [], None                  # low: texts that are still hard to read, for check_figures.py
         self.photo = path in PHOTOS
         if self.photo:
             return self.render(PHOTOS[path])
+        if path not in MATERIALS:
+            self.look = figure_style.restyle(self.figure, path, BESIDE.get(path, []), sys.modules[__name__])
+            self.low = self.look.low
+            return self.other_words()
         root, shapes = self.figure.root, self.figure.shapes
         used = {c for s in shapes for k in ("fill", "stroke") if (c := s.paint(k))}
         self.used, self.pairs, self.material = used, {}, MATERIALS.get(path, {})
@@ -424,12 +438,15 @@ class Themed:
                 node.set("style", self.declarations(node.get("style")))
             if node.tag == NS + "style":
                 node.text = self.declarations(node.text or "")
-        for shape in shapes:
+        self.other_words()
+        for shape, now, later in fixes:
+            shape.node.set("style", (shape.node.get("style", "").rstrip(";") + ";").lstrip(";") + f"fill:{self.pair(now, later)}")
+
+    def other_words(self):
+        for shape in self.figure.shapes:
             for old, new in WORDS.items():
                 if old in shape.text and shape.node.text and old in shape.node.text:
                     shape.node.text = shape.node.text.replace(old, f"\x03{old}|{new}\x04")
-        for shape, now, later in fixes:
-            shape.node.set("style", (shape.node.get("style", "").rstrip(";") + ";").lstrip(";") + f"fill:{self.pair(now, later)}")
 
     def render(self, picture):
         root, ink, used = self.figure.root, rgb("#15191d"), set()
@@ -481,7 +498,7 @@ class Themed:
         return [(shape, light(colour), fixed)]
 
     def pair(self, now, later):
-        return f"\x01{hexed(now)}|{hexed(later)}\x02"
+        return paired((hexed(now), hexed(later)))
 
     def token(self, value, stroke=False):
         c = rgb(value)
@@ -511,6 +528,18 @@ class Themed:
 
 # --- Files and page -------------------------------------------------------------------
 
+BESIDE = {}                                             # figure: headings and captions of the pages that show it
+
+
+def read_pages(pages):
+    """pages: {path: Markdown text} of all pages, before the first figure is made."""
+    BESIDE.clear()
+    for page, text in pages.items():
+        resolve = lambda link: posixpath.normpath(posixpath.join(posixpath.dirname(page), unquote(link)))
+        for path, found in figure_style.neighbours(text, resolve).items():
+            BESIDE.setdefault(path, []).extend(found)
+
+
 def night(path):
     return path[:-4] + ".dark.svg"
 
@@ -520,8 +549,13 @@ def live(path):
 
 
 @lru_cache(None)
+def themed(path, source):
+    return Themed(source, path)
+
+
+@lru_cache(None)
 def files(path, source):
-    figure = Themed(source, path)
+    figure = themed(path, source)
     out = {path: figure.text(0), night(path): figure.text(1)}
     chart = None if figure.photo else charts.read(path, figure.figure)
     if chart:
@@ -539,8 +573,9 @@ def files(path, source):
 
 
 def html(path, source, alt, size, url, eager=False):
-    """url: function from a file of the site to its address in the page."""
-    w, h = size
+    """url: function from a file of the site to its address in the page. size: of the source, which the restyled figure cuts."""
+    look = themed(path, source).look
+    w, h = map(round, look.figure.view[2:]) if look else size
     chart = f' data-figure="{markup.escape(path)}" data-live="{url(live(path))}"' if live(path) in files(path, source) else ""
     both = f'width="{w}" height="{h}" alt="{markup.escape(alt)}" decoding="async"'
     first = ' fetchpriority="high"' if eager else ""    # lazy also for the first one: a hidden picture must not be loaded

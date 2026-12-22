@@ -1,6 +1,6 @@
 # XYZ Setup und lokale Fehlererkennung – Umsetzungsplan
 
-> **Für die Umsetzung mit Agents** `superpowers:subagent-driven-development` oder `superpowers:executing-plans` verwenden. Die Checkboxen markieren zukünftige Arbeiten.
+> Die Checkboxen markieren zukünftige Arbeiten.
 
 **Ziel** Ein Monteur kann einen ESP mit eigenem Sensor vor Ort über USB oder WLAN einrichten, prüfen und dessen Einstellungen auf weitere passende Geräte übertragen. Der ESP überwacht die Maschine selbstständig. CAN Edge ergänzt den Befund durch unabhängige Messungen.
 
@@ -31,7 +31,7 @@ Die Kapitel sind nach Zuständigkeit geordnet. Diese Tabelle legt fest, was zuer
 | 4 · Verschleiß und frühe Schäden | D2 und D3 getrennt messen, dann gemeinsam prüfen. D4 auf geprüften Signalpfad aufsetzen. P2 und P4 jeweils um neue Fähigkeiten ergänzen | Vergleich von Zeitmerkmalen, Drift, Bandenergie und Hüllkurve in A3. Funktionen einzeln abschaltbar |
 | 5 · CAN Edge und Pilot | D5 kann ab dem Befundformat D1 mit Testdaten beginnen. A1–A3 mit der fertigen Kombination wiederholen | Freigabematrix je Sensortyp, Montage, Betriebsbereich, Bedienweg und Diagnoseverfahren mit offenen Einschränkungen |
 
-**Verteilung bei der Umsetzung.** Ein Firmware-Agent verantwortet F1–F4 und die Integration von T1/T2 am Gerät. Ein Panel-Agent übernimmt Brücke, Browseradapter und P1–P4. Ein Diagnose-Agent liefert D1–D5 mit Referenzdaten und separaten Änderungen im Gateway-Repo. Bei gemeinsam genutzten Dateien integriert jeweils ein Verantwortlicher die Änderungen nacheinander. Die Koordination entscheidet über Protokolländerungen, strittige Messbefunde und Freigaben. Hardwareläufe auf demselben Board erfolgen nacheinander.
+**Verteilung bei der Umsetzung.** Der Bereich Firmware umfasst F1–F4 und die Integration von T1/T2 am Gerät. Der Bereich Panel umfasst Brücke, Browseradapter und P1–P4. Der Bereich Diagnose liefert D1–D5 mit Referenzdaten und separaten Änderungen im Gateway-Repo. Bei gemeinsam genutzten Dateien integriert jeweils ein Verantwortlicher die Änderungen nacheinander. Die Koordination entscheidet über Protokolländerungen, strittige Messbefunde und Freigaben. Hardwareläufe auf demselben Board erfolgen nacheinander.
 
 ### M0 – Ausgangsstand und Testmaterial sichern
 

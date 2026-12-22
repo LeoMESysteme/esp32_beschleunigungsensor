@@ -285,7 +285,7 @@ RADIOS = {
     "LoRa SF7, +22 dBm": dict(radio="lora"),
     "LoRa SF12, +22 dBm": dict(radio="lora", lora_sf=12),
 }
-# Radio split and batched sending (user, 2026-12-21), kept apart from RADIOS so the earlier
+# Radio split and batched sending (decided on 2026-12-21), kept apart from RADIOS so the earlier
 # tables and the first rows of scenarios.csv stay as they were.
 RADIO_SPLIT = {
     "LoRa SF7 + Wi-Fi on demand": dict(radio="lora_wifi"),

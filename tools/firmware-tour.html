@@ -245,8 +245,9 @@ main {
 .ref-head b { color: var(--ink); font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 /* Long lines wrap with a hanging indent under the code, never under the line numbers. */
 .listing { --gut: 58px; margin: 0; padding: 5px 0 6px; font: 12.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; tab-size: 4; }
-/* --ind is the line's own indent plus 4ch, set per line, so a wrapped line hangs under its own code. */
-.listing .ln { position: relative; display: block; padding: 0 12px 0 calc(var(--gut) + var(--ind, 4ch)); text-indent: calc(-1 * var(--ind, 4ch)); }
+/* --ind is the line's own indent plus 4ch, set per line, so a wrapped line hangs under its own code; deep
+   indents end the hang at 24 characters to leave room for words. */
+.listing .ln { --hang: min(var(--ind, 4ch), 24ch); position: relative; display: block; padding: 0 12px 0 calc(var(--gut) + var(--hang)); text-indent: calc(-1 * var(--hang)); }
 .listing .no { position: absolute; left: 0; top: 0; width: calc(var(--gut) - 12px); text-indent: 0; text-align: right; color: var(--ink-3); user-select: none; }
 .listing .ln.mark { background: var(--mark); }
 .listing .ln.mark .no { color: var(--ink); font-weight: 600; }
@@ -476,6 +477,9 @@ kbd { font: 600 11px var(--font); color: var(--ink-2); border: 1px solid var(--r
   .log { margin: 0 12px 12px; }
   .listing { --gut: 46px; }
   .listing .no { width: calc(var(--gut) - 8px); }
+  /* A deep indent would push the code out of the window: it ends at eight characters. */
+  .listing .ln { --hang: min(var(--ind, 4ch), 12ch); }
+  .listing .in { display: inline-block; max-width: 8ch; overflow: hidden; vertical-align: top; white-space: pre; text-indent: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn svg.swap { animation: none; }
@@ -1158,8 +1162,8 @@ function highlight(line) {
   return out + code(line.slice(i));
 }
 function lineHtml(text, n, cls) {
-  const lead = text.match(/^[ \t]*/)[0].replace(/\t/g, "    ").length;
-  return `<span class="${cls}" data-line="${n}" style="--ind:${lead + 4}ch"><span class="no">${n}</span>${highlight(text) || " "}</span>`;
+  const indent = text.match(/^[ \t]*/)[0], lead = indent.replace(/\t/g, "    ").length;
+  return `<span class="${cls}" data-line="${n}" style="--ind:${lead + 4}ch"><span class="no">${n}</span><span class="in">${indent}</span>${highlight(text.slice(indent.length)) || " "}</span>`;
 }
 function listing(file, from, to, markFrom, markTo) {
   const lines = TOUR.sources[file];

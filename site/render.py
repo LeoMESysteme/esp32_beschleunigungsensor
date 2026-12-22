@@ -32,6 +32,13 @@ if im.width == 5600:                    # the shadow runs out before the edge of
     ramp = lambda v, out, full: np.clip((v - out) / (full - out), 0, 1) ** 2 * (3 - 2 * np.clip((v - out) / (full - out), 0, 1))
     a[..., 3] = a[..., 3] * np.minimum(ramp(x, .102, .165), ramp(x, .918, .85)) * np.minimum(ramp(y, .082, .175), ramp(y, .918, .83))[:, None]
     im = Image.fromarray(a, "RGBA")
+else:                                   # the same for the shadow of the other views; parts that leave the picture stay whole
+    a = np.asarray(im).copy()
+    x, y = (np.minimum(np.arange(n), np.arange(n)[::-1]) / n for n in (im.width, im.height))
+    ease = lambda v: np.clip(v / .13, 0, 1) ** 2 * (3 - 2 * np.clip(v / .13, 0, 1))
+    shadow = (a[..., 3] < 252) & (a[..., :3].max(-1) < 14)
+    a[..., 3] = np.where(shadow, a[..., 3] * (ease(x) * ease(y)[:, None]), a[..., 3])
+    im = Image.fromarray(a, "RGBA")
 im.save(sys.argv[2], quality=74, speed=4)
 """
 

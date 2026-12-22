@@ -2,7 +2,7 @@
 
 > **Historical plan.** The [Rev A carrier](../../hardware/v1/README.md) replaces the internal DF40 stack and digital load port with one M8 connection for either an external IIS3DWB or a strain-gauge bridge. Use the [current fit report](../../hardware/v1/fit.md) for machining decisions.
 
-**Status:** Claude review completed and the first V1 CAD draft authorized on 2026-12-18. The draft uses the working assumptions below. The V1.1 rework plan tracks the changes since then. Company import acceptance and hardware validation remain open. [Claude review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md)
+**Status:** Plan review completed and the first V1 CAD draft authorized on 2026-12-18. The draft uses the working assumptions below. The V1.1 rework plan tracks the changes since then. Company import acceptance and hardware validation remain open. [Plan review](modular-sensor-pcb-review.md) · [V1 CAD draft](../../hardware/v1/README.md) · [V1.1 rework plan](modular-sensor-pcb-v1.1.md)
 
 **Goal:** Build a XIAO ESP32S3 carrier that fits the existing GSV enclosure and can use different sensor assemblies.
 
@@ -24,7 +24,7 @@ Mechanical source files in `Z:\Elektronik\Entwicklungs-Projekte\GSV-32L4`:
 - `PCB1.PcbDoc` in the Rev01 project root.
 - `Project Outputs\GSV-32L4_SG_Gesamtkonstruktion_Bohrungen_R01.step`.
 
-## V1 draft decisions after Claude review
+## V1 draft decisions after the review
 
 - **CAD and mounting.** Draft two KiCad 8.0.9 projects, one for the carrier and one for the vibration daughterboard. Solder the bare IIS3DWB to the daughterboard and use both existing enclosure screw positions to couple it to the enclosure. J1 is a 12-contact Hirose DF40 pair at 1.5 mm stack height ([V1.1 decision D3](modular-sensor-pcb-v1.1.md#2-decisions-before-the-rework)). Confirm the mated-height tolerance, the spacers and the vibration transfer before release. [ST MEMS PCB design guidance, p. 10](https://www.st.com/resource/en/technical_note/tn1383-pcb-design-guidelines-for-mems-sensors-stmicroelectronics.pdf#page=10)
 - **Power and radio.** Power V1 from the XIAO's USB-C. Use the Seeed XIAO ESP32S3 and Wio-SX1262 kit, with the radio fitted to the XIAO's board-to-board socket. The interval design wakes by timer. The separate battery enclosure targets about 7 Ah and can include a switched boost supply sized for a 10–30 V speed sensor if required. Switch that supply off between measurements. Check shared SPI startup, timing and transmit current on the exact hardware revisions. [Interval mode and operating modes](../firmware/intervallbetrieb-und-betriebsarten.md) · [USB-C wall clearance](../../hardware/v1/fit.md#usb-c-access)

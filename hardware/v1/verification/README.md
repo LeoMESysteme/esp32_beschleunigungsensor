@@ -47,7 +47,7 @@ A second review compared the schematic and board with the datasheets. Pin maps, 
 
 | # | Finding | Proposed fix |
 | --- | --- | --- |
-| 1 | **A battery plug in P1 is a reverse connection without a fuse.** BAT+ meets GND and BAT− meets PULSE_B, and D5 conducts. F1 and D1 are not in that path. | Rev A keeps the connectors and [warns](../README.md#connectors) (user, 2026-12-22). A later revision can use a different contact count or connector family for the battery |
+| 1 | **A battery plug in P1 is a reverse connection without a fuse.** BAT+ meets GND and BAT− meets PULSE_B, and D5 conducts. F1 and D1 are not in that path. | Rev A keeps the connectors and [warns](../README.md#connectors) (decided on 2026-12-22). A later revision can use a different contact count or connector family for the battery |
 | 2 | **The 22 k/33 k speed divider suits 5 V encoders only.** A 3.3 V encoder reaches 1.98 V at the Schmitt trigger, which may need about 1.84 V (interpolated). With 24 V HTL, a low level above about 1.6 V may not register. | Divider per variant: 22 k/100 k (3.3 V), 22 k/33 k (5 V), 39 k/10 k (24 V) |
 | 3 | **Switching off only the sensor or only the SD NAND back-feeds it** through SCK, MOSI and MISO (about 30 mA, estimated). | Switch both together with the bus low or high-impedance, or add a bus switch |
 | 4 | **0.5 A Wi-Fi peaks at a 3.0 V cell are at the limit** of U3 after the drops in D1, F1 and copper. | Ideal diode, lower-resistance fuse or a higher cut-off voltage. Measure first |

@@ -28,7 +28,7 @@ The silkscreen names the connectors, their contacts, the ICs' pin 1, the revisio
 > - Connect the battery last. Check that its plug sits in P2, next to the printed "BAT", with + on contact 2 and − on contact 4.
 > - Use a battery or battery cable with its own fuse or protection circuit, because F1 does not help in this case.
 
-Rev A keeps the equal connectors and relies on this warning (user, 2026-12-22).
+Rev A keeps the equal connectors and relies on this warning (decided on 2026-12-22).
 
 ![Render of the open enclosure from above. Labels name the contacts and wire colours of P2 battery, P1 speed and P4 sensor, and point to USB-C, the service UART P5, the antenna slot ANT, the ADS1234 pads U12 and the converter U3](overview.svg)
 

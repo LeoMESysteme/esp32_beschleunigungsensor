@@ -104,7 +104,7 @@ The **Rev A carrier** connects a XIAO ESP32S3 Standard to a speed sensor and one
 | [Enclosure fit](hardware/v1/fit.md) | M8, USB-C and two cable entries in the reference enclosure |
 | [Verification](hardware/v1/verification/README.md) | Rev A verification and historical DF40 results |
 | [V1.1 rework plan](docs/todo/modular-sensor-pcb-v1.1.md) | Earlier DF40 design decisions and review findings |
-| [Implementation plan](docs/todo/modular-sensor-pcb.md) · [Claude review](docs/todo/modular-sensor-pcb-review.md) | Requirements, working assumptions and the review checklist |
+| [Implementation plan](docs/todo/modular-sensor-pcb.md) · [Plan review](docs/todo/modular-sensor-pcb-review.md) | Requirements, working assumptions and the review checklist |
 | [Competitor analysis](docs/research/competitor-analysis-sensor-node.md) | Competing nodes and what the board should add to beat them |
 | [Bench wiring](docs/hardware/anschlussbilder.md) · [Electrical checks](docs/hardware/verdrahtung.md) | The ST evaluation board setup used today |
 
@@ -116,7 +116,7 @@ The **Rev A carrier** connects a XIAO ESP32S3 Standard to a speed sensor and one
 | Detection baseline | [Baseline v2 design](docs/firmware/baseline-v2-design.md) · [Compact learned set](docs/research/compact-learned-set.md) | Stage A built, B and C planned |
 | Recurring impacts | [Impact threshold study](docs/firmware/impact-threshold-study.md) · [Explained](docs/firmware/impact-threshold-explained.md) | Option B decided, firmware port next |
 | Fault detection research | [Recommendations](docs/firmware/fehlererkennung-verbessern.md) · [Research report](docs/research/detection-improvements.md) | Research |
-| Node, gateway and server | [Detection architecture](docs/firmware/detection-architecture.md) · [Review](docs/research/detection-architecture-review.md) · [Research brief](docs/research/codex-brief-detection-architecture.md) | Open decision |
+| Node, gateway and server | [Detection architecture](docs/firmware/detection-architecture.md) · [Review](docs/research/detection-architecture-review.md) · [Research brief](docs/research/detection-architecture-brief.md) | Open decision |
 | Interval mode and bearing diagnosis | See [Bearing diagnosis](#bearing-diagnosis) | Concept and research |
 | Product | [Competitor comparison](docs/competitor-comparison.md) · [Competitor analysis](docs/research/competitor-analysis-sensor-node.md) | Research |
 | Daily overview | [What changed on 2026-12-18](docs/research/2026-12-18-changes.md) | Snapshot |
@@ -170,7 +170,7 @@ The first push on a machine builds everything once in `.git/prepush-worktree` (a
 | [`docs/`](docs/setup.md) | Setup, quickstart, USB interfaces, configuration, live view and troubleshooting |
 | [`docs/firmware/`](docs/firmware/erste-inbetriebnahme.md) | Sensor bring-up, [data path](docs/firmware/datenpfad-und-verarbeitung.md), [event detection](docs/firmware/ereigniserkennung.md), [improving fault detection](docs/firmware/fehlererkennung-verbessern.md), [detection architecture](docs/firmware/detection-architecture.md), [resources](docs/firmware/ressourcen-und-optimierung.md), [optimisation catalogue](docs/firmware/optimierungen.md), [deployment profiles](docs/firmware/einsatzprofile.md), [modularity](docs/firmware/modularitaet.md), [GSVmulti](docs/firmware/gsvmulti.md), [smart sensor node concept](docs/firmware/sensorknoten-konzept.md) (draft) and [baseline v2 design](docs/firmware/baseline-v2-design.md) |
 | [`docs/research/`](docs/research/detection-improvements.md), `scripts/research/` | Detection research report with figures, and the offline replays behind it |
-| [`docs/todo/`](docs/todo/modular-sensor-pcb-v1.1.md) | Board plans, the Claude review and the V1.1 rework plan |
+| [`docs/todo/`](docs/todo/modular-sensor-pcb-v1.1.md) | Board plans, the plan review and the V1.1 rework plan |
 | [`docs/referenz/`](docs/referenz/quellen.md) | Manufacturer schematics, datasheets and checksums |
 | `scripts/generate_wiring_diagrams.py` | Pin data and SVG generation. [Regeneration instructions](docs/hardware/anschlussbilder.md#regenerate-the-diagrams) |
 

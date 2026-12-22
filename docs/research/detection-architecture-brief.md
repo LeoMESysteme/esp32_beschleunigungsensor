@@ -2,9 +2,9 @@
 
 [Detection architecture](../firmware/detection-architecture.md) · [Event detection](../firmware/ereigniserkennung.md) · [Research report](detection-improvements.md) · [Project TODO](../../TODO.md)
 
-This is a self-contained work brief for a deeper analysis, research and solution search by Codex (or another agent). It describes the goal, the context, the constraints, the questions and what to deliver. The problem page is [detection architecture](../firmware/detection-architecture.md); read it first.
+This is a self-contained work brief for a deeper analysis, research and solution search. It describes the goal, the context, the constraints, the questions and what to deliver. The problem page is [detection architecture](../firmware/detection-architecture.md); read it first.
 
-**Give the agent the user's draft concept alongside this brief.** It is not in the repository: `C:\Users\PaulBrand\Downloads\langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
+**Hand over the draft concept alongside this brief.** It is not in the repository: `C:\Users\PaulBrand\Downloads\langzeitmonitoring-konzept.md` (German). It proposes four tiers, an interval-merge rule, a Poisson data-volume model and rail specifics. Treat its numbers as its author's estimates. Its source links point to a GitHub mirror; use relative repository links instead.
 
 ## 1. Goal
 
@@ -43,7 +43,7 @@ Read these files in the repository:
 
 **Gateway:** the CAN Edge input for the ESP frames is pull request `m.ziebura/can_edge#3` on the project's Forgejo server (https://ds1515.me-systeme.de), work in progress. Its decoder knows only the v1 baseline STATUS (flags 2), not the v2 band group (flags 4 and 8). CAN Edge is read-only towards devices today (GSV-32 convention).
 
-**Recordings:** the user's bench recordings are in `docs/lokal/aufnahmen/` of the main checkout (`.xyz` files, read them with `scripts/capture_xyz.py`). This folder is not in Git; if a worktree lacks it, ask the user for the path. There is no vehicle recording yet. Public datasets used before are listed in the [research report](detection-improvements.md#data-sources-and-reproduction).
+**Recordings:** the bench recordings are in `docs/lokal/aufnahmen/` of the main checkout (`.xyz` files, read them with `scripts/capture_xyz.py`). This folder is not in Git; if a worktree lacks it, ask the project owner for the path. There is no vehicle recording yet. Public datasets used before are listed in the [research report](detection-improvements.md#data-sources-and-reproduction).
 
 ## 3. Constraints
 
@@ -83,10 +83,10 @@ Work on your own branch and worktree, for example `research/detection-architectu
 ## 6. What not to do
 
 - No changes to the firmware (`main/`), `scripts/events.py` or the frame format. If the recommendation needs them, write a separate implementation plan under `docs/superpowers/plans/` for review.
-- No pushes to `main`, no merges, no edits outside your own worktree and branch. Other agents work in this repository in parallel.
+- No pushes to `main`, no merges, no edits outside your own worktree and branch. Other work goes on in this repository in parallel.
 - No access to the board or COM ports; no long tests.
 - Do not change `docs/lokal/` or the recordings.
-- Do not copy the draft concept into the repository; cite it as the user's draft.
+- Do not copy the draft concept into the repository; cite it as a draft.
 - No safety claims and no guaranteed detection rates from the small samples.
 
 ## 7. Acceptance criteria

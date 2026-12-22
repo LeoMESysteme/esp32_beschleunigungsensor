@@ -26,7 +26,7 @@ The node shall name the suspected bearing component from one vibration axis and 
 
 1. **Use pulse time stamps and angle resampling** as the method for V1.1. It is the only variant in the study that keeps its resolution under a speed ramp and that fails visibly when its input is bad.
 2. **Analyse one axis** per cycle, the one in the load direction of the bearing housing. Three axes cost three times the computing time and are an option, not a requirement.
-3. **Keep the cycle window of 106,496 samples** (10.65 s at 10 kHz) from the cycle result draft on the branch `claude/fw-cycle-result-replay-77256c`. Shorter windows are possible down to 5 s with less sensitivity.
+3. **Keep the cycle window of 106,496 samples** (10.65 s at 10 kHz) from the cycle result draft on the cycle result branch, commit `3cdabb0`. Shorter windows are possible down to 5 s with less sensitivity.
 4. **Ask for one pulse per revolution** from the speed sensor, on track A. Track B is not needed for the diagnosis.
 5. **Report the component, not a place.** The result names outer race, inner race, rolling element or cage with a score. The score is a heuristic contrast, not a probability.
 6. **Report rolling element and cage indications with low confidence.** Keep their scores as diagnostic hints. An alarm requires separate evidence from a race or a rise above the healthy level. See [section 2.1](#21-rules-for-the-firmware-port).
@@ -446,7 +446,7 @@ Scaled from the measured processing times of the firmware: the resampler takes 3
 - **Firmware port.** Document shaft-locked removal as a chain option in the result contract. Agree on the encoding of an invalid cycle and of a low-confidence hint when integrating the cycle result. The existing `bearing/1` examples describe the research baseline.
 - **Proposal for a later `bearing/2`:** an optional field per component that names the owner of its line, so a display can say "part of the cage comb". Not part of `bearing/1`.
 
-**In the cycle result** (draft on `claude/fw-cycle-result-replay-77256c`, `docs/firmware/zyklusergebnis.md`):
+**In the cycle result** (draft on the cycle result branch, commit `3cdabb0`, `docs/firmware/zyklusergebnis.md`):
 
 | Cycle result part | What the order analysis fills |
 | --- | --- |
@@ -504,7 +504,7 @@ Speeds below 120 rpm, cage faults and a second vibration source near the housing
 
 ## 11. Work packages for the C++ implementation
 
-After the merge of `claude/fw-cycle-result-replay-77256c`, which brings the portable processing core (`main/cycle.cpp`, `main/welch.cpp`, `main/resampler.hpp`), the PC replay (`tools/xyz_replay.cpp`) and the golden tests. Effort in working days, *estimated*.
+After the merge of the cycle result branch (commit `3cdabb0`), which brings the portable processing core (`main/cycle.cpp`, `main/welch.cpp`, `main/resampler.hpp`), the PC replay (`tools/xyz_replay.cpp`) and the golden tests. Effort in working days, *estimated*.
 
 | # | Package | Content | Depends on | Days |
 | --- | --- | --- | --- | ---: |
