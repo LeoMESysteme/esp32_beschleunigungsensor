@@ -63,7 +63,7 @@
       values = spectrum(state);
       const near = [...values.slice(WEAK - FIRST - 12, WEAK - FIRST - 4), ...values.slice(WEAK - FIRST + 5, WEAK - FIRST + 13)], floor = Math.max(...near);
       const top = Math.max(...values), line = model.at(values, WEAK), seen = line > 2 * floor;
-      facts.set([["Strong line reads", `${kit.number(top, 2)} m/s²`, state.offset ? "true value 1; it lies between two bins" : "true value 1, on a bin"],
+      facts.set([["Strong line reads", `${kit.number(top, 2)} m/s²`, state.offset % 1 ? "true value 1; it lies between two bins" : "true value 1, on a bin"],
         ["Weak line", seen ? "stands out" : "not clear", `reads ${kit.number(line, 4)}, highest bin beside it ${kit.number(floor, 4)}`, seen ? null : "bad"],
         ["Averaged time", state.count === 1 ? "0.4 s" : state.count === 5 ? "1.2 s" : "10 s", `${state.count} ${state.count === 1 ? "segment" : "segments"}`]]);
       plot.draw();

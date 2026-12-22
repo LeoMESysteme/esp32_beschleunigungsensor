@@ -34,7 +34,7 @@ Each step has its own address, for example `firmware-tour.html#who-am-i`, so you
 2. **Boot:** `app_main`, the settings store in NVS, two USB ports, Wi-Fi, the tasks on two cores and the buffers in PSRAM.
 3. **Sensor init:** SPI bus, `WHO_AM_I`, 5 MHz, register configuration with INT1 off. Saved settings take effect.
 4. **Session:** the PC opens the data port, full-rate and monitoring profile, FIFO in continuous mode.
-5. **Block loop:** timed wake, FIFO status, 448-byte DMA burst, tag check, capture ring, processing, handover to core 0.
+5. **Block loop:** timed wake, FIFO status, DMA burst of 448 data bytes, tag check, capture ring, processing, handover to core 0.
 6. **Data out:** frame order, RAW frame, CRC, USB.
 7. **Detector:** nine channels per second, learned set, band, thresholds, events and their raw data.
 8. **Shell & settings:** `status`, the UART0 log, presets, and how settings and band are saved.

@@ -1,4 +1,4 @@
-/* figure: docs/assets/chain-cycle.svg, height 742, phone 1116
+/* figure: docs/assets/chain-cycle.svg, height 742, phone 1207
    The capture loop of main/xyz_capture.cpp over time. The same model as scripts/capture_cycle.py; the test compares both. */
 (() => {
   "use strict";
@@ -9,7 +9,7 @@
     UNPACK = (BUSY - SPI - DSP / 10) * 10 / blocks, FFT = SPECTRUM / (1e4 / HOP * 3), WAIT = POLL + 1;
   const burst = (mhz) => (1 + SAMPLES * ENTRY) * 8 / mhz / 1e3;
 
-  function run({ clock = 5, dma = true, fft = true, stall = 0, from = 0, to = 0, end = 60000 }) {
+  function run({ clock = 5, dma = true, fft = true, stall = 0, stallAt = 0, from = 0, to = 0, end = 60000 }) {
     const length = burst(clock), out = { wakes: 0, blocks: 0, highest: 0, overrun: null, steps: [], level: [[0, 0]] }, slack = 20;
     let t = 0, read = 0, outputs = 0, next = FFT_SIZE, axes = 0, pending = false, woke = true, stalled = false, waited = 0;
     const step = (kind, a, b) => { if (b > from && a < to) out.steps.push([kind, a, b]); };
@@ -18,7 +18,7 @@
       step("process", t, t + UNPACK + PROCESS); t += UNPACK + PROCESS; outputs += SAMPLES * 3 / 8;
       if (fft && outputs >= next) { next += HOP; axes = 3; }
       if (axes) { step("fft", t, t + FFT); t += FFT; axes--; }
-      if (stall && !stalled && t >= from + 2) { stalled = true; step("stall", t, t + stall); t += stall; }
+      if (stall && !stalled && t >= stallAt) { stalled = true; step("stall", t, t + stall); t += stall; }
       step("publish", t, t + 1e-6);
     };
     while (t < end) {
@@ -46,16 +46,21 @@
     }
     return Object.assign(out, { wakesPerSecond: out.wakes / t * 1e3, perWake: out.blocks / Math.max(1, out.wakes), busy: 100 * (1 - waited / t), stopped: t });
   }
-  /* 40 ms of the steady state with a Welch segment, from shortly before a wake. */
+  /* The Welch segment with the highest FIFO level: from = start of the picture, shortly before a wake; before, after = where an extra delay starts.
+     The first second holds the worst case of a minute. */
   function view() {
-    const probe = run({ from: 2000, to: 2600, end: 2600 }), first = probe.steps.find((s) => s[0] === "fft")[1];
-    return Math.max(...probe.steps.filter((s) => s[0] === "wait" && s[2] === Math.floor(s[2]) && s[2] <= first - 7).map((s) => s[2])) - 3;
+    const probe = run({ from: 0, to: 1000, end: 1000 }), ffts = probe.steps.filter((s) => s[0] === "fft"), segments = [];
+    for (let i = 0; i + 2 < ffts.length; i += 3) segments.push([ffts[i][1], ffts[i + 2][2]]);
+    const peak = ([a, b]) => Math.max(...probe.level.filter(([t]) => t >= a && t <= b + 1).map((p) => p[1]));
+    const [first, last] = segments.reduce((a, b) => peak(b) > peak(a) ? b : a);
+    const from = Math.max(...probe.steps.filter((s) => s[0] === "wait" && s[2] === Math.floor(s[2]) && s[2] <= first - 7).map((s) => s[2])) - 3;
+    return { from, before: from + 2, after: last - .01 };
   }
   const model = { run, view, burst, CAPACITY, POLL, SAMPLES, ENTRY, FFT_SIZE, HOP, RATE, FFT, room: (level) => (CAPACITY - level) / RATE };
   if (typeof document === "undefined") { globalThis.WidgetModel = model; return; }
 
   Widget("capture-cycle", (host, kit) => {
-    const from = view(), SPAN = 40, state = { stall: 0, clock: 5, dma: true, fft: true }, set = (key) => (v) => { state[key] = v; draw(); };
+    const { from, before, after } = view(), SPAN = 40, state = { stall: 0, late: true, clock: 5, dma: true, fft: true }, set = (key) => (v) => { state[key] = v; draw(); };
     const LANES = [["SPI bus", "burst"], ["capture, core 1", "task"], ["Blocks to core 0", "publish"]], LOW = -330, TOP = 560;
     let now, long;
     const plot = kit.plot({ label: "Entries in the sensor FIFO and steps of the capture task over 40 ms", height: 440, options: () => ({
@@ -83,8 +88,8 @@
     }) });
     const facts = kit.facts(), legend = kit.legend([["teal", "SPI burst, driver calls", "box"], ["blue", "Unpack and process", "box"], ["vermilion", "One FFT axis", "box"], ["alert", "Extra delay", "box"], ["violet", "Block published", "box"]]);
     function draw() {
-      const { stall, ...rest } = state;
-      now = run({ ...rest, stall, from, to: from + SPAN, end: from + SPAN + 30 });
+      const { stall, late, ...rest } = state;
+      now = run({ ...rest, stall, stallAt: late ? after : before, from, to: from + SPAN, end: from + SPAN + 30 });
       long = run(rest);
       const dead = now.overrun ?? long.overrun, highest = Math.min(CAPACITY, now.highest);
       facts.set([
@@ -98,11 +103,12 @@
     kit.layout(host, {
       title: "What happens in 40 ms, and how long may the task be held up?",
       controls: [kit.slider({ label: "Extra delay of the task", min: 0, max: 20, step: .5, value: 0, format: (v) => `${kit.number(v, 1)} ms`, input: set("stall") }),
+        kit.choice({ label: "The delay starts", options: [[true, "After the FFTs"], [false, "Before"]], value: true, input: set("late") }),
         kit.choice({ label: "SPI clock, MHz", options: [[1, "1"], [2.5, "2.5"], [5, "5"], [10, "10"]], value: 5, input: set("clock") }),
         kit.choice({ label: "Burst", options: [[true, "DMA"], [false, "Polling"]], value: true, input: set("dma") }),
         kit.choice({ label: "Profile", options: [[true, "Full rate"], [false, "Monitoring"]], value: true, input: set("fft") })],
       picture: [plot.element, legend], results: [facts.element],
-      note: "Computed from the loop in xyz_capture.cpp and step times measured on 2026-12-04 and 2026-12-09, not recorded on the board. The FFT time is an upper limit.",
+      note: "Computed from the loop in xyz_capture.cpp and step times measured on 2026-12-04 and 2026-12-09, not recorded on the board. Shown is the spectrum with the highest FIFO level in a minute. The FFT time is an upper limit.",
     });
     draw();
   });

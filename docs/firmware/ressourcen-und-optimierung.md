@@ -4,7 +4,7 @@
 
 This page answers how much of the ESP32-S3 the firmware uses, how much room is left for new functions, and how the numbers were obtained.
 
-**Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. The one-hour full-rate run over TCP has not passed yet, and the supply current has not been measured.
+**Status 2026-12-22:** the firmware has not changed since the build of 2026-12-16. Core 1 is about 23 % busy, 166 KiB of internal heap and 5 MB of PSRAM are free with Wi-Fi streaming at full rate. The one-hour full-rate run over TCP has not passed yet, and the supply current has not been measured. All numbers are for continuous measuring. The planned [interval mode](intervallbetrieb-und-betriebsarten.md) has its own [energy budget](interval-energy-budget.md).
 
 <a id="firmware-size"></a>
 <a id="full-rate-tcp-resources"></a>
@@ -51,6 +51,8 @@ The [data path overview](datenpfad-und-verarbeitung.md#1-overview) shows all tas
 ## 2. CPU time on core 1
 
 ![Core 1 time budget: stage 1 about 44 percent and stage 2 about 49 percent, estimated. Stage 3 measured 57 percent with the polling burst, 30 percent with the DMA burst, 28 percent with -O2 and 23 percent with the ESP-DSP resampler. Baseline v2 stage A measured 22 percent with the code in flash and 19 percent with the code in PSRAM. Full rate over TCP measured 23 percent on 2026-12-16.](../assets/perf-core1-budget.svg)
+
+Stages 1 to 3 are the [build steps of the concept](sensorknoten-konzept.md#11-stages). "Baseline v2 stage A" is the present [event detection](ereigniserkennung.md).
 
 | Step | Core 1 busy | SPI | Processing (`stats`) | Source |
 | --- | --- | --- | --- | --- |
@@ -111,7 +113,7 @@ The figure comes from a model of the capture loop, [`scripts/capture_cycle.py`](
 
 Statistics come once per second and carry the filter delay of 2.5 ms on top.
 
-**How long may the capture task be held up?** The sensor FIFO holds 512 samples, about 19 ms. An average wake finds 165 entries, so about 13 ms are left. When a spectrum is due, three FFTs run in a row and the level rises to about 350 entries: 6 ms are left. Plan any new work on core 1 against those **6 ms**, not against the average load. A longer delay stops the recording with `fifo_overruns`.
+**How long may the capture task be held up?** The sensor FIFO holds 512 samples, about 19 ms. An average wake finds 165 entries, so about 13 ms are left. When a spectrum is due, three FFTs follow each other and the level can rise to about 350 entries: 6 ms are left. In the monitoring profile, without a spectrum, at least 12 ms are left (model). Plan any new work on core 1 against those **6 ms**, not against the average load. A longer delay stops the recording with `fifo_overruns`.
 
 **Throughput.** At full rate the node sends 196.6 KiB/s, computed from the frame sizes and measured over TCP ([per frame type](datenpfad-und-verarbeitung.md#91-which-frame-goes-next)). Short pauses of the receiver land in the capture ring:
 

@@ -143,6 +143,19 @@ def run(*, clock=CLOCK_MHZ, dma=True, fft=True, stall=0.0, stall_at=None, end=60
     return out
 
 
+def worst_spectrum(end=1000):
+    """Start and end of the three FFTs with the highest FIFO level. The first second holds the worst case of a minute."""
+    r = run(end=end, window=(0, end))
+    ffts = [s for s in r["steps"] if s[0] == "fft"]
+    segments = [(ffts[i][1], ffts[i + 2][2]) for i in range(0, len(ffts) - 2, 3)]
+    return max(segments, key=lambda s: max(n for t, n in r["level"] if s[0] <= t <= s[1] + 1))
+
+
+def smallest_stop(at, **options):
+    """Shortest extra delay from `at` on that overruns the FIFO, in steps of 0.1 ms."""
+    return next(i / 10 for i in range(1, 300) if run(stall=i / 10, stall_at=at, end=at + 80, **options)["overrun"])
+
+
 def sample_ages(result):
     """Age of the samples when their block is published: list of (oldest, newest) per block, in ms."""
     return [(done - i * SAMPLES / RATE, done - (i + 1) * SAMPLES / RATE) for i, done in enumerate(result["ages"])]
@@ -171,6 +184,9 @@ def main():
         for dma in (True, False):
             r = run(clock=clock, dma=dma)
             print(clock, dma, f"{r['busy']:.1f} % busy, max {r['max_level']}, overrun {r['overrun']}")
+    first, last = worst_spectrum()
+    print(f"shortest fatal delay: after the FFTs {smallest_stop(last - .01)} ms, before them {smallest_stop(first - 6)} ms, "
+          f"monitoring {smallest_stop(last - .01, fft=False)} ms")
     r = run(fft=False)
     print("monitoring", r["wakes_per_s"], r["max_level"], r["busy"])
 

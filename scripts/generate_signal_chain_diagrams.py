@@ -270,9 +270,9 @@ def welch():
 
 
 def cycle_window():
-    """40 ms of the steady state with one Welch segment, starting shortly before a wake."""
-    probe = cycle.run(end=2600, window=(2000, 2600))
-    first_fft = next(a for kind, a, _ in probe["steps"] if kind == "fft")
+    """40 ms around the Welch segment with the highest FIFO level, starting shortly before a wake."""
+    probe = cycle.run(end=1000, window=(0, 1000))
+    first_fft, _ = cycle.worst_spectrum()
     wakes = [b for kind, _, b in probe["steps"] if kind == "wait" and b == int(b)]
     start = max(w for w in wakes if w <= first_fft - 7) - 3
     return start, start + 40
@@ -291,14 +291,15 @@ def capture_cycle():
         "Capture cycle: sensor FIFO, SPI and the tasks over 40 ms",
         "Computed time line of the capture loop. The task wakes every few ms, reads all complete "
         "blocks and processes the previous block while the next burst runs. A Welch segment adds "
-        f"three FFTs in a row and lets the FIFO fill further. Over 60 s the model gives "
+        f"three FFTs and lets the FIFO fill further. Shown is the worst segment of a minute. Over 60 s the model gives "
         f"{long_run['wakes_per_s']:.0f} wakes per second with {long_run['blocks_per_wake']:.1f} "
         f"blocks each, the board measured 136 and 3.1. The highest FIFO level is "
         f"{long_run['max_level']} of 512 entries.",
     )
     chart.heading(
         "40 ms of the capture loop",
-        "Computed from the constants of the firmware and measured step times, not recorded on the board.",
+        "The spectrum with the highest FIFO level in a minute. Computed from firmware constants and measured step times, "
+        "not recorded.",
     )
 
     top, bottom, limit = 96, 256, 560
