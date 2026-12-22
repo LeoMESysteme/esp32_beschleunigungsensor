@@ -1,0 +1,391 @@
+case,machine,file,side,bearing,run,set,rule,records_used,records,valid,months,false_records,false_pct,voted_records,episodes,episodes_per_month,single_episodes_per_month,parts
+1,1,test,FS,SKF22320 E,primary,neighbour,package_r,all,126,124,3.88,11,8.9,3,1,0.26,2.32,BPFO:2 BPFI:6 BSF:3
+1,1,test,FS,SKF22320 E,primary,neighbour,package_r,after learning,126,81,2.53,4,4.9,3,1,0.4,0.79,BPFI:3 BSF:1
+1,1,test,FS,SKF22320 E,primary,neighbour,planned,all,126,104,3.29,8,7.7,3,1,0.3,1.83,BPFO:2 BPFI:6
+1,1,test,FS,SKF22320 E,primary,neighbour,planned,after learning,126,61,1.91,3,4.9,3,1,0.52,0.52,BPFI:3
+1,1,test,FS,SKF22320 E,primary,neighbour,two_step,all,126,104,3.29,6,5.8,0,0,0.0,1.83,BPFO:2 BPFI:4
+1,1,test,FS,SKF22320 E,primary,neighbour,two_step,after learning,126,61,1.91,1,1.6,0,0,0.0,0.52,BPFI:1
+1,1,test,FS,SKF22320 E,primary,neighbour,level,all,126,104,3.29,0,0.0,0,0,0.0,0.0,
+1,1,test,FS,SKF22320 E,primary,neighbour,level,after learning,126,61,1.91,0,0.0,0,0,0.0,0.0,
+1,1,test,FS,SKF22320 E,primary,neighbour,hint,all,126,104,3.29,3,2.9,0,0,0.0,0.91,BSF:3
+1,1,test,FS,SKF22320 E,primary,neighbour,hint,after learning,126,61,1.91,1,1.6,0,0,0.0,0.52,BSF:1
+1,1,test,FS,SKF22320 E,later bearing,neighbour,package_r,all,126,124,3.88,11,8.9,3,1,0.26,2.32,BPFO:2 BPFI:6 BSF:3
+1,1,test,FS,SKF22320 E,later bearing,neighbour,package_r,after learning,126,98,3.02,6,6.1,1,1,0.33,1.99,BPFO:2 BPFI:1 BSF:3
+1,1,test,FS,SKF22320 E,later bearing,neighbour,planned,all,126,104,3.29,8,7.7,3,1,0.3,1.83,BPFO:2 BPFI:6
+1,1,test,FS,SKF22320 E,later bearing,neighbour,planned,after learning,126,78,2.43,3,3.8,1,1,0.41,1.23,BPFO:2 BPFI:1
+1,1,test,FS,SKF22320 E,later bearing,neighbour,two_step,all,126,104,3.29,6,5.8,3,1,0.3,1.22,BPFI:6
+1,1,test,FS,SKF22320 E,later bearing,neighbour,two_step,after learning,126,78,2.43,1,1.3,1,1,0.41,0.41,BPFI:1
+1,1,test,FS,SKF22320 E,later bearing,neighbour,level,all,126,104,3.29,0,0.0,0,0,0.0,0.0,
+1,1,test,FS,SKF22320 E,later bearing,neighbour,level,after learning,126,78,2.43,0,0.0,0,0,0.0,0.0,
+1,1,test,FS,SKF22320 E,later bearing,neighbour,hint,all,126,104,3.29,3,2.9,0,0,0.0,0.91,BSF:3
+1,1,test,FS,SKF22320 E,later bearing,neighbour,hint,after learning,126,78,2.43,3,3.8,0,0,0.0,1.23,BSF:3
+1,1,train,DS,SKF22320 E,primary,main,package_r,all,122,121,3.81,3,2.5,0,0,0.0,0.79,BPFO:2 BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,package_r,after learning,122,88,2.79,1,1.1,0,0,0.0,0.36,BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,planned,all,122,109,3.48,4,3.7,0,0,0.0,1.15,BPFO:3 BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,planned,after learning,122,76,2.43,1,1.3,0,0,0.0,0.41,BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,two_step,all,122,109,3.48,4,3.7,0,0,0.0,1.15,BPFO:3 BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,two_step,after learning,122,76,2.43,1,1.3,0,0,0.0,0.41,BPFI:1
+1,1,train,DS,SKF22320 E,primary,main,level,all,122,109,3.48,0,0.0,0,0,0.0,0.0,
+1,1,train,DS,SKF22320 E,primary,main,level,after learning,122,76,2.43,0,0.0,0,0,0.0,0.0,
+1,1,train,DS,SKF22320 E,primary,main,hint,all,122,109,3.48,0,0.0,0,0,0.0,0.0,
+1,1,train,DS,SKF22320 E,primary,main,hint,after learning,122,76,2.43,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,package_r,all,122,121,3.81,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,package_r,after learning,122,88,2.76,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,planned,all,122,98,3.19,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,planned,after learning,122,65,2.14,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,two_step,all,122,98,3.19,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,two_step,after learning,122,65,2.14,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,level,all,122,98,3.19,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,level,after learning,122,65,2.14,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,hint,all,122,98,3.19,0,0.0,0,0,0.0,0.0,
+1,1,train,FS,SKF22320 E,primary,main,hint,after learning,122,65,2.14,0,0.0,0,0,0.0,0.0,
+2,2/9,test,FS,SKF6209,primary,neighbour,package_r,all,296,296,2.89,115,38.9,99,11,3.81,13.14,BPFO:2 BPFI:63 BSF:50
+2,2/9,test,FS,SKF6209,primary,neighbour,package_r,after learning,296,286,2.56,105,36.7,91,11,4.29,14.83,BPFO:2 BPFI:53 BSF:50
+2,2/9,test,FS,SKF6209,primary,neighbour,planned,all,296,294,2.83,65,22.1,59,3,1.06,5.66,BPFO:2 BPFI:63
+2,2/9,test,FS,SKF6209,primary,neighbour,planned,after learning,296,284,2.5,55,19.4,51,3,1.2,6.41,BPFO:2 BPFI:53
+2,2/9,test,FS,SKF6209,primary,neighbour,two_step,all,296,294,2.83,10,3.4,10,1,0.35,0.35,BPFI:10
+2,2/9,test,FS,SKF6209,primary,neighbour,two_step,after learning,296,284,2.5,0,0.0,2,1,0.4,0.0,
+2,2/9,test,FS,SKF6209,primary,neighbour,level,all,296,294,2.83,137,46.6,135,1,0.35,0.35,level:137
+2,2/9,test,FS,SKF6209,primary,neighbour,level,after learning,296,284,2.5,137,48.2,135,1,0.4,0.4,level:137
+2,2/9,test,FS,SKF6209,primary,neighbour,hint,all,296,294,2.83,52,17.7,39,8,2.83,8.49,BSF:52
+2,2/9,test,FS,SKF6209,primary,neighbour,hint,after learning,296,284,2.5,52,18.3,39,8,3.2,9.61,BSF:52
+2,2/9,test,FS,SKF6209,later bearing,neighbour,package_r,all,296,296,2.89,115,38.9,99,11,3.81,13.14,BPFO:2 BPFI:63 BSF:50
+2,2/9,test,FS,SKF6209,later bearing,neighbour,package_r,after learning,296,296,2.89,115,38.9,99,11,3.81,13.14,BPFO:2 BPFI:63 BSF:50
+2,2/9,test,FS,SKF6209,later bearing,neighbour,planned,all,296,294,2.83,65,22.1,59,3,1.06,5.66,BPFO:2 BPFI:63
+2,2/9,test,FS,SKF6209,later bearing,neighbour,planned,after learning,296,294,2.83,65,22.1,59,3,1.06,5.66,BPFO:2 BPFI:63
+2,2/9,test,FS,SKF6209,later bearing,neighbour,two_step,all,296,294,2.83,63,21.4,59,3,1.06,5.66,BPFI:63
+2,2/9,test,FS,SKF6209,later bearing,neighbour,two_step,after learning,296,294,2.83,63,21.4,59,3,1.06,5.66,BPFI:63
+2,2/9,test,FS,SKF6209,later bearing,neighbour,level,all,296,294,2.83,294,100.0,292,1,0.35,0.35,level:294
+2,2/9,test,FS,SKF6209,later bearing,neighbour,level,after learning,296,294,2.83,294,100.0,292,1,0.35,0.35,level:294
+2,2/9,test,FS,SKF6209,later bearing,neighbour,hint,all,296,294,2.83,52,17.7,39,8,2.83,8.49,BSF:52
+2,2/9,test,FS,SKF6209,later bearing,neighbour,hint,after learning,296,294,2.83,52,17.7,39,8,2.83,8.49,BSF:52
+2,2/9,train,DS,SKF6310,primary,main,package_r,all,124,124,3.91,112,90.3,121,1,0.26,2.56,BPFO:38 BPFI:62 BSF:81
+2,2/9,train,DS,SKF6310,primary,main,package_r,after learning,124,114,3.58,103,90.4,114,1,0.28,2.79,BPFO:38 BPFI:54 BSF:76
+2,2/9,train,DS,SKF6310,primary,main,planned,all,124,123,3.88,64,52.0,68,10,2.58,7.74,BPFO:7 BPFI:60
+2,2/9,train,DS,SKF6310,primary,main,planned,after learning,124,113,3.55,58,51.3,63,10,2.82,7.61,BPFO:7 BPFI:54
+2,2/9,train,DS,SKF6310,primary,main,two_step,all,124,123,3.88,6,4.9,7,1,0.26,0.77,BPFI:6
+2,2/9,train,DS,SKF6310,primary,main,two_step,after learning,124,113,3.55,0,0.0,2,1,0.28,0.0,
+2,2/9,train,DS,SKF6310,primary,main,level,all,124,123,3.88,0,0.0,0,0,0.0,0.0,
+2,2/9,train,DS,SKF6310,primary,main,level,after learning,124,113,3.55,0,0.0,0,0,0.0,0.0,
+2,2/9,train,DS,SKF6310,primary,main,hint,all,124,123,3.88,54,43.9,51,8,2.06,5.93,BSF:54
+2,2/9,train,DS,SKF6310,primary,main,hint,after learning,124,113,3.55,51,45.1,50,7,1.97,5.64,BSF:51
+2,2/9,train,FS,SKF6209,primary,main,package_r,all,124,124,3.91,47,37.9,40,9,2.3,7.42,BPFO:41 BSF:6
+2,2/9,train,FS,SKF6209,primary,main,package_r,after learning,124,114,3.58,45,39.5,40,9,2.51,7.82,BPFO:39 BSF:6
+2,2/9,train,FS,SKF6209,primary,main,planned,all,124,123,3.88,1,0.8,0,0,0.0,0.26,BPFO:1
+2,2/9,train,FS,SKF6209,primary,main,planned,after learning,124,113,3.55,1,0.9,0,0,0.0,0.28,BPFO:1
+2,2/9,train,FS,SKF6209,primary,main,two_step,all,124,123,3.88,0,0.0,0,0,0.0,0.0,
+2,2/9,train,FS,SKF6209,primary,main,two_step,after learning,124,113,3.55,0,0.0,0,0,0.0,0.0,
+2,2/9,train,FS,SKF6209,primary,main,level,all,124,123,3.88,0,0.0,0,0,0.0,0.0,
+2,2/9,train,FS,SKF6209,primary,main,level,after learning,124,113,3.55,0,0.0,0,0,0.0,0.0,
+2,2/9,train,FS,SKF6209,primary,main,hint,all,124,123,3.88,0,0.0,0,0,0.0,0.0,
+2,2/9,train,FS,SKF6209,primary,main,hint,after learning,124,113,3.55,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,package_r,all,114,112,2.96,1,0.9,0,0,0.0,0.34,BSF:1
+3,3,test,DS,SKF6310,primary,neighbour,package_r,after learning,114,94,2.4,1,1.1,0,0,0.0,0.42,BSF:1
+3,3,test,DS,SKF6310,primary,neighbour,planned,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,planned,after learning,114,90,2.37,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,two_step,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,two_step,after learning,114,90,2.37,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,level,all,114,108,2.92,26,24.1,23,2,0.68,1.03,level:26
+3,3,test,DS,SKF6310,primary,neighbour,level,after learning,114,90,2.37,26,28.9,23,2,0.85,1.27,level:26
+3,3,test,DS,SKF6310,primary,neighbour,hint,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,primary,neighbour,hint,after learning,114,90,2.37,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,package_r,all,114,112,2.96,1,0.9,0,0,0.0,0.34,BSF:1
+3,3,test,DS,SKF6310,later bearing,neighbour,package_r,after learning,114,108,2.83,1,0.9,0,0,0.0,0.35,BSF:1
+3,3,test,DS,SKF6310,later bearing,neighbour,planned,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,planned,after learning,114,104,2.79,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,two_step,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,two_step,after learning,114,104,2.79,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,level,all,114,108,2.92,26,24.1,23,2,0.68,1.03,level:26
+3,3,test,DS,SKF6310,later bearing,neighbour,level,after learning,114,104,2.79,26,25.0,23,2,0.72,1.07,level:26
+3,3,test,DS,SKF6310,later bearing,neighbour,hint,all,114,108,2.92,0,0.0,0,0,0.0,0.0,
+3,3,test,DS,SKF6310,later bearing,neighbour,hint,after learning,114,104,2.79,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,package_r,all,57,53,1.68,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,package_r,after learning,57,39,1.22,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,planned,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,planned,after learning,57,35,1.08,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,two_step,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,two_step,after learning,57,35,1.08,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,level,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,level,after learning,57,35,1.08,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,hint,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,primary,before fault,hint,after learning,57,35,1.08,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,package_r,all,57,53,1.68,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,package_r,after learning,57,52,1.64,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,planned,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,planned,after learning,57,48,1.51,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,two_step,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,two_step,after learning,57,48,1.51,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,level,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,level,after learning,57,48,1.51,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,hint,all,57,49,1.54,0,0.0,0,0,0.0,0.0,
+3,3,test,FS,SKF6310,later bearing,before fault,hint,after learning,57,48,1.51,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,package_r,all,117,115,3.61,1,0.9,0,0,0.0,0.28,BSF:1
+3,3,train,DS,SKF6310,primary,main,package_r,after learning,117,89,2.76,1,1.1,0,0,0.0,0.36,BSF:1
+3,3,train,DS,SKF6310,primary,main,planned,all,117,112,3.52,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,planned,after learning,117,86,2.66,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,two_step,all,117,112,3.52,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,two_step,after learning,117,86,2.66,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,level,all,117,112,3.52,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,level,after learning,117,86,2.66,0,0.0,0,0,0.0,0.0,
+3,3,train,DS,SKF6310,primary,main,hint,all,117,112,3.52,1,0.9,0,0,0.0,0.28,BSF:1
+3,3,train,DS,SKF6310,primary,main,hint,after learning,117,86,2.66,0,0.0,0,0,0.0,0.0,
+3,3,train,FS,SKF6310,primary,main,package_r,all,119,116,3.61,2,1.7,0,0,0.0,0.55,BPFO:1 BSF:1
+3,3,train,FS,SKF6310,primary,main,package_r,after learning,119,90,2.79,1,1.1,0,0,0.0,0.36,BPFO:1
+3,3,train,FS,SKF6310,primary,main,planned,all,119,111,3.45,1,0.9,0,0,0.0,0.29,BPFO:1
+3,3,train,FS,SKF6310,primary,main,planned,after learning,119,85,2.63,1,1.2,0,0,0.0,0.38,BPFO:1
+3,3,train,FS,SKF6310,primary,main,two_step,all,119,111,3.45,1,0.9,0,0,0.0,0.29,BPFO:1
+3,3,train,FS,SKF6310,primary,main,two_step,after learning,119,85,2.63,1,1.2,0,0,0.0,0.38,BPFO:1
+3,3,train,FS,SKF6310,primary,main,level,all,119,111,3.45,1,0.9,0,0,0.0,0.29,level:1
+3,3,train,FS,SKF6310,primary,main,level,after learning,119,85,2.63,1,1.2,0,0,0.0,0.38,level:1
+3,3,train,FS,SKF6310,primary,main,hint,all,119,111,3.45,0,0.0,0,0,0.0,0.0,
+3,3,train,FS,SKF6310,primary,main,hint,after learning,119,85,2.63,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,package_r,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,package_r,after learning,190,180,3.75,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,planned,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,planned,after learning,190,180,3.75,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,two_step,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,two_step,after learning,190,180,3.75,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,level,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,level,after learning,190,180,3.75,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,hint,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,primary,neighbour,hint,after learning,190,180,3.75,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,package_r,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,package_r,after learning,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,planned,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,planned,after learning,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,two_step,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,two_step,after learning,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,level,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,level,after learning,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,hint,all,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,DS,SKFNU328E,later bearing,neighbour,hint,after learning,190,190,3.91,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,primary,before fault,package_r,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,package_r,after learning,29,19,0.3,1,5.3,0,0,0.0,3.38,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,planned,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,planned,after learning,29,19,0.3,1,5.3,0,0,0.0,3.38,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,two_step,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,two_step,after learning,29,19,0.3,1,5.3,0,0,0.0,3.38,BPFI:1
+6,6,test,FS,SKF7328 BCBM,primary,before fault,level,all,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,primary,before fault,level,after learning,29,19,0.3,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,primary,before fault,hint,all,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,primary,before fault,hint,after learning,29,19,0.3,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,package_r,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,package_r,after learning,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,planned,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,planned,after learning,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,two_step,all,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,two_step,after learning,29,29,0.46,1,3.4,0,0,0.0,2.17,BPFI:1
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,level,all,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,level,after learning,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,hint,all,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,test,FS,SKF7328 BCBM,later bearing,before fault,hint,after learning,29,29,0.46,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,package_r,all,157,157,4.93,1,0.6,0,0,0.0,0.2,BPFO:1
+6,6,train,DS,SKFNU328E,primary,main,package_r,after learning,157,147,4.6,1,0.7,0,0,0.0,0.22,BPFO:1
+6,6,train,DS,SKFNU328E,primary,main,planned,all,157,157,4.93,2,1.3,0,0,0.0,0.41,BPFO:2
+6,6,train,DS,SKFNU328E,primary,main,planned,after learning,157,147,4.6,2,1.4,0,0,0.0,0.43,BPFO:2
+6,6,train,DS,SKFNU328E,primary,main,two_step,all,157,157,4.93,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,two_step,after learning,157,147,4.6,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,level,all,157,157,4.93,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,level,after learning,157,147,4.6,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,hint,all,157,157,4.93,0,0.0,0,0,0.0,0.0,
+6,6,train,DS,SKFNU328E,primary,main,hint,after learning,157,147,4.6,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,package_r,all,160,160,4.99,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,package_r,after learning,160,150,4.66,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,planned,all,160,160,4.99,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,planned,after learning,160,150,4.66,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,two_step,all,160,160,4.99,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,two_step,after learning,160,150,4.66,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,level,all,160,160,4.99,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,level,after learning,160,150,4.66,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,hint,all,160,160,4.99,0,0.0,0,0,0.0,0.0,
+6,6,train,FS,SKF7328 BCBM,primary,main,hint,after learning,160,150,4.66,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,package_r,all,270,270,3.94,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,package_r,after learning,270,260,3.81,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,planned,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,planned,after learning,270,252,3.75,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,two_step,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,two_step,after learning,270,252,3.75,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,level,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,level,after learning,270,252,3.75,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,hint,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,primary,neighbour,hint,after learning,270,252,3.75,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,package_r,all,270,270,3.94,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,package_r,after learning,270,270,3.94,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,planned,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,planned,after learning,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,two_step,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,two_step,after learning,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,level,all,270,262,3.88,262,100.0,260,1,0.26,0.26,level:262
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,level,after learning,270,262,3.88,262,100.0,260,1,0.26,0.26,level:262
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,hint,all,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Lower,SKFNU2220E,later bearing,neighbour,hint,after learning,270,262,3.88,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,package_r,all,247,247,3.71,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,package_r,after learning,247,237,3.58,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,planned,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,planned,after learning,247,229,3.52,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,two_step,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,two_step,after learning,247,229,3.52,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,level,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,level,after learning,247,229,3.52,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,hint,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,primary,before fault,hint,after learning,247,229,3.52,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,package_r,all,247,247,3.71,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,package_r,after learning,247,247,3.71,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,planned,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,planned,after learning,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,two_step,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,two_step,after learning,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,level,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,level,after learning,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,hint,all,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,test,Upper,SKF7221BECBY,later bearing,before fault,hint,after learning,247,239,3.65,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,package_r,all,126,126,3.98,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,package_r,after learning,126,116,3.68,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,planned,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,planned,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,two_step,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,two_step,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,level,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,level,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,hint,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Lower,SKFNU2220E,primary,main,hint,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,package_r,all,126,126,3.98,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,package_r,after learning,126,116,3.68,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,planned,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,planned,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,two_step,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,two_step,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,level,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,level,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,hint,all,126,93,2.92,0,0.0,0,0,0.0,0.0,
+7,7,train,Upper,SKF7221BECBY,primary,main,hint,after learning,126,83,2.63,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,package_r,all,229,229,3.48,158,69.0,163,11,3.16,7.18,BSF:158
+8,8/11,test,DS,SKF6228,primary,before fault,package_r,after learning,229,214,3.35,153,71.5,158,11,3.28,7.16,BSF:153
+8,8/11,test,DS,SKF6228,primary,before fault,planned,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,planned,after learning,229,214,3.35,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,two_step,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,two_step,after learning,229,214,3.35,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,level,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,level,after learning,229,214,3.35,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,primary,before fault,hint,all,229,229,3.48,148,64.6,148,9,2.58,7.18,BSF:148
+8,8/11,test,DS,SKF6228,primary,before fault,hint,after learning,229,214,3.35,143,66.8,144,9,2.69,7.16,BSF:143
+8,8/11,test,DS,SKF6228,later bearing,before fault,package_r,all,229,229,3.48,158,69.0,163,11,3.16,7.18,BSF:158
+8,8/11,test,DS,SKF6228,later bearing,before fault,package_r,after learning,229,224,3.48,153,68.3,158,11,3.16,6.89,BSF:153
+8,8/11,test,DS,SKF6228,later bearing,before fault,planned,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,planned,after learning,229,224,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,two_step,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,two_step,after learning,229,224,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,level,all,229,229,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,level,after learning,229,224,3.48,0,0.0,0,0,0.0,0.0,
+8,8/11,test,DS,SKF6228,later bearing,before fault,hint,all,229,229,3.48,148,64.6,148,9,2.58,7.18,BSF:148
+8,8/11,test,DS,SKF6228,later bearing,before fault,hint,after learning,229,224,3.48,143,63.8,144,9,2.58,6.89,BSF:143
+8,8/11,test,FS,SKF6226,primary,neighbour,package_r,all,240,240,3.61,11,4.6,11,1,0.28,0.83,BPFO:2 BPFI:9 BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,primary,neighbour,package_r,after learning,240,229,3.48,11,4.8,11,1,0.29,0.86,BPFO:2 BPFI:9 BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,primary,neighbour,planned,all,240,240,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,primary,neighbour,planned,after learning,240,229,3.48,10,4.4,11,1,0.29,0.57,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,primary,neighbour,two_step,all,240,240,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,primary,neighbour,two_step,after learning,240,229,3.48,10,4.4,11,1,0.29,0.57,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,primary,neighbour,level,all,240,240,3.61,19,7.9,13,1,0.28,1.38,level:19
+8,8/11,test,FS,SKF6226,primary,neighbour,level,after learning,240,229,3.48,19,8.3,13,1,0.29,1.44,level:19
+8,8/11,test,FS,SKF6226,primary,neighbour,hint,all,240,240,3.61,3,1.2,0,0,0.0,0.55,BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,primary,neighbour,hint,after learning,240,229,3.48,3,1.3,0,0,0.0,0.57,BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,later bearing,neighbour,package_r,all,240,240,3.61,11,4.6,11,1,0.28,0.83,BPFO:2 BPFI:9 BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,later bearing,neighbour,package_r,after learning,240,239,3.61,11,4.6,11,1,0.28,0.83,BPFO:2 BPFI:9 BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,later bearing,neighbour,planned,all,240,240,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,later bearing,neighbour,planned,after learning,240,239,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,later bearing,neighbour,two_step,all,240,240,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,later bearing,neighbour,two_step,after learning,240,239,3.61,10,4.2,11,1,0.28,0.55,BPFO:2 BPFI:9
+8,8/11,test,FS,SKF6226,later bearing,neighbour,level,all,240,240,3.61,15,6.2,13,1,0.28,0.28,level:15
+8,8/11,test,FS,SKF6226,later bearing,neighbour,level,after learning,240,239,3.61,15,6.3,13,1,0.28,0.28,level:15
+8,8/11,test,FS,SKF6226,later bearing,neighbour,hint,all,240,240,3.61,3,1.2,0,0,0.0,0.55,BSF:1 FTF:2
+8,8/11,test,FS,SKF6226,later bearing,neighbour,hint,after learning,240,239,3.61,3,1.3,0,0,0.0,0.55,BSF:1 FTF:2
+8,8/11,train,DS,SKF6228,primary,main,package_r,all,252,252,3.68,58,23.0,37,8,2.17,8.43,BSF:58
+8,8/11,train,DS,SKF6228,primary,main,package_r,after learning,252,239,3.55,54,22.6,34,8,2.25,8.46,BSF:54
+8,8/11,train,DS,SKF6228,primary,main,planned,all,252,252,3.68,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,planned,after learning,252,239,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,two_step,all,252,252,3.68,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,two_step,after learning,252,239,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,level,all,252,252,3.68,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,level,after learning,252,239,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,DS,SKF6228,primary,main,hint,all,252,252,3.68,55,21.8,33,7,1.9,8.43,BSF:55
+8,8/11,train,DS,SKF6228,primary,main,hint,after learning,252,239,3.55,50,20.9,31,7,1.97,8.17,BSF:50
+8,8/11,train,FS,SKF6226,primary,main,package_r,all,238,238,3.68,1,0.4,0,0,0.0,0.27,BPFO:1
+8,8/11,train,FS,SKF6226,primary,main,package_r,after learning,238,227,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,planned,all,238,238,3.68,1,0.4,0,0,0.0,0.27,BPFO:1
+8,8/11,train,FS,SKF6226,primary,main,planned,after learning,238,227,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,two_step,all,238,238,3.68,1,0.4,0,0,0.0,0.27,BPFO:1
+8,8/11,train,FS,SKF6226,primary,main,two_step,after learning,238,227,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,level,all,238,238,3.68,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,level,after learning,238,227,3.55,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,hint,all,238,238,3.68,0,0.0,0,0,0.0,0.0,
+8,8/11,train,FS,SKF6226,primary,main,hint,after learning,238,227,3.55,0,0.0,0,0,0.0,0.0,
+9,2/9,test,FS,SKF6209,primary,neighbour,package_r,all,161,161,2.56,133,82.6,136,4,1.56,5.46,BPFO:67 BPFI:63 BSF:14
+9,2/9,test,FS,SKF6209,primary,neighbour,package_r,after learning,161,151,2.4,123,81.5,128,4,1.67,5.84,BPFO:57 BPFI:63 BSF:14
+9,2/9,test,FS,SKF6209,primary,neighbour,planned,all,161,160,2.56,136,85.0,140,3,1.17,6.24,BPFO:63 BPFI:74
+9,2/9,test,FS,SKF6209,primary,neighbour,planned,after learning,161,150,2.4,126,84.0,132,3,1.25,6.67,BPFO:53 BPFI:74
+9,2/9,test,FS,SKF6209,primary,neighbour,two_step,all,161,160,2.56,82,51.2,86,10,3.9,10.93,BPFO:10 BPFI:72
+9,2/9,test,FS,SKF6209,primary,neighbour,two_step,after learning,161,150,2.4,72,48.0,78,10,4.17,11.26,BPFI:72
+9,2/9,test,FS,SKF6209,primary,neighbour,level,all,161,160,2.56,20,12.5,18,1,0.39,0.39,level:20
+9,2/9,test,FS,SKF6209,primary,neighbour,level,after learning,161,150,2.4,20,13.3,18,1,0.42,0.42,level:20
+9,2/9,test,FS,SKF6209,primary,neighbour,hint,all,161,160,2.56,9,5.6,0,0,0.0,3.12,BSF:9
+9,2/9,test,FS,SKF6209,primary,neighbour,hint,after learning,161,150,2.4,9,6.0,0,0,0.0,3.34,BSF:9
+9,2/9,test,FS,SKF6209,later bearing,neighbour,package_r,all,161,161,2.56,133,82.6,136,4,1.56,5.46,BPFO:67 BPFI:63 BSF:14
+9,2/9,test,FS,SKF6209,later bearing,neighbour,package_r,after learning,161,161,2.56,133,82.6,136,4,1.56,5.46,BPFO:67 BPFI:63 BSF:14
+9,2/9,test,FS,SKF6209,later bearing,neighbour,planned,all,161,160,2.56,136,85.0,140,3,1.17,6.24,BPFO:63 BPFI:74
+9,2/9,test,FS,SKF6209,later bearing,neighbour,planned,after learning,161,160,2.56,136,85.0,140,3,1.17,6.24,BPFO:63 BPFI:74
+9,2/9,test,FS,SKF6209,later bearing,neighbour,two_step,all,161,160,2.56,121,75.6,124,5,1.95,7.41,BPFO:63 BPFI:58
+9,2/9,test,FS,SKF6209,later bearing,neighbour,two_step,after learning,161,160,2.56,121,75.6,124,5,1.95,7.41,BPFO:63 BPFI:58
+9,2/9,test,FS,SKF6209,later bearing,neighbour,level,all,161,160,2.56,63,39.4,60,1,0.39,1.56,level:63
+9,2/9,test,FS,SKF6209,later bearing,neighbour,level,after learning,161,160,2.56,63,39.4,60,1,0.39,1.56,level:63
+9,2/9,test,FS,SKF6209,later bearing,neighbour,hint,all,161,160,2.56,9,5.6,0,0,0.0,3.12,BSF:9
+9,2/9,test,FS,SKF6209,later bearing,neighbour,hint,after learning,161,160,2.56,9,5.6,0,0,0.0,3.12,BSF:9
+9,2/9,train,DS,SKF6310,primary,main,package_r,all,477,477,15.05,311,65.2,328,16,1.06,3.39,BPFO:163 BPFI:2 BSF:153
+9,2/9,train,DS,SKF6310,primary,main,package_r,after learning,477,467,14.72,304,65.1,322,15,1.02,3.33,BPFO:163 BPFI:2 BSF:146
+9,2/9,train,DS,SKF6310,primary,main,planned,all,477,477,15.05,164,34.4,159,1,0.07,0.33,BPFO:164 BPFI:2
+9,2/9,train,DS,SKF6310,primary,main,planned,after learning,477,467,14.72,164,35.1,159,1,0.07,0.34,BPFO:164 BPFI:2
+9,2/9,train,DS,SKF6310,primary,main,two_step,all,477,477,15.05,161,33.8,159,1,0.07,0.13,BPFO:161 BPFI:2
+9,2/9,train,DS,SKF6310,primary,main,two_step,after learning,477,467,14.72,161,34.5,159,1,0.07,0.14,BPFO:161 BPFI:2
+9,2/9,train,DS,SKF6310,primary,main,level,all,477,477,15.05,0,0.0,0,0,0.0,0.0,
+9,2/9,train,DS,SKF6310,primary,main,level,after learning,477,467,14.72,0,0.0,0,0,0.0,0.0,
+9,2/9,train,DS,SKF6310,primary,main,hint,all,477,477,15.05,82,17.2,66,12,0.8,2.86,BSF:82
+9,2/9,train,DS,SKF6310,primary,main,hint,after learning,477,467,14.72,76,16.3,60,11,0.75,2.72,BSF:76
+9,2/9,train,FS,SKF6209,primary,main,package_r,all,509,509,16.03,79,15.5,76,4,0.25,1.37,BPFO:54 BPFI:19 BSF:6
+9,2/9,train,FS,SKF6209,primary,main,package_r,after learning,509,499,15.7,77,15.4,76,4,0.25,1.27,BPFO:54 BPFI:19 BSF:4
+9,2/9,train,FS,SKF6209,primary,main,planned,all,509,477,15.05,74,15.5,75,3,0.2,0.93,BPFO:55 BPFI:19
+9,2/9,train,FS,SKF6209,primary,main,planned,after learning,509,467,14.72,74,15.8,75,3,0.2,0.95,BPFO:55 BPFI:19
+9,2/9,train,FS,SKF6209,primary,main,two_step,all,509,477,15.05,74,15.5,75,3,0.2,0.93,BPFO:55 BPFI:19
+9,2/9,train,FS,SKF6209,primary,main,two_step,after learning,509,467,14.72,74,15.8,75,3,0.2,0.95,BPFO:55 BPFI:19
+9,2/9,train,FS,SKF6209,primary,main,level,all,509,477,15.05,38,8.0,40,3,0.2,0.47,level:38
+9,2/9,train,FS,SKF6209,primary,main,level,after learning,509,467,14.72,38,8.1,40,3,0.2,0.48,level:38
+9,2/9,train,FS,SKF6209,primary,main,hint,all,509,477,15.05,0,0.0,0,0,0.0,0.0,
+9,2/9,train,FS,SKF6209,primary,main,hint,after learning,509,467,14.72,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,package_r,all,117,117,3.58,1,0.9,0,0,0.0,0.28,BPFI:1
+10,10,train,DS,SKFNU 316 ECP,primary,main,package_r,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,planned,all,117,117,3.58,1,0.9,0,0,0.0,0.28,BPFI:1
+10,10,train,DS,SKFNU 316 ECP,primary,main,planned,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,two_step,all,117,117,3.58,1,0.9,0,0,0.0,0.28,BPFI:1
+10,10,train,DS,SKFNU 316 ECP,primary,main,two_step,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,level,all,117,117,3.58,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,level,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,hint,all,117,117,3.58,0,0.0,0,0,0.0,0.0,
+10,10,train,DS,SKFNU 316 ECP,primary,main,hint,after learning,117,107,3.38,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,package_r,all,191,191,3.29,51,26.7,35,9,2.74,8.52,BSF:51
+11,8/11,test,DS,SKF6228,primary,main,package_r,after learning,191,170,2.96,47,27.6,35,9,3.04,8.79,BSF:47
+11,8/11,test,DS,SKF6228,primary,main,planned,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,planned,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,two_step,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,two_step,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,level,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,level,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,DS,SKF6228,primary,main,hint,all,191,191,3.29,30,15.7,24,3,0.91,3.65,BSF:30
+11,8/11,test,DS,SKF6228,primary,main,hint,after learning,191,170,2.96,27,15.9,24,3,1.01,3.38,BSF:27
+11,8/11,test,FS,SKF6226,primary,main,package_r,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,package_r,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,planned,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,planned,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,two_step,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,two_step,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,level,all,191,191,3.29,1,0.5,0,0,0.0,0.3,level:1
+11,8/11,test,FS,SKF6226,primary,main,level,after learning,191,170,2.96,1,0.6,0,0,0.0,0.34,level:1
+11,8/11,test,FS,SKF6226,primary,main,hint,all,191,191,3.29,0,0.0,0,0,0.0,0.0,
+11,8/11,test,FS,SKF6226,primary,main,hint,after learning,191,170,2.96,0,0.0,0,0,0.0,0.0,

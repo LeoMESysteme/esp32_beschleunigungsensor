@@ -1,0 +1,1882 @@
+{
+ "main | package_r | all": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 667,
+  "valid": 3265,
+  "record_pct": 20.43,
+  "record_ci": [
+   19.1,
+   21.8
+  ],
+  "machine_mean_pct": 8.69,
+  "episodes": 47,
+  "machine_months": 46.9,
+  "bearing_months": 89.1,
+  "episodes_per_machine_month": 0.56,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   8.2,
+   64.1
+  ],
+  "per_machine": {
+   "1": {
+    "false": 3,
+    "valid": 242,
+    "episodes": 0,
+    "months": 3.81,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 549,
+    "valid": 1234,
+    "episodes": 30,
+    "months": 19.94,
+    "episodes_per_month": 1.5
+   },
+   "3": {
+    "false": 3,
+    "valid": 231,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 317,
+    "episodes": 0,
+    "months": 4.99,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 252,
+    "episodes": 0,
+    "months": 3.98,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 110,
+    "valid": 872,
+    "episodes": 17,
+    "months": 6.96,
+    "episodes_per_month": 2.44
+   },
+   "10": {
+    "false": 1,
+    "valid": 117,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | planned | all": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 312,
+  "valid": 3122,
+  "record_pct": 9.99,
+  "record_ci": [
+   9.0,
+   11.1
+  ],
+  "machine_mean_pct": 4.18,
+  "episodes": 14,
+  "machine_months": 44.8,
+  "bearing_months": 84.8,
+  "episodes_per_machine_month": 0.11,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 4,
+    "valid": 207,
+    "episodes": 0,
+    "months": 3.78,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 303,
+    "valid": 1200,
+    "episodes": 14,
+    "months": 18.92,
+    "episodes_per_month": 0.74
+   },
+   "3": {
+    "false": 1,
+    "valid": 223,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 2,
+    "valid": 317,
+    "episodes": 0,
+    "months": 4.99,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 186,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 1,
+    "valid": 872,
+    "episodes": 0,
+    "months": 6.96,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 1,
+    "valid": 117,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | two_step | all": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 248,
+  "valid": 3122,
+  "record_pct": 7.94,
+  "record_ci": [
+   7.0,
+   8.9
+  ],
+  "machine_mean_pct": 3.35,
+  "episodes": 5,
+  "machine_months": 44.8,
+  "bearing_months": 84.8,
+  "episodes_per_machine_month": 0.04,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 4,
+    "valid": 207,
+    "episodes": 0,
+    "months": 3.78,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 241,
+    "valid": 1200,
+    "episodes": 5,
+    "months": 18.92,
+    "episodes_per_month": 0.26
+   },
+   "3": {
+    "false": 1,
+    "valid": 223,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 317,
+    "episodes": 0,
+    "months": 4.99,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 186,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 1,
+    "valid": 872,
+    "episodes": 0,
+    "months": 6.96,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 1,
+    "valid": 117,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | level | all": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 40,
+  "valid": 3122,
+  "record_pct": 1.28,
+  "record_ci": [
+   0.9,
+   1.7
+  ],
+  "machine_mean_pct": 0.53,
+  "episodes": 3,
+  "machine_months": 44.8,
+  "bearing_months": 84.8,
+  "episodes_per_machine_month": 0.02,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 207,
+    "episodes": 0,
+    "months": 3.78,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 38,
+    "valid": 1200,
+    "episodes": 3,
+    "months": 18.92,
+    "episodes_per_month": 0.16
+   },
+   "3": {
+    "false": 1,
+    "valid": 223,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 317,
+    "episodes": 0,
+    "months": 4.99,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 186,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 1,
+    "valid": 872,
+    "episodes": 0,
+    "months": 6.96,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 0,
+    "valid": 117,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | hint | all": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 222,
+  "valid": 3122,
+  "record_pct": 7.11,
+  "record_ci": [
+   6.3,
+   8.1
+  ],
+  "machine_mean_pct": 3.08,
+  "episodes": 30,
+  "machine_months": 44.8,
+  "bearing_months": 84.8,
+  "episodes_per_machine_month": 0.36,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   8.2,
+   64.1
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 207,
+    "episodes": 0,
+    "months": 3.78,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 136,
+    "valid": 1200,
+    "episodes": 20,
+    "months": 18.92,
+    "episodes_per_month": 1.06
+   },
+   "3": {
+    "false": 1,
+    "valid": 223,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 317,
+    "episodes": 0,
+    "months": 4.99,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 186,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 85,
+    "valid": 872,
+    "episodes": 10,
+    "months": 6.96,
+    "episodes_per_month": 1.44
+   },
+   "10": {
+    "false": 0,
+    "valid": 117,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "neighbour | package_r | all": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 271,
+  "valid": 1393,
+  "record_pct": 19.45,
+  "record_ci": [
+   17.5,
+   21.6
+  ],
+  "machine_mean_pct": 11.44,
+  "episodes": 17,
+  "machine_months": 23.8,
+  "bearing_months": 23.8,
+  "episodes_per_machine_month": 0.55,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 11,
+    "valid": 124,
+    "episodes": 1,
+    "months": 3.88,
+    "episodes_per_month": 0.26
+   },
+   "2/9": {
+    "false": 248,
+    "valid": 457,
+    "episodes": 15,
+    "months": 5.45,
+    "episodes_per_month": 2.75
+   },
+   "3": {
+    "false": 1,
+    "valid": 112,
+    "episodes": 0,
+    "months": 2.96,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 190,
+    "episodes": 0,
+    "months": 3.91,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 270,
+    "episodes": 0,
+    "months": 3.94,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 11,
+    "valid": 240,
+    "episodes": 1,
+    "months": 3.61,
+    "episodes_per_month": 0.28
+   }
+  }
+ },
+ "neighbour | planned | all": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 219,
+  "valid": 1358,
+  "record_pct": 16.13,
+  "record_ci": [
+   14.3,
+   18.2
+  ],
+  "machine_mean_pct": 9.36,
+  "episodes": 8,
+  "machine_months": 23.0,
+  "bearing_months": 23.0,
+  "episodes_per_machine_month": 0.28,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 8,
+    "valid": 104,
+    "episodes": 1,
+    "months": 3.29,
+    "episodes_per_month": 0.3
+   },
+   "2/9": {
+    "false": 201,
+    "valid": 454,
+    "episodes": 6,
+    "months": 5.39,
+    "episodes_per_month": 1.11
+   },
+   "3": {
+    "false": 0,
+    "valid": 108,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 190,
+    "episodes": 0,
+    "months": 3.91,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 262,
+    "episodes": 0,
+    "months": 3.88,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 10,
+    "valid": 240,
+    "episodes": 1,
+    "months": 3.61,
+    "episodes_per_month": 0.28
+   }
+  }
+ },
+ "neighbour | two_step | all": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 108,
+  "valid": 1358,
+  "record_pct": 7.95,
+  "record_ci": [
+   6.6,
+   9.5
+  ],
+  "machine_mean_pct": 5.03,
+  "episodes": 12,
+  "machine_months": 23.0,
+  "bearing_months": 23.0,
+  "episodes_per_machine_month": 0.39,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   9.7,
+   70.0
+  ],
+  "per_machine": {
+   "1": {
+    "false": 6,
+    "valid": 104,
+    "episodes": 0,
+    "months": 3.29,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 92,
+    "valid": 454,
+    "episodes": 11,
+    "months": 5.39,
+    "episodes_per_month": 2.04
+   },
+   "3": {
+    "false": 0,
+    "valid": 108,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 190,
+    "episodes": 0,
+    "months": 3.91,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 262,
+    "episodes": 0,
+    "months": 3.88,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 10,
+    "valid": 240,
+    "episodes": 1,
+    "months": 3.61,
+    "episodes_per_month": 0.28
+   }
+  }
+ },
+ "neighbour | level | all": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 202,
+  "valid": 1358,
+  "record_pct": 14.87,
+  "record_ci": [
+   13.1,
+   16.9
+  ],
+  "machine_mean_pct": 11.1,
+  "episodes": 5,
+  "machine_months": 23.0,
+  "bearing_months": 23.0,
+  "episodes_per_machine_month": 0.22,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 104,
+    "episodes": 0,
+    "months": 3.29,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 157,
+    "valid": 454,
+    "episodes": 2,
+    "months": 5.39,
+    "episodes_per_month": 0.37
+   },
+   "3": {
+    "false": 26,
+    "valid": 108,
+    "episodes": 2,
+    "months": 2.92,
+    "episodes_per_month": 0.68
+   },
+   "6": {
+    "false": 0,
+    "valid": 190,
+    "episodes": 0,
+    "months": 3.91,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 262,
+    "episodes": 0,
+    "months": 3.88,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 19,
+    "valid": 240,
+    "episodes": 1,
+    "months": 3.61,
+    "episodes_per_month": 0.28
+   }
+  }
+ },
+ "neighbour | hint | all": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 67,
+  "valid": 1358,
+  "record_pct": 4.93,
+  "record_ci": [
+   3.9,
+   6.2
+  ],
+  "machine_mean_pct": 2.93,
+  "episodes": 8,
+  "machine_months": 23.0,
+  "bearing_months": 23.0,
+  "episodes_per_machine_month": 0.25,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   3.0,
+   56.4
+  ],
+  "per_machine": {
+   "1": {
+    "false": 3,
+    "valid": 104,
+    "episodes": 0,
+    "months": 3.29,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 61,
+    "valid": 454,
+    "episodes": 8,
+    "months": 5.39,
+    "episodes_per_month": 1.48
+   },
+   "3": {
+    "false": 0,
+    "valid": 108,
+    "episodes": 0,
+    "months": 2.92,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 190,
+    "episodes": 0,
+    "months": 3.91,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 262,
+    "episodes": 0,
+    "months": 3.88,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 3,
+    "valid": 240,
+    "episodes": 0,
+    "months": 3.61,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | package_r | all": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 159,
+  "valid": 558,
+  "record_pct": 28.49,
+  "record_ci": [
+   24.9,
+   32.4
+  ],
+  "machine_mean_pct": 18.11,
+  "episodes": 11,
+  "machine_months": 9.3,
+  "bearing_months": 9.3,
+  "episodes_per_machine_month": 0.79,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   4.6,
+   69.9
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 53,
+    "episodes": 0,
+    "months": 1.68,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 29,
+    "episodes": 0,
+    "months": 0.46,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 247,
+    "episodes": 0,
+    "months": 3.71,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 158,
+    "valid": 229,
+    "episodes": 11,
+    "months": 3.48,
+    "episodes_per_month": 3.16
+   }
+  }
+ },
+ "before fault | planned | all": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 1,
+  "valid": 546,
+  "record_pct": 0.18,
+  "record_ci": [
+   0.0,
+   1.0
+  ],
+  "machine_mean_pct": 0.86,
+  "episodes": 0,
+  "machine_months": 9.1,
+  "bearing_months": 9.1,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 49,
+    "episodes": 0,
+    "months": 1.54,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 29,
+    "episodes": 0,
+    "months": 0.46,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 239,
+    "episodes": 0,
+    "months": 3.65,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.48,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | two_step | all": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 1,
+  "valid": 546,
+  "record_pct": 0.18,
+  "record_ci": [
+   0.0,
+   1.0
+  ],
+  "machine_mean_pct": 0.86,
+  "episodes": 0,
+  "machine_months": 9.1,
+  "bearing_months": 9.1,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 49,
+    "episodes": 0,
+    "months": 1.54,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 29,
+    "episodes": 0,
+    "months": 0.46,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 239,
+    "episodes": 0,
+    "months": 3.65,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.48,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | level | all": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 0,
+  "valid": 546,
+  "record_pct": 0.0,
+  "record_ci": [
+   0,
+   0.7
+  ],
+  "machine_mean_pct": 0.0,
+  "episodes": 0,
+  "machine_months": 9.1,
+  "bearing_months": 9.1,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 49,
+    "episodes": 0,
+    "months": 1.54,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 29,
+    "episodes": 0,
+    "months": 0.46,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 239,
+    "episodes": 0,
+    "months": 3.65,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.48,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | hint | all": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 148,
+  "valid": 546,
+  "record_pct": 27.11,
+  "record_ci": [
+   23.5,
+   31.0
+  ],
+  "machine_mean_pct": 16.16,
+  "episodes": 9,
+  "machine_months": 9.1,
+  "bearing_months": 9.1,
+  "episodes_per_machine_month": 0.65,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   4.6,
+   69.9
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 49,
+    "episodes": 0,
+    "months": 1.54,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 29,
+    "episodes": 0,
+    "months": 0.46,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 239,
+    "episodes": 0,
+    "months": 3.65,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 148,
+    "valid": 229,
+    "episodes": 9,
+    "months": 3.48,
+    "episodes_per_month": 2.58
+   }
+  }
+ },
+ "main | package_r | after learning": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 634,
+  "valid": 2991,
+  "record_pct": 21.2,
+  "record_ci": [
+   19.8,
+   22.7
+  ],
+  "machine_mean_pct": 8.41,
+  "episodes": 46,
+  "machine_months": 43.3,
+  "bearing_months": 81.7,
+  "episodes_per_machine_month": 0.59,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   8.2,
+   64.1
+  ],
+  "per_machine": {
+   "1": {
+    "false": 1,
+    "valid": 176,
+    "episodes": 0,
+    "months": 2.96,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 529,
+    "valid": 1194,
+    "episodes": 29,
+    "months": 19.28,
+    "episodes_per_month": 1.5
+   },
+   "3": {
+    "false": 2,
+    "valid": 179,
+    "episodes": 0,
+    "months": 2.83,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 297,
+    "episodes": 0,
+    "months": 4.66,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 232,
+    "episodes": 0,
+    "months": 3.68,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 101,
+    "valid": 806,
+    "episodes": 17,
+    "months": 6.5,
+    "episodes_per_month": 2.61
+   },
+   "10": {
+    "false": 0,
+    "valid": 107,
+    "episodes": 0,
+    "months": 3.38,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | planned | after learning": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 301,
+  "valid": 2848,
+  "record_pct": 10.57,
+  "record_ci": [
+   9.5,
+   11.8
+  ],
+  "machine_mean_pct": 3.94,
+  "episodes": 14,
+  "machine_months": 40.9,
+  "bearing_months": 77.3,
+  "episodes_per_machine_month": 0.11,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 1,
+    "valid": 141,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 297,
+    "valid": 1160,
+    "episodes": 14,
+    "months": 18.27,
+    "episodes_per_month": 0.77
+   },
+   "3": {
+    "false": 1,
+    "valid": 171,
+    "episodes": 0,
+    "months": 2.79,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 2,
+    "valid": 297,
+    "episodes": 0,
+    "months": 4.66,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 166,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 806,
+    "episodes": 0,
+    "months": 6.5,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 0,
+    "valid": 107,
+    "episodes": 0,
+    "months": 3.38,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | two_step | after learning": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 237,
+  "valid": 2848,
+  "record_pct": 8.32,
+  "record_ci": [
+   7.4,
+   9.4
+  ],
+  "machine_mean_pct": 3.08,
+  "episodes": 5,
+  "machine_months": 40.9,
+  "bearing_months": 77.3,
+  "episodes_per_machine_month": 0.04,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 1,
+    "valid": 141,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 235,
+    "valid": 1160,
+    "episodes": 5,
+    "months": 18.27,
+    "episodes_per_month": 0.27
+   },
+   "3": {
+    "false": 1,
+    "valid": 171,
+    "episodes": 0,
+    "months": 2.79,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 297,
+    "episodes": 0,
+    "months": 4.66,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 166,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 806,
+    "episodes": 0,
+    "months": 6.5,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 0,
+    "valid": 107,
+    "episodes": 0,
+    "months": 3.38,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | level | after learning": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 40,
+  "valid": 2848,
+  "record_pct": 1.4,
+  "record_ci": [
+   1.0,
+   1.9
+  ],
+  "machine_mean_pct": 0.57,
+  "episodes": 3,
+  "machine_months": 40.9,
+  "bearing_months": 77.3,
+  "episodes_per_machine_month": 0.02,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   2.6,
+   51.3
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 141,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 38,
+    "valid": 1160,
+    "episodes": 3,
+    "months": 18.27,
+    "episodes_per_month": 0.16
+   },
+   "3": {
+    "false": 1,
+    "valid": 171,
+    "episodes": 0,
+    "months": 2.79,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 297,
+    "episodes": 0,
+    "months": 4.66,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 166,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 1,
+    "valid": 806,
+    "episodes": 0,
+    "months": 6.5,
+    "episodes_per_month": 0.0
+   },
+   "10": {
+    "false": 0,
+    "valid": 107,
+    "episodes": 0,
+    "months": 3.38,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "main | hint | after learning": {
+  "machines": 7,
+  "bearings": 17,
+  "false_records": 204,
+  "valid": 2848,
+  "record_pct": 7.16,
+  "record_ci": [
+   6.3,
+   8.2
+  ],
+  "machine_mean_pct": 2.93,
+  "episodes": 28,
+  "machine_months": 40.9,
+  "bearing_months": 77.3,
+  "episodes_per_machine_month": 0.36,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   8.2,
+   64.1
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 141,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 127,
+    "valid": 1160,
+    "episodes": 18,
+    "months": 18.27,
+    "episodes_per_month": 0.99
+   },
+   "3": {
+    "false": 0,
+    "valid": 171,
+    "episodes": 0,
+    "months": 2.79,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 297,
+    "episodes": 0,
+    "months": 4.66,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 166,
+    "episodes": 0,
+    "months": 2.63,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 77,
+    "valid": 806,
+    "episodes": 10,
+    "months": 6.5,
+    "episodes_per_month": 1.54
+   },
+   "10": {
+    "false": 0,
+    "valid": 107,
+    "episodes": 0,
+    "months": 3.38,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "neighbour | package_r | after learning": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 244,
+  "valid": 1281,
+  "record_pct": 19.05,
+  "record_ci": [
+   17.0,
+   21.3
+  ],
+  "machine_mean_pct": 10.5,
+  "episodes": 17,
+  "machine_months": 20.9,
+  "bearing_months": 20.9,
+  "episodes_per_machine_month": 0.62,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 4,
+    "valid": 81,
+    "episodes": 1,
+    "months": 2.53,
+    "episodes_per_month": 0.4
+   },
+   "2/9": {
+    "false": 228,
+    "valid": 437,
+    "episodes": 15,
+    "months": 4.96,
+    "episodes_per_month": 3.02
+   },
+   "3": {
+    "false": 1,
+    "valid": 94,
+    "episodes": 0,
+    "months": 2.4,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 180,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 260,
+    "episodes": 0,
+    "months": 3.81,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 11,
+    "valid": 229,
+    "episodes": 1,
+    "months": 3.48,
+    "episodes_per_month": 0.29
+   }
+  }
+ },
+ "neighbour | planned | after learning": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 194,
+  "valid": 1246,
+  "record_pct": 15.57,
+  "record_ci": [
+   13.7,
+   17.7
+  ],
+  "machine_mean_pct": 8.5,
+  "episodes": 8,
+  "machine_months": 20.1,
+  "bearing_months": 20.2,
+  "episodes_per_machine_month": 0.34,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 3,
+    "valid": 61,
+    "episodes": 1,
+    "months": 1.91,
+    "episodes_per_month": 0.52
+   },
+   "2/9": {
+    "false": 181,
+    "valid": 434,
+    "episodes": 6,
+    "months": 4.89,
+    "episodes_per_month": 1.23
+   },
+   "3": {
+    "false": 0,
+    "valid": 90,
+    "episodes": 0,
+    "months": 2.37,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 180,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 252,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 10,
+    "valid": 229,
+    "episodes": 1,
+    "months": 3.48,
+    "episodes_per_month": 0.29
+   }
+  }
+ },
+ "neighbour | two_step | after learning": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 83,
+  "valid": 1246,
+  "record_pct": 6.66,
+  "record_ci": [
+   5.4,
+   8.2
+  ],
+  "machine_mean_pct": 3.77,
+  "episodes": 12,
+  "machine_months": 20.1,
+  "bearing_months": 20.2,
+  "episodes_per_machine_month": 0.42,
+  "machines_with_episode": 2,
+  "machines_ci": [
+   9.7,
+   70.0
+  ],
+  "per_machine": {
+   "1": {
+    "false": 1,
+    "valid": 61,
+    "episodes": 0,
+    "months": 1.91,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 72,
+    "valid": 434,
+    "episodes": 11,
+    "months": 4.89,
+    "episodes_per_month": 2.25
+   },
+   "3": {
+    "false": 0,
+    "valid": 90,
+    "episodes": 0,
+    "months": 2.37,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 180,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 252,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 10,
+    "valid": 229,
+    "episodes": 1,
+    "months": 3.48,
+    "episodes_per_month": 0.29
+   }
+  }
+ },
+ "neighbour | level | after learning": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 202,
+  "valid": 1246,
+  "record_pct": 16.21,
+  "record_ci": [
+   14.3,
+   18.4
+  ],
+  "machine_mean_pct": 12.23,
+  "episodes": 5,
+  "machine_months": 20.1,
+  "bearing_months": 20.2,
+  "episodes_per_machine_month": 0.26,
+  "machines_with_episode": 3,
+  "machines_ci": [
+   18.8,
+   81.2
+  ],
+  "per_machine": {
+   "1": {
+    "false": 0,
+    "valid": 61,
+    "episodes": 0,
+    "months": 1.91,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 157,
+    "valid": 434,
+    "episodes": 2,
+    "months": 4.89,
+    "episodes_per_month": 0.41
+   },
+   "3": {
+    "false": 26,
+    "valid": 90,
+    "episodes": 2,
+    "months": 2.37,
+    "episodes_per_month": 0.85
+   },
+   "6": {
+    "false": 0,
+    "valid": 180,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 252,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 19,
+    "valid": 229,
+    "episodes": 1,
+    "months": 3.48,
+    "episodes_per_month": 0.29
+   }
+  }
+ },
+ "neighbour | hint | after learning": {
+  "machines": 6,
+  "bearings": 7,
+  "false_records": 65,
+  "valid": 1246,
+  "record_pct": 5.22,
+  "record_ci": [
+   4.1,
+   6.6
+  ],
+  "machine_mean_pct": 2.83,
+  "episodes": 8,
+  "machine_months": 20.1,
+  "bearing_months": 20.2,
+  "episodes_per_machine_month": 0.27,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   3.0,
+   56.4
+  ],
+  "per_machine": {
+   "1": {
+    "false": 1,
+    "valid": 61,
+    "episodes": 0,
+    "months": 1.91,
+    "episodes_per_month": 0.0
+   },
+   "2/9": {
+    "false": 61,
+    "valid": 434,
+    "episodes": 8,
+    "months": 4.89,
+    "episodes_per_month": 1.63
+   },
+   "3": {
+    "false": 0,
+    "valid": 90,
+    "episodes": 0,
+    "months": 2.37,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 180,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 252,
+    "episodes": 0,
+    "months": 3.75,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 3,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.48,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | package_r | after learning": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 154,
+  "valid": 509,
+  "record_pct": 30.26,
+  "record_ci": [
+   26.4,
+   34.4
+  ],
+  "machine_mean_pct": 19.19,
+  "episodes": 11,
+  "machine_months": 8.4,
+  "bearing_months": 8.4,
+  "episodes_per_machine_month": 0.82,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   4.6,
+   69.9
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 39,
+    "episodes": 0,
+    "months": 1.22,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 19,
+    "episodes": 0,
+    "months": 0.3,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 237,
+    "episodes": 0,
+    "months": 3.58,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 153,
+    "valid": 214,
+    "episodes": 11,
+    "months": 3.35,
+    "episodes_per_month": 3.28
+   }
+  }
+ },
+ "before fault | planned | after learning": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 1,
+  "valid": 497,
+  "record_pct": 0.2,
+  "record_ci": [
+   0.0,
+   1.1
+  ],
+  "machine_mean_pct": 1.32,
+  "episodes": 0,
+  "machine_months": 8.2,
+  "bearing_months": 8.2,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 35,
+    "episodes": 0,
+    "months": 1.08,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 19,
+    "episodes": 0,
+    "months": 0.3,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.52,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 214,
+    "episodes": 0,
+    "months": 3.35,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | two_step | after learning": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 1,
+  "valid": 497,
+  "record_pct": 0.2,
+  "record_ci": [
+   0.0,
+   1.1
+  ],
+  "machine_mean_pct": 1.32,
+  "episodes": 0,
+  "machine_months": 8.2,
+  "bearing_months": 8.2,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 35,
+    "episodes": 0,
+    "months": 1.08,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 1,
+    "valid": 19,
+    "episodes": 0,
+    "months": 0.3,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.52,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 214,
+    "episodes": 0,
+    "months": 3.35,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | level | after learning": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 0,
+  "valid": 497,
+  "record_pct": 0.0,
+  "record_ci": [
+   0,
+   0.8
+  ],
+  "machine_mean_pct": 0.0,
+  "episodes": 0,
+  "machine_months": 8.2,
+  "bearing_months": 8.2,
+  "episodes_per_machine_month": 0.0,
+  "machines_with_episode": 0,
+  "machines_ci": [
+   0,
+   49.0
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 35,
+    "episodes": 0,
+    "months": 1.08,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 19,
+    "episodes": 0,
+    "months": 0.3,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.52,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 0,
+    "valid": 214,
+    "episodes": 0,
+    "months": 3.35,
+    "episodes_per_month": 0.0
+   }
+  }
+ },
+ "before fault | hint | after learning": {
+  "machines": 4,
+  "bearings": 4,
+  "false_records": 143,
+  "valid": 497,
+  "record_pct": 28.77,
+  "record_ci": [
+   25.0,
+   32.9
+  ],
+  "machine_mean_pct": 16.71,
+  "episodes": 9,
+  "machine_months": 8.2,
+  "bearing_months": 8.2,
+  "episodes_per_machine_month": 0.67,
+  "machines_with_episode": 1,
+  "machines_ci": [
+   4.6,
+   69.9
+  ],
+  "per_machine": {
+   "3": {
+    "false": 0,
+    "valid": 35,
+    "episodes": 0,
+    "months": 1.08,
+    "episodes_per_month": 0.0
+   },
+   "6": {
+    "false": 0,
+    "valid": 19,
+    "episodes": 0,
+    "months": 0.3,
+    "episodes_per_month": 0.0
+   },
+   "7": {
+    "false": 0,
+    "valid": 229,
+    "episodes": 0,
+    "months": 3.52,
+    "episodes_per_month": 0.0
+   },
+   "8/11": {
+    "false": 143,
+    "valid": 214,
+    "episodes": 9,
+    "months": 3.35,
+    "episodes_per_month": 2.69
+   }
+  }
+ }
+}

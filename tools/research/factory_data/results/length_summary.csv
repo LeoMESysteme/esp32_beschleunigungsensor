@@ -1,0 +1,25 @@
+set,what,revolutions,bearings,pieces,hit,pct,ci_low,ci_high
+HUST,damaged race named,full,10,30,30,100,88.6,100
+HUST,damaged race named,53,10,120,117,97.5,92.9,99.1
+HUST,damaged race named,37,10,120,115,95.8,90.6,98.2
+HUST,damaged race named,22,10,120,107,89.2,82.3,93.6
+HUST,race alarm on healthy,full,5,15,10,66.7,41.7,84.8
+HUST,race alarm on healthy,53,5,60,22,36.7,25.6,49.3
+HUST,race alarm on healthy,37,5,60,16,26.7,17.1,39
+HUST,race alarm on healthy,22,5,60,12,20,11.8,31.8
+UORED,race alarm on healthy,full,19,19,14,73.7,51.2,88.2
+UORED,race alarm on healthy,53,20,75,18,24,15.8,34.8
+UORED,race alarm on healthy,37,20,77,11,14.3,8.2,23.8
+UORED,race alarm on healthy,22,19,69,4,5.8,2.3,14
+CWRU,race alarm on healthy,full,1,1,1,100,20.7,100
+CWRU,race alarm on healthy,53,1,4,0,0,0,49
+CWRU,race alarm on healthy,37,1,4,0,0,0,49
+CWRU,race alarm on healthy,22,1,4,0,0,0,49
+Madrid,race alarm on healthy,full,1,3,0,0,0,56.2
+Madrid,race alarm on healthy,53,1,3,0,0,0,56.2
+Madrid,race alarm on healthy,37,1,5,0,0,0,43.4
+Madrid,race alarm on healthy,22,1,7,0,0,0,35.4
+Madrid,damaged race named,full,6,6,6,100,61,100
+Madrid,damaged race named,53,5,5,5,100,56.6,100
+Madrid,damaged race named,37,5,10,10,100,72.2,100
+Madrid,damaged race named,22,5,15,15,100,79.6,100

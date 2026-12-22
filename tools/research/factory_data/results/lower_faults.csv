@@ -1,0 +1,61 @@
+case,machine,file,side,bearing,run,part,rule,labelled,named,named_pct,voted,found,other_part,lasting,lead_to_label_d,lead_to_change_d,label_to_change_d,first_vote_to_label_d,start_to_label_d,learning_span,before,before_named,before_any
+1,1,test,DS,SKF22320 E,primary,BPFI,package_r,115,112,97.4,113,1,2,2022-01-12T21:01:23,-1.9,117.9,119.8,-1.9,0.0,21 records,0,0,0
+1,1,test,DS,SKF22320 E,primary,BPFI,planned,85,82,96.5,83,1,1,2022-01-14T19:00:54,-3.8,116.0,119.8,-3.8,0.0,21 records,0,0,0
+1,1,test,DS,SKF22320 E,primary,BPFI,two_step,85,82,96.5,83,1,0,2022-01-14T19:00:54,-3.8,116.0,119.8,-3.8,0.0,21 records,0,0,0
+1,1,test,DS,SKF22320 E,primary,BPFI,level,85,0,0.0,0,0,0,,,,119.8,,0.0,21 records,0,0,0
+1,1,test,DS,SKF22320 E,primary,BPFI,hint,85,0,0.0,0,0,0,,,,119.8,,0.0,21 records,0,0,0
+2,2/9,test,DS,SKF6310,primary,BPFO,package_r,94,92,97.9,92,1,50,2021-12-03T15:00:04,-1.9,87.2,89.1,-1.9,0.0,0 records,0,0,0
+2,2/9,test,DS,SKF6310,primary,BPFO,planned,92,92,100.0,90,1,0,2021-12-03T15:00:04,-1.9,87.2,89.1,-1.9,0.0,0 records,0,0,0
+2,2/9,test,DS,SKF6310,primary,BPFO,two_step,92,59,64.1,56,1,0,2022-01-07T03:00:02,-36.4,52.7,89.1,-36.4,0.0,0 records,0,0,0
+2,2/9,test,DS,SKF6310,primary,BPFO,level,92,92,100.0,90,1,0,2021-12-03T15:00:04,-1.9,87.2,89.1,-1.9,0.0,0 records,0,0,0
+2,2/9,test,DS,SKF6310,primary,BPFO,hint,92,0,0.0,0,0,23,,,,89.1,,0.0,0 records,0,0,0
+3,3,test,FS,SKF6310,primary,BPFI,package_r,41,0,0.0,0,0,2,,,,42.2,,56.8,15 records,53,0,0
+3,3,test,FS,SKF6310,primary,BPFI,planned,41,1,2.4,0,0,0,,,,42.2,,56.8,15 records,49,0,0
+3,3,test,FS,SKF6310,primary,BPFI,two_step,41,1,2.4,0,0,0,,,,42.2,,56.8,15 records,49,0,0
+3,3,test,FS,SKF6310,primary,BPFI,level,41,26,63.4,23,1,0,2022-01-02T08:01:23,-17.3,24.9,42.2,-17.3,56.8,15 records,49,0,0
+3,3,test,FS,SKF6310,primary,BPFI,hint,41,0,0.0,0,0,0,,,,42.2,,56.8,15 records,49,0,0
+3,3,test,FS,SKF6310,later bearing,BPFI,package_r,41,0,0.0,0,0,2,,,,42.2,,56.8,2 records,53,0,0
+3,3,test,FS,SKF6310,later bearing,BPFI,planned,41,1,2.4,0,0,0,,,,42.2,,56.8,2 records,49,0,0
+3,3,test,FS,SKF6310,later bearing,BPFI,two_step,41,1,2.4,0,0,0,,,,42.2,,56.8,2 records,49,0,0
+3,3,test,FS,SKF6310,later bearing,BPFI,level,41,28,68.3,29,1,0,2022-01-02T08:01:23,-17.3,24.9,42.2,-17.3,56.8,2 records,49,0,0
+3,3,test,FS,SKF6310,later bearing,BPFI,hint,41,0,0.0,0,0,0,,,,42.2,,56.8,2 records,49,0,0
+6,6,test,FS,SKF7328 BCBM,primary,BPFI,package_r,170,158,92.9,159,1,8,2021-04-28T23:00:24,-2.8,102.7,105.5,-2.8,16.0,10 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,primary,BPFI,planned,170,157,92.4,160,1,10,2021-04-27T03:00:47,-0.9,104.5,105.5,-0.9,16.0,10 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,primary,BPFI,two_step,170,157,92.4,160,1,10,2021-04-27T03:00:47,-0.9,104.5,105.5,-0.9,16.0,10 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,primary,BPFI,level,170,2,1.2,0,0,0,,,,105.5,,16.0,10 records,29,0,0
+6,6,test,FS,SKF7328 BCBM,primary,BPFI,hint,170,0,0.0,0,0,1,,,,105.5,,16.0,10 records,29,0,0
+6,6,test,FS,SKF7328 BCBM,later bearing,BPFI,package_r,170,158,92.9,159,1,8,2021-04-28T23:00:24,-2.8,102.7,105.5,-2.8,16.0,0 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,later bearing,BPFI,planned,170,157,92.4,160,1,10,2021-04-27T03:00:47,-0.9,104.5,105.5,-0.9,16.0,0 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,later bearing,BPFI,two_step,170,157,92.4,160,1,10,2021-04-27T03:00:47,-0.9,104.5,105.5,-0.9,16.0,0 records,29,1,1
+6,6,test,FS,SKF7328 BCBM,later bearing,BPFI,level,170,2,1.2,0,0,0,,,,105.5,,16.0,0 records,29,0,0
+6,6,test,FS,SKF7328 BCBM,later bearing,BPFI,hint,170,0,0.0,0,0,1,,,,105.5,,16.0,0 records,29,0,0
+7,7,test,Upper,SKF7221BECBY,primary,BPFI,package_r,26,23,88.5,21,1,1,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,10 records,247,0,0
+7,7,test,Upper,SKF7221BECBY,primary,BPFI,planned,26,23,88.5,21,1,0,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,10 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,primary,BPFI,two_step,26,23,88.5,21,1,0,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,10 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,primary,BPFI,level,26,17,65.4,14,1,0,2021-05-12T17:00:06,-5.5,1.0,6.5,-5.5,113.2,10 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,primary,BPFI,hint,26,0,0.0,0,0,1,,,,6.5,,113.2,10 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,later bearing,BPFI,package_r,26,23,88.5,21,1,1,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,0 records,247,0,0
+7,7,test,Upper,SKF7221BECBY,later bearing,BPFI,planned,26,23,88.5,21,1,0,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,0 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,later bearing,BPFI,two_step,26,23,88.5,21,1,0,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,0 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,later bearing,BPFI,level,26,23,88.5,21,1,0,2021-05-09T12:00:17,-2.3,4.2,6.5,-2.3,113.2,0 records,239,0,0
+7,7,test,Upper,SKF7221BECBY,later bearing,BPFI,hint,26,0,0.0,0,0,1,,,,6.5,,113.2,0 records,239,0,0
+8,8/11,test,DS,SKF6228,primary,BPFO,package_r,16,16,100.0,14,1,3,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,15 records,229,0,158
+8,8/11,test,DS,SKF6228,primary,BPFO,planned,16,16,100.0,14,1,0,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,15 records,229,0,0
+8,8/11,test,DS,SKF6228,primary,BPFO,two_step,16,16,100.0,14,1,0,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,15 records,229,0,0
+8,8/11,test,DS,SKF6228,primary,BPFO,level,16,13,81.2,11,1,0,2020-09-13T15:00:39,-1.5,2.3,3.7,-1.5,119.1,15 records,229,0,0
+8,8/11,test,DS,SKF6228,primary,BPFO,hint,16,0,0.0,0,0,1,,,,3.7,,119.1,15 records,229,0,148
+8,8/11,test,DS,SKF6228,later bearing,BPFO,package_r,16,16,100.0,14,1,3,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,5 records,229,0,158
+8,8/11,test,DS,SKF6228,later bearing,BPFO,planned,16,16,100.0,14,1,0,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,5 records,229,0,0
+8,8/11,test,DS,SKF6228,later bearing,BPFO,two_step,16,16,100.0,14,1,0,2020-09-12T09:05:41,-0.2,3.5,3.7,-0.2,119.1,5 records,229,0,0
+8,8/11,test,DS,SKF6228,later bearing,BPFO,level,16,13,81.2,11,1,0,2020-09-13T15:00:39,-1.5,2.3,3.7,-1.5,119.1,5 records,229,0,0
+8,8/11,test,DS,SKF6228,later bearing,BPFO,hint,16,0,0.0,0,0,1,,,,3.7,,119.1,5 records,229,0,148
+9,2/9,test,DS,SKF6310,primary,BPFO,package_r,159,81,50.9,79,0,52,2020-05-26T15:00:44,-35.8,40.4,76.2,-35.8,0.0,0 records,0,0,0
+9,2/9,test,DS,SKF6310,primary,BPFO,planned,159,83,52.2,81,1,1,2020-05-25T17:00:36,-34.8,41.3,76.2,-34.8,0.0,0 records,0,0,0
+9,2/9,test,DS,SKF6310,primary,BPFO,two_step,159,83,52.2,81,1,1,2020-05-25T17:00:36,-34.8,41.3,76.2,-34.8,0.0,0 records,0,0,0
+9,2/9,test,DS,SKF6310,primary,BPFO,level,159,108,67.9,107,1,0,2020-05-14T17:00:44,-23.8,52.3,76.2,-23.8,0.0,0 records,0,0,0
+9,2/9,test,DS,SKF6310,primary,BPFO,hint,159,0,0.0,0,0,54,,,,76.2,,0.0,0 records,0,0,0
+10,10,test,DS,SKFNU 316 ECP,primary,BPFO,package_r,138,13,9.4,7,0,0,,,,122.4,-95.6,0.0,0 records,0,0,0
+10,10,test,DS,SKFNU 316 ECP,primary,BPFO,planned,106,11,10.4,7,0,0,,,,122.4,-95.6,0.0,0 records,0,0,0
+10,10,test,DS,SKFNU 316 ECP,primary,BPFO,two_step,106,11,10.4,7,0,0,,,,122.4,-95.6,0.0,0 records,0,0,0
+10,10,test,DS,SKFNU 316 ECP,primary,BPFO,level,106,0,0.0,0,0,0,,,,122.4,,0.0,0 records,0,0,0
+10,10,test,DS,SKFNU 316 ECP,primary,BPFO,hint,106,0,0.0,0,0,0,,,,122.4,,0.0,0 records,0,0,0
