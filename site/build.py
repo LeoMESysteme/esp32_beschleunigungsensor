@@ -31,7 +31,9 @@ import figures
 from mermaid import key as mermaid_key
 
 IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
-WIDTHS = (900, 1800)
+WIDTHS = (900, 1800, 2700, 3600)               # the browser takes the first one with enough pixels for the screen; never more than the source has
+SHOT_WIDTHS = (800, 1600, 2400, 3200)          # the same for the previews in pages/shots
+DOCS = "(min-width: 1700px) 1056px, (min-width: 1181px) calc(100vw - 624px), (min-width: 861px) calc(100vw - 314px), 94vw"        # width of the text column
 BOARD_RENDERS = ("overview", "carrier-top", "carrier-dms-top", "carrier-bottom", "layout-top", "layout-bottom")      # with a soft version, see stage.js
 esc = html.escape
 missing_diagrams = []
@@ -128,7 +130,7 @@ class Site:
             return "repo", full
         if kind in (".jpg", ".png"):
             self.images.add(full)
-            return "image", relative(picture(full, WIDTHS[-1]), here)
+            return "image", relative(picture(full, 1800), here)
         if kind == ".svg":
             self.svgs.add(full)
             return "image", relative(full, here)
@@ -280,6 +282,16 @@ def render_name(path):
     return found and (HERE / f"renders/{found[1]}.avif").exists() and found[1]
 
 
+def widths(path, kind="avif"):
+    """(name, pixels) of the stored widths. WebP is for old browsers only and stays small."""
+    if render_name(path):
+        import board
+        size = board.pixels(render_name(path))
+    else:
+        size = image_size(path)[0]
+    return [(x, min(x, size)) for i, x in enumerate(WIDTHS) if i < 2 or (kind == "avif" and WIDTHS[i - 1] < size)]
+
+
 def picture(path, width, kind="webp"):
     return f"{'renders/' + render_name(path) if render_name(path) else posixpath.splitext(path)[0]}-{width}.{kind}"
 
@@ -311,15 +323,15 @@ def jpeg_or_png_size(data):
     raise ValueError("no picture size")
 
 
-def image_html(path, alt, page, eager=False, sizes="(min-width: 1100px) 760px, 94vw", cls=""):
+def image_html(path, alt, page, eager=False, sizes=DOCS, cls=""):
     w, h = image_size(path)
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="{"sync" if eager else "async"}"' + (f' class="{cls}"' if cls else "")
     if path.endswith(".svg"):
         return figures.html(path, read(path), alt, (w, h), lambda file: relative(file, page), eager)
-    srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {min(x, w)}w" for x in WIDTHS) for k in ("avif", "webp")}
+    srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {real}w" for x, real in widths(path, k)) for k in ("avif", "webp")}
     return (f'<picture><source type="image/avif" srcset="{srcset["avif"]}" sizes="{sizes}">'
-            f'<img src="{relative(picture(path, WIDTHS[-1]), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}'
+            f'<img src="{relative(picture(path, 1800), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}'
             + (f' data-full="{relative(f"renders/{render_name(path)}.avif", page)}"' if render_name(path) else "") + "></picture>")
 
 
@@ -339,10 +351,22 @@ def one(job):
             small.convert("RGBA").save(out, quality=94, method=5)      # they are shown enlarged: no compression blocks
             continue
         small = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
-        small.save(out, quality={"avif": 62, "webp": 80}[kind], **({"speed": 6} if kind == "avif" else {"method": 5}))
+        small.save(out, "AVIF" if kind == "avif" else "WEBP", quality={"avif": 62, "webp": 80, "shot": 84}[kind], **({"speed": 6} if kind == "avif" else {"method": 5}))
 with ThreadPoolExecutor(4) as pool:
     list(pool.map(one, json.load(sys.stdin)))
 """
+
+
+SHOTS = HERE / "pages/shots"
+
+
+def shot_widths(name):
+    data = (SHOTS / f"{name}.webp").read_bytes()
+    return [w for w in SHOT_WIDTHS if w <= int.from_bytes(data[26:28], "little") & 0x3fff]
+
+
+def shot(name, width):
+    return f"theme/shots/{name}{'' if width == SHOT_WIDTHS[0] else f'-{width}'}.webp"
 
 
 def convert_images(paths):
@@ -351,8 +375,8 @@ def convert_images(paths):
     for path in sorted(paths):
         source = HERE / f"renders/{render_name(path)}.avif" if render_name(path) else ROOT / path
         stat, todo = source.stat(), []
-        for width in WIDTHS:
-            for kind in ("avif", "webp"):
+        for kind in ("avif", "webp"):
+            for width, _ in widths(path, kind):
                 out = CACHE / picture(path, width, kind)
                 stamp = out.with_suffix(out.suffix + ".stamp")
                 mark = f"{stat.st_mtime_ns} {stat.st_size}"
@@ -364,6 +388,16 @@ def convert_images(paths):
             stamp, mark = out.with_suffix(".webp.stamp"), f"{stat.st_mtime_ns} {stat.st_size} {width} {blur}"
             if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
                 todo.append((str(out), width, kind, stamp, mark))
+        if todo:
+            jobs.append((str(source), todo))
+    for source in sorted(SHOTS.glob("*.webp")):
+        stat, todo = source.stat(), []
+        for width in shot_widths(source.stem):
+            out = CACHE / shot(source.stem, width)
+            stamp, mark = out.with_suffix(".webp.stamp"), f"{stat.st_mtime_ns} {stat.st_size}"
+            if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                todo.append((str(out), width, "shot", stamp, mark))
         if todo:
             jobs.append((str(source), todo))
     if jobs:
@@ -379,9 +413,12 @@ def convert_images(paths):
             copy(HERE / f"renders/{render_name(path)}.avif", f"renders/{render_name(path)}.avif")
             for kind in SOFT if render_name(path) in BOARD_RENDERS else ():
                 copy(CACHE / f"renders/{render_name(path)}-{kind}.webp", f"renders/{render_name(path)}-{kind}.webp")
-        for width in WIDTHS:
-            for kind in ("avif", "webp"):
+        for kind in ("avif", "webp"):
+            for width, _ in widths(path, kind):
                 copy(CACHE / picture(path, width, kind), picture(path, width, kind))
+    for source in SHOTS.glob("*.webp"):
+        for width in shot_widths(source.stem):
+            copy(CACHE / shot(source.stem, width), shot(source.stem, width))
     return len(jobs)
 
 
@@ -467,7 +504,10 @@ def frame(site, here, title, main, section="", body_class="", scripts=(), drawer
     # The first paint waits for the scripts, so a page never shows half drawn; after a reload the old picture stays until then.
     tags = "".join(f'<script src="{root}{stamp(s)}" defer blocking="render"></script>' for s in dict.fromkeys(("theme/camera.js", "theme/site.js", *scripts)))
     # Preview pictures of the interactive pages exist for both themes.
-    main = re.sub(r'<img src="theme/shots/([\w-]+)\.webp"([^>]*)>', r'<span class="duo"><img class="day" src="theme/shots/\1.webp"\2><img class="night" src="theme/shots/\1.dark.webp"\2></span>', main)
+    def duo(m):
+        one = lambda cls, name: f'<img class="{cls}" src="{shot(name, SHOT_WIDTHS[0])}" srcset="{", ".join(f"{shot(name, w)} {w}w" for w in shot_widths(name))}"{m[2]}>'
+        return f'<span class="duo">{one("day", m[1])}{one("night", m[1] + ".dark")}</span>'
+    main = re.sub(r'<img src="theme/shots/([\w-]+)\.webp"([^>]*)>', duo, main)
     return fill(site.template, title=esc(title if title == config.TITLE else f"{title} · {config.TITLE}"), root=root, bar=bar, main=main,
                 body=body_class, scripts=tags, drawer=drawer, name=config.TITLE,
                 css=stamp("theme/site.css"), font=stamp("theme/fonts/inter-latin.woff2"))
@@ -699,7 +739,7 @@ def build_custom(site):
     intro = re.search(r"<p>(.*?)</p>", site.data["README.md"]["body"], re.S)[1]
     write("index.html", frame(site, "index.html", config.TITLE, include(
         "home.html", intro=intro, ways=section_of(site, "README.md", "find-your-way"), pins=board.pins(data, link=True),
-        stage=board.stage(image_html, eager=True)), "home", "is-home", ("theme/labels.js", "theme/board-data.js", "theme/stage.js", "theme/home.js")))
+        stage=board.stage(image_html, eager=True, sizes=board.HERO)), "home", "is-home", ("theme/labels.js", "theme/board-data.js", "theme/stage.js", "theme/home.js")))
     write("board.html", frame(site, "board.html", "Board overview", include(
         "board.html", stage=board.stage(image_html, eager=True), warning=board.warning(site), pins=board.pins(data), film=board.film()), "board", "is-wide",
         ("theme/labels.js", "theme/board-data.js", "theme/camera.js", "theme/stage.js", "theme/board.js")))
@@ -709,8 +749,6 @@ def build_custom(site):
                                 ("tools/diagnosis-data.js", "theme/bearing-rules.js", "theme/bearing.js")))
     tool_pages.build(site, frame, write, relative, read, HERE / "pages", data["parts"])
     write("tools.html", frame(site, "tools.html", "Tools", tools_page.render(HERE, doc), "tools", "is-wide"))
-    for shot in (HERE / "pages/shots").glob("*.webp"):
-        copy(shot, f"theme/shots/{shot.name}")
     return data
 
 

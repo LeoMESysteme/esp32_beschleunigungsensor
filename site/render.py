@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 BLENDER = Path(os.environ.get("BLENDER", Path.home() / "Tools/blender-5.3.1-windows-x64/blender.exe"))
 KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
 BOARDS = ("overview", "carrier-top", "carrier-dms-top", "carrier-bottom", "layout-top", "layout-bottom")       # with outlines
-WIDTHS = {"overview": 4400, **{name: 5600 for name in BOARDS[1:]},
+WIDTHS = {"overview": 6400, **{name: 5600 for name in BOARDS[1:]},
           **{name: 3000 for name in ("m8-socket", "p4-detail", "enclosure-usb", "enclosure-floor", "enclosure-top", "enclosure-closed")},
           **{name: 2400 for name in ("enclosure-open", "assembly-front", "assembly-rear", "assembly-top", "carrier-front", "enclosure-usb-cap", "logo")}}
 PACK = """

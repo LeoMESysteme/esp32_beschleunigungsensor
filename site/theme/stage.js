@@ -20,7 +20,8 @@ window.BoardStage = (scene, root = "") => {
     });
   };
   const NEAR = falloff(.04, .7, 12), FAR = falloff(.25, 2.4, 26), PAD = .4;      // around a single pad the rings are smaller
-  const set = (file, kind) => `${root}renders/${file}-900.${kind} 900w, ${root}renders/${file}-1800.${kind} 1800w`;
+  const set = (file, kind) => (kind === "avif" ? [900, 1800, 2700, 3600] : [900, 1800]).filter((w) => w <= px(file)).map((w) => `${root}renders/${file}-${w}.${kind} ${w}w`).join();
+  const px = (file) => [...Object.values(BOARD.views), ...BOARD.scenes].find((v) => v.file === file).px;      // width of the full picture
   const sizes = "(min-width: 1100px) 70vw, 100vw";
 
   function picture(file, alt) {
@@ -138,7 +139,7 @@ window.BoardStage = (scene, root = "") => {
     const reach = mm * (shapes.some((s) => !s.pad) ? FAR[0][0] : FAR[0][0] * PAD) + 20;
     const edge = (i, f, sign, most) => Math.max(0, Math.min(most, Math[sign > 0 ? "ceil" : "floor"]((f(...shapes.map((s) => s.box[i])) + sign * reach) / GRID) * GRID));
     const l = edge(0, Math.min, -1, W), t = edge(1, Math.min, -1, H), w = edge(2, Math.max, 1, W) - l, h = edge(3, Math.max, 1, H) - t;
-    const wide = Math.min(Math.max(1600, show.zoom * scene.offsetWidth * devicePixelRatio), sharp ? 5600 : 1800, Math.sqrt(budget * W * W / (w * h)));
+    const wide = Math.min(Math.max(1600, show.zoom * scene.offsetWidth * devicePixelRatio), sharp ? px(BOARD.views[name].file) : 1800, Math.sqrt(budget * W * W / (w * h)));
     return { l, t, w, h, wide, mm, img: wide > 1800 ? sharp : layer.querySelector("picture img") };
   }
   /* Returns the finished patch and in it one without the light blur, with which a light comes and goes: it equals the picture. */

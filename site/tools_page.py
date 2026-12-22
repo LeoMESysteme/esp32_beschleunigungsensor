@@ -21,6 +21,6 @@ ABOUT = "Interactive pages that run in the browser without a connection to the i
 def render(here, doc):
     rows, labels = [], {page: label for _, pages in config.NAV for page, label in pages}
     for url, shot, name, text, page in ITEMS:
-        rows.append(f'<li><a class="shot" href="{url}" tabindex="-1" aria-hidden="true"><img src="theme/shots/{shot}.webp" width="800" height="500" alt="" decoding="sync"></a>'
+        rows.append(f'<li><a class="shot" href="{url}" tabindex="-1" aria-hidden="true"><img src="theme/shots/{shot}.webp" sizes="(min-width: 1700px) 390px, (min-width: 1101px) 24vw, (min-width: 861px) 50vw, 94vw" width="800" height="500" alt="" decoding="sync"></a>'
                     f'<div><h2><a href="{url}">{html.escape(name)}</a></h2><p>{html.escape(text)}</p><p><a href="{doc(page)}">{html.escape(labels[page])}</a></p></div></li>')
     return (f'<main id="main" class="tools"><header class="page-head"><div><h1>Tools</h1><p>{ABOUT}</p></div></header><ul class="tool-list">' + "".join(rows) + "</ul></main>")
