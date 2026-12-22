@@ -1,4 +1,4 @@
-/* figure: docs/firmware/figures/order-analysis/speed-error.svg, height 760, phone 1080
+/* figure: docs/firmware/figures/order-analysis/speed-error.svg, height 708, phone 1162
    Where the lines of the four parts land when the speed, the slip or the geometry is not what the node assumes, and what a wrong speed did to
    real recordings. DATA is written by tools/research/order_analysis/score_figures.py: curve = [error %, races named, the same with the notch,
    of, healthy accused, the same with the notch, of]; ottawa = order of the strongest line in the outer race records. */
@@ -13,11 +13,15 @@
       const a = ball_mm / pitch_mm * Math.cos(angle_deg * Math.PI / 180);
       return { BPFO: balls / 2 * (1 - a), BPFI: balls / 2 * (1 + a), BSF: pitch_mm / (2 * ball_mm) * (1 - a * a), FTF: (1 - a) / 2 };
     },
-    /* Expected order and the order at which the line appears. speed: error of the assumed speed; slip: the part itself runs off its order; angle: real contact angle. */
+    /* Expected order and the order at which the line appears. speed: error of the assumed speed; slip: the cage runs
+       faster or slower than pure rolling asks, so fewer balls pass the outer race and more the inner one; angle: real contact angle. */
     lines(bearing, { speed = 0, slip = 0, angle = 0 }) {
       const expected = model.orders(BEARINGS[bearing]), real = model.orders({ ...BEARINGS[bearing], angle_deg: angle });
+      real.FTF *= 1 + slip;
+      real.BPFO *= 1 + slip;
+      real.BPFI = BEARINGS[bearing].balls - real.BPFO;
       return Object.fromEntries(Object.keys(expected).map((k) => {
-        const seen = real[k] * (1 + slip) / (1 + speed), off = seen / expected[k] - 1;
+        const seen = real[k] / (1 + speed), off = seen / expected[k] - 1;
         return [k, { expected: expected[k], seen, off, inside: Math.abs(off) <= TOLERANCE + 1e-12 }];
       }));
     },
@@ -25,20 +29,20 @@
   if (typeof document === "undefined") { globalThis.WidgetModel = model; return; }
 
   Widget("bearing-tolerance", (host, kit) => {
-    const { el, svg, number } = kit, state = { bearing: "study", speed: 0, slip: 0, angle: 0 };
+    const { el, svg, number } = kit, state = { bearing: "study", speed: .01, slip: 0, angle: 0, ottawa: false };
     const PARTS = { FTF: ["Cage", "violet"], BSF: ["Rolling element", "teal"], BPFO: ["Outer race", "blue"], BPFI: ["Inner race", "vermilion"] };
     const signed = (v, digits = 1) => `${v > 0 ? "+" : ""}${number(v, digits)} %`;
     const window_ = kit.plot({ label: "Deviation of the lines from their expected order", height: 230, options: () => {
       const found = model.lines(state.bearing, state), keys = Object.keys(PARTS);
       return { x: { min: -8, max: 8, label: "Line against its expected order, %", unit: "%", digits: 1, tick: (v) => number(v), ticks: [-8, -6, -4, -2, 0, 2, 4, 6, 8] }, y: { min: 0, max: 4, label: "", ticks: [] }, series: [],
-        under: (g, X, _, box) => g.append(svg("rect", { x: X(-2.5), y: box.top, width: X(2.5) - X(-2.5), height: box.bottom - box.top, fill: "var(--fill)" })),
+        under: (g, X, _, box) => g.append(svg("rect", { x: X(-2.5), y: box.top, width: X(2.5) - X(-2.5), height: box.bottom - box.top, fill: "var(--fill)", stroke: "none" })),
         over: (g, X, Y, box) => {
           keys.forEach((k, i) => {
             const y = Y(3.5 - i), { off, inside, seen, expected } = found[k], x = X(kit.clamp(off * 100, -8, 8)), right = off < .02;
             g.append(svg("path", { d: `M${X(0)} ${y}H${x}`, stroke: `var(--${PARTS[k][1]})`, "stroke-width": 2 }), svg("circle", { cx: x, cy: y, r: 6, fill: inside ? `var(--${PARTS[k][1]})` : "var(--paper)", stroke: `var(--${PARTS[k][1]})`, "stroke-width": 2 }),
               svg("text", { x: box.left + 2, y: y - 13, class: "name", style: "paint-order:stroke;stroke:var(--paper);stroke-width:3px" }, `${PARTS[k][0]}, expected ${number(expected, 3)}, found at ${number(seen, 3)}`));
           });
-          g.append(svg("path", { d: `M${X(0)} ${box.top}V${box.bottom}`, stroke: "var(--soft)", "stroke-dasharray": "3 4" }), svg("text", { x: X(2.5) + 5, y: box.bottom - 8 }, "searched ±2.5 %"));
+          g.append(svg("path", { d: `M${X(0)} ${box.top}V${box.bottom}`, stroke: "var(--soft)", "stroke-dasharray": "3 4" }), svg("text", { x: X(2.5) + 5, y: box.top + 12 }, "searched ±2.5 %"));
         } };
     } });
     const effect = kit.plot({ label: "Measured effect of a wrong speed", height: 220, options: () => ({
@@ -52,13 +56,13 @@
       const found = Object.entries(model.lines(state.bearing, state)), out = found.filter(([, v]) => !v.inside).map(([k]) => PARTS[k][0].toLowerCase());
       window_.draw();
       effect.draw();
-      words.textContent = out.length === 4 ? "Every line lies outside its window. The rules cannot find any damage." : out.length ? `Outside the window: ${out.join(", ")}. Damage there is missed or taken for another part.` : "All four lines lie inside their windows.";
+      words.textContent = state.ottawa ? "Median of ten recordings: the outer race line lies 4.4 % too low, and all were missed. The slipping cage is the probable cause. The inner race recordings, of another bearing, show no such shift." : out.length === 4 ? "Every line lies outside its window. The rules cannot find any damage." : out.length ? `Outside the window: ${out.join(", ")}. Damage there is missed or taken for another part.` : "All four lines lie inside their windows.";
     }
-    const slide = (key, label, min, max, step, format, share = 1) => kit.slider({ label, min, max, step, value: state[key] / share, format, input: (v) => { state[key] = v * share; draw(); } });
-    const sliders = [slide("speed", "Speed set too high by", -5, 5, .1, (v) => signed(v), .01), slide("slip", "Slip of the balls", -7, 3, .1, (v) => signed(v), .01), slide("angle", "Real contact angle", 0, 40, 1, (v) => `${v}°`)];
-    const bearing = kit.choice({ label: "Bearing", options: [["study", "Study"], ["6203", "6203"], ["ER16K", "ER16K"]], value: state.bearing, input: (v) => { state.bearing = v; draw(); } });
+    const slide = (key, label, min, max, step, format, share = 1) => kit.slider({ label, min, max, step, value: state[key] / share, format, input: (v) => { state[key] = v * share; state.ottawa = false; draw(); } });
+    const sliders = [slide("speed", "Speed set too high by", -5, 5, .1, (v) => signed(v), .01), slide("slip", "Cage speed off by", -7, 3, .1, (v) => signed(v), .01), slide("angle", "Real contact angle", 0, 40, 1, (v) => `${v}°`)];
+    const bearing = kit.choice({ label: "Bearing", options: [["study", "Study"], ["6203", "6203"], ["ER16K", "ER16K"]], value: state.bearing, input: (v) => { state.bearing = v; state.ottawa = false; draw(); } });
     const preset = (text, values) => el("button", { type: "button", class: "plain", style: "margin:0 0 10px;text-align:left", click: () => {
-      Object.assign(state, { bearing: "study", speed: 0, slip: 0, angle: 0 }, values);
+      Object.assign(state, { bearing: "study", speed: 0, slip: 0, angle: 0, ottawa: false }, values);
       bearing.value = state.bearing;
       [state.speed * 100, state.slip * 100, state.angle].forEach((v, i) => { sliders[i].value = v; });
       draw();
@@ -66,10 +70,10 @@
     const middle = Object.values(DATA.ottawa).sort((a, b) => a - b)[Object.keys(DATA.ottawa).length >> 1];
     kit.layout(host, {
       title: "How far may speed and geometry be off?",
-      controls: [bearing, ...sliders, preset("Show a missed fault: Ottawa outer race", { bearing: "ER16K", slip: middle / model.orders(BEARINGS.ER16K).BPFO - 1 }), preset("Reset", {})],
+      controls: [bearing, ...sliders, preset("Show a missed fault: Ottawa outer race", { bearing: "ER16K", slip: middle / model.orders(BEARINGS.ER16K).BPFO - 1, ottawa: true }), preset("Reset", {})],
       picture: [window_.element, words, el("p", { style: "font:600 15px var(--din);margin:0 0 6px" }, "What a wrong speed did to 120 Paderborn recordings"),
         kit.legend([["blue", "damaged race named"], ["vermilion", "healthy bearing accused"], ["mid", "dashed: whole orders masked", "dash"]]), effect.element],
-      note: "Top: computed from the geometry; the bearing is assumed to have a contact angle of 0°. Bottom: real recordings of the held-out half, evaluated again with a wrong speed (Paderborn, CC BY-NC 4.0, non-commercial).",
+      note: "Top: computed from the geometry; the node assumes a contact angle of 0°; the spin of the balls under slip is not known and left unchanged. Bottom: real recordings of the held-out half, evaluated again with a wrong speed (Paderborn, CC BY-NC 4.0, non-commercial).",
     });
     draw();
   });

@@ -15,18 +15,18 @@ A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm t
 - **Healthy bearings are accused too often:** 61 of 113 healthy recordings had a suspect (80 of the 113 come from one bearing). The node therefore has to learn the healthy level on its own machine before it may raise an alarm.
 - **The result names a part, not a place or a size.** It cannot say where on the race the spot is, which ball is damaged or how large the damage is.
 
-### What has been tested, and what has not
+## What has been tested, and what has not
 
 | Test | Material | Result | What it shows |
 | --- | --- | --- | --- |
 | **Simulation** ([3.2](#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy), [3.3](#33-other-bearing-geometries-in-simulation-package-r)) | Computed impacts on top of the noise of a still sensor | Impacts of 0.02 g on races and balls found in every valid window; no wrong part in 1,064 windows; no alarm in 464 healthy windows | The method works as designed. Its assumptions are not tested |
 | **Public recordings** ([3.4](#34-real-damaged-bearings-four-public-data-sets), [3.5](#35-what-the-improvements-change)) | 368 recordings of real bearings from four lab test rigs, other sensors | Most race faults found, few ball faults, no cage faults, many healthy bearings accused | The method finds real race damage. The fixed limit is not enough |
-| **Added damage** ([study](diagnostics/artificial-damage.md)) | Computed impacts added to 73 healthy public recordings | Outer race damage named in 59 of 60 recordings from −8 dB below the machine's own level | How weak the damage may be |
+| **Added damage** ([study](diagnostics/artificial-damage.md)) | Computed impacts added to 73 healthy public recordings | Outer race damage named in 59 of 60 recordings at 8 dB below the machine's own level | How weak the damage may be |
 | **Shaker** ([results](diagnostics/shaker-results.md)) | 36 public recordings and simulated damage, played into **our sensor** | Same verdict as on the original file for 34 of 36 | Sensor, node and recording pass the signal on correctly |
 | **Damaged bearing on our own sensor** | none | **never tested** | – |
 | **Machine of the target application** | none | **never tested**, not even healthy | – |
 
-### Words used on these pages
+## Words used on these pages
 
 | Word | Meaning |
 | --- | --- |

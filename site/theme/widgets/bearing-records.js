@@ -1,4 +1,4 @@
-/* figure: docs/research/figures/real-bearings/scores-per-record.svg, height 760, phone 1050
+/* figure: docs/research/figures/real-bearings/scores-per-record.svg, height 840, phone 1335
    Every public recording with its score, the limit as a slider, and what a wrong speed or the removal of the shaft lines changes.
    DATA is written by tools/research/order_analysis/score_figures.py from real_data/explorer.csv:
    evaluation > data set > damage > "record,condition,rpm,four scores in 0.01 dB,owned lines as bits;...". */
@@ -62,11 +62,13 @@
     function drawStrip() {
       const w = strip.clientWidth;
       if (!w) return;
-      const all = records(), lanes = FAULTS.filter((f) => all.some((r) => r.fault === f)), high = 46, left = 66, right = w - 14, top = 6, bottom = top + lanes.length * high;
+      const all = records(), lanes = FAULTS.filter((f) => all.some((r) => r.fault === f)), high = 46, left = 54, right = w - 14, top = 6, bottom = top + lanes.length * high;
       const X = (db) => left + Math.min(db, MAX) / MAX * (right - left), marks = [];
-      strip.style.height = `${6 * high + top + 4}px`;
+      const tall = 5 * high + top + 42;
+      strip.style.height = `${tall}px`;
       shown = [];
-      for (let v = 0; v <= MAX; v += 10) marks.push(svg("path", { d: `M${X(v)} ${top}V${bottom}`, stroke: "var(--hair)" }));
+      for (let v = 0; v <= MAX; v += 10) marks.push(svg("path", { d: `M${X(v)} ${top}V${bottom}`, stroke: "var(--hair)" }), svg("text", { x: X(v), y: bottom + 17, "text-anchor": "middle" }, v));
+      marks.push(svg("text", { x: (left + right) / 2, y: bottom + 37, "text-anchor": "middle", class: "name" }, "Score, dB (healthy: highest of the four)"));
       lanes.forEach((fault, i) => {
         const group = all.filter((r) => r.fault === fault).sort((a, b) => (model.score(a) ?? -1) - (model.score(b) ?? -1)), c = model.count(group, state.limit), y = top + (i + .5) * high;
         marks.push(svg("path", { d: `M0 ${y + high / 2}H${right}`, stroke: "var(--hair)" }), svg("text", { x: 0, y: y - 4, class: "name" }, SHORT[fault]), svg("text", { x: 0, y: y + 13 }, `${c.hit} of ${c.n}`));
@@ -79,7 +81,7 @@
         });
       });
       marks.push(svg("path", { d: `M${X(state.limit)} ${top}V${bottom}`, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "6 5" }));
-      drawing.setAttribute("viewBox", `0 0 ${w} ${6 * high + top + 4}`);
+      drawing.setAttribute("viewBox", `0 0 ${w} ${tall}`);
       drawing.replaceChildren(...marks);
       current = null;
       read.hidden = true;
@@ -152,7 +154,8 @@
       title: "What does the limit find, and whom does it accuse?",
       controls: [kit.choice({ label: "Recordings", options: SETS.map((s) => [s, s]), value: state.set, input: (v) => { state.set = v; choices(); draw(); } }), ways, filters,
         kit.slider({ label: "Limit", min: 5, max: 40, step: .5, value: state.limit, format: (v) => `${number(v, 1)} dB`, input: (v) => { state.limit = v; draw(); } })],
-      picture: [kit.legend([["blue", "named", "box"], ["vermilion", "damage not named (hollow), healthy accused (full)", "box"], ["mid", "healthy, quiet", "box"]]), strip, curve.element, spoken], results: [facts.element],
+      picture: [kit.legend([["blue", "named", "box"], ["vermilion", "damage not named (hollow), healthy accused (full)", "box"], ["mid", "healthy, quiet", "box"]]), strip,
+        el("p", { style: "font:600 15px var(--din);margin:14px 0 4px" }, "The same for every limit"), kit.legend([["blue", "damaged part named"], ["vermilion", "healthy accused", "dash"]]), curve.element, spoken], results: [facts.element],
     });
     host.append(note);
     draw();

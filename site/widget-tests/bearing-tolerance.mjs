@@ -15,7 +15,16 @@ test("tolerance: window of the rules, orders of the pages", () => {
 test("tolerance: a speed set too high makes every order too low", () => {
     for (const v of Object.values(m.lines("study", { speed: .02 }))) { near(v.off, 1 / 1.02 - 1, 1e-9); assert.ok(v.inside); }
     assert.ok(Object.values(m.lines("study", { speed: .03 })).every((v) => !v.inside));
-    assert.ok(Object.values(m.lines("study", {})).every((v) => v.off === 0));
+    assert.ok(Object.values(m.lines("study", {})).every((v) => Math.abs(v.off) < 1e-9));
+});
+test("tolerance: a slower cage passes fewer balls over the outer race and more over the inner one", () => {
+    const { BPFO, BPFI, FTF, BSF } = m.lines("ER16K", { slip: -.04 });
+    near(BPFO.off, -.04, 1e-9);
+    near(FTF.off, -.04, 1e-9);
+    near(BPFO.seen + BPFI.seen, 9, 1e-9);
+    assert.ok(BPFI.off > 0 && Math.abs(BSF.off) < 1e-9);
+    const sorted = Object.values(m.ottawa).sort((a, b) => a - b);
+    near(sorted[sorted.length >> 1] / m.orders(m.BEARINGS.ER16K).BPFO - 1, -.0435, 5e-4);
 });
 test("tolerance: every Ottawa outer race line lies outside the window", () => {
     const rows = csv("speed_ottawa_slip.csv").filter((r) => r.bearing === "O"), kinematic = m.orders(m.BEARINGS.ER16K).BPFO;

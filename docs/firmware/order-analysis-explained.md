@@ -116,7 +116,7 @@ With pulses the line is 1.6 spectrum steps wide at every ramp (0.00608 / 0.00376
 
 ### 3.1 How exact must speed and geometry be?
 
-The detector looks for each line in a window of ±2.5 % around the order that it computed from the geometry. The line leaves this window when the speed is wrong, when the balls slip, or when the entered geometry does not match the bearing. Then the fault is there and is not seen, or it is taken for another part.
+The detector looks for each line in a window of ±2.5 % around the order that it computed from the geometry. The line leaves this window when the speed is wrong, when the cage slips, or when the entered geometry does not match the bearing. Then the fault is there and is not seen, or it is taken for another part.
 
 ![Two charts. Top: how far lines lie from their expected order. A speed set 1 or 2 % too high and a contact angle of 25 degrees instead of 0 stay inside the window of ±2.5 %, a speed 5 % too high does not. In recordings, the CWRU outer race and Ottawa inner race lines lie within 0.5 %, the ten Ottawa outer race lines 3.4 to 6.7 % too low. Bottom: with package R, the share of damaged races named and healthy bearings accused changes little up to 2 % speed error; with whole orders masked, no healthy bearing is accused up to about 0.2 %, and the benefit is gone at 1 %.](figures/order-analysis/speed-error.svg)
 
@@ -129,7 +129,7 @@ The detector looks for each line in a window of ±2.5 % around the order that it
 
 One pulse per shaft turn meets both by itself. The numbers matter when the speed is typed in or comes from another device.
 
-**What real recordings add.** All ten usable Ottawa outer race lines lie 3.4 to 6.7 % below the computed order, probably because the lightly loaded balls slip. The diagnosis missed all of them.
+**What real recordings add.** All ten usable Ottawa outer race lines lie 3.4 to 6.7 % below the computed order, probably because the cage of the lightly loaded bearing slips. The diagnosis missed all of them.
 
 ## 4. What "detected" means in `bearing/1`
 

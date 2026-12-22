@@ -11,7 +11,7 @@ import re
 
 # Not read, with the reason. Everything else is tried; what has no certain axis is left out by read() itself.
 PICTURES = {
-    "docs/assets/bearing/envelope-chain.svg": "schematic signal",
+    "docs/assets/bearing/envelope-chain.svg": "has its own interactive version, bearing-chain.js",
     "docs/assets/bearing/fault-orders.svg": "schematic",
     "docs/assets/bearing/impact-train.svg": "schematic signal",
     "docs/assets/bearing/shaft-vs-bearing-comb.svg": "schematic, every position is printed",
@@ -24,11 +24,13 @@ PICTURES = {
     "docs/firmware/figures/order-analysis/confusion.svg": "table, every value is printed",
     "docs/firmware/figures/order-analysis/detection-matrix.svg": "table, every value is printed",
     "docs/firmware/figures/order-analysis/speed-range.svg": "limits are printed",
+    "docs/firmware/figures/order-analysis/speed-error.svg": "has its own interactive version, bearing-tolerance.js",
     "docs/assets/band-thresholds.svg": "example, every limit is printed",
     "docs/assets/hybrid-vergleich.svg": "every value is printed",
     "docs/assets/hybrid-histogramm.svg": "every value is printed",
     "docs/assets/perf-static-ram.svg": "every value is printed in the table below the bars",
     "docs/research/figures/bearing-detection.svg": "every value is printed",
+    "docs/research/figures/real-bearings/scores-per-record.svg": "has its own interactive version, bearing-records.js",
     "docs/research/figures/drift-warning.svg": "every value is printed",
     "docs/research/figures/rail-measurement-ranges.svg": "every value is printed",
     "docs/research/figures/rail-vivid-tradeoff.svg": "every value is printed",

@@ -1,4 +1,4 @@
-/* figure: docs/assets/bearing/envelope-chain.svg, height 860, phone 1140
+/* figure: docs/assets/bearing/envelope-chain.svg, height 890, phone 1345
    From the raw signal to the fault line, computed here step by step. Signal: impacts() and simulate() of tools/research/order_analysis/signals.py
    (3 kHz ringing, 0.7 ms decay, band limited, two hits per ball spin, white noise only). Verdict: scoreComponents() of tools/diagnosis-data.js. */
 (() => {
@@ -126,7 +126,7 @@
         under: (g, X, Y, box) => {
           for (const [key, [, c]] of Object.entries(PARTS)) for (const k of key === "BSF" ? [1, 2] : [1]) {
             const o = ORDERS[key] * k, half = Math.max(.025 * o, .65 / rev);
-            g.append(svg("rect", { x: X(o - half), y: box.top, width: Math.max(3, X(o + half) - X(o - half)), height: box.bottom - box.top, fill: `var(--${c})`, "fill-opacity": .24 }));
+            g.append(svg("rect", { x: X(o - half), y: box.top, width: Math.max(3, X(o + half) - X(o - half)), height: box.bottom - box.top, fill: `var(--${c})`, "fill-opacity": .24, stroke: "none" }));
           }
         },
         over: (g, X, Y, box) => {
