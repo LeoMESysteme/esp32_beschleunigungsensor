@@ -126,3 +126,9 @@ The main evaluation (questions 1 to 3) scores the unchanged rules on all records
   - **Machine 2/9 as one history** (`posthoc.py`): its many "false" alarms come from one episode that runs into the labelled fault of the next file.
   - **Rejected records** are counted by reason.
   - **Correction of the evaluation:** months of a machine are days on which any of its bearings gave a valid record. The first version added the months of both bearings. No verdict changed.
+- 2026-12-22, **question 4, three candidates**, written after the description of the tuning records (`ball_patterns_tune.csv`) and before scoring them. Seen in the description: HUST has 2× spin with cage sidebands and a cage line in every band; Ottawa shows nothing above its healthy bearings in any of seven bands up to 16 kHz; UORED looks like its healthy bearings.
+  - **K1, cage confirms the ball:** 2× spin ≥ 16 dB, and both cage sidebands of it ≥ 10 dB or the cage order ≥ 16 dB. Reason: a ball passes the load zone once per cage turn, a foreign line does not.
+  - **K2, free order:** 1× or 2× spin ≥ 16 dB anywhere within ±6 %. Reason: slip and contact angle move the spin order (pump: +0.8 %).
+  - **K3, broad band:** 2× spin ≥ 16 dB in all three bands 0.5–2, 2–4 and 4–6 kHz. Reason: an impact is broad, a foreign line often narrow.
+- 2026-12-22, **question 4 closed without a test.** Damaged ball bearings found on the tuning part (of 6) and healthy records with a false hint (of 29): plain hint 5 and 18, K1 3 and 10, K2 5 and 20, K3 2 and 3 (`ball_candidates.csv`). None finds more bearings than the hint, so none can pass. The test records were not scored with any candidate.
+  - After that: a check of the HUST order table (`check_hust.py`), because the only missed ball bearing is the 6206, and the paper's ball diameter of 9.0 mm for it is unusual.
