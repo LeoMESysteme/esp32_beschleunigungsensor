@@ -1,0 +1,647 @@
+"""Build the documentation website from the Markdown pages of the repository.
+
+    powershell -ExecutionPolicy Bypass -File site/build.ps1          (build, check)
+    powershell -ExecutionPolicy Bypass -File site/build.ps1 -Serve   (the same, then a local preview)
+
+Needs markdown-it-py, mdit-py-plugins and Pygments, which the ESP-IDF Python environment already has. A second Python
+with Pillow converts the pictures (KiCad's, see IMAGE_PYTHON). Output: site/dist, static files without outside requests.
+"""
+import argparse
+import hashlib
+import html
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DIST = HERE / "dist"
+CACHE = HERE / "cache"
+sys.path.insert(0, str(HERE))
+import config
+from mermaid import key as mermaid_key
+
+IMAGE_PYTHON = os.environ.get("IMAGE_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe")
+WIDTHS = (900, 1800)
+esc = html.escape
+missing_diagrams = []
+
+
+def git(*args):
+    return subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=ROOT, capture_output=True, encoding="utf8", check=True).stdout
+
+
+def redact(text):
+    for pattern, new in config.REDACT:
+        text = re.sub(pattern, new, text)
+    return text
+
+
+def read(path):
+    return redact((ROOT / path).read_text("utf8"))
+
+
+def page_sources():
+    """All Markdown pages that Git knows or would add, without the excluded ones."""
+    found = git("ls-files", "--cached", "--others", "--exclude-standard", "*.md").splitlines()
+    return sorted({f for f in found if not f.startswith(config.EXCLUDE) and not f.startswith("site/") and (ROOT / f).exists()})
+
+
+def page_url(source):
+    return source[:-3] + ".html"
+
+
+def relative(target, page):
+    """URL of a site file as seen from another one."""
+    path, _, anchor = target.partition("#")
+    url = posixpath.relpath(path, posixpath.dirname(page) or ".")
+    return quote(url) + ("#" + anchor if anchor else "")
+
+
+def slug(text):
+    """Heading anchor as Forgejo and GitHub make it."""
+    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
+# --- Markdown -------------------------------------------------------------------------
+
+ICONS = {
+    "warning": '<path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 12v.2"/>',
+    "note": '<circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4M8 4.6v.2"/>',
+    "tip": '<path d="M5.5 11.5h5M6.3 14h3.4M8 1.8a4.6 4.6 0 0 1 2.6 8.4H5.4A4.6 4.6 0 0 1 8 1.8z"/>',
+}
+
+
+def icon(name):
+    return f'<svg viewBox="0 0 16 16" aria-hidden="true">{ICONS[name]}</svg>'
+
+
+class Site:
+    def __init__(self):
+        from markdown_it import MarkdownIt
+        from mdit_py_plugins.tasklists import tasklists_plugin
+        from pygments.formatters import HtmlFormatter
+        self.pages = page_sources()
+        self.urls = {p: page_url(p) for p in self.pages}
+        self.images, self.svgs, self.sources, self.files = set(), set(), {}, set()
+        self.data = {}                      # page -> title, headings, sections, html
+        self.formatter = HtmlFormatter(nowrap=True)
+        md = MarkdownIt("commonmark", {"html": True, "linkify": True}).enable(["table", "strikethrough", "linkify"])
+        md.linkify.set({"fuzzy_link": False, "fuzzy_email": False})
+        md.use(tasklists_plugin)
+        md.core.ruler.push("site", self.transform)
+        for rule in ("link_open", "link_close", "image", "fence", "table_open", "table_close", "heading_open"):
+            md.renderer.rules[rule] = getattr(self, "r_" + rule)
+        self.md = md
+
+    # Links: pages, shown sources, copied files, and things that stay in the repository.
+    def resolve(self, target, page):
+        """(kind, url) for a link of a page; kind is page, tool, image, file, source, out or repo."""
+        if target.startswith("internal:"):
+            return "repo", "a page on the internal server"
+        if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
+            return "out", target
+        path, _, anchor = target.partition("#")
+        path, here = unquote(path), page_url(page)
+        if not path:
+            return "page", "#" + unquote(anchor)
+        full = posixpath.normpath(posixpath.join(posixpath.dirname(page), path))
+        if (ROOT / full).is_dir() and full + "/README.md" in self.urls:
+            full += "/README.md"
+        tail = "#" + unquote(anchor) if anchor else ""
+        if full in self.urls:
+            return "page", relative(self.urls[full] + tail, here)
+        kind = Path(full).suffix.lower()
+        if full in config.TOOLS:
+            return "tool", relative(config.MOVED.get(full, full) + tail, here)
+        if not (ROOT / full).is_file() or full.startswith(config.EXCLUDE):
+            return "repo", full
+        if kind in (".jpg", ".png"):
+            self.images.add(full)
+            return "image", relative(picture(full, WIDTHS[-1]), here)
+        if kind == ".svg":
+            self.svgs.add(full)
+            return "image", relative(full, here)
+        if full in config.DOWNLOADS:
+            self.files.add(full)
+            return "file", relative(full, here)
+        if (kind in config.SOURCE_TYPES or Path(full).name in config.SOURCE_TYPES) and (ROOT / full).stat().st_size <= config.SOURCE_LIMIT:
+            self.sources[full] = "source/" + full + ".html"
+            return "source", relative(self.sources[full] + tail, here)
+        return "repo", full
+
+    def r_link_open(self, tokens, i, options, env):
+        kind, url = self.resolve(tokens[i].attrGet("href"), env["page"])
+        env.setdefault("open", []).append(kind)
+        env.setdefault("links", []).append((kind, url))
+        if kind == "repo":
+            return f'<span class="repo" title="Only in the repository: {esc(url)}">'
+        extra = {"out": ' class="out" rel="noopener"', "file": " download", "image": ' data-zoom=""'}.get(kind, "")
+        return f'<a href="{esc(url)}"{extra}>'
+
+    def r_link_close(self, tokens, i, options, env):
+        return "</span>" if env["open"].pop() == "repo" else "</a>"
+
+    def r_image(self, tokens, i, options, env):
+        token = tokens[i]
+        kind, url = self.resolve(token.attrGet("src"), env["page"])
+        alt = "".join(c.content for c in token.children or [])
+        if kind != "image":
+            raise SystemExit(f"{env['page']}: picture {token.attrGet('src')} not found")
+        full = posixpath.normpath(posixpath.join(posixpath.dirname(env["page"]), unquote(token.attrGet("src"))))
+        return image_html(full, alt, page_url(env["page"]), eager=env.setdefault("pictures", 0) == 0 and not env.update(pictures=1))
+
+    def r_fence(self, tokens, i, options, env):
+        from pygments import highlight
+        from pygments.lexers import get_lexer_by_name
+        token, name = tokens[i], tokens[i].info.strip().split(" ")[0]
+        if name == "mermaid":
+            return self.diagram(token.content, env)
+        code = esc(token.content)
+        if name and name not in ("text", "csv"):
+            code = highlight(token.content, get_lexer_by_name(name, stripnl=False), self.formatter)
+        return f'<div class="code"><pre tabindex="0"><code>{code}</code></pre></div>\n'
+
+    def diagram(self, text, env):
+        drawn = HERE / "mermaid" / f"{mermaid_key(text)}.svg"
+        if not drawn.exists():
+            missing_diagrams.append(env["page"])
+            return f'<div class="code"><pre tabindex="0"><code>{esc(text)}</code></pre></div>\n'
+        svg = drawn.read_text("utf8")
+        view = re.search(r'viewBox="[-\d.]+ [-\d.]+ ([\d.]+)', svg)
+        return f'<figure class="diagram" tabindex="0" role="group" aria-label="Diagram" style="--w:{float(view[1]):.0f}px">{svg}</figure>\n'
+
+    def r_table_open(self, tokens, i, options, env):
+        return '<div class="table" tabindex="0" role="group" aria-label="Table"><table>\n'
+
+    def r_table_close(self, tokens, i, options, env):
+        return "</table></div>\n"
+
+    def r_heading_open(self, tokens, i, options, env):
+        token = tokens[i]
+        return f'<{token.tag} id="{esc(token.meta["id"])}">'
+
+    def transform(self, state):
+        """Heading anchors, callouts, picture paragraphs and the link line below the title."""
+        from markdown_it.token import Token
+        tokens, used, env = state.tokens, {}, state.env
+        env["headings"] = []
+        for i, token in enumerate(tokens):
+            if token.type == "heading_open":
+                text = plain(tokens[i + 1])
+                base = slug(text)
+                count = used.get(base, 0)
+                used[base] = count + 1
+                token.meta = {"id": base + (f"-{count}" if count else "")}
+                env["headings"].append((int(token.tag[1]), text, token.meta["id"]))
+            elif token.type == "blockquote_open" and tokens[i + 2].type == "inline":
+                mark = re.match(r"\[!(\w+)\][+-]?[ \t]*([^\n]*)\n?", tokens[i + 2].content)
+                if not mark:
+                    continue
+                kind = {"caution": "warning", "important": "warning"}.get(mark[1].lower(), mark[1].lower())
+                kind = kind if kind in ICONS else "note"
+                close = next(k for k in range(i, len(tokens)) if tokens[k].type == "blockquote_close" and tokens[k].level == token.level)
+                token.tag = tokens[close].tag = "aside"
+                token.attrs = {"class": f"callout {kind}"}
+                inline = tokens[i + 2]
+                children, seen = [], False
+                for c in inline.children:       # drop everything up to the first line break
+                    if seen:
+                        children.append(c)
+                    elif c.type in ("softbreak", "hardbreak"):
+                        seen = True
+                inline.children = children
+                head = Token("html_block", "", 0)
+                head.content = f'<p class="callout-title">{icon(kind)}{esc(mark[2] or mark[1].capitalize())}</p>\n'
+                env.setdefault("insert", []).append((i + 1, head))
+            elif token.type == "paragraph_open":
+                children = [c for c in tokens[i + 1].children if c.type != "softbreak"]
+                shape = [c.type for c in children]
+                if shape == ["image"] or shape == ["link_open", "image", "link_close"]:
+                    token.tag = tokens[i + 2].tag = "figure"
+                elif i == 3 and "link_open" in shape[:1] and " · " in tokens[i + 1].content:
+                    token.attrs = {"class": "related"}
+        for at, head in reversed(env.pop("insert", [])):
+            tokens.insert(at, head)
+
+    def convert(self, source):
+        env = {"page": source}
+        text = read(source)
+        tokens = self.md.parse(text, env)
+        body = self.md.renderer.render(tokens, self.md.options, env)
+        title = next((t for level, t, _ in env["headings"] if level == 1), Path(source).stem.capitalize())
+        if not any(level == 1 for level, *_ in env["headings"]):
+            body = f"<h1>{esc(title)}</h1>\n" + body
+        self.data[source] = {"title": title, "headings": env["headings"], "body": body, "links": env.get("links", []),
+                             "sections": sections(tokens, title), "ids": {h[2] for h in env["headings"]} | set(re.findall(r'\bid="([^"]+)"', body))}
+
+
+def plain(inline):
+    """Text of an inline token as a reader sees it."""
+    return "".join(" " if c.type in ("softbreak", "hardbreak") else plain(c) if c.type == "image" and c.children else c.content
+                   for c in inline.children or [] if c.type != "html_inline")
+
+
+def sections(tokens, title):
+    """(anchor, heading, text) for the search."""
+    found, heading = [["", title, []]], False
+    for token in tokens:
+        if token.type == "heading_open":
+            heading = True
+            found.append([token.meta["id"], "", []])
+        elif token.type == "inline":
+            if heading:
+                found[-1][1], heading = plain(token), False
+            else:
+                found[-1][2].append(plain(token))
+        elif token.type == "fence" and token.info.strip() != "mermaid":
+            found[-1][2].append(token.content)
+    return [(a, h, re.sub(r"\s+", " ", " ".join(t)).strip()) for a, h, t in found if h and (t or a)]
+
+
+# --- Pictures -------------------------------------------------------------------------
+
+def picture(path, width, kind="webp"):
+    return f"{posixpath.splitext(path)[0]}-{width}.{kind}"
+
+
+SIZES = {}
+
+
+def image_size(path):
+    if path not in SIZES:
+        if path.endswith(".svg"):
+            head = (ROOT / path).read_text("utf8", "ignore")[:3000]
+            tag = re.search(r"<svg[^>]*>", head, re.S)[0]
+            box = re.search(r'viewBox="[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)"', tag)
+            SIZES[path] = (round(float(box[1])), round(float(box[2])))
+        else:
+            SIZES[path] = jpeg_or_png_size((ROOT / path).read_bytes())
+    return SIZES[path]
+
+
+def jpeg_or_png_size(data):
+    if data[:4] == b"\x89PNG":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    at = 2
+    while at < len(data):
+        marker, length = data[at + 1], int.from_bytes(data[at + 2:at + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + length
+    raise ValueError("no picture size")
+
+
+def image_html(path, alt, page, eager=False, sizes="(min-width: 1100px) 760px, 94vw", cls=""):
+    w, h = image_size(path)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    common = f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="async"' + (f' class="{cls}"' if cls else "")
+    if path.endswith(".svg"):
+        return f'<img src="{relative(path, page)}" {common}>'
+    srcset = {k: ", ".join(f"{relative(picture(path, x, k), page)} {min(x, w)}w" for x in WIDTHS) for k in ("avif", "webp")}
+    return (f'<picture><source type="image/avif" srcset="{srcset["avif"]}" sizes="{sizes}">'
+            f'<img src="{relative(picture(path, WIDTHS[-1]), page)}" srcset="{srcset["webp"]}" sizes="{sizes}" {common}></picture>')
+
+
+CONVERT = """
+import sys, json
+from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+def one(job):
+    src, jobs = job
+    im = Image.open(src).convert("RGB")
+    for out, width, kind in jobs:
+        small = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        small.save(out, quality={"avif": 62, "webp": 80}[kind], **({"speed": 6} if kind == "avif" else {"method": 5}))
+with ThreadPoolExecutor(4) as pool:
+    list(pool.map(one, json.load(sys.stdin)))
+"""
+
+
+def convert_images(paths):
+    """AVIF and WebP in two widths, cached by the source's content date and size."""
+    jobs = []
+    for path in sorted(paths):
+        stat, todo = (ROOT / path).stat(), []
+        for width in WIDTHS:
+            for kind in ("avif", "webp"):
+                out = CACHE / picture(path, width, kind)
+                stamp = out.with_suffix(out.suffix + ".stamp")
+                mark = f"{stat.st_mtime_ns} {stat.st_size}"
+                if not out.exists() or not stamp.exists() or stamp.read_text() != mark:
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    todo.append((str(out), width, kind, stamp, mark))
+        if todo:
+            jobs.append((str(ROOT / path), todo))
+    if jobs:
+        if not Path(IMAGE_PYTHON).exists():
+            sys.exit("No Python with Pillow found. Set IMAGE_PYTHON.")
+        send = json.dumps([(src, [t[:3] for t in todo]) for src, todo in jobs])
+        subprocess.run([IMAGE_PYTHON, "-I", "-c", CONVERT], input=send, encoding="utf8", check=True)
+        for _, todo in jobs:
+            for *_, stamp, mark in todo:
+                stamp.write_text(mark)
+    for path in paths:
+        for width in WIDTHS:
+            for kind in ("avif", "webp"):
+                copy(CACHE / picture(path, width, kind), picture(path, width, kind))
+    return len(jobs)
+
+
+def light_only(svg):
+    """Figures are drawn on white paper; a second look for dark systems would ignore the theme switch of the site."""
+    at = svg.find("@media (prefers-color-scheme")
+    while at >= 0:
+        depth, end = 0, svg.index("{", at)
+        while True:
+            depth += {"{": 1, "}": -1}.get(svg[end], 0)
+            end += 1
+            if not depth:
+                break
+        svg = svg[:at] + svg[end:]
+        at = svg.find("@media (prefers-color-scheme")
+    return svg
+
+
+# --- Output ---------------------------------------------------------------------------
+
+written = set()
+
+
+def write(path, text):
+    out = DIST / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    data = text.encode() if isinstance(text, str) else text
+    if not out.exists() or out.read_bytes() != data:
+        out.write_bytes(data)
+    written.add(path)
+
+
+def copy(src, path):
+    write(path, Path(src).read_bytes())
+
+
+def fill(template, **values):
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: str(values[m[1]]), template)
+
+
+def nav_groups(site):
+    listed = {p for _, pages in config.NAV for p, _ in pages}
+    groups = [(name, [(p, label) for p, label in pages if p in site.urls]) for name, pages in config.NAV]
+    rest = [(p, site.data[p]["title"]) for p in site.pages if p not in listed]
+    return groups + ([("More pages", rest)] if rest else [])
+
+
+def nav_html(groups, page, here):
+    out = []
+    for name, pages in groups:
+        current = any(p == page for p, _ in pages)
+        items = "".join(f'<li><a href="{relative(page_url(p), here)}"{" aria-current=page" if p == page else ""}>{esc(label)}</a></li>'
+                        for p, label in pages)
+        out.append(f'<details{" open" if current else ""}><summary>{esc(name)}</summary><ul>{items}</ul></details>')
+    return "".join(out)
+
+
+def toc_html(headings):
+    items = [(level, text, anchor) for level, text, anchor in headings if level in (2, 3)]
+    if len(items) < 2:
+        return ""
+    if len(items) > 28:
+        items = [i for i in items if i[0] == 2]
+    links = "".join(f'<li class="l{level}"><a href="#{esc(anchor)}">{esc(text)}</a></li>' for level, text, anchor in items)
+    return f'<nav class="toc" aria-label="On this page"><p>On this page</p><ul>{links}</ul></nav>'
+
+
+BAR = (("documentation", "README.html", "Documentation"), ("board", "board.html", "Board"), ("energy", "energy.html", "Energy"),
+       ("bearing", "bearing.html", "Bearing"), ("tools", "tools.html", "Tools"))
+
+
+def stamp(path):
+    """Short content mark for the address of a theme file, so that browsers may keep it until it changes."""
+    if path not in STAMPS:
+        source = HERE / path if (HERE / path).exists() else DIST / path
+        STAMPS[path] = f"{path}?{hashlib.sha1(source.read_bytes()).hexdigest()[:8]}"
+    return STAMPS[path]
+
+
+STAMPS = {}
+
+
+def frame(site, here, title, main, section="", body_class="", scripts=(), drawer=""):
+    root = relative("x", here)[:-1]
+    bar = "".join(f'<a href="{root}{url}"{" aria-current=true" if key == section else ""}>{label}</a>' for key, url, label in BAR)
+    tags = "".join(f'<script src="{root}{stamp(s)}" defer></script>' for s in ("theme/site.js", *scripts))
+    return fill(site.template, title=esc(title if title == config.TITLE else f"{title} · {config.TITLE}"), root=root, bar=bar, main=main,
+                body=body_class, scripts=tags, drawer=drawer, name=config.TITLE,
+                css=stamp("theme/site.css"), font=stamp("theme/fonts/inter-latin.woff2"))
+
+
+def build_pages(site, groups, dates):
+    order = [p for _, pages in groups for p, _ in pages]
+    labels = {p: label for _, pages in groups for p, label in pages}
+    group_of = {p: name for name, pages in groups for p, _ in pages}
+    for source in site.pages:
+        page, here = site.data[source], page_url(source)
+        nav, at = nav_html(groups, source, here), order.index(source)
+        steps = "".join(f'<a rel="{rel}" href="{relative(page_url(order[k]), here)}"><span>{word}</span>{esc(labels[order[k]])}</a>'
+                        for rel, word, k in (("prev", "Previous", at - 1), ("next", "Next", at + 1)) if 0 <= k < len(order))
+        live = "".join(f'<li><a href="{relative(url, here)}">{esc(label)}</a></li>' for url, label in config.INTERACTIVE.get(source, []))
+        side = (f'<nav class="live" aria-label="Interactive"><p>Interactive</p><ul>{live}</ul></nav>' if live else "") + toc_html(page["headings"])
+        date = f"Changed {dates[source]} · " if source in dates else ""
+        lang = ' lang="de"' if source in config.GERMAN else ""
+        main = (f'<div class="docs"><nav class="side" aria-label="Documentation">{nav}</nav>'
+                f'<main id="main"{lang}><p class="where">{esc(group_of[source])}</p><article>{page["body"]}</article>'
+                f'<footer class="page-end"><p>{date}Source <code>{esc(source)}</code></p><nav class="steps" aria-label="Neighbouring pages">{steps}</nav></footer></main>'
+                f'<div class="aside">{side}</div></div>')
+        write(here, frame(site, here, page["title"], main, "documentation", "is-docs", drawer=nav))
+
+
+def build_sources(site):
+    from pygments import highlight
+    from pygments.formatters import HtmlFormatter
+    from pygments.lexers import TextLexer, get_lexer_for_filename
+    from pygments.util import ClassNotFound
+    form = HtmlFormatter(nowrap=False, linenos="inline", lineanchors="L", anchorlinenos=False, cssclass="code source")
+    for path, here in sorted(site.sources.items()):
+        text = read(path)
+        try:
+            lexer = get_lexer_for_filename(path, stripnl=False)
+        except ClassNotFound:
+            lexer = TextLexer(stripnl=False)
+        code = highlight(text, lexer, form).replace('id="L-', 'id="L')
+        main = (f'<main id="main" class="listing"><h1>{esc(posixpath.basename(path))}</h1>'
+                f'<p class="related">{esc(path)} · {len(text.splitlines())} lines · copy of the file at build time</p>{code}</main>')
+        write(here, frame(site, here, posixpath.basename(path), main, "documentation"))
+
+
+def build_search(site, groups):
+    """Sections with a short extract, and for every word the sections that contain it."""
+    pages, rows, words = [], [], {}
+    for name, listed in groups:
+        for source, label in listed:
+            pages.append([site.data[source]["title"], page_url(source), name])
+            for anchor, heading, text in site.data[source]["sections"]:
+                at = len(rows)
+                rows.append([len(pages) - 1, anchor, "" if heading == pages[-1][0] else heading, text[:180]])
+                for word in set(re.findall(r"[^\W_]+", (heading + " " + text).lower())):
+                    if 1 < len(word) < 25 and not (word.isdigit() and len(word) > 5):
+                        words.setdefault(word, []).append(at)
+    packed = []
+    for word in sorted(words):
+        last, steps = 0, []
+        for at in words[word]:
+            steps.append(base36(at - last))
+            last = at
+        packed.append(word + " " + " ".join(steps))
+    write("search-index.js", "SEARCH=" + json.dumps({"pages": pages, "rows": rows, "words": "\n".join(packed)}, ensure_ascii=False, separators=(",", ":")))
+
+
+def base36(n):
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = digits[n % 36]
+    while n >= 36:
+        n //= 36
+        out = digits[n % 36] + out
+    return out
+
+
+def build_tools(site):
+    """Offline pages of the repository, unchanged but for links to pages of this site."""
+    for path in config.TOOLS:
+        text, here = read(path), config.MOVED.get(path, path)
+        if path.endswith(".html"):
+            def link(m):
+                name, hash_, anchor = m[2].partition("#")
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
+                if target in site.urls:
+                    return m[1] + relative(site.urls[target], here) + hash_ + anchor + m[3]
+                if m[1].startswith("href=") and (ROOT / target).is_file():
+                    site.sources[target] = "source/" + target + ".html"
+                    return m[1] + relative(site.sources[target], here) + m[3]
+                return m[0]
+            text = re.sub(r'((?:href=)?["\'])((?:\.\./)*[\w./-]+\.(?:md|py)(?:#[\w-]*)?)(["\'])', link, text)
+        write(here, text)
+    layers = (ROOT / "hardware/v1/layout.html").read_text("utf8")
+    for name in config.DOWNLOADS:
+        if posixpath.basename(name) in layers:
+            site.files.add(name)
+
+
+def section_of(site, source, heading):
+    """Rendered part of a docs page below one heading, for the landing page."""
+    body = site.data[source]["body"]
+    start = body.index(f'id="{heading}">')
+    start = body.index("</h2>", start) + 5
+    end = body.find("<h2", start)
+    return re.sub(r'href="#', f'href="{site.urls[source]}#', body[start:end if end > 0 else None])
+
+
+def build_custom(site):
+    import board
+    import tools_page
+    data = board.collect(read)
+    write("theme/board-data.js", "BOARD=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    for path in board.PICTURES:
+        site.images.add(path)
+    model = re.search(r'<script id="energy-model">(.*?)</script>', read("tools/energy-calculator.html"), re.S)[1]
+    write("theme/energy-model.js", model)
+    link = lambda target: relative(target, "index.html")
+
+    def include(name, **values):
+        text = (HERE / "pages" / name).read_text("utf8")
+        # [[doc path#anchor|text]] links a docs page, [[pic path|alt|sizes]] shows a picture.
+        text = re.sub(r"\[\[doc ([^|\]]+)\|([^\]]+)\]\]", lambda m: f'<a href="{doc(m[1])}">{m[2]}</a>', text)
+        text = re.sub(r"\[\[pic ([^|\]]+)\|([^|\]]*)\|([^\]]+)\]\]", lambda m: pic(m[1], m[2], m[3]), text)
+        return fill(text, **values)
+
+    def doc(target):
+        path, _, anchor = target.partition("#")
+        if anchor and anchor not in site.data[path]["ids"]:
+            raise SystemExit(f"no anchor {target}")
+        return link(site.urls[path] + ("#" + anchor if anchor else ""))
+
+    def pic(path, alt, sizes):
+        site.images.add(path)
+        return image_html(path, alt, "index.html", sizes=sizes)
+
+    intro = re.search(r"<p>(.*?)</p>", site.data["README.md"]["body"], re.S)[1]
+    write("index.html", frame(site, "index.html", config.TITLE, include(
+        "home.html", intro=intro, ways=section_of(site, "README.md", "find-your-way"), pins=board.pins(data, link=True),
+        stage=board.stage(image_html, eager=True)), "home", "is-home", ("theme/labels.js", "theme/home.js")))
+    write("board.html", frame(site, "board.html", "Board overview", include(
+        "board.html", stage=board.stage(image_html, eager=True), warning=board.warning(site)), "board", "is-wide",
+        ("theme/labels.js", "theme/board-data.js", "theme/board.js")))
+    write("energy.html", frame(site, "energy.html", "Energy calculator", include("energy.html"), "energy", "is-wide",
+                               ("theme/energy-model.js", "theme/volume.js", "theme/energy.js")))
+    write("bearing.html", frame(site, "bearing.html", "Bearing diagnosis", include("bearing.html"), "bearing", "is-wide",
+                                ("tools/diagnosis-data.js", "theme/bearing-rules.js", "theme/bearing.js")))
+    write("tools.html", frame(site, "tools.html", "Tools", tools_page.render(HERE, doc), "tools", "is-wide"))
+    for shot in (HERE / "pages/shots").glob("*.webp"):
+        copy(shot, f"theme/shots/{shot.name}")
+
+
+def check_links(site):
+    """Anchors of links between docs pages. Broken ones stop the build in check.py; here they are only listed."""
+    broken = []
+    for source, page in site.data.items():
+        for kind, url in page["links"]:
+            if kind != "page" or "#" not in url:
+                continue
+            path, _, anchor = url.partition("#")
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(source), unquote(path)))[:-5] + ".md" if path else source
+            if target in site.data and anchor not in site.data[target]["ids"]:
+                broken.append((source, url))
+    return broken
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    start = time.perf_counter()
+    site = Site()
+    site.template = (HERE / "pages/frame.html").read_text("utf8")
+    for source in site.pages:
+        site.convert(source)
+    dates, day = {}, ""
+    for line in git("log", "--format=@%cs", "--name-only", "--", "*.md").splitlines():
+        if line.startswith("@"):
+            day = line[1:]
+        elif line and line not in dates:
+            dates[line] = day
+    groups = nav_groups(site)
+    build_tools(site)
+    build_custom(site)
+    build_pages(site, groups, dates)
+    build_sources(site)
+    build_search(site, groups)
+    for path in site.svgs:
+        write(path, light_only(redact((ROOT / path).read_text("utf8"))))
+    for path in site.files:
+        write(path, read(path) if path.endswith(".csv") else (ROOT / path).read_bytes())
+    for path in (HERE / "theme").rglob("*"):
+        if path.is_file():
+            copy(path, path.relative_to(HERE).as_posix())
+    font = "fonts/inter-latin.woff2"
+    write("theme/site.css", (HERE / "theme/site.css").read_text("utf8").replace(font, stamp("theme/" + font)[6:]))
+    fresh = convert_images(site.images)
+    for old in DIST.rglob("*"):                 # files of an earlier build
+        if old.is_file() and old.relative_to(DIST).as_posix() not in written:
+            old.unlink()
+    size = sum((DIST / p).stat().st_size for p in written)
+    print(f"{len(site.pages)} pages, {len(site.sources)} source views, {len(site.images)} pictures ({fresh} converted), "
+          f"{len(site.svgs)} figures, {size / 1e6:.1f} MB in {time.perf_counter() - start:.1f} s")
+    for page in sorted(set(missing_diagrams)):
+        print(f"  {page}: diagram not drawn yet, run site/mermaid.py")
+    for source, url in check_links(site):
+        print(f"  {source}: no anchor for {url}")
+
+
+if __name__ == "__main__":
+    main()

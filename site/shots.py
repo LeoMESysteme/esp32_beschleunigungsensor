@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Take the preview pictures of the interactive pages from a finished build.
+
+    python site/build.py && python site/shots.py [name ...]
+
+Draws the pages of site/dist in a headless Edge and stores site/pages/shots/<name>.webp. Run it again when one of the pages
+looks different; the build only copies the pictures. The WebP encoder is the Pillow of KiCad, as in build.py.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+EDGE = Path(os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"))
+KICAD = Path(os.environ.get("KICAD_PYTHON", r"C:\Program Files\KiCad\10.0\bin\python.exe"))
+# name: page, window, crop (left, top, width) in CSS pixels, stored width. All pictures are 16:10.
+SHOTS = {
+    "board": ("board.html", (1440, 1200), (25, 137, 1012), 1200),
+    "energy": ("energy.html", (1440, 1200), (24, 194, 1016), 800),
+    "bearing": ("bearing.html", (1440, 1200), (24, 226, 1010), 800),
+    "demo": ("tools/diagnosis-demo.html?embed=1&lang=en", (1280, 800), (0, 0, 1280), 1200),
+    "energy-full": ("tools/energy-calculator.html", (1280, 800), (0, 0, 1280), 800),
+    "tour": ("tools/firmware-tour.html", (1280, 800), (0, 0, 1280), 800),
+    "live": ("tools/xyz-live.html", (1280, 800), (0, 0, 1280), 800),
+    "layers": ("hardware/v1/layout.html", (1280, 800), (0, 0, 1280), 800),
+    "learned": ("tools/hybrid-lernset.html", (1280, 800), (0, 0, 1280), 800),
+}
+PRESS = "for (const [i, name] of %s.entries()) setTimeout(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(name)).click(), 300 + 400 * i)"
+STEPS = {"live": PRESS % "['Simulate', 'Start']"}
+CONVERT = """
+import sys
+from PIL import Image
+source, target, x, y, w, width = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:])
+s = 1.5
+im = Image.open(source).convert("RGB").crop((int(x * s), int(y * s), int((x + w) * s), int((y + w * 5 / 8) * s)))
+im.resize((width, width * 5 // 8), Image.LANCZOS).save(target, quality=84, method=6)
+"""
+
+
+def shoot(name):
+    page, (w, h), (x, y, width), stored = SHOTS[name]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        picture = Path(tmp, "page.png")
+        address, _, query = page.partition("?")
+        file = HERE / "dist" / address
+        if name in STEPS:                                   # a copy of the page that also clicks something
+            copy = Path(tmp, "page.html")
+            text = file.read_text(encoding="utf-8").replace("<head>", f'<head><base href="{file.parent.as_uri()}/">', 1)
+            copy.write_text(text.replace("</body>", f"<script>{STEPS[name]}</script></body>"), encoding="utf-8")
+            file = copy
+        subprocess.run([str(EDGE), "--headless=new", "--no-first-run", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                        f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=1.5", f"--window-size={w},{h}", f"--virtual-time-budget={30000 if name in STEPS else 6000}",
+                        f"--screenshot={picture}", file.as_uri() + (f"?{query}" if query else "")],
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        size, end = -1, time.monotonic() + 45               # Edge hands over to another process and returns before it is done
+        while time.monotonic() < end and not (picture.exists() and picture.stat().st_size == size > 0):
+            size = picture.stat().st_size if picture.exists() else -1
+            time.sleep(.5)
+        if not picture.exists():
+            return f"{name}: no picture"
+        target = HERE / "pages" / "shots" / f"{name}.webp"
+        target.parent.mkdir(exist_ok=True)
+        subprocess.run([str(KICAD), "-c", CONVERT, str(picture), str(target), *map(str, (x, y, width, stored))], check=True, stdin=subprocess.DEVNULL)
+    return f"{name}: {target.stat().st_size / 1000:.0f} kB"
+
+
+if __name__ == "__main__":
+    with ThreadPoolExecutor(3) as pool:
+        for line in pool.map(shoot, sys.argv[1:] or SHOTS):
+            print(line)

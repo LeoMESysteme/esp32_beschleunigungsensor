@@ -1,0 +1,38 @@
+<main id="main" class="bearing">
+  <header class="page-head"><div>
+    <h1>Bearing diagnosis</h1>
+    <p>A damaged spot is hit in a fixed rhythm per shaft revolution. The rhythm depends only on the geometry of the bearing, so it names the damaged part. This is research; nothing of it is in the firmware yet.</p>
+  </div></header>
+  <div class="bench turn">
+    <section class="view" aria-label="Turning bearing">
+      <div id="ring" class="ring"></div>
+      <div id="trace" class="trace"></div>
+      <div class="view-foot"><button type="button" class="plain" id="play">Pause</button><label class="slide speed"><span>Shaft speed</span><output id="rpm-out"></output><input type="range" id="rpm" min="60" max="3600" step="30"></label></div>
+    </section>
+    <form class="panel" onsubmit="return false" aria-label="Damage and geometry">
+      <fieldset><legend>Damaged part</legend><div class="parts-list" id="which" role="radiogroup" aria-label="Damaged part"></div></fieldset>
+      <p id="why" aria-live="polite"></p>
+      <fieldset><legend>Bearing</legend>
+        <label class="pick"><span class="vh">Example</span><select id="preset"></select></label>
+        <label class="num"><span>Balls</span><input type="number" id="balls" min="4" max="24" step="1"></label>
+        <label class="num"><span>Ball diameter, mm</span><input type="number" id="ball_mm" min="1" max="60" step="any"></label>
+        <label class="num"><span>Pitch diameter, mm</span><input type="number" id="pitch_mm" min="8" max="400" step="any"></label>
+        <label class="num"><span>Contact angle, °</span><input type="number" id="angle_deg" min="0" max="60" step="1"></label>
+        <p class="danger" id="bad" hidden></p>
+      </fieldset>
+    </form>
+  </div>
+  <section class="orders">
+    <h2>Where each part puts its line</h2>
+    <p class="hint">Orders are events per shaft revolution. Smooth shaft faults and looseness sit on whole numbers. A bearing order close to one of them is hard to tell apart.</p>
+    <div class="chart still" id="orders"></div>
+    <p id="near" class="near"></p>
+  </section>
+  <section class="demo">
+    <h2>What the node would report</h2>
+    <p>The 3D demonstration steps through a healthy bearing, a growing fault on the outer race and the verdict. The data is generated, not measured.</p>
+    <div class="demo-frame" id="demo"><button type="button" id="demo-start"><img src="theme/shots/demo.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"><span class="plain">Start the 3D demonstration</span></button></div>
+    <p class="fine"><a href="tools/diagnosis-demo.html?lang=en">Open it in full size</a> · [[doc docs/diagnosis-demo.md|About the demonstration]] · [[doc docs/bearing-diagnosis.md#3-how-accurate-is-it|How accurate is the diagnosis?]]</p>
+  </section>
+  <p class="fine">The drawing is a schematic: slow motion, equal impacts, no noise and no slip. Formulas and names follow [[doc docs/bearing-diagnosis.md#b-the-geometry-fixes-how-often-per-revolution-each-part-is-hit|bearing damage at a glance]]; example bearings are those of the [[doc docs/firmware/order-analysis-explained.md#71-other-geometries|geometry study]].</p>
+</main>
