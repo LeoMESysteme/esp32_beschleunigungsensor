@@ -17,12 +17,12 @@
 <path d="M330 130H382" fill="none" stroke="#257de0" stroke-width="1.5"/>
 <text x="384" y="89" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">F1 resettable fuse</text>
 <text x="384" y="106" font-size="12" fill="#666666" text-anchor="middle">1206L110TH</text>
-<circle cx="450" cy="130" r="4" fill="#257de0"/>
-<path d="M450 130V154M438 154H462M438 161H462M450 161V176M441 176H459" fill="none" stroke="#257de0" stroke-width="2"/>
-<text x="468" y="164" font-size="12" fill="#666666" text-anchor="start">C1 100 µF</text>
-<circle cx="520" cy="130" r="4" fill="#257de0"/>
-<path d="M520 130V188H606V196" fill="none" stroke="#257de0" stroke-width="1.5"/>
-<text x="500" y="212" font-size="12" fill="#666666" text-anchor="start">R3, R4 halve the voltage for GPIO3 (VBAT_ADC)</text>
+<circle cx="425" cy="130" r="4" fill="#257de0"/>
+<path d="M425 130V154M413 154H437M413 161H437M425 161V176M416 176H434" fill="none" stroke="#257de0" stroke-width="2"/>
+<text x="443" y="164" font-size="12" fill="#666666" text-anchor="start">C1 100 µF</text>
+<circle cx="530" cy="130" r="4" fill="#257de0"/>
+<path d="M530 130V194" fill="none" stroke="#257de0" stroke-width="1.5"/>
+<text x="466" y="212" font-size="12" fill="#666666" text-anchor="start">R3, R4: half of it to GPIO3</text>
 <rect x="560" y="92" width="128" height="76" rx="4" fill="#f3f4f6" stroke="#257de0" stroke-width="1.5"/>
 <text x="624" y="116" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">U3 converter</text>
 <text x="624" y="134" font-size="12" fill="#666666" text-anchor="middle">TPS63031</text>
