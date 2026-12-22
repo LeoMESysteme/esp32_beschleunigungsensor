@@ -35,6 +35,8 @@ PICTURES = {
     "docs/firmware/figures/order-analysis/speed-range.svg": "limits are printed",
     "docs/firmware/figures/order-analysis/speed-error.svg": "has its own interactive version, bearing-tolerance.js",
     "docs/assets/band-thresholds.svg": "example, every limit is printed",
+    "docs/assets/signal-features.svg": "synthetic signals, shown as an interactive figure",
+    "docs/firmware/figures/impact-threshold/trade-off-learning-time.svg": "shown as an interactive figure",
     "docs/assets/hybrid-vergleich.svg": "every value is printed",
     "docs/assets/hybrid-histogramm.svg": "every value is printed",
     "docs/assets/perf-latency.svg": "two scales in one figure, every value is printed",

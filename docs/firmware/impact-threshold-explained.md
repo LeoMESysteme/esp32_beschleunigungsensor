@@ -1,20 +1,22 @@
 # Recurring impacts and the stage A threshold, explained
 
-[Project overview](../../README.md) · [Study note](impact-threshold-study.md) · [Decision needed](impact-threshold-study.md#decision-needed) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Figure generator](../../tools/research/impact_threshold/figures.py)
+[Project overview](../../README.md) · [How fault detection works](../fault-detection.md) · [Event detection](ereigniserkennung.md) · [Study note](impact-threshold-study.md) · [Baseline v2 design](baseline-v2-design.md) · [Known limit](baseline-v2-design.md#known-limit-recurring-impacts-of-varying-strength) · [Figure generator](../../tools/research/impact_threshold/figures.py)
 
-This page explains the impact threshold study of 2026-12-18 for a reader who was not involved. The [study note](impact-threshold-study.md) is the full record; this page tells the same story in order, with pictures, and gives the source of every number. Nothing in the firmware has changed. Apart from the bench recordings in [section 5.6](#56-the-bench-recordings), all data are synthetic 1 s windows replayed in Python.
+**Status, 2026-12-22: rule B was chosen on 2026-12-18 as the future default.** The firmware port is on branch `feature/impact-rule-b` and not on `main`. The node still uses the stage A rule.
+
+Some machines knock during normal work. This page explains why today's rule reports many of those knocks, how the new rule avoids it and what that costs. The [study note](impact-threshold-study.md) of 2026-12-18 is the full record; this page tells the same story in order, with pictures, and gives the source of every number. Apart from the bench recordings in [section 5.6](#56-the-bench-recordings), all data are synthetic 1 s windows replayed in Python.
 
 **How to read the sources.** `validation.csv` and the other result files are in [`tools/research/impact_threshold/`](../../tools/research/impact_threshold/). "Pooled" means the sum of the column `events` divided by the sum of the column `windows` / 3,600 over the rows named. `figures.py` means the printed output of [`figures.py`](../../tools/research/impact_threshold/figures.py), run as in [section 10](#10-rebuild-the-figures). Two kinds of numbers are **not** in the result files: the reviewers' runs (marked *reviewer*) and two short check runs of this page (marked *check run*).
 
 ## In one minute
 
 - **The problem.** Stage A sets its trigger just above the strongest *learned* windows. When a machine knocks regularly but with varying strength, the trigger lies among the knocks, and every knock that is a little harder than the learned ones is an event. The knock check on the bench gave 14 events in 135 armed windows (`recordings.csv`, recording `abnahme-a-klopfen-20261216-135050`, rule `stage_a`, column `events`).
-- **The fix that is recommended** (`cluster_z4_run_v2`, called **v2** here). Recognise the knocks as a group of their own, the *impact cluster*, describe how much their strength varies, and put the trigger four standard deviations above the typical knock. A second test catches a level that rises underneath the knocks.
+- **The chosen fix** (option **B**, `cluster_z4_run_v2`, called **v2** here). Recognise the knocks as a group of their own, the *impact cluster*, describe how much their strength varies, and put the trigger four standard deviations above the typical knock. A second test catches a level that rises underneath the knocks.
 - **How well it works.** With recurring impacts of varying strength, v2 gave **10 events in 666 run-hours** (0.015 per hour) where stage A gave 63,666 (95.6 per hour) in the same runs (`validation.csv`, 18 recurring-impact rows, pooled). On the knock recording it gave **0 events instead of 14** (`recordings.csv`).
 - **What it costs.** After impacts were learned, a single extra impact must be 5 to 20 times the typical impact to be detected, where stage A needs 1.5 to 3 times (`validation_detail.csv`, column `min95`, [section 7](#7-the-trade-off-false-events-against-sensitivity)). On a quiet machine nothing changes: 0.4 m/s² is detected with and without the rule.
 - **The known weakness.** A rare group of harder impacts (1 to 5 % of them) that the learned set does not cover gives 0 to 38 events per hour, without end (`validation.csv`, rows `hard*`).
 - **The rejected third version** (v3) learned such groups, but it also learned a fault that grew to ten times the normal impact without a single event ([section 6](#6-the-rejected-third-version)).
-- **Decision needed** from the owner: options A to D, from "keep stage A" to "settings only" ([section 8](#8-the-decision-options-a-to-d)).
+- **Decided on 2026-12-18:** option B, because the target is slowly developing damage. It stays configurable per preset, so machines where single impacts matter can use another option ([section 8](#8-the-decision-options-a-to-d)).
 
 ## 1. What stage A does
 
@@ -203,19 +205,25 @@ Worst cases for v2 (`validation_detail.csv`, `min95`): rare impacts once a minut
 
 ## 8. The decision: options A to D
 
+**Option B was chosen on 2026-12-18**, configurable per preset. Questions 3 and 4 below stay open. The rail presets keep stage A until a vehicle recording exists.
+
 The numbers are from round 3, continuous mode, impacts of 1 m/s² mean peak every 3 to 8.4 s, cases `regular` and `jitter`. `min95` is given for spreads of 33 / 50 / 65 %.
 
 | Option | False events per hour, 1 h learning | Same, 2 min learning | `min95` in m/s², 1 h learning | Same, 2 min learning | What it means in practice |
 | --- | ---: | ---: | ---: | ---: | --- |
 | **A.** Stage A as today | 61.17 to 62.44 | 139.54 to 142.0 | 1.5 to 2 / 2 to 3 / 2 to 3 | 1.5 to 2 / 1.5 to 2 / 1.5 to 3 | Every somewhat harder impact is an event: about one a minute on a knocking machine. Most sensitive, unusable as an alarm there |
-| **B.** v2, `z` = 4 (recommended) | 0 to 0.06 | 0 to 0.04 | 5 / 8 to 12 / 12 to 20 | 5 to 8 / 12 to 20 / 20 to 30 | Quiet on a learned impact process. A single new impact must be 5 to 20 times the typical one. A rare new hard group triggers at every impact, visibly |
+| **B.** v2, `z` = 4 (**chosen**) | 0 to 0.06 | 0 to 0.04 | 5 / 8 to 12 / 12 to 20 | 5 to 8 / 12 to 20 / 20 to 30 | Quiet on a learned impact process. A single new impact must be 5 to 20 times the typical one. A rare new hard group triggers at every impact, visibly |
 | **C.** Same rule, `z` = 3, as in the result files | 0.44 to 0.56 | 0.5 to 0.8 | 3 to 5 / 5 to 8 / 8 to 12 | 3 to 5 / 5 to 8 / 8 to 12 | About one event every two hours; impacts about a third smaller are found. **Measured with the v3 form**, see below |
 | **C'.** v2 form with `z` = 3 (check run) | 1.19 to 1.24 | 1.24 to 1.46 | 3 / 5 / 8 | 3 to 5 / 5 to 8 / 8 to 12 | What option C costs if built on v2, as the recommendation implies: about one event per hour |
 | **D.** Settings only: `quantile 99.9`, `k` 10 | 6.87 to 7.3 | 38.63 to 40.39 | 3 / 3 to 5 / 5 | 2 to 3 / 3 to 5 / 3 to 5 | Available today without new firmware. About seven events per hour remain. The only option that is quiet when an impact is in most windows |
 
+![Two panels, 1 h and 2 min of learning, false events per hour against the smallest impact found. After 1 h: A 62 per hour, D 7, C' 1.2, C 0.5, B 0.03. After 2 min: A 141, D 39, C' 1.4, C 0.6, B 0.02. B finds impacts from 5 to 20 m/s² after 1 h and 5 to 30 m/s² after 2 min.](figures/impact-threshold/trade-off-learning-time.svg)
+
+*Figure 9.* The same options with both learning times. Set on the website how many false events you accept, and see which option remains and what it still finds.
+
 Sources: A, B, C and D from `validation.csv` (`per_hour`, rows `regular` and `jitter`, modes `cont3600` and `cont120`, rules `stage_a`, `cluster_z4_run_v2`, `cluster_z3_run`, `q999_k10`) and `validation_detail.csv` (`min95`). C' from the *check run* `figures.py --option-c`: the same 108 runs per mode with `Rule(z=3, run=True)`; its numbers are stored as `OPTION_C_V2` in [`figures.py`](../../tools/research/impact_threshold/figures.py). The same command reproduces the `cluster_z3_run` column of `validation.csv` exactly when that rule is used, so the runs are the same.
 
-The questions for the owner, as in the [study note](impact-threshold-study.md#decision-needed):
+The questions behind the decision, as in the [study note](impact-threshold-study.md#decision-needed):
 
 1. **Is the lower sensitivity in the learned impact state acceptable?** If not, the choice is A (an event at every harder impact) or a rule that uses timing (gap gate).
 2. **`z` = 4 or 3?** Note that C was measured with the v3 form; the v2 form costs about twice as many events (C').
