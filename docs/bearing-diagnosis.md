@@ -11,8 +11,8 @@ A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm t
 - **Each bearing part has its own rhythm.** Whenever a ball rolls over a damaged spot there is a short impact. The number of impacts per shaft turn follows from the geometry of the bearing. It differs for the outer race, the inner race, the balls and the cage.
 - **The node will search for these rhythms.** It needs one vibration axis and one pulse per shaft turn from a speed sensor. A part whose rhythm stands out is reported as a **suspect**.
 - **Damaged races are mostly found.** On the three public data sets with a trustworthy speed, the diagnosis named 170 of 189 damaged races. Of the 19 misses, 12 are the outer race records of one data set, whose rhythm lies outside the searched range.
-- **Ball and cage damage is not found reliably:** 8 of 24 ball faults and 0 of 10 cage faults.
-- **Healthy bearings are accused too often:** 61 of 113 healthy recordings had a suspect (80 of the 113 come from one bearing). The node therefore has to learn the healthy level on its own machine before it may raise an alarm.
+- **Ball and cage damage is not found reliably:** 1 of 14 ball faults on the data sets with a trustworthy speed. On UORED, where many speeds are wrong, 7 of 10 ball faults, mostly beside another part, and 0 of 10 cage faults.
+- **Healthy bearings are accused too often:** 42 of 93 healthy recordings had a suspect (80 of the 93 come from one bearing), and 19 of 20 on UORED. The node therefore has to learn the healthy level on its own machine before it may raise an alarm.
 - **The result names a part, not a place or a size.** It cannot say where on the race the spot is, which ball is damaged or how large the damage is.
 
 ## What has been tested, and what has not
@@ -21,7 +21,7 @@ A rolling bearing with a damaged spot knocks in a fixed rhythm, and the rhythm t
 | --- | --- | --- | --- |
 | **Simulation** ([3.2](#32-bearing-diagnosis-in-simulation-found-wrong-part-healthy), [3.3](#33-other-bearing-geometries-in-simulation-package-r)) | Computed impacts on top of the noise of a still sensor | Impacts of 0.02 g on races and balls found in every valid window; no wrong part in 1,064 windows; no alarm in 464 healthy windows | The method works as designed. Its assumptions are not tested |
 | **Public recordings** ([3.4](#34-real-damaged-bearings-four-public-data-sets), [3.5](#35-what-the-improvements-change)) | 368 recordings of real bearings from four lab test rigs, other sensors | Most race faults found, few ball faults, no cage faults, many healthy bearings accused | The method finds real race damage. The fixed limit is not enough |
-| **Added damage** ([study](diagnostics/artificial-damage.md)) | Computed impacts added to 73 healthy public recordings | Outer race damage named in 59 of 60 recordings at 8 dB below the machine's own level | How weak the damage may be |
+| **Added damage** ([study](diagnostics/artificial-damage.md)) | Computed impacts added to 73 healthy public recordings | Outer race damage named in 59 of 60 recordings at 8 dB below the machine's own level between 2 and 4 kHz | How weak the damage may be |
 | **Shaker** ([results](diagnostics/shaker-results.md)) | 36 public recordings and simulated damage, played into **our sensor** | Same verdict as on the original file for 34 of 36 | Sensor, node and recording pass the signal on correctly |
 | **Damaged bearing on our own sensor** | none | **never tested** | – |
 | **Machine of the target application** | none | **never tested**, not even healthy | – |
@@ -178,15 +178,16 @@ The rules were built on the default bearing. A second review on four other geome
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CWRU 6205, seeded, constant speed | 3 of 3 | 2 of 2 | 1 of 2 | — | 1 of 1 |
 | Ottawa ER16K, seeded, varying speed, encoder | 0 of 12 | 12 of 12 | 0 of 12 | — | 1 of 12 |
-| UORED (6203 assumed), developed in operation | 7 of 10 | 10 of 10 | 7 of 10 | 0 of 10 | 19 of 20 |
+| UORED (6203 assumed), developed in operation, **speed read from the signal** | 8 of 10 | **1 of 10** | 7 of 10 | 0 of 10 | 20 of 20 |
+| UORED, speed from the file (half are wrong) | 7 of 10 | 10 of 10, not valid | 7 of 10 | 0 of 10 | 19 of 20 |
 | Paderborn 6203, real pitting (**CC BY-NC**) | 79 of 80 | 74 of 80 | — | — | 40 of 80 |
 
-The Ottawa combined fault was found in 12 of 12. On CWRU and UORED the damaged race was rarely the only suspect (CWRU never, UORED outer race 2 of 10, inner race never); on Paderborn it was alone in 79 (outer) and 61 (inner) of 80. **Paderborn is under a non-commercial licence (CC BY-NC 4.0)**: its numbers may inform research, not a product, until the licence is clarified with KAt (Paderborn University).
+The Ottawa combined fault was found in 12 of 12. On CWRU and UORED the damaged race was rarely the only suspect (CWRU never, UORED with the file speed: outer race 2 of 10, inner race never); on Paderborn it was alone in 79 (outer) and 61 (inner) of 80. **Paderborn is under a non-commercial licence (CC BY-NC 4.0)**: its numbers may inform research, not a product, until the licence is clarified with KAt (Paderborn University).
 
 - **Inner and outer race work with a speed signal.** One pulse per revolution was enough under four varying speed profiles (Ottawa); 2 to 16 pulses changed nothing. The exception, the Ottawa outer race, is explained: its line lies at 3.33 to 3.45 orders, below the window around the kinematic 3.572, probably cage slip in a lightly loaded bearing ([improvements, section 2.6](research/bearing-detection-improvements.md#26-the-ottawa-outer-race-explained-try-on-machine-data)).
 - **Rolling element and cage are weak.** Ball faults were found mostly beside another suspect or not at all, cage faults never.
 - **The UORED inner race count is not evidence.** Half of the file speeds of this set are more than 3 % off. With the shaft speed read from the signal instead, the inner race is found in only **1 of 10** records and the outer race in 8 of 10; the healthy bearings are accused in 20 of 20. Most inner race hits were lines of the shaft ([speed findings, section 3](../tools/research/detection_improvements/results/speed_findings.md)).
-- **Healthy false calls are the open problem.** Every data set raised suspects on healthy bearings, against 0 of 464 in the bench simulation. Causes: shaft and mains lines that land in a bearing window, and on UORED unreliable file speeds. A fixed 16 dB threshold is not enough; the node needs a **healthy reference learned on the target machine**.
+- **Healthy false calls are the open problem.** Every data set raised suspects on healthy bearings, against 0 of 464 in the bench simulation. Causes: shaft and mains lines that land in a bearing window, and on UORED also a line near 3.09 orders that the healthy bearings already have. Repairing the wrong speeds of UORED does not remove them. A fixed 16 dB threshold is not enough; the node needs a **healthy reference learned on the target machine**.
 - **The speed must be measured.** With the mean speed instead of the encoder pulses, Ottawa found nothing (0 of 48 faulty records). The tacholess estimate from the vibration signal was invalid in most real records and is no substitute for the speed input.
 
 ### 3.5 What the improvements change
@@ -210,7 +211,7 @@ A follow-up study tested fixes on **held-out** records (repeat measurements of t
 - **Not solved:** the UORED and CWRU healthy false calls, ball and cage faults.
 - **Try on machine data:** an alarm only on a rise over the learned healthy level of the same machine and speed band ([section 2.4](research/bearing-detection-improvements.md#24-two-step-verdict-rise-over-the-learned-healthy-level-and-the-pattern-try-on-machine-data)), the right design but not provable on the public data, and a mask for mains harmonics.
 - **Speed requirement:** removing the shaft-locked part needs the speed to **±0.5 %** (mean, and under 0.5 % drift within the cycle), or pulses. This was tested with about 100 revolutions per window. The need grows with the number of revolutions, to about ±0.2 % at the 266 revolutions of 10.65 s at 1500 rpm (*computed*). A pulse per turn meets it by itself ([section 2.7](research/bearing-detection-improvements.md#27-speed-handling)).
-- **Cost:** about 25 ms more per axis and cycle; about 386 instead of 388 days in the energy model.
+- **Cost:** about 25 ms more per axis and cycle; about 0.5 % less battery life (432 instead of 434 days in the energy model: tuned firmware, LoRa, 10 min, 7 Ah).
 
 ### 3.6 Limits of speed, input and setup
 
@@ -220,9 +221,9 @@ A follow-up study tested fixes on **held-out** records (repeat measurements of t
 | At 96 rpm | inner race in every valid window, outer race in part of them, rolling element rarely, cage never |
 | Speed change within the window | up to a factor of 2.4 (tested up to 1.86) |
 | Slip and geometry error | within ±2.5 % of the order |
-| Speed accuracy | ±2 % with package R; **±0.5 %** with the shaft-locked part removed at about 100 revolutions, about ±0.2 % at 266 (section 3.5) |
+| Speed accuracy | ±2 % with package R: the line stays in its window, but the part is then often named beside another one; **±0.5 %** with the shaft-locked part removed at about 100 revolutions, about ±0.2 % at 266 (section 3.5) |
 | Speed sensor | 1 pulse per revolution is enough, also on real data; edge jitter up to 1.5 % of the interval; at most 0.3 % missing pulses. No diagnosis without it (section 3.4) |
-| Sensor bandwidth | useful up to about 6 kHz, so early faults that ring at 10–30 kHz are out of reach |
+| Bandwidth | the diagnosis uses 2–4 kHz of a signal that ends at 4.5 kHz; the sensor itself reaches about 6 kHz. Early faults that ring at 10–30 kHz are out of reach |
 
 Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-range-and-pulses-per-revolution), [design note, section 5](firmware/order-analysis-design.md#5-limits).
 
@@ -232,7 +233,7 @@ Sources: [explainer, section 5.5](firmware/order-analysis-explained.md#55-speed-
 | --- | --- | --- |
 | **High** | Speed changes do not blur the result as long as the speed pulse works | Line width 1.6 steps at every simulated ramp; this follows from the method. On real data the Ottawa inner race was found under four speed profiles with 1 pulse per revolution |
 | **High** | Bad input is rejected, not misread | Windows with bad pulses are `invalid`; the result never mixes them in. The adopted unusable-cycle check rejected 0 of 172 clean held-out records |
-| **High** (lab rigs) | A damaged inner or outer race is found when the speed is measured | Simulation: 0 wrong of 1,064 on the default bearing. Real: CWRU 5 of 5, Ottawa inner race 12 of 12, Paderborn (CC BY-NC) 153 of 160. Often beside another suspect. The Ottawa outer race was missed because its order was shifted, and UORED (17 of 20) does not count because of its wrong speeds (section 3.4) |
+| **High** (lab rigs) | A damaged inner or outer race is found when the speed is known | Simulation: 0 wrong of 1,064 on the default bearing. Real: CWRU 5 of 5, Ottawa inner race 12 of 12, Paderborn (CC BY-NC) 153 of 160. Often beside another suspect. The Ottawa outer race was missed because its order was shifted, and UORED (17 of 20) does not count because of its wrong speeds (section 3.4) |
 | **Medium** | A fault of about 0.02 g is found on a real machine | Assumes a resonance in the 2–4 kHz band and a bench-like background; at low speed impacts are weaker. The lab rigs found their race faults in that band, at unknown impact sizes |
 | **Medium** | Rule B ignores a knocking process but still reports a growing fault | Synthetic and one 4 min recording; single impacts must then be 5 to 20 times the learned ones |
 | **Low** | A healthy machine stays quiet | 0 of 464 on bench noise, but false calls on every real data set: CWRU 1 of 1, Ottawa 1 of 12, UORED 19 of 20, Paderborn (CC BY-NC) 40 of 80. Needs a healthy reference learned on the target machine (section 3.5) |

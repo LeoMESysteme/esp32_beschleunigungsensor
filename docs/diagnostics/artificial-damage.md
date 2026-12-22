@@ -4,11 +4,11 @@
 
 > **Status, 2026-12-22.** Computed damage in public recordings from lab test rigs, evaluated on the PC. Neither our sensor nor a target machine was involved.
 
-How weak may bearing damage be before the diagnosis misses it? To find out, computed impacts of known strength were added to recordings of healthy bearings. The strength is given in dB against the vibration of the machine itself: at −8 dB the damage has 40 % of its amplitude. The page also tells why a more elaborate, physical model of the bearing was rejected.
+How weak may bearing damage be before the diagnosis misses it? To find out, computed impacts of known strength were added to recordings of healthy bearings. The strength is given in dB against the vibration of the machine itself between 2 and 4 kHz: at −8 dB the damage has 40 % of its amplitude. The page also tells why a more elaborate, physical model of the bearing was rejected.
 
 > **In short**
 >
-> - **The diagnosis is sensitive enough.** Artificial race damage in real healthy recordings is named from about −8 dB on. At that strength it raises the level in 2 to 4 kHz by only 0.6 dB, which a level alarm would not notice.
+> - **The diagnosis is sensitive enough.** Artificial race damage in real healthy recordings is named from about −8 dB on. The scale is the machine's own level between 2 and 4 kHz. At that strength it raises the level in 2 to 4 kHz by only 0.6 dB, which a level alarm would not notice.
 > - **Real misses have another cause than weak signals.** All 12 Ottawa ball faults are above that limit and none is named. Their signal does not have the regular pattern that the rules and the simulator assume.
 > - **The physical bearing model is rejected for this use.** Fitted to one CWRU file, it missed the level of the six others by 15.5 dB on average. The simple simulator missed it by 5.6 dB.
 > - **Use artificial damage** for sensitivity tests, for comparing rules and for checking the firmware. **Do not use it** to judge ball faults or to estimate false alarms.
@@ -48,13 +48,17 @@ The excess is the energy of the damaged recording over the healthy level of the 
 | Data set and part | Excess, median | Named | Comment |
 | --- | --- | --- | --- |
 | CWRU races | +24 dB (inner), +29 dB (outer) | 5 of 5 | far above the limit, an easy test |
+| CWRU ball | +28 dB | 1 of 2 | only two files |
 | Ottawa inner race | +9 dB | 12 of 12 | |
 | **Ottawa ball** | −2 dB | **0 of 12** | artificial ball damage of that strength is found in 12 of 12 Ottawa hosts |
 | Ottawa outer race | not louder than healthy | 0 of 12 | no excess in this band |
 | UORED outer race | +6 dB | 7 of 10 | the file speed of many UORED records is wrong |
+| UORED inner race | +16 dB | 10 of 10 | no evidence: 1 of 10 with the speed read from the signal |
+| UORED ball | +12 dB | 7 of 10 | |
+| **UORED cage** | +22 dB | **0 of 10** | far above the limit and never named |
 | Paderborn races | +1 to +2 dB | 153 of 160 | in 40 records at 900 rpm the damaged bearing is quieter than the healthy one, still 36 of 40 named. The count is 77 outer and 76 inner; the [first test](../research/real-bearing-data.md) had 79 and 74, with the shaft lines left in |
 
-**What follows:** a finer threshold would not find the missed real faults. They need another pattern (balls), another frequency band (Ottawa outer race) or a correct speed (UORED).
+**What follows:** a finer threshold would not find the missed real faults. They need another pattern (balls and cages), another frequency band (Ottawa outer race) or a correct speed (UORED).
 
 **Limit of this comparison:** the excess contains everything that differs between two recordings, such as mounting, and not only the damage.
 
