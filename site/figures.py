@@ -595,6 +595,6 @@ def html(path, source, alt, size, url, eager=False):
     before, after = "", ""
     if widget:
         name, high, tall = widget
-        before, after = f'<span class="widget" data-widget="{name}" data-src="{url(f"theme/widgets/{name}.js")}" style="--high:{high};--tall:{tall}">', "</span>"
+        before, after = f'<span class="widget" id="figure-{name}" data-widget="{name}" data-src="{url(f"theme/widgets/{name}.js")}" style="--high:{high};--tall:{tall}">', "</span>"
     return (f'{before}<span class="fig" style="--w:{w};--h:{h}"{chart}><img class="day" src="{url(path)}" {both} loading="lazy"{first}>'
             f'<img class="night" src="{url(night(path))}" {both} loading="lazy"{first}></span>{after}')
